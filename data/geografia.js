@@ -17,6 +17,7 @@ export const ZONAS_GEO = {
   vicenteLopez: { nombre: 'Vicente López', x: -2, y: 12, transporte: 0.95 },
   sanIsidro: { nombre: 'San Isidro', x: -4, y: 20, transporte: 1 },
   tigre: { nombre: 'Tigre', x: -8, y: 30, transporte: 1.1 },
+  escobar: { nombre: 'Escobar', x: -25, y: 45, transporte: 1.2 },
 };
 
 /** Distancia aproximada en km entre dos zonas. */
