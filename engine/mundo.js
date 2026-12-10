@@ -1,4 +1,4 @@
-// Mundo vivo: clubes con profes, unos 400 jugadores que entrenan, crecen, compiten y se retiran.
+// Mundo vivo: clubes con profes, unos 800 jugadores que entrenan, crecen, compiten y se retiran.
 // (diseño aprobado el 10/12/2026: Diseño del juego > Motor > Mundo vivo; Clubes, profes y geografía)
 
 import { CLUBES, ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
@@ -14,9 +14,10 @@ import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
 
-// Jugadores activos del mundo (decisión del 10/12/2026). Cada mundo guarda la suya: se puede crear más grande
-// o más chico (por ejemplo, para medir el rendimiento en el celular).
-export const POBLACION_OBJETIVO = 400;
+// Jugadores del mundo (decisión del 10/12/2026): 800, para que haya más de 400 rankeados con el tope de
+// 48 por cuadro, dejando margen para el circuito internacional. Cada mundo guarda la suya: se puede crear
+// más grande o más chico (por ejemplo, para medir el rendimiento en el celular).
+export const POBLACION_OBJETIVO = 800;
 
 /** Crea el mundo inicial. */
 export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioInicial = 2027 }) {

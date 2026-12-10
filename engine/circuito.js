@@ -18,6 +18,7 @@ import {
 } from '../data/categorias.js';
 import { limitar } from './util.js';
 
+// Cupo máximo por cuadro: en la realidad hay uno, pero no se sabe cuál; 48 es aproximado.
 const MAXIMO_POR_CUADRO = 48;
 const TIPOS_DE_FECHA = new Set(Object.values(GRUPOS_CATEGORIAS).map((g) => g.fecha));
 

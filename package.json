@@ -1,6 +1,6 @@
 {
   "name": "simulador-tenis-de-mesa",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "private": true,
   "type": "module",
   "description": "Simulador de vida de tenis de mesa ambientado en Argentina (juego web para celular)",
