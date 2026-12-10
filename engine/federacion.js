@@ -43,7 +43,7 @@ export function aplicarPuntosPartido(ganador, perdedor, competencia) {
 }
 
 /**
- * Compara dos resultados de una fecha: { divisionIndice (null en torneos por edad), orden (1 = campeón) }.
+ * Compara dos resultados de una fecha: { divisionIndice (null en torneos por edad), nivel (1 = campeón) }.
  * Entre divisiones distintas vale más la superior; si no, la mejor posición.
  */
 function compararResultado(a, b) {
@@ -52,7 +52,7 @@ function compararResultado(a, b) {
   }
   if (a.divisionIndice !== null && b.divisionIndice === null) return -1;
   if (a.divisionIndice === null && b.divisionIndice !== null) return 1;
-  return a.orden - b.orden;
+  return a.nivel - b.nivel;
 }
 
 /** Mejor resultado de un jugador entre los torneos que jugó en una fecha. */
@@ -82,7 +82,7 @@ function desempatar(a, b) {
  * a figurar; quien no, suma una fecha sin jugar y con 2 seguidas queda inactivo (conserva el puntaje).
  * Las fechas de Menores y Maxi suman puntos pero no cambian la actividad.
  * @param {Array} jugadores todos los jugadores con ficha
- * @param {Map} jugaron id => mejor resultado de la fecha ({ divisionIndice, orden })
+ * @param {Map} jugaron id => mejor resultado de la fecha ({ divisionIndice, nivel })
  * @param {{ cuentaParaActividad: boolean }} op
  */
 export function registrarFecha(jugadores, jugaron, { cuentaParaActividad }) {

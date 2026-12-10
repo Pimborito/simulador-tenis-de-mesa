@@ -7,6 +7,7 @@ import { crearJugador, nivelGeneral } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
 import { jugarFecha, frecuenciaTorneosInicial } from './circuito.js';
+import { jugarGrandSlam } from './grandSlam.js';
 import { crearCarreraCampeones, sumarTorneo, clasificadosAlNacional } from './carreraCampeones.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
@@ -81,12 +82,14 @@ export function nivelGrupoClub(mundo, clubId) {
 
 /**
  * Avanza el mundo una semana: entrenan todos los jugadores del mundo (no el del usuario, que usa su plantilla),
- * eventos del calendario (hoy se juegan las Súper Series, con su Carrera de Campeones), cierre de temporada
+ * eventos del calendario (Súper Series y Grand Slam, con su Carrera de Campeones), cierre de temporada
  * en junio, y a fin de año cumpleaños, retiros y jugadores nuevos.
  * @param {object} [op.jugadorUsuario] el jugador del usuario (tiene ficha de federación propia)
- * @param {object} [op.inscripcionesUsuario] por tipo de evento de esta semana, su inscripción (ver jugarFecha)
+ * @param {object} [op.inscripcionesUsuario] por tipo de evento de esta semana, su inscripción (ver jugarFecha;
+ *   en el Grand Slam alcanza con true)
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
- * @returns {{ torneos: Array, cortes: Array|null, eventos: Array }} eventos: todos los de la semana, jugados o no
+ * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array }}
+ *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
@@ -101,16 +104,19 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   }
 
   const torneos = [];
+  const fechasJugadas = [];
   let cortes = null;
   const eventos = eventosDeLaSemana(mundo);
   for (const evento of eventos) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
-    const fecha = jugarFecha({
+    const jugarEvento = evento.tipo === 'grandSlam' ? jugarGrandSlam : jugarFecha;
+    const fecha = jugarEvento({
       tipo: evento.tipo, jugadores: mundo.jugadores, azar, semana: mundo.semana, jugadorUsuario, jugarPartidoDe,
       inscripcionUsuario: inscripcionesUsuario[evento.tipo] ?? null,
       nombreFecha: `${TIPOS_EVENTO[evento.tipo].nombre} ${fechaLegible(evento, mundo.anio)}`,
     });
     torneos.push(...fecha.torneos);
+    fechasJugadas.push({ tipo: evento.tipo, ...fecha });
     cortes = fecha.cortes;
     for (const t of fecha.torneos) {
       sumarTorneo(mundo.carreraCampeones, t);
@@ -124,7 +130,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos };
+  return { torneos, cortes, eventos, fechasJugadas };
 }
 
 /** Eventos del calendario de la semana actual (jugables o no todavía). */

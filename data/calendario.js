@@ -14,7 +14,7 @@ export const TIPOS_EVENTO = {
   superSerieTC: { nombre: 'Súper Serie Todo Competidor', implementado: true },
   superSerieMenores: { nombre: 'Súper Serie Menores', implementado: true },
   superSerieMaxi: { nombre: 'Súper Serie Maxi', implementado: true },
-  grandSlam: { nombre: 'Grand Slam', implementado: false, pendiente: 'formato (el usuario pasa el PDF)' },
+  grandSlam: { nombre: 'Grand Slam', implementado: true },
   grandPrix: { nombre: 'Grand Prix de FeTeMBA (Menores y TC)', implementado: false, pendiente: 'formato' },
   ligaEquipos: { nombre: 'Liga de Equipos', implementado: false, pendiente: 'normativa, parte 4' },
   copaClubes: { nombre: 'Copa de Clubes', implementado: false, pendiente: 'normativa, parte 4' },

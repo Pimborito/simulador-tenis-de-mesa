@@ -1,9 +1,10 @@
-// Carrera de Campeones (normativa de FeTeMBA, 4.4): ranking de temporada de cada categoría,
-// por posición final en cada torneo. Los 4 mejores de cada categoría por edad y de División de Honor
-// clasifican al Nacional. Se reinicia cada temporada.
+// Carrera de Campeones (normativa de FeTeMBA, 4.4): ranking de temporada de cada categoría, según
+// hasta dónde llegó cada uno en cada torneo (nivel de resultado). Los 4 mejores de cada categoría por
+// edad y de División de Honor clasifican al Nacional. Se reinicia cada temporada.
 //
 // Categorías (claves de tabla): 'honor' para el Todo Competidor de División de Honor y
-// '<categoría>-<sexo>' para las categorías por edad (por ejemplo 'sub15-f').
+// '<categoría>-<sexo>' para las categorías por edad (por ejemplo 'sub15-f'). El Grand Slam suma doble
+// a la tabla de Honor (solo las llaves Elite A y B).
 
 import { CARRERA_CAMPEONES } from '../data/ranking.js';
 
@@ -11,30 +12,28 @@ export function crearCarreraCampeones(temporada) {
   return { temporada, tablas: {} };
 }
 
-/** Puntos de una posición final (orden: 1 campeón, 2 finalista, 3 semifinalistas, 5 cuartos…). */
-export function puntosDePosicion(orden, { clave, granSlam = false }) {
-  const { puntosPorPosicion, multiplicadorGranSlam, honorPeorPosicionQueSuma } = CARRERA_CAMPEONES;
-  if (clave === 'honor' && orden > honorPeorPosicionQueSuma) return 0;
-  const base = puntosPorPosicion[orden - 1] ?? 0;
+/** Puntos de un resultado según su nivel (1 campeón, 2 final, 3 semifinal, 4 cuartos…; ver data/ranking.js). */
+export function puntosDeNivel(nivel, { granSlam = false } = {}) {
+  const { puntosPorNivel, multiplicadorGranSlam } = CARRERA_CAMPEONES;
+  const base = puntosPorNivel[nivel - 1] ?? 0;
   return base * (granSlam ? multiplicadorGranSlam : 1);
 }
 
 /**
  * Suma un torneo a la tabla de su categoría.
  * @param {object} carrera
- * @param {{ claveCarrera: string, posiciones: Array<{ id, orden }> }} torneo
- * @param {{ granSlam?: boolean }} [op]
+ * @param {{ claveCarrera: string, granSlam?: boolean, posiciones: Array<{ id, nivel }> }} torneo
  */
-export function sumarTorneo(carrera, torneo, { granSlam = false } = {}) {
+export function sumarTorneo(carrera, torneo) {
   const clave = torneo.claveCarrera;
   if (!clave) return;
   const tabla = (carrera.tablas[clave] ??= { torneos: 0, jugadores: {} });
   const indice = tabla.torneos;
   tabla.torneos += 1;
-  for (const { id, orden } of torneo.posiciones) {
+  for (const { id, nivel } of torneo.posiciones) {
     const fila = (tabla.jugadores[id] ??= { puntos: 0, posiciones: {} });
-    fila.puntos += puntosDePosicion(orden, { clave, granSlam });
-    fila.posiciones[indice] = orden;
+    fila.puntos += puntosDeNivel(nivel, { granSlam: torneo.granSlam });
+    fila.posiciones[indice] = nivel;
   }
 }
 

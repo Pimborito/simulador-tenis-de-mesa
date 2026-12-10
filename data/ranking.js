@@ -57,17 +57,21 @@ export const COEFICIENTES_COMPETENCIA = {
   damasMaxis: { nombre: 'Súper Serie Damas y Maxis', ganado: 1.5, perdido: 1 },
   ligaIndividual: { nombre: 'Liga de Equipos (individuales)', ganado: 1.5, perdido: 1 },
   ligaDobles: { nombre: 'Liga de Equipos (dobles)', ganado: 0.5, perdido: 0.5 },
+  grandSlam: { nombre: 'Grand Slam Todo Competidor', ganado: 2, perdido: 1 }, // reglamento de junio 2026, 6.3
 };
 
 // Cuántos torneos recientes se guardan por jugador para desempatar (4.1.3).
 export const TORNEOS_PARA_DESEMPATE = 6;
 
-// Carrera de Campeones (normativa 4.4): ranking de temporada por categoría según la posición final
-// de cada torneo. Los 4 mejores de cada categoría por edad y de División de Honor van al Nacional
-// (dato del usuario, 10/12/2026). Se reinicia cada temporada.
+// Carrera de Campeones (normativa 4.4): ranking de temporada por categoría según hasta dónde llegó
+// cada jugador en cada torneo. Los 4 mejores de cada categoría por edad y de División de Honor van al
+// Nacional (dato del usuario, 10/12/2026). Se reinicia cada temporada.
+// Los puntos van por "nivel" de resultado (escala deducida del PDF de la Carrera de Campeones 2026-2027,
+// a revisar si aparece la normativa): 1 campeón, 2 final, 3 semifinal, 4 cuartos, 5 octavos, y así por
+// ronda; los eliminados en zona siguen después de la última ronda de la llave (3º de zona y 4º de zona).
+// En el Grand Slam la llave Elite B sigue la escala desde el nivel 6, y todo vale doble.
 export const CARRERA_CAMPEONES = {
-  puntosPorPosicion: [38, 31, 25, 20, 16, 13, 10, 8, 6, 4, 3, 2, 1],
+  puntosPorNivel: [38, 31, 25, 20, 16, 13, 10, 8, 6, 4, 3, 2, 1],
   multiplicadorGranSlam: 2,
-  honorPeorPosicionQueSuma: 9, // en Honor (Mayores) suman solo quienes llegan a 8vos de final
   clasificanAlNacional: 4,
 };

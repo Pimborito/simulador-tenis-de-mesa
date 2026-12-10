@@ -22,13 +22,20 @@ let fechas = 0;
 let ultimaCarrera = null; // tablas de la última temporada cerrada
 let cuadrosUltimoAnio = []; // cuadros por edad jugados en el último año
 const chicosArriba = []; // por año: chicos con nivel de Honor o 1ra y su división en el ranking
+const grandSlams = []; // por Grand Slam: inscriptos por instancia y cuánto suman los chicos que vienen de abajo
+let msGrandSlam = 0;
 for (let anio = 0; anio < ANIOS; anio++) {
   cuadrosUltimoAnio = [];
   for (let s = 0; s < SEMANAS_POR_ANIO; s++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
-    const { cortes, torneos } = avanzarSemanaMundo(mundo, azar);
-    if (cortes) { msFechas += Date.now() - t0; fechas++; }
+    const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
+    const { cortes, torneos, fechasJugadas } = avanzarSemanaMundo(mundo, azar);
+    const grandSlam = fechasJugadas.find((f) => f.tipo === 'grandSlam');
+    if (grandSlam) {
+      msGrandSlam = Date.now() - t0;
+      grandSlams.push(resumirGrandSlam(grandSlam, puntosAntes));
+    } else if (cortes) { msFechas += Date.now() - t0; fechas++; }
     if (mundo.carreraCampeones !== carreraAntes) ultimaCarrera = carreraAntes;
     cuadrosUltimoAnio.push(...torneos.filter((t) => t.categoria));
     semanas++;
@@ -51,6 +58,22 @@ for (let anio = 0; anio < ANIOS; anio++) {
 }
 const ms = Date.now() - inicio;
 
+/** Quiénes jugaron cada instancia y cuánto sumaron los chicos (sub-19) y los fenómenos. */
+function resumirGrandSlam(fecha, puntosAntes) {
+  const ganancia = (j) => j.federacion.puntos - puntosAntes.get(j.id).puntos;
+  const chicos = mundo.jugadores.filter((j) => !j.retirado && j.edad < 19 && puntosAntes.has(j.id));
+  const ganancias = chicos.map(ganancia).sort((a, b) => b - a);
+  const fenomenos = mundo.jugadores.filter((j) => !j.retirado && j.precocidad >= 1 && j.edad < 23 && puntosAntes.has(j.id));
+  return {
+    año: mundo.anio,
+    inscriptos: fecha.inscriptos,
+    'zonas por instancia': fecha.instancias.map((i) => `${i.clave} ${i.zonas}`).join(', '),
+    'sub-19 con +200': ganancias.filter((g) => g > 200).length,
+    'mejor suma sub-19': Math.round(ganancias[0] ?? 0),
+    'fenómenos (edad, división antes → suma)': fenomenos.map((j) => `${j.edad}, ${puntosAntes.get(j.id).division} → ${Math.round(ganancia(j))}`).join(' | ') || '-',
+  };
+}
+
 const resumenPorAnio = [];
 for (let a = 0; a < ANIOS; a++) {
   const niveles = cohorte.map((j) => seguimiento.get(j.id)[a]).filter((n) => n != null).sort((x, y) => x - y);
@@ -62,6 +85,8 @@ for (let a = 0; a < ANIOS; a++) {
 console.log(`Mundo: ${mundo.jugadores.filter((j) => !j.retirado).length} activos, ${ANIOS} años en ${ms} ms (${(ms / semanas).toFixed(1)} ms por semana en promedio; semana con fecha: ${(msFechas / fechas).toFixed(0)} ms)`);
 console.log(`Cohorte inicial de 9-10 años: ${cohorte.length} chicos`);
 console.table(resumenPorAnio);
+console.log(`Grand Slams (la última semana de Grand Slam tardó ${msGrandSlam} ms):`);
+console.table(grandSlams);
 console.log('Chicos con nivel de las divisiones de arriba y dónde están en el ranking:');
 console.table(chicosArriba);
 const prodigios = mundo.jugadores.filter((j) => !j.retirado && j.precocidad >= 0.7 && j.precocidad < 1);

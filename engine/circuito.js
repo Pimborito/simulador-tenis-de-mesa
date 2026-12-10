@@ -140,7 +140,7 @@ export function jugarFecha({ tipo, jugadores, azar, semana, jugadorUsuario = nul
     t.claveCarrera = claveCarrera;
     for (const p of t.posiciones) {
       if (!resultadosPorJugador.has(p.id)) resultadosPorJugador.set(p.id, []);
-      resultadosPorJugador.get(p.id).push({ divisionIndice, orden: p.orden });
+      resultadosPorJugador.get(p.id).push({ divisionIndice, nivel: p.nivel });
     }
     torneos.push(t);
     return t;
