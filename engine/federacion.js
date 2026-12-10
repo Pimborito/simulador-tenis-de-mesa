@@ -80,7 +80,7 @@ function desempatar(a, b) {
  * Después de cada fecha se guardan los resultados para el desempate. Solo las Súper Series de
  * Todo Competidor definen quién está activo (dato del usuario, 10/12/2026): quien la jugó vuelve
  * a figurar; quien no, suma una fecha sin jugar y con 2 seguidas queda inactivo (conserva el puntaje).
- * Las fechas por edades suman puntos pero no cambian la actividad.
+ * Las fechas de Menores y Maxi suman puntos pero no cambian la actividad.
  * @param {Array} jugadores todos los jugadores con ficha
  * @param {Map} jugaron id => mejor resultado de la fecha ({ divisionIndice, orden })
  * @param {{ cuentaParaActividad: boolean }} op

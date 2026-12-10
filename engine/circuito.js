@@ -1,8 +1,8 @@
-// Fechas del circuito local (federación de Buenos Aires). Hay dos tipos de Súper Serie (data/calendario.js):
+// Súper Series de la federación (data/calendario.js), en tres tipos de fecha:
 // - Todo Competidor: mixto, por divisiones (Honor a 8va). Cada uno juega su división y, si quiere,
-//   también la inmediata superior, pero nunca la superior sola.
-// - Por edades: Menores (Sub-11 a Sub-19), Damas mayores y Maxis, separadas en Damas y Caballeros;
-//   se mezclan los niveles y se siembra con el ranking.
+//   también la inmediata superior, pero nunca la superior sola. Ese día se juega también Damas mayores.
+// - Menores: Sub-11 a Sub-19, en Damas y Caballeros, con niveles mezclados.
+// - Maxi: categorías Maxi en Damas y Caballeros.
 // Todas las competencias oficiales suman al ranking, cada una con su coeficiente.
 // Solo el Todo Competidor define quién está activo. Al terminar se publica el ranking.
 // (decisiones del 10/12/2026 en el registro del proyecto)
@@ -10,20 +10,22 @@
 import { jugarTorneo, categoriaDeEdad, CATEGORIAS } from './torneos.js';
 import { registrarFecha, recalcularRanking, divisionSuperior, mejorResultado } from './federacion.js';
 import { DIVISIONES, NOMBRES_DIVISION } from '../data/ranking.js';
-import { TIPOS_FECHA } from '../data/calendario.js';
 import { limitar } from './util.js';
 
 const MAXIMO_POR_CUADRO = 48;
 const RAMAS = { f: 'Damas', m: 'Caballeros' };
 
-/**
- * Categorías que se juegan en una fecha por edades: todas las de menores y Maxis en las dos ramas,
- * y Mayores solo en Damas (los mayores de Caballeros juegan el Todo Competidor).
- */
-export function categoriaEnFechaEdades(edad, sexo) {
+// Categorías por edad de cada tipo de fecha (la lista real de categorías está pendiente).
+const CATEGORIAS_DE_FECHA = {
+  superSerieTC: (categoria, sexo) => categoria === 'mayores' && sexo === 'f',
+  superSerieMenores: (categoria) => categoria.startsWith('sub'),
+  superSerieMaxi: (categoria) => categoria === 'maxi',
+};
+
+/** Categoría por edad que un jugador puede jugar en una fecha, o null. */
+export function categoriaEnFecha(tipo, edad, sexo) {
   const categoria = categoriaDeEdad(edad);
-  if (categoria === 'mayores' && sexo === 'm') return null;
-  return categoria;
+  return CATEGORIAS_DE_FECHA[tipo](categoria, sexo) ? categoria : null;
 }
 
 /** Coeficiente de un torneo por edad: Menores en las categorías sub; Damas y Maxis en el resto. */
@@ -33,21 +35,21 @@ function competenciaDeEdad(categoria) {
 
 /**
  * Inscripción de un jugador del mundo. Cada uno tiene su frecuencia de torneos (algunos van a casi todo,
- * otros a pocas fechas). Los más chicos van menos al Todo Competidor; Damas y Maxis, algo menos a las de edades.
+ * otros a pocas fechas). Los más chicos van menos al Todo Competidor; los Maxi, algo menos a su fecha.
  * Más dedicación y mejor estado, más ganas de sumar la división superior.
  */
 function inscripcionNpc(j, tipo, azar) {
   const frecuencia = j.frecuenciaTorneos ?? 0.6;
-  if (tipo === 'todoCompetidor') {
+  const categoria = categoriaEnFecha(tipo, j.edad, j.sexo);
+  if (tipo === 'superSerieTC') {
     const ganas = j.edad < 13 ? frecuencia * 0.5 : frecuencia;
     if (!azar.chance(ganas)) return null;
     const fresco = j.estado.energia > 55 && j.estado.cansancio < 50;
     const superior = Boolean(divisionSuperior(j.federacion.division)) && fresco && azar.chance(0.15 + (j.dedicacion ?? 3) * 0.06);
-    return { division: true, superior };
+    return { division: true, superior, edad: Boolean(categoria) && azar.chance(0.7) };
   }
-  const categoria = categoriaEnFechaEdades(j.edad, j.sexo);
   if (!categoria) return null;
-  const ganas = categoria.startsWith('sub') ? frecuencia : frecuencia * 0.7;
+  const ganas = tipo === 'superSerieMenores' ? frecuencia : frecuencia * 0.8;
   return azar.chance(ganas) ? { edad: true } : null;
 }
 
@@ -60,16 +62,16 @@ export function frecuenciaTorneosInicial(dedicacion, azar) {
 /**
  * Juega una fecha completa.
  * @param {object} op
- * @param {'todoCompetidor'|'edades'} op.tipo
+ * @param {'superSerieTC'|'superSerieMenores'|'superSerieMaxi'} op.tipo
  * @param {Array} op.jugadores jugadores del mundo (activos y no lesionados se pueden anotar)
  * @param {object} [op.jugadorUsuario]
- * @param {object} [op.inscripcionUsuario] Todo Competidor: { division, superior }; edades: { edad }
+ * @param {object} [op.inscripcionUsuario] { division, superior } en Todo Competidor y { edad } para su categoría por edad
  * @param {string} op.nombreFecha
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @returns {{ torneos: Array, cortes: Array }} cada torneo trae claveCarrera si suma a la Carrera de Campeones
  */
 export function jugarFecha({ tipo, jugadores, azar, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe }) {
-  if (!TIPOS_FECHA[tipo]) throw new Error(`Tipo de fecha desconocido: ${tipo}`);
+  if (!CATEGORIAS_DE_FECHA[tipo]) throw new Error(`No es una Súper Serie: ${tipo}`);
   const inscripciones = new Map();
   for (const j of jugadores) {
     if (j.retirado || j.estado.lesion || !j.esNpc) continue;
@@ -91,7 +93,7 @@ export function jugarFecha({ tipo, jugadores, azar, jugadorUsuario = null, inscr
     torneos.push(t);
   };
 
-  if (tipo === 'todoCompetidor') {
+  if (tipo === 'superSerieTC') {
     for (const division of DIVISIONES) {
       const propios = [...inscripciones].filter(([j, ins]) => ins.division && j.federacion.division === division).map(([j]) => j);
       const desdeAbajo = [...inscripciones].filter(([j, ins]) => ins.division && ins.superior && divisionSuperior(j.federacion.division) === division).map(([j]) => j);
@@ -101,23 +103,23 @@ export function jugarFecha({ tipo, jugadores, azar, jugadorUsuario = null, inscr
         claveCarrera: division === 'honor' ? 'honor' : null,
       });
     }
-  } else {
-    for (const categoria of Object.keys(CATEGORIAS)) {
-      for (const sexo of Object.keys(RAMAS)) {
-        const participantes = [...inscripciones]
-          .filter(([j, ins]) => ins.edad && j.sexo === sexo && categoriaEnFechaEdades(j.edad, j.sexo) === categoria)
-          .map(([j]) => j);
-        jugar(participantes, `${CATEGORIAS[categoria].nombre} ${RAMAS[sexo]}`, {
-          competencia: competenciaDeEdad(categoria),
-          claveCarrera: `${categoria}-${sexo}`,
-        });
-      }
+  }
+  for (const categoria of Object.keys(CATEGORIAS)) {
+    for (const sexo of Object.keys(RAMAS)) {
+      if (!CATEGORIAS_DE_FECHA[tipo](categoria, sexo)) continue;
+      const participantes = [...inscripciones]
+        .filter(([j, ins]) => ins.edad && j.sexo === sexo && categoriaEnFecha(tipo, j.edad, j.sexo) === categoria)
+        .map(([j]) => j);
+      jugar(participantes, `${CATEGORIAS[categoria].nombre} ${RAMAS[sexo]}`, {
+        competencia: competenciaDeEdad(categoria),
+        claveCarrera: `${categoria}-${sexo}`,
+      });
     }
   }
 
   const conFicha = jugadorUsuario ? [...jugadores, jugadorUsuario] : jugadores;
   const jugaron = new Map([...resultadosPorJugador].map(([id, resultados]) => [id, mejorResultado(resultados)]));
-  registrarFecha(conFicha, jugaron, { cuentaParaActividad: tipo === 'todoCompetidor' });
+  registrarFecha(conFicha, jugaron, { cuentaParaActividad: tipo === 'superSerieTC' });
   const { cortes } = recalcularRanking(conFicha);
   return { torneos, cortes };
 }
