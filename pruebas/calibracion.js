@@ -1,5 +1,6 @@
 // Prueba de calibración del motor de partido.
-// Meta (registro del proyecto): 10 puntos de nivel de diferencia ≈ 75% de victorias (mejor de 5).
+// Metas (registro del proyecto, 10/12/2026): cuánto gana el de más nivel (mejor de 5) según la diferencia:
+// 0 a 5 → 55 a 60 %, 5 a 10 → 70 %, 10 a 15 → 90 a 93 %, 15 a 20 → 96 a 97 %, 20 o más → 99 % o más.
 // Uso: node pruebas/calibracion.js [partidosPorFila]
 
 import { crearAzar } from '../engine/azar.js';
@@ -67,7 +68,7 @@ function fila(nivel, diferencia, estiloA = 'allround', estiloB = 'allround', { a
 
 const filas = [];
 for (const nivel of [30, 50, 70]) {
-  for (const dif of [0, 5, 10, 20]) filas.push(fila(nivel, dif));
+  for (const dif of [0, 5, 10, 15, 20, 25]) filas.push(fila(nivel, dif));
 }
 filas.push(fila(50, 0, 'atacante', 'defensor'));
 filas.push(fila(50, 0, 'defensor', 'atacante'));

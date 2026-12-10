@@ -1,7 +1,7 @@
 // Habilidad efectiva de un jugador para un golpe concreto en un momento del partido.
 // Combina el atributo con la forma del día, el cansancio dentro del partido y los nervios en puntos clave.
 
-import { estadoDelDia } from '../jugador.js';
+import { estadoDelDia, nivelGeneral } from '../jugador.js';
 
 /**
  * Forma del día para un partido: se calcula una vez al empezar.
@@ -16,6 +16,31 @@ export function calcularFormaPartido(jugador, azar) {
     tipoDia: dia.tipo,
     ajuste: (dia.multiplicador - 1) * 9 + azar.normal(0, variacion) + ritmo + lesion,
   };
+}
+
+// Oficio: la diferencia de nivel pesa cada vez más a medida que crece. Hasta `brechaSinEfecto` niveles pesa
+// tal cual (los partidos parejos siguen siendo impredecibles); desde ahí, cada nivel de más cuenta como
+// 1 + `pesoExtra`, así que las sorpresas grandes (un 4ta contra un 1ra o contra Honor) se vuelven rarísimas.
+// Se calibra con pruebas/calibracion.js.
+export const OFICIO = { brechaSinEfecto: 7, pesoExtra: 1.4 };
+
+/** Ventaja extra (en niveles) que da el oficio según la diferencia de nivel. */
+export function ventajaDeOficio(brecha) {
+  return Math.max(0, brecha - OFICIO.brechaSinEfecto) * OFICIO.pesoExtra;
+}
+
+/**
+ * Aplica el oficio al empezar el partido: la ventaja extra se reparte entre los dos (la mitad suma al
+ * mejor y la mitad resta al peor) sobre la forma del día.
+ * @param {Array<{ jugador, ctx }>} lados
+ */
+export function aplicarOficio(lados) {
+  const niveles = lados.map((l) => nivelGeneral(l.jugador));
+  const ventaja = ventajaDeOficio(Math.abs(niveles[0] - niveles[1]));
+  if (!ventaja) return;
+  const mejor = niveles[0] >= niveles[1] ? 0 : 1;
+  lados[mejor].ctx.forma.ajuste += ventaja / 2;
+  lados[1 - mejor].ctx.forma.ajuste -= ventaja / 2;
 }
 
 /** Valor del atributo que usa un golpe. 'lado' = derecha o revés según la zona. */

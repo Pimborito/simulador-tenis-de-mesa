@@ -3,7 +3,7 @@
 // Un único motor para todos los modos: lo que cambia es el decisor de cada lado.
 
 import { jugarPunto } from './punto.js';
-import { calcularFormaPartido } from './habilidad.js';
+import { calcularFormaPartido, aplicarOficio } from './habilidad.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
 
 /**
@@ -29,6 +29,7 @@ export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, 
     { jugador: jugadorA, decisor: decisorA ?? crearDecisorIA(jugadorA, jugadorA.perfilTactico, planA, azar), ctx: crearCtx(jugadorA, azar) },
     { jugador: jugadorB, decisor: decisorB ?? crearDecisorIA(jugadorB, jugadorB.perfilTactico, planB, azar), ctx: crearCtx(jugadorB, azar) },
   ];
+  aplicarOficio(lados);
 
   const setsParaGanar = Math.ceil(mejorDe / 2);
   const sets = [];
