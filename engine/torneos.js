@@ -3,6 +3,7 @@
 
 import { jugarPartido } from './partido/partido.js';
 import { aplicarEfectosPartido } from './partido/efectos.js';
+import { aplicarPuntosPartido } from './federacion.js';
 
 export const CATEGORIAS = {
   sub11: { nombre: 'Sub-11', edadMin: 0, edadMax: 10 },
@@ -26,21 +27,27 @@ export function categoriaDeEdad(edad) {
  * @param {string} op.nombre
  * @param {number} [op.mejorDe]
  * @param {boolean} [op.importante]
+ * @param {boolean} [op.sumaRanking] si los partidos suman al ranking de la federación
+ * @param {function} [op.valorSiembra] (jugador) => número para sembrar; por defecto, puntos de la federación
  * @param {function} [op.jugarPartidoDe] permite que la interfaz juegue en modo 2 los partidos del jugador:
  *   (jugadorA, jugadorB, info) => resultado | null (null = simular con IA)
  * @returns {{ nombre, campeonId, posiciones: Array<{ id, puesto }>, partidos: Array }}
  */
-export function jugarTorneo({ participantes, azar, nombre, mejorDe = 5, importante = false, jugarPartidoDe }) {
+export function jugarTorneo({ participantes, azar, nombre, mejorDe = 5, importante = false, sumaRanking = false, valorSiembra = siembraFederacion, jugarPartidoDe }) {
   const partidos = [];
   const jugar = (a, b, ronda) => {
     const r = jugarPartidoDe?.(a, b, { ronda, nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe });
     aplicarEfectosPartido(r, a, b, { importante });
+    if (sumaRanking) {
+      const [ganador, perdedor] = r.ganador === 0 ? [a, b] : [b, a];
+      aplicarPuntosPartido(ganador, perdedor);
+    }
     partidos.push({ ronda, aId: a.id, bId: b.id, ganadorId: r.ganadorId, sets: r.sets });
     return r.ganador === 0 ? a : b;
   };
 
-  // Siembra por ELO y zonas en serpentina, de 3 o 4 jugadores.
-  const sembrados = [...participantes].sort((x, y) => y.elo - x.elo);
+  // Siembra por ranking de la federación y zonas en serpentina, de 3 o 4 jugadores.
+  const sembrados = [...participantes].sort((x, y) => valorSiembra(y) - valorSiembra(x));
   const cantidadZonas = Math.max(1, Math.round(sembrados.length / 3.5));
   const zonas = Array.from({ length: cantidadZonas }, () => []);
   sembrados.forEach((j, i) => {
@@ -60,7 +67,7 @@ export function jugarTorneo({ participantes, azar, nombre, mejorDe = 5, importan
         victorias.set(g.id, victorias.get(g.id) + 1);
       }
     }
-    const orden = [...zona].sort((x, y) => victorias.get(y.id) - victorias.get(x.id) || y.elo - x.elo);
+    const orden = [...zona].sort((x, y) => victorias.get(y.id) - victorias.get(x.id) || valorSiembra(y) - valorSiembra(x));
     clasificados.push(...orden.slice(0, 2));
     eliminadosEnZona.push(...orden.slice(2));
   });
@@ -92,6 +99,10 @@ export function jugarTorneo({ participantes, azar, nombre, mejorDe = 5, importan
   for (const j of eliminadosEnZona) posiciones.push({ id: j.id, puesto: 'Zona' });
 
   return { nombre, campeonId: campeon.id, posiciones: posiciones.reverse(), partidos };
+}
+
+function siembraFederacion(jugador) {
+  return jugador.federacion?.puntos ?? jugador.elo;
 }
 
 function nombreDeRonda(cantidad) {

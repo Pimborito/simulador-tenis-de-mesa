@@ -5,6 +5,7 @@ import { CLAVES_ATRIBUTOS, ESTILOS, ATRIBUTOS } from '../data/atributos.js';
 import { HOBBIES } from '../data/actividades.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { limitar, nuevoId } from './util.js';
+import { crearFichaFederacion } from './federacion.js';
 
 /**
  * Crea un jugador.
@@ -60,6 +61,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     },
     experiencia: 0,
     elo: Math.round(1000 + (nivelBase - 30) * 12),
+    federacion: crearFichaFederacion(),
     historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0 },
     retirado: false,
   };

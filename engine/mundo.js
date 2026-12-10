@@ -1,4 +1,4 @@
-// Mundo vivo: clubes con profes, unos 300 jugadores que entrenan, crecen, compiten y se retiran.
+// Mundo vivo: clubes con profes, unos 400 jugadores que entrenan, crecen, compiten y se retiran.
 // (diseño aprobado el 10/12/2026: Diseño del juego > Motor > Mundo vivo; Clubes, profes y geografía)
 
 import { CLUBES, ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
@@ -6,21 +6,26 @@ import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { crearJugador, nivelGeneral } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
-import { jugarTorneo, categoriaDeEdad, CATEGORIAS } from './torneos.js';
+import { jugarFecha, puntajeInicial } from './circuito.js';
+import { recalcularRanking } from './federacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
 
 const SEMANAS_POR_ANIO = 52;
 const CADA_CUANTO_TORNEO = 4; // semanas entre fechas del circuito
+export const POBLACION_OBJETIVO = 400; // jugadores activos (decisión del 10/12/2026)
 
 /** Crea el mundo inicial. */
-export function crearMundo({ azar, cantidadJugadores = 300, anioInicial = 2027 }) {
+export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioInicial = 2027 }) {
   const clubes = CLUBES.map((c) => ({ ...c, profes: crearProfes(c, azar), reputacion: c.nivel }));
   const mundo = { anio: anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [], contadorIds: 0 };
 
   for (let i = 0; i < cantidadJugadores; i++) {
     const edad = azar.elegirPonderado({ 9: 2, 11: 3, 13: 4, 15: 4, 17: 4, 20: 3, 25: 3, 30: 3, 38: 2, 45: 2 });
-    agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
+    const j = agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
+    j.federacion.puntos = puntajeInicial(j, azar);
+    j.federacion.inactivo = j.edad < 10; // los que ya compiten arrancan rankeados
   }
+  recalcularRanking(mundo.jugadores);
   mundo.contadorIds = obtenerContadorIds();
   return mundo;
 }
@@ -64,11 +69,12 @@ export function nivelGrupoClub(mundo, clubId) {
 /**
  * Avanza el mundo una semana: entrenan todos los jugadores del mundo (no el del usuario, que usa su plantilla),
  * fechas del circuito cada 4 semanas, cumpleaños, retiros y jugadores nuevos.
- * @param {object} [op.jugadorUsuario] si está, participa de los torneos de su categoría
+ * @param {object} [op.jugadorUsuario] el jugador del usuario (tiene ficha de federación propia)
+ * @param {object} [op.inscripcionUsuario] { edad, division, superior } si se anotó en la fecha
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
- * @returns {{ torneos: Array }}
+ * @returns {{ torneos: Array, cortes: Array|null }}
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, jugarPartidoDe } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
 
   for (const j of mundo.jugadores) {
@@ -80,42 +86,28 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, jugarPa
     simularSemana(j, j.plantilla, { azar, club, profe: club ? azar.elegir(club.profes) : null, nivelSparring: sparringPorClub.get(j.clubId) });
   }
 
-  const torneos = [];
-  if (mundo.semana % CADA_CUANTO_TORNEO === 0) {
-    torneos.push(...jugarFechaCircuito(mundo, azar, { jugadorUsuario, jugarPartidoDe }));
+  let torneos = [];
+  let cortes = null;
+  if (esSemanaDeFecha(mundo)) {
+    const fecha = jugarFecha({
+      jugadores: mundo.jugadores, azar, jugadorUsuario, inscripcionUsuario, jugarPartidoDe,
+      nombreFecha: `Fecha ${Math.floor(mundo.semana / CADA_CUANTO_TORNEO)} ${mundo.anio}`,
+    });
+    torneos = fecha.torneos;
+    cortes = fecha.cortes;
+    for (const t of torneos) mundo.torneosJugados.push({ nombre: t.nombre, campeonId: t.campeonId, anio: mundo.anio, semana: mundo.semana });
+    // Se guarda solo el historial reciente para que la partida no crezca sin límite.
+    if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
   }
 
   mundo.semana += 1;
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos };
+  return { torneos, cortes };
 }
 
-/** Una fecha del circuito: un torneo por categoría con los jugadores disponibles. */
-function jugarFechaCircuito(mundo, azar, { jugadorUsuario, jugarPartidoDe }) {
-  const resultados = [];
-  const activos = mundo.jugadores.filter((j) => !j.retirado && !j.estado.lesion);
-  if (jugadorUsuario && !jugadorUsuario.retirado && !jugadorUsuario.estado.lesion) activos.push(jugadorUsuario);
-  const numeroFecha = Math.floor(mundo.semana / CADA_CUANTO_TORNEO);
-
-  for (const categoria of Object.keys(CATEGORIAS)) {
-    for (const [sexo, rama] of [['m', 'Caballeros'], ['f', 'Damas']]) {
-      // No todos van a todas las fechas: más dedicación, más chance de anotarse.
-      const inscriptos = activos.filter((j) => j.sexo === sexo && categoriaDeEdad(j.edad) === categoria && (j === jugadorUsuario || azar.chance(0.35 + (j.dedicacion ?? 3) * 0.1)));
-      if (inscriptos.length < 4) continue;
-      const torneo = jugarTorneo({
-        participantes: inscriptos.slice(0, 48),
-        azar,
-        nombre: `Fecha ${numeroFecha} ${mundo.anio} - ${CATEGORIAS[categoria].nombre} ${rama}`,
-        jugarPartidoDe,
-      });
-      mundo.torneosJugados.push({ nombre: torneo.nombre, campeonId: torneo.campeonId, anio: mundo.anio, semana: mundo.semana });
-      resultados.push(torneo);
-    }
-  }
-  // Se guarda solo el historial reciente para que la partida no crezca sin límite.
-  if (mundo.torneosJugados.length > 400) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 400);
-  return resultados;
+export function esSemanaDeFecha(mundo) {
+  return mundo.semana % CADA_CUANTO_TORNEO === 0;
 }
 
 /** Fin de año: cumpleaños, retiros, jugadores nuevos y profes que envejecen. */
@@ -132,12 +124,13 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
 
   // Reposición: entran chicos nuevos para mantener la población.
   const activos = mundo.jugadores.filter((j) => !j.retirado).length;
-  const objetivo = 300;
-  for (let i = activos; i < objetivo; i++) agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
+  for (let i = activos; i < POBLACION_OBJETIVO; i++) agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
 
   // Los retirados viejos se quitan para que la partida no crezca sin límite (se conserva un resumen).
   mundo.jugadores = mundo.jugadores.filter((j) => !j.retirado || mundo.anio - (j.anioRetiro ?? mundo.anio) < 3);
   for (const j of mundo.jugadores) if (j.retirado && !j.anioRetiro) j.anioRetiro = mundo.anio;
+
+  recalcularRanking(jugadorUsuario ? [...mundo.jugadores, jugadorUsuario] : mundo.jugadores);
 
   for (const club of mundo.clubes) {
     for (const profe of club.profes) {

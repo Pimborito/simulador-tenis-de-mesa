@@ -5,7 +5,7 @@
 import { crearAzar } from '../engine/azar.js';
 import { crearMundo, avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../engine/mundo.js';
 import { nivelGeneral } from '../engine/jugador.js';
-import { tablaRanking } from '../engine/ranking.js';
+import { NOMBRES_DIVISION, DIVISIONES, TABLA_ES_PROVISORIA } from '../data/ranking.js';
 
 const ANIOS = Number(process.argv[2] ?? 12);
 const azar = crearAzar(Number(process.argv[3] ?? 2026));
@@ -16,9 +16,13 @@ const cohorte = mundo.jugadores.filter((j) => j.edad === 10 || j.edad === 9);
 const seguimiento = new Map(cohorte.map((j) => [j.id, []]));
 
 let semanas = 0;
+let msFechas = 0;
+let fechas = 0;
 for (let anio = 0; anio < ANIOS; anio++) {
   for (let s = 0; s < SEMANAS_POR_ANIO; s++) {
-    avanzarSemanaMundo(mundo, azar);
+    const t0 = Date.now();
+    const { cortes } = avanzarSemanaMundo(mundo, azar);
+    if (cortes) { msFechas += Date.now() - t0; fechas++; }
     semanas++;
   }
   for (const j of cohorte) seguimiento.get(j.id).push(j.retirado ? null : nivelGeneral(j));
@@ -33,7 +37,7 @@ for (let a = 0; a < ANIOS; a++) {
   resumenPorAnio.push({ 'edad aprox.': 10 + a + 1, activos: niveles.length, 'nivel p10': p(0.1), 'mediana': p(0.5), 'p90': p(0.9), 'máximo': niveles[niveles.length - 1].toFixed(1) });
 }
 
-console.log(`Mundo: ${mundo.jugadores.filter((j) => !j.retirado).length} activos, ${ANIOS} años en ${ms} ms (${(ms / semanas).toFixed(1)} ms por semana)`);
+console.log(`Mundo: ${mundo.jugadores.filter((j) => !j.retirado).length} activos, ${ANIOS} años en ${ms} ms (${(ms / semanas).toFixed(1)} ms por semana en promedio; semana con fecha: ${(msFechas / fechas).toFixed(0)} ms)`);
 console.log(`Cohorte inicial de 9-10 años: ${cohorte.length} chicos`);
 console.table(resumenPorAnio);
 
@@ -48,8 +52,15 @@ console.table(Object.fromEntries(Object.entries(porEdad).map(([g, n]) => [g, { c
 const lesiones = activos.reduce((s, j) => s + j.historial.lesiones, 0) / activos.length;
 const estresAlto = activos.filter((j) => j.estado.estres > 60).length;
 console.log(`Lesiones promedio por jugador activo: ${lesiones.toFixed(2)} | con estrés > 60: ${estresAlto}`);
-console.log('Top 10 del ranking:');
-console.table(tablaRanking(activos).slice(0, 10).map((r) => {
-  const j = activos.find((x) => x.id === r.id);
-  return { ...r, edad: j.edad, nivel: nivelGeneral(j).toFixed(1), estilo: j.estilo };
+const rankeados = activos.filter((j) => !j.federacion.inactivo);
+console.log(`Ranking de la federación${TABLA_ES_PROVISORIA ? ' (tabla de puntos provisoria)' : ''}: ${rankeados.length} rankeados, ${activos.length - rankeados.length} inactivos`);
+console.table(DIVISIONES.map((d) => {
+  const de = rankeados.filter((j) => j.federacion.division === d);
+  const niveles = de.map(nivelGeneral);
+  const pts = de.map((j) => j.federacion.puntos);
+  return { división: NOMBRES_DIVISION[d], jugadores: de.length, 'puntos mín.': pts.length ? Math.min(...pts) : '-', 'puntos máx.': pts.length ? Math.max(...pts) : '-', 'nivel medio': niveles.length ? (niveles.reduce((s, x) => s + x, 0) / niveles.length).toFixed(1) : '-' };
 }));
+console.log('Top 10 del ranking de la federación:');
+console.table(rankeados.sort((a, b) => a.federacion.posicion - b.federacion.posicion).slice(0, 10).map((j) => ({
+  puesto: j.federacion.posicion, nombre: j.nombre, puntos: j.federacion.puntos, edad: j.edad, nivel: nivelGeneral(j).toFixed(1), estilo: j.estilo, sexo: j.sexo,
+})));
