@@ -3,9 +3,9 @@
 // Uso: node pruebas/calibracion.js [partidosPorFila]
 
 import { crearAzar } from '../engine/azar.js';
-import { crearJugador } from '../engine/jugador.js';
+import { crearJugador, nivelGeneral } from '../engine/jugador.js';
 import { jugarPartido } from '../engine/partido/partido.js';
-import { CLAVES_ATRIBUTOS } from '../data/atributos.js';
+import { CLAVES_ATRIBUTOS, ATRIBUTOS, ESTILOS } from '../data/atributos.js';
 
 const PARTIDOS = Number(process.argv[2] ?? 2000);
 const azar = crearAzar(12345);
@@ -21,8 +21,27 @@ function jugadorBase(nivel, estilo = 'allround') {
   return j;
 }
 
-function fila(nivel, diferencia, estiloA = 'allround', estiloB = 'allround') {
-  const a = jugadorBase(nivel + diferencia, estiloA);
+/**
+ * Prodigio de 14 años con el mismo nivel general que un adulto: le faltan físico y algo de cabeza,
+ * y lo compensa con técnica y táctica (registro: decisión del techo por madurez y la precocidad).
+ */
+function prodigio(nivel, estilo = 'allround') {
+  const j = jugadorBase(nivel, estilo);
+  j.edad = 14;
+  const faltan = { fisica: 18, mental: 6 };
+  const pesos = ESTILOS[estilo].pesos;
+  let deficit = 0;
+  let pesoResto = 0;
+  for (const c of CLAVES_ATRIBUTOS) {
+    const falta = faltan[ATRIBUTOS[c].madurez];
+    if (falta) { j.atributos[c] = nivel - falta; deficit += falta * pesos[c]; } else pesoResto += pesos[c];
+  }
+  for (const c of CLAVES_ATRIBUTOS) if (!faltan[ATRIBUTOS[c].madurez]) j.atributos[c] = nivel + deficit / pesoResto;
+  return j;
+}
+
+function fila(nivel, diferencia, estiloA = 'allround', estiloB = 'allround', { aProdigio = false } = {}) {
+  const a = aProdigio ? prodigio(nivel + diferencia, estiloA) : jugadorBase(nivel + diferencia, estiloA);
   const b = jugadorBase(nivel, estiloB);
   let ganaA = 0;
   let golpes = 0;
@@ -39,7 +58,7 @@ function fila(nivel, diferencia, estiloA = 'allround', estiloB = 'allround') {
   return {
     'nivel B': nivel,
     'dif.': `+${diferencia}`,
-    estilos: `${estiloA} vs ${estiloB}`,
+    estilos: `${aProdigio ? 'prodigio ' : ''}${estiloA} vs ${estiloB}`,
     'gana A %': ((ganaA / PARTIDOS) * 100).toFixed(1),
     'golpes/punto': (golpes / puntos).toFixed(2),
     'ganadores %': ((ganadores / puntos) * 100).toFixed(0),
@@ -52,5 +71,7 @@ for (const nivel of [30, 50, 70]) {
 }
 filas.push(fila(50, 0, 'atacante', 'defensor'));
 filas.push(fila(50, 0, 'defensor', 'atacante'));
+// Prodigio con el mismo nivel general que un adulto (debería rondar el 50 %).
+for (const nivel of [60, 75]) filas.push(fila(nivel, 0, 'allround', 'allround', { aProdigio: true }));
 console.log(`Calibración del partido (${PARTIDOS} partidos por fila, mejor de 5)`);
 console.table(filas);

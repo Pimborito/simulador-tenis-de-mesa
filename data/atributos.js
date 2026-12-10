@@ -1,19 +1,20 @@
 // Atributos del jugador (escala 0 a 100), agrupados por categoría.
 // La categoría define cómo influye la edad en el aprendizaje (ver engine/progresion.js).
+// El grupo de madurez define hasta qué parte del techo se puede llegar a cada edad (data/madurez.js).
 
 export const ATRIBUTOS = {
-  saque: { nombre: 'Saque', categoria: 'tecnico' },
-  recepcion: { nombre: 'Recepción', categoria: 'tecnico' },
-  derecha: { nombre: 'Derecha', categoria: 'tecnico' },
-  reves: { nombre: 'Revés', categoria: 'tecnico' },
-  juegoCorto: { nombre: 'Juego corto', categoria: 'tecnico' },
-  bloqueo: { nombre: 'Bloqueo y contraataque', categoria: 'tecnico' },
-  defensa: { nombre: 'Defensa', categoria: 'tecnico' },
-  piernas: { nombre: 'Piernas', categoria: 'fisico' },
-  resistencia: { nombre: 'Resistencia', categoria: 'fisico' },
-  cabeza: { nombre: 'Cabeza', categoria: 'mental' },
-  consistencia: { nombre: 'Consistencia', categoria: 'mental' },
-  lecturaTactica: { nombre: 'Lectura táctica', categoria: 'mental' },
+  saque: { nombre: 'Saque', categoria: 'tecnico', madurez: 'tecnica' },
+  recepcion: { nombre: 'Recepción', categoria: 'tecnico', madurez: 'tecnica' },
+  derecha: { nombre: 'Derecha', categoria: 'tecnico', madurez: 'tecnica' },
+  reves: { nombre: 'Revés', categoria: 'tecnico', madurez: 'tecnica' },
+  juegoCorto: { nombre: 'Juego corto', categoria: 'tecnico', madurez: 'tecnica' },
+  bloqueo: { nombre: 'Bloqueo y contraataque', categoria: 'tecnico', madurez: 'tecnica' },
+  defensa: { nombre: 'Defensa', categoria: 'tecnico', madurez: 'tecnica' },
+  piernas: { nombre: 'Piernas', categoria: 'fisico', madurez: 'fisica' },
+  resistencia: { nombre: 'Resistencia', categoria: 'fisico', madurez: 'fisica' },
+  cabeza: { nombre: 'Cabeza', categoria: 'mental', madurez: 'mental' },
+  consistencia: { nombre: 'Consistencia', categoria: 'mental', madurez: 'mental' },
+  lecturaTactica: { nombre: 'Lectura táctica', categoria: 'mental', madurez: 'tactica' },
 };
 
 export const CLAVES_ATRIBUTOS = Object.keys(ATRIBUTOS);

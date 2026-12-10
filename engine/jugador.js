@@ -7,6 +7,7 @@ import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { limitar, nuevoId } from './util.js';
 import { crearFichaFederacion } from './federacion.js';
 import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
+import { PRECOCIDAD, parteDeMadurez } from '../data/madurez.js';
 
 /**
  * Crea un jugador.
@@ -17,11 +18,14 @@ import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
  * @param {number} [op.techoMedio] techo medio de los atributos (potencial)
  * @param {string} [op.estilo]
  * @param {string} [op.sexo] 'm' o 'f'
+ * @param {number} [op.precocidad] 0 a 1 (oculta); si falta, sale al azar según el talento
  * @param {string} [op.clubId]
  * @param {string} [op.zona]
  */
-export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, clubId = null, zona = null }) {
+export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, precocidad, clubId = null, zona = null }) {
   sexo = sexo ?? (azar.chance(0.5) ? 'm' : 'f');
+  const talento = round2(limitar(azar.normal(1, 0.18), 0.6, 1.45));
+  precocidad = precocidad ?? precocidadAlAzar(talento, azar);
   estilo = estilo ?? azar.elegirPonderado({ atacante: 5, allround: 3, defensor: 1 });
   techoMedio = techoMedio ?? limitar(azar.normal(62, 13), 30, 97);
   nivelBase = nivelBase ?? nivelInicialPorEdad(edad, techoMedio, azar);
@@ -39,7 +43,8 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     // Lo físico crece hasta los 26 y baja desde los 30; lo mental crece hasta los 40.
     if (categoria === 'fisico') base = nivelBase * 0.8 + Math.min(edad, 26) * 1.2 - Math.max(0, edad - 30) * 0.8 + azar.normal(0, 5);
     if (categoria === 'mental') base = nivelBase * 0.7 + Math.min(edad, 40) * 0.8 + azar.normal(0, 5);
-    atributos[clave] = round1(limitar(base, 1, techos[clave]));
+    // Nadie arranca por encima de lo que su madurez le permite a esa edad.
+    atributos[clave] = round1(limitar(base, 1, techos[clave] * parteDeMadurez(clave, edad, precocidad)));
   }
 
   return {
@@ -52,7 +57,8 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     zona,
     atributos,
     techos,
-    talento: round2(limitar(azar.normal(1, 0.18), 0.6, 1.45)),
+    talento,
+    precocidad,
     propensionLesion: round2(limitar(azar.normal(1, 0.25), 0.5, 1.8)),
     hobbyFavorito: azar.elegir(Object.keys(HOBBIES)),
     estado: {
@@ -69,6 +75,20 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0 },
     retirado: false,
   };
+}
+
+/** Precocidad oculta: la mayoría baja; unos pocos prodigios, más seguido cuanto más talento. */
+function precocidadAlAzar(talento, azar) {
+  const p = PRECOCIDAD;
+  if (azar.chance(p.chanceProdigio + Math.max(0, talento - 1) * p.chanceExtraPorTalento)) {
+    return round2(azar.entre(...p.rangoProdigio));
+  }
+  return round2(limitar(azar.normal(p.media, p.desvio), 0, 0.6));
+}
+
+/** Techo que el jugador puede alcanzar hoy en un atributo, según su edad y su precocidad. */
+export function techoAlcanzable(jugador, clave) {
+  return jugador.techos[clave] * parteDeMadurez(clave, jugador.edad, jugador.precocidad ?? 0);
 }
 
 /** Nivel de arranque razonable para alguien que ya juega a cierta edad (desde los 45 se va perdiendo). */

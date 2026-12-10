@@ -1,0 +1,44 @@
+// Techo por madurez (decisión del 10/12/2026): a cada edad solo se puede llegar a una parte del techo
+// de cada atributo. A los 14 o 15 años todavía falta mucho desarrollo físico y más todavía de madurez
+// mental (dato del usuario), así que se sigue mejorando hasta pasados los 20.
+//
+// Precocidad (atributo oculto de cada jugador, de 0 a 1): adelanta la madurez. Un prodigio madura la
+// técnica y la táctica como alguien 4 años mayor, pero el cuerpo casi no se apura: hay sub-15 jugando
+// en División de Honor con calidad de bola y táctica, compensando la falta de físico (dato del usuario).
+
+import { ATRIBUTOS } from './atributos.js';
+import { interpolar } from '../engine/util.js';
+
+// Parte del techo alcanzable según la edad: [edad, parte]. Antes de la primera edad vale la primera
+// parte; después de la última, el techo completo.
+export const CURVAS_MADUREZ = {
+  tecnica: [[8, 0.45], [12, 0.75], [16, 0.9], [20, 1]],
+  tactica: [[8, 0.35], [12, 0.6], [16, 0.8], [22, 1]],
+  mental: [[8, 0.3], [12, 0.5], [18, 0.8], [26, 1]],
+  fisica: [[8, 0.35], [12, 0.6], [16, 0.82], [21, 1]],
+};
+
+// Años que adelanta la madurez un jugador con precocidad 1.
+export const ADELANTO_POR_PRECOCIDAD = { tecnica: 4, tactica: 4, mental: 2, fisica: 1 };
+
+// Los precoces además aprenden más rápido lo que maduran antes: la mejora se multiplica por
+// 1 + precocidad × aceleración.
+export const ACELERACION_POR_PRECOCIDAD = { tecnica: 0.6, tactica: 0.6, mental: 0.2, fisica: 0 };
+
+// Precocidad: la mayoría baja; unos pocos prodigios (más chance cuanto más talento).
+export const PRECOCIDAD = {
+  media: 0.2, desvio: 0.15, // jugadores comunes
+  chanceProdigio: 0.02, chanceExtraPorTalento: 0.1, // + (talento - 1) × extra, con talento de 0,6 a 1,45
+  rangoProdigio: [0.7, 1],
+};
+
+/** Multiplicador de la mejora de un atributo por la precocidad del jugador. */
+export function aceleracionPorPrecocidad(clave, precocidad = 0) {
+  return 1 + precocidad * ACELERACION_POR_PRECOCIDAD[ATRIBUTOS[clave].madurez];
+}
+
+/** Parte del techo de un atributo a la que se puede llegar con esa edad y precocidad (0 a 1). */
+export function parteDeMadurez(clave, edad, precocidad = 0) {
+  const grupo = ATRIBUTOS[clave].madurez;
+  return interpolar(CURVAS_MADUREZ[grupo], edad + precocidad * ADELANTO_POR_PRECOCIDAD[grupo]);
+}

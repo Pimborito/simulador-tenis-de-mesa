@@ -21,6 +21,7 @@ let msFechas = 0;
 let fechas = 0;
 let ultimaCarrera = null; // tablas de la última temporada cerrada
 let cuadrosUltimoAnio = []; // cuadros por edad jugados en el último año
+const chicosArriba = []; // por año: chicos con nivel de Honor o 1ra y su división en el ranking
 for (let anio = 0; anio < ANIOS; anio++) {
   cuadrosUltimoAnio = [];
   for (let s = 0; s < SEMANAS_POR_ANIO; s++) {
@@ -33,6 +34,20 @@ for (let anio = 0; anio < ANIOS; anio++) {
     semanas++;
   }
   for (const j of cohorte) seguimiento.get(j.id).push(j.retirado ? null : nivelGeneral(j));
+  // Sub-15 con nivel de Honor (entre los 24 mejores niveles del mundo) y la división donde están:
+  // muestra cuánto tarda el ranking en alcanzar el nivel (el Grand Slam tiene que achicar esa distancia).
+  const activosAhora = mundo.jugadores.filter((j) => !j.retirado);
+  const nivelHonor = activosAhora.map(nivelGeneral).sort((x, y) => y - x)[23];
+  const chicosConNivel = (edadMax, nivelMin) => activosAhora.filter((j) => j.edad < edadMax && nivelGeneral(j) >= nivelMin);
+  const nivelPrimera = activosAhora.map(nivelGeneral).sort((x, y) => y - x)[23 + 41];
+  chicosArriba.push({
+    año: mundo.anio - 1,
+    'nivel de Honor desde': nivelHonor.toFixed(0),
+    'sub-15 con nivel de Honor (edad, nivel, división)': chicosConNivel(15, nivelHonor).map((j) => `${j.edad}, ${nivelGeneral(j).toFixed(0)}, ${j.federacion.inactivo ? 'inactivo' : j.federacion.division}`).join(' | ') || '-',
+    'sub-15 con nivel de 1ra o más': chicosConNivel(15, nivelPrimera).length,
+    'sub-19 con nivel de Honor': chicosConNivel(19, nivelHonor).length,
+    'sub-19 en Honor por ranking': activosAhora.filter((j) => j.edad < 19 && !j.federacion.inactivo && j.federacion.division === 'honor').length,
+  });
 }
 const ms = Date.now() - inicio;
 
@@ -47,6 +62,10 @@ for (let a = 0; a < ANIOS; a++) {
 console.log(`Mundo: ${mundo.jugadores.filter((j) => !j.retirado).length} activos, ${ANIOS} años en ${ms} ms (${(ms / semanas).toFixed(1)} ms por semana en promedio; semana con fecha: ${(msFechas / fechas).toFixed(0)} ms)`);
 console.log(`Cohorte inicial de 9-10 años: ${cohorte.length} chicos`);
 console.table(resumenPorAnio);
+console.log('Chicos con nivel de las divisiones de arriba y dónde están en el ranking:');
+console.table(chicosArriba);
+const prodigios = mundo.jugadores.filter((j) => !j.retirado && j.precocidad >= 0.7);
+console.log(`Prodigios activos (precocidad ≥ 0,7): ${prodigios.length}; edades: ${prodigios.map((j) => j.edad).sort((a, b) => a - b).join(', ')}`);
 
 const activos = mundo.jugadores.filter((j) => !j.retirado);
 const porEdad = {};

@@ -1,11 +1,14 @@
 // Progresión: cómo suben y bajan los atributos.
-// Mejora = base × talento × cercanía al techo × edad × calidad del entrenamiento × estado del día
+// Mejora = base × talento × cercanía al techo alcanzable × edad × calidad del entrenamiento × estado del día.
+// El techo alcanzable crece con la madurez (data/madurez.js): de chico solo se llega a una parte del techo.
+// Los precoces maduran antes y aprenden más rápido la técnica y la táctica.
 // (diseño aprobado el 10/12/2026, registro del proyecto: Diseño del juego > Motor > Progresión).
 
 import { ATRIBUTOS, CLAVES_ATRIBUTOS } from '../data/atributos.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
-import { estadoDelDia, nivelGeneral } from './jugador.js';
+import { estadoDelDia, nivelGeneral, techoAlcanzable } from './jugador.js';
+import { aceleracionPorPrecocidad } from '../data/madurez.js';
 import { limitar, interpolar } from './util.js';
 
 const MEJORA_BASE = 0.26;
@@ -64,17 +67,18 @@ export function aplicarSesion(jugador, sesion, azar) {
 
     for (const [clave, peso] of Object.entries(ej.atributos)) {
       const actual = jugador.atributos[clave];
-      const techo = jugador.techos[clave];
+      const techo = techoAlcanzable(jugador, clave);
       const ganancia =
         (MEJORA_BASE / n) * 3 * peso *
         jugador.talento *
+        aceleracionPorPrecocidad(clave, jugador.precocidad) *
         factorTecho(actual, techo) *
         factorEdad(ATRIBUTOS[clave].categoria, jugador.edad) *
         calidadProfe(sesion.profe, clave) *
         sparring *
         intensidad.mejora *
         dia.multiplicador;
-      const nuevo = Math.min(techo, actual + ganancia);
+      const nuevo = Math.max(actual, Math.min(techo, actual + ganancia));
       ganancias[clave] = (ganancias[clave] ?? 0) + (nuevo - actual);
       jugador.atributos[clave] = nuevo;
     }
@@ -138,9 +142,9 @@ export function cierreSemanalAtributos(jugador, sesionesSemana) {
 export function aplicarExperienciaPartido(jugador, { ajustado, importante }) {
   const f = (importante ? 1.5 : 1) * jugador.talento;
   const sube = (clave, cantidad) => {
-    const techo = jugador.techos[clave];
+    const techo = techoAlcanzable(jugador, clave);
     const actual = jugador.atributos[clave];
-    jugador.atributos[clave] = Math.min(techo, actual + cantidad * factorTecho(actual, techo) * factorEdad('mental', jugador.edad));
+    jugador.atributos[clave] = Math.max(actual, Math.min(techo, actual + cantidad * factorTecho(actual, techo) * factorEdad('mental', jugador.edad)));
   };
   sube('lecturaTactica', 0.05 * f);
   if (ajustado) sube('cabeza', 0.12 * f);
