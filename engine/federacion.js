@@ -7,8 +7,8 @@ import {
 } from '../data/ranking.js';
 
 /**
- * Datos de federación de un jugador nuevo: entra con el puntaje más bajo en la última división
- * y no figura en el ranking hasta que juegue su primera fecha.
+ * Datos de federación de un jugador nuevo: entra con 500 puntos en la última división
+ * y no figura en el ranking hasta que juegue su primer Todo Competidor.
  * - puntos: puntaje vivo, con decimales, que se mueve partido a partido.
  * - puntosPublicados: puntaje entero del último ranking publicado; es la referencia para calcular
  *   los puntos de cada partido y para los sorteos.
@@ -77,22 +77,24 @@ function desempatar(a, b) {
 }
 
 /**
- * Después de cada fecha: quien jugó vuelve a figurar; quien pudo jugar y no jugó suma una fecha sin jugar
- * y con 2 seguidas queda inactivo (conserva el puntaje). Quien no podía jugar esa fecha (por ejemplo,
- * un mayor de Caballeros en una fecha por edades) no suma fecha sin jugar.
+ * Después de cada fecha se guardan los resultados para el desempate. Solo las Súper Series de
+ * Todo Competidor definen quién está activo (dato del usuario, 10/12/2026): quien la jugó vuelve
+ * a figurar; quien no, suma una fecha sin jugar y con 2 seguidas queda inactivo (conserva el puntaje).
+ * Las fechas por edades suman puntos pero no cambian la actividad.
  * @param {Array} jugadores todos los jugadores con ficha
  * @param {Map} jugaron id => mejor resultado de la fecha ({ divisionIndice, orden })
- * @param {function} [podiaJugar] (jugador) => si la fecha tenía una categoría para él
+ * @param {{ cuentaParaActividad: boolean }} op
  */
-export function registrarFecha(jugadores, jugaron, podiaJugar = () => true) {
+export function registrarFecha(jugadores, jugaron, { cuentaParaActividad }) {
   for (const j of jugadores) {
     if (j.retirado) continue;
     const f = j.federacion;
+    if (jugaron.has(j.id)) f.resultados = [jugaron.get(j.id), ...f.resultados].slice(0, TORNEOS_PARA_DESEMPATE);
+    if (!cuentaParaActividad) continue;
     if (jugaron.has(j.id)) {
       f.fechasSinJugar = 0;
       f.inactivo = false;
-      f.resultados = [jugaron.get(j.id), ...f.resultados].slice(0, TORNEOS_PARA_DESEMPATE);
-    } else if (podiaJugar(j)) {
+    } else {
       f.fechasSinJugar += 1;
       if (f.fechasSinJugar >= FECHAS_PARA_INACTIVO) f.inactivo = true;
     }

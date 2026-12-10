@@ -4,7 +4,7 @@
 // - Por edades: Menores (Sub-11 a Sub-19), Damas mayores y Maxis, separadas en Damas y Caballeros;
 //   se mezclan los niveles y se siembra con el ranking.
 // Todas las competencias oficiales suman al ranking, cada una con su coeficiente.
-// Al terminar se actualizan inactivos y se publica el ranking (posiciones y divisiones).
+// Solo el Todo Competidor define quién está activo. Al terminar se publica el ranking.
 // (decisiones del 10/12/2026 en el registro del proyecto)
 
 import { jugarTorneo, categoriaDeEdad, CATEGORIAS } from './torneos.js';
@@ -29,11 +29,6 @@ export function categoriaEnFechaEdades(edad, sexo) {
 /** Coeficiente de un torneo por edad: Menores en las categorías sub; Damas y Maxis en el resto. */
 function competenciaDeEdad(categoria) {
   return categoria.startsWith('sub') ? 'menores' : 'damasMaxis';
-}
-
-/** Si una fecha tenía una categoría para el jugador (para contar fechas sin jugar). */
-export function podiaJugarFecha(tipo, jugador) {
-  return tipo === 'todoCompetidor' || categoriaEnFechaEdades(jugador.edad, jugador.sexo) !== null;
 }
 
 /**
@@ -122,7 +117,7 @@ export function jugarFecha({ tipo, jugadores, azar, jugadorUsuario = null, inscr
 
   const conFicha = jugadorUsuario ? [...jugadores, jugadorUsuario] : jugadores;
   const jugaron = new Map([...resultadosPorJugador].map(([id, resultados]) => [id, mejorResultado(resultados)]));
-  registrarFecha(conFicha, jugaron, (j) => podiaJugarFecha(tipo, j));
+  registrarFecha(conFicha, jugaron, { cuentaParaActividad: tipo === 'todoCompetidor' });
   const { cortes } = recalcularRanking(conFicha);
   return { torneos, cortes };
 }
