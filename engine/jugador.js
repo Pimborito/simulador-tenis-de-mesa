@@ -6,6 +6,7 @@ import { HOBBIES } from '../data/actividades.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { limitar, nuevoId } from './util.js';
 import { crearFichaFederacion } from './federacion.js';
+import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
 
 /**
  * Crea un jugador.
@@ -31,7 +32,9 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     const categoria = ATRIBUTOS[clave].categoria;
     const pesoEstilo = ESTILOS[estilo].pesos[clave];
     // El techo varía por atributo alrededor del techo medio; el estilo empuja sus atributos clave.
-    techos[clave] = Math.round(limitar(techoMedio + azar.normal(0, 7) + (pesoEstilo - 1) * 10, 15, 99));
+    // Las damas tienen algo menos de techo en potencia y movilidad (data/poblacion.js).
+    const diferenciaSexo = sexo === 'f' ? (DIFERENCIA_TECHO_DAMAS[clave] ?? 0) : 0;
+    techos[clave] = Math.round(limitar(techoMedio + azar.normal(0, 7) + (pesoEstilo - 1) * 10 + diferenciaSexo, 15, 99));
     let base = nivelBase + azar.normal(0, 5) + (pesoEstilo - 1) * 6;
     // Lo físico crece hasta los 26 y baja desde los 30; lo mental crece hasta los 40.
     if (categoria === 'fisico') base = nivelBase * 0.8 + Math.min(edad, 26) * 1.2 - Math.max(0, edad - 30) * 0.8 + azar.normal(0, 5);

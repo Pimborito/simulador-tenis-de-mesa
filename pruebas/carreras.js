@@ -65,7 +65,7 @@ console.table(DIVISIONES.map((d) => {
   const de = rankeados.filter((j) => j.federacion.division === d);
   const niveles = de.map(nivelGeneral);
   const pts = de.map((j) => j.federacion.puntosPublicados);
-  return { división: NOMBRES_DIVISION[d], jugadores: de.length, 'puntos mín.': pts.length ? Math.min(...pts) : '-', 'puntos máx.': pts.length ? Math.max(...pts) : '-', 'nivel medio': niveles.length ? (niveles.reduce((s, x) => s + x, 0) / niveles.length).toFixed(1) : '-' };
+  return { división: NOMBRES_DIVISION[d], jugadores: de.length, damas: de.filter((j) => j.sexo === 'f').length, 'puntos mín.': pts.length ? Math.min(...pts) : '-', 'puntos máx.': pts.length ? Math.max(...pts) : '-', 'nivel medio': niveles.length ? (niveles.reduce((s, x) => s + x, 0) / niveles.length).toFixed(1) : '-' };
 }));
 console.log('Top 10 del ranking de la federación:');
 console.table(rankeados.sort((a, b) => a.federacion.posicion - b.federacion.posicion).slice(0, 10).map((j) => ({

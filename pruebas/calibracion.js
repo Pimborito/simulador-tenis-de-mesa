@@ -15,7 +15,7 @@ function clonar(j) {
 }
 
 function jugadorBase(nivel, estilo = 'allround') {
-  const j = crearJugador({ azar, edad: 22, nivelBase: nivel, techoMedio: 99, estilo });
+  const j = crearJugador({ azar, edad: 22, nivelBase: nivel, techoMedio: 99, estilo, sexo: 'm' });
   for (const c of CLAVES_ATRIBUTOS) j.atributos[c] = nivel;
   j.estado = { energia: 80, animo: 65, estres: 20, cansancio: 10, ritmo: 50, lesion: null };
   return j;

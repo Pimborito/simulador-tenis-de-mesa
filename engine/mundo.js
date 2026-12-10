@@ -10,24 +10,21 @@ import { jugarFecha, frecuenciaTorneosInicial } from './circuito.js';
 import { crearCarreraCampeones, sumarTorneo, clasificadosAlNacional } from './carreraCampeones.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
+import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
 
 export const POBLACION_OBJETIVO = 400; // jugadores activos (decisión del 10/12/2026)
-const EDADES_INICIALES = { 9: 2, 11: 3, 13: 4, 15: 4, 17: 4, 20: 3, 25: 2, 30: 2, 35: 2, 42: 2, 48: 2, 53: 1.5, 58: 1.5, 63: 1, 68: 0.7 };
-// Parte de los que entran cada año son adultos que empiezan tarde (muchos terminan jugando Maxi).
-const CHANCE_ENTRA_ADULTO = 0.12;
 
 /** Crea el mundo inicial. */
 export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioInicial = 2027 }) {
   const clubes = CLUBES.map((c) => ({ ...c, profes: crearProfes(c, azar), reputacion: c.nivel }));
   const mundo = {
-    anio: anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [], contadorIds: 0,
+    anio: anioInicial, anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [], contadorIds: 0,
     carreraCampeones: crearCarreraCampeones(nombreTemporada(anioInicial, 1)),
     clasificadosNacional: [], // por temporada: { temporada, categorias: { clave: [ids] } }
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
-    // Forma aproximada de la Carrera de Campeones real: muchos menores y muchos Maxi, hasta los 70 y pico.
     const edad = azar.elegirPonderado(EDADES_INICIALES);
     agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
   }
@@ -56,11 +53,13 @@ function crearProfes(club, azar) {
 /**
  * Agrega un jugador generado al mundo, en un club elegido (más chances en clubes grandes).
  * Un principiante adulto arranca de cero y con menos techo que un chico.
+ * El sexo sale de la parte de damas de su edad, que entre los chicos crece con los años de juego.
  */
 export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = false } = {}) {
   const club = mundo.clubes[Number(azar.elegirPonderado(Object.fromEntries(mundo.clubes.map((c, i) => [i, c.mesas]))))];
   const inicio = principianteAdulto ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45, 10), 25, 75) } : {};
-  const j = crearJugador({ azar, edad, clubId: club.id, zona: club.zona, ...inicio });
+  const sexo = azar.chance(parteDamas(edad, mundo.anio - mundo.anioInicial)) ? 'f' : 'm';
+  const j = crearJugador({ azar, edad, sexo, clubId: club.id, zona: club.zona, ...inicio });
   j.perfilTactico = crearPerfilTactico(j, azar);
   j.dedicacion = Number(azar.elegirPonderado({ 2: 3, 3: 4, 4: 3, 5: 1 }));
   j.frecuenciaTorneos = frecuenciaTorneosInicial(j.dedicacion, azar);
@@ -160,7 +159,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   // Reposición: entran chicos nuevos y algunos adultos para mantener la población.
   const activos = mundo.jugadores.filter((j) => !j.retirado).length;
   for (let i = activos; i < POBLACION_OBJETIVO; i++) {
-    if (azar.chance(CHANCE_ENTRA_ADULTO)) agregarJugadorNuevo(mundo, azar, azar.entero(25, 55), { principianteAdulto: true });
+    if (azar.chance(CHANCE_ENTRA_ADULTO)) agregarJugadorNuevo(mundo, azar, azar.entero(...EDADES_ADULTO_QUE_EMPIEZA), { principianteAdulto: true });
     else agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
   }
 
