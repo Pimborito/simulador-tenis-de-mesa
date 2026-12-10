@@ -7,7 +7,7 @@ import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { limitar, nuevoId } from './util.js';
 import { crearFichaFederacion } from './federacion.js';
 import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
-import { PRECOCIDAD, parteDeMadurez } from '../data/madurez.js';
+import { PRECOCIDAD, FENOMENO, parteDeMadurez } from '../data/madurez.js';
 
 /**
  * Crea un jugador.
@@ -18,16 +18,20 @@ import { PRECOCIDAD, parteDeMadurez } from '../data/madurez.js';
  * @param {number} [op.techoMedio] techo medio de los atributos (potencial)
  * @param {string} [op.estilo]
  * @param {string} [op.sexo] 'm' o 'f'
- * @param {number} [op.precocidad] 0 a 1 (oculta); si falta, sale al azar según el talento
+ * @param {number} [op.precocidad] 0 a 1,5 (oculta); si falta, sale al azar según el talento
+ * @param {boolean} [op.puedeSerFenomeno] false para quien no puede serlo (por ejemplo, un adulto que empieza)
  * @param {string} [op.clubId]
  * @param {string} [op.zona]
  */
-export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, precocidad, clubId = null, zona = null }) {
+export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, precocidad, puedeSerFenomeno = true, clubId = null, zona = null }) {
   sexo = sexo ?? (azar.chance(0.5) ? 'm' : 'f');
-  const talento = round2(limitar(azar.normal(1, 0.18), 0.6, 1.45));
-  precocidad = precocidad ?? precocidadAlAzar(talento, azar);
+  const fenomeno = precocidad == null && puedeSerFenomeno && azar.chance(FENOMENO.chance);
+  let talento = round2(limitar(azar.normal(1, 0.18), 0.6, 1.45));
+  if (fenomeno) talento = round2(Math.max(talento, azar.entre(...FENOMENO.talentoMinimo)));
+  precocidad = precocidad ?? (fenomeno ? round2(azar.entre(...FENOMENO.rangoPrecocidad)) : precocidadAlAzar(talento, azar));
   estilo = estilo ?? azar.elegirPonderado({ atacante: 5, allround: 3, defensor: 1 });
   techoMedio = techoMedio ?? limitar(azar.normal(62, 13), 30, 97);
+  if (fenomeno) techoMedio = Math.max(techoMedio, azar.entre(...FENOMENO.techoMedioMinimo));
   nivelBase = nivelBase ?? nivelInicialPorEdad(edad, techoMedio, azar);
 
   const atributos = {};

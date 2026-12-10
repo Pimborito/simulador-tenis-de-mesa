@@ -25,11 +25,21 @@ export const ADELANTO_POR_PRECOCIDAD = { tecnica: 4, tactica: 4, mental: 2, fisi
 // 1 + precocidad × aceleración.
 export const ACELERACION_POR_PRECOCIDAD = { tecnica: 0.6, tactica: 0.6, mental: 0.2, fisica: 0 };
 
-// Precocidad: la mayoría baja; unos pocos prodigios (más chance cuanto más talento).
+// Precocidad: la mayoría baja; unos pocos prodigios (más chance cuanto más talento) y, muy de vez en
+// cuando, un fenómeno (precocidad mayor que 1: técnica y táctica hasta 6 años adelantadas y 90 % más
+// rápidas). El fenómeno viene siempre con talento alto y techo de nivel internacional: es el chico que
+// a los 14 juega como un Honor medio/alto (caso real que contó el usuario: top 10 mundial de menores).
 export const PRECOCIDAD = {
   media: 0.2, desvio: 0.15, // jugadores comunes
   chanceProdigio: 0.02, chanceExtraPorTalento: 0.1, // + (talento - 1) × extra, con talento de 0,6 a 1,45
   rangoProdigio: [0.7, 1],
+};
+
+export const FENOMENO = {
+  chance: 1 / 300, // por jugador nuevo: más o menos uno por década en el mundo
+  rangoPrecocidad: [1, 1.5],
+  talentoMinimo: [1.3, 1.45], // talento al azar en este rango si el suyo es menor
+  techoMedioMinimo: [90, 97],
 };
 
 /** Multiplicador de la mejora de un atributo por la precocidad del jugador. */

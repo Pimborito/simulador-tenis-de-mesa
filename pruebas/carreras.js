@@ -64,8 +64,10 @@ console.log(`Cohorte inicial de 9-10 años: ${cohorte.length} chicos`);
 console.table(resumenPorAnio);
 console.log('Chicos con nivel de las divisiones de arriba y dónde están en el ranking:');
 console.table(chicosArriba);
-const prodigios = mundo.jugadores.filter((j) => !j.retirado && j.precocidad >= 0.7);
-console.log(`Prodigios activos (precocidad ≥ 0,7): ${prodigios.length}; edades: ${prodigios.map((j) => j.edad).sort((a, b) => a - b).join(', ')}`);
+const prodigios = mundo.jugadores.filter((j) => !j.retirado && j.precocidad >= 0.7 && j.precocidad < 1);
+console.log(`Prodigios activos (precocidad de 0,7 a 1): ${prodigios.length}; edades: ${prodigios.map((j) => j.edad).sort((a, b) => a - b).join(', ')}`);
+const fenomenos = mundo.jugadores.filter((j) => j.precocidad >= 1);
+console.log(`Fenómenos (precocidad 1 o más, activos o retirados hace poco): ${fenomenos.map((j) => `${j.edad} años, nivel ${nivelGeneral(j).toFixed(0)}, ${j.retirado ? 'retirado' : j.federacion.inactivo ? 'inactivo' : j.federacion.division}`).join(' | ') || 'ninguno'}`);
 
 const activos = mundo.jugadores.filter((j) => !j.retirado);
 const porEdad = {};

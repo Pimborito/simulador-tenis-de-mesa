@@ -57,7 +57,7 @@ function crearProfes(club, azar) {
  */
 export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = false } = {}) {
   const club = mundo.clubes[Number(azar.elegirPonderado(Object.fromEntries(mundo.clubes.map((c, i) => [i, c.mesas]))))];
-  const inicio = principianteAdulto ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45, 10), 25, 75) } : {};
+  const inicio = principianteAdulto ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45, 10), 25, 75), puedeSerFenomeno: false } : {};
   const sexo = azar.chance(parteDamas(edad, mundo.anio - mundo.anioInicial)) ? 'f' : 'm';
   const j = crearJugador({ azar, edad, sexo, clubId: club.id, zona: club.zona, ...inicio });
   j.perfilTactico = crearPerfilTactico(j, azar);
