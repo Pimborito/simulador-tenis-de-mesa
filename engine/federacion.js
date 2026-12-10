@@ -2,38 +2,84 @@
 // y se usa para los sorteos. El nivel real de cada jugador (ELO, engine/ranking.js) sigue oculto.
 
 import {
-  DIVISIONES, CUPO_HONOR, FECHAS_PARA_INACTIVO, FACTOR_GANADOR, FACTOR_PERDEDOR, TABLA_PUNTOS,
+  DIVISIONES, CUPO_HONOR, FECHAS_PARA_INACTIVO, TABLA_PUNTOS, COEFICIENTES_COMPETENCIA, TORNEOS_PARA_DESEMPATE,
 } from '../data/ranking.js';
 
 /**
- * Datos de federación de un jugador nuevo: entra en la última división y no figura en el ranking
- * hasta que juegue su primera fecha.
+ * Datos de federación de un jugador nuevo: entra con el puntaje más bajo en la última división
+ * y no figura en el ranking hasta que juegue su primera fecha.
+ * - puntos: puntaje vivo, con decimales, que se mueve partido a partido.
+ * - puntosPublicados: puntaje entero del último ranking publicado; es la referencia para calcular
+ *   los puntos de cada partido y para los sorteos.
+ * - resultados: mejores resultados de las últimas fechas jugadas (la más reciente primero), para desempatar.
  */
 export function crearFichaFederacion(puntos = 0) {
-  return { puntos, posicion: null, division: 'octava', fechasSinJugar: 0, inactivo: true };
+  return {
+    puntos, puntosPublicados: Math.round(puntos), posicion: null, division: 'octava',
+    fechasSinJugar: 0, inactivo: true, resultados: [],
+  };
 }
 
-/** Puntos que mueve un partido según la tabla: devuelve { suma, resta }. */
-export function puntosDelPartido(ganador, perdedor) {
-  const diferencia = Math.abs(ganador.federacion.puntos - perdedor.federacion.puntos);
-  const tramo = TABLA_PUNTOS.find((t) => diferencia <= t.hasta);
-  const ganoElFavorito = ganador.federacion.puntos >= perdedor.federacion.puntos;
-  const valor = ganoElFavorito ? tramo.esperado : tramo.sorpresa;
-  return { suma: valor * FACTOR_GANADOR, resta: valor * FACTOR_PERDEDOR };
+/**
+ * Puntos que mueve un partido según la tabla y el coeficiente de la competencia: devuelve { suma, resta }.
+ * Se usan los puntajes del último ranking publicado, no los que van cambiando durante la fecha.
+ */
+export function puntosDelPartido(ganador, perdedor, competencia) {
+  const coeficiente = COEFICIENTES_COMPETENCIA[competencia];
+  if (!coeficiente) throw new Error(`Competencia desconocida: ${competencia}`);
+  const pg = ganador.federacion.puntosPublicados;
+  const pp = perdedor.federacion.puntosPublicados;
+  const tramo = TABLA_PUNTOS.find((t) => Math.abs(pg - pp) <= t.hasta);
+  const valor = pg >= pp ? tramo.esperado : tramo.sorpresa;
+  return { suma: valor * coeficiente.ganado, resta: valor * coeficiente.perdido };
 }
 
-export function aplicarPuntosPartido(ganador, perdedor) {
-  const { suma, resta } = puntosDelPartido(ganador, perdedor);
+export function aplicarPuntosPartido(ganador, perdedor, competencia) {
+  const { suma, resta } = puntosDelPartido(ganador, perdedor, competencia);
   ganador.federacion.puntos += suma;
   perdedor.federacion.puntos = Math.max(0, perdedor.federacion.puntos - resta);
   return { suma, resta };
 }
 
 /**
+ * Compara dos resultados de una fecha: { divisionIndice (null en torneos por edad), orden (1 = campeón) }.
+ * Entre divisiones distintas vale más la superior; si no, la mejor posición.
+ */
+function compararResultado(a, b) {
+  if (a.divisionIndice !== null && b.divisionIndice !== null && a.divisionIndice !== b.divisionIndice) {
+    return a.divisionIndice - b.divisionIndice;
+  }
+  if (a.divisionIndice !== null && b.divisionIndice === null) return -1;
+  if (a.divisionIndice === null && b.divisionIndice !== null) return 1;
+  return a.orden - b.orden;
+}
+
+/** Mejor resultado de un jugador entre los torneos que jugó en una fecha. */
+export function mejorResultado(resultados) {
+  return [...resultados].sort(compararResultado)[0];
+}
+
+/**
+ * Desempate a igual puntaje (normativa 4.1.3): mejor posición en el último torneo jugado; si jugaron
+ * divisiones distintas, primero el de la superior; si sigue el empate, los torneos anteriores.
+ */
+function desempatar(a, b) {
+  const ra = a.federacion.resultados;
+  const rb = b.federacion.resultados;
+  for (let i = 0; i < Math.max(ra.length, rb.length); i++) {
+    if (!ra[i]) return 1;
+    if (!rb[i]) return -1;
+    const c = compararResultado(ra[i], rb[i]);
+    if (c !== 0) return c;
+  }
+  return 0;
+}
+
+/**
  * Después de cada fecha: quien jugó vuelve a figurar; quien no jugó suma una fecha sin jugar
  * y con 2 seguidas queda inactivo (conserva el puntaje).
  * @param {Array} jugadores todos los jugadores con ficha
- * @param {Set} jugaron ids de quienes jugaron la fecha
+ * @param {Map} jugaron id => mejor resultado de la fecha ({ divisionIndice, orden })
  */
 export function registrarFecha(jugadores, jugaron) {
   for (const j of jugadores) {
@@ -42,6 +88,7 @@ export function registrarFecha(jugadores, jugaron) {
     if (jugaron.has(j.id)) {
       f.fechasSinJugar = 0;
       f.inactivo = false;
+      f.resultados = [jugaron.get(j.id), ...f.resultados].slice(0, TORNEOS_PARA_DESEMPATE);
     } else {
       f.fechasSinJugar += 1;
       if (f.fechasSinJugar >= FECHAS_PARA_INACTIVO) f.inactivo = true;
@@ -50,14 +97,21 @@ export function registrarFecha(jugadores, jugaron) {
 }
 
 /**
- * Recalcula posiciones y divisiones.
+ * Publica el ranking: redondea los puntajes al entero más cercano y recalcula posiciones y divisiones.
  * Honor: los primeros 24. El resto de los activos se reparte en partes iguales de 1ra a 8va.
  * Los inactivos no figuran: su división se calcula por puntaje con los cortes actuales,
  * para saber dónde juegan si vuelven.
  * @returns {{ cortes: Array<{ division, puntosMinimos }>, rankeados: number }}
  */
 export function recalcularRanking(jugadores) {
-  const activos = jugadores.filter((j) => !j.retirado && !j.federacion.inactivo).sort((a, b) => b.federacion.puntos - a.federacion.puntos);
+  for (const j of jugadores) {
+    if (j.retirado) continue;
+    j.federacion.puntos = Math.max(0, Math.round(j.federacion.puntos));
+    j.federacion.puntosPublicados = j.federacion.puntos;
+  }
+  const activos = jugadores
+    .filter((j) => !j.retirado && !j.federacion.inactivo)
+    .sort((a, b) => b.federacion.puntosPublicados - a.federacion.puntosPublicados || desempatar(a, b));
   const resto = Math.max(0, activos.length - CUPO_HONOR);
   const porDivision = Math.max(1, Math.ceil(resto / (DIVISIONES.length - 1)));
 
@@ -67,14 +121,14 @@ export function recalcularRanking(jugadores) {
     j.federacion.posicion = i + 1;
     j.federacion.division = division;
     const ultimo = cortes[cortes.length - 1];
-    if (!ultimo || ultimo.division !== division) cortes.push({ division, puntosMinimos: j.federacion.puntos });
-    else ultimo.puntosMinimos = j.federacion.puntos;
+    if (!ultimo || ultimo.division !== division) cortes.push({ division, puntosMinimos: j.federacion.puntosPublicados });
+    else ultimo.puntosMinimos = j.federacion.puntosPublicados;
   });
 
   for (const j of jugadores) {
     if (j.retirado || !j.federacion.inactivo) continue;
     j.federacion.posicion = null;
-    const corte = cortes.find((c) => j.federacion.puntos >= c.puntosMinimos);
+    const corte = cortes.find((c) => j.federacion.puntosPublicados >= c.puntosMinimos);
     j.federacion.division = corte?.division ?? 'octava';
   }
   return { cortes, rankeados: activos.length };

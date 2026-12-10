@@ -27,20 +27,22 @@ export function categoriaDeEdad(edad) {
  * @param {string} op.nombre
  * @param {number} [op.mejorDe]
  * @param {boolean} [op.importante]
- * @param {boolean} [op.sumaRanking] si los partidos suman al ranking de la federación
- * @param {function} [op.valorSiembra] (jugador) => número para sembrar; por defecto, puntos de la federación
+ * @param {string|null} [op.competencia] clave de COEFICIENTES_COMPETENCIA si suma al ranking de la federación;
+ *   null para torneos que no suman (amistosos, internos)
+ * @param {function} [op.valorSiembra] (jugador) => número para sembrar; por defecto, el último ranking publicado
  * @param {function} [op.jugarPartidoDe] permite que la interfaz juegue en modo 2 los partidos del jugador:
  *   (jugadorA, jugadorB, info) => resultado | null (null = simular con IA)
- * @returns {{ nombre, campeonId, posiciones: Array<{ id, puesto }>, partidos: Array }}
+ * @returns {{ nombre, campeonId, posiciones: Array<{ id, puesto, orden }>, partidos: Array }}
+ *   orden: posición final compartida (1 campeón, 2 finalista, 3 semifinalistas, 5 cuartos…; zona al final)
  */
-export function jugarTorneo({ participantes, azar, nombre, mejorDe = 5, importante = false, sumaRanking = false, valorSiembra = siembraFederacion, jugarPartidoDe }) {
+export function jugarTorneo({ participantes, azar, nombre, mejorDe = 5, importante = false, competencia = null, valorSiembra = siembraFederacion, jugarPartidoDe }) {
   const partidos = [];
   const jugar = (a, b, ronda) => {
     const r = jugarPartidoDe?.(a, b, { ronda, nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe });
     aplicarEfectosPartido(r, a, b, { importante });
-    if (sumaRanking) {
+    if (competencia) {
       const [ganador, perdedor] = r.ganador === 0 ? [a, b] : [b, a];
-      aplicarPuntosPartido(ganador, perdedor);
+      aplicarPuntosPartido(ganador, perdedor, competencia);
     }
     partidos.push({ ronda, aId: a.id, bId: b.id, ganadorId: r.ganadorId, sets: r.sets });
     return r.ganador === 0 ? a : b;
@@ -89,20 +91,20 @@ export function jugarTorneo({ participantes, azar, nombre, mejorDe = 5, importan
       if (!b) { siguiente.push(a); continue; }
       const g = jugar(a, b, nombreRonda);
       const perdedor = g === a ? b : a;
-      posiciones.push({ id: perdedor.id, puesto: nombreRonda });
+      posiciones.push({ id: perdedor.id, puesto: nombreRonda, orden: 2 ** Math.ceil(Math.log2(ronda.length)) / 2 + 1 });
       siguiente.push(g);
     }
     ronda = siguiente;
   }
   const campeon = ronda[0];
-  posiciones.push({ id: campeon.id, puesto: 'Campeón' });
-  for (const j of eliminadosEnZona) posiciones.push({ id: j.id, puesto: 'Zona' });
+  posiciones.push({ id: campeon.id, puesto: 'Campeón', orden: 1 });
+  for (const j of eliminadosEnZona) posiciones.push({ id: j.id, puesto: 'Zona', orden: clasificados.length + 1 });
 
   return { nombre, campeonId: campeon.id, posiciones: posiciones.reverse(), partidos };
 }
 
 function siembraFederacion(jugador) {
-  return jugador.federacion?.puntos ?? jugador.elo;
+  return jugador.federacion?.puntosPublicados ?? jugador.elo;
 }
 
 function nombreDeRonda(cantidad) {
