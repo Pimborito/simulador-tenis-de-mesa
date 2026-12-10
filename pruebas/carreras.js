@@ -39,6 +39,20 @@ function contarTmt(tmt, pases) {
   tmtStats.pases.push(...pases);
 }
 // W.O. y abandonos: por fecha, cuántos partidos se dieron por W.O. (por motivo) y cuántos se abandonaron.
+// Liga de Equipos: equipos por categoría de cada semestre, series, W.O. de equipo y campeones.
+const ligaStats = { semestres: [], series: 0, woEquipo: 0, msFechas: 0, fechas: 0, campeones: [] };
+function contarLiga(liga, ms) {
+  if (!liga) return;
+  ligaStats.fechas++;
+  ligaStats.msFechas += ms;
+  ligaStats.series += liga.series.length;
+  ligaStats.woEquipo += liga.series.filter((serie) => serie.wo !== null).length;
+  ligaStats.campeones.push(...liga.campeones);
+  if (mundo.liga.semestre !== ligaStats.semestres.at(-1)?.semestre) {
+    ligaStats.semestres.push({ semestre: mundo.liga.semestre, ...Object.fromEntries(Object.entries(mundo.liga.categorias).map(([c, e]) => [c, `${e.equipos.length}/${(e.equipos.reduce((a, x) => a + x.jugadorIds.length, 0) / e.equipos.length).toFixed(1)}`])) });
+  }
+}
+
 const woPorFecha = { grandSlam: [], superSerie: [] };
 const motivosWO = {};
 let certificados = 0;
@@ -68,8 +82,9 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
     contarTmt(tmt, pasesAFetemba);
+    contarLiga(liga, Date.now() - t0);
     const grandSlam = fechasJugadas.find((f) => f.tipo === 'grandSlam');
     if (grandSlam) {
       msGrandSlam = Date.now() - t0;
@@ -224,3 +239,11 @@ if (ultima) {
     clasificados: ids.map((id) => { const j = porId.get(id); return j ? `${j.nombre} (${nivelGeneral(j).toFixed(0)})` : id; }).join(', '),
   })));
 }
+
+// Liga de Equipos. Lista real del 2° semestre 2026 (equipos de Honor a 8va): 14/24/19/20/20/30/38/39/62,
+// con un mundo más grande que el del juego: se compara la forma, no la cantidad.
+console.log('Liga de Equipos: equipos/jugadores por equipo de cada categoría, por semestre');
+console.table(ligaStats.semestres);
+console.log(`Liga: ${ligaStats.series} series, ${ligaStats.woEquipo} W.O. de equipo; ${ligaStats.fechas} fechas, ${(ligaStats.msFechas / Math.max(1, ligaStats.fechas)).toFixed(0)} ms por semana con Liga`);
+console.log('Campeones de la Liga (último semestre):');
+console.table(ligaStats.campeones.slice(-9).map((c) => ({ categoría: c.categoria, campeón: c.campeon, subcampeón: c.subcampeon, tercero: c.tercero ?? '-' })));

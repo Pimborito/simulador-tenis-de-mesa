@@ -9,6 +9,7 @@ import { crearFichaFederacion } from './federacion.js';
 import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
 import { PRECOCIDAD, FENOMENO, parteDeMadurez } from '../data/madurez.js';
 import { CHANCE_ZURDO } from '../data/dobles.js';
+import { REACCION_EQUIPO } from '../data/liga.js';
 
 /**
  * Crea un jugador.
@@ -66,6 +67,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     talento,
     precocidad,
     propensionLesion: round2(limitar(azar.normal(1, 0.25), 0.5, 1.8)),
+    reaccionEquipo: reaccionEquipoAlAzar(azar), // oculta: cómo vive jugar en equipo (-1 se suelta, 1 se presiona)
     hobbyFavorito: azar.elegir(Object.keys(HOBBIES)),
     estado: {
       energia: 80,
@@ -78,10 +80,16 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     experiencia: 0,
     elo: Math.round(1000 + (nivelBase - 30) * 12),
     federacion: crearFichaFederacion(),
-    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0 },
+    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0 },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     retirado: false,
   };
+}
+
+/** Cómo vive jugar en equipo: la mayoría se suelta, algunos se presionan (data/liga.js). */
+function reaccionEquipoAlAzar(azar) {
+  const tipo = azar.elegirPonderado(REACCION_EQUIPO.reparto);
+  return round2(azar.entre(...REACCION_EQUIPO.intensidad[tipo]));
 }
 
 /** Precocidad oculta: la mayoría baja; unos pocos prodigios, más seguido cuanto más talento. */

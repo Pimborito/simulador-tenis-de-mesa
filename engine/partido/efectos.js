@@ -31,3 +31,24 @@ export function aplicarEfectosPartido(resultado, jugadorA, jugadorB, { important
 
   actualizarElo(ganador, perdedor, { importante });
 }
+
+/**
+ * Consecuencias de un partido de dobles: experiencia, cansancio y ánimo de los cuatro. El ELO no se toca
+ * (mide el nivel en singles). El entendimiento de cada pareja lo anota registrarPartidoDeDobles.
+ * @param {Array} parejaA mismo orden que en jugarPartidoDobles
+ * @param {Array} parejaB
+ */
+export function aplicarEfectosPartidoDobles(resultado, parejaA, parejaB, { importante = false } = {}) {
+  const parejas = [parejaA, parejaB];
+  for (const [lado, pareja] of parejas.entries()) {
+    const gano = lado === resultado.ganador;
+    for (const j of pareja) {
+      aplicarExperienciaPartido(j, { ajustado: resultado.ajustado, importante });
+      j.historial.partidosJugados += 1;
+      if (gano) j.historial.partidosGanados += 1;
+      j.estado.cansancio = limitar(j.estado.cansancio + 1 + resultado.sets.length);
+      j.estado.energia = limitar(j.estado.energia - 1 - resultado.sets.length * 0.7);
+      j.estado.animo = limitar(j.estado.animo + (gano ? 2 : -2) * (importante ? 2 : 1));
+    }
+  }
+}

@@ -62,7 +62,8 @@ export function atributoDeGolpe(jugador, atributo, zona) {
 /**
  * Habilidad efectiva para un golpe.
  * @param {object} ctx contexto del jugador en el partido { forma, setsJugados, puntoClave, pesoPiernas,
- *   ajustePareja } (ajustePareja: ventaja de la pareja en el peloteo de dobles; 0 en singles)
+ *   ajustePareja, ajusteNervios } (ajustePareja: ventaja de la pareja en el peloteo de dobles; 0 en singles;
+ *   ajusteNervios: nervios de más o de menos en los puntos clave por el contexto del partido)
  */
 export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento = true } = {}) {
   const a = jugador.atributos;
@@ -75,8 +76,9 @@ export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento 
   // Cansancio dentro del partido: pesa más con poca resistencia.
   valor -= ctx.setsJugados * (1 - a.resistencia / 100) * 1.4;
   // Nervios en puntos clave: el estrés empuja, la cabeza frena.
+  // ajusteNervios: lo que suma o resta el contexto (por ejemplo, jugar para un equipo).
   if (ctx.puntoClave) {
-    const nervios = (2 + (jugador.estado.estres / 100) * 7) * (1 - a.cabeza / 100);
+    const nervios = Math.max(0, 2 + (jugador.estado.estres / 100) * 7 + ctx.ajusteNervios) * (1 - a.cabeza / 100);
     valor -= nervios;
   }
   return valor;

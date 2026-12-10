@@ -13,6 +13,7 @@ import {
   asignarPerfilesIniciales, asignarPerfilNuevo, juegaFederacion, prepararTorneosTmt, jugarFinDeSemanaTmt, revisarPasesAFetemba,
 } from './tmt.js';
 import { crearCarreraCampeones, sumarTorneo, clasificadosAlNacional } from './carreraCampeones.js';
+import { crearEstadoLiga, jugarFechaLiga } from './liga/liga.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
@@ -32,6 +33,7 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     carreraCampeones: crearCarreraCampeones(nombreTemporada(anioInicial, 1)),
     clasificadosNacional: [], // por temporada: { temporada, categorias: { clave: [ids] } }
     tmt: { proximos: [] }, // torneos TMT del próximo fin de semana (ver prepararTorneosTmt)
+    liga: crearEstadoLiga(), // Liga de Equipos del semestre (ver engine/liga/liga.js)
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
@@ -94,18 +96,20 @@ export function nivelGrupoClub(mundo, clubId) {
 
 /**
  * Avanza el mundo una semana: entrenan todos los jugadores del mundo (no el del usuario, que usa su plantilla),
- * eventos del calendario (Súper Series y Grand Slam, con su Carrera de Campeones), torneos TMT del fin de
+ * eventos del calendario (Súper Series y Grand Slam, con su Carrera de Campeones; Liga de Equipos), torneos TMT del fin de
  * semana y pases de arranque a FeTeMBA, cierre de temporada en junio, y a fin de año cumpleaños, retiros y
  * jugadores nuevos.
  * @param {object} [op.jugadorUsuario] el jugador del usuario (tiene ficha de federación propia)
  * @param {object} [op.inscripcionesUsuario] por tipo de evento de esta semana, su inscripción (ver jugarFecha;
- *   en el Grand Slam alcanza con true); en tmt: { torneoId (de mundo.tmt.proximos), divisiones, ausencia? }
+ *   en el Grand Slam alcanza con true); en tmt: { torneoId (de mundo.tmt.proximos), divisiones, ausencia? };
+ *   en ligaEquipos: ver jugarFechaLiga
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
  *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
- * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, tmt: object, pasesAFetemba: Array }}
+ * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null, tmt: object, pasesAFetemba: Array }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
- *   tmt: lo que devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba
+ *   liga: lo que devolvió jugarFechaLiga (null si no hubo Liga); tmt: lo que devolvió jugarFinDeSemanaTmt;
+ *   pasesAFetemba: ver revisarPasesAFetemba
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
@@ -126,8 +130,13 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   const fechasJugadas = [];
   let cortes = null;
   const eventos = eventosDeLaSemana(mundo);
+  let liga = null;
   for (const evento of eventos) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
+    if (evento.tipo === 'ligaEquipos') {
+      liga = jugarFechaLiga({ mundo, evento, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.ligaEquipos ?? null, jugarPartidoDe, decidirAbandono });
+      continue;
+    }
     const jugarEvento = evento.tipo === 'grandSlam' ? jugarGrandSlam : jugarFecha;
     const fecha = jugarEvento({
       tipo: evento.tipo, jugadores: mundo.jugadores, azar, semana: mundo.semana, jugadorUsuario, jugarPartidoDe,
@@ -143,9 +152,10 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       mundo.torneosJugados.push({ nombre: t.nombre, campeonId: t.campeonId, anio: mundo.anio, semana: mundo.semana });
     }
   }
-  // TMT: los de ritmo no juegan el fin de semana que jugaron FeTeMBA.
+  // TMT: los de ritmo no juegan el fin de semana que jugaron FeTeMBA (torneos o Liga).
   const jugaronFederacion = new Set();
   for (const t of torneos) for (const p of t.posiciones) if (!p.wo) jugaronFederacion.add(p.id);
+  for (const id of liga?.jugaron ?? []) jugaronFederacion.add(id);
   const tmt = jugarFinDeSemanaTmt({
     jugadores: mundo.jugadores, torneos: mundo.tmt.proximos, azar, jugaronFederacion, lesionadosRecientes,
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.tmt ?? null, jugarPartidoDe, decidirAbandono,
@@ -160,7 +170,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas, tmt, pasesAFetemba };
+  return { torneos, cortes, eventos, fechasJugadas, liga, tmt, pasesAFetemba };
 }
 
 /** Eventos del calendario de la semana actual (jugables o no todavía). */

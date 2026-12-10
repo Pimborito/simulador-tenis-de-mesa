@@ -27,6 +27,8 @@ import { crearDecisorIA, crearPerfilTactico } from './ia.js';
  * @param {function} [op.entreSets] (estadoPartido) => void, para cambiar planes entre sets (entrenador)
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona | null (decide la IA), cuando
  *   un jugador se lesiona en el partido; si sigue, juega con la penalidad por lesión
+ * @param {function} [op.ajusteNervios] (jugador) => niveles de nervios de más (o de menos) en los puntos
+ *   clave por el contexto del partido (por ejemplo, la Liga de Equipos)
  * @returns resultado con abandono: { lado, jugadorId } si alguien abandonó (los sets que faltaban se completan)
  */
 export function jugarPartido({ jugadorA, jugadorB, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', ...op }) {
@@ -51,11 +53,13 @@ export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisore
   return jugarEncuentro({ ...op, equipos: [equipo(parejaA, decisoresA, planA), equipo(parejaB, decisoresB, planB)] });
 }
 
-function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono }) {
+function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios }) {
   const dobles = definicion[0].length === 2;
   const equipos = definicion.map((integrantes, lado) => integrantes.map(({ jugador, decisor, plan }) => {
     if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
-    return { jugador, lado, decisor: decisor ?? crearDecisorIA(jugador, jugador.perfilTactico, plan, azar), ctx: crearCtx(jugador, azar) };
+    const ctx = crearCtx(jugador, azar);
+    ctx.ajusteNervios = ajusteNervios?.(jugador) ?? 0;
+    return { jugador, lado, decisor: decisor ?? crearDecisorIA(jugador, jugador.perfilTactico, plan, azar), ctx };
   }));
   if (dobles) prepararPareja(equipos);
   aplicarOficio(equipos);
@@ -237,6 +241,7 @@ function crearCtx(jugador, azar) {
     puntoClave: false,
     pesoPiernas: PESO_PIERNAS_SINGLES,
     ajustePareja: 0,
+    ajusteNervios: 0,
     observaciones: { saques: {}, recepciones: {} },
   };
 }
