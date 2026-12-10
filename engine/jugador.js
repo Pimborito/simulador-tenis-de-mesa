@@ -1,0 +1,111 @@
+// Jugador: creación, nivel general y estado del día.
+// Un jugador es un objeto plano (se guarda tal cual en la partida).
+
+import { CLAVES_ATRIBUTOS, ESTILOS, ATRIBUTOS } from '../data/atributos.js';
+import { HOBBIES } from '../data/actividades.js';
+import { NOMBRES, APELLIDOS } from '../data/nombres.js';
+import { limitar, nuevoId } from './util.js';
+
+/**
+ * Crea un jugador.
+ * @param {object} op
+ * @param {object} op.azar
+ * @param {number} op.edad años
+ * @param {number} [op.nivelBase] nivel inicial aproximado de los atributos técnicos
+ * @param {number} [op.techoMedio] techo medio de los atributos (potencial)
+ * @param {string} [op.estilo]
+ * @param {string} [op.sexo] 'm' o 'f'
+ * @param {string} [op.clubId]
+ * @param {string} [op.zona]
+ */
+export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, clubId = null, zona = null }) {
+  sexo = sexo ?? (azar.chance(0.5) ? 'm' : 'f');
+  estilo = estilo ?? azar.elegirPonderado({ atacante: 5, allround: 3, defensor: 1 });
+  techoMedio = techoMedio ?? limitar(azar.normal(62, 13), 30, 97);
+  nivelBase = nivelBase ?? nivelInicialPorEdad(edad, techoMedio, azar);
+
+  const atributos = {};
+  const techos = {};
+  for (const clave of CLAVES_ATRIBUTOS) {
+    const categoria = ATRIBUTOS[clave].categoria;
+    const pesoEstilo = ESTILOS[estilo].pesos[clave];
+    // El techo varía por atributo alrededor del techo medio; el estilo empuja sus atributos clave.
+    techos[clave] = Math.round(limitar(techoMedio + azar.normal(0, 7) + (pesoEstilo - 1) * 10, 15, 99));
+    let base = nivelBase + azar.normal(0, 5) + (pesoEstilo - 1) * 6;
+    if (categoria === 'fisico') base = nivelBase * 0.8 + edad * 1.2 + azar.normal(0, 5);
+    if (categoria === 'mental') base = nivelBase * 0.7 + edad * 0.8 + azar.normal(0, 5);
+    atributos[clave] = round1(limitar(base, 1, techos[clave]));
+  }
+
+  return {
+    id: nuevoId('j'),
+    nombre: nombre ?? `${azar.elegir(NOMBRES[sexo])} ${azar.elegir(APELLIDOS)}`,
+    sexo,
+    edad,
+    estilo,
+    clubId,
+    zona,
+    atributos,
+    techos,
+    talento: round2(limitar(azar.normal(1, 0.18), 0.6, 1.45)),
+    propensionLesion: round2(limitar(azar.normal(1, 0.25), 0.5, 1.8)),
+    hobbyFavorito: azar.elegir(Object.keys(HOBBIES)),
+    estado: {
+      energia: 80,
+      animo: 65,
+      estres: 20,
+      cansancio: 10,
+      ritmo: 40,
+      lesion: null, // { semanasRestantes, gravedad }
+    },
+    experiencia: 0,
+    elo: Math.round(1000 + (nivelBase - 30) * 12),
+    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0 },
+    retirado: false,
+  };
+}
+
+/** Nivel de arranque razonable para alguien que ya juega a cierta edad. */
+function nivelInicialPorEdad(edad, techoMedio, azar) {
+  const anios = Math.max(0, edad - 9);
+  return limitar(10 + anios * 4.5 * (techoMedio / 65) + azar.normal(0, 4), 5, techoMedio - 3);
+}
+
+/** Nivel general (0 a 100) ponderado según el estilo del jugador. */
+export function nivelGeneral(jugador) {
+  const pesos = ESTILOS[jugador.estilo].pesos;
+  let suma = 0;
+  let total = 0;
+  for (const clave of CLAVES_ATRIBUTOS) {
+    suma += jugador.atributos[clave] * pesos[clave];
+    total += pesos[clave];
+  }
+  return round1(suma / total);
+}
+
+/**
+ * Estado del día (para un entrenamiento o un partido).
+ * Sale de energía, ánimo, estrés, cansancio y algo de azar.
+ * Devuelve { tipo: 'malo' | 'normal' | 'inspirado', multiplicador, puntaje }.
+ */
+export function estadoDelDia(jugador, azar) {
+  const e = jugador.estado;
+  const puntaje =
+    (e.energia / 100) * 0.35 +
+    (e.animo / 100) * 0.3 +
+    (1 - e.estres / 100) * 0.25 +
+    (1 - e.cansancio / 100) * 0.1 +
+    azar.normal(0, 0.1);
+
+  if (puntaje < 0.42) return { tipo: 'malo', multiplicador: 0.5, puntaje };
+  if (puntaje > 0.8) return { tipo: 'inspirado', multiplicador: 1.4, puntaje };
+  // Entre medio, una curva suave para que "normal" no sea siempre idéntico.
+  return { tipo: 'normal', multiplicador: 0.85 + (puntaje - 0.42) * 0.55, puntaje };
+}
+
+export function estaLesionado(jugador) {
+  return Boolean(jugador.estado.lesion);
+}
+
+const round1 = (x) => Math.round(x * 10) / 10;
+const round2 = (x) => Math.round(x * 100) / 100;

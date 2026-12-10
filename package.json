@@ -1,0 +1,12 @@
+{
+  "name": "simulador-tenis-de-mesa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulador de vida de tenis de mesa ambientado en Argentina (juego web para celular)",
+  "scripts": {
+    "calibracion": "node pruebas/calibracion.js",
+    "carreras": "node pruebas/carreras.js",
+    "pruebas": "node pruebas/calibracion.js && node pruebas/carreras.js"
+  }
+}

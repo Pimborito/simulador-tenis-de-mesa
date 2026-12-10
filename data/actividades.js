@@ -1,0 +1,50 @@
+// Actividades que se pueden poner en una franja (mañana, tarde o noche).
+// efectos: cambio en el estado por franja (energía, ánimo, estrés, cansancio; escala 0 a 100).
+// Los entrenamientos de club usan ejercicios (data/ejercicios.js) y se resuelven en engine/progresion.js.
+
+export const ACTIVIDADES = {
+  club: { nombre: 'Entrenar en el club', tipo: 'entrenamiento', efectos: { energia: -12 } },
+  fisico: { nombre: 'Físico', tipo: 'entrenamiento', efectos: { energia: -12 } },
+  porCuenta: { nombre: 'Entrenar por cuenta propia', tipo: 'entrenamiento', efectos: { energia: -8 } },
+  analisisVideo: { nombre: 'Análisis de video', tipo: 'analisis', edadMinima: 14, efectos: { energia: -3 } },
+  escuela: { nombre: 'Escuela', tipo: 'obligacion', efectos: { energia: -6, estres: 1 } },
+  facultad: { nombre: 'Facultad', tipo: 'obligacion', efectos: { energia: -6, estres: 2 } },
+  trabajo: { nombre: 'Trabajo', tipo: 'obligacion', efectos: { energia: -8, estres: 2 } },
+  estudiar: { nombre: 'Estudiar', tipo: 'obligacion', efectos: { energia: -4, estres: 1 } },
+  descanso: { nombre: 'Descanso', tipo: 'descanso', efectos: { energia: 16, cansancio: -10, estres: -3 } },
+  psicologo: { nombre: 'Psicólogo deportivo', tipo: 'mental', costo: 1, efectos: { estres: -14, animo: 4 } },
+  charlaProfe: { nombre: 'Charla con el profe', tipo: 'mental', efectos: { estres: -6, animo: 3 } },
+  viaje: { nombre: 'Viaje', tipo: 'viaje', efectos: { energia: -5 } },
+  libre: { nombre: 'Libre', tipo: 'descanso', efectos: { energia: 8, cansancio: -4 } },
+};
+
+// Hobbies para despejar (aprobado el 10/12/2026).
+// favorito: multiplica el efecto si es el hobby favorito del personaje.
+// La repetición en la misma semana rinde cada vez menos (ver engine/estado.js).
+export const HOBBIES = {
+  amigos: {
+    nombre: 'Juntarse con amigos',
+    efectos: { animo: 10, estres: -10, energia: -2 },
+    costo: 1,
+  },
+  videojuegos: {
+    nombre: 'Videojuegos',
+    efectos: { estres: -8, animo: 4 },
+    // De noche y en exceso resta energía al día siguiente.
+    nocheEnExceso: { energia: -8 },
+  },
+  series: {
+    nombre: 'Series y videos',
+    efectos: { estres: -4, animo: 2, energia: 4 },
+    // Los videos de tenis de mesa suman algo de lectura táctica.
+  },
+  redes: {
+    nombre: 'Redes sociales',
+    efectos: { estres: -3, animo: 1 },
+    // En exceso puede subir el estrés por comparación.
+    excesoEstres: 5,
+  },
+};
+
+export const FRANJAS = ['manana', 'tarde', 'noche'];
+export const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];

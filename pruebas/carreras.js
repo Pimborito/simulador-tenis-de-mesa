@@ -1,0 +1,55 @@
+// Prueba de carreras: simula el mundo varios años y mira cómo evolucionan los chicos que arrancan a los 10.
+// Sirve para balancear la progresión (registro del proyecto: Diseño del juego > Motor > Balance y pruebas).
+// Uso: node pruebas/carreras.js [años] [semilla]
+
+import { crearAzar } from '../engine/azar.js';
+import { crearMundo, avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../engine/mundo.js';
+import { nivelGeneral } from '../engine/jugador.js';
+import { tablaRanking } from '../engine/ranking.js';
+
+const ANIOS = Number(process.argv[2] ?? 12);
+const azar = crearAzar(Number(process.argv[3] ?? 2026));
+
+const inicio = Date.now();
+const mundo = crearMundo({ azar });
+const cohorte = mundo.jugadores.filter((j) => j.edad === 10 || j.edad === 9);
+const seguimiento = new Map(cohorte.map((j) => [j.id, []]));
+
+let semanas = 0;
+for (let anio = 0; anio < ANIOS; anio++) {
+  for (let s = 0; s < SEMANAS_POR_ANIO; s++) {
+    avanzarSemanaMundo(mundo, azar);
+    semanas++;
+  }
+  for (const j of cohorte) seguimiento.get(j.id).push(j.retirado ? null : nivelGeneral(j));
+}
+const ms = Date.now() - inicio;
+
+const resumenPorAnio = [];
+for (let a = 0; a < ANIOS; a++) {
+  const niveles = cohorte.map((j) => seguimiento.get(j.id)[a]).filter((n) => n != null).sort((x, y) => x - y);
+  if (!niveles.length) continue;
+  const p = (q) => niveles[Math.floor(q * (niveles.length - 1))].toFixed(1);
+  resumenPorAnio.push({ 'edad aprox.': 10 + a + 1, activos: niveles.length, 'nivel p10': p(0.1), 'mediana': p(0.5), 'p90': p(0.9), 'máximo': niveles[niveles.length - 1].toFixed(1) });
+}
+
+console.log(`Mundo: ${mundo.jugadores.filter((j) => !j.retirado).length} activos, ${ANIOS} años en ${ms} ms (${(ms / semanas).toFixed(1)} ms por semana)`);
+console.log(`Cohorte inicial de 9-10 años: ${cohorte.length} chicos`);
+console.table(resumenPorAnio);
+
+const activos = mundo.jugadores.filter((j) => !j.retirado);
+const porEdad = {};
+for (const j of activos) {
+  const g = j.edad < 13 ? '<13' : j.edad < 19 ? '13-18' : j.edad < 30 ? '19-29' : j.edad < 40 ? '30-39' : '40+';
+  (porEdad[g] ??= []).push(nivelGeneral(j));
+}
+console.table(Object.fromEntries(Object.entries(porEdad).map(([g, n]) => [g, { cantidad: n.length, 'nivel medio': (n.reduce((s, x) => s + x, 0) / n.length).toFixed(1), 'máximo': Math.max(...n).toFixed(1) }])));
+
+const lesiones = activos.reduce((s, j) => s + j.historial.lesiones, 0) / activos.length;
+const estresAlto = activos.filter((j) => j.estado.estres > 60).length;
+console.log(`Lesiones promedio por jugador activo: ${lesiones.toFixed(2)} | con estrés > 60: ${estresAlto}`);
+console.log('Top 10 del ranking:');
+console.table(tablaRanking(activos).slice(0, 10).map((r) => {
+  const j = activos.find((x) => x.id === r.id);
+  return { ...r, edad: j.edad, nivel: nivelGeneral(j).toFixed(1), estilo: j.estilo };
+}));

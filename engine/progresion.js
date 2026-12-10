@@ -1,0 +1,149 @@
+// Progresión: cómo suben y bajan los atributos.
+// Mejora = base × talento × cercanía al techo × edad × calidad del entrenamiento × estado del día
+// (diseño aprobado el 10/12/2026, registro del proyecto: Diseño del juego > Motor > Progresión).
+
+import { ATRIBUTOS, CLAVES_ATRIBUTOS } from '../data/atributos.js';
+import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
+import { ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
+import { estadoDelDia, nivelGeneral } from './jugador.js';
+import { limitar, interpolar } from './util.js';
+
+const MEJORA_BASE = 0.26;
+
+// Facilidad para aprender según la edad, por categoría de atributo.
+const CURVAS_EDAD = {
+  tecnico: [[6, 0.7], [10, 0.95], [13, 1.15], [16, 1.3], [20, 1.2], [24, 0.95], [30, 0.65], [45, 0.4], [70, 0.25]],
+  fisico: [[6, 0.6], [12, 0.9], [16, 1.2], [26, 1.2], [30, 0.9], [40, 0.5], [70, 0.2]],
+  mental: [[6, 0.6], [12, 0.8], [18, 1.0], [25, 1.2], [60, 1.2], [80, 0.9]],
+};
+
+export function factorEdad(categoria, edad) {
+  return interpolar(CURVAS_EDAD[categoria], edad);
+}
+
+/** Calidad que aporta el profe para un atributo concreto. */
+function calidadProfe(profe, clave) {
+  if (!profe) return 0.8; // entrenar sin profe
+  let calidad = 0.7 + (profe.nivel / 100) * 0.6;
+  const esp = ESPECIALIDADES_PROFE[profe.especialidad];
+  const coincide = esp.categoria ? ATRIBUTOS[clave].categoria === esp.categoria : esp.atributos.includes(clave);
+  if (coincide) calidad *= 1.15;
+  return calidad * CARACTERES_PROFE[profe.caracter].mejora;
+}
+
+/** El sparring de mejor nivel rinde más; uno muy inferior rinde menos. */
+function factorSparring(jugador, nivelSparring) {
+  if (nivelSparring == null) return 1;
+  return 1 + limitar((nivelSparring - nivelGeneral(jugador)) / 100, -0.25, 0.2);
+}
+
+/** Cuánto margen queda hasta el techo: cerca del techo cuesta mucho más subir. */
+function factorTecho(actual, techo) {
+  const margen = Math.max(0, techo - actual);
+  return Math.min(1.4, Math.pow(margen / 35, 0.85));
+}
+
+/**
+ * Aplica una sesión de entrenamiento.
+ * @param {object} jugador
+ * @param {object} sesion { ejercicios: [id], intensidad: 'suave'|'normal'|'fuerte', profe, nivelSparring }
+ * @param {object} azar
+ * @returns {{ estadoDia, ganancias: object, cansancio: number, lesion: object|null }}
+ */
+export function aplicarSesion(jugador, sesion, azar) {
+  const intensidad = INTENSIDADES[sesion.intensidad ?? 'normal'];
+  const dia = estadoDelDia(jugador, azar);
+  const ganancias = {};
+  let cansancio = 0;
+  let lesion = null;
+  const n = sesion.ejercicios.length;
+
+  for (const id of sesion.ejercicios) {
+    const ej = EJERCICIOS[id];
+    const sparring = ej.conCompanero ? factorSparring(jugador, sesion.nivelSparring) : 1;
+
+    for (const [clave, peso] of Object.entries(ej.atributos)) {
+      const actual = jugador.atributos[clave];
+      const techo = jugador.techos[clave];
+      const ganancia =
+        (MEJORA_BASE / n) * 3 * peso *
+        jugador.talento *
+        factorTecho(actual, techo) *
+        factorEdad(ATRIBUTOS[clave].categoria, jugador.edad) *
+        calidadProfe(sesion.profe, clave) *
+        sparring *
+        intensidad.mejora *
+        dia.multiplicador;
+      const nuevo = Math.min(techo, actual + ganancia);
+      ganancias[clave] = (ganancias[clave] ?? 0) + (nuevo - actual);
+      jugador.atributos[clave] = nuevo;
+    }
+
+    cansancio += (ej.carga * intensidad.carga * 1.3) / n;
+
+    // Riesgo de lesión: carga, intensidad, cansancio acumulado, propensión y edad.
+    const pLesion =
+      0.0005 * (ej.carga / 5) * intensidad.lesion *
+      (1 + jugador.estado.cansancio / 40) *
+      jugador.propensionLesion *
+      (jugador.edad > 30 ? 1.3 : 1) / n * 3;
+    if (!lesion && azar.chance(pLesion)) lesion = generarLesion(azar);
+  }
+
+  jugador.estado.cansancio = limitar(jugador.estado.cansancio + cansancio);
+  if (lesion) aplicarLesion(jugador, lesion);
+  return { estadoDia: dia, ganancias, cansancio, lesion };
+}
+
+export function generarLesion(azar) {
+  const gravedad = azar.elegirPonderado({ leve: 70, media: 25, grave: 5 });
+  const semanas = { leve: azar.entero(1, 2), media: azar.entero(3, 6), grave: azar.entero(12, 30) }[gravedad];
+  return { gravedad, semanasRestantes: semanas };
+}
+
+export function aplicarLesion(jugador, lesion) {
+  jugador.estado.lesion = lesion;
+  jugador.historial.lesiones += 1;
+  jugador.estado.animo = limitar(jugador.estado.animo - (lesion.gravedad === 'grave' ? 25 : 8));
+  jugador.estado.estres = limitar(jugador.estado.estres + (lesion.gravedad === 'grave' ? 15 : 4));
+}
+
+/**
+ * Cambios de fin de semana que no dependen del entrenamiento:
+ * desentrenamiento si se entrenó poco y declive físico con la edad.
+ * @param {number} sesionesSemana cantidad de sesiones hechas en la semana
+ */
+export function cierreSemanalAtributos(jugador, sesionesSemana) {
+  const falta = Math.max(0, 2 - sesionesSemana); // con menos de 2 sesiones se pierde algo
+  for (const clave of CLAVES_ATRIBUTOS) {
+    const categoria = ATRIBUTOS[clave].categoria;
+    let perdida = 0;
+    if (categoria !== 'mental') perdida += falta * 0.06;
+    if (categoria === 'fisico' && jugador.edad > 29) perdida += (jugador.edad - 29) * 0.012;
+    if (categoria === 'tecnico' && jugador.edad > 38) perdida += (jugador.edad - 38) * 0.006;
+    jugador.atributos[clave] = Math.max(1, jugador.atributos[clave] - perdida);
+  }
+  // Las lesiones avanzan.
+  const lesion = jugador.estado.lesion;
+  if (lesion) {
+    lesion.semanasRestantes -= 1;
+    if (lesion.semanasRestantes <= 0) jugador.estado.lesion = null;
+  }
+}
+
+/**
+ * Experiencia de un partido: los ajustados mejoran la cabeza; todos suman lectura táctica y ritmo.
+ * @param {boolean} ajustado si se definió en el último set o con sets muy parejos
+ */
+export function aplicarExperienciaPartido(jugador, { ajustado, importante }) {
+  const f = (importante ? 1.5 : 1) * jugador.talento;
+  const sube = (clave, cantidad) => {
+    const techo = jugador.techos[clave];
+    const actual = jugador.atributos[clave];
+    jugador.atributos[clave] = Math.min(techo, actual + cantidad * factorTecho(actual, techo) * factorEdad('mental', jugador.edad));
+  };
+  sube('lecturaTactica', 0.05 * f);
+  if (ajustado) sube('cabeza', 0.12 * f);
+  jugador.experiencia += importante ? 2 : 1;
+  jugador.estado.ritmo = limitar(jugador.estado.ritmo + 6);
+}
