@@ -24,6 +24,30 @@ let cuadrosUltimoAnio = []; // cuadros por edad jugados en el último año
 const chicosArriba = []; // por año: chicos con nivel de Honor o 1ra y su división en el ranking
 const grandSlams = []; // por Grand Slam: inscriptos por instancia y cuánto suman los chicos que vienen de abajo
 let msGrandSlam = 0;
+// W.O. y abandonos: por fecha, cuántos partidos se dieron por W.O. (por motivo) y cuántos se abandonaron.
+const woPorFecha = { grandSlam: [], superSerie: [] };
+const motivosWO = {};
+let certificados = 0;
+let abandonos = 0;
+let partidosTotales = 0;
+let torneosSinWO = 0;
+let torneosContados = 0;
+function contarWO(fecha) {
+  let wo = 0;
+  for (const t of fecha.torneos) {
+    torneosContados++;
+    if (!t.partidos.some((p) => p.wo)) torneosSinWO++;
+    for (const p of t.partidos) {
+      partidosTotales++;
+      if (p.abandono) abandonos++;
+      if (!p.wo) continue;
+      wo++;
+      motivosWO[p.wo.motivo] = (motivosWO[p.wo.motivo] ?? 0) + 1;
+      if (p.wo.certificado) certificados++;
+    }
+  }
+  (fecha.tipo === 'grandSlam' ? woPorFecha.grandSlam : woPorFecha.superSerie).push(wo);
+}
 for (let anio = 0; anio < ANIOS; anio++) {
   cuadrosUltimoAnio = [];
   for (let s = 0; s < SEMANAS_POR_ANIO; s++) {
@@ -36,6 +60,7 @@ for (let anio = 0; anio < ANIOS; anio++) {
       msGrandSlam = Date.now() - t0;
       grandSlams.push(resumirGrandSlam(grandSlam, puntosAntes));
     } else if (cortes) { msFechas += Date.now() - t0; fechas++; }
+    for (const f of fechasJugadas) contarWO(f);
     if (mundo.carreraCampeones !== carreraAntes) ultimaCarrera = carreraAntes;
     cuadrosUltimoAnio.push(...torneos.filter((t) => t.categoria));
     semanas++;
@@ -85,6 +110,10 @@ for (let a = 0; a < ANIOS; a++) {
 console.log(`Mundo: ${mundo.jugadores.filter((j) => !j.retirado).length} activos, ${ANIOS} años en ${ms} ms (${(ms / semanas).toFixed(1)} ms por semana en promedio; semana con fecha: ${(msFechas / fechas).toFixed(0)} ms)`);
 console.log(`Cohorte inicial de 9-10 años: ${cohorte.length} chicos`);
 console.table(resumenPorAnio);
+const describir = (lista) => lista.length ? `promedio ${(lista.reduce((a, b) => a + b, 0) / lista.length).toFixed(1)}, sin ninguno ${lista.filter((n) => n === 0).length} de ${lista.length}, máximo ${Math.max(...lista)}` : '-';
+console.log(`W.O. por fecha | Súper Series: ${describir(woPorFecha.superSerie)} | Grand Slam: ${describir(woPorFecha.grandSlam)}`);
+console.log(`Torneos (cuadros) sin ningún W.O.: ${torneosSinWO} de ${torneosContados}`);
+console.log(`W.O. por motivo: ${JSON.stringify(motivosWO)} (con certificado: ${certificados}) | abandonos: ${abandonos} en ${partidosTotales} partidos`);
 console.log(`Grand Slams (la última semana de Grand Slam tardó ${msGrandSlam} ms):`);
 console.table(grandSlams);
 console.log('Chicos con nivel de las divisiones de arriba y dónde están en el ranking:');

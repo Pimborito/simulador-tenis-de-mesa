@@ -3,6 +3,9 @@
 
 import { estadoDelDia, nivelGeneral } from '../jugador.js';
 
+// Cuánto baja el nivel de un jugador que juega lesionado (en niveles).
+export const PENALIDAD_LESION = 12;
+
 /**
  * Forma del día para un partido: se calcula una vez al empezar.
  * El estado del día mueve el nivel; la consistencia define cuánto varía.
@@ -11,7 +14,7 @@ export function calcularFormaPartido(jugador, azar) {
   const dia = estadoDelDia(jugador, azar);
   const variacion = ((100 - jugador.atributos.consistencia) / 100) * 6;
   const ritmo = (jugador.estado.ritmo - 50) / 25; // sin competir se pierde algo de ritmo
-  const lesion = jugador.estado.lesion ? -12 : 0;
+  const lesion = jugador.estado.lesion ? -PENALIDAD_LESION : 0;
   return {
     tipoDia: dia.tipo,
     ajuste: (dia.multiplicador - 1) * 9 + azar.normal(0, variacion) + ritmo + lesion,

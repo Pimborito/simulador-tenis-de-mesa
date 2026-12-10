@@ -11,6 +11,7 @@
 
 import { jugarTorneo } from './torneos.js';
 import { registrarFecha, recalcularRanking, divisionSuperior, mejorResultado } from './federacion.js';
+import { puedeAnotarse, ausenciasDeLaFecha } from './wo.js';
 import { DIVISIONES, NOMBRES_DIVISION } from '../data/ranking.js';
 import {
   CATEGORIAS, GRUPOS_CATEGORIAS, RAMAS, MINIMO_INSCRIPTOS_CATEGORIA,
@@ -120,26 +121,31 @@ export function frecuenciaTorneosInicial(dedicacion, azar) {
  *   para las categorías por edad (solo cuentan las que puede jugar, ver categoriasPosibles)
  * @param {string} op.nombreFecha
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
- * @returns {{ torneos: Array, cortes: Array }} cada torneo trae claveCarrera si suma a la Carrera de Campeones;
- *   los de categorías por edad traen además categoria y juntadas (las categorías que se juntaron en ese cuadro)
+ * @param {Set<string>} [op.lesionadosRecientes] ids de los que se lesionaron esta semana (ya estaban anotados)
+ * @param {function} [op.decidirAbandono] ver jugarPartido
+ * @returns {{ torneos: Array, cortes: Array, ausencias: Map }} cada torneo trae claveCarrera si suma a la Carrera
+ *   de Campeones; los de categorías por edad traen además categoria y juntadas (las categorías que se juntaron
+ *   en ese cuadro). La inscripción del usuario puede traer ausencia: { motivo, certificado } si avisó que falta.
  */
-export function jugarFecha({ tipo, jugadores, azar, semana, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe }) {
+export function jugarFecha({ tipo, jugadores, azar, semana, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe, lesionadosRecientes = new Set(), decidirAbandono }) {
   if (!TIPOS_DE_FECHA.has(tipo)) throw new Error(`No es una Súper Serie: ${tipo}`);
   const inscripciones = new Map();
   for (const j of jugadores) {
-    if (j.retirado || j.estado.lesion || !j.esNpc) continue;
+    if (!j.esNpc || !puedeAnotarse(j, lesionadosRecientes)) continue;
     const ins = inscripcionNpc(j, tipo, semana, azar);
     if (ins) inscripciones.set(j, ins);
   }
-  if (jugadorUsuario && inscripcionUsuario && !jugadorUsuario.estado.lesion) inscripciones.set(jugadorUsuario, inscripcionUsuario);
+  if (jugadorUsuario && inscripcionUsuario) inscripciones.set(jugadorUsuario, inscripcionUsuario);
+  const ausencias = ausenciasDeLaFecha([...inscripciones.keys()], azar, { jugadorUsuario, ausenciaUsuario: inscripcionUsuario?.ausencia ?? null });
 
   const torneos = [];
   const resultadosPorJugador = new Map();
   const jugar = (participantes, nombre, { competencia, divisionIndice = null, claveCarrera = null }) => {
     if (participantes.length < MINIMO_INSCRIPTOS_CATEGORIA) return null;
-    const t = jugarTorneo({ participantes: participantes.slice(0, MAXIMO_POR_CUADRO), azar, nombre: `${nombreFecha} - ${nombre}`, competencia, jugarPartidoDe });
+    const t = jugarTorneo({ participantes: participantes.slice(0, MAXIMO_POR_CUADRO), azar, nombre: `${nombreFecha} - ${nombre}`, competencia, jugarPartidoDe, ausencias, decidirAbandono });
     t.claveCarrera = claveCarrera;
     for (const p of t.posiciones) {
+      if (p.wo) continue; // faltó a toda la fecha: no cuenta como resultado
       if (!resultadosPorJugador.has(p.id)) resultadosPorJugador.set(p.id, []);
       resultadosPorJugador.get(p.id).push({ divisionIndice, nivel: p.nivel });
     }
@@ -174,5 +180,5 @@ export function jugarFecha({ tipo, jugadores, azar, semana, jugadorUsuario = nul
   const jugaron = new Map([...resultadosPorJugador].map(([id, resultados]) => [id, mejorResultado(resultados)]));
   registrarFecha(conFicha, jugaron, { cuentaParaActividad: tipo === 'superSerieTC' });
   const { cortes } = recalcularRanking(conFicha);
-  return { torneos, cortes };
+  return { torneos, cortes, ausencias };
 }

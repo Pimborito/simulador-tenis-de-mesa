@@ -4,8 +4,9 @@
 // Es lo que acerca el ranking al nivel de los chicos que mejoran más rápido de lo que sube su puntaje.
 // No cambia quién está activo: eso lo definen solo las Súper Series de Todo Competidor.
 
-import { crearFuncionJugar, armarZonas, jugarZona, jugarLlave, cruzarParaLlave, siembraFederacion } from './torneos.js';
+import { crearFuncionJugar, armarZonas, jugarZona, jugarLlave, cruzarParaLlave, siembraFederacion, marcarAusentes } from './torneos.js';
 import { registrarFecha, recalcularRanking, mejorResultado } from './federacion.js';
+import { puedeAnotarse, ausenciasDeLaFecha } from './wo.js';
 import { INSTANCIAS_GRAN_SLAM, JUGADORES_POR_ZONA, ELITE_A_MEJOR_DE_7_DESDE, NIVEL_CAMPEON_ELITE_B } from '../data/grandSlam.js';
 import { DIVISIONES } from '../data/ranking.js';
 
@@ -42,20 +43,25 @@ export function repartirEnInstancias(inscriptos) {
  * @param {object} op
  * @param {Array} op.jugadores jugadores del mundo
  * @param {object} [op.jugadorUsuario]
- * @param {boolean} [op.inscripcionUsuario] si el jugador del usuario se anotó
+ * @param {boolean|object} [op.inscripcionUsuario] si el jugador del usuario se anotó (true, o un objeto con
+ *   ausencia: { motivo, certificado } si avisó que falta)
  * @param {string} op.nombreFecha
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar
- * @returns {{ torneos: Array, cortes: Array, instancias: Array<{ clave, directos, zonas }> }}
+ * @param {Set<string>} [op.lesionadosRecientes] ver jugarFecha
+ * @param {function} [op.decidirAbandono] ver jugarPartido
+ * @returns {{ torneos: Array, cortes: Array, ausencias: Map, instancias: Array<{ clave, directos, zonas }> }}
  *   torneos: una llave por instancia (sin Carrera de Campeones) y la Elite (A y B) con claveCarrera
  *   'honor' y granSlam true
  */
-export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe }) {
-  const inscriptos = jugadores.filter((j) => !j.retirado && !j.estado.lesion && j.esNpc && seInscribeNpc(j, azar));
-  if (jugadorUsuario && inscripcionUsuario && !jugadorUsuario.estado.lesion) inscriptos.push(jugadorUsuario);
+export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe, lesionadosRecientes = new Set(), decidirAbandono }) {
+  const inscriptos = jugadores.filter((j) => j.esNpc && puedeAnotarse(j, lesionadosRecientes) && seInscribeNpc(j, azar));
+  if (jugadorUsuario && inscripcionUsuario) inscriptos.push(jugadorUsuario);
+  const ausencias = ausenciasDeLaFecha(inscriptos, azar, { jugadorUsuario, ausenciaUsuario: inscripcionUsuario?.ausencia ?? null });
 
   const directos = repartirEnInstancias(inscriptos);
   const resultadosPorJugador = new Map();
   const anotar = (id, divisionIndice, nivel) => {
+    if (ausencias.get(id)?.partidos === Infinity) return; // faltó a toda la fecha: no cuenta como resultado
     if (!resultadosPorJugador.has(id)) resultadosPorJugador.set(id, []);
     resultadosPorJugador.get(id).push({ divisionIndice, nivel });
   };
@@ -67,7 +73,7 @@ export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscrip
     const esElite = i === INSTANCIAS_GRAN_SLAM.length - 1;
     const nombre = `${nombreFecha} - ${inst.nombre}`;
     const partidos = [];
-    const jugar = crearFuncionJugar({ azar, nombre, partidos, competencia: 'grandSlam', importante: esElite, jugarPartidoDe });
+    const jugar = crearFuncionJugar({ azar, nombre, partidos, competencia: 'grandSlam', importante: esElite, jugarPartidoDe, ausencias, decidirAbandono });
     const divisionIndice = DIVISIONES.indexOf(inst.divisionReferencia);
 
     // Los directos se siembran por ranking y los que suben, por la zona de la que vienen.
@@ -77,7 +83,7 @@ export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscrip
       return;
     }
     const zonas = armarZonas(participantes, Math.ceil(participantes.length / JUGADORES_POR_ZONA));
-    const ordenadas = zonas.map((zona, zi) => jugarZona(zona, jugar, `${inst.nombre} - Zona ${zi + 1}`));
+    const ordenadas = zonas.map((zona, zi) => jugarZona(zona, jugar, `${inst.nombre} - Zona ${zi + 1}`, undefined, { pasan: 3 }));
     instancias.push({ clave: inst.clave, directos: directos[i].length, zonas: zonas.length });
 
     const primeros = ordenadas.map((z) => z[0]);
@@ -105,11 +111,12 @@ export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscrip
       nombre, campeonId: eliteA.campeon?.id ?? null, partidos, claveCarrera: 'honor', granSlam: true,
       posiciones: [...eliteA.resultados, ...llave.resultados].sort((a, b) => a.nivel - b.nivel),
     });
+    marcarAusentes(torneos.at(-1).posiciones, ausencias);
   });
 
   const conFicha = jugadorUsuario ? [...jugadores, jugadorUsuario] : jugadores;
   const jugaron = new Map([...resultadosPorJugador].map(([id, r]) => [id, mejorResultado(r)]));
   registrarFecha(conFicha, jugaron, { cuentaParaActividad: false });
   const { cortes } = recalcularRanking(conFicha);
-  return { torneos, cortes, instancias, inscriptos: inscriptos.length };
+  return { torneos, cortes, ausencias, instancias, inscriptos: inscriptos.length };
 }

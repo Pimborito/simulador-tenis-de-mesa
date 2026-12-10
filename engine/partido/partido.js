@@ -3,7 +3,9 @@
 // Un único motor para todos los modos: lo que cambia es el decisor de cada lado.
 
 import { jugarPunto } from './punto.js';
-import { calcularFormaPartido, aplicarOficio } from './habilidad.js';
+import { calcularFormaPartido, aplicarOficio, PENALIDAD_LESION } from './habilidad.js';
+import { generarLesion, aplicarLesion } from '../progresion.js';
+import { ABANDONO } from '../../data/wo.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
 
 /**
@@ -19,8 +21,11 @@ import { crearDecisorIA, crearPerfilTactico } from './ia.js';
  * @param {string} [op.planB]
  * @param {boolean} [op.registrarPuntos] guarda el detalle de cada punto (para mostrar o analizar)
  * @param {function} [op.entreSets] (estadoPartido) => void, para cambiar planes entre sets (entrenador)
+ * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona | null (decide la IA), cuando
+ *   un jugador se lesiona en el partido; si sigue, juega con la penalidad por lesión
+ * @returns resultado con abandono: { lado } si alguien abandonó (los sets que faltaban se completan)
  */
-export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', registrarPuntos = false, entreSets }) {
+export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', registrarPuntos = false, entreSets, decidirAbandono }) {
   for (const j of [jugadorA, jugadorB]) {
     if (!j.perfilTactico) j.perfilTactico = crearPerfilTactico(j, azar);
   }
@@ -37,13 +42,16 @@ export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, 
   const puntos = [];
   const estadisticas = [crearEstadisticas(), crearEstadisticas()];
   let primerSacadorDelSet = azar.chance(0.5) ? 0 : 1;
+  let abandono = null;
 
-  while (setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
+  while (!abandono && setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
     const marcador = [0, 0];
     const setsJugados = sets.length;
     const setDecisivo = setsGanados[0] === setsParaGanar - 1 && setsGanados[1] === setsParaGanar - 1;
 
     while (!setTerminado(marcador)) {
+      abandono = lesionEnElPartido(lados, setsJugados, azar, decidirAbandono);
+      if (abandono) break;
       const totalPuntos = marcador[0] + marcador[1];
       const sacador = quienSaca(primerSacadorDelSet, totalPuntos);
       const restador = 1 - sacador;
@@ -62,6 +70,10 @@ export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, 
       if (registrarPuntos) puntos.push({ set: setsJugados + 1, marcador: [...marcador], sacador, ganador, final: resultado.final, golpes: resultado.golpes, puntoClave: clave });
     }
 
+    if (abandono) {
+      completarPorAbandono(abandono.lado, marcador, sets, setsGanados, setsParaGanar);
+      break;
+    }
     const ganadorSet = marcador[0] > marcador[1] ? 0 : 1;
     setsGanados[ganadorSet] += 1;
     sets.push([...marcador]);
@@ -81,9 +93,45 @@ export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, 
     ajustado: esAjustado(sets, setsGanados, setsParaGanar),
     estadisticas,
     formas: lados.map((l) => l.ctx.forma.tipoDia),
+    abandono,
     observaciones: lados.map((l) => l.ctx.observaciones),
     puntos: registrarPuntos ? puntos : null,
   };
+}
+
+/**
+ * Lesión en pleno partido, antes de cada punto: la chance sube con el cansancio, la propensión y los sets
+ * jugados. Si el lesionado abandona, devuelve { lado }; si sigue, juega con la penalidad por lesión.
+ */
+function lesionEnElPartido(lados, setsJugados, azar, decidirAbandono) {
+  for (let lado = 0; lado < 2; lado++) {
+    const { jugador, ctx } = lados[lado];
+    if (jugador.estado.lesion) continue; // ya juega lesionado
+    const chance = ABANDONO.lesionPorPunto * (jugador.propensionLesion ?? 1) * (1 + jugador.estado.cansancio / 50) * (1 + setsJugados * 0.25);
+    if (!azar.chance(chance)) continue;
+    const lesion = generarLesion(azar);
+    aplicarLesion(jugador, lesion);
+    const abandona = (jugador.esNpc === false ? decidirAbandono?.(jugador, lesion) : null) ?? azar.chance(ABANDONO.abandona[lesion.gravedad]);
+    if (abandona) return { lado };
+    ctx.forma.ajuste -= PENALIDAD_LESION;
+  }
+  return null;
+}
+
+/**
+ * Cierra el partido de quien abandonó: el set en juego queda en 11 para el que sigue (o 2 más si el que
+ * abandonó tenía 10 o más) y los sets que faltan se completan 11-0.
+ */
+function completarPorAbandono(ladoQueAbandona, marcador, sets, setsGanados, setsParaGanar) {
+  const sigue = 1 - ladoQueAbandona;
+  const set = [...marcador];
+  set[sigue] = Math.max(11, set[ladoQueAbandona] + 2);
+  sets.push(set);
+  setsGanados[sigue] += 1;
+  while (setsGanados[sigue] < setsParaGanar) {
+    sets.push(sigue === 0 ? [11, 0] : [0, 11]);
+    setsGanados[sigue] += 1;
+  }
 }
 
 function crearCtx(jugador, azar) {

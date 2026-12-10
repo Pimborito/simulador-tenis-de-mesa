@@ -6,6 +6,7 @@ import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { crearJugador, nivelGeneral } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
+import { CHANCES_WO } from '../data/wo.js';
 import { jugarFecha, frecuenciaTorneosInicial } from './circuito.js';
 import { jugarGrandSlam } from './grandSlam.js';
 import { crearCarreraCampeones, sumarTorneo, clasificadosAlNacional } from './carreraCampeones.js';
@@ -92,19 +93,24 @@ export function nivelGrupoClub(mundo, clubId) {
  * @param {object} [op.inscripcionesUsuario] por tipo de evento de esta semana, su inscripción (ver jugarFecha;
  *   en el Grand Slam alcanza con true)
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
+ * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
+ *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
 
+  // Quien se lesionó esta semana con la inscripción ya cerrada: puede jugar lesionado o dar W.O.
+  const lesionadosRecientes = new Set();
   for (const j of mundo.jugadores) {
     if (j.retirado || !j.esNpc) continue;
     if (!j.plantilla || mundo.semana % 6 === 1) {
       j.plantilla = plantillaTipica({ edad: j.edad, dedicacion: j.dedicacion, estilo: j.estilo, hobby: j.hobbyFavorito, azar });
     }
     const club = clubDe(mundo, j);
-    simularSemana(j, j.plantilla, { azar, club, profe: club ? azar.elegir(club.profes) : null, nivelSparring: sparringPorClub.get(j.clubId) });
+    const resumen = simularSemana(j, j.plantilla, { azar, club, profe: club ? azar.elegir(club.profes) : null, nivelSparring: sparringPorClub.get(j.clubId) });
+    if (resumen.lesion && azar.chance(CHANCES_WO.lesionTrasInscripcion)) lesionadosRecientes.add(j.id);
   }
 
   const torneos = [];
@@ -116,6 +122,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     const jugarEvento = evento.tipo === 'grandSlam' ? jugarGrandSlam : jugarFecha;
     const fecha = jugarEvento({
       tipo: evento.tipo, jugadores: mundo.jugadores, azar, semana: mundo.semana, jugadorUsuario, jugarPartidoDe,
+      lesionadosRecientes, decidirAbandono,
       inscripcionUsuario: inscripcionesUsuario[evento.tipo] ?? null,
       nombreFecha: `${TIPOS_EVENTO[evento.tipo].nombre} ${fechaLegible(evento, mundo.anio)}`,
     });

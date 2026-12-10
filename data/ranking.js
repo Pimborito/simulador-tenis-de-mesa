@@ -73,5 +73,6 @@ export const TORNEOS_PARA_DESEMPATE = 6;
 export const CARRERA_CAMPEONES = {
   puntosPorNivel: [38, 31, 25, 20, 16, 13, 10, 8, 6, 4, 3, 2, 1],
   multiplicadorGranSlam: 2,
+  puntosPorWO: 1, // quien faltó a toda la fecha (normativa 4.4)
   clasificanAlNacional: 4,
 };

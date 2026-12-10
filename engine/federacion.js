@@ -35,10 +35,15 @@ export function puntosDelPartido(ganador, perdedor, competencia) {
   return { suma: valor * coeficiente.ganado, resta: valor * coeficiente.perdido };
 }
 
-export function aplicarPuntosPartido(ganador, perdedor, competencia) {
+/**
+ * Aplica los puntos de un partido. Un W.O. con certificado médico no le resta al ausente (el rival suma igual).
+ * @param {object} [op]
+ * @param {boolean} [op.restaAlPerdedor]
+ */
+export function aplicarPuntosPartido(ganador, perdedor, competencia, { restaAlPerdedor = true } = {}) {
   const { suma, resta } = puntosDelPartido(ganador, perdedor, competencia);
   ganador.federacion.puntos += suma;
-  perdedor.federacion.puntos = Math.max(0, perdedor.federacion.puntos - resta);
+  if (restaAlPerdedor) perdedor.federacion.puntos = Math.max(0, perdedor.federacion.puntos - resta);
   return { suma, resta };
 }
 

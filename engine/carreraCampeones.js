@@ -8,6 +8,9 @@
 
 import { CARRERA_CAMPEONES } from '../data/ranking.js';
 
+// Para el desempate, un W.O. queda detrás de cualquier resultado jugado y delante de no haber ido.
+const NIVEL_WO = 99;
+
 export function crearCarreraCampeones(temporada) {
   return { temporada, tablas: {} };
 }
@@ -22,7 +25,8 @@ export function puntosDeNivel(nivel, { granSlam = false } = {}) {
 /**
  * Suma un torneo a la tabla de su categoría.
  * @param {object} carrera
- * @param {{ claveCarrera: string, granSlam?: boolean, posiciones: Array<{ id, nivel }> }} torneo
+ * @param {{ claveCarrera: string, granSlam?: boolean, posiciones: Array<{ id, nivel, wo? }> }} torneo
+ *   wo: faltó a toda la fecha (suma el punto del W.O.)
  */
 export function sumarTorneo(carrera, torneo) {
   const clave = torneo.claveCarrera;
@@ -30,10 +34,10 @@ export function sumarTorneo(carrera, torneo) {
   const tabla = (carrera.tablas[clave] ??= { torneos: 0, jugadores: {} });
   const indice = tabla.torneos;
   tabla.torneos += 1;
-  for (const { id, nivel } of torneo.posiciones) {
+  for (const { id, nivel, wo } of torneo.posiciones) {
     const fila = (tabla.jugadores[id] ??= { puntos: 0, posiciones: {} });
-    fila.puntos += puntosDeNivel(nivel, { granSlam: torneo.granSlam });
-    fila.posiciones[indice] = nivel;
+    fila.puntos += wo ? CARRERA_CAMPEONES.puntosPorWO : puntosDeNivel(nivel, { granSlam: torneo.granSlam });
+    fila.posiciones[indice] = wo ? NIVEL_WO : nivel;
   }
 }
 

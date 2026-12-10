@@ -11,6 +11,8 @@
 import { jugarPartido } from './partido/partido.js';
 import { aplicarEfectosPartido } from './partido/efectos.js';
 import { aplicarPuntosPartido } from './federacion.js';
+import { resultadoPorWO, daWOSinChances } from './wo.js';
+import { CHANCES_WO } from '../data/wo.js';
 
 /** Valor de siembra por defecto: el último ranking publicado. */
 export function siembraFederacion(jugador) {
@@ -19,23 +21,62 @@ export function siembraFederacion(jugador) {
 
 /**
  * Crea la función que juega un partido de un torneo: simula (o deja jugar a la interfaz), aplica
- * efectos y puntos de ranking, y lo anota en la lista de partidos.
+ * efectos y puntos de ranking, y lo anota en la lista de partidos. Los W.O. (ausentes de la fecha o
+ * quien da W.O. sin chances en su último partido de zona) no se juegan: el que se presentó gana con
+ * sets 11-0 y suma sus puntos; el ausente resta, salvo con certificado. Sin efectos sobre el estado.
  * @param {object} op
  * @param {string|null} op.competencia clave de COEFICIENTES_COMPETENCIA, o null si no suma al ranking
  * @param {function} [op.jugarPartidoDe] (jugadorA, jugadorB, info) => resultado | null (null = simular)
+ * @param {Map} [op.ausencias] id => { motivo, certificado, partidos } (ver ausenciasDeLaFecha); se descuentan
+ *   los partidos perdidos de quien llegó tarde
+ * @param {function} [op.decidirAbandono] para el jugador del usuario, ver jugarPartido
  * @returns {function(a, b, ronda, opciones?): ganador}
+ *   opciones: { mejorDe = 5, sinChances: ids de quienes ya no pueden pasar la zona }
  */
-export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, importante = false, jugarPartidoDe }) {
-  return (a, b, ronda, { mejorDe = 5 } = {}) => {
-    const r = jugarPartidoDe?.(a, b, { ronda, nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe });
-    aplicarEfectosPartido(r, a, b, { importante });
-    if (competencia) {
-      const [ganador, perdedor] = r.ganador === 0 ? [a, b] : [b, a];
-      aplicarPuntosPartido(ganador, perdedor, competencia);
+export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, importante = false, jugarPartidoDe, ausencias = new Map(), decidirAbandono }) {
+  const ausenciaEn = (j) => {
+    const a = ausencias.get(j.id);
+    return a && a.partidos > 0 ? a : null;
+  };
+  return (a, b, ronda, { mejorDe = 5, sinChances = [] } = {}) => {
+    const wo = woDelPartido(a, b, ausenciaEn, sinChances, azar);
+    let r;
+    if (wo) {
+      r = resultadoPorWO(a, b, wo.ganador, mejorDe, wo.ausencia);
+      for (const j of [a, b]) { const aus = ausencias.get(j.id); if (aus) aus.partidos -= 1; }
+    } else {
+      r = jugarPartidoDe?.(a, b, { ronda, nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, decidirAbandono });
+      aplicarEfectosPartido(r, a, b, { importante });
+      if (r.abandono) retirarDelTorneo(r.ganador === 0 ? b : a, ausencias, azar);
     }
-    partidos.push({ ronda, aId: a.id, bId: b.id, ganadorId: r.ganadorId, sets: r.sets });
+    if (competencia && !(wo?.ambos)) {
+      const [ganador, perdedor] = r.ganador === 0 ? [a, b] : [b, a];
+      aplicarPuntosPartido(ganador, perdedor, competencia, { restaAlPerdedor: !r.wo?.certificado });
+    }
+    partidos.push({ ronda, aId: a.id, bId: b.id, ganadorId: r.ganadorId, sets: r.sets, wo: r.wo ?? null, abandono: r.abandono ?? null });
     return r.ganador === 0 ? a : b;
   };
+}
+
+/**
+ * Quien abandonó lesionado da W.O. en lo que le queda del torneo. No cuenta como ausente de toda la fecha
+ * (jugó), así que sus partidos jugados valen como siempre.
+ */
+function retirarDelTorneo(jugador, ausencias, azar) {
+  // Un número finito (no Infinity): Infinity es "faltó a toda la fecha" (ver marcarAusentes).
+  ausencias.set(jugador.id, { motivo: 'lesion', certificado: azar.chance(CHANCES_WO.certificado), partidos: 99, porAbandono: true });
+}
+
+/**
+ * W.O. de un partido, si hay: { ganador (lado que se presentó), ausencia, ambos }.
+ * Si faltan los dos, pasa el primero y nadie suma ni resta.
+ */
+function woDelPartido(a, b, ausenciaEn, sinChances, azar) {
+  const ausencias = [a, b].map((j) => ausenciaEn(j) ?? (sinChances.includes(j.id) && daWOSinChances(j, azar) ? { motivo: 'sinChances', certificado: false } : null));
+  if (!ausencias[0] && !ausencias[1]) return null;
+  if (ausencias[0] && ausencias[1]) return { ganador: 0, ausencia: ausencias[1], ambos: true };
+  const ausente = ausencias[0] ? 0 : 1;
+  return { ganador: 1 - ausente, ausencia: ausencias[ausente], ambos: false };
 }
 
 /**
@@ -62,18 +103,50 @@ export function armarZonas(ordenados, cantidadZonas, { exclusionPorClub = true }
 }
 
 /**
- * Juega una zona todos contra todos.
+ * Juega una zona todos contra todos, por fechas (cada uno juega un partido por fecha). Con el método del
+ * círculo, en una zona de 4 queda 1 contra 4 y 2 contra 3, después 1 contra 3 y 2 contra 4, y al final
+ * 1 contra 2 y 3 contra 4, como en los torneos reales.
+ * Antes de la última fecha se marca a quien ya no puede pasar (puede dar W.O., ver crearFuncionJugar).
+ * @param {object} [op]
+ * @param {number} [op.pasan] cuántos pasan de la zona (2 en las Súper Series, 3 en el Grand Slam)
  * @returns {Array} la zona ordenada por partidos ganados (desempate por siembra)
  */
-export function jugarZona(zona, jugar, nombreZona, valorSiembra = siembraFederacion) {
+export function jugarZona(zona, jugar, nombreZona, valorSiembra = siembraFederacion, { pasan = 2 } = {}) {
   const victorias = new Map(zona.map((j) => [j.id, 0]));
-  for (let i = 0; i < zona.length; i++) {
-    for (let k = i + 1; k < zona.length; k++) {
-      const g = jugar(zona[i], zona[k], nombreZona);
+  const fechas = fechasDeZona(zona);
+  fechas.forEach((cruces, f) => {
+    const esUltima = f === fechas.length - 1;
+    const sinChances = esUltima ? zona.filter((j) => yaNoPasa(j, zona, victorias, pasan)).map((j) => j.id) : [];
+    for (const [x, y] of cruces) {
+      const g = jugar(x, y, nombreZona, { sinChances });
       victorias.set(g.id, victorias.get(g.id) + 1);
     }
-  }
+  });
   return [...zona].sort((x, y) => victorias.get(y.id) - victorias.get(x.id) || valorSiembra(y) - valorSiembra(x));
+}
+
+/** Fechas de una zona por el método del círculo (con un lugar libre si son impares). */
+function fechasDeZona(zona) {
+  const lugares = zona.length % 2 ? [...zona, null] : [...zona];
+  const n = lugares.length;
+  const fechas = [];
+  for (let f = 0; f < n - 1; f++) {
+    const cruces = [];
+    for (let i = 0; i < n / 2; i++) {
+      const x = lugares[i];
+      const y = lugares[n - 1 - i];
+      if (x && y) cruces.push([x, y]);
+    }
+    fechas.push(cruces);
+    lugares.splice(1, 0, lugares.pop()); // rota todos menos el primero
+  }
+  return fechas;
+}
+
+/** Ya no pasa: aunque gane su último partido, hay al menos `pasan` jugadores con más victorias. */
+function yaNoPasa(j, zona, victorias, pasan) {
+  const maximo = victorias.get(j.id) + 1;
+  return zona.filter((o) => o !== j && victorias.get(o.id) > maximo).length >= pasan;
 }
 
 /**
@@ -134,11 +207,14 @@ export function cruzarParaLlave(mejores, segundos) {
  * @param {string|null} [op.competencia] clave de COEFICIENTES_COMPETENCIA si suma al ranking; null si no
  * @param {function} [op.valorSiembra] (jugador) => número para sembrar; por defecto, el último ranking publicado
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar
- * @returns {{ nombre, campeonId, posiciones: Array<{ id, puesto, nivel }>, partidos: Array }}
+ * @param {Map} [op.ausencias] ver crearFuncionJugar
+ * @param {function} [op.decidirAbandono] ver jugarPartido
+ * @returns {{ nombre, campeonId, posiciones: Array<{ id, puesto, nivel, wo? }>, partidos: Array }}
+ *   wo: true si faltó a toda la fecha (ver marcarAusentes)
  */
-export function jugarTorneo({ participantes, azar, nombre, importante = false, competencia = null, valorSiembra = siembraFederacion, jugarPartidoDe }) {
+export function jugarTorneo({ participantes, azar, nombre, importante = false, competencia = null, valorSiembra = siembraFederacion, jugarPartidoDe, ausencias = new Map(), decidirAbandono }) {
   const partidos = [];
-  const jugar = crearFuncionJugar({ azar, nombre, partidos, competencia, importante, jugarPartidoDe });
+  const jugar = crearFuncionJugar({ azar, nombre, partidos, competencia, importante, jugarPartidoDe, ausencias, decidirAbandono });
 
   const sembrados = [...participantes].sort((x, y) => valorSiembra(y) - valorSiembra(x));
   const zonas = armarZonas(sembrados, Math.max(1, Math.round(sembrados.length / 3.5)));
@@ -150,7 +226,19 @@ export function jugarTorneo({ participantes, azar, nombre, importante = false, c
     zona.slice(2).forEach((j, i) => posiciones.push({ id: j.id, puesto: `${i + 3}º de zona`, nivel: llave.rondas + 2 + i }));
   }
   posiciones.sort((a, b) => a.nivel - b.nivel);
+  marcarAusentes(posiciones, ausencias);
   return { nombre, campeonId: llave.campeon.id, posiciones, partidos };
+}
+
+/**
+ * Marca con wo: true a quienes faltaron a toda la fecha (no a quien solo llegó tarde): no cuentan como
+ * resultado de la fecha y en la Carrera de Campeones suman el punto del W.O.
+ */
+export function marcarAusentes(posiciones, ausencias) {
+  for (const p of posiciones) {
+    const a = ausencias.get(p.id);
+    if (a && a.partidos === Infinity) p.wo = true;
+  }
 }
 
 function nombreDeRonda(cantidad) {
