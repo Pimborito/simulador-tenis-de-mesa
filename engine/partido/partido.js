@@ -1,20 +1,24 @@
-// Partido con reglas reales: sets a 11 (diferencia de 2), mejor de 5 o 7,
-// saque cada 2 puntos (cada 1 desde 10-10), cambio de primer sacador en cada set.
-// Un único motor para todos los modos: lo que cambia es el decisor de cada lado.
+// Partido con reglas reales: sets a 11 (diferencia de 2), mejor de 3, 5 o 7, saque cada 2 puntos
+// (cada 1 desde 10-10). Un único motor para todos los modos: lo que cambia es el decisor de cada jugador.
+// Singles y dobles comparten el motor. En dobles los golpes se alternan entre los cuatro y el saque rota
+// según el reglamento: cada set empieza sacando la otra pareja, el primer restador es quien le sacó a ese
+// jugador en el set anterior, y en el set decisivo la pareja que recibe cambia el orden a los 5 puntos.
 
 import { jugarPunto } from './punto.js';
-import { calcularFormaPartido, aplicarOficio, PENALIDAD_LESION } from './habilidad.js';
+import { calcularFormaPartido, aplicarOficio, PENALIDAD_LESION, PESO_PIERNAS_SINGLES } from './habilidad.js';
 import { generarLesion, aplicarLesion } from '../progresion.js';
+import { ventajaDePareja } from '../dobles.js';
 import { ABANDONO } from '../../data/wo.js';
+import { DOBLES } from '../../data/dobles.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
 
 /**
- * Juega un partido completo.
+ * Juega un partido de singles.
  * @param {object} op
  * @param {object} op.jugadorA
  * @param {object} op.jugadorB
  * @param {object} op.azar
- * @param {number} [op.mejorDe] 5 o 7
+ * @param {number} [op.mejorDe] 3, 5 o 7
  * @param {object} [op.decisorA] si no se pasa, juega la IA (modo 1)
  * @param {object} [op.decisorB]
  * @param {string} [op.planA] plan táctico de la IA
@@ -23,51 +27,81 @@ import { crearDecisorIA, crearPerfilTactico } from './ia.js';
  * @param {function} [op.entreSets] (estadoPartido) => void, para cambiar planes entre sets (entrenador)
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona | null (decide la IA), cuando
  *   un jugador se lesiona en el partido; si sigue, juega con la penalidad por lesión
- * @returns resultado con abandono: { lado } si alguien abandonó (los sets que faltaban se completan)
+ * @returns resultado con abandono: { lado, jugadorId } si alguien abandonó (los sets que faltaban se completan)
  */
-export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', registrarPuntos = false, entreSets, decidirAbandono }) {
-  for (const j of [jugadorA, jugadorB]) {
-    if (!j.perfilTactico) j.perfilTactico = crearPerfilTactico(j, azar);
-  }
+export function jugarPartido({ jugadorA, jugadorB, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', ...op }) {
+  return jugarEncuentro({
+    ...op,
+    equipos: [[{ jugador: jugadorA, decisor: decisorA, plan: planA }], [{ jugador: jugadorB, decisor: decisorB, plan: planB }]],
+  });
+}
 
-  const lados = [
-    { jugador: jugadorA, decisor: decisorA ?? crearDecisorIA(jugadorA, jugadorA.perfilTactico, planA, azar), ctx: crearCtx(jugadorA, azar) },
-    { jugador: jugadorB, decisor: decisorB ?? crearDecisorIA(jugadorB, jugadorB.perfilTactico, planB, azar), ctx: crearCtx(jugadorB, azar) },
-  ];
-  aplicarOficio(lados);
+/**
+ * Juega un partido de dobles. Mismas opciones que jugarPartido, con parejas en vez de jugadores.
+ * No anota el partido en las parejas (lo hace la competencia con registrarPartidoDeDobles).
+ * @param {object} op
+ * @param {Array} op.parejaA dos jugadores
+ * @param {Array} op.parejaB
+ * @param {Array} [op.decisoresA] un decisor por integrante (null = IA)
+ * @param {Array} [op.decisoresB]
+ * @returns resultado con ganadorIds y perdedorIds (los dos de cada pareja)
+ */
+export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisoresB = [], planA = 'equilibrado', planB = 'equilibrado', ...op }) {
+  const equipo = (pareja, decisores, plan) => pareja.map((jugador, i) => ({ jugador, decisor: decisores[i], plan }));
+  return jugarEncuentro({ ...op, equipos: [equipo(parejaA, decisoresA, planA), equipo(parejaB, decisoresB, planB)] });
+}
+
+function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono }) {
+  const dobles = definicion[0].length === 2;
+  const equipos = definicion.map((integrantes, lado) => integrantes.map(({ jugador, decisor, plan }) => {
+    if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
+    return { jugador, lado, decisor: decisor ?? crearDecisorIA(jugador, jugador.perfilTactico, plan, azar), ctx: crearCtx(jugador, azar) };
+  }));
+  if (dobles) prepararPareja(equipos);
+  aplicarOficio(equipos);
 
   const setsParaGanar = Math.ceil(mejorDe / 2);
   const sets = [];
   const setsGanados = [0, 0];
   const puntos = [];
   const estadisticas = [crearEstadisticas(), crearEstadisticas()];
-  let primerSacadorDelSet = azar.chance(0.5) ? 0 : 1;
+  let orden = ordenInicial(equipos, azar);
   let abandono = null;
 
   while (!abandono && setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
     const marcador = [0, 0];
     const setsJugados = sets.length;
     const setDecisivo = setsGanados[0] === setsParaGanar - 1 && setsGanados[1] === setsParaGanar - 1;
+    let cambioDeRecepcion = !(dobles && setDecisivo);
 
     while (!setTerminado(marcador)) {
-      abandono = lesionEnElPartido(lados, setsJugados, azar, decidirAbandono);
+      abandono = lesionEnElPartido(equipos, setsJugados, azar, decidirAbandono);
       if (abandono) break;
       const totalPuntos = marcador[0] + marcador[1];
-      const sacador = quienSaca(primerSacadorDelSet, totalPuntos);
+      const turno = turnoDeSaque(totalPuntos);
+      // Set decisivo de dobles: cuando una pareja llega a 5, la que recibe cambia el orden de recepción.
+      if (!cambioDeRecepcion && Math.max(...marcador) >= 5) {
+        orden = cambiarOrdenDeRecepcion(orden, orden[(turno + 1) % orden.length].lado);
+        cambioDeRecepcion = true;
+      }
+      const secuencia = rotar(orden, turno % orden.length);
+      const sacador = secuencia[0].lado;
       const restador = 1 - sacador;
       const clave = esPuntoClave(marcador, setDecisivo);
-      for (const lado of lados) {
-        lado.ctx.setsJugados = setsJugados;
-        lado.ctx.puntoClave = clave;
+      for (const integrante of equipos.flat()) {
+        integrante.ctx.setsJugados = setsJugados;
+        integrante.ctx.puntoClave = clave;
       }
 
       const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, sacadorIndice: sacador };
-      const resultado = jugarPunto({ sacador: lados[sacador], restador: lados[restador], azar, situacion });
+      const resultado = jugarPunto({ secuencia, azar, situacion });
       const ganador = resultado.ganador === 'sacador' ? sacador : restador;
       marcador[ganador] += 1;
 
       contarEstadisticas(estadisticas, resultado, sacador, ganador, clave);
-      if (registrarPuntos) puntos.push({ set: setsJugados + 1, marcador: [...marcador], sacador, ganador, final: resultado.final, golpes: resultado.golpes, puntoClave: clave });
+      if (registrarPuntos) {
+        puntos.push({ set: setsJugados + 1, marcador: [...marcador], sacador, sacadorId: secuencia[0].jugador.id, restadorId: secuencia[1].jugador.id, ganador, final: resultado.final, golpes: resultado.golpes, puntoClave: clave });
+      }
     }
 
     if (abandono) {
@@ -77,42 +111,104 @@ export function jugarPartido({ jugadorA, jugadorB, azar, mejorDe = 5, decisorA, 
     const ganadorSet = marcador[0] > marcador[1] ? 0 : 1;
     setsGanados[ganadorSet] += 1;
     sets.push([...marcador]);
-    primerSacadorDelSet = 1 - primerSacadorDelSet;
+    orden = ordenDelSetSiguiente(orden, equipos);
     if (entreSets && setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
-      entreSets({ sets: [...sets], setsGanados: [...setsGanados], lados });
+      entreSets({ sets: [...sets], setsGanados: [...setsGanados], equipos });
     }
   }
 
   const ganador = setsGanados[0] > setsGanados[1] ? 0 : 1;
+  const ids = (lado) => equipos[lado].map((i) => i.jugador.id);
   return {
     ganador,
-    ganadorId: lados[ganador].jugador.id,
-    perdedorId: lados[1 - ganador].jugador.id,
+    ganadorId: ids(ganador)[0],
+    perdedorId: ids(1 - ganador)[0],
+    ganadorIds: ids(ganador),
+    perdedorIds: ids(1 - ganador),
+    dobles,
     sets,
     setsGanados,
     ajustado: esAjustado(sets, setsGanados, setsParaGanar),
     estadisticas,
-    formas: lados.map((l) => l.ctx.forma.tipoDia),
+    formas: equipos.map((e) => e.map((i) => i.ctx.forma.tipoDia)),
     abandono,
-    observaciones: lados.map((l) => l.ctx.observaciones),
+    observaciones: equipos.map((e) => e.map((i) => i.ctx.observaciones)),
     puntos: registrarPuntos ? puntos : null,
   };
 }
 
+/** Dobles: más peso de las piernas y la ventaja de la pareja (manos opuestas y entendimiento). */
+function prepararPareja(equipos) {
+  for (const [a, b] of equipos) {
+    a.ctx.pesoPiernas = DOBLES.pesoPiernas;
+    b.ctx.pesoPiernas = DOBLES.pesoPiernas;
+    a.ctx.ajustePareja = ventajaDePareja(a.jugador, b.jugador);
+    b.ctx.ajustePareja = a.ctx.ajustePareja;
+  }
+}
+
+// --- Orden de saque ---
+// El orden es la lista de jugadores en la que rota el saque: el turno k saca orden[k] y recibe orden[k + 1].
+// En singles es [sacador, restador]; en dobles, [S1, R1, S2, R2] (en el punto pegan en ese mismo orden).
+
+/** Primer set: se sortea qué lado saca; en dobles cada pareja pone primero a su mejor sacador y restador. */
+function ordenInicial(equipos, azar) {
+  const sacaPrimero = azar.chance(0.5) ? 0 : 1;
+  const saca = equipos[sacaPrimero];
+  const recibe = equipos[1 - sacaPrimero];
+  if (saca.length === 1) return [saca[0], recibe[0]];
+  const s1 = mejorEn(saca, 'saque');
+  const r1 = mejorEn(recibe, 'recepcion');
+  return [s1, r1, companero(saca, s1), companero(recibe, r1)];
+}
+
+/**
+ * Set siguiente: saca primero el otro lado. En dobles elige a su mejor sacador, y el primer restador es el
+ * jugador que le sacaba a él en el set anterior.
+ */
+function ordenDelSetSiguiente(orden, equipos) {
+  if (orden.length === 2) return [orden[1], orden[0]];
+  const pareja = equipos[orden[1].lado];
+  const sacador = mejorEn(pareja, 'saque');
+  const posicion = orden.indexOf(sacador);
+  const restador = orden[(posicion + orden.length - 1) % orden.length];
+  return [sacador, restador, companero(pareja, sacador), companero(equipos[restador.lado], restador)];
+}
+
+/** Set decisivo de dobles: los dos integrantes de la pareja que recibe intercambian su lugar en el orden. */
+function cambiarOrdenDeRecepcion(orden, ladoQueRecibe) {
+  const posiciones = orden.map((i, k) => (i.lado === ladoQueRecibe ? k : -1)).filter((k) => k >= 0);
+  const nuevo = [...orden];
+  [nuevo[posiciones[0]], nuevo[posiciones[1]]] = [orden[posiciones[1]], orden[posiciones[0]]];
+  return nuevo;
+}
+
+function mejorEn(pareja, atributo) {
+  return pareja[0].jugador.atributos[atributo] >= pareja[1].jugador.atributos[atributo] ? pareja[0] : pareja[1];
+}
+
+function companero(pareja, integrante) {
+  return pareja[0] === integrante ? pareja[1] : pareja[0];
+}
+
+function rotar(lista, desde) {
+  return [...lista.slice(desde), ...lista.slice(0, desde)];
+}
+
 /**
  * Lesión en pleno partido, antes de cada punto: la chance sube con el cansancio, la propensión y los sets
- * jugados. Si el lesionado abandona, devuelve { lado }; si sigue, juega con la penalidad por lesión.
+ * jugados. Si el lesionado abandona (en dobles abandona la pareja), devuelve { lado, jugadorId }; si sigue,
+ * juega con la penalidad por lesión.
  */
-function lesionEnElPartido(lados, setsJugados, azar, decidirAbandono) {
-  for (let lado = 0; lado < 2; lado++) {
-    const { jugador, ctx } = lados[lado];
+function lesionEnElPartido(equipos, setsJugados, azar, decidirAbandono) {
+  for (const { jugador, ctx, lado } of equipos.flat()) {
     if (jugador.estado.lesion) continue; // ya juega lesionado
     const chance = ABANDONO.lesionPorPunto * (jugador.propensionLesion ?? 1) * (1 + jugador.estado.cansancio / 50) * (1 + setsJugados * 0.25);
     if (!azar.chance(chance)) continue;
     const lesion = generarLesion(azar);
     aplicarLesion(jugador, lesion);
     const abandona = (jugador.esNpc === false ? decidirAbandono?.(jugador, lesion) : null) ?? azar.chance(ABANDONO.abandona[lesion.gravedad]);
-    if (abandona) return { lado };
+    if (abandona) return { lado, jugadorId: jugador.id };
     ctx.forma.ajuste -= PENALIDAD_LESION;
   }
   return null;
@@ -139,6 +235,8 @@ function crearCtx(jugador, azar) {
     forma: calcularFormaPartido(jugador, azar),
     setsJugados: 0,
     puntoClave: false,
+    pesoPiernas: PESO_PIERNAS_SINGLES,
+    ajustePareja: 0,
     observaciones: { saques: {}, recepciones: {} },
   };
 }
@@ -147,10 +245,9 @@ function setTerminado([a, b]) {
   return (a >= 11 || b >= 11) && Math.abs(a - b) >= 2;
 }
 
-function quienSaca(primerSacador, totalPuntos) {
-  // Saque cada 2 puntos hasta 10-10; desde ahí, cada punto.
-  const turno = totalPuntos < 20 ? Math.floor(totalPuntos / 2) : 10 + (totalPuntos - 20);
-  return turno % 2 === 0 ? primerSacador : 1 - primerSacador;
+/** Turno de saque del set: cambia cada 2 puntos hasta 10-10 y desde ahí, cada punto. */
+function turnoDeSaque(totalPuntos) {
+  return totalPuntos < 20 ? Math.floor(totalPuntos / 2) : 10 + (totalPuntos - 20);
 }
 
 function esPuntoClave([a, b], setDecisivo) {

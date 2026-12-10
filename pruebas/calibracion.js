@@ -1,11 +1,14 @@
 // Prueba de calibración del motor de partido.
 // Metas (registro del proyecto, 10/12/2026): cuánto gana el de más nivel (mejor de 5) según la diferencia:
 // 0 a 5 → 55 a 60 %, 5 a 10 → 70 %, 10 a 15 → 90 a 93 %, 15 a 20 → 96 a 97 %, 20 o más → 99 % o más.
+// Dobles: con la diferencia de nivel promedio entre parejas debería pasar algo parecido; la pareja zurdo
+// y diestro y el entendimiento tienen que notarse sin decidir los partidos solos.
 // Uso: node pruebas/calibracion.js [partidosPorFila]
 
 import { crearAzar } from '../engine/azar.js';
 import { crearJugador, nivelGeneral } from '../engine/jugador.js';
-import { jugarPartido } from '../engine/partido/partido.js';
+import { jugarPartido, jugarPartidoDobles } from '../engine/partido/partido.js';
+import { DOBLES } from '../data/dobles.js';
 import { CLAVES_ATRIBUTOS, ATRIBUTOS, ESTILOS } from '../data/atributos.js';
 
 const PARTIDOS = Number(process.argv[2] ?? 2000);
@@ -76,3 +79,45 @@ filas.push(fila(50, 0, 'defensor', 'atacante'));
 for (const nivel of [60, 75]) filas.push(fila(nivel, 0, 'allround', 'allround', { aProdigio: true }));
 console.log(`Calibración del partido (${PARTIDOS} partidos por fila, mejor de 5)`);
 console.table(filas);
+
+// --- Dobles ---
+
+/** Pareja de dos jugadores del mismo nivel. manos: ['diestra', 'zurda']; partidosJuntos: entendimiento. */
+function pareja(nivel, { manos = ['diestra', 'diestra'], partidosJuntos = 0 } = {}) {
+  const [a, b] = manos.map((mano) => ({ ...jugadorBase(nivel), mano }));
+  a.parejas = { [b.id]: partidosJuntos };
+  b.parejas = { [a.id]: partidosJuntos };
+  return [a, b];
+}
+
+function filaDobles(nivel, diferencia, descripcion, opcionesA = {}, opcionesB = {}) {
+  const a = pareja(nivel + diferencia, opcionesA);
+  const b = pareja(nivel, opcionesB);
+  let ganaA = 0;
+  let golpes = 0;
+  let puntos = 0;
+  for (let i = 0; i < PARTIDOS; i++) {
+    const r = jugarPartidoDobles({ parejaA: a.map(clonar), parejaB: b.map(clonar), azar });
+    if (r.ganador === 0) ganaA++;
+    puntos += r.estadisticas[0].puntos + r.estadisticas[1].puntos;
+    golpes += r.estadisticas[0].golpesTotales;
+  }
+  return {
+    'nivel B': nivel,
+    'dif.': `+${diferencia}`,
+    pareja: descripcion,
+    'gana A %': ((ganaA / PARTIDOS) * 100).toFixed(1),
+    'golpes/punto': (golpes / puntos).toFixed(2),
+  };
+}
+
+const zurdoDiestro = { manos: ['diestra', 'zurda'] };
+const entendidos = { partidosJuntos: DOBLES.partidosParaEntendimientoMaximo };
+const filasDobles = [];
+for (const dif of [0, 5, 10, 15, 20]) filasDobles.push(filaDobles(50, dif, 'diestros vs diestros'));
+filasDobles.push(filaDobles(50, 0, 'zurdo y diestro vs diestros', zurdoDiestro));
+filasDobles.push(filaDobles(50, 0, 'entendimiento máximo vs nuevos', entendidos));
+filasDobles.push(filaDobles(50, 0, 'zurdo y diestro, entendidos vs nuevos', { ...zurdoDiestro, ...entendidos }));
+filasDobles.push(filaDobles(50, 5, 'diestros nuevos vs zurdo y diestro entendidos', {}, { ...zurdoDiestro, ...entendidos }));
+console.log(`Calibración de dobles (${PARTIDOS} partidos por fila, mejor de 5)`);
+console.table(filasDobles);

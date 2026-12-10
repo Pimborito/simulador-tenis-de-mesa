@@ -8,6 +8,7 @@ import { limitar, nuevoId } from './util.js';
 import { crearFichaFederacion } from './federacion.js';
 import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
 import { PRECOCIDAD, FENOMENO, parteDeMadurez } from '../data/madurez.js';
+import { CHANCE_ZURDO } from '../data/dobles.js';
 
 /**
  * Crea un jugador.
@@ -57,6 +58,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     sexo,
     edad,
     estilo,
+    mano: azar.chance(CHANCE_ZURDO) ? 'zurda' : 'diestra',
     clubId,
     zona,
     atributos,
@@ -77,6 +79,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     elo: Math.round(1000 + (nivelBase - 30) * 12),
     federacion: crearFichaFederacion(),
     historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0 },
+    parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     retirado: false,
   };
 }

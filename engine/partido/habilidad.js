@@ -6,6 +6,9 @@ import { estadoDelDia, nivelGeneral } from '../jugador.js';
 // Cuánto baja el nivel de un jugador que juega lesionado (en niveles).
 export const PENALIDAD_LESION = 12;
 
+// Peso de las piernas para llegar bien a la pelota en el peloteo de singles (el de dobles está en data/dobles.js).
+export const PESO_PIERNAS_SINGLES = 0.18;
+
 /**
  * Forma del día para un partido: se calcula una vez al empezar.
  * El estado del día mueve el nivel; la consistencia define cuánto varía.
@@ -33,17 +36,18 @@ export function ventajaDeOficio(brecha) {
 }
 
 /**
- * Aplica el oficio al empezar el partido: la ventaja extra se reparte entre los dos (la mitad suma al
- * mejor y la mitad resta al peor) sobre la forma del día.
- * @param {Array<{ jugador, ctx }>} lados
+ * Aplica el oficio al empezar el partido: la ventaja extra se reparte entre los dos lados (la mitad suma al
+ * mejor y la mitad resta al peor) sobre la forma del día. En dobles se compara el nivel promedio de cada
+ * pareja y el ajuste va a los dos integrantes.
+ * @param {Array<Array<{ jugador, ctx }>>} equipos
  */
-export function aplicarOficio(lados) {
-  const niveles = lados.map((l) => nivelGeneral(l.jugador));
+export function aplicarOficio(equipos) {
+  const niveles = equipos.map((e) => e.reduce((suma, i) => suma + nivelGeneral(i.jugador), 0) / e.length);
   const ventaja = ventajaDeOficio(Math.abs(niveles[0] - niveles[1]));
   if (!ventaja) return;
   const mejor = niveles[0] >= niveles[1] ? 0 : 1;
-  lados[mejor].ctx.forma.ajuste += ventaja / 2;
-  lados[1 - mejor].ctx.forma.ajuste -= ventaja / 2;
+  for (const i of equipos[mejor]) i.ctx.forma.ajuste += ventaja / 2;
+  for (const i of equipos[1 - mejor]) i.ctx.forma.ajuste -= ventaja / 2;
 }
 
 /** Valor del atributo que usa un golpe. 'lado' = derecha o revés según la zona. */
@@ -57,12 +61,16 @@ export function atributoDeGolpe(jugador, atributo, zona) {
 
 /**
  * Habilidad efectiva para un golpe.
- * @param {object} ctx contexto del jugador en el partido { forma, setsJugados, puntoClave }
+ * @param {object} ctx contexto del jugador en el partido { forma, setsJugados, puntoClave, pesoPiernas,
+ *   ajustePareja } (ajustePareja: ventaja de la pareja en el peloteo de dobles; 0 en singles)
  */
 export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento = true } = {}) {
   const a = jugador.atributos;
   let valor = atributoDeGolpe(jugador, atributo, zona);
-  if (conMovimiento) valor = valor * 0.82 + a.piernas * 0.18; // llegar bien a la pelota
+  if (conMovimiento) {
+    // Llegar bien a la pelota; en dobles, además, coordinarse con el compañero.
+    valor = valor * (1 - ctx.pesoPiernas) + a.piernas * ctx.pesoPiernas + ctx.ajustePareja;
+  }
   valor += ctx.forma.ajuste;
   // Cansancio dentro del partido: pesa más con poca resistencia.
   valor -= ctx.setsJugados * (1 - a.resistencia / 100) * 1.4;

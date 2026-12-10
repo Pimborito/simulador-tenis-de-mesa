@@ -26,13 +26,7 @@ export function crearFichaFederacion(puntos = PUNTAJE_INICIAL_NUEVO) {
  * Se usan los puntajes del último ranking publicado, no los que van cambiando durante la fecha.
  */
 export function puntosDelPartido(ganador, perdedor, competencia) {
-  const coeficiente = COEFICIENTES_COMPETENCIA[competencia];
-  if (!coeficiente) throw new Error(`Competencia desconocida: ${competencia}`);
-  const pg = ganador.federacion.puntosPublicados;
-  const pp = perdedor.federacion.puntosPublicados;
-  const tramo = TABLA_PUNTOS.find((t) => Math.abs(pg - pp) <= t.hasta);
-  const valor = pg >= pp ? tramo.esperado : tramo.sorpresa;
-  return { suma: valor * coeficiente.ganado, resta: valor * coeficiente.perdido };
+  return puntosSegunTabla(ganador.federacion.puntosPublicados, perdedor.federacion.puntosPublicados, competencia);
 }
 
 /**
@@ -41,9 +35,33 @@ export function puntosDelPartido(ganador, perdedor, competencia) {
  * @param {boolean} [op.restaAlPerdedor]
  */
 export function aplicarPuntosPartido(ganador, perdedor, competencia, { restaAlPerdedor = true } = {}) {
-  const { suma, resta } = puntosDelPartido(ganador, perdedor, competencia);
-  ganador.federacion.puntos += suma;
-  if (restaAlPerdedor) perdedor.federacion.puntos = Math.max(0, perdedor.federacion.puntos - resta);
+  return aplicarAPareja([ganador], [perdedor], puntosDelPartido(ganador, perdedor, competencia), restaAlPerdedor);
+}
+
+/**
+ * Dobles: se promedia el puntaje de cada pareja, se busca en la tabla como si fuera un single, y los dos
+ * integrantes suman o restan lo mismo (el coeficiente de la competencia de dobles ya lleva el ×0,5).
+ */
+export function puntosDelPartidoDobles(parejaGanadora, parejaPerdedora, competencia) {
+  const promedio = (pareja) => (pareja[0].federacion.puntosPublicados + pareja[1].federacion.puntosPublicados) / 2;
+  return puntosSegunTabla(promedio(parejaGanadora), promedio(parejaPerdedora), competencia);
+}
+
+export function aplicarPuntosPartidoDobles(parejaGanadora, parejaPerdedora, competencia, { restaAlPerdedor = true } = {}) {
+  return aplicarAPareja(parejaGanadora, parejaPerdedora, puntosDelPartidoDobles(parejaGanadora, parejaPerdedora, competencia), restaAlPerdedor);
+}
+
+function puntosSegunTabla(pg, pp, competencia) {
+  const coeficiente = COEFICIENTES_COMPETENCIA[competencia];
+  if (!coeficiente) throw new Error(`Competencia desconocida: ${competencia}`);
+  const tramo = TABLA_PUNTOS.find((t) => Math.abs(pg - pp) <= t.hasta);
+  const valor = pg >= pp ? tramo.esperado : tramo.sorpresa;
+  return { suma: valor * coeficiente.ganado, resta: valor * coeficiente.perdido };
+}
+
+function aplicarAPareja(ganadores, perdedores, { suma, resta }, restaAlPerdedor) {
+  for (const g of ganadores) g.federacion.puntos += suma;
+  if (restaAlPerdedor) for (const p of perdedores) p.federacion.puntos = Math.max(0, p.federacion.puntos - resta);
   return { suma, resta };
 }
 
