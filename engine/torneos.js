@@ -1,23 +1,9 @@
 // Torneos: zonas (todos contra todos) y llave de eliminación directa.
-// Categorías por edad: propuesta inicial, a verificar contra FeTeMBA y FATM (pendiente en el registro).
+// Las categorías por edad están en data/categorias.js y los cuadros de cada fecha se arman en circuito.js.
 
 import { jugarPartido } from './partido/partido.js';
 import { aplicarEfectosPartido } from './partido/efectos.js';
 import { aplicarPuntosPartido } from './federacion.js';
-
-export const CATEGORIAS = {
-  sub11: { nombre: 'Sub-11', edadMin: 0, edadMax: 10 },
-  sub13: { nombre: 'Sub-13', edadMin: 11, edadMax: 12 },
-  sub15: { nombre: 'Sub-15', edadMin: 13, edadMax: 14 },
-  sub19: { nombre: 'Sub-19', edadMin: 15, edadMax: 18 },
-  mayores: { nombre: 'Mayores', edadMin: 19, edadMax: 39 },
-  maxi: { nombre: 'Maxi', edadMin: 40, edadMax: 120 },
-};
-
-export function categoriaDeEdad(edad) {
-  const e = Math.floor(edad);
-  return Object.keys(CATEGORIAS).find((c) => e >= CATEGORIAS[c].edadMin && e <= CATEGORIAS[c].edadMax);
-}
 
 /**
  * Juega un torneo completo.

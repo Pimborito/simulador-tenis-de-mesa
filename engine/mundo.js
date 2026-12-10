@@ -13,6 +13,9 @@ import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
 
 export const POBLACION_OBJETIVO = 400; // jugadores activos (decisión del 10/12/2026)
+const EDADES_INICIALES = { 9: 2, 11: 3, 13: 4, 15: 4, 17: 4, 20: 3, 25: 2, 30: 2, 35: 2, 42: 2, 48: 2, 53: 1.5, 58: 1.5, 63: 1, 68: 0.7 };
+// Parte de los que entran cada año son adultos que empiezan tarde (muchos terminan jugando Maxi).
+const CHANCE_ENTRA_ADULTO = 0.12;
 
 /** Crea el mundo inicial. */
 export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioInicial = 2027 }) {
@@ -24,7 +27,8 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
-    const edad = azar.elegirPonderado({ 9: 2, 11: 3, 13: 4, 15: 4, 17: 4, 20: 3, 25: 3, 30: 3, 38: 2, 45: 2 });
+    // Forma aproximada de la Carrera de Campeones real: muchos menores y muchos Maxi, hasta los 70 y pico.
+    const edad = azar.elegirPonderado(EDADES_INICIALES);
     agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
   }
   // Los que ya compiten (10 años o más) arrancan rankeados con la forma del ranking real;
@@ -49,10 +53,14 @@ function crearProfes(club, azar) {
   }));
 }
 
-/** Agrega un jugador generado al mundo, en un club elegido (más chances en clubes grandes). */
-export function agregarJugadorNuevo(mundo, azar, edad) {
+/**
+ * Agrega un jugador generado al mundo, en un club elegido (más chances en clubes grandes).
+ * Un principiante adulto arranca de cero y con menos techo que un chico.
+ */
+export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = false } = {}) {
   const club = mundo.clubes[Number(azar.elegirPonderado(Object.fromEntries(mundo.clubes.map((c, i) => [i, c.mesas]))))];
-  const j = crearJugador({ azar, edad, clubId: club.id, zona: club.zona });
+  const inicio = principianteAdulto ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45, 10), 25, 75) } : {};
+  const j = crearJugador({ azar, edad, clubId: club.id, zona: club.zona, ...inicio });
   j.perfilTactico = crearPerfilTactico(j, azar);
   j.dedicacion = Number(azar.elegirPonderado({ 2: 3, 3: 4, 4: 3, 5: 1 }));
   j.frecuenciaTorneos = frecuenciaTorneosInicial(j.dedicacion, azar);
@@ -99,7 +107,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   for (const evento of eventos) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
     const fecha = jugarFecha({
-      tipo: evento.tipo, jugadores: mundo.jugadores, azar, jugadorUsuario, jugarPartidoDe,
+      tipo: evento.tipo, jugadores: mundo.jugadores, azar, semana: mundo.semana, jugadorUsuario, jugarPartidoDe,
       inscripcionUsuario: inscripcionesUsuario[evento.tipo] ?? null,
       nombreFecha: `${TIPOS_EVENTO[evento.tipo].nombre} ${fechaLegible(evento, mundo.anio)}`,
     });
@@ -149,9 +157,12 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   }
   if (jugadorUsuario) jugadorUsuario.edad += 1;
 
-  // Reposición: entran chicos nuevos para mantener la población.
+  // Reposición: entran chicos nuevos y algunos adultos para mantener la población.
   const activos = mundo.jugadores.filter((j) => !j.retirado).length;
-  for (let i = activos; i < POBLACION_OBJETIVO; i++) agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
+  for (let i = activos; i < POBLACION_OBJETIVO; i++) {
+    if (azar.chance(CHANCE_ENTRA_ADULTO)) agregarJugadorNuevo(mundo, azar, azar.entero(25, 55), { principianteAdulto: true });
+    else agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
+  }
 
   // Los retirados viejos se quitan para que la partida no crezca sin límite (se conserva un resumen).
   mundo.jugadores = mundo.jugadores.filter((j) => !j.retirado || mundo.anio - (j.anioRetiro ?? mundo.anio) < 3);
@@ -171,7 +182,9 @@ function probabilidadRetiro(j) {
   const nivel = nivelGeneral(j);
   let p = 0.02;
   if (j.edad >= 17 && j.edad <= 24) p += 0.06 - nivel / 2000; // muchos dejan al terminar la escuela
-  if (j.edad > 32) p += (j.edad - 32) * 0.015;
+  if (j.edad > 30 && j.edad < 45) p += 0.025; // trabajo y familia
+  if (j.edad > 60) p += (j.edad - 60) * 0.012; // los Maxi juegan muchos años
+  if (j.edad > 75) p += 0.15;
   if (j.estado.estres > 70) p += 0.05;
   return limitar(p, 0, 0.6);
 }

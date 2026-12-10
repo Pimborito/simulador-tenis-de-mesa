@@ -33,8 +33,9 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     // El techo varía por atributo alrededor del techo medio; el estilo empuja sus atributos clave.
     techos[clave] = Math.round(limitar(techoMedio + azar.normal(0, 7) + (pesoEstilo - 1) * 10, 15, 99));
     let base = nivelBase + azar.normal(0, 5) + (pesoEstilo - 1) * 6;
-    if (categoria === 'fisico') base = nivelBase * 0.8 + edad * 1.2 + azar.normal(0, 5);
-    if (categoria === 'mental') base = nivelBase * 0.7 + edad * 0.8 + azar.normal(0, 5);
+    // Lo físico crece hasta los 26 y baja desde los 30; lo mental crece hasta los 40.
+    if (categoria === 'fisico') base = nivelBase * 0.8 + Math.min(edad, 26) * 1.2 - Math.max(0, edad - 30) * 0.8 + azar.normal(0, 5);
+    if (categoria === 'mental') base = nivelBase * 0.7 + Math.min(edad, 40) * 0.8 + azar.normal(0, 5);
     atributos[clave] = round1(limitar(base, 1, techos[clave]));
   }
 
@@ -67,10 +68,11 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
   };
 }
 
-/** Nivel de arranque razonable para alguien que ya juega a cierta edad. */
+/** Nivel de arranque razonable para alguien que ya juega a cierta edad (desde los 45 se va perdiendo). */
 function nivelInicialPorEdad(edad, techoMedio, azar) {
   const anios = Math.max(0, edad - 9);
-  return limitar(10 + anios * 4.5 * (techoMedio / 65) + azar.normal(0, 4), 5, techoMedio - 3);
+  const desgaste = Math.max(0, edad - 45) * 0.5;
+  return limitar(10 + anios * 4.5 * (techoMedio / 65) - desgaste + azar.normal(0, 4), 5, techoMedio - 3 - desgaste);
 }
 
 /** Nivel general (0 a 100) ponderado según el estilo del jugador. */

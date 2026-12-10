@@ -6,6 +6,7 @@ import { crearAzar } from '../engine/azar.js';
 import { crearMundo, avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../engine/mundo.js';
 import { nivelGeneral } from '../engine/jugador.js';
 import { NOMBRES_DIVISION, DIVISIONES } from '../data/ranking.js';
+import { CATEGORIAS, RAMAS } from '../data/categorias.js';
 
 const ANIOS = Number(process.argv[2] ?? 12);
 const azar = crearAzar(Number(process.argv[3] ?? 2026));
@@ -18,11 +19,17 @@ const seguimiento = new Map(cohorte.map((j) => [j.id, []]));
 let semanas = 0;
 let msFechas = 0;
 let fechas = 0;
+let ultimaCarrera = null; // tablas de la última temporada cerrada
+let cuadrosUltimoAnio = []; // cuadros por edad jugados en el último año
 for (let anio = 0; anio < ANIOS; anio++) {
+  cuadrosUltimoAnio = [];
   for (let s = 0; s < SEMANAS_POR_ANIO; s++) {
     const t0 = Date.now();
-    const { cortes } = avanzarSemanaMundo(mundo, azar);
+    const carreraAntes = mundo.carreraCampeones;
+    const { cortes, torneos } = avanzarSemanaMundo(mundo, azar);
     if (cortes) { msFechas += Date.now() - t0; fechas++; }
+    if (mundo.carreraCampeones !== carreraAntes) ultimaCarrera = carreraAntes;
+    cuadrosUltimoAnio.push(...torneos.filter((t) => t.categoria));
     semanas++;
   }
   for (const j of cohorte) seguimiento.get(j.id).push(j.retirado ? null : nivelGeneral(j));
@@ -64,6 +71,36 @@ console.log('Top 10 del ranking de la federación:');
 console.table(rankeados.sort((a, b) => a.federacion.posicion - b.federacion.posicion).slice(0, 10).map((j) => ({
   puesto: j.federacion.posicion, nombre: j.nombre, puntos: j.federacion.puntosPublicados, edad: j.edad, nivel: nivelGeneral(j).toFixed(1), estilo: j.estilo, sexo: j.sexo,
 })));
+
+// Categorías por edad: cuántos jugadores sumaron en la última temporada (para comparar con la
+// Carrera de Campeones real) y cuántas veces se jugó cada una sola o junto con otras en el último año.
+const porEdad2 = activos.reduce((g, j) => {
+  const r = j.edad < 19 ? 'menores' : j.edad < 24 ? '19-23' : j.edad < 40 ? '24-39' : j.edad < 55 ? '40-54' : '55+';
+  g[r] = (g[r] ?? 0) + 1;
+  return g;
+}, {});
+console.log('Jugadores activos por edad:', porEdad2);
+if (ultimaCarrera) {
+  console.log(`Categorías por edad (temporada ${ultimaCarrera.temporada} y último año):`);
+  const filas = [];
+  for (const clave of Object.keys(CATEGORIAS)) {
+    for (const sexo of Object.keys(RAMAS)) {
+      const tabla = ultimaCarrera.tablas[`${clave}-${sexo}`];
+      const jugadas = cuadrosUltimoAnio.filter((t) => t.categoria === clave && t.claveCarrera.endsWith(`-${sexo}`));
+      const absorbida = cuadrosUltimoAnio.filter((t) => t.claveCarrera.endsWith(`-${sexo}`) && t.juntadas.includes(clave) && t.categoria !== clave).length;
+      if (!tabla && !jugadas.length && !absorbida) continue;
+      filas.push({
+        categoría: `${CATEGORIAS[clave].nombre} ${RAMAS[sexo]}`,
+        'con puntos en la temporada': tabla ? Object.keys(tabla.jugadores).length : 0,
+        'cuadros en el año': jugadas.length,
+        'promedio por cuadro': jugadas.length ? (jugadas.reduce((s, t) => s + t.posiciones.length, 0) / jugadas.length).toFixed(1) : '-',
+        'con otras juntadas': jugadas.filter((t) => t.juntadas.length > 1).length,
+        'se juntó con otra': absorbida,
+      });
+    }
+  }
+  console.table(filas);
+}
 
 // Carrera de Campeones: clasificados al Nacional de la última temporada cerrada.
 const ultima = mundo.clasificadosNacional[mundo.clasificadosNacional.length - 1];
