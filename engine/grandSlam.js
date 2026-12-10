@@ -7,6 +7,7 @@
 import { crearFuncionJugar, armarZonas, jugarZona, jugarLlave, cruzarParaLlave, siembraFederacion, marcarAusentes } from './torneos.js';
 import { registrarFecha, recalcularRanking, mejorResultado } from './federacion.js';
 import { puedeAnotarse, ausenciasDeLaFecha } from './wo.js';
+import { juegaFederacion } from './tmt.js';
 import { INSTANCIAS_GRAN_SLAM, JUGADORES_POR_ZONA, ELITE_A_MEJOR_DE_7_DESDE, NIVEL_CAMPEON_ELITE_B } from '../data/grandSlam.js';
 import { DIVISIONES } from '../data/ranking.js';
 
@@ -54,7 +55,7 @@ export function repartirEnInstancias(inscriptos) {
  *   'honor' y granSlam true
  */
 export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe, lesionadosRecientes = new Set(), decidirAbandono }) {
-  const inscriptos = jugadores.filter((j) => j.esNpc && puedeAnotarse(j, lesionadosRecientes) && seInscribeNpc(j, azar));
+  const inscriptos = jugadores.filter((j) => j.esNpc && juegaFederacion(j) && puedeAnotarse(j, lesionadosRecientes) && seInscribeNpc(j, azar));
   if (jugadorUsuario && inscripcionUsuario) inscriptos.push(jugadorUsuario);
   const ausencias = ausenciasDeLaFecha(inscriptos, azar, { jugadorUsuario, ausenciaUsuario: inscripcionUsuario?.ausencia ?? null });
 

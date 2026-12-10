@@ -4,6 +4,8 @@
 
 import { crearAzar } from '../engine/azar.js';
 import { crearMundo, avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../engine/mundo.js';
+import { divisionTmt } from '../engine/tmt.js';
+import { DIVISIONES_TMT, NOMBRES_DIVISION_TMT } from '../data/tmt.js';
 import { nivelGeneral } from '../engine/jugador.js';
 import { NOMBRES_DIVISION, DIVISIONES } from '../data/ranking.js';
 import { CATEGORIAS, RAMAS } from '../data/categorias.js';
@@ -24,6 +26,18 @@ let cuadrosUltimoAnio = []; // cuadros por edad jugados en el último año
 const chicosArriba = []; // por año: chicos con nivel de Honor o 1ra y su división en el ranking
 const grandSlams = []; // por Grand Slam: inscriptos por instancia y cuánto suman los chicos que vienen de abajo
 let msGrandSlam = 0;
+// TMT: inscriptos por fin de semana, cuadros por división (con su tamaño) y pases a FeTeMBA.
+const tmtStats = { semanas: 0, inscriptos: 0, cuadros: 0, jugadoresPorDivision: {}, cuadrosPorDivision: {}, pases: [] };
+function contarTmt(tmt, pases) {
+  tmtStats.semanas++;
+  tmtStats.inscriptos += tmt.inscriptos;
+  for (const t of tmt.torneos) {
+    tmtStats.cuadros++;
+    tmtStats.jugadoresPorDivision[t.division] = (tmtStats.jugadoresPorDivision[t.division] ?? 0) + t.posiciones.length;
+    tmtStats.cuadrosPorDivision[t.division] = (tmtStats.cuadrosPorDivision[t.division] ?? 0) + 1;
+  }
+  tmtStats.pases.push(...pases);
+}
 // W.O. y abandonos: por fecha, cuántos partidos se dieron por W.O. (por motivo) y cuántos se abandonaron.
 const woPorFecha = { grandSlam: [], superSerie: [] };
 const motivosWO = {};
@@ -54,7 +68,8 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
+    contarTmt(tmt, pasesAFetemba);
     const grandSlam = fechasJugadas.find((f) => f.tipo === 'grandSlam');
     if (grandSlam) {
       msGrandSlam = Date.now() - t0;
@@ -84,6 +99,27 @@ for (let anio = 0; anio < ANIOS; anio++) {
 const ms = Date.now() - inicio;
 
 /** Quiénes jugaron cada instancia y cuánto sumaron los chicos (sub-19) y los fenómenos. */
+function resumirTmt() {
+  const { semanas, inscriptos, cuadros, jugadoresPorDivision, cuadrosPorDivision, pases } = tmtStats;
+  const totalJugadores = Object.values(jugadoresPorDivision).reduce((a, b) => a + b, 0);
+  console.log(`TMT: ${(inscriptos / semanas).toFixed(0)} inscriptos por fin de semana, ${(cuadros / semanas).toFixed(1)} cuadros; inscripciones por división (real 2026: 1ra 4 %, 2da 8 %, 3ra 11 %, 4ta 14 %, 5ta 17 %, 6ta 15 %, 7ma 16 %, 8va 15 %):`);
+  console.table(DIVISIONES_TMT.map((d) => ({
+    división: NOMBRES_DIVISION_TMT[d],
+    'parte de las inscripciones': `${((100 * (jugadoresPorDivision[d] ?? 0)) / totalJugadores).toFixed(0)} %`,
+    'jugadores por cuadro': cuadrosPorDivision[d] ? (jugadoresPorDivision[d] / cuadrosPorDivision[d]).toFixed(1) : '-',
+    'rating hoy (jugadores)': mundo.jugadores.filter((j) => !j.retirado && divisionTmt(j.tmt?.rating) === d && j.tmt.perfil).length,
+    'nivel medio hoy': promedio(mundo.jugadores.filter((j) => !j.retirado && j.tmt?.perfil && divisionTmt(j.tmt.rating) === d).map(nivelGeneral)),
+  })));
+  const perfiles = {};
+  for (const j of mundo.jugadores) if (!j.retirado) perfiles[j.tmt?.perfil ?? 'sin TMT'] = (perfiles[j.tmt?.perfil ?? 'sin TMT'] ?? 0) + 1;
+  console.log(`Perfiles TMT hoy: ${JSON.stringify(perfiles)}`);
+  console.log(`Pases a FeTeMBA: ${(pases.length / ANIOS).toFixed(1)} por año; edad media ${promedio(pases.map((p) => p.edad))}; rating medio ${promedio(pases.map((p) => p.rating))}; entran con ${promedio(pases.map((p) => p.puntos))} puntos en promedio (mín. ${Math.min(...pases.map((p) => p.puntos))}, máx. ${Math.max(...pases.map((p) => p.puntos))})`);
+}
+
+function promedio(lista) {
+  return lista.length ? (lista.reduce((a, b) => a + b, 0) / lista.length).toFixed(1) : '-';
+}
+
 function resumirGrandSlam(fecha, puntosAntes) {
   const ganancia = (j) => j.federacion.puntos - puntosAntes.get(j.id).puntos;
   const chicos = mundo.jugadores.filter((j) => !j.retirado && j.edad < 19 && puntosAntes.has(j.id));
@@ -114,6 +150,7 @@ const describir = (lista) => lista.length ? `promedio ${(lista.reduce((a, b) => 
 console.log(`W.O. por fecha | Súper Series: ${describir(woPorFecha.superSerie)} | Grand Slam: ${describir(woPorFecha.grandSlam)}`);
 console.log(`Torneos (cuadros) sin ningún W.O.: ${torneosSinWO} de ${torneosContados}`);
 console.log(`W.O. por motivo: ${JSON.stringify(motivosWO)} (con certificado: ${certificados}) | abandonos: ${abandonos} en ${partidosTotales} partidos`);
+resumirTmt();
 console.log(`Grand Slams (la última semana de Grand Slam tardó ${msGrandSlam} ms):`);
 console.table(grandSlams);
 console.log('Chicos con nivel de las divisiones de arriba y dónde están en el ranking:');

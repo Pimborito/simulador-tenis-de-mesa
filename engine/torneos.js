@@ -30,10 +30,13 @@ export function siembraFederacion(jugador) {
  * @param {Map} [op.ausencias] id => { motivo, certificado, partidos } (ver ausenciasDeLaFecha); se descuentan
  *   los partidos perdidos de quien llegó tarde
  * @param {function} [op.decidirAbandono] para el jugador del usuario, ver jugarPartido
+ * @param {function} [op.puntuar] (ganador, perdedor, { restaAlPerdedor }) => void, para un ranking propio
+ *   (por ejemplo el rating del TMT); por defecto, el de la federación si hay competencia
  * @returns {function(a, b, ronda, opciones?): ganador}
  *   opciones: { mejorDe = 5, sinChances: ids de quienes ya no pueden pasar la zona }
  */
-export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, importante = false, jugarPartidoDe, ausencias = new Map(), decidirAbandono }) {
+export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, importante = false, jugarPartidoDe, ausencias = new Map(), decidirAbandono, puntuar }) {
+  const puntuarPartido = puntuar ?? (competencia ? (g, p, op) => aplicarPuntosPartido(g, p, competencia, op) : null);
   const ausenciaEn = (j) => {
     const a = ausencias.get(j.id);
     return a && a.partidos > 0 ? a : null;
@@ -49,9 +52,9 @@ export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, 
       aplicarEfectosPartido(r, a, b, { importante });
       if (r.abandono) retirarDelTorneo(r.ganador === 0 ? b : a, ausencias, azar);
     }
-    if (competencia && !(wo?.ambos)) {
+    if (puntuarPartido && !(wo?.ambos)) {
       const [ganador, perdedor] = r.ganador === 0 ? [a, b] : [b, a];
-      aplicarPuntosPartido(ganador, perdedor, competencia, { restaAlPerdedor: !r.wo?.certificado });
+      puntuarPartido(ganador, perdedor, { restaAlPerdedor: !r.wo?.certificado });
     }
     partidos.push({ ronda, aId: a.id, bId: b.id, ganadorId: r.ganadorId, sets: r.sets, wo: r.wo ?? null, abandono: r.abandono ?? null });
     return r.ganador === 0 ? a : b;
@@ -108,17 +111,18 @@ export function armarZonas(ordenados, cantidadZonas, { exclusionPorClub = true }
  * 1 contra 2 y 3 contra 4, como en los torneos reales.
  * Antes de la última fecha se marca a quien ya no puede pasar (puede dar W.O., ver crearFuncionJugar).
  * @param {object} [op]
- * @param {number} [op.pasan] cuántos pasan de la zona (2 en las Súper Series, 3 en el Grand Slam)
+ * @param {number} [op.pasan] cuántos pasan de la zona (2 en las Súper Series, 3 en el Grand Slam y el TMT)
+ * @param {number} [op.mejorDe] sets de cada partido (5; 3 en el TMT)
  * @returns {Array} la zona ordenada por partidos ganados (desempate por siembra)
  */
-export function jugarZona(zona, jugar, nombreZona, valorSiembra = siembraFederacion, { pasan = 2 } = {}) {
+export function jugarZona(zona, jugar, nombreZona, valorSiembra = siembraFederacion, { pasan = 2, mejorDe = 5 } = {}) {
   const victorias = new Map(zona.map((j) => [j.id, 0]));
   const fechas = fechasDeZona(zona);
   fechas.forEach((cruces, f) => {
     const esUltima = f === fechas.length - 1;
     const sinChances = esUltima ? zona.filter((j) => yaNoPasa(j, zona, victorias, pasan)).map((j) => j.id) : [];
     for (const [x, y] of cruces) {
-      const g = jugar(x, y, nombreZona, { sinChances });
+      const g = jugar(x, y, nombreZona, { sinChances, mejorDe });
       victorias.set(g.id, victorias.get(g.id) + 1);
     }
   });
@@ -151,28 +155,30 @@ function yaNoPasa(j, zona, victorias, pasan) {
 
 /**
  * Juega una llave de eliminación directa. Los entrantes vienen ya ubicados en su orden de cruce
- * (1 contra 2, 3 contra 4…); si son impares, el último pasa sin jugar esa ronda.
+ * (1 contra 2, 3 contra 4…); un lugar en null es un bye (el rival pasa sin jugar), y si son impares,
+ * el último pasa sin jugar esa ronda.
  * @param {object} [op]
  * @param {number} [op.nivelInicial] nivel del campeón (1 en una llave principal; 6 en la Elite B)
  * @param {number} [op.mejorDe7Desde] cantidad de jugadores desde la que se juega al mejor de 7
  *   (4 = desde semifinales); por defecto, todo al mejor de 5
+ * @param {function} [op.mejorDeSegun] (lugaresDeLaRonda) => sets de cada partido; reemplaza a mejorDe7Desde
  * @returns {{ campeon, resultados: Array<{ id, puesto, nivel }>, rondas: number }}
  *   rondas: cuántas rondas tuvo (sirve para ubicar a los eliminados en zona después de la llave)
  */
-export function jugarLlave(entrantes, jugar, { nivelInicial = 1, mejorDe7Desde = 0, sufijo = '' } = {}) {
-  let ronda = entrantes.filter(Boolean);
+export function jugarLlave(entrantes, jugar, { nivelInicial = 1, mejorDe7Desde = 0, mejorDeSegun, sufijo = '' } = {}) {
+  let ronda = [...entrantes];
   const rondas = ronda.length > 1 ? Math.ceil(Math.log2(ronda.length)) : 0;
   const resultados = [];
   let numeroRonda = 0;
   while (ronda.length > 1) {
     const nombreRonda = nombreDeRonda(ronda.length) + sufijo;
     const nivelPerdedor = nivelInicial + rondas - numeroRonda;
-    const mejorDe = ronda.length <= mejorDe7Desde ? 7 : 5;
+    const mejorDe = mejorDeSegun ? mejorDeSegun(ronda.length) : ronda.length <= mejorDe7Desde ? 7 : 5;
     const siguiente = [];
     for (let i = 0; i < ronda.length; i += 2) {
       const a = ronda[i];
       const b = ronda[i + 1];
-      if (!b) { siguiente.push(a); continue; }
+      if (!a || !b) { siguiente.push(a ?? b ?? null); continue; }
       const g = jugar(a, b, nombreRonda, { mejorDe });
       resultados.push({ id: (g === a ? b : a).id, puesto: nombreRonda, nivel: nivelPerdedor });
       siguiente.push(g);

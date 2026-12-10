@@ -9,6 +9,9 @@ import { simularSemana, plantillaTipica } from './semana.js';
 import { CHANCES_WO } from '../data/wo.js';
 import { jugarFecha, frecuenciaTorneosInicial } from './circuito.js';
 import { jugarGrandSlam } from './grandSlam.js';
+import {
+  asignarPerfilesIniciales, asignarPerfilNuevo, juegaFederacion, prepararTorneosTmt, jugarFinDeSemanaTmt, revisarPasesAFetemba,
+} from './tmt.js';
 import { crearCarreraCampeones, sumarTorneo, clasificadosAlNacional } from './carreraCampeones.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
@@ -28,16 +31,20 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     poblacionObjetivo: cantidadJugadores,
     carreraCampeones: crearCarreraCampeones(nombreTemporada(anioInicial, 1)),
     clasificadosNacional: [], // por temporada: { temporada, categorias: { clave: [ids] } }
+    tmt: { proximos: [] }, // torneos TMT del próximo fin de semana (ver prepararTorneosTmt)
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
     const edad = azar.elegirPonderado(EDADES_INICIALES);
     agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
   }
-  // Los que ya compiten (10 años o más) arrancan rankeados con la forma del ranking real;
-  // los más chicos esperan con el puntaje de entrada hasta su primera fecha.
-  asignarPuntajesIniciales(mundo.jugadores.filter((j) => j.edad >= 10), nivelGeneral, azar);
+  // Quién juega el TMT: chicos que todavía no pasaron a FeTeMBA, adultos que solo juegan TMT y federados
+  // que también lo juegan. Los que ya compiten en FeTeMBA (10 años o más) arrancan rankeados con la forma
+  // del ranking real; los más chicos esperan con el puntaje de entrada hasta su primera fecha.
+  asignarPerfilesIniciales(mundo.jugadores, azar);
+  asignarPuntajesIniciales(mundo.jugadores.filter((j) => j.edad >= 10 && juegaFederacion(j)), nivelGeneral, azar);
   recalcularRanking(mundo.jugadores);
+  mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
   mundo.contadorIds = obtenerContadorIds();
   return mundo;
 }
@@ -87,16 +94,18 @@ export function nivelGrupoClub(mundo, clubId) {
 
 /**
  * Avanza el mundo una semana: entrenan todos los jugadores del mundo (no el del usuario, que usa su plantilla),
- * eventos del calendario (Súper Series y Grand Slam, con su Carrera de Campeones), cierre de temporada
- * en junio, y a fin de año cumpleaños, retiros y jugadores nuevos.
+ * eventos del calendario (Súper Series y Grand Slam, con su Carrera de Campeones), torneos TMT del fin de
+ * semana y pases de arranque a FeTeMBA, cierre de temporada en junio, y a fin de año cumpleaños, retiros y
+ * jugadores nuevos.
  * @param {object} [op.jugadorUsuario] el jugador del usuario (tiene ficha de federación propia)
  * @param {object} [op.inscripcionesUsuario] por tipo de evento de esta semana, su inscripción (ver jugarFecha;
- *   en el Grand Slam alcanza con true)
+ *   en el Grand Slam alcanza con true); en tmt: { torneoId (de mundo.tmt.proximos), divisiones, ausencia? }
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
  *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
- * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array }}
- *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo
+ * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, tmt: object, pasesAFetemba: Array }}
+ *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
+ *   tmt: lo que devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
@@ -134,6 +143,16 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       mundo.torneosJugados.push({ nombre: t.nombre, campeonId: t.campeonId, anio: mundo.anio, semana: mundo.semana });
     }
   }
+  // TMT: los de ritmo no juegan el fin de semana que jugaron FeTeMBA.
+  const jugaronFederacion = new Set();
+  for (const t of torneos) for (const p of t.posiciones) if (!p.wo) jugaronFederacion.add(p.id);
+  const tmt = jugarFinDeSemanaTmt({
+    jugadores: mundo.jugadores, torneos: mundo.tmt.proximos, azar, jugaronFederacion, lesionadosRecientes,
+    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.tmt ?? null, jugarPartidoDe, decidirAbandono,
+  });
+  const pasesAFetemba = revisarPasesAFetemba(mundo.jugadores, azar, SEMANAS_POR_ANIO);
+  mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
+
   // Se guarda solo el historial reciente para que la partida no crezca sin límite.
   if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
 
@@ -141,7 +160,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas };
+  return { torneos, cortes, eventos, fechasJugadas, tmt, pasesAFetemba };
 }
 
 /** Eventos del calendario de la semana actual (jugables o no todavía). */
@@ -176,8 +195,11 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   // Reposición: entran chicos nuevos y algunos adultos para mantener la población.
   const activos = mundo.jugadores.filter((j) => !j.retirado).length;
   for (let i = activos; i < mundo.poblacionObjetivo; i++) {
-    if (azar.chance(CHANCE_ENTRA_ADULTO)) agregarJugadorNuevo(mundo, azar, azar.entero(...EDADES_ADULTO_QUE_EMPIEZA), { principianteAdulto: true });
-    else agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
+    const adulto = azar.chance(CHANCE_ENTRA_ADULTO);
+    const j = adulto
+      ? agregarJugadorNuevo(mundo, azar, azar.entero(...EDADES_ADULTO_QUE_EMPIEZA), { principianteAdulto: true })
+      : agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
+    asignarPerfilNuevo(j, { adulto }, azar);
   }
 
   // Los retirados viejos se quitan para que la partida no crezca sin límite (se conserva un resumen).
