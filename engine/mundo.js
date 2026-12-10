@@ -14,13 +14,16 @@ import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
 
-export const POBLACION_OBJETIVO = 400; // jugadores activos (decisión del 10/12/2026)
+// Jugadores activos del mundo (decisión del 10/12/2026). Cada mundo guarda la suya: se puede crear más grande
+// o más chico (por ejemplo, para medir el rendimiento en el celular).
+export const POBLACION_OBJETIVO = 400;
 
 /** Crea el mundo inicial. */
 export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioInicial = 2027 }) {
   const clubes = CLUBES.map((c) => ({ ...c, profes: crearProfes(c, azar), reputacion: c.nivel }));
   const mundo = {
     anio: anioInicial, anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [], contadorIds: 0,
+    poblacionObjetivo: cantidadJugadores,
     carreraCampeones: crearCarreraCampeones(nombreTemporada(anioInicial, 1)),
     clasificadosNacional: [], // por temporada: { temporada, categorias: { clave: [ids] } }
   };
@@ -164,7 +167,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
 
   // Reposición: entran chicos nuevos y algunos adultos para mantener la población.
   const activos = mundo.jugadores.filter((j) => !j.retirado).length;
-  for (let i = activos; i < POBLACION_OBJETIVO; i++) {
+  for (let i = activos; i < mundo.poblacionObjetivo; i++) {
     if (azar.chance(CHANCE_ENTRA_ADULTO)) agregarJugadorNuevo(mundo, azar, azar.entero(...EDADES_ADULTO_QUE_EMPIEZA), { principianteAdulto: true });
     else agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
   }

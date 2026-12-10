@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de rendimiento · Simulador de tenis de mesa</title>
+<style>
+  :root { color-scheme: light dark; --borde: #8884; --acento: #2f7d4f; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; max-width: 720px; margin-inline: auto; line-height: 1.4; }
+  h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  p { margin: 6px 0; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .opciones label { border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px; }
+  button { font: inherit; padding: 12px 16px; border-radius: 10px; border: 0; background: var(--acento); color: white; width: 100%; margin-top: 8px; }
+  button:disabled { opacity: 0.5; }
+  #estado { margin: 12px 0; font-weight: 600; }
+  .tabla { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid var(--borde); padding: 6px 8px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  .nota { font-size: 0.85rem; opacity: 0.8; }
+</style>
+</head>
+<body>
+<h1>Prueba de rendimiento</h1>
+<p>Simula un año entero del mundo con distintos tamaños y mide cuánto tarda en este dispositivo.</p>
+<p class="nota">Conviene dejar la pantalla prendida y no cambiar de app mientras corre.</p>
+
+<div class="opciones" id="opciones"></div>
+<button id="empezar">Empezar</button>
+<div id="estado"></div>
+<div class="tabla"><table id="tabla" hidden>
+  <thead><tr><th>Medida</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+<button id="copiar" hidden>Copiar resultados</button>
+
+<script type="module">
+const TAMANIOS = [400, 600, 800, 1000];
+const SEMILLA = 2026;
+
+// Filas de la tabla: qué se muestra de cada resultado y con qué formato.
+const FILAS = [
+  ['Activos al final', (r) => r.activos],
+  ['Rankeados (no inactivos)', (r) => r.rankeados],
+  ['Crear el mundo', (r) => ms(r.msCrear)],
+  ['Semana sin torneos', (r) => ms(r.msSemanaNormal)],
+  ['Semana con Súper Serie', (r) => ms(r.msSuperSerie)],
+  ['  la más lenta', (r) => ms(r.msSuperSerieMax)],
+  ['Semana de Grand Slam', (r) => ms(r.msGrandSlam)],
+  ['  la más lenta', (r) => ms(r.msGrandSlamMax)],
+  ['Año completo', (r) => segundos(r.msAnio)],
+  ['Partida guardada', (r) => `${Math.round(r.kbGuardado)} KB`],
+  ['Tiempo de guardar', (r) => ms(r.msGuardar)],
+];
+const ms = (v) => (v == null ? '-' : `${Math.round(v)} ms`);
+const segundos = (v) => `${(v / 1000).toFixed(1)} s`;
+
+const opciones = document.getElementById('opciones');
+for (const t of TAMANIOS) {
+  opciones.insertAdjacentHTML('beforeend', `<label><input type="checkbox" value="${t}" checked> ${t} jugadores</label>`);
+}
+
+const estado = document.getElementById('estado');
+const tabla = document.getElementById('tabla');
+const botonEmpezar = document.getElementById('empezar');
+const botonCopiar = document.getElementById('copiar');
+let resultados = [];
+
+function dibujarTabla() {
+  tabla.hidden = false;
+  tabla.tHead.rows[0].innerHTML = '<th>Medida</th>' + resultados.map((r) => `<th>${r.tamanio}</th>`).join('');
+  tabla.tBodies[0].innerHTML = FILAS.map(([nombre, valor]) =>
+    `<tr><td>${nombre}</td>${resultados.map((r) => `<td>${valor(r)}</td>`).join('')}</tr>`).join('');
+}
+
+function textoParaCopiar() {
+  const dispositivo = navigator.userAgent;
+  const filas = FILAS.map(([nombre, valor]) => `${nombre.trim()}: ${resultados.map((r) => `${r.tamanio} → ${valor(r)}`).join(' | ')}`);
+  return [`Prueba de rendimiento (semilla ${SEMILLA})`, `Dispositivo: ${dispositivo}`, ...filas].join('\n');
+}
+
+botonEmpezar.addEventListener('click', () => {
+  const tamanios = [...opciones.querySelectorAll('input:checked')].map((i) => Number(i.value));
+  if (!tamanios.length) { estado.textContent = 'Elegí al menos un tamaño.'; return; }
+  resultados = [];
+  tabla.hidden = true;
+  botonCopiar.hidden = true;
+  botonEmpezar.disabled = true;
+  estado.textContent = 'Arrancando…';
+
+  const trabajador = new Worker(new URL('./trabajador.js', import.meta.url), { type: 'module' });
+  trabajador.onmessage = ({ data }) => {
+    if (data.tipo === 'avance') estado.textContent = `Mundo de ${data.tamanio}: semana ${data.semana} de ${data.total}…`;
+    if (data.tipo === 'resultado') { resultados.push(data.resultado); dibujarTabla(); }
+    if (data.tipo === 'fin' || data.tipo === 'error') {
+      estado.textContent = data.tipo === 'fin' ? 'Listo.' : `Error: ${data.mensaje}`;
+      botonEmpezar.disabled = false;
+      botonCopiar.hidden = !resultados.length;
+      trabajador.terminate();
+    }
+  };
+  trabajador.onerror = (e) => {
+    estado.textContent = `Error al cargar el motor: ${e.message ?? 'sin detalle'}`;
+    botonEmpezar.disabled = false;
+  };
+  trabajador.postMessage({ tamanios, semilla: SEMILLA });
+});
+
+botonCopiar.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(textoParaCopiar());
+    estado.textContent = 'Resultados copiados.';
+  } catch {
+    estado.textContent = 'No se pudo copiar; mandame una captura de la tabla.';
+  }
+});
+</script>
+</body>
+</html>
