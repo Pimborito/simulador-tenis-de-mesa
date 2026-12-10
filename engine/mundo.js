@@ -6,8 +6,8 @@ import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { crearJugador, nivelGeneral } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
-import { jugarFecha, puntajeInicial } from './circuito.js';
-import { recalcularRanking } from './federacion.js';
+import { jugarFecha } from './circuito.js';
+import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
 
 const SEMANAS_POR_ANIO = 52;
@@ -21,10 +21,11 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
 
   for (let i = 0; i < cantidadJugadores; i++) {
     const edad = azar.elegirPonderado({ 9: 2, 11: 3, 13: 4, 15: 4, 17: 4, 20: 3, 25: 3, 30: 3, 38: 2, 45: 2 });
-    const j = agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
-    j.federacion.puntos = puntajeInicial(j, azar);
-    j.federacion.inactivo = j.edad < 10; // los que ya compiten arrancan rankeados
+    agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
   }
+  // Los que ya compiten (10 años o más) arrancan rankeados con la forma del ranking real;
+  // los más chicos esperan con el puntaje de entrada hasta su primera fecha.
+  asignarPuntajesIniciales(mundo.jugadores.filter((j) => j.edad >= 10), nivelGeneral, azar);
   recalcularRanking(mundo.jugadores);
   mundo.contadorIds = obtenerContadorIds();
   return mundo;

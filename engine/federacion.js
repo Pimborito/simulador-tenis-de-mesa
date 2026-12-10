@@ -1,8 +1,9 @@
 // Ranking de la federación: el ranking visible de puntos y posición que define la división de cada jugador
 // y se usa para los sorteos. El nivel real de cada jugador (ELO, engine/ranking.js) sigue oculto.
 
+import { interpolar } from './util.js';
 import {
-  DIVISIONES, CUPO_HONOR, FECHAS_PARA_INACTIVO, TABLA_PUNTOS, COEFICIENTES_COMPETENCIA, TORNEOS_PARA_DESEMPATE,
+  DIVISIONES, TAMANIOS_DIVISION, RANKEADOS_REFERENCIA, PUNTAJE_INICIAL_NUEVO, DISTRIBUCION_REAL_PUNTAJES, FECHAS_PARA_INACTIVO, TABLA_PUNTOS, COEFICIENTES_COMPETENCIA, TORNEOS_PARA_DESEMPATE,
 } from '../data/ranking.js';
 
 /**
@@ -13,7 +14,7 @@ import {
  *   los puntos de cada partido y para los sorteos.
  * - resultados: mejores resultados de las últimas fechas jugadas (la más reciente primero), para desempatar.
  */
-export function crearFichaFederacion(puntos = 0) {
+export function crearFichaFederacion(puntos = PUNTAJE_INICIAL_NUEVO) {
   return {
     puntos, puntosPublicados: Math.round(puntos), posicion: null, division: 'octava',
     fechasSinJugar: 0, inactivo: true, resultados: [],
@@ -98,7 +99,7 @@ export function registrarFecha(jugadores, jugaron) {
 
 /**
  * Publica el ranking: redondea los puntajes al entero más cercano y recalcula posiciones y divisiones.
- * Honor: los primeros 24. El resto de los activos se reparte en partes iguales de 1ra a 8va.
+ * Tamaños de división: ver tamaniosDeDivision.
  * Los inactivos no figuran: su división se calcula por puntaje con los cortes actuales,
  * para saber dónde juegan si vuelven.
  * @returns {{ cortes: Array<{ division, puntosMinimos }>, rankeados: number }}
@@ -112,12 +113,13 @@ export function recalcularRanking(jugadores) {
   const activos = jugadores
     .filter((j) => !j.retirado && !j.federacion.inactivo)
     .sort((a, b) => b.federacion.puntosPublicados - a.federacion.puntosPublicados || desempatar(a, b));
-  const resto = Math.max(0, activos.length - CUPO_HONOR);
-  const porDivision = Math.max(1, Math.ceil(resto / (DIVISIONES.length - 1)));
+  const ultimoPuestoDe = tamaniosDeDivision(activos.length);
 
   const cortes = [];
+  let d = 0;
   activos.forEach((j, i) => {
-    const division = i < CUPO_HONOR ? 'honor' : DIVISIONES[Math.min(DIVISIONES.length - 1, 1 + Math.floor((i - CUPO_HONOR) / porDivision))];
+    while (d < DIVISIONES.length - 1 && i >= ultimoPuestoDe[d]) d++;
+    const division = DIVISIONES[d];
     j.federacion.posicion = i + 1;
     j.federacion.division = division;
     const ultimo = cortes[cortes.length - 1];
@@ -132,6 +134,40 @@ export function recalcularRanking(jugadores) {
     j.federacion.division = corte?.division ?? 'octava';
   }
   return { cortes, rankeados: activos.length };
+}
+
+/**
+ * Último puesto (sin incluir) de cada división, en el orden de DIVISIONES.
+ * Honor tiene siempre 24. Si hay menos rankeados que en el ranking real, las demás divisiones
+ * (menos 8va, que es el resto) se achican en proporción; con más, quedan con su tamaño real.
+ */
+export function tamaniosDeDivision(rankeados) {
+  const fijosReales = RANKEADOS_REFERENCIA - TAMANIOS_DIVISION.honor;
+  const escala = Math.min(1, Math.max(0, rankeados - TAMANIOS_DIVISION.honor) / fijosReales);
+  const limites = [];
+  let acumulado = 0;
+  for (const division of DIVISIONES) {
+    const tamanio = TAMANIOS_DIVISION[division];
+    if (tamanio === null) acumulado = Infinity;
+    else acumulado += division === 'honor' ? tamanio : Math.round(tamanio * escala);
+    limites.push(acumulado);
+  }
+  return limites;
+}
+
+/**
+ * Puntajes del mundo inicial: los jugadores que ya compiten se ordenan por nivel y cada uno recibe
+ * el puntaje del lugar equivalente en la distribución real (con una pequeña variación).
+ * Los que todavía no compiten conservan el puntaje de entrada y quedan inactivos.
+ */
+export function asignarPuntajesIniciales(compitiendo, nivelDe, azar) {
+  const orden = [...compitiendo].sort((a, b) => nivelDe(b) - nivelDe(a));
+  orden.forEach((jugador, i) => {
+    const percentil = orden.length > 1 ? (i / (orden.length - 1)) * 100 : 50;
+    const base = interpolar(DISTRIBUCION_REAL_PUNTAJES, percentil);
+    jugador.federacion.puntos = Math.max(0, Math.round(base * (1 + azar.normal(0, 0.03))));
+    jugador.federacion.inactivo = false;
+  });
 }
 
 /** División inmediata superior (la que se puede jugar además de la propia), o null en Honor. */

@@ -9,7 +9,6 @@
 import { jugarTorneo, categoriaDeEdad, CATEGORIAS } from './torneos.js';
 import { registrarFecha, recalcularRanking, divisionSuperior, mejorResultado } from './federacion.js';
 import { DIVISIONES, NOMBRES_DIVISION } from '../data/ranking.js';
-import { nivelGeneral } from './jugador.js';
 
 const MAXIMO_POR_CUADRO = 48;
 
@@ -89,10 +88,4 @@ function competenciaDeEdad(categoria, sexo) {
   if (categoria.startsWith('sub')) return 'menores';
   if (categoria === 'maxi' || sexo === 'f') return 'damasMaxis';
   return 'todoCompetidor';
-}
-
-/** Puntaje inicial para jugadores que ya compiten al crear el mundo (proporcional a su nivel). */
-export function puntajeInicial(jugador, azar) {
-  if (jugador.edad < 10) return 0;
-  return Math.max(0, Math.round((nivelGeneral(jugador) - 20) * 14 + azar.normal(0, 40)));
 }

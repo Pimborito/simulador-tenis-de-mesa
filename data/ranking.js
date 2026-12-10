@@ -3,8 +3,9 @@
 // - Cada competencia aplica su coeficiente al ganador y al perdedor (4.1).
 // - El puntaje se acumula con decimales y se redondea al entero más cercano al publicar el ranking (4.1.1). Mínimo 0.
 // - El puntaje no vence. Quien no juega 2 torneos seguidos queda inactivo: conserva el puntaje pero no figura.
-// - División de Honor: los primeros 24. El resto de los rankeados se reparte en partes iguales de 1ra a 8va
-//   (en la realidad son 50 por división; acá se adapta a la cantidad de jugadores del mundo).
+// - Divisiones con los tamaños reales: Honor 24, 1ra 41, de 2da a 7ma 55 cada una y 8va el resto.
+//   Honor queda fija en 24; las demás se escalan a la cantidad de rankeados del mundo con esas proporciones.
+// - Un jugador nuevo entra con 500 puntos en 8va.
 
 export const DIVISIONES = ['honor', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'septima', 'octava'];
 
@@ -13,7 +14,24 @@ export const NOMBRES_DIVISION = {
   quinta: '5ta', sexta: '6ta', septima: '7ma', octava: '8va',
 };
 
-export const CUPO_HONOR = 24;
+// Tamaños reales de cada división en el ranking de activos (siempre así, confirmado por el usuario).
+// null = el resto de los rankeados.
+export const TAMANIOS_DIVISION = {
+  honor: 24, primera: 41, segunda: 55, tercera: 55, cuarta: 55, quinta: 55, sexta: 55, septima: 55, octava: null,
+};
+// Rankeados del ranking real de referencia (Todo Competidor del 27/10/2026, 519 activos).
+export const RANKEADOS_REFERENCIA = 519;
+
+export const PUNTAJE_INICIAL_NUEVO = 500;
+
+// Distribución real de puntajes del ranking de activos del 27/10/2026: [percentil desde arriba, puntaje].
+// Se usa para que el mundo inicial arranque con la misma forma que el ranking real.
+// Para actualizarla con un ranking nuevo, alcanza con reemplazar esta tabla.
+export const DISTRIBUCION_REAL_PUNTAJES = [
+  [0, 3403], [1, 3206], [2, 2518], [3, 2464], [4, 2321], [5, 2263], [6, 2206], [8, 2067], [10, 1970],
+  [13, 1864], [16, 1740], [20, 1622], [25, 1470], [30, 1318], [35, 1226], [40, 1155], [45, 1088], [50, 1041],
+  [55, 982], [60, 909], [65, 870], [70, 824], [75, 779], [80, 729], [85, 652], [90, 548], [95, 453], [100, 296],
+];
 export const FECHAS_PARA_INACTIVO = 2;
 // Tabla de puntos base (×1) de la normativa. La 8va usa la misma tabla que el resto.
 // hasta: diferencia máxima de puntaje del tramo.
