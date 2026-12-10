@@ -64,3 +64,14 @@ console.log('Top 10 del ranking de la federación:');
 console.table(rankeados.sort((a, b) => a.federacion.posicion - b.federacion.posicion).slice(0, 10).map((j) => ({
   puesto: j.federacion.posicion, nombre: j.nombre, puntos: j.federacion.puntosPublicados, edad: j.edad, nivel: nivelGeneral(j).toFixed(1), estilo: j.estilo, sexo: j.sexo,
 })));
+
+// Carrera de Campeones: clasificados al Nacional de la última temporada cerrada.
+const ultima = mundo.clasificadosNacional[mundo.clasificadosNacional.length - 1];
+if (ultima) {
+  const porId = new Map(mundo.jugadores.map((j) => [j.id, j]));
+  console.log(`Clasificados al Nacional ${ultima.temporada} (Carrera de Campeones):`);
+  console.table(Object.entries(ultima.categorias).sort().map(([clave, ids]) => ({
+    categoría: clave,
+    clasificados: ids.map((id) => { const j = porId.get(id); return j ? `${j.nombre} (${nivelGeneral(j).toFixed(0)})` : id; }).join(', '),
+  })));
+}

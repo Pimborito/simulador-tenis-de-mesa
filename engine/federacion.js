@@ -77,12 +77,14 @@ function desempatar(a, b) {
 }
 
 /**
- * Después de cada fecha: quien jugó vuelve a figurar; quien no jugó suma una fecha sin jugar
- * y con 2 seguidas queda inactivo (conserva el puntaje).
+ * Después de cada fecha: quien jugó vuelve a figurar; quien pudo jugar y no jugó suma una fecha sin jugar
+ * y con 2 seguidas queda inactivo (conserva el puntaje). Quien no podía jugar esa fecha (por ejemplo,
+ * un mayor de Caballeros en una fecha por edades) no suma fecha sin jugar.
  * @param {Array} jugadores todos los jugadores con ficha
  * @param {Map} jugaron id => mejor resultado de la fecha ({ divisionIndice, orden })
+ * @param {function} [podiaJugar] (jugador) => si la fecha tenía una categoría para él
  */
-export function registrarFecha(jugadores, jugaron) {
+export function registrarFecha(jugadores, jugaron, podiaJugar = () => true) {
   for (const j of jugadores) {
     if (j.retirado) continue;
     const f = j.federacion;
@@ -90,7 +92,7 @@ export function registrarFecha(jugadores, jugaron) {
       f.fechasSinJugar = 0;
       f.inactivo = false;
       f.resultados = [jugaron.get(j.id), ...f.resultados].slice(0, TORNEOS_PARA_DESEMPATE);
-    } else {
+    } else if (podiaJugar(j)) {
       f.fechasSinJugar += 1;
       if (f.fechasSinJugar >= FECHAS_PARA_INACTIVO) f.inactivo = true;
     }

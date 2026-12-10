@@ -6,18 +6,23 @@ import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { crearJugador, nivelGeneral } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
-import { jugarFecha } from './circuito.js';
+import { jugarFecha, frecuenciaTorneosInicial } from './circuito.js';
+import { crearCarreraCampeones, sumarTorneo, clasificadosAlNacional } from './carreraCampeones.js';
+import { SUPER_SERIES, TIPOS_FECHA } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
 
 const SEMANAS_POR_ANIO = 52;
-const CADA_CUANTO_TORNEO = 4; // semanas entre fechas del circuito
 export const POBLACION_OBJETIVO = 400; // jugadores activos (decisión del 10/12/2026)
 
 /** Crea el mundo inicial. */
 export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioInicial = 2027 }) {
   const clubes = CLUBES.map((c) => ({ ...c, profes: crearProfes(c, azar), reputacion: c.nivel }));
-  const mundo = { anio: anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [], contadorIds: 0 };
+  const mundo = {
+    anio: anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [], contadorIds: 0,
+    carreraCampeones: crearCarreraCampeones(anioInicial),
+    clasificadosNacional: [], // por temporada: { temporada, categorias: { clave: [ids] } }
+  };
 
   for (let i = 0; i < cantidadJugadores; i++) {
     const edad = azar.elegirPonderado({ 9: 2, 11: 3, 13: 4, 15: 4, 17: 4, 20: 3, 25: 3, 30: 3, 38: 2, 45: 2 });
@@ -51,6 +56,7 @@ export function agregarJugadorNuevo(mundo, azar, edad) {
   const j = crearJugador({ azar, edad, clubId: club.id, zona: club.zona });
   j.perfilTactico = crearPerfilTactico(j, azar);
   j.dedicacion = Number(azar.elegirPonderado({ 2: 3, 3: 4, 4: 3, 5: 1 }));
+  j.frecuenciaTorneos = frecuenciaTorneosInicial(j.dedicacion, azar);
   j.esNpc = true;
   mundo.jugadores.push(j);
   return j;
@@ -69,11 +75,11 @@ export function nivelGrupoClub(mundo, clubId) {
 
 /**
  * Avanza el mundo una semana: entrenan todos los jugadores del mundo (no el del usuario, que usa su plantilla),
- * fechas del circuito cada 4 semanas, cumpleaños, retiros y jugadores nuevos.
+ * Súper Series según el calendario (con su Carrera de Campeones), cumpleaños, retiros y jugadores nuevos.
  * @param {object} [op.jugadorUsuario] el jugador del usuario (tiene ficha de federación propia)
- * @param {object} [op.inscripcionUsuario] { edad, division, superior } si se anotó en la fecha
+ * @param {object} [op.inscripcionUsuario] si se anotó en la fecha de esta semana (ver jugarFecha)
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
- * @returns {{ torneos: Array, cortes: Array|null }}
+ * @returns {{ torneos: Array, cortes: Array|null, superSerie: object|null }}
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
@@ -89,13 +95,15 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
 
   let torneos = [];
   let cortes = null;
-  if (esSemanaDeFecha(mundo)) {
+  const superSerie = superSerieDeLaSemana(mundo);
+  if (superSerie) {
     const fecha = jugarFecha({
-      jugadores: mundo.jugadores, azar, jugadorUsuario, inscripcionUsuario, jugarPartidoDe,
-      nombreFecha: `Fecha ${Math.floor(mundo.semana / CADA_CUANTO_TORNEO)} ${mundo.anio}`,
+      tipo: superSerie.tipo, jugadores: mundo.jugadores, azar, jugadorUsuario, inscripcionUsuario, jugarPartidoDe,
+      nombreFecha: `${TIPOS_FECHA[superSerie.tipo].nombre} ${superSerie.numero} ${mundo.anio}`,
     });
     torneos = fecha.torneos;
     cortes = fecha.cortes;
+    for (const t of torneos) sumarTorneo(mundo.carreraCampeones, t, { granSlam: superSerie.granSlam });
     for (const t of torneos) mundo.torneosJugados.push({ nombre: t.nombre, campeonId: t.campeonId, anio: mundo.anio, semana: mundo.semana });
     // Se guarda solo el historial reciente para que la partida no crezca sin límite.
     if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
@@ -104,15 +112,22 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   mundo.semana += 1;
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes };
+  return { torneos, cortes, superSerie };
 }
 
-export function esSemanaDeFecha(mundo) {
-  return mundo.semana % CADA_CUANTO_TORNEO === 0;
+/** Súper Serie que se juega la semana actual, o null. */
+export function superSerieDeLaSemana(mundo) {
+  return SUPER_SERIES.find((s) => s.semana === mundo.semana) ?? null;
 }
 
-/** Fin de año: cumpleaños, retiros, jugadores nuevos y profes que envejecen. */
+/**
+ * Fin de año: cierre de la Carrera de Campeones (clasificados al Nacional), cumpleaños, retiros,
+ * jugadores nuevos y profes que envejecen.
+ */
 function cerrarAnio(mundo, azar, jugadorUsuario) {
+  mundo.clasificadosNacional.push({ temporada: mundo.anio, categorias: clasificadosAlNacional(mundo.carreraCampeones) });
+  if (mundo.clasificadosNacional.length > 5) mundo.clasificadosNacional.shift();
+  mundo.carreraCampeones = crearCarreraCampeones(mundo.anio + 1);
   mundo.semana = 1;
   mundo.anio += 1;
   for (const j of mundo.jugadores) {

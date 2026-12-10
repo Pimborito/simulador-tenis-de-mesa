@@ -61,3 +61,13 @@ export const COEFICIENTES_COMPETENCIA = {
 
 // Cuántos torneos recientes se guardan por jugador para desempatar (4.1.3).
 export const TORNEOS_PARA_DESEMPATE = 6;
+
+// Carrera de Campeones (normativa 4.4): ranking de temporada por categoría según la posición final
+// de cada torneo. Los 4 mejores de cada categoría por edad y de División de Honor van al Nacional
+// (dato del usuario, 10/12/2026). Se reinicia cada temporada.
+export const CARRERA_CAMPEONES = {
+  puntosPorPosicion: [38, 31, 25, 20, 16, 13, 10, 8, 6, 4, 3, 2, 1],
+  multiplicadorGranSlam: 2,
+  honorPeorPosicionQueSuma: 9, // en Honor (Mayores) suman solo quienes llegan a 8vos de final
+  clasificanAlNacional: 4,
+};
