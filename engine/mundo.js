@@ -103,7 +103,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     });
     torneos = fecha.torneos;
     cortes = fecha.cortes;
-    for (const t of torneos) sumarTorneo(mundo.carreraCampeones, t, { granSlam: superSerie.granSlam });
+    for (const t of torneos) sumarTorneo(mundo.carreraCampeones, t);
     for (const t of torneos) mundo.torneosJugados.push({ nombre: t.nombre, campeonId: t.campeonId, anio: mundo.anio, semana: mundo.semana });
     // Se guarda solo el historial reciente para que la partida no crezca sin límite.
     if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
