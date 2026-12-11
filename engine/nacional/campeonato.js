@@ -1,20 +1,17 @@
 // Campeonato Argentino (reglamento FATM 2026): una semana de julio con todas las categorías en individual,
 // dobles, mixto y equipos, y la Copa Challenger entre afiliadas. La sede rota cada año y tiene doble cupo.
-// - Formato (6.2 y 6.3): hasta 5 inscriptos, grupo único todos contra todos; desde 6, grupos de 3 o 4 sin
-//   repetir afiliada si se puede; el 1º y el 2º van a la llave A. En individual, el 3º y el 4º juegan la
-//   llave B (salvo Sub-17, Sub-19, Sub-23 y Todo Competidor). Con menos de 3 inscriptos no se juega.
+// - Formato: el sistema FATM (sistemaFatm.js), sin etapas ni preclasificados por inscriptos. En individual, el 3º
+//   y el 4º de grupo juegan la llave B (salvo Sub-17, Sub-19, Sub-23 y Todo Competidor), y la llave A del Todo
+//   Competidor se juega al mejor de 7. Con menos de 3 inscriptos no se juega.
 // - Se juegan primero los equipos, después dobles y mixtos, y al final el individual: el cansancio se acumula.
 //   Quien abandona lesionado da W.O. en lo que le queda del campeonato.
 // - No suma al ranking de FeTeMBA. El rating de cada jugador (elo) se mueve en cada single: es el rating
-//   nacional con el que se siembra.
+//   nacional con el que se siembra. Las otras afiliadas llegan descansadas y sanas de su circuito provincial.
 
-import { CAMPEONATO_ARGENTINO as CA, COPA_CHALLENGER, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
+import { CAMPEONATO_ARGENTINO as CA, SISTEMA_FATM, COPA_CHALLENGER, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { armarDelegacion, categoriasDelNacional } from './delegaciones.js';
-import { armarZonas, jugarZona, jugarLlave, cruzarParaLlave, crearFuncionJugar } from '../torneos.js';
-import { jugarSerie } from '../equipos/serie.js';
-import { jugarPartidoDobles } from '../partido/partido.js';
-import { aplicarEfectosPartidoDobles } from '../partido/efectos.js';
-import { registrarPartidoDeDobles } from '../dobles.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad } from './sistemaFatm.js';
+import { descansarPadrones } from './padrones.js';
 import { juegaFederacion } from '../tmt.js';
 import { limitar } from '../util.js';
 
@@ -45,6 +42,7 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
   const estado = mundo.nacional;
   const edicion = mundo.anio - CA.primeraEdicion;
   const sede = sortearSede(estado.sedeAnterior, azar);
+  descansarPadrones(mundo.padrones);
   const cupoExtra = (afiliada) => (clave) => (estado.podiosAnteriores[clave] ?? []).filter((a) => a === afiliada).length * CA.cupoExtraPorPodio;
 
   const delegaciones = Object.keys(AFILIADAS).map((afiliada) => armarDelegacion({
@@ -61,14 +59,17 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
   const contexto = { azar, ausencias, jugarPartidoDe, decidirAbandono, partidos: 0, singles: [] };
   const competencias = [];
   for (const modalidad of MODALIDADES) {
-    for (const { clave, nombre, llaveB, participantes } of inscriptosDe(modalidad, delegaciones)) {
+    for (const { clave, base, nombre, llaveB, participantes } of inscriptosDe(modalidad, delegaciones)) {
       const nombreCompleto = `${edicion}º Campeonato Argentino, ${NOMBRE_MODALIDAD[modalidad]} ${nombre}`;
-      if (participantes.length < CA.minimoInscriptos) {
+      if (participantes.length < SISTEMA_FATM.minimoInscriptos) {
         competencias.push({ modalidad, clave, nombre, inscriptos: participantes.length, noSeJugo: true });
         continue;
       }
-      const jugar = funcionJugar(modalidad, nombreCompleto, contexto);
-      const resultado = jugarCompetencia({ participantes, jugar, llaveB: modalidad === 'individual' && llaveB, valor: valorSiembra(modalidad) });
+      const individual = modalidad === 'individual';
+      const resultado = jugarCompetenciaFatm({
+        participantes, jugar: crearJugarDeModalidad(modalidad, nombreCompleto, contexto), valor: valorSiembra(modalidad), azar,
+        llaveB: individual && llaveB, mejorDeLlaveA: individual && base === 'tc' ? SISTEMA_FATM.mejorDeLlaveATodoCompetidor : 5,
+      });
       competencias.push({ modalidad, clave, nombre, inscriptos: participantes.length, ...resultado });
     }
   }
@@ -122,84 +123,6 @@ function inscriptosDe(modalidad, delegaciones) {
 
 function valorSiembra(modalidad) {
   return modalidad === 'individual' ? (j) => j.elo : (e) => e.siembra;
-}
-
-/** De qué afiliada es un participante (jugador, pareja o equipo): los jugadores del mundo son de FeTeMBA. */
-function afiliadaDe(participante) {
-  return participante.afiliada ?? AFILIADA_DEL_MUNDO;
-}
-
-/**
- * Grupo único o grupos con llave A (y llave B en individual).
- * @returns {{ campeonId, podio: Array, posiciones: Array<{ id, nivel, llave }> }}
- *   posiciones: nivel 1 campeón, 2 final, 3 semifinal, 4 cuartos… (en el grupo único, el puesto)
- */
-function jugarCompetencia({ participantes, jugar, llaveB, valor }) {
-  const sembrados = [...participantes].sort((a, b) => valor(b) - valor(a));
-  const porId = new Map(participantes.map((p) => [p.id, p]));
-  let posiciones;
-  if (sembrados.length <= CA.grupoUnicoHasta) {
-    const orden = jugarZona(sembrados, jugar, 'Grupo único', valor, { pasan: sembrados.length });
-    posiciones = orden.map((p, i) => ({ id: p.id, nivel: i + 1, llave: 'A' }));
-  } else {
-    const grupos = armarZonas(sembrados, Math.ceil(sembrados.length / 4), { grupoDe: afiliadaDe });
-    const ordenados = grupos.map((g, i) => jugarZona(g, jugar, `Grupo ${i + 1}`, valor));
-    const llaveA = jugarLlave(cruzarParaLlave(ordenados.map((g) => g[0]), ordenados.map((g) => g[1])), jugar);
-    posiciones = llaveA.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'A' }));
-    const terceros = ordenados.map((g) => g[2]).filter(Boolean);
-    const cuartos = ordenados.map((g) => g[3]).filter(Boolean);
-    if (llaveB && terceros.length + cuartos.length >= 2) {
-      const b = jugarLlave(cruzarParaLlave(terceros, cuartos), jugar, { sufijo: ' (llave B)' });
-      posiciones.push(...b.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'B' })));
-    } else {
-      posiciones.push(...[...terceros, ...cuartos].map((p, i) => ({ id: p.id, nivel: llaveA.rondas + 2 + (i >= terceros.length ? 1 : 0), llave: null })));
-    }
-  }
-  posiciones.sort((a, b) => a.nivel - b.nivel);
-  const llaveA = posiciones.filter((p) => p.llave === 'A');
-  const podio = llaveA.filter((p) => p.nivel <= 3).map((p) => {
-    const participante = porId.get(p.id);
-    return { puesto: p.nivel === 1 ? 'Campeón' : p.nivel === 2 ? 'Subcampeón' : 'Tercero', ids: idsDe(participante), afiliada: afiliadaDe(participante) };
-  });
-  return { campeonId: llaveA[0]?.id ?? null, podio, posiciones: posiciones.map((p) => ({ ...p, afiliada: afiliadaDe(porId.get(p.id)) })) };
-}
-
-function idsDe(participante) {
-  return participante.jugadores ? participante.jugadores.map((j) => j.id) : [participante.id];
-}
-
-/** Función de partido de cada modalidad: singles, parejas o series de equipos. */
-function funcionJugar(modalidad, nombre, contexto) {
-  const { azar, ausencias, jugarPartidoDe, decidirAbandono } = contexto;
-  const afuera = (j) => (ausencias.get(j.id)?.partidos ?? 0) > 0;
-  const retirar = (id) => ausencias.set(id, { motivo: 'lesion', certificado: true, partidos: 99, porAbandono: true });
-
-  if (modalidad === 'individual') {
-    return crearFuncionJugar({ azar, nombre, partidos: contexto.singles, importante: true, jugarPartidoDe, ausencias, decidirAbandono });
-  }
-  if (modalidad === 'equipos') {
-    return (a, b, ronda) => {
-      const presentes = [a, b].map((e) => e.jugadores.filter((j) => !afuera(j)));
-      const serie = jugarSerie({
-        equipos: [a, b], presentes, sistema: 'argentino', azar, playoff: !ronda.startsWith('Grupo'), cortaAlDefinir: true,
-        sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono,
-      });
-      contexto.partidos += serie.detalle.length;
-      serie.abandonos.forEach(retirar);
-      return serie.ganador === 1 ? b : a;
-    };
-  }
-  // Dobles y mixto: una pareja con alguien afuera pierde por W.O.
-  return (a, b, ronda, { mejorDe = 5 } = {}) => {
-    const fuera = [a, b].map((p) => p.jugadores.some(afuera));
-    if (fuera[0] || fuera[1]) return fuera[0] && !fuera[1] ? b : a;
-    const r = jugarPartidoDobles({ parejaA: a.jugadores, parejaB: b.jugadores, azar, mejorDe, decidirAbandono });
-    aplicarEfectosPartidoDobles(r, a.jugadores, b.jugadores, { importante: true });
-    for (const p of [a, b]) registrarPartidoDeDobles(p.jugadores);
-    contexto.partidos += 1;
-    if (r.abandono) retirar(r.abandono.jugadorId);
-    return r.ganador === 0 ? a : b;
-  };
 }
 
 /** Cada campeón (jugador, pareja o integrante del equipo) suma un título nacional. */

@@ -19,6 +19,7 @@ export const TIPOS_EVENTO = {
   ligaEquipos: { nombre: 'Liga de Equipos', implementado: true },
   copaClubes: { nombre: 'Copa de Clubes', implementado: true },
   campeonatoArgentino: { nombre: 'Campeonato Argentino (FATM)', implementado: true },
+  abiertoRepublica: { nombre: 'Abierto de la República (FATM)', implementado: true },
   tmtProTour: { nombre: 'Torneo Pro Tour TMT', implementado: false, pendiente: 'normativa, parte 3 (entrada de jugadores nuevos)' },
   interescuelas: { nombre: 'Interescuelas', implementado: false, pendiente: 'arranque de la carrera' },
   cursoEntrenadores: { nombre: 'Curso de Entrenadores', implementado: false, pendiente: 'etapa entrenador' },
@@ -73,6 +74,7 @@ const EVENTOS_2026 = [
   ['2026-11-15', 'interescuelas', ''],
   ['2026-11-21', 'ligaEquipos', 'Zonas campeonato', { etapa: 'campeonato' }],
   ['2026-11-28', 'superSerieTC', ''],
+  ['2026-12-05', 'abiertoRepublica', 'Del 5 al 8 de diciembre, en el CeNARD (Buenos Aires)'],
   ['2026-12-12', 'superSerieMenores', ''],
   ['2026-12-19', 'ligaEquipos', 'Play-off', { etapa: 'playoff' }],
 ];

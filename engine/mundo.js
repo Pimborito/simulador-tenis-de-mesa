@@ -18,6 +18,7 @@ import { crearEstadoCopa, jugarFechaCopa } from './copa/copa.js';
 import { FOGUEO } from '../data/copa.js';
 import { crearPadrones, cerrarAnioPadrones } from './nacional/padrones.js';
 import { crearEstadoNacional, jugarCampeonatoArgentino } from './nacional/campeonato.js';
+import { crearEstadoAbierto, jugarAbiertoDeLaRepublica } from './nacional/abierto.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
@@ -42,6 +43,7 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     copa: crearEstadoCopa(), // Copa de Clubes del año (ver engine/copa/copa.js)
     padrones: crearPadrones(azar), // jugadores de las otras afiliadas (ver engine/nacional/padrones.js)
     nacional: crearEstadoNacional(), // Campeonato Argentino (ver engine/nacional/campeonato.js)
+    abierto: crearEstadoAbierto(), // Abierto de la República (ver engine/nacional/abierto.js)
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
@@ -123,21 +125,22 @@ export function nivelGrupoClub(mundo, clubId) {
 /**
  * Avanza el mundo una semana: entrenan todos los jugadores del mundo (no el del usuario, que usa su
  * plantilla), eventos del calendario (Súper Series y Grand Slam, con su Carrera de Campeones; Liga de
- * Equipos; Copa de Clubes; Campeonato Argentino), torneos TMT del fin de semana y pases de arranque a
+ * Equipos; Copa de Clubes; Campeonato Argentino; Abierto de la República), torneos TMT del fin de semana y pases de arranque a
  * FeTeMBA, cierre de temporada en junio, y a fin de año cumpleaños, retiros y jugadores nuevos.
  * @param {object} [op.jugadorUsuario] el jugador del usuario (tiene ficha de federación propia)
  * @param {object} [op.inscripcionesUsuario] por tipo de evento de esta semana, su inscripción (ver jugarFecha;
  *   en el Grand Slam alcanza con true); en tmt: { torneoId (de mundo.tmt.proximos), divisiones, ausencia? };
  *   en ligaEquipos: ver jugarFechaLiga; en copaClubes: ver jugarFechaCopa; en campeonatoArgentino: ver
- *   jugarCampeonatoArgentino
+ *   jugarCampeonatoArgentino; en abiertoRepublica: ver jugarAbiertoDeLaRepublica
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
  *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
- *   copa: object|null, nacional: object|null, tmt: object, pasesAFetemba: Array }}
+ *   copa: object|null, nacional: object|null, abierto: object|null, tmt: object, pasesAFetemba: Array }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
  *   liga: lo que devolvió jugarFechaLiga (null si no hubo Liga); copa: lo que devolvió jugarFechaCopa (null
- *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); tmt: lo que
+ *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); abierto: lo que
+ *   devolvió jugarAbiertoDeLaRepublica (null si no hubo); tmt: lo que
  *   devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
@@ -162,6 +165,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   let liga = null;
   let copa = null;
   let nacional = null;
+  let abierto = null;
   for (const evento of eventos) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
     if (evento.tipo === 'ligaEquipos') {
@@ -170,6 +174,10 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     }
     if (evento.tipo === 'campeonatoArgentino') {
       nacional = jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.campeonatoArgentino ?? null, jugarPartidoDe, decidirAbandono });
+      continue;
+    }
+    if (evento.tipo === 'abiertoRepublica') {
+      abierto = jugarAbiertoDeLaRepublica({ mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.abiertoRepublica ?? null, jugarPartidoDe, decidirAbandono });
       continue;
     }
     if (evento.tipo === 'copaClubes') {
@@ -191,11 +199,12 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       mundo.torneosJugados.push({ nombre: t.nombre, campeonId: t.campeonId, anio: mundo.anio, semana: mundo.semana });
     }
   }
-  // TMT: los de ritmo no juegan el fin de semana que jugaron FeTeMBA (torneos o Liga).
+  // TMT: los de ritmo no juegan el fin de semana que jugaron FeTeMBA (torneos, Liga o torneos nacionales).
   const jugaronFederacion = new Set();
   for (const t of torneos) for (const p of t.posiciones) if (!p.wo) jugaronFederacion.add(p.id);
   for (const id of liga?.jugaron ?? []) jugaronFederacion.add(id);
   for (const id of nacional?.jugaron ?? []) jugaronFederacion.add(id);
+  for (const id of abierto?.jugaron ?? []) jugaronFederacion.add(id);
   // La Copa se juega entre semana: no cuenta para el fin de semana de TMT, salvo el play-off.
   if (copa && !eventos.find((e) => e.tipo === 'copaClubes')?.entreSemana) for (const id of copa.jugaron) jugaronFederacion.add(id);
   const tmt = jugarFinDeSemanaTmt({
@@ -212,7 +221,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, tmt, pasesAFetemba };
+  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, abierto, tmt, pasesAFetemba };
 }
 
 /** Eventos del calendario de la semana actual (jugables o no todavía). */

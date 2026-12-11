@@ -117,11 +117,12 @@ export function armarZonas(ordenados, cantidadZonas, { exclusionPorClub = true, 
  * @param {object} [op]
  * @param {number} [op.pasan] cuántos pasan de la zona (2 en las Súper Series, 3 en el Grand Slam y el TMT)
  * @param {number} [op.mejorDe] sets de cada partido (5; 3 en el TMT)
+ * @param {Array} [op.fechas] cruces de cada fecha ([[a, b], …] por fecha), si la zona tiene un orden propio
+ *   (el sistema FATM); por defecto, el método del círculo
  * @returns {Array} la zona ordenada por partidos ganados (desempate por siembra)
  */
-export function jugarZona(zona, jugar, nombreZona, valorSiembra = siembraFederacion, { pasan = 2, mejorDe = 5 } = {}) {
+export function jugarZona(zona, jugar, nombreZona, valorSiembra = siembraFederacion, { pasan = 2, mejorDe = 5, fechas = fechasDeZona(zona) } = {}) {
   const victorias = new Map(zona.map((j) => [j.id, 0]));
-  const fechas = fechasDeZona(zona);
   fechas.forEach((cruces, f) => {
     const esUltima = f === fechas.length - 1;
     const sinChances = esUltima ? zona.filter((j) => yaNoPasa(j, zona, victorias, pasan)).map((j) => j.id) : [];

@@ -80,7 +80,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     experiencia: 0,
     elo: Math.round(1000 + (nivelBase - 30) * 12),
     federacion: crearFichaFederacion(),
-    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0 },
+    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbierto: 0 },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     retirado: false,
   };

@@ -2,7 +2,8 @@
 // se crean al empezar la partida y siguen año a año (crecen, se retiran, entran chicos nuevos). Así los rivales
 // de otras provincias vuelven a cruzarse en cada Nacional. No entrenan semana a semana: una vez por año
 // progresan de forma resumida (PROGRESION_PADRON) y su rating se acerca al de los jugadores de su nivel en el
-// mundo, como resumen de su circuito provincial. Solo juegan el Campeonato Argentino.
+// mundo, como resumen de su circuito provincial. Solo juegan los torneos nacionales de la FATM (Campeonato
+// Argentino y Abierto de la República), y llegan a cada uno descansados (descansarPadrones).
 
 import { AFILIADAS, AFILIADA_DEL_MUNDO, EDADES_PADRON, PROGRESION_PADRON } from '../../data/nacional.js';
 import { ATRIBUTOS, CLAVES_ATRIBUTOS } from '../../data/atributos.js';
@@ -68,8 +69,6 @@ export function cerrarAnioPadrones(padrones, azar, { jugadoresDelMundo, aniosDeJ
       if (j.retirado) continue;
       progresarUnAnio(j);
       if (ratingDeNivel) j.elo = Math.round(j.elo + (ratingDeNivel(nivelGeneral(j)) - j.elo) * PROGRESION_PADRON.acercamientoRating);
-      // Su temporada no se simula: llegan al año siguiente descansados y sanos.
-      Object.assign(j.estado, { energia: 80, animo: 65, estres: 20, cansancio: 10, ritmo: 60, lesion: null });
       j.edad += 1;
       if (azar.chance(probabilidadRetiro(j))) {
         j.retirado = true;
@@ -83,6 +82,16 @@ export function cerrarAnioPadrones(padrones, azar, { jugadoresDelMundo, aniosDeJ
       const edad = adulto ? azar.entero(...EDADES_ADULTO_QUE_EMPIEZA) : azar.entero(8, 11);
       padron.jugadores.push(crearJugadorDePadron(azar, clave, edad, { aniosDeJuego, principianteAdulto: adulto }));
     }
+  }
+}
+
+/**
+ * Su temporada no se simula: llegan a cada torneo nacional descansados y sanos, como vienen de su circuito
+ * provincial (lo que les pasó en el torneo anterior no los sigue).
+ */
+export function descansarPadrones(padrones) {
+  for (const padron of Object.values(padrones)) {
+    for (const j of padron.jugadores) Object.assign(j.estado, { energia: 80, animo: 65, estres: 20, cansancio: 10, ritmo: 60, lesion: null });
   }
 }
 

@@ -1,4 +1,5 @@
-// Campeonato Argentino (el Nacional de la FATM): afiliadas, cupos, formato y Copa Challenger.
+// Competencias de la FATM: afiliadas, Campeonato Argentino (cupos y Copa Challenger) y el sistema de competencia
+// común al Nacional y al Abierto de la República.
 // Reglamento del 71º Campeonato Argentino 2026 que pasó el usuario y decisiones del 10/12/2026 (registro del
 // proyecto: Decisiones). Se editan sin tocar la lógica.
 
@@ -64,16 +65,35 @@ export const CAMPEONATO_ARGENTINO = {
   parejasMixtasPorAfiliada: 1,
   // Paleta A del equipo: el 1º de la Carrera, salvo que otro tenga una diferencia clara de nivel.
   diferenciaClaraDeNivel: 5,
-  // Formato (reglamento 6): hasta 5 inscriptos, grupo único; desde 6, grupos de 3 o 4. En individual, el 1º
-  // y el 2º van a la llave A y el 3º y el 4º a la llave B, salvo en Sub-17, Sub-19, Sub-23 y Todo Competidor.
-  minimoInscriptos: 3,
-  grupoUnicoHasta: 5,
+  // Formato: el sistema FATM (SISTEMA_FATM). En individual, el 3º y el 4º de grupo juegan la llave B, salvo en
+  // Sub-17, Sub-19, Sub-23 y Todo Competidor (reglamento 6). Sin etapas ni preclasificados por inscriptos.
   sinLlaveB: ['sub17', 'sub19', 'sub23', 'tc'],
   // Preclasificados a la llave final del Todo Competidor: los que están en el top 400 del ranking mundial
   // (6.3.4). Sin efecto hasta que exista el circuito internacional.
   preclasificadosRankingMundial: 400,
   // Viaje de las delegaciones que no son sede.
   cansancioViaje: 12,
+};
+
+// Sistema de competencia de la FATM (Reglamento de Competencias 2026, puntos 6.5, 10 y 11), común al Campeonato
+// Argentino y al Abierto de la República (engine/nacional/sistemaFatm.js).
+export const SISTEMA_FATM = {
+  minimoInscriptos: 3, // 6.5
+  grupoUnicoHasta: 5, // 10.3: hasta 5, todos contra todos
+  tamanioGrupo: 3, // 10.4.1: grupos de 3 con resto de 4
+  // 10.5: preclasificados directo a la llave A en Menores, según inscriptos: [desde, cantidad].
+  preclasificadosMenores: [[58, 16], [35, 8], [19, 4]],
+  // 10.6: etapas del Todo Competidor según inscriptos. Desde campeonatoDesde, los 8 mejores esperan en la Zona
+  // Top; desde clasificacionDesde, además los 9º a 16º esperan en la Zona Campeonato.
+  etapasTodoCompetidor: { campeonatoDesde: 25, clasificacionDesde: 57, esperanTop: 8, esperanCampeonato: 8 },
+  mejorDeLlaveATodoCompetidor: 7, // 10.6.5
+  // 11.6 a 11.9: orden de los partidos de cada grupo, por fechas, según tamaño y cuántos clasifican.
+  ordenDePartidos: {
+    '3-1': [[[1, 3]], [[2, 3]], [[1, 2]]],
+    '3-2': [[[1, 3]], [[1, 2]], [[2, 3]]],
+    '4-1': [[[1, 3], [2, 4]], [[1, 4], [2, 3]], [[1, 2], [3, 4]]],
+    '4-2': [[[1, 3], [2, 4]], [[1, 2], [3, 4]], [[1, 4], [2, 3]]],
+  },
 };
 
 // Copa Challenger (reglamento 7): puntos por posición (1º, 2º, semifinal, cuartos) en cada modalidad.

@@ -15,6 +15,7 @@
 import { CAMPEONATO_ARGENTINO as CA } from '../../data/nacional.js';
 import { CATEGORIAS, RAMAS, GRUPOS_CATEGORIAS, categoriasDelGrupo, puedeJugarCategoria } from '../../data/categorias.js';
 import { nivelGeneral } from '../jugador.js';
+import { crearEntidad as entidad } from './sistemaFatm.js';
 
 /**
  * Categorías del Nacional, en el orden en que se llenan las delegaciones (Todo Competidor primero).
@@ -168,10 +169,4 @@ function armarParejas(afiliada, categorias, individual, esSede) {
     }
   }
   return { dobles, mixtos };
-}
-
-/** Equipo o pareja. Siembra: la suma del rating de sus 2 mejores (reglamento 6.2.3). */
-function entidad(id, afiliada, jugadores) {
-  const ratings = jugadores.map((j) => j.elo).sort((a, b) => b - a);
-  return { id, afiliada, jugadores, siembra: ratings[0] + (ratings[1] ?? 0) };
 }
