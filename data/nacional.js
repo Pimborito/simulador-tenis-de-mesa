@@ -68,8 +68,7 @@ export const CAMPEONATO_ARGENTINO = {
   // Formato: el sistema FATM (SISTEMA_FATM). En individual, el 3º y el 4º de grupo juegan la llave B, salvo en
   // Sub-17, Sub-19, Sub-23 y Todo Competidor (reglamento 6). Sin etapas ni preclasificados por inscriptos.
   sinLlaveB: ['sub17', 'sub19', 'sub23', 'tc'],
-  // Preclasificados a la llave final del Todo Competidor: los que están en el top 400 del ranking mundial
-  // (6.3.4). Sin efecto hasta que exista el circuito internacional.
+  // Preclasificados a la llave final del Todo Competidor: los que están en el top 400 del ranking mundial (6.3.4).
   preclasificadosRankingMundial: 400,
   // Viaje de las delegaciones que no son sede.
   cansancioViaje: 12,

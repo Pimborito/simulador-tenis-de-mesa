@@ -31,11 +31,12 @@ import { limitar } from '../util.js';
  * @param {string} op.nombre para el detalle de los partidos
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (solo singles)
  * @param {function} [op.decidirAbandono] ver jugarPartido
+ * @param {string} [op.ambito] de la reputación, para los triunfos sobre famosos ('local' en los clubes)
  * @returns {{ ids, ganador: 0|1|null, wo: 0|1|'ambos'|null, partidos: [n, n], sets: [n, n], tantos: [n, n],
  *   detalle: Array, fogueos: Array<string>, abandonos: Array<string> }}
  *   abandonos: ids de quienes abandonaron lesionados
  */
-export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false, cortaAlDefinir = playoff, sumaAlRanking = true, perfilFormador = [0, 0], nombre, jugarPartidoDe, decidirAbandono }) {
+export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false, cortaAlDefinir = playoff, sumaAlRanking = true, perfilFormador = [0, 0], nombre, jugarPartidoDe, decidirAbandono, ambito = 'local' }) {
   const def = SISTEMAS[sistema];
   const serie = { ids: equipos.map((e) => e.id), ganador: null, wo: null, partidos: [0, 0], sets: [0, 0], tantos: [0, 0], detalle: [], fogueos: [], abandonos: [] };
 
@@ -66,7 +67,7 @@ export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false,
       : formaciones.map((f) => (partido.libre ? f.pareja : partido.pareja.map((l) => f.lugares[l])));
 
     lados.forEach((l, lado) => l.forEach((j) => jugaron[lado].add(j.id)));
-    const opciones = { azar, ajusteNervios, decidirAbandono, importante: playoff, fogueo, nombre, sumaAlRanking };
+    const opciones = { azar, ajusteNervios, decidirAbandono, importante: playoff, fogueo, nombre, sumaAlRanking, ambito };
     const r = jugarPartidoDeLaSerie(lados, fuera, opciones, jugarPartidoDe);
     sumarPartido(serie, r, lados);
     if (fogueo) serie.fogueos.push(fogueo);
@@ -85,7 +86,7 @@ function esTitular(formacion, jugador) {
 }
 
 /** Un partido de la serie: W.O. si alguien ya abandonó; si no, se juega y (si corresponde) suma al ranking. */
-function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAbandono, importante, fogueo, nombre, sumaAlRanking }, jugarPartidoDe) {
+function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAbandono, importante, fogueo, nombre, sumaAlRanking, ambito }, jugarPartidoDe) {
   const mejorDe = MEJOR_DE_SERIE;
   const ausente = lados.map((l) => l.some((j) => fuera.has(j.id)));
   const dobles = lados[0].length === 2;
@@ -105,7 +106,7 @@ function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAband
     const [a, b] = [lados[0][0], lados[1][0]];
     r = jugarPartidoDe?.(a, b, { ronda: 'Serie', nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, ajusteNervios, decidirAbandono });
     aplicarEfectosPartido(r, a, b, { importante, fogueo });
-    registrarTriunfo(r.ganador === 0 ? a : b, r.ganador === 0 ? b : a, 'local');
+    registrarTriunfo(r.ganador === 0 ? a : b, r.ganador === 0 ? b : a, ambito);
   }
   if (sumaAlRanking) puntuar(r, lados, true);
   return r;

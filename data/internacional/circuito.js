@@ -23,8 +23,9 @@ export const TIPOS_TORNEO_MAYORES = {
     // Cupos asegurados para cada continente (sus mejores), como las clasificaciones continentales (aproximado).
     cuposContinentales: { america: 7, africa: 5, oceania: 2, europa: 0, asia: 0 },
   },
-  // Campeonato continental de cada continente (América: el Panamericano; v0.21 lo juega partido por partido).
-  continental: { nombre: 'Campeonato Continental', cuadro: 64, porSeleccion: true, maximoPorPais: 4, puntos: 'continental', continental: true },
+  // Campeonato continental de cada continente. aparte: los continentes que lo juegan partido por partido
+  // (América: el Panamericano, en data/internacional/continentales.js).
+  continental: { nombre: 'Campeonato Continental', cuadro: 64, porSeleccion: true, maximoPorPais: 4, puntos: 'continental', continental: true, aparte: ['america'] },
 };
 
 // Tipos de torneo juveniles: un cuadro por categoría (data/internacional/rankingMundial.js: CATEGORIAS_JUVENILES);
@@ -32,8 +33,9 @@ export const TIPOS_TORNEO_MAYORES = {
 export const TIPOS_TORNEO_JUVENILES = {
   youthStarContender: { nombre: 'WTT Youth Star Contender', cuadro: 32, interes: [1, 60, 0.6], fuera: 0.15, puntos: 'youthStarContender' },
   youthContender: { nombre: 'WTT Youth Contender', cuadro: 32, interes: [1, 9999, 0.35], fuera: 0.35, puntos: 'youthContender' },
-  mundialJuvenil: { nombre: 'Mundial Juvenil', cuadro: 64, porSeleccion: true, maximoPorPais: 2, puntos: 'mundialJuvenil', categorias: ['sub19', 'sub15'] },
-  continentalJuvenil: { nombre: 'Campeonato Continental Juvenil', cuadro: 32, porSeleccion: true, maximoPorPais: 3, puntos: 'continentalJuvenil', continental: true },
+  // De América van los clasificados en el Panamericano Juvenil (data/internacional/continentales.js).
+  mundialJuvenil: { nombre: 'Mundial Juvenil', cuadro: 64, porSeleccion: true, maximoPorPais: 2, puntos: 'mundialJuvenil', categorias: ['sub19', 'sub15'], clasificanEnElContinental: ['america'] },
+  continentalJuvenil: { nombre: 'Campeonato Continental Juvenil', cuadro: 32, porSeleccion: true, maximoPorPais: 3, puntos: 'continentalJuvenil', continental: true, aparte: ['america'] },
 };
 
 // Calendario de cada año: semana (1 a 52), tipo, sede (continente, o 'todos' para los continentales: cada continente

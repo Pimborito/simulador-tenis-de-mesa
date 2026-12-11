@@ -34,6 +34,8 @@ const tmtStats = { semanas: 0, inscriptos: 0, cuadros: 0, jugadoresPorDivision: 
 // Mundo exterior: cuadros resumidos jugados y, por año, dónde están los argentinos y la figura de Brasil en el ranking
 // mundial (real: el mejor argentino anda por el puesto 70 a 90 y el segundo por el 150; la figura de Brasil, top 5).
 const exteriorStats = { cuadros: 0, anios: [] };
+// Selección (v0.21): selectivos, torneos continentales (medallero argentino, países) y puntos promedio.
+const seleccionStats = { selectivos: [], continentales: [], ms: [] };
 function contarTmt(tmt, pases) {
   tmtStats.semanas++;
   tmtStats.inscriptos += tmt.inscriptos;
@@ -150,8 +152,9 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos } = avanzarSemanaMundo(mundo, azar);
     exteriorStats.cuadros += internacional.length;
+    contarSeleccion(continentales, selectivos, Date.now() - t0);
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
     contarCopa(copa, Date.now() - t0);
@@ -394,6 +397,37 @@ function resumirMundoExterior() {
     fila[`rankeados ${sexo}`] = tabla.length;
   }
   return fila;
+}
+// Selección (v0.21).
+function contarSeleccion(continentales, selectivos, ms) {
+  if (continentales.length || selectivos.length) seleccionStats.ms.push(ms);
+  const porId = new Map(todosLosJugadores(mundo).map((j) => [j.id, j]));
+  const nivel = (id) => (porId.get(id) ? nivelGeneral(porId.get(id)).toFixed(0) : '?');
+  for (const s of selectivos) {
+    seleccionStats.selectivos.push({
+      selectivo: s.nombre, directos: s.directos.length, convocados: s.convocados.length, jugados: s.selectivos.length,
+      'titulares (nivel)': s.titulares.map(nivel).join(' '), 'suplentes (nivel)': s.suplentes.map(nivel).join(' '),
+      'puntos (1º..)': s.puntos.slice(0, 5).map((p) => p.puntos).join(' '),
+    });
+  }
+  for (const c of continentales) {
+    const arg = c.medallero.find((m) => m.pais === 'argentina') ?? { oro: 0, plata: 0, bronce: 0 };
+    const paises = new Set(c.medallero.map((m) => m.pais));
+    seleccionStats.continentales.push({
+      torneo: c.nombre, viajaron: c.viajaron.length, partidos: c.partidos, 'países con medalla': paises.size,
+      'primero': c.medallero[0]?.pais ?? '-', 'Argentina (O-P-B)': `${arg.oro}-${arg.plata}-${arg.bronce}`,
+    });
+  }
+}
+console.log('Selectivos (titulares y suplentes con su nivel; puntos de los 5 primeros)');
+console.table(seleccionStats.selectivos.slice(-10));
+console.log('Torneos continentales');
+console.table(seleccionStats.continentales);
+{
+  const promedios = mundo.rankingNacional.resultados.filter((r) => r.promedio).length;
+  const pases = Object.values(mundo.internacional.seleccion.pasesDirectos).flatMap((p) => Object.values(p)).flat().length;
+  const ms = seleccionStats.ms;
+  console.log(`Puntos promedio vigentes: ${promedios}; pases directos guardados: ${pases}; ${ms.length} semanas con Selección, ${(ms.reduce((s, x) => s + x, 0) / Math.max(1, ms.length)).toFixed(0)} ms por semana`);
 }
 console.log(`Mundo exterior: ${exteriorStats.cuadros} cuadros resumidos (${(exteriorStats.cuadros / Math.max(1, semanas)).toFixed(1)} por semana)`);
 console.table(exteriorStats.anios);

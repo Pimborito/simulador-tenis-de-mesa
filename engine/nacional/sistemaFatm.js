@@ -1,5 +1,6 @@
 // Sistema de competencia de la FATM (Reglamento de Competencias 2026, puntos 10 y 11), común al Campeonato
-// Argentino y al Abierto de la República:
+// Argentino y al Abierto de la República (los torneos continentales lo usan también, con el país en lugar de la
+// afiliada):
 // - Hasta 5 inscriptos, grupo único todos contra todos (10.3).
 // - Desde 6, grupos de 3 con resto de 4, sembrados por rating en serpiente con exclusión por afiliada (11.1 y
 //   11.3). El 1º y el 2º van a la llave A; el 3º y el 4º, a la llave B si la categoría la tiene (10.4).
@@ -25,6 +26,7 @@ import { jugarPartidoDobles } from '../partido/partido.js';
 import { aplicarEfectosPartidoDobles } from '../partido/efectos.js';
 import { registrarPartidoDeDobles } from '../dobles.js';
 import { ratingParaSembrar } from './ratingFatm.js';
+import { puestoMundial } from '../internacional/rankingMundial.js';
 
 /** Afiliada de un jugador, pareja o equipo (los jugadores del mundo son de FeTeMBA; una pareja mixta, de ninguna). */
 export function afiliadaDe(participante) {
@@ -43,6 +45,11 @@ export function valorDeSiembra(participante) {
   return participante.jugadores ? participante.siembra : ratingParaSembrar(participante);
 }
 
+/** Puesto de un jugador en el ranking mundial de mayores (para los preclasificados del Todo Competidor). */
+export function puestoMundialDe(mundo) {
+  return (p) => (p.jugadores ? null : puestoMundial(mundo.internacional.ranking, 'mayores', p.id));
+}
+
 /** Preclasificados de una categoría de Menores según la cantidad de inscriptos (10.5). */
 export function preclasificadosMenores(inscriptos) {
   return S.preclasificadosMenores.find(([desde]) => inscriptos >= desde)?.[1] ?? 0;
@@ -57,35 +64,47 @@ export function preclasificadosMenores(inscriptos) {
  * @param {object} op.azar
  * @param {boolean} [op.llaveB] el 3º y el 4º de grupo juegan la llave B
  * @param {number} [op.preclasificados] cuántos entran directo a la llave A
+ * @param {function} [op.puestoMundialDe] (participante) => su puesto en el ranking mundial (null si no tiene): los del
+ *   top mundial (topMundial) entran directo a la llave A, por puesto (Todo Competidor, 6.3.4 y 11.4.1)
+ * @param {number} [op.topMundial]
  * @param {boolean} [op.porEtapas] Todo Competidor por etapas (10.6)
  * @param {number} [op.mejorDeLlaveA] sets de los partidos de la llave A
+ * @param {function} [op.grupoDe] (participante) => de quién es, para no cruzarse de entrada (por defecto, la afiliada;
+ *   en los torneos continentales, el país)
  * @returns {{ campeonId, podio: Array<{ puesto, ids, afiliada }>, posiciones: Array<{ id, nivel, llave, fase, ids, afiliada }> }}
  *   llave: 'A', 'B' o null (eliminado en grupos); en el grupo único, el nivel es el puesto; fase: la del Ranking
- *   Nacional (null si no puntúa); ids: los jugadores (uno, o los de la pareja o el equipo)
+ *   Nacional (null si no puntúa); ids: los jugadores (uno, o los de la pareja o el equipo); afiliada: lo que da grupoDe
  */
-export function jugarCompetenciaFatm({ participantes, jugar, valor = valorDeSiembra, azar, llaveB = false, preclasificados = 0, porEtapas = false, mejorDeLlaveA = 5 }) {
-  const sembrados = [...participantes].sort((a, b) => valor(b) - valor(a));
+export function jugarCompetenciaFatm({
+  participantes, jugar, valor = valorDeSiembra, azar, llaveB = false, preclasificados = 0, puestoMundialDe = null, topMundial = 0,
+  porEtapas = false, mejorDeLlaveA = 5, grupoDe = afiliadaDe,
+}) {
+  const puesto = (p) => puestoMundialDe?.(p) ?? Infinity;
+  const delTopMundial = participantes.filter((p) => puesto(p) <= topMundial).sort((a, b) => puesto(a) - puesto(b));
+  const resto = participantes.filter((p) => !delTopMundial.includes(p)).sort((a, b) => valor(b) - valor(a));
+  const sembrados = [...delTopMundial, ...resto];
   const porId = new Map(participantes.map((p) => [p.id, p]));
-  const op = { jugar, valor, azar, mejorDeLlaveA };
+  const op = { jugar, valor, azar, mejorDeLlaveA, grupoDe };
+  const directos = Math.max(preclasificados, delTopMundial.length);
   let posiciones;
   if (sembrados.length <= S.grupoUnicoHasta) {
     const orden = jugarZona(sembrados, jugar, 'Grupo único', valor, { pasan: sembrados.length });
     posiciones = orden.map((p, i) => ({ id: p.id, nivel: i + 1, llave: 'A', fase: i + 1 }));
   } else if (porEtapas) {
-    posiciones = jugarPorEtapas(sembrados, op);
+    posiciones = jugarPorEtapas(sembrados, { ...op, directos: delTopMundial.length });
   } else {
-    posiciones = jugarGruposYLlaves(sembrados, { ...op, llaveB, preclasificados });
+    posiciones = jugarGruposYLlaves(sembrados, { ...op, llaveB, preclasificados: directos });
   }
   posiciones.sort((a, b) => a.nivel - b.nivel);
   const llaveA = posiciones.filter((p) => p.llave === 'A');
   const podio = llaveA.filter((p) => p.nivel <= 3).map((p) => {
     const participante = porId.get(p.id);
-    return { puesto: p.nivel === 1 ? 'Campeón' : p.nivel === 2 ? 'Subcampeón' : 'Tercero', ids: idsDe(participante), afiliada: afiliadaDe(participante) };
+    return { puesto: p.nivel === 1 ? 'Campeón' : p.nivel === 2 ? 'Subcampeón' : 'Tercero', ids: idsDe(participante), afiliada: grupoDe(participante) };
   });
   return {
     campeonId: llaveA[0]?.id ?? null,
     podio,
-    posiciones: posiciones.map((p) => ({ ...p, ids: idsDe(porId.get(p.id)), afiliada: afiliadaDe(porId.get(p.id)) })),
+    posiciones: posiciones.map((p) => ({ ...p, ids: idsDe(porId.get(p.id)), afiliada: grupoDe(porId.get(p.id)) })),
   };
 }
 
@@ -94,12 +113,12 @@ function idsDe(participante) {
 }
 
 /** Menores, Senior, dobles y equipos: preclasificados, grupos, llave A y, si la hay, llave B. */
-function jugarGruposYLlaves(sembrados, { jugar, valor, azar, mejorDeLlaveA, llaveB, preclasificados }) {
+function jugarGruposYLlaves(sembrados, { jugar, valor, azar, mejorDeLlaveA, llaveB, preclasificados, grupoDe }) {
   const directos = sembrados.slice(0, preclasificados);
-  const grupos = jugarGrupos(sembrados.slice(preclasificados), { jugar, valor, pasan: 2, nombre: 'Grupo' });
+  const grupos = jugarGrupos(sembrados.slice(preclasificados), { jugar, valor, pasan: 2, nombre: 'Grupo', grupoDe });
   const cabezas = [...directos.map((p) => ({ p, grupo: null })), ...grupos.map((g, i) => ({ p: g[0], grupo: i }))];
   const segundos = grupos.map((g, i) => ({ p: g[1], grupo: i }));
-  const a = jugarLlave(armarLlaveA(cabezas, segundos, azar), jugar, { mejorDeSegun: () => mejorDeLlaveA });
+  const a = jugarLlave(armarLlaveA(cabezas, segundos, azar, grupoDe), jugar, { mejorDeSegun: () => mejorDeLlaveA });
   const posiciones = a.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'A', fase: r.nivel }));
   const terceros = grupos.map((g) => g[2]).filter(Boolean);
   const cuartos = grupos.map((g) => g[3]).filter(Boolean);
@@ -119,9 +138,12 @@ function jugarGruposYLlaves(sembrados, { jugar, valor, azar, mejorDeLlaveA, llav
  *   a la llave B). En la Zona Top, 1º y 2º a la llave A y el resto queda eliminado.
  * - 57 o más: además, los 9º a 16º esperan en la Zona Campeonato y el resto juega la Zona Clasificación (el 1º
  *   sube, los demás van a la llave B); en la Zona Campeonato, los que no ganan su grupo quedan eliminados.
+ * Los preclasificados por el ranking mundial (los primeros directos) esperan en la llave A, como cabezas de serie.
  */
-function jugarPorEtapas(sembrados, { jugar, valor, azar, mejorDeLlaveA }) {
+function jugarPorEtapas(todos, { jugar, valor, azar, mejorDeLlaveA, grupoDe, directos = 0 }) {
   const E = S.etapasTodoCompetidor;
+  const preclasificados = todos.slice(0, directos);
+  const sembrados = todos.slice(directos);
   const n = sembrados.length;
   let entranTop = sembrados;
   let haciaB = [];
@@ -131,20 +153,20 @@ function jugarPorEtapas(sembrados, { jugar, valor, azar, mejorDeLlaveA }) {
     let campeonato = sembrados.slice(E.esperanTop);
     if (n >= E.clasificacionDesde) {
       const esperanCampeonato = campeonato.slice(0, E.esperanCampeonato);
-      const clasificacion = jugarGrupos(campeonato.slice(E.esperanCampeonato), { jugar, valor, pasan: 1, nombre: 'Zona Clasificación, grupo' });
+      const clasificacion = jugarGrupos(campeonato.slice(E.esperanCampeonato), { jugar, valor, pasan: 1, nombre: 'Zona Clasificación, grupo', grupoDe });
       haciaB = clasificacion.flatMap((g) => g.slice(1));
       campeonato = [...esperanCampeonato, ...clasificacion.map((g) => g[0])];
     }
-    const gruposCampeonato = jugarGrupos(campeonato, { jugar, valor, pasan: 1, nombre: 'Zona Campeonato, grupo' });
+    const gruposCampeonato = jugarGrupos(campeonato, { jugar, valor, pasan: 1, nombre: 'Zona Campeonato, grupo', grupoDe });
     const noSuben = gruposCampeonato.flatMap((g) => g.slice(1));
     if (n >= E.clasificacionDesde) eliminados.push(...noSuben.map((p) => ({ p, profundidad: 3 })));
     else haciaB = noSuben;
     entranTop = [...esperanTop, ...gruposCampeonato.map((g) => g[0])];
   }
-  const top = jugarGrupos(entranTop, { jugar, valor, pasan: 2, nombre: 'Zona Top, grupo' });
-  const cabezas = top.map((g, i) => ({ p: g[0], grupo: i }));
+  const top = jugarGrupos(entranTop, { jugar, valor, pasan: 2, nombre: 'Zona Top, grupo', grupoDe });
+  const cabezas = [...preclasificados.map((p) => ({ p, grupo: null })), ...top.map((g, i) => ({ p: g[0], grupo: i }))];
   const segundos = top.map((g, i) => ({ p: g[1], grupo: i }));
-  const a = jugarLlave(armarLlaveA(cabezas, segundos, azar), jugar, { mejorDeSegun: () => mejorDeLlaveA });
+  const a = jugarLlave(armarLlaveA(cabezas, segundos, azar, grupoDe), jugar, { mejorDeSegun: () => mejorDeLlaveA });
   const restoTop = top.flatMap((g) => g.slice(2));
   if (n >= E.campeonatoDesde) eliminados.push(...restoTop.map((p) => ({ p, profundidad: 2 })));
   else haciaB = restoTop;
@@ -159,10 +181,10 @@ function jugarPorEtapas(sembrados, { jugar, valor, azar, mejorDeLlaveA }) {
   return posiciones;
 }
 
-/** Una etapa de grupos de 3 con resto de 4 (serpiente y exclusión por afiliada). Devuelve cada grupo ordenado. */
-function jugarGrupos(lista, { jugar, valor, pasan, nombre }) {
+/** Una etapa de grupos de 3 con resto de 4 (serpiente y exclusión por afiliada o país). Devuelve cada grupo ordenado. */
+function jugarGrupos(lista, { jugar, valor, pasan, nombre, grupoDe }) {
   const cantidad = Math.max(1, Math.floor(lista.length / S.tamanioGrupo));
-  const grupos = armarZonas(lista, cantidad, { grupoDe: afiliadaDe });
+  const grupos = armarZonas(lista, cantidad, { grupoDe });
   return grupos.map((g, i) => jugarZona(g, jugar, `${nombre} ${i + 1}`, valor, { pasan, fechas: fechasDelGrupo(g, pasan) }));
 }
 
@@ -176,9 +198,10 @@ function fechasDelGrupo(grupo, pasan) {
  * Ubica a los que entran a la llave A (11.4).
  * @param {Array<{ p, grupo }>} cabezas en orden: preclasificados por rating y después los primeros por grupo
  * @param {Array<{ p, grupo }>} segundos
+ * @param {function} grupoDe afiliada (o país) de cada uno, para que no se crucen de entrada
  * @returns {Array} lugares de la llave en orden de cruce (null = bye)
  */
-function armarLlaveA(cabezas, segundos, azar) {
+function armarLlaveA(cabezas, segundos, azar, grupoDe) {
   const tamanio = tamanioDeLlave(cabezas.length + segundos.length);
   const lugares = Array(tamanio).fill(null);
   const lugaresCabezas = lugaresDeCabezasDeSerie(tamanio, cabezas.length, azar);
@@ -200,8 +223,8 @@ function armarLlaveA(cabezas, segundos, azar) {
     const todos = [...libres];
     const primero = lugarDelPrimero.get(grupo);
     const opuestos = primero === undefined ? todos : todos.filter((i) => mitad(i) !== mitad(primero));
-    const afiliada = afiliadaDe(p);
-    const sinCruceDeAfiliada = (lista) => lista.filter((i) => !lugares[i ^ 1] || !afiliada || afiliadaDe(lugares[i ^ 1]) !== afiliada);
+    const afiliada = grupoDe(p);
+    const sinCruceDeAfiliada = (lista) => lista.filter((i) => !lugares[i ^ 1] || !afiliada || grupoDe(lugares[i ^ 1]) !== afiliada);
     const opciones = [sinCruceDeAfiliada(opuestos), opuestos, sinCruceDeAfiliada(todos), todos].find((l) => l.length);
     const lugar = azar.elegir(opciones);
     lugares[lugar] = p;
@@ -251,22 +274,23 @@ function tamanioDeLlave(cantidad) {
  * @param {string} modalidad 'individual', 'dobles', 'mixto' o 'equipos'
  * @param {string} nombre nombre completo de la competencia
  * @param {object} contexto { azar, ausencias: Map, jugarPartidoDe, decidirAbandono, partidos: número de partidos
- *   de dobles y de equipos (se suma), singles: Array (los singles jugados) }
+ *   de dobles y de equipos (se suma), singles: Array (los singles jugados), ambito?: de la reputación ('nacional' por
+ *   defecto), sistemaEquipos?: de las series (el del Campeonato Argentino por defecto) }
  */
 export function crearJugarDeModalidad(modalidad, nombre, contexto) {
-  const { azar, ausencias, jugarPartidoDe, decidirAbandono } = contexto;
+  const { azar, ausencias, jugarPartidoDe, decidirAbandono, ambito = 'nacional', sistemaEquipos = 'argentino' } = contexto;
   const afuera = (j) => (ausencias.get(j.id)?.partidos ?? 0) > 0;
   const retirar = (id) => ausencias.set(id, { motivo: 'lesion', certificado: true, partidos: 99, porAbandono: true });
 
   if (modalidad === 'individual') {
-    return crearFuncionJugar({ azar, nombre, partidos: contexto.singles, importante: true, jugarPartidoDe, ausencias, decidirAbandono, ambito: 'nacional' });
+    return crearFuncionJugar({ azar, nombre, partidos: contexto.singles, importante: true, jugarPartidoDe, ausencias, decidirAbandono, ambito });
   }
   if (modalidad === 'equipos') {
     return (a, b, ronda) => {
       const presentes = [a, b].map((e) => e.jugadores.filter((j) => !afuera(j)));
       const serie = jugarSerie({
-        equipos: [a, b], presentes, sistema: 'argentino', azar, playoff: !ronda.startsWith('Grupo'), cortaAlDefinir: true,
-        sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono,
+        equipos: [a, b], presentes, sistema: sistemaEquipos, azar, playoff: !ronda.startsWith('Grupo'), cortaAlDefinir: true,
+        sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono, ambito,
       });
       contexto.partidos += serie.detalle.length;
       serie.abandonos.forEach(retirar);

@@ -80,12 +80,16 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
       cansancio: 10,
       ritmo: 40,
       lesion: null, // { semanasRestantes, gravedad }
+      conSeleccion: null, // nombre del compromiso con la Selección de esta semana (ver estaConLaSeleccion)
     },
     experiencia: 0,
     elo: Math.round(1000 + (nivelBase - 30) * 12), // rating interno: mide la fuerza real
     ratingFatm: null, // Rating FATM oficial; se asigna en su primer torneo nacional (ver engine/nacional/ratingFatm.js)
     federacion: crearFichaFederacion(),
-    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbiertos: {} },
+    historial: {
+      partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbiertos: {},
+      medallasInternacionales: { oro: 0, plata: 0, bronce: 0 }, // en torneos continentales (todas las pruebas)
+    },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     reputacion: crearReputacion(), // local, nacional e internacional (ver engine/reputacion.js)
     seguidores: 0, // en redes sociales (ver data/reputacion.js)
@@ -166,6 +170,11 @@ export function probabilidadRetiro(j) {
 
 export function estaLesionado(jugador) {
   return Boolean(jugador.estado.lesion);
+}
+
+/** Si esta semana está afuera con la Selección (torneo continental, circuito o selectivo): no juega lo demás. */
+export function estaConLaSeleccion(jugador) {
+  return Boolean(jugador.estado.conSeleccion);
 }
 
 const round1 = (x) => Math.round(x * 10) / 10;

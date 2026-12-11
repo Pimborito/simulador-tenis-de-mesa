@@ -22,6 +22,9 @@ export const PUNTOS_POR_TORNEO = {
   youthStarContender: [2250, 1575, 790, 395, 200, 100, 25],
   youthContender: [750, 525, 265, 130, 65, 35, 8],
   continentalJuvenil: [750, 525, 265, 130, 65, 15],
+  // Sudamericanos y Juegos Suramericanos (aproximado: la ITTF da menos que a los continentales).
+  sudamericano: [200, 140, 70, 35, 18, 5],
+  sudamericanoJuvenil: [300, 210, 105, 55, 25, 8],
 };
 
 // Cómo se arma el ranking: los mejores resultados del último año (52 semanas); en mayores, como mucho un

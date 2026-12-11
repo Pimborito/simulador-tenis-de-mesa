@@ -119,8 +119,8 @@ const REGIONALES_2026 = [
   ['2026-10-17', 'regionalAbierto', 'Rosario', { sede: 'asateme' }],
 ];
 
-/** Semana del año (1 a 52) de una fecha ISO. */
-function semanaDeFecha(iso) {
+/** Semana del año (1 a 52) de una fecha ISO (también la usan los calendarios de afuera). */
+export function semanaDeFecha(iso) {
   const fecha = new Date(`${iso}T12:00:00Z`);
   const inicio = Date.UTC(fecha.getUTCFullYear(), 0, 1);
   const diaDelAnio = Math.floor((fecha.getTime() - inicio) / 86400000);

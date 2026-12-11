@@ -44,6 +44,10 @@ export const RANKING_NACIONAL = {
   // Con hasta 5 inscriptos puntúan todas las posiciones; con más, la llave A y los 4 mejores de la llave B
   // (las fases que da el sistema FATM ya dejan afuera al resto de la llave B).
   senior: { todasLasPosicionesHasta: 5 },
+  // Puntos promedio (punto 5): quien se pierde un evento por representar a la Selección recibe, en cada categoría
+  // individual donde ya tiene resultados, el promedio de sus mejores posiciones pasadas a la escala del evento.
+  // Hasta maximoPorCategoria por año; en los Regionales, solo quien es de la afiliada sede.
+  promedio: { mejoresPosiciones: 4, maximoPorCategoria: 3 },
 };
 
 // Súper Series de FeTeMBA que cuentan como Regional Abierto, por fecha del calendario (planilla del Ranking

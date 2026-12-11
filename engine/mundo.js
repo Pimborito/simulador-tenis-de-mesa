@@ -29,6 +29,12 @@ import {
   crearEstadoInternacional, calentarMundoExterior, jugarSemanaInternacional, cerrarAnioInternacional, jugadoresDeAfuera,
   componentesDeRanking, actualizarRankingMundial,
 } from './internacional/mundoExterior.js';
+import {
+  armarSeleccionSinSelectivos, guardarCortesDelRanking, jugarSelectivosDeLaSemana, jugadoresArgentinos,
+} from './internacional/seleccion.js';
+import { torneosContinentalesDeLaSemana, jugarTorneoContinental } from './internacional/continental.js';
+import { CANSANCIO_VIAJE } from '../data/internacional/continentales.js';
+import { AFILIADA_DEL_MUNDO } from '../data/nacional.js';
 import { actualizarReputaciones, iniciarReputaciones, registrarPodio } from './reputacion.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
@@ -77,6 +83,9 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     ...Object.values(mundo.padrones).flatMap((p) => p.jugadores),
   ]);
   mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
+  // La Selección del año anterior y la de este año, sin selectivos: la elige el cuerpo técnico.
+  armarSeleccionSinSelectivos(mundo, anioInicial - 1, azar);
+  armarSeleccionSinSelectivos(mundo, anioInicial, azar);
   // El año anterior del circuito de afuera, para que el ranking mundial arranque lleno; con eso, la reputación de
   // cada uno arranca con lo que dicen los rankings.
   calentarMundoExterior(mundo, azar);
@@ -173,10 +182,14 @@ export function nivelGrupoClub(mundo, clubId) {
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
  *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
- * Después, los torneos de afuera de la semana (resumidos) y la reputación de todos.
+ * Antes que lo de acá, lo de afuera: los torneos continentales de América (partido por partido), los selectivos de la
+ * Selección y el circuito resumido. Quien viaja con la Selección no juega lo de acá esa semana (y recibe los puntos
+ * promedio del Ranking Nacional). Al final, la reputación de todos.
+ * inscripcionesUsuario.continental: { noViaja } o { categoria } (ver delegacionParaElTorneo);
+ * inscripcionesUsuario.selectivo: { noVa }.
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
  *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
- *   internacional: Array }}
+ *   internacional: Array, continentales: Array, selectivos: Array }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
  *   liga: lo que devolvió jugarFechaLiga (null si no hubo Liga); copa: lo que devolvió jugarFechaCopa (null
  *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); torneosAbiertos: lo que
@@ -200,6 +213,18 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     if (resumen.lesion && azar.chance(CHANCES_WO.lesionTrasInscripcion)) lesionadosRecientes.add(j.id);
   }
 
+  // Afuera: continentales, selectivos y circuito resumido.
+  guardarCortesDelRanking(mundo);
+  const continentales = torneosContinentalesDeLaSemana(mundo.anio, mundo.semana).map((clave) => jugarTorneoContinental({
+    mundo, clave, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.continental ?? null, jugarPartidoDe, decidirAbandono,
+  }));
+  const selectivos = jugarSelectivosDeLaSemana(mundo, azar, {
+    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.selectivo ?? null, jugarPartidoDe, decidirAbandono,
+  });
+  const internacional = jugarSemanaInternacional(mundo, azar, { jugadorUsuario });
+  const viajeros = marcarViajeDelCircuito(mundo, internacional, jugadorUsuario);
+  for (const c of continentales) for (const id of c.viajaron) viajeros.add(id);
+
   const torneos = [];
   const fechasJugadas = [];
   let cortes = null;
@@ -208,13 +233,17 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   let copa = null;
   let nacional = null;
   const torneosAbiertos = [];
-  const registrarEnRanking = (tipo, evento, competencias) => registrarEventoEnRanking(mundo.rankingNacional, {
-    tipo, id: idDeEventoParaRanking(evento), anio: mundo.anio, semana: mundo.semana, competencias,
+  // Puntos promedio para los que están con la Selección; en los Regionales, solo los de la afiliada sede.
+  const afiliadaDe = new Map(jugadoresArgentinos(mundo, jugadorUsuario).map((j) => [j.id, j.afiliada ?? AFILIADA_DEL_MUNDO]));
+  const conPromedio = (sede = null) => [...viajeros].filter((id) => !sede || afiliadaDe.get(id) === sede);
+  const registrarEnRanking = (tipo, evento, competencias, sede = null) => registrarEventoEnRanking(mundo.rankingNacional, {
+    tipo, id: idDeEventoParaRanking(evento), anio: mundo.anio, semana: mundo.semana, competencias, conPromedio: conPromedio(sede),
   });
   // Quienes ya jugaron una competencia el fin de semana: no se anotan en un torneo abierto de la misma semana y
-  // los de ritmo no juegan TMT. La Copa entre semana no cuenta.
+  // los de ritmo no juegan TMT. La Copa entre semana no cuenta. Los que jugaron un selectivo, tampoco.
   const jugaronFederacion = new Set();
   const sumarJugaron = (ids) => { for (const id of ids) jugaronFederacion.add(id); };
+  for (const s of selectivos) sumarJugaron(s.jugaron);
   for (const evento of ordenDeLaSemana(eventos)) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
     if (evento.tipo === 'ligaEquipos') {
@@ -240,7 +269,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       });
       torneosAbiertos.push(torneoAbierto);
       sumarJugaron(torneoAbierto.jugaron);
-      registrarEnRanking(evento.tipo, evento, competenciasFatmParaRanking(torneoAbierto.competencias));
+      registrarEnRanking(evento.tipo, evento, competenciasFatmParaRanking(torneoAbierto.competencias), evento.tipo === 'regionalAbierto' ? torneoAbierto.sede : null);
       continue;
     }
     const jugarEvento = evento.tipo === 'grandSlam' ? jugarGrandSlam : jugarFecha;
@@ -254,7 +283,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     fechasJugadas.push({ tipo: evento.tipo, ...fecha });
     if (SUPER_SERIES_REGIONALES.fechas.includes(evento.fecha)) {
       const sexoDe = sexoPorId(mundo, jugadorUsuario);
-      registrarEnRanking('regionalAbierto', evento, competenciasSuperSerieParaRanking(fecha.torneos, (id) => sexoDe.get(id)));
+      registrarEnRanking('regionalAbierto', evento, competenciasSuperSerieParaRanking(fecha.torneos, (id) => sexoDe.get(id)), AFILIADA_DEL_MUNDO);
     }
     cortes = fecha.cortes;
     for (const t of fecha.torneos) {
@@ -281,8 +310,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       if (c.modalidad === 'individual' && !c.noSeJugo) registrarPodioDeCuadro(c.posiciones.filter((p) => p.llave === 'A'), 'nacional', evento.tipo, porId);
     }
   }
-  const internacional = jugarSemanaInternacional(mundo, azar);
   actualizarReputaciones(todosLosJugadores(mundo, jugadorUsuario), componentesDeRanking(mundo));
+  for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) if (viajeros.has(j.id)) j.estado.conSeleccion = null;
 
   // Se guarda solo el historial reciente para que la partida no crezca sin límite.
   if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
@@ -291,7 +320,22 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional };
+  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos };
+}
+
+/**
+ * Los argentinos que juegan el circuito resumido esa semana viajan con la Selección: cansancio del viaje y no juegan
+ * lo de acá. Devuelve los ids de los que viajaron.
+ */
+function marcarViajeDelCircuito(mundo, cuadros, jugadorUsuario) {
+  const ids = new Set(cuadros.flatMap((c) => c.argentinos.map((a) => a.id)));
+  if (!ids.size) return ids;
+  for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) {
+    if (!ids.has(j.id)) continue;
+    j.estado.conSeleccion = cuadros.find((c) => c.argentinos.some((a) => a.id === j.id)).nombre;
+    j.estado.cansancio = limitar(j.estado.cansancio + CANSANCIO_VIAJE.circuito);
+  }
+  return ids;
 }
 
 // Cuántos de arriba de un cuadro miden su fuerza para la reputación (el nivel medio de los mejores).
@@ -367,6 +411,8 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
     if (azar.chance(probabilidadRetiro(j))) j.retirado = true;
   }
   if (jugadorUsuario) jugadorUsuario.edad += 1;
+  // Por si a alguna categoría no le quedó Selección para el año nuevo.
+  armarSeleccionSinSelectivos(mundo, mundo.anio, azar);
 
   // Reposición: entran chicos nuevos y algunos adultos para mantener la población.
   const activos = mundo.jugadores.filter((j) => !j.retirado).length;
@@ -383,7 +429,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   for (const j of mundo.jugadores) if (j.retirado && !j.anioRetiro) j.anioRetiro = mundo.anio;
 
   recalcularRanking(jugadorUsuario ? [...mundo.jugadores, jugadorUsuario] : mundo.jugadores);
-  actualizarRankingMundial(mundo); // sin los que se retiraron
+  actualizarRankingMundial(mundo, jugadorUsuario); // sin los que se retiraron
 
   for (const club of mundo.clubes) {
     for (const profe of club.profes) {

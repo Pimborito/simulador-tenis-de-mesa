@@ -1,16 +1,18 @@
-// Mundo exterior (v0.20): las selecciones de América, el resto del mundo, el circuito internacional resumido (WTT,
-// Copa del Mundo, Finals, Mundial, Juegos Olímpicos, continentales y juveniles) y el ranking mundial. Los mejores
-// argentinos salen a algunos torneos (ARGENTINA_EN_EL_CIRCUITO); la Selección con sus selectivos llega en la v0.21 y
-// el jugador del usuario juega afuera desde entonces, partido por partido.
+// Mundo exterior: las selecciones de América, el resto del mundo, el circuito internacional resumido (WTT, Copa del
+// Mundo, Finals, Mundial, Juegos Olímpicos, continentales de los otros continentes y juveniles) y el ranking mundial.
+// De Argentina sale la Selección del año (engine/internacional/seleccion.js); el jugador del usuario juega el circuito
+// partido por partido desde la v0.22 (mientras tanto no sale). Los continentales de América se juegan partido por
+// partido (engine/internacional/continental.js).
 // Al crear el mundo se simula el año anterior (calentamiento), así el ranking arranca lleno.
 
-import { SELECCIONES_AMERICA, PAISES_RESTO, ARGENTINA_EN_EL_CIRCUITO, CONTINENTES } from '../../data/internacional/paises.js';
+import { SELECCIONES_AMERICA, PAISES_RESTO, ARGENTINA, CONTINENTES } from '../../data/internacional/paises.js';
 import {
   TIPOS_TORNEO_MAYORES, TIPOS_TORNEO_JUVENILES, CALENDARIO_MAYORES, CALENDARIO_JUVENILES, VIAJE, AUSENCIA_EN_TORNEOS_GRANDES,
 } from '../../data/internacional/circuito.js';
 import { PUNTOS_POR_TORNEO, CATEGORIAS_JUVENILES } from '../../data/internacional/rankingMundial.js';
 import { PESO_CATEGORIA_NACIONAL, PESO_RANKING_JUVENIL } from '../../data/reputacion.js';
 import { crearSelecciones, jugadoresDeSelecciones, cerrarAnioSelecciones } from './selecciones.js';
+import { crearEstadoSeleccion, integrantesDeLaSeleccion } from './seleccion.js';
 import { crearRestoDelMundo, cerrarAnioRestoDelMundo } from './restoDelMundo.js';
 import { jugarLlaveResumida } from './torneoResumido.js';
 import {
@@ -34,7 +36,10 @@ export function crearEstadoInternacional(azar) {
     selecciones: crearSelecciones(azar),
     resto: crearRestoDelMundo(azar),
     ranking: crearEstadoRankingMundial(),
-    torneos: [], // los últimos torneos jugados (ver resumenDelTorneo)
+    torneos: [], // los últimos torneos resumidos (ver resumenDelTorneo)
+    seleccion: crearEstadoSeleccion(), // la Selección Argentina (engine/internacional/seleccion.js)
+    continentales: [], // los últimos torneos continentales de América (engine/internacional/continental.js)
+    clasificadosMundialJuvenil: { anio: null, ids: [] }, // los de América, del Panamericano Juvenil del año
   };
 }
 
@@ -62,21 +67,24 @@ export function torneosInternacionalesDeLaSemana(anio, semana) {
  * Juega los torneos de afuera de la semana y actualiza el ranking mundial.
  * @returns {Array} el resumen de cada cuadro jugado (ver resumenDelTorneo)
  */
-export function jugarSemanaInternacional(mundo, azar, { anio = mundo.anio, semana = mundo.semana, calentamiento = false } = {}) {
+export function jugarSemanaInternacional(mundo, azar, { anio = mundo.anio, semana = mundo.semana, calentamiento = false, jugadorUsuario = null } = {}) {
   const estado = mundo.internacional;
   const torneos = torneosInternacionalesDeLaSemana(anio, semana);
   const ahora = semanaAbsoluta(anio, semana);
   const jugados = [];
   if (torneos.length) {
-    const vista = participantesDelCircuito(mundo);
+    const vista = participantesDelCircuito(mundo, anio);
     for (const torneo of torneos) {
       const tipo = (torneo.juvenil ? TIPOS_TORNEO_JUVENILES : TIPOS_TORNEO_MAYORES)[torneo.tipo];
       const listas = torneo.juvenil ? tipo.categorias ?? Object.keys(CATEGORIAS_JUVENILES) : ['mayores'];
-      const continentes = torneo.sede === 'todos' ? Object.keys(CONTINENTES) : [null];
+      // Los continentales de América se juegan aparte, partido por partido (salvo en el año de calentamiento).
+      const aparte = calentamiento ? [] : tipo.aparte ?? [];
+      const continentes = torneo.sede === 'todos' ? Object.keys(CONTINENTES).filter((c) => !aparte.includes(c)) : [null];
+      const entra = puedeEntrarAlTorneo(mundo, tipo, anio);
       for (const lista of listas) {
         for (const sexo of ['m', 'f']) {
           for (const continente of continentes) {
-            const pool = vista.filter((p) => p.sexo === sexo && entraEnLista(p, lista) && (!continente || p.continente === continente));
+            const pool = vista.filter((p) => p.sexo === sexo && entraEnLista(p, lista) && (!continente || p.continente === continente) && entra(p));
             const puestoDe = calentamiento ? puestosProvisionales(pool) : (p) => puestoMundial(estado.ranking, lista, p.id) ?? SIN_PUESTO;
             const inscriptos = inscribir(tipo, torneo, pool, puestoDe, azar);
             if (inscriptos.length < 2) continue;
@@ -91,13 +99,13 @@ export function jugarSemanaInternacional(mundo, azar, { anio = mundo.anio, seman
     estado.torneos.push(...jugados);
     if (estado.torneos.length > TORNEOS_GUARDADOS) estado.torneos.splice(0, estado.torneos.length - TORNEOS_GUARDADOS);
   }
-  recalcularRankingMundial(estado.ranking, ahora, datosParaElRanking(mundo));
+  recalcularRankingMundial(estado.ranking, ahora, datosParaElRanking(mundo, jugadorUsuario));
   return jugados;
 }
 
 /** Recalcula el ranking mundial sin jugar nada (por ejemplo, después de los retiros de fin de año). */
-export function actualizarRankingMundial(mundo) {
-  recalcularRankingMundial(mundo.internacional.ranking, semanaAbsoluta(mundo.anio, mundo.semana), datosParaElRanking(mundo));
+export function actualizarRankingMundial(mundo, jugadorUsuario = null) {
+  recalcularRankingMundial(mundo.internacional.ranking, semanaAbsoluta(mundo.anio, mundo.semana), datosParaElRanking(mundo, jugadorUsuario));
 }
 
 /** Fin de año de afuera: las selecciones y el resto del mundo progresan, se retiran y se renuevan. */
@@ -112,10 +120,21 @@ export function jugadoresDeAfuera(mundo) {
 }
 
 /**
- * Quienes juegan el circuito, como los ve el circuito: { jugador, id, sexo, edad, nivel, pais, continente, actividad }.
- * Los argentinos son los mejores del mundo del juego y de los padrones (ARGENTINA_EN_EL_CIRCUITO).
+ * En los torneos donde un continente manda a los clasificados en su continental (el Mundial Juvenil), de ese
+ * continente entran solo ellos, si ya se jugó el continental del año.
  */
-export function participantesDelCircuito(mundo) {
+function puedeEntrarAlTorneo(mundo, tipo, anio) {
+  const clasificados = mundo.internacional.clasificadosMundialJuvenil;
+  if (!tipo.clasificanEnElContinental || clasificados.anio !== anio) return () => true;
+  const ids = new Set(clasificados.ids);
+  return (p) => !tipo.clasificanEnElContinental.includes(p.continente) || ids.has(p.id);
+}
+
+/**
+ * Quienes juegan el circuito, como los ve el circuito: { jugador, id, sexo, edad, nivel, pais, continente, actividad }.
+ * Los argentinos son los de la Selección del año.
+ */
+export function participantesDelCircuito(mundo, anio = mundo.anio) {
   const vista = [];
   for (const j of mundo.internacional.resto.jugadores) {
     const pais = PAISES_RESTO[j.pais];
@@ -124,34 +143,10 @@ export function participantesDelCircuito(mundo) {
   for (const j of jugadoresDeSelecciones(mundo.internacional.selecciones)) {
     vista.push({ jugador: j, id: j.id, sexo: j.sexo, edad: j.edad, nivel: nivelGeneral(j), pais: j.pais, continente: 'america', actividad: SELECCIONES_AMERICA[j.pais].actividad });
   }
-  for (const j of argentinosEnElCircuito(mundo)) {
-    vista.push({ jugador: j, id: j.id, sexo: j.sexo, edad: j.edad, nivel: nivelGeneral(j), pais: 'argentina', continente: 'america', actividad: ARGENTINA_EN_EL_CIRCUITO.actividad });
+  for (const j of integrantesDeLaSeleccion(mundo, anio)) {
+    vista.push({ jugador: j, id: j.id, sexo: j.sexo, edad: j.edad, nivel: nivelGeneral(j), pais: 'argentina', continente: 'america', actividad: ARGENTINA.actividad });
   }
   return vista;
-}
-
-/** Los argentinos que salen al circuito: los mejores mayores de cada rama y los mejores chicos de cada categoría. */
-export function argentinosEnElCircuito(mundo) {
-  const { mayores, juveniles } = ARGENTINA_EN_EL_CIRCUITO;
-  const todos = jugadoresArgentinos(mundo).map((j) => ({ j, nivel: nivelGeneral(j) })).sort((a, b) => b.nivel - a.nivel);
-  const elegidos = new Set();
-  for (const sexo of ['m', 'f']) {
-    todos.filter(({ j, nivel }) => j.sexo === sexo && j.edad >= mayores.edadMinima && nivel >= mayores.nivelMinimo)
-      .slice(0, mayores.porRama).forEach(({ j }) => elegidos.add(j));
-    for (const { edadMaxima } of Object.values(CATEGORIAS_JUVENILES)) {
-      todos.filter(({ j, nivel }) => j.sexo === sexo && j.edad <= edadMaxima && j.edad >= edadMaxima - ANIOS_POR_CATEGORIA && nivel >= juveniles.nivelMinimo)
-        .slice(0, juveniles.porCategoria).forEach(({ j }) => elegidos.add(j));
-    }
-  }
-  return [...elegidos];
-}
-
-/** Jugadores argentinos activos: los del mundo del juego (FeTeMBA) y los de los padrones de las otras afiliadas. */
-function jugadoresArgentinos(mundo) {
-  return [
-    ...mundo.jugadores.filter((j) => !j.retirado && j.esNpc),
-    ...Object.values(mundo.padrones).flatMap((p) => p.jugadores.filter((j) => !j.retirado)),
-  ];
 }
 
 function entraEnLista(p, lista) {
@@ -237,10 +232,18 @@ function resumenDelTorneo({ nombre, tipo, lista, sexo, inscriptos, rondas, campe
   };
 }
 
-/** Sexo y edad de cada jugador que puede figurar en el ranking mundial (los retirados ya no). */
-function datosParaElRanking(mundo) {
+/**
+ * Sexo y edad de cada jugador que puede figurar en el ranking mundial (los retirados ya no): los de afuera, los
+ * argentinos (aunque hayan dejado la federación: sus puntos siguen hasta vencer) y el jugador del usuario.
+ */
+function datosParaElRanking(mundo, jugadorUsuario) {
   const datos = new Map();
-  for (const j of [...jugadoresArgentinos(mundo), ...jugadoresDeAfuera(mundo)]) datos.set(j.id, { sexo: j.sexo, edad: j.edad });
+  const argentinos = [
+    ...mundo.jugadores.filter((j) => !j.retirado),
+    ...Object.values(mundo.padrones).flatMap((p) => p.jugadores.filter((j) => !j.retirado)),
+    ...(jugadorUsuario && !jugadorUsuario.retirado ? [jugadorUsuario] : []),
+  ];
+  for (const j of [...argentinos, ...jugadoresDeAfuera(mundo)]) datos.set(j.id, { sexo: j.sexo, edad: j.edad });
   return (id) => datos.get(id) ?? null;
 }
 

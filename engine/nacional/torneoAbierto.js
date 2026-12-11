@@ -20,10 +20,10 @@ import { INSCRIPCION_ABIERTA as I, TORNEOS_ABIERTOS } from '../../data/torneosAb
 import { SISTEMA_FATM, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { CATEGORIAS, RAMAS, edadDeTemporada, categoriaPropia, categoriaSiguiente, puedeJugarCategoria } from '../../data/categorias.js';
 import { categoriasDelNacional } from './delegaciones.js';
-import { jugarCompetenciaFatm, crearJugarDeModalidad, crearEntidad, preclasificadosMenores } from './sistemaFatm.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad, crearEntidad, preclasificadosMenores, puestoMundialDe } from './sistemaFatm.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
-import { nivelGeneral } from '../jugador.js';
+import { nivelGeneral, estaConLaSeleccion } from '../jugador.js';
 import { juegaFederacion } from '../tmt.js';
 import { limitar } from '../util.js';
 
@@ -107,6 +107,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
     const desde = contexto.singles.length;
     const resultado = jugarCompetenciaFatm({
       participantes, jugar: crearJugarDeModalidad(c.modalidad, nombreCompleto, contexto), azar, ...formatoDe(c.modalidad, c.base, participantes.length),
+      ...(c.modalidad === 'individual' && c.base === 'tc' ? { puestoMundialDe: puestoMundialDe(mundo), topMundial: I.preclasificadosRankingMundial } : {}),
     });
     if (c.modalidad === 'individual') singlesParaRating.push({ partidos: contexto.singles.slice(desde), todoCompetidor: c.base === 'tc' });
     if (c.bloque === 'menores') for (const p of resultado.posiciones) if (p.llave === 'A' && p.nivel <= 3) semifinalistas.add(p.id);
@@ -185,7 +186,7 @@ function categoriasDeDobles(ficha) {
 /** Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). */
 function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados }) {
   const { semana } = mundo;
-  const sano = (j) => !j.retirado && !j.estado.lesion;
+  const sano = (j) => !j.retirado && !j.estado.lesion && !estaConLaSeleccion(j);
   const libre = (j) => sano(j) && !ocupados.has(j.id);
   const individual = {};
   const anotados = [];

@@ -2,7 +2,7 @@
 //
 // Dos maneras de llevar a los jugadores de afuera:
 // - Selecciones de América (SELECCIONES_AMERICA): jugadores completos, como los padrones de las otras afiliadas.
-//   Son los rivales de la Selección en los torneos continentales (v0.21), así que se juegan punto por punto.
+//   Son los rivales de la Selección en los torneos continentales, que se juegan punto por punto.
 // - Resto del mundo (PAISES_RESTO): una lista liviana de nombre, país, edad y nivel, que solo juega torneos
 //   resumidos y suma al ranking mundial.
 //
@@ -79,7 +79,8 @@ export const PAISES_RESTO = {
 // Selecciones de América (jugadores completos). Por rama:
 // - adultos: cuántos tiene el plantel mayor; mejor: nivel del mejor (sin contar la figura); caida: cuánto baja el
 //   nivel de un puesto al siguiente dentro del plantel.
-// - juveniles: cuántos chicos (12 a 18 años) sigue la federación; techoJuvenil: techo medio de los mejores chicos.
+// - chicosPorEdad: cuántos chicos de cada edad (EDADES_CHICOS_SELECCION) sigue la federación: los que juegan los
+//   Sudamericanos y Panamericanos de menores y juveniles; techoJuvenil: techo medio de los mejores chicos.
 // figuras: jugadores puntuales por encima de su país (edad y nivel al empezar la partida). chanceFigura: chance de
 // que un chico nuevo tenga techo de figura.
 // actividad: cuánto viaja su gente al circuito (1 = lo normal de un país fuerte de Europa o Asia).
@@ -87,99 +88,112 @@ export const PAISES_RESTO = {
 export const SELECCIONES_AMERICA = {
   brasil: {
     nombre: 'Brasil', region: 'sudamerica', lengua: 'portugues', actividad: 1, chanceFigura: 0.01,
-    m: { adultos: 8, mejor: 95, caida: 1.6, juveniles: 8, techoJuvenil: 96 },
-    f: { adultos: 8, mejor: 91, caida: 1.6, juveniles: 8, techoJuvenil: 92 },
+    m: { adultos: 8, mejor: 95, caida: 1.6, chicosPorEdad: 3, techoJuvenil: 96 },
+    f: { adultos: 8, mejor: 91, caida: 1.6, chicosPorEdad: 3, techoJuvenil: 92 },
     figuras: [{ sexo: 'm', edad: 25, nivel: 105.5 }],
   },
   estadosUnidos: {
     nombre: 'Estados Unidos', region: 'norteamerica', lengua: 'ingles', actividad: 0.9, chanceFigura: 0.008,
-    m: { adultos: 8, mejor: 99.5, caida: 2.2, juveniles: 8, techoJuvenil: 95 },
-    f: { adultos: 8, mejor: 96, caida: 2, juveniles: 8, techoJuvenil: 94 },
+    m: { adultos: 8, mejor: 99.5, caida: 2.2, chicosPorEdad: 2, techoJuvenil: 95 },
+    f: { adultos: 8, mejor: 96, caida: 2, chicosPorEdad: 2, techoJuvenil: 94 },
   },
   canada: {
     nombre: 'Canadá', region: 'norteamerica', lengua: 'ingles', actividad: 0.75, chanceFigura: 0.003,
-    m: { adultos: 8, mejor: 93, caida: 1.8, juveniles: 6, techoJuvenil: 91 },
-    f: { adultos: 8, mejor: 90, caida: 1.8, juveniles: 6, techoJuvenil: 89 },
+    m: { adultos: 8, mejor: 93, caida: 1.8, chicosPorEdad: 2, techoJuvenil: 91 },
+    f: { adultos: 8, mejor: 90, caida: 1.8, chicosPorEdad: 2, techoJuvenil: 89 },
   },
   chile: {
     nombre: 'Chile', region: 'sudamerica', lengua: 'hispano', actividad: 0.75, chanceFigura: 0.003,
-    m: { adultos: 8, mejor: 92.5, caida: 2, juveniles: 6, techoJuvenil: 90 },
-    f: { adultos: 8, mejor: 88, caida: 2, juveniles: 6, techoJuvenil: 88 },
+    m: { adultos: 8, mejor: 92.5, caida: 2, chicosPorEdad: 2, techoJuvenil: 90 },
+    f: { adultos: 8, mejor: 88, caida: 2, chicosPorEdad: 2, techoJuvenil: 88 },
   },
   puertoRico: {
     nombre: 'Puerto Rico', region: 'centroamerica', lengua: 'hispano', actividad: 0.75, chanceFigura: 0.004,
-    m: { adultos: 6, mejor: 89, caida: 2.4, juveniles: 5, techoJuvenil: 88 },
-    f: { adultos: 6, mejor: 93, caida: 3, juveniles: 5, techoJuvenil: 90 },
+    m: { adultos: 6, mejor: 89, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 88 },
+    f: { adultos: 6, mejor: 93, caida: 3, chicosPorEdad: 1, techoJuvenil: 90 },
   },
   mexico: {
     nombre: 'México', region: 'norteamerica', lengua: 'hispano', actividad: 0.7, chanceFigura: 0.003,
-    m: { adultos: 8, mejor: 91, caida: 1.8, juveniles: 6, techoJuvenil: 89 },
-    f: { adultos: 8, mejor: 89, caida: 1.8, juveniles: 6, techoJuvenil: 88 },
+    m: { adultos: 8, mejor: 91, caida: 1.8, chicosPorEdad: 2, techoJuvenil: 89 },
+    f: { adultos: 8, mejor: 89, caida: 1.8, chicosPorEdad: 2, techoJuvenil: 88 },
   },
   colombia: {
     nombre: 'Colombia', region: 'sudamerica', lengua: 'hispano', actividad: 0.7, chanceFigura: 0.004,
-    m: { adultos: 6, mejor: 89, caida: 2, juveniles: 6, techoJuvenil: 89 },
-    f: { adultos: 6, mejor: 86, caida: 2, juveniles: 5, techoJuvenil: 86 },
+    m: { adultos: 6, mejor: 89, caida: 2, chicosPorEdad: 2, techoJuvenil: 89 },
+    f: { adultos: 6, mejor: 86, caida: 2, chicosPorEdad: 2, techoJuvenil: 86 },
     // El número 1 del mundo Sub-17: un chico precoz con techo de élite.
     figuras: [{ sexo: 'm', edad: 16, nivel: 95, techo: 106 }],
   },
+  bolivia: {
+    nombre: 'Bolivia', region: 'sudamerica', lengua: 'hispano', actividad: 0.3, chanceFigura: 0.001,
+    m: { adultos: 5, mejor: 81, caida: 2.6, chicosPorEdad: 1, techoJuvenil: 80 },
+    f: { adultos: 5, mejor: 77, caida: 2.6, chicosPorEdad: 1, techoJuvenil: 78 },
+  },
   paraguay: {
     nombre: 'Paraguay', region: 'sudamerica', lengua: 'hispano', actividad: 0.6, chanceFigura: 0.002,
-    m: { adultos: 6, mejor: 89, caida: 2.2, juveniles: 5, techoJuvenil: 87 },
-    f: { adultos: 6, mejor: 85, caida: 2.2, juveniles: 5, techoJuvenil: 85 },
+    m: { adultos: 6, mejor: 89, caida: 2.2, chicosPorEdad: 2, techoJuvenil: 87 },
+    f: { adultos: 6, mejor: 85, caida: 2.2, chicosPorEdad: 2, techoJuvenil: 85 },
   },
   peru: {
     nombre: 'Perú', region: 'sudamerica', lengua: 'hispano', actividad: 0.6, chanceFigura: 0.002,
-    m: { adultos: 6, mejor: 87, caida: 2, juveniles: 5, techoJuvenil: 86 },
-    f: { adultos: 6, mejor: 87, caida: 2, juveniles: 5, techoJuvenil: 86 },
+    m: { adultos: 6, mejor: 87, caida: 2, chicosPorEdad: 2, techoJuvenil: 86 },
+    f: { adultos: 6, mejor: 87, caida: 2, chicosPorEdad: 2, techoJuvenil: 86 },
   },
   cuba: {
     nombre: 'Cuba', region: 'centroamerica', lengua: 'hispano', actividad: 0.4, chanceFigura: 0.002,
-    m: { adultos: 6, mejor: 90, caida: 2.4, juveniles: 5, techoJuvenil: 87 },
-    f: { adultos: 6, mejor: 87, caida: 2.4, juveniles: 5, techoJuvenil: 85 },
+    m: { adultos: 6, mejor: 90, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 87 },
+    f: { adultos: 6, mejor: 87, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 85 },
   },
   republicaDominicana: {
     nombre: 'República Dominicana', region: 'centroamerica', lengua: 'hispano', actividad: 0.55, chanceFigura: 0.002,
-    m: { adultos: 6, mejor: 88, caida: 2.2, juveniles: 5, techoJuvenil: 86 },
-    f: { adultos: 6, mejor: 85, caida: 2.2, juveniles: 5, techoJuvenil: 84 },
+    m: { adultos: 6, mejor: 88, caida: 2.2, chicosPorEdad: 1, techoJuvenil: 86 },
+    f: { adultos: 6, mejor: 85, caida: 2.2, chicosPorEdad: 1, techoJuvenil: 84 },
   },
   venezuela: {
     nombre: 'Venezuela', region: 'sudamerica', lengua: 'hispano', actividad: 0.45, chanceFigura: 0.001,
-    m: { adultos: 5, mejor: 86, caida: 2.4, juveniles: 4, techoJuvenil: 84 },
-    f: { adultos: 5, mejor: 84, caida: 2.4, juveniles: 4, techoJuvenil: 83 },
+    m: { adultos: 5, mejor: 86, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 84 },
+    f: { adultos: 5, mejor: 84, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 83 },
   },
   ecuador: {
     nombre: 'Ecuador', region: 'sudamerica', lengua: 'hispano', actividad: 0.45, chanceFigura: 0.001,
-    m: { adultos: 5, mejor: 85, caida: 2.4, juveniles: 4, techoJuvenil: 84 },
-    f: { adultos: 5, mejor: 83, caida: 2.4, juveniles: 4, techoJuvenil: 82 },
+    m: { adultos: 5, mejor: 85, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 84 },
+    f: { adultos: 5, mejor: 83, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 82 },
   },
   guatemala: {
     nombre: 'Guatemala', region: 'centroamerica', lengua: 'hispano', actividad: 0.45, chanceFigura: 0.001,
-    m: { adultos: 5, mejor: 85, caida: 2.4, juveniles: 4, techoJuvenil: 83 },
-    f: { adultos: 5, mejor: 82, caida: 2.4, juveniles: 4, techoJuvenil: 81 },
+    m: { adultos: 5, mejor: 85, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 83 },
+    f: { adultos: 5, mejor: 82, caida: 2.4, chicosPorEdad: 1, techoJuvenil: 81 },
   },
   uruguay: {
     nombre: 'Uruguay', region: 'sudamerica', lengua: 'hispano', actividad: 0.45, chanceFigura: 0.001,
-    m: { adultos: 5, mejor: 83, caida: 2.6, juveniles: 4, techoJuvenil: 82 },
-    f: { adultos: 5, mejor: 80, caida: 2.6, juveniles: 4, techoJuvenil: 80 },
+    m: { adultos: 5, mejor: 83, caida: 2.6, chicosPorEdad: 1, techoJuvenil: 82 },
+    f: { adultos: 5, mejor: 80, caida: 2.6, chicosPorEdad: 1, techoJuvenil: 80 },
   },
 };
 
-// Argentina en el circuito (v0.20, hasta que llegue la Selección con sus selectivos en la v0.21): sus mejores
-// jugadores salen a algunos torneos de afuera, de forma resumida. El jugador del usuario todavía no juega afuera.
-// mayores/juveniles: cuántos por rama (y por categoría juvenil) viajan, con un nivel mínimo.
-export const ARGENTINA_EN_EL_CIRCUITO = {
-  nombre: 'Argentina', region: 'sudamerica', actividad: 1,
-  mayores: { porRama: 4, nivelMinimo: 84, edadMinima: 17 },
-  juveniles: { porCategoria: 3, nivelMinimo: 55 },
-};
+// Argentina afuera: viajan al circuito los integrantes de la Selección (engine/internacional/seleccion.js), con esta
+// actividad. Sus jugadores son los del mundo del juego y los padrones de las otras afiliadas.
+export const ARGENTINA = { nombre: 'Argentina', region: 'sudamerica', actividad: 1 };
+
+// Edades de los chicos que siguen las federaciones de América (de los Sub-11 a los Sub-19).
+export const EDADES_CHICOS_SELECCION = [9, 18];
+// Los chicos de las selecciones crecen por la curva CRECIMIENTO_POR_EDAD hasta los 25 (no por la progresión de los
+// padrones: con su dedicación de profesionales crecían demasiado rápido y a los 12 años Bolivia igualaba a los
+// mejores argentinos). Su precocidad: con 0.2 van unos meses adelantados a la curva (11/12/2026: así, a los 12 años
+// Brasil anda por 49, Chile por 45, Bolivia por 40 y los mejores argentinos por 45 a 48).
+export const CHICOS_SELECCION = { precocidad: 0.2, crecenHasta: 25 };
 
 // Edades de los planteles de las selecciones al empezar la partida (adultos), con su peso.
 export const EDADES_PLANTEL_MAYOR = { 19: 2, 20: 3, 21: 3, 22: 3, 23: 3, 24: 3, 25: 3, 26: 3, 27: 3, 28: 2, 29: 2, 30: 2, 31: 1.5, 32: 1, 33: 1, 34: 0.5 };
 
-// Crecimiento hasta el techo según la edad (parte del techo que se alcanza), para la lista liviana. Un chico
-// precoz lo alcanza hasta 3 años antes.
-export const CRECIMIENTO_POR_EDAD = [[12, 0.66], [13, 0.71], [14, 0.76], [15, 0.81], [16, 0.85], [17, 0.89], [18, 0.92], [20, 0.96], [23, 0.99], [25, 1]];
+// Crecimiento hasta el techo según la edad (parte del techo que se alcanza), para la lista liviana y los chicos de
+// las selecciones. Sigue la curva de los mejores chicos del mundo del juego (11/12/2026: a los 12 años andan por 45,
+// a los 14 por 63 y a los 17 por 75, con techo de 90), así los chicos de afuera se comparan bien con los argentinos.
+// Un chico precoz lo alcanza hasta 3 años antes.
+export const CRECIMIENTO_POR_EDAD = [
+  [9, 0.27], [10, 0.34], [11, 0.41], [12, 0.5], [13, 0.59], [14, 0.66], [15, 0.72], [16, 0.77], [17, 0.82], [18, 0.87],
+  [19, 0.9], [20, 0.94], [22, 0.98], [25, 1],
+];
 
 // Declive y retiro de los de afuera (lista liviana y selecciones): desde declive pierden nivel por año; desde
 // retiroDesde la chance de retiro crece por año hasta retiroSeguro.

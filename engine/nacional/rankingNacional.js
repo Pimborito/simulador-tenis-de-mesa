@@ -11,6 +11,9 @@
 //   1000 (4.7).
 // - Senior: todos los puntajes del año, y al empezar el año siguiente vuelven a 0 (4.2).
 // - Desempate: más resultados en las mejores fases (4.8.2).
+// - Puntos promedio (punto 5): quien se pierde el evento por estar con la Selección recibe, en cada categoría
+//   individual del evento donde ya tiene resultados, la suma de sus mejores posiciones pasadas a la escala del evento
+//   dividida por la cantidad que cuenta (RANKING_NACIONAL.promedio), hasta un máximo por categoría y año.
 
 import { RANKING_NACIONAL as R, SUPER_SERIES_REGIONALES as SSR } from '../../data/rankingNacional.js';
 
@@ -28,9 +31,10 @@ export function esCategoriaSenior(categoria) {
  * Suma un evento al ranking: reemplaza su edición anterior y recalcula las tablas de las categorías que tocó.
  * @param {object} estado mundo.rankingNacional
  * @param {object} evento { tipo (clave de la escala), id (el mismo para cada edición), anio, semana,
- *   competencias: Array<{ categoria, posiciones: Array<{ participante, fase }> }> }
+ *   competencias: Array<{ categoria, posiciones: Array<{ participante, fase }> }>, conPromedio: ids de quienes se lo
+ *   pierden por estar con la Selección }
  */
-export function registrarEventoEnRanking(estado, { tipo, id, anio, semana, competencias }) {
+export function registrarEventoEnRanking(estado, { tipo, id, anio, semana, competencias, conPromedio = [] }) {
   const escala = R.escala[tipo];
   const tocadas = new Set(estado.resultados.filter((r) => r.evento === id).map((r) => r.categoria));
   estado.resultados = estado.resultados.filter((r) => r.evento !== id);
@@ -42,7 +46,31 @@ export function registrarEventoEnRanking(estado, { tipo, id, anio, semana, compe
       tocadas.add(categoria);
     }
   }
+  const categoriasDelEvento = new Set(competencias.map((c) => c.categoria).filter((c) => !c.startsWith('parejas-')));
+  for (const participante of conPromedio) {
+    for (const categoria of categoriasDelEvento) {
+      const promedio = puntosPromedio(estado, participante, categoria, escala, anio);
+      if (!promedio) continue;
+      estado.resultados.push({ participante, categoria, tipo, evento: id, anio, semana, fase: null, puntos: promedio, promedio: true });
+      tocadas.add(categoria);
+    }
+  }
   for (const categoria of tocadas) recalcularTabla(estado, categoria);
+}
+
+/**
+ * Puntos promedio de un participante en una categoría (punto 5): sus mejores posiciones (las que tiene, hasta las
+ * que cuentan) pasadas a la escala del evento, divididas por las que cuentan. Nada si no tiene resultados o ya
+ * recibió el máximo de promedios del año en esa categoría.
+ */
+function puntosPromedio(estado, participante, categoria, escala, anio) {
+  const { mejoresPosiciones, maximoPorCategoria } = R.promedio;
+  const suyos = estado.resultados.filter((r) => r.participante === participante && r.categoria === categoria);
+  if (suyos.filter((r) => r.promedio && r.anio === anio).length >= maximoPorCategoria) return 0;
+  const fases = suyos.filter((r) => !r.promedio).map((r) => r.fase).sort((a, b) => a - b).slice(0, mejoresPosiciones);
+  if (!fases.length) return 0;
+  const suma = fases.reduce((s, fase) => s + (escala[fase - 1] ?? 0), 0);
+  return Math.round((suma / mejoresPosiciones) * 10) / 10;
 }
 
 /**
@@ -137,7 +165,8 @@ function recalcularTabla(estado, categoria) {
   const filas = [...porParticipante].map(([participante, resultados]) => {
     const { computados, ocultos } = senior ? { computados: resultados, ocultos: [] } : separarComputables(resultados);
     const total = computados.reduce((s, r) => s + r.puntos, 0) + ocultos.reduce((s, r) => s + r.puntos, 0) / R.divisorOculto;
-    return { participante, total: Math.round(total * 1000) / 1000, fases: resultados.map((r) => r.fase).sort((a, b) => a - b) };
+    const fases = resultados.filter((r) => !r.promedio).map((r) => r.fase).sort((a, b) => a - b);
+    return { participante, total: Math.round(total * 1000) / 1000, fases };
   });
   filas.sort((a, b) => b.total - a.total || desempate(a.fases, b.fases));
   estado.tablas[categoria] = filas.map(({ participante, total }) => ({ participante, total }));

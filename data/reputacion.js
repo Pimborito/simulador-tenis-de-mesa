@@ -48,7 +48,16 @@ export const BONO_MEDALLAS = {
   continental: [5, 3, 2],
   mundialJuvenil: [8, 5, 3],
   continentalJuvenil: [3, 2, 1],
+  // Torneos de América que se juegan partido por partido (data/internacional/continentales.js).
+  juegosPanamericanos: [7, 4.5, 3],
+  juegosSuramericanos: [3, 2, 1.2],
+  sudamericano: [2.5, 1.5, 1],
+  sudamericanoJuvenil: [1.5, 1, 0.6],
+  continentalMenores: [1.2, 0.8, 0.5],
+  sudamericanoMenores: [0.8, 0.5, 0.3],
 };
+// Parte de la medalla según la prueba (el individual da la medalla entera).
+export const PARTE_MEDALLA_POR_PRUEBA = { individual: 1, equipos: 0.7, dobles: 0.5, mixto: 0.5 };
 
 // Qué parte de cada logro queda para siempre (legado); el resto es reciente y se olvida.
 export const PARTE_LEGADO = { titulo: 0.1, medalla: 0.6 };

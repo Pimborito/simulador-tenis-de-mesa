@@ -58,11 +58,13 @@ export function registrarPodio(podio, ambito, nivelDelCuadro, tipo) {
 /**
  * Bono de un torneo de afuera: los puntos de ranking ganados y, en los torneos con medallas, la medalla (que queda
  * casi toda como legado). puesto: 1 campeón, 2 finalista, 3 semifinal.
+ * @param {string} tipoPuntos clave de BONO_MEDALLAS (si el torneo da medallas)
+ * @param {number} [parteMedalla] parte de la medalla (dobles y equipos dan menos que el individual)
  */
-export function registrarResultadoInternacional(jugador, { puntos, tipoPuntos, puesto }) {
+export function registrarResultadoInternacional(jugador, { puntos = 0, tipoPuntos, puesto, parteMedalla = 1 }) {
   sumarLogro(jugador, 'internacional', puntos / DIVISOR_PUNTOS_MUNDIALES);
   const medallas = BONO_MEDALLAS[tipoPuntos];
-  if (medallas && puesto <= 3) sumarLogro(jugador, 'internacional', medallas[puesto - 1], PARTE_LEGADO.medalla);
+  if (medallas && puesto <= 3) sumarLogro(jugador, 'internacional', medallas[puesto - 1] * parteMedalla, PARTE_LEGADO.medalla);
 }
 
 /** Ganarle a alguien bastante más famoso en ese ámbito suma algo de fama. */

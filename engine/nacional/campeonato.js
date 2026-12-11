@@ -1,6 +1,7 @@
 // Campeonato Argentino (reglamento FATM 2026): una semana de julio con todas las categorías en individual,
 // dobles, mixto y equipos, y la Copa Challenger entre afiliadas. La sede rota cada año y tiene doble cupo.
-// - Formato: el sistema FATM (sistemaFatm.js), sin etapas ni preclasificados por inscriptos. En individual, el 3º
+// - Formato: el sistema FATM (sistemaFatm.js), sin etapas ni preclasificados por inscriptos; en el Todo Competidor,
+//   los del top 400 del ranking mundial entran directo a la llave A (6.3.4). En individual, el 3º
 //   y el 4º de grupo juegan la llave B (salvo Sub-17, Sub-19, Sub-23 y Todo Competidor), y la llave A del Todo
 //   Competidor se juega al mejor de 7. Con menos de 3 inscriptos no se juega.
 // - Se juegan primero los equipos, después dobles y mixtos, y al final el individual: el cansancio se acumula.
@@ -11,7 +12,8 @@
 
 import { CAMPEONATO_ARGENTINO as CA, SISTEMA_FATM, COPA_CHALLENGER, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { armarDelegacion, categoriasDelNacional } from './delegaciones.js';
-import { jugarCompetenciaFatm, crearJugarDeModalidad } from './sistemaFatm.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad, puestoMundialDe } from './sistemaFatm.js';
+import { estaConLaSeleccion } from '../jugador.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
 import { juegaFederacion } from '../tmt.js';
@@ -73,6 +75,7 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
       const resultado = jugarCompetenciaFatm({
         participantes, jugar: crearJugarDeModalidad(modalidad, nombreCompleto, contexto), azar,
         llaveB: individual && llaveB, mejorDeLlaveA: individual && base === 'tc' ? SISTEMA_FATM.mejorDeLlaveATodoCompetidor : 5,
+        ...(individual && base === 'tc' ? { puestoMundialDe: puestoMundialDe(mundo), topMundial: CA.preclasificadosRankingMundial } : {}),
       });
       if (individual) singlesParaRating.push({ partidos: contexto.singles.slice(desde), todoCompetidor: base === 'tc' });
       competencias.push({ modalidad, clave, nombre, inscriptos: participantes.length, ...resultado });
@@ -97,9 +100,12 @@ function sortearSede(anterior, azar) {
   return azar.elegir(Object.keys(AFILIADAS).filter((a) => a !== anterior));
 }
 
-/** Quiénes pueden viajar: activos y sanos; en FeTeMBA, federados (y el jugador del usuario si quiere ir). */
+/**
+ * Quiénes pueden viajar: activos, sanos y no de viaje con la Selección; en FeTeMBA, federados (y el jugador del
+ * usuario si quiere ir).
+ */
 function disponiblesDe(afiliada, mundo, jugadorUsuario, inscripcionUsuario) {
-  const sano = (j) => !j.retirado && !j.estado.lesion;
+  const sano = (j) => !j.retirado && !j.estado.lesion && !estaConLaSeleccion(j);
   if (afiliada !== AFILIADA_DEL_MUNDO) return mundo.padrones[afiliada].jugadores.filter(sano);
   const lista = mundo.jugadores.filter((j) => sano(j) && juegaFederacion(j));
   if (jugadorUsuario && sano(jugadorUsuario) && !inscripcionUsuario?.noViaja) lista.push(jugadorUsuario);

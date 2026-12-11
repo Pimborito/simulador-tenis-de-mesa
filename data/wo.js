@@ -14,6 +14,8 @@ export const MOTIVOS_WO = {
   enfermedad: { nombre: 'Enfermedad', certificable: true },
   tarde: { nombre: 'No llegó a horario', certificable: false },
   sinChances: { nombre: 'Último partido de zona sin chances', certificable: false },
+  // Representando a la Selección (torneo continental, circuito o selectivo): justificado, no pierde puntos.
+  seleccion: { nombre: 'Con la Selección', certificable: true, justificado: true },
 };
 
 export const CHANCES_WO = {

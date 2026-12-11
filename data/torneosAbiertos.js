@@ -37,8 +37,7 @@ export const INSCRIPCION_ABIERTA = {
   ruidoParejas: 40, // puntos de rating: afinidad, amistad, quién estaba libre
 
   cansancioViaje: 12,
-  // Preclasificados a la llave A del Todo Competidor por el ranking mundial (11.4.1): sin efecto hasta que
-  // exista el circuito internacional.
+  // Preclasificados a la llave A del Todo Competidor por el ranking mundial (11.4.1).
   preclasificadosRankingMundial: 400,
 };
 
