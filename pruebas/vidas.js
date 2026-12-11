@@ -3,7 +3,8 @@
 // rivales y cómo termina la etapa de jugador. El mundo entero avanza con cada vida, así que tarda lo mismo que
 // pruebas/carreras.js por año (unos 25 s por año y vida en la computadora).
 //
-// Uso: node pruebas/vidas.js [años] [vidas por arranque] [semilla] [arranques separados por coma] [años de entrenador] [familia]
+// Uso: node pruebas/vidas.js [años] [vidas por arranque] [semilla] [arranques separados por coma] [años de entrenador] [familia] [fundar|comprar]
+// Con el último argumento, el entrenador abre un club propio apenas cumple los requisitos y lo maneja con el decisor del club.
 // La familia (apretada, media o pudiente; si falta, se sortea) cambia la plata: la tabla de la economía muestra por año
 // lo que entró, lo que salió, el saldo y lo que se le bloqueó por no tener plata.
 // Con años de entrenador (v0.26), si la vida sigue de jugador al terminar los años se retira y juega la etapa entrenador
@@ -19,6 +20,8 @@ import { retirarse } from '../engine/carrera/partida.js';
 import { alumnosDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
 import { resumenDelEntrenador } from '../engine/entrenador/prestigio.js';
 import { nivelGeneral } from '../engine/jugador.js';
+import { abrirUnClub } from '../engine/club/decisorAutomatico.js';
+import { sociosDelClub } from '../engine/club/socios.js';
 import { SEMANAS_POR_ANIO } from '../engine/mundo.js';
 
 const anios = Number(process.argv[2] ?? 3);
@@ -27,6 +30,7 @@ const semilla = Number(process.argv[4] ?? 11);
 const arranques = (process.argv[5] ?? 'deChico,deAdolescente,deGrande').split(',');
 const aniosDeEntrenador = Number(process.argv[6] ?? 0);
 const familia = process.argv[7];
+const modoClub = process.argv[8]; // 'fundar' o 'comprar': en cuanto puede, el entrenador abre un club propio (v0.29)
 const suma = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 const miles = (n) => `${Math.round(n / 1000)}k`;
 
@@ -81,8 +85,8 @@ for (const arranque of arranques) {
     console.log('  decisiones', decisiones.join(' ') || '-');
     if (entrenadores) {
       console.log('  --- etapa entrenador');
-      console.log('  año  edad rol        club            alumnos nivel medio formados prestigio curso practica pedidos');
-      for (const f of entrenadores.anios) console.log(`  ${f.anio} ${String(f.edad).padStart(4)} ${String(f.rol).padEnd(10)} ${String(f.club).padEnd(15)} ${String(f.alumnos).padStart(7)} ${f.nivelMedio.toFixed(1).padStart(10)} ${String(f.formados).padStart(8)} ${f.prestigio.toFixed(1).padStart(9)} ${String(f.curso).padStart(5)} ${String(f.practica).padStart(8)} ${f.pedidos}`);
+      console.log('  año  edad rol        club            alumnos nivel medio formados prestigio curso practica pedidos club');
+      for (const f of entrenadores.anios) console.log(`  ${f.anio} ${String(f.edad).padStart(4)} ${String(f.rol).padEnd(10)} ${String(f.club).padEnd(15)} ${String(f.alumnos).padStart(7)} ${f.nivelMedio.toFixed(1).padStart(10)} ${String(f.formados).padStart(8)} ${f.prestigio.toFixed(1).padStart(9)} ${String(f.curso).padStart(5)} ${String(f.practica).padStart(8)} ${f.pedidos} ${f.propio}`);
       console.log('  resumen', JSON.stringify(resumenDelEntrenador(partida)));
       console.log('  decisiones del entrenador', decisiones.filter((d) => /ayudante|principal/.test(d)).join(' ') || '-');
     }
@@ -95,17 +99,23 @@ function etapaEntrenador(partida, anios, frenosVistos, decisiones) {
   if (partida.etapa !== 'entrenador' || anios <= 0) return null;
   const filas = [];
   let pedidos = 0;
+  let abrioClub = false;
   const foto = () => {
     const { entrenador, mundo } = partida;
     const alumnos = alumnosDelEntrenador(mundo, entrenador);
     filas.push({
       anio: mundo.anio, edad: partida.usuario.edad, rol: entrenador.rol ?? 'sin club', club: entrenador.clubId ?? '-', alumnos: alumnos.length,
       nivelMedio: alumnos.length ? alumnos.reduce((s, a) => s + nivelGeneral(a), 0) / alumnos.length : 0,
+      propio: partida.club ? `${partida.club.origen} ${sociosDelClub(mundo, partida.club.clubId).length} socios, caja ${Math.round(partida.club.caja.saldo / 1000)}k` : '-',
       formados: entrenador.alumnosFormados, prestigio: entrenador.prestigio, curso: entrenador.formacion.nivel, practica: entrenador.practica, pedidos,
     });
   };
   for (let s = 0; s < anios * SEMANAS_POR_ANIO; s++) {
     const anio = partida.mundo.anio;
+    if (modoClub && !partida.club && !abrioClub && partida.entrenador.rol === 'principal') {
+      const hecho = abrirUnClub(partida, modoClub);
+      if (hecho) { abrioClub = true; decisiones.push(`${partida.mundo.anio}:${hecho}`); }
+    }
     const r = jugarSemana(partida, decisionesDeLaSemana(partida));
     for (const f of r.frenos) {
       frenosVistos[f.tipo] = (frenosVistos[f.tipo] ?? 0) + 1;

@@ -8,12 +8,12 @@ import { nivelGeneral } from '../jugador.js';
 import { materialDeLaSemana } from '../economia/costos.js';
 import { precio } from '../economia/cuenta.js';
 
-/** Lo que gana en una semana de reventa: el margen sobre el material de cada alumno y, si es principal, lo que vende al club. */
-export function ventasDeMaterial(cuenta, entrenador, alumnos) {
+/** Lo que gana en una semana de reventa: el margen sobre el material de cada alumno y, si es principal, lo que vende al club (si el club es suyo, no se vende a sí mismo). */
+export function ventasDeMaterial(cuenta, entrenador, alumnos, { propio = false } = {}) {
   const r = ENTRENADOR.reventa;
   const alumnosQueCompran = alumnos.filter((a) => a.edad >= 8);
   const alAlumnos = alumnosQueCompran.reduce((s, a) => s + materialDeLaSemana(cuenta, nivelGeneral(a), false) * r.margenSobreElMaterial, 0);
-  return Math.round(alAlumnos + (entrenador.rol === 'principal' ? precio(cuenta, r.ventaAlClub) : 0));
+  return Math.round(alAlumnos + (entrenador.rol === 'principal' && !propio ? precio(cuenta, r.ventaAlClub) : 0));
 }
 
 const semanaAbsoluta = (mundo) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;

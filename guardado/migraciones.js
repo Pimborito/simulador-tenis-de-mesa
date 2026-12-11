@@ -1,9 +1,10 @@
 // Migraciones de la partida guardada. Cada paso lleva los datos del formato N al N+1; la clave es el formato de
 // origen. Cuando cambie la forma de la partida: subir VERSION_PARTIDA (engine/carrera/partida.js) y sumar acá
-// el paso que arregla las partidas viejas. Hoy no hay ninguno: el formato 1 es el primero.
+// el paso que arregla las partidas viejas.
 
 export const MIGRACIONES = {
-  // 1: (datos) => { ...; return datos; },   // ejemplo: pasa del formato 1 al 2
+  // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.
+  1: (datos) => { datos.club ??= null; return datos; },
 };
 
 /**

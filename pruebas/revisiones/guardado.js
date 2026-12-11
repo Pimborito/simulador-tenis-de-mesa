@@ -6,10 +6,11 @@
 // Uso: node pruebas/revisiones/guardado.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
-import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
+import { crearPartida, retirarse, VERSION_PARTIDA } from '../../engine/carrera/partida.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { decisionesDeLaSemana, responderFrenos } from '../../engine/carrera/decisorAutomatico.js';
-import { iniciarComoAyudante } from '../../engine/entrenador/etapa.js';
+import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
+import { abrirUnClub } from '../../engine/club/decisorAutomatico.js';
 import { empaquetar, desempaquetar, cabeceraDe } from '../../guardado/formato.js';
 import { migrar } from '../../guardado/migraciones.js';
 import { crearGuardado } from '../../guardado/guardado.js';
@@ -83,6 +84,19 @@ iniciarComoAyudante(entrenador, entrenador.ofertasPendientes.entrenador[0].clubI
 jugar(entrenador, 20);
 verificar(entrenador.etapa === 'entrenador', 'la partida de la prueba está en la etapa entrenador');
 await ida('2. Partida de entrenador', entrenador, 52);
+
+// Dueño de un club (formato 2): la caja, el club del mundo y el personal se guardan y siguen igual.
+iniciarComoPrincipal(entrenador, entrenador.entrenador.clubId);
+Object.assign(entrenador.entrenador, { semanasEnElRol: 150, prestigio: 8 });
+entrenador.entrenador.formacion.nivel = 1;
+entrenador.economia.saldo = 300e6;
+entrenador.economia.recientes = Array(8).fill(400000);
+verificar(abrirUnClub(entrenador, 'comprar') !== null && !!entrenador.club, 'el entrenador compra un club para la prueba');
+jugar(entrenador, 10);
+await ida('2b. Partida de dueño de un club', entrenador, 40);
+
+const vieja = desempaquetar(empaquetar({ ...entrenador, version: 1, club: undefined }));
+verificar(vieja.version === VERSION_PARTIDA && vieja.club === null, 'una partida del formato 1 se migra al 2 y queda sin club');
 
 console.log('3. Objetos compartidos');
 const compartido = { v: 1 };

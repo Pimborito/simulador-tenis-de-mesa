@@ -1,0 +1,56 @@
+// El personal del club propio (v0.29): contratar y despedir profes (cobran por semana según su nivel) y el administrador, que
+// se ocupa de la gestión del club para que el dueño no gaste tiempo de su semana. Valores en data/club.js (GASTOS).
+
+import { GASTOS } from '../../data/club.js';
+import { crearProfe } from '../mundo.js';
+import { precio } from '../economia/cuenta.js';
+import { limitar } from '../util.js';
+
+/** Cuántos profes (sin el dueño) puede sostener el club: uno cada tres mesas, más uno. */
+export function maximoDeProfes(club) {
+  return Math.ceil(club.mesas / 3) + 1;
+}
+
+/** Contrata un profe de un nivel pedido (el nivel real sale algo disperso). */
+export function contratarProfe(partida, { nivel }) {
+  const { mundo, azar, club: propio } = partida;
+  const club = mundo.clubes.find((c) => c.id === propio.clubId);
+  if (club.profes.filter((p) => !p.usuario).length >= maximoDeProfes(club)) return { ok: false, motivo: 'El club no necesita más profes por ahora' };
+  const profe = crearProfe(club, azar);
+  profe.nivel = Math.round(limitar(nivel + azar.normal(0, 4), 20, 95));
+  profe.contratado = true;
+  club.profes.push(profe);
+  // El dueño deja de ser el que recibe a todos los socios nuevos.
+  const del = club.profes.find((p) => p.usuario);
+  if (del) del.soloAsignados = true;
+  return { ok: true, profe };
+}
+
+/** El sueldo semanal de un profe, a precios de hoy. */
+export function sueldoDeProfe(partida, profe) {
+  return precio(partida.economia, GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * profe.nivel);
+}
+
+/** Despide a un profe: sus alumnos pasan a otros (con 4 semanas de sueldo de indemnización). */
+export function despedirProfe(partida, profeId) {
+  const { mundo, club: propio } = partida;
+  const club = mundo.clubes.find((c) => c.id === propio.clubId);
+  const profe = club.profes.find((p) => p.id === profeId);
+  if (!profe || profe.usuario) return { ok: false, motivo: 'Ese profe no se puede despedir' };
+  if (club.profes.length <= 1) return { ok: false, motivo: 'El club se queda sin profes' };
+  const indemnizacion = sueldoDeProfe(partida, profe) * 4;
+  club.profes = club.profes.filter((p) => p.id !== profeId);
+  for (const j of mundo.jugadores) if (j.profeId === profeId) j.profeId = null;
+  const solos = club.profes.filter((p) => !p.usuario).length === 0;
+  const del = club.profes.find((p) => p.usuario);
+  if (del && solos) del.soloAsignados = false;
+  propio.caja.saldo -= indemnizacion;
+  propio.caja.anual.gastos.indemnizaciones = (propio.caja.anual.gastos.indemnizaciones ?? 0) + indemnizacion;
+  return { ok: true, indemnizacion };
+}
+
+/** Pone o saca al administrador. */
+export function ponerAdministrador(partida, si) {
+  partida.club.administrador = si ? { nivel: 50 } : null;
+  return { ok: true };
+}

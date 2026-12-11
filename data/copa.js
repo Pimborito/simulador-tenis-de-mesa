@@ -25,7 +25,7 @@ export const FORMATO_COPA = {
 };
 
 // Inscripción de cada año: los 17 clubes que jugaron la Copa 2026 se anotan siempre; los otros 4, a veces.
-export const INSCRIPCION_COPA = { habitual: 1, ocasional: 0.4 };
+export const INSCRIPCION_COPA = { habitual: 1, ocasional: 0.4, ninguna: 0 };
 
 // El capitán anota hasta 6 jugadores para cada serie (los mejores que pueden ir; si el club es formador,
 // a veces deja un lugar para un chico con futuro). Si no llegan 3, el club da W.O.

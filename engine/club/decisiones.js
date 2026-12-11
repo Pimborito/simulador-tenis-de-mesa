@@ -1,0 +1,50 @@
+// Las decisiones del dueño en la semana (v0.29), dentro de decisiones.club de la semana del entrenador:
+//   cuotaFactor (0,6 a 1,8 de la cuota estándar), contratar: [nivel de cada profe], despedir: [ids], mesas: n, mejorarLocal: true,
+//   administrador: true | false, inscripciones: { liga, copa }, retirar: monto | 'todo', aportar: monto, prestamo: monto,
+//   salir: 'vender' | 'cerrar'
+// Cada decisión de gestión gasta una acción de la semana (ADMINISTRACION.accionesPorSemana si hay administrador: ninguna).
+// Retirar y aportar plata no gastan tiempo. Devuelve lo que pasó, para los avisos.
+
+import { INGRESOS } from '../../data/club.js';
+import { limitar } from '../util.js';
+import { contratarProfe, despedirProfe, ponerAdministrador } from './personal.js';
+import { agregarMesas, mejorarElLocal } from './inversiones.js';
+import { aportarAlClub, pedirPrestamoDelClub } from './caja.js';
+import { salirDelClub } from './fundar.js';
+
+/**
+ * @param {Function} hacer (costo, motivo) => boolean, el presupuesto de acciones de la semana
+ * @returns {{ hechos: Array<string>, avisos: Array<string>, retirar: number|string|null, salio: object|null }}
+ */
+export function aplicarDecisionesDelClub(partida, d, hacer) {
+  const resultado = { hechos: [], avisos: [], retirar: null, salio: null };
+  if (!partida.club || !d) return resultado;
+  const propio = partida.club;
+  const gestion = (motivo) => propio.administrador || hacer(1, motivo);
+  const intentar = (r, hecho) => (r.ok ? resultado.hechos.push(hecho) : resultado.avisos.push(r.motivo));
+
+  if (d.salir) {
+    resultado.salio = salirDelClub(partida, d.salir);
+    resultado.hechos.push(d.salir);
+    return resultado;
+  }
+  if (d.administrador !== undefined && !!d.administrador !== !!propio.administrador) intentar(ponerAdministrador(partida, d.administrador), d.administrador ? 'administrador' : 'sinAdministrador');
+  if (d.inscripciones) {
+    propio.inscripciones = { liga: d.inscripciones.liga ?? propio.inscripciones.liga, copa: d.inscripciones.copa ?? propio.inscripciones.copa };
+    const club = partida.mundo.clubes.find((c) => c.id === propio.clubId);
+    club.liga = propio.inscripciones.liga;
+    club.copa = propio.inscripciones.copa ? 'habitual' : 'ninguna';
+  }
+  if (d.cuotaFactor !== undefined && Math.abs(d.cuotaFactor - propio.cuotaFactor) > 1e-9 && gestion('cambiar la cuota')) {
+    propio.cuotaFactor = limitar(d.cuotaFactor, INGRESOS.cuotaMinima, INGRESOS.cuotaMaxima);
+    resultado.hechos.push('cuota');
+  }
+  if (d.prestamo) intentar(pedirPrestamoDelClub(partida, propio.caja, d.prestamo), 'prestamo');
+  if (d.aportar) { const m = aportarAlClub(partida, d.aportar); if (m > 0) resultado.hechos.push('aporte'); }
+  for (const nivel of d.contratar ?? []) if (gestion('contratar un profe')) intentar(contratarProfe(partida, { nivel }), 'contrato');
+  for (const id of d.despedir ?? []) if (gestion('despedir a un profe')) intentar(despedirProfe(partida, id), 'despido');
+  if (d.mesas && gestion('sumar mesas')) intentar(agregarMesas(partida, d.mesas), 'mesas');
+  if (d.mejorarLocal && gestion('mejorar el local')) intentar(mejorarElLocal(partida), 'mejora');
+  resultado.retirar = d.retirar ?? null;
+  return resultado;
+}

@@ -10,6 +10,7 @@
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
+//   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
 // Frenos: pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/).
@@ -32,6 +33,8 @@ import { crearPresupuesto, precio } from '../economia/cuenta.js';
 import { costoDelModulo } from '../economia/costos.js';
 import { pedirPrestamo } from '../economia/prestamos.js';
 import { liquidarSemana } from '../economia/semanaDelEntrenador.js';
+import { aplicarDecisionesDelClub } from '../club/decisiones.js';
+import { moverSocios, sociosDelClub } from '../club/socios.js';
 
 const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
 
@@ -55,6 +58,9 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     return true;
   };
 
+  const deClub = aplicarDecisionesDelClub(partida, decisiones.club, hacer);
+  avisos.push(...deClub.avisos);
+
   const profe = profeDelEntrenador(mundo, entrenador);
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   aplicarPlanes(entrenador, profe, alumnos, decisiones);
@@ -63,7 +69,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
-  const acciones = { charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso };
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
   const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
   for (const id of decisiones.charlas ?? []) {
@@ -123,8 +129,12 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if (entrenador.rol === 'ayudante') asignarAlumnosAlAyudante(mundo, azar, entrenador);
   if (!rol) frenos.push({ tipo: 'sinClub' });
 
-  // Ofertas de principal cuando abre el libro de pases; el curso de la semana, si lo puede hacer.
-  if (r.libroDePases) {
+  // Con club propio, los socios se mueven cuando abre el libro de pases.
+  const sociosQueSeMovieron = partida.club && r.libroDePases ? moverSocios(partida) : null;
+  if (sociosQueSeMovieron) acciones.socios = sociosQueSeMovieron;
+
+  // Ofertas de principal cuando abre el libro de pases (el dueño de un club no recibe); el curso de la semana, si lo puede hacer.
+  if (r.libroDePases && !partida.club) {
     const ofertas = ofertasDeEntrenador(mundo, azar, entrenador);
     if (ofertas.length) {
       partida.ofertasPendientes.entrenador = ofertas;
@@ -144,7 +154,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     const formados = revisarFormados(entrenador, alumnosDelEntrenador(mundo, entrenador));
     frenos.push({ tipo: 'finDeAnio', anio, formados });
   }
-  frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, delMundo) : 0, anioAntes: anio }));
+  frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, partida.club ? sociosDelClub(mundo, partida.club.clubId) : delMundo, { propio: !!partida.club }) : 0, anioAntes: anio }));
   if (bloqueos.length) frenos.push({ tipo: 'sinPlata', bloqueos });
   partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo) };
   return { acciones, avisos, mundo: r, titulos, frenos, alumnos: delMundo.length };

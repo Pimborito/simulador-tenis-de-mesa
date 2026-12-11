@@ -8,6 +8,7 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
+import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones) y cuántos cursos hace (nivel 2 desde cierta práctica).
@@ -50,6 +51,12 @@ export function decisionesDelEntrenador(partida) {
   decisiones.reventa = true;
   if (entrenador.rol === 'principal') decisiones.organizarTmt = true;
 
+  // Club propio: lo maneja con las reglas del decisor del club (y aplica lo que decidió en un freno).
+  if (partida.club) {
+    decisiones.club = { ...decisionesDelClub(partida), ...(partida.club.decisionPendiente ?? {}) };
+    partida.club.decisionPendiente = null;
+  }
+
   // Cursos: va a todos los módulos del nivel que cursa.
   const eventos = eventosDeLaSemana(mundo);
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
@@ -64,7 +71,7 @@ export function decisionesDelEntrenador(partida) {
  */
 export function responderFrenosDelEntrenador(partida, frenos = []) {
   const { mundo, entrenador } = partida;
-  const hechos = [];
+  const hechos = responderFrenosDelClub(partida, frenos);
   if (!entrenador.rol && partida.ofertasPendientes.entrenador.length) {
     const propuesta = partida.ofertasPendientes.entrenador.find((o) => o.fija) ?? partida.ofertasPendientes.entrenador[0];
     aceptarPropuesta(partida, propuesta.clubId);

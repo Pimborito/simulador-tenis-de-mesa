@@ -181,6 +181,6 @@ function ofertasParaEntrenar(partida) {
   const c = p.chance;
   const chance = Math.min(c.maximo, c.base + experiencia * c.porExperiencia + reputacionEn(usuario, 'local') * c.porReputacionLocal);
   if (!azar.chance(chance)) return [];
-  const cercanos = [...mundo.clubes].sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona)).slice(0, 5);
+  const cercanos = [...mundo.clubes].filter((c) => !c.cerrado).sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona)).slice(0, 5);
   return [{ clubId: azar.elegir(cercanos).id, rol: 'ayudante' }];
 }

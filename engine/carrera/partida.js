@@ -5,7 +5,7 @@
 // o aceptar una oferta para entrenar). La semana se juega con jugarSemana (engine/carrera/semanaDelUsuario.js).
 //
 // Partida: { version, semilla, azar, mundo, usuario, carrera, etapa: 'jugador' | 'entrenador', entrenador,
-//   ofertasPendientes: { clubes: [], entrenador: [] }, profesDeClases: [ids], ultimaSemana, legado }
+//   ofertasPendientes: { clubes: [], entrenador: [] }, club (null o el club propio, v0.29), profesDeClases: [ids], ultimaSemana, legado }
 // En la etapa entrenador la semana se juega con jugarSemanaEntrenador (engine/entrenador/semanaDelEntrenador.js).
 // El azar es el generador vivo (también reparte los ids); para guardar se usa azar.obtenerEstado() (ver guardado/).
 
@@ -26,7 +26,7 @@ import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 1;
+export const VERSION_PARTIDA = 2;
 
 /**
  * Crea una partida nueva.
@@ -73,6 +73,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
     etapa: 'jugador', entrenador: null,
     economia: crearCuenta({ familia: familia ?? sortearFamilia(azar), anio: mundo.anio }),
     ofertasPendientes: { clubes: [], entrenador: [] },
+    club: null, // el club propio del entrenador (v0.29; ver engine/club/)
     profesDeClases: [], // profes que aceptaron darle clases particulares (el de su club: 'propio')
     ultimaSemana: null,
   };
@@ -80,7 +81,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
 
 /** El club más cercano a una zona (a igual distancia, el más grande). */
 export function clubMasCercano(mundo, zona) {
-  return [...mundo.clubes].sort((a, b) => distanciaKm(zona, a.zona) - distanciaKm(zona, b.zona) || b.mesas - a.mesas)[0];
+  return [...mundo.clubes].filter((c) => !c.cerrado).sort((a, b) => distanciaKm(zona, a.zona) - distanciaKm(zona, b.zona) || b.mesas - a.mesas)[0];
 }
 
 function exigirEtapaJugador(partida) {

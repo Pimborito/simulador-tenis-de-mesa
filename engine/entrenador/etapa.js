@@ -60,7 +60,7 @@ export function propuestasIniciales(partida) {
   const ofertas = [{ clubId: propio, rol: 'ayudante', fija: true }];
   const chance = Math.min(0.6, partida.entrenador.prestigio * 0.02);
   if (azar.chance(chance)) {
-    const cercanos = [...mundo.clubes].filter((c) => c.id !== propio)
+    const cercanos = [...mundo.clubes].filter((c) => c.id !== propio && !c.cerrado)
       .sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona)).slice(0, 5);
     ofertas.push({ clubId: azar.elegir(cercanos).id, rol: 'ayudante' });
   }

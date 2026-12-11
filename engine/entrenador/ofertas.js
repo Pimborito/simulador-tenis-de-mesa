@@ -25,7 +25,7 @@ export function ofertasDeEntrenador(mundo, azar, entrenador) {
     if (azar.chance(o.propioClub)) ofertas.push({ clubId: entrenador.clubId, rol: 'principal', propio: true });
   } else if (entrenador.semanasEnElRol < ESCALERA.minimaAbsoluta * 2) return [];
   const chance = Math.min(o.maximo, o.base + entrenador.prestigio * o.porPrestigio);
-  const posibles = mundo.clubes.filter((c) => c.id !== entrenador.clubId
+  const posibles = mundo.clubes.filter((c) => c.id !== entrenador.clubId && !c.cerrado
     && c.nivel <= (actual?.nivel ?? 0) + o.alcanceDelClub.sobreElActual + entrenador.prestigio * o.alcanceDelClub.porPrestigio
     && (entrenador.rol === 'ayudante' || c.nivel >= (actual?.nivel ?? 0)));
   for (const club of azar.mezclar(posibles).slice(0, o.clubesAfuera)) {

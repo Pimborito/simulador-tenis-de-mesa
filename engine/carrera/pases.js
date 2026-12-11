@@ -114,7 +114,7 @@ function elegirDestino(mundo, j, actual, motivo, grupo, azar) {
   const objetivo = nivelGeneral(j) + d.objetivoSobreSuNivel;
   const pesos = {};
   mundo.clubes.forEach((c, i) => {
-    if (c.id === actual.id) return;
+    if (c.id === actual.id || c.cerrado) return;
     if (motivo === 'nivel' && c.nivel <= actual.nivel) return;
     const nivelClub = Math.max(c.nivel, grupo.get(c.id) ?? 0);
     const estilo = c.profes.some((p) => p.estiloQueForma === j.estilo) ? d.mismoEstilo : 1;
@@ -135,7 +135,7 @@ export function ofertasAlUsuario(mundo, usuario, azar, { extra = 0 } = {}) {
   const actual = mundo.clubes.find((c) => c.id === usuario.clubId);
   const nivel = nivelGeneral(usuario);
   const chance = Math.min(o.maximo, o.chanceBase + reputacionEn(usuario, 'local') * o.porReputacionLocal + extra);
-  const candidatos = mundo.clubes.filter((c) => c.id !== actual?.id && c.nivel >= (actual?.nivel ?? 0) + o.nivelSobreElClub && c.nivel <= nivel + 25);
+  const candidatos = mundo.clubes.filter((c) => c.id !== actual?.id && !c.cerrado && c.nivel >= (actual?.nivel ?? 0) + o.nivelSobreElClub && c.nivel <= nivel + 25);
   const ofertas = [];
   for (const c of azar.mezclar(candidatos).slice(0, 3)) {
     if (azar.chance(chance)) ofertas.push({ clubId: c.id, beca: azar.chance(o.beca) });

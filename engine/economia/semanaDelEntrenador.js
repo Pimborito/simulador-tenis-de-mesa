@@ -8,6 +8,7 @@ import { asentar, precio } from './cuenta.js';
 import { aporteSemanal, gastoDeVida } from './familia.js';
 import { costoDelModulo } from './costos.js';
 import { cerrarLaCuenta } from './cierre.js';
+import { liquidarClub } from '../club/caja.js';
 
 /** El sueldo de una semana en un rol, con el prestigio. */
 export function sueldoSemanal(cuenta, rol, prestigio) {
@@ -25,15 +26,25 @@ export function liquidarSemana(partida, { acciones, curso, ventas, anioAntes }) 
   const { economia: cuenta, entrenador, usuario } = partida;
   cuenta.semana = { ingresos: {}, gastos: {} };
   asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, usuario.edad));
-  asentar(cuenta, 'ingreso', 'sueldo', sueldoSemanal(cuenta, entrenador.rol, entrenador.prestigio));
-  asentar(cuenta, 'ingreso', 'reventa', ventas);
-  asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, usuario.edad));
-  if (acciones.tmt?.ok) {
-    asentar(cuenta, 'ingreso', 'tmtPropio', acciones.tmt.ingreso);
-    asentar(cuenta, 'gasto', 'tmtPropio', acciones.tmt.gasto);
+  const sueldo = sueldoSemanal(cuenta, entrenador.rol, entrenador.prestigio);
+  let clubFrenos = [];
+  if (partida.club) {
+    // Con club propio, la reventa y el TMT son del club, que le paga el sueldo hasta donde alcanza; lo que retira entra a su cuenta.
+    const { frenos, retiro, sueldoPagado } = liquidarClub(partida, { ventas, tmt: acciones.tmt, sueldo, retirar: acciones.club?.retirar, anioAntes });
+    asentar(cuenta, 'ingreso', 'sueldo', sueldoPagado);
+    asentar(cuenta, 'ingreso', 'retiroDelClub', retiro);
+    clubFrenos = frenos;
+  } else {
+    asentar(cuenta, 'ingreso', 'sueldo', sueldo);
+    asentar(cuenta, 'ingreso', 'reventa', ventas);
+    if (acciones.tmt?.ok) {
+      asentar(cuenta, 'ingreso', 'tmtPropio', acciones.tmt.ingreso);
+      asentar(cuenta, 'gasto', 'tmtPropio', acciones.tmt.gasto);
+    }
   }
+  asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, usuario.edad));
   asentar(cuenta, 'gasto', 'psicologoDeAlumnos', acciones.psicologo * precio(cuenta, ENTRENADOR.psicologoDeAlumno));
   asentar(cuenta, 'gasto', 'viajesDeScouting', acciones.scouting.length * precio(cuenta, ENTRENADOR.viajeDeScouting));
   if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
-  return cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: false });
+  return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: false })];
 }

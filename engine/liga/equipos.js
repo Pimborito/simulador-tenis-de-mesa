@@ -51,6 +51,7 @@ export function armarEquiposDelSemestre({ jugadores, clubes, azar, jugadorUsuari
   const porCategoria = Object.fromEntries(CATEGORIAS_LIGA.map((c) => [c, []]));
   const sinEquipo = [];
   for (const club of clubes) {
+    if (club.liga === false) continue;
     const delClub = anotados.filter((j) => j.clubId === club.id);
     const { equipos, sobrantes } = equiposDelClub(club, delClub, azar);
     for (const e of equipos) porCategoria[e.categoria].push(e);
