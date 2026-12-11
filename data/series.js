@@ -75,6 +75,34 @@ export const SISTEMAS = {
       { tipo: 'single', lugares: ['B', 'A'], reemplazo: true },
     ],
   },
+  // Ligas de Europa (v0.23, aproximado): 3 jugadores, 5 singles, gana el que llega a 3 (Francia y el play-off de
+  // Portugal).
+  europeo: {
+    nombre: 'Europeo (5 singles)',
+    singlistas: ['A', 'B', 'C'],
+    partidos: [
+      { tipo: 'single', lugares: ['A', 'B'] },
+      { tipo: 'single', lugares: ['B', 'A'] },
+      { tipo: 'single', lugares: ['C', 'C'] },
+      { tipo: 'single', lugares: ['A', 'A'] },
+      { tipo: 'single', lugares: ['B', 'B'] },
+    ],
+  },
+  // Fase regular de Portugal (aproximado, las series terminan 4-0 o 4-1): 3 jugadores, 6 singles y un dobles libre,
+  // gana el que llega a 4.
+  portugues: {
+    nombre: 'Portugal (7 partidos)',
+    singlistas: ['A', 'B', 'C'],
+    partidos: [
+      { tipo: 'single', lugares: ['A', 'B'] },
+      { tipo: 'single', lugares: ['B', 'A'] },
+      { tipo: 'single', lugares: ['C', 'C'] },
+      { tipo: 'dobles', libre: true },
+      { tipo: 'single', lugares: ['A', 'A'] },
+      { tipo: 'single', lugares: ['C', 'B'] },
+      { tipo: 'single', lugares: ['B', 'C'] },
+    ],
+  },
 };
 
 // Jugadores por serie de cada sistema: mínimo para jugar y máximo de anotados (en la Liga es también el
@@ -85,6 +113,8 @@ export const LISTA_BUENA_FE = {
   copaCiudad: { minimo: 4, maximo: 8 },
   superliga: { minimo: 3, maximo: 6 },
   argentino: { minimo: 2, maximo: 6 },
+  europeo: { minimo: 3, maximo: 5 },
+  portugues: { minimo: 3, maximo: 5 },
 };
 
 // Tabla de la zona y W.O.

@@ -17,6 +17,7 @@ import { anotarParaLaSerie } from '../equipos/capitan.js';
 import { rondasTodosContraTodos, fechasRestantes, rondasDeEstaFecha } from '../equipos/fixture.js';
 import { ausenciasDeLaFecha } from '../wo.js';
 import { juegaFederacion } from '../tmt.js';
+import { estaEnElPais } from '../jugador.js';
 
 const SISTEMA = 'superliga';
 const ORDEN_ETAPAS = ['etapa1', 'etapa2', 'reclasificacion', 'playoff', 'terminada'];
@@ -230,7 +231,7 @@ function jugarPlayoff(copa, contexto) {
 function disponiblesDeLaFecha(copa, { mundo, azar, jugadorUsuario, inscripcionUsuario }) {
   const clubes = new Set(copa.equipos.map((e) => e.clubId));
   const delClub = [...mundo.jugadores, ...(jugadorUsuario ? [jugadorUsuario] : [])]
-    .filter((j) => clubes.has(j.clubId) && !j.retirado && juegaFederacion(j) && !j.estado.lesion);
+    .filter((j) => clubes.has(j.clubId) && !j.retirado && juegaFederacion(j) && estaEnElPais(j) && !j.estado.lesion);
   const ausencias = ausenciasDeLaFecha(delClub, azar, { jugadorUsuario, ausenciaUsuario: inscripcionUsuario?.ausencia ?? null });
   const porClub = new Map();
   for (const j of delClub) {

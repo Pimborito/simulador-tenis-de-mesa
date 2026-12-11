@@ -19,9 +19,8 @@ import {
 import { PUNTOS_POR_TORNEO } from '../../data/internacional/rankingMundial.js';
 import { CANSANCIO_VIAJE } from '../../data/internacional/continentales.js';
 import { ARGENTINA as DATOS_ARGENTINA } from '../../data/internacional/paises.js';
-import { ESCALA } from '../../data/atributos.js';
-import { crearJugador, nivelGeneral, llevarANivel, salirDeViaje } from '../jugador.js';
-import { crearPerfilTactico } from '../partido/ia.js';
+import { nivelGeneral, salirDeViaje } from '../jugador.js';
+import { completarLiviano, devolverAlOriginal } from './completar.js';
 import { crearFuncionJugar, jugarLlave } from '../torneos.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad } from '../nacional/sistemaFatm.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
@@ -213,31 +212,13 @@ export function crearContextoCompleto({ mundo, azar, jugarPartidoDe, decidirAban
 
 /** Al terminar el torneo, los completados le devuelven al original lo que cambió (los seguidores). */
 export function cerrarContextoCompleto(contexto) {
-  for (const j of contexto.completos.values()) if (j.original) j.original.seguidores = j.seguidores;
+  devolverAlOriginal(contexto.completos);
 }
 
-/**
- * El jugador entero de un participante: el mismo si ya lo es; si es de la lista liviana, uno nuevo con su nivel, su
- * id y su fama (la misma reputación), que se usa solo en este torneo.
- */
+/** El jugador entero de un participante: el mismo si ya lo es; si es de la lista liviana, completado para el torneo. */
 function completar(p, contexto) {
   contexto.paisDe.set(p.id, p.pais);
-  if (!p.jugador.liviano) return p.jugador;
-  const guardado = contexto.completos.get(p.id);
-  if (guardado) return guardado;
-  const l = p.jugador;
-  const j = crearJugador({
-    azar: contexto.azar, edad: l.edad, sexo: l.sexo, nombre: l.nombre, techoMedio: Math.max(l.techo ?? 0, l.nivel + 1.5),
-    techoMaximo: ESCALA.techoElite, puedeSerFenomeno: false, precocidad: l.precocidad ?? 0.4,
-  });
-  llevarANivel(j, l.nivel);
-  Object.assign(j, {
-    id: l.id, pais: l.pais, dedicacion: 5, esNpc: true, elo: Math.round(1000 + (l.nivel - 30) * 12),
-    reputacion: l.reputacion, seguidores: l.seguidores, original: l,
-  });
-  j.perfilTactico = crearPerfilTactico(j, contexto.azar);
-  contexto.completos.set(p.id, j);
-  return j;
+  return p.jugador.liviano ? completarLiviano(p.jugador, contexto) : p.jugador;
 }
 
 /** Llave sembrada: el 1 y el 2 en puntas opuestas, con huecos (pase libre) si no es potencia de 2. */

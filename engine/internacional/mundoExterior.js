@@ -16,6 +16,7 @@ import { PESO_CATEGORIA_NACIONAL, PESO_RANKING_JUVENIL } from '../../data/reputa
 import { crearSelecciones, jugadoresDeSelecciones, cerrarAnioSelecciones } from './selecciones.js';
 import { crearEstadoSeleccion, integrantesDeLaSeleccion, idsDeLaSeleccion, jugadoresArgentinos } from './seleccion.js';
 import { crearRestoDelMundo, cerrarAnioRestoDelMundo } from './restoDelMundo.js';
+import { crearEstadoEuropa, cerrarAnioEuropa } from './ligasEuropa.js';
 import { jugarLlaveResumida } from './torneoResumido.js';
 import {
   crearEstadoRankingMundial, registrarResultadoMundial, recalcularRankingMundial, puestoMundial, LISTAS_RANKING,
@@ -39,7 +40,7 @@ const ARGENTINA_CLAVE = 'argentina';
 // Puesto con el que se anotan quienes todavía no están en el ranking.
 const SIN_PUESTO = 9999;
 
-export function crearEstadoInternacional(azar) {
+export function crearEstadoInternacional(azar, { anio, semana = 1 }) {
   return {
     selecciones: crearSelecciones(azar),
     resto: crearRestoDelMundo(azar),
@@ -48,6 +49,7 @@ export function crearEstadoInternacional(azar) {
     seleccion: crearEstadoSeleccion(), // la Selección Argentina (engine/internacional/seleccion.js)
     continentales: [], // los últimos torneos continentales de América (engine/internacional/continental.js)
     clasificadosMundialJuvenil: { anio: null, ids: [] }, // los de América, del Panamericano Juvenil del año
+    europa: crearEstadoEuropa(azar, { anio, semana }), // Mirandela y las ligas de Portugal y Francia (engine/internacional/ligasEuropa.js)
   };
 }
 
@@ -233,6 +235,7 @@ export function actualizarRankingMundial(mundo, jugadorUsuario = null) {
 export function cerrarAnioInternacional(mundo, azar) {
   cerrarAnioSelecciones(mundo.internacional.selecciones, azar);
   cerrarAnioRestoDelMundo(mundo.internacional.resto, azar);
+  cerrarAnioEuropa(mundo.internacional.europa, azar);
 }
 
 /** Todos los jugadores de afuera (selecciones de América y resto del mundo). */

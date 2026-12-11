@@ -38,6 +38,9 @@ const exteriorStats = { cuadros: 0, anios: [] };
 const wttStats = { torneos: [] };
 // Selección (v0.21): selectivos, torneos continentales (medallero argentino, países) y puntos promedio.
 const seleccionStats = { selectivos: [], continentales: [], ms: [] };
+// Europa (v0.23): residentes y chicos de medio año por año, concentraciones, series de argentinos en las ligas y tiempo
+// de las semanas con jornada.
+const europaStats = { anios: [], firmas: { temporada: 0, medioAnio: 0 }, concentraciones: new Map(), seriesConArgentinos: 0, vinieronAJugar: 0, ms: [] };
 function contarWtt(cuadros, ms) {
   const completos = cuadros.filter((c) => c.completo);
   if (!completos.length) return;
@@ -170,7 +173,8 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa } = avanzarSemanaMundo(mundo, azar);
+    contarEuropa(europa, Date.now() - t0);
     exteriorStats.cuadros += internacional.filter((c) => !c.completo).length;
     contarWtt(internacional, Date.now() - t0);
     contarSeleccion(continentales, selectivos, Date.now() - t0);
@@ -191,6 +195,7 @@ for (let anio = 0; anio < ANIOS; anio++) {
   }
   for (const j of cohorte) seguimiento.get(j.id).push(j.retirado ? null : nivelGeneral(j));
   exteriorStats.anios.push(resumirMundoExterior());
+  europaStats.anios.push(resumirEuropa());
   // Sub-15 con nivel de Honor (entre los 24 mejores niveles del mundo) y la división donde están:
   // muestra cuánto tarda el ranking en alcanzar el nivel (el Grand Slam tiene que achicar esa distancia).
   const activosAhora = mundo.jugadores.filter((j) => !j.retirado);
@@ -417,6 +422,29 @@ function resumirMundoExterior() {
   }
   return fila;
 }
+// Europa (v0.23).
+function contarEuropa(europa, ms) {
+  for (const f of europa.mercado.firmaron) europaStats.firmas[f.tipo] += 1;
+  if (europa.concentracion) europaStats.concentraciones.set(europa.concentracion.clave, { concentración: `${europa.concentracion.nombre} ${europa.concentracion.anio}`, semanas: `${europa.concentracion.desde}-${europa.concentracion.hasta}`, fueron: europa.concentracion.ids.length, 'no fueron': europa.concentracion.rechazaron.length });
+  const series = europa.ligas.flatMap((l) => l.series);
+  europaStats.seriesConArgentinos += series.filter((x) => x.argentinos.length).length;
+  europaStats.vinieronAJugar += europa.volvieronAEuropa.length;
+  if (europa.ligas.length) europaStats.ms.push(ms);
+}
+function resumirEuropa() {
+  const argentinos = todosLosJugadores(mundo).filter((j) => !j.retirado && !j.pais && !j.liviano);
+  const residentes = argentinos.filter((j) => j.residencia?.tipo === 'temporada');
+  const chicos = argentinos.filter((j) => j.residencia?.tipo === 'medioAnio');
+  const enMirandela = argentinos.filter((j) => !j.residencia && j.afiliada === undefined && j.historial.seriesEnEuropa);
+  const ultimas = mundo.internacional.europa.historial.at(-1);
+  return {
+    año: mundo.anio - 1,
+    'residentes (edad/nivel/rama)': residentes.map((j) => `${j.edad}/${nivelGeneral(j).toFixed(0)}/${j.sexo}`).join(' ') || '-',
+    'chicos de medio año': chicos.length,
+    'jugaron en Europa y volvieron': enMirandela.length,
+    'campeones argentinos': ultimas ? ultimas.divisiones.filter((d) => d.argentinosCampeones.length).map((d) => d.nombre).join(', ') || '-' : '-',
+  };
+}
 // Selección (v0.21).
 function contarSeleccion(continentales, selectivos, ms) {
   if (continentales.length || selectivos.length) seleccionStats.ms.push(ms);
@@ -447,6 +475,17 @@ console.table(seleccionStats.continentales);
   const pases = Object.values(mundo.internacional.seleccion.pasesDirectos).flatMap((p) => Object.values(p)).flat().length;
   const ms = seleccionStats.ms;
   console.log(`Puntos promedio vigentes: ${promedios}; pases directos guardados: ${pases}; ${ms.length} semanas con Selección, ${(ms.reduce((s, x) => s + x, 0) / Math.max(1, ms.length)).toFixed(0)} ms por semana`);
+}
+console.log(`Europa (Mirandela y ligas): ${europaStats.firmas.temporada} contratos por temporada y ${europaStats.firmas.medioAnio} chicos de medio año en ${ANIOS} años; ${europaStats.seriesConArgentinos} series con argentinos; ${europaStats.vinieronAJugar} viajes de residentes a jugar el Campeonato Argentino o un selectivo; ${(europaStats.ms.reduce((s, x) => s + x, 0) / Math.max(1, europaStats.ms.length)).toFixed(0)} ms por semana con jornada`);
+console.table(europaStats.anios);
+console.log('Concentraciones en Mirandela');
+console.table([...europaStats.concentraciones.values()]);
+{
+  const ultima = mundo.internacional.europa.historial.at(-1);
+  if (ultima) {
+    console.log(`Campeones de Europa ${ultima.temporada}:`);
+    console.table(ultima.divisiones.map((d) => ({ división: d.nombre, campeón: d.campeon, 'último': d.tabla.at(-1), argentinos: d.argentinosCampeones.length })));
+  }
 }
 console.log('WTT juveniles en Argentina (partido por partido)');
 console.table(wttStats.torneos);

@@ -3,15 +3,16 @@
 
 import { CHANCES_WO, MOTIVOS_WO } from '../data/wo.js';
 import { distanciaKm } from '../data/geografia.js';
-import { estaDeViaje, viajaConLaSeleccion } from './jugador.js';
+import { estaDeViaje, viajaConLaSeleccion, estaEnElPais } from './jugador.js';
 
 /**
  * Si un jugador del mundo está en condiciones de anotarse: los lesionados no se anotan, salvo los que
- * se lesionaron en la semana del torneo (ya estaban anotados de antes); quien está de viaje (Selección o WTT), tampoco.
+ * se lesionaron en la semana del torneo (ya estaban anotados de antes); quien está de viaje (Selección o WTT) o vive
+ * afuera, tampoco.
  * @param {Set<string>} lesionadosRecientes ids de los que se lesionaron esta semana
  */
 export function puedeAnotarse(j, lesionadosRecientes) {
-  return !j.retirado && !estaDeViaje(j) && (!j.estado.lesion || lesionadosRecientes.has(j.id));
+  return !j.retirado && !estaDeViaje(j) && estaEnElPais(j) && (!j.estado.lesion || lesionadosRecientes.has(j.id));
 }
 
 /**
@@ -29,7 +30,7 @@ export function puedeAnotarse(j, lesionadosRecientes) {
 export function ausenciasDeLaFecha(anotados, azar, { jugadorUsuario = null, ausenciaUsuario = null } = {}) {
   const ausencias = new Map();
   for (const j of anotados) {
-    if (j === jugadorUsuario && !estaDeViaje(j)) {
+    if (j === jugadorUsuario && !estaDeViaje(j) && estaEnElPais(j)) {
       if (ausenciaUsuario) ausencias.set(j.id, { ...ausenciaUsuario, partidos: Infinity });
       continue;
     }
@@ -44,6 +45,7 @@ export function ausenciasDeLaFecha(anotados, azar, { jugadorUsuario = null, ause
 
 function motivoDeAusencia(j, azar) {
   if (estaDeViaje(j)) return viajaConLaSeleccion(j) ? 'seleccion' : 'torneoInternacional';
+  if (!estaEnElPais(j)) return 'viveAfuera';
   const lesion = j.estado.lesion;
   if (lesion) return azar.chance(CHANCES_WO.juegaLesionado[lesion.gravedad]) ? null : 'lesion';
   if (azar.chance(CHANCES_WO.enfermedad)) return 'enfermedad';

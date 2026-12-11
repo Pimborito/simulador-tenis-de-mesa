@@ -1,5 +1,7 @@
 // Revisión del jugador del usuario con la Selección en dos años: selectivos, torneos continentales y torneos de afuera
-// por selección (Mundial, JJOO). Con nivel 92 queda afuera; con 102, titular y a los JJOO 2028 (semilla 3).
+// por selección (Mundial, JJOO). Con nivel 92 queda afuera; con 102, titular (semilla 3). Ir a los JJOO 2028 depende de
+// cómo le vaya: hasta la v0.22, con la semilla 3 iba; desde la v0.23 (el mundo arranca con Europa) sale tercero en
+// el Sudamericano y el Panamericano y no lo eligen.
 // Uso: node pruebas/revisiones/usuario-seleccion.js [semilla] [edad] [nivel]
 
 import { avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../../engine/mundo.js';

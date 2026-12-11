@@ -1,6 +1,6 @@
-// Serie entre dos equipos (Liga de Equipos, Copa de Clubes y Campeonato Argentino): 5 partidos según el sistema
-// (data/series.js). En la fase regular se juegan los 5; en el play-off (y en todo el Campeonato Argentino),
-// hasta que uno gana 3. En los sistemas con reemplazos
+// Serie entre dos equipos (Liga de Equipos, Copa de Clubes, Campeonato Argentino y ligas de Europa): los partidos del
+// sistema (data/series.js). En la fase regular se juegan todos; en el play-off (y en todo el Campeonato Argentino y las
+// ligas de Europa), hasta que uno gana más de la mitad. En los sistemas con reemplazos
 // (Superliga), el capitán puede poner en un single a un anotado que todavía no jugó, y con la serie ya
 // definida a veces mete a un chico con futuro para foguearlo (ver capitan.js).
 // Cada partido suma al ranking de la federación (singles y dobles con su coeficiente), salvo en el Campeonato
@@ -41,7 +41,7 @@ export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false,
   const serie = { ids: equipos.map((e) => e.id), ganador: null, wo: null, partidos: [0, 0], sets: [0, 0], tantos: [0, 0], detalle: [], fogueos: [], abandonos: [] };
 
   const faltan = presentes.map((p) => p.length < LISTA_BUENA_FE[sistema].minimo);
-  if (faltan[0] || faltan[1]) return serieAlWO(serie, faltan, presentes, { cortaAlDefinir, sumaAlRanking });
+  if (faltan[0] || faltan[1]) return serieAlWO(serie, faltan, presentes, { cantidad: def.partidos.length, cortaAlDefinir, sumaAlRanking });
 
   const formaciones = presentes.map((p) => armarFormacion(sistema, p));
   const jugaron = [new Set(), new Set()];
@@ -129,8 +129,8 @@ function sumarPartido(serie, r, lados) {
 }
 
 /** W.O. de un equipo (o de los dos): pierde todos los partidos; los presentes del rival suman al ranking. */
-function serieAlWO(serie, faltan, presentes, { cortaAlDefinir, sumaAlRanking }) {
-  const partidos = cortaAlDefinir ? 3 : 5;
+function serieAlWO(serie, faltan, presentes, { cantidad, cortaAlDefinir, sumaAlRanking }) {
+  const partidos = cortaAlDefinir ? Math.ceil(cantidad / 2) : cantidad;
   if (faltan[0] && faltan[1]) {
     serie.wo = 'ambos';
     return serie;

@@ -19,11 +19,11 @@ Juego web para celular: una vida de tenis de mesa en Argentina que pasa de jugad
 
 ## Estructura
 
-- `data/`: datos del mundo (atributos, ejercicios, actividades, golpes, clubes, geografía, nombres, reputación; en `data/internacional/`, países, circuito (con el calendario real de América y las reglas de los WTT), ranking mundial, Selección y continentales). Se editan sin tocar la lógica.
-- `engine/`: motor sin interfaz. Un único motor de partido (`engine/partido/`) para los modos 1, 2 y entrenador; solo cambia el decisor. El mundo de afuera (selecciones de América, resto del mundo, circuito internacional resumido y los WTT partido por partido del usuario y de Argentina, ranking mundial, la Selección Argentina con sus selectivos y los torneos continentales de América) está en `engine/internacional/`.
+- `data/`: datos del mundo (atributos, ejercicios, actividades, golpes, clubes, geografía, nombres, reputación; en `data/internacional/`, países, circuito (con el calendario real de América y las reglas de los WTT), ranking mundial, Selección, continentales y Europa (Mirandela, concentraciones, ligas de Portugal y Francia, mercado de pases)). Se editan sin tocar la lógica.
+- `engine/`: motor sin interfaz. Un único motor de partido (`engine/partido/`) para los modos 1, 2 y entrenador; solo cambia el decisor. El mundo de afuera (selecciones de América, resto del mundo, circuito internacional resumido y los WTT partido por partido del usuario y de Argentina, ranking mundial, la Selección Argentina con sus selectivos, los torneos continentales de América y Europa: Mirandela, las ligas de Portugal y Francia y el mercado de pases) está en `engine/internacional/`. Quien vive en Europa (`residencia`) no juega lo de FeTeMBA (`estaEnElPais`), pero vuelve al Campeonato Argentino, a los selectivos y a lo de la Selección.
 - `ui/`: pantallas, arte y sonido generados por código (pendiente).
 - `guardado/`: partidas con número de versión y migraciones (pendiente).
-- `pruebas/`: `node pruebas/calibracion.js [partidos]` (balance de partidos) y `node pruebas/carreras.js [años] [semilla]` (mundo y progresión). En `pruebas/revisiones/`, revisiones puntuales (cada archivo dice al principio qué mira, cómo se usa y qué tiene que dar): llaves FATM, torneos abiertos contra la Liga, el usuario en lo nacional, con la Selección y en los WTT, y los WTT juveniles en Argentina.
+- `pruebas/`: `node pruebas/calibracion.js [partidos]` (balance de partidos) y `node pruebas/carreras.js [años] [semilla]` (mundo y progresión). En `pruebas/revisiones/`, revisiones puntuales (cada archivo dice al principio qué mira, cómo se usa y qué tiene que dar): llaves FATM, torneos abiertos contra la Liga, el usuario en lo nacional, con la Selección, en los WTT y viviendo en Europa (Mirandela), y los WTT juveniles en Argentina.
 
 JavaScript puro con módulos, sin frameworks. Se publica con GitHub Pages.
 

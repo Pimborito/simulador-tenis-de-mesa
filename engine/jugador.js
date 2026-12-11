@@ -90,10 +90,15 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
       partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbiertos: {},
       medallasInternacionales: { oro: 0, plata: 0, bronce: 0 }, // en torneos continentales (todas las pruebas)
       viajes: [], // torneos de afuera del jugador del usuario: { anio, semana, evento, destino, costo, pagaLaFederacion }
+      contratos: [], // en las ligas de Europa: { anio, tipo, liga, equipo, sueldo } (ver engine/internacional/mercadoEuropa.js)
+      titulosEuropa: 0, // ligas de Europa ganadas con su equipo
     },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     reputacion: crearReputacion(), // local, nacional e internacional (ver engine/reputacion.js)
     seguidores: 0, // en redes sociales (ver data/reputacion.js)
+    // Si vive en Europa (base en Mirandela) con contrato en una liga: { tipo: 'temporada' | 'medioAnio', liga, equipoId,
+    // desde, hasta, sueldo } (ver engine/internacional/mercadoEuropa.js). Mientras vive afuera no juega lo de FeTeMBA.
+    residencia: null,
     retirado: false,
   };
 }
@@ -157,8 +162,12 @@ export function estadoDelDia(jugador, azar) {
   return { tipo: 'normal', multiplicador: 0.85 + (puntaje - 0.42) * 0.55, puntaje };
 }
 
+// Chance de retirarse de quien tiene contrato en una liga de Europa: vive de esto y casi nunca deja.
+const RETIRO_CON_CONTRATO = 0.01;
+
 /** Chance de retirarse al cerrar el año (jugadores del mundo y de los padrones de las otras afiliadas). */
 export function probabilidadRetiro(j) {
+  if (j.residencia?.tipo === 'temporada') return RETIRO_CON_CONTRATO;
   const nivel = nivelGeneral(j);
   let p = 0.02;
   if (j.edad >= 17 && j.edad <= 24) p += 0.06 - nivel / 2000; // muchos dejan al terminar la escuela
@@ -185,6 +194,19 @@ export function salirDeViaje(jugador, { evento, conLaSeleccion = false, afuera =
 /** Si esta semana está en un torneo internacional o un selectivo: no juega lo demás. */
 export function estaDeViaje(jugador) {
   return Boolean(jugador.estado.deViaje);
+}
+
+/** Si vive en Europa (ver engine/internacional/mercadoEuropa.js). */
+export function viveAfuera(jugador) {
+  return Boolean(jugador.residencia);
+}
+
+/**
+ * Si puede jugar lo de acá (FeTeMBA, TMT, Liga y Copa, torneos abiertos de la FATM): no si vive afuera. Al Campeonato
+ * Argentino, los selectivos y lo de la Selección sí vuelve.
+ */
+export function estaEnElPais(jugador) {
+  return !jugador.residencia;
 }
 
 /** Si esta semana representa a la Selección (para los puntos promedio del Ranking Nacional). */

@@ -53,14 +53,21 @@ export function nivelQueLeCorresponde({ edad, techo, precocidad }) {
 
 /** Un mayor de la lista liviana: su techo sale de su nivel y su edad (los jóvenes todavía crecen). */
 function crearLiviano(azar, { sexo, edad, nivel, elite }) {
+  return crearLivianoConNivel(azar, { sexo, edad, nivel, pais: paisAlAzar(azar, sexo, elite) });
+}
+
+/**
+ * Un mayor liviano de un país y un nivel dados (también los de las ligas de Europa): su techo sale de su nivel y su
+ * edad (los jóvenes todavía crecen; los de más de 30 ya perdieron algo).
+ */
+export function crearLivianoConNivel(azar, { sexo, edad, nivel, pais }) {
   const precocidad = round2(Math.max(0, azar.normal(0.3, 0.3)));
   let techo = nivel;
   if (edad < 25) techo = Math.min(nivel + 6, nivel / parteDelTecho(edad, precocidad));
   if (edad > CARRERA_DE_AFUERA.declive.desde) techo = nivel + perdidaPorEdad(edad);
-  const pais = paisAlAzar(azar, sexo, elite);
   return {
     id: nuevoId('x'),
-    nombre: nombreAlAzar(azar, PAISES_RESTO[pais].lengua, sexo),
+    nombre: nombreAlAzar(azar, PAISES_RESTO[pais]?.lengua ?? 'hispano', sexo),
     pais, sexo, edad, precocidad,
     nivel: round1(nivel), techo: round1(techo),
     liviano: true, retirado: false,
@@ -97,12 +104,9 @@ function crearChico(azar, sexo, edad) {
 export function cerrarAnioRestoDelMundo(resto, azar) {
   const c = CARRERA_DE_AFUERA;
   for (const j of resto.jugadores) {
-    j.edad += 1;
-    const objetivo = nivelQueLeCorresponde(j);
-    j.nivel = round1(j.nivel + (objetivo - j.nivel) * c.acercamiento + azar.normal(0, c.ruido));
-    const chanceRetiro = j.edad >= c.retiroSeguro ? 1 : Math.max(0, j.edad - c.retiroDesde) * c.chancePorAnio;
+    avanzarAnioLiviano(j, azar);
     const noLlega = j.edad === c.abandonoJuvenil.edad && j.nivel < nivelDePuesto(j.sexo, RESTO_DEL_MUNDO.mayoresPorRama);
-    if (azar.chance(chanceRetiro) || (noLlega && azar.chance(c.abandonoJuvenil.chance))) j.retirado = true;
+    if (!j.retirado && noLlega && azar.chance(c.abandonoJuvenil.chance)) j.retirado = true;
   }
   resto.jugadores = resto.jugadores.filter((j) => !j.retirado);
 
@@ -118,6 +122,19 @@ export function cerrarAnioRestoDelMundo(resto, azar) {
       resto.jugadores.push(crearLiviano(azar, { sexo, edad: azar.entero(20, 28), nivel: nivelDePuesto(sexo, puesto), elite: false }));
     }
   }
+}
+
+/**
+ * Un año de un jugador liviano (resto del mundo y ligas de Europa): cumple años, se acerca al nivel que le corresponde
+ * y, desde cierta edad, se puede retirar.
+ */
+export function avanzarAnioLiviano(j, azar) {
+  const c = CARRERA_DE_AFUERA;
+  j.edad += 1;
+  const objetivo = nivelQueLeCorresponde(j);
+  j.nivel = round1(j.nivel + (objetivo - j.nivel) * c.acercamiento + azar.normal(0, c.ruido));
+  const chanceRetiro = j.edad >= c.retiroSeguro ? 1 : Math.max(0, j.edad - c.retiroDesde) * c.chancePorAnio;
+  if (azar.chance(chanceRetiro)) j.retirado = true;
 }
 
 /** País de un jugador del resto del mundo, según los pesos de élite o generales de cada rama. */

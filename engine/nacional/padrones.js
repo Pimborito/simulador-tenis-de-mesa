@@ -9,6 +9,7 @@ import { AFILIADAS, AFILIADA_DEL_MUNDO, EDADES_PADRON, PROGRESION_PADRON } from 
 import { ATRIBUTOS, CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../../data/poblacion.js';
 import { aceleracionPorPrecocidad } from '../../data/madurez.js';
+import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { crearJugador, nivelGeneral, techoAlcanzable, probabilidadRetiro } from '../jugador.js';
 import { factorEdad, factorTecho } from '../progresion.js';
 import { crearPerfilTactico } from '../partido/ia.js';
@@ -67,7 +68,9 @@ export function cerrarAnioPadrones(padrones, azar, { jugadoresDelMundo, aniosDeJ
   for (const [clave, padron] of Object.entries(padrones)) {
     for (const j of padron.jugadores) {
       if (j.retirado) continue;
-      progresarUnAnio(j);
+      // Lo que entrenó en Mirandela ya lo sumó semana a semana: el año resumido cuenta solo la parte que estuvo acá.
+      progresarUnAnio(j, 1 - Math.min(SEMANAS_POR_ANIO, j.semanasEnEuropaDelAnio ?? 0) / SEMANAS_POR_ANIO);
+      j.semanasEnEuropaDelAnio = 0;
       if (ratingDeNivel) j.elo = Math.round(j.elo + (ratingDeNivel(nivelGeneral(j)) - j.elo) * PROGRESION_PADRON.acercamientoRating);
       j.edad += 1;
       if (azar.chance(probabilidadRetiro(j))) {
@@ -95,14 +98,17 @@ export function descansarPadrones(padrones) {
   }
 }
 
-/** Un año de entrenamiento resumido: sube según talento, edad y distancia al techo; baja con la edad. */
-export function progresarUnAnio(j) {
+/**
+ * Un año de entrenamiento resumido: sube según talento, edad y distancia al techo; baja con la edad.
+ * @param {number} [parte] del año que entrenó por su cuenta (1 = todo; menos si pasó semanas en Mirandela)
+ */
+export function progresarUnAnio(j, parte = 1) {
   const { mejoraAnual } = PROGRESION_PADRON;
   for (const clave of CLAVES_ATRIBUTOS) {
     const categoria = ATRIBUTOS[clave].categoria;
     const actual = j.atributos[clave];
     const techo = techoAlcanzable(j, clave);
-    const mejora = mejoraAnual * (j.dedicacion / 3) * j.talento * aceleracionPorPrecocidad(clave, j.precocidad) *
+    const mejora = mejoraAnual * parte * (j.dedicacion / 3) * j.talento * aceleracionPorPrecocidad(clave, j.precocidad) *
       factorTecho(actual, techo) * factorEdad(categoria, j.edad);
     let nuevo = Math.max(actual, Math.min(techo, actual + mejora));
     const perdida = PERDIDA_ANUAL[categoria];

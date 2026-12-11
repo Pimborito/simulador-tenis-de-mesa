@@ -10,7 +10,7 @@ import {
 } from '../../data/liga.js';
 import { LISTA_BUENA_FE } from '../../data/series.js';
 import { divisionTmt, juegaFederacion } from '../tmt.js';
-import { nivelGeneral } from '../jugador.js';
+import { nivelGeneral, estaEnElPais } from '../jugador.js';
 import { nuevoId } from '../util.js';
 
 /**
@@ -67,7 +67,7 @@ export function armarEquiposDelSemestre({ jugadores, clubes, azar, jugadorUsuari
 }
 
 function puedeEntrar(j) {
-  return !j.retirado && juegaFederacion(j) && !(j.estado.lesion?.semanasRestantes > 4);
+  return !j.retirado && juegaFederacion(j) && estaEnElPais(j) && !(j.estado.lesion?.semanasRestantes > 4);
 }
 
 function quiereJugar(j, azar) {

@@ -33,6 +33,8 @@ import {
   armarSeleccionSinSelectivos, guardarCortesDelRanking, jugarSelectivosDeLaSemana, jugadoresArgentinos,
 } from './internacional/seleccion.js';
 import { torneosContinentalesDeLaSemana, jugarTorneoContinental } from './internacional/continental.js';
+import { prepararSemanaEuropa, entrenarEnMirandela, jugarSemanaEuropa, volverAEuropa } from './internacional/europa.js';
+import { colocarResidentesIniciales } from './internacional/mercadoEuropa.js';
 import { AFILIADA_DEL_MUNDO } from '../data/nacional.js';
 import { actualizarReputaciones, iniciarReputaciones, registrarPodio } from './reputacion.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
@@ -61,7 +63,7 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     nacional: crearEstadoNacional(), // Campeonato Argentino (ver engine/nacional/campeonato.js)
     torneosAbiertos: crearEstadoTorneosAbiertos(), // Abierto, Grand Prix, Challenger y Regionales (ver engine/nacional/torneoAbierto.js)
     rankingNacional: crearEstadoRankingNacional(), // Ranking Nacional de la FATM (ver engine/nacional/rankingNacional.js)
-    internacional: crearEstadoInternacional(azar), // selecciones de América, resto del mundo y ranking mundial (ver engine/internacional/)
+    internacional: crearEstadoInternacional(azar, { anio: anioInicial }), // selecciones de América, resto del mundo, ranking mundial y Europa (ver engine/internacional/)
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
@@ -88,6 +90,8 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
   // El año anterior del circuito de afuera, para que el ranking mundial arranque lleno; con eso, la reputación de
   // cada uno arranca con lo que dicen los rankings.
   calentarMundoExterior(mundo, azar);
+  // Los que ya viven en Europa (base en Mirandela).
+  colocarResidentesIniciales(mundo, azar);
   iniciarReputaciones(todosLosJugadores(mundo), componentesDeRanking(mundo));
   mundo.contadorIds = obtenerContadorIds();
   return mundo;
@@ -188,24 +192,36 @@ export function nivelGrupoClub(mundo, clubId) {
  * inscripcionesUsuario.selectivo: { noVa }.
  * inscripcionesUsuario.internacional: { torneos: [id] (torneosParaAnotarse en engine/internacional/mundoExterior.js),
  *   noViaja } (ver jugarSemanaInternacional).
+ * Europa (v0.23): antes de entrenar, el mercado de pases y la concentración de la semana; quienes están en Mirandela
+ * (los que viven allá y los concentrados) entrenan allá; después de los torneos de afuera, las ligas de Portugal y
+ * Francia. Quien vive en Europa no juega lo de FeTeMBA; si vino al Campeonato Argentino o a un selectivo, vuelve.
+ * inscripcionesUsuario.europa: { mercado: { acepta: ofertaId } o { vuelve }, concentracion: { noVa },
+ *   jornada: { ausencia } } (ver engine/internacional/europa.js).
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
  *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
- *   internacional: Array, continentales: Array, selectivos: Array }}
+ *   internacional: Array, continentales: Array, selectivos: Array, europa: object }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
  *   liga: lo que devolvió jugarFechaLiga (null si no hubo Liga); copa: lo que devolvió jugarFechaCopa (null
  *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); torneosAbiertos: lo que
  *   devolvió jugarTorneoAbierto en cada uno (Abierto, Grand Prix, Challenger o Regional; puede haber dos
  *   Regionales la misma semana); tmt: lo que
  *   devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba; internacional: los cuadros de afuera
- *   de la semana (ver jugarSemanaInternacional)
+ *   de la semana (ver jugarSemanaInternacional); europa: { mercado, concentracion, enMirandela, ligas, concentrados,
+ *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
+  const inscripcionEuropa = inscripcionesUsuario.europa ?? {};
+  // Europa: mercado de pases y concentración de la semana; los que están en Mirandela entrenan allá.
+  const europaAntes = prepararSemanaEuropa(mundo, azar, { jugadorUsuario, inscripcion: inscripcionEuropa });
 
   // Quien se lesionó esta semana con la inscripción ya cerrada: puede jugar lesionado o dar W.O.
   const lesionadosRecientes = new Set();
+  const entrenaronAfuera = entrenarEnMirandela(mundo, azar, europaAntes.enMirandela, {
+    jugadorUsuario, lesionadosRecientes, chanceLesionTrasInscripcion: CHANCES_WO.lesionTrasInscripcion,
+  });
   for (const j of mundo.jugadores) {
-    if (j.retirado || !j.esNpc) continue;
+    if (j.retirado || !j.esNpc || entrenaronAfuera.has(j.id)) continue;
     if (!j.plantilla || mundo.semana % 6 === 1) {
       j.plantilla = plantillaTipica({ edad: j.edad, dedicacion: j.dedicacion, estilo: j.estilo, hobby: j.hobbyFavorito, azar });
     }
@@ -225,6 +241,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   const internacional = jugarSemanaInternacional(mundo, azar, {
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, jugarPartidoDe, decidirAbandono,
   });
+  // Las ligas de Europa y los concentrados en Mirandela (quedan de viaje con la Selección para lo de acá).
+  const europaSemana = jugarSemanaEuropa(mundo, azar, { jugadorUsuario, inscripcion: inscripcionEuropa, jugarPartidoDe, decidirAbandono });
 
   const torneos = [];
   const fechasJugadas = [];
@@ -301,6 +319,10 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.tmt ?? null, jugarPartidoDe, decidirAbandono,
   });
   const pasesAFetemba = revisarPasesAFetemba(mundo.jugadores, azar, SEMANAS_POR_ANIO);
+  // Los que viven en Europa y vinieron al Campeonato Argentino o a un selectivo, vuelven.
+  const vinieron = new Set([...(nacional?.jugaron ?? []), ...selectivos.flatMap((s) => s.jugaron)]);
+  const volvieronAEuropa = volverAEuropa(mundo, vinieron, { jugadorUsuario, evento: nacional ? 'Campeonato Argentino' : 'Selectivo' });
+  const europa = { ...europaAntes, ...europaSemana, volvieronAEuropa };
   mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
 
   // Reputación por los podios de la semana: los torneos de FeTeMBA y del TMT cuentan en lo local; los de la FATM, en
@@ -324,7 +346,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos };
+  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa };
 }
 
 // Cuántos de arriba de un cuadro miden su fuerza para la reputación (el nivel medio de los mejores).
