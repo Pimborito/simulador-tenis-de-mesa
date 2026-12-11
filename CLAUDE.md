@@ -23,6 +23,14 @@ Juego web para celular: una vida de tenis de mesa en Argentina que pasa de jugad
 - `engine/`: motor sin interfaz. Un único motor de partido (`engine/partido/`) para los modos 1, 2 y entrenador; solo cambia el decisor. El mundo de afuera (selecciones de América, resto del mundo, circuito internacional resumido y los WTT partido por partido del usuario y de Argentina, ranking mundial, la Selección Argentina con sus selectivos y los torneos continentales de América) está en `engine/internacional/`.
 - `ui/`: pantallas, arte y sonido generados por código (pendiente).
 - `guardado/`: partidas con número de versión y migraciones (pendiente).
-- `pruebas/`: `node pruebas/calibracion.js` (balance de partidos) y `node pruebas/carreras.js` (mundo y progresión).
+- `pruebas/`: `node pruebas/calibracion.js [partidos]` (balance de partidos) y `node pruebas/carreras.js [años] [semilla]` (mundo y progresión). En `pruebas/revisiones/`, revisiones puntuales (cada archivo dice al principio qué mira, cómo se usa y qué tiene que dar): llaves FATM, torneos abiertos contra la Liga, el usuario en lo nacional, con la Selección y en los WTT, y los WTT juveniles en Argentina.
 
 JavaScript puro con módulos, sin frameworks. Se publica con GitHub Pages.
+
+## Notas para trabajar
+
+- Nombres de jugadores reales: nunca, ni en el juego ni en el registro (ver Decisiones). Solo datos agregados.
+- Antes de subir una versión: `node --check` de lo tocado, `node pruebas/calibracion.js 1000`, `node pruebas/carreras.js 3 7` y las revisiones de `pruebas/revisiones/` que toquen lo cambiado. Comparar la velocidad por semana con la versión anterior (en Versiones).
+- Versión: subir `package.json` y escribir el commit en español, con lo que cambió y lo que dieron las pruebas.
+- Commit y push: `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit` y `git -c push.negotiate=true push`.
+- Registro (Doc de Claude): después de cada versión se actualizan Estado actual (Etapa, Último paso, Próximo paso y una entrada arriba en Últimos cambios), Versiones (fila nueva debajo de la última), Decisiones (fila nueva arriba de todo), Pendientes (tildar lo hecho con una línea de cómo se resolvió; sumar lo nuevo al final) y, si hay datos reales nuevos, Mundo real. Las filas de tabla se insertan como bloques (row > cell > paragraph > text); en markdown, el Doc las rechaza.
