@@ -9,6 +9,7 @@ import { DIVISIONES_TMT, NOMBRES_DIVISION_TMT } from '../data/tmt.js';
 import { nivelGeneral } from '../engine/jugador.js';
 import { NOMBRES_DIVISION, DIVISIONES } from '../data/ranking.js';
 import { CATEGORIAS, RAMAS } from '../data/categorias.js';
+import { AFILIADAS, AFILIADA_DEL_MUNDO } from '../data/nacional.js';
 
 const ANIOS = Number(process.argv[2] ?? 12);
 const azar = crearAzar(Number(process.argv[3] ?? 2026));
@@ -68,6 +69,24 @@ function contarCopa(copa, ms) {
   }
 }
 
+// Campeonato Argentino: por año, sede, competencias, partidos, títulos de FeTeMBA y Copa Challenger.
+const nacionalStats = { anios: [], ultimo: null };
+function contarNacional(nacional, ms) {
+  if (!nacional) return;
+  const jugadas = nacional.competencias.filter((c) => !c.noSeJugo);
+  const titulos = (modalidad) => {
+    const lista = jugadas.filter((c) => c.modalidad === modalidad);
+    return `${lista.filter((c) => c.podio[0]?.afiliada === AFILIADA_DEL_MUNDO).length}/${lista.length}`;
+  };
+  nacionalStats.anios.push({
+    año: mundo.anio, edición: `${nacional.edicion}º`, sede: AFILIADAS[nacional.sede].sigla,
+    competencias: `${jugadas.length} (${nacional.competencias.length - jugadas.length} sin jugar)`, partidos: nacional.partidos, ms,
+    'FeTeMBA individual': titulos('individual'), 'FeTeMBA equipos': titulos('equipos'), 'FeTeMBA dobles': titulos('dobles'),
+    'Copa Challenger': nacional.copaChallenger.slice(0, 3).map((c) => `${AFILIADAS[c.afiliada].sigla} ${c.puntos}`).join(', '),
+  });
+  nacionalStats.ultimo = nacional;
+}
+
 const woPorFecha = { grandSlam: [], superSerie: [] };
 const motivosWO = {};
 let certificados = 0;
@@ -97,10 +116,11 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, liga, copa, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, copa, nacional, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
     contarCopa(copa, Date.now() - t0);
+    contarNacional(nacional, Date.now() - t0);
     const grandSlam = fechasJugadas.find((f) => f.tipo === 'grandSlam');
     if (grandSlam) {
       msGrandSlam = Date.now() - t0;
@@ -245,16 +265,28 @@ if (ultimaCarrera) {
   console.table(filas);
 }
 
-// Carrera de Campeones: clasificados al Nacional de la última temporada cerrada.
-const ultima = mundo.clasificadosNacional[mundo.clasificadosNacional.length - 1];
-if (ultima) {
-  const porId = new Map(mundo.jugadores.map((j) => [j.id, j]));
-  console.log(`Clasificados al Nacional ${ultima.temporada} (Carrera de Campeones):`);
-  console.table(Object.entries(ultima.categorias).sort().map(([clave, ids]) => ({
-    categoría: clave,
-    clasificados: ids.map((id) => { const j = porId.get(id); return j ? `${j.nombre} (${nivelGeneral(j).toFixed(0)})` : id; }).join(', '),
-  })));
+// Campeonato Argentino: resumen por año, campeones individuales del último y nivel por edad del mundo y de los
+// padrones de las otras afiliadas (tienen que crecer parecido).
+console.log('Campeonato Argentino por año');
+console.table(nacionalStats.anios);
+if (nacionalStats.ultimo) {
+  const porId = new Map([...mundo.jugadores, ...Object.values(mundo.padrones).flatMap((p) => p.jugadores)].map((j) => [j.id, j]));
+  console.log(`Campeones individuales del ${nacionalStats.ultimo.edicion}º Campeonato Argentino:`);
+  console.table(nacionalStats.ultimo.competencias.filter((c) => c.modalidad === 'individual' && !c.noSeJugo).map((c) => {
+    const campeon = porId.get(c.podio[0].ids[0]);
+    return { categoría: c.nombre, inscriptos: c.inscriptos, campeón: `${campeon.nombre} (${nivelGeneral(campeon).toFixed(0)}, ${AFILIADAS[c.podio[0].afiliada].sigla})` };
+  }));
 }
+const tramoDeEdad = (e) => (e < 12 ? 'menos de 12' : e < 16 ? '12 a 15' : e < 20 ? '16 a 19' : e < 30 ? '20 a 29' : e < 45 ? '30 a 44' : '45 o más');
+const nivelPorEdad = (jugadores) => {
+  const tramos = {};
+  for (const j of jugadores) if (!j.retirado) (tramos[tramoDeEdad(j.edad)] ??= []).push(nivelGeneral(j));
+  return tramos;
+};
+const delMundo = nivelPorEdad(mundo.jugadores);
+const deLosPadrones = nivelPorEdad(Object.values(mundo.padrones).flatMap((p) => p.jugadores));
+console.log('Nivel medio por edad: mundo (FeTeMBA) y padrones de las otras afiliadas');
+console.table(['menos de 12', '12 a 15', '16 a 19', '20 a 29', '30 a 44', '45 o más'].map((t) => ({ edad: t, mundo: promedio(delMundo[t] ?? []), padrones: promedio(deLosPadrones[t] ?? []) })));
 
 // Liga de Equipos. Lista real del 2° semestre 2026 (equipos de Honor a 8va): 14/24/19/20/20/30/38/39/62,
 // con un mundo más grande que el del juego: se compara la forma, no la cantidad.

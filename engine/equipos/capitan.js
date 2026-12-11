@@ -1,8 +1,8 @@
-// Capitán de cada equipo (IA), en la Liga y en la Copa: anota a los jugadores de la serie (Copa), arma la
-// formación según el sistema, pone a los más fuertes en los lugares que juegan 2 singles y para el dobles
-// busca la pareja que mejor se combina (nivel, zurdo y diestro, entendimiento). En la Superliga decide los
-// reemplazos y, con la serie definida, si fogue a un chico con futuro. No conoce cómo vive cada uno jugar
-// en equipo (es oculto). En la etapa de entrenador, todo esto lo decide el usuario.
+// Capitán de cada equipo (IA), en la Liga, la Copa y el Campeonato Argentino: anota a los jugadores de la
+// serie (Copa), arma la formación según el sistema, pone a los más fuertes en los lugares que juegan 2
+// singles y para el dobles busca la pareja que mejor se combina (nivel, zurdo y diestro, entendimiento). En
+// la Superliga decide los reemplazos y, con la serie definida, si fogue a un chico con futuro. No conoce cómo
+// vive cada uno jugar en equipo (es oculto). En la etapa de entrenador, todo esto lo decide el usuario.
 
 import { SISTEMAS } from '../../data/series.js';
 import { REEMPLAZO, FOGUEO } from '../../data/copa.js';
@@ -34,13 +34,14 @@ export function mejorPareja(disponibles) {
 
 /**
  * Formación de la serie: { lugares: { A: jugador, … }, pareja: [j, j] | null }. En los dobles libres la
- * pareja se elige entre todos los presentes; en el Olímpico, B y C son la pareja.
+ * pareja se elige entre todos los presentes; en el Olímpico, B y C son la pareja. En los sistemas con
+ * singlistasPorOrden (Campeonato Argentino) los presentes ya vienen en el orden del equipo (A, B, …).
  * @param {string} sistema clave de SISTEMAS
  * @param {Array} presentes jugadores del equipo que vinieron (al menos el mínimo de la lista)
  */
 export function armarFormacion(sistema, presentes) {
   const def = SISTEMAS[sistema];
-  const ordenados = [...presentes].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
+  const ordenados = def.singlistasPorOrden ? [...presentes] : [...presentes].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
   const lugares = {};
   if (def.pareja) {
     // Olímpico: A es el mejor; B y C, la mejor pareja entre los demás.

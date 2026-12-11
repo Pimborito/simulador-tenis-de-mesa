@@ -80,7 +80,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     experiencia: 0,
     elo: Math.round(1000 + (nivelBase - 30) * 12),
     federacion: crearFichaFederacion(),
-    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0 },
+    historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0 },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     retirado: false,
   };
@@ -143,6 +143,18 @@ export function estadoDelDia(jugador, azar) {
   if (puntaje > 0.8) return { tipo: 'inspirado', multiplicador: 1.4, puntaje };
   // Entre medio, una curva suave para que "normal" no sea siempre idéntico.
   return { tipo: 'normal', multiplicador: 0.85 + (puntaje - 0.42) * 0.55, puntaje };
+}
+
+/** Chance de retirarse al cerrar el año (jugadores del mundo y de los padrones de las otras afiliadas). */
+export function probabilidadRetiro(j) {
+  const nivel = nivelGeneral(j);
+  let p = 0.02;
+  if (j.edad >= 17 && j.edad <= 24) p += 0.06 - nivel / 2000; // muchos dejan al terminar la escuela
+  if (j.edad > 30 && j.edad < 45) p += 0.025; // trabajo y familia
+  if (j.edad > 60) p += (j.edad - 60) * 0.012; // los Maxi juegan muchos años
+  if (j.edad > 75) p += 0.15;
+  if (j.estado.estres > 70) p += 0.05;
+  return limitar(p, 0, 0.6);
 }
 
 export function estaLesionado(jugador) {

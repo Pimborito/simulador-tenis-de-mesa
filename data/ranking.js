@@ -64,8 +64,8 @@ export const COEFICIENTES_COMPETENCIA = {
 export const TORNEOS_PARA_DESEMPATE = 6;
 
 // Carrera de Campeones (normativa 4.4): ranking de temporada por categoría según hasta dónde llegó
-// cada jugador en cada torneo. Los 4 mejores de cada categoría por edad y de División de Honor van al
-// Nacional (dato del usuario, 10/12/2026). Se reinicia cada temporada.
+// cada jugador en cada torneo. Los primeros de cada categoría por edad y de División de Honor van al
+// Campeonato Argentino (cuántos, en data/nacional.js). Se reinicia cada temporada.
 // Los puntos van por "nivel" de resultado (escala deducida del PDF de la Carrera de Campeones 2026-2027,
 // a revisar si aparece la normativa): 1 campeón, 2 final, 3 semifinal, 4 cuartos, 5 octavos, y así por
 // ronda; los eliminados en zona siguen después de la última ronda de la llave (3º de zona y 4º de zona).
@@ -74,5 +74,5 @@ export const CARRERA_CAMPEONES = {
   puntosPorNivel: [38, 31, 25, 20, 16, 13, 10, 8, 6, 4, 3, 2, 1],
   multiplicadorGranSlam: 2,
   puntosPorWO: 1, // quien faltó a toda la fecha (normativa 4.4)
-  clasificanAlNacional: 4,
+  guardadosAlCerrar: 20, // del orden final de cada categoría se guardan los primeros (alcanza para el Nacional)
 };

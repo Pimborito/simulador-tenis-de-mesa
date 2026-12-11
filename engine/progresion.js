@@ -41,7 +41,7 @@ function factorSparring(jugador, nivelSparring) {
 }
 
 /** Cuánto margen queda hasta el techo: cerca del techo cuesta mucho más subir. */
-function factorTecho(actual, techo) {
+export function factorTecho(actual, techo) {
   const margen = Math.max(0, techo - actual);
   return Math.min(1.4, Math.pow(margen / 35, 0.85));
 }

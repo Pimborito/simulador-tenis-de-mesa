@@ -1,4 +1,4 @@
-// Series entre equipos (Liga de Equipos y Copa de Clubes): sistemas de juego, tabla, W.O. y cómo vive cada
+// Series entre equipos (Liga de Equipos, Copa de Clubes y Campeonato Argentino): sistemas de juego, tabla, W.O. y cómo vive cada
 // jugador jugar en equipo. Reglamentos de FeTeMBA que pasó el usuario (Liga 2° semestre 2026, Copa de
 // Clubes 2026 y Superliga 2022/2023); decisiones del 10/12/2026 en el registro del proyecto.
 
@@ -60,6 +60,21 @@ export const SISTEMAS = {
       { tipo: 'single', lugares: ['B', 'A'], reemplazo: true },
     ],
   },
+  // Campeonato Argentino (reglamento FATM 2026, 6.1): A-X, B-Y, dobles libre, A o A' contra Y o Y', B o B'
+  // contra X o X'. En los dos últimos singles puede entrar cualquier integrante que todavía no jugó.
+  // A y B los pone la federación por el orden del equipo (ver engine/nacional/delegaciones.js).
+  argentino: {
+    nombre: 'Campeonato Argentino',
+    singlistas: ['A', 'B'],
+    singlistasPorOrden: true,
+    partidos: [
+      { tipo: 'single', lugares: ['A', 'A'] },
+      { tipo: 'single', lugares: ['B', 'B'] },
+      { tipo: 'dobles', libre: true },
+      { tipo: 'single', lugares: ['A', 'B'], reemplazo: true },
+      { tipo: 'single', lugares: ['B', 'A'], reemplazo: true },
+    ],
+  },
 };
 
 // Jugadores por serie de cada sistema: mínimo para jugar y máximo de anotados (en la Liga es también el
@@ -69,6 +84,7 @@ export const LISTA_BUENA_FE = {
   olimpico: { minimo: 3, maximo: 7 },
   copaCiudad: { minimo: 4, maximo: 8 },
   superliga: { minimo: 3, maximo: 6 },
+  argentino: { minimo: 2, maximo: 6 },
 };
 
 // Tabla de la zona y W.O.

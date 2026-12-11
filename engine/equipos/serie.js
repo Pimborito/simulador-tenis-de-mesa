@@ -1,9 +1,11 @@
-// Serie entre dos equipos (Liga de Equipos y Copa de Clubes): 5 partidos según el sistema (data/series.js).
-// En la fase regular se juegan los 5; en el play-off, hasta que uno gana 3. En los sistemas con reemplazos
+// Serie entre dos equipos (Liga de Equipos, Copa de Clubes y Campeonato Argentino): 5 partidos según el sistema
+// (data/series.js). En la fase regular se juegan los 5; en el play-off (y en todo el Campeonato Argentino),
+// hasta que uno gana 3. En los sistemas con reemplazos
 // (Superliga), el capitán puede poner en un single a un anotado que todavía no jugó, y con la serie ya
 // definida a veces mete a un chico con futuro para foguearlo (ver capitan.js).
-// Cada partido suma al ranking (singles y dobles con su coeficiente). Un equipo que no llega al mínimo de
-// jugadores da W.O.: pierde todos los partidos y cada jugador presente del rival suma los puntos del W.O.
+// Cada partido suma al ranking de la federación (singles y dobles con su coeficiente), salvo en el Campeonato
+// Argentino, que es de la FATM. Un equipo que no llega al mínimo de jugadores da W.O.: pierde todos los
+// partidos y, si la serie suma al ranking, cada jugador presente del rival suma los puntos del W.O.
 // Cómo vive cada jugador jugar en equipo pesa en sus nervios y en su estrés (REACCION_EQUIPO).
 
 import { SISTEMAS, LISTA_BUENA_FE, PUNTOS_RANKING_WO_EQUIPO, REACCION_EQUIPO, MEJOR_DE_SERIE } from '../../data/series.js';
@@ -21,20 +23,23 @@ import { limitar } from '../util.js';
  * @param {Array<Array>} op.presentes jugadores anotados de cada equipo que vinieron
  * @param {string} op.sistema clave de SISTEMAS
  * @param {object} op.azar
- * @param {boolean} [op.playoff]
+ * @param {boolean} [op.playoff] partido importante (más nervios) y se corta al definirse
+ * @param {boolean} [op.cortaAlDefinir] se deja de jugar cuando uno gana 3 (por defecto, solo en el play-off)
+ * @param {boolean} [op.sumaAlRanking] suma al ranking de la federación (false en el Campeonato Argentino)
  * @param {Array<number>} [op.perfilFormador] de cada equipo, 0 a 1: chance de foguear a un chico (0 = nunca)
  * @param {string} op.nombre para el detalle de los partidos
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (solo singles)
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @returns {{ ids, ganador: 0|1|null, wo: 0|1|'ambos'|null, partidos: [n, n], sets: [n, n], tantos: [n, n],
- *   detalle: Array, fogueos: Array<string> }}
+ *   detalle: Array, fogueos: Array<string>, abandonos: Array<string> }}
+ *   abandonos: ids de quienes abandonaron lesionados
  */
-export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false, perfilFormador = [0, 0], nombre, jugarPartidoDe, decidirAbandono }) {
+export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false, cortaAlDefinir = playoff, sumaAlRanking = true, perfilFormador = [0, 0], nombre, jugarPartidoDe, decidirAbandono }) {
   const def = SISTEMAS[sistema];
-  const serie = { ids: equipos.map((e) => e.id), ganador: null, wo: null, partidos: [0, 0], sets: [0, 0], tantos: [0, 0], detalle: [], fogueos: [] };
+  const serie = { ids: equipos.map((e) => e.id), ganador: null, wo: null, partidos: [0, 0], sets: [0, 0], tantos: [0, 0], detalle: [], fogueos: [], abandonos: [] };
 
   const faltan = presentes.map((p) => p.length < LISTA_BUENA_FE[sistema].minimo);
-  if (faltan[0] || faltan[1]) return serieAlWO(serie, faltan, presentes, playoff);
+  if (faltan[0] || faltan[1]) return serieAlWO(serie, faltan, presentes, { cortaAlDefinir, sumaAlRanking });
 
   const formaciones = presentes.map((p) => armarFormacion(sistema, p));
   const jugaron = [new Set(), new Set()];
@@ -42,8 +47,8 @@ export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false,
   const aGanar = Math.ceil(def.partidos.length / 2);
 
   for (const partido of def.partidos) {
-    if (playoff && Math.max(...serie.partidos) >= aGanar) break;
-    const decisivo = serie.partidos[0] === aGanar - 1 && serie.partidos[1] === aGanar - 1 || (playoff && Math.max(...serie.partidos) === aGanar - 1);
+    if (cortaAlDefinir && Math.max(...serie.partidos) >= aGanar) break;
+    const decisivo = serie.partidos[0] === aGanar - 1 && serie.partidos[1] === aGanar - 1 || (cortaAlDefinir && Math.max(...serie.partidos) === aGanar - 1);
     const definida = Math.max(...serie.partidos) >= aGanar;
     const ajusteNervios = (j) => j.reaccionEquipo * REACCION_EQUIPO.nervios * (decisivo ? REACCION_EQUIPO.factorDecisivo : 1) * (playoff ? REACCION_EQUIPO.factorPlayoff : 1);
 
@@ -60,11 +65,14 @@ export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false,
       : formaciones.map((f) => (partido.libre ? f.pareja : partido.pareja.map((l) => f.lugares[l])));
 
     lados.forEach((l, lado) => l.forEach((j) => jugaron[lado].add(j.id)));
-    const opciones = { azar, ajusteNervios, decidirAbandono, importante: playoff, fogueo, nombre };
+    const opciones = { azar, ajusteNervios, decidirAbandono, importante: playoff, fogueo, nombre, sumaAlRanking };
     const r = jugarPartidoDeLaSerie(lados, fuera, opciones, jugarPartidoDe);
     sumarPartido(serie, r, lados);
     if (fogueo) serie.fogueos.push(fogueo);
-    if (r.abandono) fuera.add(r.abandono.jugadorId);
+    if (r.abandono) {
+      fuera.add(r.abandono.jugadorId);
+      serie.abandonos.push(r.abandono.jugadorId);
+    }
   }
   serie.ganador = serie.partidos[0] > serie.partidos[1] ? 0 : 1;
   cerrarSerie(serie, presentes, playoff);
@@ -75,8 +83,8 @@ function esTitular(formacion, jugador) {
   return Object.values(formacion.lugares).includes(jugador) || formacion.pareja?.includes(jugador);
 }
 
-/** Un partido de la serie: W.O. si alguien ya abandonó; si no, se juega y suma al ranking. */
-function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAbandono, importante, fogueo, nombre }, jugarPartidoDe) {
+/** Un partido de la serie: W.O. si alguien ya abandonó; si no, se juega y (si corresponde) suma al ranking. */
+function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAbandono, importante, fogueo, nombre, sumaAlRanking }, jugarPartidoDe) {
   const mejorDe = MEJOR_DE_SERIE;
   const ausente = lados.map((l) => l.some((j) => fuera.has(j.id)));
   const dobles = lados[0].length === 2;
@@ -84,7 +92,7 @@ function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAband
     const ganador = ausente[0] ? 1 : 0;
     const set = ganador === 0 ? [11, 0] : [0, 11];
     const r = { ganador, sets: Array.from({ length: Math.ceil(mejorDe / 2) }, () => [...set]), wo: { motivo: 'lesion', certificado: true }, dobles };
-    if (!(ausente[0] && ausente[1])) puntuar(r, lados, false);
+    if (sumaAlRanking && !(ausente[0] && ausente[1])) puntuar(r, lados, false);
     return r;
   }
   let r;
@@ -97,7 +105,7 @@ function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAband
     r = jugarPartidoDe?.(a, b, { ronda: 'Serie', nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, ajusteNervios, decidirAbandono });
     aplicarEfectosPartido(r, a, b, { importante, fogueo });
   }
-  puntuar(r, lados, true);
+  if (sumaAlRanking) puntuar(r, lados, true);
   return r;
 }
 
@@ -118,8 +126,8 @@ function sumarPartido(serie, r, lados) {
 }
 
 /** W.O. de un equipo (o de los dos): pierde todos los partidos; los presentes del rival suman al ranking. */
-function serieAlWO(serie, faltan, presentes, playoff) {
-  const partidos = playoff ? 3 : 5;
+function serieAlWO(serie, faltan, presentes, { cortaAlDefinir, sumaAlRanking }) {
+  const partidos = cortaAlDefinir ? 3 : 5;
   if (faltan[0] && faltan[1]) {
     serie.wo = 'ambos';
     return serie;
@@ -130,7 +138,7 @@ function serieAlWO(serie, faltan, presentes, playoff) {
   serie.partidos[ganador] = partidos;
   serie.sets[ganador] = partidos * Math.ceil(MEJOR_DE_SERIE / 2);
   serie.tantos[ganador] = serie.sets[ganador] * 11;
-  for (const j of presentes[ganador]) j.federacion.puntos += PUNTOS_RANKING_WO_EQUIPO;
+  if (sumaAlRanking) for (const j of presentes[ganador]) j.federacion.puntos += PUNTOS_RANKING_WO_EQUIPO;
   return serie;
 }
 

@@ -1,6 +1,6 @@
 // Carrera de Campeones (normativa de FeTeMBA, 4.4): ranking de temporada de cada categoría, según
-// hasta dónde llegó cada uno en cada torneo (nivel de resultado). Los 4 mejores de cada categoría por
-// edad y de División de Honor clasifican al Nacional. Se reinicia cada temporada.
+// hasta dónde llegó cada uno en cada torneo (nivel de resultado). Los primeros de cada categoría por edad
+// y de División de Honor clasifican al Campeonato Argentino (ver engine/nacional/). Se reinicia cada temporada.
 //
 // Categorías (claves de tabla): 'honor' para el Todo Competidor de División de Honor y
 // '<categoría>-<sexo>' para las categorías por edad (por ejemplo 'sub15-f'). El Grand Slam suma doble
@@ -64,13 +64,17 @@ function desempatar(a, b, torneos) {
   return 0;
 }
 
-/** Clasificados al Nacional: los 4 mejores con puntos de cada categoría. */
-export function clasificadosAlNacional(carrera) {
+/**
+ * Orden final de cada categoría al cerrar la temporada: los que sumaron puntos, del primero en adelante
+ * (hasta CARRERA_CAMPEONES.guardadosAlCerrar). De acá salen los clasificados al Campeonato Argentino.
+ * @returns {object} clave => ids
+ */
+export function ordenFinal(carrera) {
   const resultado = {};
   for (const clave of Object.keys(carrera.tablas)) {
     resultado[clave] = tablaOrdenada(carrera, clave)
       .filter((f) => f.puntos > 0)
-      .slice(0, CARRERA_CAMPEONES.clasificanAlNacional)
+      .slice(0, CARRERA_CAMPEONES.guardadosAlCerrar)
       .map((f) => f.id);
   }
   return resultado;

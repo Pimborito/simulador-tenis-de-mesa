@@ -86,16 +86,20 @@ function woDelPartido(a, b, ausenciaEn, sinChances, azar) {
  * Reparte jugadores ya ordenados (mejor primero) en zonas por serpiente. Con exclusión por club:
  * en cada vuelta de la serpiente, cada jugador va a la primera zona libre de esa vuelta donde no haya
  * nadie de su club; si no hay ninguna, a la que le tocaba (pasa cuando un club tiene más jugadores
- * que zonas).
+ * que zonas). Sirve también para parejas y equipos (cualquier cosa con id).
+ * @param {object} [op]
+ * @param {function} [op.grupoDe] (participante) => a qué grupo pertenece para la exclusión (por defecto, su
+ *   club; en el Campeonato Argentino, su afiliada)
  * @returns {Array<Array>} zonas
  */
-export function armarZonas(ordenados, cantidadZonas, { exclusionPorClub = true } = {}) {
+export function armarZonas(ordenados, cantidadZonas, { exclusionPorClub = true, grupoDe = (j) => j.clubId } = {}) {
   const zonas = Array.from({ length: cantidadZonas }, () => []);
   for (let inicio = 0, vuelta = 0; inicio < ordenados.length; inicio += cantidadZonas, vuelta++) {
     const libres = Array.from({ length: cantidadZonas }, (_, i) => (vuelta % 2 === 0 ? i : cantidadZonas - 1 - i));
     for (const jugador of ordenados.slice(inicio, inicio + cantidadZonas)) {
-      const sinConflicto = exclusionPorClub && jugador.clubId
-        ? libres.find((z) => !zonas[z].some((otro) => otro.clubId === jugador.clubId))
+      const grupo = exclusionPorClub ? grupoDe(jugador) : null;
+      const sinConflicto = grupo
+        ? libres.find((z) => !zonas[z].some((otro) => grupoDe(otro) === grupo))
         : undefined;
       const destino = sinConflicto ?? libres[0];
       libres.splice(libres.indexOf(destino), 1);
