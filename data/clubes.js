@@ -44,3 +44,9 @@ export const CARACTERES_PROFE = {
   contenedor: { nombre: 'Contenedor', mejora: 0.95, estres: 0.7 },
   equilibrado: { nombre: 'Equilibrado', mejora: 1, estres: 1 },
 };
+
+// Reparto del mundo inicial (decisión del 10/12/2026): los jugadores ya formados (desde esta edad) van con
+// más chance a los clubes de nivel alto cuanto mejores son, sin que sea fijo (un club chico puede tener
+// alguna figura). Peso de cada club = mesas × e^(intensidad × (percentil del jugador − 0,5) × (nivel del club
+// llevado de 0 a 1 − 0,5)). Los chicos y los que empiezan cada año se reparten solo por el tamaño del club.
+export const REPARTO_POR_NIVEL = { edadMinima: 14, intensidad: 6, nivelMinimo: 40, nivelMaximo: 85 };

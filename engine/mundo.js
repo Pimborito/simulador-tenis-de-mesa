@@ -1,7 +1,7 @@
 // Mundo vivo: clubes con profes, unos 800 jugadores que entrenan, crecen, compiten y se retiran.
 // (diseño aprobado el 10/12/2026: Diseño del juego > Motor > Mundo vivo; Clubes, profes y geografía)
 
-import { CLUBES, ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
+import { CLUBES, ESPECIALIDADES_PROFE, CARACTERES_PROFE, REPARTO_POR_NIVEL } from '../data/clubes.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { crearJugador, nivelGeneral } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
@@ -44,6 +44,7 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     const edad = azar.elegirPonderado(EDADES_INICIALES);
     agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
   }
+  repartirPorNivelDeClub(mundo, azar);
   // Quién juega el TMT: chicos que todavía no pasaron a FeTeMBA, adultos que solo juegan TMT y federados
   // que también lo juegan. Los que ya compiten en FeTeMBA (10 años o más) arrancan rankeados con la forma
   // del ranking real; los más chicos esperan con el puntaje de entrada hasta su primera fecha.
@@ -85,6 +86,23 @@ export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = fa
   j.esNpc = true;
   mundo.jugadores.push(j);
   return j;
+}
+
+/**
+ * Reparto inicial por nivel (ver REPARTO_POR_NIVEL): los jugadores formados se vuelven a repartir entre los
+ * clubes para que la fuerza de cada club siga su nivel real, con margen para sorpresas.
+ */
+function repartirPorNivelDeClub(mundo, azar) {
+  const { edadMinima, intensidad, nivelMinimo, nivelMaximo } = REPARTO_POR_NIVEL;
+  const formados = mundo.jugadores.filter((j) => j.edad >= edadMinima).sort((a, b) => nivelGeneral(a) - nivelGeneral(b));
+  const fuerza = (club) => limitar((club.nivel - nivelMinimo) / (nivelMaximo - nivelMinimo), 0, 1) - 0.5;
+  formados.forEach((j, i) => {
+    const percentil = formados.length > 1 ? i / (formados.length - 1) - 0.5 : 0;
+    const pesos = Object.fromEntries(mundo.clubes.map((c, k) => [k, c.mesas * Math.exp(intensidad * percentil * fuerza(c))]));
+    const club = mundo.clubes[Number(azar.elegirPonderado(pesos))];
+    j.clubId = club.id;
+    j.zona = club.zona;
+  });
 }
 
 export function clubDe(mundo, jugador) {

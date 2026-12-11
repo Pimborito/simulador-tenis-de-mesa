@@ -24,8 +24,8 @@ export const FORMATO_COPA = {
   playoff: 4, // semifinales 1ro-4to y 2do-3ro, final y 3er puesto en las tres llaves
 };
 
-// Inscripción de cada año: los clubes que juegan la Copa real casi siempre se anotan; los otros, a veces.
-export const INSCRIPCION_COPA = { habitual: 0.97, ocasional: 0.4 };
+// Inscripción de cada año: los 17 clubes que jugaron la Copa 2026 se anotan siempre; los otros 4, a veces.
+export const INSCRIPCION_COPA = { habitual: 1, ocasional: 0.4 };
 
 // El capitán anota hasta 6 jugadores para cada serie (los mejores que pueden ir; si el club es formador,
 // a veces deja un lugar para un chico con futuro). Si no llegan 3, el club da W.O.
