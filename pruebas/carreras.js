@@ -87,7 +87,8 @@ function contarNacional(nacional, ms) {
   nacionalStats.ultimo = nacional;
 }
 
-// Abierto de la República: por año, inscriptos, partidos, títulos de FeTeMBA y cómo se jugó el Todo Competidor.
+// Torneos abiertos (Abierto de la República y Grand Prix): por torneo, sede, inscriptos, partidos, títulos de
+// FeTeMBA y cómo se jugó el Todo Competidor.
 const abiertoStats = { anios: [], ultimo: null };
 function contarAbierto(abierto, ms) {
   if (!abierto) return;
@@ -99,11 +100,12 @@ function contarAbierto(abierto, ms) {
   const tc = abierto.competencias.find((c) => c.clave === 'honor');
   const enLlave = (llave) => tc.posiciones?.filter((p) => p.llave === llave).length ?? 0;
   abiertoStats.anios.push({
-    año: abierto.anio, inscriptos: abierto.inscriptos, competencias: `${jugadas.length} (${abierto.competencias.length - jugadas.length} sin jugar)`,
+    torneo: abierto.nombre, sede: AFILIADAS[abierto.sede].sigla, inscriptos: abierto.inscriptos, competencias: `${jugadas.length} (${abierto.competencias.length - jugadas.length} sin jugar)`,
     partidos: abierto.partidos, ms, 'FeTeMBA individual': titulos('individual'), 'FeTeMBA dobles': titulos('dobles'),
     'TC caballeros (A/B/afuera)': `${tc.inscriptos} (${enLlave('A')}/${enLlave('B')}/${enLlave(null)})`,
+    'bajas dobles TC': abierto.competencias.reduce((s, c) => s + (c.bajas ?? 0), 0),
   });
-  abiertoStats.ultimo = abierto;
+  if (abierto.tipo === 'abiertoRepublica') abiertoStats.ultimo = abierto;
 }
 
 const woPorFecha = { grandSlam: [], superSerie: [] };
@@ -135,12 +137,12 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, liga, copa, nacional, abierto, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneoAbierto, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
     contarCopa(copa, Date.now() - t0);
     contarNacional(nacional, Date.now() - t0);
-    contarAbierto(abierto, Date.now() - t0);
+    contarAbierto(torneoAbierto, Date.now() - t0);
     const grandSlam = fechasJugadas.find((f) => f.tipo === 'grandSlam');
     if (grandSlam) {
       msGrandSlam = Date.now() - t0;
@@ -297,7 +299,7 @@ if (nacionalStats.ultimo) {
     return { categoría: c.nombre, inscriptos: c.inscriptos, campeón: `${campeon.nombre} (${nivelGeneral(campeon).toFixed(0)}, ${AFILIADAS[c.podio[0].afiliada].sigla})` };
   }));
 }
-console.log('Abierto de la República por año');
+console.log('Torneos abiertos (Grand Prix y Abierto de la República)');
 console.table(abiertoStats.anios);
 if (abiertoStats.ultimo) {
   const porId = new Map([...mundo.jugadores, ...Object.values(mundo.padrones).flatMap((p) => p.jugadores)].map((j) => [j.id, j]));
