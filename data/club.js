@@ -1,10 +1,10 @@
 // Club propio (v0.29): fundar uno o comprar una academia en venta. Todos los números están acá, en pesos de 2026 (se
 // multiplican por el índice de inflación de la cuenta; ver engine/economia/cuenta.js). Se ajustan sin tocar la lógica.
 
-// Clubes que se pueden comprar: las academias privadas. Los clubes institucionales (con socios, estatuto y comisión
+// Clubes que se pueden comprar: todos menos los institucionales (con socios, estatuto y comisión
 // directiva) no se venden. La lista es una decisión de diseño con criterio propio; se corrige acá si algo no coincide con
 // la realidad.
-export const CLUBES_EN_VENTA = ['astros', 'spin', 'la-legion', 'tomodachi', 'nikkei', 'studio', 'bar-nte', 'gtm'];
+export const CLUBES_EN_VENTA = ['astros', 'spin', 'la-legion', 'tomodachi', 'nikkei', 'studio', 'bar-nte', 'gtm', 'fenix', 'tmr', 'porteno', 'aguero'];
 
 // Qué hace falta para tener un club propio (ver engine/club/requisitos.js).
 export const REQUISITOS = {
