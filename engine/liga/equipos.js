@@ -11,7 +11,6 @@ import {
 import { LISTA_BUENA_FE } from '../../data/series.js';
 import { divisionTmt, juegaFederacion } from '../tmt.js';
 import { nivelGeneral, estaEnElPais } from '../jugador.js';
-import { nuevoId } from '../util.js';
 
 /**
  * Categoría más baja que puede jugar un jugador (índice en CATEGORIAS_LIGA; puede jugar esa y todas las de
@@ -53,7 +52,7 @@ export function armarEquiposDelSemestre({ jugadores, clubes, azar, jugadorUsuari
   const sinEquipo = [];
   for (const club of clubes) {
     const delClub = anotados.filter((j) => j.clubId === club.id);
-    const { equipos, sobrantes } = equiposDelClub(club, delClub);
+    const { equipos, sobrantes } = equiposDelClub(club, delClub, azar);
     for (const e of equipos) porCategoria[e.categoria].push(e);
     sinEquipo.push(...sobrantes);
   }
@@ -85,7 +84,7 @@ function quiereJugar(j, azar) {
  * a la primera de arriba con lugar. Un equipo necesita un núcleo de jugadores cerca de su categoría (de ella o
  * de la de abajo) para la cantidad mínima; el que no llega a armarlo queda libre para un préstamo (o no juega).
  */
-function equiposDelClub(club, anotados) {
+function equiposDelClub(club, anotados, azar) {
   const quedan = [...anotados].sort((a, b) => nivelGeneral(b) - nivelGeneral(a));
   const equipos = [];
   const sobrantes = [];
@@ -108,7 +107,7 @@ function equiposDelClub(club, anotados) {
     }
     for (const j of integrantes) quedan.splice(quedan.indexOf(j), 1);
     porCategoria.set(indice, (porCategoria.get(indice) ?? 0) + 1);
-    equipos.push({ id: nuevoId('eq'), clubId: club.id, nombre: club.nombre, categoria, jugadorIds: integrantes.map((j) => j.id), prestadoId: null });
+    equipos.push({ id: azar.nuevoId('eq'), clubId: club.id, nombre: club.nombre, categoria, jugadorIds: integrantes.map((j) => j.id), prestadoId: null });
   }
   // Con dos equipos en la misma categoría se llaman A y B.
   for (const categoria of CATEGORIAS_LIGA) {

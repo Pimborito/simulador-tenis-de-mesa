@@ -11,7 +11,7 @@
 import { MERCADO_EUROPA, EQUIPO_DE_LOS_CHICOS, VIAJES_EUROPA } from '../../data/internacional/europa.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { nivelGeneral, viveAfuera } from '../jugador.js';
-import { interpolar, nuevoId } from '../util.js';
+import { interpolar } from '../util.js';
 import { jugadoresArgentinos, idsDeLaSeleccion } from './seleccion.js';
 import {
   datosDeDivision, nivelMinimoDeDivision, buscarEquipo, sumarAlPlantel, sacarDelPlantel,
@@ -54,7 +54,7 @@ export function jugarSemanaMercado(mundo, azar, { jugadorUsuario = null, inscrip
     const renueva = r.tipo === 'temporada' && sigueTeniendoNivel(europa, j) && j.edad <= MERCADO_EUROPA.edadMaximaRenovacion;
     if (renueva && j === jugadorUsuario) {
       volver(europa, j, azar, resultado);
-      ofrecerAlUsuario(europa, j, { ...ofertaDeRenovacion(europa, r), renovacion: true }, hoy);
+      ofrecerAlUsuario(europa, azar, j, { ...ofertaDeRenovacion(europa, r), renovacion: true }, hoy);
     } else if (renueva && azar.chance(MERCADO_EUROPA.renovacion)) {
       r.hasta = sumarSemanas(r.hasta, SEMANAS_POR_ANIO);
       registrarContrato(j, r, mundo.anio, europa);
@@ -139,7 +139,7 @@ function ofrecerContratos(mundo, europa, argentinos, azar, { jugadorUsuario, hoy
     const equipo = azar.elegir(division.equipos);
     const oferta = { tipo: 'temporada', divisionId: division.id, equipoId: equipo.id };
     if (j === jugadorUsuario) {
-      ofrecerAlUsuario(europa, j, oferta, hoy);
+      ofrecerAlUsuario(europa, azar, j, oferta, hoy);
       continue;
     }
     const acepta = interpolar(MERCADO_EUROPA.aceptaPorEdad, j.edad) * (MERCADO_EUROPA.aceptaPorDedicacion[j.dedicacion] ?? 0.5);
@@ -167,7 +167,7 @@ function mandarChicos(mundo, europa, argentinos, azar, { jugadorUsuario, hoy, re
       if (cupo <= 0) break;
       cupo -= 1;
       const oferta = { tipo: 'medioAnio', divisionId: destino.division.id, equipoId: destino.equipo.id };
-      if (j === jugadorUsuario) ofrecerAlUsuario(europa, j, oferta, hoy);
+      if (j === jugadorUsuario) ofrecerAlUsuario(europa, azar, j, oferta, hoy);
       else if (azar.chance(MERCADO_EUROPA.aceptaMedioAnio)) firmar(europa, j, oferta, hoy, resultado);
     }
   }
@@ -191,12 +191,12 @@ function equipoDeLosChicos(europa, sexo, lugar) {
 }
 
 /** Deja una oferta para el usuario (vence a las semanas). */
-function ofrecerAlUsuario(europa, j, oferta, hoy) {
+function ofrecerAlUsuario(europa, azar, j, oferta, hoy) {
   const encontrado = buscarEquipo(europa, oferta.equipoId);
   if (!encontrado) return;
   europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => o.tipo !== oferta.tipo);
   europa.ofertasUsuario.push({
-    id: nuevoId('of'), ...oferta, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre,
+    id: azar.nuevoId('of'), ...oferta, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre,
     sueldo: sueldoDe(encontrado.division, oferta.tipo), vence: sumarSemanas(hoy, MERCADO_EUROPA.semanasParaResponder),
   });
 }

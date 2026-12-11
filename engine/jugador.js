@@ -4,7 +4,7 @@
 import { CLAVES_ATRIBUTOS, ESTILOS, ATRIBUTOS, ESCALA } from '../data/atributos.js';
 import { HOBBIES } from '../data/actividades.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
-import { limitar, nuevoId, interpolar } from './util.js';
+import { limitar, interpolar } from './util.js';
 import { crearFichaFederacion } from './federacion.js';
 import { DIFERENCIA_TECHO_DAMAS, DESARROLLO_INICIAL, TECHO_MEDIO } from '../data/poblacion.js';
 import { PRECOCIDAD, FENOMENO, parteDeMadurez } from '../data/madurez.js';
@@ -60,7 +60,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
   }
 
   return {
-    id: nuevoId('j'),
+    id: azar.nuevoId('j'),
     nombre: nombre ?? `${azar.elegir(NOMBRES[sexo])} ${azar.elegir(APELLIDOS)}`,
     sexo,
     edad,

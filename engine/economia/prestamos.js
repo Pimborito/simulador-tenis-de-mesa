@@ -22,7 +22,7 @@ export function maximoDePrestamo(cuenta, origen, edad) {
 }
 
 /**
- * Pide un préstamo.
+ * Pide un préstamo. El resultado es un registro de lo que se otorgó (una copia): la deuda viva está en cuenta.prestamos.
  * @returns {{ ok: boolean, motivo?: string, prestamo?: object }}
  */
 export function pedirPrestamo(cuenta, origen, monto, edad) {
@@ -35,7 +35,7 @@ export function pedirPrestamo(cuenta, origen, monto, edad) {
   cuenta.prestamos.push(prestamo);
   if (origen === 'familia') cuenta.familia.ayudaDisponible -= monto;
   asentar(cuenta, 'ingreso', 'prestamo', monto);
-  return { ok: true, prestamo };
+  return { ok: true, prestamo: { ...prestamo } };
 }
 
 /** La cuota de la semana de cada préstamo (capital e interés); los terminados se sacan. */

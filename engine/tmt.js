@@ -14,7 +14,7 @@ import { distanciaKm } from '../data/geografia.js';
 import { crearFuncionJugar, armarZonas, jugarZona, jugarLlave, marcarAusentes } from './torneos.js';
 import { puedeAnotarse, ausenciasDeLaFecha } from './wo.js';
 import { nivelGeneral } from './jugador.js';
-import { interpolar, limitar, nuevoId } from './util.js';
+import { interpolar, limitar } from './util.js';
 
 // ---------------------------------------------------------------------------------------------------
 // Ficha, perfiles y rating
@@ -152,7 +152,7 @@ export function prepararTorneosTmt(clubes, azar) {
   for (let i = 0; i < cantidad; i++) {
     const club = clubes[Number(azar.elegirPonderado(pesos))];
     torneos.push({
-      id: nuevoId('tmt'), clubId: club.id, zona: club.zona, nombre: `Torneo TMT en ${club.nombre}`,
+      id: azar.nuevoId('tmt'), clubId: club.id, zona: club.zona, nombre: `Torneo TMT en ${club.nombre}`,
       divisionAltaAlMejorDe5: azar.chance(FORMATO_TMT.chanceDivisionAltaAlMejorDe5),
     });
   }

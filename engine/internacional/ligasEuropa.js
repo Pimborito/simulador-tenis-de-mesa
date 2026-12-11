@@ -12,7 +12,6 @@ import { jugarSerie } from '../equipos/serie.js';
 import { ordenarZona } from '../equipos/tabla.js';
 import { rendimientoEsperado } from '../equipos/capitan.js';
 import { rondasTodosContraTodos } from '../equipos/fixture.js';
-import { nuevoId } from '../util.js';
 import { probabilidadDeGanar } from './torneoResumido.js';
 import { crearLivianoConNivel, avanzarAnioLiviano, paisAlAzar } from './restoDelMundo.js';
 import { completarLiviano, devolverAlOriginal } from './completar.js';
@@ -31,7 +30,7 @@ export function crearEstadoEuropa(azar, { anio, semana = 1 }) {
       liga[sexo].forEach((def, indice) => {
         const division = {
           id: `${pais}-${sexo}-${def.clave}`, pais, sexo, indice, clave: def.clave, nombre: `${def.nombre} (${liga.nombre})`,
-          equipos: def.equipos.map((e) => ({ id: nuevoId('eu'), nombre: e.nombre, real: e.real !== false, filial: Boolean(e.filial), plantel: [] })),
+          equipos: def.equipos.map((e) => ({ id: azar.nuevoId('eu'), nombre: e.nombre, real: e.real !== false, filial: Boolean(e.filial), plantel: [] })),
           temporada: null,
         };
         division.equipos.forEach((equipo, puesto) => {

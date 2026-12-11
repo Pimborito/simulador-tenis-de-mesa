@@ -5,6 +5,9 @@
 import { crearAzar } from '../../engine/azar.js';
 import { crearMundo, avanzarSemanaMundo } from '../../engine/mundo.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
+import { crearPartida } from '../../engine/carrera/partida.js';
+import { crearGuardado } from '../../guardado/guardado.js';
+import { crearAlmacenIndexedDB } from '../../guardado/almacen.js';
 
 const ahora = () => performance.now();
 
@@ -53,12 +56,34 @@ function medirMundo(tamanio, semilla) {
   };
 }
 
-self.onmessage = ({ data }) => {
+/**
+ * Mide el guardado de verdad: una partida completa (mundo de 800 y el usuario) guardada en IndexedDB, con y sin gzip,
+ * cargada de nuevo y borrada. La base es de prueba y se borra al terminar.
+ */
+async function medirGuardado(semilla) {
+  const nombreBase = `rendimiento-guardado-${Date.now()}`;
+  const partida = crearPartida({ semilla, arranque: 'deAdolescente' });
+  const resultado = {};
+  for (const [clave, comprimir] of [['sinGzip', false], ['conGzip', true]]) {
+    const guardado = crearGuardado({ almacen: crearAlmacenIndexedDB(`${nombreBase}-${clave}`), comprimir });
+    let t = ahora();
+    const { bytes } = await guardado.guardarEn('manual1', partida);
+    const msGuardar = ahora() - t;
+    t = ahora();
+    await guardado.cargar('manual1');
+    resultado[clave] = { kb: bytes / 1024, msGuardar, msCargar: ahora() - t };
+    indexedDB.deleteDatabase(`${nombreBase}-${clave}`);
+  }
+  return resultado;
+}
+
+self.onmessage = async ({ data }) => {
   const { tamanios, semilla } = data;
   try {
     for (const tamanio of tamanios) {
       self.postMessage({ tipo: 'resultado', resultado: medirMundo(tamanio, semilla) });
     }
+    self.postMessage({ tipo: 'guardado', resultado: await medirGuardado(semilla) });
     self.postMessage({ tipo: 'fin' });
   } catch (error) {
     self.postMessage({ tipo: 'error', mensaje: `${error.message}\n${error.stack ?? ''}` });

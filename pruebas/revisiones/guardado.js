@@ -1,0 +1,163 @@
+// Revisión del guardado (v0.28): guardar y cargar no pueden cambiar nada de la partida. La prueba que importa es
+// jugar el mismo tiempo la partida original y la cargada: tienen que terminar idénticas, siendo jugador o entrenador.
+// Los objetos que están en dos lugares a la vez (la formación del usuario, por ejemplo) tienen que seguir compartidos.
+// También mira la suma de control (un archivo tocado o cortado se detecta), la cadena de migraciones, las ranuras
+// (manuales y autoguardado que alterna), la recuperación cuando la última está dañada y el tamaño con y sin gzip.
+// Uso: node pruebas/revisiones/guardado.js [semilla]
+// Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
+
+import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
+import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
+import { decisionesDeLaSemana, responderFrenos } from '../../engine/carrera/decisorAutomatico.js';
+import { iniciarComoAyudante } from '../../engine/entrenador/etapa.js';
+import { empaquetar, desempaquetar, cabeceraDe } from '../../guardado/formato.js';
+import { migrar } from '../../guardado/migraciones.js';
+import { crearGuardado } from '../../guardado/guardado.js';
+import { crearAlmacenEnMemoria } from '../../guardado/almacen.js';
+import { separarReferencias } from '../../guardado/referencias.js';
+import { argumento } from './comun.js';
+
+let errores = 0;
+const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
+const semilla = argumento(0, 5);
+const ms = (desde) => `${Math.round(performance.now() - desde)} ms`;
+const mb = (n) => `${(n / 1048576).toFixed(2)} MB`;
+
+/** La partida como datos puros, con el azar reemplazado por su estado, para comparar dos partidas. */
+const foto = (p) => JSON.parse(JSON.stringify({ ...p, azar: p.azar.obtenerEstado() }));
+
+/**
+ * Los primeros lugares donde dos fotos difieren (para ver qué no se guardó bien). No mira el orden de las claves: un
+ * campo que valía undefined (que JSON no guarda) y se completa más tarde queda en otro lugar de la lista.
+ */
+function diferencias(x, y, ruta = 'partida', salida = []) {
+  if (salida.length >= 6 || x === y) return salida;
+  if (typeof x !== 'object' || typeof y !== 'object' || x === null || y === null) {
+    salida.push(`${ruta}: ${JSON.stringify(x)?.slice(0, 60)} contra ${JSON.stringify(y)?.slice(0, 60)}`);
+    return salida;
+  }
+  for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) diferencias(x[k], y[k], `${ruta}.${k}`, salida);
+  return salida;
+}
+
+const igual = (x, y) => diferencias(foto(x), foto(y)).length === 0;
+
+function jugar(partida, semanas) {
+  for (let s = 0; s < semanas; s++) {
+    const r = jugarSemana(partida, decisionesDeLaSemana(partida));
+    responderFrenos(partida, r.frenos);
+  }
+}
+
+async function ida(titulo, partida, semanas) {
+  console.log(titulo);
+  let t = performance.now();
+  const texto = empaquetar(partida);
+  console.log(`   empaquetar: ${ms(t)}, ${mb(texto.length)}`);
+  t = performance.now();
+  const copia = desempaquetar(texto);
+  console.log(`   desempaquetar: ${ms(t)}`);
+  verificar(igual(copia, partida), 'la partida cargada es idéntica a la guardada');
+  verificar(copia.azar.siguiente() === partida.azar.siguiente(), 'el azar sigue la misma secuencia');
+  const aliasDe = (p) => { const r = separarReferencias({ ...p, azar: null }); r.deshacer(); return JSON.stringify(r.alias); };
+  const cantidad = JSON.parse(aliasDe(partida)).length;
+  verificar(cantidad > 0 && aliasDe(copia) === aliasDe(partida), `los ${cantidad} objetos compartidos siguen compartidos al cargar`);
+  t = performance.now();
+  jugar(partida, semanas);
+  jugar(copia, semanas);
+  console.log(`   ${semanas} semanas de cada una: ${ms(t)}`);
+  const diferenciasFinales = diferencias(foto(partida), foto(copia));
+  const iguales = diferenciasFinales.length === 0;
+  verificar(iguales, `después de ${semanas} semanas, la cargada y la original terminan idénticas`);
+  if (!iguales) console.log('      ' + diferenciasFinales.join('\n      '));
+}
+
+const jugador = crearPartida({ semilla, arranque: 'deAdolescente', familia: 'media' });
+jugar(jugador, 40);
+await ida('1. Partida de jugador', jugador, 52);
+
+const entrenador = crearPartida({ semilla, arranque: 'deGrande', edad: 24, estilo: 'defensor', familia: 'media' });
+jugar(entrenador, 3);
+retirarse(entrenador);
+iniciarComoAyudante(entrenador, entrenador.ofertasPendientes.entrenador[0].clubId);
+jugar(entrenador, 20);
+verificar(entrenador.etapa === 'entrenador', 'la partida de la prueba está en la etapa entrenador');
+await ida('2. Partida de entrenador', entrenador, 52);
+
+console.log('3. Objetos compartidos');
+const compartido = { v: 1 };
+const raiz = { a: compartido, b: { c: compartido, d: [compartido] } };
+raiz.b.yo = raiz.b;
+const separado = separarReferencias(raiz);
+verificar(JSON.stringify(raiz) === '{"a":{"v":1},"b":{"c":null,"d":[null],"yo":null}}', 'al escribir, cada objeto compartido (y un ciclo) queda una sola vez');
+separado.deshacer();
+verificar(raiz.b.c === compartido && raiz.b.d[0] === compartido && raiz.b.yo === raiz.b, 'deshacer deja la partida como estaba');
+
+console.log('4. Suma de control');
+const texto = empaquetar(jugador);
+const cabecera = cabeceraDe(texto);
+verificar(cabecera.formato === jugador.version && cabecera.resumen.etapa === 'jugador' && cabecera.resumen.anio === jugador.mundo.anio, 'la cabecera dice el formato y el resumen sin leer los datos');
+const tocado = texto.slice(0, texto.length - 500) + (texto[texto.length - 500] === '1' ? '2' : '1') + texto.slice(texto.length - 499);
+let dijo = '';
+try { desempaquetar(tocado); } catch (e) { dijo = e.message; }
+verificar(/dañada/.test(dijo), 'un archivo con un dígito cambiado se detecta como dañado');
+dijo = '';
+try { desempaquetar(texto.slice(0, texto.length - 1000)); } catch (e) { dijo = e.message; }
+verificar(/dañada/.test(dijo), 'un archivo cortado se detecta como dañado');
+
+console.log('5. Migraciones');
+const base = { version: 1, valor: 1 };
+const migraciones = { 1: (d) => ({ ...d, nuevo: 'a' }), 2: (d) => ({ ...d, nuevo: `${d.nuevo}b` }) };
+const migrado = migrar({ ...base }, 1, 3, migraciones);
+verificar(migrado.version === 3 && migrado.nuevo === 'ab', 'la cadena de migraciones se aplica en orden');
+dijo = '';
+try { migrar({ ...base }, 4, 3, migraciones); } catch (e) { dijo = e.message; }
+verificar(/más nueva/.test(dijo), 'una partida de un formato más nuevo que el del juego se rechaza');
+dijo = '';
+try { migrar({ ...base }, 1, 4, migraciones); } catch (e) { dijo = e.message; }
+verificar(/No hay migración del formato 3/.test(dijo), 'si falta un paso, lo dice');
+
+console.log('6. Ranuras y autoguardado');
+const guardado = crearGuardado({ almacen: crearAlmacenEnMemoria() });
+await guardado.guardarEn('manual1', jugador);
+verificar(igual(await guardado.cargar('manual1'), jugador), 'guardar en una ranura y cargarla da la misma partida');
+const resumenes = await guardado.listar();
+verificar(Object.keys(resumenes).join() === 'manual1' && resumenes.manual1.resumen.anio === jugador.mundo.anio, 'listar da la cabecera de cada ranura');
+const uno = await guardado.autoguardar(jugador);
+await new Promise((r) => setTimeout(r, 5));
+const dos = await guardado.autoguardar(jugador);
+await new Promise((r) => setTimeout(r, 5));
+const tres = await guardado.autoguardar(jugador);
+verificar(uno.ranura === 'autoA' && dos.ranura === 'autoB' && tres.ranura === 'autoA', `el autoguardado alterna entre dos ranuras (${uno.ranura}, ${dos.ranura}, ${tres.ranura})`);
+verificar((await guardado.ultima()) === 'autoA', 'la última es la del autoguardado más nuevo');
+// Se daña la más nueva: se recupera con la anterior.
+const almacen = crearAlmacenEnMemoria();
+const g2 = crearGuardado({ almacen, comprimir: false });
+await g2.guardarEn('autoA', jugador);
+await new Promise((r) => setTimeout(r, 5));
+await g2.guardarEn('autoB', entrenador);
+const bytes = await almacen.leer('autoB');
+await almacen.guardar('autoB', bytes.slice(0, bytes.length - 2000), (await almacen.listar()).autoB);
+const recuperada = await g2.cargarUltima();
+verificar(recuperada && recuperada.ranura === 'autoA' && igual(recuperada.partida, jugador), 'con la última dañada, se carga la anterior');
+await g2.borrar('autoA');
+verificar(!(await g2.listar()).autoA, 'borrar saca la ranura');
+dijo = '';
+try { await g2.cargar('manual3'); } catch (e) { dijo = e.message; }
+verificar(/No hay una partida/.test(dijo), 'cargar una ranura vacía lo dice');
+
+console.log('7. Archivo de copia de seguridad y tamaño');
+let t = performance.now();
+const sinComprimir = await crearGuardado({ almacen: crearAlmacenEnMemoria(), comprimir: false }).exportar(jugador);
+const msSin = ms(t);
+t = performance.now();
+const comprimido = await guardado.exportar(jugador);
+console.log(`   sin comprimir: ${mb(sinComprimir.length)} (${msSin}); con gzip: ${mb(comprimido.length)} (${ms(t)})`);
+verificar(comprimido.length < sinComprimir.length / 2, 'gzip achica el archivo a menos de la mitad');
+t = performance.now();
+const importada = await guardado.importar(comprimido);
+console.log(`   importar con gzip: ${ms(t)}`);
+verificar(igual(importada, jugador), 'importar un archivo exportado da la misma partida');
+verificar(igual(await guardado.importar(sinComprimir), jugador), 'importar acepta archivos con y sin gzip');
+
+console.log(`\nerrores ${errores}`);

@@ -1,9 +1,11 @@
 // Generador de azar con semilla (mulberry32).
 // La misma semilla produce siempre la misma secuencia: permite repetir partidas y bugs exactos.
 // El estado es un número entero, así que se guarda junto con la partida.
+// También reparte los ids únicos (j-1, tmt-35...): el contador es de cada azar, o sea de cada partida, y se guarda con ella.
 
-export function crearAzar(semilla = Date.now()) {
+export function crearAzar(semilla = Date.now(), contadorDeIds = 0) {
   let estado = semilla >>> 0;
+  let contador = contadorDeIds;
 
   function siguiente() {
     estado = (estado + 0x6d2b79f5) >>> 0;
@@ -50,14 +52,19 @@ export function crearAzar(semilla = Date.now()) {
       }
       return copia;
     },
-    /** Estado interno, para guardar la partida. */
-    obtenerEstado: () => estado,
+    /** Id único y legible dentro de la partida: el prefijo y el número que sigue. */
+    nuevoId(prefijo) {
+      contador += 1;
+      return `${prefijo}-${contador}`;
+    },
+    /** Estado interno, para guardar la partida: { estado, ids }. */
+    obtenerEstado: () => ({ estado, ids: contador }),
   };
   return azar;
 }
 
-/** Recrea un azar desde un estado guardado. */
-export function restaurarAzar(estadoGuardado) {
+/** Recrea un azar desde lo que devolvió obtenerEstado. */
+export function restaurarAzar({ estado, ids }) {
   // La semilla y el estado interno son lo mismo, así que alcanza con usarlo como semilla.
-  return crearAzar(estadoGuardado);
+  return crearAzar(estado, ids);
 }

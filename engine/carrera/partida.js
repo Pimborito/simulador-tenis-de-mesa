@@ -7,7 +7,7 @@
 // Partida: { version, semilla, azar, mundo, usuario, carrera, etapa: 'jugador' | 'entrenador', entrenador,
 //   ofertasPendientes: { clubes: [], entrenador: [] }, profesDeClases: [ids], ultimaSemana, legado }
 // En la etapa entrenador la semana se juega con jugarSemanaEntrenador (engine/entrenador/semanaDelEntrenador.js).
-// El azar es el generador vivo; para guardar se usa azar.obtenerEstado() (el guardado con versiones está pendiente).
+// El azar es el generador vivo (también reparte los ids); para guardar se usa azar.obtenerEstado() (ver guardado/).
 
 import { ARRANQUES, CLASES_PARTICULARES, RELACION_PROFE } from '../../data/carrera.js';
 import { ZONAS_GEO, distanciaKm } from '../../data/geografia.js';

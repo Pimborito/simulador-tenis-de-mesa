@@ -41,7 +41,7 @@ import { actualizarReputaciones, iniciarReputaciones, registrarPodio, registrarP
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
-import { limitar, nuevoId, obtenerContadorIds } from './util.js';
+import { limitar } from './util.js';
 import { profeDelJugador, pedidoDelMundo, resolverPedido, puestoEnElClub, relacionInicialDelMundo } from './carrera/profe.js';
 import { abrirLibroDePases, actualizarNivelDeLosClubes, anotarDiferenciaInicialDeLosClubes } from './carrera/pases.js';
 import { jugarInterescuelas } from './carrera/interescuelas.js';
@@ -58,7 +58,7 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
   // perfilFormador (0 a 1): cuánto apuesta el club por sus chicos (ver FOGUEO).
   const clubes = CLUBES.map((c) => ({ ...c, profes: crearProfes(c, azar), reputacion: c.nivel, perfilFormador: Math.round(azar.entre(...FOGUEO.perfilFormador) * 100) / 100 }));
   const mundo = {
-    anio: anioInicial, anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [], contadorIds: 0,
+    anio: anioInicial, anioInicial, semana: 1, clubes, jugadores: [], torneosJugados: [],
     poblacionObjetivo: cantidadJugadores,
     carreraCampeones: crearCarreraCampeones(nombreTemporada(anioInicial, 1)),
     carrerasCerradas: [], // por temporada: { temporada, categorias: { clave: [ids en el orden final] } }
@@ -100,7 +100,6 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
   // Los que ya viven en Europa (base en Mirandela).
   colocarResidentesIniciales(mundo, azar);
   iniciarReputaciones(todosLosJugadores(mundo), componentesDeRanking(mundo));
-  mundo.contadorIds = obtenerContadorIds();
   return mundo;
 }
 
@@ -125,7 +124,7 @@ function crearProfes(club, azar) {
 /** Un profe nuevo para un club (también cubre el lugar del que se fue). */
 export function crearProfe(club, azar) {
   return {
-    id: nuevoId('p'),
+    id: azar.nuevoId('p'),
     nombre: `${azar.elegir(NOMBRES[azar.chance(0.7) ? 'm' : 'f'])} ${azar.elegir(APELLIDOS)}`,
     edad: azar.entero(28, 62),
     nivel: Math.round(limitar(club.nivel + azar.normal(0, 10), 20, 95)),
@@ -389,7 +388,6 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   mundo.semana += 1;
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
-  mundo.contadorIds = obtenerContadorIds();
   return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa, libroDePases, interescuelas };
 }
 

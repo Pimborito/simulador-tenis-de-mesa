@@ -66,6 +66,14 @@ const tabla = document.getElementById('tabla');
 const botonEmpezar = document.getElementById('empezar');
 const botonCopiar = document.getElementById('copiar');
 let resultados = [];
+let guardado = null;
+
+/** Las líneas del guardado real (IndexedDB), con y sin gzip. */
+function lineasDeGuardado() {
+  if (!guardado) return [];
+  const linea = (nombre, g) => `Guardado real ${nombre}: ${Math.round(g.kb)} KB, guardar ${ms(g.msGuardar)}, cargar ${ms(g.msCargar)}`;
+  return [linea('sin gzip', guardado.sinGzip), linea('con gzip', guardado.conGzip)];
+}
 
 function dibujarTabla() {
   tabla.hidden = false;
@@ -77,13 +85,14 @@ function dibujarTabla() {
 function textoParaCopiar() {
   const dispositivo = navigator.userAgent;
   const filas = FILAS.map(([nombre, valor]) => `${nombre.trim()}: ${resultados.map((r) => `${r.tamanio} → ${valor(r)}`).join(' | ')}`);
-  return [`Prueba de rendimiento (semilla ${SEMILLA})`, `Dispositivo: ${dispositivo}`, ...filas].join('\n');
+  return [`Prueba de rendimiento (semilla ${SEMILLA})`, `Dispositivo: ${dispositivo}`, ...filas, ...lineasDeGuardado()].join('\n');
 }
 
 botonEmpezar.addEventListener('click', () => {
   const tamanios = [...opciones.querySelectorAll('input:checked')].map((i) => Number(i.value));
   if (!tamanios.length) { estado.textContent = 'Elegí al menos un tamaño.'; return; }
   resultados = [];
+  guardado = null;
   tabla.hidden = true;
   botonCopiar.hidden = true;
   botonEmpezar.disabled = true;
@@ -93,8 +102,9 @@ botonEmpezar.addEventListener('click', () => {
   trabajador.onmessage = ({ data }) => {
     if (data.tipo === 'avance') estado.textContent = `Mundo de ${data.tamanio}: semana ${data.semana} de ${data.total}…`;
     if (data.tipo === 'resultado') { resultados.push(data.resultado); dibujarTabla(); }
+    if (data.tipo === 'guardado') { guardado = data.resultado; estado.textContent = lineasDeGuardado().join(' · '); }
     if (data.tipo === 'fin' || data.tipo === 'error') {
-      estado.textContent = data.tipo === 'fin' ? 'Listo.' : `Error: ${data.mensaje}`;
+      estado.textContent = data.tipo === 'fin' ? ['Listo.', ...lineasDeGuardado()].join('\n') : `Error: ${data.mensaje}`;
       botonEmpezar.disabled = false;
       botonCopiar.hidden = !resultados.length;
       trabajador.terminate();

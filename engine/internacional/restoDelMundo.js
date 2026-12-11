@@ -8,7 +8,7 @@ import {
 } from '../../data/internacional/paises.js';
 import { NOMBRES_POR_LENGUA } from '../../data/internacional/nombres.js';
 import { crearReputacion } from '../reputacion.js';
-import { interpolar, nuevoId } from '../util.js';
+import { interpolar } from '../util.js';
 
 // Puestos de la curva que cuentan como élite (para elegir el país: los de élite salen más de China o Japón).
 const PUESTOS_ELITE = 20;
@@ -66,7 +66,7 @@ export function crearLivianoConNivel(azar, { sexo, edad, nivel, pais }) {
   if (edad < 25) techo = Math.min(nivel + 6, nivel / parteDelTecho(edad, precocidad));
   if (edad > CARRERA_DE_AFUERA.declive.desde) techo = nivel + perdidaPorEdad(edad);
   return {
-    id: nuevoId('x'),
+    id: azar.nuevoId('x'),
     nombre: nombreAlAzar(azar, PAISES_RESTO[pais]?.lengua ?? 'hispano', sexo),
     pais, sexo, edad, precocidad,
     nivel: round1(nivel), techo: round1(techo),
@@ -88,7 +88,7 @@ function crearChico(azar, sexo, edad) {
   const nivel = techo * parteDelTecho(edad, precocidad) + azar.normal(0, 1.5);
   const pais = paisAlAzar(azar, sexo, puesto <= PUESTOS_ELITE);
   return {
-    id: nuevoId('x'),
+    id: azar.nuevoId('x'),
     nombre: nombreAlAzar(azar, PAISES_RESTO[pais].lengua, sexo),
     pais, sexo, edad, precocidad,
     nivel: round1(nivel), techo: round1(techo),

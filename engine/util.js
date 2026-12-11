@@ -23,12 +23,3 @@ export function aplicarCambios(objeto, cambios, factor = 1) {
     if (clave in objeto) objeto[clave] = limitar(objeto[clave] + delta * factor);
   }
 }
-
-let contadorIds = 0;
-/** Id único legible dentro de una partida. El contador se guarda con el mundo. */
-export function nuevoId(prefijo) {
-  contadorIds += 1;
-  return `${prefijo}-${contadorIds}`;
-}
-export const obtenerContadorIds = () => contadorIds;
-export const fijarContadorIds = (valor) => { contadorIds = valor; };
