@@ -3,6 +3,7 @@
 // El modo 1 usa la IA para los dos jugadores; el modo 2 reemplaza los primeros golpes por decisiones del jugador.
 
 import { SAQUES, RECEPCIONES, ZONAS, PLANES_TACTICOS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
+import { proporcionDeAtributo } from '../../data/atributos.js';
 
 /**
  * Perfil táctico: tendencias propias de cada jugador (se generan una vez y se guardan con él).
@@ -55,7 +56,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
 
     elegirRecepcion(sit) {
       const efect = EFECTIVIDAD_RECEPCION[sit.saque.tipo];
-      const lectura = sit.propio.atributos.lecturaTactica / 100;
+      const lectura = proporcionDeAtributo(sit.propio.atributos.lecturaTactica);
       const pesos = {};
       for (const [tipo, peso] of Object.entries(perfil.recepciones)) {
         // Quien lee bien se adapta al saque; la agresividad empuja hacia flip y top.
@@ -98,7 +99,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
  * @returns {Array<{ tipo, golpe, zona, porcentaje }>}
  */
 export function tendenciasDescubiertas(lector, observacionesRival) {
-  const minimo = Math.round(14 - (lector.atributos.lecturaTactica / 100) * 10);
+  const minimo = Math.round(14 - proporcionDeAtributo(lector.atributos.lecturaTactica) * 10);
   const resultado = [];
   for (const tipo of ['saques', 'recepciones']) {
     const obs = observacionesRival[tipo];

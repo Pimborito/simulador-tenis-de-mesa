@@ -19,8 +19,8 @@ Juego web para celular: una vida de tenis de mesa en Argentina que pasa de jugad
 
 ## Estructura
 
-- `data/`: datos del mundo (atributos, ejercicios, actividades, golpes, clubes, geografía, nombres). Se editan sin tocar la lógica.
-- `engine/`: motor sin interfaz. Un único motor de partido (`engine/partido/`) para los modos 1, 2 y entrenador; solo cambia el decisor.
+- `data/`: datos del mundo (atributos, ejercicios, actividades, golpes, clubes, geografía, nombres, reputación; en `data/internacional/`, países, circuito y ranking mundial). Se editan sin tocar la lógica.
+- `engine/`: motor sin interfaz. Un único motor de partido (`engine/partido/`) para los modos 1, 2 y entrenador; solo cambia el decisor. El mundo de afuera (selecciones de América, resto del mundo, circuito resumido y ranking mundial) está en `engine/internacional/`.
 - `ui/`: pantallas, arte y sonido generados por código (pendiente).
 - `guardado/`: partidas con número de versión y migraciones (pendiente).
 - `pruebas/`: `node pruebas/calibracion.js` (balance de partidos) y `node pruebas/carreras.js` (mundo y progresión).

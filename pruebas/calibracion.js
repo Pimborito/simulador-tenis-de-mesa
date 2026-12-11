@@ -3,6 +3,9 @@
 // 0 a 5 → 55 a 60 %, 5 a 10 → 70 %, 10 a 15 → 90 a 93 %, 15 a 20 → 96 a 97 %, 20 o más → 99 % o más.
 // Dobles: con la diferencia de nivel promedio entre parejas debería pasar algo parecido; la pareja zurdo
 // y diestro y el entendimiento tienen que notarse sin decidir los partidos solos.
+// Cima de la escala (escala extendida, 11/12/2026): por encima de 100 la diferencia tiene que pesar igual, y la
+// figura de Brasil (unos 105) tiene que ganarle más del 90 % al mejor argentino (unos 92). Al lado, lo que da el
+// torneo resumido (PROBABILIDAD_POR_DIFERENCIA), que tiene que parecerse a lo que da el motor.
 // Uso: node pruebas/calibracion.js [partidosPorFila]
 
 import { crearAzar } from '../engine/azar.js';
@@ -10,6 +13,7 @@ import { crearJugador, nivelGeneral } from '../engine/jugador.js';
 import { jugarPartido, jugarPartidoDobles } from '../engine/partido/partido.js';
 import { DOBLES } from '../data/dobles.js';
 import { CLAVES_ATRIBUTOS, ATRIBUTOS, ESTILOS } from '../data/atributos.js';
+import { probabilidadDeGanar } from '../engine/internacional/torneoResumido.js';
 
 const PARTIDOS = Number(process.argv[2] ?? 2000);
 const azar = crearAzar(12345);
@@ -44,7 +48,7 @@ function prodigio(nivel, estilo = 'allround') {
   return j;
 }
 
-function fila(nivel, diferencia, estiloA = 'allround', estiloB = 'allround', { aProdigio = false } = {}) {
+function fila(nivel, diferencia, estiloA = 'allround', estiloB = 'allround', { aProdigio = false, mejorDe = 5 } = {}) {
   const a = aProdigio ? prodigio(nivel + diferencia, estiloA) : jugadorBase(nivel + diferencia, estiloA);
   const b = jugadorBase(nivel, estiloB);
   let ganaA = 0;
@@ -53,7 +57,7 @@ function fila(nivel, diferencia, estiloA = 'allround', estiloB = 'allround', { a
   let ganadores = 0;
   let errores = 0;
   for (let i = 0; i < PARTIDOS; i++) {
-    const r = jugarPartido({ jugadorA: clonar(a), jugadorB: clonar(b), azar });
+    const r = jugarPartido({ jugadorA: clonar(a), jugadorB: clonar(b), azar, mejorDe });
     if (r.ganador === 0) ganaA++;
     for (const e of r.estadisticas) { ganadores += e.ganadores; errores += e.erroresNoForzados; }
     puntos += r.estadisticas[0].puntos + r.estadisticas[1].puntos;
@@ -121,3 +125,14 @@ filasDobles.push(filaDobles(50, 0, 'zurdo y diestro, entendidos vs nuevos', { ..
 filasDobles.push(filaDobles(50, 5, 'diestros nuevos vs zurdo y diestro entendidos', {}, { ...zurdoDiestro, ...entendidos }));
 console.log(`Calibración de dobles (${PARTIDOS} partidos por fila, mejor de 5)`);
 console.table(filasDobles);
+
+// --- Cima de la escala (mundo exterior) ---
+const filasCima = [];
+for (const mejorDe of [5, 7]) {
+  for (const dif of [0, 4, 8, 13, 16]) {
+    const f = fila(92, dif, 'allround', 'allround', { mejorDe });
+    filasCima.push({ 'nivel B': f['nivel B'], 'dif.': f['dif.'], 'mejor de': mejorDe, 'gana A %': f['gana A %'], 'resumido %': (probabilidadDeGanar(92 + dif, 92) * 100).toFixed(1) });
+  }
+}
+console.log(`Cima de la escala (${PARTIDOS} partidos por fila; la figura de Brasil contra el mejor argentino es +13)`);
+console.table(filasCima);

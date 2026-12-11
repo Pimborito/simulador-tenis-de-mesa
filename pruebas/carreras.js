@@ -3,7 +3,7 @@
 // Uso: node pruebas/carreras.js [años] [semilla]
 
 import { crearAzar } from '../engine/azar.js';
-import { crearMundo, avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../engine/mundo.js';
+import { crearMundo, avanzarSemanaMundo, todosLosJugadores, SEMANAS_POR_ANIO } from '../engine/mundo.js';
 import { divisionTmt } from '../engine/tmt.js';
 import { DIVISIONES_TMT, NOMBRES_DIVISION_TMT } from '../data/tmt.js';
 import { nivelGeneral } from '../engine/jugador.js';
@@ -11,6 +11,7 @@ import { NOMBRES_DIVISION, DIVISIONES } from '../data/ranking.js';
 import { CATEGORIAS, RAMAS } from '../data/categorias.js';
 import { AFILIADAS, AFILIADA_DEL_MUNDO } from '../data/nacional.js';
 import { tablaDelRanking } from '../engine/nacional/rankingNacional.js';
+import { tablaMundial } from '../engine/internacional/rankingMundial.js';
 
 const ANIOS = Number(process.argv[2] ?? 12);
 const azar = crearAzar(Number(process.argv[3] ?? 2026));
@@ -30,6 +31,9 @@ const grandSlams = []; // por Grand Slam: inscriptos por instancia y cuánto sum
 let msGrandSlam = 0;
 // TMT: inscriptos por fin de semana, cuadros por división (con su tamaño) y pases a FeTeMBA.
 const tmtStats = { semanas: 0, inscriptos: 0, cuadros: 0, jugadoresPorDivision: {}, cuadrosPorDivision: {}, pases: [] };
+// Mundo exterior: cuadros resumidos jugados y, por año, dónde están los argentinos y la figura de Brasil en el ranking
+// mundial (real: el mejor argentino anda por el puesto 70 a 90 y el segundo por el 150; la figura de Brasil, top 5).
+const exteriorStats = { cuadros: 0, anios: [] };
 function contarTmt(tmt, pases) {
   tmtStats.semanas++;
   tmtStats.inscriptos += tmt.inscriptos;
@@ -146,7 +150,8 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional } = avanzarSemanaMundo(mundo, azar);
+    exteriorStats.cuadros += internacional.length;
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
     contarCopa(copa, Date.now() - t0);
@@ -163,6 +168,7 @@ for (let anio = 0; anio < ANIOS; anio++) {
     semanas++;
   }
   for (const j of cohorte) seguimiento.get(j.id).push(j.retirado ? null : nivelGeneral(j));
+  exteriorStats.anios.push(resumirMundoExterior());
   // Sub-15 con nivel de Honor (entre los 24 mejores niveles del mundo) y la división donde están:
   // muestra cuánto tarda el ranking en alcanzar el nivel (el Grand Slam tiene que achicar esa distancia).
   const activosAhora = mundo.jugadores.filter((j) => !j.retirado);
@@ -371,3 +377,43 @@ console.table(ligaStats.campeones.slice(-9).map((c) => ({ categoría: c.categori
 console.log('Copa de Clubes por año');
 console.table(copaStats.anios);
 console.log(`Copa: ${copaStats.series} series, ${copaStats.woEquipo} W.O. de equipo, ${copaStats.fogueos} partidos de fogueo; ${(copaStats.msFechas / Math.max(1, copaStats.fechas)).toFixed(0)} ms por semana con Copa`);
+
+// Mundo exterior (v0.20): ranking mundial, argentinos afuera, reputación y seguidores.
+function resumirMundoExterior() {
+  const porId = new Map(todosLosJugadores(mundo).map((j) => [j.id, j]));
+  const nivel = (j) => (j.liviano ? j.nivel : nivelGeneral(j));
+  const fila = { año: mundo.anio - 1 };
+  for (const sexo of ['m', 'f']) {
+    const tabla = tablaMundial(mundo.internacional.ranking, 'mayores', sexo).map((f, i) => ({ puesto: i + 1, j: porId.get(f.id) }));
+    const delPais = (pais) => tabla.filter((x) => (x.j.pais ?? 'argentina') === pais);
+    fila[`argentinos ${sexo} (puesto, nivel)`] = delPais('argentina').slice(0, 2).map((x) => `${x.puesto}, ${nivel(x.j).toFixed(0)}`).join(' | ') || '-';
+    if (sexo === 'm') {
+      const brasil = delPais('brasil')[0];
+      fila['1º de Brasil m'] = brasil ? `${brasil.puesto}, ${nivel(brasil.j).toFixed(0)}` : '-';
+    }
+    fila[`rankeados ${sexo}`] = tabla.length;
+  }
+  return fila;
+}
+console.log(`Mundo exterior: ${exteriorStats.cuadros} cuadros resumidos (${(exteriorStats.cuadros / Math.max(1, semanas)).toFixed(1)} por semana)`);
+console.table(exteriorStats.anios);
+{
+  const porId = new Map(todosLosJugadores(mundo).map((j) => [j.id, j]));
+  for (const sexo of ['m', 'f']) {
+    console.log(`Ranking mundial ${sexo === 'm' ? 'masculino' : 'femenino'}: los 5 primeros`);
+    console.table(tablaMundial(mundo.internacional.ranking, 'mayores', sexo).slice(0, 5).map((f, i) => {
+      const j = porId.get(f.id);
+      return { puesto: i + 1, país: j.pais ?? 'argentina', edad: j.edad, nivel: (j.liviano ? j.nivel : nivelGeneral(j)).toFixed(1), puntos: f.puntos, reputación: j.reputacion.valores.internacional, seguidores: j.seguidores };
+    }));
+  }
+  const activos = todosLosJugadores(mundo).filter((j) => !j.retirado);
+  const argentinos = activos.filter((j) => !j.pais && !j.liviano);
+  console.log('Reputación (0 a 100) y seguidores: el 1º, el 10º y el 100º de cada ámbito (todos) y de los argentinos');
+  const puestoDe = (lista, k) => lista[Math.min(k, lista.length) - 1];
+  console.table(['local', 'nacional', 'internacional', 'seguidores'].map((ambito) => {
+    const valor = (j) => (ambito === 'seguidores' ? j.seguidores : j.reputacion.valores[ambito]);
+    const todos = activos.map(valor).sort((a, b) => b - a);
+    const arg = argentinos.map(valor).sort((a, b) => b - a);
+    return { ámbito: ambito, '1º': puestoDe(todos, 1), '10º': puestoDe(todos, 10), '100º': puestoDe(todos, 100), '1º argentino': puestoDe(arg, 1), '10º argentino': puestoDe(arg, 10), '100º argentino': puestoDe(arg, 100) };
+  }));
+}

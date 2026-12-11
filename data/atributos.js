@@ -1,4 +1,5 @@
-// Atributos del jugador (escala 0 a 100), agrupados por categoría.
+// Atributos del jugador, agrupados por categoría. La escala de 0 a 100 es la de Argentina; la élite mundial
+// pasa de 100 (ver ESCALA).
 // La categoría define cómo influye la edad en el aprendizaje (ver engine/progresion.js).
 // El grupo de madurez define hasta qué parte del techo se puede llegar a cada edad (data/madurez.js).
 
@@ -35,3 +36,15 @@ export const ESTILOS = {
     pesos: { saque: 0.9, recepcion: 1, derecha: 0.8, reves: 0.8, juegoCorto: 1, bloqueo: 0.8, defensa: 1.8, piernas: 1, resistencia: 0.9, cabeza: 0.8, consistencia: 1.2, lecturaTactica: 0.7 },
   },
 };
+
+// Escala extendida (decisión del 11/12/2026): 0 a 100 es la escala del juego en Argentina; la élite mundial
+// pasa de 100 (la figura de Brasil, unos 105; el número 1 del mundo, unos 108). Techo máximo de un atributo:
+// común para cualquier jugador, más alto para el fenómeno argentino (nivel de hasta unos 103, top 20 a 30
+// del mundo) y más todavía para la élite mundial. Las fórmulas del motor que leen un atributo como
+// proporción (consistencia, resistencia, cabeza) lo toman con tope en maximoEnFormulas.
+export const ESCALA = { techoComun: 99, techoFenomeno: 106, techoElite: 112, maximoEnFormulas: 100 };
+
+/** Un atributo como proporción de 0 a 1 (con tope: pasar de 100 no da más que 100 en estas fórmulas). */
+export function proporcionDeAtributo(valor) {
+  return Math.min(valor, ESCALA.maximoEnFormulas) / ESCALA.maximoEnFormulas;
+}

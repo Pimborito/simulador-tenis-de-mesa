@@ -11,6 +11,7 @@
 import { SISTEMAS, LISTA_BUENA_FE, PUNTOS_RANKING_WO_EQUIPO, REACCION_EQUIPO, MEJOR_DE_SERIE } from '../../data/series.js';
 import { jugarPartido, jugarPartidoDobles } from '../partido/partido.js';
 import { aplicarEfectosPartido, aplicarEfectosPartidoDobles } from '../partido/efectos.js';
+import { registrarTriunfo } from '../reputacion.js';
 import { aplicarPuntosPartido, aplicarPuntosPartidoDobles } from '../federacion.js';
 import { registrarPartidoDeDobles } from '../dobles.js';
 import { armarFormacion, elegirParaElSingle } from './capitan.js';
@@ -104,6 +105,7 @@ function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAband
     const [a, b] = [lados[0][0], lados[1][0]];
     r = jugarPartidoDe?.(a, b, { ronda: 'Serie', nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, ajusteNervios, decidirAbandono });
     aplicarEfectosPartido(r, a, b, { importante, fogueo });
+    registrarTriunfo(r.ganador === 0 ? a : b, r.ganador === 0 ? b : a, 'local');
   }
   if (sumaAlRanking) puntuar(r, lados, true);
   return r;

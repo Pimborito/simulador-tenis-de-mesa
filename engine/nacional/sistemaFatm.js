@@ -259,7 +259,7 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
   const retirar = (id) => ausencias.set(id, { motivo: 'lesion', certificado: true, partidos: 99, porAbandono: true });
 
   if (modalidad === 'individual') {
-    return crearFuncionJugar({ azar, nombre, partidos: contexto.singles, importante: true, jugarPartidoDe, ausencias, decidirAbandono });
+    return crearFuncionJugar({ azar, nombre, partidos: contexto.singles, importante: true, jugarPartidoDe, ausencias, decidirAbandono, ambito: 'nacional' });
   }
   if (modalidad === 'equipos') {
     return (a, b, ronda) => {

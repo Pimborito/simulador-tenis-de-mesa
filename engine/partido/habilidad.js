@@ -2,6 +2,7 @@
 // Combina el atributo con la forma del día, el cansancio dentro del partido y los nervios en puntos clave.
 
 import { estadoDelDia, nivelGeneral } from '../jugador.js';
+import { proporcionDeAtributo } from '../../data/atributos.js';
 
 // Cuánto baja el nivel de un jugador que juega lesionado (en niveles).
 export const PENALIDAD_LESION = 12;
@@ -15,7 +16,7 @@ export const PESO_PIERNAS_SINGLES = 0.18;
  */
 export function calcularFormaPartido(jugador, azar) {
   const dia = estadoDelDia(jugador, azar);
-  const variacion = ((100 - jugador.atributos.consistencia) / 100) * 6;
+  const variacion = (1 - proporcionDeAtributo(jugador.atributos.consistencia)) * 6;
   const ritmo = (jugador.estado.ritmo - 50) / 25; // sin competir se pierde algo de ritmo
   const lesion = jugador.estado.lesion ? -PENALIDAD_LESION : 0;
   return {
@@ -74,11 +75,11 @@ export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento 
   }
   valor += ctx.forma.ajuste;
   // Cansancio dentro del partido: pesa más con poca resistencia.
-  valor -= ctx.setsJugados * (1 - a.resistencia / 100) * 1.4;
+  valor -= ctx.setsJugados * (1 - proporcionDeAtributo(a.resistencia)) * 1.4;
   // Nervios en puntos clave: el estrés empuja, la cabeza frena.
   // ajusteNervios: lo que suma o resta el contexto (por ejemplo, jugar para un equipo).
   if (ctx.puntoClave) {
-    const nervios = Math.max(0, 2 + (jugador.estado.estres / 100) * 7 + ctx.ajusteNervios) * (1 - a.cabeza / 100);
+    const nervios = Math.max(0, 2 + (jugador.estado.estres / 100) * 7 + ctx.ajusteNervios) * (1 - proporcionDeAtributo(a.cabeza));
     valor -= nervios;
   }
   return valor;

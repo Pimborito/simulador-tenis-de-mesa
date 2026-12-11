@@ -11,6 +11,7 @@
 import { jugarPartido } from './partido/partido.js';
 import { aplicarEfectosPartido } from './partido/efectos.js';
 import { aplicarPuntosPartido } from './federacion.js';
+import { registrarTriunfo } from './reputacion.js';
 import { resultadoPorWO, daWOSinChances } from './wo.js';
 import { CHANCES_WO } from '../data/wo.js';
 
@@ -32,10 +33,11 @@ export function siembraFederacion(jugador) {
  * @param {function} [op.decidirAbandono] para el jugador del usuario, ver jugarPartido
  * @param {function} [op.puntuar] (ganador, perdedor, { restaAlPerdedor }) => void, para un ranking propio
  *   (por ejemplo el rating del TMT); por defecto, el de la federación si hay competencia
+ * @param {string} [op.ambito] ámbito de la reputación en el que cuenta ganarle a un famoso (ver engine/reputacion.js)
  * @returns {function(a, b, ronda, opciones?): ganador}
  *   opciones: { mejorDe = 5, sinChances: ids de quienes ya no pueden pasar la zona }
  */
-export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, importante = false, jugarPartidoDe, ausencias = new Map(), decidirAbandono, puntuar }) {
+export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, importante = false, jugarPartidoDe, ausencias = new Map(), decidirAbandono, puntuar, ambito = 'local' }) {
   const puntuarPartido = puntuar ?? (competencia ? (g, p, op) => aplicarPuntosPartido(g, p, competencia, op) : null);
   const ausenciaEn = (j) => {
     const a = ausencias.get(j.id);
@@ -50,6 +52,7 @@ export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, 
     } else {
       r = jugarPartidoDe?.(a, b, { ronda, nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, decidirAbandono });
       aplicarEfectosPartido(r, a, b, { importante });
+      registrarTriunfo(r.ganador === 0 ? a : b, r.ganador === 0 ? b : a, ambito);
       if (r.abandono) retirarDelTorneo(r.ganador === 0 ? b : a, ausencias, azar);
     }
     if (puntuarPartido && !(wo?.ambos)) {

@@ -25,6 +25,11 @@ import { asignarRatingsIniciales } from './nacional/ratingFatm.js';
 import {
   crearEstadoRankingNacional, registrarEventoEnRanking, cerrarAnioRanking, competenciasFatmParaRanking, competenciasSuperSerieParaRanking,
 } from './nacional/rankingNacional.js';
+import {
+  crearEstadoInternacional, calentarMundoExterior, jugarSemanaInternacional, cerrarAnioInternacional, jugadoresDeAfuera,
+  componentesDeRanking, actualizarRankingMundial,
+} from './internacional/mundoExterior.js';
+import { actualizarReputaciones, iniciarReputaciones, registrarPodio } from './reputacion.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
@@ -51,6 +56,7 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     nacional: crearEstadoNacional(), // Campeonato Argentino (ver engine/nacional/campeonato.js)
     torneosAbiertos: crearEstadoTorneosAbiertos(), // Abierto, Grand Prix, Challenger y Regionales (ver engine/nacional/torneoAbierto.js)
     rankingNacional: crearEstadoRankingNacional(), // Ranking Nacional de la FATM (ver engine/nacional/rankingNacional.js)
+    internacional: crearEstadoInternacional(azar), // selecciones de América, resto del mundo y ranking mundial (ver engine/internacional/)
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
@@ -71,8 +77,25 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     ...Object.values(mundo.padrones).flatMap((p) => p.jugadores),
   ]);
   mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
+  // El año anterior del circuito de afuera, para que el ranking mundial arranque lleno; con eso, la reputación de
+  // cada uno arranca con lo que dicen los rankings.
+  calentarMundoExterior(mundo, azar);
+  iniciarReputaciones(todosLosJugadores(mundo), componentesDeRanking(mundo));
   mundo.contadorIds = obtenerContadorIds();
   return mundo;
+}
+
+/**
+ * Todos los jugadores que existen: los del mundo, los padrones de las otras afiliadas, los de afuera y el del usuario.
+ * Los retirados de afuera ya no están.
+ */
+export function todosLosJugadores(mundo, jugadorUsuario = null) {
+  return [
+    ...mundo.jugadores,
+    ...Object.values(mundo.padrones).flatMap((p) => p.jugadores),
+    ...jugadoresDeAfuera(mundo),
+    ...(jugadorUsuario ? [jugadorUsuario] : []),
+  ];
 }
 
 function crearProfes(club, azar) {
@@ -150,14 +173,17 @@ export function nivelGrupoClub(mundo, clubId) {
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
  *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
+ * Después, los torneos de afuera de la semana (resumidos) y la reputación de todos.
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
- *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array }}
+ *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
+ *   internacional: Array }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
  *   liga: lo que devolvió jugarFechaLiga (null si no hubo Liga); copa: lo que devolvió jugarFechaCopa (null
  *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); torneosAbiertos: lo que
  *   devolvió jugarTorneoAbierto en cada uno (Abierto, Grand Prix, Challenger o Regional; puede haber dos
  *   Regionales la misma semana); tmt: lo que
- *   devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba
+ *   devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba; internacional: los cuadros de afuera
+ *   de la semana (ver jugarSemanaInternacional)
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
@@ -244,6 +270,20 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   const pasesAFetemba = revisarPasesAFetemba(mundo.jugadores, azar, SEMANAS_POR_ANIO);
   mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
 
+  // Reputación por los podios de la semana: los torneos de FeTeMBA y del TMT cuentan en lo local; los de la FATM, en
+  // lo nacional. Después, los torneos de afuera, y al final la reputación de todos con los rankings de hoy.
+  const porId = new Map(todosLosJugadores(mundo, jugadorUsuario).map((j) => [j.id, j]));
+  for (const t of torneos) registrarPodioDeCuadro(t.posiciones.filter((p) => !p.wo), 'local', t.granSlam ? 'grandSlam' : 'superSerie', porId);
+  for (const t of tmt.torneos) registrarPodioDeCuadro(t.posiciones.filter((p) => !p.wo), 'local', 'tmt', porId);
+  const eventosFatm = [...(nacional ? [{ tipo: 'campeonatoArgentino', ...nacional }] : []), ...torneosAbiertos];
+  for (const evento of eventosFatm) {
+    for (const c of evento.competencias) {
+      if (c.modalidad === 'individual' && !c.noSeJugo) registrarPodioDeCuadro(c.posiciones.filter((p) => p.llave === 'A'), 'nacional', evento.tipo, porId);
+    }
+  }
+  const internacional = jugarSemanaInternacional(mundo, azar);
+  actualizarReputaciones(todosLosJugadores(mundo, jugadorUsuario), componentesDeRanking(mundo));
+
   // Se guarda solo el historial reciente para que la partida no crezca sin límite.
   if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
 
@@ -251,7 +291,25 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba };
+  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional };
+}
+
+// Cuántos de arriba de un cuadro miden su fuerza para la reputación (el nivel medio de los mejores).
+const MEJORES_PARA_FUERZA_DEL_CUADRO = 4;
+
+/**
+ * Reputación por el podio de un cuadro (campeón, finalista y semifinalistas), según la fuerza del cuadro.
+ * @param {Array<{ id, nivel }>} posiciones nivel: 1 campeón, 2 final, 3 semifinal…
+ * @param {string} tipo clave de IMPORTANCIA_DEL_TORNEO (data/reputacion.js)
+ */
+function registrarPodioDeCuadro(posiciones, ambito, tipo, porId) {
+  const ordenadas = [...posiciones].sort((a, b) => a.nivel - b.nivel);
+  const jugadores = ordenadas.map((p) => porId.get(p.id)).filter(Boolean);
+  if (jugadores.length < 2) return;
+  const fuertes = jugadores.slice(0, MEJORES_PARA_FUERZA_DEL_CUADRO);
+  const fuerza = fuertes.reduce((suma, j) => suma + nivelGeneral(j), 0) / fuertes.length;
+  const podio = ordenadas.filter((p) => p.nivel <= 3).map((p) => porId.get(p.id));
+  registrarPodio(podio, ambito, fuerza, tipo);
 }
 
 /** Identificador de un evento del calendario para el Ranking Nacional: el mismo en cada edición. */
@@ -292,11 +350,13 @@ function cerrarTemporada(mundo) {
 }
 
 /**
- * Fin de año: Ranking Nacional (quedan los torneos del año; el Senior vuelve a 0), cumpleaños, retiros, jugadores
- * nuevos, profes que envejecen y el año de las otras afiliadas.
+ * Fin de año: Ranking Nacional (quedan los torneos del año; el Senior vuelve a 0), el año de afuera (selecciones de
+ * América y resto del mundo), cumpleaños, retiros, jugadores nuevos, profes que envejecen y el año de las otras
+ * afiliadas.
  */
 function cerrarAnio(mundo, azar, jugadorUsuario) {
   cerrarAnioRanking(mundo.rankingNacional, mundo.anio);
+  cerrarAnioInternacional(mundo, azar);
   mundo.semana = 1;
   mundo.anio += 1;
   cerrarAnioPadrones(mundo.padrones, azar, { jugadoresDelMundo: mundo.jugadores, aniosDeJuego: mundo.anio - mundo.anioInicial, anio: mundo.anio });
@@ -323,6 +383,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   for (const j of mundo.jugadores) if (j.retirado && !j.anioRetiro) j.anioRetiro = mundo.anio;
 
   recalcularRanking(jugadorUsuario ? [...mundo.jugadores, jugadorUsuario] : mundo.jugadores);
+  actualizarRankingMundial(mundo); // sin los que se retiraron
 
   for (const club of mundo.clubes) {
     for (const profe of club.profes) {

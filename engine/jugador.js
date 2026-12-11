@@ -1,7 +1,7 @@
 // Jugador: creación, nivel general y estado del día.
 // Un jugador es un objeto plano (se guarda tal cual en la partida).
 
-import { CLAVES_ATRIBUTOS, ESTILOS, ATRIBUTOS } from '../data/atributos.js';
+import { CLAVES_ATRIBUTOS, ESTILOS, ATRIBUTOS, ESCALA } from '../data/atributos.js';
 import { HOBBIES } from '../data/actividades.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { limitar, nuevoId } from './util.js';
@@ -10,6 +10,7 @@ import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
 import { PRECOCIDAD, FENOMENO, parteDeMadurez } from '../data/madurez.js';
 import { CHANCE_ZURDO } from '../data/dobles.js';
 import { REACCION_EQUIPO } from '../data/series.js';
+import { crearReputacion } from './reputacion.js';
 
 /**
  * Crea un jugador.
@@ -22,10 +23,12 @@ import { REACCION_EQUIPO } from '../data/series.js';
  * @param {string} [op.sexo] 'm' o 'f'
  * @param {number} [op.precocidad] 0 a 1,5 (oculta); si falta, sale al azar según el talento
  * @param {boolean} [op.puedeSerFenomeno] false para quien no puede serlo (por ejemplo, un adulto que empieza)
+ * @param {number} [op.techoMaximo] tope del techo de cada atributo (ver ESCALA); si falta, el común o el del
+ *   fenómeno
  * @param {string} [op.clubId]
  * @param {string} [op.zona]
  */
-export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, precocidad, puedeSerFenomeno = true, clubId = null, zona = null }) {
+export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, precocidad, puedeSerFenomeno = true, techoMaximo, clubId = null, zona = null }) {
   sexo = sexo ?? (azar.chance(0.5) ? 'm' : 'f');
   const fenomeno = precocidad == null && puedeSerFenomeno && azar.chance(FENOMENO.chance);
   let talento = round2(limitar(azar.normal(1, 0.18), 0.6, 1.45));
@@ -35,6 +38,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
   techoMedio = techoMedio ?? limitar(azar.normal(62, 13), 30, 97);
   if (fenomeno) techoMedio = Math.max(techoMedio, azar.entre(...FENOMENO.techoMedioMinimo));
   nivelBase = nivelBase ?? nivelInicialPorEdad(edad, techoMedio, azar);
+  techoMaximo = techoMaximo ?? (fenomeno ? ESCALA.techoFenomeno : ESCALA.techoComun);
 
   const atributos = {};
   const techos = {};
@@ -44,7 +48,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     // El techo varía por atributo alrededor del techo medio; el estilo empuja sus atributos clave.
     // Las damas tienen algo menos de techo en potencia y movilidad (data/poblacion.js).
     const diferenciaSexo = sexo === 'f' ? (DIFERENCIA_TECHO_DAMAS[clave] ?? 0) : 0;
-    techos[clave] = Math.round(limitar(techoMedio + azar.normal(0, 7) + (pesoEstilo - 1) * 10 + diferenciaSexo, 15, 99));
+    techos[clave] = Math.round(limitar(techoMedio + azar.normal(0, 7) + (pesoEstilo - 1) * 10 + diferenciaSexo, 15, techoMaximo));
     let base = nivelBase + azar.normal(0, 5) + (pesoEstilo - 1) * 6;
     // Lo físico crece hasta los 26 y baja desde los 30; lo mental crece hasta los 40.
     if (categoria === 'fisico') base = nivelBase * 0.8 + Math.min(edad, 26) * 1.2 - Math.max(0, edad - 30) * 0.8 + azar.normal(0, 5);
@@ -83,6 +87,8 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     federacion: crearFichaFederacion(),
     historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbiertos: {} },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
+    reputacion: crearReputacion(), // local, nacional e internacional (ver engine/reputacion.js)
+    seguidores: 0, // en redes sociales (ver data/reputacion.js)
     retirado: false,
   };
 }
@@ -114,7 +120,7 @@ function nivelInicialPorEdad(edad, techoMedio, azar) {
   return limitar(10 + anios * 4.5 * (techoMedio / 65) - desgaste + azar.normal(0, 4), 5, techoMedio - 3 - desgaste);
 }
 
-/** Nivel general (0 a 100) ponderado según el estilo del jugador. */
+/** Nivel general ponderado según el estilo del jugador (0 a 100 en Argentina; la élite mundial pasa de 100). */
 export function nivelGeneral(jugador) {
   const pesos = ESTILOS[jugador.estilo].pesos;
   let suma = 0;
