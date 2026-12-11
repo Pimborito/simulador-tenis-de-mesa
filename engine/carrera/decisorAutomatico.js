@@ -1,0 +1,108 @@
+// Decisor automático del usuario (v0.25): toma por el usuario las decisiones de la semana y contesta los frenos como lo
+// haría un jugador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia por defecto para las
+// pantallas. No es parte de las reglas: cualquier decisión se puede tomar a mano con las funciones de partida.js.
+
+import { nivelGeneral } from '../jugador.js';
+import { plantillaTipica } from '../semana.js';
+import { juegaFederacion } from '../tmt.js';
+import { inscripcionHabitual } from '../circuito.js';
+import { inscripcionHabitualTmt } from '../tmt.js';
+import { opcionesDeInscripcion } from '../nacional/torneoAbierto.js';
+import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
+import { DIAS } from '../../data/actividades.js';
+import { PEDIDOS } from '../../data/carrera.js';
+import { eventosDeLaSemana, clubDe } from '../mundo.js';
+import { categoriaInterescuelas } from './interescuelas.js';
+import { claseDelMundo } from './profe.js';
+import { puedeRecategorizarse } from './recategorizacion.js';
+import {
+  profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, elegirOcupacion, aceptarOfertaClub,
+  rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador, retirarse,
+} from './partida.js';
+
+// Cómo juega el decisor: dedicación (sesiones de club por semana), desde qué rating del TMT pasa a FeTeMBA, desde qué
+// edad da clases y cuándo se retira o acepta entrenar.
+const PERFIL = {
+  dedicacion: 5, frecuenciaTorneos: 0.9, ratingParaPasar: 1100, edadParaPasarIgual: 13,
+  darClasesDesde: 20, aceptaEntrenarDesde: 33, retiroDesde: 40, nivelParaDedicarse: 62,
+};
+
+/**
+ * Las decisiones de la semana: plantilla (la típica con clase particular y, de grande, una franja dando clases), pedido
+ * al profe (el ejercicio de su estilo si el profe forma otro) e inscripciones (las habituales de un jugador del mundo).
+ */
+export function decisionesDeLaSemana(partida) {
+  const { usuario, mundo, azar } = partida;
+  usuario.dedicacion = PERFIL.dedicacion;
+  usuario.frecuenciaTorneos = PERFIL.frecuenciaTorneos;
+  const conClase = usuario.edad >= 12 && pedirClases(partida, null);
+  const plantilla = plantillaTipica({ edad: usuario.edad, dedicacion: PERFIL.dedicacion, estilo: usuario.estilo, hobby: usuario.hobbyFavorito, clase: conClase, azar });
+  for (const dia of DIAS) if (plantilla[dia].tarde.tipo === 'clase') plantilla[dia].tarde = { tipo: 'clase', profeId: null, ejercicios: claseDelMundo(usuario, azar) };
+  if (usuario.edad >= PERFIL.darClasesDesde) {
+    const dia = DIAS.find((d) => plantilla[d].noche.tipo === 'hobby' && d !== 'sabado');
+    if (dia) plantilla[dia].noche = { tipo: 'darClases' };
+  }
+  const profe = profeDelUsuario(partida);
+  const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
+  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida) };
+}
+
+/** Inscripciones de la semana: las de un jugador del mundo dedicado. */
+export function inscripcionesDeLaSemana(partida) {
+  const { usuario, mundo, azar } = partida;
+  const ins = {};
+  const federado = juegaFederacion(usuario);
+  for (const evento of eventosDeLaSemana(mundo)) {
+    const tipo = evento.tipo;
+    if (['superSerieTC', 'superSerieMenores', 'superSerieMaxi'].includes(tipo) && federado) {
+      const i = inscripcionHabitual(usuario, tipo, mundo.semana, azar);
+      if (i) ins[tipo] = i;
+    } else if (tipo === 'grandSlam' && federado) ins.grandSlam = true;
+    else if (TORNEOS_ABIERTOS[tipo] && federado) {
+      const op = opcionesDeInscripcion(usuario, mundo.semana);
+      const categorias = [op.propia, nivelGeneral(usuario) >= 60 ? 'tc' : null].filter(Boolean);
+      if (categorias.length) ins[tipo] = { categorias };
+    } else if (tipo === 'interescuelas' && !federado && categoriaInterescuelas(usuario.edad)) ins.interescuelas = true;
+  }
+  if (usuario.tmt?.perfil && mundo.tmt.proximos.length) {
+    const i = inscripcionHabitualTmt(usuario, mundo.tmt.proximos, azar);
+    if (i) ins.tmt = i;
+  }
+  return ins;
+}
+
+/**
+ * Contesta los frenos de la semana y toma las decisiones de la carrera que no esperan un freno (pasar a FeTeMBA,
+ * recategorizarse, retirarse).
+ * @returns {Array<string>} lo que decidió, para el resumen de la prueba
+ */
+export function responderFrenos(partida, frenos) {
+  const { usuario, mundo } = partida;
+  const hechos = [];
+  if (partida.etapa !== 'jugador') return hechos;
+  for (const f of frenos) {
+    if (f.tipo === 'ofertaClub') {
+      const actual = clubDe(mundo, usuario);
+      const mejor = f.ofertas.map((o) => mundo.clubes.find((c) => c.id === o.clubId)).sort((a, b) => b.nivel - a.nivel)[0];
+      if (mejor && mejor.nivel >= actual.nivel + 5) { aceptarOfertaClub(partida, mejor.id); hechos.push(`club:${mejor.id}`); } else rechazarOfertasDeClub(partida);
+    } else if (f.tipo === 'elegirOcupacion') {
+      const ocupacion = nivelGeneral(usuario) >= PERFIL.nivelParaDedicarse ? 'dedicacion' : f.opciones[0];
+      elegirOcupacion(partida, ocupacion);
+      hechos.push(`ocupacion:${ocupacion}`);
+    } else if (f.tipo === 'ofertaEntrenador') {
+      if (usuario.edad >= PERFIL.aceptaEntrenarDesde) {
+        aceptarOfertaEntrenador(partida, f.ofertas[0].clubId);
+        hechos.push('entrenador');
+        return hechos;
+      }
+      rechazarOfertasDeEntrenador(partida);
+    }
+  }
+  if (!juegaFederacion(usuario) && usuario.tmt.rating != null && (usuario.tmt.rating >= PERFIL.ratingParaPasar || usuario.edad >= PERFIL.edadParaPasarIgual)) {
+    pasarAFetemba(partida);
+    hechos.push('fetemba');
+  }
+  if (puedeRecategorizarse(usuario)) { pedirRecategorizacion(partida); hechos.push('recategorizacion'); }
+  if (usuario.edad >= PERFIL.retiroDesde && mundo.semana === 1) { retirarse(partida); hechos.push('retiro'); }
+  return hechos;
+}

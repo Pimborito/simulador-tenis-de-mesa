@@ -42,6 +42,11 @@ import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPO
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
 import { limitar, nuevoId, obtenerContadorIds } from './util.js';
+import { profeDelJugador, pedidoDelMundo, resolverPedido, puestoEnElClub, relacionInicialDelMundo } from './carrera/profe.js';
+import { abrirLibroDePases, actualizarNivelDeLosClubes, anotarDiferenciaInicialDeLosClubes } from './carrera/pases.js';
+import { jugarInterescuelas } from './carrera/interescuelas.js';
+import { recategorizacionesDelMundo } from './carrera/recategorizacion.js';
+import { CLASES_PARTICULARES } from '../data/carrera.js';
 
 // Jugadores del mundo (decisión del 10/12/2026): 800, para que haya más de 400 rankeados con el tope de
 // 48 por cuadro, dejando margen para el circuito internacional. Cada mundo guarda la suya: se puede crear
@@ -72,6 +77,7 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     agregarJugadorNuevo(mundo, azar, Number(edad) + azar.entero(0, 1));
   }
   repartirPorNivelDeClub(mundo, azar);
+  anotarDiferenciaInicialDeLosClubes(mundo);
   // Quién juega el TMT: chicos que todavía no pasaron a FeTeMBA, adultos que solo juegan TMT y federados
   // que también lo juegan. Los que ya compiten en FeTeMBA (10 años o más) arrancan rankeados con la forma
   // del ranking real; los más chicos esperan con el puntaje de entrada hasta su primera fecha.
@@ -138,6 +144,8 @@ export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = fa
   j.perfilTactico = crearPerfilTactico(j, azar);
   j.dedicacion = Number(azar.elegirPonderado({ 2: 3, 3: 4, 4: 3, 5: 1 }));
   j.frecuenciaTorneos = frecuenciaTorneosInicial(j.dedicacion, azar);
+  j.relacionProfe = relacionInicialDelMundo(azar); // con el profe de su club (ver engine/carrera/profe.js)
+  j.tomaClases = azar.chance(CLASES_PARTICULARES.mundo.chance); // una clase particular por semana, si le da la dedicación
   j.esNpc = true;
   mundo.jugadores.push(j);
   return j;
@@ -221,14 +229,19 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   const entrenaronAfuera = entrenarEnMirandela(mundo, azar, europaAntes.enMirandela, {
     jugadorUsuario, lesionadosRecientes, chanceLesionTrasInscripcion: CHANCES_WO.lesionTrasInscripcion,
   });
+  const grupos = gruposDeLosClubes(mundo);
   for (const j of mundo.jugadores) {
     if (j.retirado || !j.esNpc || entrenaronAfuera.has(j.id)) continue;
     if (!j.plantilla || mundo.semana % 6 === 1) {
-      j.plantilla = plantillaTipica({ edad: j.edad, dedicacion: j.dedicacion, estilo: j.estilo, hobby: j.hobbyFavorito, azar });
+      j.plantilla = plantillaTipica({ edad: j.edad, dedicacion: j.dedicacion, estilo: j.estilo, hobby: j.hobbyFavorito, clase: tomaClases(j), azar });
     }
     const club = clubDe(mundo, j);
+    // Su profe arma las sesiones; si forma otro estilo, le pide el ejercicio del suyo (ver engine/carrera/profe.js).
+    const profe = profeDelJugador(club, j, grupos.alumnosPorProfe);
+    j.pedidoAlProfe = pedidoDelMundo(j, profe);
+    if (j.pedidoAlProfe) resolverPedido(j, profe, puestoEnElClub(j, grupos.porClub.get(j.clubId) ?? []), azar);
     // Su semana de siempre, cambiada según cómo está (estrés, cansancio, vuelta de una lesión, parate).
-    const resumen = simularSemana(j, semanaDelJugador(j, j.plantilla), { azar, club, profe: club ? azar.elegir(club.profes) : null, nivelSparring: sparringPorClub.get(j.clubId) });
+    const resumen = simularSemana(j, semanaDelJugador(j, j.plantilla), { azar, club, profe, nivelSparring: sparringPorClub.get(j.clubId) });
     if (resumen.lesion && azar.chance(CHANCES_WO.lesionTrasInscripcion)) lesionadosRecientes.add(j.id);
   }
 
@@ -254,6 +267,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   let copa = null;
   let nacional = null;
   const torneosAbiertos = [];
+  let libroDePases = null;
+  const interescuelas = [];
   // Puntos promedio para los que están afuera con la Selección (no para los que viajan por su cuenta); en los
   // Regionales, solo los de la afiliada sede.
   const argentinos = jugadoresArgentinos(mundo, jugadorUsuario);
@@ -270,6 +285,17 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   for (const s of selectivos) sumarJugaron(s.jugaron);
   for (const evento of ordenDeLaSemana(eventos)) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
+    if (evento.tipo === 'libroPases') {
+      libroDePases = abrirLibroDePases(mundo, azar, { jugadorUsuario });
+      continue;
+    }
+    if (evento.tipo === 'interescuelas') {
+      interescuelas.push(...jugarInterescuelas({
+        mundo, azar, nombreFecha: fechaLegible(evento, mundo.anio), jugadorUsuario, anotaUsuario: Boolean(inscripcionesUsuario.interescuelas),
+        jugarPartidoDe, decidirAbandono, lesionadosRecientes,
+      }).torneos);
+      continue;
+    }
     if (evento.tipo === 'ligaEquipos') {
       liga = jugarFechaLiga({ mundo, evento, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.ligaEquipos ?? null, jugarPartidoDe, decidirAbandono });
       sumarJugaron(liga.jugaron);
@@ -332,6 +358,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   const porId = new Map(todosLosJugadores(mundo, jugadorUsuario).map((j) => [j.id, j]));
   for (const t of torneos) registrarPodioDeCuadro(t.posiciones.filter((p) => !p.wo), 'local', t.granSlam ? 'grandSlam' : 'superSerie', porId);
   for (const t of tmt.torneos) registrarPodioDeCuadro(t.posiciones.filter((p) => !p.wo), 'local', 'tmt', porId);
+  for (const t of interescuelas) registrarPodioDeCuadro(t.posiciones, 'local', 'interescuelas', porId);
   const eventosFatm = [...(nacional ? [{ tipo: 'campeonatoArgentino', ...nacional }] : []), ...torneosAbiertos];
   for (const evento of eventosFatm) {
     for (const c of evento.competencias) {
@@ -356,7 +383,26 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa };
+  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa, libroDePases, interescuelas };
+}
+
+/** Si un jugador del mundo toma una clase particular por semana: si quiere y le dan la edad y la dedicación. */
+function tomaClases(j) {
+  const c = CLASES_PARTICULARES.mundo;
+  return Boolean(j.tomaClases) && (j.dedicacion ?? 3) >= c.dedicacionMinima && j.edad >= c.edadMinima && j.edad <= c.edadMaxima;
+}
+
+/** Los jugadores de cada club (para el puesto en el grupo) y cuántos alumnos tiene cada profe (para repartir). */
+function gruposDeLosClubes(mundo) {
+  const porClub = new Map();
+  const alumnosPorProfe = new Map();
+  for (const j of mundo.jugadores) {
+    if (j.retirado) continue;
+    if (!porClub.has(j.clubId)) porClub.set(j.clubId, []);
+    porClub.get(j.clubId).push(j);
+    if (j.profeId) alumnosPorProfe.set(j.profeId, (alumnosPorProfe.get(j.profeId) ?? 0) + 1);
+  }
+  return { porClub, alumnosPorProfe };
 }
 
 // Cuántos de arriba de un cuadro miden su fuerza para la reputación (el nivel medio de los mejores).
@@ -464,7 +510,10 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   for (const j of mundo.jugadores) if (j.retirado && !j.anioRetiro) j.anioRetiro = mundo.anio;
 
   recalcularRanking(jugadorUsuario ? [...mundo.jugadores, jugadorUsuario] : mundo.jugadores);
+  // Con el ranking recién publicado, los inactivos de muchos años que quedaron muy arriba piden la recategorización.
+  recategorizacionesDelMundo(mundo.jugadores, azar);
   actualizarRankingMundial(mundo, jugadorUsuario); // sin los que se retiraron
+  actualizarNivelDeLosClubes(mundo);
 
   for (const club of mundo.clubes) {
     for (const profe of club.profes) {

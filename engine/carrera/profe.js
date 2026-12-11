@@ -1,0 +1,135 @@
+// El profe del club (v0.25): cada jugador tiene un profe fijo en su club, que arma siempre la sesión según el estilo
+// que forma y su especialidad. El alumno le puede pedir un ejercicio y el profe lo suma o no según la edad, la relación,
+// el puesto en el grupo y su carácter. También da clases particulares, donde el alumno elige. Valores en data/carrera.js.
+
+import { SESION_DEL_PROFE, PEDIDOS, RELACION_PROFE, CLASES_PARTICULARES } from '../../data/carrera.js';
+import { EJERCICIOS } from '../../data/ejercicios.js';
+import { nivelGeneral } from '../jugador.js';
+import { interpolar, limitar } from '../util.js';
+
+// Desde esta edad entra el partido desde 8-8 en las sesiones (antes no tiene sentido).
+const EDAD_PARTIDO_DESDE_8A8 = 12;
+
+/**
+ * El profe de un jugador en su club: el que tiene asignado o, si no tiene (o su profe se fue), el que menos alumnos
+ * tiene del club. Lo deja anotado en jugador.profeId.
+ * @param {Map<string, number>} [alumnosPorProfe] para repartir parejo; se actualiza
+ */
+export function profeDelJugador(club, jugador, alumnosPorProfe = null) {
+  if (!club?.profes?.length) return null;
+  const actual = club.profes.find((p) => p.id === jugador.profeId);
+  if (actual) return actual;
+  const cuantos = (p) => alumnosPorProfe?.get(p.id) ?? 0;
+  const elegido = [...club.profes].sort((a, b) => cuantos(a) - cuantos(b))[0];
+  jugador.profeId = elegido.id;
+  alumnosPorProfe?.set(elegido.id, cuantos(elegido) + 1);
+  return elegido;
+}
+
+/** Peso de cada ejercicio para un profe y un alumno (ver SESION_DEL_PROFE). */
+function pesosDeLaSesion(profe, jugador) {
+  const s = SESION_DEL_PROFE;
+  const pesos = {};
+  for (const id of s.base) {
+    if (id === 'partidoDesde8a8' && jugador.edad < EDAD_PARTIDO_DESDE_8A8) continue;
+    if (jugador.edad < (EJERCICIOS[id].edadMinima ?? 0)) continue;
+    pesos[id] = (s.porEstilo[profe?.estiloQueForma ?? 'allround'][id] ?? 1)
+      * (profe ? s.porEspecialidad[profe.especialidad]?.[id] ?? 1 : 1)
+      + (s.propioDelAlumno[jugador.estilo]?.[id] ?? 0);
+  }
+  return pesos;
+}
+
+/**
+ * Los ejercicios de una sesión del club: los elige el profe. Si esta semana aceptó un pedido, uno de ellos pasa a ser
+ * el pedido.
+ */
+export function ejerciciosDeLaSesion(profe, jugador, azar) {
+  const pesos = pesosDeLaSesion(profe, jugador);
+  const elegidos = [];
+  while (elegidos.length < SESION_DEL_PROFE.ejercicios && Object.keys(pesos).length) {
+    const id = azar.elegirPonderado(pesos);
+    elegidos.push(id);
+    delete pesos[id];
+  }
+  const pedido = jugador.pedidoAlProfe;
+  if (pedido?.aceptado && !elegidos.includes(pedido.ejercicio)) {
+    elegidos.splice(elegidos.length - PEDIDOS.ejerciciosQueOcupa, PEDIDOS.ejerciciosQueOcupa, pedido.ejercicio);
+  }
+  return elegidos;
+}
+
+/** Puesto del jugador dentro del grupo de su club por nivel: 0 el más flojo, 1 el mejor. */
+export function puestoEnElClub(jugador, delClub) {
+  const otros = delClub.filter((j) => j !== jugador && !j.retirado);
+  if (!otros.length) return 1;
+  const nivel = nivelGeneral(jugador);
+  return otros.filter((j) => nivelGeneral(j) < nivel).length / otros.length;
+}
+
+/** Chance de que el profe acepte un pedido esta semana (ver PEDIDOS). */
+export function chanceDePedido(jugador, profe, puesto) {
+  if (!profe) return 0;
+  const p = PEDIDOS;
+  const chance = interpolar(p.porEdad, jugador.edad)
+    * interpolar(p.porRelacion, jugador.relacionProfe ?? RELACION_PROFE.inicial)
+    * interpolar(p.porPuestoEnElClub, puesto)
+    * (p.porCaracter[profe.caracter] ?? 1);
+  return Math.min(p.maximo, chance);
+}
+
+/**
+ * Decide el pedido de la semana: lo acepta o no. Lleva la cuenta de las semanas seguidas de rechazo (insistir baja
+ * la relación, ver PEDIDOS.semanasAntesDeMolestar).
+ * @returns {{ ejercicio, aceptado, chance }|null}
+ */
+export function resolverPedido(jugador, profe, puesto, azar) {
+  const pedido = jugador.pedidoAlProfe;
+  if (!pedido) return null;
+  const chance = chanceDePedido(jugador, profe, puesto);
+  pedido.aceptado = azar.chance(chance);
+  pedido.rechazosSeguidos = pedido.aceptado ? 0 : (pedido.rechazosSeguidos ?? 0) + 1;
+  if (!jugador.esNpc && pedido.rechazosSeguidos > PEDIDOS.semanasAntesDeMolestar) cambiarRelacion(jugador, RELACION_PROFE.porInsistir);
+  return { ejercicio: pedido.ejercicio, aceptado: pedido.aceptado, chance };
+}
+
+/** Los del mundo piden el ejercicio de su estilo cuando el profe forma otro. */
+export function pedidoDelMundo(jugador, profe) {
+  if (!profe || profe.estiloQueForma === jugador.estilo) return null;
+  const ejercicio = PEDIDOS.ejercicioPorEstilo[jugador.estilo];
+  if (jugador.pedidoAlProfe?.ejercicio === ejercicio) return jugador.pedidoAlProfe;
+  return { ejercicio, aceptado: false, rechazosSeguidos: 0 };
+}
+
+/** Pedido del usuario (o null para dejar de pedir). Solo ejercicios del club. */
+export function pedirAlProfe(jugador, ejercicio) {
+  if (ejercicio && !SESION_DEL_PROFE.base.includes(ejercicio)) throw new Error(`No es un ejercicio del club: ${ejercicio}`);
+  jugador.pedidoAlProfe = ejercicio ? { ejercicio, aceptado: false, rechazosSeguidos: 0 } : null;
+}
+
+export function cambiarRelacion(jugador, delta) {
+  jugador.relacionProfe = limitar((jugador.relacionProfe ?? RELACION_PROFE.inicial) + delta);
+}
+
+/** Relación con el profe de un jugador del mundo al empezar. */
+export function relacionInicialDelMundo(azar) {
+  const { media, desvio } = RELACION_PROFE.inicialMundo;
+  return Math.round(limitar(azar.normal(media, desvio), 10, 95));
+}
+
+/**
+ * Ejercicios de una clase particular: los que elige el alumno (hasta CLASES_PARTICULARES.maximoEjercicios), sin los
+ * que no son del club ni los físicos.
+ */
+export function ejerciciosDeLaClase(elegidos) {
+  const validos = (elegidos ?? []).filter((id) => EJERCICIOS[id]);
+  if (!validos.length) throw new Error('Una clase particular necesita al menos un ejercicio');
+  return validos.slice(0, CLASES_PARTICULARES.maximoEjercicios);
+}
+
+/** Ejercicios de la clase que toma un jugador del mundo: los de su estilo (ver PEDIDOS.ejercicioPorEstilo). */
+export function claseDelMundo(jugador, azar) {
+  const propio = PEDIDOS.ejercicioPorEstilo[jugador.estilo];
+  const otros = SESION_DEL_PROFE.base.filter((id) => id !== propio && !(id === 'partidoDesde8a8' && jugador.edad < EDAD_PARTIDO_DESDE_8A8));
+  return [propio, azar.elegir(otros)];
+}

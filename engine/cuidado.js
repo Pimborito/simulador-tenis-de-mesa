@@ -8,7 +8,7 @@ import { DIAS, FRANJAS } from '../data/actividades.js';
 import { riesgoDeQuemarse, contarEstresAlto } from './estado.js';
 import { nivelGeneral } from './jugador.js';
 
-const ENTRENAMIENTOS = new Set(['club', 'fisico', 'porCuenta']);
+const ENTRENAMIENTOS = new Set(['club', 'fisico', 'porCuenta', 'clase']);
 
 /**
  * La semana que va a hacer un jugador del mundo: su plantilla habitual, cambiada según cómo está. También deja

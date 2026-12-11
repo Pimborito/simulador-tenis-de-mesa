@@ -51,7 +51,8 @@ export function factorTecho(actual, techo) {
 /**
  * Aplica una sesión de entrenamiento.
  * @param {object} jugador
- * @param {object} sesion { ejercicios: [id], intensidad: 'suave'|'normal'|'fuerte', profe, nivelSparring }
+ * @param {object} sesion { ejercicios: [id], intensidad: 'suave'|'normal'|'fuerte', profe, nivelSparring, calidadExtra }
+ *   calidadExtra: multiplica la calidad del profe (en una clase particular está solo con el alumno)
  * @param {object} azar
  * @returns {{ estadoDia, ganancias: object, cansancio: number, lesion: object|null }}
  */
@@ -76,7 +77,7 @@ export function aplicarSesion(jugador, sesion, azar) {
         aceleracionPorPrecocidad(clave, jugador.precocidad) *
         factorTecho(actual, techo) *
         factorEdad(ATRIBUTOS[clave].categoria, jugador.edad) *
-        calidadProfe(sesion.profe, clave) *
+        calidadProfe(sesion.profe, clave) * (sesion.calidadExtra ?? 1) *
         sparring *
         intensidad.mejora *
         dia.multiplicador;

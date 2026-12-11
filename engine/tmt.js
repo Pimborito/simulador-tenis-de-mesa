@@ -159,8 +159,8 @@ export function prepararTorneosTmt(clubes, azar) {
   return torneos;
 }
 
-/** Inscripción de un jugador del mundo: si juega, a qué torneo (el más cerca pesa más) y en qué divisiones. */
-function inscripcionNpcTmt(j, torneos, azar) {
+/** Inscripción habitual de un jugador del mundo (también la usa el decisor automático del usuario): si juega, a qué torneo (el más cerca pesa más) y en qué divisiones. */
+export function inscripcionHabitualTmt(j, torneos, azar) {
   const perfil = PERFILES_TMT[j.tmt.perfil];
   const chico = j.edad <= FRECUENCIA_CHICOS_TMT.hastaEdad ? FRECUENCIA_CHICOS_TMT.factor : 1;
   const ganas = perfil.frecuencia * chico * (0.5 + (j.dedicacion ?? 3) / 6);
@@ -197,7 +197,7 @@ export function jugarFinDeSemanaTmt({
   for (const j of jugadores) {
     if (!j.esNpc || !j.tmt?.perfil || !puedeAnotarse(j, lesionadosRecientes, 'tmt')) continue;
     if (j.tmt.perfil === 'ritmo' && jugaronFederacion.has(j.id)) continue;
-    const ins = inscripcionNpcTmt(j, torneos, azar);
+    const ins = inscripcionHabitualTmt(j, torneos, azar);
     if (ins) inscripciones.set(j, ins);
   }
   if (jugadorUsuario && inscripcionUsuario) {

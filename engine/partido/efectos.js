@@ -7,6 +7,7 @@ import { estresDelPartido } from '../estado.js';
 import { CARGA_PARTIDO, PARTIDO_RESUMIDO } from '../../data/carga.js';
 import { limitar } from '../util.js';
 import { FOGUEO } from '../../data/copa.js';
+import { registrarCruce } from '../carrera/rivales.js';
 
 /**
  * Aplica las consecuencias de un partido ya jugado.
@@ -34,6 +35,7 @@ export function aplicarEfectosPartido(resultado, jugadorA, jugadorB, { important
   estresDelPartido(perdedor, { gano: false, importante });
 
   actualizarElo(ganador, perdedor, { importante });
+  registrarCruce(jugadorA, jugadorB, resultado);
 }
 
 /**

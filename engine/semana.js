@@ -2,31 +2,38 @@
 // La plantilla semanal se arma una vez y se repite; simularSemana la ejecuta.
 //
 // Formato de una franja en la plantilla:
-//   { tipo: 'club', ejercicios: ['multibolaDerecha', ...], intensidad: 'normal' }
+//   { tipo: 'club', intensidad: 'normal' }   (los ejercicios los elige el profe; ver engine/carrera/profe.js. Un centro
+//     que arma la sesión por estilo, como Mirandela, los trae: { tipo: 'club', ejercicios: [...] })
+//   { tipo: 'clase', profeId, ejercicios: [...] }   clase particular: elige el alumno (profeId null = su profe)
 //   { tipo: 'fisico', ejercicios: ['fisicoFondo'], intensidad: 'normal' }
 //   { tipo: 'porCuenta', ejercicios: ['canastoSaques'] }
 //   { tipo: 'analisisVideo' }
 //   { tipo: 'hobby', hobby: 'videojuegos' }
-//   { tipo: 'escuela' | 'facultad' | 'trabajo' | 'estudiar' | 'descanso' | 'psicologo' | 'charlaProfe' | 'libre' }
+//   { tipo: 'escuela' | 'facultad' | 'trabajo' | 'estudiar' | 'descanso' | 'psicologo' | 'charlaProfe' | 'darClases' | 'libre' }
 
 import { DIAS, FRANJAS, ACTIVIDADES } from '../data/actividades.js';
 import { aplicarSesion, cierreSemanalAtributos } from './progresion.js';
 import { aplicarActividad, aplicarHobby, cierreSemanalEstado } from './estado.js';
 import { costoViaje } from '../data/geografia.js';
 import { sumarCansancio } from './carga.js';
+import { ejerciciosDeLaSesion, ejerciciosDeLaClase, cambiarRelacion, claseDelMundo } from './carrera/profe.js';
+import { CLASES_PARTICULARES, RELACION_PROFE, DAR_CLASES } from '../data/carrera.js';
 
-const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta']);
+const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase']);
 
 /**
  * Simula una semana completa.
  * @param {object} jugador
  * @param {object} plantilla { lunes: { manana, tarde, noche }, ... }
- * @param {object} contexto { azar, club, profe, nivelSparring }
- * @returns {object} resumen de la semana
+ * @param {object} contexto { azar, club, profe, nivelSparring, buscarProfe }
+ *   profe: el de su club, que arma las sesiones; buscarProfe(id) => { profe, club } para las clases con otro profe
+ * @returns {object} resumen de la semana: sesiones, ganancias, lesion, gasto, ingreso, hobbies, sesionesHechas,
+ *   sesionesDeClub, clases
  */
-export function simularSemana(jugador, plantilla, { azar, club = null, profe = null, nivelSparring = null }) {
-  const resumen = { sesiones: [], ganancias: {}, lesion: null, gasto: 0, hobbies: {} };
+export function simularSemana(jugador, plantilla, { azar, club = null, profe = null, nivelSparring = null, buscarProfe = null }) {
+  const resumen = { sesiones: [], ganancias: {}, lesion: null, gasto: 0, ingreso: 0, hobbies: {}, sesionesDeClub: 0, clases: 0 };
   const viaje = club && jugador.zona ? costoViaje(jugador.zona, club.zona) : null;
+  const usuario = !jugador.esNpc;
   let sesionesHechas = 0;
 
   for (const dia of DIAS) {
@@ -37,19 +44,12 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
       if (TIPOS_ENTRENAMIENTO.has(actividad.tipo)) {
         // Lesionado no se entrena: la franja pasa a descanso.
         if (lesionado) { aplicarActividad(jugador, 'descanso'); continue; }
+        const sesion = armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, viaje, buscarProfe, resumen, usuario });
+        if (!sesion) { aplicarActividad(jugador, 'libre'); continue; }
         aplicarActividad(jugador, actividad.tipo);
-        if (actividad.tipo === 'club' && viaje) {
-          sumarCansancio(jugador, viaje.cansancio);
-          resumen.gasto += viaje.costo;
-        }
-        const resultado = aplicarSesion(jugador, {
-          ejercicios: actividad.ejercicios,
-          intensidad: actividad.intensidad ?? 'normal',
-          profe: actividad.tipo === 'club' ? profe : null,
-          nivelSparring: actividad.tipo === 'club' ? nivelSparring : null,
-        }, azar);
+        const resultado = aplicarSesion(jugador, sesion, azar);
         sesionesHechas += 1;
-        resumen.sesiones.push({ dia, franja, tipo: actividad.tipo, estadoDia: resultado.estadoDia.tipo, ganancias: resultado.ganancias });
+        resumen.sesiones.push({ dia, franja, tipo: actividad.tipo, ejercicios: sesion.ejercicios, estadoDia: resultado.estadoDia.tipo, ganancias: resultado.ganancias });
         for (const [clave, g] of Object.entries(resultado.ganancias)) resumen.ganancias[clave] = (resumen.ganancias[clave] ?? 0) + g;
         if (resultado.lesion) resumen.lesion = resultado.lesion;
       } else if (actividad.tipo === 'hobby') {
@@ -60,15 +60,68 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe) });
       } else {
         aplicarActividad(jugador, actividad.tipo);
-        if (ACTIVIDADES[actividad.tipo].costo) resumen.gasto += ACTIVIDADES[actividad.tipo].costo * 10;
+        const datos = ACTIVIDADES[actividad.tipo];
+        if (datos.costo) resumen.gasto += datos.costo * 10;
+        if (actividad.tipo === 'trabajo') resumen.ingreso += datos.ingreso ?? 0;
+        if (actividad.tipo === 'darClases') {
+          resumen.ingreso += DAR_CLASES.ingreso;
+          jugador.experienciaEntrenador = (jugador.experienciaEntrenador ?? 0) + 1;
+        }
+        if (actividad.tipo === 'charlaProfe' && usuario) cambiarRelacion(jugador, RELACION_PROFE.porCharla);
       }
     }
   }
 
+  if (usuario) relacionDeLaSemana(jugador, resumen);
   cierreSemanalAtributos(jugador, sesionesHechas);
   cierreSemanalEstado(jugador);
   resumen.sesionesHechas = sesionesHechas;
   return resumen;
+}
+
+/**
+ * La sesión de una franja de entrenamiento: en el club, los ejercicios los elige el profe (salvo que la plantilla los
+ * traiga, como en Mirandela); en una clase particular, el alumno, con el profe solo para él (de su club o de otro, con
+ * su viaje). null si la clase no se puede dar (el profe ya no está).
+ */
+function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, viaje, buscarProfe, resumen, usuario }) {
+  const intensidad = actividad.intensidad ?? 'normal';
+  if (actividad.tipo === 'club') {
+    if (viaje) {
+      sumarCansancio(jugador, viaje.cansancio);
+      resumen.gasto += viaje.costo;
+    }
+    resumen.sesionesDeClub += 1;
+    const ejercicios = actividad.ejercicios ?? ejerciciosDeLaSesion(profe, jugador, azar);
+    return { ejercicios, intensidad, profe, nivelSparring };
+  }
+  if (actividad.tipo === 'clase') {
+    const propio = !actividad.profeId || actividad.profeId === profe?.id;
+    const deAfuera = propio ? null : buscarProfe?.(actividad.profeId);
+    const profeClase = propio ? profe : deAfuera?.profe;
+    if (!profeClase) return null;
+    const clubClase = propio ? club : deAfuera.club;
+    if (clubClase && jugador.zona) {
+      const v = costoViaje(jugador.zona, clubClase.zona);
+      sumarCansancio(jugador, v.cansancio);
+      resumen.gasto += v.costo;
+    }
+    resumen.gasto += CLASES_PARTICULARES.costo * 10;
+    resumen.clases += 1;
+    if (usuario) cambiarRelacion(jugador, propio ? RELACION_PROFE.porClaseConElProfe : RELACION_PROFE.porClaseConOtroProfe);
+    return { ejercicios: ejerciciosDeLaClase(actividad.ejercicios), intensidad, profe: profeClase, nivelSparring: profeClase.nivel, calidadExtra: CLASES_PARTICULARES.calidadExtra };
+  }
+  return { ejercicios: actividad.ejercicios, intensidad, profe: null, nivelSparring: null };
+}
+
+/**
+ * La relación con el profe por cómo fue la semana: vuelve de a poco hacia la inicial; ir seguido al club suma; no ir
+ * (sano y en el país) resta.
+ */
+function relacionDeLaSemana(jugador, resumen) {
+  cambiarRelacion(jugador, (RELACION_PROFE.inicial - (jugador.relacionProfe ?? RELACION_PROFE.inicial)) * RELACION_PROFE.vueltaPorSemana);
+  if (resumen.sesionesDeClub >= 2) cambiarRelacion(jugador, RELACION_PROFE.porSemanaConClub);
+  else if (resumen.sesionesDeClub === 0 && !jugador.estado.lesion && !jugador.residencia) cambiarRelacion(jugador, RELACION_PROFE.porSemanaSinClub);
 }
 
 /** Análisis de video: lectura táctica. Rinde más con la edad y con el profe. */
@@ -84,9 +137,10 @@ export function aplicarAnalisisVideo(jugador, { conProfe }) {
 
 /**
  * Plantilla típica según la edad y la dedicación (cantidad de sesiones de club por semana).
- * La usan los jugadores del mundo y sirve de punto de partida para el jugador.
+ * La usan los jugadores del mundo y sirve de punto de partida para el jugador. Las sesiones del club no traen
+ * ejercicios: los elige el profe. clase: una clase particular por semana con su profe, con ejercicios de su estilo.
  */
-export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hobby = 'series', azar }) {
+export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hobby = 'series', clase = false, azar }) {
   const obligacion = edad < 18 ? 'escuela' : edad < 23 ? 'facultad' : 'trabajo';
   const plantilla = {};
   const noches = nochesDeHobby(hobby);
@@ -100,7 +154,11 @@ export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hob
   }
   const diasClub = ['lunes', 'miercoles', 'viernes', 'martes', 'jueves', 'sabado'].slice(0, dedicacion);
   for (const dia of diasClub) {
-    plantilla[dia].tarde = { tipo: 'club', ejercicios: elegirEjercicios(estilo, edad, azar), intensidad: 'normal' };
+    plantilla[dia].tarde = { tipo: 'club', intensidad: 'normal' };
+  }
+  if (clase) {
+    const dia = ['sabado', 'domingo', 'jueves'].find((d) => plantilla[d].tarde.tipo === 'libre');
+    if (dia) plantilla[dia].tarde = { tipo: 'clase', profeId: null, ejercicios: claseDelMundo({ estilo, edad }, azar) };
   }
   if (dedicacion >= 4 && edad >= 13) plantilla.sabado.manana = { tipo: 'fisico', ejercicios: [azar.elegir(['fisicoVelocidad', 'fisicoFondo'])] };
   if (edad >= 15 && dedicacion >= 4) plantilla.domingo.tarde = { tipo: 'analisisVideo' };
@@ -121,7 +179,7 @@ function nochesDeHobby(favorito) {
   }));
 }
 
-/** Elección de ejercicios para una sesión según el estilo (la usa la planificación automática). */
+/** Elección de ejercicios para una sesión según el estilo (la usan los centros que entrenan por estilo, como Mirandela). */
 export function elegirEjercicios(estilo, edad, azar) {
   const comunes = ['multibolaDerecha', 'multibolaReves', 'saqueTerceraBola', 'recepcionVariada', 'toqueCortoFlip', 'peloteoIrregular', 'bloqueoContraAtaque', 'canastoSaques', 'trianguloDesplazamiento'];
   if (edad >= 12) comunes.push('partidoDesde8a8');

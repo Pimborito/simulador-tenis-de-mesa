@@ -32,7 +32,7 @@ export const CASCADA = { nacionalDesdeInternacional: 0.6, localDesdeNacional: 0.
 // bono del campeón].
 export const BONO_POR_CUADRO = [[30, 0.15], [50, 0.5], [65, 1.2], [75, 2.2], [85, 4], [95, 6]];
 export const IMPORTANCIA_DEL_TORNEO = {
-  tmt: 0.3, superSerie: 1, grandSlam: 1.5, // FeTeMBA y TMT: cuentan en lo local
+  tmt: 0.3, interescuelas: 0.15, superSerie: 1, grandSlam: 1.5, // FeTeMBA y TMT: cuentan en lo local
   campeonatoArgentino: 2, abiertoRepublica: 1.5, grandPrix: 1, challenger: 0.6, regionalAbierto: 0.4, // FATM: en lo nacional
   ligaEquipos: 1, copaClubes: 1, // en lo local
   ligaEuropa: 0.6, // en lo internacional (la fuerza es el nivel de la división)

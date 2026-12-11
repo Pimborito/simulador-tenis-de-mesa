@@ -4,12 +4,14 @@
 
 export const ACTIVIDADES = {
   club: { nombre: 'Entrenar en el club', tipo: 'entrenamiento', efectos: { energia: -12 } },
+  clase: { nombre: 'Clase particular', tipo: 'entrenamiento', efectos: { energia: -12 } },
   fisico: { nombre: 'Físico', tipo: 'entrenamiento', efectos: { energia: -12 } },
   porCuenta: { nombre: 'Entrenar por cuenta propia', tipo: 'entrenamiento', efectos: { energia: -8 } },
   analisisVideo: { nombre: 'Análisis de video', tipo: 'analisis', edadMinima: 14, efectos: { energia: -3 } },
   escuela: { nombre: 'Escuela', tipo: 'obligacion', efectos: { energia: -6, estres: 1 } },
   facultad: { nombre: 'Facultad', tipo: 'obligacion', efectos: { energia: -6, estres: 2 } },
-  trabajo: { nombre: 'Trabajo', tipo: 'obligacion', efectos: { energia: -8, estres: 2 } },
+  trabajo: { nombre: 'Trabajo', tipo: 'obligacion', ingreso: 6, efectos: { energia: -8, estres: 2 } },
+  darClases: { nombre: 'Dar clases', tipo: 'trabajo', edadMinima: 16, efectos: { energia: -6, estres: 1 } },
   estudiar: { nombre: 'Estudiar', tipo: 'obligacion', efectos: { energia: -4, estres: 1 } },
   descanso: { nombre: 'Descanso', tipo: 'descanso', efectos: { energia: 16, cansancio: -10, estres: -3 } },
   psicologo: { nombre: 'Psicólogo deportivo', tipo: 'mental', costo: 1, efectos: { estres: -14, animo: 4 } },

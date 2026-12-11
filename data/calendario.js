@@ -23,10 +23,10 @@ export const TIPOS_EVENTO = {
   campeonatoArgentino: { nombre: 'Campeonato Argentino (FATM)', implementado: true },
   abiertoRepublica: { nombre: 'Abierto de la República (FATM)', implementado: true },
   tmtProTour: { nombre: 'Torneo Pro Tour TMT', implementado: false, pendiente: 'normativa, parte 3 (entrada de jugadores nuevos)' },
-  interescuelas: { nombre: 'Interescuelas', implementado: false, pendiente: 'arranque de la carrera' },
+  interescuelas: { nombre: 'Interescuelas', implementado: true },
   cursoEntrenadores: { nombre: 'Curso de Entrenadores', implementado: false, pendiente: 'etapa entrenador' },
   capacitacion: { nombre: 'Capacitación y Training Camp con entrenador extranjero', implementado: false, pendiente: 'etapa entrenador' },
-  libroPases: { nombre: 'Libro de pases', implementado: false, pendiente: 'cambio de club' },
+  libroPases: { nombre: 'Libro de pases', implementado: true },
 };
 
 // Fecha de 2026 (primer día del evento), tipo, detalle y datos propios del evento (en la Liga y la Copa, la
@@ -34,6 +34,7 @@ export const TIPOS_EVENTO = {
 // Las Súper Series de FeTeMBA que valen como Regional Abierto están en data/rankingNacional.js.
 const EVENTOS_2026 = [
   ['2026-01-02', 'libroPases', 'Apertura 1° libro de pases'],
+  ['2026-07-01', 'libroPases', 'Apertura 2° libro de pases (inventada: antes de la Liga del 2° semestre)'],
   ['2026-02-28', 'tmtProTour', '1° Torneo Pro Tour TMT'],
   ['2026-02-15', 'challenger', 'Del 15 al 17 de febrero (la sede se sortea entre las afiliadas)'],
   ['2026-03-07', 'cursoEntrenadores', 'Nivel 1, módulo 1: Iniciación al tenis de mesa'],

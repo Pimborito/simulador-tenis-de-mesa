@@ -48,11 +48,11 @@ function ganasDeCategoriaSiguiente(j, grupo) {
 }
 
 /**
- * Inscripción de un jugador del mundo. Cada uno tiene su frecuencia de torneos (algunos van a casi todo,
+ * Inscripción habitual de un jugador del mundo (también la usa el decisor automático del usuario). Cada uno tiene su frecuencia de torneos (algunos van a casi todo,
  * otros a pocas fechas). Los más chicos van menos al Todo Competidor; los Maxi, algo menos a su fecha.
  * Más dedicación y mejor estado, más ganas de sumar la división superior.
  */
-function inscripcionNpc(j, tipo, semana, azar) {
+export function inscripcionHabitual(j, tipo, semana, azar) {
   const frecuencia = j.frecuenciaTorneos ?? 0.6;
   const edad = edadDeTemporada(j.edad, semana);
   if (tipo === 'superSerieTC') {
@@ -133,7 +133,7 @@ export function jugarFecha({ tipo, jugadores, azar, semana, jugadorUsuario = nul
   const inscripciones = new Map();
   for (const j of jugadores) {
     if (!j.esNpc || !juegaFederacion(j) || !puedeAnotarse(j, lesionadosRecientes, tipo)) continue;
-    const ins = inscripcionNpc(j, tipo, semana, azar);
+    const ins = inscripcionHabitual(j, tipo, semana, azar);
     if (ins) inscripciones.set(j, ins);
   }
   if (jugadorUsuario && inscripcionUsuario) inscripciones.set(jugadorUsuario, inscripcionUsuario);

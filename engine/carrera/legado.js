@@ -1,0 +1,128 @@
+// Historial y legado de la carrera del usuario (v0.25): lo que gana semana a semana (títulos y podios), una foto por
+// año (club, nivel, división, rankings, títulos, partidos y lesiones) y el resumen del legado al cerrar la vida
+// (Diseño > Cierre de la vida: títulos propios, alumnos formados y ranking máximo alcanzado).
+
+import { nivelGeneral } from '../jugador.js';
+import { DIVISIONES } from '../../data/ranking.js';
+import { puestoMundial } from '../internacional/rankingMundial.js';
+import { puestoEnElRanking } from '../nacional/rankingNacional.js';
+import { reputacionEn } from '../reputacion.js';
+import { rivalesFijos } from './rivales.js';
+
+/** La parte de la partida que lleva la carrera. */
+export function crearCarrera({ arranque, anio, edad, clubId }) {
+  return {
+    arranque,
+    inicio: { anio, edad, clubId },
+    anios: [], // una foto por año (ver registrarAnio)
+    titulos: { superSeries: 0, grandSlam: 0, tmt: 0, interescuelas: 0, ligaEquipos: 0, copaClubes: 0 },
+    podios: 0,
+    mejores: { puestoFetemba: null, division: null, puestoNacional: null, puestoMundial: null, nivel: 0 },
+    cierre: null, // { motivo, anio, edad, clubId } al terminar la etapa de jugador
+  };
+}
+
+/**
+ * Títulos y podios del usuario en lo que devolvió la semana del mundo.
+ * @returns {{ titulos: Array<string>, podio: boolean }} los títulos de la semana (claves de carrera.titulos)
+ */
+export function registrarSemana(carrera, usuario, semanaDelMundo) {
+  const r = semanaDelMundo;
+  const id = usuario.id;
+  const titulos = [];
+  let podio = false;
+  const enCuadro = (posiciones) => {
+    const p = posiciones?.find((x) => x.id === id && !x.wo);
+    if (p && p.nivel <= 3) podio = true;
+    return p;
+  };
+  for (const t of r.torneos ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push(t.granSlam ? 'grandSlam' : 'superSeries');
+  for (const t of r.tmt?.torneos ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push('tmt');
+  for (const t of r.interescuelas ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push('interescuelas');
+  for (const c of r.liga?.campeones ?? []) if (c.podio?.[0]?.includes(id)) titulos.push('ligaEquipos');
+  for (const c of r.copa?.campeones ?? []) if (c.podio?.[0]?.includes(id)) titulos.push('copaClubes');
+  for (const evento of [...(r.nacional ? [r.nacional] : []), ...(r.torneosAbiertos ?? [])]) {
+    for (const c of evento.competencias ?? []) {
+      if (c.posiciones?.some((p) => (p.ids ?? [p.id]).includes(id) && p.llave === 'A' && p.nivel <= 3)) podio = true;
+    }
+  }
+  for (const clave of titulos) carrera.titulos[clave] += 1;
+  if (podio || titulos.length) carrera.podios += 1;
+  return { titulos, podio: podio || titulos.length > 0 };
+}
+
+/** Lo que el historial del jugador cuenta desde siempre (para sacar lo de cada año por diferencia). */
+function contadores(usuario) {
+  const h = usuario.historial;
+  const m = h.medallasInternacionales ?? {};
+  return {
+    partidos: h.partidosJugados, ganados: h.partidosGanados, lesiones: h.lesiones,
+    titulosNacionales: h.titulosNacionales, titulosAbiertos: Object.values(h.titulosAbiertos ?? {}).reduce((s, n) => s + n, 0),
+    medallas: (m.oro ?? 0) + (m.plata ?? 0) + (m.bronce ?? 0), titulosEuropa: h.titulosEuropa ?? 0,
+  };
+}
+
+/** Rankings de hoy del usuario: FeTeMBA, Ranking Nacional (Todo Competidor de su rama) y mundial de mayores. */
+export function rankingsDeHoy(mundo, usuario) {
+  const f = usuario.federacion;
+  return {
+    puestoFetemba: f.inactivo ? null : f.posicion,
+    division: f.division,
+    puestoNacional: puestoEnElRanking(mundo.rankingNacional, `tc-${usuario.sexo}`, usuario.id)?.puesto ?? null,
+    puestoMundial: puestoMundial(mundo.internacional.ranking, 'mayores', usuario.id),
+  };
+}
+
+/** Foto del año que terminó (se llama con el año ya cerrado) y los mejores de la carrera. */
+export function registrarAnio(carrera, mundo, usuario, anio) {
+  const ahora = contadores(usuario);
+  const antes = carrera.ultimosContadores ?? Object.fromEntries(Object.keys(ahora).map((k) => [k, 0]));
+  const delAnio = Object.fromEntries(Object.keys(ahora).map((k) => [k, ahora[k] - (antes[k] ?? 0)]));
+  const titulosAntes = carrera.ultimosTitulos ?? {};
+  const rankings = rankingsDeHoy(mundo, usuario);
+  const nivel = Math.round(nivelGeneral(usuario) * 10) / 10;
+  carrera.anios.push({
+    anio, edad: usuario.edad, clubId: usuario.clubId, nivel, ...rankings, ...delAnio,
+    titulos: Object.fromEntries(Object.entries(carrera.titulos).map(([k, n]) => [k, n - (titulosAntes[k] ?? 0)])),
+    relacionProfe: Math.round(usuario.relacionProfe ?? 0), ocupacion: usuario.vida?.ocupacion ?? null,
+    residencia: usuario.residencia ? usuario.residencia.liga : null,
+  });
+  carrera.ultimosContadores = ahora;
+  carrera.ultimosTitulos = { ...carrera.titulos };
+  actualizarMejores(carrera, { ...rankings, nivel });
+}
+
+/** Los mejores de la carrera (los puestos, el más bajo; la división, la más alta; el nivel, el más alto). */
+export function actualizarMejores(carrera, { puestoFetemba, division, puestoNacional, puestoMundial: mundial, nivel }) {
+  const m = carrera.mejores;
+  const menor = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
+  m.puestoFetemba = menor(m.puestoFetemba, puestoFetemba);
+  m.puestoNacional = menor(m.puestoNacional, puestoNacional);
+  m.puestoMundial = menor(m.puestoMundial, mundial);
+  if (division && (!m.division || DIVISIONES.indexOf(division) < DIVISIONES.indexOf(m.division))) m.division = division;
+  m.nivel = Math.max(m.nivel, nivel ?? 0);
+}
+
+/**
+ * El resumen del legado: títulos propios, ranking máximo, medallas, clubes, rivales y, cuando exista la etapa
+ * entrenador, los alumnos formados.
+ */
+export function resumenDeLegado(partida) {
+  const { carrera, usuario } = partida;
+  const h = usuario.historial;
+  const total = contadores(usuario);
+  return {
+    nombre: usuario.nombre,
+    arranque: carrera.arranque,
+    desde: carrera.inicio, hasta: carrera.cierre,
+    anios: carrera.anios.length,
+    titulos: { ...carrera.titulos, nacionales: total.titulosNacionales, abiertos: total.titulosAbiertos, europa: total.titulosEuropa },
+    medallasInternacionales: { ...(h.medallasInternacionales ?? {}) },
+    mejores: { ...carrera.mejores },
+    partidos: total.partidos, ganados: total.ganados, lesiones: total.lesiones,
+    clubes: h.clubes ?? [carrera.inicio.clubId],
+    reputacion: { local: reputacionEn(usuario, 'local'), nacional: reputacionEn(usuario, 'nacional'), internacional: reputacionEn(usuario, 'internacional') },
+    rivales: rivalesFijos(usuario),
+    alumnosFormados: partida.entrenador?.alumnosFormados ?? 0, // etapa entrenador (pendiente)
+  };
+}

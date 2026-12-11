@@ -1,0 +1,143 @@
+// La semana del usuario (v0.25): primero su entrenamiento (su plantilla, ajustada a su ocupación; las sesiones del club
+// las arma su profe, que esta semana escucha o no su pedido), después el mundo avanza con él adentro, y al final el
+// resumen de la semana y lo que frena la simulación (eventos o decisiones importantes). Así su carga, su cansancio y
+// sus lesiones se cierran siempre.
+//
+// Frenos (tipo y datos):
+//   lesion { lesion }                 se lesionó esta semana
+//   carreraTerminada { lesion }       una lesión grave le terminó la carrera (la etapa de jugador ya se cerró)
+//   ofertaClub { ofertas }            clubes que lo quieren (libro de pases o Interescuelas): aceptarOfertaClub
+//   ofertaEuropa { ofertas }          contratos en las ligas de Europa (se contestan en inscripciones.europa.mercado)
+//   ofertaEntrenador { ofertas }      clubes que lo quieren de entrenador: aceptarOfertaEntrenador
+//   elegirOcupacion { opciones }      terminó la escuela o la facultad: elegirOcupacion
+//   libroDePases { hasta }            abrió el libro de pases (puede pedir el pase hasta esa semana)
+//   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
+
+import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
+import { SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
+import { distanciaKm } from '../../data/geografia.js';
+import { avanzarSemanaMundo, clubDe, nivelGrupoClub } from '../mundo.js';
+import { simularSemana } from '../semana.js';
+import { contextoDeEntrenamientoDelUsuario } from '../internacional/mirandela.js';
+import { reputacionEn } from '../reputacion.js';
+import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarRelacion } from './profe.js';
+import { ofertasAlUsuario } from './pases.js';
+import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
+import { registrarSemana, registrarAnio } from './legado.js';
+import { buscarProfe, cerrarEtapaJugador } from './partida.js';
+
+/**
+ * Juega una semana del usuario.
+ * @param {object} partida ver engine/carrera/partida.js
+ * @param {object} [decisiones]
+ * @param {object} [decisiones.plantilla] la de la semana (si falta, la última que usó)
+ * @param {string|null} [decisiones.pedido] ejercicio que le pide al profe (null deja de pedir; si falta, sigue igual)
+ * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
+ * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
+ * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
+ * @returns {{ entrenamiento, ajustes, pedido, mundo, titulos, frenos }}
+ */
+export function jugarSemana(partida, { plantilla, pedido, inscripciones = {}, jugarPartidoDe, decidirAbandono } = {}) {
+  if (partida.etapa !== 'jugador') throw new Error('La etapa entrenador todavía no está hecha');
+  const { mundo, usuario, azar, carrera } = partida;
+  const frenos = [];
+  const anio = mundo.anio;
+
+  // 1. Entrenamiento: en Mirandela, lo que arma el centro; si no, su plantilla con su profe.
+  if (pedido !== undefined) pedirAlProfe(usuario, pedido);
+  const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases));
+  usuario.plantilla = plantilla ?? usuario.plantilla ?? semana;
+  const lesionAntes = usuario.estado.lesion;
+  let entrenamiento;
+  let resultadoPedido = null;
+  const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario, azar);
+  if (enMirandela) {
+    entrenamiento = simularSemana(usuario, enMirandela.plantillaSugerida, { azar, profe: enMirandela.profe, nivelSparring: enMirandela.nivelSparring });
+  } else {
+    const club = clubDe(mundo, usuario);
+    const profe = profeDelJugador(club, usuario);
+    const delClub = mundo.jugadores.filter((j) => j.clubId === usuario.clubId && !j.retirado);
+    resultadoPedido = resolverPedido(usuario, profe, puestoEnElClub(usuario, delClub), azar);
+    entrenamiento = simularSemana(usuario, semana, {
+      azar, club, profe, nivelSparring: nivelGrupoClub(mundo, usuario.clubId), buscarProfe: (id) => buscarProfe(mundo, id),
+    });
+  }
+
+  // 2. El mundo avanza con el usuario adentro.
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono });
+
+  // 3. Lo que ganó, la relación con el profe y lo que frena.
+  const { titulos, podio } = registrarSemana(carrera, usuario, r);
+  if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
+
+  const lesion = usuario.estado.lesion;
+  if (lesion && lesion !== lesionAntes) {
+    if (lesion.terminaCarrera) {
+      cerrarEtapaJugador(partida, 'lesion');
+      frenos.push({ tipo: 'carreraTerminada', lesion });
+      return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
+    }
+    frenos.push({ tipo: 'lesion', lesion });
+  }
+
+  const ofertasClub = [...(r.libroDePases?.ofertas ?? []), ...ofertasPorInterescuelas(mundo, usuario, r, azar)];
+  if (ofertasClub.length) {
+    partida.ofertasPendientes.clubes = ofertasClub;
+    frenos.push({ tipo: 'ofertaClub', ofertas: ofertasClub });
+  }
+  if (r.libroDePases) frenos.push({ tipo: 'libroDePases', hasta: mundo.semana - 1 + LIBRO_DE_PASES.ventanaSemanas - 1 });
+  const ofertasEuropa = r.europa?.mercado?.ofertasUsuario ?? [];
+  if (ofertasEuropa.length && ofertasEuropa.some((o) => !partida.ofertasEuropaVistas?.includes(o.id))) {
+    partida.ofertasEuropaVistas = ofertasEuropa.map((o) => o.id);
+    frenos.push({ tipo: 'ofertaEuropa', ofertas: ofertasEuropa });
+  }
+  if (mundo.semana === SEMANA_INICIO_TEMPORADA) frenos.push({ tipo: 'finDeTemporada' });
+
+  // 4. Fin de año: foto del año, ocupación por elegir y ofertas para entrenar.
+  if (mundo.anio !== anio) {
+    registrarAnio(carrera, mundo, usuario, anio);
+    frenos.push({ tipo: 'finDeAnio', anio });
+    const opciones = opcionesDeOcupacion(usuario);
+    if (opciones) frenos.push({ tipo: 'elegirOcupacion', opciones });
+    const ofertas = ofertasParaEntrenar(partida);
+    if (ofertas.length) {
+      partida.ofertasPendientes.entrenador = ofertas;
+      frenos.push({ tipo: 'ofertaEntrenador', ofertas });
+    }
+  }
+  return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
+}
+
+function cerrar(partida, resumen) {
+  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo) };
+  return resumen;
+}
+
+/** Un podio en el Interescuelas puede traer una oferta de club (los profes miran). */
+function ofertasPorInterescuelas(mundo, usuario, r, azar) {
+  const chances = INTERESCUELAS.ofertaPorPodio;
+  let mejor = 0;
+  for (const t of r.interescuelas ?? []) {
+    const p = t.posiciones.find((x) => x.id === usuario.id);
+    if (!p) continue;
+    mejor = Math.max(mejor, p.nivel === 1 ? chances.campeon : p.nivel === 2 ? chances.final : p.nivel === 3 ? chances.semifinal : 0);
+  }
+  return mejor ? ofertasAlUsuario(mundo, usuario, azar, { extra: mejor }) : [];
+}
+
+/**
+ * Ofertas para entrenar en un club, al cerrar el año: desde cierta edad (antes en el arranque de grande), con la
+ * experiencia de dar clases y la reputación local. El club que ofrece es uno cercano.
+ */
+function ofertasParaEntrenar(partida) {
+  const { usuario, mundo, azar, carrera } = partida;
+  const p = PASE_A_ENTRENADOR;
+  const desde = ARRANQUES[carrera.arranque].ofertaEntrenadorDesde ?? p.ofertaDesdeEdad;
+  const experiencia = usuario.experienciaEntrenador ?? 0;
+  if (usuario.edad < desde || experiencia < p.experienciaMinima) return [];
+  const c = p.chance;
+  const chance = Math.min(c.maximo, c.base + experiencia * c.porExperiencia + reputacionEn(usuario, 'local') * c.porReputacionLocal);
+  if (!azar.chance(chance)) return [];
+  const cercanos = [...mundo.clubes].sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona)).slice(0, 5);
+  return [{ clubId: azar.elegir(cercanos).id }];
+}

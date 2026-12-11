@@ -1,0 +1,133 @@
+// Etapa de carrera (v0.25, propuesta aprobada por el usuario el 11/12/2026): arranques de la partida, el profe del club
+// (que arma la sesión y escucha o no los pedidos), las clases particulares, la vida alrededor (escuela, facultad,
+// trabajo), el libro de pases, el Interescuelas, la recategorización de inactivos y el fin de la etapa de jugador.
+// Todo inventado y calibrable sin tocar la lógica (engine/carrera/).
+
+// Arranques de la partida (Diseño > Arranque de la partida). techoMedio: el del jugador del usuario (el del mundo sale
+// de TECHO_MEDIO en data/poblacion.js); talento: rango; nivelBase: null = el de su edad (como un chico del mundo).
+// De adolescente aprende más rápido (precocidad alta) pero con menos margen; de grande, techo más bajo y el pase a
+// entrenador llega antes (ofertas desde más joven).
+export const ARRANQUES = {
+  deChico: { nombre: 'De chico', edad: 10, techoMedio: [64, 80], talento: [1, 1.25], precocidad: [0.2, 0.5], perfilTmt: 'arranque' },
+  deAdolescente: { nombre: 'De adolescente', edad: 15, techoMedio: [60, 74], talento: [1.05, 1.3], precocidad: [0.6, 0.9], perfilTmt: 'arranque' },
+  deGrande: { nombre: 'De grande', edad: 20, techoMedio: [48, 62], talento: [0.95, 1.15], precocidad: [0.8, 1], perfilTmt: 'arranque', nivelBase: [14, 22], ofertaEntrenadorDesde: 24 },
+};
+
+// El profe del club arma siempre la sesión (pedido del usuario, 11/12/2026): elige los ejercicios según el estilo que
+// forma y su especialidad. Peso de cada ejercicio en la elección (los que no figuran, 1).
+export const SESION_DEL_PROFE = {
+  ejercicios: 3, // por sesión
+  base: ['multibolaDerecha', 'multibolaReves', 'saqueTerceraBola', 'recepcionVariada', 'toqueCortoFlip', 'peloteoIrregular', 'bloqueoContraAtaque', 'canastoSaques', 'trianguloDesplazamiento', 'corteDesdeLejos', 'partidoDesde8a8'],
+  porEstilo: {
+    atacante: { multibolaDerecha: 2, multibolaReves: 1.6, saqueTerceraBola: 2, corteDesdeLejos: 0.1 },
+    allround: { bloqueoContraAtaque: 1.6, peloteoIrregular: 1.4, corteDesdeLejos: 0.4 },
+    defensor: { corteDesdeLejos: 4, bloqueoContraAtaque: 1.5, peloteoIrregular: 1.5, multibolaDerecha: 0.6 },
+  },
+  porEspecialidad: {
+    tecnica: { multibolaDerecha: 1.5, multibolaReves: 1.5, toqueCortoFlip: 1.3 },
+    fisico: { trianguloDesplazamiento: 2.5, peloteoIrregular: 1.4 },
+    tactica: { recepcionVariada: 2, saqueTerceraBola: 1.6, canastoSaques: 1.4 },
+    cabeza: { partidoDesde8a8: 3 },
+  },
+  // Quien tiene un estilo distinto del que forma el profe igual hace algo de lo suyo (el profe lo corrige en los
+  // ejercicios libres): peso extra para los ejercicios propios de su estilo.
+  propioDelAlumno: { defensor: { corteDesdeLejos: 2.5 }, atacante: { multibolaDerecha: 0.3 }, allround: {} },
+};
+
+// Pedidos al profe: el alumno le pide un ejercicio y el profe lo suma a sus sesiones de la semana o no. La chance sale
+// de la edad (un chico casi nunca pide; de adulto se escucha mucho más), la relación, el puesto dentro del grupo del club
+// (al mejor se lo escucha más) y el carácter del profe. Se decide cada semana.
+export const PEDIDOS = {
+  porEdad: [[10, 0.02], [13, 0.04], [15, 0.15], [17, 0.3], [19, 0.5], [23, 0.62], [30, 0.7]],
+  porRelacion: [[0, 0.3], [30, 0.65], [50, 1], [75, 1.25], [100, 1.45]],
+  porPuestoEnElClub: [[0, 0.7], [0.6, 0.9], [0.85, 1.15], [1, 1.4]], // 0 el más flojo del club, 1 el mejor
+  porCaracter: { exigente: 0.7, equilibrado: 1, contenedor: 1.2 },
+  maximo: 0.95,
+  // Si se acepta, en cada sesión de club de la semana uno de los ejercicios del profe pasa a ser el pedido.
+  ejerciciosQueOcupa: 1,
+  // Insistir: desde la tercera semana seguida de rechazo, cada semana que se sigue pidiendo baja la relación.
+  semanasAntesDeMolestar: 2,
+  // Los del mundo piden cuando el profe forma otro estilo que el suyo (el ejercicio de su estilo).
+  ejercicioPorEstilo: { atacante: 'multibolaDerecha', allround: 'bloqueoContraAtaque', defensor: 'corteDesdeLejos' },
+};
+
+// Relación con el profe del club (0 a 100). La del usuario se mueve; la de los del mundo queda en la que arrancan.
+export const RELACION_PROFE = {
+  inicial: 50, inicialMundo: { media: 55, desvio: 12 },
+  vueltaPorSemana: 0.02, // cada semana vuelve esta parte hacia la inicial (nada dura para siempre, ni lo bueno ni lo malo)
+  porSemanaConClub: 0.25, // semana con 2 o más sesiones en el club
+  porSemanaSinClub: -0.8, // semana sin ir al club (sin estar lesionado ni de viaje)
+  porCharla: 0.5,
+  porClaseConElProfe: 0.3,
+  porClaseConOtroProfe: -0.4, // celos
+  porInsistir: -0.6,
+  porPodio: 0.6, // un podio en un torneo de la semana
+  alIrse: -15, // la relación que queda con el club que se deja (cuenta si vuelve)
+};
+
+// Clases particulares: el alumno elige los ejercicios; el profe está solo con él (mejor calidad y sparring de su nivel).
+// Con el profe de su club o con el de otro club (hay que viajar; el de afuera acepta según su cupo y la reputación del
+// alumno). costo: relativo, como el psicólogo (lo cobra la economía, pendiente). Los del mundo con mucha dedicación
+// toman una clase por semana con su profe.
+export const CLASES_PARTICULARES = {
+  edadMinima: 8, maximoEjercicios: 2, calidadExtra: 1.25, costo: 1.5, cupoPorProfe: 6,
+  chanceProfeDeAfuera: { base: 0.5, porReputacionLocal: 0.01 }, // + reputación local (0 a 100) × esto
+  mundo: { dedicacionMinima: 4, edadMinima: 12, edadMaxima: 35, chance: 0.3 },
+};
+
+// Vida alrededor: franjas fijas según la ocupación (Diseño > Día a día). Hasta los 17, escuela. A los 18 se elige
+// facultad, trabajo o dedicarse de lleno; la facultad dura hasta los 23 y después se vuelve a elegir.
+export const OCUPACIONES = {
+  escuela: { nombre: 'Escuela', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'] } },
+  facultad: { nombre: 'Facultad', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], tarde: ['martes'] } },
+  trabajo: { nombre: 'Trabajo', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], tarde: ['martes', 'jueves'] } }, // ingreso: ver ACTIVIDADES.trabajo
+  dedicacion: { nombre: 'Dedicarse de lleno', franjas: {} },
+};
+export const VIDA = { finEscuela: 18, finFacultad: 23 };
+
+// Dar clases (paso gradual a entrenador): desde esta edad, ocupa una franja, da algo de plata y experiencia de entrenador.
+export const DAR_CLASES = { ingreso: 2 }; // la edad mínima está en ACTIVIDADES.darClases
+
+// Libro de pases: dos aperturas por año (la de enero es real; la de julio, antes de la Liga del 2° semestre, inventada)
+// de ventanaSemanas semanas. En la primera semana de cada ventana deciden los del mundo y llegan las ofertas.
+export const LIBRO_DE_PASES = {
+  ventanaSemanas: 4,
+  mundo: {
+    edadMinima: 11, base: 0.008,
+    nivelSobreElClub: { desde: 6, chance: 0.12, dedicacionMinima: 4 }, // le queda chico el club
+    estiloDistinto: 0.03, // el profe forma otro estilo (más si es defensor)
+    estiloDistintoDefensor: 0.08,
+    relacionBaja: { hasta: 30, chance: 0.1 },
+  },
+  destino: { escalaNivel: 10, escalaKm: 15, mismoEstilo: 2, objetivoSobreSuNivel: 4 },
+  // Ofertas al usuario: clubes de más nivel que el suyo lo vienen a buscar según su reputación local y su nivel.
+  ofertas: { nivelSobreElClub: 4, chanceBase: 0.05, porReputacionLocal: 0.006, maximo: 0.6, beca: 0.5 },
+};
+
+// Interescuelas: torneos para chicos que todavía no compiten en la federación (y quien se anote). Los profes miran:
+// un podio del usuario puede traer una oferta de club.
+export const INTERESCUELAS = {
+  edadMinima: 8, edadMaxima: 17, chanceVaUnChico: 0.5, maximoPorCuadro: 32, minimoPorCuadro: 4,
+  categorias: { primaria: [8, 12], secundaria: [13, 17] },
+  ofertaPorPodio: { campeon: 0.5, final: 0.3, semifinal: 0.15 },
+};
+
+// Recategorización de inactivos (aprobada por el usuario el 10/12/2026): se pide con estos años o más de inactivo; la
+// nueva división sale del nivel de hoy con un error (como el juez del TMT) y el puntaje queda en el medio de esa
+// división. Los del mundo la piden si su división por puntaje está al menos divisionesDeDiferencia arriba de la de su
+// nivel (chance por año).
+export const RECATEGORIZACION = { aniosInactivo: 5, divisionesDeDiferencia: 2, desvioNivel: 2, chanceMundoPorAnio: 0.5 };
+
+// Fin de la etapa de jugador. Ofertas para entrenar: al cerrar el año, desde ofertaDesdeEdad (o la del arranque), con
+// la experiencia de dar clases y la reputación local.
+export const PASE_A_ENTRENADOR = {
+  ofertaDesdeEdad: 27, experienciaMinima: 40, // franjas de clases dadas
+  chance: { base: 0.04, porExperiencia: 0.0015, porReputacionLocal: 0.004, maximo: 0.5 },
+};
+
+// Rivales fijos: los que más se cruzaron con el usuario y con quienes está parejo.
+export const RIVALES = { partidosMinimos: 4, ganadosEntre: [0.3, 0.7], cuantos: 5 };
+
+// Clubes que crecen o se vienen abajo: cada año el nivel del club se mueve esta parte hacia la fuerza de sus 6 mejores
+// (con la diferencia que tenía al empezar, para que el mundo inicial quede como el real).
+export const CLUBES_VIVOS = { mejores: 6, parteHaciaLaFuerza: 0.25 };
