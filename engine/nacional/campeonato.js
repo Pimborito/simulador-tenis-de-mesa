@@ -13,7 +13,7 @@
 import { CAMPEONATO_ARGENTINO as CA, SISTEMA_FATM, COPA_CHALLENGER, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { armarDelegacion, categoriasDelNacional } from './delegaciones.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad, puestoMundialDe } from './sistemaFatm.js';
-import { estaConLaSeleccion } from '../jugador.js';
+import { estaDeViaje } from '../jugador.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
 import { juegaFederacion } from '../tmt.js';
@@ -105,7 +105,7 @@ function sortearSede(anterior, azar) {
  * usuario si quiere ir).
  */
 function disponiblesDe(afiliada, mundo, jugadorUsuario, inscripcionUsuario) {
-  const sano = (j) => !j.retirado && !j.estado.lesion && !estaConLaSeleccion(j);
+  const sano = (j) => !j.retirado && !j.estado.lesion && !estaDeViaje(j);
   if (afiliada !== AFILIADA_DEL_MUNDO) return mundo.padrones[afiliada].jugadores.filter(sano);
   const lista = mundo.jugadores.filter((j) => sano(j) && juegaFederacion(j));
   if (jugadorUsuario && sano(jugadorUsuario) && !inscripcionUsuario?.noViaja) lista.push(jugadorUsuario);

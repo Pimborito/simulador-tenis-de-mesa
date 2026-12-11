@@ -7,7 +7,7 @@
 //   ranking mundial de la categoría (si tiene) y, si no, el nivel.
 // - Suman puntos al ranking mundial (individual), medallas (fama, historial), pase directo a la Selección del año
 //   siguiente y lugares en el Mundial Juvenil. Los argentinos cargan el cansancio del viaje y esa semana no juegan
-//   lo demás (estado.conSeleccion); los de afuera llegan descansados.
+//   lo demás (salirDeViaje); los de afuera llegan descansados.
 
 import { TORNEOS_CONTINENTALES, CUPOS, SISTEMA_EQUIPOS, ASISTENCIA, CANSANCIO_VIAJE } from '../../data/internacional/continentales.js';
 import { CATEGORIAS_SELECCION } from '../../data/internacional/seleccion.js';
@@ -15,11 +15,10 @@ import { SELECCIONES_AMERICA } from '../../data/internacional/paises.js';
 import { PUNTOS_POR_TORNEO } from '../../data/internacional/rankingMundial.js';
 import { PARTE_MEDALLA_POR_PRUEBA } from '../../data/reputacion.js';
 import { semanaDeFecha } from '../../data/calendario.js';
-import { nivelGeneral } from '../jugador.js';
+import { nivelGeneral, salirDeViaje } from '../jugador.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad } from '../nacional/sistemaFatm.js';
 import { descansarPadrones } from '../nacional/padrones.js';
 import { registrarResultadoInternacional } from '../reputacion.js';
-import { limitar } from '../util.js';
 import { registrarResultadoMundial, puestoMundial } from './rankingMundial.js';
 import { delegacionParaElTorneo, claveSeleccion, entraEnCategoria, registrarPaseDirecto } from './seleccion.js';
 import { semanaAbsoluta } from './mundoExterior.js';
@@ -62,10 +61,7 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
   // Delegaciones: la argentina (con su viaje) y las de los países de la región que van, que llegan descansados.
   const argentinos = delegacionParaElTorneo(mundo, { anio, categorias: torneo.categorias, jugadorUsuario, inscripcionUsuario });
   const viajaron = [...new Set(Object.values(argentinos).flat())];
-  for (const j of viajaron) {
-    j.estado.conSeleccion = nombreTorneo;
-    j.estado.cansancio = limitar(j.estado.cansancio + CANSANCIO_VIAJE.continental);
-  }
+  for (const j of viajaron) salirDeViaje(j, { evento: nombreTorneo, conLaSeleccion: true, cansancio: CANSANCIO_VIAJE.continental });
   descansarPadrones(mundo.internacional.selecciones);
   const paises = Object.entries(SELECCIONES_AMERICA)
     .filter(([, p]) => (torneo.region === 'america' || p.region === torneo.region) && azar.chance(ASISTENCIA.base + ASISTENCIA.porActividad * p.actividad))

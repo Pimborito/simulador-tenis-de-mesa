@@ -16,6 +16,8 @@ export const MOTIVOS_WO = {
   sinChances: { nombre: 'Último partido de zona sin chances', certificable: false },
   // Representando a la Selección (torneo continental, circuito o selectivo): justificado, no pierde puntos.
   seleccion: { nombre: 'Con la Selección', certificable: true, justificado: true },
+  // En un torneo internacional por su cuenta (un WTT): avisó antes, justificado.
+  torneoInternacional: { nombre: 'En un torneo internacional', certificable: true, justificado: true },
 };
 
 export const CHANCES_WO = {

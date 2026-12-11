@@ -3,7 +3,7 @@
 
 import { CLUBES, ESPECIALIDADES_PROFE, CARACTERES_PROFE, REPARTO_POR_NIVEL } from '../data/clubes.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
-import { crearJugador, nivelGeneral, probabilidadRetiro } from './jugador.js';
+import { crearJugador, nivelGeneral, probabilidadRetiro, viajaConLaSeleccion } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
 import { CHANCES_WO } from '../data/wo.js';
@@ -33,7 +33,6 @@ import {
   armarSeleccionSinSelectivos, guardarCortesDelRanking, jugarSelectivosDeLaSemana, jugadoresArgentinos,
 } from './internacional/seleccion.js';
 import { torneosContinentalesDeLaSemana, jugarTorneoContinental } from './internacional/continental.js';
-import { CANSANCIO_VIAJE } from '../data/internacional/continentales.js';
 import { AFILIADA_DEL_MUNDO } from '../data/nacional.js';
 import { actualizarReputaciones, iniciarReputaciones, registrarPodio } from './reputacion.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
@@ -187,6 +186,8 @@ export function nivelGrupoClub(mundo, clubId) {
  * promedio del Ranking Nacional). Al final, la reputación de todos.
  * inscripcionesUsuario.continental: { noViaja } o { categoria } (ver delegacionParaElTorneo);
  * inscripcionesUsuario.selectivo: { noVa }.
+ * inscripcionesUsuario.internacional: { torneos: [id] (torneosParaAnotarse en engine/internacional/mundoExterior.js),
+ *   noViaja } (ver jugarSemanaInternacional).
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
  *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
  *   internacional: Array, continentales: Array, selectivos: Array }}
@@ -221,9 +222,9 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   const selectivos = jugarSelectivosDeLaSemana(mundo, azar, {
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.selectivo ?? null, jugarPartidoDe, decidirAbandono,
   });
-  const internacional = jugarSemanaInternacional(mundo, azar, { jugadorUsuario });
-  const viajeros = marcarViajeDelCircuito(mundo, internacional, jugadorUsuario);
-  for (const c of continentales) for (const id of c.viajaron) viajeros.add(id);
+  const internacional = jugarSemanaInternacional(mundo, azar, {
+    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, jugarPartidoDe, decidirAbandono,
+  });
 
   const torneos = [];
   const fechasJugadas = [];
@@ -233,9 +234,12 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   let copa = null;
   let nacional = null;
   const torneosAbiertos = [];
-  // Puntos promedio para los que están con la Selección; en los Regionales, solo los de la afiliada sede.
-  const afiliadaDe = new Map(jugadoresArgentinos(mundo, jugadorUsuario).map((j) => [j.id, j.afiliada ?? AFILIADA_DEL_MUNDO]));
-  const conPromedio = (sede = null) => [...viajeros].filter((id) => !sede || afiliadaDe.get(id) === sede);
+  // Puntos promedio para los que están afuera con la Selección (no para los que viajan por su cuenta); en los
+  // Regionales, solo los de la afiliada sede.
+  const argentinos = jugadoresArgentinos(mundo, jugadorUsuario);
+  const afiliadaDe = new Map(argentinos.map((j) => [j.id, j.afiliada ?? AFILIADA_DEL_MUNDO]));
+  const conLaSeleccion = argentinos.filter(viajaConLaSeleccion).map((j) => j.id);
+  const conPromedio = (sede = null) => conLaSeleccion.filter((id) => !sede || afiliadaDe.get(id) === sede);
   const registrarEnRanking = (tipo, evento, competencias, sede = null) => registrarEventoEnRanking(mundo.rankingNacional, {
     tipo, id: idDeEventoParaRanking(evento), anio: mundo.anio, semana: mundo.semana, competencias, conPromedio: conPromedio(sede),
   });
@@ -311,7 +315,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     }
   }
   actualizarReputaciones(todosLosJugadores(mundo, jugadorUsuario), componentesDeRanking(mundo));
-  for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) if (viajeros.has(j.id)) j.estado.conSeleccion = null;
+  for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) j.estado.deViaje = null;
 
   // Se guarda solo el historial reciente para que la partida no crezca sin límite.
   if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
@@ -321,21 +325,6 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
   return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos };
-}
-
-/**
- * Los argentinos que juegan el circuito resumido esa semana viajan con la Selección: cansancio del viaje y no juegan
- * lo de acá. Devuelve los ids de los que viajaron.
- */
-function marcarViajeDelCircuito(mundo, cuadros, jugadorUsuario) {
-  const ids = new Set(cuadros.flatMap((c) => c.argentinos.map((a) => a.id)));
-  if (!ids.size) return ids;
-  for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) {
-    if (!ids.has(j.id)) continue;
-    j.estado.conSeleccion = cuadros.find((c) => c.argentinos.some((a) => a.id === j.id)).nombre;
-    j.estado.cansancio = limitar(j.estado.cansancio + CANSANCIO_VIAJE.circuito);
-  }
-  return ids;
 }
 
 // Cuántos de arriba de un cuadro miden su fuerza para la reputación (el nivel medio de los mejores).

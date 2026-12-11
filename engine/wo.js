@@ -3,21 +3,21 @@
 
 import { CHANCES_WO, MOTIVOS_WO } from '../data/wo.js';
 import { distanciaKm } from '../data/geografia.js';
-import { estaConLaSeleccion } from './jugador.js';
+import { estaDeViaje, viajaConLaSeleccion } from './jugador.js';
 
 /**
  * Si un jugador del mundo está en condiciones de anotarse: los lesionados no se anotan, salvo los que
- * se lesionaron en la semana del torneo (ya estaban anotados de antes); quien está con la Selección, tampoco.
+ * se lesionaron en la semana del torneo (ya estaban anotados de antes); quien está de viaje (Selección o WTT), tampoco.
  * @param {Set<string>} lesionadosRecientes ids de los que se lesionaron esta semana
  */
 export function puedeAnotarse(j, lesionadosRecientes) {
-  return !j.retirado && !estaConLaSeleccion(j) && (!j.estado.lesion || lesionadosRecientes.has(j.id));
+  return !j.retirado && !estaDeViaje(j) && (!j.estado.lesion || lesionadosRecientes.has(j.id));
 }
 
 /**
  * Ausencias de una fecha entre los anotados.
- * El jugador del usuario solo falta si lo eligió (ausenciaUsuario) o si está con la Selección; si está lesionado y no
- * avisó, juega lesionado. Quien está con la Selección falta con justificación (no pierde puntos).
+ * El jugador del usuario solo falta si lo eligió (ausenciaUsuario) o si está de viaje; si está lesionado y no
+ * avisó, juega lesionado. Quien está de viaje (Selección o torneo internacional) falta con justificación.
  * @param {Array} anotados jugadores
  * @param {object} azar
  * @param {object} [op]
@@ -29,7 +29,7 @@ export function puedeAnotarse(j, lesionadosRecientes) {
 export function ausenciasDeLaFecha(anotados, azar, { jugadorUsuario = null, ausenciaUsuario = null } = {}) {
   const ausencias = new Map();
   for (const j of anotados) {
-    if (j === jugadorUsuario && !estaConLaSeleccion(j)) {
+    if (j === jugadorUsuario && !estaDeViaje(j)) {
       if (ausenciaUsuario) ausencias.set(j.id, { ...ausenciaUsuario, partidos: Infinity });
       continue;
     }
@@ -43,7 +43,7 @@ export function ausenciasDeLaFecha(anotados, azar, { jugadorUsuario = null, ause
 }
 
 function motivoDeAusencia(j, azar) {
-  if (estaConLaSeleccion(j)) return 'seleccion';
+  if (estaDeViaje(j)) return viajaConLaSeleccion(j) ? 'seleccion' : 'torneoInternacional';
   const lesion = j.estado.lesion;
   if (lesion) return azar.chance(CHANCES_WO.juegaLesionado[lesion.gravedad]) ? null : 'lesion';
   if (azar.chance(CHANCES_WO.enfermedad)) return 'enfermedad';

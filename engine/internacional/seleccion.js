@@ -13,7 +13,7 @@
 import { CATEGORIAS_SELECCION, SELECTIVOS, CUERPO_TECNICO } from '../../data/internacional/seleccion.js';
 import { RATING_FATM } from '../../data/rankingNacional.js';
 import { semanaDeFecha } from '../../data/calendario.js';
-import { nivelGeneral, estaConLaSeleccion } from '../jugador.js';
+import { nivelGeneral, estaDeViaje } from '../jugador.js';
 import { crearFuncionJugar, jugarLlave } from '../torneos.js';
 import { ratingParaSembrar } from '../nacional/ratingFatm.js';
 import { tablaDelRanking } from '../nacional/rankingNacional.js';
@@ -69,9 +69,14 @@ export function seleccionDe(mundo, anio, categoria, sexo) {
 
 /** Los titulares de todas las selecciones de un año (cada uno una vez), sin el jugador del usuario. */
 export function integrantesDeLaSeleccion(mundo, anio) {
-  const porAnio = mundo.internacional.seleccion.porAnio[anio] ?? {};
-  const ids = new Set(Object.values(porAnio).flatMap((s) => s.titulares));
+  const ids = idsDeLaSeleccion(mundo, anio);
   return jugadoresArgentinos(mundo).filter((j) => ids.has(j.id));
+}
+
+/** Los ids de los titulares de la Selección de un año, en todas las categorías (el jugador del usuario incluido). */
+export function idsDeLaSeleccion(mundo, anio) {
+  const porAnio = mundo.internacional.seleccion.porAnio[anio] ?? {};
+  return new Set(Object.values(porAnio).flatMap((s) => s.titulares));
 }
 
 /**
@@ -159,7 +164,7 @@ function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripc
   const corte = estado.cortesDelRanking[clave]
     ?? tablaDelRanking(mundo.rankingNacional, `${CATEGORIAS_SELECCION[categoria].rankingNacional}-${sexo}`).map((f) => f.participante);
   const puestoEnRanking = new Map(corte.map((id, i) => [id, i + 1]));
-  const puede = (j) => !directos.includes(j.id) && !j.estado.lesion && !estaConLaSeleccion(j) && !(j === jugadorUsuario && inscripcionUsuario?.noVa);
+  const puede = (j) => !directos.includes(j.id) && !j.estado.lesion && !estaDeViaje(j) && !(j === jugadorUsuario && inscripcionUsuario?.noVa);
   const convocados = [];
   if (plazas > 0) {
     for (const id of corte) {

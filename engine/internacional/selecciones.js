@@ -9,12 +9,11 @@
 import {
   SELECCIONES_AMERICA, EDADES_PLANTEL_MAYOR, CARRERA_DE_AFUERA, EDADES_CHICOS_SELECCION, CHICOS_SELECCION,
 } from '../../data/internacional/paises.js';
-import { CLAVES_ATRIBUTOS, ESCALA } from '../../data/atributos.js';
-import { crearJugador, nivelGeneral } from '../jugador.js';
+import { ESCALA } from '../../data/atributos.js';
+import { crearJugador, nivelGeneral, llevarANivel } from '../jugador.js';
 import { progresarUnAnio } from '../nacional/padrones.js';
 import { crearPerfilTactico } from '../partido/ia.js';
 import { nombreAlAzar, parteDelTecho } from './restoDelMundo.js';
-import { limitar } from '../util.js';
 
 const [EDAD_MINIMA_CHICOS, EDAD_MAXIMA_JUVENIL] = EDADES_CHICOS_SELECCION;
 
@@ -120,13 +119,3 @@ function crearDeSeleccion(azar, pais, { sexo, edad, nivel, techo }) {
   return j;
 }
 
-/** Mueve todos los atributos lo mismo hasta que el nivel general sea el pedido; el techo nunca queda por debajo. */
-function llevarANivel(j, objetivo) {
-  for (let vuelta = 0; vuelta < 3; vuelta++) {
-    const diferencia = objetivo - nivelGeneral(j);
-    for (const clave of CLAVES_ATRIBUTOS) {
-      j.atributos[clave] = Math.round(limitar(j.atributos[clave] + diferencia, 1, ESCALA.techoElite) * 10) / 10;
-      j.techos[clave] = Math.max(j.techos[clave], Math.ceil(j.atributos[clave]));
-    }
-  }
-}

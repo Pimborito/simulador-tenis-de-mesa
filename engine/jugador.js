@@ -80,7 +80,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
       cansancio: 10,
       ritmo: 40,
       lesion: null, // { semanasRestantes, gravedad }
-      conSeleccion: null, // nombre del compromiso con la Selección de esta semana (ver estaConLaSeleccion)
+      deViaje: null, // esta semana: { evento, conLaSeleccion, afuera } (ver salirDeViaje)
     },
     experiencia: 0,
     elo: Math.round(1000 + (nivelBase - 30) * 12), // rating interno: mide la fuerza real
@@ -89,6 +89,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     historial: {
       partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbiertos: {},
       medallasInternacionales: { oro: 0, plata: 0, bronce: 0 }, // en torneos continentales (todas las pruebas)
+      viajes: [], // torneos de afuera del jugador del usuario: { anio, semana, evento, destino, costo, pagaLaFederacion }
     },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     reputacion: crearReputacion(), // local, nacional e internacional (ver engine/reputacion.js)
@@ -172,9 +173,37 @@ export function estaLesionado(jugador) {
   return Boolean(jugador.estado.lesion);
 }
 
-/** Si esta semana está afuera con la Selección (torneo continental, circuito o selectivo): no juega lo demás. */
-export function estaConLaSeleccion(jugador) {
-  return Boolean(jugador.estado.conSeleccion);
+/**
+ * Sale a un torneo internacional esta semana (con la Selección o por su cuenta, como un WTT): no juega lo de acá y,
+ * si viaja afuera del país, carga el cansancio del viaje.
+ */
+export function salirDeViaje(jugador, { evento, conLaSeleccion = false, afuera = true, cansancio = 0 }) {
+  jugador.estado.deViaje = { evento, conLaSeleccion, afuera };
+  if (afuera) jugador.estado.cansancio = limitar(jugador.estado.cansancio + cansancio);
+}
+
+/** Si esta semana está en un torneo internacional o un selectivo: no juega lo demás. */
+export function estaDeViaje(jugador) {
+  return Boolean(jugador.estado.deViaje);
+}
+
+/** Si esta semana representa a la Selección (para los puntos promedio del Ranking Nacional). */
+export function viajaConLaSeleccion(jugador) {
+  return Boolean(jugador.estado.deViaje?.conLaSeleccion);
+}
+
+/**
+ * Lleva a un jugador a un nivel general moviendo todos sus atributos por igual (el techo nunca queda por debajo) (para los jugadores que no entrenan
+ * semana a semana: las selecciones de afuera y los rivales que se completan para un torneo).
+ */
+export function llevarANivel(jugador, objetivo) {
+  for (let vuelta = 0; vuelta < 3; vuelta++) {
+    const diferencia = objetivo - nivelGeneral(jugador);
+    for (const clave of CLAVES_ATRIBUTOS) {
+      jugador.atributos[clave] = Math.round(limitar(jugador.atributos[clave] + diferencia, 1, ESCALA.techoElite) * 10) / 10;
+      jugador.techos[clave] = Math.max(jugador.techos[clave], Math.ceil(jugador.atributos[clave]));
+    }
+  }
 }
 
 const round1 = (x) => Math.round(x * 10) / 10;

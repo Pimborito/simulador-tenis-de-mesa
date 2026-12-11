@@ -34,8 +34,26 @@ const tmtStats = { semanas: 0, inscriptos: 0, cuadros: 0, jugadoresPorDivision: 
 // Mundo exterior: cuadros resumidos jugados y, por año, dónde están los argentinos y la figura de Brasil en el ranking
 // mundial (real: el mejor argentino anda por el puesto 70 a 90 y el segundo por el 150; la figura de Brasil, top 5).
 const exteriorStats = { cuadros: 0, anios: [] };
+// WTT partido por partido (v0.22): los juveniles en Argentina, con su tiempo y cómo les fue a los argentinos.
+const wttStats = { torneos: [] };
 // Selección (v0.21): selectivos, torneos continentales (medallero argentino, países) y puntos promedio.
 const seleccionStats = { selectivos: [], continentales: [], ms: [] };
+function contarWtt(cuadros, ms) {
+  const completos = cuadros.filter((c) => c.completo);
+  if (!completos.length) return;
+  const singles = completos.filter((c) => c.prueba !== 'mixto');
+  const mejor = (c) => Math.min(99, ...c.argentinos.map((a) => a.ronda ?? 99));
+  wttStats.torneos.push({
+    torneo: `${completos[0].nombre.split(',')[0]} ${completos[0].anio}`,
+    cuadros: completos.length,
+    partidos: completos.reduce((s, c) => s + (c.partidos ?? 0), 0),
+    ms,
+    'argentinos por cuadro': (singles.reduce((s, c) => s + c.argentinos.length, 0) / singles.length).toFixed(1),
+    'títulos argentinos': completos.filter((c) => mejor(c) === 1).length,
+    'finales y semis': completos.filter((c) => mejor(c) === 2 || mejor(c) === 3).length,
+  });
+}
+
 function contarTmt(tmt, pases) {
   tmtStats.semanas++;
   tmtStats.inscriptos += tmt.inscriptos;
@@ -153,7 +171,8 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
     const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos } = avanzarSemanaMundo(mundo, azar);
-    exteriorStats.cuadros += internacional.length;
+    exteriorStats.cuadros += internacional.filter((c) => !c.completo).length;
+    contarWtt(internacional, Date.now() - t0);
     contarSeleccion(continentales, selectivos, Date.now() - t0);
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
@@ -429,6 +448,8 @@ console.table(seleccionStats.continentales);
   const ms = seleccionStats.ms;
   console.log(`Puntos promedio vigentes: ${promedios}; pases directos guardados: ${pases}; ${ms.length} semanas con Selección, ${(ms.reduce((s, x) => s + x, 0) / Math.max(1, ms.length)).toFixed(0)} ms por semana`);
 }
+console.log('WTT juveniles en Argentina (partido por partido)');
+console.table(wttStats.torneos);
 console.log(`Mundo exterior: ${exteriorStats.cuadros} cuadros resumidos (${(exteriorStats.cuadros / Math.max(1, semanas)).toFixed(1)} por semana)`);
 console.table(exteriorStats.anios);
 {

@@ -23,7 +23,7 @@ import { categoriasDelNacional } from './delegaciones.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad, crearEntidad, preclasificadosMenores, puestoMundialDe } from './sistemaFatm.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
-import { nivelGeneral, estaConLaSeleccion } from '../jugador.js';
+import { nivelGeneral, estaDeViaje } from '../jugador.js';
 import { juegaFederacion } from '../tmt.js';
 import { limitar } from '../util.js';
 
@@ -186,7 +186,7 @@ function categoriasDeDobles(ficha) {
 /** Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). */
 function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados }) {
   const { semana } = mundo;
-  const sano = (j) => !j.retirado && !j.estado.lesion && !estaConLaSeleccion(j);
+  const sano = (j) => !j.retirado && !j.estado.lesion && !estaDeViaje(j);
   const libre = (j) => sano(j) && !ocupados.has(j.id);
   const individual = {};
   const anotados = [];
