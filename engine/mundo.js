@@ -20,6 +20,11 @@ import { crearPadrones, cerrarAnioPadrones } from './nacional/padrones.js';
 import { crearEstadoNacional, jugarCampeonatoArgentino } from './nacional/campeonato.js';
 import { crearEstadoTorneosAbiertos, jugarTorneoAbierto } from './nacional/torneoAbierto.js';
 import { TORNEOS_ABIERTOS } from '../data/torneosAbiertos.js';
+import { SUPER_SERIES_REGIONALES } from '../data/rankingNacional.js';
+import { asignarRatingsIniciales } from './nacional/ratingFatm.js';
+import {
+  crearEstadoRankingNacional, registrarEventoEnRanking, cerrarAnioRanking, competenciasFatmParaRanking, competenciasSuperSerieParaRanking,
+} from './nacional/rankingNacional.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
@@ -44,7 +49,8 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
     copa: crearEstadoCopa(), // Copa de Clubes del año (ver engine/copa/copa.js)
     padrones: crearPadrones(azar), // jugadores de las otras afiliadas (ver engine/nacional/padrones.js)
     nacional: crearEstadoNacional(), // Campeonato Argentino (ver engine/nacional/campeonato.js)
-    torneosAbiertos: crearEstadoTorneosAbiertos(), // Abierto de la República, Grand Prix y Challenger (ver engine/nacional/torneoAbierto.js)
+    torneosAbiertos: crearEstadoTorneosAbiertos(), // Abierto, Grand Prix, Challenger y Regionales (ver engine/nacional/torneoAbierto.js)
+    rankingNacional: crearEstadoRankingNacional(), // Ranking Nacional de la FATM (ver engine/nacional/rankingNacional.js)
   };
 
   for (let i = 0; i < cantidadJugadores; i++) {
@@ -58,6 +64,12 @@ export function crearMundo({ azar, cantidadJugadores = POBLACION_OBJETIVO, anioI
   asignarPerfilesIniciales(mundo.jugadores, azar);
   asignarPuntajesIniciales(mundo.jugadores.filter((j) => j.edad >= 10 && juegaFederacion(j)), nivelGeneral, azar);
   recalcularRanking(mundo.jugadores);
+  // Rating FATM: los federados de FeTeMBA (10 años o más) y los padrones de las otras afiliadas ya compiten a nivel
+  // nacional; arrancan con el rating de su nivel. El Ranking Nacional arranca vacío y se llena con el año.
+  asignarRatingsIniciales([
+    ...mundo.jugadores.filter((j) => j.edad >= 10 && juegaFederacion(j)),
+    ...Object.values(mundo.padrones).flatMap((p) => p.jugadores),
+  ]);
   mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
   mundo.contadorIds = obtenerContadorIds();
   return mundo;
@@ -126,23 +138,25 @@ export function nivelGrupoClub(mundo, clubId) {
 /**
  * Avanza el mundo una semana: entrenan todos los jugadores del mundo (no el del usuario, que usa su
  * plantilla), eventos del calendario (Súper Series y Grand Slam, con su Carrera de Campeones; Liga de
- * Equipos; Copa de Clubes; Campeonato Argentino; Abierto de la República, Grand Prix y Challenger), torneos TMT
- * del fin de semana y pases de arranque a FeTeMBA, cierre de temporada en junio, y a fin de año cumpleaños, retiros y jugadores nuevos.
+ * Equipos; Copa de Clubes; Campeonato Argentino; Abierto de la República, Grand Prix, Challenger y Regionales,
+ * que suman al Ranking Nacional), torneos TMT del fin de semana y pases de arranque a FeTeMBA, cierre de temporada
+ * en junio, y a fin de año cumpleaños, retiros y jugadores nuevos.
  * @param {object} [op.jugadorUsuario] el jugador del usuario (tiene ficha de federación propia)
  * @param {object} [op.inscripcionesUsuario] por tipo de evento de esta semana, su inscripción (ver jugarFecha;
  *   en el Grand Slam alcanza con true); en tmt: { torneoId (de mundo.tmt.proximos), divisiones, ausencia? };
  *   en ligaEquipos: ver jugarFechaLiga; en copaClubes: ver jugarFechaCopa; en campeonatoArgentino: ver
- *   jugarCampeonatoArgentino; en abiertoRepublica, grandPrix y challenger: ver jugarTorneoAbierto (no
+ *   jugarCampeonatoArgentino; en abiertoRepublica, grandPrix, challenger y regionalAbierto: ver jugarTorneoAbierto (no
  *   se juega si el jugador ya jugó la Liga o la Copa esa semana)
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
  *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
- *   copa: object|null, nacional: object|null, torneoAbierto: object|null, tmt: object, pasesAFetemba: Array }}
+ *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
  *   liga: lo que devolvió jugarFechaLiga (null si no hubo Liga); copa: lo que devolvió jugarFechaCopa (null
- *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); torneoAbierto: lo que
- *   devolvió jugarTorneoAbierto (Abierto, Grand Prix o Challenger; null si no hubo); tmt: lo que
+ *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); torneosAbiertos: lo que
+ *   devolvió jugarTorneoAbierto en cada uno (Abierto, Grand Prix, Challenger o Regional; puede haber dos
+ *   Regionales la misma semana); tmt: lo que
  *   devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
@@ -167,7 +181,10 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   let liga = null;
   let copa = null;
   let nacional = null;
-  let torneoAbierto = null;
+  const torneosAbiertos = [];
+  const registrarEnRanking = (tipo, evento, competencias) => registrarEventoEnRanking(mundo.rankingNacional, {
+    tipo, id: idDeEventoParaRanking(evento), anio: mundo.anio, semana: mundo.semana, competencias,
+  });
   // Quienes ya jugaron una competencia el fin de semana: no se anotan en un torneo abierto de la misma semana y
   // los de ritmo no juegan TMT. La Copa entre semana no cuenta.
   const jugaronFederacion = new Set();
@@ -187,14 +204,17 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     if (evento.tipo === 'campeonatoArgentino') {
       nacional = jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.campeonatoArgentino ?? null, jugarPartidoDe, decidirAbandono });
       sumarJugaron(nacional.jugaron);
+      registrarEnRanking('campeonatoArgentino', evento, competenciasFatmParaRanking(nacional.competencias));
       continue;
     }
     if (TORNEOS_ABIERTOS[evento.tipo]) {
-      torneoAbierto = jugarTorneoAbierto({
-        tipo: evento.tipo, mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario[evento.tipo] ?? null,
+      const torneoAbierto = jugarTorneoAbierto({
+        tipo: evento.tipo, evento, mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario[evento.tipo] ?? null,
         ocupados: new Set(jugaronFederacion), jugarPartidoDe, decidirAbandono,
       });
+      torneosAbiertos.push(torneoAbierto);
       sumarJugaron(torneoAbierto.jugaron);
+      registrarEnRanking(evento.tipo, evento, competenciasFatmParaRanking(torneoAbierto.competencias));
       continue;
     }
     const jugarEvento = evento.tipo === 'grandSlam' ? jugarGrandSlam : jugarFecha;
@@ -206,6 +226,10 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     });
     torneos.push(...fecha.torneos);
     fechasJugadas.push({ tipo: evento.tipo, ...fecha });
+    if (SUPER_SERIES_REGIONALES.fechas.includes(evento.fecha)) {
+      const sexoDe = sexoPorId(mundo, jugadorUsuario);
+      registrarEnRanking('regionalAbierto', evento, competenciasSuperSerieParaRanking(fecha.torneos, (id) => sexoDe.get(id)));
+    }
     cortes = fecha.cortes;
     for (const t of fecha.torneos) {
       sumarTorneo(mundo.carreraCampeones, t);
@@ -227,7 +251,17 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
   mundo.contadorIds = obtenerContadorIds();
-  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneoAbierto, tmt, pasesAFetemba };
+  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba };
+}
+
+/** Identificador de un evento del calendario para el Ranking Nacional: el mismo en cada edición. */
+function idDeEventoParaRanking(evento) {
+  return [evento.tipo, evento.fecha, evento.sede].filter(Boolean).join('-');
+}
+
+function sexoPorId(mundo, jugadorUsuario) {
+  const lista = jugadorUsuario ? [...mundo.jugadores, jugadorUsuario] : mundo.jugadores;
+  return new Map(lista.map((j) => [j.id, j.sexo]));
 }
 
 /** Eventos del calendario de la semana actual (jugables o no todavía). */
@@ -257,8 +291,12 @@ function cerrarTemporada(mundo) {
   mundo.carreraCampeones = crearCarreraCampeones(nombreTemporada(mundo.anio, mundo.semana));
 }
 
-/** Fin de año: cumpleaños, retiros, jugadores nuevos, profes que envejecen y el año de las otras afiliadas. */
+/**
+ * Fin de año: Ranking Nacional (quedan los torneos del año; el Senior vuelve a 0), cumpleaños, retiros, jugadores
+ * nuevos, profes que envejecen y el año de las otras afiliadas.
+ */
 function cerrarAnio(mundo, azar, jugadorUsuario) {
+  cerrarAnioRanking(mundo.rankingNacional, mundo.anio);
   mundo.semana = 1;
   mundo.anio += 1;
   cerrarAnioPadrones(mundo.padrones, azar, { jugadoresDelMundo: mundo.jugadores, aniosDeJuego: mundo.anio - mundo.anioInicial, anio: mundo.anio });

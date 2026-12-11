@@ -10,6 +10,7 @@ import { nivelGeneral } from '../engine/jugador.js';
 import { NOMBRES_DIVISION, DIVISIONES } from '../data/ranking.js';
 import { CATEGORIAS, RAMAS } from '../data/categorias.js';
 import { AFILIADAS, AFILIADA_DEL_MUNDO } from '../data/nacional.js';
+import { tablaDelRanking } from '../engine/nacional/rankingNacional.js';
 
 const ANIOS = Number(process.argv[2] ?? 12);
 const azar = crearAzar(Number(process.argv[3] ?? 2026));
@@ -88,10 +89,18 @@ function contarNacional(nacional, ms) {
 }
 
 // Torneos abiertos (Abierto de la República, Grand Prix y Challenger): por torneo, sede, inscriptos, partidos, títulos de
-// FeTeMBA y cómo se jugó el Todo Competidor.
-const abiertoStats = { anios: [], ultimo: null };
+// FeTeMBA y cómo se jugó el Todo Competidor. Los Regionales, resumidos aparte.
+const abiertoStats = { anios: [], ultimo: null, regionales: [] };
 function contarAbierto(abierto, ms) {
-  if (!abierto) return;
+  if (abierto.tipo === 'regionalAbierto') {
+    const jugadas = abierto.competencias.filter((c) => !c.noSeJugo);
+    const tc = abierto.competencias.find((c) => c.clave === 'honor');
+    abiertoStats.regionales.push({
+      torneo: abierto.nombre, inscriptos: abierto.inscriptos, 'de FeTeMBA': abierto.jugaron.length,
+      competencias: `${jugadas.length} (${abierto.competencias.length - jugadas.length} sin jugar)`, 'TC caballeros': tc.inscriptos, partidos: abierto.partidos, ms,
+    });
+    return;
+  }
   const jugadas = abierto.competencias.filter((c) => !c.noSeJugo);
   const titulos = (modalidad) => {
     const lista = jugadas.filter((c) => c.modalidad === modalidad);
@@ -137,12 +146,12 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneoAbierto, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
     contarCopa(copa, Date.now() - t0);
     contarNacional(nacional, Date.now() - t0);
-    contarAbierto(torneoAbierto, Date.now() - t0);
+    for (const abierto of torneosAbiertos) contarAbierto(abierto, Date.now() - t0);
     const grandSlam = fechasJugadas.find((f) => f.tipo === 'grandSlam');
     if (grandSlam) {
       msGrandSlam = Date.now() - t0;
@@ -299,7 +308,7 @@ if (nacionalStats.ultimo) {
     return { categoría: c.nombre, inscriptos: c.inscriptos, campeón: `${campeon.nombre} (${nivelGeneral(campeon).toFixed(0)}, ${AFILIADAS[c.podio[0].afiliada].sigla})` };
   }));
 }
-console.log('Torneos abiertos (Challenger, Grand Prix y Abierto de la República)');
+console.log('Torneos abiertos (Challenger, Grand Prix y Abierto de la República; los Regionales, más abajo)');
 console.table(abiertoStats.anios);
 if (abiertoStats.ultimo) {
   const porId = new Map([...mundo.jugadores, ...Object.values(mundo.padrones).flatMap((p) => p.jugadores)].map((j) => [j.id, j]));
@@ -310,6 +319,35 @@ if (abiertoStats.ultimo) {
     campeón: `${c.podio[0].ids.map((id) => porId.get(id).nombre).join(' y ')} (${sigla(c.podio[0].afiliada)})`,
   })));
 }
+console.log('Regionales Abiertos de las otras afiliadas');
+console.table(abiertoStats.regionales);
+
+// Ranking Nacional al final de la prueba (planilla real de octubre 2026: de 13 a 302 rankeados por categoría; el
+// primero, de 1000 a 1700 puntos; el décimo, de 250 a 1000).
+{
+  const porId = new Map([...mundo.jugadores, ...Object.values(mundo.padrones).flatMap((p) => p.jugadores)].map((j) => [j.id, j]));
+  const afiliada = (id) => porId.get(id)?.afiliada ?? AFILIADA_DEL_MUNDO;
+  const categorias = Object.keys(mundo.rankingNacional.tablas).sort();
+  console.log(`Ranking Nacional (${mundo.rankingNacional.resultados.length} resultados en la grilla)`);
+  console.table(categorias.filter((c) => !c.startsWith('parejas-')).map((c) => {
+    const tabla = tablaDelRanking(mundo.rankingNacional, c);
+    return {
+      categoría: c, rankeados: tabla.length, '1º': tabla[0].total.toFixed(0), '10º': tabla[9]?.total.toFixed(0) ?? '-',
+      'top 10 de FeTeMBA': tabla.slice(0, 10).filter((f) => afiliada(f.participante) === AFILIADA_DEL_MUNDO).length,
+    };
+  }));
+  const parejas = categorias.filter((c) => c.startsWith('parejas-'));
+  console.log(`Ranking de parejas Senior: ${parejas.length} categorías, ${parejas.reduce((s, c) => s + tablaDelRanking(mundo.rankingNacional, c).length, 0)} parejas`);
+  const ratings = [...porId.values()].filter((j) => !j.retirado && j.ratingFatm !== null);
+  const cuantil = (lista, q) => lista[Math.floor(q * (lista.length - 1))];
+  const conRating = (filtro) => ratings.filter(filtro).map((j) => j.ratingFatm).sort((a, b) => a - b);
+  console.log('Rating FATM (cuantiles 10/50/90 y máximo):');
+  console.table([['menores de 19', (j) => j.edad < 19], ['19 a 39', (j) => j.edad >= 19 && j.edad < 40], ['40 o más', (j) => j.edad >= 40]].map(([tramo, filtro]) => {
+    const lista = conRating(filtro);
+    return { tramo, jugadores: lista.length, p10: cuantil(lista, 0.1), p50: cuantil(lista, 0.5), p90: cuantil(lista, 0.9), máximo: lista.at(-1) };
+  }));
+}
+
 const tramoDeEdad = (e) => (e < 12 ? 'menos de 12' : e < 16 ? '12 a 15' : e < 20 ? '16 a 19' : e < 30 ? '20 a 29' : e < 45 ? '30 a 44' : '45 o más');
 const nivelPorEdad = (jugadores) => {
   const tramos = {};

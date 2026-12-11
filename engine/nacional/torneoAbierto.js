@@ -1,17 +1,20 @@
-// Torneos abiertos de la FATM: el Abierto de la República, los Grand Prix y los Challenger (Menores y TC). Un solo motor; cada
+// Torneos abiertos de la FATM: el Abierto de la República, los Grand Prix, los Challenger (Menores y TC) y los
+// Regionales Abiertos de las otras afiliadas. Un solo motor; cada
 // torneo tiene su ficha en data/torneosAbiertos.js (sede, categorías, dobles, orden de juego y reglas propias).
 // Diseño del 10/12/2026, con las invitaciones 2026 y el Reglamento de Competencias que pasó el usuario.
 // - Inscripción abierta, sin delegaciones: cada jugador se anota por su cuenta, con las reglas de categorías de las
 //   invitaciones (opcionesDeInscripcion). Los de la afiliada sede juegan de local; de las demás viajan sobre todo
 //   los mejores, con el cansancio del viaje.
-// - La sede es fija (el Abierto, en Buenos Aires) o se sortea entre las afiliadas sin repetir en el año (Grand Prix
-//   y Challenger).
+// - La sede es fija (el Abierto, en Buenos Aires), la del evento del calendario (los Regionales) o se sortea entre
+//   las afiliadas sin repetir en el año (Grand Prix y Challenger).
 // - No se anota quien ya jugó otra competencia esa semana (ocupados).
 // - Individual en las categorías del juego que tenga el torneo y dobles con parejas libres, de cualquier afiliada.
 // - Sistema FATM (sistemaFatm.js) completo: preclasificados en Menores, Todo Competidor por etapas con la llave A
-//   al mejor de 7, llave B donde corresponde.
+//   al mejor de 7, llave B donde corresponde. Se siembra por Rating FATM, que se actualiza al terminar (salvo en
+//   los Regionales, que no suman rating).
 // - Quien abandona lesionado da W.O. en lo que le queda del torneo.
-// - No suma al ranking de FeTeMBA. Mueve el rating (elo) en cada single y da el título del torneo.
+// - No suma al ranking de FeTeMBA. Mueve el rating interno (elo) en cada single y da el título del torneo. Sus
+//   fases suman al Ranking Nacional (lo registra engine/mundo.js).
 
 import { INSCRIPCION_ABIERTA as I, TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { SISTEMA_FATM, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
@@ -19,6 +22,7 @@ import { CATEGORIAS, RAMAS, edadDeTemporada, categoriaPropia, categoriaSiguiente
 import { categoriasDelNacional } from './delegaciones.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad, crearEntidad, preclasificadosMenores } from './sistemaFatm.js';
 import { descansarPadrones } from './padrones.js';
+import { actualizarRatingFatm } from './ratingFatm.js';
 import { nivelGeneral } from '../jugador.js';
 import { juegaFederacion } from '../tmt.js';
 import { limitar } from '../util.js';
@@ -61,6 +65,7 @@ export function validarInscripcion(jugador, semana, pedidas, tipo) {
  * Juega un torneo abierto.
  * @param {object} op
  * @param {string} op.tipo clave de TORNEOS_ABIERTOS (el tipo de evento del calendario)
+ * @param {object} [op.evento] el evento del calendario (en los Regionales trae la sede)
  * @param {object} op.mundo con jugadores, padrones (otras afiliadas) y torneosAbiertos (estado)
  * @param {object} op.azar
  * @param {object} [op.jugadorUsuario]
@@ -73,10 +78,10 @@ export function validarInscripcion(jugador, semana, pedidas, tipo) {
  *   competencias: como en el Campeonato Argentino (los dobles con bajas: bajas = parejas dadas de baja);
  *   jugaron: ids de los jugadores del mundo que se anotaron
  */
-export function jugarTorneoAbierto({ tipo, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, ocupados = new Set(), jugarPartidoDe, decidirAbandono }) {
+export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, ocupados = new Set(), jugarPartidoDe, decidirAbandono }) {
   const ficha = TORNEOS_ABIERTOS[tipo];
   const estado = mundo.torneosAbiertos[tipo];
-  const sede = elegirSede(ficha, estado, mundo.anio, azar);
+  const sede = elegirSede(ficha, estado, mundo.anio, azar, evento);
   const nombre = ficha.sede.fija ? `${ficha.nombre} ${mundo.anio}` : `${ficha.nombre} ${mundo.anio} (sede ${AFILIADAS[sede].sigla})`;
   descansarPadrones(mundo.padrones);
   const { individual, dobles, anotados } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados });
@@ -85,6 +90,7 @@ export function jugarTorneoAbierto({ tipo, mundo, azar, jugadorUsuario = null, i
   const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [] };
   const semifinalistas = new Set(); // de Sub-11 a Sub-19 individual (regla propia de los Grand Prix y los Challenger)
   const competencias = [];
+  const singlesParaRating = [];
   for (const c of ordenDeJuego(ficha, individual, dobles)) {
     let { participantes } = c;
     let bajas = 0;
@@ -98,13 +104,16 @@ export function jugarTorneoAbierto({ tipo, mundo, azar, jugadorUsuario = null, i
       continue;
     }
     const nombreCompleto = `${nombre}, ${c.modalidad === 'individual' ? 'Individual' : 'Dobles'} ${c.nombre}`;
+    const desde = contexto.singles.length;
     const resultado = jugarCompetenciaFatm({
       participantes, jugar: crearJugarDeModalidad(c.modalidad, nombreCompleto, contexto), azar, ...formatoDe(c.modalidad, c.base, participantes.length),
     });
+    if (c.modalidad === 'individual') singlesParaRating.push({ partidos: contexto.singles.slice(desde), todoCompetidor: c.base === 'tc' });
     if (c.bloque === 'menores') for (const p of resultado.posiciones) if (p.llave === 'A' && p.nivel <= 3) semifinalistas.add(p.id);
     competencias.push({ ...base, ...resultado });
   }
 
+  if (ficha.sumaRating) actualizarRatingFatm(singlesParaRating, new Map(anotados.map((j) => [j.id, j])));
   anotarTitulos(competencias, anotados, tipo);
   estado.ediciones.push({ anio: mundo.anio, sede, inscriptos: anotados.length, titulos: titulosPorAfiliada(competencias) });
   if (estado.ediciones.length > EDICIONES_GUARDADAS) estado.ediciones.shift();
@@ -114,9 +123,10 @@ export function jugarTorneoAbierto({ tipo, mundo, azar, jugadorUsuario = null, i
   };
 }
 
-/** Sede fija, o sorteada con los pesos de la ficha sin repetir una sede ya usada ese año. */
-function elegirSede(ficha, estado, anio, azar) {
+/** Sede fija, la del evento, o sorteada con los pesos de la ficha sin repetir una sede ya usada ese año. */
+function elegirSede(ficha, estado, anio, azar, evento) {
   if (ficha.sede.fija) return ficha.sede.fija;
+  if (ficha.sede.delEvento) return evento.sede;
   if (estado.sedesDelAnio.anio !== anio) estado.sedesDelAnio = { anio, usadas: [] };
   const pesos = Object.fromEntries(Object.entries(ficha.sede.sorteo).filter(([a]) => !estado.sedesDelAnio.usadas.includes(a)));
   const sede = azar.elegirPonderado(Object.keys(pesos).length ? pesos : ficha.sede.sorteo);
@@ -130,10 +140,9 @@ function afiliadaDelJugador(j) {
 
 /** Formato de cada competencia dentro del sistema FATM. */
 function formatoDe(modalidad, base, inscriptos) {
-  if (modalidad === 'dobles') return { valor: (p) => p.siembra };
+  if (modalidad === 'dobles') return {};
   const esTc = base === 'tc';
   return {
-    valor: (j) => j.elo,
     porEtapas: esTc,
     preclasificados: CATEGORIAS[base]?.grupo === 'menores' ? preclasificadosMenores(inscriptos) : 0,
     llaveB: !esTc && !I.sinLlaveB.includes(base),
@@ -164,6 +173,7 @@ function claveIndividual(base, sexo) {
 /** Categorías de dobles del torneo: menores y Todo Competidor de cada rama, y Senior por edad si tiene. */
 function categoriasDeDobles(ficha) {
   const lista = [];
+  if (!ficha.dobles) return lista;
   for (const sexo of ['m', 'f']) {
     for (const base of ficha.dobles.menores) lista.push({ clave: `${base}-${sexo}`, base, nombre: `${CATEGORIAS[base].nombre} ${RAMAS[sexo]}` });
     if (ficha.dobles.todoCompetidor) lista.push({ clave: `tc-${sexo}`, base: 'tc', nombre: `Todo Competidor ${RAMAS[sexo]}` });
@@ -192,7 +202,8 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
     ...Object.values(mundo.padrones).flatMap((p) => p.jugadores.filter(libre)),
   ];
   const puesto = puestosEnSuCategoria(candidatos, semana);
-  const { ganasLocal: local, ganasViaje: viaje } = I;
+  const local = I.ganasLocal;
+  const viaje = ficha.ganasViaje ?? I.ganasViaje;
   for (const j of candidatos) {
     const ganas = afiliadaDelJugador(j) === sede
       ? (j.frecuenciaTorneos ?? I.frecuenciaPadron) * (local.minimo + (1 - local.minimo) * puesto.get(j))
@@ -201,6 +212,7 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
   }
   if (jugadorUsuario && libre(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
 
+  if (!ficha.dobles) return { individual, dobles: {}, anotados };
   const quierenDobles = anotados.filter((j) => (j === jugadorUsuario ? Boolean(inscripcionUsuario?.dobles) : azar.chance(I.chanceDobles)));
   return { individual, dobles: armarParejas(quierenDobles, { ficha, semana, categoriasDe, azar }), anotados };
 }
@@ -228,7 +240,7 @@ function elegirCategorias(j, semana, ficha, azar) {
     elegidas.push(op.superiores.length > 1 && azar.chance(I.chanceSub19DesdeSub15) ? op.superiores[1] : op.superiores[0]);
   }
   if (op.inferior && azar.chance(I.chanceSeniorInferior)) elegidas.push(op.inferior);
-  const conNivel = nivelGeneral(j) >= I.nivelMinimoTodoCompetidor;
+  const conNivel = nivelGeneral(j) >= (ficha.nivelMinimoTodoCompetidor ?? I.nivelMinimoTodoCompetidor);
   if (op.sub23 && conNivel && azar.chance(I.chanceSub23)) elegidas.push('sub23');
   if (conNivel && (azar.chance(I.chanceTodoCompetidor) || !elegidas.length)) elegidas.push('tc');
   return [...new Set(elegidas)].slice(0, op.maximo);

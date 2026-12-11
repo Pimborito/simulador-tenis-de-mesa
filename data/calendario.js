@@ -17,6 +17,7 @@ export const TIPOS_EVENTO = {
   grandSlam: { nombre: 'Grand Slam', implementado: true },
   grandPrix: { nombre: 'Grand Prix (Menores y TC)', implementado: true },
   challenger: { nombre: 'Challenger (Menores y TC)', implementado: true },
+  regionalAbierto: { nombre: 'Regional Abierto', implementado: true },
   ligaEquipos: { nombre: 'Liga de Equipos', implementado: true },
   copaClubes: { nombre: 'Copa de Clubes', implementado: true },
   campeonatoArgentino: { nombre: 'Campeonato Argentino (FATM)', implementado: true },
@@ -29,7 +30,8 @@ export const TIPOS_EVENTO = {
 };
 
 // Fecha de 2026 (primer día del evento), tipo, detalle y datos propios del evento (en la Liga y la Copa, la
-// etapa; entreSemana: se juega un día de semana a la noche, no el fin de semana).
+// etapa; entreSemana: se juega un día de semana a la noche, no el fin de semana; en los Regionales, la sede).
+// Las Súper Series de FeTeMBA que valen como Regional Abierto están en data/rankingNacional.js.
 const EVENTOS_2026 = [
   ['2026-01-02', 'libroPases', 'Apertura 1° libro de pases'],
   ['2026-02-28', 'tmtProTour', '1° Torneo Pro Tour TMT'],
@@ -105,6 +107,18 @@ const COPA_2026 = [
   ['2026-12-13', 'copaClubes', 'Play-off (junto con la Liga)', { etapa: 'playoff' }],
 ];
 
+// Regionales Abiertos de las otras afiliadas que tienen padrón en el juego (planilla del Ranking Nacional 2026).
+// Los de afiliadas que el juego no tiene (Neuquén, Río Negro, Santa Cruz y Misiones) no se juegan.
+const REGIONALES_2026 = [
+  ['2026-04-11', 'regionalAbierto', 'Mendoza', { sede: 'fmtm' }],
+  ['2026-05-02', 'regionalAbierto', 'Salta', { sede: 'astm' }],
+  ['2026-05-02', 'regionalAbierto', 'Rosario', { sede: 'asateme' }],
+  ['2026-06-27', 'regionalAbierto', 'Córdoba', { sede: 'fecoteme' }],
+  ['2026-08-15', 'regionalAbierto', 'Santiago del Estero', { sede: 'antm' }],
+  ['2026-10-10', 'regionalAbierto', 'Mendoza', { sede: 'fmtm' }],
+  ['2026-10-17', 'regionalAbierto', 'Rosario', { sede: 'asateme' }],
+];
+
 /** Semana del año (1 a 52) de una fecha ISO. */
 function semanaDeFecha(iso) {
   const fecha = new Date(`${iso}T12:00:00Z`);
@@ -113,7 +127,7 @@ function semanaDeFecha(iso) {
   return Math.min(SEMANAS_POR_ANIO, Math.floor(diaDelAnio / 7) + 1);
 }
 
-export const EVENTOS_CALENDARIO = [...EVENTOS_2026, ...COPA_2026].sort((a, b) => a[0].localeCompare(b[0])).map(([fecha, tipo, detalle, datos = {}]) => ({
+export const EVENTOS_CALENDARIO = [...EVENTOS_2026, ...COPA_2026, ...REGIONALES_2026].sort((a, b) => a[0].localeCompare(b[0])).map(([fecha, tipo, detalle, datos = {}]) => ({
   fecha: fecha.slice(5), // mes-día; el año lo pone la partida
   semana: semanaDeFecha(fecha),
   tipo,

@@ -5,13 +5,15 @@
 //   Competidor se juega al mejor de 7. Con menos de 3 inscriptos no se juega.
 // - Se juegan primero los equipos, después dobles y mixtos, y al final el individual: el cansancio se acumula.
 //   Quien abandona lesionado da W.O. en lo que le queda del campeonato.
-// - No suma al ranking de FeTeMBA. El rating de cada jugador (elo) se mueve en cada single: es el rating
-//   nacional con el que se siembra. Las otras afiliadas llegan descansadas y sanas de su circuito provincial.
+// - No suma al ranking de FeTeMBA. Se siembra por Rating FATM, que se actualiza al terminar con los singles; el
+//   rating interno (elo) se mueve en cada single. Sus fases suman al Ranking Nacional (lo registra
+//   engine/mundo.js). Las otras afiliadas llegan descansadas y sanas de su circuito provincial.
 
 import { CAMPEONATO_ARGENTINO as CA, SISTEMA_FATM, COPA_CHALLENGER, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { armarDelegacion, categoriasDelNacional } from './delegaciones.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad } from './sistemaFatm.js';
 import { descansarPadrones } from './padrones.js';
+import { actualizarRatingFatm } from './ratingFatm.js';
 import { juegaFederacion } from '../tmt.js';
 import { limitar } from '../util.js';
 
@@ -58,6 +60,7 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
   const ausencias = new Map(); // los que abandonaron lesionados: W.O. en lo que les queda
   const contexto = { azar, ausencias, jugarPartidoDe, decidirAbandono, partidos: 0, singles: [] };
   const competencias = [];
+  const singlesParaRating = [];
   for (const modalidad of MODALIDADES) {
     for (const { clave, base, nombre, llaveB, participantes } of inscriptosDe(modalidad, delegaciones)) {
       const nombreCompleto = `${edicion}º Campeonato Argentino, ${NOMBRE_MODALIDAD[modalidad]} ${nombre}`;
@@ -66,14 +69,17 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
         continue;
       }
       const individual = modalidad === 'individual';
+      const desde = contexto.singles.length;
       const resultado = jugarCompetenciaFatm({
-        participantes, jugar: crearJugarDeModalidad(modalidad, nombreCompleto, contexto), valor: valorSiembra(modalidad), azar,
+        participantes, jugar: crearJugarDeModalidad(modalidad, nombreCompleto, contexto), azar,
         llaveB: individual && llaveB, mejorDeLlaveA: individual && base === 'tc' ? SISTEMA_FATM.mejorDeLlaveATodoCompetidor : 5,
       });
+      if (individual) singlesParaRating.push({ partidos: contexto.singles.slice(desde), todoCompetidor: base === 'tc' });
       competencias.push({ modalidad, clave, nombre, inscriptos: participantes.length, ...resultado });
     }
   }
 
+  actualizarRatingFatm(singlesParaRating, new Map(delegaciones.flatMap((d) => d.integrantes).map((j) => [j.id, j])));
   anotarTitulos(competencias, delegaciones);
   const copaChallenger = calcularCopaChallenger(competencias);
   estado.sedeAnterior = sede;
@@ -119,10 +125,6 @@ function inscriptosDe(modalidad, delegaciones) {
   }
   const campo = { equipos: 'equipos', dobles: 'dobles', individual: 'individual' }[modalidad];
   return categorias.map((c) => ({ ...c, participantes: delegaciones.flatMap((d) => d[campo][c.clave] ?? []) }));
-}
-
-function valorSiembra(modalidad) {
-  return modalidad === 'individual' ? (j) => j.elo : (e) => e.siembra;
 }
 
 /** Cada campeón (jugador, pareja o integrante del equipo) suma un título nacional. */

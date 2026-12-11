@@ -78,7 +78,8 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
       lesion: null, // { semanasRestantes, gravedad }
     },
     experiencia: 0,
-    elo: Math.round(1000 + (nivelBase - 30) * 12),
+    elo: Math.round(1000 + (nivelBase - 30) * 12), // rating interno: mide la fuerza real
+    ratingFatm: null, // Rating FATM oficial; se asigna en su primer torneo nacional (ver engine/nacional/ratingFatm.js)
     federacion: crearFichaFederacion(),
     historial: { partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbiertos: {} },
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js

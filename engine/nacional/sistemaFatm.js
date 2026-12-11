@@ -12,7 +12,11 @@
 //   ellos, en orden; los segundos se sortean, los del mismo grupo en la mitad opuesta a su primero, y se evita
 //   que dos de la misma afiliada se crucen de entrada. La llave B se sortea sin mirar los grupos (11.5).
 // Las posiciones usan los niveles de engine/torneos.js: 1 campeón, 2 final, 3 semifinal, 4 cuartos…; los
-// eliminados en grupos siguen después de la última ronda de la llave A.
+// eliminados en grupos siguen después de la última ronda de la llave A. Cada posición trae además su fase para el
+// Ranking Nacional (Sistema de Puntaje 4.10, deducido de la planilla real): en la llave A, la ronda; quien queda
+// afuera en un grupo, un escalón debajo de la primera ronda de la llave A; el campeón de la llave B, un escalón
+// debajo del último puesto fuera de ella, y el finalista y los semifinalistas de la B, uno y dos más abajo (el
+// resto de la llave B no puntúa: fase null). En el grupo único, la fase es el puesto.
 
 import { SISTEMA_FATM as S, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { armarZonas, jugarZona, jugarLlave, crearFuncionJugar } from '../torneos.js';
@@ -20,6 +24,7 @@ import { jugarSerie } from '../equipos/serie.js';
 import { jugarPartidoDobles } from '../partido/partido.js';
 import { aplicarEfectosPartidoDobles } from '../partido/efectos.js';
 import { registrarPartidoDeDobles } from '../dobles.js';
+import { ratingParaSembrar } from './ratingFatm.js';
 
 /** Afiliada de un jugador, pareja o equipo (los jugadores del mundo son de FeTeMBA; una pareja mixta, de ninguna). */
 export function afiliadaDe(participante) {
@@ -27,10 +32,15 @@ export function afiliadaDe(participante) {
   return participante.afiliada ?? AFILIADA_DEL_MUNDO;
 }
 
-/** Pareja o equipo. Siembra: la suma del rating de sus 2 mejores (reglamento 11.2.2). */
+/** Pareja o equipo. Siembra: la suma del Rating FATM de sus 2 mejores (reglamento 11.2.2). */
 export function crearEntidad(id, afiliada, jugadores) {
-  const ratings = jugadores.map((j) => j.elo).sort((a, b) => b - a);
+  const ratings = jugadores.map(ratingParaSembrar).sort((a, b) => b - a);
   return { id, afiliada, jugadores, siembra: ratings[0] + (ratings[1] ?? 0) };
+}
+
+/** Valor de siembra de cada participante (11.1 y 11.2): el Rating FATM del jugador o la suma de la pareja o equipo. */
+export function valorDeSiembra(participante) {
+  return participante.jugadores ? participante.siembra : ratingParaSembrar(participante);
 }
 
 /** Preclasificados de una categoría de Menores según la cantidad de inscriptos (10.5). */
@@ -43,23 +53,24 @@ export function preclasificadosMenores(inscriptos) {
  * @param {object} op
  * @param {Array} op.participantes jugadores, parejas o equipos (con id)
  * @param {function} op.jugar (a, b, ronda, { mejorDe, sinChances }) => ganador (ver crearJugarDeModalidad)
- * @param {function} op.valor (participante) => rating para sembrar
+ * @param {function} [op.valor] (participante) => rating para sembrar (por defecto, el Rating FATM)
  * @param {object} op.azar
  * @param {boolean} [op.llaveB] el 3º y el 4º de grupo juegan la llave B
  * @param {number} [op.preclasificados] cuántos entran directo a la llave A
  * @param {boolean} [op.porEtapas] Todo Competidor por etapas (10.6)
  * @param {number} [op.mejorDeLlaveA] sets de los partidos de la llave A
- * @returns {{ campeonId, podio: Array<{ puesto, ids, afiliada }>, posiciones: Array<{ id, nivel, llave, afiliada }> }}
- *   llave: 'A', 'B' o null (eliminado en grupos); en el grupo único, el nivel es el puesto
+ * @returns {{ campeonId, podio: Array<{ puesto, ids, afiliada }>, posiciones: Array<{ id, nivel, llave, fase, ids, afiliada }> }}
+ *   llave: 'A', 'B' o null (eliminado en grupos); en el grupo único, el nivel es el puesto; fase: la del Ranking
+ *   Nacional (null si no puntúa); ids: los jugadores (uno, o los de la pareja o el equipo)
  */
-export function jugarCompetenciaFatm({ participantes, jugar, valor, azar, llaveB = false, preclasificados = 0, porEtapas = false, mejorDeLlaveA = 5 }) {
+export function jugarCompetenciaFatm({ participantes, jugar, valor = valorDeSiembra, azar, llaveB = false, preclasificados = 0, porEtapas = false, mejorDeLlaveA = 5 }) {
   const sembrados = [...participantes].sort((a, b) => valor(b) - valor(a));
   const porId = new Map(participantes.map((p) => [p.id, p]));
   const op = { jugar, valor, azar, mejorDeLlaveA };
   let posiciones;
   if (sembrados.length <= S.grupoUnicoHasta) {
     const orden = jugarZona(sembrados, jugar, 'Grupo único', valor, { pasan: sembrados.length });
-    posiciones = orden.map((p, i) => ({ id: p.id, nivel: i + 1, llave: 'A' }));
+    posiciones = orden.map((p, i) => ({ id: p.id, nivel: i + 1, llave: 'A', fase: i + 1 }));
   } else if (porEtapas) {
     posiciones = jugarPorEtapas(sembrados, op);
   } else {
@@ -71,7 +82,11 @@ export function jugarCompetenciaFatm({ participantes, jugar, valor, azar, llaveB
     const participante = porId.get(p.id);
     return { puesto: p.nivel === 1 ? 'Campeón' : p.nivel === 2 ? 'Subcampeón' : 'Tercero', ids: idsDe(participante), afiliada: afiliadaDe(participante) };
   });
-  return { campeonId: llaveA[0]?.id ?? null, podio, posiciones: posiciones.map((p) => ({ ...p, afiliada: afiliadaDe(porId.get(p.id)) })) };
+  return {
+    campeonId: llaveA[0]?.id ?? null,
+    podio,
+    posiciones: posiciones.map((p) => ({ ...p, ids: idsDe(porId.get(p.id)), afiliada: afiliadaDe(porId.get(p.id)) })),
+  };
 }
 
 function idsDe(participante) {
@@ -85,14 +100,14 @@ function jugarGruposYLlaves(sembrados, { jugar, valor, azar, mejorDeLlaveA, llav
   const cabezas = [...directos.map((p) => ({ p, grupo: null })), ...grupos.map((g, i) => ({ p: g[0], grupo: i }))];
   const segundos = grupos.map((g, i) => ({ p: g[1], grupo: i }));
   const a = jugarLlave(armarLlaveA(cabezas, segundos, azar), jugar, { mejorDeSegun: () => mejorDeLlaveA });
-  const posiciones = a.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'A' }));
+  const posiciones = a.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'A', fase: r.nivel }));
   const terceros = grupos.map((g) => g[2]).filter(Boolean);
   const cuartos = grupos.map((g) => g[3]).filter(Boolean);
   if (llaveB && terceros.length + cuartos.length >= 2) {
-    posiciones.push(...jugarLlaveB([...terceros, ...cuartos], jugar, azar));
+    posiciones.push(...jugarLlaveB([...terceros, ...cuartos], jugar, azar, a.rondas + 1));
   } else {
-    posiciones.push(...terceros.map((p) => ({ id: p.id, nivel: a.rondas + 2, llave: null })));
-    posiciones.push(...cuartos.map((p) => ({ id: p.id, nivel: a.rondas + 3, llave: null })));
+    posiciones.push(...terceros.map((p) => ({ id: p.id, nivel: a.rondas + 2, llave: null, fase: a.rondas + 2 })));
+    posiciones.push(...cuartos.map((p) => ({ id: p.id, nivel: a.rondas + 3, llave: null, fase: a.rondas + 2 })));
   }
   return posiciones;
 }
@@ -134,10 +149,13 @@ function jugarPorEtapas(sembrados, { jugar, valor, azar, mejorDeLlaveA }) {
   if (n >= E.campeonatoDesde) eliminados.push(...restoTop.map((p) => ({ p, profundidad: 2 })));
   else haciaB = restoTop;
 
-  const posiciones = a.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'A' }));
-  if (haciaB.length >= 2) posiciones.push(...jugarLlaveB(haciaB, jugar, azar));
-  else eliminados.push(...haciaB.map((p) => ({ p, profundidad: 3 })));
-  posiciones.push(...eliminados.map(({ p, profundidad }) => ({ id: p.id, nivel: a.rondas + profundidad, llave: null })));
+  const posiciones = a.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'A', fase: r.nivel }));
+  if (haciaB.length < 2) eliminados.push(...haciaB.map((p) => ({ p, profundidad: 3 })));
+  posiciones.push(...eliminados.map(({ p, profundidad }) => ({ id: p.id, nivel: a.rondas + profundidad, llave: null, fase: a.rondas + profundidad })));
+  if (haciaB.length >= 2) {
+    const ultimaFase = Math.max(a.rondas + 1, ...eliminados.map(({ profundidad }) => a.rondas + profundidad));
+    posiciones.push(...jugarLlaveB(haciaB, jugar, azar, ultimaFase));
+  }
   return posiciones;
 }
 
@@ -210,14 +228,17 @@ function lugaresDeCabezasDeSerie(tamanio, cantidad, azar) {
   return lugares;
 }
 
-/** Llave B: sorteada sin mirar de qué grupo viene cada uno (11.5); los byes, repartidos en cruces distintos. */
-function jugarLlaveB(lista, jugar, azar) {
+/**
+ * Llave B: sorteada sin mirar de qué grupo viene cada uno (11.5); los byes, repartidos en cruces distintos.
+ * faseAnterior: la última fase que puntúa fuera de la llave B; el campeón de la B queda un escalón debajo.
+ */
+function jugarLlaveB(lista, jugar, azar, faseAnterior) {
   const tamanio = tamanioDeLlave(lista.length);
   const byes = tamanio - lista.length;
   const mezclados = azar.mezclar(lista);
   const cruces = Array.from({ length: tamanio / 2 }, (_, i) => (i < byes ? [mezclados.pop(), null] : [mezclados.pop(), mezclados.pop()]));
   const b = jugarLlave(azar.mezclar(cruces).flat(), jugar, { sufijo: ' (llave B)' });
-  return b.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'B' }));
+  return b.resultados.map((r) => ({ id: r.id, nivel: r.nivel, llave: 'B', fase: r.nivel <= 3 ? faseAnterior + r.nivel : null }));
 }
 
 function tamanioDeLlave(cantidad) {

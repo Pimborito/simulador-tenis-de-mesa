@@ -1,4 +1,5 @@
-// Torneos abiertos de la FATM: el Abierto de la República, los Grand Prix y los Challenger (Menores y TC). Cada uno tiene su
+// Torneos abiertos de la FATM: el Abierto de la República, los Grand Prix, los Challenger (Menores y TC) y los
+// Regionales Abiertos de las otras afiliadas. Cada uno tiene su
 // ficha (sede, categorías, dobles, orden de juego y reglas propias) y comparten la inscripción abierta. Datos de
 // las invitaciones FATM 2026 y del Reglamento de Competencias que pasó el usuario; decisiones del 10/12/2026
 // (registro del proyecto: Decisiones). Se editan sin tocar la lógica (engine/nacional/torneoAbierto.js).
@@ -42,8 +43,12 @@ export const INSCRIPCION_ABIERTA = {
 };
 
 // Ficha de cada torneo (la clave es el tipo de evento del calendario).
-// - sede: { fija: afiliada } o { sorteo: pesos por afiliada } (sin repetir sede en el mismo año).
-// - senior: si tiene individual Senior. dobles: categorías de dobles (menores, Todo Competidor y Senior por edad).
+// - sede: { fija: afiliada }, { delEvento: true } (la trae el evento del calendario) o { sorteo: pesos por afiliada }
+//   (sin repetir sede en el mismo año).
+// - senior: si tiene individual Senior. dobles: categorías de dobles (menores, Todo Competidor y Senior por edad), o
+//   null si no hay dobles.
+// - sumaRating: si sus singles mueven el Rating FATM (todos menos los Regionales, Sistema de Puntaje 3.5).
+// - Opcionales: ganasViaje y nivelMinimoTodoCompetidor, si no son los de la inscripción abierta.
 // - orden: bloques en el orden de juego: 'menores' (individual Sub-11 a Sub-19), 'sub23YTodoCompetidor', 'dobles'
 //   y 'senior' (individual). El cansancio se acumula de un bloque al siguiente.
 // - reglas propias de los Grand Prix y los Challenger: quien juega dobles Sub-13 no juega Sub-23 ni Todo Competidor individual
@@ -58,6 +63,7 @@ export const TORNEOS_ABIERTOS = {
     senior: true,
     dobles: { menores: ['sub13'], todoCompetidor: true, senior: { m: [24, 40, 50, 60, 70], f: [24, 40, 50, 60] } },
     orden: ['sub23YTodoCompetidor', 'dobles', 'menores', 'senior'],
+    sumaRating: true,
     doblesSub13SinTodoCompetidor: false,
     semifinalistasSinDoblesTc: false,
   },
@@ -74,6 +80,7 @@ export const TORNEOS_ABIERTOS = {
     senior: false,
     dobles: { menores: ['sub13'], todoCompetidor: true, senior: null },
     orden: ['menores', 'sub23YTodoCompetidor', 'dobles'],
+    sumaRating: true,
     doblesSub13SinTodoCompetidor: true,
     semifinalistasSinDoblesTc: true,
   },
@@ -91,7 +98,23 @@ export const TORNEOS_ABIERTOS = {
     senior: false,
     dobles: { menores: ['sub13'], todoCompetidor: true, senior: null },
     orden: ['menores', 'sub23YTodoCompetidor', 'dobles'],
+    sumaRating: true,
     doblesSub13SinTodoCompetidor: true,
     semifinalistasSinDoblesTc: true,
+  },
+  regionalAbierto: {
+    nombre: 'Regional Abierto',
+    // Los organiza cada afiliada en sus fechas (planilla del Ranking Nacional 2026) y suman al Ranking Nacional
+    // con la escala más baja. Son chicos (de 5 a 36 por categoría) y casi todos locales: de afuera llegan pocos,
+    // sobre todo de las provincias vecinas. En el Todo Competidor juega cualquiera. Sin dobles y sin Senior.
+    sede: { delEvento: true },
+    senior: false,
+    dobles: null,
+    orden: ['menores', 'sub23YTodoCompetidor'],
+    sumaRating: false,
+    ganasViaje: { maximo: 0.04, exponente: 3 },
+    nivelMinimoTodoCompetidor: 40,
+    doblesSub13SinTodoCompetidor: false,
+    semifinalistasSinDoblesTc: false,
   },
 };
