@@ -3,7 +3,8 @@
 // ranking: quien llama arma los componentes (ver componentesDeRanking en engine/internacional/mundoExterior.js).
 
 import {
-  AMBITOS, DESDE_RANKING, CASCADA, BONO_POR_CUADRO, IMPORTANCIA_DEL_TORNEO, PARTE_POR_PUESTO, DIVISOR_PUNTOS_MUNDIALES, BONO_MEDALLAS,
+  AMBITOS, DESDE_RANKING, CASCADA, BONO_POR_CUADRO, IMPORTANCIA_DEL_TORNEO, PARTE_POR_PUESTO, PARTE_TITULO_EQUIPO,
+  DIVISOR_PUNTOS_MUNDIALES, BONO_MEDALLAS,
   PARTE_LEGADO, OLVIDO_SEMANAL, TRIUNFO_SOBRE_FAMOSO, SEGUIDORES,
 } from '../data/reputacion.js';
 import { limitar, interpolar } from './util.js';
@@ -52,6 +53,19 @@ export function registrarPodio(podio, ambito, nivelDelCuadro, tipo) {
   const bono = interpolar(BONO_POR_CUADRO, nivelDelCuadro) * IMPORTANCIA_DEL_TORNEO[tipo];
   podio.forEach((jugador, i) => {
     if (jugador) sumarLogro(jugador, ambito, bono * PARTE_POR_PUESTO[Math.min(i, PARTE_POR_PUESTO.length - 1)]);
+  });
+}
+
+/**
+ * Bono por el podio de una competencia de equipos o de dobles: la mitad del de un individual (PARTE_TITULO_EQUIPO) para
+ * cada integrante.
+ * @param {Array<Array>} equipos los jugadores del campeón, del subcampeón y del tercero (puede faltar alguno)
+ * @param {number} nivelDelCuadro la fuerza de la competencia (el nivel medio de los de arriba)
+ */
+export function registrarPodioDeEquipos(equipos, ambito, nivelDelCuadro, tipo) {
+  const bono = interpolar(BONO_POR_CUADRO, nivelDelCuadro) * IMPORTANCIA_DEL_TORNEO[tipo] * PARTE_TITULO_EQUIPO;
+  equipos.forEach((integrantes, i) => {
+    for (const jugador of integrantes ?? []) sumarLogro(jugador, ambito, bono * PARTE_POR_PUESTO[Math.min(i, PARTE_POR_PUESTO.length - 1)]);
   });
 }
 

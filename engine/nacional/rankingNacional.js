@@ -16,6 +16,7 @@
 //   dividida por la cantidad que cuenta (RANKING_NACIONAL.promedio), hasta un máximo por categoría y año.
 
 import { RANKING_NACIONAL as R, SUPER_SERIES_REGIONALES as SSR } from '../../data/rankingNacional.js';
+import { CATEGORIAS, edadDeTemporada, puedeJugarCategoria } from '../../data/categorias.js';
 
 /** Estado del ranking: los resultados que están en la grilla y las tablas calculadas por categoría. */
 export function crearEstadoRankingNacional() {
@@ -83,14 +84,27 @@ export function cerrarAnioRanking(estado, anioQueTermina) {
   for (const categoria of tocadas) recalcularTabla(estado, categoria);
 }
 
-/** Tabla de una categoría, ordenada: [{ participante, total }]. */
-export function tablaDelRanking(estado, categoria) {
-  return estado.tablas[categoria] ?? [];
+/**
+ * Tabla de una categoría, ordenada: [{ participante, total }]. Los puntos quedan aunque el jugador pase de
+ * categoría por edad (siguen en la grilla hasta fin de año); con edadDe, la tabla de Menores deja solo a los que
+ * todavía pueden jugarla (la que se usa para convocar o para ver el puesto de alguien).
+ * @param {object} [op]
+ * @param {function} [op.edadDe] (id) => edad del participante (undefined si no se conoce: queda)
+ * @param {number} [op.semana] la semana de hoy (para la edad de la temporada)
+ */
+export function tablaDelRanking(estado, categoria, { edadDe = null, semana = 1 } = {}) {
+  const tabla = estado.tablas[categoria] ?? [];
+  const base = categoria.slice(0, categoria.lastIndexOf('-'));
+  if (!edadDe || CATEGORIAS[base]?.grupo !== 'menores') return tabla;
+  return tabla.filter((f) => {
+    const edad = edadDe(f.participante);
+    return edad === undefined || puedeJugarCategoria(base, edadDeTemporada(edad, semana));
+  });
 }
 
-/** Puesto (1 el primero) y total de un participante en una categoría; null si no figura. */
-export function puestoEnElRanking(estado, categoria, participante) {
-  const tabla = tablaDelRanking(estado, categoria);
+/** Puesto (1 el primero) y total de un participante en una categoría; null si no figura. op: ver tablaDelRanking. */
+export function puestoEnElRanking(estado, categoria, participante, op = {}) {
+  const tabla = tablaDelRanking(estado, categoria, op);
   const i = tabla.findIndex((f) => f.participante === participante);
   return i < 0 ? null : { puesto: i + 1, total: tabla[i].total };
 }

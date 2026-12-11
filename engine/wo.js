@@ -4,15 +4,19 @@
 import { CHANCES_WO, MOTIVOS_WO } from '../data/wo.js';
 import { distanciaKm } from '../data/geografia.js';
 import { estaDeViaje, viajaConLaSeleccion, estaEnElPais } from './jugador.js';
+import { juegaTorneo } from './cuidado.js';
 
 /**
  * Si un jugador del mundo está en condiciones de anotarse: los lesionados no se anotan, salvo los que
  * se lesionaron en la semana del torneo (ya estaban anotados de antes); quien está de viaje (Selección o WTT) o vive
- * afuera, tampoco.
+ * afuera, tampoco. Con cansancio o estrés se saltea los torneos menos importantes (ver juegaTorneo).
  * @param {Set<string>} lesionadosRecientes ids de los que se lesionaron esta semana
+ * @param {string} tipo tipo de torneo (ver IMPORTANCIA_TORNEO en data/estres.js)
  */
-export function puedeAnotarse(j, lesionadosRecientes) {
-  return !j.retirado && !estaDeViaje(j) && estaEnElPais(j) && (!j.estado.lesion || lesionadosRecientes.has(j.id));
+export function puedeAnotarse(j, lesionadosRecientes, tipo) {
+  if (j.retirado || estaDeViaje(j) || !estaEnElPais(j)) return false;
+  if (j.estado.lesion) return lesionadosRecientes.has(j.id);
+  return juegaTorneo(j, tipo);
 }
 
 /**

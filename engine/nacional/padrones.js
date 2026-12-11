@@ -10,10 +10,11 @@ import { ATRIBUTOS, CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../../data/poblacion.js';
 import { aceleracionPorPrecocidad } from '../../data/madurez.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
-import { crearJugador, nivelGeneral, techoAlcanzable, probabilidadRetiro } from '../jugador.js';
+import { crearJugador, techoMedioAlAzar, nivelGeneral, techoAlcanzable, probabilidadRetiro } from '../jugador.js';
 import { factorEdad, factorTecho } from '../progresion.js';
 import { crearPerfilTactico } from '../partido/ia.js';
 import { limitar } from '../util.js';
+import { reiniciarSemanaDeCarga } from '../carga.js';
 
 // Pérdida anual con la edad: la misma que suma un jugador del mundo semana a semana (cierreSemanalAtributos).
 const PERDIDA_ANUAL = { fisico: { desde: 29, porAnio: 0.012 * 52 }, tecnico: { desde: 38, porAnio: 0.006 * 52 } };
@@ -45,7 +46,7 @@ function crearJugadorDePadron(azar, afiliada, edad, { aniosDeJuego, principiante
   const sexo = azar.chance(parteDamas(edad, aniosDeJuego)) ? 'f' : 'm';
   const inicio = principianteAdulto
     ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45 + fuerza, 10), 25, 75), puedeSerFenomeno: false }
-    : { techoMedio: limitar(azar.normal(62 + fuerza, 13), 30, 97) };
+    : { techoMedio: techoMedioAlAzar(azar, fuerza) };
   const j = crearJugador({ azar, edad, sexo, ...inicio });
   j.afiliada = afiliada;
   j.perfilTactico = crearPerfilTactico(j, azar);
@@ -94,7 +95,10 @@ export function cerrarAnioPadrones(padrones, azar, { jugadoresDelMundo, aniosDeJ
  */
 export function descansarPadrones(padrones) {
   for (const padron of Object.values(padrones)) {
-    for (const j of padron.jugadores) Object.assign(j.estado, { energia: 80, animo: 65, estres: 20, cansancio: 10, ritmo: 60, lesion: null });
+    for (const j of padron.jugadores) {
+      Object.assign(j.estado, { energia: 80, animo: 65, estres: 20, cansancio: 10, ritmo: 60, lesion: null, volviendo: null });
+      reiniciarSemanaDeCarga(j);
+    }
   }
 }
 

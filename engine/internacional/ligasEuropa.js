@@ -12,11 +12,13 @@ import { jugarSerie } from '../equipos/serie.js';
 import { ordenarZona } from '../equipos/tabla.js';
 import { rendimientoEsperado } from '../equipos/capitan.js';
 import { rondasTodosContraTodos } from '../equipos/fixture.js';
-import { limitar, nuevoId } from '../util.js';
+import { nuevoId } from '../util.js';
 import { probabilidadDeGanar } from './torneoResumido.js';
 import { crearLivianoConNivel, avanzarAnioLiviano, paisAlAzar } from './restoDelMundo.js';
 import { completarLiviano, devolverAlOriginal } from './completar.js';
 import { jugadoresArgentinos } from './seleccion.js';
+import { sumarCansancio } from '../carga.js';
+import { registrarPodioDeEquipos } from '../reputacion.js';
 
 // Temporadas cerradas que se guardan (tabla final y campeón de cada división).
 const TEMPORADAS_GUARDADAS = 5;
@@ -214,7 +216,7 @@ function jugarCruce(division, [localId, visitanteId], { sistema, playoff, nombre
     // Los argentinos de visitante viajan (desde Mirandela).
     const jugaron = new Set(serie.detalle.flatMap((d) => d.ids.flat()));
     for (const j of presentes[1]) {
-      if (!j.liviano && jugaron.has(j.id)) j.estado.cansancio = limitar(j.estado.cansancio + VIAJES_EUROPA.cansancioVisitante[division.pais]);
+      if (!j.liviano && jugaron.has(j.id)) sumarCansancio(j, VIAJES_EUROPA.cansancioVisitante[division.pais]);
     }
     serie.argentinos = argentinos.filter((j) => jugaron.has(j.id)).map((j) => j.id);
     for (const id of serie.argentinos) {
@@ -315,6 +317,9 @@ function cerrarTemporadaEuropa(mundo, azar) {
     const campeon = division.equipos.find((e) => e.id === t.campeonId);
     const argentinosCampeones = campeon.plantel.map((id) => porId.get(id)).filter((j) => j && !j.liviano);
     for (const j of argentinosCampeones) j.historial.titulosEuropa = (j.historial.titulosEuropa ?? 0) + 1;
+    // El título de liga suma afuera, según la fuerza de la división (el medio de sus niveles).
+    const [desde, hasta] = datosDeDivision(division).nivel;
+    registrarPodioDeEquipos([argentinosCampeones], 'internacional', (desde + hasta) / 2, 'ligaEuropa');
     cerrada.divisiones.push({
       division: division.id, nombre: division.nombre, campeon: campeon.nombre, tabla: t.tabla.map(nombreDe),
       argentinosCampeones: argentinosCampeones.map((j) => j.id),

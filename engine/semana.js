@@ -13,7 +13,7 @@ import { DIAS, FRANJAS, ACTIVIDADES } from '../data/actividades.js';
 import { aplicarSesion, cierreSemanalAtributos } from './progresion.js';
 import { aplicarActividad, aplicarHobby, cierreSemanalEstado } from './estado.js';
 import { costoViaje } from '../data/geografia.js';
-import { limitar } from './util.js';
+import { sumarCansancio } from './carga.js';
 
 const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta']);
 
@@ -39,7 +39,7 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         if (lesionado) { aplicarActividad(jugador, 'descanso'); continue; }
         aplicarActividad(jugador, actividad.tipo);
         if (actividad.tipo === 'club' && viaje) {
-          jugador.estado.cansancio = limitar(jugador.estado.cansancio + viaje.cansancio);
+          sumarCansancio(jugador, viaje.cansancio);
           resumen.gasto += viaje.costo;
         }
         const resultado = aplicarSesion(jugador, {
@@ -89,12 +89,13 @@ export function aplicarAnalisisVideo(jugador, { conProfe }) {
 export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hobby = 'series', azar }) {
   const obligacion = edad < 18 ? 'escuela' : edad < 23 ? 'facultad' : 'trabajo';
   const plantilla = {};
+  const noches = nochesDeHobby(hobby);
   for (const dia of DIAS) {
     const finde = dia === 'sabado' || dia === 'domingo';
     plantilla[dia] = {
       manana: finde ? { tipo: 'descanso' } : { tipo: obligacion },
       tarde: { tipo: 'libre' },
-      noche: { tipo: 'hobby', hobby },
+      noche: { tipo: 'hobby', hobby: noches[dia] },
     };
   }
   const diasClub = ['lunes', 'miercoles', 'viernes', 'martes', 'jueves', 'sabado'].slice(0, dedicacion);
@@ -104,6 +105,20 @@ export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hob
   if (dedicacion >= 4 && edad >= 13) plantilla.sabado.manana = { tipo: 'fisico', ejercicios: [azar.elegir(['fisicoVelocidad', 'fisicoFondo'])] };
   if (edad >= 15 && dedicacion >= 4) plantilla.domingo.tarde = { tipo: 'analisisVideo' };
   return plantilla;
+}
+
+// Las noches de la semana tipo: el hobby favorito tres noches (más, rinde cada vez menos y las redes en exceso
+// estresan) y las demás repartidas entre otros; el sábado, amigos.
+const NOCHES_DEL_FAVORITO = ['lunes', 'miercoles', 'viernes'];
+const OTRAS_NOCHES = { martes: 'series', jueves: 'videojuegos', sabado: 'amigos', domingo: 'series' };
+
+function nochesDeHobby(favorito) {
+  const alternativa = favorito === 'series' ? 'videojuegos' : 'series';
+  return Object.fromEntries(DIAS.map((dia) => {
+    if (NOCHES_DEL_FAVORITO.includes(dia)) return [dia, favorito];
+    const otro = OTRAS_NOCHES[dia];
+    return [dia, otro === favorito ? alternativa : otro];
+  }));
 }
 
 /** Elección de ejercicios para una sesión según el estilo (la usa la planificación automática). */

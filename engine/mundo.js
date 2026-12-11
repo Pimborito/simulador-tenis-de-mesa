@@ -6,6 +6,7 @@ import { NOMBRES, APELLIDOS } from '../data/nombres.js';
 import { crearJugador, nivelGeneral, probabilidadRetiro, viajaConLaSeleccion } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
+import { semanaDelJugador, revisarQuemarse, revisarFacultad } from './cuidado.js';
 import { CHANCES_WO } from '../data/wo.js';
 import { jugarFecha, frecuenciaTorneosInicial } from './circuito.js';
 import { jugarGrandSlam } from './grandSlam.js';
@@ -36,7 +37,7 @@ import { torneosContinentalesDeLaSemana, jugarTorneoContinental } from './intern
 import { prepararSemanaEuropa, entrenarEnMirandela, jugarSemanaEuropa, volverAEuropa } from './internacional/europa.js';
 import { colocarResidentesIniciales } from './internacional/mercadoEuropa.js';
 import { AFILIADA_DEL_MUNDO } from '../data/nacional.js';
-import { actualizarReputaciones, iniciarReputaciones, registrarPodio } from './reputacion.js';
+import { actualizarReputaciones, iniciarReputaciones, registrarPodio, registrarPodioDeEquipos } from './reputacion.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPORADA, nombreTemporada } from '../data/calendario.js';
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
@@ -226,7 +227,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       j.plantilla = plantillaTipica({ edad: j.edad, dedicacion: j.dedicacion, estilo: j.estilo, hobby: j.hobbyFavorito, azar });
     }
     const club = clubDe(mundo, j);
-    const resumen = simularSemana(j, j.plantilla, { azar, club, profe: club ? azar.elegir(club.profes) : null, nivelSparring: sparringPorClub.get(j.clubId) });
+    // Su semana de siempre, cambiada según cómo está (estrés, cansancio, vuelta de una lesión, parate).
+    const resumen = simularSemana(j, semanaDelJugador(j, j.plantilla), { azar, club, profe: club ? azar.elegir(club.profes) : null, nivelSparring: sparringPorClub.get(j.clubId) });
     if (resumen.lesion && azar.chance(CHANCES_WO.lesionTrasInscripcion)) lesionadosRecientes.add(j.id);
   }
 
@@ -320,7 +322,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   });
   const pasesAFetemba = revisarPasesAFetemba(mundo.jugadores, azar, SEMANAS_POR_ANIO);
   // Los que viven en Europa y vinieron al Campeonato Argentino o a un selectivo, vuelven.
-  const vinieron = new Set([...(nacional?.jugaron ?? []), ...selectivos.flatMap((s) => s.jugaron)]);
+  const vinieron = new Set([...(nacional?.viajaron ?? []), ...selectivos.flatMap((s) => s.jugaron)]);
   const volvieronAEuropa = volverAEuropa(mundo, vinieron, { jugadorUsuario, evento: nacional ? 'Campeonato Argentino' : 'Selectivo' });
   const europa = { ...europaAntes, ...europaSemana, volvieronAEuropa };
   mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);
@@ -333,11 +335,19 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   const eventosFatm = [...(nacional ? [{ tipo: 'campeonatoArgentino', ...nacional }] : []), ...torneosAbiertos];
   for (const evento of eventosFatm) {
     for (const c of evento.competencias) {
-      if (c.modalidad === 'individual' && !c.noSeJugo) registrarPodioDeCuadro(c.posiciones.filter((p) => p.llave === 'A'), 'nacional', evento.tipo, porId);
+      if (c.noSeJugo) continue;
+      const llaveA = c.posiciones.filter((p) => p.llave === 'A');
+      if (c.modalidad === 'individual') registrarPodioDeCuadro(llaveA, 'nacional', evento.tipo, porId);
+      else registrarPodioDeGrupos(llaveA.filter((p) => p.nivel <= 3).sort((a, b) => a.nivel - b.nivel).map((p) => p.ids), 'nacional', evento.tipo, porId);
     }
   }
+  // Los títulos de la Liga y de la Copa (el plantel que jugó el play-off), en lo local.
+  for (const c of liga?.campeones ?? []) registrarPodioDeGrupos(c.podio, 'local', 'ligaEquipos', porId);
+  for (const c of copa?.campeones ?? []) registrarPodioDeGrupos(c.podio, 'local', 'copaClubes', porId);
   actualizarReputaciones(todosLosJugadores(mundo, jugadorUsuario), componentesDeRanking(mundo));
   for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) j.estado.deViaje = null;
+  // Con la semana terminada, los del mundo ven cómo vienen de estrés: parate o, pocas veces, dejar.
+  for (const j of mundo.jugadores) if (j.esNpc && !j.retirado) revisarQuemarse(j, azar);
 
   // Se guarda solo el historial reciente para que la partida no crezca sin límite.
   if (mundo.torneosJugados.length > 600) mundo.torneosJugados.splice(0, mundo.torneosJugados.length - 600);
@@ -365,6 +375,19 @@ function registrarPodioDeCuadro(posiciones, ambito, tipo, porId) {
   const fuerza = fuertes.reduce((suma, j) => suma + nivelGeneral(j), 0) / fuertes.length;
   const podio = ordenadas.filter((p) => p.nivel <= 3).map((p) => porId.get(p.id));
   registrarPodio(podio, ambito, fuerza, tipo);
+}
+
+/**
+ * Reputación por el podio de una competencia de equipos o de dobles: la mitad de la de un individual, para cada
+ * integrante; la fuerza, el nivel medio de los mejores del podio.
+ * @param {Array<Array<string>>} grupos ids de cada equipo o pareja, del campeón para abajo
+ */
+function registrarPodioDeGrupos(grupos, ambito, tipo, porId) {
+  const equipos = (grupos ?? []).map((ids) => (ids ?? []).map((id) => porId.get(id)).filter(Boolean));
+  const fuertes = equipos.flat().sort((a, b) => nivelGeneral(b) - nivelGeneral(a)).slice(0, MEJORES_PARA_FUERZA_DEL_CUADRO);
+  if (!fuertes.length) return;
+  const fuerza = fuertes.reduce((suma, j) => suma + nivelGeneral(j), 0) / fuertes.length;
+  registrarPodioDeEquipos(equipos, ambito, fuerza, tipo);
 }
 
 /** Identificador de un evento del calendario para el Ranking Nacional: el mismo en cada edición. */
@@ -420,6 +443,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
     j.edad += 1;
     if (!j.esNpc) continue;
     if (azar.chance(probabilidadRetiro(j))) j.retirado = true;
+    else revisarFacultad(j, azar);
   }
   if (jugadorUsuario) jugadorUsuario.edad += 1;
   // Por si a alguna categoría no le quedó Selección para el año nuevo.

@@ -4,13 +4,15 @@
 import { CLAVES_ATRIBUTOS, ESTILOS, ATRIBUTOS, ESCALA } from '../data/atributos.js';
 import { HOBBIES } from '../data/actividades.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
-import { limitar, nuevoId } from './util.js';
+import { limitar, nuevoId, interpolar } from './util.js';
 import { crearFichaFederacion } from './federacion.js';
-import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
+import { DIFERENCIA_TECHO_DAMAS, DESARROLLO_INICIAL, TECHO_MEDIO } from '../data/poblacion.js';
 import { PRECOCIDAD, FENOMENO, parteDeMadurez } from '../data/madurez.js';
 import { CHANCE_ZURDO } from '../data/dobles.js';
 import { REACCION_EQUIPO } from '../data/series.js';
 import { crearReputacion } from './reputacion.js';
+import { sumarCansancio } from './carga.js';
+import { eloDeNivel } from './ranking.js';
 
 /**
  * Crea un jugador.
@@ -30,14 +32,14 @@ import { crearReputacion } from './reputacion.js';
  */
 export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, nombre, precocidad, puedeSerFenomeno = true, techoMaximo, clubId = null, zona = null }) {
   sexo = sexo ?? (azar.chance(0.5) ? 'm' : 'f');
-  const fenomeno = precocidad == null && puedeSerFenomeno && azar.chance(FENOMENO.chance);
+  const fenomeno = precocidad == null && puedeSerFenomeno && edad <= FENOMENO.edadMaxima && azar.chance(FENOMENO.chance);
   let talento = round2(limitar(azar.normal(1, 0.18), 0.6, 1.45));
   if (fenomeno) talento = round2(Math.max(talento, azar.entre(...FENOMENO.talentoMinimo)));
   precocidad = precocidad ?? (fenomeno ? round2(azar.entre(...FENOMENO.rangoPrecocidad)) : precocidadAlAzar(talento, azar));
   estilo = estilo ?? azar.elegirPonderado({ atacante: 5, allround: 3, defensor: 1 });
-  techoMedio = techoMedio ?? limitar(azar.normal(62, 13), 30, 97);
+  techoMedio = techoMedio ?? techoMedioAlAzar(azar);
   if (fenomeno) techoMedio = Math.max(techoMedio, azar.entre(...FENOMENO.techoMedioMinimo));
-  nivelBase = nivelBase ?? nivelInicialPorEdad(edad, techoMedio, azar);
+  nivelBase = nivelBase ?? nivelInicialPorEdad(edad, techoMedio, precocidad, azar);
   techoMaximo = techoMaximo ?? (fenomeno ? ESCALA.techoFenomeno : ESCALA.techoComun);
 
   const atributos = {};
@@ -79,15 +81,19 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
       estres: 20,
       cansancio: 10,
       ritmo: 40,
-      lesion: null, // { semanasRestantes, gravedad }
+      lesion: null, // { zona, gravedad, semanasRestantes, recaida } (ver engine/lesiones.js)
+      volviendo: null, // vuelta gradual después de una lesión: { zona, semanasRestantes }
+      parate: null, // parate por quemarse: { semanasRestantes } (ver engine/cuidado.js)
       deViaje: null, // esta semana: { evento, conLaSeleccion, afuera } (ver salirDeViaje)
     },
+    carga: null, // { habitual, semana }: se crea con la habitual de su nivel (ver engine/carga.js)
     experiencia: 0,
-    elo: Math.round(1000 + (nivelBase - 30) * 12), // rating interno: mide la fuerza real
+    elo: eloDeNivel(nivelBase), // rating interno: mide la fuerza real
     ratingFatm: null, // Rating FATM oficial; se asigna en su primer torneo nacional (ver engine/nacional/ratingFatm.js)
     federacion: crearFichaFederacion(),
     historial: {
       partidosJugados: 0, partidosGanados: 0, lesiones: 0, seriesEnEquipo: 0, titulosNacionales: 0, titulosAbiertos: {},
+      lesionesPorZona: {}, lesionesGraves: 0, vecesQuemado: 0, motivoRetiro: null, // 'lesion' o 'quemado' si fue por eso
       medallasInternacionales: { oro: 0, plata: 0, bronce: 0 }, // en torneos continentales (todas las pruebas)
       viajes: [], // torneos de afuera del jugador del usuario: { anio, semana, evento, destino, costo, pagaLaFederacion }
       contratos: [], // en las ligas de Europa: { anio, tipo, liga, equipo, sueldo } (ver engine/internacional/mercadoEuropa.js)
@@ -101,6 +107,15 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     residencia: null,
     retirado: false,
   };
+}
+
+/**
+ * Techo medio de un jugador común (TECHO_MEDIO); extra corre la media (una afiliada más fuerte o más floja).
+ * @param {number} [extra]
+ */
+export function techoMedioAlAzar(azar, extra = 0) {
+  const { media, desvio, minimo, maximo } = TECHO_MEDIO;
+  return limitar(azar.normal(media + extra, desvio), minimo, maximo);
 }
 
 /** Cómo vive jugar en equipo: la mayoría se suelta, algunos se presionan (data/liga.js). */
@@ -123,11 +138,18 @@ export function techoAlcanzable(jugador, clave) {
   return jugador.techos[clave] * parteDeMadurez(clave, jugador.edad, jugador.precocidad ?? 0);
 }
 
-/** Nivel de arranque razonable para alguien que ya juega a cierta edad (desde los 45 se va perdiendo). */
-function nivelInicialPorEdad(edad, techoMedio, azar) {
+/**
+ * Nivel de arranque razonable para alguien que ya juega a cierta edad (desde los 45 se va perdiendo). Un chico
+ * arranca, como mínimo, con la parte de su techo que la madurez (y su precocidad) le deja y que ya desarrolló
+ * (DESARROLLO_INICIAL): así un prodigio del mundo inicial ya se nota.
+ */
+function nivelInicialPorEdad(edad, techoMedio, precocidad, azar) {
   const anios = Math.max(0, edad - 9);
   const desgaste = Math.max(0, edad - 45) * 0.5;
-  return limitar(10 + anios * 4.5 * (techoMedio / 65) - desgaste + azar.normal(0, 4), 5, techoMedio - 3 - desgaste);
+  const porEdad = limitar(10 + anios * 4.5 * (techoMedio / 65) - desgaste + azar.normal(0, 4), 5, techoMedio - 3 - desgaste);
+  if (edad >= DESARROLLO_INICIAL.edadHasta) return porEdad;
+  const desarrollo = interpolar(DESARROLLO_INICIAL.porEdad, edad) + azar.normal(0, DESARROLLO_INICIAL.desvio);
+  return Math.max(porEdad, techoMedio * parteDeMadurez('derecha', edad, precocidad) * desarrollo);
 }
 
 /** Nivel general ponderado según el estilo del jugador (0 a 100 en Argentina; la élite mundial pasa de 100). */
@@ -174,7 +196,6 @@ export function probabilidadRetiro(j) {
   if (j.edad > 30 && j.edad < 45) p += 0.025; // trabajo y familia
   if (j.edad > 60) p += (j.edad - 60) * 0.012; // los Maxi juegan muchos años
   if (j.edad > 75) p += 0.15;
-  if (j.estado.estres > 70) p += 0.05;
   return limitar(p, 0, 0.6);
 }
 
@@ -188,7 +209,7 @@ export function estaLesionado(jugador) {
  */
 export function salirDeViaje(jugador, { evento, conLaSeleccion = false, afuera = true, cansancio = 0 }) {
   jugador.estado.deViaje = { evento, conLaSeleccion, afuera };
-  if (afuera) jugador.estado.cansancio = limitar(jugador.estado.cansancio + cansancio);
+  if (afuera) sumarCansancio(jugador, cansancio);
 }
 
 /** Si esta semana está en un torneo internacional o un selectivo: no juega lo demás. */

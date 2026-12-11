@@ -195,7 +195,7 @@ export function jugarFinDeSemanaTmt({
 }) {
   const inscripciones = new Map(); // jugador => { torneoId, divisiones }
   for (const j of jugadores) {
-    if (!j.esNpc || !j.tmt?.perfil || !puedeAnotarse(j, lesionadosRecientes)) continue;
+    if (!j.esNpc || !j.tmt?.perfil || !puedeAnotarse(j, lesionadosRecientes, 'tmt')) continue;
     if (j.tmt.perfil === 'ritmo' && jugaronFederacion.has(j.id)) continue;
     const ins = inscripcionNpcTmt(j, torneos, azar);
     if (ins) inscripciones.set(j, ins);

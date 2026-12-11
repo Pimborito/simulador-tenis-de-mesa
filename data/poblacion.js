@@ -30,3 +30,13 @@ export function parteDamas(edad, aniosDeJuego = 0) {
   if (edad > PARTE_DAMAS_POR_EDAD[0][0]) return base;
   return Math.min(CRECIMIENTO_DAMAS.tope, base + aniosDeJuego * CRECIMIENTO_DAMAS.porAnio);
 }
+
+// Nivel de arranque de los chicos del mundo inicial (v0.24): a qué parte de lo que su madurez les permite llegaron
+// ya (por edad; el resto, al azar con desvio). Así arrancan como los que crecieron en el juego, con sus prodigios y
+// fenómenos, en vez de varios niveles abajo. Desde edadHasta vale el nivel por edad de siempre (el de los adultos).
+export const DESARROLLO_INICIAL = { porEdad: [[9, 0.5], [11, 0.58], [13, 0.68], [17, 0.78], [22, 0.84]], desvio: 0.05, edadHasta: 23 };
+
+// Techo medio (potencial) de un jugador común: normal con esta media y desvio, entre minimo y maximo. El máximo
+// (v0.24) deja al mejor argentino que no es fenómeno por el nivel 92 a 94, el del puesto 70 a 90 del mundo (Mundo
+// real); más arriba solo llega un fenómeno (data/madurez.js).
+export const TECHO_MEDIO = { media: 62, desvio: 13, minimo: 30, maximo: 92 };

@@ -36,6 +36,28 @@ const tmtStats = { semanas: 0, inscriptos: 0, cuadros: 0, jugadoresPorDivision: 
 const exteriorStats = { cuadros: 0, anios: [] };
 // WTT partido por partido (v0.22): los juveniles en Argentina, con su tiempo y cómo les fue a los argentinos.
 const wttStats = { torneos: [] };
+// Estrés, cansancio y lesiones (v0.24): por semana, los 40 mejores por nivel (cansancio medio y si pasan de 50) y
+// cuántos tienen estrés alto, están lesionados o en parate (la revisión completa: pruebas/revisiones/estres-lesiones.js).
+const cuidadoStats = { cansancioMejores: [], mejoresArriba50: 0, mejoresContados: 0, estresAlto: [], lesionados: [], parate: [] };
+function contarCuidado() {
+  const activos = mundo.jugadores.filter((j) => !j.retirado);
+  const mejores = [...activos].sort((a, b) => nivelGeneral(b) - nivelGeneral(a)).slice(0, 40);
+  cuidadoStats.cansancioMejores.push(mejores.reduce((a, j) => a + j.estado.cansancio, 0) / mejores.length);
+  cuidadoStats.mejoresArriba50 += mejores.filter((j) => j.estado.cansancio > 50).length;
+  cuidadoStats.mejoresContados += mejores.length;
+  cuidadoStats.estresAlto.push(activos.filter((j) => j.estado.estres > 70).length);
+  cuidadoStats.lesionados.push(activos.filter((j) => j.estado.lesion).length);
+  cuidadoStats.parate.push(activos.filter((j) => j.estado.parate).length);
+}
+function resumirCuidado() {
+  const medio = (lista) => (lista.reduce((a, b) => a + b, 0) / (lista.length || 1)).toFixed(1);
+  const todos = mundo.jugadores;
+  const motivos = {};
+  for (const j of todos) if (j.retirado && j.historial.motivoRetiro) motivos[j.historial.motivoRetiro] = (motivos[j.historial.motivoRetiro] ?? 0) + 1;
+  const zonas = {};
+  for (const j of todos) for (const [zona, n] of Object.entries(j.historial.lesionesPorZona ?? {})) zonas[zona] = (zonas[zona] ?? 0) + n;
+  console.log(`Estrés y lesiones: los 40 mejores con cansancio medio ${medio(cuidadoStats.cansancioMejores)} (arriba de 50, ${(100 * cuidadoStats.mejoresArriba50 / (cuidadoStats.mejoresContados || 1)).toFixed(1)} % de las semanas); por semana, ${medio(cuidadoStats.estresAlto)} con estrés arriba de 70, ${medio(cuidadoStats.lesionados)} lesionados y ${medio(cuidadoStats.parate)} en parate; lesiones por zona ${JSON.stringify(zonas)}; retiros por lesión o por quemarse ${JSON.stringify(motivos)}`);
+}
 // Selección (v0.21): selectivos, torneos continentales (medallero argentino, países) y puntos promedio.
 const seleccionStats = { selectivos: [], continentales: [], ms: [] };
 // Europa (v0.23): residentes y chicos de medio año por año, concentraciones, series de argentinos en las ligas y tiempo
@@ -180,6 +202,7 @@ for (let anio = 0; anio < ANIOS; anio++) {
     contarSeleccion(continentales, selectivos, Date.now() - t0);
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
+    contarCuidado();
     contarCopa(copa, Date.now() - t0);
     contarNacional(nacional, Date.now() - t0);
     for (const abierto of torneosAbiertos) contarAbierto(abierto, Date.now() - t0);
@@ -265,6 +288,7 @@ const describir = (lista) => lista.length ? `promedio ${(lista.reduce((a, b) => 
 console.log(`W.O. por fecha | Súper Series: ${describir(woPorFecha.superSerie)} | Grand Slam: ${describir(woPorFecha.grandSlam)}`);
 console.log(`Torneos (cuadros) sin ningún W.O.: ${torneosSinWO} de ${torneosContados}`);
 console.log(`W.O. por motivo: ${JSON.stringify(motivosWO)} (con certificado: ${certificados}) | abandonos: ${abandonos} en ${partidosTotales} partidos`);
+resumirCuidado();
 resumirTmt();
 console.log(`Grand Slams (la última semana de Grand Slam tardó ${msGrandSlam} ms):`);
 console.table(grandSlams);

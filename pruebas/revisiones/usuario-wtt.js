@@ -6,7 +6,7 @@
 import { avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../../engine/mundo.js';
 import { torneosParaAnotarse } from '../../engine/internacional/mundoExterior.js';
 import { puestoMundial } from '../../engine/internacional/rankingMundial.js';
-import { argumento, mundoConUsuario, contadorDePartidos } from './comun.js';
+import { argumento, mundoConUsuario, contadorDePartidos, semanaDelUsuario } from './comun.js';
 
 const { azar, mundo, usuario } = mundoConUsuario({ semilla: argumento(0, 3), edad: argumento(1, 17), nivel: argumento(2, 92) });
 const torneos = (process.argv[5] ?? 'youthContender-10,youthContender-23,youthStarContender-24,contender-28').split(',');
@@ -17,6 +17,7 @@ const contador = contadorDePartidos(usuario);
 const esDelUsuario = (a) => a.id === usuario.id || a.ids?.includes(usuario.id);
 for (let s = 0; s < SEMANAS_POR_ANIO; s++) {
   const semana = mundo.semana;
+  semanaDelUsuario(mundo, usuario, azar);
   const r = avanzarSemanaMundo(mundo, azar, {
     jugadorUsuario: usuario, inscripcionesUsuario: { internacional: { torneos } }, jugarPartidoDe: contador.jugarPartidoDe,
   });

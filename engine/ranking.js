@@ -4,6 +4,11 @@
 const K_NORMAL = 24;
 const K_IMPORTANTE = 32;
 
+/** ELO que corresponde a un nivel (el de arranque de un jugador nuevo y el de un rival liviano de afuera). */
+export function eloDeNivel(nivel) {
+  return Math.round(1000 + (nivel - 30) * 12);
+}
+
 export function probabilidadEsperada(eloA, eloB) {
   return 1 / (1 + Math.pow(10, (eloB - eloA) / 400));
 }

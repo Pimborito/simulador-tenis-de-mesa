@@ -24,6 +24,9 @@ export const INSCRIPCION_ABIERTA = {
   chanceSub19DesdeSub15: 0.3, // de los Sub-15 que suben, cuántos eligen Sub-19 en vez de Sub-17
   chanceSub23: 0.35,
   chanceSeniorInferior: 0.4,
+  // Damas en Caballeros (7.1.1.3 y 7.2.3.1): la categoría superior (Menores) o inferior (Senior) que elige una dama
+  // puede ser la de Caballeros. La eligen algunas de las mejores de su categoría (puesto por rating, 1 la primera).
+  damasEnCaballeros: { puestoMinimo: 0.8, chance: 0.3 },
   chanceTodoCompetidor: 0.7,
   nivelMinimoTodoCompetidor: 60, // un adulto medio anda por 58
   // En el individual de Menores, Sub-17, Sub-19 y Sub-23 no tienen llave B (10.4.5).

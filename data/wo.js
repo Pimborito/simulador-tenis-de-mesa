@@ -38,6 +38,9 @@ export const CHANCES_WO = {
   juegaLesionado: { leve: 0.85, media: 0.4, grave: 0 },
   // W.O. en el último partido de zona sin chances: base por la dedicación (1 a 5): (6 - dedicación) / 3 × base.
   sinChancesBase: 0.015,
+  // Liga de Equipos (v0.24, dato del usuario: pasa más seguido que en las Súper Series): un equipo que ya no puede
+  // pasar la zona da W.O. en su última serie con esta chance (no el del jugador del usuario: lo decide él).
+  equipoSinChances: 0.12,
 };
 
 export const ABANDONO = {

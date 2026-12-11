@@ -18,6 +18,20 @@ import { armarFormacion, elegirParaElSingle } from './capitan.js';
 import { limitar } from '../util.js';
 
 /**
+ * Ids de los que jugaron para un equipo en una lista de series (para los títulos de equipo: el plantel que lo ganó).
+ * @param {Array} series las de jugarSerie (con ids de los equipos y detalle)
+ */
+export function integrantesDeLasSeries(series, equipoId) {
+  const ids = new Set();
+  for (const serie of series) {
+    const lado = serie.ids?.indexOf(equipoId) ?? -1;
+    if (lado < 0) continue;
+    for (const d of serie.detalle) for (const id of d.ids[lado]) ids.add(id);
+  }
+  return [...ids];
+}
+
+/**
  * Juega una serie.
  * @param {object} op
  * @param {Array} op.equipos [local, visitante] ({ id, clubId })

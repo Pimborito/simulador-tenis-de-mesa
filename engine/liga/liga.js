@@ -12,11 +12,12 @@
 import { CATEGORIAS_LIGA, FORMATO_LIGA, SISTEMA_DE_CATEGORIA } from '../../data/liga.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { armarEquiposDelSemestre, cambiosEnLaLista } from './equipos.js';
-import { jugarSerie } from '../equipos/serie.js';
+import { jugarSerie, integrantesDeLasSeries } from '../equipos/serie.js';
 import { ordenarZona } from '../equipos/tabla.js';
 import { rondasTodosContraTodos, fechasRestantes, rondasDeEstaFecha, semestreDe } from '../equipos/fixture.js';
 import { armarZonas, jugarLlave } from '../torneos.js';
 import { ausenciasDeLaFecha } from '../wo.js';
+import { CHANCES_WO } from '../../data/wo.js';
 
 const ORDEN_ETAPAS = ['clasificacion', 'campeonato', 'playoff', 'terminada'];
 const CATEGORIAS_CON_SIEMBRA = ['honor', 'primera'];
@@ -111,8 +112,24 @@ function jugarRondasDeLaFecha(estado, fechas, contexto) {
 
 function jugarRonda(estado, zona, contexto) {
   const ronda = zona.rondas[zona.siguiente];
+  const ultima = zona.siguiente === zona.rondas.length - 1;
   zona.siguiente += 1;
-  for (const [a, b] of ronda) zona.series.push(serieEntre(estado, a, b, false, contexto));
+  // En la última ronda, un equipo que ya no puede pasar a veces no se presenta.
+  const noVienen = ultima ? equiposQueNoVienen(estado, zona, contexto) : new Set();
+  for (const [a, b] of ronda) zona.series.push(serieEntre(estado, a, b, false, contexto, noVienen));
+}
+
+/**
+ * Equipos sin chances de pasar la zona que dan W.O. en su última serie (CHANCES_WO.equipoSinChances). Sin chances:
+ * aunque gane la última serie, no llega a las series ganadas del último que pasa hoy.
+ */
+function equiposQueNoVienen(estado, zona, { azar, jugadorUsuario }) {
+  const ganadas = new Map(zona.equipoIds.map((id) => [id, 0]));
+  for (const s of zona.series) if (s.ganador != null) ganadas.set(s.ids[s.ganador], ganadas.get(s.ids[s.ganador]) + 1);
+  const pasan = Math.min(FORMATO_LIGA.pasan, zona.equipoIds.length - 1);
+  const corte = [...ganadas.values()].sort((a, b) => b - a)[pasan - 1];
+  const delUsuario = (id) => jugadorUsuario && estado.equipos.find((e) => e.id === id)?.jugadorIds.includes(jugadorUsuario.id);
+  return new Set(zona.equipoIds.filter((id) => ganadas.get(id) + 1 < corte && !delUsuario(id) && azar.chance(CHANCES_WO.equipoSinChances)));
 }
 
 /** Si quedó una etapa anterior sin terminar (por ejemplo, el mundo arrancó a mitad de camino), se completa. */
@@ -158,8 +175,11 @@ function jugarPlayoff(estado, contexto) {
   let tercero = null;
   if (semifinalistas.length === 2) tercero = jugar(semifinalistas[0], semifinalistas[1]);
   estado.resultado = { campeonId: llave.campeon.id, subcampeonId: subcampeon?.id ?? null, terceroId: tercero?.id ?? null };
+  // Quienes jugaron el play-off por cada equipo del podio (para la reputación por el título).
+  const delPlayoff = contexto.resumen.series.filter((s) => s.categoria === estado.categoria && s.etapa === 'playoff');
+  const podio = [llave.campeon.id, subcampeon?.id, tercero?.id].map((id) => (id ? integrantesDeLasSeries(delPlayoff, id) : []));
   estado.etapa = 'terminada';
-  contexto.resumen.campeones.push({ categoria: estado.categoria, campeon: llave.campeon.nombre, clubId: llave.campeon.clubId, subcampeon: subcampeon ? equipoPorId.get(subcampeon.id).nombre : null, tercero: tercero?.nombre ?? null });
+  contexto.resumen.campeones.push({ categoria: estado.categoria, campeon: llave.campeon.nombre, clubId: llave.campeon.clubId, subcampeon: subcampeon ? equipoPorId.get(subcampeon.id).nombre : null, tercero: tercero?.nombre ?? null, podio });
 }
 
 /**
@@ -204,9 +224,10 @@ export function armarLlaveLiga(clasificados) {
 // ---------------------------------------------------------------------------------------------------
 // Serie
 
-function serieEntre(estado, idA, idB, playoff, { azar, porId, ausencias, jugarPartidoDe, decidirAbandono, resumen, nombreFecha }) {
+/** @param {Set<string>} [noVienen] equipos que no se presentan (sin chances en la última ronda): W.O. */
+function serieEntre(estado, idA, idB, playoff, { azar, porId, ausencias, jugarPartidoDe, decidirAbandono, resumen, nombreFecha }, noVienen = null) {
   const equipos = [idA, idB].map((id) => estado.equipos.find((e) => e.id === id));
-  const presentes = equipos.map((e) => e.jugadorIds.map((id) => porId.get(id)).filter((j) => j && !j.retirado && ausencias.get(j.id)?.partidos !== Infinity));
+  const presentes = equipos.map((e) => (noVienen?.has(e.id) ? [] : e.jugadorIds.map((id) => porId.get(id)).filter((j) => j && !j.retirado && ausencias.get(j.id)?.partidos !== Infinity)));
   const nombre = `Liga de Equipos ${NOMBRES_DIVISION[estado.categoria]}: ${equipos[0].nombre} - ${equipos[1].nombre}`;
   const serie = jugarSerie({ equipos, presentes, sistema: SISTEMA_DE_CATEGORIA[estado.categoria], azar, playoff, nombre, jugarPartidoDe, decidirAbandono });
   for (const d of serie.detalle) for (const id of d.ids.flat()) resumen.jugaron.add(id);

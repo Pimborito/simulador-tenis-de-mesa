@@ -5,6 +5,7 @@
 import { ESCALA } from '../../data/atributos.js';
 import { crearJugador, llevarANivel } from '../jugador.js';
 import { crearPerfilTactico } from '../partido/ia.js';
+import { eloDeNivel } from '../ranking.js';
 
 /**
  * El jugador entero de un liviano: uno nuevo con su nivel, su id y su fama (la misma reputación), guardado en
@@ -22,7 +23,7 @@ export function completarLiviano(liviano, { azar, completos }) {
   });
   llevarANivel(j, l.nivel);
   Object.assign(j, {
-    id: l.id, pais: l.pais, dedicacion: 5, esNpc: true, elo: Math.round(1000 + (l.nivel - 30) * 12),
+    id: l.id, pais: l.pais, dedicacion: 5, esNpc: true, elo: eloDeNivel(l.nivel),
     reputacion: l.reputacion, seguidores: l.seguidores, original: l,
   });
   j.perfilTactico = crearPerfilTactico(j, azar);

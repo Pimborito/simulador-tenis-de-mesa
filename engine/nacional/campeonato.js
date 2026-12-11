@@ -17,7 +17,7 @@ import { estaDeViaje } from '../jugador.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
 import { juegaFederacion } from '../tmt.js';
-import { limitar } from '../util.js';
+import { sumarCansancio } from '../carga.js';
 
 const MODALIDADES = ['equipos', 'dobles', 'mixto', 'individual'];
 const NOMBRE_MODALIDAD = { equipos: 'Equipos', dobles: 'Dobles', mixto: 'Dobles mixto', individual: 'Individual' };
@@ -38,9 +38,9 @@ export function crearEstadoNacional() {
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (singles)
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @returns {{ edicion, sede, competencias: Array, copaChallenger: Array<{ afiliada, puntos }>, jugaron: Array<string>,
- *   partidos: number }}
+ *   viajaron: Array<string>, partidos: number }}
  *   competencias: { modalidad, clave, nombre, inscriptos, podio: [{ puesto, ids, afiliada }], posiciones } o
- *   { …, noSeJugo: true }; jugaron: ids de los de FeTeMBA que viajaron
+ *   { …, noSeJugo: true }; jugaron: ids de los de FeTeMBA que viajaron; viajaron: los de todas las afiliadas
  */
 export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono }) {
   const estado = mundo.nacional;
@@ -92,7 +92,8 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
 
   const delMundo = delegaciones.find((d) => d.afiliada === AFILIADA_DEL_MUNDO);
   const partidos = contexto.partidos + contexto.singles.length;
-  return { edicion, sede, competencias, copaChallenger, jugaron: delMundo.integrantes.map((j) => j.id), partidos };
+  const viajaron = delegaciones.flatMap((d) => d.integrantes.map((j) => j.id));
+  return { edicion, sede, competencias, copaChallenger, jugaron: delMundo.integrantes.map((j) => j.id), viajaron, partidos };
 }
 
 /** Sede del año: cualquier afiliada menos la del año anterior. */
@@ -115,7 +116,7 @@ function disponiblesDe(afiliada, mundo, jugadorUsuario, inscripcionUsuario) {
 /** Las delegaciones que no son sede suman el cansancio del viaje. */
 function prepararViaje(delegacion, esSede) {
   if (esSede) return;
-  for (const j of delegacion.integrantes) j.estado.cansancio = limitar(j.estado.cansancio + CA.cansancioViaje);
+  for (const j of delegacion.integrantes) sumarCansancio(j, CA.cansancioViaje);
 }
 
 /** Inscriptos de cada competencia de una modalidad, sumando las delegaciones. */

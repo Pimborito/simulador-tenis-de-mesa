@@ -5,8 +5,9 @@
 // jugador en el set anterior, y en el set decisivo la pareja que recibe cambia el orden a los 5 puntos.
 
 import { jugarPunto } from './punto.js';
-import { calcularFormaPartido, aplicarOficio, PENALIDAD_LESION, PESO_PIERNAS_SINGLES } from './habilidad.js';
-import { generarLesion, aplicarLesion } from '../progresion.js';
+import { calcularFormaPartido, aplicarOficio, PESO_PIERNAS_SINGLES } from './habilidad.js';
+import { generarLesion, aplicarLesion, penalidadesDeLesion, riesgoPorVuelta } from '../lesiones.js';
+import { riesgoPorPico } from '../carga.js';
 import { ventajaDePareja } from '../dobles.js';
 import { ABANDONO } from '../../data/wo.js';
 import { DOBLES } from '../../data/dobles.js';
@@ -207,13 +208,13 @@ function rotar(lista, desde) {
 function lesionEnElPartido(equipos, setsJugados, azar, decidirAbandono) {
   for (const { jugador, ctx, lado } of equipos.flat()) {
     if (jugador.estado.lesion) continue; // ya juega lesionado
-    const chance = ABANDONO.lesionPorPunto * (jugador.propensionLesion ?? 1) * (1 + jugador.estado.cansancio / 50) * (1 + setsJugados * 0.25);
+    const chance = ctx.riesgoDeLesion * (1 + setsJugados * 0.25);
     if (!azar.chance(chance)) continue;
-    const lesion = generarLesion(azar);
-    aplicarLesion(jugador, lesion);
+    const lesion = generarLesion(jugador, azar);
+    aplicarLesion(jugador, lesion, azar);
     const abandona = (jugador.esNpc === false ? decidirAbandono?.(jugador, lesion) : null) ?? azar.chance(ABANDONO.abandona[lesion.gravedad]);
     if (abandona) return { lado, jugadorId: jugador.id };
-    ctx.forma.ajuste -= PENALIDAD_LESION;
+    ctx.forma.penalidades = penalidadesDeLesion(jugador);
   }
   return null;
 }
@@ -243,6 +244,10 @@ function crearCtx(jugador, azar) {
     ajustePareja: 0,
     ajusteNervios: 0,
     observaciones: { saques: {}, recepciones: {} },
+    // Chance de lesionarse en un punto (antes de los sets jugados): propensión, cansancio, pico de carga de la semana
+    // y vuelta de una lesión. Se calcula una vez por partido.
+    riesgoDeLesion: ABANDONO.lesionPorPunto * (jugador.propensionLesion ?? 1) * (1 + jugador.estado.cansancio / 50) *
+      riesgoPorPico(jugador) * riesgoPorVuelta(jugador),
   };
 }
 

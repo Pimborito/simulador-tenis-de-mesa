@@ -18,6 +18,7 @@ import { crearEstadoSeleccion, integrantesDeLaSeleccion, idsDeLaSeleccion, jugad
 import { crearRestoDelMundo, cerrarAnioRestoDelMundo } from './restoDelMundo.js';
 import { crearEstadoEuropa, cerrarAnioEuropa } from './ligasEuropa.js';
 import { jugarLlaveResumida } from './torneoResumido.js';
+import { aplicarEfectosPartidoResumido } from '../partido/efectos.js';
 import {
   crearEstadoRankingMundial, registrarResultadoMundial, recalcularRankingMundial, puestoMundial, LISTAS_RANKING,
 } from './rankingMundial.js';
@@ -174,7 +175,7 @@ function jugarTorneo(torneo, s) {
         } else if (listaMundial && inscriptos.length >= 2) {
           // Resumido: solo las categorías con ranking mundial.
           const delResumido = inscriptos.slice(0, tipo.cuadro);
-          resumen = jugarCuadro({ estado, tipo, claveTipo: torneo.tipo, lista, sexo, inscriptos: delResumido, puestoDe, azar, semana: ahora, nombre });
+          resumen = jugarCuadro({ estado, tipo, claveTipo: torneo.tipo, lista, sexo, inscriptos: delResumido, puestoDe, azar, semana: ahora, nombre, conEfectos: !calentamiento });
           delMixto[sexo] = delResumido;
         }
         const anotadoElUsuario = pool.some((p) => p.esUsuario);
@@ -329,8 +330,12 @@ function inscribirPorSeleccion(tipo, ordenados, azar) {
   return presentes.filter((p) => elegidos.has(p));
 }
 
-/** Juega un cuadro: puntos del ranking mundial, fama por los resultados y por los triunfos sobre famosos. */
-function jugarCuadro({ estado, tipo, claveTipo, lista, sexo, inscriptos, puestoDe, azar, semana, nombre }) {
+/**
+ * Juega un cuadro: puntos del ranking mundial, fama por los resultados y por los triunfos sobre famosos y, a los
+ * jugadores completos, los efectos de cada partido (aplicarEfectosPartidoResumido).
+ * @param {boolean} conEfectos si los partidos cansan y cuentan para el ELO y la experiencia (no en el calentamiento)
+ */
+function jugarCuadro({ estado, tipo, claveTipo, lista, sexo, inscriptos, puestoDe, azar, semana, nombre, conEfectos }) {
   const ordenados = [...inscriptos].sort((a, b) => puestoDe(a) - puestoDe(b) || b.nivel - a.nivel);
   const { rondas, partidos, campeonId } = jugarLlaveResumida(ordenados.map((p) => ({ id: p.id, nivel: p.nivel })), azar);
   const tabla = PUNTOS_POR_TORNEO[tipo.puntos];
@@ -341,7 +346,11 @@ function jugarCuadro({ estado, tipo, claveTipo, lista, sexo, inscriptos, puestoD
     registrarResultadoMundial(estado.ranking, lista, p.id, { puntos, semana, continental: Boolean(tipo.continental), evento: nombre });
     registrarResultadoInternacional(p.jugador, { puntos, tipoPuntos: tipo.puntos, puesto: ronda });
   }
-  for (const { ganadorId, perdedorId } of partidos) registrarTriunfo(porId.get(ganadorId).jugador, porId.get(perdedorId).jugador, 'internacional');
+  for (const { ganadorId, perdedorId } of partidos) {
+    const [ganador, perdedor] = [porId.get(ganadorId), porId.get(perdedorId)];
+    registrarTriunfo(ganador.jugador, perdedor.jugador, 'internacional');
+    if (conEfectos) aplicarEfectosPartidoResumido(ganador, perdedor);
+  }
   return resumenDelTorneo({ nombre, tipo: claveTipo, lista, sexo, inscriptos, rondas, campeon: porId.get(campeonId) });
 }
 

@@ -16,6 +16,7 @@ import { jugadoresArgentinos, idsDeLaSeleccion } from './seleccion.js';
 import {
   datosDeDivision, nivelMinimoDeDivision, buscarEquipo, sumarAlPlantel, sacarDelPlantel,
 } from './ligasEuropa.js';
+import { sumarCansancio } from '../carga.js';
 
 /** Fecha que cae tantas semanas después. */
 function sumarSemanas({ anio, semana }, semanas) {
@@ -120,17 +121,20 @@ function ofertaDeRenovacion(europa, r) {
 
 /**
  * Ofertas por temporada: a cada argentino de la edad, con una chance que crece con el nivel y la fama internacional, un
- * club de la división a la que llega (ver divisionParaOfrecer).
+ * club de la división a la que llega (ver divisionParaOfrecer). A los del mundo, regulada por cuántos residentes hay.
  */
 function ofrecerContratos(mundo, europa, argentinos, azar, { jugadorUsuario, hoy, resultado }) {
   const [edadMinima, edadMaxima] = MERCADO_EUROPA.edadOferta;
+  const residentes = argentinos.filter((j) => j.residencia?.tipo === 'temporada').length;
+  const ajuste = interpolar(MERCADO_EUROPA.ajustePorResidentes, residentes);
   for (const j of argentinos) {
     if (j.retirado || viveAfuera(j) || j.edad < edadMinima || j.edad > edadMaxima) continue;
     const division = divisionParaOfrecer(europa, j, azar);
     if (!division) continue;
     const arriba = nivelGeneral(j) - nivelMinimoDeDivision(division);
     const fama = (j.reputacion?.valores?.internacional ?? 0) / 100;
-    const chance = Math.min(0.95, MERCADO_EUROPA.chanceOferta + MERCADO_EUROPA.chanceOfertaPorNivel * Math.max(0, arriba) + MERCADO_EUROPA.chanceOfertaPorFama * fama);
+    const chanceBase = MERCADO_EUROPA.chanceOferta + MERCADO_EUROPA.chanceOfertaPorNivel * Math.max(0, arriba) + MERCADO_EUROPA.chanceOfertaPorFama * fama;
+    const chance = Math.min(0.95, chanceBase * (j === jugadorUsuario ? 1 : ajuste));
     if (!azar.chance(chance)) continue;
     const equipo = azar.elegir(division.equipos);
     const oferta = { tipo: 'temporada', divisionId: division.id, equipoId: equipo.id };
@@ -214,7 +218,7 @@ function firmar(europa, j, oferta, hoy, resultado) {
     tipo: oferta.tipo, divisionId: encontrado.division.id, equipoId: encontrado.equipo.id, desde: hoy, hasta,
     sueldo: sueldoDe(encontrado.division, oferta.tipo), semanasAfuera: 0,
   };
-  j.estado.cansancio = Math.min(100, j.estado.cansancio + VIAJES_EUROPA.cansancioIda);
+  sumarCansancio(j, VIAJES_EUROPA.cansancioIda);
   sumarAlPlantel(europa, encontrado.equipo.id, j.id, { medioAnio });
   registrarContrato(j, j.residencia, hoy.anio, europa);
   europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => o.id !== oferta.id);

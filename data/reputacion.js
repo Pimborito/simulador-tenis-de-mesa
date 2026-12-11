@@ -34,7 +34,12 @@ export const BONO_POR_CUADRO = [[30, 0.15], [50, 0.5], [65, 1.2], [75, 2.2], [85
 export const IMPORTANCIA_DEL_TORNEO = {
   tmt: 0.3, superSerie: 1, grandSlam: 1.5, // FeTeMBA y TMT: cuentan en lo local
   campeonatoArgentino: 2, abiertoRepublica: 1.5, grandPrix: 1, challenger: 0.6, regionalAbierto: 0.4, // FATM: en lo nacional
+  ligaEquipos: 1, copaClubes: 1, // en lo local
+  ligaEuropa: 0.6, // en lo internacional (la fuerza es el nivel de la división)
 };
+// Títulos de equipo y de dobles (v0.24, aprobado por el usuario): valen la mitad de un título individual del mismo
+// torneo y categoría.
+export const PARTE_TITULO_EQUIPO = 0.5;
 // Parte del bono del campeón según el puesto: campeón, finalista, semifinalistas.
 export const PARTE_POR_PUESTO = [1, 0.55, 0.3];
 

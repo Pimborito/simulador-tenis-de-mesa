@@ -132,7 +132,7 @@ export function jugarFecha({ tipo, jugadores, azar, semana, jugadorUsuario = nul
   if (!TIPOS_DE_FECHA.has(tipo)) throw new Error(`No es una Súper Serie: ${tipo}`);
   const inscripciones = new Map();
   for (const j of jugadores) {
-    if (!j.esNpc || !juegaFederacion(j) || !puedeAnotarse(j, lesionadosRecientes)) continue;
+    if (!j.esNpc || !juegaFederacion(j) || !puedeAnotarse(j, lesionadosRecientes, tipo)) continue;
     const ins = inscripcionNpc(j, tipo, semana, azar);
     if (ins) inscripciones.set(j, ins);
   }

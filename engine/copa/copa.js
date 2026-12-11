@@ -11,7 +11,7 @@
 // Estado (mundo.copa): { anio, etapa, equipos, zonas1, zonas2, llaves, resultados, campeones }
 
 import { ZONAS_COPA, LLAVES_COPA, FORMATO_COPA, INSCRIPCION_COPA, CONVOCATORIA_COPA } from '../../data/copa.js';
-import { jugarSerie } from '../equipos/serie.js';
+import { jugarSerie, integrantesDeLasSeries } from '../equipos/serie.js';
 import { ordenarZona } from '../equipos/tabla.js';
 import { anotarParaLaSerie } from '../equipos/capitan.js';
 import { rondasTodosContraTodos, fechasRestantes, rondasDeEstaFecha } from '../equipos/fixture.js';
@@ -216,7 +216,10 @@ function jugarPlayoff(copa, contexto) {
     const subcampeon = campeon === finalistas[0] ? finalistas[1] : finalistas[0];
     const tercero = terceros.length === 2 ? ganadorDe(terceros[0], terceros[1]) : terceros[0] ?? null;
     copa.resultados[`llave${llave}`] = { campeon, subcampeon, tercero };
-    contexto.resumen.campeones.push({ llave, campeon: nombre(campeon), subcampeon: nombre(subcampeon), tercero: tercero ? nombre(tercero) : null, clubId: campeon });
+    // Quienes jugaron el play-off por cada equipo del podio (para la reputación por el título).
+    const delPlayoff = contexto.resumen.series.filter((s) => s.etapa === 'playoff');
+    const podio = [campeon, subcampeon, tercero].map((id) => (id ? integrantesDeLasSeries(delPlayoff, id) : []));
+    contexto.resumen.campeones.push({ llave, campeon: nombre(campeon), subcampeon: nombre(subcampeon), tercero: tercero ? nombre(tercero) : null, clubId: campeon, podio });
   }
   copa.etapa = 'terminada';
 }

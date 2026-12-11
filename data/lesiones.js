@@ -1,0 +1,40 @@
+// Lesiones (v0.24, aprobado por el usuario el 11/12/2026). Las más comunes en el tenis de mesa, según el usuario:
+// muñeca, codo, hombro, tobillo y aductor. Cada zona baja los atributos que usa mientras dura la lesión y, en menor
+// medida, mientras el jugador vuelve. Quien se lesionó una zona queda con esa zona más débil: más chance de que la
+// próxima lesión sea ahí (recaída). Se calibra con pruebas/revisiones/estres-lesiones.js.
+
+// peso: qué tan seguido se lesiona cada zona; atributos: qué baja (en niveles, con la lesión entera).
+export const ZONAS_LESION = {
+  muneca: { nombre: 'Muñeca', peso: 22, atributos: { reves: 14, saque: 10, juegoCorto: 10 } },
+  codo: { nombre: 'Codo', peso: 20, atributos: { derecha: 14, reves: 12 } },
+  hombro: { nombre: 'Hombro', peso: 20, atributos: { derecha: 15, saque: 12 } },
+  tobillo: { nombre: 'Tobillo', peso: 16, atributos: { piernas: 18 } },
+  aductor: { nombre: 'Aductor', peso: 16, atributos: { piernas: 15, resistencia: 12 } },
+  otra: { nombre: 'Otra', peso: 6, atributos: { piernas: 6, derecha: 6, reves: 6 } },
+};
+
+// Gravedad: chance, semanas afuera y semanas volviendo (con algo menos de nivel y riesgo de recaída).
+export const GRAVEDADES_LESION = {
+  leve: { chance: 70, semanas: [1, 2], volviendo: 1 },
+  media: { chance: 25, semanas: [3, 6], volviendo: 2 },
+  grave: { chance: 5, semanas: [12, 30], volviendo: 5 },
+};
+
+export const LESIONES = {
+  // Parte de la penalidad por zona que queda mientras vuelve.
+  penalidadVolviendo: 0.4,
+  // Penalidad general (en niveles) además de la de la zona: con una lesión se juega peor en todo.
+  penalidadGeneral: 3,
+  // Mientras vuelve, el riesgo de lesión se multiplica por esto.
+  riesgoVolviendo: 1.8,
+  // Cada lesión en una zona suma esto a su peso para la próxima (zona debilitada).
+  pesoExtraPorLesionPrevia: 25,
+  // Una recaída (otra vez la misma zona) es algo más grave: corre la chance hacia media y grave.
+  recaida: { leve: 55, media: 35, grave: 10 },
+  // Retiro forzado (solo jugadores del mundo; el del usuario queda para la etapa de carrera): al tener una lesión
+  // grave, chance base más por año arriba de la edad y por cada lesión grave anterior.
+  retiroForzado: { base: 0.02, desdeEdad: 27, porAnio: 0.012, porGraveAnterior: 0.06, maximo: 0.6 },
+  // Ánimo y estrés que mueve una lesión.
+  animo: { leve: -8, media: -8, grave: -25 },
+  estres: { leve: 4, media: 4, grave: 15 },
+};

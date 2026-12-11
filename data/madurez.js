@@ -42,6 +42,9 @@ export const FENOMENO = {
   rangoPrecocidad: [1, 1.5],
   talentoMinimo: [1.3, 1.45], // talento al azar en este rango si el suyo es menor
   techoMedioMinimo: [92, 100],
+  // Solo un chico puede ser fenómeno (v0.24): en el mundo inicial no hay adultos fenómeno, porque en la realidad
+  // el mejor argentino de hoy anda por el puesto 70 a 90 del mundo (Mundo real).
+  edadMaxima: 15,
 };
 
 /** Multiplicador de la mejora de un atributo por la precocidad del jugador. */

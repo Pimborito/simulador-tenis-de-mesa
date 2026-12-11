@@ -55,7 +55,7 @@ export function repartirEnInstancias(inscriptos) {
  *   'honor' y granSlam true
  */
 export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe, lesionadosRecientes = new Set(), decidirAbandono }) {
-  const inscriptos = jugadores.filter((j) => j.esNpc && juegaFederacion(j) && puedeAnotarse(j, lesionadosRecientes) && seInscribeNpc(j, azar));
+  const inscriptos = jugadores.filter((j) => j.esNpc && juegaFederacion(j) && puedeAnotarse(j, lesionadosRecientes, 'grandSlam') && seInscribeNpc(j, azar));
   if (jugadorUsuario && inscripcionUsuario) inscriptos.push(jugadorUsuario);
   const ausencias = ausenciasDeLaFecha(inscriptos, azar, { jugadorUsuario, ausenciaUsuario: inscripcionUsuario?.ausencia ?? null });
 

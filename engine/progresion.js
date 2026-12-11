@@ -9,6 +9,8 @@ import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
 import { estadoDelDia, nivelGeneral, techoAlcanzable } from './jugador.js';
 import { aceleracionPorPrecocidad } from '../data/madurez.js';
+import { sumarCarga, riesgoPorPico } from './carga.js';
+import { generarLesion, aplicarLesion, avanzarLesion, riesgoPorVuelta } from './lesiones.js';
 import { limitar, interpolar } from './util.js';
 
 const MEJORA_BASE = 0.26;
@@ -57,7 +59,7 @@ export function aplicarSesion(jugador, sesion, azar) {
   const intensidad = INTENSIDADES[sesion.intensidad ?? 'normal'];
   const dia = estadoDelDia(jugador, azar);
   const ganancias = {};
-  let cansancio = 0;
+  let carga = 0;
   let lesion = null;
   const n = sesion.ejercicios.length;
 
@@ -83,33 +85,22 @@ export function aplicarSesion(jugador, sesion, azar) {
       jugador.atributos[clave] = nuevo;
     }
 
-    cansancio += (ej.carga * intensidad.carga * 1.3) / n;
+    carga += (ej.carga * intensidad.carga * 1.3) / n;
 
-    // Riesgo de lesión: carga, intensidad, cansancio acumulado, propensión y edad.
+    // Riesgo de lesión: carga, intensidad, cansancio acumulado, pico de carga de la semana (sobrecarga), vuelta de
+    // una lesión, propensión y edad.
     const pLesion =
       0.0005 * (ej.carga / 5) * intensidad.lesion *
-      (1 + jugador.estado.cansancio / 40) *
+      (1 + jugador.estado.cansancio / 80) *
+      riesgoPorPico(jugador) * riesgoPorVuelta(jugador) *
       jugador.propensionLesion *
       (jugador.edad > 30 ? 1.3 : 1) / n * 3;
-    if (!lesion && azar.chance(pLesion)) lesion = generarLesion(azar);
+    if (!lesion && azar.chance(pLesion)) lesion = generarLesion(jugador, azar);
   }
 
-  jugador.estado.cansancio = limitar(jugador.estado.cansancio + cansancio);
-  if (lesion) aplicarLesion(jugador, lesion);
+  const cansancio = sumarCarga(jugador, carga);
+  if (lesion) aplicarLesion(jugador, lesion, azar);
   return { estadoDia: dia, ganancias, cansancio, lesion };
-}
-
-export function generarLesion(azar) {
-  const gravedad = azar.elegirPonderado({ leve: 70, media: 25, grave: 5 });
-  const semanas = { leve: azar.entero(1, 2), media: azar.entero(3, 6), grave: azar.entero(12, 30) }[gravedad];
-  return { gravedad, semanasRestantes: semanas };
-}
-
-export function aplicarLesion(jugador, lesion) {
-  jugador.estado.lesion = lesion;
-  jugador.historial.lesiones += 1;
-  jugador.estado.animo = limitar(jugador.estado.animo - (lesion.gravedad === 'grave' ? 25 : 8));
-  jugador.estado.estres = limitar(jugador.estado.estres + (lesion.gravedad === 'grave' ? 15 : 4));
 }
 
 /**
@@ -127,12 +118,8 @@ export function cierreSemanalAtributos(jugador, sesionesSemana) {
     if (categoria === 'tecnico' && jugador.edad > 38) perdida += (jugador.edad - 38) * 0.006;
     jugador.atributos[clave] = Math.max(1, jugador.atributos[clave] - perdida);
   }
-  // Las lesiones avanzan.
-  const lesion = jugador.estado.lesion;
-  if (lesion) {
-    lesion.semanasRestantes -= 1;
-    if (lesion.semanasRestantes <= 0) jugador.estado.lesion = null;
-  }
+  // Las lesiones avanzan (y, al terminar, la vuelta gradual).
+  avanzarLesion(jugador);
 }
 
 /**

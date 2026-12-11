@@ -8,11 +8,11 @@ import { SISTEMAS } from '../../data/series.js';
 import { REEMPLAZO, FOGUEO } from '../../data/copa.js';
 import { nivelGeneral } from '../jugador.js';
 import { ventajaDePareja } from '../dobles.js';
-import { PENALIDAD_LESION } from '../partido/habilidad.js';
+import { penalidadDeLesionEnNivel } from '../lesiones.js';
 
 /** Cómo ve el capitán a un jugador para la serie: su nivel, con el cansancio y la lesión. */
 export function rendimientoEsperado(j) {
-  return nivelGeneral(j) - j.estado.cansancio * 0.05 - (j.estado.lesion ? PENALIDAD_LESION : 0);
+  return nivelGeneral(j) - j.estado.cansancio * 0.05 - penalidadDeLesionEnNivel(j);
 }
 
 /** Valor de una pareja de dobles para el capitán. */

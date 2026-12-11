@@ -217,6 +217,9 @@ export const MERCADO_EUROPA = {
   chanceOferta: 0.06,
   chanceOfertaPorNivel: 0.025, // por cada nivel arriba del mínimo de la división
   chanceOfertaPorFama: 0.3, // con la reputación internacional al máximo
+  // Regulador (v0.24): la chance de los del mundo se multiplica según cuántos residentes con contrato por temporada
+  // hay ([residentes, factor]), para que no varíen tanto con el sorteo (antes, de 3 a 10). Al del usuario no lo toca.
+  ajustePorResidentes: [[2, 1.8], [6, 1], [9, 0.4], [11, 0.1]],
   pesoPais: { portugal: 2, francia: 1 },
   aceptaPorEdad: [[19, 0.3], [21, 0.45], [22, 0.6], [26, 0.6], [28, 0.3], [31, 0.1]],
   aceptaPorDedicacion: { 2: 0.1, 3: 0.4, 4: 0.85, 5: 1 },

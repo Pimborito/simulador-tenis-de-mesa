@@ -3,9 +3,7 @@
 
 import { estadoDelDia, nivelGeneral } from '../jugador.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
-
-// Cuánto baja el nivel de un jugador que juega lesionado (en niveles).
-export const PENALIDAD_LESION = 12;
+import { penalidadesDeLesion } from '../lesiones.js';
 
 // Peso de las piernas para llegar bien a la pelota en el peloteo de singles (el de dobles está en data/dobles.js).
 export const PESO_PIERNAS_SINGLES = 0.18;
@@ -18,10 +16,12 @@ export function calcularFormaPartido(jugador, azar) {
   const dia = estadoDelDia(jugador, azar);
   const variacion = (1 - proporcionDeAtributo(jugador.atributos.consistencia)) * 6;
   const ritmo = (jugador.estado.ritmo - 50) / 25; // sin competir se pierde algo de ritmo
-  const lesion = jugador.estado.lesion ? -PENALIDAD_LESION : 0;
   return {
     tipoDia: dia.tipo,
-    ajuste: (dia.multiplicador - 1) * 9 + azar.normal(0, variacion) + ritmo + lesion,
+    ajuste: (dia.multiplicador - 1) * 9 + azar.normal(0, variacion) + ritmo,
+    // Lesión o vuelta de una lesión: cuánto baja cada atributo (ver engine/lesiones.js). Si se lesiona en el partido,
+    // se vuelve a calcular.
+    penalidades: penalidadesDeLesion(jugador),
   };
 }
 
@@ -51,13 +51,21 @@ export function aplicarOficio(equipos) {
   for (const i of equipos[1 - mejor]) i.ctx.forma.ajuste -= ventaja / 2;
 }
 
-/** Valor del atributo que usa un golpe. 'lado' = derecha o revés según la zona. */
-export function atributoDeGolpe(jugador, atributo, zona) {
-  const a = jugador.atributos;
-  if (atributo !== 'lado') return a[atributo];
-  if (zona === 'derecha') return a.derecha;
-  if (zona === 'reves') return a.reves;
-  return Math.min(a.derecha, a.reves) - 2; // al medio se incomoda el cambio de lado
+/**
+ * Valor del atributo que usa un golpe. 'lado' = derecha o revés según la zona.
+ * @param {object} [penalidades] lo que baja cada atributo por una lesión (ver penalidadesDeLesion)
+ */
+export function atributoDeGolpe(jugador, atributo, zona, penalidades = null) {
+  if (atributo === 'lado' && zona !== 'derecha' && zona !== 'reves') {
+    // Al medio se incomoda el cambio de lado.
+    return Math.min(valorConLesion(jugador, 'derecha', penalidades), valorConLesion(jugador, 'reves', penalidades)) - 2;
+  }
+  return valorConLesion(jugador, atributo === 'lado' ? zona : atributo, penalidades);
+}
+
+function valorConLesion(jugador, clave, penalidades) {
+  const valor = jugador.atributos[clave];
+  return penalidades ? valor - (penalidades[clave] ?? 0) : valor;
 }
 
 /**
@@ -68,12 +76,15 @@ export function atributoDeGolpe(jugador, atributo, zona) {
  */
 export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento = true } = {}) {
   const a = jugador.atributos;
-  let valor = atributoDeGolpe(jugador, atributo, zona);
+  const penalidades = ctx.forma.penalidades;
+  let valor = atributoDeGolpe(jugador, atributo, zona, penalidades);
   if (conMovimiento) {
     // Llegar bien a la pelota; en dobles, además, coordinarse con el compañero.
-    valor = valor * (1 - ctx.pesoPiernas) + a.piernas * ctx.pesoPiernas + ctx.ajustePareja;
+    const piernas = valorConLesion(jugador, 'piernas', penalidades);
+    valor = valor * (1 - ctx.pesoPiernas) + piernas * ctx.pesoPiernas + ctx.ajustePareja;
   }
   valor += ctx.forma.ajuste;
+  if (penalidades) valor -= penalidades.general;
   // Cansancio dentro del partido: pesa más con poca resistencia.
   valor -= ctx.setsJugados * (1 - proporcionDeAtributo(a.resistencia)) * 1.4;
   // Nervios en puntos clave: el estrés empuja, la cabeza frena.

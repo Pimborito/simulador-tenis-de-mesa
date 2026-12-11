@@ -1,20 +1,18 @@
 // Revisión de Mirandela y las ligas de Europa (v0.23) con el jugador del usuario: acepta la primera oferta que le llega,
 // vive un año en Europa (entrena con la semana que propone el centro) y se mira qué juega (series de su liga partido por partido, nada de FeTeMBA mientras vive allá,
 // vuelve al Campeonato Argentino si lo convocan), las concentraciones, cómo progresan los residentes del mundo contra
-// los que se quedan con el mismo nivel y edad, y el tiempo por semana. Con la semilla 1, 23 años y nivel 88, le llega
+// los que se quedan con el mismo nivel y edad, y el tiempo por semana. Con la semilla 4 (desde la v0.24; antes, la 1), 23 años y nivel 88, le llega
 // una oferta de la 1ª Divisão de Portugal en la ventana de julio de 2028, juega su liga y no juega nada de FeTeMBA
 // mientras vive allá; los que pasaron un año o más en Europa progresan algo más que los que no salieron.
 // Uso: node pruebas/revisiones/mirandela.js [semilla] [edad] [nivel]
 
-import { avanzarSemanaMundo, clubDe, SEMANAS_POR_ANIO } from '../../engine/mundo.js';
+import { avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../../engine/mundo.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { jugadoresArgentinos } from '../../engine/internacional/seleccion.js';
 import { tablaDeDivision, buscarEquipo } from '../../engine/internacional/ligasEuropa.js';
-import { contextoDeEntrenamientoDelUsuario } from '../../engine/internacional/mirandela.js';
-import { simularSemana, plantillaTipica } from '../../engine/semana.js';
-import { argumento, mundoConUsuario } from './comun.js';
+import { argumento, mundoConUsuario, semanaDelUsuario } from './comun.js';
 
-const { azar, mundo, usuario } = mundoConUsuario({ semilla: argumento(0, 1), edad: argumento(1, 23), nivel: argumento(2, 88) });
+const { azar, mundo, usuario } = mundoConUsuario({ semilla: argumento(0, 4), edad: argumento(1, 23), nivel: argumento(2, 88) });
 const partidos = { europa: 0, otros: 0, otrosViviendoAfuera: 0 };
 const jugarPartidoDe = (a, b, { nombre = '' } = {}) => {
   if (a !== usuario && b !== usuario) return null;
@@ -33,13 +31,7 @@ const semanasAfuera = new Map();
 let acepta = null;
 let msTotal = 0;
 for (let s = 0; s < SEMANAS_POR_ANIO * 2; s++) {
-  // La semana del usuario (la arma la interfaz): en Mirandela, la que propone el centro; si no, una típica en su club.
-  const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario, azar);
-  if (enMirandela) simularSemana(usuario, enMirandela.plantillaSugerida, { azar, profe: enMirandela.profe, nivelSparring: enMirandela.nivelSparring });
-  else {
-    const club = clubDe(mundo, usuario);
-    simularSemana(usuario, plantillaTipica({ edad: usuario.edad, dedicacion: 5, estilo: usuario.estilo, azar }), { azar, club, profe: club.profes[0], nivelSparring: 70 });
-  }
+  semanaDelUsuario(mundo, usuario, azar);
   const t0 = Date.now();
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: { europa: { mercado: acepta ? { acepta } : null } }, jugarPartidoDe });
   msTotal += Date.now() - t0;

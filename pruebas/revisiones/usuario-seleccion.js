@@ -8,11 +8,12 @@ import { avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../../engine/mundo.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { puestoMundial } from '../../engine/internacional/rankingMundial.js';
 import { jugadoresArgentinos } from '../../engine/internacional/seleccion.js';
-import { argumento, mundoConUsuario, contadorDePartidos } from './comun.js';
+import { argumento, mundoConUsuario, contadorDePartidos, semanaDelUsuario } from './comun.js';
 
 const { azar, mundo, usuario } = mundoConUsuario({ semilla: argumento(0, 3), edad: argumento(1, 22), nivel: argumento(2, 102), techo: argumento(2, 102) + 4 });
 const contador = contadorDePartidos(usuario);
 for (let s = 0; s < SEMANAS_POR_ANIO * 2; s++) {
+  semanaDelUsuario(mundo, usuario, azar);
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, jugarPartidoDe: contador.jugarPartidoDe });
   for (const sel of r.selectivos) {
     if (sel.convocados.includes(usuario.id)) console.log(mundo.anio, sel.nombre, 'titular:', sel.titulares.includes(usuario.id), 'partidos', contador.partidos);

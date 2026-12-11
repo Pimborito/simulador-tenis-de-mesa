@@ -25,7 +25,8 @@ import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
 import { nivelGeneral, estaDeViaje, estaEnElPais } from '../jugador.js';
 import { juegaFederacion } from '../tmt.js';
-import { limitar } from '../util.js';
+import { sumarCansancio } from '../carga.js';
+import { juegaTorneo } from '../cuidado.js';
 
 // Ediciones que se guardan por torneo (el resto se descarta para que la partida no crezca).
 const EDICIONES_GUARDADAS = 5;
@@ -35,8 +36,12 @@ export function crearEstadoTorneosAbiertos() {
   return Object.fromEntries(Object.keys(TORNEOS_ABIERTOS).map((tipo) => [tipo, { ediciones: [], sedesDelAnio: { anio: null, usadas: [] } }]));
 }
 
+// Una categoría en la rama de Caballeros para una dama (7.1.1.3 y 7.2.3.1): la base con este agregado ('sub17@m').
+const EN_CABALLEROS = '@m';
+
 /**
  * Categorías individuales en las que puede anotarse un jugador (bases de data/categorias.js, más 'tc').
+ * Una dama puede jugar la superior (Menores) o la inferior (Senior) en Caballeros: la base con '@m' ('sub17@m').
  * @param {object} [ficha] la del torneo; sin ficha, todas las categorías (con Senior)
  * @returns {{ propia: string|null, superiores: Array, inferior: string|null, sub23: boolean, maximo: number }}
  *   superiores: se elige una sola (un Sub-15 elige Sub-17 o Sub-19); todos pueden sumar 'tc'. propia es null para
@@ -56,8 +61,12 @@ export function opcionesDeInscripcion(jugador, semana, ficha = null) {
 /** Deja de una lista de categorías pedidas solo las que el jugador puede jugar en el torneo, con el máximo. */
 export function validarInscripcion(jugador, semana, pedidas, tipo) {
   const op = opcionesDeInscripcion(jugador, semana, TORNEOS_ABIERTOS[tipo]);
-  const superior = pedidas.find((c) => op.superiores.includes(c));
-  const permitidas = [op.propia, superior, op.inferior, op.sub23 ? 'sub23' : null, 'tc'].filter(Boolean);
+  const damas = jugador.sexo === 'f';
+  const enCaballeros = (c) => (damas ? [c, `${c}${EN_CABALLEROS}`] : [c]);
+  // La superior y la inferior, una sola vez (en Damas o, una dama, en Caballeros).
+  const superior = pedidas.find((c) => op.superiores.some((s) => enCaballeros(s).includes(c)));
+  const inferior = op.inferior ? pedidas.find((c) => enCaballeros(op.inferior).includes(c)) : null;
+  const permitidas = [op.propia, superior, inferior, op.sub23 ? 'sub23' : null, 'tc'].filter(Boolean);
   return [...new Set(pedidas.filter((c) => permitidas.includes(c)))].slice(0, op.maximo);
 }
 
@@ -69,7 +78,8 @@ export function validarInscripcion(jugador, semana, pedidas, tipo) {
  * @param {object} op.mundo con jugadores, padrones (otras afiliadas) y torneosAbiertos (estado)
  * @param {object} op.azar
  * @param {object} [op.jugadorUsuario]
- * @param {object} [op.inscripcionUsuario] { categorias: bases ('sub15', 'maxi40', 'tc'…), dobles: boolean }; sin
+ * @param {object} [op.inscripcionUsuario] { categorias: bases ('sub15', 'maxi40', 'tc'…; una dama, 'sub17@m' para
+ *   jugarla en Caballeros), dobles: boolean }; sin
  *   inscripción, el jugador del usuario no juega
  * @param {Set<string>} [op.ocupados] ids de quienes ya jugaron otra competencia esa semana: no se anotan
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (singles)
@@ -85,7 +95,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
   const nombre = ficha.sede.fija ? `${ficha.nombre} ${mundo.anio}` : `${ficha.nombre} ${mundo.anio} (sede ${AFILIADAS[sede].sigla})`;
   descansarPadrones(mundo.padrones);
   const { individual, dobles, anotados } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados });
-  for (const j of anotados) if (afiliadaDelJugador(j) !== sede) j.estado.cansancio = limitar(j.estado.cansancio + I.cansancioViaje);
+  for (const j of anotados) if (afiliadaDelJugador(j) !== sede) sumarCansancio(j, I.cansancioViaje);
 
   const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [] };
   const semifinalistas = new Set(); // de Sub-11 a Sub-19 individual (regla propia de los Grand Prix y los Challenger)
@@ -186,14 +196,18 @@ function categoriasDeDobles(ficha) {
 /** Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). */
 function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados }) {
   const { semana } = mundo;
-  const sano = (j) => !j.retirado && !j.estado.lesion && !estaDeViaje(j) && estaEnElPais(j);
+  // Los del mundo con cansancio o estrés se saltean los torneos menos importantes (los padrones llegan descansados).
+  const sano = (j) => !j.retirado && !j.estado.lesion && !estaDeViaje(j) && estaEnElPais(j) && (j.afiliada || j === jugadorUsuario || juegaTorneo(j, tipo));
   const libre = (j) => sano(j) && !ocupados.has(j.id);
   const individual = {};
   const anotados = [];
   const categoriasDe = new Map();
   const anotar = (j, bases) => {
     if (!bases.length) return;
-    for (const base of bases) (individual[claveIndividual(base, j.sexo)] ??= []).push(j);
+    for (const base of bases) {
+      const [categoria, rama = j.sexo] = base.split('@');
+      (individual[claveIndividual(categoria, rama)] ??= []).push(j);
+    }
     categoriasDe.set(j, bases);
     anotados.push(j);
   };
@@ -209,7 +223,7 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
     const ganas = afiliadaDelJugador(j) === sede
       ? (j.frecuenciaTorneos ?? I.frecuenciaPadron) * (local.minimo + (1 - local.minimo) * puesto.get(j))
       : viaje.maximo * puesto.get(j) ** viaje.exponente;
-    if (azar.chance(ganas)) anotar(j, elegirCategorias(j, semana, ficha, azar));
+    if (azar.chance(ganas)) anotar(j, elegirCategorias(j, semana, ficha, azar, puesto.get(j)));
   }
   if (jugadorUsuario && libre(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
 
@@ -232,15 +246,19 @@ function puestosEnSuCategoria(jugadores, semana) {
 
 /**
  * Categorías de un jugador del mundo: la suya y, con sus chances, la superior o inferior, Sub-23 y Todo Competidor.
+ * Algunas de las mejores damas juegan la superior o la inferior en Caballeros.
  * Puede quedar vacía (un adulto sin nivel para el Todo Competidor en un torneo sin Senior): no se anota.
+ * @param {number} puesto en su categoría por rating (1 el primero, 0 el último)
  */
-function elegirCategorias(j, semana, ficha, azar) {
+function elegirCategorias(j, semana, ficha, azar, puesto) {
   const op = opcionesDeInscripcion(j, semana, ficha);
   const elegidas = op.propia ? [op.propia] : [];
+  const { puestoMinimo, chance } = I.damasEnCaballeros;
+  const rama = (base) => (j.sexo === 'f' && puesto >= puestoMinimo && azar.chance(chance) ? `${base}${EN_CABALLEROS}` : base);
   if (op.superiores.length && azar.chance(I.chanceCategoriaSuperior)) {
-    elegidas.push(op.superiores.length > 1 && azar.chance(I.chanceSub19DesdeSub15) ? op.superiores[1] : op.superiores[0]);
+    elegidas.push(rama(op.superiores.length > 1 && azar.chance(I.chanceSub19DesdeSub15) ? op.superiores[1] : op.superiores[0]));
   }
-  if (op.inferior && azar.chance(I.chanceSeniorInferior)) elegidas.push(op.inferior);
+  if (op.inferior && azar.chance(I.chanceSeniorInferior)) elegidas.push(rama(op.inferior));
   const conNivel = nivelGeneral(j) >= (ficha.nivelMinimoTodoCompetidor ?? I.nivelMinimoTodoCompetidor);
   if (op.sub23 && conNivel && azar.chance(I.chanceSub23)) elegidas.push('sub23');
   if (conNivel && (azar.chance(I.chanceTodoCompetidor) || !elegidas.length)) elegidas.push('tc');

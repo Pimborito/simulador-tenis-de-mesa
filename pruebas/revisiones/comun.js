@@ -1,8 +1,10 @@
 // Lo que comparten las revisiones: un mundo con el jugador del usuario y la lectura de los argumentos.
 
 import { crearAzar } from '../../engine/azar.js';
-import { crearMundo } from '../../engine/mundo.js';
+import { crearMundo, clubDe } from '../../engine/mundo.js';
 import { crearJugador } from '../../engine/jugador.js';
+import { simularSemana, plantillaTipica } from '../../engine/semana.js';
+import { contextoDeEntrenamientoDelUsuario } from '../../engine/internacional/mirandela.js';
 
 /** El argumento número `i` de la línea de comandos (desde 0), como número, o el valor por defecto. */
 export function argumento(i, porDefecto) {
@@ -34,4 +36,19 @@ export function contadorDePartidos(usuario) {
     },
   };
   return contador;
+}
+
+/**
+ * La semana de entrenamiento del usuario, antes de avanzar el mundo (en el juego la arma la interfaz): en Mirandela,
+ * la que propone el centro; si no, una típica en su club. Cierra su semana (carga, cansancio, lesiones), así que sin
+ * ella el cansancio de los partidos se le acumula y una lesión no se cura.
+ */
+export function semanaDelUsuario(mundo, usuario, azar) {
+  const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario, azar);
+  if (enMirandela) {
+    simularSemana(usuario, enMirandela.plantillaSugerida, { azar, profe: enMirandela.profe, nivelSparring: enMirandela.nivelSparring });
+    return;
+  }
+  const club = clubDe(mundo, usuario);
+  simularSemana(usuario, plantillaTipica({ edad: usuario.edad, dedicacion: 5, estilo: usuario.estilo, azar }), { azar, club, profe: club.profes[0], nivelSparring: 70 });
 }

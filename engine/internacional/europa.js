@@ -4,7 +4,7 @@
 
 import { VIAJES_EUROPA } from '../../data/internacional/europa.js';
 import { simularSemana } from '../semana.js';
-import { limitar } from '../util.js';
+import { semanaDelJugador } from '../cuidado.js';
 import { jugadoresArgentinos } from './seleccion.js';
 import { jugarSemanaMercado } from './mercadoEuropa.js';
 import { jugarSemanaLigasEuropa, limpiarPlanteles } from './ligasEuropa.js';
@@ -12,6 +12,7 @@ import {
   prepararConcentracion, quienesEstanEnMirandela, sparringDeMirandela, plantillaDeMirandela, aplicarVidaAfuera,
   marcarConcentrados, PROFE_MIRANDELA,
 } from './mirandela.js';
+import { sumarCansancio } from '../carga.js';
 
 /**
  * Antes de entrenar: el mercado (vencimientos, ventanas y lo que decidió el usuario) y la concentración de la semana.
@@ -39,7 +40,7 @@ export function entrenarEnMirandela(mundo, azar, enMirandela, { jugadorUsuario =
     aplicarVidaAfuera(j);
     if (j === jugadorUsuario) continue;
     const plantilla = plantillaDeMirandela({ edad: j.edad, estilo: j.estilo, hobby: j.hobbyFavorito, concentracion: concentrados.has(j.id), azar });
-    const resumen = simularSemana(j, plantilla, { azar, club: null, profe: PROFE_MIRANDELA, nivelSparring: sparring[j.sexo] });
+    const resumen = simularSemana(j, semanaDelJugador(j, plantilla), { azar, club: null, profe: PROFE_MIRANDELA, nivelSparring: sparring[j.sexo] });
     if (resumen.lesion && azar.chance(chanceLesionTrasInscripcion)) lesionadosRecientes.add(j.id);
     if (j.afiliada) j.semanasEnEuropaDelAnio = (j.semanasEnEuropaDelAnio ?? 0) + 1;
   }
@@ -65,7 +66,7 @@ export function volverAEuropa(mundo, vinieron, { jugadorUsuario = null, evento }
   const volvieron = [];
   for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) {
     if (!j.residencia || !vinieron.has(j.id)) continue;
-    j.estado.cansancio = limitar(j.estado.cansancio + VIAJES_EUROPA.cansancioIda);
+    sumarCansancio(j, VIAJES_EUROPA.cansancioIda);
     if (j === jugadorUsuario) {
       j.historial.viajes.push({ anio: mundo.anio, semana: mundo.semana, evento, destino: 'Argentina', costo: VIAJES_EUROPA.costoVuelta, pagaLaFederacion: false });
     }

@@ -59,9 +59,12 @@ export function capacidadDelCuadroCompleto(tipo, juvenil) {
 export function argentinosFueraDeLaSeleccion(mundo, { argentinos, idsSeleccion, jugadorUsuario }) {
   const { hastaPuesto } = ANOTADOS_FUERA_DE_LA_SELECCION;
   const edadMaxima = Math.max(...Object.values(CATEGORIAS_WTT_JUVENILES).map((c) => c.edadMaxima));
+  // El puesto, entre los que todavía pueden jugar la categoría (los que pasaron de categoría siguen en la tabla).
+  const edades = new Map(argentinos.map((j) => [j.id, j.edad]));
+  const vigente = { edadDe: (id) => edades.get(id), semana: mundo.semana };
   return argentinos
     .filter((j) => j !== jugadorUsuario && !idsSeleccion.has(j.id) && j.edad <= edadMaxima)
-    .filter((j) => Object.values(CATEGORIAS_WTT_JUVENILES).some((c) => (puestoNacional(mundo, c.rankingNacional, j) ?? SIN_PUESTO) <= hastaPuesto))
+    .filter((j) => Object.values(CATEGORIAS_WTT_JUVENILES).some((c) => (puestoNacional(mundo, c.rankingNacional, j, j.sexo, vigente) ?? SIN_PUESTO) <= hastaPuesto))
     .map((j) => ({ ...vistaArgentina(j), fueraDeLaSeleccion: true }));
 }
 
@@ -96,8 +99,8 @@ function compararClaves(a, b) {
   return 0;
 }
 
-function puestoNacional(mundo, categoria, jugador, sexo = jugador.sexo) {
-  return puestoEnElRanking(mundo.rankingNacional, `${categoria}-${sexo}`, jugador.id)?.puesto ?? null;
+function puestoNacional(mundo, categoria, jugador, sexo = jugador.sexo, op = {}) {
+  return puestoEnElRanking(mundo.rankingNacional, `${categoria}-${sexo}`, jugador.id, op)?.puesto ?? null;
 }
 
 /**
