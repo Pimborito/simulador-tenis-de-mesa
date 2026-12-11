@@ -20,7 +20,9 @@ export function profeDelJugador(club, jugador, alumnosPorProfe = null) {
   const actual = club.profes.find((p) => p.id === jugador.profeId);
   if (actual) return actual;
   const cuantos = (p) => alumnosPorProfe?.get(p.id) ?? 0;
-  const elegido = [...club.profes].sort((a, b) => cuantos(a) - cuantos(b))[0];
+  // El ayudante del usuario (soloAsignados) solo tiene los alumnos que le asignan.
+  const candidatos = club.profes.filter((p) => !p.soloAsignados);
+  const elegido = [...(candidatos.length ? candidatos : club.profes)].sort((a, b) => cuantos(a) - cuantos(b))[0];
   jugador.profeId = elegido.id;
   alumnosPorProfe?.set(elegido.id, cuantos(elegido) + 1);
   return elegido;
@@ -45,8 +47,14 @@ function pesosDeLaSesion(profe, jugador) {
  * el pedido.
  */
 export function ejerciciosDeLaSesion(profe, jugador, azar) {
-  const pesos = pesosDeLaSesion(profe, jugador);
   const elegidos = [];
+  // Si el profe es el usuario y armó el plan de este alumno (o del grupo), esos son los ejercicios.
+  const plan = profe?.usuario ? profe.plan?.porAlumno?.[jugador.id] ?? profe.plan?.grupo : null;
+  if (plan?.length) {
+    for (const id of plan) if (elegidos.length < SESION_DEL_PROFE.ejercicios && SESION_DEL_PROFE.base.includes(id) && jugador.edad >= (EJERCICIOS[id].edadMinima ?? 0)) elegidos.push(id);
+  }
+  const pesos = pesosDeLaSesion(profe, jugador);
+  for (const id of elegidos) delete pesos[id];
   while (elegidos.length < SESION_DEL_PROFE.ejercicios && Object.keys(pesos).length) {
     const id = azar.elegirPonderado(pesos);
     elegidos.push(id);
@@ -86,6 +94,12 @@ export function chanceDePedido(jugador, profe, puesto) {
 export function resolverPedido(jugador, profe, puesto, azar) {
   const pedido = jugador.pedidoAlProfe;
   if (!pedido) return null;
+  // Si el profe es el usuario, decide él (profe.pedidosAceptados: ids de los alumnos a los que se lo acepta).
+  if (profe?.usuario) {
+    pedido.aceptado = Boolean(profe.pedidosAceptados?.includes(jugador.id));
+    pedido.rechazosSeguidos = pedido.aceptado ? 0 : (pedido.rechazosSeguidos ?? 0) + 1;
+    return { ejercicio: pedido.ejercicio, aceptado: pedido.aceptado, chance: null };
+  }
   const chance = chanceDePedido(jugador, profe, puesto);
   pedido.aceptado = azar.chance(chance);
   pedido.rechazosSeguidos = pedido.aceptado ? 0 : (pedido.rechazosSeguidos ?? 0) + 1;

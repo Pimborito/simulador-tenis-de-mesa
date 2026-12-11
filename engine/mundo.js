@@ -119,7 +119,12 @@ export function todosLosJugadores(mundo, jugadorUsuario = null) {
 
 function crearProfes(club, azar) {
   const cantidad = club.mesas >= 7 ? 2 : 1;
-  return Array.from({ length: cantidad }, () => ({
+  return Array.from({ length: cantidad }, () => crearProfe(club, azar));
+}
+
+/** Un profe nuevo para un club (también cubre el lugar del que se fue). */
+export function crearProfe(club, azar) {
+  return {
     id: nuevoId('p'),
     nombre: `${azar.elegir(NOMBRES[azar.chance(0.7) ? 'm' : 'f'])} ${azar.elegir(APELLIDOS)}`,
     edad: azar.entero(28, 62),
@@ -128,7 +133,7 @@ function crearProfes(club, azar) {
     caracter: azar.elegir(Object.keys(CARACTERES_PROFE)),
     estiloQueForma: azar.elegirPonderado({ atacante: 5, allround: 3, defensor: 1 }),
     cupo: club.mesas * 4,
-  }));
+  };
 }
 
 /**
@@ -285,6 +290,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   for (const s of selectivos) sumarJugaron(s.jugaron);
   for (const evento of ordenDeLaSemana(eventos)) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
+    // Los cursos y las capacitaciones de entrenadores no mueven al mundo: los hace el usuario (engine/entrenador/).
+    if (evento.tipo === 'cursoEntrenadores' || evento.tipo === 'capacitacion') continue;
     if (evento.tipo === 'libroPases') {
       libroDePases = abrirLibroDePases(mundo, azar, { jugadorUsuario });
       continue;
@@ -518,7 +525,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   for (const club of mundo.clubes) {
     for (const profe of club.profes) {
       profe.edad += 1;
-      if (profe.edad > 68 && azar.chance(0.3)) Object.assign(profe, crearProfes(club, azar)[0]);
+      if (!profe.usuario && profe.edad > 68 && azar.chance(0.3)) Object.assign(profe, crearProfe(club, azar));
     }
   }
 }

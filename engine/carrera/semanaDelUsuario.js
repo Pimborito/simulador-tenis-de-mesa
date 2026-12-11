@@ -11,12 +11,15 @@
 //   ofertaEntrenador { ofertas }      clubes que lo quieren de entrenador: aceptarOfertaEntrenador
 //   elegirOcupacion { opciones }      terminó la escuela o la facultad: elegirOcupacion
 //   libroDePases { hasta }            abrió el libro de pases (puede pedir el pase hasta esa semana)
+//   cursoDisponible { evento }        hay un módulo del curso de entrenador que puede hacer (decisiones.curso: true)
+//   cursoCompleto { nivel }           completó un nivel del curso de entrenador
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
+import { CURSOS } from '../../data/entrenador.js';
 import { SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
 import { distanciaKm } from '../../data/geografia.js';
-import { avanzarSemanaMundo, clubDe, nivelGrupoClub } from '../mundo.js';
+import { avanzarSemanaMundo, clubDe, nivelGrupoClub, eventosDeLaSemana } from '../mundo.js';
 import { simularSemana } from '../semana.js';
 import { contextoDeEntrenamientoDelUsuario } from '../internacional/mirandela.js';
 import { reputacionEn } from '../reputacion.js';
@@ -25,6 +28,8 @@ import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
 import { registrarSemana, registrarAnio } from './legado.js';
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
+import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
+import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 
 /**
  * Juega una semana del usuario.
@@ -32,13 +37,16 @@ import { buscarProfe, cerrarEtapaJugador } from './partida.js';
  * @param {object} [decisiones]
  * @param {object} [decisiones.plantilla] la de la semana (si falta, la última que usó)
  * @param {string|null} [decisiones.pedido] ejercicio que le pide al profe (null deja de pedir; si falta, sigue igual)
+ * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
  * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
  * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
  * @returns {{ entrenamiento, ajustes, pedido, mundo, titulos, frenos }}
  */
-export function jugarSemana(partida, { plantilla, pedido, inscripciones = {}, jugarPartidoDe, decidirAbandono } = {}) {
-  if (partida.etapa !== 'jugador') throw new Error('La etapa entrenador todavía no está hecha');
+export function jugarSemana(partida, decisiones = {}) {
+  // En la etapa entrenador la semana es otra (ver engine/entrenador/semanaDelEntrenador.js).
+  if (partida.etapa === 'entrenador') return jugarSemanaEntrenador(partida, decisiones);
+  let { plantilla, pedido, inscripciones = {}, jugarPartidoDe, decidirAbandono } = decisiones;
   const { mundo, usuario, azar, carrera } = partida;
   const frenos = [];
   const anio = mundo.anio;
@@ -47,6 +55,12 @@ export function jugarSemana(partida, { plantilla, pedido, inscripciones = {}, ju
   if (pedido !== undefined) pedirAlProfe(usuario, pedido);
   const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases));
   usuario.plantilla = plantilla ?? usuario.plantilla ?? semana;
+  // Un módulo del curso de entrenador ocupa el fin de semana: no entrena ni juega torneos de esa fecha.
+  const modulo = decisiones.curso ? moduloDeEstaSemana(partida) : null;
+  if (modulo) {
+    for (const [dia, franja] of CURSOS.franjasDelModulo) semana[dia][franja] = { tipo: 'curso' };
+    inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([clave]) => ['ligaEquipos', 'copaClubes'].includes(clave)));
+  }
   const lesionAntes = usuario.estado.lesion;
   let entrenamiento;
   let resultadoPedido = null;
@@ -66,7 +80,11 @@ export function jugarSemana(partida, { plantilla, pedido, inscripciones = {}, ju
   // 2. El mundo avanza con el usuario adentro.
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono });
 
-  // 3. Lo que ganó, la relación con el profe y lo que frena.
+  // 3. Lo que ganó, el curso, la relación con el profe y lo que frena.
+  if (modulo) {
+    const { nivel, completoNivel } = registrarModulo(usuario.formacion, modulo);
+    if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });
+  }
   const { titulos, podio } = registrarSemana(carrera, usuario, r);
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
 
@@ -92,6 +110,10 @@ export function jugarSemana(partida, { plantilla, pedido, inscripciones = {}, ju
     frenos.push({ tipo: 'ofertaEuropa', ofertas: ofertasEuropa });
   }
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) frenos.push({ tipo: 'finDeTemporada' });
+  if (!modulo) {
+    const disponible = eventosDeLaSemana(mundo).find((e) => puedeAnotarseAlModulo(usuario.formacion, e, { edad: usuario.edad, practica: usuario.experienciaEntrenador ?? 0 }).ok);
+    if (disponible) frenos.push({ tipo: 'cursoDisponible', evento: disponible.detalle });
+  }
 
   // 4. Fin de año: foto del año, ocupación por elegir y ofertas para entrenar.
   if (mundo.anio !== anio) {
@@ -106,6 +128,12 @@ export function jugarSemana(partida, { plantilla, pedido, inscripciones = {}, ju
     }
   }
   return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
+}
+
+/** El módulo del curso de entrenador de esta semana si lo puede hacer (null si no). */
+function moduloDeEstaSemana(partida) {
+  const { mundo, usuario } = partida;
+  return eventosDeLaSemana(mundo).find((e) => puedeAnotarseAlModulo(usuario.formacion, e, { edad: usuario.edad, practica: usuario.experienciaEntrenador ?? 0 }).ok) ?? null;
 }
 
 function cerrar(partida, resumen) {
@@ -139,5 +167,5 @@ function ofertasParaEntrenar(partida) {
   const chance = Math.min(c.maximo, c.base + experiencia * c.porExperiencia + reputacionEn(usuario, 'local') * c.porReputacionLocal);
   if (!azar.chance(chance)) return [];
   const cercanos = [...mundo.clubes].sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona)).slice(0, 5);
-  return [{ clubId: azar.elegir(cercanos).id }];
+  return [{ clubId: azar.elegir(cercanos).id, rol: 'ayudante' }];
 }

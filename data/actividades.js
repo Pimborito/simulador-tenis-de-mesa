@@ -11,6 +11,7 @@ export const ACTIVIDADES = {
   escuela: { nombre: 'Escuela', tipo: 'obligacion', efectos: { energia: -6, estres: 1 } },
   facultad: { nombre: 'Facultad', tipo: 'obligacion', efectos: { energia: -6, estres: 2 } },
   trabajo: { nombre: 'Trabajo', tipo: 'obligacion', ingreso: 6, efectos: { energia: -8, estres: 2 } },
+  curso: { nombre: 'Curso de entrenadores', tipo: 'obligacion', edadMinima: 16, costo: 1.2, efectos: { energia: -6, estres: 1 } },
   darClases: { nombre: 'Dar clases', tipo: 'trabajo', edadMinima: 16, efectos: { energia: -6, estres: 1 } },
   estudiar: { nombre: 'Estudiar', tipo: 'obligacion', efectos: { energia: -4, estres: 1 } },
   descanso: { nombre: 'Descanso', tipo: 'descanso', efectos: { energia: 16, cansancio: -10, estres: -3 } },

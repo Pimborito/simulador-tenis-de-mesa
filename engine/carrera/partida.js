@@ -5,23 +5,24 @@
 // o aceptar una oferta para entrenar). La semana se juega con jugarSemana (engine/carrera/semanaDelUsuario.js).
 //
 // Partida: { version, semilla, azar, mundo, usuario, carrera, etapa: 'jugador' | 'entrenador', entrenador,
-//   ofertasPendientes: { clubes: [], entrenador: [] }, profesDeClases: [ids], ultimaSemana }
+//   ofertasPendientes: { clubes: [], entrenador: [] }, profesDeClases: [ids], ultimaSemana, legado }
+// En la etapa entrenador la semana se juega con jugarSemanaEntrenador (engine/entrenador/semanaDelEntrenador.js).
 // El azar es el generador vivo; para guardar se usa azar.obtenerEstado() (el guardado con versiones está pendiente).
 
 import { ARRANQUES, CLASES_PARTICULARES, RELACION_PROFE } from '../../data/carrera.js';
 import { ZONAS_GEO, distanciaKm } from '../../data/geografia.js';
 import { crearAzar } from '../azar.js';
 import { crearMundo, clubDe } from '../mundo.js';
-import { crearJugador, nivelGeneral } from '../jugador.js';
+import { crearJugador } from '../jugador.js';
 import { crearFichaTmt, equivalenciaFetemba, juegaFederacion } from '../tmt.js';
 import { reputacionEn } from '../reputacion.js';
-import { ATRIBUTOS } from '../../data/atributos.js';
 import { cambiarDeClub, libroDePasesAbierto } from './pases.js';
 import { profeDelJugador } from './profe.js';
 import { ocupacionInicial, elegirOcupacion as cambiarOcupacion, opcionesDeOcupacion } from './vida.js';
 import { puedeRecategorizarse, recategorizar, referenciaDeDivisiones } from './recategorizacion.js';
 import { crearCarrera, registrarAnio, resumenDeLegado } from './legado.js';
-import { rivalesFijos } from './rivales.js';
+import { crearFormacion } from '../entrenador/cursos.js';
+import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
 export const VERSION_PARTIDA = 1;
 
@@ -58,6 +59,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
   usuario.relacionProfe = RELACION_PROFE.inicial;
   usuario.cruces = {}; // partidos contra cada rival (ver engine/carrera/rivales.js)
   usuario.experienciaEntrenador = 0; // franjas de clases dadas
+  usuario.formacion = crearFormacion(); // cursos de entrenador (ver engine/entrenador/cursos.js)
   usuario.vida = { ocupacion: ocupacionInicial(edadInicial), desde: mundo.anio };
   usuario.historial.clubes = [club.id];
   profeDelJugador(club, usuario);
@@ -220,8 +222,9 @@ export function rechazarOfertasDeEntrenador(partida) {
 }
 
 /**
- * Cierra la etapa de jugador (retiro, lesión que termina la carrera u oferta para entrenar): foto final, perfil de
- * entrenador con lo que arrastra y la partida pasa a la etapa entrenador.
+ * Cierra la etapa de jugador (retiro, lesión que termina la carrera u oferta para entrenar): foto final y la partida pasa
+ * a la etapa entrenador (ver engine/entrenador/etapa.js). Con una oferta de club empieza ahí de ayudante; si no, queda
+ * con la propuesta del club donde jugaba (siempre) y, si tiene reputación, alguna de otro club.
  * @param {'retiro'|'lesion'|'ofertaEntrenador'} motivo
  */
 export function cerrarEtapaJugador(partida, motivo, { clubId = null } = {}) {
@@ -231,37 +234,9 @@ export function cerrarEtapaJugador(partida, motivo, { clubId = null } = {}) {
   usuario.retirado = true;
   usuario.historial.motivoRetiro = motivo;
   partida.etapa = 'entrenador';
-  partida.entrenador = perfilDeEntrenador(partida, clubId ?? usuario.clubId);
+  partida.entrenador = crearEntrenador(partida);
   partida.ofertasPendientes = { clubes: [], entrenador: [] };
+  if (clubId) iniciarComoAyudante(partida, clubId);
+  else partida.ofertasPendientes.entrenador = propuestasIniciales(partida);
   partida.legado = resumenDeLegado(partida);
-}
-
-/**
- * Lo que se arrastra a la etapa entrenador (Diseño > Pase a entrenador): reputación, contactos y lo aprendido jugando.
- * Un ex defensor forma mejor defensores; quien tuvo nervios o se quemó maneja mejor la cabeza de sus alumnos.
- */
-export function perfilDeEntrenador(partida, clubId) {
-  const { usuario } = partida;
-  const promedio = (categoria) => {
-    const claves = Object.keys(ATRIBUTOS).filter((k) => ATRIBUTOS[k].categoria === categoria);
-    return claves.reduce((s, k) => s + usuario.atributos[k], 0) / claves.length;
-  };
-  const porEspecialidad = {
-    tecnica: promedio('tecnico'), fisico: promedio('fisico'), cabeza: promedio('mental'), tactica: usuario.atributos.lecturaTactica,
-  };
-  const ajustados = Object.values(usuario.cruces ?? {}).reduce((s, c) => s + c.ajustados, 0);
-  const partidos = Math.max(1, usuario.historial.partidosJugados);
-  return {
-    clubId,
-    estiloQueForma: usuario.estilo,
-    especialidad: Object.entries(porEspecialidad).sort((a, b) => b[1] - a[1])[0][0],
-    lecturaTactica: usuario.atributos.lecturaTactica,
-    // 0 a 1: cuánto vivió la presión (partidos ajustados, veces que se quemó).
-    conoceLaCabeza: Math.min(1, ajustados / partidos + (usuario.historial.vecesQuemado ?? 0) * 0.2),
-    experienciaDandoClases: usuario.experienciaEntrenador ?? 0,
-    reputacion: { ...usuario.reputacion },
-    contactos: { clubes: [...(usuario.historial.clubes ?? [])], rivales: rivalesFijos(usuario).map((r) => r.id) },
-    nivelComoJugador: nivelGeneral(usuario),
-    alumnosFormados: 0,
-  };
 }

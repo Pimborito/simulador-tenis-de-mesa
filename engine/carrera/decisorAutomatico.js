@@ -1,4 +1,4 @@
-// Decisor automático del usuario (v0.25): toma por el usuario las decisiones de la semana y contesta los frenos como lo
+// Decisor automático del usuario (v0.25; en la etapa entrenador usa el de engine/entrenador/decisorAutomatico.js): toma por el usuario las decisiones de la semana y contesta los frenos como lo
 // haría un jugador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia por defecto para las
 // pantallas. No es parte de las reglas: cualquier decisión se puede tomar a mano con las funciones de partida.js.
 
@@ -15,6 +15,7 @@ import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { categoriaInterescuelas } from './interescuelas.js';
 import { claseDelMundo } from './profe.js';
 import { puedeRecategorizarse } from './recategorizacion.js';
+import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entrenador/decisorAutomatico.js';
 import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, elegirOcupacion, aceptarOfertaClub,
   rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador, retirarse,
@@ -25,6 +26,7 @@ import {
 const PERFIL = {
   dedicacion: 5, frecuenciaTorneos: 0.9, ratingParaPasar: 1100, edadParaPasarIgual: 13,
   darClasesDesde: 20, aceptaEntrenarDesde: 33, retiroDesde: 40, nivelParaDedicarse: 62,
+  cursoDesde: 19, // hace el nivel 1 del curso de entrenador (lo normal de un jugador que piensa en pasar a entrenador)
 };
 
 /**
@@ -32,6 +34,7 @@ const PERFIL = {
  * al profe (el ejercicio de su estilo si el profe forma otro) e inscripciones (las habituales de un jugador del mundo).
  */
 export function decisionesDeLaSemana(partida) {
+  if (partida.etapa === 'entrenador') return decisionesDelEntrenador(partida);
   const { usuario, mundo, azar } = partida;
   usuario.dedicacion = PERFIL.dedicacion;
   usuario.frecuenciaTorneos = PERFIL.frecuenciaTorneos;
@@ -44,7 +47,8 @@ export function decisionesDeLaSemana(partida) {
   }
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
-  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida) };
+  const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
+  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida), curso };
 }
 
 /** Inscripciones de la semana: las de un jugador del mundo dedicado. */
@@ -79,6 +83,7 @@ export function inscripcionesDeLaSemana(partida) {
 export function responderFrenos(partida, frenos) {
   const { usuario, mundo } = partida;
   const hechos = [];
+  if (partida.etapa === 'entrenador') return responderFrenosDelEntrenador(partida, frenos);
   if (partida.etapa !== 'jugador') return hechos;
   for (const f of frenos) {
     if (f.tipo === 'ofertaClub') {

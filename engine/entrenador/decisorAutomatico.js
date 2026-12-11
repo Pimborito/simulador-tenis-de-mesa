@@ -1,0 +1,81 @@
+// Decisor automático del entrenador (v0.26): toma por el usuario las decisiones de la semana y contesta los frenos como lo haría un
+// entrenador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia para las pantallas. No es parte
+// de las reglas: cualquier decisión se puede tomar a mano.
+
+import { PEDIDOS, SESION_DEL_PROFE } from '../../data/carrera.js';
+import { eventosDeLaSemana, clubDe } from '../mundo.js';
+import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
+import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
+import { candidatosDeLaSemana, informeDe } from './scouting.js';
+import { puedeAnotarseAlModulo } from './cursos.js';
+
+// Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
+// observaciones) y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3 };
+
+/** Las decisiones de la semana del entrenador. */
+export function decisionesDelEntrenador(partida) {
+  const { mundo, entrenador, usuario } = partida;
+  if (!entrenador.rol) return {};
+  const alumnos = alumnosDelEntrenador(mundo, entrenador);
+  const decisiones = { aceptarPedidos: alumnos.filter((a) => a.edad >= 15).map((a) => a.id) };
+
+  // Sesiones: el ayudante arma la de cada alumno con el ejercicio de su estilo y dos del club; el principal deja que su
+  // enfoque (estilo y especialidad) arme el grupo.
+  if (entrenador.rol === 'ayudante') {
+    const comunes = SESION_DEL_PROFE.base.filter((id) => id !== 'partidoDesde8a8');
+    decisiones.plan = { grupo: null, porAlumno: Object.fromEntries(alumnos.map((a) => [a.id, [PEDIDOS.ejercicioPorEstilo[a.estilo], comunes[(a.edad + mundo.semana) % comunes.length]]])) };
+  }
+
+  const mas = (lista, n) => lista.slice(0, n).map((a) => a.id);
+  decisiones.psicologo = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.psicologoDesdeEstres).sort((a, b) => b.estado.estres - a.estado.estres), 1);
+  decisiones.charlas = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.charlaDesdeEstres && !decisiones.psicologo.includes(a.id)).sort((a, b) => b.estado.estres - a.estado.estres), 2);
+  decisiones.videos = mas(alumnos.filter((a) => a.edad >= 15).sort((a, b) => b.edad - a.edad), PERFIL.videosPorSemana);
+
+  // Scouting: mira a los candidatos de la semana; recluta (el principal) al que ya vio varias veces y promete.
+  if (entrenador.rol === 'principal') {
+    const candidatos = candidatosDeLaSemana(mundo, entrenador);
+    const vistos = candidatos.filter((j) => (entrenador.informes[j.id]?.observaciones ?? 0) >= 1);
+    decisiones.scouting = (vistos.length ? vistos : candidatos).slice(0, 1).map((j) => j.id);
+    decisiones.reclutar = alumnos.length < cupoDeAlumnos(entrenador)
+      ? Object.keys(entrenador.informes).filter((id) => {
+        const j = mundo.jugadores.find((x) => x.id === id);
+        const informe = j && informeDe(entrenador, j);
+        return informe && !j.retirado && j.clubId !== entrenador.clubId && informe.observaciones >= PERFIL.observacionesParaReclutar && informe.potencial[1] >= PERFIL.potencialParaReclutar;
+      }).slice(0, 1)
+      : [];
+  }
+
+  // Cursos: va a todos los módulos del nivel que cursa.
+  const eventos = eventosDeLaSemana(mundo);
+  if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
+  else if (eventos.some((e) => e.tipo === 'capacitacion') && entrenador.formacion.capacitaciones < 3) decisiones.capacitacion = true;
+  return decisiones;
+}
+
+/**
+ * Contesta los frenos: sin club acepta la propuesta del club propio; las ofertas de principal las acepta si son de un club
+ * de más nivel (o del propio).
+ * @returns {Array<string>} lo que decidió
+ */
+export function responderFrenosDelEntrenador(partida, frenos = []) {
+  const { mundo, entrenador } = partida;
+  const hechos = [];
+  if (!entrenador.rol && partida.ofertasPendientes.entrenador.length) {
+    const propuesta = partida.ofertasPendientes.entrenador.find((o) => o.fija) ?? partida.ofertasPendientes.entrenador[0];
+    aceptarPropuesta(partida, propuesta.clubId);
+    hechos.push(`ayudante:${propuesta.clubId}`);
+    return hechos;
+  }
+  for (const f of frenos) {
+    if (f.tipo !== 'ofertaEntrenador') continue;
+    const actual = clubDe(mundo, { clubId: entrenador.clubId });
+    const mejor = f.ofertas.map((o) => ({ ...o, club: mundo.clubes.find((c) => c.id === o.clubId) }))
+      .sort((a, b) => (b.propio ? 1000 : 0) + b.club.nivel - ((a.propio ? 1000 : 0) + a.club.nivel))[0];
+    if (mejor && (mejor.propio || entrenador.rol === 'ayudante' || mejor.club.nivel >= (actual?.nivel ?? 0))) {
+      aceptarPropuesta(partida, mejor.clubId);
+      hechos.push(`principal:${mejor.clubId}`);
+    } else { rechazarPropuestas(partida); }
+  }
+  return hechos;
+}

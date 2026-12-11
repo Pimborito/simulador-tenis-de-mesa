@@ -23,12 +23,11 @@ export function crearCarrera({ arranque, anio, edad, clubId }) {
 }
 
 /**
- * Títulos y podios del usuario en lo que devolvió la semana del mundo.
+ * Títulos y podios de un jugador en lo que devolvió la semana del mundo (los alumnos del entrenador usan lo mismo).
  * @returns {{ titulos: Array<string>, podio: boolean }} los títulos de la semana (claves de carrera.titulos)
  */
-export function registrarSemana(carrera, usuario, semanaDelMundo) {
+export function resultadosDeLaSemana(semanaDelMundo, id) {
   const r = semanaDelMundo;
-  const id = usuario.id;
   const titulos = [];
   let podio = false;
   const enCuadro = (posiciones) => {
@@ -46,9 +45,18 @@ export function registrarSemana(carrera, usuario, semanaDelMundo) {
       if (c.posiciones?.some((p) => (p.ids ?? [p.id]).includes(id) && p.llave === 'A' && p.nivel <= 3)) podio = true;
     }
   }
-  for (const clave of titulos) carrera.titulos[clave] += 1;
-  if (podio || titulos.length) carrera.podios += 1;
   return { titulos, podio: podio || titulos.length > 0 };
+}
+
+/**
+ * Títulos y podios del usuario en lo que devolvió la semana del mundo: los suma a la carrera.
+ * @returns {{ titulos: Array<string>, podio: boolean }} los títulos de la semana (claves de carrera.titulos)
+ */
+export function registrarSemana(carrera, usuario, semanaDelMundo) {
+  const { titulos, podio } = resultadosDeLaSemana(semanaDelMundo, usuario.id);
+  for (const clave of titulos) carrera.titulos[clave] += 1;
+  if (podio) carrera.podios += 1;
+  return { titulos, podio };
 }
 
 /** Lo que el historial del jugador cuenta desde siempre (para sacar lo de cada año por diferencia). */

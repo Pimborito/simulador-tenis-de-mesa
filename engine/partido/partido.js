@@ -12,6 +12,25 @@ import { ventajaDePareja } from '../dobles.js';
 import { ABANDONO } from '../../data/wo.js';
 import { DOBLES } from '../../data/dobles.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
+import { planInicialDelAlumno, planEnTimeOut } from '../entrenador/timeout.js';
+
+/** Antes de empezar, el entrenador del alumno (si tiene) elige el plan según el rival (ver engine/entrenador/timeout.js). */
+function aplicarPlanDelEntrenador(equipos, azar) {
+  for (const lado of [0, 1]) {
+    const propio = equipos[lado][0];
+    const plan = planInicialDelAlumno(propio.jugador, equipos[1 - lado][0].jugador, azar);
+    if (plan) propio.decisor.cambiarPlan?.(plan);
+  }
+}
+
+/** Time-out entre sets: si el alumno va perdiendo, su entrenador puede cambiar el plan. */
+function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar) {
+  for (const lado of [0, 1]) {
+    const propio = equipos[lado][0];
+    const plan = planEnTimeOut(propio.jugador, equipos[1 - lado][0].jugador, setsGanados, lado, azar);
+    if (plan) propio.decisor.cambiarPlan?.(plan);
+  }
+}
 
 /**
  * Juega un partido de singles.
@@ -63,6 +82,7 @@ function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPunto
     return { jugador, lado, decisor: decisor ?? crearDecisorIA(jugador, jugador.perfilTactico, plan, azar), ctx };
   }));
   if (dobles) prepararPareja(equipos);
+  else aplicarPlanDelEntrenador(equipos, azar);
   aplicarOficio(equipos);
 
   const setsParaGanar = Math.ceil(mejorDe / 2);
@@ -117,7 +137,9 @@ function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPunto
     setsGanados[ganadorSet] += 1;
     sets.push([...marcador]);
     orden = ordenDelSetSiguiente(orden, equipos);
-    if (entreSets && setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
+    const sigue = setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar;
+    if (sigue && !dobles) aplicarTimeOutDelEntrenador(equipos, setsGanados, azar);
+    if (entreSets && sigue) {
       entreSets({ sets: [...sets], setsGanados: [...setsGanados], equipos });
     }
   }

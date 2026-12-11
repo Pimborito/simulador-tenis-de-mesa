@@ -24,8 +24,8 @@ export const TIPOS_EVENTO = {
   abiertoRepublica: { nombre: 'Abierto de la República (FATM)', implementado: true },
   tmtProTour: { nombre: 'Torneo Pro Tour TMT', implementado: false, pendiente: 'normativa, parte 3 (entrada de jugadores nuevos)' },
   interescuelas: { nombre: 'Interescuelas', implementado: true },
-  cursoEntrenadores: { nombre: 'Curso de Entrenadores', implementado: false, pendiente: 'etapa entrenador' },
-  capacitacion: { nombre: 'Capacitación y Training Camp con entrenador extranjero', implementado: false, pendiente: 'etapa entrenador' },
+  cursoEntrenadores: { nombre: 'Curso de Entrenadores', implementado: true },
+  capacitacion: { nombre: 'Capacitación y Training Camp con entrenador extranjero', implementado: true },
   libroPases: { nombre: 'Libro de pases', implementado: true },
 };
 
@@ -34,6 +34,15 @@ export const TIPOS_EVENTO = {
 // Las Súper Series de FeTeMBA que valen como Regional Abierto están en data/rankingNacional.js.
 const EVENTOS_2026 = [
   ['2026-01-02', 'libroPases', 'Apertura 1° libro de pases'],
+  // Módulos de los cursos de entrenador: el Nivel 1 (4 módulos y una segunda edición del módulo 1) y el módulo 2 del Nivel 2 son reales;
+  // el resto de los módulos de los niveles 2 y 3 son inventados, en fines de semana sin torneos grandes (ver data/entrenador.js).
+  ['2026-01-17', 'cursoEntrenadores', 'Nivel 2, módulo 1 (inventado)'],
+  ['2026-01-24', 'cursoEntrenadores', 'Nivel 3, módulo 1 (inventado)'],
+  ['2026-02-21', 'cursoEntrenadores', 'Nivel 2, módulo 3 (inventado)'],
+  ['2026-03-21', 'cursoEntrenadores', 'Nivel 2, módulo 4 (inventado)'],
+  ['2026-07-11', 'cursoEntrenadores', 'Nivel 3, módulo 2 (inventado)'],
+  ['2026-07-18', 'cursoEntrenadores', 'Nivel 3, módulo 3 (inventado)'],
+  ['2026-11-07', 'cursoEntrenadores', 'Nivel 3, módulo 4 (inventado)'],
   ['2026-07-01', 'libroPases', 'Apertura 2° libro de pases (inventada: antes de la Liga del 2° semestre)'],
   ['2026-02-28', 'tmtProTour', '1° Torneo Pro Tour TMT'],
   ['2026-02-15', 'challenger', 'Del 15 al 17 de febrero (la sede se sortea entre las afiliadas)'],

@@ -1,0 +1,197 @@
+// La semana del entrenador (v0.26): lo que decide (el plan del grupo y de cada alumno, qué pedidos acepta, las charlas, los videos,
+// el scouting, un módulo de curso) y después el mundo avanza sin él como jugador. Cada acción gasta del tiempo libre de la
+// semana (ROLES.accionesPorSemana). Los alumnos entrenan con su profe, que es el usuario (ver profeDelUsuario.js).
+//
+// Decisiones (todas opcionales):
+//   plan: { grupo: [ejercicios] | null, porAlumno: { id: [ejercicios] } }   las sesiones del club (hasta 3 ejercicios)
+//   planes: { id: { inicial, siPierde } } y planGeneral: { inicial, siPierde }   el plan del time-out (PLANES_TACTICOS o 'auto')
+//   aceptarPedidos: [ids de alumnos] | 'todos'
+//   charlas: [ids], psicologo: [ids], videos: [ids], scouting: [ids de chicos]
+//   curso: true (el módulo de esta semana), capacitacion: true
+//   reclutar: [ids]    (principal)
+//
+// Frenos: pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// finDeAnio, sinClub.
+
+import { ROLES, ALUMNOS, ACCIONES, CURSOS } from '../../data/entrenador.js';
+import { RELACION_PROFE } from '../../data/carrera.js';
+import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
+import { aplicarActividad } from '../estado.js';
+import { aplicarAnalisisVideo } from '../semana.js';
+import { cambiarRelacion } from '../carrera/profe.js';
+import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion } from './cursos.js';
+import { alumnosDelEntrenador, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
+import { cumpleElPlan } from './timeout.js';
+import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
+import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
+import { ofertasDeEntrenador } from './ofertas.js';
+
+const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
+
+/**
+ * Juega una semana del entrenador.
+ * @returns {{ acciones, avisos, mundo, titulos, frenos, alumnos }}
+ */
+export function jugarSemanaEntrenador(partida, decisiones = {}) {
+  const { mundo, azar, entrenador, usuario } = partida;
+  const anio = mundo.anio;
+  const frenos = [];
+  const avisos = [];
+  const rol = entrenador.rol ? ROLES[entrenador.rol] : null;
+  const presupuesto = { libre: rol?.accionesPorSemana ?? ROLES.ayudante.accionesPorSemana, usadas: 0 };
+  const hacer = (costo, motivo) => {
+    if (presupuesto.usadas + costo > presupuesto.libre) { avisos.push(`Sin tiempo para ${motivo}`); return false; }
+    presupuesto.usadas += costo;
+    return true;
+  };
+
+  const profe = profeDelEntrenador(mundo, entrenador);
+  const alumnos = alumnosDelEntrenador(mundo, entrenador);
+  aplicarPlanes(entrenador, profe, alumnos, decisiones);
+
+  // Curso o capacitación del fin de semana: ocupa lo que quede del tiempo.
+  const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(entrenador, usuario, mundo, decisiones, frenos, avisos) : null;
+  if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
+
+  const acciones = { charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], gasto: 0 };
+  const deAlumno = (id) => alumnos.find((a) => a.id === id);
+  for (const id of decisiones.charlas ?? []) {
+    const a = deAlumno(id);
+    if (!a || !hacer(ACCIONES.charla.costo, 'una charla')) continue;
+    aplicarActividad(a, 'charlaProfe');
+    cambiarRelacion(a, ALUMNOS.relacion.porCharla);
+    acciones.charlas += 1;
+  }
+  for (const id of decisiones.psicologo ?? []) {
+    const a = deAlumno(id);
+    if (!a || !hacer(ACCIONES.psicologo.costo, 'derivar al psicólogo')) continue;
+    aplicarActividad(a, 'psicologo');
+    acciones.psicologo += 1;
+    acciones.gasto += ACCIONES.psicologo.gasto;
+  }
+  for (const id of decisiones.videos ?? []) {
+    const a = deAlumno(id);
+    if (!a || a.edad < 14 || !hacer(ACCIONES.video.costo, 'analizar un video')) continue;
+    aplicarAnalisisVideo(a, { conProfe: true });
+    cambiarRelacion(a, ALUMNOS.relacion.porVideo);
+    acciones.videos += 1;
+  }
+  const candidatos = new Map(candidatosDeLaSemana(mundo, entrenador).map((j) => [j.id, j]));
+  for (const id of decisiones.scouting ?? []) {
+    const j = candidatos.get(id);
+    if (!j || !hacer(ACCIONES.scouting.costo, 'ir a ver a un chico')) continue;
+    observar(entrenador, j, azar);
+    acciones.scouting.push(id);
+  }
+  for (const id of decisiones.reclutar ?? []) {
+    const j = mundo.jugadores.find((x) => x.id === id);
+    if (!j) continue;
+    const r = reclutar(mundo, azar, entrenador, j);
+    if (r.ok) acciones.reclutados.push(id); else avisos.push(`${j.nombre}: ${r.motivo}`);
+  }
+
+  // El mundo avanza (el usuario ya no es jugador).
+  const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
+  const r = avanzarSemanaMundo(mundo, azar, {});
+
+  // Lo que pasó con los alumnos y con él.
+  const delMundo = alumnosDelEntrenador(mundo, entrenador);
+  const { titulos } = registrarSemanaDeAlumnos(entrenador, delMundo, r);
+  if (rol) {
+    entrenador.semanasEnElRol += 1;
+    entrenador.practica += rol.practicaPorSemana;
+    sincronizarProfe(mundo, entrenador);
+  }
+  novedadesDeAlumnos(partida, idsAntes, delMundo, r, frenos);
+  if (entrenador.rol === 'ayudante') asignarAlumnosAlAyudante(mundo, azar, entrenador);
+  if (!rol) frenos.push({ tipo: 'sinClub' });
+
+  // Ofertas de principal cuando abre el libro de pases; el curso de la semana, si lo puede hacer.
+  if (r.libroDePases) {
+    const ofertas = ofertasDeEntrenador(mundo, azar, entrenador);
+    if (ofertas.length) {
+      partida.ofertasPendientes.entrenador = ofertas;
+      frenos.push({ tipo: 'ofertaEntrenador', ofertas });
+    }
+  }
+  if (!hechoDeCurso) {
+    for (const evento of eventosDeLaSemana(mundo)) {
+      if (evento.tipo === 'capacitacion') frenos.push({ tipo: 'cursoDisponible', evento: evento.detalle, capacitacion: true });
+      else if (puedeAnotarseAlModulo(entrenador.formacion, evento, { edad: usuario.edad, practica: entrenador.practica }).ok) frenos.push({ tipo: 'cursoDisponible', evento: evento.detalle });
+    }
+  }
+
+  // Fin de año: cumple, los formados y el cierre.
+  if (mundo.anio !== anio) {
+    usuario.edad += 1;
+    const formados = revisarFormados(entrenador, alumnosDelEntrenador(mundo, entrenador));
+    frenos.push({ tipo: 'finDeAnio', anio, formados });
+  }
+  partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo) };
+  return { acciones, avisos, mundo: r, titulos, frenos, alumnos: delMundo.length };
+}
+
+/** Aplica el plan de sesiones, los pedidos aceptados y el plan del time-out de cada alumno. */
+function aplicarPlanes(entrenador, profe, alumnos, decisiones) {
+  if (profe) {
+    if (decisiones.plan) profe.plan = { grupo: decisiones.plan.grupo ?? null, porAlumno: decisiones.plan.porAlumno ?? {} };
+    const aceptados = decisiones.aceptarPedidos;
+    profe.pedidosAceptados = aceptados === 'todos' ? alumnos.map((a) => a.id) : aceptados ?? [];
+    if (entrenador.rol === 'ayudante') profe.plan.grupo = null; // el ayudante solo arma el plan de cada alumno
+  }
+  const lectura = entrenador.lecturaTactica + aporteDeLaFormacion(entrenador.formacion).lecturaTactica;
+  const extra = aporteDeLaFormacion(entrenador.formacion).cumplePlan;
+  for (const a of alumnos) {
+    const plan = decisiones.planes?.[a.id] ?? decisiones.planGeneral ?? a.planDelEntrenador ?? PLAN_POR_DEFECTO;
+    a.planDelEntrenador = { inicial: plan.inicial ?? 'auto', siPierde: plan.siPierde ?? 'auto', lectura, cumple: cumpleElPlan(a.relacionProfe ?? RELACION_PROFE.inicial, lectura, extra) };
+  }
+}
+
+/** Un módulo del curso o una capacitación del fin de semana. @returns {object|null} lo que hizo */
+function haceElCurso(entrenador, usuario, mundo, decisiones, frenos, avisos) {
+  const evento = eventosDeLaSemana(mundo).find((e) => (decisiones.curso && e.tipo === 'cursoEntrenadores') || (decisiones.capacitacion && e.tipo === 'capacitacion'));
+  if (!evento) { avisos.push('No hay curso esta semana'); return null; }
+  if (evento.tipo === 'capacitacion') {
+    entrenador.formacion.capacitaciones += 1;
+    entrenador.contactos.capacitaciones = (entrenador.contactos.capacitaciones ?? 0) + CURSOS.capacitacion.contactos;
+    return { tipo: 'capacitacion' };
+  }
+  const puede = puedeAnotarseAlModulo(entrenador.formacion, evento, { edad: usuario.edad, practica: entrenador.practica });
+  if (!puede.ok) { avisos.push(puede.motivo); return null; }
+  const { nivel, completoNivel } = registrarModulo(entrenador.formacion, evento);
+  if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });
+  return { tipo: 'modulo', nivel };
+}
+
+/** Pedidos, lesiones, estrés y los que se fueron: relaciones y frenos. */
+function novedadesDeAlumnos(partida, idsAntes, alumnos, semanaDelMundo, frenos) {
+  const { mundo, entrenador } = partida;
+  const ahora = new Set(alumnos.map((a) => a.id));
+  const sinPedido = [];
+  const nuevosPedidos = [];
+  for (const a of alumnos) {
+    a.alumnoDe = a.alumnoDe ?? { semanas: 0 };
+    a.alumnoDe.semanas += 1;
+    cambiarRelacion(a, (RELACION_PROFE.inicial - (a.relacionProfe ?? RELACION_PROFE.inicial)) * RELACION_PROFE.vueltaPorSemana);
+    const p = a.pedidoAlProfe;
+    if (p) {
+      cambiarRelacion(a, p.aceptado ? ALUMNOS.relacion.porPedidoAceptado : ALUMNOS.relacion.porPedidoRechazado);
+      if (!p.aceptado && p.rechazosSeguidos === 1) nuevosPedidos.push({ alumnoId: a.id, ejercicio: p.ejercicio });
+    } else sinPedido.push(a.id);
+    const estresado = a.estado.estres >= ALUMNOS.estresDeAlerta;
+    if (estresado && !a.alertaEstres) frenos.push({ tipo: 'alumnoEstresado', alumnoId: a.id });
+    a.alertaEstres = estresado;
+    if (a.estado.lesion && !a.alertaLesion) frenos.push({ tipo: 'alumnoLesionado', alumnoId: a.id, lesion: a.estado.lesion });
+    a.alertaLesion = Boolean(a.estado.lesion);
+  }
+  if (nuevosPedidos.length) frenos.push({ tipo: 'pedidoDeAlumno', pedidos: nuevosPedidos });
+  const idos = [...idsAntes].filter((id) => !ahora.has(id));
+  if (idos.length) {
+    const pases = semanaDelMundo.libroDePases?.pases ?? [];
+    for (const id of idos) {
+      const j = mundo.jugadores.find((x) => x.id === id);
+      if (j) { j.planDelEntrenador = null; j.alumnoDe = null; j.alertaEstres = false; j.alertaLesion = false; }
+    }
+    frenos.push({ tipo: 'alumnoSeVa', alumnos: idos.map((id) => ({ id, pase: pases.find((p) => p.id === id) ?? null, retirado: Boolean(mundo.jugadores.find((x) => x.id === id)?.retirado) })) });
+  }
+}
