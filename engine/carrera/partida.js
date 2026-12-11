@@ -21,6 +21,8 @@ import { profeDelJugador } from './profe.js';
 import { ocupacionInicial, elegirOcupacion as cambiarOcupacion, opcionesDeOcupacion } from './vida.js';
 import { puedeRecategorizarse, recategorizar, referenciaDeDivisiones } from './recategorizacion.js';
 import { crearCarrera, registrarAnio, resumenDeLegado } from './legado.js';
+import { crearCuenta } from '../economia/cuenta.js';
+import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
@@ -36,9 +38,10 @@ export const VERSION_PARTIDA = 1;
  * @param {string} [op.sexo] 'm' o 'f'; si falta, al azar
  * @param {string} [op.nombre]
  * @param {string} [op.estilo] si falta, al azar
+ * @param {'apretada'|'media'|'pudiente'} [op.familia] la situación de la familia (ver data/economia.js); si falta, se sortea
  * @param {object} [op.mundo] opciones de crearMundo (por ejemplo, cantidadJugadores)
  */
-export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, nombre, estilo, mundo: opcionesMundo = {} }) {
+export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, nombre, estilo, familia, mundo: opcionesMundo = {} }) {
   const datos = ARRANQUES[arranque];
   if (!datos) throw new Error(`Arranque desconocido: ${arranque}`);
   const azar = crearAzar(semilla);
@@ -68,6 +71,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
     version: VERSION_PARTIDA, semilla, azar, mundo, usuario,
     carrera: crearCarrera({ arranque, anio: mundo.anio, edad: edadInicial, clubId: club.id }),
     etapa: 'jugador', entrenador: null,
+    economia: crearCuenta({ familia: familia ?? sortearFamilia(azar), anio: mundo.anio }),
     ofertasPendientes: { clubes: [], entrenador: [] },
     profesDeClases: [], // profes que aceptaron darle clases particulares (el de su club: 'propio')
     ultimaSemana: null,
@@ -225,7 +229,7 @@ export function rechazarOfertasDeEntrenador(partida) {
  * Cierra la etapa de jugador (retiro, lesión que termina la carrera u oferta para entrenar): foto final y la partida pasa
  * a la etapa entrenador (ver engine/entrenador/etapa.js). Con una oferta de club empieza ahí de ayudante; si no, queda
  * con la propuesta del club donde jugaba (siempre) y, si tiene reputación, alguna de otro club.
- * @param {'retiro'|'lesion'|'ofertaEntrenador'} motivo
+ * @param {'retiro'|'lesion'|'economia'|'ofertaEntrenador'} motivo (economia: la plata lo obligó a dejar de jugar)
  */
 export function cerrarEtapaJugador(partida, motivo, { clubId = null } = {}) {
   const { usuario, mundo, carrera } = partida;

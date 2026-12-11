@@ -46,6 +46,10 @@ export function decisionesDelEntrenador(partida) {
       : [];
   }
 
+  // Negocios: vende material siempre y, de principal, organiza un TMT cuando el enfriamiento lo deja.
+  decisiones.reventa = true;
+  if (entrenador.rol === 'principal') decisiones.organizarTmt = true;
+
   // Cursos: va a todos los módulos del nivel que cursa.
   const eventos = eventosDeLaSemana(mundo);
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;

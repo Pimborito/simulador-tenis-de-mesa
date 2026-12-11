@@ -3,7 +3,9 @@
 // rivales y cómo termina la etapa de jugador. El mundo entero avanza con cada vida, así que tarda lo mismo que
 // pruebas/carreras.js por año (unos 25 s por año y vida en la computadora).
 //
-// Uso: node pruebas/vidas.js [años] [vidas por arranque] [semilla] [arranques separados por coma] [años de entrenador]
+// Uso: node pruebas/vidas.js [años] [vidas por arranque] [semilla] [arranques separados por coma] [años de entrenador] [familia]
+// La familia (apretada, media o pudiente; si falta, se sortea) cambia la plata: la tabla de la economía muestra por año
+// lo que entró, lo que salió, el saldo y lo que se le bloqueó por no tener plata.
 // Con años de entrenador (v0.26), si la vida sigue de jugador al terminar los años se retira y juega la etapa entrenador
 // con el decisor automático (engine/entrenador/): ayudante, cursos, alumnos, scouting y ofertas de principal.
 // Qué tiene que dar: ninguna excepción; de chico llega más alto que de grande; la relación con el profe se mueve; hay
@@ -24,15 +26,19 @@ const vidas = Number(process.argv[3] ?? 1);
 const semilla = Number(process.argv[4] ?? 11);
 const arranques = (process.argv[5] ?? 'deChico,deAdolescente,deGrande').split(',');
 const aniosDeEntrenador = Number(process.argv[6] ?? 0);
+const familia = process.argv[7];
+const suma = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+const miles = (n) => `${Math.round(n / 1000)}k`;
 
 for (const arranque of arranques) {
   for (let v = 0; v < vidas; v++) {
     const inicio = Date.now();
-    const partida = crearPartida({ semilla: semilla + v * 101, arranque });
+    const partida = crearPartida({ semilla: semilla + v * 101, arranque, familia });
     const { usuario } = partida;
     const pedidos = { semanas: 0, aceptados: 0, porEdad: {} };
     const decisiones = [];
     const frenosVistos = {};
+    const bloqueados = {};
     let semanas = 0;
     for (; semanas < anios * SEMANAS_POR_ANIO && partida.etapa === 'jugador'; semanas++) {
       const d = decisionesDeLaSemana(partida);
@@ -44,7 +50,10 @@ for (const arranque of arranques) {
         e[0] += 1;
         if (r.pedido.aceptado) e[1] += 1;
       }
-      for (const f of r.frenos) frenosVistos[f.tipo] = (frenosVistos[f.tipo] ?? 0) + 1;
+      for (const f of r.frenos) {
+        frenosVistos[f.tipo] = (frenosVistos[f.tipo] ?? 0) + 1;
+        for (const b of f.bloqueos ?? []) bloqueados[b.concepto] = (bloqueados[b.concepto] ?? 0) + 1;
+      }
       decisiones.push(...responderFrenos(partida, r.frenos).map((h) => `${partida.mundo.anio}:${h}`));
     }
     if (aniosDeEntrenador > 0 && partida.etapa === 'jugador') retirarse(partida);
@@ -59,6 +68,13 @@ for (const arranque of arranques) {
     console.log('  nivel hoy', nivelGeneral(usuario).toFixed(1), '| mejores', JSON.stringify(legado.mejores));
     console.log('  títulos', JSON.stringify(legado.titulos), '| medallas', JSON.stringify(legado.medallasInternacionales));
     console.log('  partidos', legado.partidos, 'ganados', legado.ganados, '| lesiones', legado.lesiones, '| clubes', legado.clubes.join(' > '));
+    console.log(`  --- economía (${partida.economia.familia.tipo}; índice ${partida.economia.indice.toFixed(2)}; saldo ${miles(partida.economia.saldo)}; pico de deuda ${miles(partida.economia.picoDeDeuda)}; préstamos ${partida.economia.prestamos.length})`);
+    console.log('  año   entró    salió   saldo  principales entradas / salidas');
+    for (const a of partida.economia.anios) {
+      const top = (o) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([c, m]) => `${c} ${miles(m)}`).join(', ');
+      console.log(`  ${a.anio} ${miles(suma(a.ingresos)).padStart(7)} ${miles(suma(a.gastos)).padStart(7)} ${miles(a.saldo).padStart(7)}  ${top(a.ingresos)} / ${top(a.gastos)}`);
+    }
+    console.log('  bloqueado por falta de plata', JSON.stringify(bloqueados));
     console.log('  pedidos al profe: aceptados', `${pedidos.aceptados}/${pedidos.semanas}`, 'por edad', JSON.stringify(Object.fromEntries(Object.entries(pedidos.porEdad).map(([e, [n, s]]) => [e, `${s}/${n}`]))));
     console.log('  rivales', legado.rivales.map((r) => `${r.nombre} ${r.ganados}-${r.partidos - r.ganados}`).join(', ') || '-');
     console.log('  frenos', JSON.stringify(frenosVistos));

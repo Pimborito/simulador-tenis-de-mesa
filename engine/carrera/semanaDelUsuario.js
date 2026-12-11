@@ -13,6 +13,8 @@
 //   libroDePases { hasta }            abrió el libro de pases (puede pedir el pase hasta esa semana)
 //   cursoDisponible { evento }        hay un módulo del curso de entrenador que puede hacer (decisiones.curso: true)
 //   cursoCompleto { nivel }           completó un nivel del curso de entrenador
+//   sinPlata { bloqueos }             no le alcanzó para algo que pidió (clases, torneos, curso...): ver engine/economia/
+//   ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen }, quiebra   la deuda (ver engine/economia/cierre.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -29,6 +31,8 @@ import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
 import { registrarSemana, registrarAnio } from './legado.js';
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
 import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
+import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js';
+import { pedirPrestamo } from '../economia/prestamos.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 
 /**
@@ -38,6 +42,7 @@ import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
  * @param {object} [decisiones.plantilla] la de la semana (si falta, la última que usó)
  * @param {string|null} [decisiones.pedido] ejercicio que le pide al profe (null deja de pedir; si falta, sigue igual)
  * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
+ * @param {{ origen: 'familia'|'banco', monto: number }} [decisiones.prestamo] pedir un préstamo antes de jugar la semana
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
  * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
  * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
@@ -56,7 +61,12 @@ export function jugarSemana(partida, decisiones = {}) {
   const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases));
   usuario.plantilla = plantilla ?? usuario.plantilla ?? semana;
   // Un módulo del curso de entrenador ocupa el fin de semana: no entrena ni juega torneos de esa fecha.
-  const modulo = decisiones.curso ? moduloDeEstaSemana(partida) : null;
+  // Antes de jugar, lo que puede pagar: la plata decide qué clases, torneos y curso se hacen.
+  if (decisiones.prestamo) partida.ultimoPrestamo = pedirPrestamo(partida.economia, decisiones.prestamo.origen, decisiones.prestamo.monto, usuario.edad);
+  const plata = prepararSemana(partida, { plantilla: semana, inscripciones, modulo: decisiones.curso ? moduloDeEstaSemana(partida) : null });
+  const modulo = plata.modulo;
+  inscripciones = plata.inscripciones;
+  const viajesAntes = usuario.historial.viajes.length;
   if (modulo) {
     for (const [dia, franja] of CURSOS.franjasDelModulo) semana[dia][franja] = { tipo: 'curso' };
     inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([clave]) => ['ligaEquipos', 'copaClubes'].includes(clave)));
@@ -87,6 +97,11 @@ export function jugarSemana(partida, decisiones = {}) {
   }
   const { titulos, podio } = registrarSemana(carrera, usuario, r);
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
+  frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones, modulo, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
+  if (frenos.some((f) => f.tipo === 'quiebra')) {
+    cerrarEtapaJugador(partida, 'economia');
+    return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
+  }
 
   const lesion = usuario.estado.lesion;
   if (lesion && lesion !== lesionAntes) {

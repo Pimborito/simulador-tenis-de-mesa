@@ -29,12 +29,12 @@ export const CURSOS = {
 export const ROLES = {
   ayudante: {
     nombre: 'Ayudante', cupo: 2, edadMaximaAlumno: 17, practicaPorSemana: 6,
-    sueldo: 1, // relativo; lo cobra la economía (pendiente)
+    sueldo: 1, // multiplica ENTRENADOR.sueldoSemanalBase (data/economia.js)
     accionesPorSemana: 8,
   },
   principal: {
     nombre: 'Entrenador principal', cupoBase: 6, cupoPorNivel: 2, practicaPorSemana: 8,
-    sueldo: 2.5,
+    sueldo: 1.8,
     accionesPorSemana: 5,
   },
 };
@@ -69,7 +69,7 @@ export const ALUMNOS = {
 // Acciones de la semana del entrenador: cada una gasta del tiempo libre (ver ROLES.accionesPorSemana).
 export const ACCIONES = {
   charla: { costo: 1 }, // estrés -6, ánimo +3, relación +
-  psicologo: { costo: 1, gasto: 1 }, // deriva al alumno: estrés -14
+  psicologo: { costo: 1 }, // deriva al alumno: estrés -14
   video: { costo: 1 }, // análisis de video del alumno: lectura táctica
   scouting: { costo: 2 }, // ir a ver a un chico
 };
@@ -95,7 +95,7 @@ export const SCOUTING = {
 export const PRESTIGIO = {
   porTitulo: { superSeries: 0.4, grandSlam: 2, tmt: 0.05, interescuelas: 0.1, ligaEquipos: 0.6, copaClubes: 0.4, nacionales: 4, abiertos: 2, europa: 3 },
   porPodio: 0.15,
-  porAlumnoFormado: 2,
+  porAlumnoFormado: 1,
   bajaPorSemana: 0.004, // parte que baja por semana
   inicial: { porReputacionDeJugador: 0.3 }, // lo que arrastra de su reputación local como jugador
 };

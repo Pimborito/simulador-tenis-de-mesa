@@ -1,0 +1,86 @@
+// Economía (v0.27): todos los números están acá, en pesos de 2026 (aproximados; se ajustan sin tocar la lógica).
+// Los precios y los sueldos se multiplican por el índice de inflación de la cuenta (engine/economia/cuenta.js), así que
+// lo que cambia con los años es lo fijo: el saldo, las deudas y el margen de ayuda de la familia.
+
+export const MONEDA = { dolar: 1450, euro: 1650 };
+
+// Inflación anual por año de juego; pasado el último año de la tabla se usa `despues`.
+export const INFLACION = { porAnio: { 2027: 0.24, 2028: 0.2, 2029: 0.17, 2030: 0.15 }, despues: 0.14 };
+
+export const SEMANAS_POR_MES = 4.33;
+
+// La familia sostiene al jugador mientras es chico (ver engine/economia/familia.js). aporteSemanal: lo que pone por
+// semana hasta los 18 años; después baja de a poco hasta los 24 (la edad de independencia) y se va a cero. ayudaAnual:
+// lo que puede sumar por año si se pasa del margen o le pide un préstamo (se renueva cada año mientras tenga menos de 24).
+// margen: lo que puede deber con gastos que no se pueden evitar (cuota, material, vida) antes de que haya que ajustar.
+export const FAMILIAS = {
+  apretada: { nombre: 'Familia con lo justo', peso: 0.35, aporteSemanal: 36000, ayudaAnual: 200000, margen: 40000 },
+  media: { nombre: 'Familia de clase media', peso: 0.45, aporteSemanal: 55000, ayudaAnual: 400000, margen: 120000 },
+  pudiente: { nombre: 'Familia con buena situación', peso: 0.2, aporteSemanal: 110000, ayudaAnual: 1500000, margen: 400000 },
+};
+export const INDEPENDENCIA = { desdeEdad: 18, hastaEdad: 24 };
+
+// Gastos que no se pueden evitar: la cuota del club (no se paga con beca ni con contrato), el material (gomas, maderas,
+// pelotas) y, desde la independencia, la vida (alquiler compartido, comida, transporte).
+export const GASTOS_FIJOS = {
+  cuotaDelClub: { base: 4000, porNivelDelClub: 110 }, // por semana
+  material: { base: 2500, porNivelDelJugador: 70 }, // por semana
+  vidaSemanal: 80000, // a pleno desde los 24 (antes, la familia)
+  vidaAfuera: 95000, // viviendo en Europa con el alojamiento del club
+};
+
+// Lo que cuesta cada cosa (por vez). Con saldo negativo, o sin plata para pagarla, no se puede hacer.
+export const PRECIOS = {
+  clasePrivada: 28000, // por franja, además del viaje
+  psicologo: 40000, // por sesión
+  viajeUnidad: 500, // el motor del viaje cuenta unidades (engine/semana.js)
+  hobby: { amigos: 12000 }, // por vez
+  inscripcion: { // por torneo (la inscripción más el viaje y la estadía promedio)
+    superSerieTC: 9000, superSerieMenores: 7000, superSerieMaxi: 7000, grandSlam: 14000, grandPrix: 46000, challenger: 46000,
+    regionalAbierto: 74000, abiertoRepublica: 62000, campeonatoArgentino: 60000, tmt: 5000, interescuelas: 0,
+  },
+  cursoPorModulo: { 1: 30000, 2: 55000, 3: 90000 },
+  capacitacion: 45000,
+};
+
+// Lo que paga cada franja de una actividad y lo que da cada título (el jugador cobra premios chicos; lo grande es del
+// circuito de afuera, que paga la federación o la familia).
+export const INGRESO_POR_FRANJA = { trabajo: 18000, darClases: 8000, manoEnElClub: 6000 };
+export const PREMIOS = {
+  superSeries: 25000, grandSlam: 40000, tmt: 8000, interescuelas: 10000, ligaEquipos: 30000, copaClubes: 20000,
+  nacionales: 80000, abiertos: 50000, europa: 150000,
+};
+
+// Europa: los sueldos de cada división están en data/internacional/europa.js (euros por mes).
+export const EUROPA = { semanasPorMes: SEMANAS_POR_MES };
+
+// Deuda: el saldo puede ser negativo hasta el margen; con saldo negativo se bloquea lo que no es fijo. Pasado el margen
+// la familia ayuda (hasta su ayuda anual) y la semana siguiente es de ajuste (hay que hacer changas).
+export const DEUDA = {
+  interesDescubiertoAnual: 0.8,
+  margenPorIngreso: 8, // + semanas de ingreso medio sumadas al margen de la familia (el banco presta contra ingresos)
+  semanasDeIngresoMedio: 8,
+  ajuste: { franjasDeChanga: 4, salidaConSaldoMayorA: 0.5 }, // se sale cuando el saldo vuelve a más de la mitad del margen
+  quiebraMargenes: 2, // si debe más de tantos márgenes, la plata lo obliga a dejar de jugar
+};
+
+// Préstamos. De la familia: sin interés, hasta lo que le quede de ayuda anual (baja el tope hasta que se devuelve). Del
+// banco: desde los 18, con ingresos, hasta tantas semanas de ingreso medio, con interés sobre el saldo.
+export const PRESTAMOS = {
+  familia: { tasaAnual: 0, cuotas: 52 },
+  banco: { tasaAnual: 0.55, cuotas: 52, edadMinima: 18, ingresoMinimoSemanal: 30000, semanasDeIngreso: 12 },
+};
+
+// Entrenador: sueldo semanal base (se multiplica por ROLES.sueldo y por el prestigio), reventa de material, TMT propio.
+export const ENTRENADOR = {
+  sueldoSemanalBase: 85000,
+  sueldoPorPuntoDePrestigio: 0.004,
+  psicologoDeAlumno: 15000, // el club cubre el resto
+  viajeDeScouting: 6000,
+  reventa: { margenSobreElMaterial: 0.25, ventaAlClub: 6000, acciones: 1 }, // venta al club: solo el principal
+  tmtPropio: {
+    cuotaDeInscripcion: 6000, costoFijo: 40000, costoPorInscripto: 1000, acciones: 2, enfriamientoSemanas: 3,
+    inscriptos: { base: 14, porPrestigio: 0.25, porAlumno: 0.6, desvio: 4, minimo: 6, maximo: 40, restaPorTorneoReciente: 4, ventanaSemanas: 12 },
+    prestigio: 0.15,
+  },
+};

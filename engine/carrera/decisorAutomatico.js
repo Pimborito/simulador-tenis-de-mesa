@@ -2,6 +2,8 @@
 // haría un jugador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia por defecto para las
 // pantallas. No es parte de las reglas: cualquier decisión se puede tomar a mano con las funciones de partida.js.
 
+import { margenDeDeuda } from '../economia/cuenta.js';
+import { maximoDePrestamo } from '../economia/prestamos.js';
 import { nivelGeneral } from '../jugador.js';
 import { plantillaTipica } from '../semana.js';
 import { juegaFederacion } from '../tmt.js';
@@ -10,7 +12,7 @@ import { inscripcionHabitualTmt } from '../tmt.js';
 import { opcionesDeInscripcion } from '../nacional/torneoAbierto.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { DIAS } from '../../data/actividades.js';
-import { PEDIDOS } from '../../data/carrera.js';
+import { PEDIDOS, VIDA } from '../../data/carrera.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { categoriaInterescuelas } from './interescuelas.js';
 import { claseDelMundo } from './profe.js';
@@ -27,6 +29,8 @@ const PERFIL = {
   dedicacion: 5, frecuenciaTorneos: 0.9, ratingParaPasar: 1100, edadParaPasarIgual: 13,
   darClasesDesde: 20, aceptaEntrenarDesde: 33, retiroDesde: 40, nivelParaDedicarse: 62,
   cursoDesde: 19, // hace el nivel 1 del curso de entrenador (lo normal de un jugador que piensa en pasar a entrenador)
+  prestamoDeLaFamilia: 0.5, // pide un préstamo a la familia cuando debe más de esta parte del margen
+  trabajaDesdeLaDeuda: 0.5, // se pone a trabajar si debe más de esta parte del margen
 };
 
 /**
@@ -48,7 +52,15 @@ export function decisionesDeLaSemana(partida) {
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
   const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
-  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida), curso };
+  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida), curso, prestamo: prestamoDeLaSemana(partida) };
+}
+
+/** Pide plata prestada a la familia si ya debe bastante del margen (el decisor no usa el banco). */
+function prestamoDeLaSemana(partida) {
+  const { economia: cuenta, usuario } = partida;
+  if (cuenta.saldo >= -margenDeDeuda(cuenta) * PERFIL.prestamoDeLaFamilia) return null;
+  const monto = Math.min(maximoDePrestamo(cuenta, 'familia', usuario.edad), Math.round(-cuenta.saldo * 2));
+  return monto > 0 ? { origen: 'familia', monto } : null;
 }
 
 /** Inscripciones de la semana: las de un jugador del mundo dedicado. */
@@ -106,6 +118,12 @@ export function responderFrenos(partida, frenos) {
   if (!juegaFederacion(usuario) && usuario.tmt.rating != null && (usuario.tmt.rating >= PERFIL.ratingParaPasar || usuario.edad >= PERFIL.edadParaPasarIgual)) {
     pasarAFetemba(partida);
     hechos.push('fetemba');
+  }
+  // Si la plata aprieta y es adulto, se pone a trabajar (la ocupación de trabajo ocupa franjas pero paga).
+  const cuenta = partida.economia;
+  if (usuario.edad >= VIDA.finEscuela && usuario.vida.ocupacion === 'dedicacion' && cuenta.saldo < -margenDeDeuda(cuenta) * PERFIL.trabajaDesdeLaDeuda) {
+    elegirOcupacion(partida, 'trabajo');
+    hechos.push('ocupacion:trabajo');
   }
   if (puedeRecategorizarse(usuario)) { pedirRecategorizacion(partida); hechos.push('recategorizacion'); }
   if (usuario.edad >= PERFIL.retiroDesde && mundo.semana === 1) { retirarse(partida); hechos.push('retiro'); }

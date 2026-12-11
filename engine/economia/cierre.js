@@ -1,0 +1,54 @@
+// El cierre de la cuenta de cada semana (v0.27), igual para el jugador y el entrenador: se cobran los préstamos, el
+// interés del saldo negativo, se mira el margen de deuda (la familia ayuda, después hay una semana de ajuste y, si ya no
+// hay salida, la quiebra), el índice de inflación sube y, al cambiar el año, se guarda la foto del año.
+// Frenos: ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen }, quiebra.
+
+import { DEUDA, INDEPENDENCIA } from '../../data/economia.js';
+import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
+import { asentar, avanzarIndice, ingresoPropioDeLaSemana, margenDeDeuda } from './cuenta.js';
+import { cobrarCuotas } from './prestamos.js';
+import { edadMaximaDeAyuda, renovarAyuda } from './familia.js';
+
+/**
+ * @param {object} partida
+ * @param {number} anioAntes el año de la partida al empezar la semana
+ * @param {{ puedeQuebrar: boolean }} opciones el jugador adulto puede quebrar (tiene que dejar de jugar); el entrenador y los chicos, no
+ * @returns {Array} frenos
+ */
+export function cerrarLaCuenta(partida, anioAntes, { puedeQuebrar = false } = {}) {
+  const { economia: cuenta, usuario, mundo } = partida;
+  const frenos = [];
+
+  cobrarCuotas(cuenta);
+  if (cuenta.saldo < 0) asentar(cuenta, 'gasto', 'interesDelSaldo', -cuenta.saldo * DEUDA.interesDescubiertoAnual / SEMANAS_POR_ANIO);
+
+  cuenta.recientes.push(ingresoPropioDeLaSemana(cuenta));
+  if (cuenta.recientes.length > DEUDA.semanasDeIngresoMedio) cuenta.recientes.shift();
+
+  const margen = margenDeDeuda(cuenta);
+  if (cuenta.saldo < -margen && usuario.edad < edadMaximaDeAyuda()) {
+    const monto = Math.min(cuenta.familia.ayudaDisponible, -margen - cuenta.saldo);
+    if (monto > 0) {
+      cuenta.familia.ayudaDisponible -= monto;
+      asentar(cuenta, 'ingreso', 'ayudaDeLaFamilia', monto);
+      frenos.push({ tipo: 'ayudaDeLaFamilia', monto: Math.round(monto) });
+    }
+  }
+  if (!cuenta.enAjuste && cuenta.saldo < -margen) {
+    cuenta.enAjuste = true;
+    frenos.push({ tipo: 'semanaDeAjuste' });
+  } else if (cuenta.enAjuste && cuenta.saldo > -margen * DEUDA.ajuste.salidaConSaldoMayorA) {
+    cuenta.enAjuste = false;
+  }
+  if (cuenta.saldo < 0 && !cuenta.enAjuste && cuenta.saldo < -margen * 0.8) frenos.push({ tipo: 'deuda', saldo: Math.round(cuenta.saldo), margen });
+  cuenta.picoDeDeuda = Math.min(cuenta.picoDeDeuda, cuenta.saldo);
+  if (puedeQuebrar && usuario.edad >= INDEPENDENCIA.desdeEdad && cuenta.saldo < -margen * DEUDA.quiebraMargenes) frenos.push({ tipo: 'quiebra' });
+
+  avanzarIndice(cuenta, mundo.anio);
+  if (mundo.anio !== anioAntes) {
+    cuenta.anios.push({ anio: anioAntes, ingresos: cuenta.anual.ingresos, gastos: cuenta.anual.gastos, saldo: Math.round(cuenta.saldo) });
+    cuenta.anual = { ingresos: {}, gastos: {} };
+    renovarAyuda(cuenta, usuario.edad);
+  }
+  return frenos;
+}

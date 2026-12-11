@@ -8,10 +8,11 @@
 //   aceptarPedidos: [ids de alumnos] | 'todos'
 //   charlas: [ids], psicologo: [ids], videos: [ids], scouting: [ids de chicos]
 //   curso: true (el módulo de esta semana), capacitacion: true
+//   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
 //
 // Frenos: pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
-// finDeAnio, sinClub.
+// finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/).
 
 import { ROLES, ALUMNOS, ACCIONES, CURSOS } from '../../data/entrenador.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
@@ -19,12 +20,18 @@ import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
 import { aplicarActividad } from '../estado.js';
 import { aplicarAnalisisVideo } from '../semana.js';
 import { cambiarRelacion } from '../carrera/profe.js';
-import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion } from './cursos.js';
+import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelEvento } from './cursos.js';
 import { alumnosDelEntrenador, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
 import { cumpleElPlan } from './timeout.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { ofertasDeEntrenador } from './ofertas.js';
+import { ventasDeMaterial, organizarTmt } from './negocios.js';
+import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
+import { crearPresupuesto, precio } from '../economia/cuenta.js';
+import { costoDelModulo } from '../economia/costos.js';
+import { pedirPrestamo } from '../economia/prestamos.js';
+import { liquidarSemana } from '../economia/semanaDelEntrenador.js';
 
 const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
 
@@ -35,6 +42,9 @@ const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
 export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const { mundo, azar, entrenador, usuario } = partida;
   const anio = mundo.anio;
+  if (decisiones.prestamo) partida.ultimoPrestamo = pedirPrestamo(partida.economia, decisiones.prestamo.origen, decisiones.prestamo.monto, usuario.edad);
+  const caja = crearPresupuesto(partida.economia);
+  const bloqueos = [];
   const frenos = [];
   const avisos = [];
   const rol = entrenador.rol ? ROLES[entrenador.rol] : null;
@@ -50,11 +60,12 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   aplicarPlanes(entrenador, profe, alumnos, decisiones);
 
   // Curso o capacitación del fin de semana: ocupa lo que quede del tiempo.
-  const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(entrenador, usuario, mundo, decisiones, frenos, avisos) : null;
+  const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
-  const acciones = { charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], gasto: 0 };
+  const acciones = { charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
+  const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
   for (const id of decisiones.charlas ?? []) {
     const a = deAlumno(id);
     if (!a || !hacer(ACCIONES.charla.costo, 'una charla')) continue;
@@ -64,10 +75,9 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   }
   for (const id of decisiones.psicologo ?? []) {
     const a = deAlumno(id);
-    if (!a || !hacer(ACCIONES.psicologo.costo, 'derivar al psicólogo')) continue;
+    if (!a || !pagable(precio(partida.economia, ENTRENADOR.psicologoDeAlumno), 'psicologoDeAlumnos') || !hacer(ACCIONES.psicologo.costo, 'derivar al psicólogo')) continue;
     aplicarActividad(a, 'psicologo');
     acciones.psicologo += 1;
-    acciones.gasto += ACCIONES.psicologo.gasto;
   }
   for (const id of decisiones.videos ?? []) {
     const a = deAlumno(id);
@@ -79,7 +89,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const candidatos = new Map(candidatosDeLaSemana(mundo, entrenador).map((j) => [j.id, j]));
   for (const id of decisiones.scouting ?? []) {
     const j = candidatos.get(id);
-    if (!j || !hacer(ACCIONES.scouting.costo, 'ir a ver a un chico')) continue;
+    if (!j || !pagable(precio(partida.economia, ENTRENADOR.viajeDeScouting), 'viajesDeScouting') || !hacer(ACCIONES.scouting.costo, 'ir a ver a un chico')) continue;
     observar(entrenador, j, azar);
     acciones.scouting.push(id);
   }
@@ -88,6 +98,13 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     if (!j) continue;
     const r = reclutar(mundo, azar, entrenador, j);
     if (r.ok) acciones.reclutados.push(id); else avisos.push(`${j.nombre}: ${r.motivo}`);
+  }
+
+  // Negocios: vender material y, si es principal, un TMT propio (el fin de semana, sin curso).
+  if (decisiones.reventa && hacer(ENTRENADOR.reventa.acciones, 'vender material')) acciones.reventa = true;
+  if (decisiones.organizarTmt && !hechoDeCurso && caja.pedir(precio(partida.economia, ENTRENADOR.tmtPropio.costoFijo)) && hacer(ENTRENADOR.tmtPropio.acciones, 'organizar un TMT')) {
+    acciones.tmt = organizarTmt(partida, alumnos);
+    if (!acciones.tmt.ok) avisos.push(acciones.tmt.motivo);
   }
 
   // El mundo avanza (el usuario ya no es jugador).
@@ -127,6 +144,8 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     const formados = revisarFormados(entrenador, alumnosDelEntrenador(mundo, entrenador));
     frenos.push({ tipo: 'finDeAnio', anio, formados });
   }
+  frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, delMundo) : 0, anioAntes: anio }));
+  if (bloqueos.length) frenos.push({ tipo: 'sinPlata', bloqueos });
   partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo) };
   return { acciones, avisos, mundo: r, titulos, frenos, alumnos: delMundo.length };
 }
@@ -147,18 +166,24 @@ function aplicarPlanes(entrenador, profe, alumnos, decisiones) {
   }
 }
 
-/** Un módulo del curso o una capacitación del fin de semana. @returns {object|null} lo que hizo */
-function haceElCurso(entrenador, usuario, mundo, decisiones, frenos, avisos) {
+/** Un módulo del curso o una capacitación del fin de semana (si le alcanza la plata). @returns {object|null} lo que hizo */
+function haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) {
+  const { entrenador, usuario, mundo, economia } = partida;
   const evento = eventosDeLaSemana(mundo).find((e) => (decisiones.curso && e.tipo === 'cursoEntrenadores') || (decisiones.capacitacion && e.tipo === 'capacitacion'));
   if (!evento) { avisos.push('No hay curso esta semana'); return null; }
   if (evento.tipo === 'capacitacion') {
+    const costo = precio(economia, PRECIOS.capacitacion);
+    if (!caja.pedir(costo)) { bloqueos.push({ concepto: 'capacitacion', monto: costo }); return null; }
     entrenador.formacion.capacitaciones += 1;
     entrenador.contactos.capacitaciones = (entrenador.contactos.capacitaciones ?? 0) + CURSOS.capacitacion.contactos;
     return { tipo: 'capacitacion' };
   }
   const puede = puedeAnotarseAlModulo(entrenador.formacion, evento, { edad: usuario.edad, practica: entrenador.practica });
   if (!puede.ok) { avisos.push(puede.motivo); return null; }
-  const { nivel, completoNivel } = registrarModulo(entrenador.formacion, evento);
+  const nivel = moduloDelEvento(evento).nivel;
+  const costo = costoDelModulo(economia, nivel);
+  if (!caja.pedir(costo)) { bloqueos.push({ concepto: 'curso', monto: costo, detalle: evento.detalle }); return null; }
+  const { completoNivel } = registrarModulo(entrenador.formacion, evento);
   if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });
   return { tipo: 'modulo', nivel };
 }

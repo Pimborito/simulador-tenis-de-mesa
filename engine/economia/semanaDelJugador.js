@@ -1,0 +1,137 @@
+// La plata de la semana del jugador (v0.27), en dos tiempos:
+//   prepararSemana: antes de jugar, qué puede pagar (clases, psicólogo, salidas con amigos, torneos, el curso de
+//     entrenador): lo que no le alcanza se bloquea; y si está en una semana de ajuste, las franjas libres pasan a changas.
+//   liquidarSemana: después de jugar, lo que pasó se asienta en la cuenta (aporte de la familia, cuota, material, vida,
+//     consumos, inscripciones, viajes de afuera, premios, contrato de Europa), se cobran los préstamos y se mira la deuda.
+// Los frenos que devuelve: sinPlata { bloqueos }, ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen },
+// quiebra (la plata lo obliga a dejar de jugar).
+
+import { DIAS, FRANJAS } from '../../data/actividades.js';
+import { PRECIOS, DEUDA, GASTOS_FIJOS } from '../../data/economia.js';
+import { nivelGeneral } from '../jugador.js';
+import { clubDe } from '../mundo.js';
+import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
+import { crearPresupuesto, precio, asentar } from './cuenta.js';
+import { cuotaDelClub, materialDeLaSemana, costoDeInscripcion, costoDeTorneoInternacional, costoDelViaje, destinoDelTorneo, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
+import { aporteSemanal, gastoDeVida } from './familia.js';
+import { cerrarLaCuenta } from './cierre.js';
+
+const NO_SE_ANOTA = new Set(['interescuelas', 'ligaEquipos', 'copaClubes', 'continental', 'selectivo', 'europa', 'internacional']);
+
+/**
+ * Lo que puede pagar esta semana. Cambia la plantilla (que ya viene ajustada a su ocupación) y las inscripciones, y
+ * devuelve el módulo del curso si lo puede pagar.
+ * @returns {{ plantilla, inscripciones, modulo, bloqueos: Array<{ concepto: string, detalle?: string, monto: number }> }}
+ */
+export function prepararSemana(partida, { plantilla, inscripciones, modulo }) {
+  const { economia: cuenta, usuario, mundo } = partida;
+  const presupuesto = crearPresupuesto(cuenta);
+  const bloqueos = [];
+  const bloquear = (concepto, monto, detalle) => bloqueos.push({ concepto, monto, ...(detalle ? { detalle } : {}) });
+
+  if (cuenta.enAjuste) ponerChangas(plantilla, usuario);
+
+  // Prioridad de lo que se paga: primero los torneos y el curso, después el psicólogo, las clases y las salidas.
+  const permitidas = {};
+  for (const [tipo, valor] of Object.entries(inscripciones)) {
+    if (!valor) continue;
+    if (tipo === 'internacional') {
+      const aceptados = [];
+      const lista = torneosParaAnotarse(mundo.anio);
+      for (const id of valor.torneos ?? []) {
+        const torneo = lista.find((t) => t.id === id);
+        const costo = torneo ? costoDeTorneoInternacional(cuenta, destinoDelTorneo(torneo)) : 0;
+        if (presupuesto.pedir(costo)) aceptados.push(id);
+        else bloquear('torneoInternacional', costo, torneo?.nombre);
+      }
+      permitidas.internacional = { ...valor, torneos: aceptados };
+      continue;
+    }
+    const costo = NO_SE_ANOTA.has(tipo) ? 0 : costoDeInscripcion(cuenta, tipo);
+    if (presupuesto.pedir(costo)) permitidas[tipo] = valor;
+    else bloquear('inscripcion', costo, tipo);
+  }
+
+  let moduloPermitido = modulo;
+  if (modulo) {
+    const costo = costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1));
+    if (!presupuesto.pedir(costo)) { bloquear('curso', costo, modulo.detalle); moduloPermitido = null; }
+  }
+  const costoDeFranja = (actividad) => {
+    if (actividad.tipo === 'psicologo') return precio(cuenta, PRECIOS.psicologo);
+    if (actividad.tipo === 'clase') return precio(cuenta, PRECIOS.clasePrivada);
+    return actividad.tipo === 'hobby' ? precio(cuenta, PRECIOS.hobby[actividad.hobby] ?? 0) : 0;
+  };
+  for (const tipo of ['psicologo', 'clase', 'hobby']) {
+    for (const dia of DIAS) {
+      for (const franja of FRANJAS) {
+        const actividad = plantilla[dia][franja];
+        const costo = actividad.tipo === tipo ? costoDeFranja(actividad) : 0;
+        if (costo && !presupuesto.pedir(costo)) {
+          bloquear(tipo === 'hobby' ? actividad.hobby : tipo, costo);
+          plantilla[dia][franja] = { tipo: 'libre' };
+        }
+      }
+    }
+  }
+  return { plantilla, inscripciones: permitidas, modulo: moduloPermitido, bloqueos };
+}
+
+/** En una semana de ajuste, las franjas libres o de hobby pasan a dar una mano en el club (si tiene edad). */
+function ponerChangas(plantilla, usuario) {
+  if (usuario.edad < 15) return;
+  let faltan = DEUDA.ajuste.franjasDeChanga;
+  for (const franja of ['tarde', 'noche']) {
+    for (const dia of DIAS) {
+      if (faltan <= 0) return;
+      if (['libre', 'hobby'].includes(plantilla[dia][franja].tipo)) {
+        plantilla[dia][franja] = { tipo: 'manoEnElClub' };
+        faltan -= 1;
+      }
+    }
+  }
+}
+
+/**
+ * Asienta la semana que pasó y cierra la cuenta.
+ * @param {object} semana { entrenamiento (de simularSemana), inscripciones (las que se pagaron), modulo, titulos,
+ *   viajesAntes (cantidad de viajes anotados antes de jugar), anioAntes, bloqueos }
+ * @returns {Array} frenos de la economía
+ */
+export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, titulos, viajesAntes, anioAntes, bloqueos }) {
+  const { economia: cuenta, usuario, mundo } = partida;
+  cuenta.semana = { ingresos: {}, gastos: {} };
+  const edad = usuario.edad;
+  const club = clubDe(mundo, usuario);
+  const afuera = usuario.residencia;
+  const { consumos } = entrenamiento;
+
+  asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, edad));
+  if (afuera) {
+    asentar(cuenta, 'ingreso', 'contratoEuropeo', sueldoEuropeoSemanal(cuenta, afuera.sueldo ?? 0));
+    asentar(cuenta, 'gasto', 'vidaAfuera', precio(cuenta, GASTOS_FIJOS.vidaAfuera));
+  } else {
+    asentar(cuenta, 'gasto', 'cuotaDelClub', cuotaDelClub(cuenta, club, usuario));
+    asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, edad));
+  }
+  asentar(cuenta, 'gasto', 'material', materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca)));
+
+  asentar(cuenta, 'gasto', 'viajes', consumos.viajeUnidades * precio(cuenta, PRECIOS.viajeUnidad));
+  asentar(cuenta, 'gasto', 'clasesParticulares', entrenamiento.clases * precio(cuenta, PRECIOS.clasePrivada));
+  asentar(cuenta, 'gasto', 'psicologo', (consumos.franjas.psicologo ?? 0) * precio(cuenta, PRECIOS.psicologo));
+  for (const [hobby, veces] of Object.entries(entrenamiento.hobbies)) asentar(cuenta, 'gasto', 'salidas', veces * precio(cuenta, PRECIOS.hobby[hobby] ?? 0));
+  for (const actividad of ['trabajo', 'darClases', 'manoEnElClub']) {
+    asentar(cuenta, 'ingreso', actividad, (consumos.franjas[actividad] ?? 0) * ingresoDeLaFranja(cuenta, actividad));
+  }
+
+  for (const [tipo, valor] of Object.entries(inscripciones)) {
+    if (valor && tipo !== 'internacional' && !NO_SE_ANOTA.has(tipo)) asentar(cuenta, 'gasto', 'inscripciones', costoDeInscripcion(cuenta, tipo));
+  }
+  if (modulo) asentar(cuenta, 'gasto', 'curso', costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1)));
+  for (const v of usuario.historial.viajes.slice(viajesAntes)) {
+    if (!v.pagaLaFederacion) asentar(cuenta, 'gasto', 'torneosDeAfuera', costoDelViaje(cuenta, v));
+  }
+  asentar(cuenta, 'ingreso', 'premios', premiosDeLosTitulos(cuenta, titulos));
+
+  return [...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...(bloqueos.length ? [{ tipo: 'sinPlata', bloqueos }] : [])];
+}

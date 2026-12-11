@@ -17,7 +17,7 @@ import { aplicarActividad, aplicarHobby, cierreSemanalEstado } from './estado.js
 import { costoViaje } from '../data/geografia.js';
 import { sumarCansancio } from './carga.js';
 import { ejerciciosDeLaSesion, ejerciciosDeLaClase, cambiarRelacion, claseDelMundo } from './carrera/profe.js';
-import { CLASES_PARTICULARES, RELACION_PROFE, DAR_CLASES } from '../data/carrera.js';
+import { CLASES_PARTICULARES, RELACION_PROFE } from '../data/carrera.js';
 
 const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase']);
 
@@ -27,11 +27,11 @@ const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase']);
  * @param {object} plantilla { lunes: { manana, tarde, noche }, ... }
  * @param {object} contexto { azar, club, profe, nivelSparring, buscarProfe }
  *   profe: el de su club, que arma las sesiones; buscarProfe(id) => { profe, club } para las clases con otro profe
- * @returns {object} resumen de la semana: sesiones, ganancias, lesion, gasto, ingreso, hobbies, sesionesHechas,
- *   sesionesDeClub, clases
+ * @returns {object} resumen de la semana: sesiones, ganancias, lesion, hobbies, sesionesHechas, sesionesDeClub, clases y
+ *   consumos (lo que después cobra la economía: viajeUnidades y las franjas de cada actividad que cuesta o paga)
  */
 export function simularSemana(jugador, plantilla, { azar, club = null, profe = null, nivelSparring = null, buscarProfe = null }) {
-  const resumen = { sesiones: [], ganancias: {}, lesion: null, gasto: 0, ingreso: 0, hobbies: {}, sesionesDeClub: 0, clases: 0 };
+  const resumen = { sesiones: [], ganancias: {}, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
   const viaje = club && jugador.zona ? costoViaje(jugador.zona, club.zona) : null;
   const usuario = !jugador.esNpc;
   let sesionesHechas = 0;
@@ -60,11 +60,8 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe) });
       } else {
         aplicarActividad(jugador, actividad.tipo);
-        const datos = ACTIVIDADES[actividad.tipo];
-        if (datos.costo) resumen.gasto += datos.costo * 10;
-        if (actividad.tipo === 'trabajo') resumen.ingreso += datos.ingreso ?? 0;
-        if (actividad.tipo === 'darClases') {
-          resumen.ingreso += DAR_CLASES.ingreso;
+        resumen.consumos.franjas[actividad.tipo] = (resumen.consumos.franjas[actividad.tipo] ?? 0) + 1;
+        if (actividad.tipo === 'darClases' || actividad.tipo === 'manoEnElClub') {
           jugador.experienciaEntrenador = (jugador.experienciaEntrenador ?? 0) + 1;
         }
         if (actividad.tipo === 'charlaProfe' && usuario) cambiarRelacion(jugador, RELACION_PROFE.porCharla);
@@ -89,7 +86,7 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
   if (actividad.tipo === 'club') {
     if (viaje) {
       sumarCansancio(jugador, viaje.cansancio);
-      resumen.gasto += viaje.costo;
+      resumen.consumos.viajeUnidades += viaje.costo;
     }
     resumen.sesionesDeClub += 1;
     const ejercicios = actividad.ejercicios ?? ejerciciosDeLaSesion(profe, jugador, azar);
@@ -104,9 +101,8 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
     if (clubClase && jugador.zona) {
       const v = costoViaje(jugador.zona, clubClase.zona);
       sumarCansancio(jugador, v.cansancio);
-      resumen.gasto += v.costo;
+      resumen.consumos.viajeUnidades += v.costo;
     }
-    resumen.gasto += CLASES_PARTICULARES.costo * 10;
     resumen.clases += 1;
     if (usuario) cambiarRelacion(jugador, propio ? RELACION_PROFE.porClaseConElProfe : RELACION_PROFE.porClaseConOtroProfe);
     return { ejercicios: ejerciciosDeLaClase(actividad.ejercicios), intensidad, profe: profeClase, nivelSparring: profeClase.nivel, calidadExtra: CLASES_PARTICULARES.calidadExtra };

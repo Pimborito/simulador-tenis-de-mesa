@@ -61,7 +61,7 @@ verificar(sesion.includes('saqueTerceraBola'), `la sesión usa el plan (${sesion
 
 console.log('3. Acciones de la semana');
 const cons = jugarSemanaEntrenador(partida, { charlas: [a1.id], videos: [a1.id], psicologo: [a1.id] });
-verificar(cons.acciones.charlas === 1 && cons.acciones.psicologo === 1, `charla y psicólogo hechos (gasto ${cons.acciones.gasto})`);
+verificar(cons.acciones.charlas === 1 && cons.acciones.psicologo === 1, `charla y psicólogo hechos`);
 const muchas = jugarSemanaEntrenador(partida, { charlas: alumnos.map((a) => a.id), scouting: candidatosDeLaSemana(mundo, entrenador).slice(0, 10).map((j) => j.id) });
 verificar(muchas.avisos.length > 0 || muchas.acciones.scouting.length <= 4, 'no puede hacer más acciones que su tiempo');
 

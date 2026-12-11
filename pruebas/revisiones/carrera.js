@@ -54,7 +54,7 @@ const d = decisionesDeLaSemana(partida);
 d.plantilla.domingo.tarde = { tipo: 'clase', profeId: otro.id, ejercicios: ['corteDesdeLejos', 'bloqueoContraAtaque'] };
 const semana = jugarSemana(partida, d);
 console.log('   sesiones de la semana:', semana.entrenamiento.sesiones.map((s) => `${s.tipo}[${s.ejercicios.join(',')}]`).join(' '));
-console.log('   pedido:', JSON.stringify(semana.pedido), '| relación con el profe', usuario.relacionProfe.toFixed(1), '| gasto', semana.entrenamiento.gasto);
+console.log('   pedido:', JSON.stringify(semana.pedido), '| relación con el profe', usuario.relacionProfe.toFixed(1));
 
 console.log('5. Pase y ofertas');
 mundo.semana = 1; // libro de pases abierto

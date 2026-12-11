@@ -67,10 +67,10 @@ export const RELACION_PROFE = {
 
 // Clases particulares: el alumno elige los ejercicios; el profe está solo con él (mejor calidad y sparring de su nivel).
 // Con el profe de su club o con el de otro club (hay que viajar; el de afuera acepta según su cupo y la reputación del
-// alumno). costo: relativo, como el psicólogo (lo cobra la economía, pendiente). Los del mundo con mucha dedicación
+// alumno). Lo que cuesta está en data/economia.js. Los del mundo con mucha dedicación
 // toman una clase por semana con su profe.
 export const CLASES_PARTICULARES = {
-  edadMinima: 8, maximoEjercicios: 2, calidadExtra: 1.25, costo: 1.5, cupoPorProfe: 6,
+  edadMinima: 8, maximoEjercicios: 2, calidadExtra: 1.25, cupoPorProfe: 6,
   chanceProfeDeAfuera: { base: 0.5, porReputacionLocal: 0.01 }, // + reputación local (0 a 100) × esto
   mundo: { dedicacionMinima: 4, edadMinima: 12, edadMaxima: 35, chance: 0.3 },
 };
@@ -80,13 +80,10 @@ export const CLASES_PARTICULARES = {
 export const OCUPACIONES = {
   escuela: { nombre: 'Escuela', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'] } },
   facultad: { nombre: 'Facultad', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], tarde: ['martes'] } },
-  trabajo: { nombre: 'Trabajo', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], tarde: ['martes', 'jueves'] } }, // ingreso: ver ACTIVIDADES.trabajo
+  trabajo: { nombre: 'Trabajo', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], tarde: ['martes', 'jueves'] } }, // ingreso: INGRESO_POR_FRANJA en data/economia.js
   dedicacion: { nombre: 'Dedicarse de lleno', franjas: {} },
 };
 export const VIDA = { finEscuela: 18, finFacultad: 23 };
-
-// Dar clases (paso gradual a entrenador): desde esta edad, ocupa una franja, da algo de plata y experiencia de entrenador.
-export const DAR_CLASES = { ingreso: 2 }; // la edad mínima está en ACTIVIDADES.darClases
 
 // Libro de pases: dos aperturas por año (la de enero es real; la de julio, antes de la Liga del 2° semestre, inventada)
 // de ventanaSemanas semanas. En la primera semana de cada ventana deciden los del mundo y llegan las ofertas.
