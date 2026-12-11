@@ -1,10 +1,12 @@
-// Torneos abiertos de la FATM: el Abierto de la República y los Grand Prix (Menores y TC). Un solo motor; cada
+// Torneos abiertos de la FATM: el Abierto de la República, los Grand Prix y los Challenger (Menores y TC). Un solo motor; cada
 // torneo tiene su ficha en data/torneosAbiertos.js (sede, categorías, dobles, orden de juego y reglas propias).
 // Diseño del 10/12/2026, con las invitaciones 2026 y el Reglamento de Competencias que pasó el usuario.
 // - Inscripción abierta, sin delegaciones: cada jugador se anota por su cuenta, con las reglas de categorías de las
 //   invitaciones (opcionesDeInscripcion). Los de la afiliada sede juegan de local; de las demás viajan sobre todo
 //   los mejores, con el cansancio del viaje.
-// - La sede es fija (el Abierto, en Buenos Aires) o se sortea entre las afiliadas sin repetir en el año (Grand Prix).
+// - La sede es fija (el Abierto, en Buenos Aires) o se sortea entre las afiliadas sin repetir en el año (Grand Prix
+//   y Challenger).
+// - No se anota quien ya jugó otra competencia esa semana (ocupados).
 // - Individual en las categorías del juego que tenga el torneo y dobles con parejas libres, de cualquier afiliada.
 // - Sistema FATM (sistemaFatm.js) completo: preclasificados en Menores, Todo Competidor por etapas con la llave A
 //   al mejor de 7, llave B donde corresponde.
@@ -64,23 +66,24 @@ export function validarInscripcion(jugador, semana, pedidas, tipo) {
  * @param {object} [op.jugadorUsuario]
  * @param {object} [op.inscripcionUsuario] { categorias: bases ('sub15', 'maxi40', 'tc'…), dobles: boolean }; sin
  *   inscripción, el jugador del usuario no juega
+ * @param {Set<string>} [op.ocupados] ids de quienes ya jugaron otra competencia esa semana: no se anotan
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (singles)
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @returns {{ tipo, nombre, anio, sede, competencias: Array, inscriptos: number, jugaron: Array<string>, partidos: number }}
  *   competencias: como en el Campeonato Argentino (los dobles con bajas: bajas = parejas dadas de baja);
  *   jugaron: ids de los jugadores del mundo que se anotaron
  */
-export function jugarTorneoAbierto({ tipo, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono }) {
+export function jugarTorneoAbierto({ tipo, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, ocupados = new Set(), jugarPartidoDe, decidirAbandono }) {
   const ficha = TORNEOS_ABIERTOS[tipo];
   const estado = mundo.torneosAbiertos[tipo];
   const sede = elegirSede(ficha, estado, mundo.anio, azar);
   const nombre = ficha.sede.fija ? `${ficha.nombre} ${mundo.anio}` : `${ficha.nombre} ${mundo.anio} (sede ${AFILIADAS[sede].sigla})`;
   descansarPadrones(mundo.padrones);
-  const { individual, dobles, anotados } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario });
+  const { individual, dobles, anotados } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados });
   for (const j of anotados) if (afiliadaDelJugador(j) !== sede) j.estado.cansancio = limitar(j.estado.cansancio + I.cansancioViaje);
 
   const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [] };
-  const semifinalistas = new Set(); // de Sub-11 a Sub-19 individual (regla propia de los Grand Prix)
+  const semifinalistas = new Set(); // de Sub-11 a Sub-19 individual (regla propia de los Grand Prix y los Challenger)
   const competencias = [];
   for (const c of ordenDeJuego(ficha, individual, dobles)) {
     let { participantes } = c;
@@ -170,9 +173,10 @@ function categoriasDeDobles(ficha) {
 }
 
 /** Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). */
-function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario }) {
+function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados }) {
   const { semana } = mundo;
   const sano = (j) => !j.retirado && !j.estado.lesion;
+  const libre = (j) => sano(j) && !ocupados.has(j.id);
   const individual = {};
   const anotados = [];
   const categoriasDe = new Map();
@@ -184,8 +188,8 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
   };
 
   const candidatos = [
-    ...mundo.jugadores.filter((j) => sano(j) && juegaFederacion(j)),
-    ...Object.values(mundo.padrones).flatMap((p) => p.jugadores.filter(sano)),
+    ...mundo.jugadores.filter((j) => libre(j) && juegaFederacion(j)),
+    ...Object.values(mundo.padrones).flatMap((p) => p.jugadores.filter(libre)),
   ];
   const puesto = puestosEnSuCategoria(candidatos, semana);
   const { ganasLocal: local, ganasViaje: viaje } = I;
@@ -195,7 +199,7 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
       : viaje.maximo * puesto.get(j) ** viaje.exponente;
     if (azar.chance(ganas)) anotar(j, elegirCategorias(j, semana, ficha, azar));
   }
-  if (jugadorUsuario && sano(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
+  if (jugadorUsuario && libre(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
 
   const quierenDobles = anotados.filter((j) => (j === jugadorUsuario ? Boolean(inscripcionUsuario?.dobles) : azar.chance(I.chanceDobles)));
   return { individual, dobles: armarParejas(quierenDobles, { ficha, semana, categoriasDe, azar }), anotados };
@@ -231,7 +235,7 @@ function elegirCategorias(j, semana, ficha, azar) {
 }
 
 /**
- * Categoría de dobles de un jugador: la de menores si le da la edad (en los Grand Prix, no si juega Sub-23 o Todo
+ * Categoría de dobles de un jugador: la de menores si le da la edad (en los Grand Prix y los Challenger, no si juega Sub-23 o Todo
  * Competidor individual); un adulto, la Senior de su edad si el torneo la tiene y no tiene nivel para el Todo
  * Competidor; los demás, Todo Competidor si tienen el nivel. null: no juega dobles.
  */

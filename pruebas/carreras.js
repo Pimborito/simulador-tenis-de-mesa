@@ -87,7 +87,7 @@ function contarNacional(nacional, ms) {
   nacionalStats.ultimo = nacional;
 }
 
-// Torneos abiertos (Abierto de la República y Grand Prix): por torneo, sede, inscriptos, partidos, títulos de
+// Torneos abiertos (Abierto de la República, Grand Prix y Challenger): por torneo, sede, inscriptos, partidos, títulos de
 // FeTeMBA y cómo se jugó el Todo Competidor.
 const abiertoStats = { anios: [], ultimo: null };
 function contarAbierto(abierto, ms) {
@@ -299,7 +299,7 @@ if (nacionalStats.ultimo) {
     return { categoría: c.nombre, inscriptos: c.inscriptos, campeón: `${campeon.nombre} (${nivelGeneral(campeon).toFixed(0)}, ${AFILIADAS[c.podio[0].afiliada].sigla})` };
   }));
 }
-console.log('Torneos abiertos (Grand Prix y Abierto de la República)');
+console.log('Torneos abiertos (Challenger, Grand Prix y Abierto de la República)');
 console.table(abiertoStats.anios);
 if (abiertoStats.ultimo) {
   const porId = new Map([...mundo.jugadores, ...Object.values(mundo.padrones).flatMap((p) => p.jugadores)].map((j) => [j.id, j]));

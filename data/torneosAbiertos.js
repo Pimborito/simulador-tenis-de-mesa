@@ -1,4 +1,4 @@
-// Torneos abiertos de la FATM: el Abierto de la República y los Grand Prix (Menores y TC). Cada uno tiene su
+// Torneos abiertos de la FATM: el Abierto de la República, los Grand Prix y los Challenger (Menores y TC). Cada uno tiene su
 // ficha (sede, categorías, dobles, orden de juego y reglas propias) y comparten la inscripción abierta. Datos de
 // las invitaciones FATM 2026 y del Reglamento de Competencias que pasó el usuario; decisiones del 10/12/2026
 // (registro del proyecto: Decisiones). Se editan sin tocar la lógica (engine/nacional/torneoAbierto.js).
@@ -46,7 +46,7 @@ export const INSCRIPCION_ABIERTA = {
 // - senior: si tiene individual Senior. dobles: categorías de dobles (menores, Todo Competidor y Senior por edad).
 // - orden: bloques en el orden de juego: 'menores' (individual Sub-11 a Sub-19), 'sub23YTodoCompetidor', 'dobles'
 //   y 'senior' (individual). El cansancio se acumula de un bloque al siguiente.
-// - reglas propias de los Grand Prix: quien juega dobles Sub-13 no juega Sub-23 ni Todo Competidor individual
+// - reglas propias de los Grand Prix y los Challenger: quien juega dobles Sub-13 no juega Sub-23 ni Todo Competidor individual
 //   (doblesSub13SinTodoCompetidor), y quien llega a semifinales en individual de Sub-11 a Sub-19 no juega el
 //   dobles Todo Competidor (semifinalistasSinDoblesTc: su pareja se da de baja antes del sorteo).
 export const TORNEOS_ABIERTOS = {
@@ -69,6 +69,23 @@ export const TORNEOS_ABIERTOS = {
       sorteo: {
         fmtm: 5, fetemba: 1.5, asateme: 1.5, fecoteme: 1.5, febatem: 1, astm: 1, antm: 1,
         atemju: 0.7, actmpsl: 0.7, asjtm: 0.7, aspatem: 0.7,
+      },
+    },
+    senior: false,
+    dobles: { menores: ['sub13'], todoCompetidor: true, senior: null },
+    orden: ['menores', 'sub23YTodoCompetidor', 'dobles'],
+    doblesSub13SinTodoCompetidor: true,
+    semifinalistasSinDoblesTc: true,
+  },
+  challenger: {
+    nombre: 'Challenger',
+    // Cuatro por año, con el mismo formato y reglas que los Grand Prix. En 2026: Rosario (ASATEME), Santa Clara del
+    // Mar (FEBATEM), Jujuy (ATEMJU) y Salta (ASTM); los organizan sobre todo las afiliadas medianas y chicas.
+    // Existe también un Challenger Senior, que el juego no tiene (decisión del usuario, 10/12/2026).
+    sede: {
+      sorteo: {
+        asateme: 2, febatem: 2, atemju: 1.5, astm: 1.5, fecoteme: 1, antm: 1, asjtm: 1, aspatem: 1, actmpsl: 1,
+        fmtm: 0.5, fetemba: 0.3,
       },
     },
     senior: false,
