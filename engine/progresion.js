@@ -139,8 +139,8 @@ export function cierreSemanalAtributos(jugador, sesionesSemana) {
  * Experiencia de un partido: los ajustados mejoran la cabeza; todos suman lectura táctica y ritmo.
  * @param {boolean} ajustado si se definió en el último set o con sets muy parejos
  */
-export function aplicarExperienciaPartido(jugador, { ajustado, importante }) {
-  const f = (importante ? 1.5 : 1) * jugador.talento;
+export function aplicarExperienciaPartido(jugador, { ajustado, importante, factorExtra = 1 }) {
+  const f = (importante ? 1.5 : 1) * jugador.talento * factorExtra;
   const sube = (clave, cantidad) => {
     const techo = techoAlcanzable(jugador, clave);
     const actual = jugador.atributos[clave];
@@ -148,6 +148,6 @@ export function aplicarExperienciaPartido(jugador, { ajustado, importante }) {
   };
   sube('lecturaTactica', 0.05 * f);
   if (ajustado) sube('cabeza', 0.12 * f);
-  jugador.experiencia += importante ? 2 : 1;
+  jugador.experiencia += (importante ? 2 : 1) * factorExtra;
   jugador.estado.ritmo = limitar(jugador.estado.ritmo + 6);
 }

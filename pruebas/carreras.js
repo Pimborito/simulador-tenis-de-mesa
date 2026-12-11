@@ -53,6 +53,21 @@ function contarLiga(liga, ms) {
   }
 }
 
+// Copa de Clubes: equipos por año, series, W.O., fogueos y podios.
+const copaStats = { series: 0, woEquipo: 0, fogueos: 0, msFechas: 0, fechas: 0, anios: [] };
+function contarCopa(copa, ms) {
+  if (!copa) return;
+  copaStats.fechas++;
+  copaStats.msFechas += ms;
+  copaStats.series += copa.series.length;
+  copaStats.woEquipo += copa.series.filter((serie) => serie.wo !== null).length;
+  copaStats.fogueos += copa.fogueos;
+  if (copa.campeones.length) {
+    const zonas = Object.entries(mundo.copa.zonas1).map(([z, zona]) => `${z} ${zona.equipoIds.length}`).join(', ');
+    copaStats.anios.push({ año: mundo.copa.anio, equipos: mundo.copa.equipos.length, zonas, ...Object.fromEntries(copa.campeones.map((c) => [`llave ${c.llave}`, `${c.campeon} / ${c.subcampeon} / ${c.tercero ?? '-'}`])) });
+  }
+}
+
 const woPorFecha = { grandSlam: [], superSerie: [] };
 const motivosWO = {};
 let certificados = 0;
@@ -82,9 +97,10 @@ for (let anio = 0; anio < ANIOS; anio++) {
     const t0 = Date.now();
     const carreraAntes = mundo.carreraCampeones;
     const puntosAntes = new Map(mundo.jugadores.map((j) => [j.id, { puntos: j.federacion.puntos, division: j.federacion.division }]));
-    const { cortes, torneos, fechasJugadas, liga, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
+    const { cortes, torneos, fechasJugadas, liga, copa, tmt, pasesAFetemba } = avanzarSemanaMundo(mundo, azar);
     contarTmt(tmt, pasesAFetemba);
     contarLiga(liga, Date.now() - t0);
+    contarCopa(copa, Date.now() - t0);
     const grandSlam = fechasJugadas.find((f) => f.tipo === 'grandSlam');
     if (grandSlam) {
       msGrandSlam = Date.now() - t0;
@@ -247,3 +263,8 @@ console.table(ligaStats.semestres);
 console.log(`Liga: ${ligaStats.series} series, ${ligaStats.woEquipo} W.O. de equipo; ${ligaStats.fechas} fechas, ${(ligaStats.msFechas / Math.max(1, ligaStats.fechas)).toFixed(0)} ms por semana con Liga`);
 console.log('Campeones de la Liga (último semestre):');
 console.table(ligaStats.campeones.slice(-9).map((c) => ({ categoría: c.categoria, campeón: c.campeon, subcampeón: c.subcampeon, tercero: c.tercero ?? '-' })));
+
+// Copa de Clubes (podio de cada llave: campeón / subcampeón / tercero).
+console.log('Copa de Clubes por año');
+console.table(copaStats.anios);
+console.log(`Copa: ${copaStats.series} series, ${copaStats.woEquipo} W.O. de equipo, ${copaStats.fogueos} partidos de fogueo; ${(copaStats.msFechas / Math.max(1, copaStats.fechas)).toFixed(0)} ms por semana con Copa`);

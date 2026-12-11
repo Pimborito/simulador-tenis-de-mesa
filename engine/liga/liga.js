@@ -9,12 +9,12 @@
 //
 // Estado (mundo.liga): { semestre, categorias: { [categoria]: estado de la categoría }, campeones: [] }
 
-import { CATEGORIAS_LIGA, FORMATO_LIGA } from '../../data/liga.js';
+import { CATEGORIAS_LIGA, FORMATO_LIGA, SISTEMA_DE_CATEGORIA } from '../../data/liga.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
-import { EVENTOS_CALENDARIO, SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
 import { armarEquiposDelSemestre, cambiosEnLaLista } from './equipos.js';
-import { jugarSerie } from './serie.js';
-import { ordenarZona } from './tabla.js';
+import { jugarSerie } from '../equipos/serie.js';
+import { ordenarZona } from '../equipos/tabla.js';
+import { rondasTodosContraTodos, fechasRestantes, rondasDeEstaFecha, semestreDe } from '../equipos/fixture.js';
 import { armarZonas, jugarLlave } from '../torneos.js';
 import { ausenciasDeLaFecha } from '../wo.js';
 
@@ -24,11 +24,6 @@ const CAMPEONES_GUARDADOS = 60;
 
 export function crearEstadoLiga() {
   return { semestre: null, categorias: {}, campeones: [] };
-}
-
-/** Semestre de una semana del año: 1 (abril a junio) o 2 (agosto a diciembre). */
-function semestreDe(semana) {
-  return semana < SEMANA_INICIO_TEMPORADA ? 1 : 2;
 }
 
 /**
@@ -61,7 +56,7 @@ export function jugarFechaLiga({ mundo, evento, azar, jugadorUsuario = null, ins
     const estado = liga.categorias[categoria];
     if (!estado || estado.etapa === 'terminada') continue;
     ponerAlDia(estado, evento.etapa, contexto);
-    if (estado.etapa === evento.etapa && estado.etapa !== 'playoff') jugarRondasDeLaFecha(estado, fechasRestantes(evento), contexto);
+    if (estado.etapa === evento.etapa && estado.etapa !== 'playoff') jugarRondasDeLaFecha(estado, fechasRestantes(evento, true), contexto);
     if (estado.etapa === 'playoff' && evento.etapa === 'playoff') jugarPlayoff(estado, contexto);
   }
   for (const c of resumen.campeones) liga.campeones.push({ semestre: clave, ...c });
@@ -101,36 +96,14 @@ function armarZonasLiga(equipos, categoria, azar) {
   } else {
     orden = azar.mezclar(equipos);
   }
-  return armarZonas(orden, cantidad).map((zona) => ({ equipoIds: zona.map((e) => e.id), rondas: rondasDeZona(zona.map((e) => e.id)), siguiente: 0, series: [] }));
-}
-
-/** Rondas todos contra todos por el método del círculo (con descanso si son impares). */
-function rondasDeZona(ids) {
-  const lugares = ids.length % 2 ? [...ids, null] : [...ids];
-  const n = lugares.length;
-  const rondas = [];
-  for (let r = 0; r < n - 1; r++) {
-    const cruces = [];
-    for (let i = 0; i < n / 2; i++) {
-      if (lugares[i] && lugares[n - 1 - i]) cruces.push([lugares[i], lugares[n - 1 - i]]);
-    }
-    rondas.push(cruces);
-    lugares.splice(1, 0, lugares.pop());
-  }
-  return rondas;
-}
-
-/** Fechas de la etapa del evento que quedan en el semestre, contando esta. */
-function fechasRestantes(evento) {
-  const semestre = semestreDe(evento.semana);
-  return EVENTOS_CALENDARIO.filter((e) => e.tipo === 'ligaEquipos' && e.etapa === evento.etapa && semestreDe(e.semana) === semestre && e.semana >= evento.semana).length;
+  return armarZonas(orden, cantidad).map((zona) => ({ equipoIds: zona.map((e) => e.id), rondas: rondasTodosContraTodos(zona.map((e) => e.id)), siguiente: 0, series: [] }));
 }
 
 /** Juega la parte de las rondas que le toca a esta fecha (las que faltan, repartidas entre las fechas que quedan). */
 function jugarRondasDeLaFecha(estado, fechas, contexto) {
   for (const zona of estado.zonas) {
     const faltan = zona.rondas.length - zona.siguiente;
-    const ahora = Math.ceil(faltan / Math.max(1, fechas));
+    const ahora = rondasDeEstaFecha(faltan, fechas);
     for (let k = 0; k < ahora; k++) jugarRonda(estado, zona, contexto);
   }
   if (estado.zonas.every((z) => z.siguiente >= z.rondas.length) && fechas <= 1) cerrarEtapa(estado, contexto);
@@ -235,7 +208,7 @@ function serieEntre(estado, idA, idB, playoff, { azar, porId, ausencias, jugarPa
   const equipos = [idA, idB].map((id) => estado.equipos.find((e) => e.id === id));
   const presentes = equipos.map((e) => e.jugadorIds.map((id) => porId.get(id)).filter((j) => j && !j.retirado && ausencias.get(j.id)?.partidos !== Infinity));
   const nombre = `Liga de Equipos ${NOMBRES_DIVISION[estado.categoria]}: ${equipos[0].nombre} - ${equipos[1].nombre}`;
-  const serie = jugarSerie({ equipos, presentes, azar, playoff, nombre, jugarPartidoDe, decidirAbandono });
+  const serie = jugarSerie({ equipos, presentes, sistema: SISTEMA_DE_CATEGORIA[estado.categoria], azar, playoff, nombre, jugarPartidoDe, decidirAbandono });
   for (const d of serie.detalle) for (const id of d.ids.flat()) resumen.jugaron.add(id);
   resumen.series.push({ categoria: estado.categoria, etapa: estado.etapa, fecha: nombreFecha, nombres: equipos.map((e) => e.nombre), ...serie });
   return serie;

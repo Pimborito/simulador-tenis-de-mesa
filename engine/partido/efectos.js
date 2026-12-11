@@ -3,21 +3,22 @@
 import { aplicarExperienciaPartido } from '../progresion.js';
 import { actualizarElo } from '../ranking.js';
 import { limitar } from '../util.js';
+import { FOGUEO } from '../../data/copa.js';
 
 /**
  * Aplica las consecuencias de un partido ya jugado.
  * @param {object} resultado resultado de jugarPartido
  * @param {object} jugadorA mismo orden que en jugarPartido
  * @param {object} jugadorB
- * @param {object} op { importante: boolean }
+ * @param {object} op { importante: boolean, fogueo: id del chico que se foguea (aprende más; ver FOGUEO) }
  */
-export function aplicarEfectosPartido(resultado, jugadorA, jugadorB, { importante = false } = {}) {
+export function aplicarEfectosPartido(resultado, jugadorA, jugadorB, { importante = false, fogueo = null } = {}) {
   const jugadores = [jugadorA, jugadorB];
   const ganador = jugadores[resultado.ganador];
   const perdedor = jugadores[1 - resultado.ganador];
 
   for (const j of jugadores) {
-    aplicarExperienciaPartido(j, { ajustado: resultado.ajustado, importante });
+    aplicarExperienciaPartido(j, { ajustado: resultado.ajustado, importante, factorExtra: j.id === fogueo ? FOGUEO.factorExperiencia : 1 });
     j.historial.partidosJugados += 1;
     j.estado.cansancio = limitar(j.estado.cansancio + 2 + resultado.sets.length * 1.5);
     j.estado.energia = limitar(j.estado.energia - 2 - resultado.sets.length);

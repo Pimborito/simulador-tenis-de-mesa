@@ -1,9 +1,9 @@
-// Tabla de una zona de la Liga: 2 puntos la serie ganada, 1 la perdida, 0 el W.O.
+// Tabla de una zona (Liga de Equipos y Copa de Clubes): 2 puntos la serie ganada, 1 la perdida, 0 el W.O.
 // Desempates del reglamento, en orden: diferencia de partidos, series entre los empatados, partidos entre
 // ellos, sets (todos y entre ellos), tantos (todos y entre ellos) y sorteo. Cada criterio se aplica al
 // grupo que sigue empatado; si separa a algunos, los que quedan empatados vuelven a empezar por el siguiente.
 
-import { PUNTOS_SERIE } from '../../data/liga.js';
+import { PUNTOS_SERIE } from '../../data/series.js';
 
 /**
  * Ordena los equipos de una zona.

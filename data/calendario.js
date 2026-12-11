@@ -17,7 +17,7 @@ export const TIPOS_EVENTO = {
   grandSlam: { nombre: 'Grand Slam', implementado: true },
   grandPrix: { nombre: 'Grand Prix de FeTeMBA (Menores y TC)', implementado: false, pendiente: 'formato' },
   ligaEquipos: { nombre: 'Liga de Equipos', implementado: true },
-  copaClubes: { nombre: 'Copa de Clubes', implementado: false, pendiente: 'normativa, parte 4' },
+  copaClubes: { nombre: 'Copa de Clubes', implementado: true },
   tmtProTour: { nombre: 'Torneo Pro Tour TMT', implementado: false, pendiente: 'normativa, parte 3 (entrada de jugadores nuevos)' },
   interescuelas: { nombre: 'Interescuelas', implementado: false, pendiente: 'arranque de la carrera' },
   cursoEntrenadores: { nombre: 'Curso de Entrenadores', implementado: false, pendiente: 'etapa entrenador' },
@@ -25,7 +25,8 @@ export const TIPOS_EVENTO = {
   libroPases: { nombre: 'Libro de pases', implementado: false, pendiente: 'cambio de club' },
 };
 
-// Fecha de 2026 (primer día del evento), tipo, detalle y datos propios del evento (en la Liga, la etapa).
+// Fecha de 2026 (primer día del evento), tipo, detalle y datos propios del evento (en la Liga y la Copa, la
+// etapa; entreSemana: se juega un día de semana a la noche, no el fin de semana).
 const EVENTOS_2026 = [
   ['2026-01-02', 'libroPases', 'Apertura 1° libro de pases'],
   ['2026-02-28', 'tmtProTour', '1° Torneo Pro Tour TMT'],
@@ -71,8 +72,27 @@ const EVENTOS_2026 = [
   ['2026-11-21', 'ligaEquipos', 'Zonas campeonato', { etapa: 'campeonato' }],
   ['2026-11-28', 'superSerieTC', ''],
   ['2026-12-12', 'superSerieMenores', ''],
-  ['2026-12-13', 'copaClubes', 'Play-off (junto con la Liga)'],
   ['2026-12-19', 'ligaEquipos', 'Play-off', { etapa: 'playoff' }],
+];
+
+// Copa de Clubes: la fase regular se juega entre semana a la noche, de local y visitante, con fechas que arma
+// el fixture (en la realidad, de abril a junio la Etapa 1 y de septiembre a noviembre la Etapa 2). Las fechas
+// de la fase regular son del juego (una cada 2 semanas, los martes); el play-off es el real.
+const COPA_2026 = [
+  ['2026-04-07', 'copaClubes', 'Etapa 1, fecha 1 (zonas geográficas)', { etapa: 'etapa1', entreSemana: true }],
+  ['2026-04-21', 'copaClubes', 'Etapa 1, fecha 2 (zonas geográficas)', { etapa: 'etapa1', entreSemana: true }],
+  ['2026-05-05', 'copaClubes', 'Etapa 1, fecha 3 (zonas geográficas)', { etapa: 'etapa1', entreSemana: true }],
+  ['2026-05-19', 'copaClubes', 'Etapa 1, fecha 4 (zonas geográficas)', { etapa: 'etapa1', entreSemana: true }],
+  ['2026-06-02', 'copaClubes', 'Etapa 1, fecha 5 (zonas geográficas)', { etapa: 'etapa1', entreSemana: true }],
+  ['2026-06-16', 'copaClubes', 'Etapa 1, fecha 6 (zonas geográficas)', { etapa: 'etapa1', entreSemana: true }],
+  ['2026-06-30', 'copaClubes', 'Etapa 1, fecha 7 (zonas geográficas)', { etapa: 'etapa1', entreSemana: true }],
+  ['2026-09-08', 'copaClubes', 'Etapa 2, fecha 1 (zonas A, B y C)', { etapa: 'etapa2', entreSemana: true }],
+  ['2026-09-22', 'copaClubes', 'Etapa 2, fecha 2 (zonas A, B y C)', { etapa: 'etapa2', entreSemana: true }],
+  ['2026-10-06', 'copaClubes', 'Etapa 2, fecha 3 (zonas A, B y C)', { etapa: 'etapa2', entreSemana: true }],
+  ['2026-10-20', 'copaClubes', 'Etapa 2, fecha 4 (zonas A, B y C)', { etapa: 'etapa2', entreSemana: true }],
+  ['2026-11-03', 'copaClubes', 'Etapa 2, fecha 5 (zonas A, B y C)', { etapa: 'etapa2', entreSemana: true }],
+  ['2026-11-17', 'copaClubes', 'Reclasificación', { etapa: 'reclasificacion', entreSemana: true }],
+  ['2026-12-13', 'copaClubes', 'Play-off (junto con la Liga)', { etapa: 'playoff' }],
 ];
 
 /** Semana del año (1 a 52) de una fecha ISO. */
@@ -83,7 +103,7 @@ function semanaDeFecha(iso) {
   return Math.min(SEMANAS_POR_ANIO, Math.floor(diaDelAnio / 7) + 1);
 }
 
-export const EVENTOS_CALENDARIO = EVENTOS_2026.map(([fecha, tipo, detalle, datos = {}]) => ({
+export const EVENTOS_CALENDARIO = [...EVENTOS_2026, ...COPA_2026].sort((a, b) => a[0].localeCompare(b[0])).map(([fecha, tipo, detalle, datos = {}]) => ({
   fecha: fecha.slice(5), // mes-día; el año lo pone la partida
   semana: semanaDeFecha(fecha),
   tipo,

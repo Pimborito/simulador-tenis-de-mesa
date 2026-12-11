@@ -1,0 +1,96 @@
+// Capitán de cada equipo (IA), en la Liga y en la Copa: anota a los jugadores de la serie (Copa), arma la
+// formación según el sistema, pone a los más fuertes en los lugares que juegan 2 singles y para el dobles
+// busca la pareja que mejor se combina (nivel, zurdo y diestro, entendimiento). En la Superliga decide los
+// reemplazos y, con la serie definida, si fogue a un chico con futuro. No conoce cómo vive cada uno jugar
+// en equipo (es oculto). En la etapa de entrenador, todo esto lo decide el usuario.
+
+import { SISTEMAS } from '../../data/series.js';
+import { REEMPLAZO, FOGUEO } from '../../data/copa.js';
+import { nivelGeneral } from '../jugador.js';
+import { ventajaDePareja } from '../dobles.js';
+import { PENALIDAD_LESION } from '../partido/habilidad.js';
+
+/** Cómo ve el capitán a un jugador para la serie: su nivel, con el cansancio y la lesión. */
+export function rendimientoEsperado(j) {
+  return nivelGeneral(j) - j.estado.cansancio * 0.05 - (j.estado.lesion ? PENALIDAD_LESION : 0);
+}
+
+/** Valor de una pareja de dobles para el capitán. */
+export function valorDePareja(a, b) {
+  return (rendimientoEsperado(a) + rendimientoEsperado(b)) / 2 + ventajaDePareja(a, b);
+}
+
+/** Mejor pareja entre los disponibles. */
+export function mejorPareja(disponibles) {
+  let mejor = null;
+  for (let i = 0; i < disponibles.length; i++) {
+    for (let k = i + 1; k < disponibles.length; k++) {
+      const valor = valorDePareja(disponibles[i], disponibles[k]);
+      if (!mejor || valor > mejor.valor) mejor = { pareja: [disponibles[i], disponibles[k]], valor };
+    }
+  }
+  return mejor?.pareja ?? null;
+}
+
+/**
+ * Formación de la serie: { lugares: { A: jugador, … }, pareja: [j, j] | null }. En los dobles libres la
+ * pareja se elige entre todos los presentes; en el Olímpico, B y C son la pareja.
+ * @param {string} sistema clave de SISTEMAS
+ * @param {Array} presentes jugadores del equipo que vinieron (al menos el mínimo de la lista)
+ */
+export function armarFormacion(sistema, presentes) {
+  const def = SISTEMAS[sistema];
+  const ordenados = [...presentes].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
+  const lugares = {};
+  if (def.pareja) {
+    // Olímpico: A es el mejor; B y C, la mejor pareja entre los demás.
+    lugares.A = ordenados[0];
+    const [b, c] = mejorPareja(ordenados.slice(1));
+    lugares.B = b;
+    lugares.C = c;
+    return { lugares, pareja: [b, c] };
+  }
+  def.singlistas.forEach((lugar, i) => { lugares[lugar] = ordenados[i]; });
+  return { lugares, pareja: mejorPareja(ordenados) };
+}
+
+/** Chico con futuro: joven con talento o techo altos (el club conoce a sus chicos). */
+export function esChicoConFuturo(j) {
+  if (j.edad > FOGUEO.edadMaxima) return false;
+  const techos = Object.values(j.techos);
+  const techoMedio = techos.reduce((a, b) => a + b, 0) / techos.length;
+  return j.talento >= FOGUEO.talentoMinimo || techoMedio >= FOGUEO.techoMedioMinimo;
+}
+
+/**
+ * Anotados para una serie de la Copa: los mejores disponibles; si el club es formador, a veces deja el
+ * último lugar para su mejor chico con futuro.
+ * @param {Array} disponibles jugadores del club que pueden ir
+ * @param {number} cupo cuántos anota como máximo
+ * @param {number} perfilFormador 0 a 1
+ */
+export function anotarParaLaSerie(disponibles, cupo, perfilFormador, azar) {
+  const ordenados = [...disponibles].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
+  const anotados = ordenados.slice(0, cupo);
+  const chico = ordenados.slice(cupo).filter(esChicoConFuturo)[0];
+  if (chico && anotados.length === cupo && !anotados.some(esChicoConFuturo) && azar.chance(perfilFormador)) anotados[cupo - 1] = chico;
+  return anotados;
+}
+
+/**
+ * Quién juega un single con reemplazo (A', B' o C'). Con la serie definida, un club formador a veces pone
+ * a un chico con futuro (fogueo). Si no, sale el titular si abandonó, si está lesionado o si está muy
+ * cansado y hay un suplente que no es mucho peor.
+ * @returns {{ jugador, fogueo: boolean }}
+ */
+export function elegirParaElSingle({ titular, suplentes, titularAfuera, definida, perfilFormador, azar }) {
+  const ordenados = [...suplentes].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
+  const chico = ordenados.find(esChicoConFuturo);
+  if (definida && chico && azar.chance(perfilFormador)) return { jugador: chico, fogueo: true };
+  const mejor = ordenados[0];
+  if (!mejor) return { jugador: titular, fogueo: false };
+  if (titularAfuera) return { jugador: mejor, fogueo: false };
+  const flojo = titular.estado.lesion || titular.estado.cansancio > REEMPLAZO.cansancioMaximo;
+  if (flojo && rendimientoEsperado(mejor) >= rendimientoEsperado(titular) - REEMPLAZO.nivelesDeDiferencia) return { jugador: mejor, fogueo: false };
+  return { jugador: titular, fogueo: false };
+}

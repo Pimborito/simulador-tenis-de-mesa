@@ -9,7 +9,7 @@ import { crearFichaFederacion } from './federacion.js';
 import { DIFERENCIA_TECHO_DAMAS } from '../data/poblacion.js';
 import { PRECOCIDAD, FENOMENO, parteDeMadurez } from '../data/madurez.js';
 import { CHANCE_ZURDO } from '../data/dobles.js';
-import { REACCION_EQUIPO } from '../data/liga.js';
+import { REACCION_EQUIPO } from '../data/series.js';
 
 /**
  * Crea un jugador.

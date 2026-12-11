@@ -5,9 +5,10 @@
 
 import { DIVISIONES } from '../../data/ranking.js';
 import {
-  CATEGORIAS_LIGA, SISTEMA_DE_CATEGORIA, LISTA_BUENA_FE, TAMANIO_HABITUAL, EQUIPOS_POR_CLUB_Y_CATEGORIA,
+  CATEGORIAS_LIGA, SISTEMA_DE_CATEGORIA, TAMANIO_HABITUAL, EQUIPOS_POR_CLUB_Y_CATEGORIA,
   CATEGORIAS_CON_PRESTAMO, PRESTAMOS_POR_EQUIPO, DIFERENCIA_MAXIMA_TMT, CATEGORIAS_PARA_COMPLETAR, CATEGORIAS_DEL_NUCLEO, GANAS_DE_JUGAR_LIGA, FACTOR_CHICOS_LIGA,
 } from '../../data/liga.js';
+import { LISTA_BUENA_FE } from '../../data/series.js';
 import { divisionTmt, juegaFederacion } from '../tmt.js';
 import { nivelGeneral } from '../jugador.js';
 import { nuevoId } from '../util.js';
