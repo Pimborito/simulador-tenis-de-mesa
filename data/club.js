@@ -30,17 +30,17 @@ export const FUNDAR = {
 
 // Comprar: el precio sale del tamaño y el nivel del club, más lo que valen sus socios.
 export const COMPRAR = {
-  porMesa: 1500000, // a nivel medio (50); sube y baja con el nivel
+  porMesa: 2200000, // a nivel medio (50); sube y baja con el nivel
   porPuntoDeNivel: 0.012, // del valor de las mesas, por punto de nivel sobre o bajo 50
-  porSocio: 250000,
+  porSocio: 400000,
   rebajaPorDeuda: 0, // el club se compra sin deudas
 };
 
 // Plata de la semana de un club (por mesa, salvo lo indicado). zonas más caras o más baratas multiplican el alquiler.
 export const GASTOS = {
-  alquilerPorMesa: 17000,
+  alquilerPorMesa: 14000,
   mantenimientoPorMesa: 4500,
-  servicios: 48000, // luz, agua, internet, por semana
+  servicios: 35000, // luz, agua, internet, por semana
   sueldoDeProfe: { base: 70000, porPuntoDeNivel: 1100 }, // un profe contratado; sube con su nivel
   sueldoDelAdministrador: 70000,
   inscripcionLiga: 420000, // por año

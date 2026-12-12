@@ -12,10 +12,10 @@ export const LEGADO = {
   porMedalla: { oro: 6, plata: 3, bronce: 2 },
   puestoMundial: { maximo: 40, escala: 10 }, // maximo / (1 + (puesto - 1) / escala)
   porAlumnoFormado: 3,
-  porTituloDeAlumno: 0.5,
+  porTituloDeAlumno: 0.2,
   porPrestigio: 0.3, // por punto de prestigio final
   porAnioDeClubPropio: 2,
-  porMedallaDeSeleccion: { oro: 2, plata: 1, bronce: 0.5 }, // las de las delegaciones que dirigió (v0.34)
+  porMedallaDeSeleccion: { oro: 0.5, plata: 0.25, bronce: 0.1 }, // las de las delegaciones que dirigió (v0.34; bajadas en v0.37: una delegación gana muchas por torneo)
   porMedallaOlimpicaDeSeleccion: 6, // además, por cada medalla de los Juegos de sus delegaciones (v0.35)
 };
 
