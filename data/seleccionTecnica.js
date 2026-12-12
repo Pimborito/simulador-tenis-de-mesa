@@ -23,9 +23,10 @@ export const TECNICO = {
   aprobacion: {
     inicial: 60, despideDebajoDe: 20, avisaDebajoDe: 35,
     puntosPorMedalla: { oro: 3, plata: 2, bronce: 1 },
-    // Lo que se espera (puntos por competencia), medido con la delegación automática: Argentina lidera las menores y es
-    // una más entre las fuertes en Mayores.
-    esperado: { sub11: 1.1, sub13: 2, sub15: 1.6, sub19: 0.7, mayores: 0.3 },
+    // Lo que se espera (puntos por competencia): cerca del 85 % de lo que saca la delegación automática en 6 años de juego
+    // (medido v0.37.1: sub11 2,0, sub13 2,8, sub15 2,1, sub19 1,7, mayores 0,3). Argentina lidera las menores y es una más
+    // entre las fuertes en Mayores. Con los valores de la v0.34 la aprobación se clavaba en 95 en Sub-11, Sub-15 y Sub-19.
+    esperado: { sub11: 1.8, sub13: 2.4, sub15: 1.9, sub19: 1.4, mayores: 0.3 },
     pesoDeLaDiferencia: 15, // puntos de aprobación por cada 100 % de diferencia con lo esperado
     vueltaAlPromedioPorTorneo: 0.1, // parte de la distancia a 50 que se recupera
   },
