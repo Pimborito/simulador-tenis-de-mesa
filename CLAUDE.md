@@ -31,6 +31,7 @@ JavaScript puro con módulos, sin frameworks. Se publica con GitHub Pages.
 
 - Nombres de jugadores reales: nunca, ni en el juego ni en el registro (ver Decisiones). Solo datos agregados.
 - Antes de subir una versión: `node --check` de lo tocado, `node pruebas/calibracion.js 1000`, `node pruebas/carreras.js 3 7`, `node pruebas/vidas.js 3` si se tocó la carrera, y las revisiones de `pruebas/revisiones/` que toquen lo cambiado. Comparar la velocidad por semana con la versión anterior (en Versiones).
+- `pruebas/vidasSeguidas.js` (~46 min) solo cuando se toca algo que se acumula con los años (economía, mundo, clubes, retiro y renacer, guardado); si hace falta, se deja corriendo en segundo plano mientras se avanza con otra cosa. Para el resto alcanzan las pruebas cortas.
 - Versión: subir `package.json` y escribir el commit en español, con lo que cambió y lo que dieron las pruebas.
 - Commit y push: `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit` y `git -c push.negotiate=true push`.
 - Registro (Doc de Claude): después de cada versión se actualizan Estado actual (Etapa, Último paso, Próximo paso y una entrada arriba en Últimos cambios), Versiones (fila nueva debajo de la última), Decisiones (fila nueva arriba de todo), Pendientes (tildar lo hecho con una línea de cómo se resolvió; sumar lo nuevo al final) y, si hay datos reales nuevos, Mundo real. Las filas de tabla se insertan como bloques (row > cell > paragraph > text); en markdown, el Doc las rechaza.
