@@ -47,7 +47,7 @@ const { cuenta, salidas } = sortear(j, 300);
 const total = Object.values(cuenta).reduce((a, b) => a + b, 0);
 console.log('   ', JSON.stringify(cuenta));
 verificar(total / 300 > 0.8 && total / 300 < 4, `entre 1 y 4 por año (salen ${(total / 300).toFixed(1)})`);
-const sueltos = (e) => !e.cuando.conMarca && !e.cuando.europa && !e.cuando.enSeleccion && !e.cuando.tecnico && !e.cuando.sinLesion;
+const sueltos = (e) => !e.cuando.conMarca && !e.cuando.europa && !e.cuando.enSeleccion && !e.cuando.tecnico && !e.cuando.sinLesion && !e.cuando.seguidoresMin && !e.cuando.conSponsor && !e.cuando.club;
 verificar(EVENTOS.lista.filter((e) => e.etapas.includes('jugador') && sueltos(e)).every((e) => cuenta[e.id] > 0 || !!e.cuando.ocupacion?.includes('dedicacion') || e.cuando.edadMax < 22), 'salen casi todos los eventos de jugador que no dependen de una marca o de un contexto');
 console.log(`   marcas al final: ${JSON.stringify(Object.keys(j.eventos.marcas))}`);
 let repetido = false;

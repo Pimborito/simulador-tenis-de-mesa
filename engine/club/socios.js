@@ -1,6 +1,6 @@
 // Los socios del club propio (v0.29): los jugadores del mundo que tienen al club como suyo. El cupo sale de las mesas. En
 // cada apertura del libro de pases algunos jugadores de otros clubes se pasan al club (más cuanto más atractivo: nivel,
-// prestigio del dueño, mejoras y cuota baja, y cuanto más cerca) y, si la cuota es alta, algunos socios se van. Los chicos
+// prestigio del dueño, mejoras, visibilidad en redes y cuota baja, y cuanto más cerca) y, si la cuota es alta, algunos socios se van. Los chicos
 // nuevos del mundo ya llegan en proporción a las mesas (engine/mundo.js). Valores en data/club.js (SOCIOS).
 
 import { SOCIOS, INVERSIONES } from '../../data/club.js';
@@ -26,7 +26,7 @@ export function atractivoDelClub(partida, club, jugador) {
   const nivel = club.nivel + (club.mejoras ?? 0) * INVERSIONES.mejorarElLocal.nivelDelClub;
   const cuota = Math.exp(-a.porCuotaBaja * (partida.club.cuotaFactor - 1));
   const cerca = 1 / (1 + distanciaKm(jugador.zona, club.zona) / SOCIOS.captacion.escalaKm);
-  return Math.exp(a.porNivelDelClub * (nivel - 50)) * Math.exp(a.porPrestigio * partida.entrenador.prestigio) * cuota * cerca * 2;
+  return Math.exp(a.porNivelDelClub * (nivel - 50)) * Math.exp(a.porPrestigio * partida.entrenador.prestigio) * Math.exp(a.porVisibilidad * (partida.club.redes?.visibilidad ?? 0)) * cuota * cerca * 2;
 }
 
 /**

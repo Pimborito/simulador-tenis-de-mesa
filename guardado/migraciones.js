@@ -42,6 +42,15 @@ export const MIGRACIONES = {
     delete europa.jugadores;
     return datos;
   },
+  // Formato 10 → 11 (v0.41): aparecen las redes sociales y los sponsors; las partidas viejas empiezan sin contratos, sin community
+  // manager y con el alcance de quien nunca publicó (el club propio, sin visibilidad ni auspicios).
+  10: (datos) => {
+    const sponsors = () => ({ contratos: [], ofertas: [], historial: [], firmados: 0, cobradoReal: 0 });
+    datos.redes ??= { ...sponsors(), communityManager: null, ultimoViral: -99, seguidoresMaximos: datos.usuario?.seguidores ?? 0 };
+    if (datos.usuario) datos.usuario.alcance ??= 1;
+    if (datos.club) datos.club.redes ??= { ...sponsors(), visibilidad: 0, communityManager: false, publicadasDeLaSemana: 0 };
+    return datos;
+  },
 };
 
 /**

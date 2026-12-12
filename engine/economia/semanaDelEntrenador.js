@@ -1,6 +1,6 @@
 // La plata de la semana del entrenador (v0.27): el sueldo según el rol y el prestigio (y, desde la v0.34, el de la federación si dirige una categoría de la Selección), la reventa de material y el TMT
 // propio, la vida (cuando se independizó), lo que se gastó en los alumnos (psicólogo, viajes a ver chicos), los cursos y
-// las capacitaciones. Después se cierra la cuenta (préstamos, deuda; desde v0.31 el entrenador también quiebra y la vida termina).
+// las capacitaciones, y desde la v0.41 sus redes (sponsors, community manager). Después se cierra la cuenta (préstamos, deuda; desde v0.31 el entrenador también quiebra y la vida termina).
 
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { ROLES } from '../../data/entrenador.js';
@@ -10,6 +10,7 @@ import { costoDelModulo } from './costos.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { liquidarClub } from '../club/caja.js';
 import { sueldoDeSeleccion } from '../entrenador/seleccionTecnica.js';
+import { cerrarSemanaDeRedes } from '../redes/redes.js';
 
 /** El sueldo de una semana en un rol, con el prestigio. */
 export function sueldoSemanal(cuenta, rol, prestigio) {
@@ -20,10 +21,10 @@ export function sueldoSemanal(cuenta, rol, prestigio) {
 /**
  * Asienta la semana del entrenador y cierra la cuenta.
  * @param {object} hecho { acciones (de la semana del entrenador: psicologo, scouting, reventa, tmt), curso ({ tipo, nivel }
- *   o null), ventas (monto de la reventa), anioAntes }
+ *   o null; publicadas: las que hizo en sus redes), ventas (monto de la reventa), titulos (los de sus alumnos esta semana), anioAntes }
  * @returns {Array} frenos de la economía
  */
-export function liquidarSemana(partida, { acciones, curso, ventas, anioAntes }) {
+export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [], anioAntes }) {
   const { economia: cuenta, entrenador, usuario } = partida;
   cuenta.semana = { ingresos: {}, gastos: {} };
   asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, usuario.edad));
@@ -49,5 +50,6 @@ export function liquidarSemana(partida, { acciones, curso, ventas, anioAntes }) 
   asentar(cuenta, 'gasto', 'kinesiologiaDeAlumnos', acciones.kinesiologia * precio(cuenta, ENTRENADOR.kinesiologiaDeAlumno));
   asentar(cuenta, 'gasto', 'viajesDeScouting', (acciones.scouting.length + (acciones.seleccion?.mirados.length ?? 0)) * precio(cuenta, ENTRENADOR.viajeDeScouting));
   if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
-  return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true })];
+  const deRedes = cerrarSemanaDeRedes(partida, { publicadas: acciones.publicadas ?? 0, titulos });
+  return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
 }

@@ -11,6 +11,7 @@ import { rivalesFijos } from './rivales.js';
 import { LEGADO } from '../../data/retiro.js';
 import { DIFICULTAD, METAS } from '../../data/metas.js';
 import { resumenDeSeleccion } from '../entrenador/seleccionTecnica.js';
+import { resumenDeRedes } from '../redes/redes.js';
 
 const METAS_POR_ID = new Map(METAS.map((m) => [m.id, m]));
 
@@ -136,6 +137,7 @@ export function resumenDeLegado(partida) {
     clubes: h.clubes ?? [carrera.inicio.clubId],
     reputacion: { local: reputacionEn(usuario, 'local'), nacional: reputacionEn(usuario, 'nacional'), internacional: reputacionEn(usuario, 'internacional') },
     rivales: rivalesFijos(usuario),
+    redes: resumenDeRedes(partida), // v0.41: seguidores, sponsors firmados y lo que cobró en pesos de 2026
     alumnosFormados: partida.entrenador?.alumnosFormados ?? 0, // etapa entrenador (pendiente)
   };
 }

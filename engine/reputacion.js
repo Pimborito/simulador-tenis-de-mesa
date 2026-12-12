@@ -99,7 +99,7 @@ export function actualizarReputaciones(jugadores, componentesDe) {
     if (!j.reputacion) continue;
     for (const ambito of AMBITOS) j.reputacion[ambito].reciente *= OLVIDO_SEMANAL;
     calcularValores(j, componentesDe(j));
-    acercarSeguidores(j, SEGUIDORES.acercamientoSemanal);
+    acercarSeguidores(j);
   }
 }
 
@@ -121,14 +121,25 @@ function calcularValores(j, componentes) {
   r.valores = { local: redondear(local), nacional: redondear(nacional), internacional: redondear(internacional) };
 }
 
-function objetivoDeSeguidores(j) {
-  const { base, maximo, exponente, pesoPorAmbito } = SEGUIDORES;
-  const fama = Math.max(...AMBITOS.map((a) => reputacionEn(j, a) * pesoPorAmbito[a]));
-  return base + maximo * Math.pow(fama / 100, exponente);
+/** La fama de redes de un jugador (0 a 100): la mayor reputación de cada ámbito por su peso (ser famoso afuera pesa más). */
+export function famaDeRedes(j) {
+  return Math.max(...AMBITOS.map((a) => reputacionEn(j, a) * SEGUIDORES.pesoPorAmbito[a]));
 }
 
-function acercarSeguidores(j, { sube, baja }) {
-  const objetivo = objetivoDeSeguidores(j);
+/**
+ * Los seguidores a los que tiende un jugador. `famaMinima` es la de afuera de la cancha (el prestigio del entrenador) y `alcance`
+ * (v0.41, de quien publica; ver engine/redes/) multiplica el resultado.
+ */
+export function objetivoDeSeguidores(j, famaMinima = 0) {
+  const { base, maximo, exponente } = SEGUIDORES;
+  const fama = Math.max(famaDeRedes(j), famaMinima);
+  return (base + maximo * Math.pow(fama / 100, exponente)) * (j.alcance ?? 1);
+}
+
+/** Los seguidores se acercan a su objetivo: suben rápido y bajan lento. */
+export function acercarSeguidores(j, famaMinima = 0) {
+  const { sube, baja } = SEGUIDORES.acercamientoSemanal;
+  const objetivo = objetivoDeSeguidores(j, famaMinima);
   const actual = j.seguidores ?? 0;
   j.seguidores = Math.round(actual + (objetivo - actual) * (objetivo > actual ? sube : baja));
 }

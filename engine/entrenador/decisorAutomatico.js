@@ -11,6 +11,7 @@ import { candidatosDeLaSemana, informeDe } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
 import { nivelGeneral } from '../jugador.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
+import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
 import { RETIRO } from '../../data/retiro.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../carrera/retiro.js';
@@ -42,6 +43,7 @@ export function decisionesDelEntrenador(partida) {
     decisiones.plan = { grupo: null, porAlumno: Object.fromEntries(alumnos.map((a) => [a.id, [PEDIDOS.ejercicioPorEstilo[a.estilo], comunes[(a.edad + mundo.semana) % comunes.length]]])) };
   }
 
+  decisiones.publicar = publicacionesDeLaSemana(partida);
   const mas = (lista, n) => lista.slice(0, n).map((a) => a.id);
   decisiones.psicologo = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.psicologoDesdeEstres).sort((a, b) => b.estado.estres - a.estado.estres), 1);
   decisiones.kinesiologia = mas(alumnos.filter(necesitaKinesiologia).sort((a, b) => (b.estado.lesion?.semanasRestantes ?? 0) - (a.estado.lesion?.semanasRestantes ?? 0)), PERFIL.kinesiologiasPorSemana);
@@ -137,7 +139,7 @@ export function decidirRetiro(partida) {
  */
 export function responderFrenosDelEntrenador(partida, frenos = []) {
   const { mundo, entrenador } = partida;
-  const hechos = responderFrenosDelClub(partida, frenos);
+  const hechos = [...responderFrenosDelClub(partida, frenos), ...responderSponsors(partida)];
   if (!entrenador.rol && partida.ofertasPendientes.entrenador.length) {
     const propuesta = partida.ofertasPendientes.entrenador.find((o) => o.fija) ?? partida.ofertasPendientes.entrenador[0];
     aceptarPropuesta(partida, propuesta.clubId);

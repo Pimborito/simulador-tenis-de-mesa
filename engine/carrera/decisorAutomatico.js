@@ -21,6 +21,7 @@ import { puedeRecategorizarse } from './recategorizacion.js';
 import { renacer } from './renacer.js';
 import { opcionAutomatica, responderEvento } from '../eventos.js';
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entrenador/decisorAutomatico.js';
+import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
 import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, elegirOcupacion, aceptarOfertaClub,
   rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador, retirarse,
@@ -54,6 +55,7 @@ export function decisionesDeLaSemana(partida) {
     if (dia) plantilla[dia].noche = { tipo: 'darClases' };
   }
   kinesiologiaDeLaSemana(partida, plantilla);
+  publicarEnLaSemana(partida, plantilla);
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
   const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
@@ -74,6 +76,17 @@ function kinesiologiaDeLaSemana(partida, plantilla) {
     const franja = ['noche', 'tarde'].find((f) => ['hobby', 'libre', 'descanso'].includes(plantilla[dia][f].tipo));
     if (!franja || faltan === 0 || dia === 'sabado' || dia === 'domingo') continue;
     plantilla[dia][franja] = { tipo: 'kinesiologia' };
+    faltan -= 1;
+  }
+}
+
+/** Las franjas de publicar en redes (v0.41): las que piden sus sponsors y una por semana para crecer; salen de las noches de hobby o libres. */
+function publicarEnLaSemana(partida, plantilla) {
+  let faltan = publicacionesDeLaSemana(partida);
+  for (const dia of DIAS) {
+    const franja = ['noche', 'tarde'].find((f) => ['hobby', 'libre'].includes(plantilla[dia][f].tipo));
+    if (faltan === 0 || !franja || dia === 'sabado' || dia === 'domingo') continue;
+    plantilla[dia][franja] = { tipo: 'publicar' };
     faltan -= 1;
   }
 }
@@ -124,6 +137,7 @@ export function responderFrenos(partida, frenos) {
     responderEvento(partida, opcion);
     hechos.push(`evento:${f.evento.id}:${opcion}`);
   }
+  hechos.push(...responderSponsors(partida));
   if (partida.etapa === 'entrenador') return responderFrenosDelEntrenador(partida, frenos);
   if (partida.etapa !== 'jugador') return hechos;
   for (const f of frenos) {

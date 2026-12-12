@@ -14,6 +14,7 @@ import { sortearFamilia } from '../economia/familia.js';
 import { sumarLogro, reputacionEn } from '../reputacion.js';
 import { crearEstadoDeEventos } from '../eventos.js';
 import { crearEstadoDeMetas } from '../metas.js';
+import { crearRedes } from '../redes/redes.js';
 import { crearUsuario } from './partida.js';
 import { crearCarrera } from './legado.js';
 
@@ -63,6 +64,7 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, e
   partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   partida.eventos = crearEstadoDeEventos();
   partida.metas = crearEstadoDeMetas();
+  partida.redes = crearRedes();
   partida.profesDeClases = [];
   partida.ultimaSemana = null;
   partida.legado = null;

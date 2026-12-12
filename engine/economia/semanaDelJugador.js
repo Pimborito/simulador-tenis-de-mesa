@@ -2,9 +2,9 @@
 //   prepararSemana: antes de jugar, qué puede pagar (clases, psicólogo, salidas con amigos, torneos, el curso de
 //     entrenador): lo que no le alcanza se bloquea; y si está en una semana de ajuste, las franjas libres pasan a changas.
 //   liquidarSemana: después de jugar, lo que pasó se asienta en la cuenta (aporte de la familia, cuota, material, vida,
-//     consumos, inscripciones, viajes de afuera, premios, contrato de Europa), se cobran los préstamos y se mira la deuda.
+//     consumos, inscripciones, viajes de afuera, premios, contrato de Europa, sponsors y community manager), se cobran los préstamos y se mira la deuda.
 // Los frenos que devuelve: sinPlata { bloqueos }, ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen },
-// quiebra (la plata lo obliga a dejar de jugar).
+// quiebra (la plata lo obliga a dejar de jugar) y, desde la v0.41, los de las redes (ver engine/redes/redes.js).
 
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { PRECIOS, DEUDA, GASTOS_FIJOS } from '../../data/economia.js';
@@ -15,6 +15,7 @@ import { crearPresupuesto, precio, asentar } from './cuenta.js';
 import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeTorneoInternacional, costoDelViaje, destinoDelTorneo, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
 import { aporteSemanal, gastoDeVida } from './familia.js';
 import { cerrarLaCuenta } from './cierre.js';
+import { cerrarSemanaDeRedes } from '../redes/redes.js';
 
 const NO_SE_ANOTA = new Set(['interescuelas', 'ligaEquipos', 'copaClubes', 'continental', 'selectivo', 'europa', 'internacional']);
 
@@ -144,6 +145,8 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
     if (!viajes[i].pagaLaFederacion && !seguidoEnLaMismaCiudad(viajes[i - 1], viajes[i])) asentar(cuenta, 'gasto', 'torneosDeAfuera', costoDelViaje(cuenta, viajes[i]));
   }
   asentar(cuenta, 'ingreso', 'premios', premiosDeLosTitulos(cuenta, titulos));
+  // Redes y sponsors (v0.41): lo que publicó en sus franjas, el community manager y lo que pagan las marcas.
+  const deRedes = cerrarSemanaDeRedes(partida, { publicadas: consumos.franjas.publicar ?? 0, titulos });
 
-  return [...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...(bloqueos.length ? [{ tipo: 'sinPlata', bloqueos }] : [])];
+  return [...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes, ...(bloqueos.length ? [{ tipo: 'sinPlata', bloqueos }] : [])];
 }

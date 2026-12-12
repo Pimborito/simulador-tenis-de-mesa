@@ -5,7 +5,8 @@
 //   id, titulo, texto
 //   etapas: ['jugador'] | ['entrenador'] | las dos
 //   cuando: condiciones (todas tienen que cumplirse): edadMin, edadMax, reputacionLocalMin, relacionProfeMin, estresMin,
-//           prestigioMin, saldoRealMax (saldo en pesos de 2026), ocupacion (una de las que dice), clubPropio (true o false)
+//           prestigioMin, saldoRealMax (saldo en pesos de 2026), ocupacion (una de las que dice), clubPropio (true o false),
+//           seguidoresMin y conSponsor (true o false: tiene algún contrato; v0.41)
 //   peso: qué tan seguido sale frente a los demás; enfriamiento: años antes de que pueda repetirse
 //   opciones: [{ id, texto, efectos, porDefecto? }]; si no contesta, vale la opción porDefecto
 // Efectos (plata en pesos de 2026; se escala con el índice de inflación):
@@ -13,7 +14,8 @@
 //   ocupacion, prestigio, capacitacion (módulos de capacitación sumados), ayudaDeLaFamilia (plata que pone la familia: baja lo que
 //   le queda de ayuda; solo antes de los 24), marca (deja esa marca, memoria para otros eventos), quitarMarca,
 //   lesion ('leve': una lesión corta fuera de la cancha; no se ofrece si ya está lesionado), estresAlumnos y relacionAlumnos
-//   (a todos sus alumnos), aprobacion (la del técnico de la Selección)
+//   (a todos sus alumnos), aprobacion (la del técnico de la Selección), seguidores (cambio relativo: 0,1 es un 10 % más), faltaDeSponsor
+//   (una falta con cada marca que lo patrocina; con dos rescinde) y visibilidadDelClub (puntos de visibilidad en redes del club propio)
 //
 // Cadenas (marcas): pareja → convivencia → hijo (o ruptura); talentoBecado → becadoTriunfo; pruebaEnElExterior. Las marcas
 // 'hijo', 'becadoTriunfo' y 'pruebaEnElExterior' no se sacan nunca (las metas las leen).
@@ -24,18 +26,9 @@ export const EVENTOS = {
   semanasDeEnfriamientoGlobal: 5, // entre un evento y el siguiente
 
   // Qué hace el decisor automático: pesos con los que puntúa cada opción.
-  decisor: { porPlata: 1, porEstres: 0.6, porEstresAlto: 1.6, estresAltoDesde: 55, porRelacion: 0.5, porReputacion: 1, porPrestigio: 1, porCapacitacion: 1.5, porLesion: 1, porAprobacion: 0.1, porMarca: 2, plataDeReferencia: 100000 },
+  decisor: { porPlata: 1, porEstres: 0.6, porEstresAlto: 1.6, estresAltoDesde: 55, porRelacion: 0.5, porReputacion: 1, porPrestigio: 1, porCapacitacion: 1.5, porLesion: 1, porAprobacion: 0.1, porMarca: 2, porSeguidores: 4, porFalta: 1.5, porVisibilidad: 0.05, plataDeReferencia: 100000 },
 
   lista: [
-    {
-      id: 'sponsorDelBarrio', titulo: 'Un comercio del barrio te ofrece auspicio',
-      texto: 'Una casa de deportes del barrio vio tus resultados y quiere ponerte su logo en la remera a cambio de una ayuda.',
-      etapas: ['jugador'], cuando: { edadMin: 12, reputacionLocalMin: 30 }, peso: 1, enfriamiento: 3,
-      opciones: [
-        { id: 'aceptar', texto: 'Aceptar el auspicio', efectos: { plata: 400000, reputacion: { ambito: 'local', bono: 1 } }, porDefecto: true },
-        { id: 'rechazar', texto: 'Agradecer y rechazar', efectos: {} },
-      ],
-    },
     {
       id: 'epocaDeExamenes', titulo: 'Época de exámenes',
       texto: 'Se juntan las pruebas del colegio o de la facultad con las semanas de entrenamiento.',
@@ -68,7 +61,7 @@ export const EVENTOS = {
       texto: 'Alguien de tu categoría publica algo para hacerte quedar mal.',
       etapas: ['jugador'], cuando: { edadMin: 14, reputacionLocalMin: 25 }, peso: 1, enfriamiento: 2,
       opciones: [
-        { id: 'responder', texto: 'Responderle', efectos: { estres: 6, reputacion: { ambito: 'local', bono: 1 } } },
+        { id: 'responder', texto: 'Responderle', efectos: { estres: 6, reputacion: { ambito: 'local', bono: 1 }, seguidores: 0.06 } },
         { id: 'ignorar', texto: 'Ignorarlo', efectos: { estres: -2 }, porDefecto: true },
       ],
     },
@@ -354,6 +347,45 @@ export const EVENTOS = {
       opciones: [
         { id: 'llamar', texto: 'Hacer una videollamada larga con todos', efectos: { estres: -6 }, porDefecto: true },
         { id: 'viajar', texto: 'Sacar un pasaje y volver unos días', efectos: { plata: -900000, estres: -12, relacionProfe: -2 } },
+      ],
+    },
+
+    // ── Redes y sponsors (v0.41) ──
+    {
+      id: 'comentarioPolemico', titulo: 'Un comentario tuyo se vuelve tema',
+      texto: 'Algo que escribiste en las redes cae mal y la gente empieza a discutirlo.',
+      etapas: ['jugador', 'entrenador'], cuando: { edadMin: 14, seguidoresMin: 400 }, peso: 0.8, enfriamiento: 2,
+      opciones: [
+        { id: 'disculparse', texto: 'Pedir disculpas', efectos: { estres: 3, seguidores: -0.03 }, porDefecto: true },
+        { id: 'sostenerlo', texto: 'Sostener lo que dijiste', efectos: { estres: 5, seguidores: 0.12, faltaDeSponsor: 1 } },
+        { id: 'borrarlo', texto: 'Borrarlo y no decir nada', efectos: { estres: 1, seguidores: -0.01 } },
+      ],
+    },
+    {
+      id: 'sponsorPideDeMas', titulo: 'Tu sponsor te pide una acción extra',
+      texto: 'Una de las marcas que te patrocinan quiere que vayas a un evento suyo, fuera de lo que dice el contrato.',
+      etapas: ['jugador', 'entrenador'], cuando: { edadMin: 14, conSponsor: true }, peso: 1, enfriamiento: 1,
+      opciones: [
+        { id: 'ir', texto: 'Ir al evento', efectos: { plata: 120000, estres: 4, seguidores: 0.03 }, porDefecto: true },
+        { id: 'negarse', texto: 'Decir que no', efectos: { faltaDeSponsor: 1 } },
+      ],
+    },
+    {
+      id: 'entrevistaEnUnMedio', titulo: 'Te piden una entrevista',
+      texto: 'Un medio deportivo quiere una nota con vos.',
+      etapas: ['jugador', 'entrenador'], cuando: { edadMin: 14, seguidoresMin: 800 }, peso: 0.9, enfriamiento: 2,
+      opciones: [
+        { id: 'aceptar', texto: 'Dar la entrevista', efectos: { estres: 3, seguidores: 0.15, reputacion: { ambito: 'local', bono: 0.8 }, prestigio: 0.5 }, porDefecto: true },
+        { id: 'declinar', texto: 'Agradecer y declinar', efectos: {} },
+      ],
+    },
+    {
+      id: 'videoDelClub', titulo: 'Un video del club se hace conocido',
+      texto: 'Un video de una clase de tu club empieza a circular en las redes.',
+      etapas: ['entrenador'], cuando: { clubPropio: true }, peso: 1, enfriamiento: 2,
+      opciones: [
+        { id: 'impulsarlo', texto: 'Pagar para que llegue a más gente', efectos: { plata: -80000, visibilidadDelClub: 25 } },
+        { id: 'dejarlo', texto: 'Dejar que siga solo', efectos: { visibilidadDelClub: 10 }, porDefecto: true },
       ],
     },
   ],

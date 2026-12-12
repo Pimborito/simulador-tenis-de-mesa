@@ -1,0 +1,160 @@
+// Redes sociales y sponsors de la persona (v0.41): el jugador y, después, el entrenador. Los seguidores ya existían como un
+// número que sigue a la fama (engine/reputacion.js); ahora se puede publicar, tener un community manager, y las marcas
+// ofrecen contratos que pagan por semana (engine/redes/sponsors.js). Los números están en data/redes.js.
+//
+//   partida.redes = { contratos, ofertas, historial, firmados, cobradoReal (sponsors), communityManager: { desde } | null,
+//                     ultimoViral, seguidoresMaximos }      una vida (renacer.js lo empieza de cero)
+//   usuario.alcance   multiplica los seguidores a los que tiende su fama (1 sin publicar; sube con lo que publica)
+//
+// Publicar: la actividad `publicar` de una franja del jugador (data/actividades.js) o la acción `publicar` del entrenador. Cada
+// semana, `cerrarSemanaDeRedes` (lo llaman las dos liquidaciones de la economía) mueve el alcance, a veces trae un momento
+// viral, cobra el community manager y cierra la semana de sponsors. Frenos que puede devolver: momentoViral,
+// communityManagerSeVa y los de los sponsors (ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido).
+
+import { REDES, SPONSORS } from '../../data/redes.js';
+import { asentar, precio } from '../economia/cuenta.js';
+import { famaDeRedes, acercarSeguidores } from '../reputacion.js';
+import { limitar } from '../util.js';
+import {
+  crearSponsors, maximoDeContratos, factorPorSeguidores, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, sumarFaltas, publicacionesPedidas,
+} from './sponsors.js';
+
+/** El estado de redes de una vida nueva. */
+export function crearRedes() {
+  return { ...crearSponsors(), communityManager: null, ultimoViral: -99, seguidoresMaximos: 0 };
+}
+
+const semanaAbsoluta = (mundo) => mundo.anio * 53 + mundo.semana;
+const ahoraDe = (mundo) => ({ anio: mundo.anio, semana: mundo.semana });
+
+/** Lo que rinden n publicaciones de una semana: la primera vale 1 y las que siguen, cada vez menos. */
+export function publicacionesEfectivas(n, repeticion) {
+  let suma = 0;
+  for (let i = 0; i < n; i++) suma += 1 / (1 + repeticion * i);
+  return suma;
+}
+
+/** La fama de redes de la persona (0 a 100): la de jugador y, ya entrenador, también la de su prestigio. */
+export function famaDeLaPersona(partida) {
+  const propia = famaDeRedes(partida.usuario);
+  return partida.etapa === 'entrenador' && partida.entrenador ? Math.max(propia, partida.entrenador.prestigio * REDES.entrenador.famaPorPrestigio) : propia;
+}
+
+/** Las reglas de sponsors de la persona (los seguidores que tiene mueven lo que le pagan). */
+function reglasDeLaPersona(usuario) {
+  return {
+    escalones: SPONSORS.escalones, contratosPorFama: SPONSORS.contratosPorFama, chanceSemanal: SPONSORS.chanceSemanal,
+    factorDePago: (escalon) => factorPorSeguidores(usuario.seguidores ?? 0, escalon.seguidoresDeReferencia),
+  };
+}
+
+/** Cuántas publicaciones por semana le conviene hacer para cumplir los contratos que tiene (sin contar las del community manager). */
+export function publicacionesNecesarias(partida) {
+  const pedidas = publicacionesPedidas(partida.redes) / SPONSORS.semanasDeCiclo;
+  const delCm = partida.redes.communityManager ? REDES.communityManager.publicacionesPorSemana : 0;
+  return Math.max(0, Math.min(REDES.publicar.maximoPorSemana, Math.ceil(pedidas - delCm)));
+}
+
+/**
+ * Cierra la semana de redes de la persona. Se llama antes de cerrar la cuenta: lo que cobra y paga se asienta en ella.
+ * @param {object} semana { publicadas (las que hizo él: franjas o acciones), titulos (los de la semana; ayudan a hacerse virales) }
+ * @returns {Array} frenos
+ */
+export function cerrarSemanaDeRedes(partida, { publicadas = 0, titulos = [] } = {}) {
+  const { usuario, economia: cuenta, azar, mundo, redes } = partida;
+  if (usuario.edad < REDES.edadMinima) return [];
+  const frenos = [];
+  const propias = Math.min(publicadas, REDES.publicar.maximoPorSemana);
+
+  // El community manager cobra y publica por él; si la cuenta está en rojo, se va.
+  let delCm = 0;
+  if (redes.communityManager) {
+    if (cuenta.saldo < 0) {
+      redes.communityManager = null;
+      frenos.push({ tipo: 'communityManagerSeVa' });
+    } else {
+      asentar(cuenta, 'gasto', 'communityManager', precio(cuenta, REDES.communityManager.sueldoSemanal));
+      delCm = REDES.communityManager.publicacionesPorSemana;
+    }
+  }
+  const publicaciones = propias + delCm;
+
+  // El alcance sube con lo que se publica y se va olvidando. El entrenador no juega el mundo con él adentro: sus seguidores se mueven acá.
+  const P = REDES.publicar;
+  usuario.alcance = limitar(1 + ((usuario.alcance ?? 1) - 1) * P.olvidoDelAlcance + P.alcancePorPublicacion * publicacionesEfectivas(publicaciones, P.repeticion), 1, P.alcanceMaximo);
+  if (partida.etapa === 'entrenador') acercarSeguidores(usuario, partida.entrenador.prestigio * REDES.entrenador.famaPorPrestigio);
+
+  // Un momento viral: un salto de seguidores que después baja lento.
+  const V = REDES.viral;
+  const ahoraAbs = semanaAbsoluta(mundo);
+  if (ahoraAbs - redes.ultimoViral >= V.enfriamientoSemanas && azar.chance(V.chanceBase + V.chancePorPublicacion * publicaciones + (titulos.length ? V.chancePorTitulo : 0))) {
+    const ganados = Math.round((usuario.seguidores ?? 0) * azar.entre(...V.salto) + V.saltoMinimo);
+    usuario.seguidores = (usuario.seguidores ?? 0) + ganados;
+    redes.ultimoViral = ahoraAbs;
+    frenos.push({ tipo: 'momentoViral', seguidores: ganados });
+  }
+  redes.seguidoresMaximos = Math.max(redes.seguidoresMaximos, usuario.seguidores ?? 0);
+
+  frenos.push(...cerrarSemanaDeSponsors({
+    sponsors: redes, libro: cuenta, indice: cuenta.indice, azar, ahora: ahoraDe(mundo),
+    fama: famaDeLaPersona(partida), publicaciones, reglas: reglasDeLaPersona(usuario),
+  }));
+  return frenos;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Decisiones
+
+/** Cuántos contratos puede tener a la vez con la fama de hoy. */
+export function maximoDeSponsors(partida) {
+  return maximoDeContratos(SPONSORS.contratosPorFama, famaDeLaPersona(partida));
+}
+
+/** Acepta la oferta de una marca. @returns {{ ok: boolean, motivo?: string, contrato?: object }} */
+export function aceptarSponsor(partida, ofertaId) {
+  return aceptarOferta(partida.redes, ofertaId, { ahora: ahoraDe(partida.mundo), maximo: maximoDeSponsors(partida) });
+}
+
+/** Rechaza una oferta (o todas, si no dice cuál). */
+export function rechazarSponsors(partida, ofertaId = null) {
+  rechazarOfertas(partida.redes, ofertaId);
+}
+
+/** Rescinde un contrato por decisión propia (paga una multa). */
+export function rescindirSponsor(partida, contratoId) {
+  return rescindirContrato(partida.redes, contratoId, { libro: partida.economia, indice: partida.economia.indice, ahora: ahoraDe(partida.mundo) });
+}
+
+/** Contrata a un community manager (desde cierta edad y con plata en la cuenta). */
+export function contratarCommunityManager(partida) {
+  const { usuario, redes, economia, mundo } = partida;
+  if (redes.communityManager) return { ok: false, motivo: 'Ya tiene un community manager' };
+  if (usuario.edad < REDES.communityManager.edadMinima) return { ok: false, motivo: `Desde los ${REDES.communityManager.edadMinima} años` };
+  if (economia.saldo < 0) return { ok: false, motivo: 'No hay plata para pagarlo' };
+  redes.communityManager = { desde: ahoraDe(mundo) };
+  return { ok: true };
+}
+
+export function despedirCommunityManager(partida) {
+  partida.redes.communityManager = null;
+}
+
+/**
+ * Efectos de un evento de vida sobre las redes: seguidores (cambio relativo, 0,1 es un 10 % más) y faltas con los sponsors.
+ * @returns {Array<string>} las marcas que rescindieron
+ */
+export function aplicarEfectosDeRedes(partida, { seguidores, faltaDeSponsor }) {
+  const { usuario, redes, mundo } = partida;
+  if (seguidores) usuario.seguidores = Math.max(0, Math.round((usuario.seguidores ?? 0) * (1 + seguidores)));
+  return faltaDeSponsor ? sumarFaltas(redes, faltaDeSponsor, ahoraDe(mundo)) : [];
+}
+
+/** Un resumen de las redes (para las pantallas y el legado). */
+export function resumenDeRedes(partida) {
+  const { usuario, redes } = partida;
+  return {
+    seguidores: usuario.seguidores ?? 0, seguidoresMaximos: redes.seguidoresMaximos, alcance: Math.round((usuario.alcance ?? 1) * 100) / 100,
+    fama: Math.round(famaDeLaPersona(partida) * 10) / 10, communityManager: Boolean(redes.communityManager),
+    contratos: redes.contratos.length, ofertas: redes.ofertas.length, firmados: redes.firmados, cobradoReal: Math.round(redes.cobradoReal),
+  };
+}

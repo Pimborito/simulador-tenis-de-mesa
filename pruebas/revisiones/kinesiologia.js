@@ -182,7 +182,7 @@ verificar(clubP.club.kinesiologo === false, 'la decisión del dueño lo saca');
 
 console.log('5. Guardado y migración');
 const copia = desempaquetar(empaquetar(c));
-verificar(copia.usuario.estado.kine === c.usuario.estado.kine && VERSION_PARTIDA === 10, 'guardar y cargar conserva la protección');
+verificar(copia.usuario.estado.kine === c.usuario.estado.kine && VERSION_PARTIDA === 11, 'guardar y cargar conserva la protección');
 delete c.usuario.estado.kine;
 for (const j of c.mundo.jugadores) delete j.estado.kine;
 const migrada = desempaquetar(empaquetar({ ...c, version: 8 }));

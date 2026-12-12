@@ -44,6 +44,7 @@ export const GASTOS = {
   sueldoDeProfe: { base: 70000, porPuntoDeNivel: 1100 }, // un profe contratado; sube con su nivel
   sueldoDelAdministrador: 70000,
   sueldoDelKinesiologo: 55000, // v0.39: una sesión gratis por semana a cada socio lesionado o volviendo
+  sueldoDelCommunityManager: 40000, // v0.41: publica por el club (ver data/redes.js: REDES_DEL_CLUB)
   inscripcionLiga: 420000, // por año
   inscripcionCopa: 260000, // por año
   zonaDelAlquiler: { caba: 1.3, vicenteLopez: 1.15, sanIsidro: 1.15, laPlata: 0.85, escobar: 0.85, florencioVarela: 0.8, laMatanza: 0.85 },
@@ -67,7 +68,7 @@ export const SOCIOS = {
     maximoPorLibro: 6,
   },
   atractivo: { // 1 es neutro: sube con el nivel y la reputación del club, baja con la cuota y la distancia
-    porNivelDelClub: 0.012, porPrestigio: 0.03, porCuotaBaja: 1.2,
+    porNivelDelClub: 0.012, porPrestigio: 0.03, porCuotaBaja: 1.2, porVisibilidad: 0.006, // v0.41: la visibilidad en redes (0 a 100)
   },
   bajaPorCuota: { desdeFactor: 1.25, chancePorPunto: 0.5 }, // chance de irse cada libro = (factor - desde) × chancePorPunto × 0.1
 };

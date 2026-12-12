@@ -1,6 +1,6 @@
 // La caja del club propio (v0.29): la plata del club va aparte de la del dueño (partida.club.caja, con la misma forma que
 // una cuenta personal: saldo, préstamos, lo asentado en la semana y en el año). Cada semana entran las cuotas, las clases y
-// los negocios, y salen el alquiler, el mantenimiento, los profes, las inscripciones, el sueldo del dueño y las cuotas de los
+// los negocios y los auspicios (v0.41), y salen el alquiler, el mantenimiento, los profes, el community manager, las inscripciones, el sueldo del dueño y las cuotas de los
 // préstamos. El dueño retira ganancias a mano (retirarGanancias) y puede aportar plata propia. Con deuda pasada de
 // margen el club entra en apuros y, mucho más allá, en quiebra. Valores en data/club.js.
 
@@ -10,6 +10,7 @@ import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
 import { cobrarCuotas, deudaTotal } from '../economia/prestamos.js';
 import { sociosDelClub } from './socios.js';
+import { cerrarSemanaDeRedesDelClub } from '../redes/club.js';
 
 /** Una caja vacía. */
 export function crearCajaDelClub() {
@@ -30,7 +31,7 @@ export function gastosFijosDelClub(partida) {
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
   return gastosFijosDe(cuenta, {
     mesas: club.mesas, zona: club.zona, profes: club.profes.filter((p) => !p.usuario),
-    administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, inscripciones: propio.inscripciones,
+    administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, communityManager: !!propio.redes?.communityManager, inscripciones: propio.inscripciones,
   });
 }
 
@@ -38,11 +39,11 @@ export function gastosFijosDelClub(partida) {
  * Lo mismo para un club que todavía no existe o se mira desde afuera (v0.39.1): sirve para calcular cuánta plata de
  * trabajo hace falta antes de abrirlo. `profes` son los contratados (sin el dueño).
  */
-export function gastosFijosDe(cuenta, { mesas, zona, profes = [], administrador = false, kinesiologo = false, inscripciones = { liga: true, copa: true } }) {
+export function gastosFijosDe(cuenta, { mesas, zona, profes = [], administrador = false, kinesiologo = false, communityManager = false, inscripciones = { liga: true, copa: true } }) {
   const alquiler = GASTOS.alquilerPorMesa * (GASTOS.zonaDelAlquiler[zona] ?? 1);
   const sueldos = profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0);
   const base = mesas * (alquiler + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + sueldos
-    + (administrador ? GASTOS.sueldoDelAdministrador : 0) + (kinesiologo ? GASTOS.sueldoDelKinesiologo : 0)
+    + (administrador ? GASTOS.sueldoDelAdministrador : 0) + (kinesiologo ? GASTOS.sueldoDelKinesiologo : 0) + (communityManager ? GASTOS.sueldoDelCommunityManager : 0)
     + ((inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO;
   return precio(cuenta, base);
 }
@@ -108,6 +109,8 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
     asentar(caja, 'ingreso', 'tmtPropio', tmt.ingreso);
     asentar(caja, 'gasto', 'tmtPropio', tmt.gasto);
   }
+  // Redes del club (v0.41): visibilidad, community manager y lo que pagan los auspicios.
+  frenos.push(...cerrarSemanaDeRedesDelClub(partida, caja));
 
   const zona = GASTOS.zonaDelAlquiler[club.zona] ?? 1;
   const profes = club.profes.filter((p) => !p.usuario);

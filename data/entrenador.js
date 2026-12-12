@@ -72,6 +72,7 @@ export const ACCIONES = {
   psicologo: { costo: 1 }, // deriva al alumno: estrés -14
   kinesiologia: { costo: 1 }, // deriva al alumno a una sesión de kinesiología (v0.39)
   video: { costo: 1 }, // análisis de video del alumno: lectura táctica
+  publicar: { costo: 1 }, // publicar en sus redes (v0.41): amplía el alcance y cumple lo que piden los sponsors; hasta REDES.publicar.maximoPorSemana por semana
   scouting: { costo: 2 }, // ir a ver a un chico
   convocar: { costo: 1 }, // técnico de la Selección: la lista de convocados a un selectivo o la alineación de un torneo
   mirarSeleccionable: { costo: 2 }, // técnico de la Selección: ir a ver a un jugador para convocarlo

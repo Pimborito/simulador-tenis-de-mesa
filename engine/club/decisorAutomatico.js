@@ -1,5 +1,5 @@
 // Decisor automático del club propio (v0.29): maneja el club como lo haría un dueño prudente (cuota según la ocupación,
-// contrata cuando hay demasiados socios por profe, suma mesas con la caja llena, retira lo que sobra) y, cuando se puede, funda
+// contrata cuando hay demasiados socios por profe, suma mesas con la caja llena, publica y acepta auspicios (v0.41), retira lo que sobra) y, cuando se puede, funda
 // o compra. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia para las pantallas. Las reglas no dependen
 // de él: cualquier decisión se puede tomar a mano.
 
@@ -9,6 +9,7 @@ import { sociosDelClub, cupoDeSocios } from './socios.js';
 import { maximoDeProfes } from './personal.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, fundarClub, comprarClub } from './fundar.js';
 import { alumnosDelEntrenador } from '../entrenador/profeDelUsuario.js';
+import { decisionesDeRedesDelClub, responderAuspicios } from '../redes/decisor.js';
 import { distanciaKm } from '../../data/geografia.js';
 
 const SOCIOS_POR_PROFE = 12;
@@ -38,6 +39,7 @@ export function decisionesDelClub(partida) {
   if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
   else if (!club.mejoras && propio.caja.saldo > reserva * 3) d.mejorarLocal = true;
   if (retirable(partida) > reserva * 0.5) d.retirar = Math.floor(retirable(partida) * 0.7);
+  Object.assign(d, decisionesDeRedesDelClub(partida, { reserva, socios }));
   return d;
 }
 
@@ -56,7 +58,7 @@ function puedePagarOtroProfe(partida, club, socios) {
 
 /** Contesta los frenos del club: apuros, el banco presta si puede; en quiebra pone plata propia o cierra. @returns {Array<string>} lo que decidió */
 export function responderFrenosDelClub(partida, frenos = []) {
-  const hechos = [];
+  const hechos = responderAuspicios(partida);
   for (const f of frenos) {
     if (f.tipo === 'clubEnApuros' && partida.club) {
       const m = Math.min(maximoDePrestamoDelClub(partida, 0), Math.abs(f.saldo));

@@ -20,6 +20,8 @@ import { generarLesion, aplicarLesion } from './lesiones.js';
 import { idsDeLaSeleccion } from './internacional/seleccion.js';
 import { alumnosDelEntrenador } from './entrenador/profeDelUsuario.js';
 import { limitar } from './util.js';
+import { aplicarEfectosDeRedes } from './redes/redes.js';
+import { sumarVisibilidadDelClub } from './redes/club.js';
 
 const DEFINICIONES = new Map(EVENTOS.lista.map((e) => [e.id, e]));
 
@@ -49,6 +51,8 @@ export function cumpleLasCondiciones(partida, evento) {
   if (c.tecnico != null && Boolean(entrenador?.tecnico) !== c.tecnico) return false;
   if (c.alumnosMin != null && (!entrenador || alumnosDelEntrenador(mundo, entrenador).length < c.alumnosMin)) return false;
   if (c.sinLesion && usuario.estado.lesion) return false;
+  if (c.seguidoresMin != null && (usuario.seguidores ?? 0) < c.seguidoresMin) return false;
+  if (c.conSponsor != null && Boolean(partida.redes?.contratos.length) !== c.conSponsor) return false;
   const marcas = partida.eventos.marcas;
   if (c.conMarca && !c.conMarca.every((m) => marcas[m])) return false;
   if (c.sinMarca && c.sinMarca.some((m) => marcas[m])) return false;
@@ -160,6 +164,8 @@ export function aplicarEfectos(partida, efectos) {
     }
   }
   if (efectos.aprobacion && entrenador?.tecnico) entrenador.tecnico.aprobacion = limitar(entrenador.tecnico.aprobacion + efectos.aprobacion, 0, 100);
+  if (efectos.seguidores || efectos.faltaDeSponsor) aplicarEfectosDeRedes(partida, efectos);
+  if (efectos.visibilidadDelClub) sumarVisibilidadDelClub(partida, efectos.visibilidadDelClub);
 }
 
 /** La opción que elegiría el decisor automático (para las pruebas): lo que más suma con pesos que dependen del estrés. */
@@ -171,7 +177,8 @@ export function opcionAutomatica(partida, evento) {
     return (e.plata ?? 0) / D.plataDeReferencia * D.porPlata - (e.estres ?? 0) * (estresAlto ? D.porEstresAlto : D.porEstres) / 10
       + (e.relacionProfe ?? 0) * D.porRelacion / 5 + (e.reputacion?.bono ?? 0) * D.porReputacion + (e.prestigio ?? 0) * D.porPrestigio
       + (e.capacitacion ?? 0) * D.porCapacitacion - (e.lesion ? D.porLesion : 0) + (e.marca && !e.quitarMarca ? D.porMarca : 0) + (e.aprobacion ?? 0) * D.porAprobacion
-      + (e.relacionAlumnos ?? 0) * D.porRelacion / 5 - (e.estresAlumnos ?? 0) * D.porEstres / 20 + (o.porDefecto ? 0.01 : 0) + (e.ocupacion ? 0.5 : 0);
+      + (e.relacionAlumnos ?? 0) * D.porRelacion / 5 - (e.estresAlumnos ?? 0) * D.porEstres / 20 + (o.porDefecto ? 0.01 : 0) + (e.ocupacion ? 0.5 : 0)
+      + (e.seguidores ?? 0) * D.porSeguidores - (e.faltaDeSponsor ?? 0) * D.porFalta + (e.visibilidadDelClub ?? 0) * D.porVisibilidad;
   };
   return [...opcionesDisponibles(partida, DEFINICIONES.get(evento.id))].sort((a, b) => puntos(b) - puntos(a))[0].id;
 }

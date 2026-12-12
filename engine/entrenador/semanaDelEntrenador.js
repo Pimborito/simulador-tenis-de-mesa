@@ -7,6 +7,7 @@
 //   planes: { id: { inicial, siPierde } } y planGeneral: { inicial, siPierde }   el plan del time-out (PLANES_TACTICOS o 'auto')
 //   aceptarPedidos: [ids de alumnos] | 'todos'
 //   charlas: [ids], psicologo: [ids], kinesiologia: [ids], videos: [ids], scouting: [ids de chicos]
+//   publicar: cuántas veces publica en sus redes (v0.41; una acción cada vez, hasta REDES.publicar.maximoPorSemana)
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
@@ -15,7 +16,8 @@
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
 // Frenos: seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
-// finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/).
+// finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
+// (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
 import { ROLES, ALUMNOS, ACCIONES, CURSOS } from '../../data/entrenador.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
@@ -39,6 +41,7 @@ import {
 } from './seleccionTecnica.js';
 import { ventasDeMaterial, organizarTmt } from './negocios.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
+import { REDES } from '../../data/redes.js';
 import { crearPresupuesto, precio } from '../economia/cuenta.js';
 import { costoDelModulo } from '../economia/costos.js';
 import { pedirPrestamo } from '../economia/prestamos.js';
@@ -82,7 +85,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
-  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: null };
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: null };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
   const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
   for (const id of decisiones.charlas ?? []) {
@@ -106,6 +109,11 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     acciones.kinesiologia += 1;
   }
   acciones.kinesiologoDelClub = sesionesDelKinesiologo(partida);
+  // Publicar en sus redes (v0.41): cumple lo que piden los sponsors y amplía el alcance; va antes de los videos y del scouting.
+  for (let i = 0; i < Math.min(decisiones.publicar ?? 0, REDES.publicar.maximoPorSemana); i++) {
+    if (!hacer(ACCIONES.publicar.costo, 'publicar en sus redes')) break;
+    acciones.publicadas += 1;
+  }
   for (const id of decisiones.videos ?? []) {
     const a = deAlumno(id);
     if (!a || a.edad < 14 || !hacer(ACCIONES.video.costo, 'analizar un video')) continue;
@@ -199,7 +207,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if ((finDeAnio && usuario.edad >= RETIRO.edadVoluntaria) || usuario.edad >= RETIRO.edadObligatoria) {
     frenos.push({ tipo: 'retiroDisponible', obligatorio: usuario.edad >= RETIRO.edadObligatoria });
   }
-  frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, partida.club ? sociosDelClub(mundo, partida.club.clubId) : delMundo, { propio: !!partida.club }) : 0, anioAntes: anio }));
+  frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, partida.club ? sociosDelClub(mundo, partida.club.clubId) : delMundo, { propio: !!partida.club }) : 0, titulos, anioAntes: anio }));
   if (bloqueos.length) frenos.push({ tipo: 'sinPlata', bloqueos });
   // La plata lo obliga a dejar (v0.31): la vida termina con el club cerrado y la deuda en el legado.
   if (frenos.some((f) => f.tipo === 'quiebra')) {

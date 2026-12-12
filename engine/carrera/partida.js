@@ -6,7 +6,7 @@
 //
 // Partida: { version, semilla, azar, mundo, usuario, carrera, etapa: 'jugador' | 'entrenador', entrenador,
 //   ofertasPendientes: { clubes: [], entrenador: [], seleccion: null (v0.34: { categoria }) }, club (null o el club propio, v0.29), vidas (las que ya terminaron, v0.31),
-//   profesDeClases: [ids], ultimaSemana, legado }
+//   redes (v0.41: sponsors y community manager de la persona; ver engine/redes/), profesDeClases: [ids], ultimaSemana, legado }
 // etapa: 'jugador' | 'entrenador' | 'retirado' (la vida terminó: se renace con engine/carrera/renacer.js)
 // En la etapa entrenador la semana se juega con jugarSemanaEntrenador (engine/entrenador/semanaDelEntrenador.js).
 // El azar es el generador vivo (también reparte los ids); para guardar se usa azar.obtenerEstado() (ver guardado/).
@@ -25,12 +25,13 @@ import { puedeRecategorizarse, recategorizar, referenciaDeDivisiones } from './r
 import { crearCarrera, registrarAnio, resumenDeLegado } from './legado.js';
 import { crearEstadoDeEventos } from '../eventos.js';
 import { crearEstadoDeMetas } from '../metas.js';
+import { crearRedes } from '../redes/redes.js';
 import { crearCuenta, margenDeDeuda } from '../economia/cuenta.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 10; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador)
+export const VERSION_PARTIDA = 11; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors)
 
 /**
  * Crea una partida nueva.
@@ -60,6 +61,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
     club: null, // el club propio del entrenador (v0.29; ver engine/club/)
     eventos: crearEstadoDeEventos(), // los eventos de vida de la vida actual (v0.32; ver engine/eventos.js)
     metas: crearEstadoDeMetas(), // las metas cumplidas de la vida actual (v0.32; ver engine/metas.js)
+    redes: crearRedes(), // los sponsors y el community manager de la vida actual (v0.41; ver engine/redes/)
     logros: [], // los logros de todas las vidas (se juntan entre vidas)
     vidas: [], // las vidas que ya terminaron, con su legado (v0.31; ver engine/carrera/retiro.js y renacer.js)
     profesDeClases: [], // profes que aceptaron darle clases particulares (el de su club: 'propio')
@@ -89,6 +91,7 @@ export function crearUsuario({ azar, mundo, arranque, zona, edad, sexo, nombre, 
   usuario.esNpc = false;
   usuario.tmt = crearFichaTmt(datos.perfilTmt);
   usuario.relacionProfe = RELACION_PROFE.inicial;
+  usuario.alcance = 1; // lo que amplían sus publicaciones (ver engine/redes/redes.js)
   usuario.cruces = {}; // partidos contra cada rival (ver engine/carrera/rivales.js)
   usuario.experienciaEntrenador = 0; // franjas de clases dadas
   usuario.formacion = crearFormacion(); // cursos de entrenador (ver engine/entrenador/cursos.js)
