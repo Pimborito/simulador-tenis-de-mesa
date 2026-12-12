@@ -61,7 +61,9 @@ export function ingresoMedio(cuenta) {
 
 /** Hasta cuánto puede deber sin que haya que ajustar: lo que banca la familia más semanas de su ingreso medio. */
 export function margenDeDeuda(cuenta) {
-  return Math.round((FAMILIAS[cuenta.familia.tipo].margen + DEUDA.margenPorIngreso * ingresoMedio(cuenta)) * cuenta.indice);
+  // El margen de la familia está en pesos de 2026 y sube con el índice; el ingreso medio ya está en pesos de hoy (v0.31: antes se
+  // le aplicaba el índice dos veces y, con los años, el margen crecía como el cuadrado de la inflación y la quiebra no llegaba nunca).
+  return Math.round(FAMILIAS[cuenta.familia.tipo].margen * cuenta.indice + DEUDA.margenPorIngreso * ingresoMedio(cuenta));
 }
 
 /**

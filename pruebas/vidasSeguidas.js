@@ -32,6 +32,12 @@ while (partida.vidas.length < cantidad || partida.etapa === 'retirado') {
   if (partida.etapa === 'retirado') {
     const v = partida.vidas.at(-1);
     console.log(`\n--- vida ${partida.vidas.length} terminada: ${v.nombre}, ${v.retiro.edad} años (${v.retiro.motivo}), puntaje ${v.puntaje}, títulos ${JSON.stringify(v.titulos)}, formados ${v.entrenador?.alumnosFormados}, patrimonio real ${Math.round(v.retiro.patrimonioReal / 1000)}k`);
+    if (v.retiro.motivo === 'quiebra') {
+      const miles = (n) => `${Math.round(n / 1000)}k`;
+      console.log('  economía de los últimos años:');
+      for (const a of partida.economia.anios.slice(-6)) console.log(`   ${a.anio} saldo ${miles(a.saldo)} ingresos ${JSON.stringify(Object.fromEntries(Object.entries(a.ingresos).map(([k, m]) => [k, miles(m)])))} gastos ${JSON.stringify(Object.fromEntries(Object.entries(a.gastos).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k, m]) => [k, miles(m)])))}`);
+      console.log('  clubes propios:', JSON.stringify(partida.entrenador?.clubesPropios ?? []).slice(0, 400), '| cierre del jugador:', JSON.stringify(partida.carrera.cierre), '| préstamos', JSON.stringify(partida.economia.prestamos).slice(0, 300));
+    }
     if (partida.vidas.length >= cantidad) break;
     const r = decidirRenacer(partida);
     verificar(r.ok, `renace (${partida.vidas.length % 2 === 1 ? 'heredero' : 'nuevo'}): ${r.usuario?.nombre}, ${r.usuario?.edad} años`);
