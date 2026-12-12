@@ -9,6 +9,9 @@ import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { reputacionEn } from '../reputacion.js';
 import { rivalesFijos } from './rivales.js';
 import { LEGADO } from '../../data/retiro.js';
+import { DIFICULTAD, METAS } from '../../data/metas.js';
+
+const METAS_POR_ID = new Map(METAS.map((m) => [m.id, m]));
 
 /** La parte de la partida que lleva la carrera. */
 export function crearCarrera({ arranque, anio, edad, clubId }) {
@@ -153,22 +156,31 @@ export function puntajeDeLegado(legado) {
     puntos += L.porTituloDeAlumno * Object.values(e.titulosDeAlumnos).reduce((a, b) => a + b, 0);
     puntos += L.porAnioDeClubPropio * e.clubesPropios.reduce((s, c) => s + Math.max(0, c.hasta.anio - c.desde.anio), 0);
   }
+  for (const m of legado.metas ?? []) puntos += DIFICULTAD[METAS_POR_ID.get(m.id)?.dificultad] ?? 0;
   return Math.round(puntos * 10) / 10;
 }
 
-/**
- * El legado de toda la vida, al retirarse como entrenador: lo de jugador (resumenDeLegado) más lo de entrenador y el puntaje.
- * Es un resumen chico (no guarda a nadie, solo números y nombres), para que `partida.vidas` no haga crecer el guardado.
- */
-export function legadoDeLaVida(partida) {
+/** Lo del entrenador para el legado (null si nunca llegó a esa etapa). */
+export function resumenDeEntrenador(partida) {
   const e = partida.entrenador;
-  const base = resumenDeLegado(partida);
-  const entrenador = e ? {
+  if (!e) return null;
+  return {
     nivelDeCurso: e.formacion.nivel, prestigio: Math.round(e.prestigio * 10) / 10, alumnosFormados: e.alumnosFormados,
     titulosDeAlumnos: { ...e.titulosDeAlumnos }, roles: e.roles.map((r) => ({ rol: r.rol, clubId: r.clubId, anio: r.anio })),
     clubesPropios: (e.clubesPropios ?? []).map((c) => ({ nombre: c.nombre, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
-  } : null;
+    clubPropio: (e.clubesPropios?.length || partida.club) ? 1 : 0,
+  };
+}
+
+/**
+ * El legado de toda la vida, al retirarse: lo de jugador (resumenDeLegado) más lo de entrenador, los eventos, las metas
+ * cumplidas y el puntaje. Es un resumen chico (no guarda a nadie, solo números y nombres), para que `partida.vidas` no
+ * haga crecer el guardado.
+ */
+export function legadoDeLaVida(partida) {
+  const base = resumenDeLegado(partida);
   const eventos = (partida.eventos?.historial ?? []).map((e) => ({ id: e.id, opcion: e.opcion, anio: e.anio, edad: e.edad }));
-  const legado = { ...base, entrenador, eventos };
+  const metas = (partida.metas?.cumplidas ?? []).map((m) => ({ id: m.id, anio: m.anio, edad: m.edad }));
+  const legado = { ...base, entrenador: resumenDeEntrenador(partida), eventos, metas };
   return { ...legado, puntaje: puntajeDeLegado(legado) };
 }

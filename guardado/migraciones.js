@@ -9,6 +9,8 @@ export const MIGRACIONES = {
   2: (datos) => { datos.vidas ??= []; return datos; },
   // Formato 3 → 4 (v0.32): aparecen los eventos de vida; las partidas viejas empiezan sin ninguno pendiente.
   3: (datos) => { datos.eventos ??= { pendiente: null, ultimaSemana: -99, ultimos: {}, historial: [] }; return datos; },
+  // Formato 4 → 5 (v0.32): aparecen las metas y los logros.
+  4: (datos) => { datos.metas ??= { cumplidas: [] }; datos.logros ??= []; return datos; },
 };
 
 /**

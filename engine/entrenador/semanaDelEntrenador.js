@@ -12,7 +12,7 @@
 //   reclutar: [ids]    (principal)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
-// Frenos: eventoDeVida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// Frenos: eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/).
 
 import { ROLES, ALUMNOS, ACCIONES, CURSOS } from '../../data/entrenador.js';
@@ -21,6 +21,7 @@ import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { RETIRO } from '../../data/retiro.js';
 import { avanzarEventos } from '../eventos.js';
+import { revisarMetas } from '../metas.js';
 import { retirarseDeEntrenador } from '../carrera/retiro.js';
 import { aplicarActividad } from '../estado.js';
 import { aplicarAnalisisVideo } from '../semana.js';
@@ -158,6 +159,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     usuario.edad += 1;
     const formados = revisarFormados(entrenador, alumnosDelEntrenador(mundo, entrenador));
     frenos.push({ tipo: 'finDeAnio', anio, formados });
+    frenos.push(...revisarMetas(partida));
   }
   // Retiro (v0.31): desde la edad voluntaria se avisa cada fin de año; desde la obligatoria, todas las semanas.
   const finDeAnio = mundo.anio !== anio;

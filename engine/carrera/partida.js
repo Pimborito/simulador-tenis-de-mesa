@@ -24,12 +24,13 @@ import { ocupacionInicial, elegirOcupacion as cambiarOcupacion, opcionesDeOcupac
 import { puedeRecategorizarse, recategorizar, referenciaDeDivisiones } from './recategorizacion.js';
 import { crearCarrera, registrarAnio, resumenDeLegado } from './legado.js';
 import { crearEstadoDeEventos } from '../eventos.js';
+import { crearEstadoDeMetas } from '../metas.js';
 import { crearCuenta, margenDeDeuda } from '../economia/cuenta.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 4; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos
+export const VERSION_PARTIDA = 5; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros
 
 /**
  * Crea una partida nueva.
@@ -58,6 +59,8 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
     ofertasPendientes: { clubes: [], entrenador: [] },
     club: null, // el club propio del entrenador (v0.29; ver engine/club/)
     eventos: crearEstadoDeEventos(), // los eventos de vida de la vida actual (v0.32; ver engine/eventos.js)
+    metas: crearEstadoDeMetas(), // las metas cumplidas de la vida actual (v0.32; ver engine/metas.js)
+    logros: [], // los logros de todas las vidas (se juntan entre vidas)
     vidas: [], // las vidas que ya terminaron, con su legado (v0.31; ver engine/carrera/retiro.js y renacer.js)
     profesDeClases: [], // profes que aceptaron darle clases particulares (el de su club: 'propio')
     ultimaSemana: null,

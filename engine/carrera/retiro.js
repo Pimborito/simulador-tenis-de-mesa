@@ -9,6 +9,7 @@ import { deudaTotal } from '../economia/prestamos.js';
 import { quitarDelClub } from '../entrenador/profeDelUsuario.js';
 import { salirDelClub } from '../club/fundar.js';
 import { legadoDeLaVida } from './legado.js';
+import { revisarMetas, revisarLogros } from '../metas.js';
 
 /** Los alumnos formados a los que se les puede traspasar el club: activos y con la edad mínima. */
 export function formadosParaTraspasar(partida) {
@@ -64,9 +65,11 @@ export function retirarseDeEntrenador(partida, { club: comoClub = null, alumnoId
   quitarDelClub(mundo, azar, entrenador);
   entrenador.rol = null;
 
+  revisarMetas(partida, { edad: usuario.edad, quiebra: forzado === 'quiebra' ? 1 : 0 });
   const legado = legadoDeLaVida(partida);
   const vida = { ...legado, retiro: { anio: mundo.anio, edad: usuario.edad, obligatorio: estado.obligatorio, motivo: forzado ?? (estado.obligatorio ? 'obligatorio' : 'voluntario'), club: teniaClub ? comoClub : null, ...patrimonioDelUsuario(partida) } };
   partida.vidas.push(vida);
+  revisarLogros(partida);
   partida.legado = legado;
   partida.etapa = 'retirado';
   partida.ofertasPendientes = { clubes: [], entrenador: [] };

@@ -16,6 +16,7 @@
 //   sinPlata { bloqueos }             no le alcanzó para algo que pidió (clases, torneos, curso...): ver engine/economia/
 //   ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen }, quiebra   la deuda (ver engine/economia/cierre.js)
 //   eventoDeVida { evento }           pasó algo fuera de la cancha (v0.32): responderEvento (engine/eventos.js); si no, vale la opción por defecto
+//   metaCumplida { metas }            cumplió metas (v0.32; ver engine/metas.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -36,6 +37,7 @@ import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js'
 import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js';
 import { pedirPrestamo } from '../economia/prestamos.js';
 import { avanzarEventos } from '../eventos.js';
+import { revisarMetas } from '../metas.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 
 /**
@@ -139,6 +141,7 @@ export function jugarSemana(partida, decisiones = {}) {
   if (mundo.anio !== anio) {
     registrarAnio(carrera, mundo, usuario, anio);
     frenos.push({ tipo: 'finDeAnio', anio });
+    frenos.push(...revisarMetas(partida));
     const opciones = opcionesDeOcupacion(usuario);
     if (opciones) frenos.push({ tipo: 'elegirOcupacion', opciones });
     const ofertas = ofertasParaEntrenar(partida);
