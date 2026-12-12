@@ -5,7 +5,9 @@
 // o aceptar una oferta para entrenar). La semana se juega con jugarSemana (engine/carrera/semanaDelUsuario.js).
 //
 // Partida: { version, semilla, azar, mundo, usuario, carrera, etapa: 'jugador' | 'entrenador', entrenador,
-//   ofertasPendientes: { clubes: [], entrenador: [] }, club (null o el club propio, v0.29), profesDeClases: [ids], ultimaSemana, legado }
+//   ofertasPendientes: { clubes: [], entrenador: [] }, club (null o el club propio, v0.29), vidas (las que ya terminaron, v0.31),
+//   profesDeClases: [ids], ultimaSemana, legado }
+// etapa: 'jugador' | 'entrenador' | 'retirado' (la vida terminó: se renace con engine/carrera/renacer.js)
 // En la etapa entrenador la semana se juega con jugarSemanaEntrenador (engine/entrenador/semanaDelEntrenador.js).
 // El azar es el generador vivo (también reparte los ids); para guardar se usa azar.obtenerEstado() (ver guardado/).
 
@@ -21,12 +23,12 @@ import { profeDelJugador } from './profe.js';
 import { ocupacionInicial, elegirOcupacion as cambiarOcupacion, opcionesDeOcupacion } from './vida.js';
 import { puedeRecategorizarse, recategorizar, referenciaDeDivisiones } from './recategorizacion.js';
 import { crearCarrera, registrarAnio, resumenDeLegado } from './legado.js';
-import { crearCuenta } from '../economia/cuenta.js';
+import { crearCuenta, margenDeDeuda } from '../economia/cuenta.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 2;
+export const VERSION_PARTIDA = 3; // v0.31: partida.vidas y la etapa 'retirado'
 
 /**
  * Crea una partida nueva.
@@ -42,10 +44,32 @@ export const VERSION_PARTIDA = 2;
  * @param {object} [op.mundo] opciones de crearMundo (por ejemplo, cantidadJugadores)
  */
 export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, nombre, estilo, familia, mundo: opcionesMundo = {} }) {
-  const datos = ARRANQUES[arranque];
-  if (!datos) throw new Error(`Arranque desconocido: ${arranque}`);
+  if (!ARRANQUES[arranque]) throw new Error(`Arranque desconocido: ${arranque}`);
   const azar = crearAzar(semilla);
   const mundo = crearMundo({ azar, ...opcionesMundo });
+  const { usuario } = crearUsuario({ azar, mundo, arranque, zona, edad, sexo, nombre, estilo });
+
+  return {
+    version: VERSION_PARTIDA, semilla, azar, mundo, usuario,
+    carrera: crearCarrera({ arranque, anio: mundo.anio, edad: usuario.edad, clubId: usuario.clubId }),
+    etapa: 'jugador', entrenador: null,
+    economia: crearCuenta({ familia: familia ?? sortearFamilia(azar), anio: mundo.anio }),
+    ofertasPendientes: { clubes: [], entrenador: [] },
+    club: null, // el club propio del entrenador (v0.29; ver engine/club/)
+    vidas: [], // las vidas que ya terminaron, con su legado (v0.31; ver engine/carrera/retiro.js y renacer.js)
+    profesDeClases: [], // profes que aceptaron darle clases particulares (el de su club: 'propio')
+    ultimaSemana: null,
+  };
+}
+
+/**
+ * El jugador del usuario de una vida nueva, en el club más cercano a su zona (la que elige o se sortea). Lo usan la partida
+ * nueva y el renacer (engine/carrera/renacer.js).
+ * @returns {{ usuario, club }}
+ */
+export function crearUsuario({ azar, mundo, arranque, zona, edad, sexo, nombre, estilo }) {
+  const datos = ARRANQUES[arranque];
+  if (!datos) throw new Error(`Arranque desconocido: ${arranque}`);
   zona = zona ?? azar.elegir(Object.keys(ZONAS_GEO));
   if (!ZONAS_GEO[zona]) throw new Error(`Zona desconocida: ${zona}`);
   const club = clubMasCercano(mundo, zona);
@@ -66,17 +90,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
   usuario.vida = { ocupacion: ocupacionInicial(edadInicial), desde: mundo.anio };
   usuario.historial.clubes = [club.id];
   profeDelJugador(club, usuario);
-
-  return {
-    version: VERSION_PARTIDA, semilla, azar, mundo, usuario,
-    carrera: crearCarrera({ arranque, anio: mundo.anio, edad: edadInicial, clubId: club.id }),
-    etapa: 'jugador', entrenador: null,
-    economia: crearCuenta({ familia: familia ?? sortearFamilia(azar), anio: mundo.anio }),
-    ofertasPendientes: { clubes: [], entrenador: [] },
-    club: null, // el club propio del entrenador (v0.29; ver engine/club/)
-    profesDeClases: [], // profes que aceptaron darle clases particulares (el de su club: 'propio')
-    ultimaSemana: null,
-  };
+  return { usuario, club };
 }
 
 /** El club más cercano a una zona (a igual distancia, el más grande). */
@@ -236,6 +250,15 @@ export function cerrarEtapaJugador(partida, motivo, { clubId = null } = {}) {
   const { usuario, mundo, carrera } = partida;
   registrarAnio(carrera, mundo, usuario, mundo.anio);
   carrera.cierre = { motivo, anio: mundo.anio, semana: mundo.semana, edad: usuario.edad, clubId: usuario.clubId };
+  // Si lo termina la plata (v0.31), los acreedores toman una quita: queda debiendo un margen y empieza de entrenador con una
+  // deuda que se puede pagar (con toda la deuda de la quiebra, la del entrenador, que también quiebra, lo sacaría enseguida).
+  if (motivo === 'economia') {
+    const margen = margenDeDeuda(partida.economia);
+    if (partida.economia.saldo < -margen) {
+      carrera.cierre.quita = Math.round(-margen - partida.economia.saldo);
+      partida.economia.saldo = -margen;
+    }
+  }
   usuario.retirado = true;
   usuario.historial.motivoRetiro = motivo;
   partida.etapa = 'entrenador';

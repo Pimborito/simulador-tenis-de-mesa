@@ -100,5 +100,4 @@ export const PRESTIGIO = {
   inicial: { porReputacionDeJugador: 0.3 }, // lo que arrastra de su reputación local como jugador
 };
 
-// Fin de la etapa entrenador: se retira desde esta edad (la prueba automática lo hace solo; a mano, cuando quiera).
-export const RETIRO_DEL_ENTRENADOR = { desdeEdad: 68 };
+// El retiro del entrenador está en data/retiro.js.

@@ -1,0 +1,27 @@
+// Retiro del entrenador, legado y renacer (v0.31). Todos los números están acá y se ajustan sin tocar la lógica.
+
+// Desde la edad voluntaria puede retirarse cuando quiera; a la obligatoria el juego se lo exige.
+export const RETIRO = { edadVoluntaria: 60, edadObligatoria: 75, decisorAutomatico: 65 }; // el decisor de las pruebas se retira a esta edad
+
+// Traspasar el club a un alumno formado: el club pasa a ser suyo sin precio; la caja y los préstamos se arreglan como al vender.
+export const TRASPASO = { edadMinimaDelAlumno: 20 };
+
+// Puntaje del legado (para comparar vidas). Cada cosa suma sus puntos; los puestos suman más cuanto mejores.
+export const LEGADO = {
+  porTitulo: { superSeries: 1, grandSlam: 4, tmt: 0.1, interescuelas: 0.5, ligaEquipos: 2, copaClubes: 1, nacionales: 8, abiertos: 4, europa: 6 },
+  porMedalla: { oro: 6, plata: 3, bronce: 2 },
+  puestoMundial: { maximo: 40, escala: 10 }, // maximo / (1 + (puesto - 1) / escala)
+  porAlumnoFormado: 3,
+  porTituloDeAlumno: 0.5,
+  porPrestigio: 0.3, // por punto de prestigio final
+  porAnioDeClubPropio: 2,
+};
+
+// Renacer. 'nuevo': otra persona desde cero. 'heredero': hijo o hija con el apellido, algo de reputación local y una familia
+// que sale de lo que dejó (el patrimonio, en pesos de 2026: lo que queda después de pagar las deudas).
+export const RENACER = {
+  heredero: {
+    parteDeLaReputacionLocal: 0.15,
+    patrimonioParaFamilia: { media: 3000000, pudiente: 30000000 }, // desde cuánto es de clase media y pudiente; menos, apretada
+  },
+};

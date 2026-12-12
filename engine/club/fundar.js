@@ -6,6 +6,7 @@
 import { FUNDAR, COMPRAR, REQUISITOS, CLUBES_EN_VENTA, SALIDA, GASTOS } from '../../data/club.js';
 import { distanciaKm, ZONAS_GEO } from '../../data/geografia.js';
 import { SEMANAS_POR_MES } from '../../data/economia.js';
+import { TRASPASO } from '../../data/retiro.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { deudaTotal } from '../economia/prestamos.js';
 import { crearProfe } from '../mundo.js';
@@ -151,21 +152,33 @@ export function precioDeVenta(partida) {
  * Sale del club. Vender: cobra el precio, la caja y los préstamos se arreglan y sigue de principal como empleado. Cerrar: se
  * pierde el club, los socios se reparten entre los clubes cercanos, la plata que debe pasa a su cuenta y queda sin club (le
  * llegan propuestas de principal de los clubes de la zona).
- * @param {'vender'|'cerrar'} como
+ * Traspasar (v0.31, al retirarse): el club pasa a un alumno formado sin precio; la caja y los préstamos se arreglan como al
+ * vender y el club queda en el mundo como uno más.
+ * @param {'vender'|'cerrar'|'traspasar'} como
+ * @param {object} [op]
+ * @param {string} [op.alumnoId] a quién se traspasa (un formado de `entrenador.formados`, activo y de edad suficiente)
  */
-export function salirDelClub(partida, como) {
+export function salirDelClub(partida, como, { alumnoId = null } = {}) {
   const { mundo, azar, entrenador, economia, club: propio } = partida;
   if (!propio) return { ok: false, motivo: 'No tiene un club propio' };
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
   const caja = propio.caja;
   const resultado = { motivo: como, hasta: { anio: mundo.anio, semana: mundo.semana } };
-  if (como === 'vender') {
-    resultado.cobro = precioDeVenta(partida);
+  if (como === 'traspasar') {
+    const alumno = mundo.jugadores.find((j) => j.id === alumnoId);
+    if (!alumno || alumno.retirado || alumno.edad < TRASPASO.edadMinimaDelAlumno || !entrenador.formados.includes(alumnoId)) {
+      return { ok: false, motivo: 'Hay que elegir a un alumno formado, activo y de 20 años o más' };
+    }
+    resultado.alumnoId = alumnoId;
+  }
+  if (como === 'vender' || como === 'traspasar') {
+    resultado.cobro = como === 'vender' ? precioDeVenta(partida) : 0;
     const neto = resultado.cobro + caja.saldo - deudaTotal(caja);
     economia.saldo += neto;
     economia.anual.ingresos.ventaDelClub = (economia.anual.ingresos.ventaDelClub ?? 0) + Math.max(0, neto);
     club.propio = false;
     if (club.id.startsWith('club-')) club.nombre = propio.nombre;
+    if (como === 'traspasar') club.traspaso = { alumnoId, anio: mundo.anio };
   } else {
     economia.saldo += Math.min(0, caja.saldo);
     economia.prestamos.push(...caja.prestamos);

@@ -110,7 +110,7 @@ function etapaEntrenador(partida, anios, frenosVistos, decisiones) {
       formados: entrenador.alumnosFormados, prestigio: entrenador.prestigio, curso: entrenador.formacion.nivel, practica: entrenador.practica, pedidos,
     });
   };
-  for (let s = 0; s < anios * SEMANAS_POR_ANIO; s++) {
+  for (let s = 0; s < anios * SEMANAS_POR_ANIO && partida.etapa === 'entrenador'; s++) {
     const anio = partida.mundo.anio;
     if (modoClub && !partida.club && !abrioClub && partida.entrenador.rol === 'principal') {
       const hecho = abrirUnClub(partida, modoClub);

@@ -97,6 +97,8 @@ await ida('2b. Partida de dueño de un club', entrenador, 40);
 
 const vieja = desempaquetar(empaquetar({ ...entrenador, version: 1, club: undefined }));
 verificar(vieja.version === VERSION_PARTIDA && vieja.club === null, 'una partida del formato 1 se migra al 2 y queda sin club');
+const vieja2 = desempaquetar(empaquetar({ ...entrenador, version: 2, vidas: undefined }));
+verificar(vieja2.version === VERSION_PARTIDA && Array.isArray(vieja2.vidas) && vieja2.vidas.length === 0, 'una partida del formato 2 se migra al 3 y queda sin vidas anteriores');
 
 console.log('3. Objetos compartidos');
 const compartido = { v: 1 };

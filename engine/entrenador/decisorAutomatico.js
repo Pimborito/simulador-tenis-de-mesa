@@ -8,7 +8,11 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
+import { nivelGeneral } from '../jugador.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
+import { RETIRO } from '../../data/retiro.js';
+import { estadoDelRetiro, retirarseDeEntrenador } from '../carrera/retiro.js';
+import { precioDeVenta } from '../club/fundar.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones) y cuántos cursos hace (nivel 2 desde cierta práctica).
@@ -65,6 +69,23 @@ export function decisionesDelEntrenador(partida) {
 }
 
 /**
+ * Se retira a la edad del decisor (o a la obligatoria). Con club propio: lo traspasa a un alumno formado si hay (el mejor
+ * de nivel), si no lo vende cuando le pagan algo y si no lo cierra.
+ * @returns {boolean} si se retiró
+ */
+export function decidirRetiro(partida) {
+  if (partida.etapa !== 'entrenador') return false;
+  const estado = estadoDelRetiro(partida);
+  if (!estado.puede || partida.usuario.edad < RETIRO.decisorAutomatico) return false;
+  let op = {};
+  if (partida.club) {
+    const formados = [...estado.formados].sort((a, b) => nivelGeneral(b) - nivelGeneral(a));
+    op = formados.length ? { club: 'traspasar', alumnoId: formados[0].id } : { club: precioDeVenta(partida) > 0 ? 'vender' : 'cerrar' };
+  }
+  return retirarseDeEntrenador(partida, op).ok;
+}
+
+/**
  * Contesta los frenos: sin club acepta la propuesta del club propio; las ofertas de principal las acepta si son de un club
  * de más nivel (o del propio).
  * @returns {Array<string>} lo que decidió
@@ -78,6 +99,7 @@ export function responderFrenosDelEntrenador(partida, frenos = []) {
     hechos.push(`ayudante:${propuesta.clubId}`);
     return hechos;
   }
+  if (frenos.some((f) => f.tipo === 'retiroDisponible') && decidirRetiro(partida)) { hechos.push('retiro'); return hechos; }
   for (const f of frenos) {
     if (f.tipo !== 'ofertaEntrenador') continue;
     const actual = clubDe(mundo, { clubId: entrenador.clubId });

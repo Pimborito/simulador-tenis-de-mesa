@@ -1,6 +1,6 @@
 // La plata de la semana del entrenador (v0.27): el sueldo según el rol y el prestigio, la reventa de material y el TMT
 // propio, la vida (cuando se independizó), lo que se gastó en los alumnos (psicólogo, viajes a ver chicos), los cursos y
-// las capacitaciones. Después se cierra la cuenta (préstamos, deuda; el entrenador no quiebra).
+// las capacitaciones. Después se cierra la cuenta (préstamos, deuda; desde v0.31 el entrenador también quiebra y la vida termina).
 
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { ROLES } from '../../data/entrenador.js';
@@ -46,5 +46,5 @@ export function liquidarSemana(partida, { acciones, curso, ventas, anioAntes }) 
   asentar(cuenta, 'gasto', 'psicologoDeAlumnos', acciones.psicologo * precio(cuenta, ENTRENADOR.psicologoDeAlumno));
   asentar(cuenta, 'gasto', 'viajesDeScouting', acciones.scouting.length * precio(cuenta, ENTRENADOR.viajeDeScouting));
   if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
-  return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: false })];
+  return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true })];
 }

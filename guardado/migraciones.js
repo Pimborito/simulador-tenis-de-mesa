@@ -5,6 +5,8 @@
 export const MIGRACIONES = {
   // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.
   1: (datos) => { datos.club ??= null; return datos; },
+  // Formato 2 → 3 (v0.31): aparecen las vidas terminadas y la etapa 'retirado'; las partidas viejas no tienen vidas anteriores.
+  2: (datos) => { datos.vidas ??= []; return datos; },
 };
 
 /**

@@ -8,6 +8,7 @@ import { puestoMundial } from '../internacional/rankingMundial.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { reputacionEn } from '../reputacion.js';
 import { rivalesFijos } from './rivales.js';
+import { LEGADO } from '../../data/retiro.js';
 
 /** La parte de la partida que lleva la carrera. */
 export function crearCarrera({ arranque, anio, edad, clubId }) {
@@ -133,4 +134,40 @@ export function resumenDeLegado(partida) {
     rivales: rivalesFijos(usuario),
     alumnosFormados: partida.entrenador?.alumnosFormados ?? 0, // etapa entrenador (pendiente)
   };
+}
+
+/**
+ * El puntaje del legado de una vida terminada (para comparar vidas): títulos como jugador, medallas, el mejor puesto
+ * mundial y, como entrenador, los alumnos formados, sus títulos, el prestigio y los años de club propio.
+ */
+export function puntajeDeLegado(legado) {
+  const L = LEGADO;
+  let puntos = 0;
+  for (const [clave, n] of Object.entries(legado.titulos)) puntos += (L.porTitulo[clave] ?? 0) * n;
+  for (const [clave, n] of Object.entries(legado.medallasInternacionales ?? {})) puntos += (L.porMedalla[clave] ?? 0) * n;
+  const puesto = legado.mejores.puestoMundial;
+  if (puesto) puntos += L.puestoMundial.maximo / (1 + (puesto - 1) / L.puestoMundial.escala);
+  const e = legado.entrenador;
+  if (e) {
+    puntos += L.porAlumnoFormado * e.alumnosFormados + L.porPrestigio * e.prestigio;
+    puntos += L.porTituloDeAlumno * Object.values(e.titulosDeAlumnos).reduce((a, b) => a + b, 0);
+    puntos += L.porAnioDeClubPropio * e.clubesPropios.reduce((s, c) => s + Math.max(0, c.hasta.anio - c.desde.anio), 0);
+  }
+  return Math.round(puntos * 10) / 10;
+}
+
+/**
+ * El legado de toda la vida, al retirarse como entrenador: lo de jugador (resumenDeLegado) más lo de entrenador y el puntaje.
+ * Es un resumen chico (no guarda a nadie, solo números y nombres), para que `partida.vidas` no haga crecer el guardado.
+ */
+export function legadoDeLaVida(partida) {
+  const e = partida.entrenador;
+  const base = resumenDeLegado(partida);
+  const entrenador = e ? {
+    nivelDeCurso: e.formacion.nivel, prestigio: Math.round(e.prestigio * 10) / 10, alumnosFormados: e.alumnosFormados,
+    titulosDeAlumnos: { ...e.titulosDeAlumnos }, roles: e.roles.map((r) => ({ rol: r.rol, clubId: r.clubId, anio: r.anio })),
+    clubesPropios: (e.clubesPropios ?? []).map((c) => ({ nombre: c.nombre, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
+  } : null;
+  const legado = { ...base, entrenador };
+  return { ...legado, puntaje: puntajeDeLegado(legado) };
 }

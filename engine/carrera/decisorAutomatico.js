@@ -17,6 +17,7 @@ import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { categoriaInterescuelas } from './interescuelas.js';
 import { claseDelMundo } from './profe.js';
 import { puedeRecategorizarse } from './recategorizacion.js';
+import { renacer } from './renacer.js';
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entrenador/decisorAutomatico.js';
 import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, elegirOcupacion, aceptarOfertaClub,
@@ -39,6 +40,7 @@ const PERFIL = {
  */
 export function decisionesDeLaSemana(partida) {
   if (partida.etapa === 'entrenador') return decisionesDelEntrenador(partida);
+  if (partida.etapa === 'retirado') return {};
   const { usuario, mundo, azar } = partida;
   usuario.dedicacion = PERFIL.dedicacion;
   usuario.frecuenciaTorneos = PERFIL.frecuenciaTorneos;
@@ -128,4 +130,14 @@ export function responderFrenos(partida, frenos) {
   if (puedeRecategorizarse(usuario)) { pedirRecategorizacion(partida); hechos.push('recategorizacion'); }
   if (usuario.edad >= PERFIL.retiroDesde && mundo.semana === 1) { retirarse(partida); hechos.push('retiro'); }
   return hechos;
+}
+
+/**
+ * Después del retiro renace: alterna entre heredero y persona nueva y recorre los arranques según cuántas vidas lleva.
+ * @returns {object} lo que devuelve `renacer`
+ */
+export function decidirRenacer(partida) {
+  const n = partida.vidas.length;
+  const arranques = ['deChico', 'deAdolescente', 'deGrande'];
+  return renacer(partida, { modo: n % 2 === 1 ? 'heredero' : 'nuevo', arranque: arranques[(n - 1) % arranques.length] });
 }

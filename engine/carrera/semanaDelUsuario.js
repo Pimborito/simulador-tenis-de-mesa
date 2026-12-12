@@ -52,6 +52,7 @@ import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 export function jugarSemana(partida, decisiones = {}) {
   // En la etapa entrenador la semana es otra (ver engine/entrenador/semanaDelEntrenador.js).
   if (partida.etapa === 'entrenador') return jugarSemanaEntrenador(partida, decisiones);
+  if (partida.etapa === 'retirado') throw new Error('La vida terminó: hay que renacer (engine/carrera/renacer.js)');
   let { plantilla, pedido, inscripciones = {}, jugarPartidoDe, decidirAbandono } = decisiones;
   const { mundo, usuario, azar, carrera } = partida;
   const frenos = [];
