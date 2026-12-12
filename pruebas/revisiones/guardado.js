@@ -100,6 +100,23 @@ verificar(vieja.version === VERSION_PARTIDA && vieja.club === null, 'una partida
 const vieja2 = desempaquetar(empaquetar({ ...entrenador, version: 2, vidas: undefined }));
 verificar(vieja2.version === VERSION_PARTIDA && Array.isArray(vieja2.vidas) && vieja2.vidas.length === 0, 'una partida del formato 2 se migra al 3 y queda sin vidas anteriores');
 
+// Formato 9 → 10 (v0.40): los livianos de las ligas de Europa vivían en europa.jugadores; pasan a la lista del resto del
+// mundo con `liga` = el equipo. Se arma una partida con la forma vieja (sacando los livianos de plantel de la lista nueva).
+const nueve = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
+const { europa: eu, resto: re } = nueve.mundo.internacional;
+const deLiga = re.jugadores.filter((j) => j.liga);
+const equipoDe = new Map(deLiga.map((j) => [j.id, j.liga]));
+re.jugadores = re.jugadores.filter((j) => !j.liga);
+for (const j of deLiga) delete j.liga;
+eu.jugadores = deLiga;
+const migrada = desempaquetar(empaquetar({ ...nueve, version: 9 }));
+const { europa: eu2, resto: re2 } = migrada.mundo.internacional;
+verificar(migrada.version === VERSION_PARTIDA && eu2.jugadores === undefined, 'una partida del formato 9 se migra al 10 sin la lista propia de Europa');
+verificar(deLiga.length > 100 && re2.jugadores.filter((j) => j.liga).length === deLiga.length && re2.jugadores.filter((j) => j.liga).every((j) => j.liga === equipoDe.get(j.id)), `los ${deLiga.length} livianos de las ligas pasan al resto del mundo con su equipo`);
+const argentinos = new Set([...migrada.mundo.jugadores, ...Object.values(migrada.mundo.padrones).flatMap((p) => p.jugadores)].map((j) => j.id));
+const enLista = new Set(re2.jugadores.map((j) => j.id));
+verificar(eu2.divisiones.every((d) => d.equipos.every((e) => e.plantel.every((id) => enLista.has(id) || argentinos.has(id)))), 'cada lugar de cada plantel apunta a un jugador de la lista o a un argentino con contrato');
+
 console.log('3. Objetos compartidos');
 const compartido = { v: 1 };
 const raiz = { a: compartido, b: { c: compartido, d: [compartido] } };

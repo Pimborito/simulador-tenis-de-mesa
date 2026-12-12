@@ -44,15 +44,16 @@ const ARGENTINA_CLAVE = 'argentina';
 const SIN_PUESTO = 9999;
 
 export function crearEstadoInternacional(azar, { anio, semana = 1 }) {
+  const resto = crearRestoDelMundo(azar);
   return {
     selecciones: crearSelecciones(azar),
-    resto: crearRestoDelMundo(azar),
+    resto,
     ranking: crearEstadoRankingMundial(),
     torneos: [], // los últimos torneos resumidos (ver resumenDelTorneo)
     seleccion: crearEstadoSeleccion(), // la Selección Argentina (engine/internacional/seleccion.js)
     continentales: [], // los últimos torneos continentales de América (engine/internacional/continental.js)
     clasificadosMundialJuvenil: { anio: null, ids: [] }, // los de América, del Panamericano Juvenil del año
-    europa: crearEstadoEuropa(azar, { anio, semana }), // Mirandela y las ligas de Portugal y Francia (engine/internacional/ligasEuropa.js)
+    europa: crearEstadoEuropa(azar, { anio, semana, resto }), // Mirandela y las ligas de Portugal y Francia; sus planteles son jugadores de `resto` (engine/internacional/ligasEuropa.js)
   };
 }
 
@@ -260,8 +261,8 @@ export function actualizarRankingMundial(mundo, jugadorUsuario = null) {
 /** Fin de año de afuera: las selecciones y el resto del mundo progresan, se retiran y se renuevan. */
 export function cerrarAnioInternacional(mundo, azar) {
   cerrarAnioSelecciones(mundo.internacional.selecciones, azar);
-  cerrarAnioRestoDelMundo(mundo.internacional.resto, azar);
-  cerrarAnioEuropa(mundo.internacional.europa, azar);
+  const retirados = cerrarAnioRestoDelMundo(mundo.internacional.resto, azar);
+  cerrarAnioEuropa(mundo, azar, retirados);
 }
 
 /** Todos los jugadores de afuera (selecciones de América y resto del mundo). */

@@ -100,6 +100,7 @@ function crearChico(azar, sexo, edad) {
 /**
  * Fin de año: cumplen años, se acercan al nivel que les corresponde, se retiran (o dejan al terminar la etapa
  * juvenil sin llegar al circuito) y se repone la lista: chicos de 12 años y, si faltan mayores, mayores del montón.
+ * @returns {Set<string>} ids de los que se retiraron este año (las ligas de Europa reponen esos lugares)
  */
 export function cerrarAnioRestoDelMundo(resto, azar) {
   const c = CARRERA_DE_AFUERA;
@@ -108,6 +109,7 @@ export function cerrarAnioRestoDelMundo(resto, azar) {
     const noLlega = j.edad === c.abandonoJuvenil.edad && j.nivel < nivelDePuesto(j.sexo, RESTO_DEL_MUNDO.mayoresPorRama);
     if (!j.retirado && noLlega && azar.chance(c.abandonoJuvenil.chance)) j.retirado = true;
   }
+  const retirados = new Set(resto.jugadores.filter((j) => j.retirado).map((j) => j.id));
   resto.jugadores = resto.jugadores.filter((j) => !j.retirado);
 
   const [edadMinima, edadMaxima] = RESTO_DEL_MUNDO.edadesJuveniles;
@@ -118,14 +120,15 @@ export function cerrarAnioRestoDelMundo(resto, azar) {
     for (let i = chicos; i < objetivoChicos; i++) resto.jugadores.push(crearChico(azar, sexo, edadMinima));
     const mayores = deLaRama.filter((j) => j.edad > edadMaxima).length;
     for (let i = mayores; i < RESTO_DEL_MUNDO.mayoresPorRama; i++) {
-      const puesto = azar.entero(150, 500);
+      const puesto = azar.entero(150, Math.round(RESTO_DEL_MUNDO.mayoresPorRama * 1.6)); // del montón: del 150 a 1,6 veces el tamaño de la lista
       resto.jugadores.push(crearLiviano(azar, { sexo, edad: azar.entero(20, 28), nivel: nivelDePuesto(sexo, puesto), elite: false }));
     }
   }
+  return retirados;
 }
 
 /**
- * Un año de un jugador liviano (resto del mundo y ligas de Europa): cumple años, se acerca al nivel que le corresponde
+ * Un año de un jugador liviano del resto del mundo (los de las ligas de Europa también): cumple años, se acerca al nivel que le corresponde
  * y, desde cierta edad, se puede retirar.
  */
 export function avanzarAnioLiviano(j, azar) {

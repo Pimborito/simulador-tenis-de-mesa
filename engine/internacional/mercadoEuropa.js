@@ -40,10 +40,10 @@ export function jugarSemanaMercado(mundo, azar, { jugadorUsuario = null, inscrip
   const argentinos = jugadoresArgentinos(mundo, jugadorUsuario);
 
   // Lo que decidió el usuario.
-  if (jugadorUsuario && inscripcion?.vuelve && viveAfuera(jugadorUsuario)) volver(europa, jugadorUsuario, azar, resultado);
+  if (jugadorUsuario && inscripcion?.vuelve && viveAfuera(jugadorUsuario)) volver(mundo, jugadorUsuario, azar, resultado);
   if (jugadorUsuario && inscripcion?.acepta && !viveAfuera(jugadorUsuario)) {
     const oferta = europa.ofertasUsuario.find((o) => o.id === inscripcion.acepta);
-    if (oferta) firmar(europa, jugadorUsuario, oferta, hoy, resultado);
+    if (oferta) firmar(mundo, jugadorUsuario, oferta, hoy, resultado);
   }
   europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => !yaLlego(o.vence, hoy) && !viveAfuera(jugadorUsuario ?? {}));
 
@@ -53,12 +53,12 @@ export function jugarSemanaMercado(mundo, azar, { jugadorUsuario = null, inscrip
     if (!r || !yaLlego(r.hasta, hoy)) continue;
     const renueva = r.tipo === 'temporada' && sigueTeniendoNivel(europa, j) && j.edad <= MERCADO_EUROPA.edadMaximaRenovacion;
     if (renueva && j === jugadorUsuario) {
-      volver(europa, j, azar, resultado);
+      volver(mundo, j, azar, resultado);
       ofrecerAlUsuario(europa, azar, j, { ...ofertaDeRenovacion(europa, r), renovacion: true }, hoy);
     } else if (renueva && azar.chance(MERCADO_EUROPA.renovacion)) {
       r.hasta = sumarSemanas(r.hasta, SEMANAS_POR_ANIO);
       registrarContrato(j, r, mundo.anio, europa);
-    } else volver(europa, j, azar, resultado);
+    } else volver(mundo, j, azar, resultado);
   }
 
   const ventana = Object.entries(MERCADO_EUROPA.semanas).find(([, semana]) => semana === mundo.semana)?.[0];
@@ -86,7 +86,7 @@ export function colocarResidentesIniciales(mundo, azar) {
     const division = divisionParaOfrecer(europa, j, azar);
     if (!division) continue;
     const acepta = interpolar(MERCADO_EUROPA.aceptaPorEdad, j.edad) * (MERCADO_EUROPA.aceptaPorDedicacion[j.dedicacion] ?? 0.5);
-    if (azar.chance(acepta)) firmar(europa, j, { tipo: 'temporada', divisionId: division.id, equipoId: azar.elegir(division.equipos).id }, hoy, resultado);
+    if (azar.chance(acepta)) firmar(mundo, j, { tipo: 'temporada', divisionId: division.id, equipoId: azar.elegir(division.equipos).id }, hoy, resultado);
   }
   for (const j of candidatos) if (j.residencia) j.residencia.semanasAfuera = 52;
   return resultado.firmaron;
@@ -143,7 +143,7 @@ function ofrecerContratos(mundo, europa, argentinos, azar, { jugadorUsuario, hoy
       continue;
     }
     const acepta = interpolar(MERCADO_EUROPA.aceptaPorEdad, j.edad) * (MERCADO_EUROPA.aceptaPorDedicacion[j.dedicacion] ?? 0.5);
-    if (azar.chance(acepta)) firmar(europa, j, oferta, hoy, resultado);
+    if (azar.chance(acepta)) firmar(mundo, j, oferta, hoy, resultado);
   }
 }
 
@@ -168,7 +168,7 @@ function mandarChicos(mundo, europa, argentinos, azar, { jugadorUsuario, hoy, re
       cupo -= 1;
       const oferta = { tipo: 'medioAnio', divisionId: destino.division.id, equipoId: destino.equipo.id };
       if (j === jugadorUsuario) ofrecerAlUsuario(europa, azar, j, oferta, hoy);
-      else if (azar.chance(MERCADO_EUROPA.aceptaMedioAnio)) firmar(europa, j, oferta, hoy, resultado);
+      else if (azar.chance(MERCADO_EUROPA.aceptaMedioAnio)) firmar(mundo, j, oferta, hoy, resultado);
     }
   }
 }
@@ -207,7 +207,8 @@ function sueldoDe(division, tipo) {
 }
 
 /** Firma: residencia, al plantel y al historial. El contrato vence en la próxima ventana que corresponda. */
-function firmar(europa, j, oferta, hoy, resultado) {
+function firmar(mundo, j, oferta, hoy, resultado) {
+  const europa = mundo.internacional.europa;
   const encontrado = buscarEquipo(europa, oferta.equipoId);
   if (!encontrado) return;
   const medioAnio = oferta.tipo === 'medioAnio';
@@ -219,7 +220,7 @@ function firmar(europa, j, oferta, hoy, resultado) {
     sueldo: sueldoDe(encontrado.division, oferta.tipo), semanasAfuera: 0,
   };
   sumarCansancio(j, VIAJES_EUROPA.cansancioIda);
-  sumarAlPlantel(europa, encontrado.equipo.id, j.id, { medioAnio });
+  sumarAlPlantel(mundo, encontrado.equipo.id, j.id, { medioAnio });
   registrarContrato(j, j.residencia, hoy.anio, europa);
   europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => o.id !== oferta.id);
   resultado.firmaron.push({ id: j.id, tipo: oferta.tipo, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre });
@@ -232,10 +233,11 @@ function registrarContrato(j, r, anio, europa) {
 }
 
 /** Vuelve a Argentina: deja el plantel (el club ficha a otro) y la residencia. */
-function volver(europa, j, azar, resultado) {
+function volver(mundo, j, azar, resultado) {
+  const europa = mundo.internacional.europa;
   const r = j.residencia;
   const encontrado = buscarEquipo(europa, r.equipoId);
-  sacarDelPlantel(europa, r.equipoId, j.id, azar);
+  sacarDelPlantel(mundo, r.equipoId, j.id, azar);
   j.residencia = null;
   resultado.volvieron.push({ id: j.id, tipo: r.tipo, equipo: encontrado?.equipo.nombre ?? null, division: encontrado?.division.nombre ?? null });
 }

@@ -32,6 +32,16 @@ export const MIGRACIONES = {
     if (datos.club) datos.club.kinesiologo ??= false;
     return datos;
   },
+  // Formato 9 → 10 (v0.40): los planteles de las ligas de Europa usan la lista del resto del mundo; los livianos propios de
+  // Europa pasan a esa lista con `liga` = el equipo en que están (los que no estaban en ningún plantel quedan libres).
+  9: (datos) => {
+    const { europa, resto } = datos.mundo.internacional;
+    const equipoDe = new Map();
+    for (const division of europa.divisiones) for (const equipo of division.equipos) for (const id of equipo.plantel) equipoDe.set(id, equipo.id);
+    for (const j of europa.jugadores ?? []) { j.liga = equipoDe.get(j.id) ?? null; resto.jugadores.push(j); }
+    delete europa.jugadores;
+    return datos;
+  },
 };
 
 /**

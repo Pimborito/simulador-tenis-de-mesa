@@ -182,11 +182,11 @@ verificar(clubP.club.kinesiologo === false, 'la decisión del dueño lo saca');
 
 console.log('5. Guardado y migración');
 const copia = desempaquetar(empaquetar(c));
-verificar(copia.usuario.estado.kine === c.usuario.estado.kine && VERSION_PARTIDA === 9, 'guardar y cargar conserva la protección');
+verificar(copia.usuario.estado.kine === c.usuario.estado.kine && VERSION_PARTIDA === 10, 'guardar y cargar conserva la protección');
 delete c.usuario.estado.kine;
 for (const j of c.mundo.jugadores) delete j.estado.kine;
 const migrada = desempaquetar(empaquetar({ ...c, version: 8 }));
-verificar(migrada.version === 9 && migrada.usuario.estado.kine === 0 && migrada.mundo.jugadores.every((j) => j.estado.kine === 0), 'una partida del formato 8 se migra al 9 con protección 0');
+verificar(migrada.version === VERSION_PARTIDA && migrada.usuario.estado.kine === 0 && migrada.mundo.jugadores.every((j) => j.estado.kine === 0), 'una partida del formato 8 se migra a la actual con protección 0');
 delete clubP.club.kinesiologo;
 for (const j of clubP.mundo.jugadores) delete j.estado.kine;
 delete clubP.usuario.estado.kine;

@@ -195,6 +195,7 @@ export const PLANTELES_EUROPA = {
   jugadores: 5,
   maximoConChicos: 7,
   parteLocales: 0.65,
+  toleranciaDeNivel: 3, // un libre del resto del mundo entra al plantel si su nivel está a menos de esto del lugar
   ausencia: 0.08,
   renovacion: 0.5,
   edades: { 19: 1, 20: 2, 21: 3, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 3, 28: 3, 29: 3, 30: 2, 31: 2, 32: 1, 33: 1, 34: 0.5 },

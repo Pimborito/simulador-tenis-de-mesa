@@ -23,7 +23,7 @@ export const CURVA_NIVEL_MUNDIAL = {
 // Los chicos salen con techo de cualquier puesto hasta puestoMaximoChicos (más seguido de los de abajo): muchos no
 // llegan y dejan a los 19.
 export const RESTO_DEL_MUNDO = {
-  mayoresPorRama: 300,
+  mayoresPorRama: 800, // v0.40: antes 300; con 800 los planteles de las ligas de Europa salen casi todos de esta lista (ver engine/internacional/ligasEuropa.js)
   juvenilesPorEdad: 34,
   edadesJuveniles: [12, 18],
   puestoMaximoChicos: 1500,

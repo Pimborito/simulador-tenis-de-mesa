@@ -1,6 +1,7 @@
 // Ligas de Europa (v0.23; registro del proyecto: Decisiones, 11/12/2026): las divisiones de Portugal y Francia de
-// data/internacional/europa.js, con sus clubes y planteles. Los jugadores de los planteles son de una lista liviana
-// propia (mundo.internacional.europa.jugadores) más los argentinos con contrato (engine/internacional/mercadoEuropa.js).
+// data/internacional/europa.js, con sus clubes y planteles. Los jugadores de los planteles son de la misma lista liviana
+// del resto del mundo (mundo.internacional.resto.jugadores, con `liga` = el equipo en que están; v0.40: así juegan el
+// circuito y suman al ranking mundial) más los argentinos con contrato (engine/internacional/mercadoEuropa.js).
 // Temporada de septiembre a mayo: fase regular de ida y vuelta, play-off (semifinales y final al mejor de varios
 // encuentros) o título por tabla, y en junio ascensos y descensos. Las series en las que juega un argentino van
 // partido por partido con el motor; las demás, resumidas (cada partido al azar según la diferencia de nivel).
@@ -13,7 +14,7 @@ import { ordenarZona } from '../equipos/tabla.js';
 import { rendimientoEsperado } from '../equipos/capitan.js';
 import { rondasTodosContraTodos } from '../equipos/fixture.js';
 import { probabilidadDeGanar } from './torneoResumido.js';
-import { crearLivianoConNivel, avanzarAnioLiviano, paisAlAzar } from './restoDelMundo.js';
+import { crearLivianoConNivel, paisAlAzar } from './restoDelMundo.js';
 import { completarLiviano, devolverAlOriginal } from './completar.js';
 import { jugadoresArgentinos } from './seleccion.js';
 import { sumarCansancio } from '../carga.js';
@@ -23,8 +24,8 @@ import { registrarPodioDeEquipos } from '../reputacion.js';
 const TEMPORADAS_GUARDADAS = 5;
 
 /** Estado inicial: divisiones con sus equipos y planteles, y la temporada en curso (si ya empezó). */
-export function crearEstadoEuropa(azar, { anio, semana = 1 }) {
-  const europa = { divisiones: [], jugadores: [], ofertasUsuario: [], concentracion: null, historial: [] };
+export function crearEstadoEuropa(azar, { anio, semana = 1, resto }) {
+  const europa = { divisiones: [], ofertasUsuario: [], concentracion: null, historial: [] };
   for (const [pais, liga] of Object.entries(LIGAS_EUROPA)) {
     for (const sexo of ['m', 'f']) {
       liga[sexo].forEach((def, indice) => {
@@ -34,7 +35,7 @@ export function crearEstadoEuropa(azar, { anio, semana = 1 }) {
           temporada: null,
         };
         division.equipos.forEach((equipo, puesto) => {
-          for (let i = 0; i < PLANTELES_EUROPA.jugadores; i++) equipo.plantel.push(ficharLiviano(europa, division, puesto, i, azar).id);
+          for (let i = 0; i < PLANTELES_EUROPA.jugadores; i++) equipo.plantel.push(ficharEnLiga(resto, division, puesto, i, azar).id);
         });
         europa.divisiones.push(division);
       });
@@ -68,20 +69,48 @@ function nivelDelLugar(division, puesto, i) {
   return mejor - def.caida * i;
 }
 
-/** Un jugador liviano nuevo para el plantel: del país de la liga o un extranjero, con el nivel de su lugar. */
-function ficharLiviano(europa, division, puesto, i, azar) {
+/**
+ * Un jugador para el plantel (v0.40): un jugador libre del resto del mundo del país y del nivel del lugar (local o
+ * extranjero) y, si no hay, uno nuevo que entra a esa misma lista. Queda con `liga` = el equipo.
+ */
+function ficharEnLiga(resto, division, puesto, i, azar) {
+  const equipo = division.equipos[puesto];
   const local = azar.chance(PLANTELES_EUROPA.parteLocales);
+  const nivel = nivelDelLugar(division, puesto, i) + azar.normal(0, 1);
+  const libre = elegirLibre(resto, division, local, nivel, azar);
+  if (libre) { libre.liga = equipo.id; return libre; }
   const pais = local ? division.pais : paisAlAzar(azar, division.sexo, true);
   const edad = Number(azar.elegirPonderado(PLANTELES_EUROPA.edades));
-  const nivel = nivelDelLugar(division, puesto, i) + azar.normal(0, 1);
   const j = crearLivianoConNivel(azar, { sexo: division.sexo, edad, nivel, pais });
-  europa.jugadores.push(j);
+  j.liga = equipo.id;
+  resto.jugadores.push(j);
   return j;
 }
 
-/** Todos los jugadores que pueden estar en un plantel, por id: la lista liviana y los argentinos. */
+/** Entre los libres con ese nivel (de la rama, mayores de edad de plantel, del país o de otro), uno de los 3 más cercanos. */
+function elegirLibre(resto, division, local, nivel, azar) {
+  const [edadMinima, edadMaxima] = edadesDePlantel();
+  const candidatos = resto.jugadores.filter((j) => !j.liga && !j.retirado && j.sexo === division.sexo
+    && j.edad >= edadMinima && j.edad <= edadMaxima && (j.pais === division.pais) === local
+    && Math.abs(j.nivel - nivel) <= PLANTELES_EUROPA.toleranciaDeNivel);
+  if (!candidatos.length) return null;
+  candidatos.sort((a, b) => Math.abs(a.nivel - nivel) - Math.abs(b.nivel - nivel));
+  return azar.elegir(candidatos.slice(0, 3));
+}
+
+const edadesDePlantel = () => {
+  const edades = Object.keys(PLANTELES_EUROPA.edades).map(Number);
+  return [Math.min(...edades), Math.max(...edades)];
+};
+
+/** Los jugadores livianos que están en un plantel de alguna liga (de la lista del resto del mundo). */
+export function jugadoresDeLiga(mundo) {
+  return mundo.internacional.resto.jugadores.filter((j) => j.liga);
+}
+
+/** Todos los jugadores que pueden estar en un plantel, por id: los livianos con liga y los argentinos. */
 export function jugadoresDeEuropaPorId(mundo, jugadorUsuario = null) {
-  return new Map([...mundo.internacional.europa.jugadores, ...jugadoresArgentinos(mundo, jugadorUsuario)].map((j) => [j.id, j]));
+  return new Map([...jugadoresDeLiga(mundo), ...jugadoresArgentinos(mundo, jugadorUsuario)].map((j) => [j.id, j]));
 }
 
 /** Equipo y división por id de equipo. */
@@ -327,7 +356,7 @@ function cerrarTemporadaEuropa(mundo, azar) {
   europa.historial.push(cerrada);
   if (europa.historial.length > TEMPORADAS_GUARDADAS) europa.historial.shift();
   ascensosYDescensos(europa);
-  renovarPlanteles(europa, azar);
+  renovarPlanteles(mundo, azar);
   for (const division of europa.divisiones) division.temporada = null;
 }
 
@@ -360,8 +389,9 @@ function ascensosYDescensos(europa) {
  * sus livianos se va el más flojo con cierta chance, y los que quedaron muy lejos del nivel de la división (por arriba
  * se los lleva otro club; por abajo, no siguen). Los nuevos llegan con el nivel del lugar que dejan.
  */
-function renovarPlanteles(europa, azar) {
-  const porId = new Map(europa.jugadores.map((j) => [j.id, j]));
+function renovarPlanteles(mundo, azar) {
+  const { europa, resto } = mundo.internacional;
+  const porId = new Map(jugadoresDeLiga(mundo).map((j) => [j.id, j]));
   for (const division of europa.divisiones) {
     const def = datosDeDivision(division);
     division.equipos.forEach((equipo, puesto) => {
@@ -374,41 +404,40 @@ function renovarPlanteles(europa, azar) {
       if (livianos.length && azar.chance(PLANTELES_EUROPA.renovacion)) salen.add(livianos[livianos.length - 1]);
       for (const j of salen) {
         const i = livianos.indexOf(j);
-        j.retirado = true; // deja la lista de Europa
-        const nuevo = ficharLiviano(europa, division, puesto, i, azar);
+        const nuevo = ficharEnLiga(resto, division, puesto, i, azar);
         equipo.plantel[equipo.plantel.indexOf(j.id)] = nuevo.id;
+        j.liga = null; // deja el club y queda libre en la lista del mundo
       }
     });
   }
-  europa.jugadores = europa.jugadores.filter((j) => !j.retirado);
 }
 
 /**
- * Fin de año: los livianos cumplen años y se acercan al nivel que les corresponde; el que se retira deja su lugar a uno
- * nuevo con el nivel de ese lugar.
+ * Fin de año: el que se retiró (lo decide el cierre del resto del mundo, que es quien hace cumplir años a todos) deja
+ * su lugar a uno con el nivel de ese lugar.
+ * @param {Set<string>} retirados ids de los que se retiraron este año
  */
-export function cerrarAnioEuropa(europa, azar) {
-  for (const j of europa.jugadores) avanzarAnioLiviano(j, azar);
-  const retirados = new Set(europa.jugadores.filter((j) => j.retirado).map((j) => j.id));
+export function cerrarAnioEuropa(mundo, azar, retirados) {
+  const { europa, resto } = mundo.internacional;
   for (const division of europa.divisiones) {
     division.equipos.forEach((equipo, puesto) => {
       equipo.plantel.forEach((id, i) => {
-        if (retirados.has(id)) equipo.plantel[i] = ficharLiviano(europa, division, puesto, i, azar).id;
+        if (retirados.has(id)) equipo.plantel[i] = ficharEnLiga(resto, division, puesto, i, azar).id;
       });
     });
   }
-  europa.jugadores = europa.jugadores.filter((j) => !j.retirado);
 }
 
 /** Saca a un jugador de su plantel; si el plantel queda corto, el club ficha un liviano en su lugar. */
-export function sacarDelPlantel(europa, equipoId, jugadorId, azar) {
+export function sacarDelPlantel(mundo, equipoId, jugadorId, azar) {
+  const { europa, resto } = mundo.internacional;
   const encontrado = buscarEquipo(europa, equipoId);
   if (!encontrado) return;
   const { division, equipo } = encontrado;
   equipo.plantel = equipo.plantel.filter((id) => id !== jugadorId);
   const puesto = division.equipos.indexOf(equipo);
   while (equipo.plantel.length < PLANTELES_EUROPA.jugadores) {
-    equipo.plantel.push(ficharLiviano(europa, division, puesto, equipo.plantel.length, azar).id);
+    equipo.plantel.push(ficharEnLiga(resto, division, puesto, equipo.plantel.length, azar).id);
   }
 }
 
@@ -416,20 +445,20 @@ export function sacarDelPlantel(europa, equipoId, jugadorId, azar) {
  * Suma a un argentino al plantel: si el plantel ya está completo, se va el liviano más flojo (salvo que sea un chico
  * de medio año, que entra como uno más, hasta el máximo con chicos).
  */
-export function sumarAlPlantel(europa, equipoId, jugadorId, { medioAnio = false } = {}) {
+export function sumarAlPlantel(mundo, equipoId, jugadorId, { medioAnio = false } = {}) {
+  const { europa } = mundo.internacional;
   const encontrado = buscarEquipo(europa, equipoId);
   if (!encontrado) return;
   const { equipo } = encontrado;
   equipo.plantel.push(jugadorId);
   const tope = medioAnio ? PLANTELES_EUROPA.maximoConChicos : PLANTELES_EUROPA.jugadores;
-  const porId = new Map(europa.jugadores.map((j) => [j.id, j]));
+  const porId = new Map(jugadoresDeLiga(mundo).map((j) => [j.id, j]));
   while (equipo.plantel.length > tope) {
     const livianos = equipo.plantel.map((id) => porId.get(id)).filter(Boolean).sort((a, b) => a.nivel - b.nivel);
     if (!livianos.length) break;
-    livianos[0].retirado = true;
+    livianos[0].liga = null; // el club lo deja ir: queda libre en la lista del mundo
     equipo.plantel = equipo.plantel.filter((id) => id !== livianos[0].id);
   }
-  europa.jugadores = europa.jugadores.filter((j) => !j.retirado);
 }
 
 /**
@@ -437,12 +466,12 @@ export function sumarAlPlantel(europa, equipoId, jugadorId, { medioAnio = false 
  */
 export function limpiarPlanteles(mundo, jugadorUsuario, azar) {
   const europa = mundo.internacional.europa;
-  const livianos = new Set(europa.jugadores.map((j) => j.id));
+  const livianos = new Set(jugadoresDeLiga(mundo).map((j) => j.id));
   const residentes = new Map(jugadoresArgentinos(mundo, jugadorUsuario).filter((j) => j.residencia).map((j) => [j.id, j.residencia.equipoId]));
   for (const division of europa.divisiones) {
     for (const equipo of division.equipos) {
       for (const id of [...equipo.plantel]) {
-        if (!livianos.has(id) && residentes.get(id) !== equipo.id) sacarDelPlantel(europa, equipo.id, id, azar);
+        if (!livianos.has(id) && residentes.get(id) !== equipo.id) sacarDelPlantel(mundo, equipo.id, id, azar);
       }
     }
   }
