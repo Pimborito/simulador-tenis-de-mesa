@@ -7,6 +7,7 @@
 
 import { DIVISIONES } from '../data/ranking.js';
 import { METAS, LOGROS } from '../data/metas.js';
+import { EVENTOS } from '../data/eventosDeVida.js';
 import { LEGADO } from '../data/retiro.js';
 import { resumenDeLegado, resumenDeEntrenador, puntajeDeLegado } from './carrera/legado.js';
 
@@ -26,6 +27,9 @@ export function cumple(foto, cuando) {
   });
 }
 
+/** Todas las marcas que dejan los eventos de vida, en 0: la foto de la vida las trae todas, tenga o no la marca. */
+const MARCAS_POSIBLES = Object.fromEntries(EVENTOS.lista.flatMap((e) => e.opciones.map((o) => o.efectos.marca)).filter(Boolean).map((m) => [m, 0]));
+
 /**
  * La foto de la vida de hoy sobre la que se evalúan las metas.
  * @param {object} [retiro] al retirarse: { edad, quiebra } (1 si terminó por quiebra)
@@ -40,6 +44,7 @@ export function fotoDeLaVida(partida, retiro = null) {
     mejores: { ...base.mejores, divisionNro: base.mejores.division ? DIVISIONES.indexOf(base.mejores.division) : null },
     entrenador: entrenador && { ...entrenador, titulosDeAlumnos: Object.values(entrenador.titulosDeAlumnos).reduce((a, b) => a + b, 0) },
     eventos: partida.eventos?.historial.length ?? 0,
+    marcas: { ...MARCAS_POSIBLES, ...Object.fromEntries(Object.keys(partida.eventos?.marcas ?? {}).map((m) => [m, 1])) },
     edad: partida.usuario.edad,
     retiro,
     puntaje: puntajeDeLegado({ ...base, entrenador, metas: [] }),

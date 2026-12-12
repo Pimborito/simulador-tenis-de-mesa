@@ -3,19 +3,29 @@
 // si no se contesta, vale la opción por defecto al empezar la semana siguiente. Todo el estado está en `partida.eventos`
 // (pendiente, historial y cuándo pasó cada uno), así que se guarda con la partida.
 //
-//   partida.eventos = { pendiente: { id, anio, semana } | null, ultimaSemana: n, ultimos: { [id]: anio }, historial: [{ id, opcion, anio, edad, ignorado? }] }
+//   partida.eventos = { pendiente: { id, anio, semana } | null, ultimaSemana: n, ultimos: { [id]: anio }, marcas: { [marca]: { anio } },
+//                       historial: [{ id, opcion, anio, edad, ignorado? }] }
+//
+// Las marcas (v0.38) son la memoria entre eventos: una opción puede dejar una marca (`marca`) o sacarla (`quitarMarca`) y otros
+// eventos piden tenerla (`conMarca`), no tenerla (`sinMarca`) o que haya pasado cierto tiempo (`marcaDesde`). Así lo que se
+// contesta en un evento llega años después como otro (una pareja, una beca a un alumno). Valen para una sola vida.
 
 import { EVENTOS } from '../data/eventosDeVida.js';
 import { asentar, margenDeDeuda } from './economia/cuenta.js';
 import { cambiarRelacion } from './carrera/profe.js';
 import { elegirOcupacion } from './carrera/vida.js';
 import { reputacionEn, sumarLogro } from './reputacion.js';
+import { GRAVEDADES_LESION } from '../data/lesiones.js';
+import { generarLesion, aplicarLesion } from './lesiones.js';
+import { idsDeLaSeleccion } from './internacional/seleccion.js';
+import { alumnosDelEntrenador } from './entrenador/profeDelUsuario.js';
+import { limitar } from './util.js';
 
 const DEFINICIONES = new Map(EVENTOS.lista.map((e) => [e.id, e]));
 
 /** El estado inicial de los eventos de una vida (lo que va en `partida.eventos`). */
 export function crearEstadoDeEventos() {
-  return { pendiente: null, ultimaSemana: -99, ultimos: {}, historial: [] };
+  return { pendiente: null, ultimaSemana: -99, ultimos: {}, marcas: {}, historial: [] };
 }
 
 const semanaAbsoluta = (mundo) => mundo.anio * 53 + mundo.semana;
@@ -34,6 +44,15 @@ export function cumpleLasCondiciones(partida, evento) {
   if (c.saldoRealMax != null && economia.saldo / economia.indice > c.saldoRealMax) return false;
   if (c.ocupacion && !c.ocupacion.includes(usuario.vida?.ocupacion)) return false;
   if (c.clubPropio != null && Boolean(club) !== c.clubPropio) return false;
+  if (c.europa != null && Boolean(usuario.residencia) !== c.europa) return false;
+  if (c.enSeleccion != null && idsDeLaSeleccion(mundo, mundo.anio).has(usuario.id) !== c.enSeleccion) return false;
+  if (c.tecnico != null && Boolean(entrenador?.tecnico) !== c.tecnico) return false;
+  if (c.alumnosMin != null && (!entrenador || alumnosDelEntrenador(mundo, entrenador).length < c.alumnosMin)) return false;
+  if (c.sinLesion && usuario.estado.lesion) return false;
+  const marcas = partida.eventos.marcas;
+  if (c.conMarca && !c.conMarca.every((m) => marcas[m])) return false;
+  if (c.sinMarca && c.sinMarca.some((m) => marcas[m])) return false;
+  for (const [m, anios] of Object.entries(c.marcaDesde ?? {})) if (!marcas[m] || mundo.anio - marcas[m].anio < anios) return false;
   const ultimo = partida.eventos.ultimos[evento.id];
   return !(ultimo != null && mundo.anio - ultimo < evento.enfriamiento);
 }
@@ -52,6 +71,7 @@ export function opcionesDisponibles(partida, evento) {
     if (o.efectos.capacitacion && (entrenador?.formacion.capacitaciones ?? 3) >= 3) return false;
     if (o.efectos.ayudaDeLaFamilia && (partida.usuario.edad >= 24 || economia.familia.ayudaDisponible < o.efectos.ayudaDeLaFamilia * economia.indice)) return false;
     if (o.efectos.ocupacion && partida.usuario.vida?.ocupacion === o.efectos.ocupacion) return false;
+    if (o.efectos.lesion && partida.usuario.estado.lesion) return false;
     return true;
   });
 }
@@ -125,6 +145,21 @@ export function aplicarEfectos(partida, efectos) {
   if (efectos.ocupacion) elegirOcupacion(usuario, efectos.ocupacion, mundo.anio);
   if (efectos.prestigio && entrenador) entrenador.prestigio = Math.max(0, entrenador.prestigio + efectos.prestigio);
   if (efectos.capacitacion && entrenador) entrenador.formacion.capacitaciones += efectos.capacitacion;
+  if (efectos.marca) partida.eventos.marcas[efectos.marca] = { anio: mundo.anio };
+  if (efectos.quitarMarca) delete partida.eventos.marcas[efectos.quitarMarca];
+  if (efectos.lesion) {
+    const lesion = generarLesion(usuario, partida.azar);
+    lesion.gravedad = efectos.lesion;
+    lesion.semanasRestantes = partida.azar.entero(...GRAVEDADES_LESION[efectos.lesion].semanas);
+    aplicarLesion(usuario, lesion, partida.azar);
+  }
+  if (entrenador && (efectos.estresAlumnos || efectos.relacionAlumnos)) {
+    for (const a of alumnosDelEntrenador(mundo, entrenador)) {
+      if (efectos.estresAlumnos) a.estado.estres = limitar(a.estado.estres + efectos.estresAlumnos);
+      if (efectos.relacionAlumnos) cambiarRelacion(a, efectos.relacionAlumnos);
+    }
+  }
+  if (efectos.aprobacion && entrenador?.tecnico) entrenador.tecnico.aprobacion = limitar(entrenador.tecnico.aprobacion + efectos.aprobacion, 0, 100);
 }
 
 /** La opción que elegiría el decisor automático (para las pruebas): lo que más suma con pesos que dependen del estrés. */
@@ -135,7 +170,8 @@ export function opcionAutomatica(partida, evento) {
     const e = o.efectos;
     return (e.plata ?? 0) / D.plataDeReferencia * D.porPlata - (e.estres ?? 0) * (estresAlto ? D.porEstresAlto : D.porEstres) / 10
       + (e.relacionProfe ?? 0) * D.porRelacion / 5 + (e.reputacion?.bono ?? 0) * D.porReputacion + (e.prestigio ?? 0) * D.porPrestigio
-      + (e.capacitacion ?? 0) * D.porCapacitacion + (o.porDefecto ? 0.01 : 0) + (e.ocupacion ? 0.5 : 0);
+      + (e.capacitacion ?? 0) * D.porCapacitacion - (e.lesion ? D.porLesion : 0) + (e.marca && !e.quitarMarca ? D.porMarca : 0) + (e.aprobacion ?? 0) * D.porAprobacion
+      + (e.relacionAlumnos ?? 0) * D.porRelacion / 5 - (e.estresAlumnos ?? 0) * D.porEstres / 20 + (o.porDefecto ? 0.01 : 0) + (e.ocupacion ? 0.5 : 0);
   };
   return [...opcionesDisponibles(partida, DEFINICIONES.get(evento.id))].sort((a, b) => puntos(b) - puntos(a))[0].id;
 }

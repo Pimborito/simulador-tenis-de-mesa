@@ -24,6 +24,8 @@ export const MIGRACIONES = {
     if (e?.medallasDeSeleccion) e.medallasDeSeleccion.olimpicas ??= 0;
     return datos;
   },
+  // Formato 7 → 8 (v0.38): los eventos de vida tienen marcas (memoria entre eventos); las partidas viejas empiezan sin ninguna.
+  7: (datos) => { datos.eventos.marcas ??= {}; return datos; },
 };
 
 /**

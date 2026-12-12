@@ -9,7 +9,7 @@
 // Campos de la foto de una vida: titulos.{superSeries, grandSlam, tmt, interescuelas, ligaEquipos, copaClubes, nacionales,
 //   abiertos, europa}, medallas.{oro, plata, bronce, total}, mejores.{divisionNro (0 es Honor, 8 es 8va), puestoFetemba,
 //   puestoNacional, puestoMundial, nivel}, entrenador.{alumnosFormados, titulosDeAlumnos, prestigio, nivelDeCurso, clubPropio
-//   (1 si tuvo), }, eventos, edad, retiro.{edad, quiebra (1 si terminó por quiebra)}, puntaje (el del legado sin las metas)
+//   (1 si tuvo), }, eventos, marcas.{hijo, becadoTriunfo, pruebaEnElExterior} (1 si la vida tiene esa marca de un evento), edad, retiro.{edad, quiebra (1 si terminó por quiebra)}, puntaje (el del legado sin las metas)
 // Campos de lo acumulado: vidas, mejorPuntaje, titulos.* (suma de todas las vidas), alumnosFormados, titulosDeAlumnos
 
 export const DIFICULTAD = { bronce: 1, plata: 3, oro: 8 }; // puntos de legado de una meta según su dificultad
@@ -53,6 +53,9 @@ export const METAS = [
   { id: 'prestigio90', titulo: 'Llegar a prestigio 90', dificultad: 'oro', cuando: [{ campo: 'entrenador.prestigio', min: 90 }] },
   // De toda la vida (se evalúan al retirarse algunas)
   { id: 'unaVidaConHistorias', titulo: 'Vivir diez eventos de vida', dificultad: 'bronce', cuando: [{ campo: 'eventos', min: 10 }] },
+  { id: 'formarUnaFamilia', titulo: 'Formar una familia sin dejar el tenis de mesa', dificultad: 'bronce', cuando: [{ campo: 'marcas.hijo', min: 1 }] },
+  { id: 'elTalentoBecado', titulo: 'Becar a un alumno y verlo triunfar', dificultad: 'bronce', cuando: [{ campo: 'marcas.becadoTriunfo', min: 1 }] },
+  { id: 'probarSuerteAfuera', titulo: 'Probarte en un club del exterior', dificultad: 'bronce', cuando: [{ campo: 'marcas.pruebaEnElExterior', min: 1 }] },
   { id: 'retiroSinQuiebra', titulo: 'Llegar a los 65 sin quebrar', dificultad: 'plata', cuando: [{ campo: 'retiro.edad', min: 65 }, { campo: 'retiro.quiebra', max: 0 }] },
   { id: 'vidaDeLeyenda', titulo: 'Cerrar una vida con 500 puntos de legado', dificultad: 'oro', cuando: [{ campo: 'puntaje', min: 500 }] },
 ];
