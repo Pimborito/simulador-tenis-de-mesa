@@ -17,6 +17,13 @@ export const MIGRACIONES = {
     if (datos.entrenador) Object.assign(datos.entrenador, { tecnico: datos.entrenador.tecnico ?? null, cargosDeTecnico: datos.entrenador.cargosDeTecnico ?? [], medallasDeSeleccion: datos.entrenador.medallasDeSeleccion ?? { oro: 0, plata: 0, bronce: 0 } });
     return datos;
   },
+  // Formato 6 → 7 (v0.35): el técnico también manda a los torneos del circuito (listas de viaje) y se cuentan las medallas olímpicas.
+  6: (datos) => {
+    const e = datos.entrenador;
+    if (e?.tecnico) e.tecnico.viajes ??= {};
+    if (e?.medallasDeSeleccion) e.medallasDeSeleccion.olimpicas ??= 0;
+    return datos;
+  },
 };
 
 /**

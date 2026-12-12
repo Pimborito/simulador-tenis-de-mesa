@@ -10,7 +10,7 @@
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
-//   tecnico: { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, mirar: [ids], dejar: true }   quien dirige una categoría
+//   tecnico: { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { idDelTorneo: [ids] }, mirar: [ids], dejar: true }   quien dirige una categoría
 //     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
@@ -35,7 +35,7 @@ import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { ofertasDeEntrenador } from './ofertas.js';
 import {
-  aplicarDecisionesDelTecnico, contextoDelTecnico, evaluarTorneos, proximosDeLaSeleccion, ofertaDeSeleccion,
+  aplicarDecisionesDelTecnico, contextoDelTecnico, evaluarTorneos, evaluarCircuito, proximosDeLaSeleccion, ofertaDeSeleccion,
 } from './seleccionTecnica.js';
 import { ventasDeMaterial, organizarTmt } from './negocios.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
@@ -129,7 +129,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
 
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
-  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador) });
+  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador, anio) });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
   // Lo que pasó con los alumnos y con él.
@@ -145,9 +145,9 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if (!rol) frenos.push({ tipo: 'sinClub' });
 
   // Lo que pasó con su categoría de la Selección y lo que viene la semana que sigue.
-  frenos.push(...evaluarTorneos(partida, r.continentales));
+  frenos.push(...evaluarTorneos(partida, r.continentales), ...evaluarCircuito(partida, r.internacional));
   const proximos = proximosDeLaSeleccion(partida);
-  if (proximos.selectivo || proximos.torneos.length) frenos.push({ tipo: 'seleccionProxima', categoria: entrenador.tecnico.categoria, ...proximos });
+  if (proximos.selectivo || proximos.torneos.length || proximos.circuito.length) frenos.push({ tipo: 'seleccionProxima', categoria: entrenador.tecnico.categoria, ...proximos });
 
   // Con club propio, los socios se mueven cuando abre el libro de pases.
   const sociosQueSeMovieron = partida.club && r.libroDePases ? moverSocios(partida) : null;

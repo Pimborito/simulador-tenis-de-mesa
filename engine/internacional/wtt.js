@@ -76,13 +76,15 @@ export function vistaArgentina(jugador, extra = {}) {
 /**
  * Cupo de los argentinos en un cuadro: la Selección primero y después por orden de fuerza (en mayores, el ranking
  * mundial y después el Ranking Nacional; en juveniles, el Ranking Nacional de la categoría). Los demás quedan igual.
+ * Si el usuario es el técnico de la categoría (v0.35), antes de todo va el orden de su alineación (ordenDelTecnico: id → lugar).
  */
-export function aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juvenil, idsSeleccion, puestoMundialDe }) {
+export function aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juvenil, idsSeleccion, puestoMundialDe, ordenDelTecnico = null }) {
   const argentinos = anotados.filter((p) => p.pais === ARGENTINA);
   if (!argentinos.length) return anotados;
   const cupo = CUPO_ARGENTINO[juvenil ? 'juveniles' : 'mayores'][local ? 'local' : 'afuera'];
   const categoria = juvenil ? CATEGORIAS_WTT_JUVENILES[lista].rankingNacional : RANKING_NACIONAL_MAYORES;
   const clave = (p) => [
+    ordenDelTecnico ? ordenDelTecnico.get(p.id) ?? SIN_PUESTO : 0,
     idsSeleccion.has(p.id) ? 0 : 1,
     juvenil ? 0 : puestoMundialDe(p) ?? SIN_PUESTO,
     puestoNacional(mundo, categoria, p.jugador, sexo) ?? SIN_PUESTO,

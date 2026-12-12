@@ -261,7 +261,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.selectivo ?? null, tecnico, jugarPartidoDe, decidirAbandono,
   });
   const internacional = jugarSemanaInternacional(mundo, azar, {
-    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, jugarPartidoDe, decidirAbandono,
+    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, tecnico, jugarPartidoDe, decidirAbandono,
   });
   // Las ligas de Europa y los concentrados en Mirandela (quedan de viaje con la Selección para lo de acá).
   const europaSemana = jugarSemanaEuropa(mundo, azar, { jugadorUsuario, inscripcion: inscripcionEuropa, jugarPartidoDe, decidirAbandono });

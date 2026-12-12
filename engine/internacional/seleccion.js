@@ -30,6 +30,11 @@ const SELECTIVOS_GUARDADOS = 40;
 /** Semana del selectivo de cada categoría (las fechas se repiten cada año). */
 const SEMANA_DEL_SELECTIVO = Object.fromEntries(CATEGORIAS.map((c) => [c, semanaDeFecha(`2026-${CATEGORIAS_SELECCION[c].fecha}`)]));
 
+/** La categoría de la Selección que juega una lista de un torneo del circuito (el Sub-17 juega en la Sub-19). */
+export function categoriaDeSeleccionDeLista(lista) {
+  return lista === 'sub17' ? 'sub19' : lista;
+}
+
 /** Semana del selectivo de una categoría (se repite cada año). */
 export function semanaDelSelectivo(categoria) {
   return SEMANA_DEL_SELECTIVO[categoria];

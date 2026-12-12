@@ -45,6 +45,7 @@ export const METAS = [
   { id: 'tecnicoDeSeleccion', titulo: 'Dirigir una categoría de la Selección', dificultad: 'bronce', cuando: [{ campo: 'entrenador.seleccion.cargos', min: 1 }] },
   { id: 'medallaConLaSeleccion', titulo: 'Ganar una medalla como técnico de la Selección', dificultad: 'plata', cuando: [{ campo: 'entrenador.seleccion.totalDeMedallas', min: 1 }] },
   { id: 'orosConLaSeleccion', titulo: 'Ganar 3 oros como técnico de la Selección', dificultad: 'oro', cuando: [{ campo: 'entrenador.seleccion.medallas.oro', min: 3 }] },
+  { id: 'medallaOlimpicaConLaSeleccion', titulo: 'Ganar una medalla olímpica como técnico de la Selección', dificultad: 'oro', cuando: [{ campo: 'entrenador.seleccion.olimpicas', min: 1 }] },
   { id: 'tecnicoDeMayores', titulo: 'Dirigir a la Selección Mayor', dificultad: 'plata', cuando: [{ campo: 'entrenador.seleccion.mayores', min: 1 }] },
   { id: 'cursoNivel3', titulo: 'Completar el curso de entrenador nivel 3', dificultad: 'plata', cuando: [{ campo: 'entrenador.nivelDeCurso', min: 3 }] },
   { id: 'clubPropio', titulo: 'Tener un club propio', dificultad: 'plata', cuando: [{ campo: 'entrenador.clubPropio', min: 1 }] },

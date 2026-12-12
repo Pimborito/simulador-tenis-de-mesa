@@ -156,6 +156,7 @@ export function puntajeDeLegado(legado) {
     puntos += L.porAlumnoFormado * e.alumnosFormados + L.porPrestigio * e.prestigio;
     puntos += L.porTituloDeAlumno * Object.values(e.titulosDeAlumnos).reduce((a, b) => a + b, 0);
     for (const [medalla, n] of Object.entries(e.seleccion?.medallas ?? {})) puntos += (L.porMedallaDeSeleccion[medalla] ?? 0) * n;
+    puntos += L.porMedallaOlimpicaDeSeleccion * (e.seleccion?.olimpicas ?? 0);
     puntos += L.porAnioDeClubPropio * e.clubesPropios.reduce((s, c) => s + Math.max(0, c.hasta.anio - c.desde.anio), 0);
   }
   for (const m of legado.metas ?? []) puntos += DIFICULTAD[METAS_POR_ID.get(m.id)?.dificultad] ?? 0;

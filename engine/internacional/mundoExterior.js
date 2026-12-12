@@ -14,7 +14,9 @@ import {
 import { PUNTOS_POR_TORNEO } from '../../data/internacional/rankingMundial.js';
 import { PESO_CATEGORIA_NACIONAL, PESO_RANKING_JUVENIL } from '../../data/reputacion.js';
 import { crearSelecciones, jugadoresDeSelecciones, cerrarAnioSelecciones } from './selecciones.js';
-import { crearEstadoSeleccion, integrantesDeLaSeleccion, idsDeLaSeleccion, jugadoresArgentinos } from './seleccion.js';
+import {
+  crearEstadoSeleccion, integrantesDeLaSeleccion, idsDeLaSeleccion, jugadoresArgentinos, claveSeleccion, categoriaDeSeleccionDeLista,
+} from './seleccion.js';
 import { crearRestoDelMundo, cerrarAnioRestoDelMundo } from './restoDelMundo.js';
 import { crearEstadoEuropa, cerrarAnioEuropa } from './ligasEuropa.js';
 import { jugarLlaveResumida } from './torneoResumido.js';
@@ -87,6 +89,22 @@ export function torneosParaAnotarse(anio) {
     .map((e) => ({ id: idDelTorneo(e), nombre: nombreDelTorneo(tipoDe(e), e, null), semana: e.semana, tipo: e.tipo, juvenil: e.juvenil, sede: e.sede, ciudad: e.ciudad ?? null, pais: e.pais ?? null }));
 }
 
+/**
+ * Los torneos de afuera de una semana que puede mirar el técnico de una categoría: los que no son continentales (esos se
+ * juegan aparte). [{ id, nombre, tipo, juvenil, porSeleccion, listas }]; listas: las categorías del torneo.
+ */
+export function torneosDeAfueraDeLaSemana(anio, semana) {
+  return torneosInternacionalesDeLaSemana(anio, semana)
+    .filter((e) => !tipoDe(e).continental)
+    .map((e) => {
+      const tipo = tipoDe(e);
+      return {
+        id: idDelTorneo(e), nombre: nombreDelTorneo(tipo, e, null), tipo: e.tipo, juvenil: e.juvenil, porSeleccion: Boolean(tipo.porSeleccion),
+        listas: e.juvenil ? tipo.categorias ?? Object.keys(CATEGORIAS_WTT_JUVENILES) : ['mayores'],
+      };
+    });
+}
+
 function seJuegaElAnio(e, anio) {
   return !e.cadaAnios || (anio >= e.desde && (anio - e.desde) % e.cadaAnios === 0);
 }
@@ -99,10 +117,13 @@ function tipoDe(torneo) {
  * Juega los torneos de afuera de la semana y actualiza el ranking mundial.
  * @param {object} [op.inscripcionUsuario] { torneos: [id] (idDelTorneo) donde se anotó el usuario, noViaja: true si
  *   no quiere ir con la Selección esta semana }
+ * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.35): { categoria, alineaciones: { clave: [ids] }, viajes:
+ *   { idDelTorneo: [ids] } }; en los cuadros de su categoría, su alineación manda en el cupo y, en los torneos que no son por
+ *   selección donde mandó una lista, van solo los que puso
  * @returns {Array} el resumen de cada cuadro jugado (ver resumenDelTorneo)
  */
 export function jugarSemanaInternacional(mundo, azar, {
-  anio = mundo.anio, semana = mundo.semana, calentamiento = false, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono,
+  anio = mundo.anio, semana = mundo.semana, calentamiento = false, jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, jugarPartidoDe, decidirAbandono,
 } = {}) {
   const estado = mundo.internacional;
   const torneos = torneosInternacionalesDeLaSemana(anio, semana);
@@ -111,7 +132,7 @@ export function jugarSemanaInternacional(mundo, azar, {
   if (torneos.length) {
     const usuario = calentamiento ? null : jugadorUsuario;
     const semanaDeJuego = {
-      mundo, azar, anio, semana, ahora, calentamiento, jugadorUsuario: usuario, inscripcionUsuario, jugarPartidoDe, decidirAbandono,
+      mundo, azar, anio, semana, ahora, calentamiento, jugadorUsuario: usuario, inscripcionUsuario, tecnico: calentamiento ? null : tecnico, jugarPartidoDe, decidirAbandono,
       vista: participantesDelCircuito(mundo, anio),
       idsSeleccion: idsDeLaSeleccion(mundo, anio),
     };
@@ -128,7 +149,7 @@ export function jugarSemanaInternacional(mundo, azar, {
  * resumido o partido por partido; después, el mixto de los juveniles completos y los viajes de los argentinos.
  */
 function jugarTorneo(torneo, s) {
-  const { mundo, azar, anio, semana, ahora, calentamiento, jugadorUsuario, idsSeleccion } = s;
+  const { mundo, azar, anio, semana, ahora, calentamiento, jugadorUsuario, idsSeleccion, tecnico } = s;
   const estado = mundo.internacional;
   const tipo = tipoDe(torneo);
   const completo = !calentamiento && seJuegaCompleto(torneo, tipo);
@@ -156,8 +177,12 @@ function jugarTorneo(torneo, s) {
         const pool = vista.filter((p) => p.sexo === sexo && entraEnLista(p, lista) && (!continente || p.continente === continente) && entra(p) && libre(p));
         const puestoMundialDe = (p) => (listaMundial ? puestoMundial(estado.ranking, listaMundial, p.id) : null);
         const puestoDe = calentamiento ? puestosProvisionales(pool) : (p) => puestoMundialDe(p) ?? SIN_PUESTO;
-        const anotados = inscribir(tipo, torneo, pool, puestoDe, azar);
-        const inscriptos = aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juvenil: torneo.juvenil, idsSeleccion, puestoMundialDe });
+        // Si el usuario dirige esta categoría: su alineación ordena el cupo y, donde mandó una lista de viaje, van solo los que puso.
+        const delTecnico = tecnico?.categoria === categoriaDeSeleccionDeLista(lista) ? tecnico : null;
+        const ordenDelTecnico = delTecnico ? new Map((delTecnico.alineaciones[claveSeleccion(delTecnico.categoria, sexo)] ?? []).map((id, i) => [id, i])) : null;
+        const viajan = delTecnico && !tipo.porSeleccion && delTecnico.viajes[idDelTorneo(torneo)] ? new Set(delTecnico.viajes[idDelTorneo(torneo)]) : null;
+        const anotados = inscribir(tipo, torneo, pool, puestoDe, azar, viajan);
+        const inscriptos = aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juvenil: torneo.juvenil, idsSeleccion, puestoMundialDe, ordenDelTecnico });
         const delCuadro = inscriptos.slice(0, capacidadDelCuadroCompleto(tipo, torneo.juvenil));
         const conUsuario = delCuadro.some((p) => p.esUsuario);
         const nombre = nombreDelCuadro(tipo, torneo, continente, lista, sexo);
@@ -288,12 +313,17 @@ function puestosProvisionales(pool) {
 
 /**
  * Quiénes se anotan en un cuadro, ordenados por ranking (sin cortar al tamaño del cuadro). Por selección: los mejores
- * de cada país; si no, cada uno según su interés (el usuario, si se anotó, siempre).
+ * de cada país; si no, cada uno según su interés (el usuario, si se anotó, siempre). Con `viajan` (los ids que mandó el técnico
+ * del usuario), los argentinos de la Selección van solo si están ahí.
  */
-function inscribir(tipo, torneo, pool, puestoDe, azar) {
+function inscribir(tipo, torneo, pool, puestoDe, azar, viajan = null) {
   const porPuesto = (a, b) => puestoDe(a) - puestoDe(b) || b.nivel - a.nivel;
   if (tipo.porSeleccion) return inscribirPorSeleccion(tipo, [...pool].sort(porPuesto), azar);
-  const anotados = pool.filter((p) => p.esUsuario || azar.chance(chanceDeAnotarse(tipo, torneo, p, puestoDe(p))));
+  const anotados = pool.filter((p) => {
+    if (p.esUsuario) return true;
+    if (viajan && p.pais === ARGENTINA_CLAVE && !p.fueraDeLaSeleccion) return viajan.has(p.id);
+    return azar.chance(chanceDeAnotarse(tipo, torneo, p, puestoDe(p)));
+  });
   return anotados.sort(porPuesto);
 }
 

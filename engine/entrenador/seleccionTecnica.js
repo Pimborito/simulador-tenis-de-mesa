@@ -1,14 +1,16 @@
 // Técnico de la Selección (v0.34): el entrenador principal dirige una categoría de la Selección Argentina (las dos ramas).
 // Estado en partida.entrenador:
 //   tecnico: null | { categoria, desde: { anio, semana }, aprobacion (0 a 100), avisado, convocatorias: { clave: [ids] },
-//     alineaciones: { clave: [ids] }, torneos: [{ anio, clave, nombre, medallas, competencias, aprobacion }] }
+//     alineaciones: { clave: [ids] }, viajes: { idDelTorneo: { anio, ids } }, torneos: [{ anio, clave, nombre, medallas, competencias, aprobacion }] }
 //   cargosDeTecnico: [{ categoria, desde: { anio }, hasta: { anio } | null, motivo: null | 'renuncia' | 'despido' | 'retiro' }]
-//   medallasDeSeleccion: { oro, plata, bronce }   las de todas sus delegaciones
+//   medallasDeSeleccion: { oro, plata, bronce, olimpicas }   las de todas sus delegaciones (olimpicas: cuántas fueron de los Juegos)
 // Qué decide (todo opcional, ver aplicarDecisionesDelTecnico): a quiénes convoca a los selectivos (en los lugares que no son
 // del Ranking Nacional), cómo alinea a la delegación en cada torneo continental (el orden define quién es A, las parejas
-// de dobles y los mixtos) y a quién va a mirar. Lo que ve de cada jugador sale de su Rating FATM y de lo que lo miró
+// de dobles y los mixtos), a quiénes manda a cada torneo del circuito (el Mundial, los Juegos, el Mundial Juvenil y los WTT;
+// v0.35) y a quién va a mirar. Lo que ve de cada jugador sale de su Rating FATM y de lo que lo miró
 // (las mismas observaciones del scouting). La federación lo evalúa después de cada torneo de su categoría por las medallas
-// y lo echa si la aprobación cae. El mundo lo ejecuta (engine/internacional/seleccion.js y continental.js). Valores en
+// y lo echa si la aprobación cae; los puestos de sus convocados en el Mundial, los Juegos y el Mundial Juvenil también cuentan.
+// El mundo lo ejecuta (engine/internacional/seleccion.js, continental.js y mundoExterior.js). Valores en
 // data/seleccionTecnica.js.
 
 import { TECNICO } from '../../data/seleccionTecnica.js';
@@ -23,16 +25,17 @@ import { precio } from '../economia/cuenta.js';
 import { puedeSerTecnicoDe } from './cursos.js';
 import { observar, potencialReal } from './scouting.js';
 import {
-  claveSeleccion, entraEnCategoria, jugadoresArgentinos, seleccionDe, semanaDelSelectivo,
+  claveSeleccion, entraEnCategoria, jugadoresArgentinos, seleccionDe, semanaDelSelectivo, categoriaDeSeleccionDeLista,
 } from '../internacional/seleccion.js';
 import { torneosContinentalesDeLaSemana } from '../internacional/continental.js';
+import { torneosDeAfueraDeLaSemana } from '../internacional/mundoExterior.js';
 
 const RAMAS = ['m', 'f'];
 const ARGENTINA = 'argentina';
 const MEDALLAS = ['oro', 'plata', 'bronce'];
 
 export function crearMedallasDeSeleccion() {
-  return { oro: 0, plata: 0, bronce: 0 };
+  return { oro: 0, plata: 0, bronce: 0, olimpicas: 0 };
 }
 
 /** Las categorías que puede dirigir hoy: las que pide su curso y su prestigio (solo el principal). */
@@ -66,7 +69,7 @@ export function aceptarSeleccion(partida) {
   if (!categoriasQuePuedeDirigir(entrenador).includes(oferta.categoria)) throw new Error(`No puede dirigir ${CATEGORIAS_SELECCION[oferta.categoria].nombre}`);
   entrenador.tecnico = {
     categoria: oferta.categoria, desde: { anio: mundo.anio, semana: mundo.semana }, aprobacion: TECNICO.aprobacion.inicial, avisado: false,
-    convocatorias: {}, alineaciones: {}, torneos: [],
+    convocatorias: {}, alineaciones: {}, viajes: {}, torneos: [],
   };
   entrenador.cargosDeTecnico.push({ categoria: oferta.categoria, desde: { anio: mundo.anio }, hasta: null, motivo: null });
   partida.ofertasPendientes.seleccion = null;
@@ -151,37 +154,44 @@ export function integrantesDeSuSeleccion(partida, clave) {
 }
 
 /**
- * Lo que viene en la semana que se juega (para recordárselo y para que decida): el selectivo de su categoría y los torneos
- * continentales donde va su categoría.
- * @returns {{ selectivo: boolean, torneos: Array<{ clave, nombre }> }}
+ * Lo que viene en la semana que se juega (para recordárselo y para que decida): el selectivo de su categoría, los torneos
+ * continentales donde va su categoría y los del circuito (Mundial, Juegos, Mundial Juvenil y WTT) con cuadro de su categoría.
+ * @returns {{ selectivo: boolean, torneos: Array<{ clave, nombre }>, circuito: Array<{ id, nombre, tipo, porSeleccion }> }}
  */
 export function proximosDeLaSeleccion(partida) {
   const { mundo, entrenador } = partida;
   const t = entrenador.tecnico;
-  if (!t) return { selectivo: false, torneos: [] };
+  if (!t) return { selectivo: false, torneos: [], circuito: [] };
   return {
     selectivo: semanaDelSelectivo(t.categoria) === mundo.semana,
     torneos: torneosContinentalesDeLaSemana(mundo.anio, mundo.semana)
       .filter((clave) => TORNEOS_CONTINENTALES[clave].categorias.includes(t.categoria))
       .map((clave) => ({ clave, nombre: TORNEOS_CONTINENTALES[clave].nombre })),
+    circuito: torneosDeAfueraDeLaSemana(mundo.anio, mundo.semana)
+      .filter((x) => x.listas.some((l) => categoriaDeSeleccionDeLista(l) === t.categoria))
+      .map(({ id, nombre, tipo, porSeleccion }) => ({ id, nombre, tipo, porSeleccion })),
   };
 }
 
-/** Lo que el mundo necesita de su cargo para jugar la semana (null si no dirige). */
-export function contextoDelTecnico(entrenador) {
+/** Lo que el mundo necesita de su cargo para jugar la semana de un año (null si no dirige). */
+export function contextoDelTecnico(entrenador, anio) {
   const t = entrenador?.tecnico;
-  return t ? { categoria: t.categoria, convocatorias: t.convocatorias, alineaciones: t.alineaciones } : null;
+  if (!t) return null;
+  const viajes = Object.fromEntries(Object.entries(t.viajes).filter(([, v]) => v.anio === anio).map(([id, v]) => [id, v.ids]));
+  return { categoria: t.categoria, convocatorias: t.convocatorias, alineaciones: t.alineaciones, viajes };
 }
 
 /**
- * Aplica lo que decide esta semana. Cada lista que arma (convocatoria o alineación) gasta una acción y cada jugador que va a
- * mirar, dos más y un viaje. Las listas quedan guardadas hasta que las cambie.
- * @param {object} decision { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, mirar: [ids], dejar: true }
+ * Aplica lo que decide esta semana. Cada lista que arma (convocatoria, alineación o quiénes viajan a un torneo del circuito)
+ * gasta una acción y cada jugador que va a mirar, dos más y un viaje. La convocatoria y la alineación quedan guardadas hasta
+ * que las cambie; la lista de un torneo vale solo para ese torneo de este año.
+ * @param {object} decision { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { idDelTorneo: [ids] },
+ *   mirar: [ids], dejar: true }
  * @param {object} op { hacer (gasta acciones de la semana; false si no alcanza), pagarViaje () => boolean, avisos }
- * @returns {{ convocatorias: Array<string>, alineaciones: Array<string>, mirados: Array<string>, dejo: boolean }}
+ * @returns {{ convocatorias: Array<string>, alineaciones: Array<string>, viajes: Array<string>, mirados: Array<string>, dejo: boolean }}
  */
 export function aplicarDecisionesDelTecnico(partida, decision, { hacer, pagarViaje, avisos }) {
-  const hecho = { convocatorias: [], alineaciones: [], mirados: [], dejo: false };
+  const hecho = { convocatorias: [], alineaciones: [], viajes: [], mirados: [], dejo: false };
   const { entrenador, mundo, azar } = partida;
   const t = entrenador.tecnico;
   if (!t || !decision) return hecho;
@@ -197,6 +207,14 @@ export function aplicarDecisionesDelTecnico(partida, decision, { hacer, pagarVia
       destino[clave] = [...new Set(ids)];
       lista.push(clave);
     }
+  }
+  for (const [torneoId, viaje] of Object.entries(t.viajes)) if (viaje.anio < mundo.anio) delete t.viajes[torneoId];
+  const delCircuito = new Set(torneosDeAfueraDeLaSemana(mundo.anio, mundo.semana).map((x) => x.id));
+  for (const [torneoId, ids] of Object.entries(decision.anotar ?? {})) {
+    if (!delCircuito.has(torneoId)) { avisos.push(`${torneoId} no se juega esta semana`); continue; }
+    if (!hacer(ACCIONES.convocar.costo, 'armar la lista de un torneo')) continue;
+    t.viajes[torneoId] = { anio: mundo.anio, ids: [...new Set(ids)] };
+    hecho.viajes.push(torneoId);
   }
   const argentinos = new Map(jugadoresArgentinos(mundo).map((j) => [j.id, j]));
   for (const id of decision.mirar ?? []) {
@@ -258,12 +276,49 @@ export function evaluarTorneos(partida, continentales) {
   return frenos;
 }
 
-/** Lo de su cargo para el legado: cuántos cargos tuvo, las medallas de sus delegaciones y si dirigió a Mayores. */
+/**
+ * Después de la semana del mundo: evalúa los torneos del circuito con cuadro de su categoría (el Mundial, los Juegos y el
+ * Mundial Juvenil). Ahí no se espera nada de Argentina: las medallas de sus convocados suman aprobación y prestigio, y no
+ * tener ninguna no resta. Los Juegos valen mucho más que el resto.
+ * @param {Array} cuadros lo que devolvió jugarSemanaInternacional (avanzarSemanaMundo: internacional)
+ * @returns {Array} frenos: seleccionTorneo
+ */
+export function evaluarCircuito(partida, cuadros) {
+  const { entrenador, mundo } = partida;
+  const t = entrenador.tecnico;
+  const frenos = [];
+  if (!t) return frenos;
+  for (const [tipo, cfg] of Object.entries(TECNICO.circuito)) {
+    const propios = cuadros.filter((c) => c.tipo === tipo && categoriaDeSeleccionDeLista(c.lista) === t.categoria && c.argentinos.length > 0);
+    if (!propios.length) continue;
+    const medallas = crearMedallasDeSeleccion();
+    for (const c of propios) {
+      for (const a of c.argentinos) if (a.ronda != null && a.ronda <= MEDALLAS.length) medallas[MEDALLAS[a.ronda - 1]] += 1;
+    }
+    const total = MEDALLAS.reduce((s, m) => s + medallas[m], 0);
+    if (!total) continue;
+    const puntos = MEDALLAS.reduce((s, m) => s + TECNICO.aprobacion.puntosPorMedalla[m] * medallas[m], 0);
+    t.aprobacion = limitar(t.aprobacion + puntos * cfg.sube, 0, 100);
+    t.avisado = t.aprobacion < TECNICO.aprobacion.avisaDebajoDe && t.avisado;
+    for (const m of MEDALLAS) {
+      entrenador.medallasDeSeleccion[m] += medallas[m];
+      entrenador.prestigio = limitar(entrenador.prestigio + medallas[m] * TECNICO.prestigio.porMedalla[m] * TECNICO.prestigio.porCategoria[t.categoria] * cfg.prestigio, 0, 100);
+    }
+    if (tipo === 'juegosOlimpicos') entrenador.medallasDeSeleccion.olimpicas += total;
+    const nombre = propios[0].nombre.split(',')[0];
+    t.torneos.push({ anio: mundo.anio, clave: tipo, nombre, medallas, competencias: propios.length, aprobacion: Math.round(t.aprobacion) });
+    if (t.torneos.length > TECNICO.historialDeTorneos) t.torneos.splice(0, t.torneos.length - TECNICO.historialDeTorneos);
+    frenos.push({ tipo: 'seleccionTorneo', categoria: t.categoria, torneo: nombre, medallas, aprobacion: Math.round(t.aprobacion) });
+  }
+  return frenos;
+}
+
+/** Lo de su cargo para el legado: cuántos cargos tuvo, las medallas de sus delegaciones (y cuántas fueron olímpicas) y si dirigió a Mayores. */
 export function resumenDeSeleccion(entrenador) {
   const m = entrenador.medallasDeSeleccion ?? crearMedallasDeSeleccion();
   const cargos = entrenador.cargosDeTecnico ?? [];
   return {
-    cargos: cargos.length, medallas: { ...m }, totalDeMedallas: m.oro + m.plata + m.bronce,
+    cargos: cargos.length, medallas: { oro: m.oro, plata: m.plata, bronce: m.bronce }, totalDeMedallas: m.oro + m.plata + m.bronce, olimpicas: m.olimpicas ?? 0,
     mayores: cargos.some((c) => c.categoria === 'mayores') ? 1 : 0,
     categorias: cargos.map((c) => ({ categoria: c.categoria, desde: c.desde.anio, hasta: c.hasta?.anio ?? null, motivo: c.motivo })),
   };

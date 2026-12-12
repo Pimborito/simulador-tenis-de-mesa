@@ -29,6 +29,14 @@ export const TECNICO = {
     pesoDeLaDiferencia: 15, // puntos de aprobación por cada 100 % de diferencia con lo esperado
     vueltaAlPromedioPorTorneo: 0.1, // parte de la distancia a 50 que se recupera
   },
+  // Torneos del circuito con cuadro de su categoría (v0.35): ahí no se espera nada de Argentina, así que las medallas solo
+  // suman (sube: puntos de aprobación por cada punto de medalla) y no tener ninguna no resta. prestigio: cuánto más vale
+  // cada medalla que en un continental.
+  circuito: {
+    mundial: { sube: 8, prestigio: 2 },
+    juegosOlimpicos: { sube: 20, prestigio: 4 },
+    mundialJuvenil: { sube: 6, prestigio: 1.5 },
+  },
   // Prestigio del entrenador por medalla de su delegación, por la categoría.
   prestigio: {
     porMedalla: { oro: 1.2, plata: 0.6, bronce: 0.3 },

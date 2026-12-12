@@ -12,8 +12,9 @@ import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenad
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import {
   categoriasQuePuedeDirigir, ofertaDeSeleccion, aceptarSeleccion, rechazarSeleccion, dejarSeleccion, fichaDelJugador,
-  candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion, evaluarTorneos, sueldoDeSeleccion, resumenDeSeleccion,
+  candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion, evaluarTorneos, evaluarCircuito, contextoDelTecnico, sueldoDeSeleccion, resumenDeSeleccion,
 } from '../../engine/entrenador/seleccionTecnica.js';
+import { torneosDeAfueraDeLaSemana, jugarSemanaInternacional } from '../../engine/internacional/mundoExterior.js';
 import { observar } from '../../engine/entrenador/scouting.js';
 import { delegacionParaElTorneo, jugadoresArgentinos } from '../../engine/internacional/seleccion.js';
 import { armarFormacion } from '../../engine/equipos/capitan.js';
@@ -162,6 +163,51 @@ const vida = r2.vidas[0];
 verificar(salida.ok && r2.entrenador.tecnico === null && vida.entrenador.seleccion.medallas.oro === 3 && vida.entrenador.seleccion.categorias[0].motivo === 'retiro', 'al retirarse deja el cargo y el legado guarda sus medallas');
 verificar(antes > 0 && vida.puntaje > 0, `el puntaje del legado (${vida.puntaje}) suma las medallas`);
 
+console.log('8. El circuito de afuera (v0.35)');
+{
+  const q = principalListo();
+  q.ofertasPendientes.seleccion = { categoria: 'mayores' };
+  aceptarSeleccion(q);
+  const { mundo } = q;
+  // El torneo de afuera de Mayores más cercano (Mundial, Juegos o WTT), con una alineación armada por el técnico.
+  let semanaDelTorneo = null;
+  for (let sem = 1; sem <= 52 && !semanaDelTorneo; sem++) {
+    const t = torneosDeAfueraDeLaSemana(mundo.anio, sem).find((x) => !x.juvenil && !x.porSeleccion);
+    if (t) semanaDelTorneo = { sem, t };
+  }
+  verificar(Boolean(semanaDelTorneo), 'hay torneos de afuera para Mayores en el año');
+  if (semanaDelTorneo) {
+    const { sem, t } = semanaDelTorneo;
+    const todos = candidatosDeLaSeleccion(q, 'mayores-m').map((c) => c.id);
+    const mios = todos.slice(-3);
+    q.entrenador.tecnico.viajes[t.id] = { anio: mundo.anio, ids: mios };
+    const ctx = contextoDelTecnico(q.entrenador, mundo.anio);
+    verificar(ctx.viajes[t.id]?.length === 3, 'la lista de viaje de este año llega al mundo');
+    verificar(Object.keys(contextoDelTecnico(q.entrenador, mundo.anio + 1).viajes).length === 0, 'la del año anterior no vale');
+    const azar = mundo.azar ?? q.azar;
+    const jugados = jugarSemanaInternacional(mundo, azar, { anio: mundo.anio, semana: sem, tecnico: ctx });
+    const suyo = jugados.filter((c) => c.tipo === t.tipo && c.lista === 'mayores' && c.sexo === 'm');
+    const idsEnCuadros = suyo.flatMap((c) => c.argentinos.map((a) => a.id));
+    verificar(suyo.length === 0 || idsEnCuadros.every((id) => mios.includes(id)), `en ${t.nombre} van solo los que puso (${idsEnCuadros.length} de ${mios.length})`);
+  }
+  // Evaluación con cuadros armados.
+  const cuadro = (tipo, rondas) => ({ tipo, nombre: tipo + ', Mayores', lista: 'mayores', sexo: 'm', argentinos: rondas.map((ronda, i) => ({ id: 'x' + i, nombre: 'j', ronda })) });
+  const antes = { ...q.entrenador.medallasDeSeleccion };
+  const aprobAntes = q.entrenador.tecnico.aprobacion;
+  const f = evaluarCircuito(q, [cuadro('juegosOlimpicos', [3]), cuadro('mundial', [9, 12])]);
+  verificar(f.length === 1 && f[0].torneo.includes('juegosOlimpicos'), 'solo evalúa los torneos donde hubo medalla');
+  verificar(q.entrenador.medallasDeSeleccion.bronce === antes.bronce + 1 && q.entrenador.medallasDeSeleccion.olimpicas === 1, 'cuenta la medalla y la olímpica');
+  verificar(q.entrenador.tecnico.aprobacion > aprobAntes, 'la medalla sube la aprobación');
+  const aprob2 = q.entrenador.tecnico.aprobacion;
+  evaluarCircuito(q, [cuadro('mundial', [9, 12])]);
+  verificar(q.entrenador.tecnico.aprobacion === aprob2, 'sin medallas no resta');
+  const otra = { ...cuadro('mundial', [1]), lista: 'sub15' };
+  evaluarCircuito(q, [otra]);
+  verificar(q.entrenador.tecnico.aprobacion === aprob2, 'los cuadros de otra categoría no cuentan');
+  revisarMetas(q);
+  verificar(q.metas.cumplidas.some((m) => m.id === 'medallaOlimpicaConLaSeleccion'), 'se cumple la meta de la medalla olímpica');
+}
+
 console.log('7. Guardado');
 const s = principalListo();
 s.ofertasPendientes.seleccion = { categoria: 'sub13' };
@@ -171,6 +217,9 @@ const copia = desempaquetar(empaquetar(s));
 verificar(JSON.stringify(copia.entrenador.tecnico) === JSON.stringify(s.entrenador.tecnico) && copia.entrenador.cargosDeTecnico.length === 1, 'se guarda y se carga el cargo con sus listas');
 const vieja = desempaquetar(empaquetar({ ...s, version: 5, ofertasPendientes: { clubes: [], entrenador: [] }, entrenador: { ...s.entrenador, tecnico: undefined, cargosDeTecnico: undefined, medallasDeSeleccion: undefined } }));
 verificar(vieja.version === VERSION_PARTIDA && vieja.entrenador.tecnico === null && vieja.entrenador.cargosDeTecnico.length === 0 && vieja.ofertasPendientes.seleccion === null, 'una partida del formato 5 se migra al 6 sin cargo');
+
+const vieja6 = desempaquetar(empaquetar({ ...s, version: 6, entrenador: { ...s.entrenador, tecnico: { ...s.entrenador.tecnico, viajes: undefined }, medallasDeSeleccion: { oro: 0, plata: 0, bronce: 0 } } }));
+verificar(vieja6.version === VERSION_PARTIDA && Object.keys(vieja6.entrenador.tecnico.viajes).length === 0 && vieja6.entrenador.medallasDeSeleccion.olimpicas === 0, 'una partida del formato 6 se migra al 7 con sus listas de viaje vacías');
 
 console.log(`\nerrores ${errores}`);
 process.exit(errores ? 1 : 0);
