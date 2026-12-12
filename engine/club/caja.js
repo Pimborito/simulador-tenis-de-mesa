@@ -32,7 +32,7 @@ export function gastosFijosDelClub(partida) {
   const profes = club.profes.filter((p) => !p.usuario);
   const sueldos = profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0);
   const base = club.mesas * (GASTOS.alquilerPorMesa * zona + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + sueldos
-    + (propio.administrador ? GASTOS.sueldoDelAdministrador : 0)
+    + (propio.administrador ? GASTOS.sueldoDelAdministrador : 0) + (propio.kinesiologo ? GASTOS.sueldoDelKinesiologo : 0)
     + ((propio.inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (propio.inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO;
   return precio(cuenta, base);
 }
@@ -105,6 +105,7 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   asentar(caja, 'gasto', 'mantenimiento', precio(cuenta, club.mesas * GASTOS.mantenimientoPorMesa + GASTOS.servicios));
   asentar(caja, 'gasto', 'sueldosDeProfes', precio(cuenta, profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0)));
   if (propio.administrador) asentar(caja, 'gasto', 'administrador', precio(cuenta, GASTOS.sueldoDelAdministrador));
+  if (propio.kinesiologo) asentar(caja, 'gasto', 'kinesiologo', precio(cuenta, GASTOS.sueldoDelKinesiologo));
   asentar(caja, 'gasto', 'inscripciones', precio(cuenta, ((propio.inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (propio.inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO));
 
   // Los préstamos se pagan primero. Después el dueño se paga su sueldo de principal, pero solo hasta lo que el club ganó en la

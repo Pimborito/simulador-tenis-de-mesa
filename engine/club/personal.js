@@ -5,6 +5,9 @@ import { GASTOS } from '../../data/club.js';
 import { crearProfe } from '../mundo.js';
 import { precio } from '../economia/cuenta.js';
 import { limitar } from '../util.js';
+import { aplicarActividad } from '../estado.js';
+import { sesionDeKinesiologia } from '../lesiones.js';
+import { sociosDelClub } from './socios.js';
 
 /** Cuántos profes (sin el dueño) puede sostener el club: uno cada tres mesas, más uno. */
 export function maximoDeProfes(club) {
@@ -53,4 +56,27 @@ export function despedirProfe(partida, profeId) {
 export function ponerAdministrador(partida, si) {
   partida.club.administrador = si ? { nivel: 50 } : null;
   return { ok: true };
+}
+
+/** Pone o saca al kinesiólogo del club (v0.39). */
+export function ponerKinesiologo(partida, si) {
+  partida.club.kinesiologo = Boolean(si);
+  return { ok: true };
+}
+
+/**
+ * Con kinesiólogo en el club, una sesión gratis por semana a cada socio lesionado o volviendo de una lesión (los alumnos del
+ * dueño entre ellos). Se llama antes de que el mundo avance la semana.
+ * @returns {number} cuántos socios atendió
+ */
+export function sesionesDelKinesiologo(partida) {
+  if (!partida.club?.kinesiologo) return 0;
+  let atendidos = 0;
+  for (const j of sociosDelClub(partida.mundo, partida.club.clubId)) {
+    if (!j.estado.lesion && !j.estado.volviendo) continue;
+    aplicarActividad(j, 'kinesiologia');
+    sesionDeKinesiologia(j);
+    atendidos += 1;
+  }
+  return atendidos;
 }

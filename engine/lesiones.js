@@ -2,7 +2,7 @@
 // data/lesiones.js. Una lesión es { zona, gravedad, semanasRestantes, recaida }; la vuelta, { zona, semanasRestantes }
 // en estado.volviendo.
 
-import { ZONAS_LESION, GRAVEDADES_LESION, LESIONES } from '../data/lesiones.js';
+import { ZONAS_LESION, GRAVEDADES_LESION, LESIONES, KINESIOLOGIA } from '../data/lesiones.js';
 import { CLAVES_ATRIBUTOS, ESTILOS } from '../data/atributos.js';
 import { limitar } from './util.js';
 
@@ -55,6 +55,7 @@ function chanceRetiroForzado(jugador, gravesAntes) {
 /** Una semana más: la lesión avanza y, al terminar, empieza la vuelta gradual. */
 export function avanzarLesion(jugador) {
   const e = jugador.estado;
+  if (e.kine > 0) e.kine -= 1;
   if (e.lesion) {
     e.lesion.semanasRestantes -= 1;
     if (e.lesion.semanasRestantes <= 0) {
@@ -70,9 +71,35 @@ export function avanzarLesion(jugador) {
   }
 }
 
-/** Multiplicador del riesgo de lesión por estar volviendo de una. */
-export function riesgoPorVuelta(jugador) {
-  return jugador.estado.volviendo ? LESIONES.riesgoVolviendo : 1;
+/**
+ * Multiplicador del riesgo de lesión por cómo está: volviendo de una lesión sube, y la kinesiología (estado.kine, semanas de
+ * protección que le quedan) lo baja, tanto volviendo como sano.
+ */
+export function riesgoPorEstado(jugador) {
+  const protegido = jugador.estado.kine > 0;
+  if (jugador.estado.volviendo) return protegido ? KINESIOLOGIA.riesgoVolviendo : LESIONES.riesgoVolviendo;
+  return protegido ? KINESIOLOGIA.riesgoSana : 1;
+}
+
+/**
+ * Una sesión de kinesiología (v0.39): protege unas semanas y, con una lesión o volviendo de una, suma progreso: al llegar a 1
+ * acorta una semana, hasta un máximo y sin dejar menos de una semana. El progreso y lo acortado se guardan en la lesión (o en
+ * la vuelta) y se pierden cuando termina.
+ * @returns {boolean} si esta sesión acortó una semana
+ */
+export function sesionDeKinesiologia(jugador) {
+  const e = jugador.estado;
+  e.kine = KINESIOLOGIA.semanasDeProteccion;
+  const actual = e.lesion ?? e.volviendo;
+  if (!actual) return false;
+  const maximo = e.lesion ? KINESIOLOGIA.maximoAcortado[actual.gravedad] ?? 0 : KINESIOLOGIA.maximoAcortadoVuelta;
+  actual.progresoKine = (actual.progresoKine ?? 0) + KINESIOLOGIA.progresoPorSesion;
+  if (actual.progresoKine < 1) return false;
+  actual.progresoKine -= 1;
+  if ((actual.acortadas ?? 0) >= maximo || actual.semanasRestantes <= 1) return false;
+  actual.semanasRestantes -= 1;
+  actual.acortadas = (actual.acortadas ?? 0) + 1;
+  return true;
 }
 
 /**

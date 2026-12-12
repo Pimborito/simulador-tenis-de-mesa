@@ -20,6 +20,21 @@ export const GRAVEDADES_LESION = {
   grave: { chance: 5, semanas: [12, 30], volviendo: 5 },
 };
 
+// Kinesiología (v0.39): una sesión es una franja de la semana (o una derivación del entrenador a un alumno). Con una lesión, cada
+// sesión suma progreso y al llegar a 1 acorta una semana (hasta un máximo por gravedad y sin pasar de 1 semana); volviendo de
+// una lesión pasa lo mismo con la vuelta; sana, protege (riesgo de lesión más bajo) esa semana y la siguiente. El precio de la
+// sesión está en data/economia.js (PRECIOS.kinesiologia) y el kinesiólogo del club en data/club.js (GASTOS).
+export const KINESIOLOGIA = {
+  edadMinima: 12,
+  progresoPorSesion: 0.5, // una lesión se acorta una semana cada 2 sesiones
+  maximoAcortado: { leve: 1, media: 2, grave: 6 }, // semanas que se pueden acortar a una lesión, según su gravedad
+  maximoAcortadoVuelta: 2, // y a la vuelta gradual (que siempre dura al menos una semana)
+  semanasDeProteccion: 2, // cuánto dura la protección después de una sesión (la semana de la sesión y la siguiente)
+  riesgoSana: 0.75, // multiplica el riesgo de lesión mientras está protegido
+  riesgoVolviendo: 1.3, // lo mismo volviendo de una lesión (sin kinesiología es LESIONES.riesgoVolviendo)
+  sesionesUtilesPorSemana: 3, // las que pasan de acá se pagan pero no suman
+};
+
 export const LESIONES = {
   // Parte de la penalidad por zona que queda mientras vuelve.
   penalidadVolviendo: 0.4,

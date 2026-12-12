@@ -12,6 +12,7 @@ import { alumnosDelEntrenador } from '../entrenador/profeDelUsuario.js';
 import { distanciaKm } from '../../data/geografia.js';
 
 const SOCIOS_POR_PROFE = 12;
+const SOCIOS_PARA_KINESIOLOGO = 25; // su sueldo pesa como el de un profe: solo un club grande y con la caja con reserva lo contrata
 
 /** Las decisiones de la semana de un dueño. */
 export function decisionesDelClub(partida) {
@@ -31,6 +32,8 @@ export function decisionesDelClub(partida) {
 
   const reserva = gastosFijosDelClub(partida) * CAJA.reservaDeSemanas;
   if (socios / Math.max(1, profes.length + 1) > SOCIOS_POR_PROFE && profes.length < maximoDeProfes(club) && propio.caja.saldo > reserva * 0.8) d.contratar = [Math.round(club.nivel)];
+  if (!propio.kinesiologo && socios >= SOCIOS_PARA_KINESIOLOGO && propio.caja.saldo > reserva * 1.5) d.kinesiologo = true;
+  else if (propio.kinesiologo && propio.caja.saldo < reserva * 0.3) d.kinesiologo = false;
   if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
   else if (!club.mejoras && propio.caja.saldo > reserva * 3) d.mejorarLocal = true;
   if (retirable(partida) > reserva * 0.5) d.retirar = Math.floor(retirable(partida) * 0.7);

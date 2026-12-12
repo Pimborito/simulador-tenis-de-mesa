@@ -6,7 +6,7 @@
 
 import { jugarPunto } from './punto.js';
 import { calcularFormaPartido, aplicarOficio, PESO_PIERNAS_SINGLES } from './habilidad.js';
-import { generarLesion, aplicarLesion, penalidadesDeLesion, riesgoPorVuelta } from '../lesiones.js';
+import { generarLesion, aplicarLesion, penalidadesDeLesion, riesgoPorEstado } from '../lesiones.js';
 import { riesgoPorPico } from '../carga.js';
 import { ventajaDePareja } from '../dobles.js';
 import { ABANDONO } from '../../data/wo.js';
@@ -269,7 +269,7 @@ function crearCtx(jugador, azar) {
     // Chance de lesionarse en un punto (antes de los sets jugados): propensión, cansancio, pico de carga de la semana
     // y vuelta de una lesión. Se calcula una vez por partido.
     riesgoDeLesion: ABANDONO.lesionPorPunto * (jugador.propensionLesion ?? 1) * (1 + jugador.estado.cansancio / 50) *
-      riesgoPorPico(jugador) * riesgoPorVuelta(jugador),
+      riesgoPorPico(jugador) * riesgoPorEstado(jugador),
   };
 }
 

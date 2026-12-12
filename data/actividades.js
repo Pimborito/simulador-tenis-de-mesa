@@ -17,6 +17,7 @@ export const ACTIVIDADES = {
   estudiar: { nombre: 'Estudiar', tipo: 'obligacion', efectos: { energia: -4, estres: 1 } },
   descanso: { nombre: 'Descanso', tipo: 'descanso', efectos: { energia: 16, cansancio: -10, estres: -3 } },
   psicologo: { nombre: 'Psicólogo deportivo', tipo: 'mental', efectos: { estres: -14, animo: 4 } },
+  kinesiologia: { nombre: 'Kinesiología', tipo: 'salud', edadMinima: 12, efectos: { energia: -1, cansancio: -2, estres: -1 } }, // lo que hace con las lesiones: engine/lesiones.js (sesionDeKinesiologia)
   charlaProfe: { nombre: 'Charla con el profe', tipo: 'mental', efectos: { estres: -6, animo: 3 } },
   viaje: { nombre: 'Viaje', tipo: 'viaje', efectos: { energia: -5 } },
   libre: { nombre: 'Libre', tipo: 'descanso', efectos: { energia: 8, cansancio: -4 } },

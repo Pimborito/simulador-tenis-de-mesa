@@ -6,7 +6,7 @@
 //   plan: { grupo: [ejercicios] | null, porAlumno: { id: [ejercicios] } }   las sesiones del club (hasta 3 ejercicios)
 //   planes: { id: { inicial, siPierde } } y planGeneral: { inicial, siPierde }   el plan del time-out (PLANES_TACTICOS o 'auto')
 //   aceptarPedidos: [ids de alumnos] | 'todos'
-//   charlas: [ids], psicologo: [ids], videos: [ids], scouting: [ids de chicos]
+//   charlas: [ids], psicologo: [ids], kinesiologia: [ids], videos: [ids], scouting: [ids de chicos]
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
@@ -44,6 +44,9 @@ import { costoDelModulo } from '../economia/costos.js';
 import { pedirPrestamo } from '../economia/prestamos.js';
 import { liquidarSemana } from '../economia/semanaDelEntrenador.js';
 import { aplicarDecisionesDelClub } from '../club/decisiones.js';
+import { sesionesDelKinesiologo } from '../club/personal.js';
+import { KINESIOLOGIA } from '../../data/lesiones.js';
+import { sesionDeKinesiologia } from '../lesiones.js';
 import { moverSocios, sociosDelClub } from '../club/socios.js';
 
 const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
@@ -79,7 +82,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
-  const acciones = { club: deClub, charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: null };
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: null };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
   const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
   for (const id of decisiones.charlas ?? []) {
@@ -95,6 +98,14 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     aplicarActividad(a, 'psicologo');
     acciones.psicologo += 1;
   }
+  for (const id of decisiones.kinesiologia ?? []) {
+    const a = deAlumno(id);
+    if (!a || a.edad < KINESIOLOGIA.edadMinima || !pagable(precio(partida.economia, ENTRENADOR.kinesiologiaDeAlumno), 'kinesiologiaDeAlumnos') || !hacer(ACCIONES.kinesiologia.costo, 'derivar al kinesiólogo')) continue;
+    aplicarActividad(a, 'kinesiologia');
+    sesionDeKinesiologia(a);
+    acciones.kinesiologia += 1;
+  }
+  acciones.kinesiologoDelClub = sesionesDelKinesiologo(partida);
   for (const id of decisiones.videos ?? []) {
     const a = deAlumno(id);
     if (!a || a.edad < 14 || !hacer(ACCIONES.video.costo, 'analizar un video')) continue;

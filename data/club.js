@@ -43,6 +43,7 @@ export const GASTOS = {
   servicios: 35000, // luz, agua, internet, por semana
   sueldoDeProfe: { base: 70000, porPuntoDeNivel: 1100 }, // un profe contratado; sube con su nivel
   sueldoDelAdministrador: 70000,
+  sueldoDelKinesiologo: 55000, // v0.39: una sesión gratis por semana a cada socio lesionado o volviendo
   inscripcionLiga: 420000, // por año
   inscripcionCopa: 260000, // por año
   zonaDelAlquiler: { caba: 1.3, vicenteLopez: 1.15, sanIsidro: 1.15, laPlata: 0.85, escobar: 0.85, florencioVarela: 0.8, laMatanza: 0.85 },

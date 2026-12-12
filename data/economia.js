@@ -35,6 +35,7 @@ export const GASTOS_FIJOS = {
 export const PRECIOS = {
   clasePrivada: 28000, // por franja, además del viaje
   psicologo: 40000, // por sesión
+  kinesiologia: 35000, // por sesión
   viajeUnidad: 500, // el motor del viaje cuenta unidades (engine/semana.js)
   hobby: { amigos: 12000 }, // por vez
   inscripcion: { // por torneo (la inscripción más el viaje y la estadía promedio)
@@ -79,6 +80,7 @@ export const ENTRENADOR = {
   sueldoSemanalBase: 85000,
   sueldoPorPuntoDePrestigio: 0.004,
   psicologoDeAlumno: 15000, // el club cubre el resto
+  kinesiologiaDeAlumno: 20000, // por sesión; el club cubre el resto
   viajeDeScouting: 6000,
   reventa: { margenSobreElMaterial: 0.25, ventaAlClub: 6000, acciones: 1 }, // venta al club: solo el principal
   tmtPropio: {

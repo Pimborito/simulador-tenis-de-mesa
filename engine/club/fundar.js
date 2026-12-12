@@ -1,6 +1,6 @@
 // Fundar o comprar un club (v0.29) y salir de él: vender o cerrar. Hace falta ser entrenador principal con algo de
 // prestigio, el curso de nivel 1 y plata (propia o del banco) para el costo. El club tiene su caja aparte (caja.js). El
-// estado está en partida.club: { clubId, origen: 'fundado' | 'comprado', nombre, desde, cuotaFactor, administrador,
+// estado está en partida.club: { clubId, origen: 'fundado' | 'comprado', nombre, desde, cuotaFactor, administrador, kinesiologo (v0.39),
 // inscripciones: { liga, copa }, caja, aportes, retiros, precioPagado }. Valores en data/club.js.
 
 import { FUNDAR, COMPRAR, REQUISITOS, CLUBES_EN_VENTA, SALIDA, GASTOS } from '../../data/club.js';
@@ -117,7 +117,7 @@ function empezar(partida, club, origen, pago) {
   partida.ofertasPendientes.entrenador = [];
   partida.club = {
     clubId: club.id, origen, nombre: club.nombre, desde: { anio: mundo.anio, semana: mundo.semana },
-    cuotaFactor: 1, administrador: null, inscripciones: { liga: true, copa: true },
+    cuotaFactor: 1, administrador: null, kinesiologo: false, inscripciones: { liga: true, copa: true },
     caja: pago.caja, aportes: pago.aporte, retiros: 0, precioPagado: 0, nombreOriginal: club.nombre,
   };
   // Con más profes en el club, los socios nuevos los reparten ellos; el dueño se queda con los que elige.

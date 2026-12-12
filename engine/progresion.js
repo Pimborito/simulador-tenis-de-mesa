@@ -10,7 +10,7 @@ import { ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
 import { estadoDelDia, nivelGeneral, techoAlcanzable } from './jugador.js';
 import { aceleracionPorPrecocidad } from '../data/madurez.js';
 import { sumarCarga, riesgoPorPico } from './carga.js';
-import { generarLesion, aplicarLesion, avanzarLesion, riesgoPorVuelta } from './lesiones.js';
+import { generarLesion, aplicarLesion, avanzarLesion, riesgoPorEstado } from './lesiones.js';
 import { limitar, interpolar } from './util.js';
 
 const MEJORA_BASE = 0.26;
@@ -93,7 +93,7 @@ export function aplicarSesion(jugador, sesion, azar) {
     const pLesion =
       0.0005 * (ej.carga / 5) * intensidad.lesion *
       (1 + jugador.estado.cansancio / 80) *
-      riesgoPorPico(jugador) * riesgoPorVuelta(jugador) *
+      riesgoPorPico(jugador) * riesgoPorEstado(jugador) *
       jugador.propensionLesion *
       (jugador.edad > 30 ? 1.3 : 1) / n * 3;
     if (!lesion && azar.chance(pLesion)) lesion = generarLesion(jugador, azar);

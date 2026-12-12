@@ -1,13 +1,13 @@
 // Las decisiones del dueño en la semana (v0.29), dentro de decisiones.club de la semana del entrenador:
 //   cuotaFactor (0,6 a 1,8 de la cuota estándar), contratar: [nivel de cada profe], despedir: [ids], mesas: n, mejorarLocal: true,
-//   administrador: true | false, inscripciones: { liga, copa }, retirar: monto | 'todo', aportar: monto, prestamo: monto,
+//   administrador: true | false, kinesiologo: true | false, inscripciones: { liga, copa }, retirar: monto | 'todo', aportar: monto, prestamo: monto,
 //   salir: 'vender' | 'cerrar'
 // Cada decisión de gestión gasta una acción de la semana (ADMINISTRACION.accionesPorSemana si hay administrador: ninguna).
 // Retirar y aportar plata no gastan tiempo. Devuelve lo que pasó, para los avisos.
 
 import { INGRESOS } from '../../data/club.js';
 import { limitar } from '../util.js';
-import { contratarProfe, despedirProfe, ponerAdministrador } from './personal.js';
+import { contratarProfe, despedirProfe, ponerAdministrador, ponerKinesiologo } from './personal.js';
 import { agregarMesas, mejorarElLocal } from './inversiones.js';
 import { aportarAlClub, pedirPrestamoDelClub } from './caja.js';
 import { salirDelClub } from './fundar.js';
@@ -29,6 +29,7 @@ export function aplicarDecisionesDelClub(partida, d, hacer) {
     return resultado;
   }
   if (d.administrador !== undefined && !!d.administrador !== !!propio.administrador) intentar(ponerAdministrador(partida, d.administrador), d.administrador ? 'administrador' : 'sinAdministrador');
+  if (d.kinesiologo !== undefined && !!d.kinesiologo !== !!propio.kinesiologo) intentar(ponerKinesiologo(partida, d.kinesiologo), d.kinesiologo ? 'kinesiologo' : 'sinKinesiologo');
   if (d.inscripciones) {
     propio.inscripciones = { liga: d.inscripciones.liga ?? propio.inscripciones.liga, copa: d.inscripciones.copa ?? propio.inscripciones.copa };
     const club = partida.mundo.clubes.find((c) => c.id === propio.clubId);

@@ -46,6 +46,7 @@ export function liquidarSemana(partida, { acciones, curso, ventas, anioAntes }) 
   asentar(cuenta, 'ingreso', 'sueldoSeleccion', sueldoDeSeleccion(cuenta, entrenador));
   asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, usuario.edad));
   asentar(cuenta, 'gasto', 'psicologoDeAlumnos', acciones.psicologo * precio(cuenta, ENTRENADOR.psicologoDeAlumno));
+  asentar(cuenta, 'gasto', 'kinesiologiaDeAlumnos', acciones.kinesiologia * precio(cuenta, ENTRENADOR.kinesiologiaDeAlumno));
   asentar(cuenta, 'gasto', 'viajesDeScouting', (acciones.scouting.length + (acciones.seleccion?.mirados.length ?? 0)) * precio(cuenta, ENTRENADOR.viajeDeScouting));
   if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
   return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true })];

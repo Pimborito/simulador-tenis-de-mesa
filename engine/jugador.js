@@ -83,6 +83,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
       ritmo: 40,
       lesion: null, // { zona, gravedad, semanasRestantes, recaida } (ver engine/lesiones.js)
       volviendo: null, // vuelta gradual después de una lesión: { zona, semanasRestantes }
+      kine: 0, // semanas que le quedan de protección por la kinesiología (v0.39; ver sesionDeKinesiologia)
       parate: null, // parate por quemarse: { semanasRestantes } (ver engine/cuidado.js)
       deViaje: null, // esta semana: { evento, conLaSeleccion, afuera } (ver salirDeViaje)
     },

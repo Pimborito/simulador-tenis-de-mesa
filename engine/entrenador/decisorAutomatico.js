@@ -12,6 +12,7 @@ import { puedeAnotarseAlModulo } from './cursos.js';
 import { nivelGeneral } from '../jugador.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
 import { RETIRO } from '../../data/retiro.js';
+import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../carrera/retiro.js';
 import { precioDeVenta } from '../club/fundar.js';
 import { SELECTIVOS } from '../../data/internacional/seleccion.js';
@@ -22,7 +23,10 @@ import {
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones) y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3 };
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3 };
+
+/** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
+const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
 
 /** Las decisiones de la semana del entrenador. */
 export function decisionesDelEntrenador(partida) {
@@ -40,6 +44,7 @@ export function decisionesDelEntrenador(partida) {
 
   const mas = (lista, n) => lista.slice(0, n).map((a) => a.id);
   decisiones.psicologo = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.psicologoDesdeEstres).sort((a, b) => b.estado.estres - a.estado.estres), 1);
+  decisiones.kinesiologia = mas(alumnos.filter(necesitaKinesiologia).sort((a, b) => (b.estado.lesion?.semanasRestantes ?? 0) - (a.estado.lesion?.semanasRestantes ?? 0)), PERFIL.kinesiologiasPorSemana);
   decisiones.charlas = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.charlaDesdeEstres && !decisiones.psicologo.includes(a.id)).sort((a, b) => b.estado.estres - a.estado.estres), 2);
   decisiones.videos = mas(alumnos.filter((a) => a.edad >= 15).sort((a, b) => b.edad - a.edad), PERFIL.videosPorSemana);
 

@@ -12,6 +12,7 @@ import { inscripcionHabitualTmt } from '../tmt.js';
 import { opcionesDeInscripcion } from '../nacional/torneoAbierto.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { DIAS } from '../../data/actividades.js';
+import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { PEDIDOS, VIDA } from '../../data/carrera.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { categoriaInterescuelas } from './interescuelas.js';
@@ -52,10 +53,29 @@ export function decisionesDeLaSemana(partida) {
     const dia = DIAS.find((d) => plantilla[d].noche.tipo === 'hobby' && d !== 'sabado');
     if (dia) plantilla[dia].noche = { tipo: 'darClases' };
   }
+  kinesiologiaDeLaSemana(partida, plantilla);
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
   const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
   return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida), curso, prestamo: prestamoDeLaSemana(partida) };
+}
+
+/**
+ * Con una lesión media o grave, o volviendo de una, y plata, dos franjas de la noche (o las que tenga libres) pasan a kinesiología.
+ * Las lesiones leves se curan solas rápido y no se gasta en ellas.
+ */
+function kinesiologiaDeLaSemana(partida, plantilla) {
+  const { usuario, economia: cuenta } = partida;
+  const { lesion, volviendo } = usuario.estado;
+  const hace = lesion ? lesion.gravedad !== 'leve' : (volviendo?.semanasRestantes ?? 0) >= 2;
+  if (!hace || usuario.edad < KINESIOLOGIA.edadMinima || cuenta.saldo < 0) return;
+  let faltan = 2;
+  for (const dia of DIAS) {
+    const franja = ['noche', 'tarde'].find((f) => ['hobby', 'libre', 'descanso'].includes(plantilla[dia][f].tipo));
+    if (!franja || faltan === 0 || dia === 'sabado' || dia === 'domingo') continue;
+    plantilla[dia][franja] = { tipo: 'kinesiologia' };
+    faltan -= 1;
+  }
 }
 
 /** Pide plata prestada a la familia si ya debe bastante del margen (el decisor no usa el banco). */

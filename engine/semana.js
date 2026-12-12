@@ -9,7 +9,7 @@
 //   { tipo: 'porCuenta', ejercicios: ['canastoSaques'] }
 //   { tipo: 'analisisVideo' }
 //   { tipo: 'hobby', hobby: 'videojuegos' }
-//   { tipo: 'escuela' | 'facultad' | 'trabajo' | 'estudiar' | 'descanso' | 'psicologo' | 'charlaProfe' | 'darClases' | 'libre' }
+//   { tipo: 'escuela' | 'facultad' | 'trabajo' | 'estudiar' | 'descanso' | 'psicologo' | 'kinesiologia' | 'charlaProfe' | 'darClases' | 'libre' }
 
 import { DIAS, FRANJAS, ACTIVIDADES } from '../data/actividades.js';
 import { aplicarSesion, cierreSemanalAtributos } from './progresion.js';
@@ -18,6 +18,8 @@ import { costoViaje } from '../data/geografia.js';
 import { sumarCansancio } from './carga.js';
 import { ejerciciosDeLaSesion, ejerciciosDeLaClase, cambiarRelacion, claseDelMundo } from './carrera/profe.js';
 import { CLASES_PARTICULARES, RELACION_PROFE } from '../data/carrera.js';
+import { KINESIOLOGIA } from '../data/lesiones.js';
+import { sesionDeKinesiologia } from './lesiones.js';
 
 const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase']);
 
@@ -55,6 +57,11 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
       } else if (actividad.tipo === 'hobby') {
         resumen.hobbies[actividad.hobby] = (resumen.hobbies[actividad.hobby] ?? 0) + 1;
         aplicarHobby(jugador, actividad.hobby, { vecesEnSemana: resumen.hobbies[actividad.hobby], franja });
+      } else if (actividad.tipo === 'kinesiologia') {
+        if (jugador.edad < ACTIVIDADES.kinesiologia.edadMinima) { aplicarActividad(jugador, 'libre'); continue; }
+        aplicarActividad(jugador, 'kinesiologia');
+        resumen.consumos.franjas.kinesiologia = (resumen.consumos.franjas.kinesiologia ?? 0) + 1;
+        if (resumen.consumos.franjas.kinesiologia <= KINESIOLOGIA.sesionesUtilesPorSemana && sesionDeKinesiologia(jugador)) resumen.kinesiologiaAcorto = (resumen.kinesiologiaAcorto ?? 0) + 1;
       } else if (actividad.tipo === 'analisisVideo') {
         aplicarActividad(jugador, 'analisisVideo');
         aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe) });
