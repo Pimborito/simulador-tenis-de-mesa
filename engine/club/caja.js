@@ -28,12 +28,22 @@ export function cuotaDeSocio(cuenta, club, cuotaFactor) {
 export function gastosFijosDelClub(partida) {
   const { economia: cuenta, mundo, club: propio } = partida;
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
-  const zona = GASTOS.zonaDelAlquiler[club.zona] ?? 1;
-  const profes = club.profes.filter((p) => !p.usuario);
+  return gastosFijosDe(cuenta, {
+    mesas: club.mesas, zona: club.zona, profes: club.profes.filter((p) => !p.usuario),
+    administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, inscripciones: propio.inscripciones,
+  });
+}
+
+/**
+ * Lo mismo para un club que todavía no existe o se mira desde afuera (v0.39.1): sirve para calcular cuánta plata de
+ * trabajo hace falta antes de abrirlo. `profes` son los contratados (sin el dueño).
+ */
+export function gastosFijosDe(cuenta, { mesas, zona, profes = [], administrador = false, kinesiologo = false, inscripciones = { liga: true, copa: true } }) {
+  const alquiler = GASTOS.alquilerPorMesa * (GASTOS.zonaDelAlquiler[zona] ?? 1);
   const sueldos = profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0);
-  const base = club.mesas * (GASTOS.alquilerPorMesa * zona + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + sueldos
-    + (propio.administrador ? GASTOS.sueldoDelAdministrador : 0) + (propio.kinesiologo ? GASTOS.sueldoDelKinesiologo : 0)
-    + ((propio.inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (propio.inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO;
+  const base = mesas * (alquiler + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + sueldos
+    + (administrador ? GASTOS.sueldoDelAdministrador : 0) + (kinesiologo ? GASTOS.sueldoDelKinesiologo : 0)
+    + ((inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO;
   return precio(cuenta, base);
 }
 
