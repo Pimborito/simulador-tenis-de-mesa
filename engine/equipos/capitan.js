@@ -38,15 +38,17 @@ export function mejorPareja(disponibles) {
  * singlistasPorOrden (Campeonato Argentino) los presentes ya vienen en el orden del equipo (A, B, …).
  * @param {string} sistema clave de SISTEMAS
  * @param {Array} presentes jugadores del equipo que vinieron (al menos el mínimo de la lista)
+ * @param {boolean} [op.ordenFijo] los presentes ya vienen en el orden que quiere su técnico (A, la pareja, el resto)
  */
-export function armarFormacion(sistema, presentes) {
+export function armarFormacion(sistema, presentes, { ordenFijo = false } = {}) {
   const def = SISTEMAS[sistema];
-  const ordenados = def.singlistasPorOrden ? [...presentes] : [...presentes].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
+  const ordenados = def.singlistasPorOrden || ordenFijo ? [...presentes] : [...presentes].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
   const lugares = {};
   if (def.pareja) {
     // Olímpico: A es el mejor; B y C, la mejor pareja entre los demás.
     lugares.A = ordenados[0];
-    const [b, c] = mejorPareja(ordenados.slice(1));
+    // Con el orden fijo (lo arma el técnico de la Selección), la pareja es la del 2º y el 3º.
+    const [b, c] = ordenFijo ? ordenados.slice(1, 3) : mejorPareja(ordenados.slice(1));
     lugares.B = b;
     lugares.C = c;
     return { lugares, pareja: [b, c] };

@@ -47,19 +47,21 @@ export function torneosContinentalesDeLaSemana(anio, semana) {
  * @param {object} op
  * @param {string} op.clave de TORNEOS_CONTINENTALES
  * @param {object} [op.inscripcionUsuario] { noViaja: true } o { categoria } si está en dos categorías del torneo
+ * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.34): { categoria, alineaciones: { clave: [ids] } }; en esa
+ *   categoría la delegación va como la alineó, y en equipos juega con su orden (A, la pareja del 2º y el 3º)
  * @returns {{ clave, nombre, anio, competencias: Array, medallero: Array<{ pais, oro, plata, bronce }>, viajaron: Array<string>,
  *   partidos: number }}
  *   competencias: { prueba, categoria, sexo (null en el mixto), nombre, inscriptos, podio, argentinos: [{ ids, nivel }] };
  *   viajaron: ids de los argentinos de la delegación
  */
-export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono }) {
+export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, jugarPartidoDe, decidirAbandono }) {
   const torneo = TORNEOS_CONTINENTALES[clave];
   const anio = mundo.anio;
   const nombreTorneo = `${torneo.nombre} ${anio}`;
   const cupos = CUPOS[torneo.cupos];
 
   // Delegaciones: la argentina (con su viaje) y las de los países de la región que van, que llegan descansados.
-  const argentinos = delegacionParaElTorneo(mundo, { anio, categorias: torneo.categorias, jugadorUsuario, inscripcionUsuario });
+  const argentinos = delegacionParaElTorneo(mundo, { anio, categorias: torneo.categorias, jugadorUsuario, inscripcionUsuario, tecnico });
   const viajaron = [...new Set(Object.values(argentinos).flat())];
   for (const j of viajaron) salirDeViaje(j, { evento: nombreTorneo, conLaSeleccion: true, cansancio: CANSANCIO_VIAJE.continental });
   descansarPadrones(mundo.internacional.selecciones);
@@ -86,7 +88,7 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
     for (const categoria of torneo.categorias) {
       const ramas = prueba === 'mixto' ? [null] : RAMAS;
       for (const sexo of ramas) {
-        const participantes = inscriptos(prueba, listas[categoria], sexo, cupos, categoria, clave);
+        const participantes = inscriptos(prueba, listas[categoria], sexo, cupos, categoria, clave, tecnico?.categoria === categoria);
         const nombre = `${nombreTorneo}, ${NOMBRE_PRUEBA[prueba]} ${CATEGORIAS_SELECCION[categoria].nombre}${sexo ? ` ${NOMBRE_RAMA[sexo]}` : ''}`;
         if (participantes.length < 2) continue;
         const valor = valorDeSiembra(mundo, categoria);
@@ -129,9 +131,10 @@ function paisDe(participante) {
 
 /**
  * Inscriptos de una prueba: los primeros de cada país (individual), sus parejas (el 1º con el 2º, el 3º con el 4º),
- * los mixtos (el 1º con la 1ª…) o su equipo (mínimo 3, el del sistema olímpico).
+ * los mixtos (el 1º con la 1ª…) o su equipo (mínimo 3, el del sistema olímpico). Con técnico (el usuario), el equipo argentino
+ * juega en el orden de la delegación (ordenDelTecnico).
  */
-function inscriptos(prueba, porRama, sexo, cupos, categoria, clave) {
+function inscriptos(prueba, porRama, sexo, cupos, categoria, clave, conTecnico) {
   if (prueba === 'mixto') {
     const paises = Object.keys(porRama.m);
     return paises.flatMap((pais) => {
@@ -149,7 +152,7 @@ function inscriptos(prueba, porRama, sexo, cupos, categoria, clave) {
   }
   return Object.entries(porPais)
     .filter(([, lista]) => lista.length >= 3)
-    .map(([pais, lista]) => entidad(`${clave}-${categoria}-${sexo}-e-${pais}`, pais, lista.slice(0, cupos.equipo)));
+    .map(([pais, lista]) => ({ ...entidad(`${clave}-${categoria}-${sexo}-e-${pais}`, pais, lista.slice(0, cupos.equipo)), ordenDelTecnico: conTecnico && pais === ARGENTINA }));
 }
 
 /** Pareja o equipo de un país. Siembra: el nivel de sus 2 mejores. */

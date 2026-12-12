@@ -30,6 +30,11 @@ const SELECTIVOS_GUARDADOS = 40;
 /** Semana del selectivo de cada categoría (las fechas se repiten cada año). */
 const SEMANA_DEL_SELECTIVO = Object.fromEntries(CATEGORIAS.map((c) => [c, semanaDeFecha(`2026-${CATEGORIAS_SELECCION[c].fecha}`)]));
 
+/** Semana del selectivo de una categoría (se repite cada año). */
+export function semanaDelSelectivo(categoria) {
+  return SEMANA_DEL_SELECTIVO[categoria];
+}
+
 export function crearEstadoSeleccion() {
   return {
     porAnio: {}, // año → clave (ver claveSeleccion) → { titulares: [ids], suplentes: [ids], directos: [ids] }
@@ -127,14 +132,16 @@ export function registrarPaseDirecto(mundo, anio, categoria, sexo, id) {
 /**
  * Juega los selectivos de la semana (todas las categorías con fecha esta semana, en las dos ramas).
  * @param {object} [op.inscripcionUsuario] { noVa: true } si el jugador del usuario no quiere ir
+ * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.34): { categoria, convocatorias: { clave: [ids] } };
+ *   en esa categoría elige a quiénes convoca en los lugares que no son del Ranking Nacional
  * @returns {Array} lo que devolvió cada selectivo (ver jugarSelectivo)
  */
-export function jugarSelectivosDeLaSemana(mundo, azar, { jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono } = {}) {
+export function jugarSelectivosDeLaSemana(mundo, azar, { jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, jugarPartidoDe, decidirAbandono } = {}) {
   const resultados = [];
   for (const categoria of CATEGORIAS) {
     if (SEMANA_DEL_SELECTIVO[categoria] !== mundo.semana) continue;
     for (const sexo of RAMAS) {
-      resultados.push(jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripcionUsuario, jugarPartidoDe, decidirAbandono }));
+      resultados.push(jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripcionUsuario, tecnico, jugarPartidoDe, decidirAbandono }));
     }
   }
   const estado = mundo.internacional.seleccion;
@@ -145,11 +152,11 @@ export function jugarSelectivosDeLaSemana(mundo, azar, { jugadorUsuario = null, 
 
 /**
  * Selectivo de una categoría y rama: arma la selección del año siguiente.
- * @returns {{ categoria, sexo, anio, nombre, directos, convocados, selectivos: Array<{ campeonId, resultados }>,
+ * @returns {{ categoria, sexo, anio, nombre, directos, convocados, delTecnico (los que puso el usuario), selectivos: Array<{ campeonId, resultados }>,
  *   puntos: Array<{ id, puntos }>, titulares, suplentes, jugaron: Array<string> }}
  *   anio: el de la selección que arma; jugaron: ids de quienes jugaron algún partido
  */
-function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripcionUsuario, jugarPartidoDe, decidirAbandono }) {
+function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripcionUsuario, tecnico, jugarPartidoDe, decidirAbandono }) {
   const estado = mundo.internacional.seleccion;
   const anio = mundo.anio + 1;
   const clave = claveSeleccion(categoria, sexo);
@@ -166,11 +173,19 @@ function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripc
   const puestoEnRanking = new Map(corte.map((id, i) => [id, i + 1]));
   const puede = (j) => !directos.includes(j.id) && !j.estado.lesion && !estaDeViaje(j) && !(j === jugadorUsuario && inscripcionUsuario?.noVa);
   const convocados = [];
+  let delTecnico = [];
   if (plazas > 0) {
     for (const id of corte) {
       if (convocados.length >= SELECTIVOS.porRanking) break;
       const j = porId.get(id);
       if (j && puede(j)) convocados.push(j);
+    }
+    // Si el técnico es el usuario, elige primero a los suyos (los que puede convocar); lo que falte lo completa el cuerpo técnico.
+    if (tecnico?.categoria === categoria) {
+      const elegidos = (tecnico.convocatorias[clave] ?? []).map((id) => porId.get(id)).filter((j) => j && puede(j) && !convocados.includes(j));
+      const suyos = [...new Set(elegidos)].slice(0, SELECTIVOS.convocados - convocados.length);
+      convocados.push(...suyos);
+      delTecnico = suyos.map((j) => j.id);
     }
     const elegidosPorElCuerpoTecnico = elegibles.filter((j) => puede(j) && !convocados.includes(j))
       .map((j) => ({ j, valor: valorParaElCuerpoTecnico(j, azar, { conPotencial: true }) }))
@@ -211,7 +226,7 @@ function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripc
   limpiarAniosViejos(estado, anio);
 
   return {
-    categoria, sexo, anio, nombre, directos, convocados: convocados.map((j) => j.id), selectivos: jugados,
+    categoria, sexo, anio, nombre, directos, convocados: convocados.map((j) => j.id), delTecnico, selectivos: jugados,
     puntos: convocados.map((j) => ({ id: j.id, puntos: puntos.get(j.id) })).sort((a, b) => b.puntos - a.puntos),
     titulares, suplentes, jugaron: [...new Set(partidos.flatMap((p) => [p.aId, p.bId]))],
   };
@@ -262,9 +277,12 @@ function valorParaElCuerpoTecnico(j, azar, { conPotencial }) {
  * suplentes. Faltan los lesionados y quien está en dos categorías del mismo torneo en la que no juega: el cuerpo
  * técnico lo pone donde está más arriba en el orden (si empata, en la categoría más grande); el jugador del usuario
  * elige él (inscripcionUsuario.categoria) o no viaja (inscripcionUsuario.noViaja).
+ * Si el usuario es el técnico de una categoría (v0.34: tecnico = { categoria, alineaciones: { clave: [ids] } }), la alineación
+ * que armó manda en esa categoría: de titulares y suplentes disponibles, viajan los que puso, en su orden (el orden define
+ * quién es A, las parejas de dobles y los mixtos); lo que falte lo completa el cuerpo técnico.
  * @returns {Object<string, Array>} clave → jugadores, en el orden de la selección
  */
-export function delegacionParaElTorneo(mundo, { anio, categorias, jugadorUsuario = null, inscripcionUsuario = null }) {
+export function delegacionParaElTorneo(mundo, { anio, categorias, jugadorUsuario = null, inscripcionUsuario = null, tecnico = null }) {
   const porId = new Map(jugadoresArgentinos(mundo, jugadorUsuario).map((j) => [j.id, j]));
   const disponible = (j) => j && !j.estado.lesion && !(j === jugadorUsuario && inscripcionUsuario?.noViaja);
   const claves = categorias.flatMap((c) => RAMAS.map((sexo) => ({ categoria: c, sexo, clave: claveSeleccion(c, sexo) })));
@@ -285,7 +303,7 @@ export function delegacionParaElTorneo(mundo, { anio, categorias, jugadorUsuario
 
   const delegacion = {};
   const usados = new Set();
-  for (const { clave } of claves) {
+  for (const { categoria, clave } of claves) {
     const { titulares, suplentes } = selecciones.get(clave);
     const plazas = titulares.length;
     const lista = titulares.filter((id) => dondeJuega.get(id)?.clave === clave).map((id) => porId.get(id)).filter(disponible);
@@ -294,8 +312,22 @@ export function delegacionParaElTorneo(mundo, { anio, categorias, jugadorUsuario
       const j = porId.get(id);
       if (disponible(j) && !dondeJuega.has(id) && !usados.has(id)) lista.push(j);
     }
-    lista.forEach((j) => usados.add(j.id));
-    delegacion[clave] = lista;
+    const alineacion = tecnico?.categoria === categoria ? tecnico.alineaciones[clave] : null;
+    const final = alineacion ? alinearComoPideElTecnico({ alineacion, lista, plazas, pool: [...titulares, ...suplentes], porId, disponible, juegaAca: (id) => !dondeJuega.has(id) || dondeJuega.get(id).clave === clave, usados }) : lista;
+    final.forEach((j) => usados.add(j.id));
+    delegacion[clave] = final;
   }
   return delegacion;
+}
+
+/** La alineación del técnico: los que puso (si pueden viajar y juegan en esta categoría) en su orden y, después, los que ya iban. */
+function alinearComoPideElTecnico({ alineacion, lista, plazas, pool, porId, disponible, juegaAca, usados }) {
+  const elegidos = [];
+  for (const id of alineacion) {
+    const j = porId.get(id);
+    if (elegidos.length >= plazas) break;
+    if (j && pool.includes(id) && disponible(j) && juegaAca(id) && !usados.has(id) && !elegidos.includes(j)) elegidos.push(j);
+  }
+  for (const j of lista) if (elegidos.length < plazas && !elegidos.includes(j)) elegidos.push(j);
+  return elegidos;
 }

@@ -60,7 +60,7 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, e
   partida.etapa = 'jugador';
   partida.entrenador = null;
   partida.economia = crearCuenta({ familia: tipoDeFamilia ?? sortearFamilia(azar), anio: mundo.anio, indice: economia.indice });
-  partida.ofertasPendientes = { clubes: [], entrenador: [] };
+  partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   partida.eventos = crearEstadoDeEventos();
   partida.metas = crearEstadoDeMetas();
   partida.profesDeClases = [];

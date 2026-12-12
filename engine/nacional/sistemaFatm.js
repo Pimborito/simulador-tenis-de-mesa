@@ -289,7 +289,7 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
     return (a, b, ronda) => {
       const presentes = [a, b].map((e) => e.jugadores.filter((j) => !afuera(j)));
       const serie = jugarSerie({
-        equipos: [a, b], presentes, sistema: sistemaEquipos, azar, playoff: !ronda.startsWith('Grupo'), cortaAlDefinir: true,
+        equipos: [a, b], presentes, sistema: sistemaEquipos, azar, playoff: !ronda.startsWith('Grupo'), cortaAlDefinir: true, ordenFijo: [Boolean(a.ordenDelTecnico), Boolean(b.ordenDelTecnico)],
         sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono, ambito,
       });
       contexto.partidos += serie.detalle.length;

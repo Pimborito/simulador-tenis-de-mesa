@@ -10,9 +10,11 @@
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
+//   tecnico: { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, mirar: [ids], dejar: true }   quien dirige una categoría
+//     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
-// Frenos: eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// Frenos: seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/).
 
 import { ROLES, ALUMNOS, ACCIONES, CURSOS } from '../../data/entrenador.js';
@@ -32,6 +34,9 @@ import { cumpleElPlan } from './timeout.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { ofertasDeEntrenador } from './ofertas.js';
+import {
+  aplicarDecisionesDelTecnico, contextoDelTecnico, evaluarTorneos, proximosDeLaSeleccion, ofertaDeSeleccion,
+} from './seleccionTecnica.js';
 import { ventasDeMaterial, organizarTmt } from './negocios.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { crearPresupuesto, precio } from '../economia/cuenta.js';
@@ -74,7 +79,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
-  const acciones = { club: deClub, charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso };
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: null };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
   const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
   for (const id of decisiones.charlas ?? []) {
@@ -111,6 +116,10 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     if (r.ok) acciones.reclutados.push(id); else avisos.push(`${j.nombre}: ${r.motivo}`);
   }
 
+  // Técnico de la Selección: convocatorias, alineaciones y a quién va a mirar (cada viaje se paga como el del scouting).
+  const pagarViaje = () => pagable(precio(partida.economia, ENTRENADOR.viajeDeScouting), 'viajesDeScouting');
+  acciones.seleccion = aplicarDecisionesDelTecnico(partida, decisiones.tecnico, { hacer, pagarViaje, avisos });
+
   // Negocios: vender material y, si es principal, un TMT propio (el fin de semana, sin curso).
   if (decisiones.reventa && hacer(ENTRENADOR.reventa.acciones, 'vender material')) acciones.reventa = true;
   if (decisiones.organizarTmt && !hechoDeCurso && caja.pedir(precio(partida.economia, ENTRENADOR.tmtPropio.costoFijo)) && hacer(ENTRENADOR.tmtPropio.acciones, 'organizar un TMT')) {
@@ -120,7 +129,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
 
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
-  const r = avanzarSemanaMundo(mundo, azar, {});
+  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador) });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
   // Lo que pasó con los alumnos y con él.
@@ -135,6 +144,11 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if (entrenador.rol === 'ayudante') asignarAlumnosAlAyudante(mundo, azar, entrenador);
   if (!rol) frenos.push({ tipo: 'sinClub' });
 
+  // Lo que pasó con su categoría de la Selección y lo que viene la semana que sigue.
+  frenos.push(...evaluarTorneos(partida, r.continentales));
+  const proximos = proximosDeLaSeleccion(partida);
+  if (proximos.selectivo || proximos.torneos.length) frenos.push({ tipo: 'seleccionProxima', categoria: entrenador.tecnico.categoria, ...proximos });
+
   // Con club propio, los socios se mueven cuando abre el libro de pases.
   const sociosQueSeMovieron = partida.club && r.libroDePases ? moverSocios(partida) : null;
   if (sociosQueSeMovieron) acciones.socios = sociosQueSeMovieron;
@@ -145,6 +159,14 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     if (ofertas.length) {
       partida.ofertasPendientes.entrenador = ofertas;
       frenos.push({ tipo: 'ofertaEntrenador', ofertas });
+    }
+  }
+  // La federación también le ofrece una categoría de la Selección (al dueño de un club también).
+  if (r.libroDePases) {
+    const oferta = ofertaDeSeleccion(azar, entrenador);
+    if (oferta) {
+      partida.ofertasPendientes.seleccion = oferta;
+      frenos.push({ tipo: 'ofertaSeleccion', ...oferta });
     }
   }
   if (!hechoDeCurso) {

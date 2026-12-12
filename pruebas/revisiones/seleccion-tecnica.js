@@ -1,0 +1,176 @@
+// Revisión del técnico de la Selección (v0.34): la oferta y el cargo, lo que ve de los jugadores, la convocatoria al selectivo,
+// la alineación del torneo (orden, parejas y equipo), la evaluación de la federación (medallas, aviso y despido), el sueldo,
+// el legado y el guardado. Juega un año de la etapa entrenador con el decisor automático.
+// Uso: node pruebas/revisiones/seleccion-tecnica.js [semilla]
+// Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
+
+import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
+import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
+import { decisionesDeLaSemana, responderFrenos } from '../../engine/carrera/decisorAutomatico.js';
+import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
+import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
+import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
+import {
+  categoriasQuePuedeDirigir, ofertaDeSeleccion, aceptarSeleccion, rechazarSeleccion, dejarSeleccion, fichaDelJugador,
+  candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion, evaluarTorneos, sueldoDeSeleccion, resumenDeSeleccion,
+} from '../../engine/entrenador/seleccionTecnica.js';
+import { observar } from '../../engine/entrenador/scouting.js';
+import { delegacionParaElTorneo, jugadoresArgentinos } from '../../engine/internacional/seleccion.js';
+import { armarFormacion } from '../../engine/equipos/capitan.js';
+import { nivelGeneral } from '../../engine/jugador.js';
+import { retirarseDeEntrenador } from '../../engine/carrera/retiro.js';
+import { revisarMetas } from '../../engine/metas.js';
+import { empaquetar, desempaquetar } from '../../guardado/formato.js';
+import { VERSION_PARTIDA } from '../../engine/carrera/partida.js';
+import { TECNICO } from '../../data/seleccionTecnica.js';
+import { argumento } from './comun.js';
+
+let errores = 0;
+const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
+const semilla = argumento(0, 5);
+
+function principalListo(prestigio = 40, nivel = 3) {
+  const p = crearPartida({ semilla, arranque: 'deGrande', edad: 24, estilo: 'defensor', familia: 'media' });
+  for (let s = 0; s < 3; s++) responderFrenos(p, jugarSemana(p, decisionesDeLaSemana(p)).frenos);
+  retirarse(p);
+  iniciarComoAyudante(p, p.ofertasPendientes.entrenador[0].clubId);
+  iniciarComoPrincipal(p, p.entrenador.clubId);
+  p.entrenador.formacion.nivel = nivel;
+  p.entrenador.prestigio = prestigio;
+  return p;
+}
+function semana(p, ajustar = null) {
+  const decisiones = decisionesDelEntrenador(p);
+  ajustar?.(decisiones);
+  const r = jugarSemanaEntrenador(p, decisiones);
+  responderFrenosDelEntrenador(p, r.frenos);
+  return r;
+}
+
+console.log('1. La oferta y el cargo');
+const sin = principalListo(0, 0);
+verificar(categoriasQuePuedeDirigir(sin.entrenador).length === 0, 'sin curso ni prestigio no puede dirigir ninguna categoría');
+const nivel2 = principalListo(10, 2);
+const posibles2 = categoriasQuePuedeDirigir(nivel2.entrenador);
+verificar(posibles2.includes('sub11') && posibles2.includes('sub15') && !posibles2.includes('sub19') && !posibles2.includes('mayores'), `con el curso 2 y prestigio 10: ${posibles2.join(', ')}`);
+const p = principalListo();
+verificar(categoriasQuePuedeDirigir(p.entrenador).length === 5, 'con el curso 3 y prestigio 40 puede dirigir las cinco');
+const ayudante = principalListo();
+ayudante.entrenador.rol = 'ayudante';
+verificar(categoriasQuePuedeDirigir(ayudante.entrenador).length === 0, 'un ayudante no recibe la oferta');
+let ofertas = 0;
+for (let i = 0; i < 200; i++) if (ofertaDeSeleccion(p.azar, p.entrenador)) ofertas += 1;
+verificar(ofertas > 20 && ofertas < 180, `la oferta sale a veces (${ofertas} de 200)`);
+p.ofertasPendientes.seleccion = { categoria: 'sub15' };
+aceptarSeleccion(p);
+verificar(p.entrenador.tecnico?.categoria === 'sub15' && p.entrenador.cargosDeTecnico.length === 1 && p.ofertasPendientes.seleccion === null, 'aceptar deja el cargo, el historial y la oferta cerrada');
+verificar(ofertaDeSeleccion(p.azar, p.entrenador) === null, 'quien ya dirige no recibe otra oferta');
+let falla = false;
+try { p.ofertasPendientes.seleccion = { categoria: 'sub11' }; aceptarSeleccion(p); } catch { falla = true; }
+verificar(falla, 'no se puede dirigir dos categorías a la vez');
+rechazarSeleccion(p);
+verificar(p.ofertasPendientes.seleccion === null, 'rechazar cierra la oferta');
+
+console.log('2. Lo que ve de los jugadores');
+const candidatos = candidatosDeLaSeleccion(p, 'sub15-m', { siguienteAnio: true });
+verificar(candidatos.length >= 8 && candidatos.every((c) => c.sexo === 'm' && c.edad <= 13), `candidatos de Sub-15 caballeros del año que viene: ${candidatos.length}, todos de 13 o menos`);
+const todos = jugadoresArgentinos(p.mundo).filter((j) => j.sexo === 'm' && j.edad <= 13 && j.ratingFatm != null).slice(0, 20);
+const error = (j) => Math.abs(fichaDelJugador(p.entrenador, j).nivel - nivelGeneral(j));
+for (const j of todos) observar(p.entrenador, j, p.azar);
+const errorUna = todos.reduce((s, j) => s + error(j), 0) / todos.length;
+for (const j of todos) for (let i = 0; i < 7; i++) observar(p.entrenador, j, p.azar);
+const errorOcho = todos.reduce((s, j) => s + error(j), 0) / todos.length;
+verificar(errorOcho < errorUna || errorUna < 0.5, `el error del nivel baja con las miradas (${errorUna.toFixed(2)} → ${errorOcho.toFixed(2)})`);
+verificar(fichaDelJugador(p.entrenador, todos[0]).potencial !== null && fichaDelJugador(p.entrenador, todos[0]).observaciones === 8, 'después de mirarlo ve su potencial y cuántas veces lo miró');
+
+console.log('3. Alineación de la delegación');
+const titulares = integrantesDeSuSeleccion(p, 'sub15-m');
+verificar(titulares.length >= 4, `la selección Sub-15 caballeros tiene ${titulares.length} integrantes entre titulares y suplentes`);
+const sinTecnico = delegacionParaElTorneo(p.mundo, { anio: p.mundo.anio, categorias: ['sub15'] })['sub15-m'];
+const invertida = [...titulares].reverse().map((j) => j.id);
+const conTecnico = delegacionParaElTorneo(p.mundo, { anio: p.mundo.anio, categorias: ['sub15'], tecnico: { categoria: 'sub15', alineaciones: { 'sub15-m': invertida } } })['sub15-m'];
+const esperada = invertida.map((id) => titulares.find((j) => j.id === id)).filter((j) => !j.estado.lesion).slice(0, sinTecnico.length);
+verificar(conTecnico.length === sinTecnico.length && conTecnico.every((j, i) => j === esperada[i]), 'la delegación va en el orden que puso (y sin lesionados)');
+const otraCategoria = delegacionParaElTorneo(p.mundo, { anio: p.mundo.anio, categorias: ['sub15'], tecnico: { categoria: 'sub19', alineaciones: { 'sub15-m': invertida } } })['sub15-m'];
+verificar(otraCategoria.every((j, i) => j === sinTecnico[i]), 'si dirige otra categoría, esta sigue como antes');
+const lista = [...titulares];
+const f = armarFormacion('olimpico', lista.slice(0, 4), { ordenFijo: true });
+verificar(f.lugares.A === lista[0] && f.pareja[0] === lista[1] && f.pareja[1] === lista[2], 'en equipos, con orden fijo: A es el primero y la pareja de dobles el 2º y el 3º');
+const g = armarFormacion('olimpico', lista.slice(0, 4));
+verificar(g.lugares.A !== undefined, 'sin orden fijo sigue armando el capitán');
+
+console.log('4. Un año con el decisor: convocatoria y torneo');
+let selectivo = null;
+let torneos = 0;
+let aviso = null;
+let guardaDelCampeon = 0;
+for (let s = 0; s < 120 && (!selectivo || !torneos); s++) {
+  const prox = proximosDeLaSeleccion(p);
+  const elegidos = prox.selectivo ? candidatosDeLaSeleccion(p, 'sub15-m', { siguienteAnio: true }).slice(-6).map((c) => c.id) : [];
+  const r = semana(p, prox.selectivo ? (d) => { d.tecnico = { convocatoria: { 'sub15-m': elegidos } }; } : null);
+  const sel = r.mundo.selectivos.find((x) => x.categoria === 'sub15' && x.sexo === 'm');
+  if (sel && !selectivo) selectivo = { sel, elegidos };
+  const t = r.frenos.find((x) => x.tipo === 'seleccionTorneo');
+  if (t) { torneos += 1; aviso = t; }
+  if (r.frenos.some((x) => x.tipo === 'seleccionProxima')) guardaDelCampeon += 1;
+  if (!p.entrenador.tecnico) break;
+}
+verificar(selectivo && selectivo.sel.delTecnico.length > 0 && selectivo.sel.delTecnico.every((id) => selectivo.elegidos.includes(id) && selectivo.sel.convocados.includes(id)),
+  `el selectivo convocó a los que puso: ${selectivo?.sel.delTecnico.length ?? 0} de ${selectivo?.elegidos.length ?? 0}`);
+verificar(selectivo && selectivo.sel.convocados.length <= 8, 'sin pasarse de los 8 convocados');
+verificar(guardaDelCampeon >= 1, 'recibe el aviso de lo que viene (selectivo o torneo)');
+if (torneos) {
+  const t = p.entrenador.tecnico;
+  verificar(t && t.torneos.length >= 1 && t.aprobacion >= 0 && t.aprobacion <= 100, `después del torneo queda evaluado (${aviso.torneo}: aprobación ${aviso.aprobacion})`);
+  verificar(p.economia.saldo !== undefined && sueldoDeSeleccion(p.economia, p.entrenador) > 0, 'cobra sueldo de la federación');
+} else console.log('   -- el año no llegó a un torneo continental de Sub-15 (se prueba con datos armados más abajo)');
+
+console.log('5. Evaluación de la federación (datos armados)');
+const q = principalListo();
+q.ofertasPendientes.seleccion = { categoria: 'sub19' };
+aceptarSeleccion(q);
+const prestigioAntes = q.entrenador.prestigio;
+const torneo = (llaves) => ({ clave: 'x', nombre: 'Torneo de prueba', competencias: llaves.map((l, i) => ({ prueba: 'individual', categoria: 'sub19', sexo: 'm', nombre: `c${i}`, argentinos: l })) });
+const sinMedallas = torneo([[{ ids: ['a'], nivel: 9, llave: 'A' }], [{ ids: ['b'], nivel: 5, llave: 'A' }]]);
+const conMedallas = torneo([[{ ids: ['a'], nivel: 1, llave: 'A' }], [{ ids: ['b'], nivel: 2, llave: 'A' }], [{ ids: ['c'], nivel: 3, llave: 'B' }, { ids: ['d'], nivel: 3, llave: 'A' }]]);
+const ajena = { clave: 'y', nombre: 'Otra', competencias: [{ prueba: 'individual', categoria: 'mayores', sexo: 'm', nombre: 'm', argentinos: [{ ids: ['z'], nivel: 1, llave: 'A' }] }] };
+verificar(evaluarTorneos(q, [ajena]).length === 0 && q.entrenador.tecnico.torneos.length === 0, 'un torneo de otra categoría no lo evalúa');
+const f1 = evaluarTorneos(q, [conMedallas]);
+verificar(f1[0]?.medallas.oro === 1 && f1[0].medallas.plata === 1 && f1[0].medallas.bronce === 1 && q.entrenador.medallasDeSeleccion.oro === 1, 'cuenta las medallas de la llave A (no las de la B)');
+verificar(q.entrenador.tecnico.aprobacion > TECNICO.aprobacion.inicial && q.entrenador.prestigio > prestigioAntes, 'con medallas sube la aprobación y el prestigio');
+let ultimo = [];
+const tipos = new Set();
+for (let i = 0; i < 12 && q.entrenador.tecnico; i++) { ultimo = evaluarTorneos(q, [sinMedallas]); ultimo.forEach((x) => tipos.add(x.tipo)); }
+verificar(tipos.has('seleccionAviso') && tipos.has('seleccionDespido') && q.entrenador.tecnico === null, 'sin medallas, primero lo avisan y después lo echan');
+const cargo = q.entrenador.cargosDeTecnico.at(-1);
+verificar(cargo.motivo === 'despido' && cargo.hasta.anio === q.mundo.anio, 'el cargo queda en el historial con el motivo');
+verificar(sueldoDeSeleccion(q.economia, q.entrenador) === 0, 'sin cargo no cobra de la federación');
+
+console.log('6. Legado y metas');
+const r2 = principalListo();
+r2.ofertasPendientes.seleccion = { categoria: 'mayores' };
+aceptarSeleccion(r2);
+evaluarTorneos(r2, [{ clave: 'x', nombre: 'Panamericano', competencias: [1, 2, 3].map((i) => ({ prueba: 'individual', categoria: 'mayores', sexo: 'm', nombre: `c${i}`, argentinos: [{ ids: [`a${i}`], nivel: 1, llave: 'A' }] })) }]);
+const metas = revisarMetas(r2).flatMap((f) => f.metas.map((m) => m.id));
+verificar(['tecnicoDeSeleccion', 'medallaConLaSeleccion', 'orosConLaSeleccion', 'tecnicoDeMayores'].every((id) => metas.includes(id)), `las metas de la Selección se cumplen (${metas.filter((id) => /Seleccion|Mayores/.test(id)).join(', ')})`);
+r2.usuario.edad = 66;
+const resumen = resumenDeSeleccion(r2.entrenador);
+verificar(resumen.cargos === 1 && resumen.medallas.oro === 3 && resumen.mayores === 1, 'el resumen cuenta cargos, medallas y Mayores');
+const antes = r2.entrenador.prestigio;
+const salida = retirarseDeEntrenador(r2);
+const vida = r2.vidas[0];
+verificar(salida.ok && r2.entrenador.tecnico === null && vida.entrenador.seleccion.medallas.oro === 3 && vida.entrenador.seleccion.categorias[0].motivo === 'retiro', 'al retirarse deja el cargo y el legado guarda sus medallas');
+verificar(antes > 0 && vida.puntaje > 0, `el puntaje del legado (${vida.puntaje}) suma las medallas`);
+
+console.log('7. Guardado');
+const s = principalListo();
+s.ofertasPendientes.seleccion = { categoria: 'sub13' };
+aceptarSeleccion(s);
+s.entrenador.tecnico.convocatorias['sub13-m'] = ['a', 'b'];
+const copia = desempaquetar(empaquetar(s));
+verificar(JSON.stringify(copia.entrenador.tecnico) === JSON.stringify(s.entrenador.tecnico) && copia.entrenador.cargosDeTecnico.length === 1, 'se guarda y se carga el cargo con sus listas');
+const vieja = desempaquetar(empaquetar({ ...s, version: 5, ofertasPendientes: { clubes: [], entrenador: [] }, entrenador: { ...s.entrenador, tecnico: undefined, cargosDeTecnico: undefined, medallasDeSeleccion: undefined } }));
+verificar(vieja.version === VERSION_PARTIDA && vieja.entrenador.tecnico === null && vieja.entrenador.cargosDeTecnico.length === 0 && vieja.ofertasPendientes.seleccion === null, 'una partida del formato 5 se migra al 6 sin cargo');
+
+console.log(`\nerrores ${errores}`);
+process.exit(errores ? 1 : 0);

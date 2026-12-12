@@ -7,6 +7,7 @@
 import { RETIRO, TRASPASO } from '../../data/retiro.js';
 import { deudaTotal } from '../economia/prestamos.js';
 import { quitarDelClub } from '../entrenador/profeDelUsuario.js';
+import { dejarSeleccion } from '../entrenador/seleccionTecnica.js';
 import { salirDelClub } from '../club/fundar.js';
 import { legadoDeLaVida } from './legado.js';
 import { revisarMetas, revisarLogros } from '../metas.js';
@@ -64,6 +65,7 @@ export function retirarseDeEntrenador(partida, { club: comoClub = null, alumnoId
   }
   quitarDelClub(mundo, azar, entrenador);
   entrenador.rol = null;
+  dejarSeleccion(partida, 'retiro');
 
   revisarMetas(partida, { edad: usuario.edad, quiebra: forzado === 'quiebra' ? 1 : 0 });
   const legado = legadoDeLaVida(partida);
@@ -72,6 +74,6 @@ export function retirarseDeEntrenador(partida, { club: comoClub = null, alumnoId
   revisarLogros(partida);
   partida.legado = legado;
   partida.etapa = 'retirado';
-  partida.ofertasPendientes = { clubes: [], entrenador: [] };
+  partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   return { ok: true, vida };
 }

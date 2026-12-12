@@ -11,6 +11,12 @@ export const MIGRACIONES = {
   3: (datos) => { datos.eventos ??= { pendiente: null, ultimaSemana: -99, ultimos: {}, historial: [] }; return datos; },
   // Formato 4 → 5 (v0.32): aparecen las metas y los logros.
   4: (datos) => { datos.metas ??= { cumplidas: [] }; datos.logros ??= []; return datos; },
+  // Formato 5 → 6 (v0.34): aparece el cargo de técnico de la Selección; las partidas viejas no dirigen ninguna categoría.
+  5: (datos) => {
+    datos.ofertasPendientes.seleccion ??= null;
+    if (datos.entrenador) Object.assign(datos.entrenador, { tecnico: datos.entrenador.tecnico ?? null, cargosDeTecnico: datos.entrenador.cargosDeTecnico ?? [], medallasDeSeleccion: datos.entrenador.medallasDeSeleccion ?? { oro: 0, plata: 0, bronce: 0 } });
+    return datos;
+  },
 };
 
 /**

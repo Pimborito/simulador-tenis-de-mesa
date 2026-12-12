@@ -13,6 +13,11 @@ import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutoma
 import { RETIRO } from '../../data/retiro.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../carrera/retiro.js';
 import { precioDeVenta } from '../club/fundar.js';
+import { SELECTIVOS } from '../../data/internacional/seleccion.js';
+import {
+  aceptarSeleccion, rechazarSeleccion, categoriasQuePuedeDirigir, candidatosDeLaSeleccion, integrantesDeSuSeleccion,
+  proximosDeLaSeleccion, clavesDelTecnico, fichaDelJugador,
+} from './seleccionTecnica.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones) y cuántos cursos hace (nivel 2 desde cierta práctica).
@@ -51,6 +56,9 @@ export function decisionesDelEntrenador(partida) {
       : [];
   }
 
+  // Técnico de la Selección: la convocatoria y la alineación cuando se acercan, y de vez en cuando va a ver a alguien.
+  if (entrenador.tecnico) decisiones.tecnico = decisionesDelTecnico(partida);
+
   // Negocios: vende material siempre y, de principal, organiza un TMT cuando el enfriamiento lo deja.
   decisiones.reventa = true;
   if (entrenador.rol === 'principal') decisiones.organizarTmt = true;
@@ -66,6 +74,32 @@ export function decisionesDelEntrenador(partida) {
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && entrenador.formacion.capacitaciones < 3) decisiones.capacitacion = true;
   return decisiones;
+}
+
+/**
+ * Lo que decide el técnico de la Selección: antes del selectivo convoca a los de mayor valor que ve (el motor toma los que
+ * no entraron por el Ranking Nacional), antes de un torneo alinea a su selección de mayor a menor nivel que ve y, si no
+ * hay nada cerca, va a ver a quien todavía no miró (una rama por semana, alternando).
+ */
+export function decisionesDelTecnico(partida) {
+  const { mundo, entrenador } = partida;
+  const claves = clavesDelTecnico(entrenador.tecnico);
+  const proximos = proximosDeLaSeleccion(partida);
+  const decision = { convocatoria: {}, alineacion: {}, mirar: [] };
+  if (proximos.selectivo) {
+    for (const clave of claves) decision.convocatoria[clave] = candidatosDeLaSeleccion(partida, clave, { siguienteAnio: true }).slice(0, SELECTIVOS.convocados).map((f) => f.id);
+  }
+  if (proximos.torneos.length) {
+    for (const clave of claves) {
+      decision.alineacion[clave] = integrantesDeSuSeleccion(partida, clave).map((j) => fichaDelJugador(entrenador, j))
+        .sort((a, b) => (b.nivel ?? 0) - (a.nivel ?? 0)).map((f) => f.id);
+    }
+  } else if (!proximos.selectivo) {
+    const sinMirar = candidatosDeLaSeleccion(partida, claves[mundo.semana % claves.length], { siguienteAnio: true })
+      .slice(0, 12).find((f) => f.observaciones < 3);
+    if (sinMirar) decision.mirar.push(sinMirar.id);
+  }
+  return decision;
 }
 
 /**
@@ -100,6 +134,13 @@ export function responderFrenosDelEntrenador(partida, frenos = []) {
     return hechos;
   }
   if (frenos.some((f) => f.tipo === 'retiroDisponible') && decidirRetiro(partida)) { hechos.push('retiro'); return hechos; }
+  // La Selección: acepta la oferta si todavía cumple lo que pide la categoría.
+  if (partida.ofertasPendientes.seleccion) {
+    if (categoriasQuePuedeDirigir(entrenador).includes(partida.ofertasPendientes.seleccion.categoria) && !entrenador.tecnico) {
+      hechos.push(`seleccion:${partida.ofertasPendientes.seleccion.categoria}`);
+      aceptarSeleccion(partida);
+    } else rechazarSeleccion(partida);
+  }
   for (const f of frenos) {
     if (f.tipo !== 'ofertaEntrenador') continue;
     const actual = clubDe(mundo, { clubId: entrenador.clubId });

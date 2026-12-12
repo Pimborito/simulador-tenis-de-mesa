@@ -42,6 +42,7 @@ export function integrantesDeLasSeries(series, equipoId) {
  * @param {boolean} [op.cortaAlDefinir] se deja de jugar cuando uno gana 3 (por defecto, solo en el play-off)
  * @param {boolean} [op.sumaAlRanking] suma al ranking de la federación (false en el Campeonato Argentino)
  * @param {Array<number>} [op.perfilFormador] de cada equipo, 0 a 1: chance de foguear a un chico (0 = nunca)
+ * @param {Array<boolean>} [op.ordenFijo] de cada equipo, si sus presentes ya vienen en el orden de su técnico (ver armarFormacion)
  * @param {string} op.nombre para el detalle de los partidos
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (solo singles)
  * @param {function} [op.decidirAbandono] ver jugarPartido
@@ -50,14 +51,14 @@ export function integrantesDeLasSeries(series, equipoId) {
  *   detalle: Array, fogueos: Array<string>, abandonos: Array<string> }}
  *   abandonos: ids de quienes abandonaron lesionados
  */
-export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false, cortaAlDefinir = playoff, sumaAlRanking = true, perfilFormador = [0, 0], nombre, jugarPartidoDe, decidirAbandono, ambito = 'local' }) {
+export function jugarSerie({ equipos, presentes, sistema, azar, playoff = false, cortaAlDefinir = playoff, sumaAlRanking = true, perfilFormador = [0, 0], ordenFijo = [false, false], nombre, jugarPartidoDe, decidirAbandono, ambito = 'local' }) {
   const def = SISTEMAS[sistema];
   const serie = { ids: equipos.map((e) => e.id), ganador: null, wo: null, partidos: [0, 0], sets: [0, 0], tantos: [0, 0], detalle: [], fogueos: [], abandonos: [] };
 
   const faltan = presentes.map((p) => p.length < LISTA_BUENA_FE[sistema].minimo);
   if (faltan[0] || faltan[1]) return serieAlWO(serie, faltan, presentes, { cantidad: def.partidos.length, cortaAlDefinir, sumaAlRanking });
 
-  const formaciones = presentes.map((p) => armarFormacion(sistema, p));
+  const formaciones = presentes.map((p, lado) => armarFormacion(sistema, p, { ordenFijo: ordenFijo[lado] }));
   const jugaron = [new Set(), new Set()];
   const fuera = new Set(); // los que abandonaron lesionados: pierden sus partidos que faltan
   const aGanar = Math.ceil(def.partidos.length / 2);

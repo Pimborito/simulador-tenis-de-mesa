@@ -5,7 +5,7 @@
 // o aceptar una oferta para entrenar). La semana se juega con jugarSemana (engine/carrera/semanaDelUsuario.js).
 //
 // Partida: { version, semilla, azar, mundo, usuario, carrera, etapa: 'jugador' | 'entrenador', entrenador,
-//   ofertasPendientes: { clubes: [], entrenador: [] }, club (null o el club propio, v0.29), vidas (las que ya terminaron, v0.31),
+//   ofertasPendientes: { clubes: [], entrenador: [], seleccion: null (v0.34: { categoria }) }, club (null o el club propio, v0.29), vidas (las que ya terminaron, v0.31),
 //   profesDeClases: [ids], ultimaSemana, legado }
 // etapa: 'jugador' | 'entrenador' | 'retirado' (la vida terminó: se renace con engine/carrera/renacer.js)
 // En la etapa entrenador la semana se juega con jugarSemanaEntrenador (engine/entrenador/semanaDelEntrenador.js).
@@ -30,7 +30,7 @@ import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 5; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros
+export const VERSION_PARTIDA = 6; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección
 
 /**
  * Crea una partida nueva.
@@ -56,7 +56,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
     carrera: crearCarrera({ arranque, anio: mundo.anio, edad: usuario.edad, clubId: usuario.clubId }),
     etapa: 'jugador', entrenador: null,
     economia: crearCuenta({ familia: familia ?? sortearFamilia(azar), anio: mundo.anio }),
-    ofertasPendientes: { clubes: [], entrenador: [] },
+    ofertasPendientes: { clubes: [], entrenador: [], seleccion: null },
     club: null, // el club propio del entrenador (v0.29; ver engine/club/)
     eventos: crearEstadoDeEventos(), // los eventos de vida de la vida actual (v0.32; ver engine/eventos.js)
     metas: crearEstadoDeMetas(), // las metas cumplidas de la vida actual (v0.32; ver engine/metas.js)
@@ -268,7 +268,7 @@ export function cerrarEtapaJugador(partida, motivo, { clubId = null } = {}) {
   usuario.historial.motivoRetiro = motivo;
   partida.etapa = 'entrenador';
   partida.entrenador = crearEntrenador(partida);
-  partida.ofertasPendientes = { clubes: [], entrenador: [] };
+  partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   if (clubId) iniciarComoAyudante(partida, clubId);
   else partida.ofertasPendientes.entrenador = propuestasIniciales(partida);
   partida.legado = resumenDeLegado(partida);

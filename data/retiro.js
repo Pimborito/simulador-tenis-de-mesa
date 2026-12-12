@@ -15,6 +15,7 @@ export const LEGADO = {
   porTituloDeAlumno: 0.5,
   porPrestigio: 0.3, // por punto de prestigio final
   porAnioDeClubPropio: 2,
+  porMedallaDeSeleccion: { oro: 2, plata: 1, bronce: 0.5 }, // las de las delegaciones que dirigió (v0.34)
 };
 
 // Renacer. 'nuevo': otra persona desde cero. 'heredero': hijo o hija con el apellido, algo de reputación local y una familia

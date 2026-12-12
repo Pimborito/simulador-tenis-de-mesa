@@ -1,4 +1,4 @@
-// La plata de la semana del entrenador (v0.27): el sueldo según el rol y el prestigio, la reventa de material y el TMT
+// La plata de la semana del entrenador (v0.27): el sueldo según el rol y el prestigio (y, desde la v0.34, el de la federación si dirige una categoría de la Selección), la reventa de material y el TMT
 // propio, la vida (cuando se independizó), lo que se gastó en los alumnos (psicólogo, viajes a ver chicos), los cursos y
 // las capacitaciones. Después se cierra la cuenta (préstamos, deuda; desde v0.31 el entrenador también quiebra y la vida termina).
 
@@ -9,6 +9,7 @@ import { aporteSemanal, gastoDeVida } from './familia.js';
 import { costoDelModulo } from './costos.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { liquidarClub } from '../club/caja.js';
+import { sueldoDeSeleccion } from '../entrenador/seleccionTecnica.js';
 
 /** El sueldo de una semana en un rol, con el prestigio. */
 export function sueldoSemanal(cuenta, rol, prestigio) {
@@ -42,9 +43,10 @@ export function liquidarSemana(partida, { acciones, curso, ventas, anioAntes }) 
       asentar(cuenta, 'gasto', 'tmtPropio', acciones.tmt.gasto);
     }
   }
+  asentar(cuenta, 'ingreso', 'sueldoSeleccion', sueldoDeSeleccion(cuenta, entrenador));
   asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, usuario.edad));
   asentar(cuenta, 'gasto', 'psicologoDeAlumnos', acciones.psicologo * precio(cuenta, ENTRENADOR.psicologoDeAlumno));
-  asentar(cuenta, 'gasto', 'viajesDeScouting', acciones.scouting.length * precio(cuenta, ENTRENADOR.viajeDeScouting));
+  asentar(cuenta, 'gasto', 'viajesDeScouting', (acciones.scouting.length + (acciones.seleccion?.mirados.length ?? 0)) * precio(cuenta, ENTRENADOR.viajeDeScouting));
   if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
   return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true })];
 }

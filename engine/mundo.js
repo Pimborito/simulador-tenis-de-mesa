@@ -196,6 +196,8 @@ export function nivelGrupoClub(mundo, clubId) {
  *   en ligaEquipos: ver jugarFechaLiga; en copaClubes: ver jugarFechaCopa; en campeonatoArgentino: ver
  *   jugarCampeonatoArgentino; en abiertoRepublica, grandPrix, challenger y regionalAbierto: ver jugarTorneoAbierto (no
  *   se juega si el jugador ya jugó la Liga o la Copa esa semana)
+ * @param {object} [op.tecnico] el usuario como técnico de una categoría de la Selección (v0.34): { categoria, convocatorias,
+ *   alineaciones } (ver engine/entrenador/seleccionTecnica.js)
  * @param {function} [op.jugarPartidoDe] ver jugarTorneo
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona, para cuando el jugador del
  *   usuario se lesiona en pleno partido (ver jugarPartido); sin esto decide la IA
@@ -223,7 +225,7 @@ export function nivelGrupoClub(mundo, clubId) {
  *   de la semana (ver jugarSemanaInternacional); europa: { mercado, concentracion, enMirandela, ligas, concentrados,
  *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, jugarPartidoDe, decidirAbandono } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
   const inscripcionEuropa = inscripcionesUsuario.europa ?? {};
   // Europa: mercado de pases y concentración de la semana; los que están en Mirandela entrenan allá.
@@ -253,10 +255,10 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   // Afuera: continentales, selectivos y circuito resumido.
   guardarCortesDelRanking(mundo);
   const continentales = torneosContinentalesDeLaSemana(mundo.anio, mundo.semana).map((clave) => jugarTorneoContinental({
-    mundo, clave, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.continental ?? null, jugarPartidoDe, decidirAbandono,
+    mundo, clave, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.continental ?? null, tecnico, jugarPartidoDe, decidirAbandono,
   }));
   const selectivos = jugarSelectivosDeLaSemana(mundo, azar, {
-    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.selectivo ?? null, jugarPartidoDe, decidirAbandono,
+    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.selectivo ?? null, tecnico, jugarPartidoDe, decidirAbandono,
   });
   const internacional = jugarSemanaInternacional(mundo, azar, {
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, jugarPartidoDe, decidirAbandono,

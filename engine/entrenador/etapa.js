@@ -2,7 +2,8 @@
 // el enfoque del entrenador. Estado en partida.entrenador:
 //   { nombre, sexo, clubId, profeId, rol: null | 'ayudante' | 'principal', desde: { anio, semana }, semanasEnElRol,
 //     practica (franjas), estiloQueForma, especialidad, lecturaTactica, conoceLaCabeza, formacion, prestigio,
-//     alumnosFormados, formados: [ids], titulosDeAlumnos, informes, roles: [{ rol, clubId, anio }], contactos, nivelComoJugador }
+//     alumnosFormados, formados: [ids], titulosDeAlumnos, informes, roles: [{ rol, clubId, anio }], contactos, nivelComoJugador,
+//     tecnico, cargosDeTecnico, medallasDeSeleccion (v0.34) }
 // Se empieza sin club hasta aceptar la propuesta del club donde jugaba (siempre hay una) u otra, y de ayudante.
 
 import { PRESTIGIO } from '../../data/entrenador.js';
@@ -12,6 +13,7 @@ import { reputacionEn } from '../reputacion.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { rivalesFijos } from '../carrera/rivales.js';
 import { crearFormacion } from './cursos.js';
+import { crearMedallasDeSeleccion } from './seleccionTecnica.js';
 import { entrarComoAyudante, pasarAPrincipal, asignarAlumnosAlAyudante, quitarDelClub, sincronizarProfe } from './profeDelUsuario.js';
 
 /**
@@ -43,7 +45,9 @@ export function crearEntrenador(partida) {
     prestigio: reputacionEn(usuario, 'local') * PRESTIGIO.inicial.porReputacionDeJugador + reputacionEn(usuario, 'nacional') * PRESTIGIO.inicial.porReputacionDeJugador * 0.7,
     alumnosFormados: 0, formados: [],
     titulosDeAlumnos: { superSeries: 0, grandSlam: 0, tmt: 0, interescuelas: 0, ligaEquipos: 0, copaClubes: 0 },
-    informes: {}, // scouting: por id de chico (ver engine/entrenador/scouting.js)
+    informes: {}, // scouting: por id de chico y de seleccionable (ver engine/entrenador/scouting.js)
+    tecnico: null, // la categoría de la Selección que dirige (v0.34; ver engine/entrenador/seleccionTecnica.js)
+    cargosDeTecnico: [], medallasDeSeleccion: crearMedallasDeSeleccion(),
     roles: [], // { rol, clubId, anio, semana } cada vez que cambia
     contactos: { clubes: [...(usuario.historial.clubes ?? [])], rivales: rivalesFijos(usuario).map((r) => r.id) },
     nivelComoJugador: nivelGeneral(usuario),

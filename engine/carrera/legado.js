@@ -10,6 +10,7 @@ import { reputacionEn } from '../reputacion.js';
 import { rivalesFijos } from './rivales.js';
 import { LEGADO } from '../../data/retiro.js';
 import { DIFICULTAD, METAS } from '../../data/metas.js';
+import { resumenDeSeleccion } from '../entrenador/seleccionTecnica.js';
 
 const METAS_POR_ID = new Map(METAS.map((m) => [m.id, m]));
 
@@ -154,6 +155,7 @@ export function puntajeDeLegado(legado) {
   if (e) {
     puntos += L.porAlumnoFormado * e.alumnosFormados + L.porPrestigio * e.prestigio;
     puntos += L.porTituloDeAlumno * Object.values(e.titulosDeAlumnos).reduce((a, b) => a + b, 0);
+    for (const [medalla, n] of Object.entries(e.seleccion?.medallas ?? {})) puntos += (L.porMedallaDeSeleccion[medalla] ?? 0) * n;
     puntos += L.porAnioDeClubPropio * e.clubesPropios.reduce((s, c) => s + Math.max(0, c.hasta.anio - c.desde.anio), 0);
   }
   for (const m of legado.metas ?? []) puntos += DIFICULTAD[METAS_POR_ID.get(m.id)?.dificultad] ?? 0;
@@ -169,6 +171,7 @@ export function resumenDeEntrenador(partida) {
     titulosDeAlumnos: { ...e.titulosDeAlumnos }, roles: e.roles.map((r) => ({ rol: r.rol, clubId: r.clubId, anio: r.anio })),
     clubesPropios: (e.clubesPropios ?? []).map((c) => ({ nombre: c.nombre, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
     clubPropio: (e.clubesPropios?.length || partida.club) ? 1 : 0,
+    seleccion: resumenDeSeleccion(e),
   };
 }
 

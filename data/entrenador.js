@@ -72,6 +72,8 @@ export const ACCIONES = {
   psicologo: { costo: 1 }, // deriva al alumno: estrés -14
   video: { costo: 1 }, // análisis de video del alumno: lectura táctica
   scouting: { costo: 2 }, // ir a ver a un chico
+  convocar: { costo: 1 }, // técnico de la Selección: la lista de convocados a un selectivo o la alineación de un torneo
+  mirarSeleccionable: { costo: 2 }, // técnico de la Selección: ir a ver a un jugador para convocarlo
 };
 
 // Nivel del entrenador como profe (lo que aporta a la calidad de la sesión: 0,7 + nivel/100 × 0,6): sale del nivel que
