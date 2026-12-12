@@ -22,6 +22,7 @@ import { CURSOS } from '../../data/entrenador.js';
 import { SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { avanzarSemanaMundo, clubDe, nivelGrupoClub, eventosDeLaSemana } from '../mundo.js';
+import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { simularSemana } from '../semana.js';
 import { contextoDeEntrenamientoDelUsuario } from '../internacional/mirandela.js';
 import { reputacionEn } from '../reputacion.js';
@@ -89,6 +90,7 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 2. El mundo avanza con el usuario adentro.
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono });
+  if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
   // 3. Lo que ganó, el curso, la relación con el profe y lo que frena.
   if (modulo) {

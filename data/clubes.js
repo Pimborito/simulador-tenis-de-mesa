@@ -31,6 +31,22 @@ export const CLUBES = [
   { id: 'aguero', nombre: 'Intendente Agüero', zona: 'moron', nivel: 56, mesas: 4, direccion: 'Ozanam 1875, Morón', zonaCopa: 'oeste', copa: 'habitual' },
 ];
 
+// Clubes institucionales (v0.30): el mundo nunca los cierra por su cuenta (con socios, estatuto y comisión directiva, o
+// el club del usuario: TMR). Los demás son privados: pueden perder socios y cerrar, y nacen academias nuevas
+// (engine/vidaDeClubes.js). Que sea institucional no es lo mismo que no estar en venta (ver CLUBES_EN_VENTA en data/club.js).
+export const CLUBES_INSTITUCIONALES = ['river', 'san-lorenzo', 'ferro', 'banco-nacion', 'atlanta', 'jorge-newbery', 'alvear', 'yabrudense', 'versailles', 'tmr'];
+
+// Nombres de las academias que nacen: tipo + nombre, todos inventados (nunca de un club real).
+export const NOMBRES_DE_CLUBES_NUEVOS = {
+  tipos: ['Academia', 'Club', 'Escuela', 'Centro', 'Ping Club'],
+  nombres: [
+    'Tres Ases', 'Efecto Sur', 'Top Spin Oeste', 'Paleta Dorada', 'Revés Cruzado', 'La Red', 'Match Point', 'Cuatro Vientos',
+    'Los Pinos', 'Pelota Blanca', 'Smash', 'Loop Norte', 'Saque Corto', 'Zona Libre', 'Al Borde', 'El Contraataque',
+    'Mesa Verde', 'Bloqueo', 'Punto de Oro', 'Ritmo Sur', 'La Barrera', 'Nuevo Horizonte', 'Doble Falta', 'Mano Firme',
+    'Raqueta Roja', 'Efecto Mariposa', 'Giro Largo', 'El Remate', 'Cancha Chica', 'Pase Directo',
+  ],
+};
+
 // Perfiles de profes: especialidad y carácter. Los profes concretos los genera engine/mundo.js.
 export const ESPECIALIDADES_PROFE = {
   tecnica: { nombre: 'Técnica', categoria: 'tecnico' },

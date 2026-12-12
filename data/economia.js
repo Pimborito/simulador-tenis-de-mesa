@@ -5,7 +5,9 @@
 export const MONEDA = { dolar: 1450, euro: 1650 };
 
 // Inflación anual por año de juego; pasado el último año de la tabla se usa `despues`.
-export const INFLACION = { porAnio: { 2027: 0.24, 2028: 0.2, 2029: 0.17, 2030: 0.15 }, despues: 0.14 };
+// v0.30: arranca cerca del 10 % y baja de a poco hasta el 5 %, para que los números no se vuelvan imposibles de leer en
+// una vida larga (con el 14 % de antes, los precios de 2077 eran unas 900 veces los de hoy; ahora, unas 13).
+export const INFLACION = { porAnio: { 2027: 0.1, 2028: 0.09, 2029: 0.085, 2030: 0.08, 2031: 0.075, 2032: 0.07, 2033: 0.065, 2034: 0.06, 2035: 0.055 }, despues: 0.05 };
 
 export const SEMANAS_POR_MES = 4.33;
 
@@ -57,7 +59,7 @@ export const EUROPA = { semanasPorMes: SEMANAS_POR_MES };
 // Deuda: el saldo puede ser negativo hasta el margen; con saldo negativo se bloquea lo que no es fijo. Pasado el margen
 // la familia ayuda (hasta su ayuda anual) y la semana siguiente es de ajuste (hay que hacer changas).
 export const DEUDA = {
-  interesDescubiertoAnual: 0.8,
+  interesDescubiertoAnual: 0.5, // v0.30: bajó con la inflación (era 0,8 con el 24 % de arranque)
   margenPorIngreso: 8, // + semanas de ingreso medio sumadas al margen de la familia (el banco presta contra ingresos)
   semanasDeIngresoMedio: 8,
   ajuste: { franjasDeChanga: 4, salidaConSaldoMayorA: 0.5 }, // se sale cuando el saldo vuelve a más de la mitad del margen
@@ -65,10 +67,11 @@ export const DEUDA = {
 };
 
 // Préstamos. De la familia: sin interés, hasta lo que le quede de ayuda anual (baja el tope hasta que se devuelve). Del
-// banco: desde los 18, con ingresos, hasta tantas semanas de ingreso medio, con interés sobre el saldo.
+// banco: desde los 18, con ingresos, hasta tantas semanas de ingreso medio, con interés sobre el saldo (v0.30: la tasa
+// bajó del 55 al 30 % con la inflación; sigue siendo bastante más que ella).
 export const PRESTAMOS = {
   familia: { tasaAnual: 0, cuotas: 52 },
-  banco: { tasaAnual: 0.55, cuotas: 52, edadMinima: 18, ingresoMinimoSemanal: 30000, semanasDeIngreso: 12 },
+  banco: { tasaAnual: 0.3, cuotas: 52, edadMinima: 18, ingresoMinimoSemanal: 30000, semanasDeIngreso: 12 },
 };
 
 // Entrenador: sueldo semanal base (se multiplica por ROLES.sueldo y por el prestigio), reventa de material, TMT propio.

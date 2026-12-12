@@ -42,6 +42,7 @@ import { EVENTOS_CALENDARIO, TIPOS_EVENTO, SEMANAS_POR_ANIO, SEMANA_INICIO_TEMPO
 import { recalcularRanking, asignarPuntajesIniciales } from './federacion.js';
 import { EDADES_INICIALES, CHANCE_ENTRA_ADULTO, EDADES_ADULTO_QUE_EMPIEZA, parteDamas } from '../data/poblacion.js';
 import { limitar } from './util.js';
+import { cerrarAnioDeLosClubes } from './vidaDeClubes.js';
 import { profeDelJugador, pedidoDelMundo, resolverPedido, puestoEnElClub, relacionInicialDelMundo } from './carrera/profe.js';
 import { abrirLibroDePases, actualizarNivelDeLosClubes, anotarDiferenciaInicialDeLosClubes } from './carrera/pases.js';
 import { jugarInterescuelas } from './carrera/interescuelas.js';
@@ -387,8 +388,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
 
   mundo.semana += 1;
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
-  if (mundo.semana > SEMANAS_POR_ANIO) cerrarAnio(mundo, azar, jugadorUsuario);
-  return { torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa, libroDePases, interescuelas };
+  const vidaDeClubes = mundo.semana > SEMANAS_POR_ANIO ? cerrarAnio(mundo, azar, jugadorUsuario) : null;
+  return { vidaDeClubes, torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa, libroDePases, interescuelas };
 }
 
 /** Si un jugador del mundo toma una clase particular por semana: si quiere y le dan la edad y la dedicación. */
@@ -481,7 +482,7 @@ function cerrarTemporada(mundo) {
 /**
  * Fin de año: Ranking Nacional (quedan los torneos del año; el Senior vuelve a 0), el año de afuera (selecciones de
  * América y resto del mundo), cumpleaños, retiros, jugadores nuevos, profes que envejecen y el año de las otras
- * afiliadas.
+ * afiliadas, y la vida de los clubes (engine/vidaDeClubes.js: cierran, nacen). Devuelve lo que pasó con los clubes.
  */
 function cerrarAnio(mundo, azar, jugadorUsuario) {
   cerrarAnioRanking(mundo.rankingNacional, mundo.anio);
@@ -519,6 +520,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
   recategorizacionesDelMundo(mundo.jugadores, azar);
   actualizarRankingMundial(mundo, jugadorUsuario); // sin los que se retiraron
   actualizarNivelDeLosClubes(mundo);
+  const vidaDeClubes = cerrarAnioDeLosClubes(mundo, azar, { jugadorUsuario });
 
   for (const club of mundo.clubes) {
     for (const profe of club.profes) {
@@ -526,6 +528,7 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
       if (!profe.usuario && profe.edad > 68 && azar.chance(0.3)) Object.assign(profe, crearProfe(club, azar));
     }
   }
+  return vidaDeClubes;
 }
 
 export { SEMANAS_POR_ANIO };

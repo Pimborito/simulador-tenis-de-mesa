@@ -18,6 +18,7 @@
 import { ROLES, ALUMNOS, ACCIONES, CURSOS } from '../../data/entrenador.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
+import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { aplicarActividad } from '../estado.js';
 import { aplicarAnalisisVideo } from '../semana.js';
 import { cambiarRelacion } from '../carrera/profe.js';
@@ -116,6 +117,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
   const r = avanzarSemanaMundo(mundo, azar, {});
+  if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
   // Lo que pasó con los alumnos y con él.
   const delMundo = alumnosDelEntrenador(mundo, entrenador);

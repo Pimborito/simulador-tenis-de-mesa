@@ -9,6 +9,7 @@ import { SEMANAS_POR_MES } from '../../data/economia.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { deudaTotal } from '../economia/prestamos.js';
 import { crearProfe } from '../mundo.js';
+import { hacerLugarParaUnClub, quitarOfertasDeClubesCerrados, zonaCopaMasCercana } from '../vidaDeClubes.js';
 import { alumnosDelEntrenador, pasarAPrincipal, quitarDelClub, sincronizarProfe } from '../entrenador/profeDelUsuario.js';
 import { nivelGeneral } from '../jugador.js';
 import { cambiarDeClub } from '../carrera/pases.js';
@@ -70,6 +71,8 @@ export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo 
     reputacion: FUNDAR.reputacionInicial, perfilFormador: 0.6, profes: [],
   };
   club.profes.push(crearProfe(club, azar)); // lo reemplaza el usuario al pasar de principal
+  const cerrado = hacerLugarParaUnClub(mundo); // con el mundo en el tope, cierra el club privado más débil
+  if (cerrado) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, [cerrado.id]);
   mundo.clubes.push(club);
   empezar(partida, club, 'fundado', pago);
 
@@ -137,9 +140,6 @@ function pagarElCosto(partida, costo, aporte, prestamo) {
   return { ok: true, caja, aporte };
 }
 
-function zonaCopaMasCercana(mundo, zona) {
-  return [...mundo.clubes].filter((c) => c.zonaCopa).sort((a, b) => distanciaKm(zona, a.zona) - distanciaKm(zona, b.zona))[0].zonaCopa;
-}
 
 /** Lo que recibe al vender: el valor del club menos lo que se descuenta (SALIDA) y menos la deuda de la caja. */
 export function precioDeVenta(partida) {
@@ -173,7 +173,7 @@ export function salirDelClub(partida, como) {
       const destino = clubMasCercano(mundo, club, j);
       if (destino) cambiarDeClub(mundo, j, destino.id);
     }
-    club.propio = false; club.cerrado = true; club.mesas = 0; club.copa = 'ninguna'; club.liga = false;
+    club.propio = false; club.cerrado = true; club.cerradoEn = mundo.anio; club.mesas = 0; club.copa = 'ninguna'; club.liga = false;
     quitarDelClub(mundo, azar, entrenador);
     club.profes = [];
     entrenador.rol = null;

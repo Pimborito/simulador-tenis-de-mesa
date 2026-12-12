@@ -36,7 +36,7 @@ function entrenadorListo(s = semilla) {
   const delClub = p.mundo.jugadores.filter((j) => j.clubId === p.entrenador.clubId && !j.retirado && j.edad >= 8).slice(0, 10);
   for (const j of delClub) recibirAlumno(j, p.entrenador, p.azar);
   p.economia.saldo = 6e6;
-  p.economia.recientes = Array(8).fill(400000);
+  p.economia.recientes = Array(8).fill(1000000); // ingresos que le dan al banco para prestarle (con la inflación más baja, la deuda pesa más que antes)
   return p;
 }
 /** Juega semanas del entrenador con el decisor automático. @returns {Array} frenos vistos */
@@ -73,7 +73,7 @@ verificar(!fundarClub(f, { nombre: 'Club Sin Plata', zona: 'berazategui', mesas:
 verificar(!fundarClub(f, { nombre: '', zona: 'berazategui', mesas: 4, aporte: costo }).ok && !fundarClub(f, { nombre: 'X', zona: 'berazategui', mesas: 1, aporte: costo }).ok, 'sin nombre o con una sola mesa no se funda');
 const maxBanco = maximoDePrestamoDelClub(f);
 verificar(maxBanco > 0, `el banco le presta hasta ${pesos(maxBanco)}`);
-const r = fundarClub(f, { nombre: 'Academia Ping', zona: 'berazategui', mesas: 3, aporte: 3e6, prestamo: Math.max(0, costo - 3e6) + 1500000 });
+const r = fundarClub(f, { nombre: 'Academia Ping', zona: 'berazategui', mesas: 3, aporte: 3e6, prestamo: Math.max(0, costo - 3e6) + 9000000 });
 verificar(r.ok, `funda su club (${r.motivo ?? 'ok'})`);
 const club = f.mundo.clubes.find((c) => c.id === f.club?.clubId);
 verificar(f.mundo.clubes.length === clubesAntes + 1 && club.propio, 'el club suma uno al mundo');
