@@ -15,6 +15,7 @@
 //   cursoCompleto { nivel }           completó un nivel del curso de entrenador
 //   sinPlata { bloqueos }             no le alcanzó para algo que pidió (clases, torneos, curso...): ver engine/economia/
 //   ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen }, quiebra   la deuda (ver engine/economia/cierre.js)
+//   eventoDeVida { evento }           pasó algo fuera de la cancha (v0.32): responderEvento (engine/eventos.js); si no, vale la opción por defecto
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -34,6 +35,7 @@ import { buscarProfe, cerrarEtapaJugador } from './partida.js';
 import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
 import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js';
 import { pedirPrestamo } from '../economia/prestamos.js';
+import { avanzarEventos } from '../eventos.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 
 /**
@@ -145,6 +147,7 @@ export function jugarSemana(partida, decisiones = {}) {
       frenos.push({ tipo: 'ofertaEntrenador', ofertas });
     }
   }
+  frenos.push(...avanzarEventos(partida));
   return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
 }
 

@@ -7,6 +7,8 @@ export const MIGRACIONES = {
   1: (datos) => { datos.club ??= null; return datos; },
   // Formato 2 → 3 (v0.31): aparecen las vidas terminadas y la etapa 'retirado'; las partidas viejas no tienen vidas anteriores.
   2: (datos) => { datos.vidas ??= []; return datos; },
+  // Formato 3 → 4 (v0.32): aparecen los eventos de vida; las partidas viejas empiezan sin ninguno pendiente.
+  3: (datos) => { datos.eventos ??= { pendiente: null, ultimaSemana: -99, ultimos: {}, historial: [] }; return datos; },
 };
 
 /**

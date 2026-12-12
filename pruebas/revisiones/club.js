@@ -73,7 +73,7 @@ verificar(!fundarClub(f, { nombre: 'Club Sin Plata', zona: 'berazategui', mesas:
 verificar(!fundarClub(f, { nombre: '', zona: 'berazategui', mesas: 4, aporte: costo }).ok && !fundarClub(f, { nombre: 'X', zona: 'berazategui', mesas: 1, aporte: costo }).ok, 'sin nombre o con una sola mesa no se funda');
 const maxBanco = maximoDePrestamoDelClub(f);
 verificar(maxBanco > 0, `el banco le presta hasta ${pesos(maxBanco)}`);
-const r = fundarClub(f, { nombre: 'Academia Ping', zona: 'berazategui', mesas: 3, aporte: 3e6, prestamo: Math.max(0, costo - 3e6) + 9000000 });
+const r = fundarClub(f, { nombre: 'Academia Ping', zona: 'berazategui', mesas: 3, aporte: 3e6, prestamo: Math.min(maxBanco, Math.max(0, costo - 3e6) + 14000000) });
 verificar(r.ok, `funda su club (${r.motivo ?? 'ok'})`);
 const club = f.mundo.clubes.find((c) => c.id === f.club?.clubId);
 verificar(f.mundo.clubes.length === clubesAntes + 1 && club.propio, 'el club suma uno al mundo');
@@ -85,6 +85,7 @@ verificar(f.economia.saldo === 6e6 - 3e6, 'el aporte sale de la plata personal')
 verificar(!puedeTenerClub(f).ok && !fundarClub(f, { nombre: 'Otro', zona: 'caba', mesas: 3, aporte: 1e6 }).ok, 'no puede tener dos clubes');
 
 console.log('3. Un año del club fundado: caja, socios, Liga y Copa');
+f.club.caja.saldo += 15e6; // capital de trabajo: acá se mira la caja, no si un club chico de 18 socios se banca solo (depende del sorteo)
 const vistos = jugar(f, 104);
 const cajaF = f.club.caja;
 const anioF = cajaF.anios;

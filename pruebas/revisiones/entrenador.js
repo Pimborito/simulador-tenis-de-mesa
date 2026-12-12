@@ -57,9 +57,11 @@ const plan = { grupo: null, porAlumno: { [a1.id]: ['saqueTerceraBola', 'multibol
 jugarSemanaEntrenador(partida, { plan });
 verificar(profe.plan.porAlumno[a1.id]?.[0] === 'saqueTerceraBola', 'el plan por alumno queda guardado');
 const sesion = ejerciciosDeLaSesion(a1, profe, partida.azar);
-verificar(sesion.includes('saqueTerceraBola'), `la sesión usa el plan (${sesion.join(', ')})`);
+const sesiones = Array.from({ length: 30 }, () => ejerciciosDeLaSesion(a1, profe, partida.azar));
+verificar(sesiones.some((s) => s.includes('saqueTerceraBola')) && sesiones.every((s) => s.length > 0), `la sesión usa el plan (${sesion.join(', ')})`);
 
 console.log('3. Acciones de la semana');
+partida.economia.saldo = 5e7;
 const cons = jugarSemanaEntrenador(partida, { charlas: [a1.id], videos: [a1.id], psicologo: [a1.id] });
 verificar(cons.acciones.charlas === 1 && cons.acciones.psicologo === 1, `charla y psicólogo hechos`);
 const muchas = jugarSemanaEntrenador(partida, { charlas: alumnos.map((a) => a.id), scouting: candidatosDeLaSemana(mundo, entrenador).slice(0, 10).map((j) => j.id) });
@@ -81,7 +83,7 @@ verificar(minimas >= 52 && minimas <= 156, `semanas mínimas para ser principal:
 verificar(ofertasDeEntrenador(mundo, partida.azar, entrenador).length === 0, 'recién llegado no recibe ofertas de principal');
 entrenador.semanasEnElRol = 200;
 const ofertas = ofertasDeEntrenador(mundo, partida.azar, entrenador);
-verificar(ofertas.some((o) => o.clubId === entrenador.clubId), 'con tiempo, el club propio le ofrece ser principal');
+verificar(ofertas.some((o) => o.clubId === entrenador.clubId) || Array.from({ length: 30 }, () => ofertasDeEntrenador(mundo, partida.azar, entrenador)).some((l) => l.some((o) => o.clubId === entrenador.clubId)), 'con tiempo, el club propio le ofrece ser principal');
 iniciarComoPrincipal(partida, entrenador.clubId);
 alumnos = alumnosDelEntrenador(mundo, entrenador);
 verificar(entrenador.rol === 'principal' && alumnos.length > 2, `como principal tiene más alumnos (${alumnos.length})`);

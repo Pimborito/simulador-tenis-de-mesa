@@ -12,6 +12,7 @@ import { RENACER } from '../../data/retiro.js';
 import { crearCuenta } from '../economia/cuenta.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { sumarLogro, reputacionEn } from '../reputacion.js';
+import { crearEstadoDeEventos } from '../eventos.js';
 import { crearUsuario } from './partida.js';
 import { crearCarrera } from './legado.js';
 
@@ -59,6 +60,7 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, e
   partida.entrenador = null;
   partida.economia = crearCuenta({ familia: tipoDeFamilia ?? sortearFamilia(azar), anio: mundo.anio, indice: economia.indice });
   partida.ofertasPendientes = { clubes: [], entrenador: [] };
+  partida.eventos = crearEstadoDeEventos();
   partida.profesDeClases = [];
   partida.ultimaSemana = null;
   partida.legado = null;

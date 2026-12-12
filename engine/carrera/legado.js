@@ -168,6 +168,7 @@ export function legadoDeLaVida(partida) {
     titulosDeAlumnos: { ...e.titulosDeAlumnos }, roles: e.roles.map((r) => ({ rol: r.rol, clubId: r.clubId, anio: r.anio })),
     clubesPropios: (e.clubesPropios ?? []).map((c) => ({ nombre: c.nombre, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
   } : null;
-  const legado = { ...base, entrenador };
+  const eventos = (partida.eventos?.historial ?? []).map((e) => ({ id: e.id, opcion: e.opcion, anio: e.anio, edad: e.edad }));
+  const legado = { ...base, entrenador, eventos };
   return { ...legado, puntaje: puntajeDeLegado(legado) };
 }

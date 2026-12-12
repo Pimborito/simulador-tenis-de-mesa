@@ -18,6 +18,7 @@ import { categoriaInterescuelas } from './interescuelas.js';
 import { claseDelMundo } from './profe.js';
 import { puedeRecategorizarse } from './recategorizacion.js';
 import { renacer } from './renacer.js';
+import { opcionAutomatica, responderEvento } from '../eventos.js';
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entrenador/decisorAutomatico.js';
 import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, elegirOcupacion, aceptarOfertaClub,
@@ -97,6 +98,12 @@ export function inscripcionesDeLaSemana(partida) {
 export function responderFrenos(partida, frenos) {
   const { usuario, mundo } = partida;
   const hechos = [];
+  for (const f of frenos) {
+    if (f.tipo !== 'eventoDeVida') continue;
+    const opcion = opcionAutomatica(partida, f.evento);
+    responderEvento(partida, opcion);
+    hechos.push(`evento:${f.evento.id}:${opcion}`);
+  }
   if (partida.etapa === 'entrenador') return responderFrenosDelEntrenador(partida, frenos);
   if (partida.etapa !== 'jugador') return hechos;
   for (const f of frenos) {
