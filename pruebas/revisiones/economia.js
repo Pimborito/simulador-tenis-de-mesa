@@ -16,9 +16,11 @@ import { aporteSemanal, gastoDeVida, independencia } from '../../engine/economia
 import { prepararSemana } from '../../engine/economia/semanaDelJugador.js';
 import { pedirPrestamo, maximoDePrestamo } from '../../engine/economia/prestamos.js';
 import { asentar, margenDeDeuda, inflacionDelAnio, crearCuenta, pesos } from '../../engine/economia/cuenta.js';
-import { cuotaDelClub } from '../../engine/economia/costos.js';
+import { cuotaDelClub, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion } from '../../engine/economia/costos.js';
 import { cerrarLaCuenta } from '../../engine/economia/cierre.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
+import { liquidarSemana } from '../../engine/economia/semanaDelJugador.js';
+import { BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO } from '../../data/economia.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -139,5 +141,44 @@ for (const familia of ['apretada', 'media', 'pudiente']) {
 }
 verificar(resumen.pudiente.saldo > resumen.media.saldo && resumen.media.saldo >= resumen.apretada.saldo, 'más plata de la familia, más saldo');
 verificar(resumen.apretada.bloqueos >= resumen.media.bloqueos && resumen.media.bloqueos >= resumen.pudiente.bloqueos, 'más plata de la familia, menos bloqueos');
+
+console.log('8. Inscripciones y viajes (v0.36)');
+{
+  const q = crearPartida({ semilla, arranque: 'deAdolescente', familia: 'media' });
+  q.economia.indice = 1;
+  const categoria = 'sub15';
+  const pedido = { categorias: [categoria] };
+  const entero = costoDeInscripcionDelUsuario(q, 'abiertoRepublica', { categorias: [] });
+  const tabla = (q.mundo.rankingNacional.tablas[`${categoria}-${q.usuario.sexo}`] ??= []);
+  const sinPuesto = costoDeInscripcionDelUsuario(q, 'abiertoRepublica', pedido);
+  tabla.length = 0;
+  tabla.push(...['a', 'b', 'c'].map((participante, i) => ({ participante, total: 100 - i })), { participante: q.usuario.id, total: 10 });
+  const cuarto = costoDeInscripcionDelUsuario(q, 'abiertoRepublica', pedido);
+  tabla.length = 0;
+  tabla.push(...['a', 'b', 'c', 'd'].map((participante, i) => ({ participante, total: 100 - i })), { participante: q.usuario.id, total: 10 });
+  const quinto = costoDeInscripcionDelUsuario(q, 'abiertoRepublica', pedido);
+  verificar(sinPuesto === entero && quinto === entero, 'sin puesto o fuera de los 4 primeros paga la inscripción entera');
+  verificar(Math.abs(cuarto - entero * (1 - BONIFICACION_DEL_ABIERTO.descuento)) < 1e-6, `el cuarto del Ranking Nacional paga ${Math.round(100 * cuarto / entero)} % en el Abierto`);
+  verificar(costoDeInscripcionDelUsuario(q, 'superSerieTC', pedido) === costoDeInscripcionDelUsuario(q, 'superSerieTC', null), 'la bonificación es solo del Abierto');
+  // El doble por W.O. sin aviso.
+  const sortear = (valor, n = 2000) => { let c = 0; for (let i = 0; i < n; i++) if (cobranElDobleDeLaInscripcion(q.azar, valor)) c++; return c / n; };
+  const sinAviso = sortear({ ausencia: { motivo: 'tarde', certificado: false, avisado: false } });
+  verificar(Math.abs(sinAviso - INSCRIPCION_CON_WO.chanceDeCobrarDoble) < 0.05, `sin aviso cobran el doble ${Math.round(100 * sinAviso)} % de las veces`);
+  verificar(sortear({ ausencia: { motivo: 'tarde', certificado: false, avisado: true } }) === 0 && sortear({ ausencia: { motivo: 'lesion', certificado: true } }) === 0 && sortear({ ausencia: { motivo: 'seleccion', certificado: true, avisado: false } }) === 0 && sortear(true) === 0, 'con aviso, sin dato o con motivo justificado no cobran el doble');
+  // Dos torneos de Río en semanas seguidas: un solo viaje.
+  const viaje = (semana, evento) => ({ anio: 2027, semana, evento, ciudad: 'Río', destino: 'america', costo: 600, pagaLaFederacion: false });
+  const cobrado = (viajes) => {
+    const z = crearPartida({ semilla, arranque: 'deAdolescente', familia: 'media' });
+    z.economia.indice = 1;
+    z.usuario.historial.viajes.push(...viajes);
+    liquidarSemana(z, { entrenamiento: { consumos: { viajeUnidades: 0, franjas: {} }, clases: 0, hobbies: {} }, inscripciones: {}, modulo: null, titulos: [], viajesAntes: 0, anioAntes: 2027, bloqueos: [] });
+    return z.economia.semana.gastos.torneosDeAfuera ?? 0;
+  };
+  const uno = cobrado([viaje(30, 'Youth Contender')]);
+  const dos = cobrado([viaje(30, 'Youth Contender'), viaje(31, 'Youth Star Contender')]);
+  const lejos = cobrado([viaje(30, 'Youth Contender'), viaje(33, 'Otro')]);
+  verificar(uno > 0 && dos === uno, `dos torneos de la misma ciudad en semanas seguidas cobran un viaje (${Math.round(uno)})`);
+  verificar(lejos === 2 * uno, 'si no son seguidos cobran los dos');
+}
 
 console.log(`\nerrores ${errores}`);

@@ -244,7 +244,7 @@ export function registrarViajes({ viajeros, torneo, nombre, idsSeleccion, jugado
     salirDeViaje(j, { evento: nombre, conLaSeleccion, afuera, cansancio: CANSANCIO_VIAJE.circuito });
     if (j !== jugadorUsuario) continue;
     const destino = !afuera ? 'local' : torneo.sede === 'america' ? 'america' : 'otroContinente';
-    j.historial.viajes.push({ anio, semana, evento: nombre, destino, costo: COSTO_DEL_TORNEO[destino], pagaLaFederacion: conLaSeleccion });
+    j.historial.viajes.push({ anio, semana, evento: nombre, ciudad: torneo.ciudad ?? null, destino, costo: COSTO_DEL_TORNEO[destino], pagaLaFederacion: conLaSeleccion });
   }
 }
 

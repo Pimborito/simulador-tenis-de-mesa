@@ -3,6 +3,7 @@
 // de las reglas: cualquier decisión se puede tomar a mano.
 
 import { PEDIDOS, SESION_DEL_PROFE } from '../../data/carrera.js';
+import { CUPO_ARGENTINO } from '../../data/internacional/circuito.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
@@ -79,20 +80,25 @@ export function decisionesDelEntrenador(partida) {
 /**
  * Lo que decide el técnico de la Selección: antes del selectivo convoca a los de mayor valor que ve (el motor toma los que
  * no entraron por el Ranking Nacional), antes de un torneo alinea a su selección de mayor a menor nivel que ve y, si no
- * hay nada cerca, va a ver a quien todavía no miró (una rama por semana, alternando).
+ * hay nada cerca, va a ver a quien todavía no miró (una rama por semana, alternando). En los torneos del circuito que no son
+ * por selección (los WTT) anota a los de mayor nivel que ve, tantos como el cupo argentino.
  */
 export function decisionesDelTecnico(partida) {
   const { mundo, entrenador } = partida;
   const claves = clavesDelTecnico(entrenador.tecnico);
   const proximos = proximosDeLaSeleccion(partida);
-  const decision = { convocatoria: {}, alineacion: {}, mirar: [] };
+  const decision = { convocatoria: {}, alineacion: {}, anotar: {}, mirar: [] };
   if (proximos.selectivo) {
     for (const clave of claves) decision.convocatoria[clave] = candidatosDeLaSeleccion(partida, clave, { siguienteAnio: true }).slice(0, SELECTIVOS.convocados).map((f) => f.id);
   }
-  if (proximos.torneos.length) {
+  const delCircuito = proximos.circuito.filter((c) => !c.porSeleccion);
+  if (proximos.torneos.length || delCircuito.length) {
     for (const clave of claves) {
       decision.alineacion[clave] = integrantesDeSuSeleccion(partida, clave).map((j) => fichaDelJugador(entrenador, j))
         .sort((a, b) => (b.nivel ?? 0) - (a.nivel ?? 0)).map((f) => f.id);
+    }
+    for (const { id } of delCircuito) {
+      decision.anotar[id] = claves.flatMap((clave) => decision.alineacion[clave].slice(0, CUPO_ARGENTINO.mayores.local));
     }
   } else if (!proximos.selectivo) {
     const sinMirar = candidatosDeLaSeleccion(partida, claves[mundo.semana % claves.length], { siguienteAnio: true })

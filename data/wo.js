@@ -6,7 +6,7 @@
 //   un partido ganado 3-0 o 4-0 con sets 11-0. En la Carrera de Campeones, quien da W.O. suma 1 punto.
 // - Abandono a mitad de partido: gana el otro; el set en juego se cierra a 11 para el que sigue y los que
 //   faltan se completan 11-0.
-// - La inscripción se paga igual; sin aviso, en algunos casos se cobra el doble (para la economía, pendiente).
+// - La inscripción se paga igual; sin aviso, en algunos casos se cobra el doble (INSCRIPCION_CON_WO en data/economia.js).
 // Las chances se calibran con pruebas/carreras.js (W.O. y abandonos por fecha).
 
 export const MOTIVOS_WO = {

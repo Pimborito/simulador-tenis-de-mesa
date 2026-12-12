@@ -87,3 +87,10 @@ export const ENTRENADOR = {
     prestigio: 0.15,
   },
 };
+
+// La invitación del Abierto bonifica la inscripción a los primeros del Ranking Nacional de su categoría de menores
+// (Sub-9 a Sub-23). El monto del descuento no se conoce: es un supuesto (v0.36).
+export const BONIFICACION_DEL_ABIERTO = { hastaPuesto: 4, descuento: 0.5 };
+
+// Dar W.O. no devuelve la inscripción; si además no se avisó (y el motivo no está justificado), a veces cobran el doble (v0.36).
+export const INSCRIPCION_CON_WO = { chanceDeCobrarDoble: 0.35 };

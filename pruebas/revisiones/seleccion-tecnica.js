@@ -9,7 +9,7 @@ import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { decisionesDeLaSemana, responderFrenos } from '../../engine/carrera/decisorAutomatico.js';
 import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
-import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
+import { decisionesDelEntrenador, decisionesDelTecnico, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import {
   categoriasQuePuedeDirigir, ofertaDeSeleccion, aceptarSeleccion, rechazarSeleccion, dejarSeleccion, fichaDelJugador,
   candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion, evaluarTorneos, evaluarCircuito, contextoDelTecnico, sueldoDeSeleccion, resumenDeSeleccion,
@@ -180,6 +180,9 @@ console.log('8. El circuito de afuera (v0.35)');
     const { sem, t } = semanaDelTorneo;
     const todos = candidatosDeLaSeleccion(q, 'mayores-m').map((c) => c.id);
     const mios = todos.slice(-3);
+    mundo.semana = sem;
+    const decidido = decisionesDelTecnico(q);
+    verificar(decidido.anotar[t.id]?.length > 0 && decidido.anotar[t.id].length <= 16, `el decisor arma la lista de viaje a ${t.nombre} (${decidido.anotar[t.id]?.length ?? 0})`);
     q.entrenador.tecnico.viajes[t.id] = { anio: mundo.anio, ids: mios };
     const ctx = contextoDelTecnico(q.entrenador, mundo.anio);
     verificar(ctx.viajes[t.id]?.length === 3, 'la lista de viaje de este año llega al mundo');

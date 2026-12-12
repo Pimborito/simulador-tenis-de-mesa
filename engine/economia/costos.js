@@ -1,7 +1,9 @@
 // Lo que cuesta y lo que da cada cosa (v0.27), en pesos de hoy (ya con el índice de inflación de la cuenta). Los precios
 // de base están en data/economia.js. Acá no se toca la cuenta: solo se calculan montos.
 
-import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR_MES } from '../../data/economia.js';
+import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR_MES, BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO } from '../../data/economia.js';
+import { MOTIVOS_WO } from '../../data/wo.js';
+import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
 import { precio } from './cuenta.js';
 
@@ -20,6 +22,30 @@ export function materialDeLaSemana(cuenta, nivelDelJugador, conBeca) {
 /** Lo que cuesta anotarse a un tipo de evento (0 si no cuesta). */
 export function costoDeInscripcion(cuenta, tipo) {
   return precio(cuenta, PRECIOS.inscripcion[tipo] ?? 0);
+}
+
+/**
+ * Lo que paga el jugador del usuario por anotarse a un evento: la inscripción, con la bonificación del Abierto a los primeros
+ * del Ranking Nacional de su categoría de menores. No sortea nada (sirve para saber si le alcanza).
+ * @param {object} valor lo que el usuario pidió para ese evento ({ categorias, ausencia }, o true)
+ */
+export function costoDeInscripcionDelUsuario(partida, tipo, valor) {
+  const costo = costoDeInscripcion(partida.economia, tipo);
+  if (tipo !== 'abiertoRepublica' || !costo) return costo;
+  const { usuario, mundo } = partida;
+  const categorias = (valor?.categorias ?? []).filter((c) => c !== 'tc' && c !== 'sub23');
+  const bonificado = categorias.some((c) => {
+    const puesto = puestoEnElRanking(mundo.rankingNacional, `${c}-${usuario.sexo}`, usuario.id)?.puesto;
+    return puesto != null && puesto <= BONIFICACION_DEL_ABIERTO.hastaPuesto;
+  });
+  return bonificado ? costo * (1 - BONIFICACION_DEL_ABIERTO.descuento) : costo;
+}
+
+/** Si, además de perder la inscripción, le cobran el doble por dar W.O. sin avisar (sortea solo con motivo sin justificar). */
+export function cobranElDobleDeLaInscripcion(azar, valor) {
+  const ausencia = valor?.ausencia;
+  if (!ausencia || ausencia.avisado !== false || MOTIVOS_WO[ausencia.motivo]?.justificado) return false;
+  return azar.chance(INSCRIPCION_CON_WO.chanceDeCobrarDoble);
 }
 
 /** Un torneo de afuera según adónde hay que ir (ver COSTO_DEL_TORNEO, en dólares). */

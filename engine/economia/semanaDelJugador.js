@@ -12,7 +12,7 @@ import { nivelGeneral } from '../jugador.js';
 import { clubDe } from '../mundo.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
-import { cuotaDelClub, materialDeLaSemana, costoDeInscripcion, costoDeTorneoInternacional, costoDelViaje, destinoDelTorneo, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
+import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeTorneoInternacional, costoDelViaje, destinoDelTorneo, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
 import { aporteSemanal, gastoDeVida } from './familia.js';
 import { cerrarLaCuenta } from './cierre.js';
 
@@ -47,7 +47,7 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo }) {
       permitidas.internacional = { ...valor, torneos: aceptados };
       continue;
     }
-    const costo = NO_SE_ANOTA.has(tipo) ? 0 : costoDeInscripcion(cuenta, tipo);
+    const costo = NO_SE_ANOTA.has(tipo) ? 0 : costoDeInscripcionDelUsuario(partida, tipo, valor);
     if (presupuesto.pedir(costo)) permitidas[tipo] = valor;
     else bloquear('inscripcion', costo, tipo);
   }
@@ -75,6 +75,11 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo }) {
     }
   }
   return { plantilla, inscripciones: permitidas, modulo: moduloPermitido, bloqueos };
+}
+
+/** Si el viaje es el mismo que el anterior: otro torneo de la misma ciudad la semana siguiente. */
+function seguidoEnLaMismaCiudad(anterior, viaje) {
+  return Boolean(anterior && viaje.ciudad && anterior.ciudad === viaje.ciudad && anterior.anio === viaje.anio && viaje.semana === anterior.semana + 1);
 }
 
 /** En una semana de ajuste, las franjas libres o de hobby pasan a dar una mano en el club (si tiene edad). */
@@ -125,11 +130,16 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   }
 
   for (const [tipo, valor] of Object.entries(inscripciones)) {
-    if (valor && tipo !== 'internacional' && !NO_SE_ANOTA.has(tipo)) asentar(cuenta, 'gasto', 'inscripciones', costoDeInscripcion(cuenta, tipo));
+    if (!valor || tipo === 'internacional' || NO_SE_ANOTA.has(tipo)) continue;
+    const costo = costoDeInscripcionDelUsuario(partida, tipo, valor);
+    // Dar W.O. no devuelve la inscripción y, sin aviso, a veces se cobra el doble.
+    asentar(cuenta, 'gasto', 'inscripciones', cobranElDobleDeLaInscripcion(partida.azar, valor) ? costo * 2 : costo);
   }
   if (modulo) asentar(cuenta, 'gasto', 'curso', costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1)));
-  for (const v of usuario.historial.viajes.slice(viajesAntes)) {
-    if (!v.pagaLaFederacion) asentar(cuenta, 'gasto', 'torneosDeAfuera', costoDelViaje(cuenta, v));
+  const viajes = usuario.historial.viajes;
+  for (let i = viajesAntes; i < viajes.length; i++) {
+    // Dos torneos en la misma ciudad en semanas seguidas son un solo viaje.
+    if (!viajes[i].pagaLaFederacion && !seguidoEnLaMismaCiudad(viajes[i - 1], viajes[i])) asentar(cuenta, 'gasto', 'torneosDeAfuera', costoDelViaje(cuenta, viajes[i]));
   }
   asentar(cuenta, 'ingreso', 'premios', premiosDeLosTitulos(cuenta, titulos));
 
