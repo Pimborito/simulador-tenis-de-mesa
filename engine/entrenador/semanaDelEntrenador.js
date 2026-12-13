@@ -1,5 +1,6 @@
 // La semana del entrenador (v0.26): lo que decide (el plan del grupo y de cada alumno, qué pedidos acepta, las charlas, los videos,
 // el scouting, un módulo de curso) y después el mundo avanza sin él como jugador. Cada acción gasta del tiempo libre de la
+// El técnico de la Selección arma sus convocatorias antes que el resto de las acciones (v0.41.1).
 // semana (ROLES.accionesPorSemana). Los alumnos entrenan con su profe, que es el usuario (ver profeDelUsuario.js).
 //
 // Decisiones (todas opcionales):
@@ -77,6 +78,12 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const deClub = aplicarDecisionesDelClub(partida, decisiones.club, hacer);
   avisos.push(...deClub.avisos);
 
+  // Técnico de la Selección: convocatorias, alineaciones y a quién va a mirar (cada viaje se paga como el del scouting).
+  // Va antes que todo lo demás del tiempo de la semana: lo que le debe a la federación no se queda sin acciones (v0.41.1).
+  const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
+  const pagarViaje = () => pagable(precio(partida.economia, ENTRENADOR.viajeDeScouting), 'viajesDeScouting');
+  const deSeleccion = aplicarDecisionesDelTecnico(partida, decisiones.tecnico, { hacer, pagarViaje, avisos });
+
   const profe = profeDelEntrenador(mundo, entrenador);
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   aplicarPlanes(entrenador, profe, alumnos, decisiones);
@@ -85,9 +92,8 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
-  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: null };
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: deSeleccion };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
-  const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
   for (const id of decisiones.charlas ?? []) {
     const a = deAlumno(id);
     if (!a || !hacer(ACCIONES.charla.costo, 'una charla')) continue;
@@ -134,10 +140,6 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     const r = reclutar(mundo, azar, entrenador, j);
     if (r.ok) acciones.reclutados.push(id); else avisos.push(`${j.nombre}: ${r.motivo}`);
   }
-
-  // Técnico de la Selección: convocatorias, alineaciones y a quién va a mirar (cada viaje se paga como el del scouting).
-  const pagarViaje = () => pagable(precio(partida.economia, ENTRENADOR.viajeDeScouting), 'viajesDeScouting');
-  acciones.seleccion = aplicarDecisionesDelTecnico(partida, decisiones.tecnico, { hacer, pagarViaje, avisos });
 
   // Negocios: vender material y, si es principal, un TMT propio (el fin de semana, sin curso).
   if (decisiones.reventa && hacer(ENTRENADOR.reventa.acciones, 'vender material')) acciones.reventa = true;
