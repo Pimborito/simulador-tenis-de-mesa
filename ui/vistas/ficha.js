@@ -1,0 +1,45 @@
+// La ficha de un alumno (v0.46): cómo está, lo que pidió, sus atributos, el plan del time-out, la lesión y lo que se puede
+// hacer esta semana (cada cosa gasta una acción; el psicólogo y la kinesiología cuestan plata).
+
+import { ATRIBUTOS } from '../../data/atributos.js';
+import { PLANES_TACTICOS } from '../../data/golpes.js';
+import { ENTRENADOR } from '../../data/economia.js';
+import { KINESIOLOGIA } from '../../data/lesiones.js';
+import { ATRIBUTOS_DE_EVOLUCION, LECTURA_DEL_PLAN, EDAD_MINIMA_DE_VIDEO } from '../../data/interfaz.js';
+import { precio, pesos } from '../../engine/economia/cuenta.js';
+import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
+import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear } from './comun.js';
+
+const nombreDelPlan = (clave) => PLANES_TACTICOS[clave]?.nombre ?? 'A criterio del alumno';
+const lecturaDelPlan = (cumple) => LECTURA_DEL_PLAN.find(([hasta]) => cumple < hasta)[1];
+
+/** @returns {object|null} null si el alumno ya no es del entrenador (se fue, se retiró). */
+export function vistaDeLaFicha(partida, id, decisiones = {}) {
+  const alumno = alumnosDelEntrenador(partida.mundo, partida.entrenador).find((a) => a.id === id);
+  if (!alumno) return null;
+  const resumen = resumenDelAlumno(alumno, decisiones);
+  const acciones = accionesDeLaSemana(partida, decisiones);
+  const hecho = (clave) => decisiones[clave]?.includes(id) ?? false;
+  const puede = (clave) => hecho(clave) || acciones.quedan > 0;
+  const lesion = lesionDelAlumno(alumno);
+  const plan = alumno.planDelEntrenador;
+  const pedido = alumno.pedidoAlProfe;
+  const precioPsicologo = precio(partida.economia, ENTRENADOR.psicologoDeAlumno);
+  const precioKine = precio(partida.economia, ENTRENADOR.kinesiologiaDeAlumno);
+  return {
+    ...resumen,
+    esAlumna: alumno.sexo === 'f',
+    atributos: ATRIBUTOS_DE_EVOLUCION.map((clave) => ({ nombre: ATRIBUTOS[clave].nombre, valor: redondear(alumno.atributos[clave]) })),
+    pedido: pedido ? { ejercicio: nombreDelEjercicio(pedido.ejercicio), aceptado: decisiones.aceptarPedidos?.includes(id) ?? false } : null,
+    plan: plan ? { inicial: nombreDelPlan(plan.inicial), siPierde: nombreDelPlan(plan.siPierde), lectura: lecturaDelPlan(plan.cumple) } : null,
+    lesion: lesion ? { texto: `${lesion.zona} ${lesion.gravedad}, quedan unas ${lesion.semanasRestantes} semanas`, ...lesion } : null,
+    volviendo: Boolean(alumno.estado.volviendo),
+    acciones: acciones,
+    haceres: [
+      { clave: 'charlas', texto: 'Charla de ánimo', hecho: hecho('charlas'), disponible: puede('charlas'), costo: null },
+      { clave: 'psicologo', texto: 'Mandar al psicólogo', hecho: hecho('psicologo'), disponible: puede('psicologo'), costo: pesos(precioPsicologo) },
+      { clave: 'videos', texto: 'Pasarle un video', hecho: hecho('videos'), disponible: alumno.edad >= EDAD_MINIMA_DE_VIDEO && puede('videos'), costo: null },
+      { clave: 'kinesiologia', texto: 'Derivar a kinesiología', hecho: hecho('kinesiologia'), disponible: alumno.edad >= KINESIOLOGIA.edadMinima && puede('kinesiologia'), costo: pesos(precioKine) },
+    ],
+  };
+}
