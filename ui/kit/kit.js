@@ -4,10 +4,12 @@
 export const esc = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const kick = (texto) => `<div class="kick cd">${esc(texto)}</div>`;
-export const titulo = (lineas, { chico = false } = {}) => `<h1 class="titulo cd${chico ? ' chico' : ''}">${[].concat(lineas).map(esc).join('<br>')}</h1>`;
+/** Un título grande: en PC cada línea va en un renglón ("Tu" / "semana") y en celular todo en uno solo ("Tu semana"). */
+export const titulo = (lineas, { chico = false } = {}) => `<h1 class="titulo cd${chico ? ' chico' : ''}">${[].concat(lineas).map((l) => `<span class="l">${esc(l)}</span>`).join(' ')}</h1>`;
 export const parrafo = (texto) => `<p class="par">${esc(texto)}</p>`;
 export const dato = (rotulo, valor) => `<div class="dato"><div class="cap">${esc(rotulo)}</div><div class="valor mono">${esc(valor)}</div></div>`;
-export const datos = (items) => `<div class="datos">${items.map(([r, v]) => dato(r, v)).join('')}</div>`;
+/** Un dato suelto o varios en fila. `clase` sirve para mostrarlos solo en PC ('solo-pc') o solo en celular ('solo-celu'). */
+export const datos = (items, clase = '') => `<div class="datos ${clase}">${items.map(([r, v]) => dato(r, v)).join('')}</div>`;
 
 /** Una barra fina de 0 a 100; `color` es 'menta' (por defecto), 'rojo' o 'naranja'. */
 export function barrita(rotulo, valor, color = 'menta') {
@@ -31,7 +33,7 @@ export function fila({ urgente = false, titulo: principal, detalle, etiqueta, de
   return `<div class="fila"><span class="luz${urgente ? ' urgente' : ''}"></span><div class="cuerpo"><div class="principal">${esc(principal)}</div><div class="secundario">${esc(detalle)}</div></div>${eti}</div>`;
 }
 
-export const bloque = (rotulo, contenido) => `<section class="bloque"><div class="rotulo cd">${esc(rotulo)}</div>${contenido}</section>`;
+export const bloque = (rotulo, contenido, clase = '') => `<section class="bloque ${clase}"><div class="rotulo cd">${esc(rotulo)}</div>${contenido}</section>`;
 
 /** La barra de arriba: menú con su aviso, marca, fecha y, a la derecha, volver o el nombre del entrenador. */
 export function barraSuperior({ fecha, fechaCorta, avisos, entrenador }, { volver = null } = {}) {

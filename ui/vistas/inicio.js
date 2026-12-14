@@ -1,9 +1,13 @@
-// El inicio del entrenador (v0.46): la semana, lo que necesita atención y lo que se puede hacer.
+// El inicio del entrenador (v0.46): la semana, lo que necesita atención, las competencias de los alumnos y lo que se puede
+// hacer (con lo que cuesta cada cosa).
 
-import { ROLES } from '../../data/entrenador.js';
-import { pesos } from '../../engine/economia/cuenta.js';
-import { alumnosOrdenados, accionesDeLaSemana, cupo, nombreDelEjercicio, lesionDelAlumno, redondear } from './comun.js';
+import { ROLES, ACCIONES, PRESENCIA } from '../../data/entrenador.js';
+import { ENTRENADOR } from '../../data/economia.js';
+import { precio } from '../../engine/economia/cuenta.js';
+import { opcionesDePresencia } from '../../engine/entrenador/presencia.js';
+import { eventosDeLaSemana } from '../../engine/mundo.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
+import { alumnosOrdenados, accionesDeLaSemana, cupo, nombreDelEjercicio, lesionDelAlumno, redondear, pesosEnPantalla, diaDelEvento } from './comun.js';
 
 /**
  * Lo que requiere atención, de lo más urgente a lo menos: una lista de { urgente, titulo, detalle, etiqueta, destino }.
@@ -36,29 +40,46 @@ export function avisosDelInicio(partida, decisiones = {}) {
   return avisos.sort((a, b) => Number(b.urgente) - Number(a.urgente));
 }
 
+// El detalle del calendario puede ser largo ("Del 8 al 10 de mayo (la sede se sortea...)"): se deja el primer tramo, y si
+// es un día de la semana se omite porque el día ya va aparte.
+const detalleCorto = (detalle) => {
+  const tramo = detalle.replace(/\s*\(.*$/, '').split(',')[0].trim();
+  return /^(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)/.test(tramo) ? '' : tramo;
+};
+
+/** Las competencias de la semana a las que van sus alumnos: el nombre, el día y si es de las que se siguen en vivo. */
+export function competenciasDeLaSemana(mundo) {
+  const dias = new Map(eventosDeLaSemana(mundo).map((e) => [`${e.tipo}:${e.fecha}`, diaDelEvento(mundo, e)]));
+  return opcionesDePresencia(mundo).map((o) => ({
+    texto: detalleCorto(o.detalle) ? `${o.nombre} · ${detalleCorto(o.detalle)}` : o.nombre, dia: dias.get(o.clave) ?? '', enVivo: o.importante,
+  }));
+}
+
+const accionesTexto = (n) => `${n} ${n === 1 ? 'acción' : 'acciones'}`;
+
 export function vistaDeInicio(partida, decisiones = {}) {
   const { entrenador, mundo, economia } = partida;
   const club = mundo.clubes.find((c) => c.id === entrenador.clubId);
-  const alumnos = alumnosOrdenados(partida, decisiones);
-  const relacionMedia = alumnos.length ? redondear(alumnos.reduce((s, a) => s + a.relacion, 0) / alumnos.length) : 0;
+  const precioViaje = precio(economia, ENTRENADOR.viajeDeScouting);
+  const costo = (clave, extra = '') => [accionesTexto(ACCIONES[clave].costo), extra].filter(Boolean).join(' · ');
   return {
     rol: entrenador.rol ? ROLES[entrenador.rol].nombre : 'Sin club', club: club?.nombre ?? '—',
     acciones: accionesDeLaSemana(partida, decisiones),
-    alumnos: { tiene: alumnos.length, cupo: cupo(partida) },
+    alumnos: { tiene: alumnosOrdenados(partida, decisiones).length, cupo: cupo(partida) },
     prestigio: redondear(entrenador.prestigio),
-    sueldo: pesos(economia.semana?.ingresos?.sueldo ?? 0),
-    relacionMedia,
+    sueldo: pesosEnPantalla(economia.semana?.ingresos?.sueldo ?? 0),
     avisos: avisosDelInicio(partida, decisiones),
-    // Lo que se puede hacer: lo que ya tiene pantalla lleva a ella; el resto queda en gris hasta que se arme.
+    competencias: competenciasDeLaSemana(mundo),
+    // Lo que se puede hacer y lo que cuesta. Lo que ya tiene pantalla lleva a ella; el resto queda en gris hasta que se arme.
     haceres: [
-      { texto: 'Charla con un alumno', destino: { pantalla: 'plantel' } },
-      { texto: 'Plan de sesiones', destino: null },
-      { texto: 'Psicólogo', destino: { pantalla: 'plantel' } },
-      { texto: 'Kinesiología', destino: { pantalla: 'plantel' } },
-      { texto: 'Analizar un video', destino: { pantalla: 'plantel' } },
-      { texto: 'Ir a ver a un chico', destino: null },
-      { texto: 'A dónde vas', destino: null },
-      { texto: 'Publicar en redes', destino: null },
+      { texto: 'Plan de sesiones', costo: '', destino: null },
+      { texto: 'Charla con un alumno', costo: costo('charla'), destino: { pantalla: 'plantel' } },
+      { texto: 'Psicólogo', costo: costo('psicologo', pesosEnPantalla(precio(economia, ENTRENADOR.psicologoDeAlumno))), destino: { pantalla: 'plantel' } },
+      { texto: 'Kinesiología', costo: costo('kinesiologia', pesosEnPantalla(precio(economia, ENTRENADOR.kinesiologiaDeAlumno))), destino: { pantalla: 'plantel' } },
+      { texto: 'Analizar un video', costo: costo('video'), destino: { pantalla: 'plantel' } },
+      { texto: 'Ir a ver a un chico', costo: costo('scouting', `viaje ${pesosEnPantalla(precioViaje)}`), destino: null },
+      { texto: 'A dónde vas', costo: `${PRESENCIA.acciones} por competencia · viaje a tu cargo`, destino: null },
+      { texto: 'Publicar en redes', costo: costo('publicar'), destino: null },
     ],
   };
 }

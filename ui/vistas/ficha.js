@@ -6,9 +6,9 @@ import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { ATRIBUTOS_DE_EVOLUCION, LECTURA_DEL_PLAN, EDAD_MINIMA_DE_VIDEO } from '../../data/interfaz.js';
-import { precio, pesos } from '../../engine/economia/cuenta.js';
+import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear } from './comun.js';
+import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear, pesosEnPantalla } from './comun.js';
 
 const nombreDelPlan = (clave) => PLANES_TACTICOS[clave]?.nombre ?? 'A criterio del alumno';
 const lecturaDelPlan = (cumple) => LECTURA_DEL_PLAN.find(([hasta]) => cumple < hasta)[1];
@@ -29,6 +29,7 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
   return {
     ...resumen,
     esAlumna: alumno.sexo === 'f',
+    club: partida.mundo.clubes.find((c) => c.id === alumno.clubId)?.nombre ?? '—',
     atributos: ATRIBUTOS_DE_EVOLUCION.map((clave) => ({ nombre: ATRIBUTOS[clave].nombre, valor: redondear(alumno.atributos[clave]) })),
     pedido: pedido ? { ejercicio: nombreDelEjercicio(pedido.ejercicio), aceptado: decisiones.aceptarPedidos?.includes(id) ?? false } : null,
     plan: plan ? { inicial: nombreDelPlan(plan.inicial), siPierde: nombreDelPlan(plan.siPierde), lectura: lecturaDelPlan(plan.cumple) } : null,
@@ -37,9 +38,9 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
     acciones: acciones,
     haceres: [
       { clave: 'charlas', texto: 'Charla de ánimo', hecho: hecho('charlas'), disponible: puede('charlas'), costo: null },
-      { clave: 'psicologo', texto: 'Mandar al psicólogo', hecho: hecho('psicologo'), disponible: puede('psicologo'), costo: pesos(precioPsicologo) },
+      { clave: 'psicologo', texto: 'Mandar al psicólogo', hecho: hecho('psicologo'), disponible: puede('psicologo'), costo: pesosEnPantalla(precioPsicologo) },
       { clave: 'videos', texto: 'Pasarle un video', hecho: hecho('videos'), disponible: alumno.edad >= EDAD_MINIMA_DE_VIDEO && puede('videos'), costo: null },
-      { clave: 'kinesiologia', texto: 'Derivar a kinesiología', hecho: hecho('kinesiologia'), disponible: alumno.edad >= KINESIOLOGIA.edadMinima && puede('kinesiologia'), costo: pesos(precioKine) },
+      { clave: 'kinesiologia', texto: 'Derivar a kinesiología', hecho: hecho('kinesiologia'), disponible: alumno.edad >= KINESIOLOGIA.edadMinima && puede('kinesiologia'), costo: pesosEnPantalla(precioKine) },
     ],
   };
 }

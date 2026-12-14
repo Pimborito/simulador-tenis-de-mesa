@@ -66,4 +66,5 @@ document.addEventListener('click', (evento) => {
 });
 window.addEventListener('hashchange', irALaDireccion);
 
-motor.pedir({ tipo: 'iniciar', semilla: Number(new URLSearchParams(location.search).get('semilla')) || 5 }).then(irALaDireccion).catch(mostrarError);
+const parametros = new URLSearchParams(location.search); // ?semilla=N y ?avanzar=N (semanas de más) sirven para probar
+motor.pedir({ tipo: 'iniciar', semilla: Number(parametros.get('semilla')) || 5, avanzar: Number(parametros.get('avanzar')) || 0 }).then(irALaDireccion).catch(mostrarError);

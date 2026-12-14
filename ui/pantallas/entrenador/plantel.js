@@ -1,23 +1,33 @@
-// El plantel del entrenador (v0.46): cada alumno con lo que necesita. Toda la lista está en la página; en el celular se
-// ven los primeros y el enlace "Ver los otros" abre el resto (el corte lo hace la hoja de estilo).
+// El plantel del entrenador (v0.46): cada alumno con lo que necesita. Toda la lista está en la página; el enlace "Ver los
+// otros" abre el resto (en el boceto se ven 6 en PC y 3 en celular: el corte lo hace la hoja de estilo con estos números).
 
 import { PLANTEL } from '../../../data/interfaz.js';
-import { kick, titulo, parrafo, datos, esc, dato } from '../../kit/kit.js';
+import { kick, titulo, parrafo, datos, enlace, barrita, esc } from '../../kit/kit.js';
+
+const colorDelEstres = (estres) => (estres >= 75 ? 'rojo' : estres >= 60 ? 'naranja' : 'menta');
 
 function dibujarAlumno(a) {
-  const aviso = a.avisos[0];
-  const avisoHtml = aviso ? `<div class="aviso${a.avisos.some((x) => x.urgente) ? ' urgente' : ''}">● ${esc(a.avisos.map((x) => x.texto).join(' · '))}</div>` : '';
-  return `<button class="alumno" data-ir="ficha/${esc(a.id)}"><div class="nombre cd">${esc(a.completo)}</div><div class="quien">${esc(a.edad)} · ${esc(a.categoria)}</div>${avisoHtml}`
-    + `<div class="mini">${dato('Nivel', a.nivel)}${dato('Estrés', a.estres)}${dato('Ánimo', a.animo)}</div></button>`;
+  const urgente = a.avisos.some((x) => x.urgente);
+  const aviso = a.avisos.length ? `<div class="aviso${urgente ? ' urgente' : ''}">● ${esc(a.avisos.map((x) => x.texto).join(' · '))}</div>` : '';
+  return `<button class="alumno" data-ir="ficha/${esc(a.id)}"><div class="quien"><div class="nombre enlace cd">${esc(a.completo)}</div><div class="datos-chicos">${esc(a.edad)} · ${esc(a.categoria)}</div>${aviso}</div>`
+    + `<div class="nivel solo-pc"><div class="cap">Nivel</div><div class="valor mono">${esc(a.nivel)}</div></div>`
+    + `<div class="barra-chica">${barrita('Estrés', a.estres, colorDelEstres(a.estres))}</div><div class="barra-chica">${barrita('Ánimo', a.animo)}</div></button>`;
 }
 
 export function dibujarPlantel(d) {
-  const otros = Math.max(0, d.alumnos.length - PLANTEL.visiblesEnCelular);
-  const rotulo = otros === 1 ? 'Ver al otro alumno' : `Ver los otros ${otros} alumnos`;
-  const verOtros = otros ? `<button class="enlace" data-alternar="plantel-largo" data-rotulo="${rotulo}">${rotulo}</button>` : '';
+  const otrosPc = Math.max(0, d.alumnos.length - PLANTEL.visiblesEnPc);
+  const otrosCelu = Math.max(0, d.alumnos.length - PLANTEL.visiblesEnCelular);
+  const verOtros = (otros, clase) => {
+    if (!otros) return '';
+    const rotulo = otros === 1 ? 'Ver al otro alumno' : `Ver los otros ${otros} alumnos`;
+    return `<button class="enlace ver-otros ${clase}" data-alternar="plantel-largo" data-rotulo="${rotulo}">${rotulo}</button>`;
+  };
   const izquierda = [
-    kick(`Alumnos · ${d.club}`), titulo(['Tu', 'plantel']), parrafo('Tocá un alumno para ver su ficha: pedidos, plan del time-out, lesiones y qué hacer esta semana.'),
+    kick(`Alumnos · ${d.club}`), titulo(['Tu', 'plantel']),
+    `<div class="solo-pc">${parrafo('Tocá un alumno para ver su ficha: plan del time-out, pedidos, lesiones y evolución.')}</div><div class="solo-celu">${parrafo('Tocá un alumno para ver su ficha.')}</div>`,
     datos([['Alumnos', `${d.cantidad} de ${d.cupo}`], ['Con aviso', d.conAviso]]),
+    `<div class="lista-de-enlaces">${enlace('Plan de sesiones', null)}${enlace('Aceptar todos los pedidos', d.hayPedidos ? { mensaje: { tipo: 'aceptarTodos' } } : null, { clase: d.todosAceptados ? 'sel' : '' })}${enlace('Plan del time-out para todos', null)}</div>`,
   ].join('');
-  return `<div class="columna media">${izquierda}</div><div class="columna ancha"><div class="plantel-largo" id="plantel-largo">${d.alumnos.map(dibujarAlumno).join('')}</div>${verOtros}</div>`;
+  return `<div class="columna media">${izquierda}</div><div class="columna libre"><div class="kick cd">Primero los que necesitan algo</div>`
+    + `<div class="plantel-largo" id="plantel-largo">${d.alumnos.map(dibujarAlumno).join('')}</div>${verOtros(otrosPc, 'solo-pc')}${verOtros(otrosCelu, 'solo-celu')}</div>`;
 }

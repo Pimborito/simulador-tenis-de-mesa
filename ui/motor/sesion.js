@@ -15,11 +15,12 @@ const DECISIONES_POR_ALUMNO = ['charlas', 'psicologo', 'videos', 'kinesiologia']
 const decisionesVacias = () => ({ charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [] });
 
 /** Una partida de muestra ya en la etapa entrenador, de ayudante (para probar las pantallas sin jugar años). */
-export function partidaDeMuestra(semilla = 5) {
+export function partidaDeMuestra(semilla = 5, semanasMas = 0) {
   const partida = crearPartida({ semilla, arranque: 'deGrande', edad: 24, estilo: 'defensor' });
   retirarse(partida);
   iniciarComoAyudante(partida, partida.ofertasPendientes.entrenador[0].clubId);
   jugarSemanaEntrenador(partida, {}); // la primera semana deja a los alumnos asignados y con sus pedidos
+  for (let i = 0; i < semanasMas; i++) jugarSemanaEntrenador(partida, {}); // para ver una semana más adelante del año (?avanzar=N)
   return partida;
 }
 
@@ -46,9 +47,16 @@ function alternar(s, clave, id) {
  * Atiende un mensaje de la pantalla: { tipo, ...datos } y devuelve { marco, ...respuesta }.
  *   vista { pantalla: 'inicio'|'plantel'|'ficha', id? }   los datos que dibuja esa pantalla
  *   decidir { clave, id }                                  alterna una decisión de un alumno y devuelve la ficha
+ *   aceptarTodos                                           acepta todos los pedidos (o, si ya estaban todos, los deja sin aceptar) y devuelve el plantel
  *   continuar                                              juega la semana con lo decidido
  */
 export function atender(s, mensaje) {
+  if (mensaje.tipo === 'aceptarTodos') {
+    const { alumnos, todosAceptados } = vistaDelPlantel(s.partida, s.decisiones);
+    const conPedido = alumnos.filter((a) => a.avisos.some((x) => x.tipo === 'pedido') || s.decisiones.aceptarPedidos.includes(a.id)).map((a) => a.id);
+    s.decisiones.aceptarPedidos = todosAceptados ? s.decisiones.aceptarPedidos.filter((id) => !conPedido.includes(id)) : [...new Set([...s.decisiones.aceptarPedidos, ...conPedido])];
+    return atender(s, { tipo: 'vista', pantalla: 'plantel' });
+  }
   if (mensaje.tipo === 'decidir') {
     if (![...DECISIONES_POR_ALUMNO, 'aceptarPedidos'].includes(mensaje.clave)) throw new Error(`Decisión desconocida: ${mensaje.clave}`);
     alternar(s, mensaje.clave, mensaje.id);
