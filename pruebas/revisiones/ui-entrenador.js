@@ -100,10 +100,11 @@ verificar(Object.keys(e1.alumnoDe.atributosAlLlegar).length === Object.keys(e1.a
 const llego = e1.alumnoDe.atributosAlLlegar.derecha;
 e1.atributos.derecha = llego + 3.2;
 let fe = vista(s, 'ficha', e1.id).datos;
-verificar(fe.atributos.find((a) => a.nombre === 'Derecha').cambio === Math.round(llego + 3.2) - Math.round(llego) && fe.semanas === e1.alumnoDe.semanas, `la ficha muestra el cambio desde la llegada y las semanas (${fe.semanas})`);
+const planos = (f) => f.grupos.flatMap((g) => g.atributos);
+verificar(planos(fe).length === 12 && planos(fe).every((a) => Object.keys(e1.atributos).includes(a.clave)), 'la ficha muestra los 12 atributos del motor, agrupados');
+verificar(planos(fe).find((a) => a.clave === 'derecha').cambio === Math.round(llego + 3.2) - Math.round(llego) && fe.semanas === e1.alumnoDe.semanas, `muestra el cambio desde la llegada y las semanas (${fe.semanas})`);
 e1.atributos.derecha = llego;
-const ev = vista(s, 'ficha', e1.id).datos.atributos;
-verificar(ev.every((a) => a.cambio === Math.round(e1.atributos[Object.keys(e1.atributos).find((k) => k.toLowerCase() === a.nombre.toLowerCase().replace('é', 'e'))]) - Math.round(e1.alumnoDe.atributosAlLlegar[Object.keys(e1.atributos).find((k) => k.toLowerCase() === a.nombre.toLowerCase().replace('é', 'e'))])), 'el cambio de cada atributo es lo de hoy menos lo de la llegada');
+verificar(planos(vista(s, 'ficha', e1.id).datos).every((a) => a.cambio === Math.round(e1.atributos[a.clave]) - Math.round(e1.alumnoDe.atributosAlLlegar[a.clave])), 'el cambio de cada atributo es lo de hoy menos lo de la llegada');
 verificar(dibujarFicha(fe).includes('Evolución') && dibujarFicha(fe).includes('Semanas con vos'), 'la ficha dibuja "Evolución" y "Semanas con vos"');
 
 console.log('5b. El plan del time-out');

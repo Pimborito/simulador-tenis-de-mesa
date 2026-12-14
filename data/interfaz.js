@@ -15,8 +15,8 @@ export const PLANTEL = { visiblesEnPc: 6, visiblesEnCelular: 3 };
 
 export const DIAS_DE_LA_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-// Qué acciones de la ficha del alumno hay y qué ejercicios muestra la evolución (los atributos que más se miran).
-export const ATRIBUTOS_DE_EVOLUCION = ['derecha', 'reves', 'saque', 'resistencia'];
+// Cómo se agrupan en la ficha del alumno los 12 atributos del motor (cada uno trae su `categoria` en data/atributos.js).
+export const GRUPOS_DE_ATRIBUTOS = [['tecnico', 'Técnica'], ['fisico', 'Físico'], ['mental', 'Mental']];
 
 // Cuánto cumple el alumno el plan del time-out (0 a 1) y cómo se lee: [hasta, texto].
 export const LECTURA_DEL_PLAN = [[0.4, 'Baja'], [0.7, 'Regular'], [1.01, 'Buena']];

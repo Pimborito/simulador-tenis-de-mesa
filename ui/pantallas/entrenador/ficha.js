@@ -21,7 +21,7 @@ export function dibujarFicha(d) {
   // La evolución: cada atributo con su cambio desde que llegó ("Derecha +3"). En el boceto se llama "Evolución del año"; se
   // acordó mostrar siempre la diferencia desde la llegada.
   const cambio = (n) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '0');
-  const atributos = bloque('Evolución', `<div class="barras">${d.atributos.map((a) => barrita(`${a.nombre} ${cambio(a.cambio)}`, a.valor)).join('')}</div>`);
+  const atributos = bloque('Evolución', d.grupos.map((g) => `<div class="cap">${esc(g.nombre)}</div><div class="barras">${g.atributos.map((a) => barrita(`${a.nombre} ${cambio(a.cambio)}`, a.valor)).join('')}</div>`).join(''));
   const plan = bloque('Plan del time-out', `<div class="datos">${[['Al empezar', d.plan.inicial], ['Si pierde', d.plan.siPierde], ['Lectura', d.plan.lectura]].map(([r, v]) => `<div class="dato"><div class="cap">${esc(r)}</div><div class="valor">${esc(v)}</div></div>`).join('')}</div>${abrirPanel('Cambiar el plan', 'plan-ficha', d.plan.pendiente)}${selectorDePlan({ id: d.id, inicialClave: d.plan.inicialClave, siPierdeClave: d.plan.siPierdeClave, opciones: d.plan.opciones, abierto: d.plan.pendiente, idDelPanel: 'plan-ficha' })}`);
   const lesion = bloque('Lesiones', parrafo(d.lesion ? `${d.lesion.texto}.` : d.volviendo ? 'Sin lesión, pero está volviendo de una.' : 'Sin lesión.'), 'solo-pc');
   const acciones = bloque(`Esta semana · 1 acción cada una`,
