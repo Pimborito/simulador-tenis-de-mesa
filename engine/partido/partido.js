@@ -73,7 +73,7 @@ export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisore
   return jugarEncuentro({ ...op, equipos: [equipo(parejaA, decisoresA, planA), equipo(parejaB, decisoresB, planB)] });
 }
 
-function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios }) {
+function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, seguimiento = false }) {
   const dobles = definicion[0].length === 2;
   const equipos = definicion.map((integrantes, lado) => integrantes.map(({ jugador, decisor, plan }) => {
     if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
@@ -124,6 +124,7 @@ function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPunto
       marcador[ganador] += 1;
 
       contarEstadisticas(estadisticas, resultado, sacador, ganador, clave);
+      if (seguimiento) yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, setsGanados: [...setsGanados], equipos };
       if (registrarPuntos) {
         puntos.push({ set: setsJugados + 1, marcador: [...marcador], sacador, sacadorId: secuencia[0].jugador.id, restadorId: secuencia[1].jugador.id, ganador, final: resultado.final, golpes: resultado.golpes, puntoClave: clave });
       }
@@ -142,6 +143,7 @@ function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPunto
     if (entreSets && sigue) {
       entreSets({ sets: [...sets], setsGanados: [...setsGanados], equipos });
     }
+    if (seguimiento && sigue) yield { tipo: 'entreSets', sets: [...sets], setsGanados: [...setsGanados], equipos };
   }
 
   const ganador = setsGanados[0] > setsGanados[1] ? 0 : 1;
@@ -162,6 +164,30 @@ function jugarEncuentro({ equipos: definicion, azar, mejorDe = 5, registrarPunto
     observaciones: equipos.map((e) => e.map((i) => i.ctx.observaciones)),
     puntos: registrarPuntos ? puntos : null,
   };
+}
+
+/**
+ * Juega el encuentro de corrido (lo que usan todos los modos). Si se pasa `seguimiento`, el partido se juega igual pero se puede
+ * seguir por pasos con `jugarPartidoPorPasos`.
+ */
+function jugarEncuentro(op) {
+  const partido = encuentroPorPasos({ ...op, seguimiento: false });
+  let paso = partido.next();
+  while (!paso.done) paso = partido.next();
+  return paso.value;
+}
+
+/**
+ * Partido de singles que se sigue por pasos (el entrenador desde el banco, v0.42): devuelve un generador que se detiene después de
+ * cada punto (`{ tipo: 'punto' }`) y entre sets (`{ tipo: 'entreSets' }`); al terminar devuelve el mismo resultado que jugarPartido.
+ * Mismas opciones que jugarPartido. Con las mismas semillas, jugado de corrido o por pasos da exactamente el mismo partido.
+ */
+export function* jugarPartidoPorPasos({ jugadorA, jugadorB, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', ...op }) {
+  return yield* encuentroPorPasos({
+    ...op,
+    seguimiento: true,
+    equipos: [[{ jugador: jugadorA, decisor: decisorA, plan: planA }], [{ jugador: jugadorB, decisor: decisorB, plan: planB }]],
+  });
 }
 
 /** Dobles: más peso de las piernas y la ventaja de la pareja (manos opuestas y entendimiento). */
