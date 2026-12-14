@@ -7,6 +7,7 @@ import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
 import { ROLES } from '../../data/entrenador.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
+import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 
@@ -85,3 +86,22 @@ export function accionesDeLaSemana(partida, decisiones = {}) {
 }
 
 export const cupo = (partida) => cupoDeAlumnos(partida.entrenador);
+
+// --- El plan del time-out: lo elegido esta semana gana sobre el plan general y este sobre el guardado en el alumno ---
+
+export const PLAN_A_CRITERIO = 'auto';
+/** Las opciones del selector: "A criterio del alumno" y los planes tácticos del motor. */
+export const opcionesDePlan = () => [{ clave: PLAN_A_CRITERIO, nombre: 'A criterio del alumno' }, ...Object.entries(PLANES_TACTICOS).map(([clave, p]) => ({ clave, nombre: p.nombre }))];
+export const nombreDelPlan = (clave) => PLANES_TACTICOS[clave]?.nombre ?? 'A criterio del alumno';
+
+/** El plan que va a quedar para el alumno (misma prioridad que usa la semana del entrenador) y si es una decisión sin jugar. */
+export function planDelAlumno(alumno, decisiones = {}) {
+  const elegido = decisiones.planes?.[alumno.id] ?? decisiones.planGeneral;
+  const guardado = alumno.planDelEntrenador;
+  return {
+    inicial: elegido?.inicial ?? guardado?.inicial ?? PLAN_A_CRITERIO,
+    siPierde: elegido?.siPierde ?? guardado?.siPierde ?? PLAN_A_CRITERIO,
+    pendiente: Boolean(elegido),
+    cumple: guardado?.cumple ?? null,
+  };
+}

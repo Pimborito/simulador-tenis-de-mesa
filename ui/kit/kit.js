@@ -62,3 +62,15 @@ export function menuDeSecciones(secciones, avisos) {
   }).join('');
   return `<div class="capa" id="menu-capa"><button class="cerrar cd" data-menu="cerrar">CERRAR</button>${kick('El menú')}<div class="opciones" style="margin-top:18px">${opciones}</div></div>`;
 }
+
+/**
+ * El selector del plan del time-out: dos filas ("Al empezar", "Si pierde") con las opciones como enlaces; la elegida va
+ * marcada. `id` es el alumno (null = todos). Queda abierto si ya hay algo elegido esta semana.
+ */
+export function selectorDePlan({ id, inicialClave, siPierdeClave, opciones, abierto, idDelPanel }) {
+  const fila = (rotulo, cuando, elegida) => `<div class="cap">${esc(rotulo)}</div><div class="opciones">${opciones.map((o) => enlace(o.nombre, { mensaje: { tipo: 'plan', id, cuando, plan: o.clave } }, { clase: o.clave === elegida ? 'sel' : '' })).join('')}</div>`;
+  return `<div class="panel-plan${abierto ? ' abierto' : ''}" id="${esc(idDelPanel)}">${fila('Al empezar', 'inicial', inicialClave)}${fila('Si pierde', 'siPierde', siPierdeClave)}</div>`;
+}
+
+/** El enlace que abre o cierra un panel (data-alternar); el rótulo de abierto es el que se ve mientras está abierto. */
+export const abrirPanel = (rotulo, idDelPanel, abierto) => `<button class="enlace" data-alternar="${esc(idDelPanel)}" data-rotulo="${esc(rotulo)}" data-abierto="Cerrar">${esc(abierto ? 'Cerrar' : rotulo)}</button>`;

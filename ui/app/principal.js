@@ -47,7 +47,7 @@ async function pedir(mensaje) {
     const respuesta = await motor.pedir(mensaje);
     const y = window.scrollY;
     dibujar(respuesta);
-    if (mensaje.tipo === 'decidir') window.scrollTo(0, y); // alternar una decisión no mueve la página
+    if (mensaje.tipo === 'decidir' || mensaje.tipo === 'plan') window.scrollTo(0, y); // alternar una decisión no mueve la página
     if (respuesta.pantalla !== direccion().pantalla) history.replaceState(null, '', `#/${respuesta.pantalla}`);
   } catch (e) { mostrarError(e); }
 }
@@ -61,7 +61,7 @@ document.addEventListener('click', (evento) => {
   if (toque.dataset.alternar) {
     const lista = document.getElementById(toque.dataset.alternar);
     const abierta = lista.classList.toggle('abierto');
-    toque.textContent = abierta ? 'Ver menos' : toque.dataset.rotulo ?? toque.textContent;
+    toque.textContent = abierta ? toque.dataset.abierto ?? 'Ver menos' : toque.dataset.rotulo ?? toque.textContent;
   }
 });
 window.addEventListener('hashchange', irALaDireccion);

@@ -2,15 +2,13 @@
 // hacer esta semana (cada cosa gasta una acción; el psicólogo y la kinesiología cuestan plata).
 
 import { ATRIBUTOS } from '../../data/atributos.js';
-import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { ATRIBUTOS_DE_EVOLUCION, LECTURA_DEL_PLAN, EDAD_MINIMA_DE_VIDEO } from '../../data/interfaz.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear, pesosEnPantalla } from './comun.js';
+import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear, pesosEnPantalla, nombreDelPlan, opcionesDePlan, planDelAlumno } from './comun.js';
 
-const nombreDelPlan = (clave) => PLANES_TACTICOS[clave]?.nombre ?? 'A criterio del alumno';
 const lecturaDelPlan = (cumple) => LECTURA_DEL_PLAN.find(([hasta]) => cumple < hasta)[1];
 
 /** @returns {object|null} null si el alumno ya no es del entrenador (se fue, se retiró). */
@@ -22,7 +20,7 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
   const hecho = (clave) => decisiones[clave]?.includes(id) ?? false;
   const puede = (clave) => hecho(clave) || acciones.quedan > 0;
   const lesion = lesionDelAlumno(alumno);
-  const plan = alumno.planDelEntrenador;
+  const plan = planDelAlumno(alumno, decisiones);
   const pedido = alumno.pedidoAlProfe;
   const precioPsicologo = precio(partida.economia, ENTRENADOR.psicologoDeAlumno);
   const precioKine = precio(partida.economia, ENTRENADOR.kinesiologiaDeAlumno);
@@ -32,7 +30,8 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
     club: partida.mundo.clubes.find((c) => c.id === alumno.clubId)?.nombre ?? '—',
     atributos: ATRIBUTOS_DE_EVOLUCION.map((clave) => ({ nombre: ATRIBUTOS[clave].nombre, valor: redondear(alumno.atributos[clave]) })),
     pedido: pedido ? { ejercicio: nombreDelEjercicio(pedido.ejercicio), aceptado: decisiones.aceptarPedidos?.includes(id) ?? false } : null,
-    plan: plan ? { inicial: nombreDelPlan(plan.inicial), siPierde: nombreDelPlan(plan.siPierde), lectura: lecturaDelPlan(plan.cumple) } : null,
+    // El plan que queda al jugar la semana (lo elegido o lo que ya tenía); las claves sirven para marcar el selector.
+    plan: { inicial: nombreDelPlan(plan.inicial), siPierde: nombreDelPlan(plan.siPierde), inicialClave: plan.inicial, siPierdeClave: plan.siPierde, pendiente: plan.pendiente, lectura: plan.cumple === null ? '—' : lecturaDelPlan(plan.cumple), opciones: opcionesDePlan() },
     lesion: lesion ? { texto: `${lesion.zona} ${lesion.gravedad}, quedan unas ${lesion.semanasRestantes} semanas`, ...lesion } : null,
     volviendo: Boolean(alumno.estado.volviendo),
     acciones: acciones,

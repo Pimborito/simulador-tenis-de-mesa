@@ -145,3 +145,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .capa .opcion .cuenta { font-size: 12px; color: #fff; background: var(--rojo); border-radius: 8px; padding: 1px 6px; margin-left: 8px; vertical-align: middle; border: 0; }
 .capa .cerrar { position: absolute; top: calc(var(--alto-barra) / 2 - 10px); right: var(--margen); font-size: 12px; color: var(--toque); letter-spacing: .14em; border-bottom: 1px solid var(--toque); }
 .error { color: var(--rojo); padding: calc(var(--alto-barra) + 24px) var(--margen); position: relative; z-index: 8; }
+
+/* El selector del plan del time-out: oculto hasta tocar "Cambiar el plan" (o abierto si ya se eligió algo esta semana). */
+.panel-plan { display: none; flex-direction: column; gap: 8px; width: 100%; }
+.panel-plan.abierto { display: flex; }
+.panel-plan .opciones { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 6px; }

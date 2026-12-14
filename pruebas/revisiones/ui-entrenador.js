@@ -94,6 +94,26 @@ verificar(Array.isArray(despues.marco.ticker), 'el ticker pasa a ser la lista de
 verificar(despues.datos.acciones.quedan === 8 && s.decisiones.charlas.length === 0, 'las decisiones se limpian y vuelven las 8 acciones');
 verificar(conPedido.relacionProfe >= relacionAntes - 1, `la charla no bajó la relación (${Math.round(relacionAntes)} → ${Math.round(conPedido.relacionProfe)})`);
 
+console.log('5b. El plan del time-out');
+const g1 = alumnosDelEntrenador(partida.mundo, partida.entrenador)[0];
+let fp = atender(s, { tipo: 'plan', id: g1.id, cuando: 'inicial', plan: 'agresivo' }).datos;
+verificar(fp.plan.inicialClave === 'agresivo' && fp.plan.siPierdeClave === (g1.planDelEntrenador?.siPierde ?? 'auto') && fp.plan.pendiente, 'elegir "al empezar" deja la otra parte como estaba y queda pendiente');
+fp = atender(s, { tipo: 'plan', id: g1.id, cuando: 'siPierde', plan: 'seguro' }).datos;
+verificar(fp.plan.inicialClave === 'agresivo' && fp.plan.siPierdeClave === 'seguro', 'elegir "si pierde" no pisa "al empezar"');
+const hf = dibujarFicha(fp);
+verificar(hf.includes('plan-ficha') && hf.includes('"plan":"atacarReves"'.replace(/"/g, '&quot;')) , 'la ficha dibuja el selector con los planes');
+const pg = atender(s, { tipo: 'plan', id: null, cuando: 'inicial', plan: 'seguro' }).datos;
+verificar(pg.planGeneral.inicialClave === 'seguro' && pg.planGeneral.siPierdeClave === 'auto' && Object.keys(s.decisiones.planes).length === 0, 'elegir para todos deja el plan general y borra lo elegido por alumno');
+for (const malo of [{ tipo: 'plan', id: g1.id, cuando: 'luego', plan: 'seguro' }, { tipo: 'plan', id: g1.id, cuando: 'inicial', plan: 'volar' }, { tipo: 'plan', id: 'j-nadie', cuando: 'inicial', plan: 'seguro' }]) {
+  let fallo = null; try { atender(s, malo); } catch (e) { fallo = e; }
+  verificar(Boolean(fallo), `rechaza ${JSON.stringify(malo)}`);
+}
+atender(s, { tipo: 'plan', id: g1.id, cuando: 'inicial', plan: 'atacarReves' });
+atender(s, { tipo: 'plan', id: g1.id, cuando: 'siPierde', plan: 'agresivo' });
+atender(s, { tipo: 'continuar' });
+verificar(g1.planDelEntrenador.inicial === 'atacarReves' && g1.planDelEntrenador.siPierde === 'agresivo', 'al jugar la semana el alumno queda con el plan elegido');
+verificar(vista(s, 'ficha', g1.id).datos.plan.pendiente === false && vista(s, 'ficha', g1.id).datos.plan.inicialClave === 'atacarReves', 'y la semana siguiente sigue con ese plan sin decidir de nuevo');
+
 console.log('6. Errores y casos raros');
 verificar(vista(s, 'ficha', 'j-que-no-existe').datos === null, 'la ficha de un alumno que no está da null (la pantalla avisa)');
 for (const malo of [{ tipo: 'volar' }, { tipo: 'vista', pantalla: 'luna' }, { tipo: 'decidir', clave: 'sueldo', id: 'x' }]) {
