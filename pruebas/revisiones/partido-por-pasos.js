@@ -8,6 +8,8 @@ import { crearAzar } from '../../engine/azar.js';
 import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido, jugarPartidoPorPasos } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
+import { coucheoEnVivo } from '../../engine/entrenador/coucheo.js';
+import { COUCHEO } from '../../data/entrenador.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { argumento } from './comun.js';
 
@@ -22,7 +24,7 @@ function jugador(azar, nivel, estilo) {
   return j;
 }
 const estilos = ['allround', 'atacante', 'defensor'];
-const quitarVolatiles = (r) => JSON.stringify({ ...r, timeOuts: undefined }); // por pasos trae la lista de time-outs (vacía); de corrido, null
+const quitarVolatiles = (r) => JSON.stringify({ ...r, timeOuts: undefined, coucheos: undefined }); // por pasos trae la lista de time-outs (vacía); de corrido, null
 
 console.log('1. De corrido contra por pasos');
 let iguales = 0, puntosVistos = 0, puntosJugados = 0, pausasDeSet = 0, setsEntreMedio = 0;
@@ -86,6 +88,45 @@ const f = jugador(az2, 40, 'allround'), g = jugador(az2, 90, 'atacante');
 f.planDelEntrenador = { inicial: 'auto', siPierde: 'agresivo', lectura: 10, cumple: 1 };
 const corrido = jugarPartido({ jugadorA: f, jugadorB: g, azar: az2, mejorDe: 5 });
 verificar(corrido.timeOuts === null, 'de corrido el resultado no trae time-outs y el plan automático sigue como antes');
+
+console.log('4. Coucheo entre sets (indicación, motivar, calmar)');
+const alumnoCon = (estres, animo, cumple = 0.8) => { const a = { estado: { estres, animo }, planDelEntrenador: { inicial: 'auto', siPierde: 'auto', lectura: 10, cumple } }; return a; };
+const az3 = crearAzar(3);
+verificar(coucheoEnVivo({ estado: { estres: 80, animo: 50 } }, { tipo: 'calmar' }, az3) === null, 'sin entrenador no hay coucheo');
+verificar(coucheoEnVivo(alumnoCon(80, 50), { tipo: 'gritar' }, az3) === null && coucheoEnVivo(alumnoCon(80, 50), { tipo: 'indicacion', plan: 'inventado' }, az3) === null, 'un tipo o un plan que no existen no se aceptan');
+const calmaTenso = coucheoEnVivo(alumnoCon(80, 50), { tipo: 'calmar' }, az3), calmaTranquilo = coucheoEnVivo(alumnoCon(15, 50), { tipo: 'calmar' }, az3);
+verificar(calmaTenso.ajusteNervios < -1 && calmaTranquilo.ajusteNervios === 0, `calmar sirve al tenso (${calmaTenso.ajusteNervios.toFixed(2)}) y casi nada al tranquilo (${calmaTranquilo.ajusteNervios})`);
+const motivaBajo = coucheoEnVivo(alumnoCon(30, 25), { tipo: 'motivar' }, az3), motivaAlto = coucheoEnVivo(alumnoCon(30, 90), { tipo: 'motivar' }, az3);
+verificar(motivaBajo.empuje > 0.5 && motivaAlto.empuje === 0, `motivar sirve al desanimado (${motivaBajo.empuje.toFixed(2)}) y no al que ya está arriba (${motivaAlto.empuje})`);
+const motivaTenso = coucheoEnVivo(alumnoCon(95, 25), { tipo: 'motivar' }, az3);
+verificar(motivaTenso.ajusteNervios > 1 && motivaBajo.ajusteNervios === 0, `con estrés alto, motivar suma presión (${motivaTenso.ajusteNervios.toFixed(2)}) y con estrés bajo no`);
+const pocoRelacion = coucheoEnVivo(alumnoCon(80, 50, 0.35), { tipo: 'calmar' }, az3);
+verificar(Math.abs(pocoRelacion.ajusteNervios) < Math.abs(calmaTenso.ajusteNervios), 'cuanto menos cumple el alumno, menos efecto');
+verificar(coucheoEnVivo(alumnoCon(50, 50, 1), { tipo: 'indicacion', plan: 'seguro' }, az3).cumplido === true && coucheoEnVivo(alumnoCon(50, 50, 0), { tipo: 'indicacion', plan: 'seguro' }, az3).cumplido === false, 'la indicación se cumple según lo que cumple el alumno');
+
+/** Partido seguido en vivo: el lado 0 (tenso y con poca cabeza) pide `coucheo` en cada pausa de sets. */
+function conCoucheo(semilla, coucheo) {
+  const az = crearAzar(semilla);
+  const alumno = jugador(az, 70, 'allround'), rival = jugador(az, 72, 'allround');
+  alumno.estado.estres = 85; alumno.estado.animo = 30; alumno.atributos.cabeza = 35;
+  alumno.planDelEntrenador = { inicial: 'equilibrado', siPierde: 'equilibrado', lectura: 10, cumple: 0.9 };
+  const gen = jugarPartidoPorPasos({ jugadorA: alumno, jugadorB: rival, azar: az, mejorDe: 5, entrenadoEnVivo: 0 });
+  let paso = gen.next();
+  while (!paso.done) paso = gen.next(paso.value.tipo === 'entreSets' && coucheo ? { coucheo } : undefined);
+  return paso.value;
+}
+const N = 600; let ganaSolo = 0, ganaCalmando = 0, ganaMotivando = 0, hechos = 0;
+for (let i = 0; i < N; i++) {
+  ganaSolo += conCoucheo(500 + i, null).ganador === 0 ? 1 : 0;
+  const c = conCoucheo(500 + i, { tipo: 'calmar' });
+  ganaCalmando += c.ganador === 0 ? 1 : 0; hechos += c.coucheos.length;
+  ganaMotivando += conCoucheo(500 + i, { tipo: 'motivar' }).ganador === 0 ? 1 : 0;
+}
+console.log(`      alumno tenso (estrés 85, ánimo 30): gana ${(ganaSolo / N * 100).toFixed(1)} % sin coucheo, ${(ganaCalmando / N * 100).toFixed(1)} % calmando, ${(ganaMotivando / N * 100).toFixed(1)} % motivando`);
+verificar(hechos > 0 && ganaCalmando > ganaSolo, 'calmar al tenso mejora cuánto gana (mismas semillas)');
+verificar(ganaMotivando <= ganaCalmando, 'motivar a uno con estrés alto ayuda menos que calmarlo');
+const conDos = conCoucheo(1, { tipo: 'calmar' });
+verificar(conDos.coucheos.length === conDos.sets.length - 1, 'un coucheo por pausa, ninguno después del último set');
 
 console.log(`errores ${errores}`);
 process.exit(errores ? 1 : 0);

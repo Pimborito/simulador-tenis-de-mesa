@@ -71,6 +71,17 @@ export const EN_VIVO = {
   timeOutsPorPartido: 1, // como en la realidad: uno por jugador por partido
 };
 
+// Coucheo entre sets (v0.42): una cosa por pausa. Todo escala con lo que el alumno cumple al entrenador (planDelEntrenador.cumple: relación,
+// lectura táctica y cursos). Los efectos duran el resto del partido; el empuje de motivar se enfría a la mitad en cada pausa.
+export const COUCHEO = {
+  tipos: ['indicacion', 'motivar', 'calmar'],
+  // Calmar: baja los nervios en los puntos clave; sirve más cuanto más estrés trae (desde estresMinimo casi no hace nada).
+  calmar: { nervios: 2.4, estresMinimo: 20, estresPleno: 80 },
+  // Motivar: suma habilidad en todos los golpes; sirve más al desanimado. Con estrés alto, la presión extra lo pone peor.
+  motivar: { empuje: 1.2, animoPleno: 30, animoNulo: 90, estresDePresion: 60, presion: 1.6 },
+  enfriamientoDelEmpuje: 0.5,
+};
+
 // Acciones de la semana del entrenador: cada una gasta del tiempo libre (ver ROLES.accionesPorSemana).
 export const ACCIONES = {
   charla: { costo: 1 }, // estrés -6, ánimo +3, relación +

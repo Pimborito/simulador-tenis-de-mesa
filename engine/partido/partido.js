@@ -10,10 +10,11 @@ import { generarLesion, aplicarLesion, penalidadesDeLesion, riesgoPorEstado } fr
 import { riesgoPorPico } from '../carga.js';
 import { ventajaDePareja } from '../dobles.js';
 import { ABANDONO } from '../../data/wo.js';
-import { EN_VIVO } from '../../data/entrenador.js';
+import { EN_VIVO, COUCHEO } from '../../data/entrenador.js';
 import { DOBLES } from '../../data/dobles.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
 import { planInicialDelAlumno, planEnTimeOut, timeOutEnVivo } from '../entrenador/timeout.js';
+import { coucheoEnVivo } from '../entrenador/coucheo.js';
 
 /** Antes de empezar, el entrenador del alumno (si tiene) elige el plan según el rival (ver engine/entrenador/timeout.js). */
 function aplicarPlanDelEntrenador(equipos, azar) {
@@ -96,6 +97,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
   let abandono = null;
   const timeOutsUsados = [0, 0];
   const timeOuts = [];
+  const coucheos = [];
 
   while (!abandono && setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
     const marcador = [0, 0];
@@ -161,7 +163,23 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
     if (entreSets && sigue) {
       entreSets({ sets: [...sets], setsGanados: [...setsGanados], equipos });
     }
-    if (seguimiento && sigue) yield { tipo: 'entreSets', sets: [...sets], setsGanados: [...setsGanados], equipos };
+    if (seguimiento && sigue) {
+      // Entre sets el entrenador puede responder { coucheo: { tipo, plan? } }: una cosa por pausa (ver engine/entrenador/coucheo.js).
+      for (const integrante of equipos.flat()) integrante.ctx.empuje = (integrante.ctx.empuje ?? 0) * COUCHEO.enfriamientoDelEmpuje;
+      const respuesta = yield { tipo: 'entreSets', sets: [...sets], setsGanados: [...setsGanados], equipos, entrenadoEnVivo };
+      if (respuesta?.coucheo && entrenadoEnVivo !== null) {
+        const propio = equipos[entrenadoEnVivo][0];
+        const efecto = coucheoEnVivo(propio.jugador, respuesta.coucheo, azar);
+        if (efecto) {
+          propio.ctx.ajusteNervios += efecto.ajusteNervios;
+          propio.ctx.empuje = (propio.ctx.empuje ?? 0) + efecto.empuje;
+          if (efecto.plan && efecto.cumplido) propio.decisor.cambiarPlan?.(efecto.plan);
+          const registro = { lado: entrenadoEnVivo, despuesDelSet: sets.length, ...efecto };
+          coucheos.push(registro);
+          yield { tipo: 'coucheo', ...registro };
+        }
+      }
+    }
   }
 
   const ganador = setsGanados[0] > setsGanados[1] ? 0 : 1;
@@ -182,6 +200,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
     observaciones: equipos.map((e) => e.map((i) => i.ctx.observaciones)),
     puntos: registrarPuntos ? puntos : null,
     timeOuts: seguimiento ? timeOuts : null,
+    coucheos: seguimiento ? coucheos : null,
   };
 }
 
@@ -200,7 +219,8 @@ function jugarEncuentro(op) {
  * Partido de singles que se sigue por pasos (el entrenador desde el banco, v0.42): devuelve un generador que se detiene después de
  * cada punto (`{ tipo: 'punto' }`) y entre sets (`{ tipo: 'entreSets' }`); al terminar devuelve el mismo resultado que jugarPartido.
  * Con `entrenadoEnVivo` (0 o 1: el lado que entrena el que sigue el partido) puede responder `{ timeOut: planId }` a cualquier pausa de punto;
- * el partido avisa con `{ tipo: 'timeOut', plan, cumplido }` y el resultado trae `timeOuts`. Entre sets ya no cambia solo el plan de ese lado.
+ * el partido avisa con `{ tipo: 'timeOut', plan, cumplido }` y el resultado trae `timeOuts`. Entre sets ya no cambia solo el plan de ese lado y, a cada pausa de set, se puede responder
+ * `{ coucheo: { tipo: 'indicacion' | 'motivar' | 'calmar', plan? } }` (uno por pausa; el partido avisa con `{ tipo: 'coucheo' }` y el resultado trae `coucheos`).
  * Mismas opciones que jugarPartido. Con las mismas semillas, jugado de corrido o por pasos da exactamente el mismo partido.
  */
 export function* jugarPartidoPorPasos({ jugadorA, jugadorB, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', ...op }) {
