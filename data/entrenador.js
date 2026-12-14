@@ -71,6 +71,22 @@ export const EN_VIVO = {
   timeOutsPorPartido: 1, // como en la realidad: uno por jugador por partido
 };
 
+// Presencia del entrenador en las competencias de sus alumnos (v0.45): estar cuesta una acción y el viaje, que paga el entrenador
+// (el alumno no lo paga). Sin él, el alumno juega igual con el plan previo pero lo cumple menos (`factorAusente` multiplica lo que
+// cumple), no hay time-out ni coucheo. Solo en las `importantes` se puede seguir un partido en vivo, y uno por ronda (un solo banco).
+export const PRESENCIA = {
+  acciones: 1,
+  factorAusente: 0.6,
+  enVivoPorEvento: 3, // partidos que alcanza a seguir en un mismo evento, nunca dos de la misma ronda
+  // Lo que hace el decisor automático desde el banco: time-out al ir tantos puntos abajo; entre sets calma desde ese estrés y motiva por debajo de ese ánimo.
+  automatico: { puntosParaTimeOut: 4, estresParaCalmar: 55, animoParaMotivar: 50 },
+  // Cuántos viajes de scouting (ENTRENADOR.viajeDeScouting) cuesta ir: la Liga y la Copa son en clubes de la zona.
+  viajes: { porDefecto: 1, ligaEquipos: 0.5, copaClubes: 0.5, campeonatoArgentino: 2, abiertoRepublica: 2, grandSlam: 2 },
+  importantes: ['ligaEquipos', 'copaClubes', 'campeonatoArgentino', 'abiertoRepublica', 'grandSlam', 'superSerieTC', 'superSerieMenores', 'superSerieMaxi'],
+  // Tipos de evento en que juegan los alumnos y a los que se puede ir (los cursos, el libro de pases, etc. no).
+  conPartidos: ['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandSlam', 'grandPrix', 'challenger', 'regionalAbierto', 'ligaEquipos', 'copaClubes', 'campeonatoArgentino', 'abiertoRepublica', 'interescuelas'],
+};
+
 // Coucheo entre sets (v0.42): una cosa por pausa. Todo escala con lo que el alumno cumple al entrenador (planDelEntrenador.cumple: relación,
 // lectura táctica y cursos). Los efectos duran el resto del partido; el empuje de motivar se enfría a la mitad en cada pausa.
 export const COUCHEO = {

@@ -50,7 +50,7 @@ export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, 
       r = resultadoPorWO(a, b, wo.ganador, mejorDe, wo.ausencia);
       for (const j of [a, b]) { const aus = ausencias.get(j.id); if (aus) aus.partidos -= 1; }
     } else {
-      r = jugarPartidoDe?.(a, b, { ronda, nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, decidirAbandono });
+      r = jugarPartidoDe?.(a, b, { ronda, nombre, mejorDe, decidirAbandono }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, decidirAbandono });
       aplicarEfectosPartido(r, a, b, { importante });
       registrarTriunfo(r.ganador === 0 ? a : b, r.ganador === 0 ? b : a, ambito);
       if (r.abandono) retirarDelTorneo(r.ganador === 0 ? b : a, ausencias, azar);

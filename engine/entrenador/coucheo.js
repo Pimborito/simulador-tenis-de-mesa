@@ -23,7 +23,7 @@ function proporcion(valor, desde, hasta) {
  */
 export function coucheoEnVivo(alumno, pedido, azar) {
   const datos = alumno.planDelEntrenador;
-  if (!datos || !COUCHEO.tipos.includes(pedido?.tipo)) return null;
+  if (!datos || datos.ausente || !COUCHEO.tipos.includes(pedido?.tipo)) return null;
   const efecto = { tipo: pedido.tipo, ajusteNervios: 0, empuje: 0 };
   const e = alumno.estado;
   if (pedido.tipo === 'indicacion') {

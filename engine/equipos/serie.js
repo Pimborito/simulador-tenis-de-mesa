@@ -119,7 +119,7 @@ function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAband
     for (const pareja of lados) registrarPartidoDeDobles(pareja);
   } else {
     const [a, b] = [lados[0][0], lados[1][0]];
-    r = jugarPartidoDe?.(a, b, { ronda: 'Serie', nombre }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, ajusteNervios, decidirAbandono });
+    r = jugarPartidoDe?.(a, b, { ronda: 'Serie', nombre, mejorDe, ajusteNervios, decidirAbandono }) ?? jugarPartido({ jugadorA: a, jugadorB: b, azar, mejorDe, ajusteNervios, decidirAbandono });
     aplicarEfectosPartido(r, a, b, { importante, fogueo });
     registrarTriunfo(r.ganador === 0 ? a : b, r.ganador === 0 ? b : a, ambito);
   }

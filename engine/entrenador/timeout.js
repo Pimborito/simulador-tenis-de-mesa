@@ -6,7 +6,7 @@
 //   'auto': el entrenador lee al rival (la zona débil, con la chance que le da su lectura táctica) y, si va perdiendo, cambia
 //   según el estilo del rival.
 
-import { ALUMNOS, EN_VIVO } from '../../data/entrenador.js';
+import { ALUMNOS, EN_VIVO, PRESENCIA } from '../../data/entrenador.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { limitar } from '../util.js';
 
@@ -18,6 +18,11 @@ export function cumpleElPlan(relacion, lecturaDelEntrenador, extraDeCursos = 0) 
   return limitar(c.base + c.porRelacion * relacion + c.porLectura * lecturaDelEntrenador + extraDeCursos, 0, c.maximo);
 }
 
+/** Lo que cumple el alumno esta vez: sin el entrenador en la competencia cumple menos (PRESENCIA.factorAusente). */
+export function cumpleEfectivo(datos) {
+  return datos.ausente ? datos.cumple * PRESENCIA.factorAusente : datos.cumple;
+}
+
 /** El lado más débil del rival (el mismo criterio que usa la IA, ver engine/partido/ia.js). */
 function zonaDebil(rival) {
   return rival.atributos.derecha < rival.atributos.reves ? 'derecha' : 'reves';
@@ -26,7 +31,7 @@ function zonaDebil(rival) {
 /** El plan con que arranca el alumno (o null si no tiene entrenador o no lo cumple esta vez). */
 export function planInicialDelAlumno(alumno, rival, azar) {
   const datos = alumno.planDelEntrenador;
-  if (!datos || !azar.chance(datos.cumple)) return null;
+  if (!datos || !azar.chance(cumpleEfectivo(datos))) return null;
   if (datos.inicial !== 'auto') return datos.inicial;
   // Con buena lectura acierta la zona débil del rival; si no, juega el plan de siempre.
   if (azar.chance(limitar(0.3 + datos.lectura / 100, 0, 0.9))) return PLANES_DE_ZONA[zonaDebil(rival)];
@@ -36,7 +41,7 @@ export function planInicialDelAlumno(alumno, rival, azar) {
 /** El plan del time-out: solo cambia si el alumno va perdiendo (más sets perdidos que ganados). null = sigue igual. */
 export function planEnTimeOut(alumno, rival, setsGanados, lado, azar) {
   const datos = alumno.planDelEntrenador;
-  if (!datos || setsGanados[lado] >= setsGanados[1 - lado] || !azar.chance(datos.cumple)) return null;
+  if (!datos || datos.ausente || setsGanados[lado] >= setsGanados[1 - lado] || !azar.chance(datos.cumple)) return null;
   if (datos.siPierde !== 'auto') return datos.siPierde;
   return rival.estilo === 'atacante' ? 'seguro' : 'agresivo';
 }
@@ -49,6 +54,6 @@ export function planEnTimeOut(alumno, rival, setsGanados, lado, azar) {
  */
 export function timeOutEnVivo(alumno, planId, usados, azar) {
   const datos = alumno.planDelEntrenador;
-  if (!datos || usados >= EN_VIVO.timeOutsPorPartido || !PLANES_TACTICOS[planId]) return null;
+  if (!datos || datos.ausente || usados >= EN_VIVO.timeOutsPorPartido || !PLANES_TACTICOS[planId]) return null;
   return { plan: planId, cumplido: azar.chance(datos.cumple) };
 }

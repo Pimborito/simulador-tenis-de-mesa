@@ -213,6 +213,8 @@ export function nivelGrupoClub(mundo, clubId) {
  * Francia. Quien vive en Europa no juega lo de FeTeMBA; si vino al Campeonato Argentino o a un selectivo, vuelve.
  * inscripcionesUsuario.europa: { mercado: { acepta: ofertaId } o { vuelve }, concentracion: { noVa },
  *   jornada: { ausencia } } (ver engine/internacional/europa.js).
+ * @param {function} [op.alAbrirEvento] (evento) => void, antes de jugar cada evento del calendario de la semana (el entrenador marca ahí
+ *   en qué competencias está presente, ver engine/entrenador/presencia.js)
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
  *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
  *   internacional: Array, continentales: Array, selectivos: Array, europa: object }}
@@ -225,7 +227,7 @@ export function nivelGrupoClub(mundo, clubId) {
  *   de la semana (ver jugarSemanaInternacional); europa: { mercado, concentracion, enMirandela, ligas, concentrados,
  *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono, alAbrirEvento = null } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
   const inscripcionEuropa = inscripcionesUsuario.europa ?? {};
   // Europa: mercado de pases y concentración de la semana; los que están en Mirandela entrenan allá.
@@ -292,6 +294,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   for (const s of selectivos) sumarJugaron(s.jugaron);
   for (const evento of ordenDeLaSemana(eventos)) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
+    alAbrirEvento?.(evento);
     // Los cursos y las capacitaciones de entrenadores no mueven al mundo: los hace el usuario (engine/entrenador/).
     if (evento.tipo === 'cursoEntrenadores' || evento.tipo === 'capacitacion') continue;
     if (evento.tipo === 'libroPases') {

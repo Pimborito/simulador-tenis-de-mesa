@@ -9,6 +9,8 @@
 //   aceptarPedidos: [ids de alumnos] | 'todos'
 //   charlas: [ids], psicologo: [ids], kinesiologia: [ids], videos: [ids], scouting: [ids de chicos]
 //   publicar: cuántas veces publica en sus redes (v0.41; una acción cada vez, hasta REDES.publicar.maximoPorSemana)
+//   presencia: [claves de evento] | 'importantes' | 'todas'   a qué competencias de sus alumnos va (v0.45; opcionesDePresencia); sin decidir está en todas gratis
+//   decidirEnVivo: (paso, { alumno, rival, lado }) => { timeOut } | { coucheo } | nada   lo que hace desde el banco en los importantes (sin esto no sigue en vivo)
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
@@ -20,7 +22,8 @@
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
-import { ROLES, ALUMNOS, ACCIONES, CURSOS } from '../../data/entrenador.js';
+import { ROLES, ALUMNOS, ACCIONES, CURSOS, PRESENCIA } from '../../data/entrenador.js';
+import { opcionesDePresencia, costoDeViaje, prepararPresencia } from './presencia.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
@@ -92,6 +95,9 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
+  // Presencia en las competencias de los alumnos (v0.45): sin decisión está en todas sin costo; si decide, cada una cuesta la acción y el viaje.
+  const { presentes, gasto: gastoDePresencia } = decideLaPresencia(partida, decisiones.presencia, alumnos, { hacer, pagable, avisos });
+
   const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: deSeleccion };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
   for (const id of decisiones.charlas ?? []) {
@@ -150,7 +156,10 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
 
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
-  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador, anio) });
+  const presencia = prepararPresencia(alumnos, presentes, { azar, decidirEnVivo: decisiones.decidirEnVivo ?? null });
+  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador, anio), alAbrirEvento: presencia.alAbrirEvento, jugarPartidoDe: presencia.jugarPartidoDe });
+  presencia.cerrar();
+  acciones.presencia = { eventos: [...(presentes ?? [])], gasto: gastoDePresencia, enVivo: presencia.enVivo };
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
   // Lo que pasó con los alumnos y con él.
@@ -235,6 +244,23 @@ function aplicarPlanes(entrenador, profe, alumnos, decisiones) {
     const plan = decisiones.planes?.[a.id] ?? decisiones.planGeneral ?? a.planDelEntrenador ?? PLAN_POR_DEFECTO;
     a.planDelEntrenador = { inicial: plan.inicial ?? 'auto', siPierde: plan.siPierde ?? 'auto', lectura, cumple: cumpleElPlan(a.relacionProfe ?? RELACION_PROFE.inicial, lectura, extra) };
   }
+}
+
+/** A qué eventos va: devuelve el conjunto de claves (null = a todos sin costo, cuando no decidió). Cada uno cuesta una acción y el viaje. */
+function decideLaPresencia(partida, decision, alumnos, { hacer, pagable, avisos }) {
+  if (decision === undefined || decision === null) return { presentes: null, gasto: 0 };
+  const opciones = opcionesDePresencia(partida.mundo);
+  const elegidas = decision === 'todas' ? opciones : decision === 'importantes' ? opciones.filter((o) => o.importante) : opciones.filter((o) => decision.includes(o.clave));
+  const presentes = new Set();
+  let gasto = 0;
+  if (!alumnos.length) return { presentes, gasto };
+  for (const o of elegidas) {
+    const costo = costoDeViaje(partida.economia, o);
+    if (!hacer(PRESENCIA.acciones, `ir a ${o.nombre}`) || !pagable(costo, 'viajesDeCompetencia')) { avisos.push(`No pudo ir a ${o.nombre}`); continue; }
+    presentes.add(o.clave);
+    gasto += costo;
+  }
+  return { presentes, gasto };
 }
 
 /** Un módulo del curso o una capacitación del fin de semana (si le alcanza la plata). @returns {object|null} lo que hizo */

@@ -5,6 +5,7 @@
 import { PEDIDOS, SESION_DEL_PROFE } from '../../data/carrera.js';
 import { CUPO_ARGENTINO } from '../../data/internacional/circuito.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
+import { decidirDesdeElBanco } from './presencia.js';
 import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe } from './scouting.js';
@@ -42,6 +43,9 @@ export function decisionesDelEntrenador(partida) {
     const comunes = SESION_DEL_PROFE.base.filter((id) => id !== 'partidoDesde8a8');
     decisiones.plan = { grupo: null, porAlumno: Object.fromEntries(alumnos.map((a) => [a.id, [PEDIDOS.ejercicioPorEstilo[a.estilo], comunes[(a.edad + mundo.semana) % comunes.length]]])) };
   }
+
+  // Presencia (v0.45): va a las competencias importantes de sus alumnos y los sigue desde el banco; en el resto los deja con el plan previo.
+  if (alumnos.length) { decisiones.presencia = 'importantes'; decisiones.decidirEnVivo = decidirDesdeElBanco; }
 
   decisiones.publicar = publicacionesDeLaSemana(partida);
   const mas = (lista, n) => lista.slice(0, n).map((a) => a.id);
