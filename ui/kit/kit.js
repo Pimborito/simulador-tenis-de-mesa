@@ -74,3 +74,6 @@ export function selectorDePlan({ id, inicialClave, siPierdeClave, opciones, abie
 
 /** El enlace que abre o cierra un panel (data-alternar); el rótulo de abierto es el que se ve mientras está abierto. */
 export const abrirPanel = (rotulo, idDelPanel, abierto) => `<button class="enlace" data-alternar="${esc(idDelPanel)}" data-rotulo="${esc(rotulo)}" data-abierto="Cerrar">${esc(abierto ? 'Cerrar' : rotulo)}</button>`;
+
+/** Un panel que se abre y se cierra con su enlace (abrirPanel); cerrado no se ve. */
+export const panel = (idDelPanel, contenido, abierto = false) => `<div class="panel${abierto ? ' abierto' : ''}" id="${esc(idDelPanel)}">${contenido}</div>`;

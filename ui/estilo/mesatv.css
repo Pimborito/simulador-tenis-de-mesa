@@ -147,6 +147,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .error { color: var(--rojo); padding: calc(var(--alto-barra) + 24px) var(--margen); position: relative; z-index: 8; }
 
 /* El selector del plan del time-out: oculto hasta tocar "Cambiar el plan" (o abierto si ya se eligió algo esta semana). */
-.panel-plan { display: none; flex-direction: column; gap: 8px; width: 100%; }
-.panel-plan.abierto { display: flex; }
+.panel, .panel-plan { display: none; flex-direction: column; gap: 8px; width: 100%; }
+.panel.abierto, .panel-plan.abierto { display: flex; }
+.panel .barras { margin-bottom: 6px; }
 .panel-plan .opciones { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 6px; }
+.plegable { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; width: 100%; }

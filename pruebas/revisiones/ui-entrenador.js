@@ -105,6 +105,7 @@ verificar(planos(fe).length === 12 && planos(fe).every((a) => Object.keys(e1.atr
 verificar(planos(fe).find((a) => a.clave === 'derecha').cambio === Math.round(llego + 3.2) - Math.round(llego) && fe.semanas === e1.alumnoDe.semanas, `muestra el cambio desde la llegada y las semanas (${fe.semanas})`);
 e1.atributos.derecha = llego;
 verificar(planos(vista(s, 'ficha', e1.id).datos).every((a) => a.cambio === Math.round(e1.atributos[a.clave]) - Math.round(e1.alumnoDe.atributosAlLlegar[a.clave])), 'el cambio de cada atributo es lo de hoy menos lo de la llegada');
+verificar(dibujarFicha(fe).includes('id="evolucion-celu"') && dibujarFicha(fe).includes('id="lesion-celu"'), 'en celular "Evolución" y "Lesiones" abren su panel');
 verificar(dibujarFicha(fe).includes('Evolución') && dibujarFicha(fe).includes('Semanas con vos'), 'la ficha dibuja "Evolución" y "Semanas con vos"');
 
 console.log('5b. El plan del time-out');
