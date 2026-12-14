@@ -51,6 +51,12 @@ export const MIGRACIONES = {
     if (datos.club) datos.club.redes ??= { ...sponsors(), visibilidad: 0, communityManager: false, publicadasDeLaSemana: 0 };
     return datos;
   },
+  // 11 → 12 (v0.47): cada alumno del usuario guarda sus atributos al llegar. A los que ya eran alumnos se les pone lo que
+  // tienen hoy, así su evolución arranca en cero.
+  11: (datos) => {
+    for (const j of datos.mundo?.jugadores ?? []) if (j.alumnoDe && !j.alumnoDe.atributosAlLlegar) j.alumnoDe.atributosAlLlegar = { ...j.atributos };
+    return datos;
+  },
 };
 
 /**

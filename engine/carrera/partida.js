@@ -31,7 +31,7 @@ import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 11; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors)
+export const VERSION_PARTIDA = 12; // v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors); v0.47: alumnoDe.atributosAlLlegar de cada alumno del usuario
 
 /**
  * Crea una partida nueva.

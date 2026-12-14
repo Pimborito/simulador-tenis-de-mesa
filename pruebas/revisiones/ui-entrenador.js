@@ -94,6 +94,18 @@ verificar(Array.isArray(despues.marco.ticker), 'el ticker pasa a ser la lista de
 verificar(despues.datos.acciones.quedan === 8 && s.decisiones.charlas.length === 0, 'las decisiones se limpian y vuelven las 8 acciones');
 verificar(conPedido.relacionProfe >= relacionAntes - 1, `la charla no bajó la relación (${Math.round(relacionAntes)} → ${Math.round(conPedido.relacionProfe)})`);
 
+console.log('5a. La evolución y las semanas con vos');
+const e1 = alumnosDelEntrenador(partida.mundo, partida.entrenador)[0];
+verificar(Object.keys(e1.alumnoDe.atributosAlLlegar).length === Object.keys(e1.atributos).length && e1.alumnoDe.atributosAlLlegar !== e1.atributos, 'el alumno guarda una copia de sus atributos al llegar');
+const llego = e1.alumnoDe.atributosAlLlegar.derecha;
+e1.atributos.derecha = llego + 3.2;
+let fe = vista(s, 'ficha', e1.id).datos;
+verificar(fe.atributos.find((a) => a.nombre === 'Derecha').cambio === Math.round(llego + 3.2) - Math.round(llego) && fe.semanas === e1.alumnoDe.semanas, `la ficha muestra el cambio desde la llegada y las semanas (${fe.semanas})`);
+e1.atributos.derecha = llego;
+const ev = vista(s, 'ficha', e1.id).datos.atributos;
+verificar(ev.every((a) => a.cambio === Math.round(e1.atributos[Object.keys(e1.atributos).find((k) => k.toLowerCase() === a.nombre.toLowerCase().replace('é', 'e'))]) - Math.round(e1.alumnoDe.atributosAlLlegar[Object.keys(e1.atributos).find((k) => k.toLowerCase() === a.nombre.toLowerCase().replace('é', 'e'))])), 'el cambio de cada atributo es lo de hoy menos lo de la llegada');
+verificar(dibujarFicha(fe).includes('Evolución') && dibujarFicha(fe).includes('Semanas con vos'), 'la ficha dibuja "Evolución" y "Semanas con vos"');
+
 console.log('5b. El plan del time-out');
 const g1 = alumnosDelEntrenador(partida.mundo, partida.entrenador)[0];
 let fp = atender(s, { tipo: 'plan', id: g1.id, cuando: 'inicial', plan: 'agresivo' }).datos;

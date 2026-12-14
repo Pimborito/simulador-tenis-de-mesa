@@ -125,9 +125,15 @@ export function asignarAlumnosAlAyudante(mundo, azar, entrenador) {
   return elegidos;
 }
 
+/**
+ * Lo que se guarda de un chico desde que es alumno del usuario: las semanas que lleva y cómo eran sus atributos al llegar
+ * (v0.47, formato 12), para mostrar cuánto evolucionó con él.
+ */
+export const alumnoDeNuevo = (jugador) => ({ semanas: 0, atributosAlLlegar: { ...jugador.atributos } });
+
 /** Los alumnos nuevos del principal: arrancan con la relación de un alumno nuevo. */
 export function recibirAlumno(jugador, entrenador, azar) {
   jugador.profeId = entrenador.profeId;
-  jugador.alumnoDe = { semanas: 0 };
+  jugador.alumnoDe = alumnoDeNuevo(jugador);
   jugador.relacionProfe = Math.round(limitar(azar.normal(ALUMNOS.relacionInicial.media, ALUMNOS.relacionInicial.desvio), 25, 80));
 }

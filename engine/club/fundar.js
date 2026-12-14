@@ -10,6 +10,7 @@ import { TRASPASO } from '../../data/retiro.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { deudaTotal } from '../economia/prestamos.js';
 import { crearProfe } from '../mundo.js';
+import { alumnoDeNuevo } from '../entrenador/profeDelUsuario.js';
 import { hacerLugarParaUnClub, quitarOfertasDeClubesCerrados, zonaCopaMasCercana } from '../vidaDeClubes.js';
 import { alumnosDelEntrenador, pasarAPrincipal, quitarDelClub, sincronizarProfe } from '../entrenador/profeDelUsuario.js';
 import { nivelGeneral } from '../jugador.js';
@@ -81,7 +82,7 @@ export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo 
   for (const a of alumnos.slice(0, FUNDAR.alumnosQueLoSiguen)) {
     cambiarDeClub(mundo, a, club.id);
     a.profeId = entrenador.profeId;
-    a.alumnoDe = { semanas: 0 };
+    a.alumnoDe = alumnoDeNuevo(a);
   }
   return { ok: true, club };
 }

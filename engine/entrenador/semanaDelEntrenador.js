@@ -35,7 +35,7 @@ import { aplicarActividad } from '../estado.js';
 import { aplicarAnalisisVideo } from '../semana.js';
 import { cambiarRelacion } from '../carrera/profe.js';
 import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelEvento } from './cursos.js';
-import { alumnosDelEntrenador, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
+import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
 import { cumpleElPlan } from './timeout.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
@@ -292,7 +292,7 @@ function novedadesDeAlumnos(partida, idsAntes, alumnos, semanaDelMundo, frenos) 
   const sinPedido = [];
   const nuevosPedidos = [];
   for (const a of alumnos) {
-    a.alumnoDe = a.alumnoDe ?? { semanas: 0 };
+    a.alumnoDe = a.alumnoDe ?? alumnoDeNuevo(a);
     a.alumnoDe.semanas += 1;
     cambiarRelacion(a, (RELACION_PROFE.inicial - (a.relacionProfe ?? RELACION_PROFE.inicial)) * RELACION_PROFE.vueltaPorSemana);
     const p = a.pedidoAlProfe;

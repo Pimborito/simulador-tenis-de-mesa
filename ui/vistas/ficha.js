@@ -28,7 +28,13 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
     ...resumen,
     esAlumna: alumno.sexo === 'f',
     club: partida.mundo.clubes.find((c) => c.id === alumno.clubId)?.nombre ?? '—',
-    atributos: ATRIBUTOS_DE_EVOLUCION.map((clave) => ({ nombre: ATRIBUTOS[clave].nombre, valor: redondear(alumno.atributos[clave]) })),
+    // La evolución: cada atributo con cuánto cambió desde que llegó (la diferencia de los valores que se ven).
+    semanas: alumno.alumnoDe?.semanas ?? 0,
+    atributos: ATRIBUTOS_DE_EVOLUCION.map((clave) => {
+      const valor = redondear(alumno.atributos[clave]);
+      const alLlegar = alumno.alumnoDe?.atributosAlLlegar?.[clave];
+      return { nombre: ATRIBUTOS[clave].nombre, valor, cambio: alLlegar === undefined ? 0 : valor - redondear(alLlegar) };
+    }),
     pedido: pedido ? { ejercicio: nombreDelEjercicio(pedido.ejercicio), aceptado: decisiones.aceptarPedidos?.includes(id) ?? false } : null,
     // El plan que queda al jugar la semana (lo elegido o lo que ya tenía); las claves sirven para marcar el selector.
     plan: { inicial: nombreDelPlan(plan.inicial), siPierde: nombreDelPlan(plan.siPierde), inicialClave: plan.inicial, siPierdeClave: plan.siPierde, pendiente: plan.pendiente, lectura: plan.cumple === null ? '—' : lecturaDelPlan(plan.cumple), opciones: opcionesDePlan() },

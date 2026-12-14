@@ -115,7 +115,13 @@ verificar(migrada.version === VERSION_PARTIDA && eu2.jugadores === undefined, 'u
 const once = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 delete once.redes; delete once.usuario.alcance;
 const migrada11 = desempaquetar(empaquetar({ ...once, version: 10 }));
-verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 11 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
+verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 12 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
+const doce = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
+const chico = doce.mundo.jugadores[0];
+chico.alumnoDe = { semanas: 7 };
+const migrada12 = desempaquetar(empaquetar({ ...doce, version: 11 }));
+const chico12 = migrada12.mundo.jugadores.find((j) => j.id === chico.id);
+verificar(migrada12.version === VERSION_PARTIDA && chico12.alumnoDe.semanas === 7 && chico12.alumnoDe.atributosAlLlegar.derecha === chico.atributos.derecha && chico12.alumnoDe.atributosAlLlegar !== chico12.atributos, 'una partida del formato 11 se migra al 12: los alumnos guardan sus atributos de hoy como los de llegada (copia aparte)');
 verificar(deLiga.length > 100 && re2.jugadores.filter((j) => j.liga).length === deLiga.length && re2.jugadores.filter((j) => j.liga).every((j) => j.liga === equipoDe.get(j.id)), `los ${deLiga.length} livianos de las ligas pasan al resto del mundo con su equipo`);
 const argentinos = new Set([...migrada.mundo.jugadores, ...Object.values(migrada.mundo.padrones).flatMap((p) => p.jugadores)].map((j) => j.id));
 const enLista = new Set(re2.jugadores.map((j) => j.id));
