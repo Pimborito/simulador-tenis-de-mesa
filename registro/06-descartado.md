@@ -1,0 +1,13 @@
+# Descartado
+
+Lo que no va o quedó para después, con el motivo, para no volver a proponerlo sin razón.
+
+| Fecha | Opción | Estado | Motivo |
+| --- | --- | --- | --- |
+| 10/12/2026 | Mundo inventado con nombres ficticios | Descartado | Se eligieron nombres reales por identificación |
+| 10/12/2026 | Partidos como mini-juego de acción con timing táctil (modo 3) | No elegido | Se eligieron los modos 1 y 2; era el de mayor riesgo |
+| 10/12/2026 | Juego solo como jugador o solo como entrenador | Descartado | Se eligió una vida con las dos etapas |
+| 10/12/2026 | Arrancar directamente con APK | Postergado | La versión web es más fácil de ir actualizando |
+| 10/12/2026 | Ranking con puntos de los últimos 12 meses | Descartado | En la realidad el puntaje se mantiene y existe el estado inactivo |
+| 10/12/2026 | Simulación resumida de los jugadores del mundo para llegar a 600 | Descartado | El usuario prefiere simulación completa; se propuso 400 jugadores con divisiones adaptables |
+| 11/12/2026 | Escala de nivel doble: una local (0 a 100) y otra internacional | Descartado | Propuesta del usuario. No resuelve los partidos: el motor necesita una sola escala, y convertir los atributos por torneo haría rendir distinto al mismo jugador. Como lectura en pantalla sí servía, pero el usuario prefirió no sumarla. |

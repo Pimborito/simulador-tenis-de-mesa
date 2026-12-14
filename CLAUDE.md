@@ -4,10 +4,7 @@ Juego web para celular: una vida de tenis de mesa en Argentina que pasa de jugad
 
 ## Antes de trabajar
 
-- El registro del proyecto (decisiones, diseño, pendientes, estado actual) está en un Doc de Claude:
-  https://claude.ai/artifact/5qdQCP9fYZLDZkqJYkcFk3
-  Leer primero la pestaña "Estado actual", después "Decisiones" y "Pendientes".
-  Antes de proponer algo, revisar "Decisiones" y "Descartado".
+- El registro del proyecto (decisiones, diseño, pendientes, estado actual) está en la carpeta `registro/` de este repo (empezar por `registro/LEEME.md`). Leer primero `registro/01-estado-actual.md`, después `registro/05-decisiones.md` y `registro/07-pendientes.md`. Antes de proponer algo, revisar las decisiones y `registro/06-descartado.md`. Lo editan Claude y GPT; antes de editar, `git pull`, y subir el cambio enseguida.
 - El registro se actualiza después de cada cambio, sin preguntar.
 
 ## Reglas del proyecto
@@ -35,4 +32,4 @@ JavaScript puro con módulos, sin frameworks. Se publica con GitHub Pages.
 - Pantallas: antes de armar una pantalla leer el boceto completo (sin recortar la salida: extraer todos sus textos y piezas con un script y confirmar el recuento), hacer una lista de cada pieza con su estado (hecha, distinta con motivo, o faltante con motivo) y, si algo del boceto no tiene datos en el motor, consultarlo antes y no cambiarlo. Antes de dar una pantalla por terminada, mostrar la captura real al lado del boceto, en PC y en celular. Lo mismo vale para los bocetos que se modifican o publican en el diseño: revisarlos ENTEROS antes de publicar (`python3 pruebas/bocetos/ver_completo.py <carpeta de los .dc.html> <boceto> <ancho> <alto> ...` los dibuja al tamaño de su tablero con captura de página completa y avisa si algún texto cae bajo el ticker o fuera del tablero; la vista previa de `pv.sh` muestra solo 657 px de alto y no alcanza). Nada se da por visto si solo se vio una parte.
 - Versión: subir `package.json` y escribir el commit en español, con lo que cambió y lo que dieron las pruebas.
 - Commit y push: `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit` y `git -c push.negotiate=true push`.
-- Registro (Doc de Claude): después de cada versión se actualizan Estado actual (Etapa, Último paso, Próximo paso y una entrada arriba en Últimos cambios), Versiones (fila nueva debajo de la última), Decisiones (fila nueva arriba de todo), Pendientes (tildar lo hecho con una línea de cómo se resolvió; sumar lo nuevo al final) y, si hay datos reales nuevos, Mundo real. Las filas de tabla se insertan como bloques (row > cell > paragraph > text); en markdown, el Doc las rechaza.
+- Registro (carpeta `registro/`): después de cada versión se actualizan `01-estado-actual.md` (Etapa, Último paso, Próximo paso y una entrada arriba en Últimos cambios), `09-versiones.md` (fila nueva debajo de la última), `05-decisiones.md` (fila nueva arriba de todo), `07-pendientes.md` (tildar lo hecho con una línea de cómo se resolvió; sumar lo nuevo al final) y, si hay datos reales nuevos, `04-mundo-real.md`. Las tablas son de Markdown, una fila por línea. El registro va en el mismo commit que el cambio de código. Desde el 14/12/2026 el Doc de Claude (https://claude.ai/artifact/5qdQCP9fYZLDZkqJYkcFk3) ya no se actualiza: quedó como copia vieja.

@@ -1,0 +1,258 @@
+# Pendientes
+
+Lo que falta definir o hacer, en orden de prioridad.
+
+- [x] Inflación del ranking: el corte de Honor sube unos 65 puntos por año (en 12 años llega a 2900 o 3200; el real está en unos 2300). Viene de que ganar suma más de lo que resta perder (×1,5 o ×2 contra ×1). Preguntar si el ranking real se infla con los años antes de proponer un arreglo
+
+  Resuelto el 10/12/2026: no se corrige. La inflación es real y está hecha así: hace 10 años la punta de Honor andaba por 2400 puntos y hoy por 3300 (unos 90 por año). En el juego sube parecido o algo menos.
+- [x] Medir en el celular del usuario (Poco X6 Pro) con la prueba de rendimiento y decidir el tamaño del mundo (¿llevarlo al tamaño real?). Antes, el usuario activa GitHub Pages
+
+  Medido el 10/12/2026 en el Poco X6 Pro (Chrome 137, GitHub Pages ya activo). Con 1000 jugadores: semana sin torneos 42 ms, Súper Serie 387 ms (máx. 553), Grand Slam 616 ms (máx. 637), año completo 7,5 s, partida 2,9 MB. Con 400: 18, 198, 222 ms y 3,5 s. El celular rinde casi como la PC. Rankeados: 272 con 400, 374 con 600, 408 con 800 y 452 con 1000 (el real tiene 519).
+
+  Decidido: mundo de 800 (versión 0.8.2). Para el guardado, usar IndexedDB: la partida pesa unos 2,4 MB y el almacenamiento simple del navegador tiene un tope de unos 5 MB.
+- [x] Revisar con el usuario: ¿uno de 15 a 20 niveles menos gana 1 de cada 10 partidos en la realidad? Y si es normal que un tercio de los jugadores figure inactivo (muchos chicos entran y salen)
+
+  Resuelto el 10/12/2026. Inactivos: está bien (en la realidad hay más). Sorpresas: 1 de cada 10 con 15 a 20 niveles menos le parece bien al usuario, pero que uno de 4ta mal rankeado le gane a uno de 1ra es muy raro, aunque no imposible. En el juego, entre el promedio de 4ta (59) y el de 1ra (71 a 74) hay de 12 a 15 niveles, y ahí el de abajo gana 1 de cada 5. Queda como posible ajuste fino para cuando haya pantallas y se pueda probar jugando.
+- [x] Normativa, ajuste de escala (hecho el 10/12/2026 en la 0.3.1: tamaños reales, entrada con 500 y mundo inicial con la distribución real). Queda medir la inflación de la parte media en la parte 2
+- [x] Hecho el 10/12/2026 en la 0.4.0. Normativa, parte 2: calendario de 16 Súper Series (8 Todo Competidor por división y 8 por edades con niveles mezclados) y Carrera de Campeones (38-31-25…; los 4 mejores de cada edad y de Honor van al Nacional). Revisar ahí el coeficiente de Mayores Caballeros por edad (hoy usa el de Todo Competidor)
+- [x] Activar los eventos del calendario que quedaron cargados: Interescuelas (arranque de la carrera), cursos y capacitaciones (etapa entrenador), libro de pases (cambio de club)
+
+  (10/12/2026: el Grand Slam, el Abierto de la República, los dos Grand Prix y los cuatro Challenger ya están activos (Challenger desde la versión 0.18.0). Con ocho torneos nacionales por año, los mejores juegan más y se cansan más: al hacer estrés y lesiones, hay que revisar que no se rompan todos.)
+
+  v0.25: ya activos el Interescuelas y el libro de pases. Quedan los cursos y capacitaciones (etapa entrenador).
+
+  v0.26: ya activos los cursos (3 niveles de 4 módulos, un fin de semana cada uno) y las capacitaciones; los módulos del nivel 2 y 3 son inventados.
+- [x] Ranking nacional FATM por categoría (lo menciona la invitación del Abierto: bonifica a los 4 primeros de U9 a U23)
+
+  Hecho en la v0.19.0 (10/12/2026). La bonificación del Abierto a los 4 primeros todavía no se aplica.
+- [x] Puntos promedio del Ranking Nacional (promedio de las 4 mejores posiciones, máximo 3 por categoría): activarlos con la Selección y otras actividades aprobadas
+
+  Resuelto el 11/12/2026 (v0.21.0): quien viaja con la Selección recibe, en cada categoría individual del evento donde ya tiene resultados, la suma de sus 4 mejores posiciones en la escala del evento dividida por 4, hasta 3 por categoría y año. En los Regionales, solo si es de la afiliada sede. Por ahora, solo con la Selección; otras actividades aprobadas, cuando existan.
+- [x] Rating FATM: la escala por nivel para quien entra con antecedentes es inventada (+20 por punto de nivel arriba de 40). Calibrarla si aparecen valores reales del rating
+
+  Cerrado el 11/12/2026: queda la escala que pusimos (ver Decisiones, datos reales).
+- [x] Ranking Nacional al cambiar de categoría por edad: hoy el jugador sigue figurando en la tabla de la categoría que dejó. Definir si se filtra por edad en la pantalla o en el motor
+
+  Hecho en la v0.24.0 (11/12/2026): se filtra en el motor. tablaDelRanking acepta la edad de cada uno y deja afuera a quien ya no puede jugar la categoría; lo usan los WTT para elegir a los argentinos.
+- [ ] Pantallas del Ranking Nacional y del Rating FATM, y la inscripción del usuario a los Regionales (dos Regionales en la misma semana comparten la misma inscripción)
+- [x] Economía: bonificación del Abierto a los 4 primeros del Ranking Nacional de U9 a U23 (es un descuento en la inscripción)
+
+  Hecho en la v0.36.0 (12/12/2026): descuento del 50 % a los 4 primeros del Ranking Nacional de su categoría de menores (monto supuesto).
+- [x] Cima argentina: en la prueba de 3 años (semilla 7), el mejor argentino crece de 93 a 97 y queda entre el 41 y el 50 del mundo (real: 70 a 90). Revisar cuánto crecen los mejores del mundo del juego, o bajar un poco la curva del ranking mundial
+
+  Hecho en la v0.24.0 (11/12/2026): venía de adultos fenómeno y techos de hasta 97 en el mundo inicial. Ahora solo un chico puede ser fenómeno y el techo común llega a 92: el mejor argentino queda entre el puesto 71 y el 114 del mundo.
+- [x] Torneos resumidos de afuera: a los argentinos que viajan todavía no los cansan ni les mueven el ELO ni la experiencia. Definirlo con la Selección (v0.21)
+
+  Hecho en la v0.24.0 (11/12/2026): cada partido de un torneo resumido cansa, mueve el ELO (contra el del nivel del rival liviano) y suma experiencia a los jugadores completos (argentinos y selecciones de América).
+- [x] Reputación: la Liga, la Copa y los dobles todavía no suman logros, solo los individuales. Definir cuánto vale un título de equipo
+
+  Hecho en la v0.24.0 (11/12/2026): un título de equipo o de dobles vale la mitad que uno individual del mismo torneo, para cada integrante (FATM, Liga, Copa y ligas de Europa).
+- [ ] Ranking mundial: hay unos 330 rankeados por rama (en la realidad, miles). Los puestos de arriba son los que importan; si alguna pantalla muestra puestos más abajo, sumar más jugadores livianos
+- [x] Redes sociales, segunda etapa (con la economía y los sponsors): publicar como actividad de la semana, publicaciones de los sponsors, momentos virales, community manager y, con los eventos de vida, polémicas
+- [ ] Pantallas del ranking mundial, de la reputación y de los seguidores
+- [x] Damas que juegan en caballeros en el Abierto (reglamento 7.1.1.3 y 7.2.3.1), sin hacer
+
+  Hecho en la v0.24.0 (11/12/2026): una dama puede jugar la categoría superior (Menores) o la inferior (Senior) en Caballeros; en el mundo, algunas de las mejores de su categoría. Falta la pantalla de inscripción (ya está en Pendientes).
+- [ ] Pantallas del Abierto: inscripción del usuario (categorías permitidas con opcionesDeInscripcion) y elección de pareja de dobles
+- [x] Cuadro B para los que quedan afuera en zona (en la Carrera de Campeones real aparecen "FB" y "1º B", y también suman puntos). Se ve junto con el formato del Grand Slam
+
+  (10/12/2026: en el Grand Slam ya existe la llave Elite B. Falta ver si las Súper Series tienen cuadro B; los datos sugieren que es solo del Grand Slam.)
+
+  Cerrado el 11/12/2026: queda solo en el Grand Slam (la llave Elite B); las Súper Series no tienen cuadro B.
+- [x] Hecho el 10/12/2026 en la 0.6.1. Proporción de damas y caballeros en el mundo: parte de damas por edad (que crece entre los chicos) y algo menos de techo en potencia y movilidad, calibrado con el dato del usuario
+- [x] Hecho el 10/12/2026 en la 0.6.0. Categorías por edad reales: se cargaron todas (Sub-11 a Sub-23 y Maxi-24 a Maxi-70, en Damas y Caballeros) y las que no llegan a 4 inscriptos se juntan con la de al lado. No había hueco entre 20 y 23 años: existe la Sub-23
+- [x] Grand Slam: 2 por año aparte de las Súper Series, con otro formato (falta que el usuario lo explique). (Resuelto el 10/12/2026: solo el Todo Competidor define la actividad.) Antes se preguntaba si las fechas por edades cuentan para pasar a inactivo a quien no tiene categoría (hoy no cuentan)
+
+  Cerrado el 11/12/2026: el Grand Slam está hecho desde la v0.8.0 y lo de la actividad ya se resolvió.
+- [x] Hecho el 10/12/2026 en la 0.15.0. Torneo Nacional con los clasificados de la Carrera de Campeones: Campeonato Argentino de la FATM con padrones de las otras afiliadas.
+- [x] Rendimiento del Campeonato Argentino: 1,5 s por año en la computadora (unos 4.500 partidos). Medir en el celular y, si hace falta, simular más rápido las categorías donde no juega el usuario
+- [ ] Cubierto por la medición del 12/12/2026: la semana más lenta del año (la del Campeonato Argentino) tarda 1,1 s en el celular y 0,43 s en la PC; no hace falta simular más rápido las categorías donde no juega el usuario.
+- [x] Selección argentina y circuito internacional: usar el rating y los títulos nacionales para las convocatorias (Sudamericano, Latino) y aplicar la regla del top 400 mundial del Todo Competidor
+
+  Resuelto el 11/12/2026 (v0.21.0) con el reglamento de selectivos. Convocan el Ranking Nacional y el cuerpo técnico, que mira nivel, Rating FATM y potencial; los títulos nacionales pesan a través del ranking. Los del top 400 mundial entran directo a la llave A del Todo Competidor en el Campeonato Argentino y los Abiertos. El Latino queda afuera hasta tener sus datos.
+- [ ] Pantallas del Nacional: viaje con la delegación, aviso de convocatoria (por la Carrera o por elección del cuerpo técnico) y opción de no viajar
+- [x] Normativa, parte 3: entrada de jugadores nuevos por el circuito TMT con tabla de equivalencias (los W.O. con certificado ya están hechos en la 0.10.0)
+- [x] Al hacer la Liga de Equipos: W.O. en el último partido sin chances más seguido que en las Súper Series. Al hacer la economía: la inscripción se paga aunque se dé W.O., y sin aviso a veces se cobra el doble
+
+  Hecho en la v0.24.0 (11/12/2026): en la última ronda de zona, un equipo que ya no puede pasar no se presenta el 12 % de las veces (no el del usuario). Lo de la inscripción pasó a un pendiente de economía.
+- [x] Reparto de los jugadores del mundo inicial entre los clubes según el nivel del club (antes River, nivel 85, tenía sus 3 mejores en 71 y Tomodachi, nivel 43, en 79 y 77). Hecho en la 0.14.1 (10/12/2026), aprobado por el usuario: la relación entre el nivel del club y sus 3 mejores pasó a 0,6 a 0,8, con alguna figura en clubes chicos.
+- [x] Liga de Equipos, a revisar en el balance: sale más proporción de equipos de Honor que en la realidad (unos 10 de 70, contra 14 de 266), porque todo jugador de Honor tiene que jugar en Honor. Corregido el 10/12/2026: la División de Honor no crece (siempre 24 rankeados); lo que pasa es que los inactivos con puntaje de Honor (unos 9 a mitad de año) también quedan en Honor y algunos juegan la Liga, y eso es como en la realidad (dato del usuario, ver Mundo real). Propuesta pendiente de aprobación: recategorización de inactivos de muchos años. El estrés alto sube un poco con la Liga (más partidos): se ve junto con estrés y lesiones
+- [ ] Cerrado sin cambios (12/12/2026): medido en 3 años de mundo (semilla 7), la Liga arma entre 8 y 12 equipos de Honor entre unos 75 (10 a 16 %); en números absolutos está por debajo de los 14 reales. La proporción se infla porque el mundo tiene 800 jugadores y la realidad muchos más en las categorías bajas.
+- [x] En la etapa de carrera: recategorización de inactivos (aprobada por el usuario el 10/12/2026). Se pide con 5 años o más de inactivo (dato aparte, a confirmar); la nueva categoría sale del nivel real de hoy con un pequeño error (como el juez del TMT) y el puntaje queda en el medio de esa división. En el mundo la piden los que bajaron bastante de nivel; para el jugador del usuario es una opción al volver.
+
+  Hecho en v0.25: recategorización al cerrar el año de quien pasó 5 años o más sin jugar, a la división de su nivel (engine/carrera/recategorizacion.js); el usuario puede pedirla.
+- [x] Medir en el celular cuánto tarda un año con el TMT (página de rendimiento). Si molesta: menos torneos TMT o jugar los de fondo más rápido. Revisar también los rankeados de FeTeMBA (unos 395, apenas menos de 400)
+
+  Medido el 10/12/2026 en el celular del usuario (semilla 2026, mundo de 800): semana sin torneos 94 ms, con Súper Serie 328 ms (máx. 377), Grand Slam 438 ms (máx. 449), año completo 8,4 s (antes del TMT, unos 6 s), partida de 2,4 MB guardada en 28 ms, 406 rankeados. Pendiente de decidir con el usuario si se deja así.
+
+  Decidido con el usuario (10/12/2026): se deja así. Si con las pantallas hace falta velocidad: simplificar los torneos TMT sin el jugador del usuario o simular en un proceso aparte (Web Worker).
+- [x] Normativa, parte 4: Liga de Equipos (falta que el usuario cuente cómo se juega: jugadores por equipo, partidos por serie, divisiones, fechas)
+
+  Hecho en la 0.13.0 (10/12/2026) con el reglamento del 2° semestre 2026 que pasó el usuario (ver Decisiones).
+- [x] Puntos promedio por representar al país (máximo 1 por temporada), cuando exista la selección
+
+  Reemplazado el 11/12/2026 por la regla del reglamento 2026 (máximo 3 por categoría y año), hecha en la v0.21.0.
+- [x] Grand Slam: esperar el PDF del formato antes de anotar los datos (el usuario puede haber errado en alguno). Se mezclan las categorías y es lo que acerca el ranking al nivel de los chicos; con la prueba de carreras se mide si los sub-15 de nivel alto suben de división. Revisar el tope de 48 por cuadro y el tiempo de cálculo en el celular
+
+  Hecho el 10/12/2026 en la versión 0.8.0, con el reglamento de junio 2026. Sin tope por cuadro; una semana de Grand Slam tarda unos 180 ms en la PC (falta medirlo en el celular).
+- [x] Progresión por madurez hecha en la 0.7.0 (10/12/2026): los chicos mejoran hasta pasados los 20. Falta ajustar el estrés del mundo y la frecuencia de lesiones; después programar carrera, entrenador, economía, eventos, cambio de club y guardado
+
+  Cerrado el 11/12/2026: estrés y lesiones hechos en la v0.24.0; lo demás sigue en Próximo paso (Estado actual).
+- [x] Circuito internacional y rankings mundiales por categoría: hoy no existen, así que un fenómeno no puede ser top 10 mundial de menores como el caso real que contó el usuario. Va con la parte internacional
+
+  Hecho en la v0.20.0 (11/12/2026): ranking mundial de mayores, Sub-19, Sub-17 y Sub-15. Un fenómeno argentino ya puede entrar al top mundial de menores si sale a jugar afuera.
+- [x] Activar GitHub Pages en el repo
+
+  Cerrado el 11/12/2026: GitHub Pages está activo desde el 10/12/2026.
+- [x] Verificar los datos reales de la pestaña Mundo real (FeTeMBA, FATM, categorías, torneos)
+
+  Cerrado el 11/12/2026: los datos de Mundo real quedan como están (ver Decisiones, datos reales).
+- [x] Relevar clubes reales del circuito con su ciudad, y armar las zonas y distancias aproximadas
+
+  Hecho en la 0.11.1 (10/12/2026) con los 21 clubes reales de la Liga que tienen 5 equipos o más, ubicados con el listado de clubes de FeTeMBA. Los clubes más chicos (el listado tiene 74) se pueden sumar más adelante si hace falta.
+- [x] Definir el nombre del juego
+- [ ] Decidido el 12/12/2026: el juego se llama "Una Vida de Mesa", con el eslogan "De la mesa chica a la mesa grande".
+- [x] Definir los números finos del balance (se ajustan con el simulador de pruebas)
+- [ ] Cerrado sin cambios (12/12/2026): la calibración del partido ya se ajustó con datos del usuario en versiones anteriores y no hay un problema concreto; a verificar jugando (jugadores parejos, largo de los puntos, estilos) y se reabre si algo no cierra.
+- [ ] Definir la economía (precios de material, viajes, ingresos por clases)
+- [x] Armar la lista inicial de eventos de vida
+- [ ] Definir el estilo visual (paleta, pixel art, pantallas)
+- [ ] Bocetos en blanco y negro hechos el 13/12/2026 (https://claude.ai/artifact/L9HFzBU1NK235cNrjYcwx4): Inicio (provisorio), semana del jugador, freno por lesión y partido importante, en PC y celular. Faltan: bocetos de la etapa entrenador (Inicio y armar la semana), el Perfil con los 12 atributos y su evolución, y una pantalla de transición de jugador a entrenador con el resumen de la carrera.
+- [ ] Que el usuario conteste qué quiere ver siempre a la vista en el Inicio y si le cierra la pantalla de partido (modo 2); después se define el estilo visual y recién ahí se construye la primera pantalla.
+- [x] Reemplazar la tabla provisoria de puntos por la real y confirmar si los torneos por edad suman (hecho el 10/12/2026: tabla oficial de FeTeMBA; suman con coeficiente 1 / 1)
+- [x] Proponer la estructura del código (aprobada el 10/12/2026)
+- [x] WTT local en Buenos Aires abierto a argentinos que no son de la Selección (v0.22)
+
+  Hecho en la v0.22.0 (11/12/2026): en los Youth Contender de Buenos Aires se anotan, además de la Selección, los primeros 40 del Ranking Nacional de cada categoría (6 de cada 10), con cupo de 8 por categoría y rama.
+- [x] Jugador del usuario en el circuito resumido, el Mundial y los JJOO: hoy no sale; desde la v0.22, partido por partido
+
+  Hecho en la v0.22.0 (11/12/2026): se anota en el WTT que quiera y su cuadro se juega partido por partido; al Mundial, los JJOO y el Mundial Juvenil va si la Selección lo lleva.
+- [x] Confirmar con la FATM las plazas de Sub-19 y Mayores (hoy 4) y la fecha del selectivo de Mayores (hoy noviembre)
+
+  Cerrado el 11/12/2026: quedan 4 plazas y el selectivo en noviembre (ver Decisiones, datos reales).
+- [x] Formatos de los torneos juveniles continentales: aproximados (cupos, pruebas y puntos del ranking mundial); ajustar con datos reales
+
+  Cerrado el 11/12/2026: quedan los formatos aproximados (ver Decisiones, datos reales).
+- [x] Mundo inicial: los chicos argentinos arrancan por debajo del nivel que tienen después de un año, así que el primer año Argentina casi no gana medallas juveniles
+
+  Hecho en la v0.24.0 (11/12/2026): los chicos del mundo inicial arrancan con la parte de su techo que permite la madurez, parecido a lo que tienen a la misma edad después de un año de juego. Argentina ya gana medallas juveniles el primer año.
+- [x] Rendimiento: 330 ms por semana (570 ms las semanas con Selección); medir en el celular cuando haya pantallas
+- [ ] Medido el 12/12/2026 con la v0.41 (semilla 2026, 800 activos, solo el mundo). Celular (Poco X6 Pro): semana común 399 ms, con Súper Serie 636 ms, con Grand Slam 738 ms, la más lenta 1103 ms, año completo 24,3 s; guardado real 6,2 MB (763 KB con gzip), guardar 370 ms y cargar 198 ms (476 y 162 con gzip). PC: semana común 150 ms, con Súper Serie 247 ms, con Grand Slam 269 ms, la más lenta 429 ms, año completo 9,2 s; guardado 94 ms y cargar 37 ms (122 y 41 con gzip). Conclusión para las pantallas: la simulación corre en un worker con barra de avance; "avanzar hasta el próximo evento" en lugar de un año de golpe.
+- [x] Confirmar cómo anota la FATM a los argentinos en los WTT (hoy copiado de Chile: Selección primero y después por ranking, cupo de 8 en Argentina y 4 afuera) y los tamaños de qualy (aproximados)
+
+  Cerrado el 11/12/2026: queda como en Chile y con las qualy aproximadas (ver Decisiones, datos reales).
+- [ ] Pantallas de los WTT: lista de torneos para anotarse (torneosParaAnotarse), aviso si quedó afuera (cupo o cuadro lleno), opción de no ir con la Selección y costo del viaje
+- [x] Economía: el Youth Contender y el Youth Star Contender de Río son semanas seguidas en la misma ciudad y hoy cuentan dos viajes; al hacer la economía, cobrar uno solo
+
+  Hecho en la v0.36.0 (12/12/2026): torneos de la misma ciudad en semanas seguidas cobran un solo viaje.
+- [x] Europa: completar la lista real de clubes de cada división de Portugal y Francia (hoy los que no se conocen son genéricos por ciudad, marcados real: false en data/internacional/europa.js) y confirmar los niveles de cada liga
+
+  Cerrado el 11/12/2026: quedan los clubes y niveles que pusimos, con los genéricos por ciudad (ver Decisiones, datos reales).
+- [x] Europa: confirmar los formatos reales (sistema de la serie en Portugal y en Francia, cuántos encuentros tienen las semifinales y la final, cuántos bajan y suben en cada división, ligas de damas)
+
+  Cerrado el 11/12/2026: quedan los formatos que pusimos (ver Decisiones, datos reales).
+- [x] Europa: unir a las figuras de la Pro A con la lista del resto del mundo (hoy son dos listas separadas y los de las ligas no tienen ranking mundial)
+- [ ] Pantallas de Europa: ofertas del mercado (aceptar, rechazar, dejar el contrato), concentraciones (ir o no), tablas y resultados de la liga, la semana en Mirandela
+- [x] Reputación: los títulos de liga en Europa todavía no suman, igual que la Liga y la Copa de acá (va con la decisión de cuánto vale un título de equipo)
+
+  Hecho en la v0.24.0 (11/12/2026): el título de liga suma en lo internacional, según la fuerza de la división.
+- [x] Europa: los residentes de los padrones de otras afiliadas que vienen al Campeonato Argentino no cargan el viaje de vuelta (el Campeonato solo devuelve los de FeTeMBA que jugaron)
+
+  Hecho en la v0.24.0 (11/12/2026): el Campeonato devuelve a los que viajaron de todas las afiliadas.
+- [x] Europa, a revisar en el balance: la cantidad de residentes varía bastante según el sorteo (de 3 a 10 en 4 años, con 6 al empezar); si molesta, hacer que las ofertas dependan de cuántos hay
+
+  Hecho en la v0.24.0 (11/12/2026): las ofertas a los del mundo se regulan por cuántos residentes hay; en la prueba de 3 años quedan entre 6 y 8.
+- [ ] Pantallas: la semana del usuario tiene que pasar siempre por simularSemana (cierra su carga, su cansancio y sus lesiones); pantallas de estrés, cansancio y lesiones, decisión de abandonar un partido al lesionarse (decidirAbandono) y aviso de una lesión grave que termina la carrera (lesion.terminaCarrera)
+
+  v0.25: jugarSemana (engine/carrera/semanaDelUsuario.js) ya garantiza que el entrenamiento del usuario pase por simularSemana; falta que las pantallas la usen.
+- [x] Carrera: qué pasa cuando una lesión grave le termina la carrera al usuario (pase a entrenador)
+
+  Hecho en v0.25: una lesión que termina la carrera cierra la etapa de jugador (cerrarEtapaJugador) y abre la de entrenador con su perfil y su legado.
+- [x] Economía: costos de kinesiología y psicólogo; la inscripción se paga aunque se dé W.O., y sin aviso a veces se cobra el doble
+
+  v0.36: hecho lo de la inscripción con W.O. (se paga y, sin aviso, a veces el doble). Falta la kinesiología: hoy no existe como actividad, habría que crearla (propuesta aparte).
+
+  Hecho en la v0.39.0 (12/12/2026): la kinesiología existe como actividad con precio, para el jugador, los alumnos y el club propio.
+
+  v0.27: el psicólogo ya tiene precio. Falta la kinesiología y lo de la inscripción con W.O.
+- [x] Economía de la carrera: costo de las clases particulares (hoy solo guarda el gasto), becas de los clubes, ingreso por dar clases y por trabajar (ya se calculan), costo de cambiar de club.
+
+  v0.27: hecho. Clases particulares con precio, becas (cuota cero y material a la mitad en ese club), ingreso por trabajar y por dar clases, y préstamos, deuda y quiebra. Cambiar de club no cuesta: queda como está.
+- [x] Guardado: la partida guarda el estado del azar (obtenerEstado) y la carrera completa con número de versión y migraciones.
+
+  v0.28: hecho (guardado/). Formato con cabecera, suma de control, migraciones, IndexedDB, ranuras y autoguardado, y los ids dentro del azar. El estado del azar ya se guarda.
+- [x] Etapa entrenador: usa partida.entrenador (estilo que forma, especialidad, lectura táctica, contactos) y el legado ya armados al cerrar la etapa de jugador; sumar alumnos, planificación, scouting y cursos.
+
+  v0.26: hecho. Ayudante con 2 alumnos y entrenador principal, plan de sesiones, pedidos, charlas, psicólogo, videos, plan del time-out, scouting, reclutar, prestigio, cursos en 3 niveles y ofertas de principal.
+- [ ] Pantallas de la carrera: decisiones de la semana, frenos (lesión, ofertas de club y de Europa, ocupación, libro de pases, retiro), pedidos al profe, clases particulares y legado.
+- [x] Fecha real del 2º libro de pases de FeTeMBA: hoy el 1 de julio es inventado; buscarla al ajustar y, si no se consigue, queda así.
+- [ ] Descartado por el usuario (12/12/2026): la fecha del 2º libro de pases queda como está (1 de julio).
+- [x] Economía del entrenador: sueldo de ayudante y de principal, costo de los cursos y del psicólogo (ya quedan guardados en data/entrenador.js), la changa de dar una mano en el club, y fundar o comprar un club propio.
+
+  v0.27: hecho. Sueldo de ayudante y de principal, costo de cursos, capacitación, psicólogo y scouting, reventa de material y TMT propio. La changa de dar una mano en el club es del jugador (ajuste por deuda). Fundar o comprar un club propio pasa a la v0.28.
+- [x] Dirigir la Selección y los torneos internacionales como técnico: el nivel 2 y 3 de curso ya lo habilita (puedeSerTecnicoDe), falta conectarlo con engine/internacional/.
+- [ ] Pantallas de la etapa entrenador (plan de sesiones, alumnos, scouting, cursos) y time-out interactivo en el partido.
+- [ ] Guardado de la etapa entrenador con su versión y migración (partida.entrenador, formacion del usuario).
+- [ ] Club propio (v0.28): fundar o comprar un club, con su plan a aprobar antes. La plata del entrenador hoy se acumula sin dónde gastarla.
+
+  Pasó a la v0.29: la v0.28 fue el guardado.
+- [x] Sponsors: quedaron afuera de la economía de la v0.27; van con la segunda etapa de las redes sociales.
+- [x] Calibrar sponsors con uso real: hoy solo reciben ofertas los jugadores con fama de redes de 5 o más y el jugador automático típico no llega; revisar umbrales y pagos cuando haya pantallas.
+- [ ] Medido y dejado como está (ver Decisiones, 12/12/2026): no hay riesgo para la economía. Queda por ver el ingreso del entrenador con sponsors cuando una prueba larga lo ejercite.
+- [x] Revisión seleccion-tecnica.js: con la semilla 5 el selectivo no convoca a los que puso el técnico (ya pasaba en v0.40.0; con otras semillas da 0 errores).
+- [ ] Resuelto en v0.41.1 (12/12/2026): la causa era el orden de las acciones de la semana (la convocatoria quedaba sin tiempo); el bloque del técnico ahora va antes. Confirmar en la corrida larga final.
+- [ ] Pantallas de la economía: saldo, préstamos, aviso de bloqueos y de semana de ajuste, y la elección de la familia al arrancar (hoy se sortea).
+- [x] Probar el almacén de IndexedDB en el celu y en la PC con la página de rendimiento (en Node no existe y no se pudo probar ahí); medir guardar y cargar con y sin gzip.
+
+  Medido el 11/12/2026 en el Poco X6 Pro (Chrome 137), partida recién creada con mundo de 800: sin gzip 5879 KB, guardar 544 ms y cargar 148 ms; con gzip 743 KB, guardar 425 ms y cargar 122 ms. IndexedDB funciona y gzip es más rápido y mucho más chico. Falta medirlo en la PC y con una partida de varios años.
+- [ ] Pantallas del guardado: lista de ranuras con su resumen, guardar, cargar, copia de seguridad en archivo y aviso si la partida está dañada.
+- [ ] Diseño de las pantallas pensado primero para la PC (plataforma principal) y adaptable al celu.
+- [ ] Autoguardado en las pantallas (aprobado el 11/12/2026): al cerrar cada año, al apretar Salir y un intento al pasar la pestaña a segundo plano (visibilitychange), más la opción en ajustes (nunca, anual o mensual) y el guardado manual.
+- [ ] Club propio (v0.29): cuando haya pantallas, el retiro del entrenador (68 años) tiene que ofrecer vender el club; hoy el motor lo permite con salirDelClub pero no hay un paso de retiro que lo llame. Depende de las pantallas.
+- [x] Club propio: revisar con el usuario la lista de academias en venta (CLUBES\_EN\_VENTA) y los precios de la caja contra la realidad.
+- [ ] Cerrado sin cambios (12/12/2026): el usuario no tiene datos de precios de clubes y no sabe dónde conseguirlos; quedan la lista de academias en venta y los precios de la caja como están.
+- [x] Prueba de estabilidad del mundo a 50 años, con clubes que nacen y cierran. Hecho en la v0.30 (11/12/2026): jugadores, velocidad y tamaño estables; 18 a 22 clubes activos; los institucionales (TMR incluido) nunca cierran; tope de 30; inflación del 10 % bajando al 5 %.
+- [x] Retiro del entrenador con legado y renacer en el mismo mundo avanzado, con las salidas del club (vender, cerrar, traspasar a un alumno formado, quedarse de dueño con administrador). Plan a aprobar antes.
+- [x] Revisar el equilibrio de los clubes del mundo con la inflación nueva: un club fundado de 3 mesas casi no se sostiene con deuda (la deuda pesa más con menos inflación); ver si hace falta ajustar precios o cuotas.
+
+  Hecho en la v0.37.0 (12/12/2026): fundar baja costos (alquiler y servicios) y comprar sube el precio; el club fundado ya se sostiene y el comprado deja de ser un regalo.
+- [x] Retiro del entrenador, legado y renacer (v0.31): hecho, sin herencia de club ni alumno estrella.
+- [x] Investigar por qué la vida 3 de la prueba de vidas seguidas (semilla 21, comprar) quiebra a los 33 años como entrenadora.
+- [ ] Pantallas del retiro (elegir qué pasa con el club) y del renacer.
+- [x] Revisar el puntaje del legado (vidas de 460 a 650 puntos con 37 a 45 formados).
+
+  Hecho en la v0.37.0 (12/12/2026): medallas de Selección y títulos de alumnos con menos peso; los puntajes quedan entre 660 y 825 (una vida con pocos formados dio 336).
+- [x] La quiebra de la vida 3 de la prueba de vidas seguidas (semilla 21) era el margen de deuda con la inflación aplicada dos veces; corregido en v0.31.1 (el ítem anterior de investigarla queda resuelto).
+- [x] Eventos de vida (v0.32): hechos, 14 eventos.
+- [x] Sumar más eventos (pareja, mudanza, selecciones, alumnos) y ajustar sus efectos con el uso real.
+
+  Hecho en la v0.38.0 (12/12/2026): 22 eventos nuevos con marcas y cadenas. Queda ajustar sus efectos con el uso real y, más adelante, una kinesiología de verdad (hoy solo hay un evento de espalda).
+- [x] Revisar el decisor de fundar un club: en la prueba larga de la v0.39 (semilla 21, vida 2) fundó un club de 6 mesas con 224 millones de aporte, 16 socios y la reserva casi vacía; cerró al año y medio y el dueño quebró a los 27. No lo causó la kinesiología (no había kinesiólogo contratado).
+- [x] Mirar en la próxima prueba larga (la de otro cambio) que no haya quiebras por club fundado ni clubes con la caja negativa: lo de fundar club (v0.39.1: reserva, mesas por los 12 que lo siguen y profe solo si las cuotas lo pagan) se midió solo con un script corto.
+- [x] Ranking mundial con más rankeados: hacen falta más torneos del circuito o más lugares en los cuadros (hoy unos 30 al año y unos 300 rankeados por rama); más jugadores no alcanza (medido en la v0.40). Proponer opciones al usuario: sumar Feeders y Contenders al calendario, ensanchar las qualys o dar puntos a más rondas.
+- [ ] Resuelto sin cambios (12/12/2026): no hacen falta más torneos. El ranking mundial queda en unos 300 rankeados por rama a propósito: nadie mira del 200 para abajo. Medido con un script corto (6 años, semilla 7): solo puntúan los argentinos del top 5 % de nivel (unos 50), con mejores puestos entre el 64 y el 134; del 5 % para abajo ninguno puntúa, que es coherente con la realidad. Reabrir solo si la pantalla del ranking se ve vacía.
+- [x] Opcional: chequear la agenda de los de la Pro A y otras ligas (que no se anoten a un WTT la semana de su jornada). Hoy no se mira.
+- [ ] Cerrado sin cambios (12/12/2026): es opcional y el usuario no tiene datos; la agenda de la Pro A (liga de Francia) y otras ligas contra los WTT queda sin mirar.
+- [x] Metas y logros; dirigir la Selección como técnico (propuestas explicadas, pendientes de aprobar).
+- [x] Metas y logros (v0.33): hechos, 32 metas y 7 logros.
+- [x] Ajustar la lista de metas y logros con el uso real (qué tan seguido se cumple cada una).
+- [ ] Cerrado sin cambios (12/12/2026): las metas y logros no cambian la ecuación del juego; se dejan como están y se reabre si al jugar algo no cierra.
+- [x] Dirigir la Selección como técnico (v0.34): hecho para los torneos continentales y los selectivos, una categoría por vez.
+- [x] Hecho en la v0.35.0 (12/12/2026): el técnico también dirige el Mundial Juvenil, los Juegos, el Mundial y los WTT de su categoría (alineación que ordena el cupo y listas de viaje; sus medallas cuentan para aprobación, prestigio y legado).
+- [x] Pantalla para que el técnico arme las listas de viaje a los WTT, y que el decisor automático también las arme (hoy solo ordena la alineación).
+
+  Hecho en la v0.36.0 (12/12/2026) el decisor automático (la pantalla va con las pantallas).
+- [x] Revisar la oferta de técnico y lo esperado por categoría con partidas largas (cuánta gente llega a que la echen).
+
+  Hecho en la v0.37.1 (12/12/2026): lo esperado recalibrado con el script corto. Queda confirmar en la próxima prueba larga que la aprobación ya no se clave en 95 y haya despidos en las rachas malas.
+- [ ] Time-out interactivo, coucheo y presencia del entrenador en el partido.
+
+  Hecho en las v0.42.0 a v0.45.0 (13 y 14/12/2026): partido por pasos, time-out en vivo, coucheo entre sets y presencia con seguimiento de los partidos importantes. Prueba larga de 3 vidas: 38 min, errores 0.
+- [ ] Pantallas del entrenador: ficha de alumno, menú, plata y torneos. Hechas: partido desde el banco, pausa entre sets, A dónde vas, Inicio y Plantel (PC y celular).
+- [ ] Confirmar en una prueba larga que la aprobación del técnico ya no se clave en 95 (la corrida de la v0.45.0 no lo midió).
+- [ ] Ficha de alumno del entrenador (PC y celular).
+
+  Dibujada el 14/12/2026 (PropE\_Alumno y PropE\_AlumnoCelu); el usuario todavía no la vio. Del grupo de pantallas del entrenador faltan menú, plata y torneos.
+- [ ] Pantallas reales del entrenador en ui/.
+
+  Hechas en la v0.46.0 (14/12/2026): esqueleto, Inicio, Plantel y Ficha de alumno, sobre una partida de muestra. Faltan: ver las pantallas en el Poco X6 Pro del usuario (publicar con GitHub Pages), Torneos, Plata, Scouting, Cursos, Ofertas, Club, Carrera, Yo, Vida, Mundo, el partido desde el banco, y empezar la partida real (hoy es solo de muestra); las del jugador.
