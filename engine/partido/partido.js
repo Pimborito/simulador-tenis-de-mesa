@@ -10,9 +10,10 @@ import { generarLesion, aplicarLesion, penalidadesDeLesion, riesgoPorEstado } fr
 import { riesgoPorPico } from '../carga.js';
 import { ventajaDePareja } from '../dobles.js';
 import { ABANDONO } from '../../data/wo.js';
+import { EN_VIVO } from '../../data/entrenador.js';
 import { DOBLES } from '../../data/dobles.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
-import { planInicialDelAlumno, planEnTimeOut } from '../entrenador/timeout.js';
+import { planInicialDelAlumno, planEnTimeOut, timeOutEnVivo } from '../entrenador/timeout.js';
 
 /** Antes de empezar, el entrenador del alumno (si tiene) elige el plan según el rival (ver engine/entrenador/timeout.js). */
 function aplicarPlanDelEntrenador(equipos, azar) {
@@ -23,9 +24,10 @@ function aplicarPlanDelEntrenador(equipos, azar) {
   }
 }
 
-/** Time-out entre sets: si el alumno va perdiendo, su entrenador puede cambiar el plan. */
-function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar) {
+/** Time-out entre sets: si el alumno va perdiendo, su entrenador puede cambiar el plan (salvo el lado que el entrenador sigue en vivo: ahí decide él). */
+function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar, ladoEnVivo = null) {
   for (const lado of [0, 1]) {
+    if (lado === ladoEnVivo) continue;
     const propio = equipos[lado][0];
     const plan = planEnTimeOut(propio.jugador, equipos[1 - lado][0].jugador, setsGanados, lado, azar);
     if (plan) propio.decisor.cambiarPlan?.(plan);
@@ -73,7 +75,7 @@ export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisore
   return jugarEncuentro({ ...op, equipos: [equipo(parejaA, decisoresA, planA), equipo(parejaB, decisoresB, planB)] });
 }
 
-function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, seguimiento = false }) {
+function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, seguimiento = false, entrenadoEnVivo = null }) {
   const dobles = definicion[0].length === 2;
   const equipos = definicion.map((integrantes, lado) => integrantes.map(({ jugador, decisor, plan }) => {
     if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
@@ -92,6 +94,8 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
   const estadisticas = [crearEstadisticas(), crearEstadisticas()];
   let orden = ordenInicial(equipos, azar);
   let abandono = null;
+  const timeOutsUsados = [0, 0];
+  const timeOuts = [];
 
   while (!abandono && setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
     const marcador = [0, 0];
@@ -124,7 +128,21 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
       marcador[ganador] += 1;
 
       contarEstadisticas(estadisticas, resultado, sacador, ganador, clave);
-      if (seguimiento) yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, setsGanados: [...setsGanados], equipos };
+      if (seguimiento) {
+        // El que sigue el partido puede responder { timeOut: planId } (solo para el lado que entrena) y el partido sigue con el plan nuevo.
+        const respuesta = yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, setsGanados: [...setsGanados], equipos, timeOutsQuedan: entrenadoEnVivo === null ? 0 : EN_VIVO.timeOutsPorPartido - timeOutsUsados[entrenadoEnVivo] };
+        if (respuesta?.timeOut && entrenadoEnVivo !== null) {
+          const propio = equipos[entrenadoEnVivo][0];
+          const hecho = timeOutEnVivo(propio.jugador, respuesta.timeOut, timeOutsUsados[entrenadoEnVivo], azar);
+          if (hecho) {
+            timeOutsUsados[entrenadoEnVivo] += 1;
+            if (hecho.cumplido) propio.decisor.cambiarPlan?.(hecho.plan);
+            const registro = { lado: entrenadoEnVivo, set: setsJugados + 1, marcador: [...marcador], plan: hecho.plan, cumplido: hecho.cumplido };
+            timeOuts.push(registro);
+            yield { tipo: 'timeOut', ...registro };
+          }
+        }
+      }
       if (registrarPuntos) {
         puntos.push({ set: setsJugados + 1, marcador: [...marcador], sacador, sacadorId: secuencia[0].jugador.id, restadorId: secuencia[1].jugador.id, ganador, final: resultado.final, golpes: resultado.golpes, puntoClave: clave });
       }
@@ -139,7 +157,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
     sets.push([...marcador]);
     orden = ordenDelSetSiguiente(orden, equipos);
     const sigue = setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar;
-    if (sigue && !dobles) aplicarTimeOutDelEntrenador(equipos, setsGanados, azar);
+    if (sigue && !dobles) aplicarTimeOutDelEntrenador(equipos, setsGanados, azar, entrenadoEnVivo);
     if (entreSets && sigue) {
       entreSets({ sets: [...sets], setsGanados: [...setsGanados], equipos });
     }
@@ -163,6 +181,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
     abandono,
     observaciones: equipos.map((e) => e.map((i) => i.ctx.observaciones)),
     puntos: registrarPuntos ? puntos : null,
+    timeOuts: seguimiento ? timeOuts : null,
   };
 }
 
@@ -180,6 +199,8 @@ function jugarEncuentro(op) {
 /**
  * Partido de singles que se sigue por pasos (el entrenador desde el banco, v0.42): devuelve un generador que se detiene después de
  * cada punto (`{ tipo: 'punto' }`) y entre sets (`{ tipo: 'entreSets' }`); al terminar devuelve el mismo resultado que jugarPartido.
+ * Con `entrenadoEnVivo` (0 o 1: el lado que entrena el que sigue el partido) puede responder `{ timeOut: planId }` a cualquier pausa de punto;
+ * el partido avisa con `{ tipo: 'timeOut', plan, cumplido }` y el resultado trae `timeOuts`. Entre sets ya no cambia solo el plan de ese lado.
  * Mismas opciones que jugarPartido. Con las mismas semillas, jugado de corrido o por pasos da exactamente el mismo partido.
  */
 export function* jugarPartidoPorPasos({ jugadorA, jugadorB, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', ...op }) {

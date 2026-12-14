@@ -66,6 +66,11 @@ export const ALUMNOS = {
   edadMinimaParaPedir: 15,
 };
 
+// El entrenador en el banco (v0.42): lo que puede hacer mientras sigue un partido de su alumno en vivo.
+export const EN_VIVO = {
+  timeOutsPorPartido: 1, // como en la realidad: uno por jugador por partido
+};
+
 // Acciones de la semana del entrenador: cada una gasta del tiempo libre (ver ROLES.accionesPorSemana).
 export const ACCIONES = {
   charla: { costo: 1 }, // estrés -6, ánimo +3, relación +

@@ -6,7 +6,8 @@
 //   'auto': el entrenador lee al rival (la zona débil, con la chance que le da su lectura táctica) y, si va perdiendo, cambia
 //   según el estilo del rival.
 
-import { ALUMNOS } from '../../data/entrenador.js';
+import { ALUMNOS, EN_VIVO } from '../../data/entrenador.js';
+import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { limitar } from '../util.js';
 
 const PLANES_DE_ZONA = { reves: 'atacarReves', derecha: 'atacarDerecha' };
@@ -38,4 +39,16 @@ export function planEnTimeOut(alumno, rival, setsGanados, lado, azar) {
   if (!datos || setsGanados[lado] >= setsGanados[1 - lado] || !azar.chance(datos.cumple)) return null;
   if (datos.siPierde !== 'auto') return datos.siPierde;
   return rival.estilo === 'atacante' ? 'seguro' : 'agresivo';
+}
+
+/**
+ * Time-out pedido en vivo por el entrenador (v0.42): uno por partido, en cualquier punto. Cambia el plan del alumno si lo cumple (la
+ * misma chance que el plan previo, ver cumpleElPlan); si no tiene entrenador no hay time-out.
+ * @param {number} usados cuántos time-outs ya usó este alumno en el partido
+ * @returns {{ plan: string, cumplido: boolean }|null} null si no se puede (sin entrenador, ya usó el suyo o el plan no existe)
+ */
+export function timeOutEnVivo(alumno, planId, usados, azar) {
+  const datos = alumno.planDelEntrenador;
+  if (!datos || usados >= EN_VIVO.timeOutsPorPartido || !PLANES_TACTICOS[planId]) return null;
+  return { plan: planId, cumplido: azar.chance(datos.cumple) };
 }
