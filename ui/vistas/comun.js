@@ -5,7 +5,7 @@ import { MESES, AVISOS_DE_ALUMNOS, DIAS_DE_LA_SEMANA } from '../../data/interfaz
 import { pesos } from '../../engine/economia/cuenta.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
-import { ROLES } from '../../data/entrenador.js';
+import { ROLES, PRESENCIA } from '../../data/entrenador.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { nivelGeneral } from '../../engine/jugador.js';
@@ -81,7 +81,8 @@ export function alumnosOrdenados(partida, decisiones = {}) {
 export function accionesDeLaSemana(partida, decisiones = {}) {
   const rol = partida.entrenador.rol ? ROLES[partida.entrenador.rol] : null;
   const total = rol?.accionesPorSemana ?? 0;
-  const usadas = ['charlas', 'psicologo', 'kinesiologia', 'videos'].reduce((s, k) => s + (decisiones[k]?.length ?? 0), 0);
+  const usadas = ['charlas', 'psicologo', 'kinesiologia', 'videos'].reduce((s, k) => s + (decisiones[k]?.length ?? 0), 0)
+    + (decisiones.presencia?.length ?? 0) * PRESENCIA.acciones;
   return { total, usadas, quedan: Math.max(0, total - usadas) };
 }
 

@@ -1,5 +1,5 @@
 // El arranque de la app (v0.46): arma el motor en segundo plano, dibuja el marco (barra, ticker, menú) y la pantalla de la
-// dirección actual (#/inicio, #/plantel, #/ficha/<id>), y atiende los toques: ir a otra pantalla, pedirle algo al motor,
+// dirección actual (#/inicio, #/plantel, #/ficha/<id>, #/torneos, #/presencia), y atiende los toques: ir a otra pantalla, pedirle algo al motor,
 // abrir el menú o desplegar una lista.
 
 import { crearMotor } from '../motor/cliente.js';
@@ -7,14 +7,16 @@ import { barraSuperior, ticker, menuDeSecciones, esc } from '../kit/kit.js';
 import { dibujarInicio } from '../pantallas/entrenador/inicio.js';
 import { dibujarPlantel } from '../pantallas/entrenador/plantel.js';
 import { dibujarFicha } from '../pantallas/entrenador/ficha.js';
+import { dibujarTorneos } from '../pantallas/entrenador/torneos.js';
+import { dibujarPresencia } from '../pantallas/entrenador/presencia.js';
 
-const PANTALLAS = { inicio: dibujarInicio, plantel: dibujarPlantel, ficha: dibujarFicha };
+const PANTALLAS = { inicio: dibujarInicio, plantel: dibujarPlantel, ficha: dibujarFicha, torneos: dibujarTorneos, presencia: dibujarPresencia };
 // De dónde vuelve cada pantalla.
-const VOLVER = { plantel: 'inicio', ficha: 'plantel' };
+const VOLVER = { plantel: 'inicio', ficha: 'plantel', torneos: 'inicio', presencia: 'torneos' };
 // El menú del entrenador: lo que todavía no tiene pantalla queda en gris (ver el registro del proyecto: Mapa del entrenador).
 const SECCIONES = [
   { clave: 'inicio', nombre: 'Inicio', destino: 'inicio' }, { clave: 'alumnos', nombre: 'Alumnos', destino: 'plantel' },
-  { clave: 'torneos', nombre: 'Torneos' }, { clave: 'club', nombre: 'Club' }, { clave: 'carrera', nombre: 'Carrera' },
+  { clave: 'torneos', nombre: 'Torneos', destino: 'torneos' }, { clave: 'club', nombre: 'Club' }, { clave: 'carrera', nombre: 'Carrera' },
   { clave: 'plata', nombre: 'Plata' }, { clave: 'yo', nombre: 'Yo' }, { clave: 'vida', nombre: 'Vida' }, { clave: 'mundo', nombre: 'Mundo' },
 ];
 
@@ -47,7 +49,7 @@ async function pedir(mensaje) {
     const respuesta = await motor.pedir(mensaje);
     const y = window.scrollY;
     dibujar(respuesta);
-    if (mensaje.tipo === 'decidir' || mensaje.tipo === 'plan') window.scrollTo(0, y); // alternar una decisión no mueve la página
+    if (['decidir', 'plan', 'presencia'].includes(mensaje.tipo)) window.scrollTo(0, y); // alternar una decisión no mueve la página
     if (respuesta.pantalla !== direccion().pantalla) history.replaceState(null, '', `#/${respuesta.pantalla}`);
   } catch (e) { mostrarError(e); }
 }

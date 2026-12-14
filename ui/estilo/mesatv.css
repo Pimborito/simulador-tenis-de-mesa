@@ -152,3 +152,34 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .panel .barras { margin-bottom: 6px; }
 .panel-plan .opciones { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 6px; }
 .plegable { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; width: 100%; }
+
+/* Torneos y "A dónde vas" (v0.48): una competencia por bloque, con su nombre grande y a un costado si vas. */
+.grupo { display: flex; flex-direction: column; gap: 14px; }
+@media (min-width: 760px) {
+  .grupo { gap: 24px; }
+  .columna.eventos { width: 520px; flex: none; max-width: none; } .columna.chica { width: 230px; flex: none; }
+  .columna.libre.eventos { flex: 1; width: auto; max-width: 680px; }
+  .columna.ancha-ir { width: 440px; flex: none; gap: 26px; }
+}
+.aparte { white-space: nowrap; }
+.evento { display: flex; flex-direction: column; gap: 6px; width: 100%; padding-bottom: 16px; border-bottom: 1px solid var(--linea); }
+.evento .nombre { font-size: 20px; line-height: 1.1; margin: 0; color: var(--texto); }
+@media (min-width: 760px) { .evento .nombre { font-size: 30px; } }
+.evento .cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.evento .estado { font-size: 12px; color: var(--apagado); white-space: nowrap; flex: none; }
+.evento .estado.vas { color: var(--menta); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
+.evento .cuando { font-size: 13px; color: var(--texto); line-height: 1.45; }
+.evento .juegan { font-size: 13px; color: var(--apagado); }
+/* "A dónde vas": en celular los datos arriba y el costo con la elección abajo; en PC los tres lado a lado, arriba alineados. */
+.evento .ir-cuerpo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; width: 100%; }
+.evento .ir-datos { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.evento .costo { font-size: 16px; color: var(--suave); white-space: nowrap; }
+.evento .eleccion { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 70px; }
+.evento .motivo { font-size: 11px; color: var(--naranja); max-width: 190px; line-height: 1.35; }
+@media (min-width: 760px) {
+  .evento .ir-cuerpo { flex-wrap: nowrap; align-items: flex-start; }
+  .evento .ir-datos { flex: 1 1 0; } .evento .costo { font-size: 18px; padding-top: 2px; }
+}
+.nota { font-size: 12px; color: var(--apagado); }
+.enlace.ancho, .plegable.solo-celu > .enlace { align-self: stretch; display: block; border-bottom-width: 2px; }
+@media (min-width: 760px) { .columna.libre.eventos { gap: 30px; } }

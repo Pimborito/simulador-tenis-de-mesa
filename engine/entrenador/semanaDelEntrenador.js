@@ -9,7 +9,7 @@
 //   aceptarPedidos: [ids de alumnos] | 'todos'
 //   charlas: [ids], psicologo: [ids], kinesiologia: [ids], videos: [ids], scouting: [ids de chicos]
 //   publicar: cuántas veces publica en sus redes (v0.41; una acción cada vez, hasta REDES.publicar.maximoPorSemana)
-//   presencia: [claves de evento] | 'importantes' | 'todas'   a qué competencias de sus alumnos va (v0.45; opcionesDePresencia); sin decidir está en todas gratis
+//   presencia: [claves de evento] | 'importantes' | 'todas'   (los que queden en provincias distintas no se combinan) a qué competencias de sus alumnos va (v0.45; opcionesDePresencia); sin decidir está en todas gratis
 //   decidirEnVivo: (paso, { alumno, rival, lado }) => { timeOut } | { coucheo } | nada   lo que hace desde el banco en los importantes (sin esto no sigue en vivo)
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
@@ -23,7 +23,7 @@
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
 import { ROLES, ALUMNOS, ACCIONES, CURSOS, PRESENCIA } from '../../data/entrenador.js';
-import { opcionesDePresencia, costoDeViaje, prepararPresencia } from './presencia.js';
+import { opcionesDePresencia, costoDeViaje, prepararPresencia, seCombinan } from './presencia.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
@@ -255,6 +255,8 @@ function decideLaPresencia(partida, decision, alumnos, { hacer, pagable, avisos 
   let gasto = 0;
   if (!alumnos.length) return { presentes, gasto };
   for (const o of elegidas) {
+    const lejos = opciones.find((otra) => presentes.has(otra.clave) && !seCombinan(o, otra));
+    if (lejos) { avisos.push(`No pudo ir a ${o.nombre}: queda en otra provincia que ${lejos.nombre}`); continue; }
     const costo = costoDeViaje(partida.economia, o);
     if (!hacer(PRESENCIA.acciones, `ir a ${o.nombre}`) || !pagable(costo, 'viajesDeCompetencia')) { avisos.push(`No pudo ir a ${o.nombre}`); continue; }
     presentes.add(o.clave);

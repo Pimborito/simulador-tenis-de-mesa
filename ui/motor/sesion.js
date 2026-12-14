@@ -9,12 +9,16 @@ import { vistaDelMarco } from '../vistas/marco.js';
 import { vistaDeInicio } from '../vistas/inicio.js';
 import { vistaDelPlantel } from '../vistas/plantel.js';
 import { vistaDeLaFicha } from '../vistas/ficha.js';
+import { vistaDeTorneos } from '../vistas/torneos.js';
+import { vistaDePresencia } from '../vistas/presencia.js';
 import { opcionesDePlan, planDelAlumno } from '../vistas/comun.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 
 // Las decisiones de la semana que se alternan con un toque (la misma forma que usa jugarSemanaEntrenador).
 const DECISIONES_POR_ALUMNO = ['charlas', 'psicologo', 'videos', 'kinesiologia'];
-const decisionesVacias = () => ({ charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [], planes: {}, planGeneral: null });
+// `presencia`: las claves de las competencias a las que va. Siempre se manda explícita: sin elegir, no va a ninguna (el motor, sin
+// decisión, lo deja en todas gratis, pero acá cada ida cuesta una acción y el viaje).
+const decisionesVacias = () => ({ charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [], presencia: [], planes: {}, planGeneral: null });
 
 /** Una partida de muestra ya en la etapa entrenador, de ayudante (para probar las pantallas sin jugar años). */
 export function partidaDeMuestra(semilla = 5, semanasMas = 0) {
@@ -50,6 +54,15 @@ function elegirPlan(s, id, cuando, plan) {
   s.decisiones.planes[id] = { inicial, siPierde, [cuando]: plan };
 }
 
+/** Va o deja de ir a una competencia; solo va si se puede (que combine con las otras, que queden acciones y que alcance la plata). */
+function alternarPresencia(s, clave) {
+  const lista = s.decisiones.presencia;
+  const i = lista.indexOf(clave);
+  if (i >= 0) { lista.splice(i, 1); return; }
+  const c = vistaDePresencia(s.partida, s.decisiones).competencias.find((x) => x.clave === clave);
+  if (c && !c.vas && !c.motivoDeNo) lista.push(clave);
+}
+
 const marco = (s) => vistaDelMarco(s.partida, s.decisiones, s.ticker);
 
 /**
@@ -67,10 +80,11 @@ function alternar(s, clave, id) {
 
 /**
  * Atiende un mensaje de la pantalla: { tipo, ...datos } y devuelve { marco, ...respuesta }.
- *   vista { pantalla: 'inicio'|'plantel'|'ficha', id? }   los datos que dibuja esa pantalla
+ *   vista { pantalla: 'inicio'|'plantel'|'ficha'|'torneos'|'presencia', id? }   los datos que dibuja esa pantalla
  *   decidir { clave, id }                                  alterna una decisión de un alumno y devuelve la ficha
  *   plan { id|null, cuando, plan }                         elige el plan del time-out de un alumno (o de todos si id es null)
  *   aceptarTodos                                           acepta todos los pedidos (o, si ya estaban todos, los deja sin aceptar) y devuelve el plantel
+ *   presencia { clave }                                    va o deja de ir a una competencia de la semana y devuelve "A dónde vas"
  *   continuar                                              juega la semana con lo decidido
  */
 export function atender(s, mensaje) {
@@ -89,6 +103,10 @@ export function atender(s, mensaje) {
     elegirPlan(s, mensaje.id ?? null, mensaje.cuando, mensaje.plan);
     return atender(s, mensaje.id ? { tipo: 'vista', pantalla: 'ficha', id: mensaje.id } : { tipo: 'vista', pantalla: 'plantel' });
   }
+  if (mensaje.tipo === 'presencia') {
+    alternarPresencia(s, mensaje.clave);
+    return atender(s, { tipo: 'vista', pantalla: 'presencia' });
+  }
   if (mensaje.tipo === 'continuar') {
     const resultado = jugarSemanaEntrenador(s.partida, s.decisiones);
     s.ticker = resultado.mundo.eventos.map((e) => e.detalle);
@@ -101,6 +119,8 @@ export function atender(s, mensaje) {
       inicio: () => vistaDeInicio(partida, decisiones),
       plantel: () => vistaDelPlantel(partida, decisiones),
       ficha: () => vistaDeLaFicha(partida, mensaje.id, decisiones),
+      torneos: () => vistaDeTorneos(partida, decisiones),
+      presencia: () => vistaDePresencia(partida, decisiones),
     };
     if (!vistas[mensaje.pantalla]) throw new Error(`Pantalla desconocida: ${mensaje.pantalla}`);
     return { marco: marco(s), pantalla: mensaje.pantalla, datos: vistas[mensaje.pantalla]() };

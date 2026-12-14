@@ -17,7 +17,7 @@ export function dibujarInicio(d) {
     : bloque('Requiere atención', '<p class="par">Todo en orden esta semana.</p>');
   const competencias = bloque('Competencias de tus alumnos', (d.competencias.length
     ? d.competencias.map((c) => `<div class="competencia"><span>${esc(c.texto)}</span><span class="aparte">${esc([c.dia, c.enVivo ? 'en vivo' : ''].filter(Boolean).join(' · '))}</span></div>`).join('')
-    : '<p class="par">Esta semana no juegan.</p>') + enlace('A dónde vas', null, { clase: '' }), 'ancho solo-pc');
+    : '<p class="par">Esta semana no juegan.</p>') + enlace('A dónde vas', { ir: 'presencia' }), 'ancho solo-pc');
   const haceres = bloque('Esta semana podés', `<div class="haceres">${d.haceres.map((h) => `<div class="hacer">${enlace(h.texto, h.destino && { ir: h.destino.pantalla })}<span class="aparte solo-pc">${esc(h.costo)}</span></div>`).join('')}</div>`, 'ancho');
   return `<div class="columna media">${izquierda}</div><div class="columna ancha">${atencion}${competencias}</div><div class="columna estrecha">${haceres}</div>`;
 }

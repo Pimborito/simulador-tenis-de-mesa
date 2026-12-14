@@ -82,6 +82,12 @@ export const PRESENCIA = {
   automatico: { puntosParaTimeOut: 4, estresParaCalmar: 55, animoParaMotivar: 50 },
   // Cuántos viajes de scouting (ENTRENADOR.viajeDeScouting) cuesta ir: la Liga y la Copa son en clubes de la zona.
   viajes: { porDefecto: 1, ligaEquipos: 0.5, copaClubes: 0.5, campeonatoArgentino: 2, abiertoRepublica: 2, grandSlam: 2 },
+  // Dónde se juega cada tipo de evento, para saber cuáles se pueden combinar en la misma semana (v0.48). 'zona': en la zona del entrenador
+  // (Buenos Aires: se combinan entre sí); 'delEvento': la sede del evento del calendario (un Regional, en la provincia de esa afiliada);
+  // 'sinDefinir': la sede se sortea al jugarse (Grand Prix, Challenger) o rota cada año (Campeonato Argentino): no se sabe antes y no bloquea.
+  // Dos competencias con lugar conocido y distinto (otra afiliada = otra provincia) no se pueden ir a las dos: el motor no reconoce distancias
+  // fuera de AMBA, pero sí la provincia de cada afiliada (AFILIADAS de data/nacional.js).
+  lugares: { porDefecto: 'zona', regionalAbierto: 'delEvento', grandPrix: 'sinDefinir', challenger: 'sinDefinir', campeonatoArgentino: 'sinDefinir' },
   importantes: ['ligaEquipos', 'copaClubes', 'campeonatoArgentino', 'abiertoRepublica', 'grandSlam', 'superSerieTC', 'superSerieMenores', 'superSerieMaxi'],
   // Tipos de evento en que juegan los alumnos y a los que se puede ir (los cursos, el libro de pases, etc. no).
   conPartidos: ['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandSlam', 'grandPrix', 'challenger', 'regionalAbierto', 'ligaEquipos', 'copaClubes', 'campeonatoArgentino', 'abiertoRepublica', 'interescuelas'],

@@ -23,3 +23,6 @@ export const LECTURA_DEL_PLAN = [[0.4, 'Baja'], [0.7, 'Regular'], [1.01, 'Buena'
 
 // Desde qué edad se le puede pasar un video y mandar a kinesiología (los mismos números del motor: ver semanaDelEntrenador.js).
 export const EDAD_MINIMA_DE_VIDEO = 14;
+
+// Torneos (v0.48): cuántas de las próximas competencias se listan en "Más adelante" (una por tipo de evento).
+export const TORNEOS = { proximas: 3 };

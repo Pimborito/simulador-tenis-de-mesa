@@ -194,10 +194,13 @@ function categoriasDeDobles(ficha) {
 }
 
 /** Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). */
+/** Sin lesión, retiro ni viaje: lo mínimo para anotarse a cualquier torneo (también lo usa la presencia del entrenador). */
+export const enCondicionesDeJugar = (j) => !j.retirado && !j.estado.lesion && !estaDeViaje(j) && estaEnElPais(j);
+
 function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados }) {
   const { semana } = mundo;
   // Los del mundo con cansancio o estrés se saltean los torneos menos importantes (los padrones llegan descansados).
-  const sano = (j) => !j.retirado && !j.estado.lesion && !estaDeViaje(j) && estaEnElPais(j) && (j.afiliada || j === jugadorUsuario || juegaTorneo(j, tipo));
+  const sano = (j) => enCondicionesDeJugar(j) && (j.afiliada || j === jugadorUsuario || juegaTorneo(j, tipo));
   const libre = (j) => sano(j) && !ocupados.has(j.id);
   const individual = {};
   const anotados = [];
