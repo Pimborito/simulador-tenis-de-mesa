@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 15/12/2026 | Las corridas largas van a GitHub Actions (`carrera-larga.yml`, a mano) o a la PC del usuario: los procesos en segundo plano de la sesión de Claude se cortan solos (la corrida local se frenó en la semana 2100). | Vigente |
 | 15/12/2026 | Fundar y comprar un club son acciones de la API (`fundarClub`, `comprarClub`), no decisiones de la semana: se ejecutan en el momento y pagan con aporte propio más préstamo del banco. Los parámetros que no son listas se describen con `{ tipo, texto, minimo?, maximo? }`. Aprobado por el usuario. | Vigente |
 | 15/12/2026 | Las vistas de datos de cada área llevan `decisiones` con `via` (`decidir`, `freno` o `faltaConectar`) y restricciones, y los montos vienen como `{ valor, texto }` (número y texto en pesos). Se empezó por club propio y mundo; el resto sigue de a una. Aprobado por el usuario. | Vigente |
 | 15/12/2026 | Interfaz cruda de prueba (`interfazCruda/`, sin estilo, solo mensajes de la API): sirve para recorrer el juego en el navegador y descubrir qué falta antes de la interfaz visual de `interfaz/`. Marca en pantalla qué se recorrió y qué áreas (club propio, mundo, legado y metas, scouting, cursos, técnico de la Selección, negocios, historial) no tienen datos de pantalla y solo se manejan con "decidir" a mano. Aprobada por el usuario. | Vigente |
