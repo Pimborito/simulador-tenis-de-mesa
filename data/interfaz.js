@@ -1,5 +1,5 @@
-// Números de las pantallas (v0.46): cuándo una cosa se marca como aviso y cómo se nombran los meses. Se editan sin tocar
-// ni la lógica del motor ni el dibujo.
+// Números de las vistas de la API (v0.46; en api/vistas desde v0.49): cuándo una cosa se marca como aviso y cómo se nombran los meses. Se editan sin tocar
+// ni la lógica del motor ni los datos que arma la API.
 
 // Desde qué valor un alumno "necesita algo" (estrés alto, ánimo bajo) y desde cuál es urgente.
 export const AVISOS_DE_ALUMNOS = {

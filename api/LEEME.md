@@ -1,0 +1,132 @@
+# API del juego (v0.49)
+
+La puerta entre el motor y cualquier interfaz (la de GPT, una de prueba, lo que sea). **La interfaz solo manda mensajes y recibe JSON.** No importa nada de `engine/` ni de `data/`: todo lo que necesita para dibujar llega en las respuestas.
+
+```js
+import { crearJuego } from './api/juego.js';
+
+const juego = crearJuego();                                   // o crearJuego({ guardado }) para poder guardar
+juego.enviar({ tipo: 'nuevaPartida', semilla: 7, arranque: 'deAdolescente', familia: 'media' });
+juego.enviar({ tipo: 'decidir', automatico: true });          // o poner decisiones a mano (ver más abajo)
+const r = juego.enviar({ tipo: 'continuar' });                // pasa la semana
+r.estado                                                      // dónde estamos ahora
+```
+
+En el navegador, el motor corre en un Web Worker (no se traba la pantalla): `crearCliente({ trabajador })` de `api/cliente.js` devuelve un `enviar` que es el mismo pero con promesas. Para armar el trabajador, `api/trabajador.js` se carga como Worker de módulo (`new Worker('api/trabajador.js', { type: 'module' })`). Los mensajes de guardado siempre devuelven promesa.
+
+## Reglas de la puerta
+
+- `enviar(mensaje)` **nunca tira**. Un error sale como `{ ok: false, motivo, estado }` (el `motivo` está en español y se puede mostrar).
+- Toda respuesta trae `estado`: el "dónde estamos" (ver abajo). Después de cualquier mensaje alcanza con mirar `respuesta.estado.estado` para saber qué pantalla mostrar.
+- Todo lo que sale es JSON puro (se puede mandar por `postMessage`, guardar o comparar con `JSON.stringify`). Nada es un objeto vivo del motor.
+- Los textos que salen ya están escritos (montos como `"$ 12.000"`, fechas como `"semana 3 de 2027"`). Los números crudos vienen aparte para las barras.
+- La partida es determinista: la misma semilla y los mismos mensajes dan lo mismo.
+
+## El estado ("dónde estamos")
+
+`respuesta.estado.estado` es una de estas cuatro cosas:
+
+| estado | qué es | qué se puede hacer |
+|---|---|---|
+| `menu` | no hay partida | `nuevaPartida` (las opciones vienen en `estado.opciones`), `cargar`, `importar` |
+| `decidiendoSemana` | se puede armar la semana | `ver`, decisiones (`poner`, `alternar`, `inscribir`...), `accion`, `continuar` |
+| `frenoPendiente` | hay algo para contestar antes de seguir (`estado.freno`) | `responder` (o `responderTodos`) |
+| `finDeVida` | la vida terminó: se ve el legado (`estado.vida`) | `accion` con id `renacer` |
+
+Además trae siempre `etapa` (`jugador`, `entrenador` o `retirado`), `fecha` (`{ anio, semana }`), `fechaEscrita`, `persona` (nombre, edad, club, rol) y `vidasCompletadas`. En `decidiendoSemana` y `finDeVida` trae `acciones`, la lista de lo que se puede hacer hoy (ver "Acciones").
+
+## Frenos
+
+Un freno es algo que el juego te pone adelante antes de seguir: una oferta, una lesión, un evento de la vida, un aviso. **Todos tienen la misma forma:**
+
+```json
+{ "id": "f12", "tipo": "eventoDeVida", "titulo": "Época de exámenes", "texto": "Se juntan las pruebas…",
+  "datos": { }, "opciones": [ { "clave": "estudiar", "texto": "Estudiar a full", "costo": 0 } ], "porDefecto": "estudiar" }
+```
+
+- `tipo` sirve para elegir un dibujo o ícono; `datos` es lo que trae el motor para ese tipo (ofertas, montos...).
+- `opciones` nunca está vacía. Un **aviso** trae una sola opción, `entendido`. Una **decisión** trae varias.
+- `porDefecto` es la clave que vale si la interfaz deja pasar el freno.
+- Puede haber varios frenos juntos (`estado.frenosPendientes`); se contestan de a uno, en orden.
+
+Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOcupacion`, `ofertaEntrenador`, `sinClub`, `ofertaSeleccion`, `ofertaSponsor`, `ofertaAuspicio`, `retiroDisponible`, `cursoDisponible` y `partidoEnVivo`. El resto son avisos. La lista completa con nombres está en el catálogo de arte (grupo `frenos`).
+
+## Mensajes
+
+### Mirar
+
+- `estado` — el dónde estamos de arriba.
+- `ver` `{ pantalla, ...parámetros }` — los datos de una pantalla: `{ ok, pantalla, datos, marco, estado }`. `marco` (barra de arriba, ticker de noticias) viene en el entrenador. Pantallas:
+  - jugador: `inicioJugador`, `fichaJugador`, `plantilla` (la semana por franjas más el catálogo de lo que se puede poner), `inscripciones` (torneos de la semana), `ranking`
+  - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
+  - las dos etapas: `economia`, `redes`
+- `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
+
+### Empezar y decidir la semana
+
+- `nuevaPartida` `{ semilla?, arranque, zona?, edad?, sexo?, nombre?, estilo?, familia? }` — `arranque` es `deChico`, `deAdolescente` o `deGrande`. Lo demás sale al azar si falta. Las claves válidas están en `estado.opciones` del menú.
+- `decidir` `{ automatico?: true, decision?: {...} }` — con `automatico` el juego arma la semana como lo haría un jugador razonable. Con `decision` se ponen decisiones a mano (solo las que acepta la etapa).
+- Jugador, semana a mano: `poner` `{ dia, franja, actividad: { tipo, hobby?, intensidad?, ejercicios? } }` pone una actividad en una franja (`manana`, `tarde`, `noche`) de un día; `descartarPlantilla` vuelve a la de antes; `pedirEjercicio` `{ ejercicio }` se lo pide al profe (`null` deja de pedir); `inscribir` `{ clave, anotado?, categorias?, subirDeDivision? }` se anota (o se desanota) a un torneo de la semana; `prestamo` `{ origen: 'familia'|'banco', monto }` pide plata antes de jugar.
+- Entrenador, semana a mano: `alternar` `{ clave, id }` hace o deshace algo con un alumno (`charlas`, `psicologo`, `videos`, `kinesiologia`, `aceptarPedidos`); `aceptarTodos` acepta los pedidos de todos; `plan` `{ id?, cuando: 'inicial'|'siPierde', plan }` elige el plan táctico del time-out (sin `id`, para todos); `presencia` `{ clave }` va o deja de ir a una competencia, o `{ importantes: true }` va a todas las importantes que se puedan.
+- `accion` `{ id, parametros? }` — una acción de la carrera que no es de la semana (ver "Acciones").
+
+### Pasar la semana
+
+- `continuar` — juega la semana. Devuelve `{ ok, titulos, partidosEnVivo, estado }`: `titulos` son los títulos ganados, `partidosEnVivo` cómo salieron los partidos que se jugaron en vivo (y `partidosDelBanco` los del entrenador). El `estado` casi siempre queda en `frenoPendiente` (siempre hay algún aviso).
+- `responder` `{ freno, clave }` — contesta un freno (`clave: 'porDefecto'` usa el valor por defecto). Algunos frenos, como las ofertas de marcas, se quedan abiertos con lo que queda.
+- `responderTodos` — contesta todos los frenos con su valor por defecto.
+
+### Ajustes
+
+- `ajustes` `{ autoguardar?: boolean, partidosEnVivo?: 'ninguno'|'importantes'|'todos' }` — devuelve los ajustes actuales. `partidosEnVivo` (por defecto `importantes`) dice cuáles partidos del jugador se juegan punto a punto; `ninguno` los juega de corrido.
+
+### Guardado (siempre devuelven promesa; hace falta `crearJuego({ guardado })`)
+
+- `guardados` — las ranuras con su resumen (`ranuras: [{ ranura, fecha, edad, ... }]`), sin abrirlas.
+- `guardar` `{ ranura }`, `cargar` `{ ranura }`, `cargarUltima`, `borrarGuardado` `{ ranura }`.
+- `exportar` — la partida como archivo (`base64`), para una copia de seguridad; `importar` `{ base64 }`.
+- El autoguardado alterna entre dos ranuras (`autoA`, `autoB`) cada pocas semanas, cuando no queda nada por contestar. No se puede guardar con un freno o un partido a medias.
+
+## Acciones
+
+`estado.acciones` es la lista de lo que se puede hacer hoy: `{ id, texto, disponible, motivo?, parametros? }`. Si `disponible` es `false`, `motivo` dice por qué (para mostrarlo en gris). `parametros` dice qué hay que mandar y las opciones de cada uno (`[{ clave, texto }]`). Se hacen con `{ tipo: 'accion', id, parametros }`.
+
+- Jugador: `pedirPase` `{ clubId }`, `pedirClases` / `dejarClases`, `pasarAFetemba` `{ sigueEnTmt }`, `pedirRecategorizacion`, `retirarse`.
+- Entrenador: `cambiarEnfoque` `{ estilo }`.
+- Retirado: `renacer` `{ modo: 'nuevo'|'heredero', arranque, zona, estilo, familia, sexo }`.
+
+Un entrenador sin club (después de retirarse de jugador) arranca con un freno `sinClub` para elegir entre las propuestas.
+
+## Partidos en vivo
+
+Con `partidosEnVivo` en `importantes` o `todos`, los partidos del jugador en los eventos importantes (Liga, Copa, Campeonato Argentino, Abierto, Grand Slam, Súper Series) no se juegan de corrido: la semana se frena con un freno de `tipo: 'partidoEnVivo'` y se juega punto a punto. Como cualquier freno, se contesta con `responder`.
+
+El jugador decide: el **plan** del partido (primera decisión), y después, en cada punto, su **saque** (golpe y zona), su **recepción** y su **tercera bola**; el resto del peloteo lo juega la IA. Si se lesiona en el partido, decide si **abandona**. La clave de cada opción es `golpe:zona` (por ejemplo `cortoAbajo:derecha`) o `plan:agresivo`. **Siempre se puede contestar `simular`**: la IA juega el resto del partido.
+
+```json
+{ "id": "enVivo3", "tipo": "partidoEnVivo", "titulo": "Tu saque", "porDefecto": "simular",
+  "datos": {
+    "partido": { "numero": 1, "ronda": "Grupo B", "torneo": "Torneo TMT en Alvear Club - 4ta", "rival": { "id": "j-3939", "nombre": "Tomás Ramírez", "estilo": "atacante", "nivel": 1069 },
+                 "mejorDe": 3, "ultimosPuntos": [ { "set": 1, "marcador": [1, 0], "ganoElUsuario": true, "sacaElUsuario": true } ] },
+    "decision": { "tipo": "saque", "situacion": { "set": 1, "marcador": [1, 0], "sets": [0, 0], "puntoClave": false, "sacaElUsuario": true, "tendenciasDelRival": [] },
+                  "elecciones": { "golpes": [ { "clave": "cortoAbajo", "nombre": "Corto con efecto abajo", "riesgo": 0.25 } ], "zonas": [ { "clave": "derecha", "nombre": "Derecha" } ] } },
+    "partidosAnteriores": [] },
+  "opciones": [ { "clave": "cortoAbajo:derecha", "texto": "Corto con efecto abajo · Derecha" }, { "clave": "simular", "texto": "Simular el resto del partido" } ] }
+```
+
+- `decision.tipo`: `plan`, `saque`, `recepcion` (trae `situacion.saque`, el saque que le hicieron), `tercera` (trae `dificultad` y `zonaQueLlega`) o `abandono`.
+- `situacion.marcador` y `sets` siempre son `[tuyo, del rival]`. `tendenciasDelRival` son lo que ya le descubriste (según tu lectura táctica). `elecciones` es lo mismo que `opciones`, agrupado para dibujar (golpes y zonas por separado).
+- Mientras hay un partido a medias solo se pueden mirar pantallas (`ver`) y contestar: no se puede pasar la semana, cambiar decisiones, hacer acciones ni guardar.
+- Cuando un partido termina, `partidosEnVivo` de la respuesta de ese `responder` cuenta cómo salió cada uno: `{ ronda, torneo, rival, sets: [[11, 7], ...], ganoElUsuario, abandono }` (los sets, desde el lado del usuario).
+
+**Entrenador.** Con `partidosEnVivo` distinto de `ninguno`, en los partidos importantes de los alumnos a los que fuiste (`presencia`) el entrenador sigue el partido desde el banco. Hay pausas (también frenos `partidoEnVivo`): `decision.tipo: 'timeOut'` cuando el alumno va perdiendo por mucho (opciones `nada` o `timeOut:<plan>`) y `coucheo` entre sets (`nada`, `coucheo:motivar`, `coucheo:calmar`, `coucheo:indicacion:<plan>`). No hay `simular`: la opción por defecto es `nada`. La respuesta que termina la semana trae `partidosDelBanco`.
+
+## Arte
+
+`{ tipo: 'arte' }` devuelve `{ arte: { convencion, grupos } }` con todo lo que el juego nombra y que se puede dibujar (actividades, ejercicios, atributos, golpes, zonas de la mesa, planes, zonas de lesión, eventos del calendario, eventos de vida, metas, logros, ocupaciones, categorías, clubes, tipos de freno), cada uno con su `id` fijo y su nombre. Sale de los datos del juego, así que siempre está al día. Sugerencia de nombres de archivo: `arte/<grupo>/<id>.<ext>`.
+
+## Cómo se prueba
+
+- `node pruebas/revisiones/api.js [semanas] [vidas] [semilla]`: el jugador de prueba (`api/jugadorDePrueba.js`) juega vidas enteras hablando solo con esta API. Si pasa, con lo que recibe la interfaz alcanza para jugar de punta a punta.
+- `node pruebas/revisiones/api-pantallas.js`, `api-guardado.js`, `api-en-vivo.js`, `api-contrato.js`: lo que devuelve cada pantalla, el guardado, los partidos en vivo y que este documento no se desactualice.
+- `api/partidaDeMuestra.js` arma una partida de entrenador ya avanzada para mirar pantallas sin jugar años: `crearJuego({ partida: partidaDeMuestra() })`.

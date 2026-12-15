@@ -1,0 +1,44 @@
+// Las pantallas que se pueden pedir con el mensaje `ver` (v0.49): cada una lee la partida y devuelve datos listos para dibujar.
+// `para` dice en qué etapa tiene sentido; pedir una que no va con la etapa da un error claro.
+
+import { vistaDelMarco } from './vistas/marco.js';
+import { vistaDeInicio } from './vistas/inicio.js';
+import { vistaDelPlantel } from './vistas/plantel.js';
+import { vistaDeLaFicha } from './vistas/ficha.js';
+import { vistaDeTorneos } from './vistas/torneos.js';
+import { vistaDePresencia } from './vistas/presencia.js';
+import {
+  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeEconomia, vistaDeRedesJugador,
+} from './vistas/jugador.js';
+import { ejerciciosParaPedir } from './jugador.js';
+
+export const PANTALLAS = {
+  // Jugador
+  inicioJugador: { para: ['jugador'], datos: (partida, d) => vistaDeInicioJugador(partida, d) },
+  fichaJugador: { para: ['jugador'], datos: (partida) => vistaDeFichaJugador(partida) },
+  plantilla: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDePlantilla(partida, d), ejerciciosParaPedir: ejerciciosParaPedir() }) },
+  inscripciones: { para: ['jugador'], datos: (partida, d) => vistaDeInscripciones(partida, d) },
+  ranking: { para: ['jugador'], datos: (partida) => vistaDeRanking(partida) },
+  // Entrenador
+  inicio: { para: ['entrenador'], datos: (partida, d) => vistaDeInicio(partida, d) },
+  plantel: { para: ['entrenador'], datos: (partida, d) => vistaDelPlantel(partida, d) },
+  ficha: { para: ['entrenador'], datos: (partida, d, p) => vistaDeLaFicha(partida, p.id, d) },
+  torneos: { para: ['entrenador'], datos: (partida, d) => vistaDeTorneos(partida, d) },
+  presencia: { para: ['entrenador'], datos: (partida, d) => vistaDePresencia(partida, d) },
+  // Las dos etapas
+  economia: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeEconomia(partida) },
+  redes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeRedesJugador(partida) },
+};
+
+/**
+ * @returns {{ ok: boolean, motivo?: string, pantalla?: string, datos?: object, marco?: object }}
+ */
+export function verPantalla(partida, decisiones, ticker, { pantalla, ...parametros }) {
+  const def = PANTALLAS[pantalla];
+  if (!def) return { ok: false, motivo: `Pantalla desconocida: "${pantalla}". Las que hay: ${Object.keys(PANTALLAS).join(', ')}` };
+  if (!def.para.includes(partida.etapa)) return { ok: false, motivo: `La pantalla "${pantalla}" es para ${def.para.join(' y ')}, y ahora estás en la etapa ${partida.etapa}` };
+  const datos = def.datos(partida, decisiones, parametros);
+  if (datos === null) return { ok: false, motivo: 'No existe eso (por ejemplo, un alumno que ya no es tuyo)' };
+  const marco = partida.etapa === 'entrenador' ? vistaDelMarco(partida, decisiones, ticker) : null;
+  return { ok: true, pantalla, datos, marco };
+}

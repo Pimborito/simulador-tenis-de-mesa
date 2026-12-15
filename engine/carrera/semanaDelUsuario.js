@@ -51,6 +51,7 @@ import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
  * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
  * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
+ * @param {function} [decisiones.alAbrirEvento] ver avanzarSemanaMundo (la API de los partidos en vivo sabe así de qué evento es cada partido)
  * @returns {{ entrenamiento, ajustes, pedido, mundo, titulos, frenos }}
  */
 export function jugarSemana(partida, decisiones = {}) {
@@ -94,7 +95,7 @@ export function jugarSemana(partida, decisiones = {}) {
   }
 
   // 2. El mundo avanza con el usuario adentro.
-  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono });
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
   // 3. Lo que ganó, el curso, la relación con el profe y lo que frena.

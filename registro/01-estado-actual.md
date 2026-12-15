@@ -1,6 +1,6 @@
 # Estado actual
 
-Actualizado el 14/12/2026
+Actualizado el 15/12/2026
 
 ## Cómo retomar este proyecto
 
@@ -8,11 +8,11 @@ Leer primero esta pestaña, después **Decisiones** y **Pendientes**. Antes de p
 
 ## Dónde estamos
 
-- Etapa: motor en construcción y pantallas reales del entrenador en el repo, versión 0.48.0 (ui/ con Inicio, Plantel, Ficha, Torneos y A dónde vas; formato de guardado 12, sin cambios). Plataforma principal: PC; el celu, compatible. **El estilo visual está en revisión** (ver Último paso).
-- Último paso hecho (14/12/2026): v0.48.0 (pantallas Torneos y A dónde vas, con sedes y provincias en el motor). Después, el usuario dijo que el estilo MesaTV de las pantallas no lo convence y pidió llevar el juego a pixel art JRPG. Se armaron dos pilotos del Inicio del entrenador fuera del repo (piloto 1: pixel art dibujado por código, descartado por muy baja calidad; piloto 2: arte CC0 de Kenney + PixiJS, mejor pero de estilo medieval) y se investigó la vía web + 3D (Three.js, VRM de VRoid, animaciones de Mixamo): viable y gratis, sin decidir. **El usuario hará la parte visual con GPT; con Claude, el motor y las funciones nuevas.** Este registro pasó al repo (carpeta registro/) como fuente oficial, y GPT también puede editarlo.
+- Etapa: motor y API listos para jugar una vida entera con mensajes, versión 0.49.0 (carpeta `api/`, con `api/LEEME.md`; formato de guardado 12, sin cambios). La interfaz la hace GPT en `interfaz/` (todavía no existe). Plataforma principal: PC; el celu, compatible. El estilo visual está en manos de GPT.
+- Último paso hecho (15/12/2026): v0.49.0, la API del juego. Una puerta única de mensajes JSON (`api/juego.js`), el estado "dónde estamos", todos los frenos con una sola forma, los datos de las pantallas del jugador y del entrenador, el guardado y el Web Worker, los partidos en vivo (el jugador decide plan, saque, recepción, tercera bola y abandono; el entrenador, time-out y coucheo desde el banco), el catálogo de arte y un jugador de prueba que juega vidas enteras solo con mensajes. La UI anterior (`ui/`) se borró. Corrida larga por la API: 2 vidas, 5.408 semanas, 2.216 frenos, errores 0.
 - **Hecho del motor:** datos base, jugador, progresión, semana por franjas, partido, IA, torneos, ranking, mundo vivo, pruebas y carrera del usuario como jugador.
 - **Falta del motor:** dirigir selecciones y torneos internacionales como técnico, eventos de vida. Sponsors quedaron afuera de la economía.
-- Próximo paso: esperar el arte que genere el usuario con GPT (ver registro/LEEME.md) y seguir con el motor y las funciones nuevas que pida. No rehacer pantallas con un estilo nuevo hasta que el estilo visual esté decidido. Antes de tocar el repo, explicar cómo se haría y tener su aprobación. Falta ver las pantallas reales en el Poco X6 Pro del usuario (GitHub Pages) y, en alguna prueba larga futura, confirmar que la aprobación del técnico ya no se clave en 95.
+- Próximo paso: GPT arma la interfaz en `interfaz/` leyendo `api/LEEME.md` (solo mensajes y JSON); si le falta algún dato, lo pide y Claude lo suma a la API. Del lado de Claude: vistas de lo que todavía se maneja con `decidir` y los frenos (club propio, mundo, legado, metas, scouting, cursos, técnico de la Selección y negocios) y una interfaz cruda de prueba. Antes de tocar el repo, explicar cómo se haría y tener la aprobación del usuario.
 - **Repo:** github.com/Pimborito/simulador-tenis-de-mesa (este registro vive en la carpeta registro/ del repo).
 
 ## Auditoría del motor (15/12/2026)
@@ -24,6 +24,8 @@ Corrida de 2 vidas seguidas con los decisores automáticos (jugador, entrenador,
 Juego web para celular: simulador de vida de tenis de mesa ambientado en Argentina, con nombres reales, en el que una misma vida pasa de jugador a entrenador.
 
 ## Últimos cambios
+
+v0.49.0 (15/12/2026): la API del juego (`api/`). El motor se puede jugar de punta a punta con mensajes JSON: nueva partida, decidir la semana, pasar semanas, contestar todo tipo de freno, retiro y renacer, guardar y cargar, y partidos en vivo. Se borra la UI vieja. Tres arreglos del motor al paso: `avanzarSemanaMundo` avisa con `alAbrirEvento(null)` cuando termina el calendario (antes los TMT se podían seguir en vivo con el evento anterior), la semana del jugador acepta `alAbrirEvento` y la presencia del entrenador ignora lo que viene después del calendario. Próximo: la interfaz de GPT.
 
 v0.48.0 (14/12/2026): pantallas Torneos y A dónde vas del entrenador, con sedes y provincias en el motor, conteo de alumnos que pueden jugar y presencia explícita en la sesión. Bocetos PropE\_Torneos y PropE\_Presencia (PC y celu) actualizados y publicados. Próximo: siguiente pantalla del entrenador (Plata, Scouting, Cursos, Ofertas, Club, Carrera...).
 

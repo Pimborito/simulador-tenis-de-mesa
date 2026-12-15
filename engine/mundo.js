@@ -213,7 +213,7 @@ export function nivelGrupoClub(mundo, clubId) {
  * Francia. Quien vive en Europa no juega lo de FeTeMBA; si vino al Campeonato Argentino o a un selectivo, vuelve.
  * inscripcionesUsuario.europa: { mercado: { acepta: ofertaId } o { vuelve }, concentracion: { noVa },
  *   jornada: { ausencia } } (ver engine/internacional/europa.js).
- * @param {function} [op.alAbrirEvento] (evento) => void, antes de jugar cada evento del calendario de la semana (el entrenador marca ahí
+ * @param {function} [op.alAbrirEvento] (evento|null) => void, antes de jugar cada evento del calendario de la semana (y con null al terminar el calendario) (el entrenador marca ahí
  *   en qué competencias está presente, ver engine/entrenador/presencia.js)
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
  *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
@@ -354,6 +354,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       for (const p of t.posiciones) if (!p.wo) jugaronFederacion.add(p.id);
     }
   }
+  alAbrirEvento?.(null); // el calendario terminó: lo que sigue (los TMT, lo internacional) ya no es de un evento de la semana
   const tmt = jugarFinDeSemanaTmt({
     jugadores: mundo.jugadores, torneos: mundo.tmt.proximos, azar, jugaronFederacion, lesionadosRecientes,
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.tmt ?? null, jugarPartidoDe, decidirAbandono,

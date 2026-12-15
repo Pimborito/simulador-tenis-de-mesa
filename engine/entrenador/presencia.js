@@ -104,6 +104,7 @@ export function prepararPresencia(alumnos, presentes, { azar, decidirEnVivo = nu
       siguiendo = 0;
       duenos.clear();
       contados.clear();
+      if (!e) return; // terminó el calendario: los TMT que siguen no se siguen en vivo
       marcar(presentes !== null && PRESENCIA.conPartidos.includes(e.tipo) && !presentes.has(claveDeEvento(e)));
     },
     /** Los partidos de los alumnos en los eventos importantes se siguen desde el banco; el resto (null) se juega de corrido. */

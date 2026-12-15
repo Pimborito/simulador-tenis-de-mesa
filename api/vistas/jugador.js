@@ -1,0 +1,189 @@
+// Los datos de las pantallas del jugador (v0.49): inicio, ficha, la semana con sus franjas, inscripciones, ranking, economía y
+// redes. Cada vista lee la partida y devuelve datos simples (textos y montos ya escritos), sin cambiar nada.
+
+import { ATRIBUTOS } from '../../data/atributos.js';
+import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
+import { OCUPACIONES } from '../../data/carrera.js';
+import { CATEGORIAS } from '../../data/categorias.js';
+import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
+import { TIPOS_EVENTO } from '../../data/calendario.js';
+import { GRUPOS_DE_ATRIBUTOS } from '../../data/interfaz.js';
+import { nivelGeneral } from '../../engine/jugador.js';
+import { juegaFederacion } from '../../engine/tmt.js';
+import { eventosDeLaSemana } from '../../engine/mundo.js';
+import { categoriasPosibles } from '../../engine/circuito.js';
+import { opcionesDeInscripcion } from '../../engine/nacional/torneoAbierto.js';
+import { categoriaInterescuelas } from '../../engine/carrera/interescuelas.js';
+import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
+import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
+import { resumenDeRedes } from '../../engine/redes/redes.js';
+import { deudaTotal, maximoDePrestamo } from '../../engine/economia/prestamos.js';
+import { margenDeDeuda } from '../../engine/economia/cuenta.js';
+import { ejerciciosQuePide } from '../jugador.js';
+import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre } from './comun.js';
+
+const nombreDeCategoria = (c) => CATEGORIAS[c.replace(/@m$/, '')]?.nombre ?? c;
+const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
+const FRANJA_ESCRITA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
+
+/** El estado físico y anímico en números redondos. */
+function estadoDelUsuario(u) {
+  const { energia, animo, estres, cansancio, ritmo, lesion, volviendo } = u.estado;
+  return {
+    energia: redondear(energia), animo: redondear(animo), estres: redondear(estres), cansancio: redondear(cansancio), ritmo: redondear(ritmo),
+    lesion: lesion ? { zona: lesion.zona, gravedad: lesion.gravedad, semanasRestantes: lesion.semanasRestantes } : null,
+    volviendo: volviendo ? { semanasRestantes: volviendo.semanasRestantes } : null,
+  };
+}
+
+export function vistaDeInicioJugador(partida) {
+  const { usuario, mundo, economia } = partida;
+  const club = mundo.clubes.find((c) => c.id === usuario.clubId);
+  const fecha = fechaDeLaSemana(mundo);
+  const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
+  return {
+    fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo },
+    club: club?.nombre ?? '—', ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion, nivel: redondear(nivelGeneral(usuario)),
+    estado: estadoDelUsuario(usuario),
+    federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
+    tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), torneos: usuario.tmt.torneos } : null,
+    saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
+    competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(mundo, e), detalle: e.detalle })),
+    avisos: [
+      ...(usuario.estado.lesion ? [{ urgente: true, titulo: `Lesión: ${usuario.estado.lesion.zona}`, detalle: `Quedan ${usuario.estado.lesion.semanasRestantes} semanas` }] : []),
+      ...(usuario.estado.estres >= 75 ? [{ urgente: true, titulo: 'Estrés al límite', detalle: 'Conviene descansar o ver al psicólogo' }] : []),
+      ...(opcionesDeOcupacion(usuario) ? [{ urgente: false, titulo: 'Tenés que elegir a qué dedicarte', detalle: 'Se contesta cuando aparece' }] : []),
+      ...(puedeRecategorizarse(usuario) ? [{ urgente: false, titulo: 'Podés pedir la recategorización', detalle: 'Por los años sin jugar' }] : []),
+    ],
+  };
+}
+
+export function vistaDeFichaJugador(partida) {
+  const { usuario } = partida;
+  return {
+    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, mano: usuario.mano, nivel: redondear(nivelGeneral(usuario)),
+    grupos: GRUPOS_DE_ATRIBUTOS.map(([categoria, nombre]) => ({
+      nombre,
+      atributos: Object.entries(ATRIBUTOS).filter(([, a]) => a.categoria === categoria).map(([clave, a]) => ({ clave, nombre: a.nombre, valor: redondear(usuario.atributos[clave]), techo: redondear(usuario.techos?.[clave] ?? usuario.atributos[clave]) })),
+    })),
+    estado: estadoDelUsuario(usuario),
+    partidos: { jugados: usuario.historial.partidosJugados, ganados: usuario.historial.partidosGanados },
+    lesiones: usuario.historial.lesiones, titulosNacionales: usuario.historial.titulosNacionales,
+    seguidores: usuario.seguidores ?? 0,
+    reputacion: { local: Math.round(usuario.reputacion.valores.local * 10) / 10, nacional: Math.round(usuario.reputacion.valores.nacional * 10) / 10, internacional: Math.round(usuario.reputacion.valores.internacional * 10) / 10 },
+    carrera: { anios: partidaCarrera(partida) },
+  };
+}
+
+const partidaCarrera = (partida) => partida.carrera.anios.slice(-10).map((a) => ({ anio: a.anio, edad: a.edad, ...a })).map(({ anio, edad }) => ({ anio, edad }));
+
+/**
+ * La semana: cada franja con lo que hay (la plantilla decidida o la actual) y el catálogo de lo que se puede poner en cada una.
+ * `fija: true` es una franja que ocupa la ocupación (escuela, facultad, trabajo): no se cambia.
+ */
+export function vistaDePlantilla(partida, decisiones = {}) {
+  const { usuario } = partida;
+  const plantilla = decisiones.plantilla ?? usuario.plantilla;
+  const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
+  const fijas = OCUPACIONES[ocupacion]?.franjas ?? {};
+  const profe = partida.profesDeClases.includes('propio');
+  const catalogo = [
+    ...Object.entries(ACTIVIDADES)
+      .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub')
+      .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: ejerciciosQuePide(clave, usuario.edad) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}) })),
+    ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby' })),
+  ];
+  return {
+    ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion,
+    cambiada: Boolean(decisiones.plantilla),
+    dias: DIAS.map((dia) => ({
+      dia, nombre: DIA_ESCRITO[dia],
+      franjas: FRANJAS.map((franja) => {
+        const a = plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
+        const nombre = a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
+        return { franja, nombre: FRANJA_ESCRITA[franja], actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}) }, texto: nombre, fija: (fijas[franja] ?? []).includes(dia) };
+      }),
+    })),
+    catalogo,
+    pedidoAlProfe: usuario.pedidoAlProfe ?? null,
+  };
+}
+
+/**
+ * Los torneos de la semana a los que se puede anotar el jugador, con las opciones que tiene cada uno y lo que ya decidió.
+ * La clave del evento es el tipo (`superSerieTC`, `regionalAbierto`...) y `tmt` para los torneos TMT del fin de semana.
+ */
+export function vistaDeInscripciones(partida, decisiones = {}) {
+  const { usuario, mundo } = partida;
+  const federado = juegaFederacion(usuario);
+  const puestas = decisiones.inscripciones ?? {};
+  const torneos = [];
+  for (const e of eventosDeLaSemana(mundo)) {
+    const base = { clave: e.tipo, tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo]?.nombre ?? e.tipo, dia: diaDelEvento(mundo, e), detalle: e.detalle, inscripto: Boolean(puestas[e.tipo]), eleccion: puestas[e.tipo] ?? null };
+    if (['superSerieTC', 'superSerieMenores', 'superSerieMaxi'].includes(e.tipo) && federado) {
+      torneos.push({ ...base, categorias: categoriasPosibles(e.tipo, usuario, mundo.semana).map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), puedeSubirDeDivision: e.tipo === 'superSerieTC' });
+    } else if (e.tipo === 'grandSlam' && federado) {
+      torneos.push({ ...base, categorias: [] });
+    } else if (TORNEOS_ABIERTOS[e.tipo] && federado) {
+      const op = opcionesDeInscripcion(usuario, mundo.semana, TORNEOS_ABIERTOS[e.tipo]);
+      const claves = [op.propia, ...op.superiores, op.inferior, op.sub23 ? 'sub23' : null, 'tc'].filter(Boolean);
+      torneos.push({ ...base, categorias: claves.map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), maximo: op.maximo });
+    } else if (e.tipo === 'interescuelas' && !federado && categoriaInterescuelas(usuario.edad)) {
+      torneos.push({ ...base, categorias: [] });
+    }
+  }
+  if (usuario.tmt?.perfil && mundo.tmt.proximos.length) {
+    for (const t of mundo.tmt.proximos) {
+      torneos.push({ clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', inscripto: puestas.tmt?.torneoId === t.id, eleccion: puestas.tmt?.torneoId === t.id ? puestas.tmt : null, torneoId: t.id });
+    }
+  }
+  return { semana: mundo.semana, federado, torneos, anotados: torneos.filter((t) => t.inscripto).length };
+}
+
+/** El ranking de la federación en la división del jugador (los de arriba, los de alrededor y su lugar) y el rating del TMT. */
+export function vistaDeRanking(partida) {
+  const { usuario, mundo } = partida;
+  const division = usuario.federacion.division;
+  const lista = [...mundo.jugadores.filter((j) => !j.retirado && j.sexo === usuario.sexo && j.federacion.division === division && !j.federacion.inactivo), usuario]
+    .sort((a, b) => b.federacion.puntosPublicados - a.federacion.puntosPublicados);
+  const posicion = lista.findIndex((j) => j.id === usuario.id) + 1;
+  const fila = (j, i) => ({ posicion: i + 1, nombre: j.nombre, puntos: redondear(j.federacion.puntosPublicados), esVos: j.id === usuario.id });
+  const desde = Math.max(0, Math.min(posicion - 4, lista.length - 7));
+  return {
+    division, federado: juegaFederacion(usuario), puntos: redondear(usuario.federacion.puntosPublicados), posicionEnLaDivision: posicion, deCuantos: lista.length,
+    primeros: lista.slice(0, 5).map(fila), alrededor: lista.slice(desde, desde + 7).map((j, i) => fila(j, desde + i)),
+    tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), torneos: usuario.tmt.torneos } : null,
+  };
+}
+
+const lineas = (objeto) => Object.entries(objeto ?? {}).map(([clave, monto]) => ({ clave, texto: textoDeConcepto(clave), monto: pesosEnPantalla(monto), valor: Math.round(monto) }));
+const CONCEPTOS = {
+  aporteFamiliar: 'Aporte de la familia', premios: 'Premios', sueldo: 'Sueldo', clases: 'Clases', reventa: 'Reventa de material', sponsors: 'Marcas', changas: 'Changas',
+  cuotaDelClub: 'Cuota del club', material: 'Material', viajes: 'Viajes', clasesParticulares: 'Clases particulares', inscripciones: 'Inscripciones', salidas: 'Salidas con amigos',
+  vida: 'Vida diaria', cuotasDePrestamo: 'Cuotas de préstamos', kinesiologia: 'Kinesiología', psicologo: 'Psicólogo',
+};
+const textoDeConcepto = (clave) => CONCEPTOS[clave] ?? clave.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+
+/** La plata del usuario: saldo, lo de la semana y del año, deudas y lo que puede pedir prestado. */
+export function vistaDeEconomia(partida) {
+  const { economia, usuario } = partida;
+  return {
+    saldo: pesosEnPantalla(economia.saldo), saldoNumero: Math.round(economia.saldo), enAjuste: Boolean(economia.enAjuste),
+    deuda: pesosEnPantalla(deudaTotal(economia)), margenDeDeuda: pesosEnPantalla(margenDeDeuda(economia)),
+    familia: { tipo: economia.familia?.tipo ?? null, ayudaDisponible: pesosEnPantalla(economia.familia?.ayudaDisponible ?? 0) },
+    semana: { ingresos: lineas(economia.semana?.ingresos), gastos: lineas(economia.semana?.gastos) },
+    anio: { ingresos: lineas(economia.anual?.ingresos), gastos: lineas(economia.anual?.gastos) },
+    prestamos: (economia.prestamos ?? []).map((p) => ({ origen: p.origen, restante: pesosEnPantalla(p.restante ?? p.saldo ?? 0) })),
+    puedePedir: ['familia', 'banco'].map((origen) => ({ origen, maximo: Math.round(maximoDePrestamo(economia, origen, usuario.edad)), texto: pesosEnPantalla(maximoDePrestamo(economia, origen, usuario.edad)) })),
+  };
+}
+
+/** Las redes sociales y las marcas. */
+export function vistaDeRedesJugador(partida) {
+  const { redes } = partida;
+  return {
+    ...resumenDeRedes(partida),
+    contratosVigentes: redes.contratos.map((c) => ({ id: c.id, marca: c.marca, escalon: c.escalon, pagoSemanal: pesosEnPantalla(c.pagoSemanal), publicacionesPedidas: c.publicaciones })),
+    ofertas: redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: pesosEnPantalla(o.pagoSemanal), semanas: o.semanas, publicaciones: o.publicaciones })),
+  };
+}

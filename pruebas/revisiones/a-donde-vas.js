@@ -4,22 +4,23 @@
 // Uso: node pruebas/revisiones/a-donde-vas.js [semilla]
 // Qué tiene que dar: todo "ok"; cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
-import { crearSesion, partidaDeMuestra, atender } from '../../ui/motor/sesion.js';
+import { crearJuego } from '../../api/juego.js';
+import { partidaDeMuestra } from '../../api/partidaDeMuestra.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { opcionesDePresencia, alumnosQuePuedenJugar, seCombinan } from '../../engine/entrenador/presencia.js';
-import { dibujarTorneos } from '../../ui/pantallas/entrenador/torneos.js';
-import { dibujarPresencia } from '../../ui/pantallas/entrenador/presencia.js';
+import { ROLES } from '../../data/entrenador.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
-const vista = (s, pantalla) => atender(s, { tipo: 'vista', pantalla }).datos;
-const ir = (s, clave) => atender(s, { tipo: 'presencia', clave }).datos;
+const vista = (s, pantalla) => s.enviar({ tipo: 'ver', pantalla }).datos;
+const ir = (s, clave) => { s.enviar({ tipo: 'presencia', clave }); return vista(s, 'presencia'); };
+const elegidas = (s) => s._partida() && vista(s, 'presencia').competencias.filter((c) => c.vas).map((c) => c.clave);
 
 const semilla = argumento(0, 5);
 // La semana 26 del juego tiene la Liga, la Copa y un Regional (Córdoba) a la vez.
-const nueva = () => { const partida = partidaDeMuestra(semilla, 24); partida.economia.saldo = 200000; return { partida, s: crearSesion(partida) }; };
+const nueva = () => { const partida = partidaDeMuestra(semilla, 24); partida.economia.saldo = 200000; return { partida, s: crearJuego({ partida }) }; };
 
 console.log('1. Dónde se juega cada evento');
 let { partida, s } = nueva();
@@ -47,61 +48,64 @@ verificar(cuenta.copaClubes === null || lesionado === cuenta.copaClubes - (cuent
 alumnos[0].estado.lesion = null;
 verificar(alumnosQuePuedenJugar(partida.mundo, alumnos, { tipo: 'superSerieTC' }) === null, 'sin regla confiable (Súper Serie) no hay número');
 
-console.log('3. Lo que decide la sesión');
+console.log('3. Lo que decide la API');
 ({ partida, s } = nueva());
-verificar(s.decisiones.presencia.length === 0 && vista(s, 'torneos').vas === 0, 'sin elegir no vas a ninguna');
+verificar(elegidas(s).length === 0 && vista(s, 'torneos').vas === 0, 'sin elegir no vas a ninguna');
 const liga = de('ligaEquipos').clave; const copa = de('copaClubes').clave; const regional = de('regionalAbierto').clave;
 let p = ir(s, liga);
 verificar(p.competencias.find((c) => c.clave === liga).vas && p.acciones.quedan === p.acciones.total - 1, 'ir a la Liga gasta una acción');
 p = ir(s, regional);
-verificar(!p.competencias.find((c) => c.clave === regional).vas && s.decisiones.presencia.length === 1, 'el Regional de otra provincia no entra');
+verificar(!p.competencias.find((c) => c.clave === regional).vas && elegidas(s).length === 1, 'el Regional de otra provincia no entra');
 verificar(/otra provincia que Liga/.test(p.competencias.find((c) => c.clave === regional).motivoDeNo), `y dice por qué (${p.competencias.find((c) => c.clave === regional).motivoDeNo})`);
+verificar(!s.enviar({ tipo: 'presencia', clave: regional }).ok, 'y el mensaje responde con el motivo del error');
 p = ir(s, copa);
-verificar(s.decisiones.presencia.length === 2 && p.viajes !== '$ 0', `la Copa sí (misma zona): viajes ${p.viajes}`);
+verificar(elegidas(s).length === 2 && p.viajes !== '$ 0', `la Copa sí (misma zona): viajes ${p.viajes}`);
 verificar(vista(s, 'torneos').vas === 2, 'Torneos cuenta a cuántas vas');
 p = ir(s, liga);
-verificar(s.decisiones.presencia.join() === copa, 'tocar de nuevo la Liga deja de ir');
+verificar(elegidas(s).join() === copa, 'tocar de nuevo la Liga deja de ir');
 p = ir(s, liga);
-p = ir(s, 'liga:inventada');
-verificar(s.decisiones.presencia.length === 2, 'una clave que no existe no hace nada');
-s.decisiones.presencia = [];
-s.decisiones.charlas = Array.from({ length: 7 }, (_, i) => `x${i}`);
+verificar(!s.enviar({ tipo: 'presencia', clave: 'liga:inventada' }).ok && elegidas(s).length === 2, 'una clave que no existe da error y no hace nada');
+// Con pocos alumnos no hay en qué gastar 8 acciones: el ayudante tiene 5 para esta prueba (se restituye al final).
+const accionesOriginales = ROLES.ayudante.accionesPorSemana;
+ROLES.ayudante.accionesPorSemana = 5;
+({ partida, s } = nueva());
+// Con una sola acción libre va a una competencia; a la otra, ya no.
+const alumnosConEdad = vista(s, 'plantel').alumnos;
+let gastadas = 0;
+for (const clave of ['charlas', 'psicologo', 'videos', 'kinesiologia']) for (const a of alumnosConEdad) { if (vista(s, 'inicio').acciones.quedan <= 1) break; if (s.enviar({ tipo: 'alternar', clave, id: a.id }).ok) gastadas += 1; }
+verificar(vista(s, 'inicio').acciones.quedan === 1 && gastadas > 0, `se gastan todas las acciones menos una (${gastadas} acciones con ${alumnosConEdad.length} alumnos)`);
 p = ir(s, liga); p = ir(s, copa);
-verificar(s.decisiones.presencia.join() === liga && /Sin acciones/.test(p.competencias.find((c) => c.clave === copa).motivoDeNo), 'con una sola acción libre va a una; a la otra, sin acciones');
-s.decisiones.charlas = []; s.decisiones.presencia = [];
+verificar(elegidas(s).join() === liga && /Sin acciones/.test(p.competencias.find((c) => c.clave === copa).motivoDeNo), 'con una sola acción libre va a una; a la otra, sin acciones');
+ROLES.ayudante.accionesPorSemana = accionesOriginales;
+({ partida, s } = nueva());
 partida.economia.saldo = 100;
 p = ir(s, liga);
-verificar(s.decisiones.presencia.length === 0 && /No te alcanza/.test(p.competencias.find((c) => c.clave === liga).motivoDeNo), 'sin plata para el viaje no va');
-partida.economia.saldo = 200000;
+verificar(elegidas(s).length === 0 && /No te alcanza/.test(p.competencias.find((c) => c.clave === liga).motivoDeNo), 'sin plata para el viaje no va');
 
 console.log('4. Lo que hace el motor');
 ({ partida, s } = nueva());
-const r0 = jugarSemanaEntrenador(partida, s.decisiones);
-verificar(r0.acciones.presencia.eventos.length === 0 && r0.acciones.presencia.gasto === 0, 'sin ir a ninguna (lo que manda la sesión por defecto): ninguna, sin gasto');
+const r0 = jugarSemanaEntrenador(partida, { presencia: [] });
+verificar(r0.acciones.presencia.eventos.length === 0 && r0.acciones.presencia.gasto === 0, 'sin ir a ninguna (lo que manda la API por defecto): ninguna, sin gasto');
 ({ partida, s } = nueva());
 ir(s, liga); ir(s, copa);
 const saldoAntes = partida.economia.saldo;
-const r1 = jugarSemanaEntrenador(partida, s.decisiones);
-verificar(r1.acciones.presencia.eventos.length === 2 && r1.acciones.presencia.gasto > 0, `va a la Liga y a la Copa y paga ${r1.acciones.presencia.gasto}`);
-verificar(partida.economia.saldo < saldoAntes, 'el viaje sale de la plata');
+const jugada = s.enviar({ tipo: 'continuar' });
+verificar(jugada.ok && partida.economia.saldo < saldoAntes, 'va a la Liga y a la Copa y el viaje sale de la plata');
+verificar(elegidas(s).length === 0, 'al jugar la semana la elección se borra');
 ({ partida, s } = nueva());
 const r2 = jugarSemanaEntrenador(partida, { presencia: [liga, regional, copa] });
-verificar(r2.acciones.presencia.eventos.join() === `${liga},${copa}` && r2.avisos.some((a) => /otra provincia/.test(a)), `el motor también rechaza lo que queda lejos (${r2.avisos.filter((a) => /provincia/.test(a)).join(' | ')})`);
+verificar(r2.acciones.presencia.eventos.join() === `${liga},${copa}` && r2.avisos.some((a) => /otra provincia/.test(a)), 'el motor también rechaza lo que queda lejos');
 ({ partida, s } = nueva());
 const r3 = jugarSemanaEntrenador(partida, {});
 verificar(r3.acciones.presencia.gasto === 0 && r3.avisos.every((a) => !/No pudo ir/.test(a)), 'sin decisión alguna (decisiones vacías del motor) no cobra nada ni rechaza nada: sigue en todas gratis');
-({ partida, s } = nueva());
-ir(s, liga);
-atender(s, { tipo: 'continuar' });
-verificar(s.decisiones.presencia.length === 0, 'al jugar la semana la elección se borra');
 
-console.log('5. El dibujo');
+console.log('5. Los datos');
 ({ partida, s } = nueva());
 ir(s, liga);
-const t = dibujarTorneos(vista(s, 'torneos')); const d = dibujarPresencia(vista(s, 'presencia'));
-for (const [nombre, texto] of Object.entries({ torneos: t, presencia: d })) verificar(texto.length > 300 && !/undefined|NaN|\[object|null/.test(texto), `${nombre}: dibuja sin textos rotos (${texto.length} caracteres)`);
-verificar(t.includes('Más adelante') && t.includes('Ver las que vienen') && /data-mensaje='[^']*presencia/.test(d), 'Torneos lista las que vienen y A dónde vas manda el toque a la sesión');
-verificar(!/Juegan:/.test(t), 'no se listan los nombres de los alumnos (solo cuántos pueden jugar)');
+const t = vista(s, 'torneos'); const d = vista(s, 'presencia');
+for (const [nombre, datos] of Object.entries({ torneos: t, presencia: d })) verificar(!/undefined|NaN|\[object|null"/.test(JSON.stringify(datos)), `${nombre}: sin textos rotos`);
+verificar(t.masAdelante.length > 0 && d.competencias.every((c) => typeof c.costo === 'string'), 'Torneos lista las que vienen y A dónde vas trae el costo escrito');
+verificar(!JSON.stringify(t).includes('Juegan:') && t.competencias.every((c) => c.puedenJugar === null || Number.isInteger(c.puedenJugar)), 'no se listan los nombres de los alumnos (solo cuántos pueden jugar)');
 
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

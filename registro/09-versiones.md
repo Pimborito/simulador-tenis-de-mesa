@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.49.0 | La API del juego (`api/`): puerta única de mensajes JSON, estado "dónde estamos", frenos uniformes, datos de las pantallas del jugador y del entrenador, guardado y Worker, partidos en vivo (jugador y banco del entrenador), catálogo de arte, LEEME, jugador de prueba. Se borra `ui/`. Motor: `alAbrirEvento(null)` al terminar el calendario. Pruebas: api, api-pantallas, api-guardado, api-en-vivo, api-contrato; corrida larga por la API: 2 vidas, 5.408 semanas, errores 0 |
 | 0.48.0 | Pantallas Torneos y A dónde vas. Motor: sede de cada evento (PRESENCIA.lugares), regla de provincias (seCombinan, validada en decideLaPresencia) y alumnosQuePuedenJugar. Sesión: mensaje presencia, sin elegir no va a ninguna. | Revisión a-donde-vas (semillas 5, 9, 21), ui-entrenador, presencia, entrenador, club, economía, kinesiología, selección técnica y guardado en 0 errores; calibración 1000, carreras 3 7 y vidas 3 sin errores. Sin cambio de formato de guardado. |
 | 0.47.2 | En celular, "Evolución" y "Lesiones" de la ficha abren su panel debajo (antes eran enlaces grises y los 12 atributos no se veían) | ui-entrenador semillas 5, 9 y 21: 0 errores; captura Chrome a 390 px sin desborde ni errores |
 | 0.47.1 | La ficha del alumno muestra los 12 atributos del motor agrupados (Técnica, Físico, Mental) con su cambio desde que llegó | ui-entrenador semillas 5, 9 y 21: 0 errores; captura Chrome sin desborde ni errores |
