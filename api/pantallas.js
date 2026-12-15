@@ -16,6 +16,7 @@ import { vistaDelLegado } from './vistas/legado.js';
 import { vistaDeScouting } from './vistas/scouting.js';
 import { vistaDeCursos } from './vistas/cursos.js';
 import { vistaDelTecnico } from './vistas/tecnico.js';
+import { vistaDeNegocios } from './vistas/negocios.js';
 import { ejerciciosParaPedir } from './jugador.js';
 
 export const PANTALLAS = {
@@ -32,6 +33,7 @@ export const PANTALLAS = {
   torneos: { para: ['entrenador'], datos: (partida, d) => vistaDeTorneos(partida, d) },
   presencia: { para: ['entrenador'], datos: (partida, d) => vistaDePresencia(partida, d) },
   scouting: { para: ['entrenador'], datos: (partida, d) => vistaDeScouting(partida, d) },
+  negocios: { para: ['entrenador'], datos: (partida, d) => vistaDeNegocios(partida, d) },
   tecnico: { para: ['entrenador'], datos: (partida, d) => vistaDelTecnico(partida, d) },
   cursos: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeCursos(partida, d) },
   // Las dos etapas

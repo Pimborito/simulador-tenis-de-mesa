@@ -61,7 +61,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
   - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
   - las tres etapas: `legado` (la vida de hoy, las metas con su progreso, los logros y las vidas anteriores; sirve también ya retirado)
   - jugador y entrenador: `cursos` (ver "Áreas")
-  - entrenador: `tecnico` (ver "Áreas")
+  - entrenador: `tecnico` y `negocios` (ver "Áreas")
   - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
   - entrenador: `club` (con o sin club propio) y `scouting` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
@@ -183,9 +183,18 @@ Sin cargo (`tiene: false`): las 5 `categorias` con lo que pide cada una (nivel d
 
 La decisión `tecnico` se manda entera y reemplaza a la anterior de la semana.
 
+### Negocios — pantalla `negocios` (entrenador, solo lectura)
+
+`reventa` (cuántos compran, la `gananciaPorSemana` hoy, separada en alumnos y club, y si está anotada) y `tmt` (si `puede` o el `motivoDeNo`, costos, `inscriptosEsperados`, `resultadoEsperado` con ingreso, gasto y neto, prestigio que da, enfriamiento y si está anotado). Con club propio la reventa va a los socios y la plata entra a la caja del club.
+
+| Decisión | `via` | Qué manda | Restricciones |
+| --- | --- | --- | --- |
+| `reventa` | `decidir` | `true` | Una acción; vende el margen sobre el material de cada alumno de 8 años o más y, si sos principal y el club no es tuyo, al club. |
+| `organizarTmt` | `decidir` | `true` | Solo el principal; dos acciones y el costo fijo por adelantado; 3 semanas entre uno y otro y, si organizás seguido, se anotan menos; no se puede la semana de un curso. |
+
 ### Qué falta (todavía sin pantalla de datos)
 
-Los negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
+Nada: todas las áreas con decisiones tienen su pantalla de datos.
 
 ## Partidos en vivo
 

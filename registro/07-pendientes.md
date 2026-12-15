@@ -275,7 +275,7 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Vista `scouting` (scouting y reclutar) (v0.50.3).
 - [x] Vista `cursos` (v0.50.4).
 - [x] Vista `tecnico` (v0.50.6).
-- [ ] Vistas que faltan: negocios; cada una con `decisiones` y `via`.
+- [x] Vista `negocios` (v0.50.7): ya no faltan vistas de datos; cada una con `decisiones` y `via`.
 - [ ] `interfaz/`: GPT arma las pantallas leyendo `api/LEEME.md`. (La interfaz cruda de prueba ya está: `interfazCruda/`, v0.49.1.)
 - [ ] Carrera larga completa con partidos en vivo en `importantes` o `todos` (la corrida de 2 vidas fue en `ninguno`): usar "Jugar solo" de `interfazCruda/` o el jugador de prueba con `partidosEnVivo`. La corrida local se cortó en la semana 2100 (los procesos de la sesión se frenan): ahora va en GitHub Actions (`carrera-larga.yml`); falta correrla en `importantes` y en `todos`.
 - [ ] Partidos en vivo: hoy solo el jugador en singles de los eventos importantes y el banco del entrenador. Faltan los dobles y mixtos del usuario, la Serie de equipos punto a punto con otros compañeros y el modo 1 con plan táctico previo para los partidos que no son en vivo. El banco rehace la semana en cada pausa (unos 0,4 segundos).

@@ -10,10 +10,10 @@ const app = document.getElementById('app');
 // Las pantallas de datos que existen (api/LEEME.md) y lo que hoy se maneja sin pantalla de datos.
 const PANTALLAS = {
   jugador: ['inicioJugador', 'fichaJugador', 'plantilla', 'inscripciones', 'ranking', 'economia', 'redes', 'mundo', 'legado', 'cursos'],
-  entrenador: ['inicio', 'plantel', 'ficha', 'torneos', 'presencia', 'club', 'scouting', 'tecnico', 'cursos', 'economia', 'redes', 'mundo', 'legado'],
+  entrenador: ['inicio', 'plantel', 'ficha', 'torneos', 'presencia', 'club', 'scouting', 'tecnico', 'negocios', 'cursos', 'economia', 'redes', 'mundo', 'legado'],
   retirado: ['legado'],
 };
-const SIN_PANTALLA = ['negocios'];
+const SIN_PANTALLA = [];
 
 const estadoDeLaPrueba = {
   estado: null, vista: null, log: [], ajustes: { partidosEnVivo: 'importantes', autoguardar: true }, parar: false, autoJugando: false,
@@ -185,7 +185,7 @@ function panelCobertura() {
   const linea = (nombre, obj) => h('div', {}, `${nombre}: `, Object.entries(obj).map(([k, n]) => `${k} (${n})`).join(', ') || '(nada todavía)');
   return caja('Qué se recorrió en esta sesión', linea('Mensajes', c.mensajes), linea('Pantallas de datos', c.pantallas), linea('Frenos contestados', c.frenos), linea('Acciones de la carrera', c.acciones),
     linea('Decisiones de partidos en vivo', c.decisionesEnVivo), linea('Decisiones puestas a mano con "decidir"', c.decidirCrudo),
-    h('div', { class: 'mal' }, 'Sin pantalla de datos (solo se pueden manejar con "decidir" a mano y con los frenos): ', SIN_PANTALLA.join('; '), '.'),
+    SIN_PANTALLA.length ? h('div', { class: 'mal' }, 'Sin pantalla de datos (solo se pueden manejar con "decidir" a mano y con los frenos): ', SIN_PANTALLA.join('; '), '.') : h('div', {}, 'Todas las áreas con decisiones tienen pantalla de datos.'),
     h('div', {}, 'Los partidos en vivo en una carrera larga completa: probar con "Jugar solo" en modo "importantes" o "todos" (todavía no se hizo una corrida larga así).'));
 }
 

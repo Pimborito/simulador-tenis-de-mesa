@@ -52,6 +52,9 @@ verificar(decisionesDeCursos.every((d) => ['decidir', 'accion', 'freno', 'faltaC
 const decisionesDelTecnico = e.enviar({ tipo: 'ver', pantalla: 'tecnico' }).datos.decisiones;
 verificar(decisionesDelTecnico.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)) && faltan(decisionesDelTecnico.map((d) => d.clave)).length === 0, 'las decisiones del técnico dicen su `via` y están en el LEEME');
 
+const decisionesDeNegocios = e.enviar({ tipo: 'ver', pantalla: 'negocios' }).datos.decisiones;
+verificar(decisionesDeNegocios.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)) && faltan(decisionesDeNegocios.map((d) => d.clave)).length === 0, 'las decisiones de los negocios dicen su `via` y están en el LEEME');
+
 console.log('\n2. El catálogo de arte');
 const arte = juego.enviar({ tipo: 'arte' }).arte;
 const grupos = Object.entries(arte.grupos);

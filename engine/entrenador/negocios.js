@@ -18,6 +18,22 @@ export function ventasDeMaterial(cuenta, entrenador, alumnos, { propio = false }
 
 const semanaAbsoluta = (mundo) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
 
+/** Los TMT que organizó en la ventana y si puede organizar uno hoy: { recientes, semanasParaElProximo (0 si ya puede) }. */
+export function estadoDelTmt(partida) {
+  const t = ENTRENADOR.tmtPropio;
+  const hoy = semanaAbsoluta(partida.mundo);
+  const recientes = (partida.entrenador.tmtPropios ?? []).filter((s) => hoy - s <= t.inscriptos.ventanaSemanas);
+  const ultimo = recientes.length ? Math.max(...recientes) : null;
+  return { recientes, semanasParaElProximo: ultimo === null ? 0 : Math.max(0, t.enfriamientoSemanas - (hoy - ultimo)) };
+}
+
+/** Cuántos se anotan en promedio en un TMT de hoy (sin el azar): lo que depende del prestigio, de los alumnos y de los que organizó hace poco. */
+export function inscriptosEsperados(partida, alumnos) {
+  const i = ENTRENADOR.tmtPropio.inscriptos;
+  const media = i.base + partida.entrenador.prestigio * i.porPrestigio + alumnos.length * i.porAlumno - estadoDelTmt(partida).recientes.length * i.restaPorTorneoReciente;
+  return Math.min(i.maximo, Math.max(i.minimo, media));
+}
+
 /**
  * Organizar un TMT propio (solo el principal; hace falta dejar pasar unas semanas entre uno y otro, y si organiza seguido
  * se anotan menos). La inscripción depende del prestigio y de cuántos alumnos tiene.
@@ -28,11 +44,10 @@ export function organizarTmt(partida, alumnos) {
   const t = ENTRENADOR.tmtPropio;
   if (entrenador.rol !== 'principal') return { ok: false, motivo: 'Solo el entrenador principal organiza un TMT' };
   const hoy = semanaAbsoluta(mundo);
-  const recientes = (entrenador.tmtPropios ?? []).filter((s) => hoy - s <= t.inscriptos.ventanaSemanas);
-  if (recientes.some((s) => hoy - s < t.enfriamientoSemanas)) return { ok: false, motivo: 'Organizó uno hace poco' };
+  const { recientes, semanasParaElProximo } = estadoDelTmt(partida);
+  if (semanasParaElProximo > 0) return { ok: false, motivo: 'Organizó uno hace poco' };
   const i = t.inscriptos;
-  const media = i.base + entrenador.prestigio * i.porPrestigio + alumnos.length * i.porAlumno - recientes.length * i.restaPorTorneoReciente;
-  const inscriptos = Math.round(Math.min(i.maximo, Math.max(i.minimo, media + azar.normal(0, i.desvio))));
+  const inscriptos = Math.round(Math.min(i.maximo, Math.max(i.minimo, inscriptosEsperados(partida, alumnos) + azar.normal(0, i.desvio))));
   entrenador.tmtPropios = [...recientes, hoy];
   entrenador.prestigio += t.prestigio;
   return {
