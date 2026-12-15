@@ -156,7 +156,7 @@ export function vistaDeRanking(partida) {
   };
 }
 
-const lineas = (objeto) => Object.entries(objeto ?? {}).map(([clave, monto]) => ({ clave, texto: textoDeConcepto(clave), monto: pesosEnPantalla(monto), valor: Math.round(monto) }));
+export const lineas = (objeto) => Object.entries(objeto ?? {}).map(([clave, monto]) => ({ clave, texto: textoDeConcepto(clave), monto: pesosEnPantalla(monto), valor: Math.round(monto) }));
 const CONCEPTOS = {
   aporteFamiliar: 'Aporte de la familia', premios: 'Premios', sueldo: 'Sueldo', clases: 'Clases', reventa: 'Reventa de material', sponsors: 'Marcas', changas: 'Changas',
   cuotaDelClub: 'Cuota del club', material: 'Material', viajes: 'Viajes', clasesParticulares: 'Clases particulares', inscripciones: 'Inscripciones', salidas: 'Salidas con amigos',

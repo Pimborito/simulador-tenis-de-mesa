@@ -59,7 +59,8 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 - `ver` `{ pantalla, ...parámetros }` — los datos de una pantalla: `{ ok, pantalla, datos, marco, estado }`. `marco` (barra de arriba, ticker de noticias) viene en el entrenador. Pantallas:
   - jugador: `inicioJugador`, `fichaJugador`, `plantilla` (la semana por franjas más el catálogo de lo que se puede poner), `inscripciones` (torneos de la semana), `ranking`
   - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
-  - las dos etapas: `economia`, `redes`
+  - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
+  - entrenador, con o sin club propio: `club` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
 
 ### Empezar y decidir la semana
@@ -96,6 +97,45 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 - Retirado: `renacer` `{ modo: 'nuevo'|'heredero', arranque, zona, estilo, familia, sexo }`.
 
 Un entrenador sin club (después de retirarse de jugador) arranca con un freno `sinClub` para elegir entre las propuestas.
+
+## Áreas: qué puede consultar y decidir la interfaz
+
+Cada área tiene una pantalla de datos (`ver`) y una lista `decisiones` dentro de ella. Cada decisión trae `via`, que dice si la API ya puede ejecutarla:
+
+| `via` | Qué quiere decir |
+| --- | --- |
+| `decidir` | Se ejecuta con el mensaje `decidir` y `decision: { <área>: {...} }`; el motor la aplica al pasar la semana. |
+| `freno` | Solo aparece como respuesta a un freno del motor (un `responder`); la interfaz no la puede pedir sola. |
+| `faltaConectar` | El motor la tiene pero la API todavía no tiene un mensaje para pedirla. |
+
+Los montos vienen como `{ valor, texto }` (el número y el texto en pesos: `{ "valor": 680616, "texto": "$ 680.616" }`).
+
+### Club propio — pantalla `club` (solo entrenador)
+
+Sin club (`tiene: false`): `puedeTener` y `motivoDeNo`, los `requisitos` con lo que se cumple, el `saldo`, `maximoDePrestamo`, las academias `enVenta` con su precio y `fundar` (zonas, entre 2 y 6 mesas y el costo de cada combinación).
+
+Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, semana y año), `cuota`, `socios`, `personal` (profes, administrador, kinesiólogo, community manager y sus sueldos), `local` (mesas y mejoras con sus costos), `redes` (visibilidad, auspicios y ofertas), `salir` (precio de venta) y `decisionesPuestas` (lo que ya se decidió esta semana).
+
+| Decisión | `via` | Qué manda | Restricciones |
+| --- | --- | --- | --- |
+| `fundar` | `faltaConectar` | `{ nombre, zona, mesas, aporte, prestamo }` | Solo si `puedeTener`; entre 2 y 6 mesas; aporte más préstamo cubren el costo. |
+| `comprar` | `faltaConectar` | `{ clubId, aporte, prestamo }` | Solo las de `enVenta`; aporte más préstamo cubren el precio. |
+| `cuotaFactor` | `decidir` | número | Entre 0,6 y 1,8; una acción de gestión. |
+| `contratar` / `despedir` | `decidir` | `[nivel]` / `[id]` | Máximo de profes por mesas; nunca al dueño; el despido cuesta 4 semanas de sueldo. |
+| `mesas` / `mejorarLocal` | `decidir` | cantidad / `true` | Salen de la caja del club (sin deuda); hasta 16 mesas y 3 mejoras. |
+| `administrador`, `kinesiologo`, `communityManager` | `decidir` | `true` / `false` | Cobran sueldo; con administrador la gestión no gasta acciones. |
+| `publicar`, `inscripciones` | `decidir` | cantidad / `{ liga, copa }` | Una acción por publicación; la inscripción se paga por año. |
+| `aportar`, `retirar`, `prestamo` | `decidir` | monto (`retirar` acepta `"todo"`) | No gastan acciones; se retira hasta `caja.retirable`; el préstamo hasta `caja.maximoDePrestamo`. |
+| `salir` | `decidir` | `"vender"` o `"cerrar"` | Cerrar deja al dueño sin club; traspasar a un alumno formado solo sale en el freno de retiro. |
+| `ofertasDeAuspicio` | `freno` | freno `ofertaAuspicio` | Hasta `redes.maximoDeAuspicios` a la vez. |
+
+### Mundo — pantalla `mundo` (las dos etapas, solo lectura)
+
+`clubes` (activos con nivel, mesas, socios, si es institucional o está en venta; los cerrados y el tope), `rankingDeLaFederacion` (por sexo y división), `rankingMundial` (por sexo y categoría, con tu posición y los argentinos del top), `mercadoDePases` (si el libro está abierto, ventana en semanas y Europa: ofertas al usuario, concentración, historial y divisiones con sus equipos) y `campeones` de la Liga y la Copa. No tiene decisiones propias: el pase se pide con la acción `pedirPase` y las ofertas llegan como frenos.
+
+### Qué falta (todavía sin pantalla de datos)
+
+Legado y metas, scouting y reclutar, cursos, técnico de la Selección, negocios e historial se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
 
 ## Partidos en vivo
 

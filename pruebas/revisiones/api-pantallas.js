@@ -4,6 +4,7 @@
 import { crearJuego } from '../../api/juego.js';
 import { PANTALLAS } from '../../api/pantallas.js';
 import { argumento } from './comun.js';
+import { abrirUnClub } from '../../engine/club/decisorAutomatico.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
@@ -70,6 +71,30 @@ verificar(e.enviar({ tipo: 'aceptarTodos' }).ok, 'aceptar todos los pedidos');
 verificar(!e.enviar({ tipo: 'poner', dia: 'lunes', franja: 'tarde', actividad: { tipo: 'libre' } }).ok, 'una decisión de jugador no vale en el entrenador');
 r = e.enviar({ tipo: 'continuar' });
 verificar(r.ok, 'pasa la semana del entrenador');
+
+console.log('3. El club propio y el mundo');
+const c = crearJuego();
+c.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deGrande', edad: 24, estilo: 'defensor' });
+let v = c.enviar({ tipo: 'ver', pantalla: 'mundo', cuantos: 5 });
+verificar(v.ok && limpio(v) && v.datos.clubes.activos.length > 5 && v.datos.rankingMundial.filas.length === 5, 'el mundo se ve de jugador (clubes y ranking mundial)');
+verificar(c.enviar({ tipo: 'ver', pantalla: 'mundo', sexo: 'f', division: 'segunda', categoria: 'sub17' }).datos.rankingDeLaFederacion.division === 'segunda', 'el mundo acepta sexo, división y categoría');
+verificar(!c.enviar({ tipo: 'ver', pantalla: 'club' }).ok, 'el club no se ve de jugador');
+c.enviar({ tipo: 'accion', id: 'retirarse' });
+v = c.enviar({ tipo: 'ver', pantalla: 'club' });
+verificar(v.ok && limpio(v) && v.datos.tiene === false && v.datos.puedeTener === false && v.datos.enVenta.length > 0 && v.datos.fundar.zonas.length > 5, 'sin club: requisitos, academias en venta y costo de fundar');
+verificar(v.datos.decisiones.every((d) => d.via === 'faltaConectar'), 'fundar y comprar figuran como "falta conectar"');
+c.enviar({ tipo: 'responderTodos' });
+const partidaC = c._partida();
+Object.assign(partidaC.entrenador, { rol: 'principal', semanasEnElRol: 999, prestigio: 9 }); partidaC.entrenador.formacion.nivel = 1; partidaC.economia.saldo = 5e8;
+verificar(abrirUnClub(partidaC, 'fundar') !== null, 'se abre un club (por el motor, mientras la API no lo conecte)');
+v = c.enviar({ tipo: 'ver', pantalla: 'club' });
+verificar(v.ok && limpio(v) && v.datos.tiene === true && v.datos.caja.saldo.valor > 0 && v.datos.cuota.factor === 1, 'con club: caja, cuota, socios, personal y local');
+verificar(v.datos.decisiones.every((d) => ['decidir', 'freno', 'faltaConectar'].includes(d.via)) && v.datos.decisiones.some((d) => d.via === 'decidir'), 'cada decisión dice su vía');
+r = c.enviar({ tipo: 'decidir', decision: { club: { cuotaFactor: 1.2 } } });
+verificar(r.ok && c.enviar({ tipo: 'ver', pantalla: 'club' }).datos.decisionesPuestas.cuotaFactor === 1.2, 'una decisión del club se anota y se ve en la pantalla');
+r = c.enviar({ tipo: 'continuar' });
+if (r.estado.estado === 'frenoPendiente') c.enviar({ tipo: 'responderTodos' });
+verificar(c.enviar({ tipo: 'ver', pantalla: 'club' }).datos.cuota.factor === 1.2, 'al pasar la semana el motor aplicó la cuota');
 
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

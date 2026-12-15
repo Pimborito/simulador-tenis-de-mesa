@@ -269,6 +269,9 @@ Lo que falta definir o hacer, en orden de prioridad.
 
 
 - [ ] Vistas de datos que faltan en la API (hoy se manejan con `decidir` y los frenos): club propio (fundar, comprar, caja, socios, personal, mesas), mundo (rankings, clubes, mercado), legado y metas, scouting y reclutar, cursos, técnico de la Selección, negocios, historial y retiro. Se piden a medida que GPT arme cada pantalla.
+- [x] Vistas del club propio y del mundo (v0.50.0).
+- [ ] Conectar a la API fundar y comprar un club (hoy solo lo hace el decisor automático): mensaje o acción nueva; proponer antes de hacer.
+- [ ] Vistas que faltan: legado y metas, scouting y reclutar, cursos, técnico de la Selección, negocios, historial; cada una con `decisiones` y `via`.
 - [ ] `interfaz/`: GPT arma las pantallas leyendo `api/LEEME.md`. (La interfaz cruda de prueba ya está: `interfazCruda/`, v0.49.1.)
 - [ ] Carrera larga completa con partidos en vivo en `importantes` o `todos` (la corrida de 2 vidas fue en `ninguno`): usar "Jugar solo" de `interfazCruda/` o el jugador de prueba con `partidosEnVivo`.
 - [ ] Partidos en vivo: hoy solo el jugador en singles de los eventos importantes y el banco del entrenador. Faltan los dobles y mixtos del usuario, la Serie de equipos punto a punto con otros compañeros y el modo 1 con plan táctico previo para los partidos que no son en vivo. El banco rehace la semana en cada pausa (unos 0,4 segundos).
