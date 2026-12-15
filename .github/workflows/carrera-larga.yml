@@ -1,0 +1,39 @@
+# Carrera larga de la API con partidos en vivo (v0.50.5): juega vidas enteras solo con mensajes, sin depender de la sesión de Claude.
+# Se lanza a mano: pestaña Actions → "Carrera larga" → Run workflow. El resultado queda en el log y en el artefacto `carrera-larga`.
+name: Carrera larga
+
+on:
+  workflow_dispatch:
+    inputs:
+      semanas:
+        description: Semanas como máximo
+        default: '100000'
+      vidas:
+        description: Vidas a jugar
+        default: '2'
+      semilla:
+        description: Semilla
+        default: '11'
+      partidosEnVivo:
+        description: Partidos en vivo (ninguno, importantes o todos)
+        default: importantes
+
+jobs:
+  carrera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Jugar la carrera
+        run: |
+          set -o pipefail
+          node pruebas/revisiones/api.js "${{ inputs.semanas }}" "${{ inputs.vidas }}" "${{ inputs.semilla }}" "${{ inputs.partidosEnVivo }}" 2>&1 | tee carrera-larga.log
+      - name: Guardar el resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: carrera-larga
+          path: carrera-larga.log

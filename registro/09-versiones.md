@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 15/12/2026 | 0.50.5 | Workflow `carrera-larga.yml` (GitHub Actions, a mano): corre `pruebas/revisiones/api.js` con vidas y modo de partidos en vivo a elección, hasta 5 h 40 min, sin depender de la sesión; la corrida local en segundo plano se había cortado en la semana 2100 | sin cambios de código |
 | 15/12/2026 | 0.50.4 | Pantalla `cursos` de la API (jugador y entrenador): niveles con lo que piden y cumplen, módulos hechos, costos, lo que habilita cada nivel y los próximos módulos y capacitaciones del calendario con si se puede anotar; decisiones `curso`, `capacitacion` y `cursoDisponible` con su `via` | api-pantallas (sección 6), api-contrato, entrenador: errores 0 |
 | 15/12/2026 | 0.50.3 | Pantalla `scouting` de la API (entrenador): los 8 candidatos de la semana, los ya observados, informes con rango de potencial, chance de aceptar y por qué no se puede reclutar; decisiones `scouting` y `reclutar` con su `via` | api-pantallas (sección 5), api-contrato, entrenador: errores 0 |
 | 15/12/2026 | 0.50.2 | Pantalla `legado` de la API (jugador, entrenador y retirado): vida actual con puntaje, las 40 metas y los 7 logros con su progreso, vidas anteriores y estado del retiro; decisiones con su `via`; la interfaz cruda suma `club`, `mundo` y `legado` | api-pantallas (sección 4), api-contrato, api-guardado, metas, retiro-renacer: errores 0 |
