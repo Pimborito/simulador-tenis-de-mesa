@@ -15,6 +15,10 @@ Leer primero esta pestaña, después **Decisiones** y **Pendientes**. Antes de p
 - Próximo paso: esperar el arte que genere el usuario con GPT (ver registro/LEEME.md) y seguir con el motor y las funciones nuevas que pida. No rehacer pantallas con un estilo nuevo hasta que el estilo visual esté decidido. Antes de tocar el repo, explicar cómo se haría y tener su aprobación. Falta ver las pantallas reales en el Poco X6 Pro del usuario (GitHub Pages) y, en alguna prueba larga futura, confirmar que la aprobación del técnico ya no se clave en 95.
 - **Repo:** github.com/Pimborito/simulador-tenis-de-mesa (este registro vive en la carpeta registro/ del repo).
 
+## Auditoría del motor (15/12/2026)
+
+Corrida de 2 vidas seguidas con los decisores automáticos (jugador, entrenador, retiro y renacer): 100 años de juego, errores 0, 368 ms por semana al final, guardado de 9,4 MB que se carga bien. El motor no tiene huecos abiertos; lo que falta para jugarlo es la capa de sesión (nueva partida, jugar como jugador, frenos, guardar y cargar, retiro), probarlo jugando y el arte y el sonido. Detalle en 07-pendientes.md (últimos ítems).
+
 ## Resumen en una línea
 
 Juego web para celular: simulador de vida de tenis de mesa ambientado en Argentina, con nombres reales, en el que una misma vida pasa de jugador a entrenador.
