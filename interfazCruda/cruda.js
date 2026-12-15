@@ -9,10 +9,11 @@ const app = document.getElementById('app');
 
 // Las pantallas de datos que existen (api/LEEME.md) y lo que hoy se maneja sin pantalla de datos.
 const PANTALLAS = {
-  jugador: ['inicioJugador', 'fichaJugador', 'plantilla', 'inscripciones', 'ranking', 'economia', 'redes'],
-  entrenador: ['inicio', 'plantel', 'ficha', 'torneos', 'presencia', 'economia', 'redes'],
+  jugador: ['inicioJugador', 'fichaJugador', 'plantilla', 'inscripciones', 'ranking', 'economia', 'redes', 'mundo', 'legado'],
+  entrenador: ['inicio', 'plantel', 'ficha', 'torneos', 'presencia', 'club', 'economia', 'redes', 'mundo', 'legado'],
+  retirado: ['legado'],
 };
-const SIN_PANTALLA = ['club propio', 'mundo (rankings, clubes, mercado)', 'legado y metas', 'scouting y reclutar', 'cursos', 'técnico de la Selección', 'negocios', 'historial'];
+const SIN_PANTALLA = ['scouting y reclutar', 'cursos', 'técnico de la Selección', 'negocios'];
 
 const estadoDeLaPrueba = {
   estado: null, vista: null, log: [], ajustes: { partidosEnVivo: 'importantes', autoguardar: true }, parar: false, autoJugando: false,

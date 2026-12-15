@@ -4,6 +4,7 @@
 import { crearJuego } from '../../api/juego.js';
 import { PANTALLAS } from '../../api/pantallas.js';
 import { argumento } from './comun.js';
+import { retirarseDeEntrenador } from '../../engine/carrera/retiro.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
@@ -113,5 +114,16 @@ verificar(!comprador.enviar({ tipo: 'accion', id: 'comprarClub', parametros: { c
 const compra = comprador.enviar({ tipo: 'accion', id: 'comprarClub', parametros: { clubId: aComprar.parametros.clubId[0].clave, aporte: 4e8, prestamo: 0 } });
 verificar(compra.ok && compra.resultado.precio > 0 && comprador.enviar({ tipo: 'ver', pantalla: 'club' }).datos.origen === 'comprado', 'comprar una academia por la API');
 
+console.log('4. El legado');
+let l = comprador.enviar({ tipo: 'ver', pantalla: 'legado' });
+verificar(l.ok && limpio(l) && l.datos.metas.total === 40 && l.datos.logros.total === 7 && l.datos.retiro?.puede === false, 'el legado se ve de entrenador: 40 metas, 7 logros y el estado del retiro');
+verificar(l.datos.metas.lista.every((m) => m.progreso.length > 0 && typeof m.cumplida === 'boolean'), 'cada meta trae su progreso');
+verificar(c.enviar({ tipo: 'ver', pantalla: 'legado' }).ok, 'y también con club propio');
+pc.usuario.edad = 62;
+const retiro = retirarseDeEntrenador(pc, { club: 'vender' });
+l = comprador.enviar({ tipo: 'ver', pantalla: 'legado' });
+verificar(retiro.ok && l.ok && l.datos.etapa === 'retirado' && l.datos.vidasAnteriores.length === 1 && l.datos.vidasAnteriores[0].puntaje >= 0, 'retirado: el legado muestra la vida que terminó');
+verificar(l.datos.decisiones.some((d) => d.clave === 'renacer' && d.via === 'accion') && comprador.enviar({ tipo: 'estado' }).estado.acciones.some((a) => a.id === 'renacer'), 'y ofrece renacer, que es una acción');
+verificar(!comprador.enviar({ tipo: 'ver', pantalla: 'club' }).ok, 'retirado no ve el club');
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

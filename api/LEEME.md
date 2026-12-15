@@ -59,6 +59,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 - `ver` `{ pantalla, ...parámetros }` — los datos de una pantalla: `{ ok, pantalla, datos, marco, estado }`. `marco` (barra de arriba, ticker de noticias) viene en el entrenador. Pantallas:
   - jugador: `inicioJugador`, `fichaJugador`, `plantilla` (la semana por franjas más el catálogo de lo que se puede poner), `inscripciones` (torneos de la semana), `ranking`
   - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
+  - las tres etapas: `legado` (la vida de hoy, las metas con su progreso, los logros y las vidas anteriores; sirve también ya retirado)
   - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
   - entrenador, con o sin club propio: `club` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
@@ -134,9 +135,21 @@ Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, s
 
 `clubes` (activos con nivel, mesas, socios, si es institucional o está en venta; los cerrados y el tope), `rankingDeLaFederacion` (por sexo y división), `rankingMundial` (por sexo y categoría, con tu posición y los argentinos del top), `mercadoDePases` (si el libro está abierto, ventana en semanas y Europa: ofertas al usuario, concentración, historial y divisiones con sus equipos) y `campeones` de la Liga y la Copa. No tiene decisiones propias: el pase se pide con la acción `pedirPase` y las ofertas llegan como frenos.
 
+### Legado y metas — pantalla `legado` (jugador, entrenador y retirado, solo lectura)
+
+`vidaActual` (puntaje de legado de hoy, títulos, medallas, mejores puestos, partidos, clubes, rivales, redes y, como entrenador, alumnos formados, prestigio, clubes propios y Selección), `metas` (las 40, con `cumplida`, cuándo y `progreso`: cada condición con su valor de hoy, `min` y `max`; `alAlcance` es que ya se cumple y se anota en la próxima revisión), `logros` (los 7 que se juntan entre vidas, mismo formato), `vidasAnteriores` (puntaje, títulos, medallas, retiro y patrimonio de cada vida terminada) y, como entrenador, `retiro` (si puede, si es obligatorio, qué hace con el club y a quién se lo puede traspasar, con el patrimonio de hoy).
+
+| Decisión | `via` | Restricciones |
+| --- | --- | --- |
+| `retirarse` (jugador) | `accion` | Siempre disponible; pasa a entrenador. |
+| `retiroDeEntrenador` | `freno` | El freno `retiroDisponible` aparece desde los 60 años y es obligatorio a los 75; con club propio hay que vender, cerrar o traspasar. |
+| `renacer` (retirado) | `accion` | Persona nueva o heredero; los parámetros están en `estado.acciones`. |
+
+Las metas y los logros no se deciden: se revisan solos al cerrar el año y al retirarse, y avisan con los frenos `metaCumplida` y `logroNuevo`.
+
 ### Qué falta (todavía sin pantalla de datos)
 
-Legado y metas, scouting y reclutar, cursos, técnico de la Selección, negocios e historial se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
+Scouting y reclutar, cursos, técnico de la Selección y negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
 
 ## Partidos en vivo
 

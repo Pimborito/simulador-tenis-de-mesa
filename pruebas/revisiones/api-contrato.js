@@ -40,6 +40,9 @@ const decisionesDelClub = e.enviar({ tipo: 'ver', pantalla: 'club' }).datos.deci
 verificar(decisionesDelClub.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)), 'cada decisión del club dice su `via`');
 verificar(faltan(decisionesDelClub.map((d) => d.clave)).length === 0, `las decisiones del club están en el LEEME${faltan(decisionesDelClub.map((d) => d.clave)).length ? `; faltan: ${faltan(decisionesDelClub.map((d) => d.clave)).join(', ')}` : ''}`);
 
+const decisionesDelLegado = e.enviar({ tipo: 'ver', pantalla: 'legado' }).datos.decisiones;
+verificar(decisionesDelLegado.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)) && faltan(decisionesDelLegado.map((d) => d.clave)).length === 0, 'las decisiones del legado dicen su `via` y están en el LEEME');
+
 console.log('\n2. El catálogo de arte');
 const arte = juego.enviar({ tipo: 'arte' }).arte;
 const grupos = Object.entries(arte.grupos);

@@ -12,6 +12,7 @@ import {
 } from './vistas/jugador.js';
 import { vistaDelClub } from './vistas/club.js';
 import { vistaDelMundo } from './vistas/mundo.js';
+import { vistaDelLegado } from './vistas/legado.js';
 import { ejerciciosParaPedir } from './jugador.js';
 
 export const PANTALLAS = {
@@ -30,6 +31,7 @@ export const PANTALLAS = {
   // Las dos etapas
   economia: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeEconomia(partida) },
   redes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeRedesJugador(partida) },
+  legado: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDelLegado(partida) },
   mundo: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDelMundo(partida, p) },
   // Solo el entrenador (con o sin club propio: sin club muestra si puede tener uno y qué se vende)
   club: { para: ['entrenador'], datos: (partida, d) => vistaDelClub(partida, d) },
