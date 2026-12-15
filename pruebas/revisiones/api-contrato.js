@@ -46,6 +46,9 @@ verificar(decisionesDelLegado.every((d) => ['decidir', 'accion', 'freno', 'falta
 const decisionesDeScouting = e.enviar({ tipo: 'ver', pantalla: 'scouting' }).datos.decisiones;
 verificar(decisionesDeScouting.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)) && faltan(decisionesDeScouting.map((d) => d.clave)).length === 0, 'las decisiones del scouting dicen su `via` y están en el LEEME');
 
+const decisionesDeCursos = e.enviar({ tipo: 'ver', pantalla: 'cursos' }).datos.decisiones;
+verificar(decisionesDeCursos.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)) && faltan(decisionesDeCursos.map((d) => d.clave)).length === 0, 'las decisiones de los cursos dicen su `via` y están en el LEEME');
+
 console.log('\n2. El catálogo de arte');
 const arte = juego.enviar({ tipo: 'arte' }).arte;
 const grupos = Object.entries(arte.grupos);

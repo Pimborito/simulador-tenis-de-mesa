@@ -143,5 +143,17 @@ verificar(visto?.informe?.observaciones === 1 && visto.informe.potencial.desde <
 ps.entrenador.rol = 'principal'; ps.entrenador.prestigio = 20;
 sv = s.enviar({ tipo: 'ver', pantalla: 'scouting' });
 verificar(sv.datos.esPrincipal && sv.datos.candidatos.some((x) => x.chanceDeAceptar > 0 && x.chanceDeAceptar <= 0.9), 'de principal, cada chico trae su chance de aceptar');
+console.log('6. Los cursos');
+let cv = crearJuego();
+cv.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deGrande', edad: 24 });
+let cu = cv.enviar({ tipo: 'ver', pantalla: 'cursos' });
+verificar(cu.ok && limpio(cu) && cu.datos.niveles.length === 3 && cu.datos.proximos.length > 3 && cu.datos.niveles[0].enCurso, 'cursos de jugador: 3 niveles, el 1 en curso y el calendario de módulos');
+verificar(cu.datos.niveles.every((n) => n.pide && n.cumple && n.costoPorModulo.valor > 0), 'cada nivel dice lo que pide, si lo cumple y cuánto cuesta');
+verificar(!cu.datos.decisiones.some((d) => d.clave === 'capacitacion'), 'de jugador no hay capacitaciones');
+verificar(cv.enviar({ tipo: 'decidir', decision: { curso: true } }).ok && cv.enviar({ tipo: 'ver', pantalla: 'cursos' }).datos.decisionesPuestas.curso === true, 'pedir el curso se anota y se ve');
+cv.enviar({ tipo: 'accion', id: 'retirarse' }); cv.enviar({ tipo: 'responderTodos' });
+cu = cv.enviar({ tipo: 'ver', pantalla: 'cursos' });
+verificar(cu.ok && cu.datos.etapa === 'entrenador' && cu.datos.decisiones.some((d) => d.clave === 'capacitacion'), 'de entrenador sí hay capacitaciones');
+verificar(cu.datos.proximos.every((x) => x.puedeAnotarse || x.motivoDeNo), 'lo que no se puede dice por qué');
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

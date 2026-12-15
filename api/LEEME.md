@@ -60,6 +60,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
   - jugador: `inicioJugador`, `fichaJugador`, `plantilla` (la semana por franjas más el catálogo de lo que se puede poner), `inscripciones` (torneos de la semana), `ranking`
   - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
   - las tres etapas: `legado` (la vida de hoy, las metas con su progreso, los logros y las vidas anteriores; sirve también ya retirado)
+  - jugador y entrenador: `cursos` (ver "Áreas")
   - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
   - entrenador: `club` (con o sin club propio) y `scouting` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
@@ -156,9 +157,19 @@ Las metas y los logros no se deciden: se revisan solos al cerrar el año y al re
 | `scouting` | `decidir` | lista de ids | Solo los `candidatos` de la semana; 2 acciones y un viaje por chico; la lista reemplaza a la anterior. Sin plata para el viaje o sin acciones, el motor lo saltea. |
 | `reclutar` | `decidir` | lista de ids | Solo el principal, con lugar en el grupo y, si el chico compite en la federación, con el libro de pases abierto. Acepta con `chanceDeAceptar`; el motor avisa si no quiso. |
 
+### Cursos de entrenador — pantalla `cursos` (jugador y entrenador, solo lectura)
+
+`nivel` y `cursando`, `niveles` (los 3, con módulos hechos, lo que pide cada uno —edad, práctica y nivel anterior—, si lo `cumple`, `costoPorModulo`, lo que `habilita` y lo que `aporta`), `proximos` (todos los módulos y capacitaciones del calendario ordenados por cercanía, con `enSemanas`, costo, si `puedeAnotarse` y el `motivoDeNo`), `delaSemana` (el de esta semana, si hay) y `practica`.
+
+| Decisión | `via` | Qué manda | Restricciones |
+| --- | --- | --- | --- |
+| `curso` | `decidir` | `true` | Solo con un módulo esta semana del nivel que cursás y con la edad y la práctica que pide; ocupa sábado y domingo a la mañana (no entrenás ni jugás); sin plata el motor lo saltea. |
+| `capacitacion` | `decidir` | `true` | Solo de entrenador y con una capacitación esta semana; no pide nivel; suma lectura táctica y contactos. |
+| `cursoDisponible` | `freno` | `anotarme` o `ahora no` | Aparece cuando hay algo que se puede hacer; anotarme equivale a mandar `curso` o `capacitacion`. |
+
 ### Qué falta (todavía sin pantalla de datos)
 
-Cursos, técnico de la Selección y negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
+Técnico de la Selección y negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
 
 ## Partidos en vivo
 
