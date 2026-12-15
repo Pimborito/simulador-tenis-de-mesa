@@ -28,7 +28,7 @@ verificar(faltan(['menu', 'decidiendoSemana', 'frenoPendiente', 'finDeVida']).le
 verificar(faltan(PARTIDO_EN_VIVO.modos).length === 0, 'los modos de partidos en vivo están en el LEEME');
 juego.enviar({ tipo: 'nuevaPartida', semilla: 7, arranque: 'deAdolescente' });
 const accionesDelJugador = juego.enviar({ tipo: 'estado' }).estado.acciones.map((a) => a.id);
-verificar(faltan([...accionesDelJugador, 'cambiarEnfoque', 'renacer']).length === 0, 'las acciones están en el LEEME');
+verificar(faltan([...accionesDelJugador, 'cambiarEnfoque', 'fundarClub', 'comprarClub', 'renacer']).length === 0, 'las acciones están en el LEEME');
 const decisionesEnVivo = ['plan', 'saque', 'recepcion', 'tercera', 'abandono', 'timeOut', 'coucheo'];
 verificar(faltan(decisionesEnVivo.filter((d) => !['timeOut', 'coucheo'].includes(d))).length === 0 && leeme.includes('timeOut') && leeme.includes('coucheo'), 'los tipos de decisión en vivo están en el LEEME');
 
@@ -37,7 +37,7 @@ const vistaDelClub = juego.enviar({ tipo: 'ver', pantalla: 'club' });
 verificar(!vistaDelClub.ok, 'la pantalla club no se pide de jugador');
 const e = crearJuego({ partida: null }); e.enviar({ tipo: 'nuevaPartida', semilla: 7, arranque: 'deGrande', edad: 24 }); e.enviar({ tipo: 'accion', id: 'retirarse' });
 const decisionesDelClub = e.enviar({ tipo: 'ver', pantalla: 'club' }).datos.decisiones;
-verificar(decisionesDelClub.every((d) => ['decidir', 'freno', 'faltaConectar'].includes(d.via)), 'cada decisión del club dice su `via`');
+verificar(decisionesDelClub.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)), 'cada decisión del club dice su `via`');
 verificar(faltan(decisionesDelClub.map((d) => d.clave)).length === 0, `las decisiones del club están en el LEEME${faltan(decisionesDelClub.map((d) => d.clave)).length ? `; faltan: ${faltan(decisionesDelClub.map((d) => d.clave)).join(', ')}` : ''}`);
 
 console.log('\n2. El catálogo de arte');

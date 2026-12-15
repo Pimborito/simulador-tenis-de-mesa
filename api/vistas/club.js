@@ -18,8 +18,9 @@ import { lineas } from './jugador.js';
 // Cómo se ejecuta cada decisión desde la interfaz:
 //   'decidir'      mensaje `decidir` con `decision: { club: {...} }`; se ejecuta al pasar la semana
 //   'freno'        solo aparece como respuesta a un freno del motor
+//   'accion'       mensaje `accion` con el `id` de la decisión (aparece en `estado.acciones`); se ejecuta en el momento
 //   'faltaConectar' el motor lo tiene pero la API todavía no tiene un mensaje para pedirlo
-const VIA = { decidir: 'decidir', freno: 'freno', falta: 'faltaConectar' };
+const VIA = { decidir: 'decidir', accion: 'accion', freno: 'freno', falta: 'faltaConectar' };
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });
 
 /** Sin club propio: si puede tener uno y qué le falta, las academias en venta y el costo de fundar. */
@@ -48,8 +49,8 @@ function vistaSinClub(partida) {
       })),
     },
     decisiones: [
-      { clave: 'fundar', texto: 'Fundar un club', via: VIA.falta, pide: '{ nombre, zona, mesas, aporte, prestamo }', restricciones: `Entre ${FUNDAR.mesasMinimas} y ${FUNDAR.mesasMaximas} mesas; aporte (plata propia) más préstamo del banco tienen que cubrir el costo; solo si puedeTener` },
-      { clave: 'comprar', texto: 'Comprar una academia en venta', via: VIA.falta, pide: '{ clubId, aporte, prestamo }', restricciones: 'Solo las de `enVenta`; aporte más préstamo tienen que cubrir el precio; solo si puedeTener' },
+      { clave: 'fundarClub', texto: 'Fundar un club', via: VIA.accion, pide: '{ nombre, zona, mesas, aporte, prestamo }', restricciones: `Entre ${FUNDAR.mesasMinimas} y ${FUNDAR.mesasMaximas} mesas; aporte (plata propia) más préstamo del banco tienen que cubrir el costo; solo si puedeTener` },
+      { clave: 'comprarClub', texto: 'Comprar una academia en venta', via: VIA.accion, pide: '{ clubId, aporte, prestamo }', restricciones: 'Solo las de `enVenta`; aporte más préstamo tienen que cubrir el precio; solo si puedeTener' },
     ],
   };
 }

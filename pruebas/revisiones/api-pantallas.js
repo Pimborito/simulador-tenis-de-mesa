@@ -4,7 +4,6 @@
 import { crearJuego } from '../../api/juego.js';
 import { PANTALLAS } from '../../api/pantallas.js';
 import { argumento } from './comun.js';
-import { abrirUnClub } from '../../engine/club/decisorAutomatico.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
@@ -82,11 +81,21 @@ verificar(!c.enviar({ tipo: 'ver', pantalla: 'club' }).ok, 'el club no se ve de 
 c.enviar({ tipo: 'accion', id: 'retirarse' });
 v = c.enviar({ tipo: 'ver', pantalla: 'club' });
 verificar(v.ok && limpio(v) && v.datos.tiene === false && v.datos.puedeTener === false && v.datos.enVenta.length > 0 && v.datos.fundar.zonas.length > 5, 'sin club: requisitos, academias en venta y costo de fundar');
-verificar(v.datos.decisiones.every((d) => d.via === 'faltaConectar'), 'fundar y comprar figuran como "falta conectar"');
+verificar(v.datos.decisiones.every((d) => d.via === 'accion'), 'fundar y comprar figuran como acciones');
 c.enviar({ tipo: 'responderTodos' });
+const sinRequisitos = c.enviar({ tipo: 'estado' }).estado.acciones.filter((a) => ['fundarClub', 'comprarClub'].includes(a.id));
+verificar(sinRequisitos.length === 2 && sinRequisitos.every((a) => !a.disponible && a.motivo), 'fundar y comprar figuran en gris, con el motivo, sin los requisitos');
+verificar(!c.enviar({ tipo: 'accion', id: 'fundarClub', parametros: { nombre: 'X', zona: 'caba', mesas: 3 } }).ok, 'y no se pueden pedir');
 const partidaC = c._partida();
 Object.assign(partidaC.entrenador, { rol: 'principal', semanasEnElRol: 999, prestigio: 9 }); partidaC.entrenador.formacion.nivel = 1; partidaC.economia.saldo = 5e8;
-verificar(abrirUnClub(partidaC, 'fundar') !== null, 'se abre un club (por el motor, mientras la API no lo conecte)');
+Object.assign(partidaC.entrenador, { rol: 'principal', semanasEnElRol: 999, prestigio: 9 }); partidaC.entrenador.formacion.nivel = 1; partidaC.economia.saldo = 5e8;
+const accionFundar = c.enviar({ tipo: 'estado' }).estado.acciones.find((a) => a.id === 'fundarClub');
+verificar(accionFundar.disponible && accionFundar.parametros.mesas.tipo === 'numero' && accionFundar.parametros.nombre.tipo === 'texto' && Array.isArray(accionFundar.parametros.zona), 'con los requisitos, fundar trae parámetros de texto, número y lista');
+verificar(!c.enviar({ tipo: 'accion', id: 'fundarClub', parametros: { nombre: 'Club Nuevo', zona: 'caba', mesas: 3, aporte: 100, prestamo: 0 } }).ok, 'fundar sin plata para el costo da error');
+verificar(!c.enviar({ tipo: 'accion', id: 'fundarClub', parametros: { nombre: 'Club Nuevo', zona: 'caba', mesas: 99, aporte: 5e7 } }).ok, 'fundar con mesas de más da error');
+const fundacion = c.enviar({ tipo: 'accion', id: 'fundarClub', parametros: { nombre: 'Club Nuevo', zona: 'caba', mesas: 3, aporte: 2e7, prestamo: 0 } });
+verificar(fundacion.ok && fundacion.resultado.club.nombre === 'Club Nuevo' && c.enviar({ tipo: 'ver', pantalla: 'club' }).datos.tiene, 'fundar un club por la API');
+verificar(!c.enviar({ tipo: 'estado' }).estado.acciones.some((a) => a.id === 'fundarClub'), 'con club propio ya no se ofrece fundar ni comprar');
 v = c.enviar({ tipo: 'ver', pantalla: 'club' });
 verificar(v.ok && limpio(v) && v.datos.tiene === true && v.datos.caja.saldo.valor > 0 && v.datos.cuota.factor === 1, 'con club: caja, cuota, socios, personal y local');
 verificar(v.datos.decisiones.every((d) => ['decidir', 'freno', 'faltaConectar'].includes(d.via)) && v.datos.decisiones.some((d) => d.via === 'decidir'), 'cada decisión dice su vía');
@@ -95,6 +104,14 @@ verificar(r.ok && c.enviar({ tipo: 'ver', pantalla: 'club' }).datos.decisionesPu
 r = c.enviar({ tipo: 'continuar' });
 if (r.estado.estado === 'frenoPendiente') c.enviar({ tipo: 'responderTodos' });
 verificar(c.enviar({ tipo: 'ver', pantalla: 'club' }).datos.cuota.factor === 1.2, 'al pasar la semana el motor aplicó la cuota');
+const comprador = crearJuego();
+comprador.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deGrande', edad: 24 }); comprador.enviar({ tipo: 'accion', id: 'retirarse' }); comprador.enviar({ tipo: 'responderTodos' });
+const pc = comprador._partida(); Object.assign(pc.entrenador, { rol: 'principal', semanasEnElRol: 999, prestigio: 9 }); pc.entrenador.formacion.nivel = 1; pc.economia.saldo = 5e8;
+const aComprar = comprador.enviar({ tipo: 'estado' }).estado.acciones.find((a) => a.id === 'comprarClub');
+verificar(aComprar.disponible && aComprar.parametros.clubId.length > 3, 'comprar ofrece las academias en venta con su precio');
+verificar(!comprador.enviar({ tipo: 'accion', id: 'comprarClub', parametros: { clubId: 'river', aporte: 4e8 } }).ok, 'un club institucional no se puede comprar');
+const compra = comprador.enviar({ tipo: 'accion', id: 'comprarClub', parametros: { clubId: aComprar.parametros.clubId[0].clave, aporte: 4e8, prestamo: 0 } });
+verificar(compra.ok && compra.resultado.precio > 0 && comprador.enviar({ tipo: 'ver', pantalla: 'club' }).datos.origen === 'comprado', 'comprar una academia por la API');
 
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

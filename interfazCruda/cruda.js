@@ -78,7 +78,7 @@ function panelAcciones(estado) {
   if (!estado.acciones?.length) return null;
   return caja('Acciones de la carrera', estado.acciones.map((a) => {
     const params = {};
-    const selectores = Object.entries(a.parametros ?? {}).map(([k, opciones]) => { params[k] = selector(opciones); return h('span', {}, ` ${k}: `, params[k]); });
+    const selectores = Object.entries(a.parametros ?? {}).map(([k, opciones]) => { params[k] = Array.isArray(opciones) ? selector(opciones) : h('input', { type: opciones.tipo === 'numero' ? 'number' : 'text', placeholder: opciones.texto, min: opciones.minimo, max: opciones.maximo, size: 14 }); return h('span', {}, ` ${k}: `, params[k]); });
     const hacer = () => mandar({ tipo: 'accion', id: a.id, parametros: Object.fromEntries(Object.entries(params).map(([k, s]) => [k, s.value])) });
     return h('div', {}, boton(a.texto, hacer, { disabled: !a.disponible }), selectores, a.disponible ? '' : h('small', { class: 'mal' }, ` — ${a.motivo}`));
   }));

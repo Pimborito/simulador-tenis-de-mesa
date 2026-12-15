@@ -93,7 +93,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 `estado.acciones` es la lista de lo que se puede hacer hoy: `{ id, texto, disponible, motivo?, parametros? }`. Si `disponible` es `false`, `motivo` dice por qué (para mostrarlo en gris). `parametros` dice qué hay que mandar y las opciones de cada uno (`[{ clave, texto }]`). Se hacen con `{ tipo: 'accion', id, parametros }`.
 
 - Jugador: `pedirPase` `{ clubId }`, `pedirClases` / `dejarClases`, `pasarAFetemba` `{ sigueEnTmt }`, `pedirRecategorizacion`, `retirarse`.
-- Entrenador: `cambiarEnfoque` `{ estilo }`.
+- Entrenador: `cambiarEnfoque` `{ estilo }`; sin club propio, `fundarClub` `{ nombre, zona, mesas, aporte, prestamo }` y `comprarClub` `{ clubId, aporte, prestamo }` (`aporte` es plata propia y `prestamo` el crédito del banco para el club; entre los dos cubren el costo). Devuelven `resultado.club`. Los parámetros que no son listas de opciones vienen como `{ tipo: 'texto' | 'numero', texto, minimo?, maximo? }`.
 - Retirado: `renacer` `{ modo: 'nuevo'|'heredero', arranque, zona, estilo, familia, sexo }`.
 
 Un entrenador sin club (después de retirarse de jugador) arranca con un freno `sinClub` para elegir entre las propuestas.
@@ -106,7 +106,8 @@ Cada área tiene una pantalla de datos (`ver`) y una lista `decisiones` dentro d
 | --- | --- |
 | `decidir` | Se ejecuta con el mensaje `decidir` y `decision: { <área>: {...} }`; el motor la aplica al pasar la semana. |
 | `freno` | Solo aparece como respuesta a un freno del motor (un `responder`); la interfaz no la puede pedir sola. |
-| `faltaConectar` | El motor la tiene pero la API todavía no tiene un mensaje para pedirla. |
+| `accion` | Se ejecuta en el momento con el mensaje `accion` y el `id` indicado (aparece en `estado.acciones`, con sus parámetros). |
+| `faltaConectar` | El motor la tiene pero la API todavía no tiene un mensaje para pedirla. (Hoy no queda ninguna en el club.) |
 
 Los montos vienen como `{ valor, texto }` (el número y el texto en pesos: `{ "valor": 680616, "texto": "$ 680.616" }`).
 
@@ -118,8 +119,8 @@ Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, s
 
 | Decisión | `via` | Qué manda | Restricciones |
 | --- | --- | --- | --- |
-| `fundar` | `faltaConectar` | `{ nombre, zona, mesas, aporte, prestamo }` | Solo si `puedeTener`; entre 2 y 6 mesas; aporte más préstamo cubren el costo. |
-| `comprar` | `faltaConectar` | `{ clubId, aporte, prestamo }` | Solo las de `enVenta`; aporte más préstamo cubren el precio. |
+| `fundarClub` | `accion` | `{ nombre, zona, mesas, aporte, prestamo }` | Solo si `puedeTener`; entre 2 y 6 mesas; aporte más préstamo cubren el costo. |
+| `comprarClub` | `accion` | `{ clubId, aporte, prestamo }` | Solo las de `enVenta`; aporte más préstamo cubren el precio. |
 | `cuotaFactor` | `decidir` | número | Entre 0,6 y 1,8; una acción de gestión. |
 | `contratar` / `despedir` | `decidir` | `[nivel]` / `[id]` | Máximo de profes por mesas; nunca al dueño; el despido cuesta 4 semanas de sueldo. |
 | `mesas` / `mejorarLocal` | `decidir` | cantidad / `true` | Salen de la caja del club (sin deuda); hasta 16 mesas y 3 mejoras. |
