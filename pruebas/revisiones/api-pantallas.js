@@ -1,6 +1,7 @@
 // Revisión de las pantallas y decisiones de la API (v0.49): las pide todas, decide con los mensajes (sin automatismos) y pasa la semana.
 // Uso: node pruebas/revisiones/api-pantallas.js [semilla]
 // Qué tiene que dar: todo "ok"; cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
+import { aceptarSeleccion } from '../../engine/entrenador/seleccionTecnica.js';
 import { crearJuego } from '../../api/juego.js';
 import { PANTALLAS } from '../../api/pantallas.js';
 import { argumento } from './comun.js';
@@ -155,5 +156,26 @@ cv.enviar({ tipo: 'accion', id: 'retirarse' }); cv.enviar({ tipo: 'responderTodo
 cu = cv.enviar({ tipo: 'ver', pantalla: 'cursos' });
 verificar(cu.ok && cu.datos.etapa === 'entrenador' && cu.datos.decisiones.some((d) => d.clave === 'capacitacion'), 'de entrenador sí hay capacitaciones');
 verificar(cu.datos.proximos.every((x) => x.puedeAnotarse || x.motivoDeNo), 'lo que no se puede dice por qué');
+console.log('7. El técnico de la Selección');
+const tj = crearJuego();
+tj.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deGrande', edad: 24 }); tj.enviar({ tipo: 'accion', id: 'retirarse' }); tj.enviar({ tipo: 'responderTodos' });
+const pt = tj._partida(); pt.economia.saldo = 5e7;
+let tv = tj.enviar({ tipo: 'ver', pantalla: 'tecnico' });
+verificar(tv.ok && limpio(tv) && tv.datos.tiene === false && tv.datos.motivoDeNo && tv.datos.categorias.length === 5, 'de ayudante: sin cargo, 5 categorías y el motivo');
+Object.assign(pt.entrenador, { rol: 'principal', prestigio: 25 }); pt.entrenador.formacion.nivel = 3;
+tv = tj.enviar({ tipo: 'ver', pantalla: 'tecnico' });
+verificar(tv.datos.categorias.every((c) => c.puedeDirigirla) && tv.datos.chanceDeOferta > 0 && tv.datos.motivoDeNo === null, 'principal con curso 3 y prestigio: puede dirigirlas todas y hay chance de oferta');
+pt.ofertasPendientes.seleccion = { categoria: 'sub15' };
+verificar(tj.enviar({ tipo: 'ver', pantalla: 'tecnico' }).datos.oferta?.clave === 'sub15', 'la oferta pendiente se ve');
+aceptarSeleccion(pt);
+tv = tj.enviar({ tipo: 'ver', pantalla: 'tecnico' });
+verificar(tv.ok && limpio(tv) && tv.datos.tiene && tv.datos.ramas.length === 2 && tv.datos.ramas.every((r) => r.candidatos.length > 0 && r.integrantes.length > 0), 'con cargo: dos ramas con integrantes y candidatos');
+verificar(tv.datos.aprobacion.valor === 60 && tv.datos.cargo.sueldoSemanal.valor > 0, 'aprobación inicial y sueldo');
+const idT = tv.datos.ramas[0].candidatos[0].id;
+verificar(tj.enviar({ tipo: 'decidir', decision: { tecnico: { convocatoria: { [tv.datos.ramas[0].clave]: [idT] }, mirar: [idT] } } }).ok, 'la decisión del técnico se anota');
+tv = tj.enviar({ tipo: 'ver', pantalla: 'tecnico' });
+verificar(tv.datos.decisionesPuestas.listas === 1 && tv.datos.decisionesPuestas.mirar === 1 && tv.datos.accionesUsadasEnLaSeleccion === 3 && tv.datos.ramas[0].candidatos[0].enConvocatoria, 'se ve lo puesto y las acciones que gasta');
+tj.enviar({ tipo: 'continuar' });
+verificar(tj.enviar({ tipo: 'ver', pantalla: 'tecnico' }).datos.ramas[0].candidatos[0].observaciones >= 1, 'al pasar la semana lo miró y el informe sube');
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

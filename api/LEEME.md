@@ -61,6 +61,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
   - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
   - las tres etapas: `legado` (la vida de hoy, las metas con su progreso, los logros y las vidas anteriores; sirve también ya retirado)
   - jugador y entrenador: `cursos` (ver "Áreas")
+  - entrenador: `tecnico` (ver "Áreas")
   - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
   - entrenador: `club` (con o sin club propio) y `scouting` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
@@ -167,9 +168,24 @@ Las metas y los logros no se deciden: se revisan solos al cerrar el año y al re
 | `capacitacion` | `decidir` | `true` | Solo de entrenador y con una capacitación esta semana; no pide nivel; suma lectura táctica y contactos. |
 | `cursoDisponible` | `freno` | `anotarme` o `ahora no` | Aparece cuando hay algo que se puede hacer; anotarme equivale a mandar `curso` o `capacitacion`. |
 
+### Técnico de la Selección — pantalla `tecnico` (entrenador, solo lectura)
+
+Sin cargo (`tiene: false`): las 5 `categorias` con lo que pide cada una (nivel de curso, prestigio), si lo `cumple`, el `sueldoSemanal` y las medallas esperadas; la `oferta` pendiente, la `chanceDeOferta` y el `motivoDeNo`. Con cargo (`tiene: true`): `cargo`, `aprobacion` (valor y umbrales de aviso y despido), `ramas` (la `m` y la `f`: `integrantes` de hoy, `candidatos` para el selectivo del año que viene con lo que ves de cada uno —nivel, potencial si lo miraste, observaciones, rating FATM— y lo que ya tiene puesto), `proximos` (selectivo, continentales y circuito de la semana), `torneos` jugados, `medallas` y `cargosAnteriores`.
+
+| Decisión | `via` | Qué manda | Restricciones |
+| --- | --- | --- | --- |
+| `ofertaSeleccion` | `freno` | `aceptar` o `rechazar` | La oferta llega sola cuando abre el libro de pases, al principal que cumple lo que pide alguna categoría y no dirige ninguna. |
+| `tecnico.convocatoria` | `decidir` | `{ tecnico: { convocatoria: { "<rama>": [ids] } } }` | Una acción por lista; solo ramas de tu categoría; la federación completa lo que falte; queda guardada. |
+| `tecnico.alineacion` | `decidir` | `{ tecnico: { alineacion: { "<rama>": [ids] } } }` | Una acción por lista; el orden define quién es A, los dobles y los mixtos; queda guardada. |
+| `tecnico.anotar` | `decidir` | `{ tecnico: { anotar: { "<torneo>": [ids] } } }` | Una acción por lista; solo torneos de esta semana que no son por selección; vale este año. |
+| `tecnico.mirar` | `decidir` | `{ tecnico: { mirar: [ids] } }` | Dos acciones y un viaje por jugador; solo de tu categoría; afina lo que ves. |
+| `tecnico.dejar` | `decidir` | `{ tecnico: { dejar: true } }` | Renunciás al pasar la semana; no se deshace. |
+
+La decisión `tecnico` se manda entera y reemplaza a la anterior de la semana.
+
 ### Qué falta (todavía sin pantalla de datos)
 
-Técnico de la Selección y negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
+Los negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
 
 ## Partidos en vivo
 
