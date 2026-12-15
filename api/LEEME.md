@@ -61,7 +61,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
   - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
   - las tres etapas: `legado` (la vida de hoy, las metas con su progreso, los logros y las vidas anteriores; sirve también ya retirado)
   - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
-  - entrenador, con o sin club propio: `club` (ver "Áreas")
+  - entrenador: `club` (con o sin club propio) y `scouting` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
 
 ### Empezar y decidir la semana
@@ -147,9 +147,18 @@ Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, s
 
 Las metas y los logros no se deciden: se revisan solos al cerrar el año y al retirarse, y avisan con los frenos `metaCumplida` y `logroNuevo`.
 
+### Scouting y reclutar — pantalla `scouting` (entrenador, solo lectura)
+
+`candidatos` (los 8 chicos de hasta 17 años que se pueden ir a mirar esta semana, los mismos toda la semana), `observadosAntes` (chicos que ya miraste y hoy no están en la lista), `grupo` (alumnos, cupo y lugares), `acciones` y `viajeDeScouting`. Cada chico trae su `informe` (observaciones y rango de `potencial`, que se afina con cada mirada; `null` si nunca lo viste), `chanceDeAceptar`, `puedeReclutar` con `motivoDeNo`, y si ya lo anotaste para mirar o reclutar.
+
+| Decisión | `via` | Qué manda | Restricciones |
+| --- | --- | --- | --- |
+| `scouting` | `decidir` | lista de ids | Solo los `candidatos` de la semana; 2 acciones y un viaje por chico; la lista reemplaza a la anterior. Sin plata para el viaje o sin acciones, el motor lo saltea. |
+| `reclutar` | `decidir` | lista de ids | Solo el principal, con lugar en el grupo y, si el chico compite en la federación, con el libro de pases abierto. Acepta con `chanceDeAceptar`; el motor avisa si no quiso. |
+
 ### Qué falta (todavía sin pantalla de datos)
 
-Scouting y reclutar, cursos, técnico de la Selección y negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
+Cursos, técnico de la Selección y negocios se manejan hoy con `decidir` y los frenos. Se suman de a una con el mismo formato de arriba.
 
 ## Partidos en vivo
 
