@@ -11,11 +11,15 @@ import { interpolar } from '../engine/util.js';
 
 // Parte del techo alcanzable según la edad: [edad, parte]. Antes de la primera edad vale la primera
 // parte; después de la última, el techo completo.
+// Ajuste del 16/12/2026 (v0.51.0): la curva anterior dejaba al chico común en el 71 % de su techo a los 12 años y en el
+// 79 % a los 14 (el mundo de afuera, `CRECIMIENTO_POR_EDAD`, estaba en el 54 % y el 68 %): los simulados iban muy
+// adelantados. Ahora queda casi igual a la de afuera desde los 14 (70 % a los 14, 80 % a los 16, 87 % a los 18) y un poco
+// más alta a los 10 y 12 para no quedar por debajo de los niveles con que se calibraron los chicos de afuera.
 export const CURVAS_MADUREZ = {
-  tecnica: [[8, 0.45], [12, 0.75], [16, 0.9], [20, 1]],
-  tactica: [[8, 0.35], [12, 0.6], [16, 0.8], [22, 1]],
-  mental: [[8, 0.3], [12, 0.5], [18, 0.8], [26, 1]],
-  fisica: [[8, 0.35], [12, 0.6], [16, 0.82], [21, 1]],
+  tecnica: [[8, 0.42], [12, 0.66], [16, 0.82], [20, 0.95], [23, 1]],
+  tactica: [[8, 0.32], [12, 0.54], [16, 0.72], [20, 0.9], [24, 1]],
+  mental: [[8, 0.27], [12, 0.46], [18, 0.72], [22, 0.9], [27, 1]],
+  fisica: [[8, 0.32], [12, 0.54], [16, 0.75], [20, 0.95], [22, 1]],
 };
 
 // Años que adelanta la madurez un jugador con precocidad 1.
