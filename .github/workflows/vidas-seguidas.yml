@@ -1,0 +1,42 @@
+# Vidas seguidas en GitHub Actions: una sola partida que pasa por varias vidas (jugador, entrenador, retiro y renacer)
+# con los decisores automáticos. Es la prueba de lo que se acumula con los años (economía, mundo, clubes, retiro, guardado).
+# Tarda unos 45 minutos por 3 vidas. No se lanza desde la sesión de Claude (se corta sola): se lanza acá.
+# Se lanza a mano: pestaña Actions → "Vidas seguidas" → Run workflow. El resultado queda en el log y en el artefacto `vidas-seguidas`.
+name: Vidas seguidas
+
+on:
+  workflow_dispatch:
+    inputs:
+      vidas:
+        description: Vidas a jugar
+        default: '3'
+      semilla:
+        description: Semilla
+        default: '7'
+      club:
+        description: Club propio del entrenador (ninguno, fundar o comprar)
+        default: ninguno
+
+jobs:
+  vidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Jugar las vidas
+        timeout-minutes: 300
+        env:
+          CLUB: ${{ inputs.club }}
+        run: |
+          set -o pipefail
+          if [ "$CLUB" = "ninguno" ]; then CLUB=""; fi
+          node pruebas/vidasSeguidas.js "${{ inputs.vidas }}" "${{ inputs.semilla }}" $CLUB 2>&1 | tee vidas-seguidas.log
+      - name: Guardar el resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vidas-seguidas
+          path: vidas-seguidas.log
