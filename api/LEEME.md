@@ -64,6 +64,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
   - las tres etapas: `legado` (la vida de hoy, las metas con su progreso, los logros y las vidas anteriores; sirve también ya retirado)
   - jugador y entrenador: `cursos` (ver "Áreas")
   - entrenador: `tecnico` y `negocios` (ver "Áreas")
+  - jugador y entrenador: `pruebas` (**solo para la etapa de pruebas**, ver "Pruebas")
   - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
   - entrenador: `club` (con o sin club propio) y `scouting` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
@@ -197,6 +198,10 @@ La decisión `tecnico` se manda entera y reemplaza a la anterior de la semana.
 ### Qué falta (todavía sin pantalla de datos)
 
 Nada: todas las áreas con decisiones tienen su pantalla de datos.
+
+## Pruebas (solo para esta etapa)
+
+`ver { pantalla: 'pruebas' }` (jugador y entrenador) muestra lo que el juego esconde de un jugador para ver si avanza muy rápido hacia su tope; **no es una pantalla del juego** y se puede borrar (la línea de `api/pantallas.js` y `api/vistas/pruebas.js`) sin tocar nada más. Del jugador: `nivel`, `techoFinal` (el nivel con todos sus atributos en el techo), `techoDeHoy` (hasta dónde puede llegar a esta edad por su madurez), `avance` (nivel sobre techo final, en %), `sobreElDeHoy`, `talento`, `precocidad`, `esProdigio`, `edadDelTecho`, `curvaDelTecho` (el tope por edad), `atributos` (valor, techo y techo de hoy de cada uno) y `mundo` (los chicos de su edad y rama: mediana, mejor 10 % y máximo de nivel y de avance, y a qué porcentaje supera). Del entrenador, lo mismo por cada alumno en `alumnos`. No tiene decisiones.
 
 ## Partidos en vivo
 

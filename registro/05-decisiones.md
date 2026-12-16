@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 15/12/2026 | La pantalla `pruebas` de la API (ficha oculta: techo, avance, comparación con el mundo) existe solo para la etapa de pruebas y no es parte del juego; se borra sin tocar nada más antes de la versión final. | Vigente |
 | 15/12/2026 | Interfaz GPT incorpora inscripción, partidos y guardado para probar la carrera del jugador; presentación provisional. | En prueba |
 | 15/12/2026 | La primera interfaz GPT cubre creación, inicio, planificación, avance y frenos de jugador sobre la API. Estética provisional, ciudad descartada como pantalla principal. | En prueba |
 | 15/12/2026 | Las corridas largas van a GitHub Actions (`carrera-larga.yml`, a mano) o a la PC del usuario: los procesos en segundo plano de la sesión de Claude se cortan solos (la corrida local se frenó en la semana 2100). | Vigente |

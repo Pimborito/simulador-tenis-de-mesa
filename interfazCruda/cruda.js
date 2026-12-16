@@ -9,8 +9,8 @@ const app = document.getElementById('app');
 
 // Las pantallas de datos que existen (api/LEEME.md) y lo que hoy se maneja sin pantalla de datos.
 const PANTALLAS = {
-  jugador: ['inicioJugador', 'fichaJugador', 'plantilla', 'inscripciones', 'ranking', 'economia', 'redes', 'mundo', 'legado', 'cursos'],
-  entrenador: ['inicio', 'plantel', 'ficha', 'torneos', 'presencia', 'club', 'scouting', 'tecnico', 'negocios', 'cursos', 'economia', 'redes', 'mundo', 'legado'],
+  jugador: ['inicioJugador', 'fichaJugador', 'plantilla', 'inscripciones', 'ranking', 'economia', 'redes', 'mundo', 'legado', 'cursos', 'pruebas'],
+  entrenador: ['inicio', 'plantel', 'ficha', 'torneos', 'presencia', 'club', 'scouting', 'tecnico', 'negocios', 'cursos', 'economia', 'redes', 'mundo', 'legado', 'pruebas'],
   retirado: ['legado'],
 };
 const SIN_PANTALLA = [];
