@@ -281,3 +281,6 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] Partidos en vivo: hoy solo el jugador en singles de los eventos importantes y el banco del entrenador. Faltan los dobles y mixtos del usuario, la Serie de equipos punto a punto con otros compañeros y el modo 1 con plan táctico previo para los partidos que no son en vivo. El banco rehace la semana en cada pausa (unos 0,4 segundos).
 - [ ] API: en partida nueva, `poner` falla al copiar `usuario.plantilla` indefinida. Reproducir con `nuevaPartida deAdolescente` y `poner lunes tarde club`. Interfaz inicializa el plan con `decidir` desde `ver plantilla` provisionalmente.
 - [ ] Interfaz GPT: integrar guardado, inscripciones, partidos, perfil y etapa entrenador. Completar diseño visual y comprobar en dispositivo real.
+
+- [ ] API TMT: inscribir sin categorías deja divisiones indefinidas y continuar falla con “ins.divisiones is not iterable”. Dar opciones y restricciones individuales en vista inscripciones, validar elección y contemplar debutantes. La interfaz pide una división con lista provisional.
+- [ ] Interfaz GPT: guardar decisiones pendientes de semana requiere soporte de sesión o diseño acordado; hoy se guarda solo partida. Revisar modo de partido y resultados completos, selección de dos ejercicios, entrenadores, perfil y carreras completas.

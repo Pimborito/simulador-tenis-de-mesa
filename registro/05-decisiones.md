@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 15/12/2026 | Interfaz GPT incorpora inscripción, partidos y guardado para probar la carrera del jugador; presentación provisional. | En prueba |
 | 15/12/2026 | La primera interfaz GPT cubre creación, inicio, planificación, avance y frenos de jugador sobre la API. Estética provisional, ciudad descartada como pantalla principal. | En prueba |
 | 15/12/2026 | Las corridas largas van a GitHub Actions (`carrera-larga.yml`, a mano) o a la PC del usuario: los procesos en segundo plano de la sesión de Claude se cortan solos (la corrida local se frenó en la semana 2100). | Vigente |
 | 15/12/2026 | Fundar y comprar un club son acciones de la API (`fundarClub`, `comprarClub`), no decisiones de la semana: se ejecutan en el momento y pagan con aporte propio más préstamo del banco. Los parámetros que no son listas se describen con `{ tipo, texto, minimo?, maximo? }`. Aprobado por el usuario. | Vigente |
