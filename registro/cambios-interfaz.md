@@ -6,7 +6,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API. La presentación es provisional.
 
-La última prueba de interfaz publicada se basó en la API v0.50.11. El motor llegó después a v0.51.0 con una nueva curva de madurez. Hay que comprobar la interfaz con la API actual antes de distribuir otro paquete. El usuario prueba en PC y también usa celular.
+Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280 píxeles: creación, panel de pruebas, una actividad, avance, aviso, guardado, carga e inscripción. Se cargó una partida guardada con el paquete anterior en el mismo origen. Es una prueba corta, sin recorrer una carrera completa ni validar el balance. El usuario prueba en PC y también usa celular.
 
 ## Cambios
 
@@ -14,6 +14,7 @@ La última prueba de interfaz publicada se basó en la API v0.50.11. El motor ll
 | --- | --- | --- |
 | 15/12/2026 | Interfaz 0.1 | Creación, inicio, planificación semanal, avance y frenos. Recorrido con Chrome a 390 y 1280 píxeles. |
 | 15/12/2026 | Interfaz 0.2 | Inscripciones, decisiones de partido, selector de modo en vivo y guardado manual. Probados inscripción, guardado y carga; en otro recorrido, plan y recepción de un punto. |
+| 16/12/2026 | Compatibilidad con motor 0.51.0 | Probados en Chrome la partida y el panel, avance, guardado, carga e inscripción; guardado del paquete anterior cargado con la nueva versión en el mismo origen. |
 | 15/12/2026 | Interfaz 0.3 | Panel temporal de `ver pruebas`: techos, avance, comparación por edad y rama, atributos y curva. Probado antes y después de avanzar una semana, en Chrome a 390 y 1280 píxeles. |
 
 ## Decisiones
