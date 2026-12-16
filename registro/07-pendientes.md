@@ -284,3 +284,5 @@ Lo que falta definir o hacer, en orden de prioridad.
 
 - [ ] API TMT: inscribir sin categorías deja divisiones indefinidas y continuar falla con “ins.divisiones is not iterable”. Dar opciones y restricciones individuales en vista inscripciones, validar elección y contemplar debutantes. La interfaz pide una división con lista provisional.
 - [ ] Interfaz GPT: guardar decisiones pendientes de semana requiere soporte de sesión o diseño acordado; hoy se guarda solo partida. Revisar modo de partido y resultados completos, selección de dos ejercicios, entrenadores, perfil y carreras completas.
+
+- [x] Interfaz de pruebas de evolución del jugador: consume la vista pruebas de la API y muestra techos, comparación, atributos y curva.

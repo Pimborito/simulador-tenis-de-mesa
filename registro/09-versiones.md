@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 15/12/2026 | Interfaz GPT 0.3 | Panel temporal de la vista pruebas de la API, con comparación por edad y rama, atributos y curva del techo. Chrome a 390 y 1280 px. |
 | 15/12/2026 | 0.50.11 | Pantalla `pruebas` de la API, **solo para la etapa de pruebas** (a pedido del usuario, para ver si el personaje avanza muy rápido hacia su tope): techo final y de hoy, avance sobre el techo, talento, precocidad, edad del techo, curva del tope por edad, atributos y comparación con los chicos del mundo de su edad y rama; del entrenador, la de cada alumno. Solo lectura, vive en `api/vistas/pruebas.js` y una línea de `api/pantallas.js`: se borra sin tocar nada más | api-pantallas (sección 11), api-contrato: errores 0 |
 | 15/12/2026 | Interfaz GPT 0.2 | Inscripciones, decisiones de partido y guardado manual sobre la API. Prueba navegador móvil y PC, más un plan y recepción en partido. |
 | 15/12/2026 | Interfaz GPT 0.1 | Primera porción jugable de jugador en interfaz/: creación, inicio, semana y frenos sobre la API. Guardado, torneos y partidos aún pendientes. Prueba en Chrome a 390 y 1280 px. |

@@ -25,6 +25,9 @@ Juego web para celular: simulador de vida de tenis de mesa ambientado en Argenti
 
 ## Últimos cambios
 
+- 15/12/2026, interfaz GPT 0.3: panel temporal de evolución con la vista API pruebas. Muestra nivel, techos, avance, comparación con pares, atributos y curva por edad. Probado en Chrome a 390 y 1280 px antes y después de avanzar una semana.
+
+
 - 15/12/2026, interfaz GPT 0.2: inscripciones, partido en vivo con opciones de la API, selección de modo y guardado manual. Probado inscribir, guardar y cargar en Chrome, y plan y recepción de un partido en vivo. TMT sin divisiones provoca error; la interfaz pide división con lista provisional. El guardado solo conserva la partida, no las decisiones aún pendientes de la semana.
 
 
