@@ -40,6 +40,20 @@ export const GASTOS_FIJOS = {
   vidaAfuera: 95000, // viviendo en Europa con el alojamiento del club
 };
 
+// Material con calidad (v0.53): el jugador del usuario elige qué calidad usa (por defecto, el básico, el de siempre). `costo` multiplica
+// el material de la semana; `plusEnPartido` suma niveles a su forma del día; `recuperacion` multiplica lo que recupera de cansancio
+// cada semana. Para pasar a uno más caro tiene que tener ahorradas `semanasDeReserva` semanas de su costo, y si cae en la semana de
+// ajuste vuelve al básico. Los números son inventados y se calibran midiendo con y sin material.
+export const MATERIAL = {
+  edadMinima: 12,
+  semanasDeReserva: 10,
+  calidades: {
+    basico: { nombre: 'Material básico', costo: 1, plusEnPartido: 0, recuperacion: 1 },
+    bueno: { nombre: 'Material bueno', costo: 1.6, plusEnPartido: 0.4, recuperacion: 1.05 },
+    profesional: { nombre: 'Material profesional', costo: 3, plusEnPartido: 1, recuperacion: 1.1 },
+  },
+};
+
 // Lo que cuesta cada cosa (por vez). Con saldo negativo, o sin plata para pagarla, no se puede hacer.
 export const PRECIOS = {
   clasePrivada: 28000, // por franja, además del viaje

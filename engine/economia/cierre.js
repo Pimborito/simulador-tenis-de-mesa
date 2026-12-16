@@ -36,6 +36,7 @@ export function cerrarLaCuenta(partida, anioAntes, { puedeQuebrar = false } = {}
   }
   if (!cuenta.enAjuste && cuenta.saldo < -margen) {
     cuenta.enAjuste = true;
+    usuario.material = 'basico'; // en la semana de ajuste se vuelve al material básico
     frenos.push({ tipo: 'semanaDeAjuste' });
   } else if (cuenta.enAjuste && cuenta.saldo > -margen * DEUDA.ajuste.salidaConSaldoMayorA) {
     cuenta.enAjuste = false;

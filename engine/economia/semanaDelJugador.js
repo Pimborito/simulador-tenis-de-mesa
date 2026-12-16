@@ -14,6 +14,7 @@ import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
 import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeTorneoInternacional, costoDelViaje, destinoDelTorneo, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
 import { aporteSemanal, gastoDeVida } from './familia.js';
+import { calidadDeMaterial } from './material.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { cerrarSemanaDeRedes } from '../redes/redes.js';
 
@@ -115,7 +116,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   const { consumos } = entrenamiento;
 
   // El aporte sigue lo que gasta: lo de la semana pasada, con un piso de cuota y material (ver aporteSemanal).
-  const gastoFijo = cuotaDelClub(cuenta, club, usuario) + materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca));
+  const gastoFijo = cuotaDelClub(cuenta, club, usuario) + materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca), calidadDeMaterial(usuario));
   asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, edad, Math.max(gastoDeLaSemanaPasada, gastoFijo)));
   if (afuera) {
     asentar(cuenta, 'ingreso', 'contratoEuropeo', sueldoEuropeoSemanal(cuenta, afuera.sueldo ?? 0));
@@ -124,7 +125,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
     asentar(cuenta, 'gasto', 'cuotaDelClub', cuotaDelClub(cuenta, club, usuario));
     asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, edad));
   }
-  asentar(cuenta, 'gasto', 'material', materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca)));
+  asentar(cuenta, 'gasto', 'material', materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca), calidadDeMaterial(usuario)));
 
   asentar(cuenta, 'gasto', 'viajes', consumos.viajeUnidades * precio(cuenta, PRECIOS.viajeUnidad));
   asentar(cuenta, 'gasto', 'clasesParticulares', entrenamiento.clases * precio(cuenta, PRECIOS.clasePrivada));

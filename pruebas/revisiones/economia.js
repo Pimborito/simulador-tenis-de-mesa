@@ -12,6 +12,10 @@ import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenad
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { ventasDeMaterial, organizarTmt } from '../../engine/entrenador/negocios.js';
+import { calidadDeMaterial, costoSemanalDeMaterial, puedeUsarMaterial, cambiarDeMaterial } from '../../engine/economia/material.js';
+import { calcularFormaPartido } from '../../engine/partido/habilidad.js';
+import { cerrarSemanaDeCarga } from '../../engine/carga.js';
+import { crearAzar } from '../../engine/azar.js';
 import { aporteSemanal, gastoDeVida, independencia, parteDelAportePorEdad } from '../../engine/economia/familia.js';
 import { prepararSemana } from '../../engine/economia/semanaDelJugador.js';
 import { pedirPrestamo, maximoDePrestamo } from '../../engine/economia/prestamos.js';
@@ -20,7 +24,7 @@ import { cuotaDelClub, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcio
 import { cerrarLaCuenta } from '../../engine/economia/cierre.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { liquidarSemana } from '../../engine/economia/semanaDelJugador.js';
-import { BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, FAMILIAS, APORTE_ADAPTATIVO } from '../../data/economia.js';
+import { BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, FAMILIAS, APORTE_ADAPTATIVO, MATERIAL } from '../../data/economia.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -221,6 +225,34 @@ console.log('\nAporte que sigue lo que gasta el chico (v0.52.4)');
   cuenta.saldo = 99999999;
   verificar(aporteSemanal(cuenta, 16) === completo, 'sin gasto habitual (el entrenador) no se adapta');
   verificar(aporteSemanal(cuenta, 24, 1) === 0, 'a los 24 la familia ya no aporta, adaptado o no');
+}
+
+console.log('\nMaterial con calidad (v0.53)');
+{
+  const partida = crearPartida({ semilla, arranque: 'deAdolescente', familia: 'pudiente' });
+  const { usuario } = partida;
+  verificar(calidadDeMaterial(usuario) === 'basico', 'sin elegir, el material es el básico');
+  const basico = costoSemanalDeMaterial(partida, 'basico');
+  verificar(costoSemanalDeMaterial(partida, 'profesional') === Math.round(basico * MATERIAL.calidades.profesional.costo * 1), 'el material profesional cuesta el triple por semana');
+  partida.economia.saldo = 0;
+  verificar(!puedeUsarMaterial(partida, 'profesional').ok, 'sin ahorros no puede pasar a un material caro');
+  verificar(!cambiarDeMaterial(partida, 'oro').ok, 'una calidad que no existe se rechaza');
+  partida.economia.saldo = MATERIAL.semanasDeReserva * costoSemanalDeMaterial(partida, 'profesional');
+  verificar(cambiarDeMaterial(partida, 'profesional').ok && usuario.material === 'profesional', 'con ahorros pasa al profesional');
+  verificar(!puedeUsarMaterial(partida, 'profesional').ok, 'no puede "cambiar" al que ya usa');
+  const calc = (jug) => calcularFormaPartido(jug, crearAzar(3)).ajuste;
+  const conMaterial = calc(usuario);
+  usuario.material = 'basico';
+  verificar(Math.abs(conMaterial - calc(usuario) - MATERIAL.calidades.profesional.plusEnPartido) < 1e-9, 'el material profesional suma su plus a la forma del día');
+  usuario.material = 'profesional';
+  const cansado = structuredClone(usuario); cansado.estado.cansancio = 50;
+  const cansadoBasico = structuredClone(cansado); cansadoBasico.material = 'basico';
+  cerrarSemanaDeCarga(cansado); cerrarSemanaDeCarga(cansadoBasico);
+  verificar(cansado.estado.cansancio < cansadoBasico.estado.cansancio, 'con material profesional se recupera más cansancio');
+  partida.economia.saldo = -1e9;
+  partida.economia.enAjuste = false;
+  cerrarLaCuenta(partida, partida.mundo.anio);
+  verificar(usuario.material === 'basico', 'al caer en la semana de ajuste vuelve al material básico');
 }
 
 console.log(`\nerrores ${errores}`);

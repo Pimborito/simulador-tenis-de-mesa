@@ -1,7 +1,7 @@
 // Lo que cuesta y lo que da cada cosa (v0.27), en pesos de hoy (ya con el índice de inflación de la cuenta). Los precios
 // de base están en data/economia.js. Acá no se toca la cuenta: solo se calculan montos.
 
-import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR_MES, BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO } from '../../data/economia.js';
+import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR_MES, BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, MATERIAL } from '../../data/economia.js';
 import { MOTIVOS_WO } from '../../data/wo.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
@@ -14,9 +14,9 @@ export function cuotaDelClub(cuenta, club, usuario) {
 }
 
 /** El material de la semana (gomas, maderas, pelotas): crece con el nivel; con beca, la mitad. */
-export function materialDeLaSemana(cuenta, nivelDelJugador, conBeca) {
+export function materialDeLaSemana(cuenta, nivelDelJugador, conBeca, calidad = 'basico') {
   const base = GASTOS_FIJOS.material.base + GASTOS_FIJOS.material.porNivelDelJugador * nivelDelJugador;
-  return precio(cuenta, conBeca ? base / 2 : base);
+  return precio(cuenta, (conBeca ? base / 2 : base) * (MATERIAL.calidades[calidad]?.costo ?? 1));
 }
 
 /** Lo que cuesta anotarse a un tipo de evento (0 si no cuesta). */

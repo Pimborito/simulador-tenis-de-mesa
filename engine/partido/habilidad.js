@@ -4,6 +4,7 @@
 import { estadoDelDia, nivelGeneral } from '../jugador.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
 import { penalidadesDeLesion } from '../lesiones.js';
+import { MATERIAL } from '../../data/economia.js';
 
 // Peso de las piernas para llegar bien a la pelota en el peloteo de singles (el de dobles está en data/dobles.js).
 export const PESO_PIERNAS_SINGLES = 0.18;
@@ -18,7 +19,8 @@ export function calcularFormaPartido(jugador, azar) {
   const ritmo = (jugador.estado.ritmo - 50) / 25; // sin competir se pierde algo de ritmo
   return {
     tipoDia: dia.tipo,
-    ajuste: (dia.multiplicador - 1) * 9 + azar.normal(0, variacion) + ritmo,
+    // El material que elige el usuario suma un poco (ver MATERIAL en data/economia.js); los demás juegan con el básico (0).
+    ajuste: (dia.multiplicador - 1) * 9 + azar.normal(0, variacion) + ritmo + (MATERIAL.calidades[jugador.material]?.plusEnPartido ?? 0),
     // Lesión o vuelta de una lesión: cuánto baja cada atributo (ver engine/lesiones.js). Si se lesiona en el partido,
     // se vuelve a calcular.
     penalidades: penalidadesDeLesion(jugador),

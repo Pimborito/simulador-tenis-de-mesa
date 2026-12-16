@@ -13,12 +13,13 @@ const EDAD = { pasarAFetemba: 13, retirarseDeJugador: 40, aceptaEntrenar: 33 };
  * @param {number} [op.semanas] tope de semanas jugadas en total (por defecto sin tope)
  * @param {number} [op.semilla]
  * @param {string} [op.partidosEnVivo] el modo de los partidos en vivo (`ninguno` por defecto: así la prueba larga no se frena; ver `ajustes`)
+ * @param {boolean} [op.sinMaterial] no elige material (juega siempre con el básico; sirve para comparar)
  * @param {function} [op.alMandar] (mensaje, estado) antes de cada mensaje que puede tardar (continuar, responder, accion): sirve para dejar un rastro por si la prueba se cuelga dentro del motor
  * @param {function} [op.alTerminarSemana] ({ semana, estado, frenos }) para ir viendo cómo va
  * @returns {{ semanas: number, vidas: number, finesDeVida: Array<object>, frenos: object, errores: Array<string>, cortadaPorErrores: boolean, ultimoEstado: object }}
  *   finesDeVida: de cada vida terminada, cómo terminó (retiro, edad, patrimonio, puntaje) y la plata de sus últimos años (una foto cada 26 semanas)
  */
-export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semilla = 7, alTerminarSemana = null, partidosEnVivo = 'ninguno', alMandar = null } = {}) {
+export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semilla = 7, alTerminarSemana = null, partidosEnVivo = 'ninguno', alMandar = null, sinMaterial = false } = {}) {
   const cuenta = { semanas: 0, frenos: {}, errores: [], finesDeVida: [] };
   let rastroDePlata = []; // las últimas fotos de la plata de la vida de hoy (para explicar cómo terminó)
   contadorDeRespuestas = 0;
@@ -33,6 +34,8 @@ export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semi
   estado = mandar({ tipo: 'nuevaPartida', semilla, arranque: 'deChico', familia: 'media' }).estado;
   let terminadas = 0;
   let guarda = 0;
+  let accionesSeguidas = 0;
+  let fechaDeLaAccion = null;
   let mismoFreno = { id: null, veces: 0 }; // un freno que se repite sin parar es una vida trabada
 
   while (cuenta.semanas < tope && guarda++ < 10_000_000) {
@@ -57,8 +60,16 @@ export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semi
       const modo = terminadas % 2 === 1 ? 'heredero' : 'nuevo';
       estado = mandar({ tipo: 'accion', id: 'renacer', parametros: { modo, arranque: ['deChico', 'deAdolescente', 'deGrande'][(terminadas - 1) % 3] } }).estado;
     } else if (estado.estado === 'decidiendoSemana') {
-      const hecha = accionDeLaCarrera(estado, mandar);
-      if (hecha) { estado = hecha; continue; }
+      const hecha = accionDeLaCarrera(estado, mandar, sinMaterial);
+      if (hecha) {
+        // Una acción que se rechaza y se vuelve a intentar sin parar también es una vida trabada.
+        accionesSeguidas = estado.fechaEscrita === fechaDeLaAccion ? accionesSeguidas + 1 : 1;
+        fechaDeLaAccion = estado.fechaEscrita;
+        if (accionesSeguidas > 20) { cuenta.errores.push(`Acción repetida sin avanzar (20 veces en ${estado.fechaEscrita}, ${estado.etapa})`); break; }
+        estado = hecha;
+        continue;
+      }
+      accionesSeguidas = 0;
       mandar({ tipo: 'decidir', automatico: true });
       const r = mandar({ tipo: 'continuar' });
       estado = r.estado;
@@ -104,10 +115,14 @@ function elegir(estado, f) {
 }
 
 /** Las acciones de la carrera que toma por su cuenta. @returns {object|null} el estado nuevo si hizo una */
-function accionDeLaCarrera(estado, mandar) {
+function accionDeLaCarrera(estado, mandar, sinMaterial = false) {
   const hay = (id) => estado.acciones.find((a) => a.id === id && a.disponible);
   if (estado.etapa === 'jugador') {
     if (hay('pasarAFetemba') && estado.persona.edad >= EDAD.pasarAFetemba) return mandar({ tipo: 'accion', id: 'pasarAFetemba', parametros: { sigueEnTmt: 'no' } }).estado;
+    // Material: el mejor que puede sostener (si ya usa el mejor que puede, no cambia).
+    const material = sinMaterial ? null : hay('material')?.parametros.calidad;
+    const mejor = material && ['profesional', 'bueno'].map((c) => material.find((m) => m.clave === c)).find((m) => m?.puede || m?.actual);
+    if (mejor && mejor.puede) return mandar({ tipo: 'accion', id: 'material', parametros: { calidad: mejor.clave } }).estado;
     if (hay('pedirRecategorizacion')) return mandar({ tipo: 'accion', id: 'pedirRecategorizacion' }).estado;
     if (hay('retirarse') && estado.persona.edad >= EDAD.retirarseDeJugador && estado.fecha.semana === 1) return mandar({ tipo: 'accion', id: 'retirarse' }).estado;
   }

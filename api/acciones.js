@@ -17,6 +17,8 @@ import { FUNDAR } from '../data/club.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
 import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
 import { pesos } from '../engine/economia/cuenta.js';
+import { MATERIAL } from '../data/economia.js';
+import { calidadDeMaterial, costoSemanalDeMaterial, puedeUsarMaterial, cambiarDeMaterial } from '../engine/economia/material.js';
 
 const lista = (objeto) => Object.entries(objeto).map(([clave, v]) => ({ clave, texto: v.nombre ?? clave }));
 export const OPCIONES_DE_PARTIDA = {
@@ -40,6 +42,18 @@ function accionesParaTenerClub(partida) {
     dispo('fundarClub', 'Fundar un club', { nombre: { tipo: 'texto', texto: 'Nombre del club' }, zona: OPCIONES_DE_PARTIDA.zonas, mesas: numero('Mesas', FUNDAR.mesasMinimas, FUNDAR.mesasMaximas), ...plata }),
     enVenta.length ? dispo('comprarClub', 'Comprar una academia', { clubId: enVenta, ...plata }) : noDispo('comprarClub', 'Comprar una academia', 'No hay academias en venta'),
   ];
+}
+
+/** Elegir la calidad del material (v0.53): cada opción dice cuánto cuesta por semana y qué da; las que no puede usar traen el motivo. */
+function accionDeMaterial(partida) {
+  const actual = calidadDeMaterial(partida.usuario);
+  if (partida.usuario.edad < MATERIAL.edadMinima) return noDispo('material', 'Elegir el material', `El material se elige desde los ${MATERIAL.edadMinima} años`);
+  const calidad = Object.entries(MATERIAL.calidades).map(([clave, c]) => ({
+    clave, texto: `${c.nombre} (${pesos(costoSemanalDeMaterial(partida, clave))} por semana)${clave === actual ? ' · el que usás' : ''}`,
+    costoPorSemana: costoSemanalDeMaterial(partida, clave), actual: clave === actual, puede: clave === actual ? false : puedeUsarMaterial(partida, clave).ok,
+    motivo: clave === actual ? null : puedeUsarMaterial(partida, clave).motivo ?? null,
+  }));
+  return dispo('material', 'Elegir el material', { calidad });
 }
 
 /** Las acciones de hoy: { id, texto, disponible, motivo?, parametros? }. */
@@ -67,6 +81,7 @@ export function acciones(partida) {
     resultado.push(usuario.tmt?.rating != null ? dispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', { sigueEnTmt: [{ clave: 'no', texto: 'Dejar el TMT' }, { clave: 'si', texto: 'Seguir también en el TMT' }] })
       : noDispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', 'Primero tenés que jugar un torneo TMT'));
   }
+  resultado.push(accionDeMaterial(partida));
   if (puedeRecategorizarse(usuario)) resultado.push(dispo('pedirRecategorizacion', 'Pedir la recategorización'));
   resultado.push(dispo('retirarse', 'Retirarme de jugador'));
   return resultado;
@@ -87,6 +102,7 @@ export function hacerAccion(partida, { id, parametros = {} }) {
     case 'pasarAFetemba': return { ok: true, resultado: { puntos: pasarAFetemba(partida, { sigueEnTmt: parametros.sigueEnTmt === 'si' }) } };
     case 'pedirRecategorizacion': return { ok: true, resultado: pedirRecategorizacion(partida) };
     case 'retirarse': retirarse(partida); return { ok: true };
+    case 'material': return cambiarDeMaterial(partida, parametros.calidad);
     case 'cambiarEnfoque': cambiarEnfoque(partida, parametros); return { ok: true };
     case 'fundarClub': {
       const r = fundarClub(partida, { nombre: parametros.nombre, zona: parametros.zona, mesas: Number(parametros.mesas), aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0) });

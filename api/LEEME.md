@@ -98,7 +98,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 
 `estado.acciones` es la lista de lo que se puede hacer hoy: `{ id, texto, disponible, motivo?, parametros? }`. Si `disponible` es `false`, `motivo` dice por qué (para mostrarlo en gris). `parametros` dice qué hay que mandar y las opciones de cada uno (`[{ clave, texto }]`). Se hacen con `{ tipo: 'accion', id, parametros }`.
 
-- Jugador: `pedirPase` `{ clubId }`, `pedirClases` / `dejarClases`, `pasarAFetemba` `{ sigueEnTmt }`, `pedirRecategorizacion`, `retirarse`.
+- Jugador: `pedirPase` `{ clubId }`, `pedirClases` / `dejarClases`, `pasarAFetemba` `{ sigueEnTmt }`, `pedirRecategorizacion`, `retirarse`, `material` `{ calidad }` (v0.53: elige la calidad del material, desde los 12 años; `parametros.calidad` trae cada una con `costoPorSemana`, `actual`, `puede` y el `motivo` si no puede: para pasar a una más cara hay que tener ahorradas 10 semanas de su costo, y en la semana de ajuste vuelve al básico; da un plus chico en el partido y en la recuperación).
 - Entrenador: `cambiarEnfoque` `{ estilo }`; sin club propio, `fundarClub` `{ nombre, zona, mesas, aporte, prestamo }` y `comprarClub` `{ clubId, aporte, prestamo }` (`aporte` es plata propia y `prestamo` el crédito del banco para el club; entre los dos cubren el costo). Devuelven `resultado.club`. Los parámetros que no son listas de opciones vienen como `{ tipo: 'texto' | 'numero', texto, minimo?, maximo? }`.
 - Retirado: `renacer` `{ modo: 'nuevo'|'heredero', arranque, zona, estilo, familia, sexo }`.
 
