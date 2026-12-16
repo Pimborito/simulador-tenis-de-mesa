@@ -20,7 +20,7 @@ import { cuotaDelClub, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcio
 import { cerrarLaCuenta } from '../../engine/economia/cierre.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { liquidarSemana } from '../../engine/economia/semanaDelJugador.js';
-import { BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, FAMILIAS } from '../../data/economia.js';
+import { BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, FAMILIAS, APORTE_ADAPTATIVO } from '../../data/economia.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -205,6 +205,22 @@ console.log('\nAporte de la familia por edad e Interescuelas (v0.52)');
   verificar(permitido.inscripciones.interescuelas === true, 'con plata sí se anota');
   liquidarSemana(chico, { entrenamiento: { consumos: { viajeUnidades: 0, franjas: {} }, clases: 0, hobbies: {} }, inscripciones: { interescuelas: true }, modulo: null, titulos: [], viajesAntes: 0, anioAntes: chico.mundo.anio, bloqueos: [] });
   verificar(chico.economia.semana.gastos.inscripciones === 10000, `liquidar cobra la inscripción (${chico.economia.semana.gastos.inscripciones})`);
+}
+
+console.log('\nAporte que sigue lo que gasta el chico (v0.52.4)');
+{
+  const cuenta = crearCuenta({ familia: 'media', anio: 2027 });
+  cuenta.indice = 1;
+  const completo = aporteSemanal(cuenta, 16);
+  cuenta.saldo = 0;
+  verificar(aporteSemanal(cuenta, 16, 50000) === completo, 'con poco saldo, la familia manda el aporte completo');
+  cuenta.saldo = 10 * 50000 + 1;
+  verificar(aporteSemanal(cuenta, 16, 50000) === Math.min(completo, Math.round(50000 * APORTE_ADAPTATIVO.cubreDelGasto)), 'con el saldo pasado de la reserva, solo cubre lo gastado');
+  cuenta.saldo = 10 * 200000;
+  verificar(aporteSemanal(cuenta, 16, 200000) === completo, 'el que gasta más tiene una reserva más grande y sigue recibiendo todo');
+  cuenta.saldo = 99999999;
+  verificar(aporteSemanal(cuenta, 16) === completo, 'sin gasto habitual (el entrenador) no se adapta');
+  verificar(aporteSemanal(cuenta, 24, 1) === 0, 'a los 24 la familia ya no aporta, adaptado o no');
 }
 
 console.log(`\nerrores ${errores}`);

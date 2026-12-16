@@ -107,13 +107,16 @@ function ponerChangas(plantilla, usuario) {
  */
 export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, titulos, viajesAntes, anioAntes, bloqueos }) {
   const { economia: cuenta, usuario, mundo } = partida;
+  const gastoDeLaSemanaPasada = Object.values(cuenta.semana.gastos).reduce((suma, monto) => suma + monto, 0);
   cuenta.semana = { ingresos: {}, gastos: {} };
   const edad = usuario.edad;
   const club = clubDe(mundo, usuario);
   const afuera = usuario.residencia;
   const { consumos } = entrenamiento;
 
-  asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, edad));
+  // El aporte sigue lo que gasta: lo de la semana pasada, con un piso de cuota y material (ver aporteSemanal).
+  const gastoFijo = cuotaDelClub(cuenta, club, usuario) + materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca));
+  asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, edad, Math.max(gastoDeLaSemanaPasada, gastoFijo)));
   if (afuera) {
     asentar(cuenta, 'ingreso', 'contratoEuropeo', sueldoEuropeoSemanal(cuenta, afuera.sueldo ?? 0));
     asentar(cuenta, 'gasto', 'vidaAfuera', precio(cuenta, GASTOS_FIJOS.vidaAfuera));

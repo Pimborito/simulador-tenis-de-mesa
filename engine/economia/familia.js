@@ -2,7 +2,7 @@
 // cuánto puede ayudar de más (préstamos y rescates). Con la edad el aporte baja y la vida pasa a pagarla él. Los valores
 // están en data/economia.js.
 
-import { FAMILIAS, INDEPENDENCIA, GASTOS_FIJOS } from '../../data/economia.js';
+import { FAMILIAS, INDEPENDENCIA, GASTOS_FIJOS, APORTE_ADAPTATIVO } from '../../data/economia.js';
 import { precio } from './cuenta.js';
 
 /** El tipo de familia, sorteado por el peso de cada una. */
@@ -22,10 +22,15 @@ export function parteDelAportePorEdad(tipo, edad) {
   return tramos.filter(([desde]) => edad >= desde).at(-1)?.[1] ?? 1;
 }
 
-/** Lo que pone la familia esta semana. */
-export function aporteSemanal(cuenta, edad) {
+/**
+ * Lo que pone la familia esta semana. Con `gastoHabitual` (lo que gasta el jugador por semana, en pesos de hoy) el aporte
+ * sigue lo que gasta: si el saldo ya pasa de la reserva, solo cubre lo que se gastó (ver APORTE_ADAPTATIVO).
+ */
+export function aporteSemanal(cuenta, edad, gastoHabitual = null) {
   const f = FAMILIAS[cuenta.familia.tipo];
-  return precio(cuenta, f.aporteSemanal * parteDelAportePorEdad(cuenta.familia.tipo, edad) * (1 - independencia(edad)));
+  const tope = precio(cuenta, f.aporteSemanal * parteDelAportePorEdad(cuenta.familia.tipo, edad) * (1 - independencia(edad)));
+  if (gastoHabitual === null || cuenta.saldo <= APORTE_ADAPTATIVO.reservaSemanas * gastoHabitual) return tope;
+  return Math.min(tope, Math.round(gastoHabitual * APORTE_ADAPTATIVO.cubreDelGasto));
 }
 
 /** Lo que cuesta vivir esta semana (a pleno desde la independencia). */

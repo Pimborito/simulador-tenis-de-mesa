@@ -23,6 +23,12 @@ export const FAMILIAS = {
   media: { nombre: 'Familia de clase media', peso: 0.45, aporteSemanal: 55000, ayudaAnual: 400000, margen: 120000, aportePorEdad: [[0, 0.8], [12, 0.9], [14, 1]] },
   pudiente: { nombre: 'Familia con buena situación', peso: 0.2, aporteSemanal: 110000, ayudaAnual: 1500000, margen: 400000, aportePorEdad: [[0, 0.5], [12, 0.75], [14, 1]] },
 };
+// Aporte que sigue lo que gasta el chico (v0.52.4): la familia manda el aporte de siempre mientras el saldo no pase de una
+// reserva de `reservaSemanas` semanas de gastos habituales (lo gastado la semana anterior, con un piso de cuota y material);
+// si el saldo ya pasa de esa reserva, manda solo lo que se gastó (`cubreDelGasto` = 1: cubre lo gastado, no más). Así el que
+// gasta recibe todo y el que no gasta no junta millones (con una mesada fija de 30 % del aporte, el chico de buena situación
+// seguía juntando unos $ 3 millones por año desde los 14). Solo el jugador (el entrenador cobra otra cosa).
+export const APORTE_ADAPTATIVO = { reservaSemanas: 10, cubreDelGasto: 1 };
 export const INDEPENDENCIA = { desdeEdad: 18, hastaEdad: 24 };
 
 // Gastos que no se pueden evitar: la cuota del club (no se paga con beca ni con contrato), el material (gomas, maderas,

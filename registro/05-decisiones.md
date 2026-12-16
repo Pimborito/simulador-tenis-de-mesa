@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 16/12/2026 | Economía (b): el aporte de la familia sigue lo que gasta el chico (reserva de 10 semanas de gasto habitual; arriba de eso la familia cubre solo lo gastado). Idea del usuario: la plata se acumulaba en la infancia. Falta la etapa (a): más cosas en qué gastar. | Vigente |
 | 16/12/2026 | TMT del usuario: puede anotarse en la división que le toca por rating y en las de arriba, nunca en una más baja; máximo 2 divisiones por torneo (como los demás jugadores). Sin rating, la asigna el juez en el primer torneo. | Vigente |
 | 16/12/2026 | Un club organiza como máximo un TMT por fin de semana (antes el sorteo podía repetir sede). | Vigente |
 | 16/12/2026 | Economía, etapa 1 (aprobada por el usuario): el aporte de la familia baja en los primeros años (clase media 80 % a los 10-11 y 90 % a los 12-13; buena situación 50 % y 75 %; con lo justo no se recorta, porque con el 90 % ya le faltaba plata para salidas casi todas las semanas) y el Interescuelas se cobra $ 10.000 y no da plata (dato real: premios, no dinero), con categorías Sub-10, 12, 14 y 16 y 30 cupos. Idea del usuario: que en los primeros años reciba menos. Queda abierta la acumulación de plata del que no gasta nada opcional. | Vigente |
