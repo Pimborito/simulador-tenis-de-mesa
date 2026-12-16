@@ -16,6 +16,8 @@ import { categoriasPosibles } from '../../engine/circuito.js';
 import { opcionesDeInscripcion } from '../../engine/nacional/torneoAbierto.js';
 import { categoriaInterescuelas } from '../../engine/carrera/interescuelas.js';
 import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
+import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
+import { rivalesFijos } from '../../engine/carrera/rivales.js';
 import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
 import { resumenDeRedes } from '../../engine/redes/redes.js';
 import { deudaTotal, maximoDePrestamo } from '../../engine/economia/prestamos.js';
@@ -143,6 +145,29 @@ export function vistaDeInscripciones(partida, decisiones = {}) {
   return { semana: mundo.semana, federado, torneos, anotados: torneos.filter((t) => t.inscripto).length };
 }
 
+const textoDeCategoriaNacional = (categoria) => {
+  const base = categoria.slice(0, categoria.lastIndexOf('-'));
+  return (base === 'tc' ? 'Todo Competidor' : nombreDeCategoria(base)) + (categoria.endsWith('-f') ? ' (damas)' : '');
+};
+
+/** Las categorías del Ranking Nacional (FATM) en las que figura el jugador (la de Todo Competidor y las que le sumaron resultados), con su puesto. */
+function rankingNacionalDelJugador(partida) {
+  const { usuario, mundo } = partida;
+  const estado = mundo.rankingNacional;
+  const claves = new Set([`tc-${usuario.sexo}`]);
+  for (const r of estado.resultados) if (r.participante === usuario.id) claves.add(r.categoria);
+  const op = { edadDe: (id) => (id === usuario.id ? usuario.edad : undefined), semana: mundo.semana };
+  return [...claves].map((categoria) => {
+    const lugar = puestoEnElRanking(estado, categoria, usuario.id, op);
+    return lugar ? { categoria, texto: textoDeCategoriaNacional(categoria), puesto: lugar.puesto, total: lugar.total, deCuantos: (estado.tablas[categoria] ?? []).length } : null;
+  }).filter(Boolean).sort((a, b) => a.puesto - b.puesto);
+}
+
+/** Los rivales fijos del jugador (los que más veces se cruzó y con los que está parejo). */
+function rivalesDelJugador(usuario) {
+  return rivalesFijos(usuario).map((r) => ({ id: r.id, nombre: r.nombre, partidos: r.partidos, ganados: r.ganados, perdidos: r.partidos - r.ganados, ajustados: r.ajustados }));
+}
+
 /** El ranking de la federación en la división del jugador (los de arriba, los de alrededor y su lugar) y el rating del TMT. */
 export function vistaDeRanking(partida) {
   const { usuario, mundo } = partida;
@@ -156,6 +181,8 @@ export function vistaDeRanking(partida) {
     division, federado: juegaFederacion(usuario), puntos: redondear(usuario.federacion.puntosPublicados), posicionEnLaDivision: posicion, deCuantos: lista.length,
     primeros: lista.slice(0, 5).map(fila), alrededor: lista.slice(desde, desde + 7).map((j, i) => fila(j, desde + i)),
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
+    nacional: rankingNacionalDelJugador(partida),
+    rivales: rivalesDelJugador(usuario),
   };
 }
 

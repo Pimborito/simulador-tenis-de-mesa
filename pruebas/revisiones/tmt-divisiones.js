@@ -1,4 +1,4 @@
-// Divisiones del TMT del jugador del usuario (v0.52.2).
+// Divisiones del TMT del jugador del usuario (v0.52.2) y Ranking Nacional y rivales en `ranking` (v0.52.3).
 // Qué mira: que la API muestre su división, ofrezca solo la suya y las de arriba, rechace una más baja o inexistente,
 // no deje más de 2 divisiones y anote en su división si no elige. Se usa: node pruebas/revisiones/tmt-divisiones.js
 // Tiene que dar: errores 0.
@@ -36,6 +36,13 @@ for (let i = 0; i < 80 && probadas < 2; i++) {
     await juego.enviar({ tipo: 'responderTodos' });
   }
 }
+const partida = juego._partida();
+const estado = partida.mundo.rankingNacional;
+estado.tablas[`tc-${partida.usuario.sexo}`] = [{ participante: 'otro', total: 90 }, { participante: partida.usuario.id, total: 40 }];
+estado.resultados.push({ participante: partida.usuario.id, categoria: `tc-${partida.usuario.sexo}` });
+const vista = (await juego.enviar({ tipo: 'ver', pantalla: 'ranking' })).datos;
+chequear(vista.nacional?.[0]?.puesto === 2 && vista.nacional[0].texto.startsWith('Todo Competidor'), 'el ranking trae el puesto en el Ranking Nacional');
+chequear(Array.isArray(vista.rivales), 'el ranking trae la lista de rivales');
 chequear(probadas > 0, 'se probó al menos un torneo con rating');
 console.log(`== tmt-divisiones errores ${errores}`);
 process.exitCode = errores ? 1 : 0;
