@@ -6,6 +6,7 @@ export const ACTIVIDADES = {
   club: { nombre: 'Entrenar en el club', tipo: 'entrenamiento', efectos: { energia: -12 } },
   clase: { nombre: 'Clase particular', tipo: 'entrenamiento', efectos: { energia: -12 } },
   fisico: { nombre: 'Físico', tipo: 'entrenamiento', efectos: { energia: -12 } },
+  preparador: { nombre: 'Preparador físico', tipo: 'entrenamiento', edadMinima: 12, efectos: { energia: -12 } }, // v0.54: ver data/preparacion.js
   porCuenta: { nombre: 'Entrenar por cuenta propia', tipo: 'entrenamiento', efectos: { energia: -8 } },
   analisisVideo: { nombre: 'Análisis de video', tipo: 'analisis', edadMinima: 14, efectos: { energia: -3 } },
   escuela: { nombre: 'Escuela', tipo: 'obligacion', efectos: { energia: -6, estres: 1 } },
@@ -18,6 +19,7 @@ export const ACTIVIDADES = {
   descanso: { nombre: 'Descanso', tipo: 'descanso', efectos: { energia: 16, cansancio: -10, estres: -3 } },
   psicologo: { nombre: 'Psicólogo deportivo', tipo: 'mental', efectos: { estres: -14, animo: 4 } },
   kinesiologia: { nombre: 'Kinesiología', tipo: 'salud', edadMinima: 12, efectos: { energia: -1, cansancio: -2, estres: -1 } }, // lo que hace con las lesiones: engine/lesiones.js (sesionDeKinesiologia)
+  nutricionista: { nombre: 'Nutricionista', tipo: 'salud', edadMinima: 12, efectos: { energia: 2, cansancio: -2, estres: -1 } }, // v0.54: ver data/preparacion.js
   publicar: { nombre: 'Publicar en redes', tipo: 'redes', edadMinima: 13, efectos: { energia: -2, estres: 1 } }, // v0.41: amplía el alcance y cumple lo que piden los sponsors (engine/redes/)
   charlaProfe: { nombre: 'Charla con el profe', tipo: 'mental', efectos: { estres: -6, animo: 3 } },
   viaje: { nombre: 'Viaje', tipo: 'viaje', efectos: { energia: -5 } },

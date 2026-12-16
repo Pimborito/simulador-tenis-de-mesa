@@ -20,8 +20,9 @@ import { ejerciciosDeLaSesion, ejerciciosDeLaClase, cambiarRelacion, claseDelMun
 import { CLASES_PARTICULARES, RELACION_PROFE } from '../data/carrera.js';
 import { KINESIOLOGIA } from '../data/lesiones.js';
 import { sesionDeKinesiologia } from './lesiones.js';
+import { PREPARACION } from '../data/preparacion.js';
 
-const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase']);
+const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'preparador']);
 
 /**
  * Simula una semana completa.
@@ -62,6 +63,11 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         aplicarActividad(jugador, 'kinesiologia');
         resumen.consumos.franjas.kinesiologia = (resumen.consumos.franjas.kinesiologia ?? 0) + 1;
         if (resumen.consumos.franjas.kinesiologia <= KINESIOLOGIA.sesionesUtilesPorSemana && sesionDeKinesiologia(jugador)) resumen.kinesiologiaAcorto = (resumen.kinesiologiaAcorto ?? 0) + 1;
+      } else if (actividad.tipo === 'nutricionista') {
+        if (jugador.edad < PREPARACION.edadMinima) { aplicarActividad(jugador, 'libre'); continue; }
+        aplicarActividad(jugador, 'nutricionista');
+        resumen.consumos.franjas.nutricionista = (resumen.consumos.franjas.nutricionista ?? 0) + 1;
+        jugador.estado.nutri = PREPARACION.nutricionista.semanasDeProteccion;
       } else if (actividad.tipo === 'analisisVideo') {
         aplicarActividad(jugador, 'analisisVideo');
         aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe) });
@@ -98,6 +104,12 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
     resumen.sesionesDeClub += 1;
     const ejercicios = actividad.ejercicios ?? ejerciciosDeLaSesion(profe, jugador, azar);
     return { ejercicios, intensidad, profe, nivelSparring };
+  }
+  if (actividad.tipo === 'preparador') {
+    if (jugador.edad < PREPARACION.edadMinima) return null;
+    const { calidadExtra, sesionesUtilesPorSemana, ejerciciosPorDefecto } = PREPARACION.preparador;
+    const hechas = (resumen.consumos.franjas.preparador = (resumen.consumos.franjas.preparador ?? 0) + 1);
+    return { ejercicios: actividad.ejercicios ?? ejerciciosPorDefecto, intensidad, profe: null, nivelSparring: null, calidadExtra: hechas <= sesionesUtilesPorSemana ? calidadExtra : 1 };
   }
   if (actividad.tipo === 'clase') {
     const propio = !actividad.profeId || actividad.profeId === profe?.id;

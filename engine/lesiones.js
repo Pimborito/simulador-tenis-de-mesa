@@ -5,6 +5,7 @@
 import { ZONAS_LESION, GRAVEDADES_LESION, LESIONES, KINESIOLOGIA } from '../data/lesiones.js';
 import { CLAVES_ATRIBUTOS, ESTILOS } from '../data/atributos.js';
 import { limitar } from './util.js';
+import { PREPARACION } from '../data/preparacion.js';
 
 /**
  * Una lesión nueva. Las zonas que ya se lesionó pesan más; si está volviendo de una lesión, lo más probable es que
@@ -56,6 +57,7 @@ function chanceRetiroForzado(jugador, gravesAntes) {
 export function avanzarLesion(jugador) {
   const e = jugador.estado;
   if (e.kine > 0) e.kine -= 1;
+  if (e.nutri > 0) e.nutri -= 1;
   if (e.lesion) {
     e.lesion.semanasRestantes -= 1;
     if (e.lesion.semanasRestantes <= 0) {
@@ -77,8 +79,9 @@ export function avanzarLesion(jugador) {
  */
 export function riesgoPorEstado(jugador) {
   const protegido = jugador.estado.kine > 0;
-  if (jugador.estado.volviendo) return protegido ? KINESIOLOGIA.riesgoVolviendo : LESIONES.riesgoVolviendo;
-  return protegido ? KINESIOLOGIA.riesgoSana : 1;
+  const nutricion = jugador.estado.nutri > 0 ? PREPARACION.nutricionista.riesgoLesion : 1; // v0.54: el nutricionista también baja el riesgo
+  if (jugador.estado.volviendo) return (protegido ? KINESIOLOGIA.riesgoVolviendo : LESIONES.riesgoVolviendo) * nutricion;
+  return (protegido ? KINESIOLOGIA.riesgoSana : 1) * nutricion;
 }
 
 /**

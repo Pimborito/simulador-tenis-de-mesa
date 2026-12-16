@@ -190,7 +190,7 @@ export const lineas = (objeto) => Object.entries(objeto ?? {}).map(([clave, mont
 const CONCEPTOS = {
   aporteFamiliar: 'Aporte de la familia', premios: 'Premios', sueldo: 'Sueldo', clases: 'Clases', reventa: 'Reventa de material', sponsors: 'Marcas', changas: 'Changas',
   cuotaDelClub: 'Cuota del club', material: 'Material', viajes: 'Viajes', clasesParticulares: 'Clases particulares', inscripciones: 'Inscripciones', salidas: 'Salidas con amigos',
-  vida: 'Vida diaria', cuotasDePrestamo: 'Cuotas de préstamos', kinesiologia: 'Kinesiología', psicologo: 'Psicólogo',
+  vida: 'Vida diaria', cuotasDePrestamo: 'Cuotas de préstamos', kinesiologia: 'Kinesiología', preparador: 'Preparador físico', nutricionista: 'Nutricionista', psicologo: 'Psicólogo',
 };
 const textoDeConcepto = (clave) => CONCEPTOS[clave] ?? clave.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 

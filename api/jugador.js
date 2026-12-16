@@ -18,6 +18,7 @@ const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
 export function ejerciciosQuePide(tipo, edad = 99) {
   const lista = (filtro) => Object.entries(EJERCICIOS).filter(([clave, e]) => e.edadMinima <= edad && filtro(clave, e)).map(([clave, e]) => ({ clave, nombre: e.nombre }));
   if (tipo === 'fisico') return { minimo: 1, maximo: 1, opciones: lista((clave) => clave.startsWith('fisico')) };
+  if (tipo === 'preparador') return { minimo: 1, maximo: 2, opciones: lista((clave) => clave.startsWith('fisico')) };
   if (tipo === 'porCuenta') return { minimo: 1, maximo: 2, opciones: lista((clave, e) => !e.conCompanero && !clave.startsWith('fisico')) };
   if (tipo === 'clase') return { minimo: 1, maximo: CLASES_PARTICULARES.maximoEjercicios, opciones: lista(() => true) };
   return null;
@@ -28,7 +29,7 @@ const copiaDeLaPlantilla = (partida, decisiones) => decisiones.plantilla ?? (dec
 
 /**
  * Pone una actividad en una franja. Las obligaciones (escuela, facultad, trabajo) las pone la ocupación sola.
- * Las de físico, por cuenta y clase piden `ejercicios` (ver `catalogo` de la pantalla `plantilla`); el club los elige el profe.
+ * Las de físico, preparador, por cuenta y clase piden `ejercicios` (ver `catalogo` de la pantalla `plantilla`); el club los elige el profe.
  * @param {{ dia: string, franja: string, actividad: { tipo: string, hobby?: string, intensidad?: string, ejercicios?: string[] } }} p
  */
 export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {

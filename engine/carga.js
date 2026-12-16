@@ -4,6 +4,7 @@
 
 import { CARGA, RESISTENCIA, RECUPERACION_SEMANAL } from '../data/carga.js';
 import { MATERIAL } from '../data/economia.js';
+import { PREPARACION } from '../data/preparacion.js';
 import { nivelGeneral } from './jugador.js';
 import { limitar, interpolar } from './util.js';
 
@@ -69,7 +70,7 @@ export function riesgoPorPico(jugador) {
 export function cerrarSemanaDeCarga(jugador) {
   const c = cargaDe(jugador);
   const pico = picoDeCarga(jugador);
-  jugador.estado.cansancio = limitar(jugador.estado.cansancio - RECUPERACION_SEMANAL * factorResistencia(jugador, 'recupera') * (MATERIAL.calidades[jugador.material]?.recuperacion ?? 1));
+  jugador.estado.cansancio = limitar(jugador.estado.cansancio - RECUPERACION_SEMANAL * factorResistencia(jugador, 'recupera') * (MATERIAL.calidades[jugador.material]?.recuperacion ?? 1) * (jugador.estado.nutri > 0 ? PREPARACION.nutricionista.recuperacion : 1));
   c.habitual = Math.max(CARGA.habitualMinima, c.habitual + (c.semana - c.habitual) * CARGA.adaptacion);
   c.semana = 0;
   return pico;

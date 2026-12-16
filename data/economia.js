@@ -59,6 +59,8 @@ export const PRECIOS = {
   clasePrivada: 28000, // por franja, además del viaje
   psicologo: 40000, // por sesión
   kinesiologia: 35000, // por sesión
+  preparadorFisico: 30000, // por franja (v0.54)
+  nutricionista: 25000, // por sesión (v0.54)
   viajeUnidad: 500, // el motor del viaje cuenta unidades (engine/semana.js)
   hobby: { amigos: 12000 }, // por vez
   inscripcion: { // por torneo (la inscripción más el viaje y la estadía promedio)

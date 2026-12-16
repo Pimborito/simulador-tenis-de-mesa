@@ -2,7 +2,7 @@
 // haría un jugador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia por defecto para las
 // pantallas. No es parte de las reglas: cualquier decisión se puede tomar a mano con las funciones de partida.js.
 
-import { margenDeDeuda } from '../economia/cuenta.js';
+import { margenDeDeuda, precio } from '../economia/cuenta.js';
 import { maximoDePrestamo } from '../economia/prestamos.js';
 import { nivelGeneral } from '../jugador.js';
 import { plantillaTipica } from '../semana.js';
@@ -11,7 +11,9 @@ import { inscripcionHabitual } from '../circuito.js';
 import { inscripcionHabitualTmt } from '../tmt.js';
 import { opcionesDeInscripcion } from '../nacional/torneoAbierto.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
-import { DIAS } from '../../data/actividades.js';
+import { DIAS, FRANJAS } from '../../data/actividades.js';
+import { PREPARACION } from '../../data/preparacion.js';
+import { PRECIOS } from '../../data/economia.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { PEDIDOS, VIDA } from '../../data/carrera.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
@@ -55,6 +57,7 @@ export function decisionesDeLaSemana(partida) {
     if (dia) plantilla[dia].noche = { tipo: 'darClases' };
   }
   kinesiologiaDeLaSemana(partida, plantilla);
+  preparacionDeLaSemana(partida, plantilla);
   publicarEnLaSemana(partida, plantilla);
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
@@ -77,6 +80,29 @@ function kinesiologiaDeLaSemana(partida, plantilla) {
     if (!franja || faltan === 0 || dia === 'sabado' || dia === 'domingo') continue;
     plantilla[dia][franja] = { tipo: 'kinesiologia' };
     faltan -= 1;
+  }
+}
+
+// Cuánta plata de sobra pide el decisor automático para gastar en preparación (semanas de lo que cuesta).
+export const PREPARACION_AUTOMATICA = { semanasDeReserva: 8 };
+
+/**
+ * Con plata de sobra (`semanasDeReserva` de PREPARACION_AUTOMATICA semanas de lo que cuesta), las franjas de físico pasan a preparador (hasta
+ * 2) y una noche libre, de descanso o de hobby, a nutricionista. Sin esa reserva no se gasta en esto: son gastos opcionales.
+ */
+function preparacionDeLaSemana(partida, plantilla) {
+  const { usuario, economia: cuenta } = partida;
+  if (usuario.edad < PREPARACION.edadMinima || cuenta.saldo < 0) return;
+  const porSemana = 2 * precio(cuenta, PRECIOS.preparadorFisico) + precio(cuenta, PRECIOS.nutricionista);
+  if (cuenta.saldo < PREPARACION_AUTOMATICA.semanasDeReserva * porSemana) return;
+  let preparadores = 2;
+  let nutricionista = 1;
+  for (const dia of DIAS) {
+    for (const franja of FRANJAS) {
+      const actual = plantilla[dia][franja];
+      if (actual.tipo === 'fisico' && preparadores > 0) { plantilla[dia][franja] = { ...actual, tipo: 'preparador' }; preparadores -= 1; }
+      else if (nutricionista > 0 && franja === 'noche' && ['libre', 'descanso', 'hobby'].includes(actual.tipo)) { plantilla[dia][franja] = { tipo: 'nutricionista' }; nutricionista -= 1; }
+    }
   }
 }
 

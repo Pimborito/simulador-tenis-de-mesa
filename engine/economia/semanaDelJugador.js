@@ -62,10 +62,12 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo }) {
   const costoDeFranja = (actividad) => {
     if (actividad.tipo === 'psicologo') return precio(cuenta, PRECIOS.psicologo);
     if (actividad.tipo === 'kinesiologia') return precio(cuenta, PRECIOS.kinesiologia);
+    if (actividad.tipo === 'preparador') return precio(cuenta, PRECIOS.preparadorFisico);
+    if (actividad.tipo === 'nutricionista') return precio(cuenta, PRECIOS.nutricionista);
     if (actividad.tipo === 'clase') return precio(cuenta, PRECIOS.clasePrivada);
     return actividad.tipo === 'hobby' ? precio(cuenta, PRECIOS.hobby[actividad.hobby] ?? 0) : 0;
   };
-  for (const tipo of ['psicologo', 'kinesiologia', 'clase', 'hobby']) {
+  for (const tipo of ['psicologo', 'kinesiologia', 'preparador', 'nutricionista', 'clase', 'hobby']) {
     for (const dia of DIAS) {
       for (const franja of FRANJAS) {
         const actividad = plantilla[dia][franja];
@@ -130,6 +132,8 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   asentar(cuenta, 'gasto', 'viajes', consumos.viajeUnidades * precio(cuenta, PRECIOS.viajeUnidad));
   asentar(cuenta, 'gasto', 'clasesParticulares', entrenamiento.clases * precio(cuenta, PRECIOS.clasePrivada));
   asentar(cuenta, 'gasto', 'psicologo', (consumos.franjas.psicologo ?? 0) * precio(cuenta, PRECIOS.psicologo));
+  asentar(cuenta, 'gasto', 'preparador', (consumos.franjas.preparador ?? 0) * precio(cuenta, PRECIOS.preparadorFisico));
+  asentar(cuenta, 'gasto', 'nutricionista', (consumos.franjas.nutricionista ?? 0) * precio(cuenta, PRECIOS.nutricionista));
   asentar(cuenta, 'gasto', 'kinesiologia', (consumos.franjas.kinesiologia ?? 0) * precio(cuenta, PRECIOS.kinesiologia));
   for (const [hobby, veces] of Object.entries(entrenamiento.hobbies)) asentar(cuenta, 'gasto', 'salidas', veces * precio(cuenta, PRECIOS.hobby[hobby] ?? 0));
   for (const actividad of ['trabajo', 'darClases', 'manoEnElClub']) {
