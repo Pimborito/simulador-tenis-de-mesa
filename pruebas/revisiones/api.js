@@ -21,6 +21,11 @@ juego.enviar = (m) => {
 };
 const r = jugarConLaApi(juego, { partidosEnVivo, semanas, vidas, semilla, alTerminarSemana: ({ semana, estado }) => { if (semana % 100 === 0) console.log(`  semana ${semana}: ${estado.fechaEscrita}, ${estado.persona.rol}, ${estado.estado}`); } });
 console.log(`semanas ${r.semanas}, vidas terminadas ${r.vidas}, frenos vistos ${formas}, ${((Date.now() - inicio) / 1000).toFixed(0)} s`);
+for (const f of r.finesDeVida) {
+  const t = f.retiro ?? {};
+  console.log(`vida ${f.numero} (${f.nombre}, ${f.desde}-${f.hasta}, ${f.anios} años, puntaje ${f.puntaje}): terminó ${f.fecha} por '${t.motivo ?? '?'}' a los ${t.edad ?? '?'} años, patrimonio ${t.patrimonio ?? t.patrimonioTotal ?? '?'}`);
+  for (const p of f.plata) console.log(`    ${p.fecha} ${p.rol} ${p.edad} años: saldo ${p.saldo}, deuda ${p.deuda}${p.enAjuste ? ', en ajuste' : ''}`);
+}
 console.log('frenos por tipo:', JSON.stringify(r.frenos));
 const distintos = new Map();
 for (const e of r.errores) distintos.set(e, (distintos.get(e) ?? 0) + 1);

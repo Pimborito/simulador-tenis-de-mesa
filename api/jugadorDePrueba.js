@@ -14,10 +14,12 @@ const EDAD = { pasarAFetemba: 13, retirarseDeJugador: 40, aceptaEntrenar: 33 };
  * @param {number} [op.semilla]
  * @param {string} [op.partidosEnVivo] el modo de los partidos en vivo (`ninguno` por defecto: así la prueba larga no se frena; ver `ajustes`)
  * @param {function} [op.alTerminarSemana] ({ semana, estado, frenos }) para ir viendo cómo va
- * @returns {{ semanas: number, vidas: number, frenos: object, errores: Array<string>, cortadaPorErrores: boolean, ultimoEstado: object }}
+ * @returns {{ semanas: number, vidas: number, finesDeVida: Array<object>, frenos: object, errores: Array<string>, cortadaPorErrores: boolean, ultimoEstado: object }}
+ *   finesDeVida: de cada vida terminada, cómo terminó (retiro, edad, patrimonio, puntaje) y la plata de sus últimos años (una foto cada 26 semanas)
  */
 export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semilla = 7, alTerminarSemana = null, partidosEnVivo = 'ninguno' } = {}) {
-  const cuenta = { semanas: 0, frenos: {}, errores: [] };
+  const cuenta = { semanas: 0, frenos: {}, errores: [], finesDeVida: [] };
+  let rastroDePlata = []; // las últimas fotos de la plata de la vida de hoy (para explicar cómo terminó)
   contadorDeRespuestas = 0;
   const mandar = (mensaje) => {
     const r = juego.enviar(mensaje);
@@ -39,6 +41,9 @@ export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semi
       if (!r.ok && estado.estado === 'frenoPendiente' && estado.freno.id === f.id) estado = mandar({ tipo: 'responder', freno: f.id, clave: 'porDefecto' }).estado;
     } else if (estado.estado === 'finDeVida') {
       terminadas += 1;
+      const vida = estado.vida ?? {};
+      cuenta.finesDeVida.push({ numero: terminadas, fecha: estado.fechaEscrita, nombre: vida.nombre, desde: vida.desde, hasta: vida.hasta, anios: vida.anios, puntaje: vida.puntaje, retiro: vida.retiro ?? null, plata: rastroDePlata });
+      rastroDePlata = [];
       if (terminadas >= vidas) break;
       const modo = terminadas % 2 === 1 ? 'heredero' : 'nuevo';
       estado = mandar({ tipo: 'accion', id: 'renacer', parametros: { modo, arranque: ['deChico', 'deAdolescente', 'deGrande'][(terminadas - 1) % 3] } }).estado;
@@ -49,6 +54,10 @@ export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semi
       const r = mandar({ tipo: 'continuar' });
       estado = r.estado;
       cuenta.semanas += 1;
+      if (cuenta.semanas % 26 === 0) {
+        const e = juego.enviar({ tipo: 'ver', pantalla: 'economia' }).datos;
+        if (e) rastroDePlata = [...rastroDePlata, { fecha: estado.fechaEscrita, rol: estado.persona?.rol, edad: estado.persona?.edad, saldo: e.saldoNumero, deuda: e.deuda, enAjuste: e.enAjuste }].slice(-8);
+      }
       alTerminarSemana?.({ semana: cuenta.semanas, estado, frenos: cuenta.frenos });
       if (!r.ok) break;
     } else {
@@ -57,7 +66,7 @@ export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semi
     }
     if (cuenta.errores.length > TOPE_DE_ERRORES) break;
   }
-  return { semanas: cuenta.semanas, vidas: terminadas, frenos: cuenta.frenos, errores: cuenta.errores, cortadaPorErrores: cuenta.errores.length > TOPE_DE_ERRORES, ultimoEstado: estado };
+  return { semanas: cuenta.semanas, vidas: terminadas, finesDeVida: cuenta.finesDeVida, frenos: cuenta.frenos, errores: cuenta.errores, cortadaPorErrores: cuenta.errores.length > TOPE_DE_ERRORES, ultimoEstado: estado };
 }
 
 // Un jugador de prueba que juega los partidos en vivo: reparte las respuestas con un paso fijo (sin azar propio) y cada tanto simula el resto.

@@ -286,3 +286,4 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] Interfaz GPT: guardar decisiones pendientes de semana requiere soporte de sesión o diseño acordado; hoy se guarda solo partida. Revisar modo de partido y resultados completos, selección de dos ejercicios, entrenadores, perfil y carreras completas.
 
 - [x] Interfaz de pruebas de evolución del jugador: consume la vista pruebas de la API y muestra techos, comparación, atributos y curva.
+- [ ] Corridas largas del 15-16/12/2026 (semilla 11, 2 vidas): `importantes` terminó bien (5408 semanas, errores 0) con una quiebra al final de la vida 1 como entrenador principal (~62 años), cuya causa no se pudo ver; desde la v0.51.1 la carrera larga imprime cómo termina cada vida y su plata. `todos` (GitHub, run 49682029361) seguía corriendo (corte a las 5 h 40 min): revisar su log cuando termine y volver a correr con la v0.51.1 para ver el final de las vidas.
