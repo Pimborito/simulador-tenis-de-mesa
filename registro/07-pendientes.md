@@ -307,3 +307,4 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] La interfaz (GPT) tiene que mostrar la pantalla `consejos`, `inicioJugador.consejosDelProfe` y el `consejoDelProfe` del partido en vivo.
 - [ ] Los consejos no cubren la etapa entrenador (un asistente que le señale algo al entrenador) ni a quien vive en Europa (otro profe).
 - [ ] El decisor automático no sigue los consejos a propósito (tiene sus reglas propias); si hace falta medir cuánto ayuda seguirlos hay un experimento aparte, no está en el repo.
+- [x] (Pedido de GPT, 16/12) El aviso `sinPlata` de preparador y nutricionista durante un campamento era falso: resuelto en la v0.58.2 (con campamento no se revisan las franjas de la rutina reemplazada). GPT puede sacar el pedido de `cambios-interfaz.md`.

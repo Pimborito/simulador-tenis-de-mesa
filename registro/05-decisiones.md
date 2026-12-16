@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 16/12/2026 | En una semana de campamento la rutina pagada de esa semana (preparador, nutricionista, psicólogo, kine, clases) no se revisa ni se avisa: el campamento reemplaza la plantilla entera. Aprobado por el usuario. | Vigente |
 | 16/12/2026 | Toda prueba de más de unos minutos (`vidasSeguidas.js`, carrera larga de la API) se lanza en GitHub Actions y nunca desde la sesión de Claude: los procesos en segundo plano de la sesión se cortan solos (se perdieron 3 corridas largas). En la PC se sigue pudiendo correr a mano. | Vigente |
 | 16/12/2026 | Consejos del profe, versión completa (aprobada por el usuario): el profe estima el estado con ruido (menos con más relación, más nivel o en su especialidad) e inclinado por su carácter, puede equivocarse, aconseja como máximo 2 cosas por semana con la acción que las hace, y antes de un partido en vivo arma el plan; seguir sus consejos suma relación e ignorarlos la resta. Todo es función pura del estado (sin azar) y lo único que se guarda es el seguimiento. Sin profe (vivir afuera) y en la etapa entrenador no hay consejos. | Vigente |
 | 16/12/2026 | Se guarda la lista completa de torneos del usuario, sin recorte de años (aprobado por el usuario): peso chico, se agrega recorte solo si el guardado llega a molestar. Formato de guardado 13. | Vigente |
