@@ -26,6 +26,8 @@ import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { puedeIrDeCampamento, costoDelCampamento } from '../../engine/carrera/campamento.js';
 import { margenDeDeuda } from '../../engine/economia/cuenta.js';
 import { ejerciciosQuePide } from '../jugador.js';
+import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
+import { consejoPublico } from './consejos.js';
 import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre } from './comun.js';
 
 const nombreDeCategoria = (c) => CATEGORIAS[c.replace(/@m$/, '')]?.nombre ?? c;
@@ -53,6 +55,8 @@ export function vistaDeInicioJugador(partida) {
     fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo },
     club: club?.nombre ?? '—', ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion, nivel: redondear(nivelGeneral(usuario)),
     estado: estadoDelUsuario(usuario),
+    // Lo que el profe aconseja esta semana (el detalle está en la pantalla `consejos`).
+    consejosDelProfe: consejosDeLaSemana(partida).consejos.map(consejoPublico),
     federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),

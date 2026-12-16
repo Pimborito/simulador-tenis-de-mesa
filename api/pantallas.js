@@ -2,6 +2,7 @@
 // `para` dice en qué etapa tiene sentido; pedir una que no va con la etapa da un error claro.
 
 import { vistaDelMarco } from './vistas/marco.js';
+import { vistaDeConsejos } from './vistas/consejos.js';
 import { vistaDeInicio } from './vistas/inicio.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
@@ -27,6 +28,7 @@ export const PANTALLAS = {
   plantilla: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDePlantilla(partida, d), ejerciciosParaPedir: ejerciciosParaPedir() }) },
   inscripciones: { para: ['jugador'], datos: (partida, d) => vistaDeInscripciones(partida, d) },
   ranking: { para: ['jugador'], datos: (partida) => vistaDeRanking(partida) },
+  consejos: { para: ['jugador'], datos: (partida) => vistaDeConsejos(partida) },
   // Entrenador
   inicio: { para: ['entrenador'], datos: (partida, d) => vistaDeInicio(partida, d) },
   plantel: { para: ['entrenador'], datos: (partida, d) => vistaDelPlantel(partida, d) },

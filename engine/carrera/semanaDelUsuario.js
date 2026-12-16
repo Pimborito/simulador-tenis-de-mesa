@@ -40,6 +40,7 @@ import { avanzarEventos } from '../eventos.js';
 import { revisarMetas } from '../metas.js';
 import { puedeIrDeCampamento, plantillaDeCampamento, registrarCampamento } from './campamento.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
+import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
 
 /**
  * Juega una semana del usuario.
@@ -64,6 +65,9 @@ export function jugarSemana(partida, decisiones = {}) {
   const { mundo, usuario, azar, carrera } = partida;
   const frenos = [];
   const anio = mundo.anio;
+
+  // Lo que el profe le aconseja esta semana (con el estado de antes de jugarla; ver engine/carrera/consejos.js).
+  const consejosDelProfe = consejosDeLaSemana(partida).consejos;
 
   // 1. Entrenamiento: en Mirandela, lo que arma el centro; si no, su plantilla con su profe.
   if (pedido !== undefined) pedirAlProfe(usuario, pedido);
@@ -103,6 +107,12 @@ export function jugarSemana(partida, decisiones = {}) {
       azar, club, profe, nivelSparring: nivelGrupoClub(mundo, usuario.clubId), buscarProfe: (id) => buscarProfe(mundo, id),
     });
   }
+
+  // Qué consejos siguió: según lo que armó, el pico de carga que tuvo y cuánto fue al club; mueve la relación con el profe.
+  registrarSeguimiento(partida, consejosDelProfe, {
+    plantilla: semana, pico: usuario.carga?.pico ?? 1, pedido: usuario.pedidoAlProfe?.ejercicio ?? null, campamento, sesionesDeClub: entrenamiento.sesionesDeClub,
+    sinPlata: plata.bloqueos.map((b) => b.concepto),
+  });
 
   // 2. El mundo avanza con el usuario adentro.
   const semanaDeJuego = mundo.semana;

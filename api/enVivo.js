@@ -23,6 +23,9 @@ import { SAQUES, RECEPCIONES, TERCERAS_BOLAS, ZONAS, PLANES_TACTICOS } from '../
 import { PRESENCIA } from '../data/entrenador.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
+import { CONSEJOS } from '../data/consejos.js';
+import { consejoDePartido, ajusteDeSet } from '../engine/carrera/consejos.js';
+import { cambiarRelacion } from '../engine/carrera/profe.js';
 
 /** Corta la semana en una decisión del usuario. */
 class PausaDeLaSemana extends Error {
@@ -68,17 +71,35 @@ const elecciones = (golpes) => ({
   zonas: ZONAS.map((clave) => ({ clave, nombre: nombreDeZona(clave) })),
 });
 
+/** Lo que el profe le dice antes de salir (engine/carrera/consejos.js), con las claves de lo que sugiere; null si no hay profe. */
+function consejoDelPlan(consejo) {
+  if (!consejo) return null;
+  const nombre = (grupo, clave) => ({ clave, nombre: grupo[clave].nombre });
+  return {
+    texto: consejo.texto, seguridad: consejo.seguridad, opcionSugerida: `plan:${consejo.plan}`,
+    plan: nombre(PLANES_TACTICOS, consejo.plan), saque: nombre(SAQUES, consejo.saque), tercera: nombre(TERCERAS_BOLAS, consejo.tercera),
+  };
+}
+
+/** Entre sets (en el primer punto de cada set desde el segundo) el profe ajusta la recepción según el saque que más repite el rival. */
+function ajusteDelProfe(sit, tendencias) {
+  if (sit.setNumero < 2 || sit.marcador[0] !== 0 || sit.marcador[1] !== 0) return null;
+  const ajuste = ajusteDeSet(tendencias, sit.propio);
+  return ajuste && { texto: ajuste.texto, saque: ajuste.saque, recepcion: { clave: ajuste.recepcion, nombre: RECEPCIONES[ajuste.recepcion].nombre } };
+}
+
 /** Arma la decisión que se le muestra al usuario. */
-function armarDecision(tipo, sit, lado) {
+function armarDecision(tipo, sit, lado, consejo = null) {
   if (tipo === 'plan') {
     return { tipo, titulo: 'Plan del partido', texto: 'Cómo querés jugar este partido.', situacion: {}, elecciones: { planes: planes() },
-      opciones: planes().map((p) => ({ clave: `plan:${p.clave}`, texto: p.nombre })) };
+      opciones: planes().map((p) => ({ clave: `plan:${p.clave}`, texto: p.nombre })), consejoDelProfe: consejoDelPlan(consejo) };
   }
   if (tipo === 'abandono') {
     return { tipo, titulo: 'Te lesionaste en el partido', texto: 'Podés seguir jugando lesionado o abandonar.', situacion: { ...situacionDelPartido(sit.situacion, lado), lesion: sit.lesion },
       elecciones: {}, opciones: [{ clave: 'seguir', texto: 'Seguir jugando' }, { clave: 'abandonar', texto: 'Abandonar' }] };
   }
-  const base = { situacion: { ...situacionDelPartido(sit, lado), tendenciasDelRival: tendenciasDelRival(sit) } };
+  const tendencias = tendenciasDelRival(sit);
+  const base = { situacion: { ...situacionDelPartido(sit, lado), tendenciasDelRival: tendencias }, consejoDelProfe: ajusteDelProfe(sit, tendencias) };
   if (tipo === 'saque') {
     return { tipo, titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.', ...base, elecciones: elecciones(SAQUES), opciones: combinaciones(SAQUES) };
   }
@@ -109,7 +130,7 @@ function traducirRespuesta(decision, clave) {
  * Juega el partido del usuario con sus respuestas anotadas. Si falta una, tira PausaDelPartido (con los puntos que ya se jugaron
  * en `puntos`). Las decisiones del peloteo las toma la IA; con `simular` las toma toda la IA.
  */
-function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos }) {
+function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consejo = null }) {
   const jugador = lado === 0 ? a : b;
   const cursor = { n: 0, simular: false };
 
@@ -118,7 +139,7 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos }) {
     if (cursor.simular) return porIA();
     if (cursor.n >= PARTIDO_EN_VIVO.decisionesMaximas) return porIA();
     const n = cursor.n++;
-    if (n >= respuestas.length) throw new PausaDelPartido(armarDecision(tipo, sit, lado));
+    if (n >= respuestas.length) throw new PausaDelPartido(armarDecision(tipo, sit, lado, consejo));
     const r = respuestas[n];
     if (r.simular) { cursor.simular = true; return porIA(); }
     return r;
@@ -126,6 +147,8 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos }) {
 
   const elegido = pedir('plan', null, () => ({ plan: 'equilibrado' }));
   const planId = elegido.plan && PLANES_TACTICOS[elegido.plan] ? elegido.plan : 'equilibrado';
+  // Jugar el plan que le armó el profe le suma relación (en el sondeo el jugador es una copia: no cambia nada).
+  if (consejo && elegido.plan === consejo.plan) cambiarRelacion(jugador, CONSEJOS.seguimiento.relacionSiSigueElPlan);
   if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
   const ia = crearDecisorIA(jugador, jugador.perfilTactico, planId, azar);
   const decisor = {
@@ -168,7 +191,7 @@ function sondear(registro) {
   const azar = restaurarAzar(captura.azarEstado);
   const puntos = [];
   try {
-    const resultado = jugarConRespuestas({ a, b, lado: captura.lado, azar, info: captura.info, respuestas: registro.respuestas, puntos });
+    const resultado = jugarConRespuestas({ a, b, lado: captura.lado, azar, info: captura.info, respuestas: registro.respuestas, puntos, consejo: captura.consejo });
     return { fin: true, resultado, puntos };
   } catch (e) {
     if (e instanceof PausaDelPartido) return { fin: false, decision: e.decision, puntos };
@@ -260,7 +283,7 @@ function ganchos(sesion) {
       let registro = ev.partidos[indice];
       if (registro?.terminado) {
         // Repetición: el partido ya está decidido entero, sale idéntico a lo que se vio.
-        const resultado = jugarConRespuestas({ a, b, lado, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [] });
+        const resultado = jugarConRespuestas({ a, b, lado, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo });
         // Lo que se jugó tiene que ser exactamente lo que se vio al decidir (si no, la repetición no es determinista: es un error del motor).
         if (huellaDelResultado(resultado) !== registro.huella) throw new Error('El partido en vivo repetido no coincide con el que se jugó al decidir');
         registro.resultado = resumenDelPartido(registro, resultado);
@@ -268,7 +291,7 @@ function ganchos(sesion) {
       }
       registro = {
         respuestas: [], terminado: false, rival: { id: rival.id, nombre: rival.nombre, estilo: rival.estilo, nivel: Math.round(rival.elo ?? 0) },
-        captura: { a: structuredClone(a), b: structuredClone(b), lado, azarEstado: partida.azar.obtenerEstado(), info: { mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null) },
+        captura: { a: structuredClone(a), b: structuredClone(b), lado, azarEstado: partida.azar.obtenerEstado(), consejo: consejoDePartido(partida, usuario, rival), info: { mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null) },
       };
       ev.partidos[indice] = registro;
       const sondeo = sondear(registro);
@@ -285,7 +308,7 @@ function frenoDePausa(sesion, decision, ubicacion) {
   sesion.numeroEnVivo = ev.numero;
   const registro = ubicacion.partido !== undefined ? ev.partidos[ubicacion.partido] : null;
   const datos = {
-    decision: { tipo: decision.tipo, situacion: decision.situacion, elecciones: decision.elecciones },
+    decision: { tipo: decision.tipo, situacion: decision.situacion, elecciones: decision.elecciones, consejoDelProfe: decision.consejoDelProfe ?? null },
     partidosAnteriores: ev.partidos.filter((p) => p.terminado && p.resultado).map((p) => p.resultado),
   };
   if (registro) {

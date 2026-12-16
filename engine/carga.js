@@ -9,7 +9,7 @@ import { nivelGeneral } from './jugador.js';
 import { limitar, interpolar } from './util.js';
 
 /**
- * La carga del jugador: { habitual, semana }. Quien no la tiene todavía (un jugador recién creado, uno de afuera
+ * La carga del jugador: { habitual, semana, pico } (pico: el de la última semana cerrada). Quien no la tiene todavía (un jugador recién creado, uno de afuera
  * completado para un partido o uno de los padrones) arranca con la habitual de su nivel.
  */
 export function cargaDe(jugador) {
@@ -73,6 +73,7 @@ export function cerrarSemanaDeCarga(jugador) {
   jugador.estado.cansancio = limitar(jugador.estado.cansancio - RECUPERACION_SEMANAL * factorResistencia(jugador, 'recupera') * (MATERIAL.calidades[jugador.material]?.recuperacion ?? 1) * (jugador.estado.nutri > 0 ? PREPARACION.nutricionista.recuperacion : 1));
   c.habitual = Math.max(CARGA.habitualMinima, c.habitual + (c.semana - c.habitual) * CARGA.adaptacion);
   c.semana = 0;
+  c.pico = pico; // el de la última semana cerrada (lo lee el consejo del profe)
   return pico;
 }
 

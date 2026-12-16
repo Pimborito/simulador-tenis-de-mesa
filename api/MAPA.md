@@ -1,4 +1,4 @@
-# Mapa de la API (v0.57.0)
+# Mapa de la API (v0.58.0)
 
 Mapa de entrada para coordinar la interfaz. **No reemplaza a `LEEME.md`** (ahí están todos los mensajes, los frenos, los partidos en vivo y las tablas de decisiones completas): dice dónde mirar y qué tener en cuenta. Si algo de acá contradice al LEEME o al código, manda el LEEME.
 
@@ -27,9 +27,10 @@ No se unificaron para no romper lo que ya se usa; si a la interfaz le molesta, s
 
 | Pantalla | Para | Qué entrega | Qué se decide y cómo | Límites conocidos |
 | --- | --- | --- | --- | --- |
-| `inicioJugador` | jugador | Fecha, persona, club, ocupación, nivel, estado (con `proteccion`: semanas que le quedan de kinesiología y nutricionista), federación, TMT (rating, división y su texto), saldo, competencias de la semana, avisos | Nada (es lectura) | — |
+| `inicioJugador` | jugador | Fecha, persona, club, ocupación, nivel, estado (con `proteccion`: semanas que le quedan de kinesiología y nutricionista), federación, TMT (rating, división y su texto), saldo, competencias de la semana, avisos, consejos del profe (`consejosDelProfe`) | Nada (es lectura) | — |
 | `fichaJugador` | jugador | Atributos por grupo, estado, partidos, lesiones, títulos, seguidores, reputación, carrera | Nada | — |
 | `plantilla` | jugador | La semana por franjas y día, catálogo de lo que se puede poner (desde los 12 años también `preparador` y `nutricionista`, con costo), pedido al profe, ejercicios para pedir, y `campamento` (los 3 tipos con costo, si puede ir y por qué no) | `poner`, `descartarPlantilla`, `pedirEjercicio`, `campamento` | El profe puede no escuchar el pedido; el campamento ocupa la semana entera (no se pone franja por franja), saca los torneos individuales y pide 8 semanas entre uno y otro |
+| `consejos` | jugador | El profe (carácter, especialidad, relación), hasta 2 consejos de la semana con su texto, qué tan seguro lo dice y qué mensaje los hace, y cuántos siguió o ignoró | Nada (para hacerlos se manda el mensaje de `accion`: `poner`, `pedirEjercicio` o `campamento`) | Sin profe (vivir afuera) y en la etapa entrenador no hay consejos; el profe puede equivocarse; el plan de cada partido en vivo viene en `consejoDelProfe` del freno |
 | `inscripciones` | jugador | Torneos de la semana, anotados, categorías (en el TMT, su división y las de arriba) | `inscribir` (en el TMT, hasta 2 divisiones, nunca una más baja que la suya) | Falta elegir pareja de dobles y viajar con la delegación en el Nacional (pendiente) |
 | `ranking` | jugador | División, puntos, puesto, primeros y alrededor, TMT con su división, Ranking Nacional por categoría (`nacional`), rivales fijos (`rivales`), Carrera de Campeones de FeTeMBA (`carreraDeCampeones`) y títulos recientes (`titulosRecientes`) | Nada | Ranking mundial: ~330 rankeados por rama, no miles |
 | `torneosJugados` `{ anio?, tipoDeTorneo?, pagina?, porPagina? }` | jugador, entrenador y retirado | Todos los torneos que jugó en su vida de jugador, del más nuevo al más viejo, con resultado, resumen por tipo, filtros y paginado | Nada | No cubre las ligas de Europa ni los selectivos; de la Liga y la Copa solo el podio; las partidas guardadas antes de la v0.57 arrancan vacía |
@@ -53,7 +54,7 @@ No se unificaron para no romper lo que ya se usa; si a la interfaz le molesta, s
 
 Los frenos son lo único que el juego pone adelante: todos con la misma forma (`id`, `tipo`, `titulo`, `texto`, `datos`, `opciones`, `porDefecto`). Los que **piden decidir** son los 12 del LEEME (`eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOcupacion`, `ofertaEntrenador`, `sinClub`, `ofertaSeleccion`, `ofertaSponsor`, `ofertaAuspicio`, `retiroDisponible`, `cursoDisponible`, `partidoEnVivo`); el resto son avisos con una sola opción (`entendido`). Las decisiones que solo existen como respuesta a un freno son las marcadas `via: 'freno'` de arriba.
 
-Partidos en vivo (`ajustes { partidosEnVivo }`: `ninguno`, `importantes` —por defecto— o `todos`): punto a punto solo para el jugador en singles de los eventos importantes y, para el entrenador, el banco de los alumnos a los que fue. **Faltan** los dobles y mixtos del usuario y la Serie de equipos punto a punto. Mientras hay un partido a medias solo se puede mirar y contestar: no se puede pasar la semana, cambiar decisiones ni guardar.
+Partidos en vivo (`ajustes { partidosEnVivo }`: `ninguno`, `importantes` —por defecto— o `todos`; desde la v0.58 el freno trae `datos.decision.consejoDelProfe` con el plan del profe antes de empezar y un ajuste entre sets): punto a punto solo para el jugador en singles de los eventos importantes y, para el entrenador, el banco de los alumnos a los que fue. **Faltan** los dobles y mixtos del usuario y la Serie de equipos punto a punto. Mientras hay un partido a medias solo se puede mirar y contestar: no se puede pasar la semana, cambiar decisiones ni guardar.
 
 ## Lo que todavía no está (conocido)
 

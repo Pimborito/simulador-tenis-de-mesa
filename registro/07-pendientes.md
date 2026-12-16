@@ -303,3 +303,7 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] La lista de torneos no cubre las ligas de Europa ni los selectivos, y en una partida de 150 semanas con el decisor automático solo salieron TMT y Nacional: los otros tipos están probados con cuadros armados a mano. Revisarlos con una vida larga cuando terminen las corridas de GitHub.
 - [ ] La interfaz (GPT) tiene que mostrar la pantalla `torneosJugados`.
 - [ ] Cada vez que cambie la API, actualizar también `api/MAPA.md` (no solo el LEEME): lo lee GPT para coordinar la interfaz.
+- [x] Consejos del profe (v0.58.0): semanales con ruido, carácter y seguimiento, y plan de partido en vivo.
+- [ ] La interfaz (GPT) tiene que mostrar la pantalla `consejos`, `inicioJugador.consejosDelProfe` y el `consejoDelProfe` del partido en vivo.
+- [ ] Los consejos no cubren la etapa entrenador (un asistente que le señale algo al entrenador) ni a quien vive en Europa (otro profe).
+- [ ] El decisor automático no sigue los consejos a propósito (tiene sus reglas propias); si hace falta medir cuánto ayuda seguirlos hay un experimento aparte, no está en el repo.
