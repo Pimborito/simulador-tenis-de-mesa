@@ -2,6 +2,7 @@
 // Uso: node pruebas/revisiones/api.js [semanas] [vidas] [semilla] [partidos en vivo: ninguno|importantes|todos]
 // Tiene que dar: 0 errores, todos los frenos con la misma forma, todo JSON puro (sin funciones ni objetos del motor).
 import { crearJuego } from '../../api/juego.js';
+import { writeFileSync } from 'node:fs';
 import { jugarConLaApi } from '../../api/jugadorDePrueba.js';
 
 const [semanas = 300, vidas = 1, semilla = 7] = process.argv.slice(2, 5).map(Number);
@@ -19,7 +20,7 @@ juego.enviar = (m) => {
   if (f) formas += 1;
   return r;
 };
-const r = jugarConLaApi(juego, { partidosEnVivo, semanas, vidas, semilla, alTerminarSemana: ({ semana, estado }) => { if (semana % 100 === 0) console.log(`  semana ${semana}: ${estado.fechaEscrita}, ${estado.persona.rol}, ${estado.estado}`); } });
+const r = jugarConLaApi(juego, { partidosEnVivo, semanas, vidas, semilla, alMandar: (mensaje, estado) => { if (process.env.RASTRO) writeFileSync(process.env.RASTRO, JSON.stringify({ hora: new Date().toISOString(), mensaje, fecha: estado?.fechaEscrita, etapa: estado?.etapa, estado: estado?.estado, freno: estado?.freno ? { id: estado.freno.id, tipo: estado.freno.tipo, titulo: estado.freno.titulo } : null })); }, alTerminarSemana: ({ semana, estado }) => { if (semana % 100 === 0) console.log(`  semana ${semana}: ${estado.fechaEscrita}, ${estado.persona.rol}, ${estado.estado}`); } });
 console.log(`semanas ${r.semanas}, vidas terminadas ${r.vidas}, frenos vistos ${formas}, ${((Date.now() - inicio) / 1000).toFixed(0)} s`);
 for (const f of r.finesDeVida) {
   const t = f.retiro ?? {};

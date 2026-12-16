@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 22
       - name: Jugar la carrera
+        timeout-minutes: 150
+        env:
+          RASTRO: carrera-larga-ultimo-mensaje.json
         run: |
           set -o pipefail
           node pruebas/revisiones/api.js "${{ inputs.semanas }}" "${{ inputs.vidas }}" "${{ inputs.semilla }}" "${{ inputs.partidosEnVivo }}" 2>&1 | tee carrera-larga.log
@@ -36,4 +39,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: carrera-larga
-          path: carrera-larga.log
+          path: |
+            carrera-larga.log
+            carrera-larga-ultimo-mensaje.json

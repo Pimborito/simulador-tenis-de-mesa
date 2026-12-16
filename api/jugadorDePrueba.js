@@ -13,27 +13,36 @@ const EDAD = { pasarAFetemba: 13, retirarseDeJugador: 40, aceptaEntrenar: 33 };
  * @param {number} [op.semanas] tope de semanas jugadas en total (por defecto sin tope)
  * @param {number} [op.semilla]
  * @param {string} [op.partidosEnVivo] el modo de los partidos en vivo (`ninguno` por defecto: así la prueba larga no se frena; ver `ajustes`)
+ * @param {function} [op.alMandar] (mensaje, estado) antes de cada mensaje que puede tardar (continuar, responder, accion): sirve para dejar un rastro por si la prueba se cuelga dentro del motor
  * @param {function} [op.alTerminarSemana] ({ semana, estado, frenos }) para ir viendo cómo va
  * @returns {{ semanas: number, vidas: number, finesDeVida: Array<object>, frenos: object, errores: Array<string>, cortadaPorErrores: boolean, ultimoEstado: object }}
  *   finesDeVida: de cada vida terminada, cómo terminó (retiro, edad, patrimonio, puntaje) y la plata de sus últimos años (una foto cada 26 semanas)
  */
-export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semilla = 7, alTerminarSemana = null, partidosEnVivo = 'ninguno' } = {}) {
+export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semilla = 7, alTerminarSemana = null, partidosEnVivo = 'ninguno', alMandar = null } = {}) {
   const cuenta = { semanas: 0, frenos: {}, errores: [], finesDeVida: [] };
   let rastroDePlata = []; // las últimas fotos de la plata de la vida de hoy (para explicar cómo terminó)
   contadorDeRespuestas = 0;
+  let estado = null;
   const mandar = (mensaje) => {
+    if (alMandar && ['continuar', 'responder', 'accion'].includes(mensaje.tipo)) alMandar(mensaje, estado);
     const r = juego.enviar(mensaje);
     if (!r.ok) cuenta.errores.push(`${mensaje.tipo}: ${r.motivo}`);
     return r;
   };
   mandar({ tipo: 'ajustes', partidosEnVivo });
-  let estado = mandar({ tipo: 'nuevaPartida', semilla, arranque: 'deChico', familia: 'media' }).estado;
+  estado = mandar({ tipo: 'nuevaPartida', semilla, arranque: 'deChico', familia: 'media' }).estado;
   let terminadas = 0;
   let guarda = 0;
+  let mismoFreno = { id: null, veces: 0 }; // un freno que se repite sin parar es una vida trabada
 
   while (cuenta.semanas < tope && guarda++ < 10_000_000) {
     if (estado.estado === 'frenoPendiente') {
       const f = estado.freno;
+      mismoFreno = mismoFreno.id === f.id ? { id: f.id, veces: mismoFreno.veces + 1 } : { id: f.id, veces: 1 };
+      if (mismoFreno.veces > 200) {
+        cuenta.errores.push(`Freno trabado (se repite 200 veces): ${f.tipo} ${f.id} en ${estado.fechaEscrita}, ${estado.etapa}; opciones ${f.opciones.map((o) => o.clave).join('/')}`);
+        break;
+      }
       cuenta.frenos[f.tipo] = (cuenta.frenos[f.tipo] ?? 0) + 1;
       const r = mandar({ tipo: 'responder', freno: f.id, clave: elegir(estado, f) });
       estado = r.estado;
