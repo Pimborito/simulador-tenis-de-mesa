@@ -142,15 +142,17 @@ export function revisarPasesAFetemba(jugadores, azar, semanasPorAnio) {
 
 /**
  * Torneos TMT del próximo fin de semana (se arman antes, para que el usuario pueda elegir a cuál ir).
- * Organizan los clubes del mundo: los más grandes, más seguido.
+ * Organizan los clubes del mundo: los más grandes, más seguido. Un club organiza como máximo un torneo por fin de semana.
  * @returns {Array<{ id, clubId, zona, nombre, divisionAltaAlMejorDe5 }>}
  */
 export function prepararTorneosTmt(clubes, azar) {
   const cantidad = azar.entero(...ORGANIZACION_TMT.torneosPorSemana);
   const pesos = Object.fromEntries(clubes.map((c, i) => [i, c.mesas]));
   const torneos = [];
-  for (let i = 0; i < cantidad; i++) {
-    const club = clubes[Number(azar.elegirPonderado(pesos))];
+  for (let i = 0; i < cantidad && Object.keys(pesos).some((k) => pesos[k] > 0); i++) {
+    const indice = Number(azar.elegirPonderado(pesos));
+    delete pesos[indice]; // ese club ya organiza este fin de semana
+    const club = clubes[indice];
     torneos.push({
       id: azar.nuevoId('tmt'), clubId: club.id, zona: club.zona, nombre: `Torneo TMT en ${club.nombre}`,
       divisionAltaAlMejorDe5: azar.chance(FORMATO_TMT.chanceDivisionAltaAlMejorDe5),
