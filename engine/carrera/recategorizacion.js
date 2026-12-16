@@ -60,6 +60,7 @@ export function recategorizar(jugador, referencia, azar) {
   f.puntos = Math.round((r.minimo + r.maximo) / 2);
   f.puntosPublicados = f.puntos;
   f.division = r.division;
+  f.fechasSinJugar = 0; // vuelve a contar los años de inactividad: no se puede pedir de nuevo enseguida
   jugador.historial.recategorizaciones = [...(jugador.historial.recategorizaciones ?? []), { antes, despues: f.puntos, division: r.division }];
   return { antes, despues: f.puntos, division: r.division };
 }

@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 16/12/2026 | Quien se recategoriza vuelve a contar los años de inactividad (no puede pedirlo de nuevo enseguida). | Vigente |
 | 16/12/2026 | Economía (a), paso 1: el material tiene tres calidades que elige el jugador (básico, bueno, profesional), con costo y plus en partido y recuperación chicos; solo para el jugador del usuario. Quedan los pasos 2 (preparador físico y nutricionista) y 3 (campamentos), cada uno con su medición. | Vigente |
 | 16/12/2026 | Economía (b): el aporte de la familia sigue lo que gasta el chico (reserva de 10 semanas de gasto habitual; arriba de eso la familia cubre solo lo gastado). Idea del usuario: la plata se acumulaba en la infancia. Falta la etapa (a): más cosas en qué gastar. | Vigente |
 | 16/12/2026 | TMT del usuario: puede anotarse en la división que le toca por rating y en las de arriba, nunca en una más baja; máximo 2 divisiones por torneo (como los demás jugadores). Sin rating, la asigna el juez en el primer torneo. | Vigente |

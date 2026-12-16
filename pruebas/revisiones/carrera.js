@@ -13,7 +13,7 @@ import { decisionesDeLaSemana } from '../../engine/carrera/decisorAutomatico.js'
 import { chanceDePedido, ejerciciosDeLaSesion } from '../../engine/carrera/profe.js';
 import { ofertasAlUsuario } from '../../engine/carrera/pases.js';
 import { ajustarPlantilla } from '../../engine/carrera/vida.js';
-import { recategorizar, referenciaDeDivisiones } from '../../engine/carrera/recategorizacion.js';
+import { recategorizar, referenciaDeDivisiones, puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
 import { plantillaTipica } from '../../engine/semana.js';
 import { argumento } from './comun.js';
 
@@ -77,6 +77,12 @@ const referencia = referenciaDeDivisiones(mundo.jugadores);
 console.log('   referencia:', referencia.map((r) => `${r.division} ${r.nivel.toFixed(0)} (${r.minimo}-${r.maximo})`).join(', '));
 for (const k of Object.keys(inactivo.atributos)) inactivo.atributos[k] *= 0.6;
 console.log('   antes', inactivo.federacion.division, inactivo.federacion.puntos, '→', JSON.stringify(recategorizar(inactivo, referencia, azar)));
+
+inactivo.federacion.inactivo = true;
+inactivo.federacion.fechasSinJugar = 100;
+recategorizar(inactivo, referencia, azar);
+if (puedeRecategorizarse(inactivo)) throw new Error('Después de recategorizarse no puede volver a pedirlo enseguida (v0.53.1)');
+console.log('   después de recategorizarse ya no puede pedirlo de nuevo: ok');
 
 console.log('7. Cierre por una lesión que termina la carrera');
 cerrarEtapaJugador(partida, 'lesion');
