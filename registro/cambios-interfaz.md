@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API. La presentación es provisional.
+Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API y una pantalla de economía para analizar ingresos y gastos de la última semana y el año. La presentación es provisional.
 
 Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280 píxeles: creación, panel de pruebas, una actividad, avance, aviso, guardado, carga e inscripción. Se cargó una partida guardada con el paquete anterior en el mismo origen. Es una prueba corta, sin recorrer una carrera completa ni validar el balance. El usuario prueba en PC y también usa celular.
 
@@ -12,6 +12,7 @@ Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 16/12/2026 | Economía 0.4 | Vista de economía de jugador conectada a la API: saldo, deuda, movimientos de la última semana y del año, ayuda familiar y préstamos. Probada antes y después de avanzar en Chrome a 390 y 1280 píxeles. |
 | 15/12/2026 | Interfaz 0.1 | Creación, inicio, planificación semanal, avance y frenos. Recorrido con Chrome a 390 y 1280 píxeles. |
 | 15/12/2026 | Interfaz 0.2 | Inscripciones, decisiones de partido, selector de modo en vivo y guardado manual. Probados inscripción, guardado y carga; en otro recorrido, plan y recepción de un punto. |
 | 16/12/2026 | Compatibilidad con motor 0.51.0 | Probados en Chrome la partida y el panel, avance, guardado, carga e inscripción; guardado del paquete anterior cargado con la nueva versión en el mismo origen. |
@@ -41,3 +42,5 @@ Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280
 | 15/12/2026 | pendiente | En una partida recién creada, `poner` una franja puede fallar al copiar `usuario.plantilla` indefinida. Reproducir con `nuevaPartida` de adolescente y `poner` lunes tarde en club. La interfaz inicializa temporalmente la plantilla desde `ver plantilla` mediante `decidir`. Revisar en el código o registro si ya fue resuelto antes de actuar. |
 | 15/12/2026 | pendiente | La inscripción TMT sin divisiones puede fallar al continuar con `ins.divisiones is not iterable`. Solicitar opciones y restricciones individuales en `ver inscripciones`, validación y tratamiento del debutante. La interfaz pide una división mediante una lista provisional y no determina elegibilidad. Revisar si ya fue resuelto antes de actuar. |
 | 15/12/2026 | pendiente | Evaluar si la API puede conservar las decisiones de la semana aún no jugada al guardar o si conviene otro mecanismo. Actualmente guarda la partida y la interfaz informa que las decisiones pendientes se pierden. |
+
+- Pantalla de economía: consultar si se necesita historial por semana o evolución del saldo. La vista actual de API entrega la última semana y el acumulado anual. La pantalla es de consulta y todavía no permite pedir préstamos.
