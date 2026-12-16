@@ -43,6 +43,20 @@ estado.resultados.push({ participante: partida.usuario.id, categoria: `tc-${part
 const vista = (await juego.enviar({ tipo: 'ver', pantalla: 'ranking' })).datos;
 chequear(vista.nacional?.[0]?.puesto === 2 && vista.nacional[0].texto.startsWith('Todo Competidor'), 'el ranking trae el puesto en el Ranking Nacional');
 chequear(Array.isArray(vista.rivales), 'el ranking trae la lista de rivales');
+// La Carrera de Campeones (v0.56): el usuario figura en una tabla con su puesto; y la protección y los títulos recientes.
+const carrera = partida.mundo.carreraCampeones;
+carrera.tablas[`sub15-${partida.usuario.sexo}`] = { torneos: 2, jugadores: { otro: { puntos: 50, posiciones: { 0: 1, 1: 1 } }, [partida.usuario.id]: { puntos: 30, posiciones: { 0: 2, 1: 3 } } } };
+partida.mundo.carrerasCerradas.push({ temporada: '2026-2027', categorias: { honor: ['otro', partida.usuario.id] } });
+partida.mundo.torneosJugados.push({ nombre: 'Torneo de prueba', campeonId: partida.usuario.id, anio: partida.mundo.anio, semana: 3 });
+partida.usuario.estado.kine = 2;
+partida.usuario.estado.nutri = 1;
+const vista2 = (await juego.enviar({ tipo: 'ver', pantalla: 'ranking' })).datos;
+const mia = vista2.carreraDeCampeones.tablas.find((x) => x.clave.startsWith('sub15'));
+chequear(mia?.puesto === 2 && mia.deCuantos === 2 && mia.puntos === 30 && mia.primeros.some((f) => f.esVos), 'la Carrera de Campeones trae su puesto y los primeros');
+chequear(vista2.carreraDeCampeones.anterior?.puestos?.[0]?.puesto === 2 && vista2.carreraDeCampeones.anterior.puestos[0].texto === 'División de Honor', 'y su puesto en la temporada anterior');
+chequear(vista2.titulosRecientes.some((x) => x.nombre === 'Torneo de prueba'), 'los títulos recientes traen el torneo que ganó');
+const inicio = (await juego.enviar({ tipo: 'ver', pantalla: 'inicioJugador' })).datos;
+chequear(inicio.estado.proteccion.kine === 2 && inicio.estado.proteccion.nutri === 1, 'el inicio trae las semanas de protección de kinesiología y nutricionista');
 chequear(probadas > 0, 'se probó al menos un torneo con rating');
 console.log(`== tmt-divisiones errores ${errores}`);
 process.exitCode = errores ? 1 : 0;

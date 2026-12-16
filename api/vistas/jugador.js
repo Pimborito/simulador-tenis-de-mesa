@@ -18,6 +18,7 @@ import { categoriaInterescuelas } from '../../engine/carrera/interescuelas.js';
 import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
+import { tablaOrdenada } from '../../engine/carreraCampeones.js';
 import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
 import { resumenDeRedes } from '../../engine/redes/redes.js';
 import { deudaTotal, maximoDePrestamo } from '../../engine/economia/prestamos.js';
@@ -38,6 +39,8 @@ function estadoDelUsuario(u) {
     energia: redondear(energia), animo: redondear(animo), estres: redondear(estres), cansancio: redondear(cansancio), ritmo: redondear(ritmo),
     lesion: lesion ? { zona: lesion.zona, gravedad: lesion.gravedad, semanasRestantes: lesion.semanasRestantes } : null,
     volviendo: volviendo ? { semanasRestantes: volviendo.semanasRestantes } : null,
+    // Las semanas que le quedan de protección contra lesiones por la última sesión de kinesiología y de nutricionista (0 si no tiene).
+    proteccion: { kine: Math.max(0, u.estado.kine ?? 0), nutri: Math.max(0, u.estado.nutri ?? 0) },
   };
 }
 
@@ -185,6 +188,36 @@ function rankingNacionalDelJugador(partida) {
   }).filter(Boolean).sort((a, b) => a.puesto - b.puesto);
 }
 
+/**
+ * La Carrera de Campeones de la temporada (FeTeMBA): las tablas en las que ya sumó puntos, con su puesto y los primeros (los de las categorías
+ * por edad y los de Honor clasifican al Campeonato Argentino). `cerrada` es la de la temporada anterior, con su puesto final.
+ */
+function carreraDeCampeonesDelJugador(partida) {
+  const { usuario, mundo } = partida;
+  const nombres = new Map(mundo.jugadores.map((j) => [j.id, j.nombre]));
+  nombres.set(usuario.id, usuario.nombre);
+  const textoDeLaTabla = (clave) => (clave === 'honor' ? 'División de Honor' : textoDeCategoriaNacional(clave));
+  const tablas = Object.keys(mundo.carreraCampeones.tablas).map((clave) => {
+    const orden = tablaOrdenada(mundo.carreraCampeones, clave);
+    const puesto = orden.findIndex((f) => f.id === usuario.id) + 1;
+    if (!puesto) return null;
+    const fila = (f, i) => ({ puesto: i + 1, nombre: nombres.get(f.id) ?? '—', puntos: f.puntos, esVos: f.id === usuario.id });
+    return { clave, texto: textoDeLaTabla(clave), torneos: mundo.carreraCampeones.tablas[clave].torneos, puesto, deCuantos: orden.length, puntos: orden[puesto - 1].puntos, primeros: orden.slice(0, 5).map(fila) };
+  }).filter(Boolean).sort((a, b) => a.puesto - b.puesto);
+  const anterior = mundo.carrerasCerradas.at(-1);
+  const cerrada = anterior ? Object.entries(anterior.categorias).map(([clave, ids]) => {
+    const puesto = ids.indexOf(usuario.id) + 1;
+    return puesto ? { clave, texto: textoDeLaTabla(clave), puesto } : null;
+  }).filter(Boolean) : [];
+  return { temporada: mundo.carreraCampeones.temporada, tablas, anterior: anterior ? { temporada: anterior.temporada, puestos: cerrada } : null };
+}
+
+/** Los torneos que ganó el usuario entre los últimos que guarda el mundo (los 600 más recientes de todo el mundo, no su lista completa). */
+function titulosRecientesDelJugador(partida) {
+  const { usuario, mundo } = partida;
+  return mundo.torneosJugados.filter((t) => t.campeonId === usuario.id).map((t) => ({ nombre: t.nombre, anio: t.anio, semana: t.semana })).reverse();
+}
+
 /** Los rivales fijos del jugador (los que más veces se cruzó y con los que está parejo). */
 function rivalesDelJugador(usuario) {
   return rivalesFijos(usuario).map((r) => ({ id: r.id, nombre: r.nombre, partidos: r.partidos, ganados: r.ganados, perdidos: r.partidos - r.ganados, ajustados: r.ajustados }));
@@ -205,6 +238,8 @@ export function vistaDeRanking(partida) {
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     nacional: rankingNacionalDelJugador(partida),
     rivales: rivalesDelJugador(usuario),
+    carreraDeCampeones: carreraDeCampeonesDelJugador(partida),
+    titulosRecientes: titulosRecientesDelJugador(partida),
   };
 }
 
