@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API una pantalla de economía para analizar ingresos y gastos de la última semana y el año, Mi perfil con atributos, estado y estadísticas del jugador, y Mi carrera con las acciones disponibles de la API. La presentación es provisional.
+Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API una pantalla de economía para analizar ingresos y gastos de la última semana y el año, Mi perfil con atributos, estado y estadísticas del jugador, Mi carrera con las acciones disponibles de la API y una consulta de ranking del jugador. La presentación es provisional.
 
 Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280 píxeles: creación, panel de pruebas, una actividad, avance, aviso, guardado, carga e inscripción. Se cargó una partida guardada con el paquete anterior en el mismo origen. Es una prueba corta, sin recorrer una carrera completa ni validar el balance. El usuario prueba en PC y también usa celular.
 
@@ -12,6 +12,7 @@ Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 16/12/2026 | Competencias 0.7 | Se muestran las divisiones o categorías elegidas, situación TMT y, al estar federado, el ranking FeTeMBA del jugador. Los resultados en vivo se identifican como parciales de la sesión. Prueba de inscripción y avance con Chrome en 390 y 1280 píxeles; no se comprobó el flujo de jugador federado. |
 | 16/12/2026 | Carrera 0.6 | Acciones de carrera con disponibilidad, motivos, parámetros y confirmación. Probados pase real, solicitud de clases, opciones bloqueadas y cancelación de retiro en Chrome a 390 y 1280 píxeles. La etapa de entrenador aún no tiene interfaz. |
 | 16/12/2026 | Mi perfil 0.5 | Vista fichaJugador conectada: 12 atributos, estado, estadísticas de carrera, reputación y seguidores. Probado en Chrome a 390 y 1280 píxeles antes y después de avanzar. Sin mostrar techos ocultos. |
 | 16/12/2026 | Economía 0.4 | Vista de economía de jugador conectada a la API: saldo, deuda, movimientos de la última semana y del año, ayuda familiar y préstamos. Probada antes y después de avanzar en Chrome a 390 y 1280 píxeles. |
