@@ -2,6 +2,8 @@
 // prueba de que con lo que la interfaz recibe alcanza para jugar de punta a punta: crear la partida, decidir, pasar semanas,
 // contestar todo tipo de freno, retirarse y renacer. Decide como un jugador dedicado, parecido al decisor automático.
 
+// Con más errores que esto la prueba se corta (algo está roto y seguir no aporta).
+const TOPE_DE_ERRORES = 50;
 const EDAD = { pasarAFetemba: 13, retirarseDeJugador: 40, aceptaEntrenar: 33 };
 
 /**
@@ -12,7 +14,7 @@ const EDAD = { pasarAFetemba: 13, retirarseDeJugador: 40, aceptaEntrenar: 33 };
  * @param {number} [op.semilla]
  * @param {string} [op.partidosEnVivo] el modo de los partidos en vivo (`ninguno` por defecto: así la prueba larga no se frena; ver `ajustes`)
  * @param {function} [op.alTerminarSemana] ({ semana, estado, frenos }) para ir viendo cómo va
- * @returns {{ semanas: number, vidas: number, frenos: object, errores: Array<string>, ultimoEstado: object }}
+ * @returns {{ semanas: number, vidas: number, frenos: object, errores: Array<string>, cortadaPorErrores: boolean, ultimoEstado: object }}
  */
 export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semilla = 7, alTerminarSemana = null, partidosEnVivo = 'ninguno' } = {}) {
   const cuenta = { semanas: 0, frenos: {}, errores: [] };
@@ -31,7 +33,10 @@ export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semi
     if (estado.estado === 'frenoPendiente') {
       const f = estado.freno;
       cuenta.frenos[f.tipo] = (cuenta.frenos[f.tipo] ?? 0) + 1;
-      estado = mandar({ tipo: 'responder', freno: f.id, clave: elegir(estado, f) }).estado;
+      const r = mandar({ tipo: 'responder', freno: f.id, clave: elegir(estado, f) });
+      estado = r.estado;
+      // Si la opción elegida da error, el freno sigue ahí: se contesta con su valor por defecto para no quedar trabado (el error igual queda anotado).
+      if (!r.ok && estado.estado === 'frenoPendiente' && estado.freno.id === f.id) estado = mandar({ tipo: 'responder', freno: f.id, clave: 'porDefecto' }).estado;
     } else if (estado.estado === 'finDeVida') {
       terminadas += 1;
       if (terminadas >= vidas) break;
@@ -50,9 +55,9 @@ export function jugarConLaApi(juego, { vidas = 1, semanas: tope = Infinity, semi
       cuenta.errores.push(`Estado inesperado: ${estado.estado}`);
       break;
     }
-    if (cuenta.errores.length > 50) break;
+    if (cuenta.errores.length > TOPE_DE_ERRORES) break;
   }
-  return { semanas: cuenta.semanas, vidas: terminadas, frenos: cuenta.frenos, errores: cuenta.errores, ultimoEstado: estado };
+  return { semanas: cuenta.semanas, vidas: terminadas, frenos: cuenta.frenos, errores: cuenta.errores, cortadaPorErrores: cuenta.errores.length > TOPE_DE_ERRORES, ultimoEstado: estado };
 }
 
 // Un jugador de prueba que juega los partidos en vivo: reparte las respuestas con un paso fijo (sin azar propio) y cada tanto simula el resto.

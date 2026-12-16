@@ -22,5 +22,9 @@ juego.enviar = (m) => {
 const r = jugarConLaApi(juego, { partidosEnVivo, semanas, vidas, semilla, alTerminarSemana: ({ semana, estado }) => { if (semana % 100 === 0) console.log(`  semana ${semana}: ${estado.fechaEscrita}, ${estado.persona.rol}, ${estado.estado}`); } });
 console.log(`semanas ${r.semanas}, vidas terminadas ${r.vidas}, frenos vistos ${formas}, ${((Date.now() - inicio) / 1000).toFixed(0)} s`);
 console.log('frenos por tipo:', JSON.stringify(r.frenos));
-console.log('errores:', r.errores.length, r.errores.slice(0, 8).join(' | '));
+const distintos = new Map();
+for (const e of r.errores) distintos.set(e, (distintos.get(e) ?? 0) + 1);
+if (r.cortadaPorErrores) console.log('LA PRUEBA SE CORTÓ por acumular errores: no llegó al final pedido');
+console.log('errores:', r.errores.length, `(${distintos.size} distintos)`);
+for (const [texto, veces] of distintos) console.log(`  ${veces} x ${texto}`);
 process.exit(r.errores.length ? 1 : 0);

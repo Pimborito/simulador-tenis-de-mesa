@@ -2,6 +2,8 @@
 // Uso: node pruebas/revisiones/api-pantallas.js [semilla]
 // Qué tiene que dar: todo "ok"; cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 import { aceptarSeleccion } from '../../engine/entrenador/seleccionTecnica.js';
+import { maximoDeSponsors } from '../../engine/redes/redes.js';
+import { describirFreno, aplicarRespuesta } from '../../api/frenos.js';
 import { crearJuego } from '../../api/juego.js';
 import { PANTALLAS } from '../../api/pantallas.js';
 import { argumento } from './comun.js';
@@ -190,5 +192,22 @@ verificar(nj.enviar({ tipo: 'decidir', decision: { organizarTmt: true, reventa: 
 nj.enviar({ tipo: 'continuar' });
 nv = nj.enviar({ tipo: 'ver', pantalla: 'negocios' });
 verificar(nv.datos.tmt.puede === false && /hace poco/.test(nv.datos.tmt.motivoDeNo) && nv.datos.tmt.organizadosRecientemente === 1, 'después de organizar uno hay que esperar');
+console.log('9. Las ofertas de marcas con el cupo lleno');
+const mj = crearJuego();
+mj.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deGrande', edad: 24 }); mj.enviar({ tipo: 'accion', id: 'retirarse' }); mj.enviar({ tipo: 'responderTodos' });
+const pm = mj._partida(); pm.entrenador.prestigio = 100;
+const maximo = maximoDeSponsors(pm);
+const oferta = (id, marca) => ({ id, marca, escalon: 'barrio', renovacion: false, pagoSemanal: 5000, semanas: 20, publicaciones: 2, famaAlFirmar: 10, esperaRestante: 4 });
+verificar(maximo >= 1, `con prestigio alto la persona puede tener ${maximo} contrato(s)`);
+// Cupo para uno solo: un contrato menos que el máximo ya firmado y dos ofertas.
+pm.redes.contratos = Array.from({ length: maximo - 1 }, (_, i) => ({ marca: `Firmada${i}`, escalon: 'barrio' }));
+pm.redes.ofertas = [oferta('spA', 'Marca A'), oferta('spB', 'Marca B')];
+let fo = describirFreno(pm, { tipo: 'ofertaSponsor' });
+verificar(fo.publico.opciones.filter((o) => o.clave.startsWith('aceptar:')).length === 2, 'con lugar para uno se ofrecen las dos ofertas');
+const r1 = aplicarRespuesta(pm, fo.motor, 'aceptar:spA', null);
+verificar(r1.ok && !r1.sigue && pm.redes.ofertas.length === 0 && pm.redes.contratos.length === maximo, 'al aceptar la que entra, el cupo se llena y la otra se descarta: el freno termina');
+pm.redes.ofertas = [oferta('spC', 'Marca C')];
+fo = describirFreno(pm, { tipo: 'ofertaSponsor' });
+verificar(!fo.publico.opciones.some((o) => o.clave.startsWith('aceptar:')) && fo.publico.opciones.length === 1 && fo.publico.datos.lugar === 0, 'sin lugar solo queda una opción (no hay aceptar que dé error)');
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

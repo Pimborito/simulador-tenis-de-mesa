@@ -79,7 +79,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 ### Pasar la semana
 
 - `continuar` — juega la semana. Devuelve `{ ok, titulos, partidosEnVivo, estado }`: `titulos` son los títulos ganados, `partidosEnVivo` cómo salieron los partidos que se jugaron en vivo (y `partidosDelBanco` los del entrenador). El `estado` casi siempre queda en `frenoPendiente` (siempre hay algún aviso).
-- `responder` `{ freno, clave }` — contesta un freno (`clave: 'porDefecto'` usa el valor por defecto). Algunos frenos, como las ofertas de marcas, se quedan abiertos con lo que queda.
+- `responder` `{ freno, clave }` — contesta un freno (`clave: 'porDefecto'` usa el valor por defecto). Algunos frenos, como las ofertas de marcas, se quedan abiertos con lo que queda. Las ofertas de marcas (`ofertaSponsor` y `ofertaAuspicio`) solo ofrecen `aceptar:<id>` mientras hay lugar para otro contrato (`datos.lugar`); sin lugar queda solo `rechazar`, y al aceptar la última que entra las que sobran se descartan.
 - `responderTodos` — contesta todos los frenos con su valor por defecto.
 
 ### Ajustes

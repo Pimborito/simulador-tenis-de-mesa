@@ -13,8 +13,8 @@ import {
 } from '../engine/carrera/partida.js';
 import { aceptarPropuesta, rechazarPropuestas } from '../engine/entrenador/etapa.js';
 import { aceptarSeleccion, rechazarSeleccion } from '../engine/entrenador/seleccionTecnica.js';
-import { aceptarSponsor, rechazarSponsors } from '../engine/redes/redes.js';
-import { aceptarAuspicio, rechazarAuspicios } from '../engine/redes/club.js';
+import { aceptarSponsor, rechazarSponsors, maximoDeSponsors } from '../engine/redes/redes.js';
+import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios } from '../engine/redes/club.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { pesos, cantidad } from './formato.js';
@@ -26,6 +26,31 @@ const ok = { ok: true };
 const NOMBRE_OCUPACION = { facultad: 'Estudiar en la facultad', trabajo: 'Trabajar', dedicacion: 'Dedicarme de lleno al tenis de mesa' };
 
 /** Los tipos de freno que piden una decisión (el resto son avisos que se contestan con "entendido"). */
+// Ofertas de marcas (del usuario o del club): solo se ofrece aceptar mientras haya lugar para otro contrato; sin lugar queda solo rechazar,
+// y al aceptar la última que entra las que sobran se descartan (si no, el freno ofrecería opciones que dan error).
+const lugarParaSponsors = (partida) => maximoDeSponsors(partida) - partida.redes.contratos.length;
+const lugarParaAuspicios = (partida) => maximoDeAuspicios(partida) - partida.club.redes.contratos.length;
+
+function describirOfertasDeMarcas(listaDeOfertas, lugar, titulo, texto, textoSinLugar, quien) {
+  const ofertas = listaDeOfertas.map(describirOferta);
+  const hayLugar = lugar > 0;
+  return {
+    titulo, texto: hayLugar ? texto : textoSinLugar, datos: { ofertas, lugar: Math.max(0, lugar), quien },
+    opciones: [
+      ...(hayLugar ? ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `${o.marca}: ${pesos(o.pagoSemanal)} por semana` })) : []),
+      { clave: 'rechazar', texto: hayLugar ? 'Rechazar las que quedan' : 'Entendido' },
+    ],
+    porDefecto: 'rechazar',
+  };
+}
+
+function seguirConLasOfertas(redes, lugar, descartarLasQueSobran) {
+  if (!redes.ofertas.length) return ok;
+  if (lugar > 0) return { ok: true, sigue: true };
+  descartarLasQueSobran();
+  return ok;
+}
+
 const TIPOS = {
   // --- Decisiones -------------------------------------------------------------------------------------------------
   eventoDeVida: {
@@ -106,30 +131,21 @@ const TIPOS = {
     aplicar: (partida, f, clave) => { if (clave === 'aceptar') aceptarSeleccion(partida); else rechazarSeleccion(partida); return ok; },
   },
   ofertaSponsor: {
-    describir: (partida, f) => {
-      const ofertas = partida.redes.ofertas.map(describirOferta);
-      return {
-        titulo: 'Ofertas de marcas', texto: 'Hay marcas que quieren auspiciarte. Podés aceptar las que quieras mientras entren.', datos: { ofertas },
-        opciones: [...ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `${o.marca}: ${pesos(o.pagoSemanal)} por semana` })), { clave: 'rechazar', texto: 'Rechazar las que quedan' }],
-        porDefecto: 'rechazar',
-      };
-    },
+    describir: (partida) => describirOfertasDeMarcas(partida.redes.ofertas, lugarParaSponsors(partida), 'Ofertas de marcas', 'Hay marcas que quieren auspiciarte. Podés aceptar las que quieras mientras entren.', 'Ya tenés todos los contratos que podés atender con tu fama: no podés aceptar más por ahora.', 'sponsors'),
     aplicar: (partida, f, clave) => {
       if (clave === 'rechazar') { rechazarSponsors(partida); return ok; }
       const r = aceptarSponsor(partida, clave.split(':')[1]);
       if (!r.ok) return r;
-      return partida.redes.ofertas.length ? { ok: true, sigue: true } : ok;
+      return seguirConLasOfertas(partida.redes, lugarParaSponsors(partida), () => rechazarSponsors(partida));
     },
   },
   ofertaAuspicio: {
-    describir: (partida) => ({
-      titulo: 'Auspicios para el club', texto: 'Marcas quieren auspiciar a tu club.', datos: { ofertas: partida.club.redes.ofertas.map(describirOferta) },
-      opciones: [...partida.club.redes.ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `${o.marca}: ${pesos(o.pagoSemanal)} por semana` })), { clave: 'rechazar', texto: 'Rechazar las que quedan' }], porDefecto: 'rechazar',
-    }),
+    describir: (partida) => describirOfertasDeMarcas(partida.club.redes.ofertas, lugarParaAuspicios(partida), 'Auspicios para el club', 'Marcas quieren auspiciar a tu club.', 'Tu club ya tiene todos los auspicios que puede atender: no podés aceptar más por ahora.', 'auspicios'),
     aplicar: (partida, f, clave) => {
       if (clave === 'rechazar') { rechazarAuspicios(partida); return ok; }
       const r = aceptarAuspicio(partida, clave.split(':')[1]);
-      return r.ok && partida.club.redes.ofertas.length ? { ok: true, sigue: true } : r.ok ? ok : r;
+      if (!r.ok) return r;
+      return seguirConLasOfertas(partida.club.redes, lugarParaAuspicios(partida), () => rechazarAuspicios(partida));
     },
   },
   retiroDisponible: {
