@@ -23,6 +23,7 @@ export function crearCarrera({ arranque, anio, edad, clubId }) {
     anios: [], // una foto por año (ver registrarAnio)
     titulos: { superSeries: 0, grandSlam: 0, tmt: 0, interescuelas: 0, ligaEquipos: 0, copaClubes: 0 },
     podios: 0,
+    torneos: [], // los torneos que jugó, uno por cuadro (ver torneosDeLaSemana)
     mejores: { puestoFetemba: null, division: null, puestoNacional: null, puestoMundial: null, nivel: 0 },
     cierre: null, // { motivo, anio, edad, clubId } al terminar la etapa de jugador
   };
@@ -63,6 +64,54 @@ export function registrarSemana(carrera, usuario, semanaDelMundo) {
   for (const clave of titulos) carrera.titulos[clave] += 1;
   if (podio) carrera.podios += 1;
   return { titulos, podio };
+}
+
+/**
+ * Los cuadros en los que figuró el usuario en lo que devolvió la semana del mundo, uno por torneo y categoría (v0.57).
+ * Cada fila: { anio, semana, tipo, nombre, categoria, nivel, wo, ganados, perdidos } con nivel 1 = campeón, 2 = final, 3 = semifinal,
+ * 4 = cuartos... (null si no se sabe hasta dónde llegó) y los partidos que tiene el cuadro de él (solo los que el motor juega partido por partido).
+ * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, liga y copa (de estas dos, solo el podio).
+ * No cubre las ligas de Europa ni los selectivos de la Selección.
+ */
+export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
+  const r = semanaDelMundo;
+  const filas = [];
+  const fila = (tipo, nombre, categoria, nivel, extra = {}) => filas.push({ anio, semana, tipo, nombre, categoria: categoria ?? null, nivel: nivel ?? null, wo: false, ganados: 0, perdidos: 0, ...extra });
+  const suyos = (p) => (p.ids ?? [p.id]).includes(id);
+  const conPartidos = (partidos) => {
+    const mios = (partidos ?? []).filter((x) => x.aId === id || x.bId === id);
+    return { ganados: mios.filter((x) => x.ganadorId === id).length, perdidos: mios.filter((x) => x.ganadorId !== id).length };
+  };
+  const cuadro = (tipo, t, categoria) => {
+    const p = t.posiciones?.find(suyos);
+    if (p) fila(tipo, t.nombre, categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), ...conPartidos(t.partidos) });
+  };
+  for (const t of r.torneos ?? []) cuadro(t.granSlam ? 'grandSlam' : 'superSerie', t, t.claveCarrera);
+  for (const t of r.tmt?.torneos ?? []) cuadro('tmt', t, t.division ?? t.categoria);
+  for (const t of r.interescuelas ?? []) cuadro('interescuelas', t, t.categoria);
+  for (const [tipo, evento] of [...(r.nacional ? [['nacional', r.nacional]] : []), ...(r.torneosAbiertos ?? []).map((e) => ['abierto', e])]) {
+    for (const c of evento.competencias ?? []) {
+      const p = c.posiciones?.find(suyos);
+      if (p) fila(tipo, evento.nombre, c.nombre ?? c.categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(c.partidos) });
+    }
+  }
+  for (const w of r.internacional ?? []) {
+    const a = w.argentinos?.find(suyos);
+    if (a) fila('wtt', w.nombre, w.lista, a.ronda ?? a.nivel ?? null);
+  }
+  for (const torneo of r.continentales ?? []) {
+    for (const c of torneo.competencias ?? []) {
+      const a = c.argentinos?.find(suyos);
+      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { llave: a.llave ?? null });
+    }
+  }
+  for (const [tipo, parte] of [['liga', r.liga], ['copa', r.copa]]) {
+    for (const c of parte?.campeones ?? []) {
+      const lugar = (c.podio ?? []).findIndex((ids) => ids?.includes(id));
+      if (lugar >= 0) fila(tipo, c.nombre ?? c.categoria ?? (tipo === 'liga' ? 'Liga de equipos' : 'Copa de clubes'), c.categoria ?? null, lugar + 1);
+    }
+  }
+  return filas;
 }
 
 /** Lo que el historial del jugador cuenta desde siempre (para sacar lo de cada año por diferencia). */

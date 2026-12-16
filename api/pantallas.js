@@ -8,7 +8,7 @@ import { vistaDeLaFicha } from './vistas/ficha.js';
 import { vistaDeTorneos } from './vistas/torneos.js';
 import { vistaDePresencia } from './vistas/presencia.js';
 import {
-  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeEconomia, vistaDeRedesJugador,
+  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeTorneosJugados, vistaDeEconomia, vistaDeRedesJugador,
 } from './vistas/jugador.js';
 import { vistaDelClub } from './vistas/club.js';
 import { vistaDelMundo } from './vistas/mundo.js';
@@ -38,6 +38,7 @@ export const PANTALLAS = {
   pruebas: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDePruebas(partida) },
   negocios: { para: ['entrenador'], datos: (partida, d) => vistaDeNegocios(partida, d) },
   tecnico: { para: ['entrenador'], datos: (partida, d) => vistaDelTecnico(partida, d) },
+  torneosJugados: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida, d, p) => vistaDeTorneosJugados(partida, p) },
   cursos: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeCursos(partida, d) },
   // Las dos etapas
   economia: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeEconomia(partida) },

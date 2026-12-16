@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 16/12/2026 | Se guarda la lista completa de torneos del usuario, sin recorte de años (aprobado por el usuario): peso chico, se agrega recorte solo si el guardado llega a molestar. Formato de guardado 13. | Vigente |
 | 16/12/2026 | La API muestra lo que faltaba (protección de kine y nutri, Carrera de Campeones y títulos recientes); el parate no se muestra porque el jugador del usuario no lo tiene. | Vigente |
 | 16/12/2026 | Economía (a), paso 3: el campamento es una semana entera (10 sesiones x1,25, costo de viaje y estadía, 8 semanas entre uno y otro) que se elige con un mensaje aparte, no franja por franja; saca los torneos individuales y no se puede lesionado ni en Europa. | Vigente |
 | 16/12/2026 | Economía (a), paso 2: preparador físico (entrena más, 3 sesiones útiles por semana) y nutricionista (protege 2 semanas) desde los 12 años; gastos opcionales, el decisor automático los usa solo con plata de sobra. | Vigente |

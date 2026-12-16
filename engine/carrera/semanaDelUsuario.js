@@ -31,7 +31,7 @@ import { reputacionEn } from '../reputacion.js';
 import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarRelacion } from './profe.js';
 import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
-import { registrarSemana, registrarAnio } from './legado.js';
+import { registrarSemana, registrarAnio, torneosDeLaSemana } from './legado.js';
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
 import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
 import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js';
@@ -105,6 +105,7 @@ export function jugarSemana(partida, decisiones = {}) {
   }
 
   // 2. El mundo avanza con el usuario adentro.
+  const semanaDeJuego = mundo.semana;
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
@@ -114,6 +115,7 @@ export function jugarSemana(partida, decisiones = {}) {
     if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });
   }
   const { titulos, podio } = registrarSemana(carrera, usuario, r);
+  carrera.torneos.push(...torneosDeLaSemana(r, usuario.id, { anio, semana: semanaDeJuego }));
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
   frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
   if (frenos.some((f) => f.tipo === 'quiebra')) {

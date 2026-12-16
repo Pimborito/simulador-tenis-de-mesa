@@ -57,6 +57,11 @@ export const MIGRACIONES = {
     for (const j of datos.mundo?.jugadores ?? []) if (j.alumnoDe && !j.alumnoDe.atributosAlLlegar) j.alumnoDe.atributosAlLlegar = { ...j.atributos };
     return datos;
   },
+  // 12 → 13 (v0.57): la lista de torneos que jugó el usuario. Las partidas viejas no la tienen y no se puede reconstruir: arranca vacía.
+  12: (datos) => {
+    if (datos.carrera) datos.carrera.torneos ??= [];
+    return datos;
+  },
 };
 
 /**

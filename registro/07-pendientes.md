@@ -299,4 +299,6 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] La interfaz (GPT) tiene que mostrar el campamento (`campamento` en la pantalla `plantilla` y el mensaje `campamento`); documentado en `api/LEEME.md`.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia. Decidir si hace falta.
 - [x] API: semanas de protección (kine y nutri), Carrera de Campeones y títulos recientes (v0.56.0). El parate no aplica al usuario.
-- [ ] Lista completa de torneos jugados del usuario (hoy solo se ven los títulos recientes): hace falta un campo nuevo en la partida, formato 13 y migración. Pendiente de decidir.
+- [x] Lista completa de torneos jugados del usuario (v0.57.0): `carrera.torneos`, formato 13 y pantalla `torneosJugados`.
+- [ ] La lista de torneos no cubre las ligas de Europa ni los selectivos, y en una partida de 150 semanas con el decisor automático solo salieron TMT y Nacional: los otros tipos están probados con cuadros armados a mano. Revisarlos con una vida larga cuando terminen las corridas de GitHub.
+- [ ] La interfaz (GPT) tiene que mostrar la pantalla `torneosJugados`.

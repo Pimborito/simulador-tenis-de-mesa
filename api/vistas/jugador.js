@@ -275,3 +275,41 @@ export function vistaDeRedesJugador(partida) {
     ofertas: redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: pesosEnPantalla(o.pagoSemanal), semanas: o.semanas, publicaciones: o.publicaciones })),
   };
 }
+
+const NOMBRES_DE_TIPO_DE_TORNEO = {
+  superSerie: 'Super Serie', grandSlam: 'Grand Slam', tmt: 'TMT', interescuelas: 'Interescuelas', abierto: 'Abierto', nacional: 'Campeonato Argentino',
+  wtt: 'WTT', continental: 'Continental', liga: 'Liga de equipos', copa: 'Copa de clubes',
+};
+const TEXTO_DE_NIVEL = { 1: 'Campeón', 2: 'Finalista', 3: 'Semifinal', 4: 'Cuartos de final', 5: 'Octavos de final' };
+const textoDeNivel = (fila) => (fila.wo ? 'W.O.' : fila.nivel == null ? 'Sin dato' : TEXTO_DE_NIVEL[fila.nivel] ?? `Ronda de ${2 ** (fila.nivel - 1)}`);
+
+/**
+ * Todos los torneos que jugó el usuario en su vida de jugador (v0.57), del más nuevo al más viejo, con filtro por año y tipo y paginado
+ * (`anio`, `tipoDeTorneo` (porque `tipo` ya es el del mensaje), `pagina` desde 1, `porPagina`, 30 por defecto). El resumen es de toda la carrera (con el filtro de año y tipo).
+ * No incluye las ligas de Europa ni los selectivos. De la Liga y la Copa solo figura el podio.
+ */
+export function vistaDeTorneosJugados(partida, { anio = null, tipoDeTorneo = null, pagina = 1, porPagina = 30 } = {}) {
+  const todos = partida.carrera.torneos ?? [];
+  const filtrados = todos.filter((f) => (anio == null || f.anio === Number(anio)) && (!tipoDeTorneo || f.tipo === tipoDeTorneo));
+  const total = filtrados.length;
+  const tam = Math.max(1, Math.min(200, Math.round(Number(porPagina) || 30)));
+  const paginas = Math.max(1, Math.ceil(total / tam));
+  const actual = Math.max(1, Math.min(paginas, Math.round(Number(pagina) || 1)));
+  const ordenados = [...filtrados].reverse();
+  const fila = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: f.nombre, categoria: f.categoria, nivel: f.nivel, resultado: textoDeNivel(f), wo: f.wo, ganados: f.ganados, perdidos: f.perdidos });
+  const porTipo = {};
+  for (const f of filtrados) {
+    const t = (porTipo[f.tipo] ??= { tipo: f.tipo, texto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, jugados: 0, titulos: 0, finales: 0 });
+    t.jugados += 1;
+    if (f.nivel === 1) t.titulos += 1;
+    if (f.nivel != null && f.nivel <= 2) t.finales += 1;
+  }
+  return {
+    filtro: { anio: anio == null ? null : Number(anio), tipo: tipoDeTorneo ?? null },
+    resumen: { jugados: total, titulos: filtrados.filter((f) => f.nivel === 1).length, finales: filtrados.filter((f) => f.nivel != null && f.nivel <= 2).length, porTipo: Object.values(porTipo) },
+    anios: [...new Set(todos.map((f) => f.anio))].sort((a, b) => b - a),
+    tipos: Object.entries(NOMBRES_DE_TIPO_DE_TORNEO).map(([clave, texto]) => ({ clave, texto })),
+    pagina: actual, paginas, porPagina: tam,
+    torneos: ordenados.slice((actual - 1) * tam, actual * tam).map(fila),
+  };
+}
