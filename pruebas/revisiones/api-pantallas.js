@@ -225,5 +225,25 @@ verificar(pr.datos.mundo && pr.datos.mundo.cuantos > 5 && pr.datos.esProdigio ==
 qj.enviar({ tipo: 'accion', id: 'retirarse' }); qj.enviar({ tipo: 'responderTodos' });
 pr = qj.enviar({ tipo: 'ver', pantalla: 'pruebas' });
 verificar(pr.ok && limpio(pr) && pr.datos.etapa === 'entrenador' && pr.datos.alumnos.length > 0 && pr.datos.alumnos.every((a) => a.avance > 0 && a.avance <= 100), 'entrenador: la ficha oculta de cada alumno');
+console.log('12. La plantilla en una partida nueva y los ejercicios guardados (v0.58.3)');
+for (const arranque of ['deChico', 'deAdolescente', 'deGrande']) {
+  const nj = crearJuego();
+  nj.enviar({ tipo: 'nuevaPartida', semilla, arranque });
+  const puesto = nj.enviar({ tipo: 'poner', dia: 'lunes', franja: 'tarde', actividad: { tipo: 'club' } });
+  const dato = nj.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos;
+  verificar(puesto.ok && dato.dias[0].franjas[1].actividad.tipo === 'club', `${arranque}: poner en una partida recién creada funciona`);
+}
+const ej = crearJuego();
+ej.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deGrande' });
+const pide = ej.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos.catalogo.find((c) => c.tipo === 'porCuenta')?.pideEjercicios;
+const claves = pide.opciones.map((o) => o.clave);
+const elegidos = [claves.at(-1), claves.at(-2)].slice(0, pide.maximo);
+const poneEj = ej.enviar({ tipo: 'poner', dia: 'martes', franja: 'tarde', actividad: { tipo: 'porCuenta', ejercicios: elegidos, intensidad: 'fuerte' } });
+const leida = ej.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos.dias[1].franjas[1].actividad;
+verificar(poneEj.ok && JSON.stringify(leida.ejercicios) === JSON.stringify([...new Set(elegidos)]) && leida.intensidad === 'fuerte', 'los ejercicios elegidos vuelven en la franja, tal cual, con su intensidad');
+verificar(ej.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos.dias[0].franjas[0].actividad.ejercicios === undefined, 'una franja sin ejercicios no trae el campo');
+ej.enviar({ tipo: 'descartarPlantilla' });
+verificar(ej.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos.dias[1].franjas[1].actividad.tipo === 'libre', 'descartar la deja libre');
+
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

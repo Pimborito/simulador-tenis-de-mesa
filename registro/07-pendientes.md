@@ -308,3 +308,5 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] Los consejos no cubren la etapa entrenador (un asistente que le señale algo al entrenador) ni a quien vive en Europa (otro profe).
 - [ ] El decisor automático no sigue los consejos a propósito (tiene sus reglas propias); si hace falta medir cuánto ayuda seguirlos hay un experimento aparte, no está en el repo.
 - [x] (Pedido de GPT, 16/12) El aviso `sinPlata` de preparador y nutricionista durante un campamento era falso: resuelto en la v0.58.2 (con campamento no se revisan las franjas de la rutina reemplazada). GPT puede sacar el pedido de `cambios-interfaz.md`.
+- [x] (Pedidos de GPT, 15 y 16/12) Ejercicios guardados en `ver plantilla` y `poner` en una partida recién creada: resueltos en la v0.58.3. GPT puede sacarlos de `cambios-interfaz.md`.
+- [ ] (Pedido de GPT, 15/12) Conservar las decisiones de la semana aún no jugada al guardar: falta diseñarlo (ver cómo se guarda `decisiones` y qué pasa al cargar).

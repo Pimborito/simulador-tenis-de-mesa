@@ -59,7 +59,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 
 - `estado` — el dónde estamos de arriba.
 - `ver` `{ pantalla, ...parámetros }` — los datos de una pantalla: `{ ok, pantalla, datos, marco, estado }`. `marco` (barra de arriba, ticker de noticias) viene en el entrenador. Pantallas:
-  - jugador: `inicioJugador`, `fichaJugador`, `plantilla` (la semana por franjas más el catálogo de lo que se puede poner; las franjas con `fija: true` son de la ocupación, vienen con su actividad y no se cambian), `inscripciones` (torneos de la semana), `ranking`
+  - jugador: `inicioJugador`, `fichaJugador`, `plantilla` (la semana por franjas más el catálogo de lo que se puede poner; cada `actividad` trae `ejercicios` (las claves elegidas) cuando los tiene, para reabrir una franja tal como se programó; las franjas con `fija: true` son de la ocupación, vienen con su actividad y no se cambian), `inscripciones` (torneos de la semana), `ranking`
   - entrenador: `inicio`, `plantel`, `ficha` `{ id }` (un alumno), `torneos`, `presencia` (a qué competencias de los alumnos vas)
   - las tres etapas: `legado` (la vida de hoy, las metas con su progreso, los logros y las vidas anteriores; sirve también ya retirado)
   - jugador y entrenador: `cursos` (ver "Áreas")

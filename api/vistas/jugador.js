@@ -115,7 +115,7 @@ export function vistaDePlantilla(partida, decisiones = {}) {
         // Una franja fija es siempre de la ocupación (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
         const a = fija ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
         const nombre = fija ? OCUPACIONES[ocupacion].nombre : a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
-        return { franja, nombre: FRANJA_ESCRITA[franja], actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}) }, texto: nombre, fija };
+        return { franja, nombre: FRANJA_ESCRITA[franja], actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto: nombre, fija };
       }),
     })),
     catalogo,

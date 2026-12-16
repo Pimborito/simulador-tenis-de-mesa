@@ -26,7 +26,10 @@ export function ejerciciosQuePide(tipo, edad = 99) {
 }
 
 /** Una copia de la plantilla de hoy para ir cambiándola sin tocar la del usuario hasta que pase la semana. */
-const copiaDeLaPlantilla = (partida, decisiones) => decisiones.plantilla ?? (decisiones.plantilla = structuredClone(partida.usuario.plantilla));
+/** La semana toda libre: la que usa el motor cuando todavía no hay plantilla (una partida recién creada). */
+const plantillaLibre = () => Object.fromEntries(DIAS.map((dia) => [dia, Object.fromEntries(FRANJAS.map((franja) => [franja, { tipo: 'libre' }]))]));
+
+const copiaDeLaPlantilla = (partida, decisiones) => decisiones.plantilla ?? (decisiones.plantilla = structuredClone(partida.usuario.plantilla ?? plantillaLibre()));
 
 /**
  * Pone una actividad en una franja. Las obligaciones (escuela, facultad, trabajo) las pone la ocupación sola.

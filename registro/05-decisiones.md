@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 16/12/2026 | `ver plantilla` devuelve `actividad.ejercicios` y `poner` parte de una semana libre si todavía no hay plantilla. Aprobado por el usuario. | Vigente |
 | 16/12/2026 | Los "Pedidos a Claude" de `registro/cambios-interfaz.md` se leen siempre, no solo al retomar: antes de empezar y antes de subir cada versión (`git pull` primero), todos, también los viejos. Se resuelven o se dice cuáles quedan y por qué. Pedido del usuario: se habían pasado 3 pedidos viejos. | Vigente |
 | 16/12/2026 | En una semana de campamento la rutina pagada de esa semana (preparador, nutricionista, psicólogo, kine, clases) no se revisa ni se avisa: el campamento reemplaza la plantilla entera. Aprobado por el usuario. | Vigente |
 | 16/12/2026 | Toda prueba de más de unos minutos (`vidasSeguidas.js`, carrera larga de la API) se lanza en GitHub Actions y nunca desde la sesión de Claude: los procesos en segundo plano de la sesión se cortan solos (se perdieron 3 corridas largas). En la PC se sigue pudiendo correr a mano. | Vigente |
