@@ -209,5 +209,12 @@ verificar(r1.ok && !r1.sigue && pm.redes.ofertas.length === 0 && pm.redes.contra
 pm.redes.ofertas = [oferta('spC', 'Marca C')];
 fo = describirFreno(pm, { tipo: 'ofertaSponsor' });
 verificar(!fo.publico.opciones.some((o) => o.clave.startsWith('aceptar:')) && fo.publico.opciones.length === 1 && fo.publico.datos.lugar === 0, 'sin lugar solo queda una opción (no hay aceptar que dé error)');
+console.log('10. Las franjas fijas de la plantilla');
+const fj = crearJuego();
+fj.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', edad: 15 });
+const pl = fj.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos;
+const fijas = pl.dias.flatMap((d) => d.franjas).filter((f) => f.fija);
+verificar(fijas.length === 5 && fijas.every((f) => f.actividad.tipo === 'escuela' && f.texto === 'Escuela'), 'de adolescente, las 5 mañanas fijas muestran la escuela y no "Libre"');
+verificar(pl.dias.flatMap((d) => d.franjas).filter((f) => !f.fija).every((f) => f.actividad.tipo !== 'escuela'), 'las franjas libres no muestran la ocupación');
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

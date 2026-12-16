@@ -114,7 +114,7 @@ function panelEnVivo(estado, f) {
     const golpe = selector(decision.elecciones.golpes.map((g) => ({ clave: g.clave, texto: `${g.nombre} (riesgo ${g.riesgo})` })));
     const zona = selector(decision.elecciones.zonas.map((z) => ({ clave: z.clave, texto: z.nombre })));
     cuerpo.push(h('div', {}, golpe, ' ', zona, ' ', boton('Jugar', () => responder(`${golpe.value}:${zona.value}`))));
-  } else cuerpo.push(f.opciones.filter((o) => o.clave !== 'simular').map((o) => boton(o.texto, () => responder(o.clave))));
+  } else cuerpo.push(...f.opciones.filter((o) => o.clave !== 'simular').map((o) => boton(o.texto, () => responder(o.clave))));
   if (f.opciones.some((o) => o.clave === 'simular')) cuerpo.push(boton('Simular el resto', () => responder('simular')));
   return caja(`En vivo: ${f.titulo}`,
     partido ? h('p', {}, `Partido ${partido.numero} · ${partido.torneo} · ${partido.ronda} · contra ${partido.rival.nombre} (${partido.rival.estilo}, ${partido.rival.nivel}) · mejor de ${partido.mejorDe}`) : null,
