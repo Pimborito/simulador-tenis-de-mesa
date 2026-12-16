@@ -76,7 +76,8 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo, camp
     if (actividad.tipo === 'clase') return precio(cuenta, PRECIOS.clasePrivada);
     return actividad.tipo === 'hobby' ? precio(cuenta, PRECIOS.hobby[actividad.hobby] ?? 0) : 0;
   };
-  for (const tipo of ['psicologo', 'kinesiologia', 'preparador', 'nutricionista', 'clase', 'hobby']) {
+  // Con campamento la plantilla de la semana se reemplaza entera (no tiene nada pago): lo que la rutina tenía no se cobra ni se avisa.
+  for (const tipo of campamentoPermitido ? [] : ['psicologo', 'kinesiologia', 'preparador', 'nutricionista', 'clase', 'hobby']) {
     for (const dia of DIAS) {
       for (const franja of FRANJAS) {
         const actividad = plantilla[dia][franja];

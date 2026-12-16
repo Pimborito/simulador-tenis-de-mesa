@@ -74,6 +74,24 @@ const sinPlata = jugarSemana(pobre, { campamento: 'competitivo' });
 verificar(sinPlata.entrenamiento.consumos.franjas.campamento === undefined && !pobre.usuario.ultimoCampamento, 'no va');
 verificar(sinPlata.frenos.some((f) => f.tipo === 'sinPlata' && f.bloqueos.some((b) => b.concepto === 'campamento')), 'avisa que no le alcanzó');
 
+console.log('5b. La rutina que el campamento reemplaza no se cobra ni se avisa (v0.58.2)');
+const rutinaLibre = () => Object.fromEntries(DIAS.map((d) => [d, Object.fromEntries(FRANJAS.map((f) => [f, { tipo: 'libre' }]))]));
+const justa = nueva();
+justa.usuario.plantilla = rutinaLibre();
+justa.usuario.plantilla.lunes.tarde = { tipo: 'preparador' };
+justa.usuario.plantilla.lunes.noche = { tipo: 'nutricionista' };
+justa.usuario.plantilla.martes.noche = { tipo: 'psicologo' };
+justa.economia.saldo = Math.round(costoDelCampamento(justa.economia, 'tecnico') * 1.02);
+const semJusta = jugarSemana(justa, { campamento: 'tecnico' });
+verificar(semJusta.entrenamiento.consumos.franjas.campamento === 10, 'el campamento se hizo con el saldo justo');
+verificar(!semJusta.frenos.some((f) => f.tipo === 'sinPlata'), 'sin aviso de preparador, nutricionista ni psicólogo que el campamento reemplazó');
+const sinCamp = nueva('apretada');
+sinCamp.usuario.plantilla = rutinaLibre();
+sinCamp.usuario.plantilla.lunes.tarde = { tipo: 'preparador' };
+sinCamp.economia.saldo = 1000;
+const semSin = jugarSemana(sinCamp, { campamento: 'tecnico' });
+verificar(semSin.frenos.some((f) => f.tipo === 'sinPlata' && f.bloqueos.some((b) => b.concepto === 'campamento')), 'si no le alcanza para el campamento, sigue el aviso de siempre');
+
 console.log('6. La API');
 const j = crearJuego();
 j.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', familia: 'pudiente' });
