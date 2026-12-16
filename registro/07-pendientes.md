@@ -302,3 +302,4 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Lista completa de torneos jugados del usuario (v0.57.0): `carrera.torneos`, formato 13 y pantalla `torneosJugados`.
 - [ ] La lista de torneos no cubre las ligas de Europa ni los selectivos, y en una partida de 150 semanas con el decisor automático solo salieron TMT y Nacional: los otros tipos están probados con cuadros armados a mano. Revisarlos con una vida larga cuando terminen las corridas de GitHub.
 - [ ] La interfaz (GPT) tiene que mostrar la pantalla `torneosJugados`.
+- [ ] Cada vez que cambie la API, actualizar también `api/MAPA.md` (no solo el LEEME): lo lee GPT para coordinar la interfaz.

@@ -1,4 +1,4 @@
-# Mapa de la API (v0.50.8)
+# Mapa de la API (v0.57.0)
 
 Mapa de entrada para coordinar la interfaz. **No reemplaza a `LEEME.md`** (ahí están todos los mensajes, los frenos, los partidos en vivo y las tablas de decisiones completas): dice dónde mirar y qué tener en cuenta. Si algo de acá contradice al LEEME o al código, manda el LEEME.
 
@@ -21,23 +21,24 @@ No se unificaron para no romper lo que ya se usa; si a la interfaz le molesta, s
 
 **Arte.** `{ tipo: 'arte' }` → `{ arte: { convencion, grupos } }`. 22 grupos (actividades, pasatiempos, ejercicios, intensidades, atributos, estilos, saques, recepciones, terceras, golpes del peloteo, zonas de la mesa, planes tácticos, zonas y gravedades de lesión, eventos del calendario, eventos de vida, metas, logros, ocupaciones, categorías, clubes y tipos de freno), cada uno con `id` y `nombre`. Sale de los datos del juego, así que está siempre al día; convención sugerida de archivos: `arte/<grupo>/<id>.<ext>`. Los frenos se eligen por `tipo` (40 tipos); el catálogo no trae ilustración, solo qué hay que dibujar.
 
-**Qué decide cada cosa: tres caminos.** (1) Mensajes propios de la semana: `poner`, `inscribir`, `alternar`, `plan`, `presencia`, `pedirEjercicio`, `aceptarTodos`. (2) `decidir { decision: {...} }`, con las claves que acepta cada etapa. (3) `accion` (en el momento) y `responder` (a un freno). En las pantallas de las áreas nuevas, `decisiones` lo dice por cada una con `via`: `decidir`, `accion`, `freno` o `faltaConectar` (hoy ninguna queda sin conectar). Las pantallas más viejas (`plantilla`, `inscripciones`, `plantel`, `torneos`, `presencia`) **no traen `decisiones`**: sus decisiones son los mensajes del camino (1).
+**Qué decide cada cosa: tres caminos.** (1) Mensajes propios de la semana: `poner`, `inscribir`, `alternar`, `plan`, `presencia`, `pedirEjercicio`, `aceptarTodos`, `prestamo`, `campamento` (jugador: `{ tipoDeCampamento }`). (2) `decidir { decision: {...} }`, con las claves que acepta cada etapa. (3) `accion` (en el momento; en el jugador también `material`, que cambia la calidad del material) y `responder` (a un freno). En las pantallas de las áreas nuevas, `decisiones` lo dice por cada una con `via`: `decidir`, `accion`, `freno` o `faltaConectar` (hoy ninguna queda sin conectar). Las pantallas más viejas (`plantilla`, `inscripciones`, `plantel`, `torneos`, `presencia`) **no traen `decisiones`**: sus decisiones son los mensajes del camino (1).
 
 ## Pantallas
 
 | Pantalla | Para | Qué entrega | Qué se decide y cómo | Límites conocidos |
 | --- | --- | --- | --- | --- |
-| `inicioJugador` | jugador | Fecha, persona, club, ocupación, nivel, estado, federación, TMT, saldo, competencias de la semana, avisos | Nada (es lectura) | — |
+| `inicioJugador` | jugador | Fecha, persona, club, ocupación, nivel, estado (con `proteccion`: semanas que le quedan de kinesiología y nutricionista), federación, TMT (rating, división y su texto), saldo, competencias de la semana, avisos | Nada (es lectura) | — |
 | `fichaJugador` | jugador | Atributos por grupo, estado, partidos, lesiones, títulos, seguidores, reputación, carrera | Nada | — |
-| `plantilla` | jugador | La semana por franjas y día, catálogo de lo que se puede poner, pedido al profe, ejercicios para pedir | `poner`, `descartarPlantilla`, `pedirEjercicio` | El profe puede no escuchar el pedido |
-| `inscripciones` | jugador | Torneos de la semana, anotados, categorías | `inscribir` | Falta elegir pareja de dobles y viajar con la delegación en el Nacional (pendiente) |
-| `ranking` | jugador | División, puntos, puesto, primeros y alrededor, TMT | Nada | Ranking mundial: ~330 rankeados por rama, no miles |
+| `plantilla` | jugador | La semana por franjas y día, catálogo de lo que se puede poner (desde los 12 años también `preparador` y `nutricionista`, con costo), pedido al profe, ejercicios para pedir, y `campamento` (los 3 tipos con costo, si puede ir y por qué no) | `poner`, `descartarPlantilla`, `pedirEjercicio`, `campamento` | El profe puede no escuchar el pedido; el campamento ocupa la semana entera (no se pone franja por franja), saca los torneos individuales y pide 8 semanas entre uno y otro |
+| `inscripciones` | jugador | Torneos de la semana, anotados, categorías (en el TMT, su división y las de arriba) | `inscribir` (en el TMT, hasta 2 divisiones, nunca una más baja que la suya) | Falta elegir pareja de dobles y viajar con la delegación en el Nacional (pendiente) |
+| `ranking` | jugador | División, puntos, puesto, primeros y alrededor, TMT con su división, Ranking Nacional por categoría (`nacional`), rivales fijos (`rivales`), Carrera de Campeones de FeTeMBA (`carreraDeCampeones`) y títulos recientes (`titulosRecientes`) | Nada | Ranking mundial: ~330 rankeados por rama, no miles |
+| `torneosJugados` `{ anio?, tipoDeTorneo?, pagina?, porPagina? }` | jugador, entrenador y retirado | Todos los torneos que jugó en su vida de jugador, del más nuevo al más viejo, con resultado, resumen por tipo, filtros y paginado | Nada | No cubre las ligas de Europa ni los selectivos; de la Liga y la Copa solo el podio; las partidas guardadas antes de la v0.57 arrancan vacía |
 | `inicio` | entrenador | Rol, club, acciones, alumnos, prestigio, sueldo, avisos, competencias, haceres | Nada | — |
 | `plantel` | entrenador | Alumnos con avisos, cupo, pedidos, plan general | `alternar` (charlas, psicólogo, videos, kinesiología, aceptarPedidos), `aceptarTodos`, `plan` | Las acciones por semana dependen del rol |
 | `ficha` `{ id }` | entrenador | Un alumno completo | Nada | Falla con "No existe eso" si ya no es tuyo |
 | `torneos` | entrenador | Competencias de los alumnos de la semana y las próximas | Nada | — |
 | `presencia` | entrenador | A qué competencias vas, viajes, saldo, partidos en vivo por evento | `presencia` | Dos competencias en provincias distintas no se combinan |
-| `economia` | ambos | Saldo, deuda, margen, familia, préstamos y si puede pedir | `prestamo` (mensaje propio; en el entrenador también `decidir`) | Con saldo bajo las cosas no esenciales se bloquean |
+| `economia` | ambos | Saldo, deuda, margen, familia, préstamos y si puede pedir; lo gastado por concepto (incluye material, preparador, nutricionista y campamento) | `prestamo` (mensaje propio; en el entrenador también `decidir`); `material` (`accion`, jugador) | Con saldo bajo las cosas no esenciales se bloquean |
 | `redes` | ambos | Seguidores, alcance, fama, community manager, contratos y ofertas | Jugador: publicar es una actividad de la franja (`poner`); entrenador: `publicar` con `decidir`. Ofertas de marcas por freno (`ofertaSponsor`) | — |
 | `mundo` `{ sexo?, division?, categoria?, cuantos? }` | ambos | Clubes, ranking de la federación y mundial, mercado de pases, campeones | Nada (solo lectura) | Ranking mundial limitado a ~330 por rama |
 | `legado` | las tres etapas | Vida de hoy, 40 metas con progreso, 7 logros, vidas anteriores, retiro | `retirarse` (`accion`, jugador), `retiroDeEntrenador` (freno), `renacer` (`accion`, retirado) | El retiro del entrenador con club propio se resuelve en el freno |
@@ -56,7 +57,7 @@ Partidos en vivo (`ajustes { partidosEnVivo }`: `ninguno`, `importantes` —por 
 
 ## Lo que todavía no está (conocido)
 
-- Pantallas de datos del Ranking Nacional / Rating FATM propias, la inscripción a Regionales compartida, elección de pareja de dobles, viaje con la delegación del Nacional, y las pantallas de los WTT y de Europa (ofertas del mercado, concentraciones, tablas): el motor lo juega, la API no las ofrece como pantalla propia. Detalle en `registro/07-pendientes.md`.
+- Una pantalla de datos propia del Rating FATM (el puesto en el Ranking Nacional ya sale en `ranking`), la inscripción a Regionales compartida, elección de pareja de dobles, viaje con la delegación del Nacional, y las pantallas de los WTT y de Europa (ofertas del mercado, concentraciones, tablas): el motor lo juega, la API no las ofrece como pantalla propia. Detalle en `registro/07-pendientes.md`.
 - El guardado se maneja con mensajes (`guardados`, `guardar`, `cargar`, `exportar`…), no tiene pantalla de datos.
 - Las carreras largas con partidos en vivo en `importantes` y `todos` están en curso (GitHub Actions y la PC del usuario); hasta que terminen, ese flujo está probado solo en pruebas cortas. Cuando terminen hay que revisar por separado qué cubrió cada una y si apareció algún problema.
 - Balance jugado por una persona: calibración, economía y ranking se midieron con simulaciones; nadie los jugó todavía.
