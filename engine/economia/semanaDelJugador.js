@@ -17,7 +17,7 @@ import { aporteSemanal, gastoDeVida } from './familia.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { cerrarSemanaDeRedes } from '../redes/redes.js';
 
-const NO_SE_ANOTA = new Set(['interescuelas', 'ligaEquipos', 'copaClubes', 'continental', 'selectivo', 'europa', 'internacional']);
+const NO_SE_ANOTA = new Set(['ligaEquipos', 'copaClubes', 'continental', 'selectivo', 'europa', 'internacional']);
 
 /**
  * Lo que puede pagar esta semana. Cambia la plantilla (que ya viene ajustada a su ocupación) y las inscripciones, y

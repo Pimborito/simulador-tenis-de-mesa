@@ -46,7 +46,7 @@ export function jugarInterescuelas({ mundo, azar, nombreFecha, jugadorUsuario = 
       if (lista.length < i.minimoPorCuadro) continue;
       const conUsuario = usuarioAnotado && lista.includes(jugadorUsuario);
       const participantes = recortar(lista, i.maximoPorCuadro, conUsuario ? jugadorUsuario : null, azar);
-      const nombre = `Interescuelas ${categoria === 'primaria' ? 'Primaria' : 'Secundaria'} ${RAMAS[rama]} ${nombreFecha}`;
+      const nombre = `Interescuelas ${i.nombres[categoria]} ${RAMAS[rama]} ${nombreFecha}`;
       const t = jugarTorneo({ participantes, azar, nombre, valorSiembra: (j) => j.elo, jugarPartidoDe, decidirAbandono });
       torneos.push({ ...t, nombre, categoria });
     }

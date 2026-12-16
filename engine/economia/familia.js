@@ -16,9 +16,16 @@ export function independencia(edad) {
   return Math.min(1, Math.max(0, (edad - desdeEdad) / (hastaEdad - desdeEdad)));
 }
 
+/** Qué parte de su aporte pone la familia a esa edad (de chico, menos; ver `aportePorEdad` en data/economia.js). */
+export function parteDelAportePorEdad(tipo, edad) {
+  const tramos = FAMILIAS[tipo].aportePorEdad;
+  return tramos.filter(([desde]) => edad >= desde).at(-1)?.[1] ?? 1;
+}
+
 /** Lo que pone la familia esta semana. */
 export function aporteSemanal(cuenta, edad) {
-  return precio(cuenta, FAMILIAS[cuenta.familia.tipo].aporteSemanal * (1 - independencia(edad)));
+  const f = FAMILIAS[cuenta.familia.tipo];
+  return precio(cuenta, f.aporteSemanal * parteDelAportePorEdad(cuenta.familia.tipo, edad) * (1 - independencia(edad)));
 }
 
 /** Lo que cuesta vivir esta semana (a pleno desde la independencia). */

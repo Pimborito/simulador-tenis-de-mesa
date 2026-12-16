@@ -103,9 +103,11 @@ export const LIBRO_DE_PASES = {
 
 // Interescuelas: torneos para chicos que todavía no compiten en la federación (y quien se anote). Los profes miran:
 // un podio del usuario puede traer una oferta de club.
+// Las categorías y los cupos son los de la convocatoria real (6° torneo de 2026): Sub-10, Sub-12, Sub-14 y Sub-16, 30 cupos.
 export const INTERESCUELAS = {
-  edadMinima: 8, edadMaxima: 17, chanceVaUnChico: 0.5, maximoPorCuadro: 32, minimoPorCuadro: 4,
-  categorias: { primaria: [8, 12], secundaria: [13, 17] },
+  edadMinima: 8, edadMaxima: 16, chanceVaUnChico: 0.5, maximoPorCuadro: 30, minimoPorCuadro: 4,
+  categorias: { sub10: [8, 10], sub12: [11, 12], sub14: [13, 14], sub16: [15, 16] },
+  nombres: { sub10: 'Sub-10', sub12: 'Sub-12', sub14: 'Sub-14', sub16: 'Sub-16' },
   ofertaPorPodio: { campeon: 0.5, final: 0.3, semifinal: 0.15 },
 };
 

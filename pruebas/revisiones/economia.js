@@ -12,15 +12,15 @@ import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenad
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { ventasDeMaterial, organizarTmt } from '../../engine/entrenador/negocios.js';
-import { aporteSemanal, gastoDeVida, independencia } from '../../engine/economia/familia.js';
+import { aporteSemanal, gastoDeVida, independencia, parteDelAportePorEdad } from '../../engine/economia/familia.js';
 import { prepararSemana } from '../../engine/economia/semanaDelJugador.js';
 import { pedirPrestamo, maximoDePrestamo } from '../../engine/economia/prestamos.js';
 import { asentar, margenDeDeuda, inflacionDelAnio, crearCuenta, pesos } from '../../engine/economia/cuenta.js';
-import { cuotaDelClub, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion } from '../../engine/economia/costos.js';
+import { cuotaDelClub, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, premiosDeLosTitulos } from '../../engine/economia/costos.js';
 import { cerrarLaCuenta } from '../../engine/economia/cierre.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { liquidarSemana } from '../../engine/economia/semanaDelJugador.js';
-import { BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO } from '../../data/economia.js';
+import { BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, FAMILIAS } from '../../data/economia.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -179,6 +179,32 @@ console.log('8. Inscripciones y viajes (v0.36)');
   const lejos = cobrado([viaje(30, 'Youth Contender'), viaje(33, 'Otro')]);
   verificar(uno > 0 && dos === uno, `dos torneos de la misma ciudad en semanas seguidas cobran un viaje (${Math.round(uno)})`);
   verificar(lejos === 2 * uno, 'si no son seguidos cobran los dos');
+}
+
+console.log('\nAporte de la familia por edad e Interescuelas (v0.52)');
+{
+  for (const [tipo, esperado] of [['apretada', [1, 1, 1, 1, 1]], ['media', [0.8, 0.8, 0.9, 0.9, 1]], ['pudiente', [0.5, 0.5, 0.75, 0.75, 1]]]) {
+    const partes = [10, 11, 12, 13, 14].map((e) => parteDelAportePorEdad(tipo, e));
+    verificar(partes.every((p, i) => p === esperado[i]), `${tipo}: parte del aporte a los 10, 11, 12, 13 y 14 años = ${partes.join(', ')}`);
+  }
+  const cuenta = crearCuenta({ familia: 'media', anio: 2027 });
+  cuenta.indice = 1;
+  verificar(Math.round(aporteSemanal(cuenta, 10)) === Math.round(FAMILIAS.media.aporteSemanal * 0.8), 'el aporte de un chico de 10 años de clase media es el 80 %');
+  verificar(Math.round(aporteSemanal(cuenta, 16)) === FAMILIAS.media.aporteSemanal, 'a los 16 años pone el aporte completo (hasta los 18)');
+  verificar(aporteSemanal(cuenta, 21) < aporteSemanal(cuenta, 18) && aporteSemanal(cuenta, 24) === 0, 'después de los 18 sigue bajando hasta cero a los 24');
+
+  const chico = crearPartida({ semilla, arranque: 'deChico', familia: 'media' });
+  chico.economia.indice = 1;
+  verificar(costoDeInscripcionDelUsuario(chico, 'interescuelas', true) === 10000, 'el Interescuelas cuesta $ 10.000 (el valor de la convocatoria real)');
+  verificar(premiosDeLosTitulos(chico.economia, ['interescuelas']) === 0, 'ganar el Interescuelas no da plata (dan copas)');
+  chico.economia.saldo = 0;
+  const bloqueado = prepararSemana(chico, { plantilla: plantillaVacia(), inscripciones: { interescuelas: true }, modulo: null });
+  verificar(!bloqueado.inscripciones.interescuelas && bloqueado.bloqueos.some((b) => b.concepto === 'inscripcion'), 'sin plata no se puede anotar al Interescuelas');
+  chico.economia.saldo = 50000;
+  const permitido = prepararSemana(chico, { plantilla: plantillaVacia(), inscripciones: { interescuelas: true }, modulo: null });
+  verificar(permitido.inscripciones.interescuelas === true, 'con plata sí se anota');
+  liquidarSemana(chico, { entrenamiento: { consumos: { viajeUnidades: 0, franjas: {} }, clases: 0, hobbies: {} }, inscripciones: { interescuelas: true }, modulo: null, titulos: [], viajesAntes: 0, anioAntes: chico.mundo.anio, bloqueos: [] });
+  verificar(chico.economia.semana.gastos.inscripciones === 10000, `liquidar cobra la inscripción (${chico.economia.semana.gastos.inscripciones})`);
 }
 
 console.log(`\nerrores ${errores}`);

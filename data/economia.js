@@ -15,10 +15,13 @@ export const SEMANAS_POR_MES = 4.33;
 // semana hasta los 18 años; después baja de a poco hasta los 24 (la edad de independencia) y se va a cero. ayudaAnual:
 // lo que puede sumar por año si se pasa del margen o le pide un préstamo (se renueva cada año mientras tenga menos de 24).
 // margen: lo que puede deber con gastos que no se pueden evitar (cuota, material, vida) antes de que haya que ajustar.
+// aportePorEdad (v0.52, 16/12/2026): qué parte del aporte pone a cada edad, como [desde la edad, parte]. De chico hay poco en qué
+// gastar (sin clases particulares, kinesiología ni redes) y el sobrante se acumulaba (clase media: $ 1 millón por año; con buena
+// situación: $ 4 millones): se recorta más cuanto más aporta la familia; a la que tiene lo justo no se le recorta nada (con el 90 % ya le faltaba plata para salidas casi todas las semanas).
 export const FAMILIAS = {
-  apretada: { nombre: 'Familia con lo justo', peso: 0.35, aporteSemanal: 36000, ayudaAnual: 200000, margen: 40000 },
-  media: { nombre: 'Familia de clase media', peso: 0.45, aporteSemanal: 55000, ayudaAnual: 400000, margen: 120000 },
-  pudiente: { nombre: 'Familia con buena situación', peso: 0.2, aporteSemanal: 110000, ayudaAnual: 1500000, margen: 400000 },
+  apretada: { nombre: 'Familia con lo justo', peso: 0.35, aporteSemanal: 36000, ayudaAnual: 200000, margen: 40000, aportePorEdad: [[0, 1]] },
+  media: { nombre: 'Familia de clase media', peso: 0.45, aporteSemanal: 55000, ayudaAnual: 400000, margen: 120000, aportePorEdad: [[0, 0.8], [12, 0.9], [14, 1]] },
+  pudiente: { nombre: 'Familia con buena situación', peso: 0.2, aporteSemanal: 110000, ayudaAnual: 1500000, margen: 400000, aportePorEdad: [[0, 0.5], [12, 0.75], [14, 1]] },
 };
 export const INDEPENDENCIA = { desdeEdad: 18, hastaEdad: 24 };
 
@@ -40,7 +43,7 @@ export const PRECIOS = {
   hobby: { amigos: 12000 }, // por vez
   inscripcion: { // por torneo (la inscripción más el viaje y la estadía promedio)
     superSerieTC: 9000, superSerieMenores: 7000, superSerieMaxi: 7000, grandSlam: 14000, grandPrix: 46000, challenger: 46000,
-    regionalAbierto: 74000, abiertoRepublica: 62000, campeonatoArgentino: 60000, tmt: 5000, interescuelas: 0,
+    regionalAbierto: 74000, abiertoRepublica: 62000, campeonatoArgentino: 60000, tmt: 5000, interescuelas: 10000, // el Interescuelas real cobra $ 10.000 (convocatoria del 6° torneo 2026)
   },
   cursoPorModulo: { 1: 30000, 2: 55000, 3: 90000 },
   capacitacion: 45000,
@@ -49,8 +52,9 @@ export const PRECIOS = {
 // Lo que paga cada franja de una actividad y lo que da cada título (el jugador cobra premios chicos; lo grande es del
 // circuito de afuera, que paga la federación o la familia).
 export const INGRESO_POR_FRANJA = { trabajo: 18000, darClases: 8000, manoEnElClub: 6000 };
+// El Interescuelas no da plata: entrega premios (copas), no dinero (convocatoria del 6° torneo 2026).
 export const PREMIOS = {
-  superSeries: 25000, grandSlam: 40000, tmt: 8000, interescuelas: 10000, ligaEquipos: 30000, copaClubes: 20000,
+  superSeries: 25000, grandSlam: 40000, tmt: 8000, ligaEquipos: 30000, copaClubes: 20000,
   nacionales: 80000, abiertos: 50000, europa: 150000,
 };
 
