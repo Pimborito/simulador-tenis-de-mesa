@@ -27,7 +27,7 @@ export const CADA_CUANTO_AUTOGUARDA = 13;
 
 // Las decisiones de la semana que acepta cada etapa (el resto de las claves se rechaza).
 const DECISIONES = {
-  jugador: ['plantilla', 'pedido', 'curso', 'prestamo', 'inscripciones'],
+  jugador: ['plantilla', 'pedido', 'curso', 'prestamo', 'inscripciones', 'campamento'],
   entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar',
     'capacitacion', 'reventa', 'organizarTmt', 'publicar', 'tecnico', 'curso', 'prestamo', 'club'],
 };
@@ -127,6 +127,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     pedirEjercicio: (m) => interactiva('jugador', (p, d) => jugador.pedirEjercicio(p, d, m)),
     inscribir: (m) => interactiva('jugador', (p, d) => jugador.inscribirse(p, d, m)),
     prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),
+    campamento: (m) => interactiva('jugador', (p, d) => jugador.elegirCampamento(p, d, { tipo: m.tipoDeCampamento })),
 
     nuevaPartida: (m) => {
       const { tipo, ...datos } = m;

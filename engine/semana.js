@@ -21,8 +21,10 @@ import { CLASES_PARTICULARES, RELACION_PROFE } from '../data/carrera.js';
 import { KINESIOLOGIA } from '../data/lesiones.js';
 import { sesionDeKinesiologia } from './lesiones.js';
 import { PREPARACION } from '../data/preparacion.js';
+import { CAMPAMENTOS } from '../data/campamentos.js';
+import { nivelGeneral } from './jugador.js';
 
-const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'preparador']);
+const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'preparador', 'campamento']);
 
 /**
  * Simula una semana completa.
@@ -111,6 +113,15 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
     const hechas = (resumen.consumos.franjas.preparador = (resumen.consumos.franjas.preparador ?? 0) + 1);
     return { ejercicios: actividad.ejercicios ?? ejerciciosPorDefecto, intensidad, profe: null, nivelSparring: null, calidadExtra: hechas <= sesionesUtilesPorSemana ? calidadExtra : 1 };
   }
+  if (actividad.tipo === 'campamento') {
+    if (jugador.edad < CAMPAMENTOS.edadMinima) return null;
+    const tipo = CAMPAMENTOS.tipos[actividad.campamento];
+    resumen.campamento = actividad.campamento;
+    resumen.consumos.franjas.campamento = (resumen.consumos.franjas.campamento ?? 0) + 1;
+    sumarCansancio(jugador, CAMPAMENTOS.cansancioExtraPorSesion);
+    const ejercicios = tipo.ejercicios ?? elegirEjercicios(jugador.estilo, jugador.edad, azar);
+    return { ejercicios, intensidad, profe: null, nivelSparring: (nivelSparring ?? nivelGeneral(jugador)) + tipo.sparringExtra, calidadExtra: CAMPAMENTOS.calidadExtra };
+  }
   if (actividad.tipo === 'clase') {
     const propio = !actividad.profeId || actividad.profeId === profe?.id;
     const deAfuera = propio ? null : buscarProfe?.(actividad.profeId);
@@ -135,7 +146,8 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
  */
 function relacionDeLaSemana(jugador, resumen) {
   cambiarRelacion(jugador, (RELACION_PROFE.inicial - (jugador.relacionProfe ?? RELACION_PROFE.inicial)) * RELACION_PROFE.vueltaPorSemana);
-  if (resumen.sesionesDeClub >= 2) cambiarRelacion(jugador, RELACION_PROFE.porSemanaConClub);
+  if (resumen.campamento) cambiarRelacion(jugador, CAMPAMENTOS.relacionConElProfe);
+  else if (resumen.sesionesDeClub >= 2) cambiarRelacion(jugador, RELACION_PROFE.porSemanaConClub);
   else if (resumen.sesionesDeClub === 0 && !jugador.estado.lesion && !jugador.residencia) cambiarRelacion(jugador, RELACION_PROFE.porSemanaSinClub);
 }
 

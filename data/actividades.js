@@ -7,6 +7,7 @@ export const ACTIVIDADES = {
   clase: { nombre: 'Clase particular', tipo: 'entrenamiento', efectos: { energia: -12 } },
   fisico: { nombre: 'Físico', tipo: 'entrenamiento', efectos: { energia: -12 } },
   preparador: { nombre: 'Preparador físico', tipo: 'entrenamiento', edadMinima: 12, efectos: { energia: -12 } }, // v0.54: ver data/preparacion.js
+  campamento: { nombre: 'Campamento', tipo: 'entrenamiento', edadMinima: 12, efectos: { energia: -12 } }, // v0.55: ver data/campamentos.js
   porCuenta: { nombre: 'Entrenar por cuenta propia', tipo: 'entrenamiento', efectos: { energia: -8 } },
   analisisVideo: { nombre: 'Análisis de video', tipo: 'analisis', edadMinima: 14, efectos: { energia: -3 } },
   escuela: { nombre: 'Escuela', tipo: 'obligacion', efectos: { energia: -6, estres: 1 } },

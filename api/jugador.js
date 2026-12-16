@@ -7,6 +7,7 @@ import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
+import { puedeIrDeCampamento } from '../engine/carrera/campamento.js';
 
 const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
 
@@ -36,6 +37,7 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
   if (!DIAS.includes(dia)) return { ok: false, motivo: `Día desconocido: "${dia}". Los que hay: ${DIAS.join(', ')}` };
   if (!FRANJAS.includes(franja)) return { ok: false, motivo: `Franja desconocida: "${franja}". Las que hay: ${FRANJAS.join(', ')}` };
   const tipo = actividad?.tipo;
+  if (tipo === 'campamento') return { ok: false, motivo: 'El campamento ocupa la semana entera: se pide con el mensaje `campamento`' };
   if (tipo === 'hobby') {
     if (!HOBBIES[actividad.hobby]) return { ok: false, motivo: `Hobby desconocido: "${actividad.hobby}". Los que hay: ${Object.keys(HOBBIES).join(', ')}` };
   } else if (!ACTIVIDADES[tipo] || ACTIVIDADES[tipo].tipo === 'obligacion') {
@@ -121,5 +123,14 @@ export function pedirPrestamoDeLaSemana(partida, decisiones, { origen, monto }) 
   const maximo = maximoDePrestamo(partida.economia, origen, partida.usuario.edad);
   if (!(monto > 0) || monto > maximo) return { ok: false, motivo: `El máximo que te dan es ${Math.round(maximo)}` };
   decisiones.prestamo = { origen, monto: Math.round(monto) };
+  return { ok: true };
+}
+
+/** Elige un campamento para esta semana (`tipo: null` lo saca). Ocupa la semana entera y no deja jugar torneos individuales. */
+export function elegirCampamento(partida, decisiones, { tipo }) {
+  if (!tipo) { delete decisiones.campamento; return { ok: true }; }
+  const r = puedeIrDeCampamento(partida, tipo);
+  if (!r.ok) return r;
+  decisiones.campamento = tipo;
   return { ok: true };
 }

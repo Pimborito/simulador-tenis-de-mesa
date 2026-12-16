@@ -16,6 +16,7 @@ import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranE
 import { aporteSemanal, gastoDeVida } from './familia.js';
 import { calidadDeMaterial } from './material.js';
 import { cerrarLaCuenta } from './cierre.js';
+import { costoDelCampamento } from '../carrera/campamento.js';
 import { cerrarSemanaDeRedes } from '../redes/redes.js';
 
 const NO_SE_ANOTA = new Set(['ligaEquipos', 'copaClubes', 'continental', 'selectivo', 'europa', 'internacional']);
@@ -25,13 +26,21 @@ const NO_SE_ANOTA = new Set(['ligaEquipos', 'copaClubes', 'continental', 'select
  * devuelve el módulo del curso si lo puede pagar.
  * @returns {{ plantilla, inscripciones, modulo, bloqueos: Array<{ concepto: string, detalle?: string, monto: number }> }}
  */
-export function prepararSemana(partida, { plantilla, inscripciones, modulo }) {
+export function prepararSemana(partida, { plantilla, inscripciones, modulo, campamento = null }) {
   const { economia: cuenta, usuario, mundo } = partida;
   const presupuesto = crearPresupuesto(cuenta);
   const bloqueos = [];
   const bloquear = (concepto, monto, detalle) => bloqueos.push({ concepto, monto, ...(detalle ? { detalle } : {}) });
 
   if (cuenta.enAjuste) ponerChangas(plantilla, usuario);
+
+  // Un campamento se paga primero: si se hace, no hay torneos individuales esa semana.
+  let campamentoPermitido = campamento;
+  if (campamento) {
+    const costo = costoDelCampamento(cuenta, campamento);
+    if (presupuesto.pedir(costo)) inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([clave]) => ['ligaEquipos', 'copaClubes'].includes(clave)));
+    else { bloquear('campamento', costo, campamento); campamentoPermitido = null; }
+  }
 
   // Prioridad de lo que se paga: primero los torneos y el curso, después el psicólogo, las clases y las salidas.
   const permitidas = {};
@@ -79,7 +88,7 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo }) {
       }
     }
   }
-  return { plantilla, inscripciones: permitidas, modulo: moduloPermitido, bloqueos };
+  return { plantilla, inscripciones: permitidas, modulo: moduloPermitido, campamento: campamentoPermitido, bloqueos };
 }
 
 /** Si el viaje es el mismo que el anterior: otro torneo de la misma ciudad la semana siguiente. */
@@ -104,11 +113,11 @@ function ponerChangas(plantilla, usuario) {
 
 /**
  * Asienta la semana que pasó y cierra la cuenta.
- * @param {object} semana { entrenamiento (de simularSemana), inscripciones (las que se pagaron), modulo, titulos,
+ * @param {object} semana { entrenamiento (de simularSemana), inscripciones (las que se pagaron), modulo, campamento (su tipo si fue), titulos,
  *   viajesAntes (cantidad de viajes anotados antes de jugar), anioAntes, bloqueos }
  * @returns {Array} frenos de la economía
  */
-export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, titulos, viajesAntes, anioAntes, bloqueos }) {
+export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento = null, titulos, viajesAntes, anioAntes, bloqueos }) {
   const { economia: cuenta, usuario, mundo } = partida;
   const gastoDeLaSemanaPasada = Object.values(cuenta.semana.gastos).reduce((suma, monto) => suma + monto, 0);
   cuenta.semana = { ingresos: {}, gastos: {} };
@@ -131,6 +140,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
 
   asentar(cuenta, 'gasto', 'viajes', consumos.viajeUnidades * precio(cuenta, PRECIOS.viajeUnidad));
   asentar(cuenta, 'gasto', 'clasesParticulares', entrenamiento.clases * precio(cuenta, PRECIOS.clasePrivada));
+  if (campamento) asentar(cuenta, 'gasto', 'campamento', costoDelCampamento(cuenta, campamento));
   asentar(cuenta, 'gasto', 'psicologo', (consumos.franjas.psicologo ?? 0) * precio(cuenta, PRECIOS.psicologo));
   asentar(cuenta, 'gasto', 'preparador', (consumos.franjas.preparador ?? 0) * precio(cuenta, PRECIOS.preparadorFisico));
   asentar(cuenta, 'gasto', 'nutricionista', (consumos.franjas.nutricionista ?? 0) * precio(cuenta, PRECIOS.nutricionista));

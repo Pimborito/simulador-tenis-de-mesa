@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 16/12/2026 | Economía (a), paso 3: el campamento es una semana entera (10 sesiones x1,25, costo de viaje y estadía, 8 semanas entre uno y otro) que se elige con un mensaje aparte, no franja por franja; saca los torneos individuales y no se puede lesionado ni en Europa. | Vigente |
 | 16/12/2026 | Economía (a), paso 2: preparador físico (entrena más, 3 sesiones útiles por semana) y nutricionista (protege 2 semanas) desde los 12 años; gastos opcionales, el decisor automático los usa solo con plata de sobra. | Vigente |
 | 16/12/2026 | Quien se recategoriza vuelve a contar los años de inactividad (no puede pedirlo de nuevo enseguida). | Vigente |
 | 16/12/2026 | Economía (a), paso 1: el material tiene tres calidades que elige el jugador (básico, bueno, profesional), con costo y plus en partido y recuperación chicos; solo para el jugador del usuario. Quedan los pasos 2 (preparador físico y nutricionista) y 3 (campamentos), cada uno con su medición. | Vigente |

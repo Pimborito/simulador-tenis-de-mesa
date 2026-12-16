@@ -2,6 +2,7 @@
 // haría un jugador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia por defecto para las
 // pantallas. No es parte de las reglas: cualquier decisión se puede tomar a mano con las funciones de partida.js.
 
+import { puedeIrDeCampamento, costoDelCampamento, semanasDesdeElCampamento } from './campamento.js';
 import { margenDeDeuda, precio } from '../economia/cuenta.js';
 import { maximoDePrestamo } from '../economia/prestamos.js';
 import { nivelGeneral } from '../jugador.js';
@@ -62,7 +63,19 @@ export function decisionesDeLaSemana(partida) {
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
   const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
-  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida), curso, prestamo: prestamoDeLaSemana(partida) };
+  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida), curso, prestamo: prestamoDeLaSemana(partida), campamento: campamentoDeLaSemana(partida, curso) };
+}
+
+// Cuánta plata de sobra pide el decisor automático para ir de campamento (semanas de lo que cuesta) y cada cuántas semanas va como máximo.
+export const CAMPAMENTO_AUTOMATICO = { semanasDeReserva: 8, cada: 16 };
+
+/** Con mucha plata de sobra y tiempo desde el último, va a un campamento técnico y, la vez siguiente, a uno físico (null si no va). */
+function campamentoDeLaSemana(partida, curso) {
+  const { usuario, economia: cuenta } = partida;
+  if (curso || cuenta.enAjuste || semanasDesdeElCampamento(partida) < CAMPAMENTO_AUTOMATICO.cada) return null;
+  const tipo = usuario.ultimoCampamento?.tipo === 'tecnico' ? 'fisico' : 'tecnico';
+  if (cuenta.saldo < CAMPAMENTO_AUTOMATICO.semanasDeReserva * costoDelCampamento(cuenta, tipo) || !puedeIrDeCampamento(partida, tipo).ok) return null;
+  return tipo;
 }
 
 /**

@@ -21,6 +21,8 @@ import { rivalesFijos } from '../../engine/carrera/rivales.js';
 import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
 import { resumenDeRedes } from '../../engine/redes/redes.js';
 import { deudaTotal, maximoDePrestamo } from '../../engine/economia/prestamos.js';
+import { CAMPAMENTOS } from '../../data/campamentos.js';
+import { puedeIrDeCampamento, costoDelCampamento } from '../../engine/carrera/campamento.js';
 import { margenDeDeuda } from '../../engine/economia/cuenta.js';
 import { ejerciciosQuePide } from '../jugador.js';
 import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre } from './comun.js';
@@ -92,7 +94,7 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   const profe = partida.profesDeClases.includes('propio');
   const catalogo = [
     ...Object.entries(ACTIVIDADES)
-      .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub')
+      .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento')
       .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: ejerciciosQuePide(clave, usuario.edad) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}) })),
     ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby' })),
   ];
@@ -111,6 +113,26 @@ export function vistaDePlantilla(partida, decisiones = {}) {
     })),
     catalogo,
     pedidoAlProfe: usuario.pedidoAlProfe ?? null,
+    campamento: vistaDeCampamento(partida, decisiones),
+  };
+}
+
+/**
+ * Los campamentos (v0.55): los tres tipos con su costo, si puede ir esta semana (y si no, por qué) y cuál eligió. Ocupa la semana entera:
+ * las mañanas y las tardes de lunes a viernes, y no deja jugar torneos individuales.
+ */
+export function vistaDeCampamento(partida, decisiones = {}) {
+  const { usuario, economia } = partida;
+  const elegido = decisiones.campamento ?? null;
+  return {
+    elegido,
+    ultimo: usuario.ultimoCampamento ? { tipo: usuario.ultimoCampamento.tipo, anio: usuario.ultimoCampamento.anio, semana: usuario.ultimoCampamento.semana } : null,
+    semanasEntreCampamentos: CAMPAMENTOS.semanasEntreCampamentos,
+    tipos: Object.entries(CAMPAMENTOS.tipos).map(([clave, t]) => {
+      const r = puedeIrDeCampamento(partida, clave);
+      const costo = costoDelCampamento(economia, clave);
+      return { clave, nombre: t.nombre, descripcion: t.descripcion, costo: Math.round(costo), texto: pesosEnPantalla(costo), puede: r.ok, ...(r.ok ? {} : { motivo: r.motivo }), alcanza: economia.saldo >= costo };
+    }),
   };
 }
 
@@ -190,7 +212,8 @@ export const lineas = (objeto) => Object.entries(objeto ?? {}).map(([clave, mont
 const CONCEPTOS = {
   aporteFamiliar: 'Aporte de la familia', premios: 'Premios', sueldo: 'Sueldo', clases: 'Clases', reventa: 'Reventa de material', sponsors: 'Marcas', changas: 'Changas',
   cuotaDelClub: 'Cuota del club', material: 'Material', viajes: 'Viajes', clasesParticulares: 'Clases particulares', inscripciones: 'Inscripciones', salidas: 'Salidas con amigos',
-  vida: 'Vida diaria', cuotasDePrestamo: 'Cuotas de préstamos', kinesiologia: 'Kinesiología', preparador: 'Preparador físico', nutricionista: 'Nutricionista', psicologo: 'Psicólogo',
+  vida: 'Vida diaria', cuotasDePrestamo: 'Cuotas de préstamos', kinesiologia: 'Kinesiología', preparador: 'Preparador físico',
+  campamento: 'Campamento', nutricionista: 'Nutricionista', psicologo: 'Psicólogo',
 };
 const textoDeConcepto = (clave) => CONCEPTOS[clave] ?? clave.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 

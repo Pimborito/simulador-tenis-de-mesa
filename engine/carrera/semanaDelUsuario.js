@@ -38,6 +38,7 @@ import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js'
 import { pedirPrestamo } from '../economia/prestamos.js';
 import { avanzarEventos } from '../eventos.js';
 import { revisarMetas } from '../metas.js';
+import { puedeIrDeCampamento, plantillaDeCampamento, registrarCampamento } from './campamento.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 
 /**
@@ -46,6 +47,7 @@ import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
  * @param {object} [decisiones]
  * @param {object} [decisiones.plantilla] la de la semana (si falta, la última que usó)
  * @param {string|null} [decisiones.pedido] ejercicio que le pide al profe (null deja de pedir; si falta, sigue igual)
+ * @param {string} [decisiones.campamento] 'tecnico' | 'fisico' | 'competitivo': la semana es un campamento (ver engine/carrera/campamento.js)
  * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
  * @param {{ origen: 'familia'|'banco', monto: number }} [decisiones.prestamo] pedir un préstamo antes de jugar la semana
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
@@ -66,13 +68,21 @@ export function jugarSemana(partida, decisiones = {}) {
   // 1. Entrenamiento: en Mirandela, lo que arma el centro; si no, su plantilla con su profe.
   if (pedido !== undefined) pedirAlProfe(usuario, pedido);
   const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases));
-  usuario.plantilla = plantilla ?? usuario.plantilla ?? semana;
+  usuario.plantilla = plantilla ?? usuario.plantilla ?? structuredClone(semana);
   // Un módulo del curso de entrenador ocupa el fin de semana: no entrena ni juega torneos de esa fecha.
   // Antes de jugar, lo que puede pagar: la plata decide qué clases, torneos y curso se hacen.
   if (decisiones.prestamo) partida.ultimoPrestamo = pedirPrestamo(partida.economia, decisiones.prestamo.origen, decisiones.prestamo.monto, usuario.edad);
-  const plata = prepararSemana(partida, { plantilla: semana, inscripciones, modulo: decisiones.curso ? moduloDeEstaSemana(partida) : null });
+  // Un campamento tiene el lugar de la semana (el curso va primero) y no deja jugar torneos individuales.
+  const moduloPedido = decisiones.curso ? moduloDeEstaSemana(partida) : null;
+  const campamentoPedido = decisiones.campamento && !moduloPedido && puedeIrDeCampamento(partida, decisiones.campamento).ok ? decisiones.campamento : null;
+  const plata = prepararSemana(partida, { plantilla: semana, inscripciones, modulo: moduloPedido, campamento: campamentoPedido });
+  const campamento = plata.campamento;
   const modulo = plata.modulo;
   inscripciones = plata.inscripciones;
+  if (campamento) {
+    Object.assign(semana, plantillaDeCampamento(campamento));
+    registrarCampamento(partida, campamento);
+  }
   const viajesAntes = usuario.historial.viajes.length;
   if (modulo) {
     for (const [dia, franja] of CURSOS.franjasDelModulo) semana[dia][franja] = { tipo: 'curso' };
@@ -105,7 +115,7 @@ export function jugarSemana(partida, decisiones = {}) {
   }
   const { titulos, podio } = registrarSemana(carrera, usuario, r);
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
-  frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones, modulo, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
+  frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
   if (frenos.some((f) => f.tipo === 'quiebra')) {
     cerrarEtapaJugador(partida, 'economia');
     return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
