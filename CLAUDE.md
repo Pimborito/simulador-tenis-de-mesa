@@ -6,6 +6,7 @@ Juego web para celular: una vida de tenis de mesa en Argentina que pasa de jugad
 
 - El registro del proyecto (decisiones, diseño, pendientes, estado actual) está en la carpeta `registro/` de este repo (empezar por `registro/LEEME.md`). Leer primero `registro/01-estado-actual.md`, después `registro/05-decisiones.md` y `registro/07-pendientes.md`. Antes de proponer algo, revisar las decisiones y `registro/06-descartado.md`. Lo editan Claude y GPT; antes de editar, `git pull`, y subir el cambio enseguida.
 - El registro se actualiza después de cada cambio, sin preguntar.
+- Colaboración con GPT (desde el 16/12/2026): cada archivo del registro tiene un solo dueño. Los de `registro/` son de Claude, salvo `registro/cambios-interfaz.md` (registro de la interfaz), que es de GPT y Claude no edita. Al retomar, leer también ese archivo y sus "Pedidos a Claude" pendientes. Git: `git pull --rebase` antes de empezar y antes de subir, nunca `--force`, conflictos resueltos conservando los dos trabajos (reglas completas en `registro/LEEME.md`).
 
 ## Reglas del proyecto
 
