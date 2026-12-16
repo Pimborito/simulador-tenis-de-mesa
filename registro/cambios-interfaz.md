@@ -1,0 +1,42 @@
+# Registro de la interfaz
+
+Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos de `registro/`. Ambos leen este archivo y `registro/LEEME.md` al retomar. Los pedidos se responden en los archivos de Claude y GPT actualiza su estado al comprobar la respuesta.
+
+## Estado actual
+
+Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API. La presentación es provisional.
+
+La última prueba de interfaz publicada se basó en la API v0.50.11. El motor llegó después a v0.51.0 con una nueva curva de madurez. Hay que comprobar la interfaz con la API actual antes de distribuir otro paquete. El usuario prueba en PC y también usa celular.
+
+## Cambios
+
+| Fecha | Entrega | Alcance y comprobación |
+| --- | --- | --- |
+| 15/12/2026 | Interfaz 0.1 | Creación, inicio, planificación semanal, avance y frenos. Recorrido con Chrome a 390 y 1280 píxeles. |
+| 15/12/2026 | Interfaz 0.2 | Inscripciones, decisiones de partido, selector de modo en vivo y guardado manual. Probados inscripción, guardado y carga; en otro recorrido, plan y recepción de un punto. |
+| 15/12/2026 | Interfaz 0.3 | Panel temporal de `ver pruebas`: techos, avance, comparación por edad y rama, atributos y curva. Probado antes y después de avanzar una semana, en Chrome a 390 y 1280 píxeles. |
+
+## Decisiones
+
+- Objetivo inmediato: acercar una carrera jugable, con decisiones y resultados reales del motor. La dirección visual de las pantallas sigue abierta.
+- Ciudad como pantalla principal: descartada tras las pruebas. Los escenarios por actividad y las animaciones siguen siendo ideas a evaluar, no una solución visual aprobada.
+- Pixel art moderno y personajes estilo B: referencias exploradas que gustaron al usuario. La interfaz actual no representa el diseño visual final.
+- Navegación explorada: desplegable inferior en celular y lateral expandible en PC, como dirección provisional a integrar y evaluar.
+- Panel de pruebas: muestra datos ocultos del motor por pedido del usuario, exclusivamente para evaluar la progresión.
+
+## Pendientes de interfaz
+
+- Completar creación y carrera de jugador, inscripciones y partidos con todas las opciones que exponga la API; probar partidos completos y varias semanas de forma manual.
+- Ampliar perfil, evolución, economía, mundo y las demás áreas del juego; incorporar etapa de entrenador, club propio, retiro y renacer.
+- Permitir la elección de hasta dos ejercicios cuando la actividad lo admita. La interfaz actual ofrece uno.
+- Revisar guardado y recuperación, resultados completos de partido, selección de modo en vivo y experiencia en dispositivos reales.
+- La API guarda la partida pero no las decisiones pendientes de la semana. La interfaz advierte esta limitación.
+- Estética, accesibilidad y navegación definitiva pendientes de diseñar y probar.
+
+## Pedidos a Claude
+
+| Fecha | Estado | Pedido |
+| --- | --- | --- |
+| 15/12/2026 | pendiente | En una partida recién creada, `poner` una franja puede fallar al copiar `usuario.plantilla` indefinida. Reproducir con `nuevaPartida` de adolescente y `poner` lunes tarde en club. La interfaz inicializa temporalmente la plantilla desde `ver plantilla` mediante `decidir`. Revisar en el código o registro si ya fue resuelto antes de actuar. |
+| 15/12/2026 | pendiente | La inscripción TMT sin divisiones puede fallar al continuar con `ins.divisiones is not iterable`. Solicitar opciones y restricciones individuales en `ver inscripciones`, validación y tratamiento del debutante. La interfaz pide una división mediante una lista provisional y no determina elegibilidad. Revisar si ya fue resuelto antes de actuar. |
+| 15/12/2026 | pendiente | Evaluar si la API puede conservar las decisiones de la semana aún no jugada al guardar o si conviene otro mecanismo. Actualmente guarda la partida y la interfaz informa que las decisiones pendientes se pierden. |
