@@ -1,5 +1,7 @@
 # API del juego (v0.49)
 
+Para un mapa de entrada (pantallas, decisiones, identificadores, montos y límites conocidos) ver `MAPA.md`.
+
 La puerta entre el motor y cualquier interfaz (la de GPT, una de prueba, lo que sea). **La interfaz solo manda mensajes y recibe JSON.** No importa nada de `engine/` ni de `data/`: todo lo que necesita para dibujar llega en las respuestas.
 
 ```js
