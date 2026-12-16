@@ -9,7 +9,8 @@ import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { GRUPOS_DE_ATRIBUTOS } from '../../data/interfaz.js';
 import { nivelGeneral } from '../../engine/jugador.js';
-import { juegaFederacion } from '../../engine/tmt.js';
+import { juegaFederacion, divisionesPosiblesTmt, divisionTmt } from '../../engine/tmt.js';
+import { NOMBRES_DIVISION_TMT } from '../../data/tmt.js';
 import { eventosDeLaSemana } from '../../engine/mundo.js';
 import { categoriasPosibles } from '../../engine/circuito.js';
 import { opcionesDeInscripcion } from '../../engine/nacional/torneoAbierto.js';
@@ -46,7 +47,7 @@ export function vistaDeInicioJugador(partida) {
     club: club?.nombre ?? '—', ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion, nivel: redondear(nivelGeneral(usuario)),
     estado: estadoDelUsuario(usuario),
     federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
-    tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), torneos: usuario.tmt.torneos } : null,
+    tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
     competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(mundo, e), detalle: e.detalle })),
     avisos: [
@@ -136,7 +137,7 @@ export function vistaDeInscripciones(partida, decisiones = {}) {
   }
   if (usuario.tmt?.perfil && mundo.tmt.proximos.length) {
     for (const t of mundo.tmt.proximos) {
-      torneos.push({ clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', inscripto: puestas.tmt?.torneoId === t.id, eleccion: puestas.tmt?.torneoId === t.id ? puestas.tmt : null, torneoId: t.id });
+      torneos.push({ clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', categorias: divisionesPosiblesTmt(usuario).posibles.map((c) => ({ clave: c, texto: NOMBRES_DIVISION_TMT[c] ?? c })), inscripto: puestas.tmt?.torneoId === t.id, eleccion: puestas.tmt?.torneoId === t.id ? puestas.tmt : null, torneoId: t.id });
     }
   }
   return { semana: mundo.semana, federado, torneos, anotados: torneos.filter((t) => t.inscripto).length };
@@ -154,7 +155,7 @@ export function vistaDeRanking(partida) {
   return {
     division, federado: juegaFederacion(usuario), puntos: redondear(usuario.federacion.puntosPublicados), posicionEnLaDivision: posicion, deCuantos: lista.length,
     primeros: lista.slice(0, 5).map(fila), alrededor: lista.slice(desde, desde + 7).map((j, i) => fila(j, desde + i)),
-    tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), torneos: usuario.tmt.torneos } : null,
+    tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
   };
 }
 

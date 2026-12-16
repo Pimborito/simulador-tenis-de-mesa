@@ -41,6 +41,17 @@ export function divisionTmt(rating) {
   return DIVISIONES_TMT.find((d) => rating >= CORTES_TMT[d]);
 }
 
+/**
+ * Divisiones en las que puede anotarse el jugador del usuario: la suya y las de arriba (nunca una más baja que
+ * la que le corresponde por rating). Sin rating todavía (primer torneo) no elige: el juez le asigna la división.
+ * @returns {{ propia: string|null, posibles: string[] }}
+ */
+export function divisionesPosiblesTmt(jugador) {
+  const propia = divisionTmt(jugador.tmt?.rating ?? null);
+  if (!propia) return { propia: null, posibles: [] };
+  return { propia, posibles: DIVISIONES_TMT.slice(0, DIVISIONES_TMT.indexOf(propia) + 1).reverse() };
+}
+
 /** Rating que corresponde a un nivel de juego. */
 export function ratingPorNivel(nivel) {
   return interpolar(NIVEL_A_RATING_TMT, nivel);
@@ -204,7 +215,11 @@ export function jugarFinDeSemanaTmt({
   }
   if (jugadorUsuario && inscripcionUsuario) {
     fichaTmt(jugadorUsuario);
-    inscripciones.set(jugadorUsuario, inscripcionUsuario);
+    // Sin divisiones elegidas: la suya por rating, o la que le asigna el juez si debuta.
+    const divisiones = inscripcionUsuario.divisiones?.length
+      ? inscripcionUsuario.divisiones
+      : [divisionTmt(jugadorUsuario.tmt.rating) ?? divisionParaDebutante(jugadorUsuario, azar)];
+    inscripciones.set(jugadorUsuario, { ...inscripcionUsuario, divisiones });
   }
 
   const anotados = [...inscripciones.keys()];

@@ -93,8 +93,12 @@ export function inscribirse(partida, decisiones, { clave, anotado = true, catego
   const llave = torneo.tipo === 'tmt' ? 'tmt' : torneo.tipo;
   if (!anotado) { delete inscripciones[llave]; decisiones.inscripciones = inscripciones; return { ok: true }; }
   if (torneo.tipo === 'tmt') {
-    inscripciones.tmt = { torneoId: torneo.torneoId, divisiones: categorias.length ? categorias : undefined };
-    if (!inscripciones.tmt.divisiones) delete inscripciones.tmt.divisiones;
+    const permitidas = new Set(torneo.categorias.map((c) => c.clave));
+    const malas = categorias.filter((c) => !permitidas.has(c));
+    if (malas.length) return { ok: false, motivo: `Divisiones que no podés jugar acá: ${malas.join(', ')}. Las que hay: ${[...permitidas].join(', ') || 'ninguna (el juez te asigna la división en tu primer torneo)'}` };
+    if (categorias.length > 2) return { ok: false, motivo: 'Como máximo 2 divisiones por torneo' };
+    inscripciones.tmt = { torneoId: torneo.torneoId };
+    if (categorias.length) inscripciones.tmt.divisiones = categorias;
   } else if (torneo.tipo === 'grandSlam' || torneo.tipo === 'interescuelas') {
     inscripciones[llave] = true;
   } else {
