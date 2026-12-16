@@ -3,3 +3,5 @@
 .tabla{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:8px;text-align:left;border-bottom:1px solid #456467;white-space:nowrap}summary{cursor:pointer;padding:10px 0;color:var(--agua)}
 
 .eco{width:min(820px,100%)}.eco-datos,.eco-columnas{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.eco-datos div{border-left:3px solid var(--agua);padding:4px 12px}.eco-datos small,.eco-datos strong{display:block}.eco-datos strong{font-size:1.15rem;margin-top:4px}.eco-periodo{border-top:1px solid #557879;padding:15px 0}.eco-columnas{grid-template-columns:1fr 1fr}.eco-periodo h4{margin:8px 0;color:var(--agua)}.eco-lista{padding:0;list-style:none}.eco-lista li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #36565d}.eco-balance{margin-top:10px}@media(max-width:600px){.eco-datos{grid-template-columns:1fr 1fr}.eco-columnas{grid-template-columns:1fr}}
+
+.perfil{width:min(820px,100%)}.perfil h4{margin:15px 0 6px;color:var(--agua)}.perfil .eco-lista{columns:2;column-gap:25px}.perfil .eco-lista li{break-inside:avoid}@media(max-width:600px){.perfil .eco-lista{columns:1}}
