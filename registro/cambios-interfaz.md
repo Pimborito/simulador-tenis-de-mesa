@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API una pantalla de economía para analizar ingresos y gastos de la última semana y el año, Mi perfil con atributos, estado y estadísticas del jugador, Mi carrera con las acciones disponibles de la API y una consulta de ranking del jugador. La presentación es provisional.
+Actualizado el 16/12/2026. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API una pantalla de economía para analizar ingresos y gastos de la última semana y el año, Mi perfil con atributos, estado y estadísticas del jugador, Mi carrera con las acciones disponibles de la API y una consulta de ranking del jugador. La presentación es provisional. Las vistas se separaron por área y la conexión a la API tiene un módulo propio; el controlador todavía reúne los eventos de todas las pantallas.
 
 Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280 píxeles: creación, panel de pruebas, una actividad, avance, aviso, guardado, carga e inscripción. Se cargó una partida guardada con el paquete anterior en el mismo origen. Es una prueba corta, sin recorrer una carrera completa ni validar el balance. El usuario prueba en PC y también usa celular.
 
@@ -12,6 +12,7 @@ Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 16/12/2026 | Organización 0.8 | Vistas independientes por área, inicialización del estado y servicio de API separados. Probadas creación, semana, avisos, perfiles, economía, carrera, ranking, guardar, cargar e inscripción en Chrome a 390 y 1280 píxeles; también plan y recepción de un punto en vivo. |
 | 16/12/2026 | Competencias 0.7 | Se muestran las divisiones o categorías elegidas, situación TMT y, al estar federado, el ranking FeTeMBA del jugador. Los resultados en vivo se identifican como parciales de la sesión. Prueba de inscripción y avance con Chrome en 390 y 1280 píxeles; no se comprobó el flujo de jugador federado. |
 | 16/12/2026 | Carrera 0.6 | Acciones de carrera con disponibilidad, motivos, parámetros y confirmación. Probados pase real, solicitud de clases, opciones bloqueadas y cancelación de retiro en Chrome a 390 y 1280 píxeles. La etapa de entrenador aún no tiene interfaz. |
 | 16/12/2026 | Mi perfil 0.5 | Vista fichaJugador conectada: 12 atributos, estado, estadísticas de carrera, reputación y seguidores. Probado en Chrome a 390 y 1280 píxeles antes y después de avanzar. Sin mostrar techos ocultos. |
@@ -23,6 +24,7 @@ Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280
 
 ## Decisiones
 
+- Las propuestas de funciones nuevas pueden plantearse y evaluarse con Claude. Las ideas no existentes se identifican como tales y no se descartan por modificar el motor.
 - Objetivo inmediato: acercar una carrera jugable, con decisiones y resultados reales del motor. La dirección visual de las pantallas sigue abierta.
 - Ciudad como pantalla principal: descartada tras las pruebas. Los escenarios por actividad y las animaciones siguen siendo ideas a evaluar, no una solución visual aprobada.
 - Pixel art moderno y personajes estilo B: referencias exploradas que gustaron al usuario. La interfaz actual no representa el diseño visual final.
@@ -36,7 +38,7 @@ Comprobada con el motor v0.51.0 y la API del commit b3f8c3c. Chrome a 390 y 1280
 - Permitir la elección de hasta dos ejercicios cuando la actividad lo admita. La interfaz actual ofrece uno.
 - Revisar guardado y recuperación, resultados completos de partido, selección de modo en vivo y experiencia en dispositivos reales.
 - La API guarda la partida pero no las decisiones pendientes de la semana. La interfaz advierte esta limitación.
-- Estética, accesibilidad y navegación definitiva pendientes de diseñar y probar.
+- Estética, accesibilidad y navegación definitiva pendientes de diseñar y probar. Dividir progresivamente el controlador de eventos, que aún concentra las acciones.
 
 ## Pedidos a Claude
 
