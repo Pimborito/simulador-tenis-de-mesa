@@ -167,11 +167,24 @@ function traducirRespuesta(decision, clave) {
 // --- Un partido del usuario ---------------------------------------------------------------------------------------------
 
 /**
+ * Un punto importante es uno ajustado o de set: los puntos clave del motor (desde 9-9, con 10 y a dos o menos, y desde 8-8 en el set
+ * decisivo) y cualquier punto de set, con la ventaja que sea (10-3 también). Los puntos de partido son puntos de set, así que entran.
+ * Es aparte de `puntoClave` a propósito: ese cambia los nervios y las estadísticas de todos los partidos y esto solo decide cuándo frenar.
+ * @param {{ marcador: number[], puntoClave: boolean }} sit la situación del punto, con el marcador antes de jugarlo
+ */
+export function esPuntoImportante(sit) {
+  if (sit.puntoClave) return true;
+  const [a, b] = sit.marcador;
+  return (a >= 10 && a > b) || (b >= 10 && b > a);
+}
+
+/**
  * Juega el partido del usuario con sus respuestas anotadas. Si falta una, tira PausaDelPartido (con los puntos que ya se jugaron
- * en `puntos`). Las decisiones del peloteo las toma la IA salvo con `intervencion: 'todo'`; con `simular` las toma toda la IA.
+ * en `puntos`). Cuáles golpes decide el usuario lo dice su `intervencion` (ver `PARTIDO_EN_VIVO.intervenciones`); con `simular` las toma toda la IA.
  */
 function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto }) {
   const jugador = lado === 0 ? a : b;
+  const nivel = PARTIDO_EN_VIVO.intervenciones[intervencion] ?? PARTIDO_EN_VIVO.intervenciones[PARTIDO_EN_VIVO.intervencionPorDefecto];
   const cursor = { n: 0, simular: false };
 
   /** La siguiente respuesta anotada, o corta el partido para pedirla. */
@@ -185,6 +198,9 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consej
     return r;
   };
 
+  /** Si en este golpe le toca decidir al usuario según su nivel de intervención. Depende solo del partido, así la repetición pide lo mismo. */
+  const pideDecidir = (fase, sit) => nivel.fases.includes(fase) && (!nivel.soloImportantes || esPuntoImportante(sit));
+
   const elegido = pedir('plan', null, () => ({ plan: 'equilibrado' }));
   const planId = elegido.plan && PLANES_TACTICOS[elegido.plan] ? elegido.plan : 'equilibrado';
   // Jugar el plan que le armó el profe le suma relación (en el sondeo el jugador es una copia: no cambia nada).
@@ -195,10 +211,10 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consej
     tipo: 'usuario',
     cambiarPlan: ia.cambiarPlan,
     planActual: ia.planActual,
-    elegirSaque: (sit) => pedir('saque', sit, () => ia.elegirSaque(sit)),
-    elegirRecepcion: (sit) => pedir('recepcion', sit, () => ia.elegirRecepcion(sit)),
-    elegirTercera: (sit) => pedir('tercera', sit, () => ia.elegirTercera(sit)),
-    elegirPeloteo: (sit) => (intervencion === 'todo' ? pedir('peloteo', sit, () => ia.elegirPeloteo(sit)) : ia.elegirPeloteo(sit)),
+    elegirSaque: (sit) => (pideDecidir('saque', sit) ? pedir('saque', sit, () => ia.elegirSaque(sit)) : ia.elegirSaque(sit)),
+    elegirRecepcion: (sit) => (pideDecidir('recepcion', sit) ? pedir('recepcion', sit, () => ia.elegirRecepcion(sit)) : ia.elegirRecepcion(sit)),
+    elegirTercera: (sit) => (pideDecidir('tercera', sit) ? pedir('tercera', sit, () => ia.elegirTercera(sit)) : ia.elegirTercera(sit)),
+    elegirPeloteo: (sit) => (pideDecidir('peloteo', sit) ? pedir('peloteo', sit, () => ia.elegirPeloteo(sit)) : ia.elegirPeloteo(sit)),
   };
   const decidirAbandono = (quien, lesion) => {
     if (quien !== jugador) return null;

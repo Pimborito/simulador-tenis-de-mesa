@@ -318,4 +318,5 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] (17/12) Etapa C (posicionamiento): alcance y orden aprobados (ver Decisiones); falta empezar, depende de la B. Quedan por analizar con el usuario la D y la E.
 - [ ] (17/12) Etapa D (IA que se adapta): alcance y orden aprobados (ver Decisiones); falta empezar, usa la B y la C para el paso 3. Queda por analizar con el usuario la E.
 - [ ] (17/12) Etapa E (niveles de intervención y partido a medias): alcance y orden aprobados (ver Decisiones); falta empezar. Las cinco etapas (A a E) están analizadas; falta decidir con el usuario el orden en que se construyen B, C, D y E.
-- [ ] (17/12) Siguiente en el motor: E pasos 1 y 3 (niveles de intervención y guardado del partido a medias), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
+- [x] (17/12) E paso 1 (cuatro niveles de intervención): hecho en la v0.60.0.
+- [ ] (17/12) Siguiente en el motor: E paso 3, guardado del partido a medias (v0.60.1, formato 14, jugador y entrenador), con la explicación de la prueba de guardar y cargar a mitad de partido. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.

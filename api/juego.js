@@ -174,11 +174,11 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
         sesion.partidosEnVivo = m.partidosEnVivo;
       }
       if (m.intervencion !== undefined) {
-        if (!PARTIDO_EN_VIVO.intervenciones.includes(m.intervencion)) return error(`"intervencion" tiene que ser uno de: ${PARTIDO_EN_VIVO.intervenciones.join(', ')}`);
+        if (!Object.hasOwn(PARTIDO_EN_VIVO.intervenciones, m.intervencion)) return error(`"intervencion" tiene que ser uno de: ${Object.keys(PARTIDO_EN_VIVO.intervenciones).join(', ')}`);
         if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
         sesion.intervencion = m.intervencion;
       }
-      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo, intervencion: sesion.intervencion } });
+      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo, intervencion: sesion.intervencion, intervenciones: Object.entries(PARTIDO_EN_VIVO.intervenciones).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })) } });
     },
 
     ...mensajesDeGuardado(guardado, sesion, {

@@ -16,10 +16,16 @@ export const PARTIDO_EN_VIVO = {
   /** Los nombres de las zonas de la mesa. */
   zonas: { derecha: 'Derecha', medio: 'Al medio', reves: 'Revés' },
   /**
-   * Cuánto interviene el jugador en el punto (v0.59): `clave` pide el saque, la recepción y la tercera bola (como siempre) y `todo`
-   * pide además cada golpe suyo del peloteo. En los dos casos el resto lo juega la IA con su plan.
+   * Cuánto interviene el jugador (v0.60). Siempre elige el plan al empezar y, si se lesiona, si abandona; el resto lo juega la IA con
+   * su plan salvo en lo que pide cada nivel: `fases` son los golpes que decide y, con `soloImportantes`, solo en los puntos importantes
+   * (ver `esPuntoImportante` de `api/enVivo.js`).
    */
-  intervenciones: ['clave', 'todo'],
+  intervenciones: {
+    plan: { nombre: 'Solo el plan', texto: 'Elegís el plan del partido y la IA lo juega entero.', fases: [], soloImportantes: false },
+    clave: { nombre: 'Saque, recepción y tercera', texto: 'Decidís el saque, la recepción y la tercera bola de cada punto.', fases: ['saque', 'recepcion', 'tercera'], soloImportantes: false },
+    puntosImportantes: { nombre: 'Puntos importantes', texto: 'La IA juega sola y vos decidís cada golpe en los puntos importantes: los ajustados y los de set.', fases: ['saque', 'recepcion', 'tercera', 'peloteo'], soloImportantes: true },
+    todo: { nombre: 'Todo el punto', texto: 'Decidís cada golpe tuyo.', fases: ['saque', 'recepcion', 'tercera', 'peloteo'], soloImportantes: false },
+  },
   intervencionPorDefecto: 'clave',
   /** Tope de decisiones por partido (red de seguridad: un partido largo no pide más que esto, el resto lo juega la IA). */
   decisionesMaximas: 600,
