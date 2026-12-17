@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+17/12/2026. Prueba independiente de rendimiento WebGL 2 en `Club-17.html`. Fuentes en `Club-17-fuentes.zip` en la biblioteca de Román. Falta medir en dispositivos reales.
+
 17/12/2026. Dirección gráfica elegida por Román tras la prueba 16 **miniatura 3D original**. La interfaz publicada sigue en 0.9.5. Las pruebas 3D son independientes. Ver el [catálogo de animaciones del punto](#catálogo-de-animaciones-del-punto) para seguir los gestos y su integración.
 
 Actualizado el 16/12/2026. La versión 0.9.5 recuerda en el navegador el modo de partidos elegido y lo aplica al abrir de nuevo. La versión 0.9.4 preserva la intensidad al reeditar una franja y advierte que todavía no se puede recuperar el ejercicio elegido. La versión 0.9.3 muestra los consejos semanales y de partido, y permite pedir el ejercicio sugerido. La versión 0.9.2 probó campamentos y preparación y deja un pedido a Claude por un aviso durante el campamento. La versión 0.9.1 comprobó el TMT y la elección de material. La versión 0.9 se adaptó a la API 0.57.1 y suma opciones de TMT, material y campamento, ranking nacional, rivales, protección e historial de torneos. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API una pantalla de economía para analizar ingresos y gastos de la última semana y el año, Mi perfil con atributos, estado y estadísticas del jugador, Mi carrera con las acciones disponibles de la API y una consulta de ranking del jugador. La presentación es provisional. Las vistas se separaron por área y la conexión a la API tiene un módulo propio; el controlador todavía reúne los eventos de todas las pantallas.
@@ -15,6 +17,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Club 17 | Cuatro mesas en tiempo real, ocho jugadores y profe fijo. Prueba de 60 s, pausa, cambio de resolución, acercamiento y cancelación en Chromium. SwiftShader dio 2,7 FPS a 1192 × 652 por software. Sin datos de GPU física. |
 | 17/12/2026 | Pruebas 11 a 16 | Comparación de pixel art, miniatura y tres tratamientos del mismo peloteo. Referencia aprobada del club en `Miniatura-14.mp4` y fuentes en `Clubes-14-fuentes.zip`, guardados en la biblioteca de Román. |
 | 17/12/2026 | Catálogo visual | 32 opciones contrastadas con las decisiones y 15 entradas de datos actuales. Sin cambios de código. |
 | 17/12/2026 | Contextura 10 | Comparación de igual altura y apariencia. El usuario confirmó que se distingue el robusto remodelado. |
