@@ -324,4 +324,5 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (17/12) `redes.js` marcaba 1 MAL: las semanas absolutas de `redes.js` y `eventos.js` contaban 53 por año; resuelto en la v0.60.2 (52 y migración 14→15).
 - [x] (17/12) D paso 1 (la libreta): hecho en la v0.61.0.
 - [x] (17/12) D paso 2 (ajuste con techo): hecho en la v0.61.1.
-- [ ] (17/12) Siguiente en el motor: etapa B completa (golpes nuevos, 4 sub-versiones), con la explicación y la aprobación antes de tocar código (la IA lee lo que hace el usuario y ajusta), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
+- [x] (17/12) Etapa B paso 1 (la pelota con estado, v0.62.0): hecho.
+- [ ] (17/12) Siguiente en el motor: etapa B paso 2 (v0.62.1: saques y recepciones de 4 a 8 cada uno, tabla saque × recepción nueva y paridad con tolerancia); antes, explicar y esperar aprobación (la IA lee lo que hace el usuario y ajusta), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.

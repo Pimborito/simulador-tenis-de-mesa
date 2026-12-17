@@ -63,6 +63,7 @@ function golpesDelUsuario(golpes, sacaElUsuario) {
     ...(g.zona ? { zona: g.zona, zonaTexto: nombreDeZona(g.zona) } : {}),
     resultado: g.resultado === 'error' ? 'error' : 'bien',
     ...(g.calidad !== undefined ? { calidad: redondear(g.calidad) } : {}),
+    ...(g.pelota ? { pelota: g.pelota } : {}), // v0.62: cómo salió la pelota (ver engine/partido/pelota.js)
   }));
 }
 

@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 17/12/2026 | Etapa B paso 1 hecho (aprobado): el motor detallado se activa por `esNpc === false` (el usuario; sin cambiar el formato de guardado) y se puede forzar con `motorDePunto`; la paridad es exacta con la misma semilla porque el detallado copia el azar del rápido. Desde la v0.62.1 el detallado gasta azar propio y la prueba pasa a comparar tasas con tolerancia. El alumno del entrenador sigue con el rápido (el detallado es solo del usuario). | Vigente |
 | 17/12/2026 | Etapa D paso 2 hecho (aprobado): la IA se adapta en los dos lados y en todos los partidos; en la recepción no hay lectura del saque del rival porque el saque que llega ya se ve (la IA lo usa desde antes con `lecturaTactica`): lo que lee del rival se usa al elegir el saque. Los números están en `data/adaptacionIA.js`. | Vigente |
 | 17/12/2026 | Etapa D paso 1 hecho (aprobado): la libreta vive solo en el partido (no cambia el formato de guardado); la adaptación del paso 2 se aplica a los dos lados en todos los partidos y se mide con la calibración. | Vigente |
 | 17/12/2026 | La semana absoluta del motor cuenta 52 semanas por año en todos lados (eventos y redes tenían 53); las partidas guardadas se migran (formato 15). | Vigente |

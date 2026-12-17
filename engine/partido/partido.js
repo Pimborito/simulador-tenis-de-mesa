@@ -5,6 +5,7 @@
 // jugador en el set anterior, y en el set decisivo la pareja que recibe cambia el orden a los 5 puntos.
 
 import { jugarPunto } from './punto.js';
+import { jugarPuntoDetallado } from './puntoDetallado.js';
 import { calcularFormaPartido, aplicarOficio, PESO_PIERNAS_SINGLES } from './habilidad.js';
 import { generarLesion, aplicarLesion, penalidadesDeLesion, riesgoPorEstado } from '../lesiones.js';
 import { riesgoPorPico } from '../carga.js';
@@ -49,6 +50,8 @@ function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar, ladoEnVivo = nu
  * @param {string} [op.planA] plan táctico de la IA
  * @param {string} [op.planB]
  * @param {boolean} [op.registrarPuntos] guarda el detalle de cada punto (para mostrar o analizar)
+ * @param {'rapido'|'detallado'} [op.motorDePunto] qué motor resuelve cada punto; si falta, el detallado cuando juega el usuario (`esNpc === false`) y el rápido
+ *   en el resto (ver `puntoDetallado.js`)
  * @param {function} [op.entreSets] (estadoPartido) => void, para cambiar planes entre sets (entrenador)
  * @param {function} [op.decidirAbandono] (jugador, lesion) => true si abandona | null (decide la IA), cuando
  *   un jugador se lesiona en el partido; si sigue, juega con la penalidad por lesión
@@ -78,7 +81,7 @@ export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisore
   return jugarEncuentro({ ...op, equipos: [equipo(parejaA, decisoresA, planA), equipo(parejaB, decisoresB, planB)] });
 }
 
-function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, seguimiento = false, entrenadoEnVivo = null }) {
+function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePunto = null, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, seguimiento = false, entrenadoEnVivo = null }) {
   const dobles = definicion[0].length === 2;
   const equipos = definicion.map((integrantes, lado) => integrantes.map(({ jugador, decisor, plan }) => {
     if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
@@ -86,6 +89,8 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
     ctx.ajusteNervios = ajusteNervios?.(jugador) ?? 0;
     return { jugador, lado, decisor: decisor ?? crearDecisorIA(jugador, jugador.perfilTactico, plan, azar), ctx };
   }));
+  // Los partidos del usuario (el único jugador que no es NPC) se juegan con el motor de punto detallado; el resto del mundo, con el rápido.
+  const resolverPunto = (motorDePunto ?? (equipos.flat().some((i) => i.jugador.esNpc === false) ? 'detallado' : 'rapido')) === 'detallado' ? jugarPuntoDetallado : jugarPunto;
   if (dobles) prepararPareja(equipos);
   else aplicarPlanDelEntrenador(equipos, azar);
   aplicarOficio(equipos);
@@ -127,7 +132,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
       }
 
       const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, sacadorIndice: sacador };
-      const resultado = jugarPunto({ secuencia, azar, situacion });
+      const resultado = resolverPunto({ secuencia, azar, situacion });
       registrarBalance(secuencia, resultado, ADAPTACION.memoria);
       const ganador = resultado.ganador === 'sacador' ? sacador : restador;
       marcador[ganador] += 1;

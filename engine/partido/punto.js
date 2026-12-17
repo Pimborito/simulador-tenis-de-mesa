@@ -27,15 +27,15 @@ export const CALIBRACION = {
 const C = CALIBRACION;
 
 /** Probabilidad de error de un golpe. ajuste: positivo = más fácil. */
-function probabilidadError(habilidad, dificultad, riesgo, ajuste = 0) {
+export function probabilidadError(habilidad, dificultad, riesgo, ajuste = 0) {
   return sigmoide(-((habilidad - 50) / C.escalaHabilidad) + dificultad * C.pesoDificultad + riesgo * C.pesoRiesgo + C.constante - ajuste * 3);
 }
 
 /** Lo que cuesta mandar la pelota a una zona: al medio el rival devuelve con menos habilidad (ver `atributoDeGolpe`), pero la pelota sale con menos calidad. */
-const costoDeZona = (zona) => (zona === 'medio' ? C.costoMedio : 0);
+export const costoDeZona = (zona) => (zona === 'medio' ? C.costoMedio : 0);
 
 /** Calidad de la pelota que deja un golpe acertado. */
-function calidadGolpe(golpe, habilidad, dificultad, azar, ajuste = 0) {
+export function calidadGolpe(golpe, habilidad, dificultad, azar, ajuste = 0) {
   const q = golpe.calidadBase + ((habilidad - 50) / 100) * C.pesoHabilidadCalidad - dificultad * 0.22 + ajuste + azar.normal(0, C.ruidoCalidad);
   return limitar(q, 0.05, 1.2);
 }
@@ -53,6 +53,7 @@ function calidadGolpe(golpe, habilidad, dificultad, azar, ajuste = 0) {
  * @returns {{ ganador: 'sacador'|'restador', golpes: Array, final: 'ganador'|'error'|'errorSaque' }}
  *   En cada golpe, quien: 0 = el lado que saca, 1 = el que recibe; pegador: índice en la secuencia.
  */
+/** El motor rápido: el que juega los partidos del mundo (el detallado, `puntoDetallado.js`, juega los del usuario). */
 export function jugarPunto({ secuencia, azar, situacion }) {
   const golpes = [];
   const dobles = secuencia.length === 4;
@@ -128,13 +129,13 @@ export function jugarPunto({ secuencia, azar, situacion }) {
 }
 
 /** Dobles: el saque va cruzado, a la mitad derecha de quien recibe. */
-function zonaDeSaqueCruzado(zona, receptor, azar) {
+export function zonaDeSaqueCruzado(zona, receptor, azar) {
   const permitidas = ZONAS_SAQUE_DOBLES[receptor.mano];
   return permitidas.includes(zona) ? zona : azar.elegir(permitidas);
 }
 
-const promedio = (valores) => valores.reduce((a, b) => a + b, 0) / valores.length;
+export const promedio = (valores) => valores.reduce((a, b) => a + b, 0) / valores.length;
 
-function situacionPara(situacion, propio, rival) {
+export function situacionPara(situacion, propio, rival) {
   return { ...situacion, propio: propio.jugador, rival: rival.jugador, ctxPropio: propio.ctx, ctxRival: rival.ctx };
 }

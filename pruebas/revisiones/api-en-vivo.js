@@ -205,6 +205,7 @@ const enCursoBien = k.enCurso.every(({ puntoQueSigue, golpes }) => {
 });
 verificar(enCursoBien, 'los golpes que se ven mientras se decide son el comienzo de los que después se publican');
 verificar(k.enCurso.some((x) => x.golpes.length > 0), 'en la decisión de recepción y tercera ya se ven los golpes anteriores del punto');
+verificar(k.puntos.every((p) => p.golpes.every((g) => (g.resultado === 'error' ? g.pelota === undefined : g.pelota && ['ninguno', 'cortado', 'topeado', 'lateral'].includes(g.pelota.efecto) && g.pelota.zona === g.zona && typeof g.pelota.velocidad === 'number' && g.pelota.zonaFina && g.pelota.altura && g.pelota.profundidad))), 'v0.62: cada golpe bueno del usuario trae su pelota (efecto, intensidad, velocidad, altura, profundidad, zona y zona fina) y los errores no');
 verificar(puro(k.puntos) && puro(k.resumenes), 'lo que sale es JSON puro');
 
 const t = jugarAnotando('todo', sinSimular);
