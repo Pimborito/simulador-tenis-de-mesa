@@ -316,3 +316,4 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] (17/12) Niveles de detalle del partido (`detalle`: simple, intermedio, táctico) junto con `intervencion`: diseño aprobado, falta analizar las etapas B a E con el usuario. Riesgos a medir: que simple no rinda menos que táctico (apoyarse en el consejo del profe) y el techo táctico (etapa D).
 - [ ] (17/12) Etapa B (pelota con estado y catálogo ampliado): alcance, orden y catálogo de 32 golpes con nombres aprobados (ver Decisiones); falta empezar. Antes se analizan C, D y E con el usuario.
 - [ ] (17/12) Etapa C (posicionamiento): alcance y orden aprobados (ver Decisiones); falta empezar, depende de la B. Quedan por analizar con el usuario la D y la E.
+- [ ] (17/12) Etapa D (IA que se adapta): alcance y orden aprobados (ver Decisiones); falta empezar, usa la B y la C para el paso 3. Queda por analizar con el usuario la E.
