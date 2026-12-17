@@ -11,6 +11,7 @@
 // contesta en un evento llega años después como otro (una pareja, una beca a un alumno). Valen para una sola vida.
 
 import { EVENTOS } from '../data/eventosDeVida.js';
+import { SEMANAS_POR_ANIO } from '../data/calendario.js';
 import { asentar, margenDeDeuda } from './economia/cuenta.js';
 import { cambiarRelacion } from './carrera/profe.js';
 import { elegirOcupacion } from './carrera/vida.js';
@@ -30,7 +31,7 @@ export function crearEstadoDeEventos() {
   return { pendiente: null, ultimaSemana: -99, ultimos: {}, marcas: {}, historial: [] };
 }
 
-const semanaAbsoluta = (mundo) => mundo.anio * 53 + mundo.semana;
+const semanaAbsoluta = (mundo) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
 
 /** Si el evento puede pasarle hoy a esta partida. */
 export function cumpleLasCondiciones(partida, evento) {

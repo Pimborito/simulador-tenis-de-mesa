@@ -65,6 +65,14 @@ export const MIGRACIONES = {
   // 13 → 14 (v0.60.1): el archivo puede traer `sesionGuardada` (decisiones de la semana y partido en vivo a medias). Las partidas viejas
   // no lo tienen y no hace falta nada: es un campo que solo existe en el archivo.
   13: (datos) => datos,
+  // 14 → 15 (v0.60.2): `eventos.ultimaSemana` y `redes.ultimoViral` guardaban año × 53 + semana, y el año tiene 52 semanas: el
+  // enfriamiento quedaba una semana más corto cada vez que cruzaba un año. Pasan a año × 52 + semana (el -99 de "nunca" queda).
+  14: (datos) => {
+    const a52 = (n) => (n < 0 ? n : Math.floor(n / 53) * 52 + (n % 53));
+    if (datos.eventos) datos.eventos.ultimaSemana = a52(datos.eventos.ultimaSemana);
+    if (datos.redes) datos.redes.ultimoViral = a52(datos.redes.ultimoViral);
+    return datos;
+  },
 };
 
 /**

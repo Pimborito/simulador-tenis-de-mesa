@@ -12,6 +12,7 @@
 // communityManagerSeVa y los de los sponsors (ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido).
 
 import { REDES, SPONSORS } from '../../data/redes.js';
+import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { famaDeRedes, acercarSeguidores } from '../reputacion.js';
 import { limitar } from '../util.js';
@@ -24,7 +25,7 @@ export function crearRedes() {
   return { ...crearSponsors(), communityManager: null, ultimoViral: -99, seguidoresMaximos: 0 };
 }
 
-const semanaAbsoluta = (mundo) => mundo.anio * 53 + mundo.semana;
+const semanaAbsoluta = (mundo) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
 const ahoraDe = (mundo) => ({ anio: mundo.anio, semana: mundo.semana });
 
 /** Lo que rinden n publicaciones de una semana: la primera vale 1 y las que siguen, cada vez menos. */

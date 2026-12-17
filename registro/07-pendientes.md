@@ -321,5 +321,5 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (17/12) E paso 1 (cuatro niveles de intervención): hecho en la v0.60.0.
 - [x] (17/12) E paso 3, guardado del partido a medias (jugador y entrenador, formato 14): hecho en la v0.60.1.
 - [x] (Pedido de GPT, 15/12) Conservar las decisiones de la semana al guardar: resuelto en la v0.60.1. GPT puede sacarlo de `cambios-interfaz.md`.
-- [ ] (17/12) `redes.js` marca 1 MAL desde antes de la v0.59: `semanaAbsoluta` de `engine/redes/redes.js` usa 53 semanas por año (el año tiene 52) y el enfriamiento de los momentos virales queda una semana más corto al cruzar un año. Arreglarlo cambia `ultimoViral` de las partidas guardadas (hace falta migrar); menor, a decidir con el usuario.
+- [x] (17/12) `redes.js` marcaba 1 MAL: las semanas absolutas de `redes.js` y `eventos.js` contaban 53 por año; resuelto en la v0.60.2 (52 y migración 14→15).
 - [ ] (17/12) Siguiente en el motor: D pasos 1 y 2 (la IA lee lo que hace el usuario y ajusta), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
