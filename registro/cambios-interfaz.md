@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Compacto 29 | Prototipo local con guardia neutral y parámetro continuo para los tops. Al máximo reduce el recorrido de paleta 27 % en derecha y 28 % en revés. Contacto y guardia verificados a cinco niveles. Sin pelota ni pasos. No integrado. |
 | 17/12/2026 | Postura 28 | Comparación local de guardia actual y neutral con tobillos alineados y mayor giro de cadera. Alternancia de tops al mismo ritmo, cuatro vistas, sin pasos ni pelota. Probada en Chromium. Sin cambios en las bases aprobadas. |
 | 17/12/2026 | Peloteo 27 | Prototipo local Rolo y Nico, 8 contactos con cuatro bases y enlace de guardias, 3 cámaras. Piques, red y separación al contacto comprobados. Chromium 390 × 820. Apoyos fijos y vuelo guiado, sin motor. Pendiente evaluar ritmo y desplazamientos. |
 | 17/12/2026 | Bloqueo 26 aprobado | Integrado bloqueo de derecha en interfaz/animaciones/catalogo.js. Los dos tops y el bloqueo de revés coinciden con la base previa cada 5 ms. Queda probar transiciones con pelota. |
