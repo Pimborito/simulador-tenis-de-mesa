@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Bloqueo 24 | Bloqueo de derecha experimental en visor local sin pelota, 2 s por ciclo. Tres movimientos anteriores idénticos cada 5 ms. Chromium 390 × 820. Pendiente de aprobación antes de integrar. |
 | 17/12/2026 | Drive 23 aprobado | C integrada en interfaz/animaciones/catalogo.js. Para demostraciones del drive usar 2 s por ciclo a 1× (antes ½×), 4 s a ½×. Visor local Drive-23-ritmo.html comprobado en Chromium. Ritmo de partido pendiente de validar con pelota. |
 | 17/12/2026 | Drive 23 | Comparador local B vs C. Terminación con el canto en diagonal delante de la frente, codo más alto y cambio de antebrazo. Centro y normal iguales al contacto. Probado en Chromium. C en evaluación, A sigue vigente. |
 | 17/12/2026 | Drive 22 | Comparación local del top de derecha contra top. B anticipa la vuelta de cadera y acorta la terminación. Contacto idéntico en centro y normal, revés y bloqueo sin cambios en muestras cada 5 ms. Visor probado en Chromium. B pendiente de aprobación, sigue vigente A. |
