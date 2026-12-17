@@ -37,7 +37,8 @@ export const catalogo = Object.freeze([
 export const bases = Object.freeze([
   Object.freeze({ fase:'peloteo', golpe:'top', lado:'derecha', contacto:860, duracion:1800 }),
   Object.freeze({ fase:'peloteo', golpe:'bloqueo', lado:'reves', contacto:920, duracion:1120 }),
-  Object.freeze({ fase:'peloteo', golpe:'top', lado:'reves', contacto:400, duracion:840 })
+  Object.freeze({ fase:'peloteo', golpe:'top', lado:'reves', contacto:400, duracion:840 }),
+  Object.freeze({ fase:'peloteo', golpe:'bloqueo', lado:'derecha', contacto:810, duracion:1800 })
 ])
 
 // lado es la cara elegida por quien ejecuta, nunca la zona de destino.
@@ -170,8 +171,29 @@ export function crearBiblioteca(T) {
   const apoyoR=[[0,.22,-.232,-.37,.06,-.429,.099],[.29,.189,-.297,-.302,-.042,-.382,.172],
    [.44,.27,-.187,-.316,.071,-.393,.138],[.595,.247,-.189,-.324,.08,-.4,.101],[.84,.22,-.232,-.37,.06,-.429,.099]]
   const miradaR=[[0,5,1],[.29,10,9],[.37,9,11],[.49,2,3],[.6,1,1],[.84,5,1]]
-  function pose(t,bloqueo=false,enlace=null,reves=false){
+  const torsoD=[body[0],[.2,-.025,-.012,.885,-7,-6,34,-1],
+    [.47,-.094,-.015,.856,-15,-17,38,-3],[.65,-.167,.004,.836,-21,-28,39,-5],
+    [.735,-.167,-.01,.828,-15,-27,40,-5],[.81,-.128,-.062,.833,-4,-13,40,-3],
+    [.93,-.062,-.079,.848,7,10,40,1],[1.025,-.047,-.074,.853,9,16,40,2],
+    [1.15,-.034,-.054,.863,6,10,37,1],[1.44,-.013,-.021,.88,-3,-2,34,0],body.at(-1)]
+  const manoD=[arm[0],[.21,-.215,-.149,-.379,.086,-.362,.153,-21,44,6],
+    [.46,-.115,-.163,-.404,-.032,-.38,.134,-48,23,17],
+    [.64,-.079,-.099,-.434,-.153,-.344,.126,-74,6,23],
+    [.73,-.085,-.095,-.434,-.179,-.342,.119,-82,3,26],
+    [.81,-.104,-.193,-.386,-.169,-.362,.103,-84,7,29],
+    [.91,-.161,-.231,-.339,.018,-.344,.191,-67,24,31],
+    [.995,-.166,-.232,-.342,.108,-.293,.245,-53,40,31],
+    [1.1,-.158,-.217,-.354,.121,-.292,.238,-49,42,26],
+    [1.27,-.121,-.215,-.372,.057,-.346,.17,-39,38,13],
+    [1.52,-.234,-.129,-.374,.123,-.338,.171,-19,51,1],arm.at(-1)]
+  const libreD=[free[0],[.38,.143,-.259,-.363,-.169,-.369,.191],
+    [.695,.086,-.296,-.331,-.296,-.253,.225],[.81,.145,-.248,-.354,-.224,-.312,.233],
+    [.985,.276,-.109,-.35,-.098,-.326,.238],[1.2,.235,-.171,-.34,-.083,-.367,.188],
+    [1.54,.175,-.276,-.369,-.105,-.437,.14],free.at(-1)]
+  const ojosD=[[0,-6,1],[.41,-13,5],[.69,-22,10],[.81,-20,12],[.99,-6,4],[1.22,-3,1],[1.8,-6,1]]
+  function pose(t,bloqueo=false,enlace=null,reves=false,driveB=false){
    function sample(a,b){
+    if(driveB)return curve(b===torsoB?torsoD:b===brazoB?manoD:b===libreB?libreD:ojosD,t)
     if(reves)return curve(b===torsoB?cuerpoR:b===brazoB?manoR:b===libreB?apoyoR:miradaR,t)
     if(enlace===null)return curve(bloqueo?b:a,t)
     const start=curve(a,0),end=curve(b,0)
@@ -256,7 +278,7 @@ export function crearBiblioteca(T) {
     if (!base) return null
     if (!Number.isFinite(ms)) throw new TypeError('Tiempo inválido')
     const t = Math.max(0, Math.min(ms, base.duracion))
-    return pose(t / 1000, base.golpe === 'bloqueo', null, base.golpe==='top' && base.lado==='reves')
+    return pose(t / 1000, base.golpe === 'bloqueo', null, base.golpe==='top' && base.lado==='reves',base===bases[3])
   }
   return {muestra, skin}
 }
