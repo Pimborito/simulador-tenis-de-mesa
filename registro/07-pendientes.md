@@ -315,3 +315,4 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (17/12) Zona "medio" siempre mejor: resuelto en la v0.59.1 con `costoMedio`. Sigue pendiente analizar con el usuario las etapas B a E (ver `12-auditoria-motor-de-partido.md`); con el modelo actual bloquear siempre sigue siendo una ventaja grande.
 - [ ] (17/12) Niveles de detalle del partido (`detalle`: simple, intermedio, táctico) junto con `intervencion`: diseño aprobado, falta analizar las etapas B a E con el usuario. Riesgos a medir: que simple no rinda menos que táctico (apoyarse en el consejo del profe) y el techo táctico (etapa D).
 - [ ] (17/12) Etapa B (pelota con estado y catálogo ampliado): alcance, orden y catálogo de 32 golpes con nombres aprobados (ver Decisiones); falta empezar. Antes se analizan C, D y E con el usuario.
+- [ ] (17/12) Etapa C (posicionamiento): alcance y orden aprobados (ver Decisiones); falta empezar, depende de la B. Quedan por analizar con el usuario la D y la E.
