@@ -1,4 +1,4 @@
-# Mapa de la API (v0.59.0)
+# Mapa de la API (v0.59.1)
 
 Mapa de entrada para coordinar la interfaz. **No reemplaza a `LEEME.md`** (ahí están todos los mensajes, los frenos, los partidos en vivo y las tablas de decisiones completas): dice dónde mirar y qué tener en cuenta. Si algo de acá contradice al LEEME o al código, manda el LEEME.
 

@@ -20,6 +20,7 @@ export const CALIBRACION = {
   pesoHabilidadCalidad: 0.3, // cuánto mejora la pelota que deja un jugador mejor
   umbralGanador: 0.66,   // dificultad desde la que un error del rival cuenta como ganador
   maxGolpes: 40,
+  costoMedio: 0.04,      // calidad que pierde una pelota mandada al medio (al medio el rival devuelve peor, pero la pelota va con menos ángulo y presión)
 };
 
 const C = CALIBRACION;
@@ -28,6 +29,9 @@ const C = CALIBRACION;
 function probabilidadError(habilidad, dificultad, riesgo, ajuste = 0) {
   return sigmoide(-((habilidad - 50) / C.escalaHabilidad) + dificultad * C.pesoDificultad + riesgo * C.pesoRiesgo + C.constante - ajuste * 3);
 }
+
+/** Lo que cuesta mandar la pelota a una zona: al medio el rival devuelve con menos habilidad (ver `atributoDeGolpe`), pero la pelota sale con menos calidad. */
+const costoDeZona = (zona) => (zona === 'medio' ? C.costoMedio : 0);
 
 /** Calidad de la pelota que deja un golpe acertado. */
 function calidadGolpe(golpe, habilidad, dificultad, azar, ajuste = 0) {
@@ -64,7 +68,7 @@ export function jugarPunto({ secuencia, azar, situacion }) {
     golpes.push({ quien: 0, pegador: 0, fase: 'saque', golpe: eleccionSaque.tipo, zona: eleccionSaque.zona, resultado: 'error' });
     return { ganador: 'restador', golpes, final: 'errorSaque' };
   }
-  let calidad = limitar(saque.calidadBase + ((habSaque - 50) / 100) * 0.6 + azar.normal(0, 0.08), 0.05, 1);
+  let calidad = limitar(saque.calidadBase + ((habSaque - 50) / 100) * 0.6 + azar.normal(0, 0.08) - costoDeZona(eleccionSaque.zona), 0.05, 1);
   golpes.push({ quien: 0, pegador: 0, fase: 'saque', golpe: eleccionSaque.tipo, zona: eleccionSaque.zona, calidad });
 
   // --- Recepción ---
@@ -77,7 +81,7 @@ export function jugarPunto({ secuencia, azar, situacion }) {
     golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, resultado: 'error' });
     return { ganador: 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
   }
-  calidad = calidadGolpe(rec, habRec, calidad, azar, efect);
+  calidad = calidadGolpe(rec, habRec, calidad, azar, efect) - costoDeZona(eleccionRec.zona);
   let zona = eleccionRec.zona;
   let cortada = false;
   golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, zona, calidad });
@@ -109,7 +113,7 @@ export function jugarPunto({ secuencia, azar, situacion }) {
       golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, resultado: 'error' });
       return { ganador: quien === 0 ? 'restador' : 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
     }
-    calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste);
+    calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste) - costoDeZona(eleccion.zona);
     zona = eleccion.zona;
     cortada = eleccion.tipo === 'corte';
     golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, zona, calidad });
