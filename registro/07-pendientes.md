@@ -322,4 +322,5 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (17/12) E paso 3, guardado del partido a medias (jugador y entrenador, formato 14): hecho en la v0.60.1.
 - [x] (Pedido de GPT, 15/12) Conservar las decisiones de la semana al guardar: resuelto en la v0.60.1. GPT puede sacarlo de `cambios-interfaz.md`.
 - [x] (17/12) `redes.js` marcaba 1 MAL: las semanas absolutas de `redes.js` y `eventos.js` contaban 53 por año; resuelto en la v0.60.2 (52 y migración 14→15).
-- [ ] (17/12) Siguiente en el motor: D pasos 1 y 2 (la IA lee lo que hace el usuario y ajusta), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
+- [x] (17/12) D paso 1 (la libreta): hecho en la v0.61.0.
+- [ ] (17/12) Siguiente en el motor: D paso 2 (ajuste con techo, v0.61.1); antes decía D pasos 1 y 2 (la IA lee lo que hace el usuario y ajusta), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.

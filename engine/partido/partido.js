@@ -13,6 +13,7 @@ import { ABANDONO } from '../../data/wo.js';
 import { EN_VIVO, COUCHEO } from '../../data/entrenador.js';
 import { DOBLES } from '../../data/dobles.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
+import { crearObservaciones, crearBalance, registrarBalance } from './libreta.js';
 import { planInicialDelAlumno, planEnTimeOut, timeOutEnVivo } from '../entrenador/timeout.js';
 import { coucheoEnVivo } from '../entrenador/coucheo.js';
 
@@ -126,6 +127,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
 
       const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, sacadorIndice: sacador };
       const resultado = jugarPunto({ secuencia, azar, situacion });
+      registrarBalance(secuencia, resultado);
       const ganador = resultado.ganador === 'sacador' ? sacador : restador;
       marcador[ganador] += 1;
 
@@ -198,6 +200,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
     formas: equipos.map((e) => e.map((i) => i.ctx.forma.tipoDia)),
     abandono,
     observaciones: equipos.map((e) => e.map((i) => i.ctx.observaciones)),
+    balances: equipos.map((e) => e.map((i) => i.ctx.balance)),
     puntos: registrarPuntos ? puntos : null,
     timeOuts: seguimiento ? timeOuts : null,
     coucheos: seguimiento ? coucheos : null,
@@ -332,7 +335,8 @@ function crearCtx(jugador, azar) {
     pesoPiernas: PESO_PIERNAS_SINGLES,
     ajustePareja: 0,
     ajusteNervios: 0,
-    observaciones: { saques: {}, recepciones: {} },
+    observaciones: crearObservaciones(),
+    balance: crearBalance(),
     // Chance de lesionarse en un punto (antes de los sets jugados): propensión, cansancio, pico de carga de la semana
     // y vuelta de una lesión. Se calcula una vez por partido.
     riesgoDeLesion: ABANDONO.lesionPorPunto * (jugador.propensionLesion ?? 1) * (1 + jugador.estado.cansancio / 50) *

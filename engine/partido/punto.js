@@ -9,6 +9,7 @@ import { SAQUES, RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO, EFECTIVIDAD_RECEPC
 import { ZONAS_SAQUE_DOBLES } from '../../data/dobles.js';
 import { habilidadEfectiva } from './habilidad.js';
 import { sigmoide, limitar } from '../util.js';
+import { registrarObservacion } from './libreta.js';
 
 // Parámetros de calibración (se ajustan con pruebas/calibracion.js).
 export const CALIBRACION = {
@@ -99,9 +100,11 @@ export function jugarPunto({ secuencia, azar, situacion }) {
     if (n === 3) {
       eleccion = actual.decisor.elegirTercera(sit);
       golpe = TERCERAS_BOLAS[eleccion.tipo];
+      registrarObservacion(actual.ctx, 'terceras', eleccion.tipo, eleccion.zona);
     } else {
       eleccion = actual.decisor.elegirPeloteo(sit);
       golpe = GOLPES_PELOTEO[eleccion.tipo];
+      registrarObservacion(actual.ctx, 'peloteos', eleccion.tipo, eleccion.zona);
     }
 
     // Atacar una pelota cortada cuesta más (efecto abajo).
@@ -134,11 +137,4 @@ const promedio = (valores) => valores.reduce((a, b) => a + b, 0) / valores.lengt
 
 function situacionPara(situacion, propio, rival) {
   return { ...situacion, propio: propio.jugador, rival: rival.jugador, ctxPropio: propio.ctx, ctxRival: rival.ctx };
-}
-
-/** Lo que cada jugador muestra en el partido: el rival lo puede ir descubriendo (tendencias). */
-function registrarObservacion(ctx, tipo, golpe, zona) {
-  const obs = ctx.observaciones[tipo];
-  const clave = `${golpe}:${zona}`;
-  obs[clave] = (obs[clave] ?? 0) + 1;
 }

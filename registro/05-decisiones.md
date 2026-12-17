@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 17/12/2026 | Etapa D paso 1 hecho (aprobado): la libreta vive solo en el partido (no cambia el formato de guardado); la adaptación del paso 2 se aplica a los dos lados en todos los partidos y se mide con la calibración. | Vigente |
 | 17/12/2026 | La semana absoluta del motor cuenta 52 semanas por año en todos lados (eventos y redes tenían 53); las partidas guardadas se migran (formato 15). | Vigente |
 | 17/12/2026 | Guardado de la sesión (aprobado por el usuario): el archivo (formato 14) trae un bloque `sesionGuardada` con las decisiones de la semana sin jugar y el partido en vivo a medias (jugador y banco del entrenador); se retoma al cargar por la misma repetición determinista; no se guarda la foto de la partida (la partida guardada ya está como antes de la semana); autoguardado al llegar a la primera decisión de cada set. Esto resuelve el pedido de GPT del 15/12 (conservar las decisiones de la semana). | Vigente |
 | 17/12/2026 | Punto importante (para frenar en el nivel `puntosImportantes`): el punto clave del motor (desde 9-9, con 10 y a dos o menos, y desde 8-8 en el set decisivo) más cualquier punto de set con la ventaja que sea; los de partido son de set. Función aparte (`esPuntoImportante`) para no mover nervios ni estadísticas. No se suma el primer punto del set decisivo (se puede agregar si hace falta). El guardado del partido a medias incluye también al entrenador (misma estructura). | Vigente |
