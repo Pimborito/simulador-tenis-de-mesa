@@ -44,7 +44,7 @@ const sinFunciones = (objeto) => Object.fromEntries(Object.entries(objeto).filte
  * @param {boolean} [op.autoguardar] si se autoguarda al terminar de contestar lo de cada semana (solo con `guardado`; true por defecto)
  */
 export function crearJuego({ partida = null, guardado = null, autoguardar: conAutoguardado = true } = {}) {
-  const sesion = { partida, frenos: [], decisiones: {}, ticker: null, autoguardar: conAutoguardado, partidosEnVivo: PARTIDO_EN_VIVO.modoPorDefecto, enVivo: null };
+  const sesion = { partida, frenos: [], decisiones: {}, ticker: null, autoguardar: conAutoguardado, partidosEnVivo: PARTIDO_EN_VIVO.modoPorDefecto, intervencion: PARTIDO_EN_VIVO.intervencionPorDefecto, enVivo: null };
 
   const estado = () => estadoDelJuego(sesion.partida, sesion);
   const listo = (datos = {}) => ({ ok: true, ...datos, estado: estado() });
@@ -93,7 +93,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
   function cerrarSemana(r) {
     if (r.freno) {
       sesion.frenos = [r.freno];
-      return listo();
+      return listo(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {});
     }
     sesion.ticker = r.resultado.mundo?.eventos?.map((e) => e.detalle) ?? null;
     sesion.decisiones = decisionesDeArranque();
@@ -103,7 +103,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     });
     purgarFrenos();
     const pendiente = guardarSiCorresponde();
-    return listo({ titulos: r.resultado.titulos ?? [], partidosEnVivo: r.partidosJugados ?? [], ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
+    return listo({ titulos: r.resultado.titulos ?? [], partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
   }
 
   const mensajes = {
@@ -173,7 +173,12 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
         if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
         sesion.partidosEnVivo = m.partidosEnVivo;
       }
-      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo } });
+      if (m.intervencion !== undefined) {
+        if (!PARTIDO_EN_VIVO.intervenciones.includes(m.intervencion)) return error(`"intervencion" tiene que ser uno de: ${PARTIDO_EN_VIVO.intervenciones.join(', ')}`);
+        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
+        sesion.intervencion = m.intervencion;
+      }
+      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo, intervencion: sesion.intervencion } });
     },
 
     ...mensajesDeGuardado(guardado, sesion, {

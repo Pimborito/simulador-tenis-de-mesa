@@ -141,5 +141,85 @@ try {
   ROLES.ayudante.accionesPorSemana = acciones;
 }
 
+console.log('\n6. Los golpes de cada punto y la intervención en el peloteo (v0.59)');
+/** Juega un partido en vivo anotando todo lo que la API entrega de los puntos. */
+function jugarAnotando(intervencion, politica) {
+  const juego = crearJuego({ autoguardar: false });
+  juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'todos', intervencion });
+  juego.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', familia: 'media' });
+  const nota = { puntos: [], tipos: {}, enCurso: [], terminados: [], malas: [], resumenes: [], ajustes: null };
+  let estado = juego.enviar({ tipo: 'estado' }).estado;
+  let partidoVisto = null;
+  for (let i = 0; i < 4000 && nota.terminados.length < 1 && !nota.malas.length; i++) {
+    let r;
+    if (estado.estado === 'frenoPendiente') {
+      const f = estado.freno;
+      if (f.tipo === 'partidoEnVivo') {
+        const d = f.datos;
+        if (partidoVisto !== d.partido.numero) partidoVisto = d.partido.numero;
+        nota.tipos[d.decision.tipo] = (nota.tipos[d.decision.tipo] ?? 0) + 1;
+        nota.puntos.push(...(d.partido.puntosNuevos ?? []));
+        if (d.decision.tipo !== 'plan') nota.enCurso.push({ puntoQueSigue: nota.puntos.length + 1, golpes: d.decision.situacion.puntoEnCurso, tipo: d.decision.tipo });
+        r = juego.enviar({ tipo: 'responder', freno: f.id, clave: politica(f) });
+      } else r = juego.enviar({ tipo: 'responder', freno: f.id, clave: 'porDefecto' });
+    } else if (estado.estado === 'decidiendoSemana') {
+      juego.enviar({ tipo: 'decidir', automatico: true });
+      r = juego.enviar({ tipo: 'continuar' });
+    } else break;
+    if (!r.ok) { nota.malas.push(r.motivo); break; }
+    if (r.partidoTerminado) {
+      nota.resumenes.push(r.partidoTerminado);
+      if (r.partidoTerminado.numero === partidoVisto) { nota.puntos.push(...r.partidoTerminado.puntosNuevos); nota.terminados.push(r.partidoTerminado); }
+    }
+    estado = r.estado;
+  }
+  nota.juego = juego;
+  return nota;
+}
+const jugada = (f) => f.opciones.map((o) => o.clave).filter((c) => c !== 'simular');
+const sinSimular = (f) => { const c = jugada(f); return c[(f.datos.partido.ultimosPuntos.length * 5 + c.length) % c.length]; };
+
+const k = jugarAnotando('clave', sinSimular);
+verificar(k.malas.length === 0, `un partido con intervención "clave" se juega entero${k.malas[0] ? `: ${k.malas[0]}` : ''}`);
+verificar(k.tipos.peloteo === undefined, 'con "clave" no se pide ningún golpe del peloteo');
+const ids = k.puntos.map((p) => p.id);
+verificar(k.puntos.length > 20 && new Set(ids).size === ids.length, `no se entrega dos veces el mismo punto (${k.puntos.length} puntos)`);
+verificar(k.puntos.every((p, i) => p.numero === i + 1), 'los puntos llegan en orden, del 1 sin saltos');
+const resumen = k.terminados[0];
+const puntosGanados = k.puntos.filter((p) => p.ganoElUsuario).length;
+const sumaDeSets = resumen ? resumen.sets.reduce((acc, [x]) => acc + x, 0) : -1;
+verificar(resumen && k.puntos.length === resumen.sets.reduce((acc, [x, y]) => acc + x + y, 0), 'la cantidad de puntos entregados es la de los sets del partido');
+verificar(resumen && puntosGanados === sumaDeSets, 'los puntos que ganó el usuario coinciden con sus puntos en los sets');
+verificar(k.puntos.every((p) => p.golpes.length >= 1 && p.golpes.every((g) => g.quien === 'usuario' || g.quien === 'rival') && p.golpes.every((g) => g.nombre && g.fase)), 'cada punto trae sus golpes con quién pega, fase y nombre');
+verificar(k.puntos.every((p) => p.golpes[0].fase === 'saque' && p.golpes[0].quien === (p.sacaElUsuario ? 'usuario' : 'rival')), 'el primer golpe es el saque y lo hace quien saca');
+verificar(k.puntos.every((p) => p.golpes.length === 1 ? p.golpes[0].resultado === 'error' : true), 'un punto de un solo golpe es un error de saque');
+verificar(k.puntos.every((p) => p.motivoTexto && ['ganador', 'error', 'errorSaque', 'resistencia'].includes(p.motivo)), 'cada punto dice cómo terminó');
+verificar(k.puntos.every((p) => p.falla === null || (p.falla === p.golpes.at(-1).quien && p.golpes.at(-1).resultado === 'error')), '"falla" es quien pegó el último golpe cuando fue error');
+verificar(k.puntos.every((p) => p.falla === null ? p.ganoElUsuario === (p.golpes.at(-1).quien === 'usuario') : p.ganoElUsuario === (p.falla === 'rival')), 'quien gana el punto es coherente con quién falló');
+const enCursoBien = k.enCurso.every(({ puntoQueSigue, golpes }) => {
+  const publicado = k.puntos[puntoQueSigue - 1];
+  if (!publicado) return true; // el último punto, que cierra el partido, se entrega en el resumen
+  return golpes.every((g, i) => JSON.stringify(g) === JSON.stringify(publicado.golpes[i]));
+});
+verificar(enCursoBien, 'los golpes que se ven mientras se decide son el comienzo de los que después se publican');
+verificar(k.enCurso.some((x) => x.golpes.length > 0), 'en la decisión de recepción y tercera ya se ven los golpes anteriores del punto');
+verificar(puro(k.puntos) && puro(k.resumenes), 'lo que sale es JSON puro');
+
+const t = jugarAnotando('todo', sinSimular);
+verificar(t.malas.length === 0, `un partido con intervención "todo" se juega entero${t.malas[0] ? `: ${t.malas[0]}` : ''}`);
+verificar(t.tipos.peloteo > 0, `con "todo" pide los golpes del peloteo (${JSON.stringify(t.tipos)})`);
+const tr = t.terminados[0];
+verificar(tr && t.puntos.length === tr.sets.reduce((acc, [x, y]) => acc + x + y, 0), 'con "todo" también llegan todos los puntos');
+verificar(t.puntos.every((p, i) => p.numero === i + 1) && new Set(t.puntos.map((p) => p.id)).size === t.puntos.length, 'con "todo" siguen en orden y sin repetirse');
+
+const juegoDeAjustes = crearJuego({ autoguardar: false });
+verificar(juegoDeAjustes.enviar({ tipo: 'ajustes' }).ajustes?.intervencion === 'clave', 'por defecto la intervención es "clave"');
+verificar(juegoDeAjustes.enviar({ tipo: 'ajustes', intervencion: 'todo' }).ajustes?.intervencion === 'todo', 'se puede pasar a "todo"');
+verificar(!juegoDeAjustes.enviar({ tipo: 'ajustes', intervencion: 'nunca' }).ok, 'una intervención que no existe da error');
+
+// Con las mismas respuestas el resultado es el mismo (la repetición determinista sigue valiendo con golpes y peloteo)
+const t2 = jugarAnotando('todo', sinSimular);
+verificar(JSON.stringify(t2.puntos) === JSON.stringify(t.puntos) && JSON.stringify(t2.terminados) === JSON.stringify(t.terminados), 'dos partidos iguales con las mismas respuestas dan los mismos puntos');
+
 console.log(`\nerrores ${errores}`);
 process.exit(errores ? 1 : 0);

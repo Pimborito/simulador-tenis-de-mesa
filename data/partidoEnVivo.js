@@ -15,6 +15,12 @@ export const PARTIDO_EN_VIVO = {
   tendenciasMaximas: 3,
   /** Los nombres de las zonas de la mesa. */
   zonas: { derecha: 'Derecha', medio: 'Al medio', reves: 'Revés' },
+  /**
+   * Cuánto interviene el jugador en el punto (v0.59): `clave` pide el saque, la recepción y la tercera bola (como siempre) y `todo`
+   * pide además cada golpe suyo del peloteo. En los dos casos el resto lo juega la IA con su plan.
+   */
+  intervenciones: ['clave', 'todo'],
+  intervencionPorDefecto: 'clave',
   /** Tope de decisiones por partido (red de seguridad: un partido largo no pide más que esto, el resto lo juega la IA). */
-  decisionesMaximas: 400,
+  decisionesMaximas: 600,
 };

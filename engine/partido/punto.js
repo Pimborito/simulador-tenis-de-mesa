@@ -43,6 +43,8 @@ function calidadGolpe(golpe, habilidad, dificultad, azar, ajuste = 0) {
  *   la pareja que recibe.
  * @param {object} p.azar
  * @param {object} p.situacion
+ * Cada decisor recibe en `golpesDelPunto` la lista de golpes que ya se jugaron en este punto (la misma lista que se va llenando: se
+ * lee, no se toca ni se guarda).
  * @returns {{ ganador: 'sacador'|'restador', golpes: Array, final: 'ganador'|'error'|'errorSaque' }}
  *   En cada golpe, quien: 0 = el lado que saca, 1 = el que recibe; pegador: índice en la secuencia.
  */
@@ -52,7 +54,7 @@ export function jugarPunto({ secuencia, azar, situacion }) {
   const [sacador, restador] = secuencia;
 
   // --- Saque ---
-  const eleccionSaque = sacador.decisor.elegirSaque(situacionPara(situacion, sacador, restador));
+  const eleccionSaque = sacador.decisor.elegirSaque({ ...situacionPara(situacion, sacador, restador), golpesDelPunto: golpes });
   if (dobles) eleccionSaque.zona = zonaDeSaqueCruzado(eleccionSaque.zona, restador.jugador, azar);
   const saque = SAQUES[eleccionSaque.tipo];
   const habSaque = habilidadEfectiva(sacador.jugador, 'saque', null, sacador.ctx, { conMovimiento: false });
@@ -66,7 +68,7 @@ export function jugarPunto({ secuencia, azar, situacion }) {
   golpes.push({ quien: 0, pegador: 0, fase: 'saque', golpe: eleccionSaque.tipo, zona: eleccionSaque.zona, calidad });
 
   // --- Recepción ---
-  const eleccionRec = restador.decisor.elegirRecepcion({ ...situacionPara(situacion, restador, secuencia[2 % secuencia.length]), saque: eleccionSaque });
+  const eleccionRec = restador.decisor.elegirRecepcion({ ...situacionPara(situacion, restador, secuencia[2 % secuencia.length]), saque: eleccionSaque, golpesDelPunto: golpes });
   const rec = RECEPCIONES[eleccionRec.tipo];
   const efect = EFECTIVIDAD_RECEPCION[eleccionSaque.tipo][eleccionRec.tipo];
   registrarObservacion(restador.ctx, 'recepciones', eleccionRec.tipo, eleccionRec.zona);
@@ -86,7 +88,7 @@ export function jugarPunto({ secuencia, azar, situacion }) {
     const quien = (n - 1) % 2;
     const actual = secuencia[pegador];
     const rival = secuencia[n % secuencia.length]; // quien tiene que devolver esta pelota
-    const sit = { ...situacionPara(situacion, actual, rival), dificultad: calidad, zonaQueLlega: zona, golpeNumero: n, pelotaCortada: cortada };
+    const sit = { ...situacionPara(situacion, actual, rival), dificultad: calidad, zonaQueLlega: zona, golpeNumero: n, pelotaCortada: cortada, golpesDelPunto: golpes };
 
     let eleccion;
     let golpe;

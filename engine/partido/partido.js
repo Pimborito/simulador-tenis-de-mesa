@@ -132,7 +132,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
       contarEstadisticas(estadisticas, resultado, sacador, ganador, clave);
       if (seguimiento) {
         // El que sigue el partido puede responder { timeOut: planId } (solo para el lado que entrena) y el partido sigue con el plan nuevo.
-        const respuesta = yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, setsGanados: [...setsGanados], equipos, timeOutsQuedan: entrenadoEnVivo === null ? 0 : EN_VIVO.timeOutsPorPartido - timeOutsUsados[entrenadoEnVivo] };
+        const respuesta = yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, golpes: resultado.golpes, final: resultado.final, setsGanados: [...setsGanados], equipos, timeOutsQuedan: entrenadoEnVivo === null ? 0 : EN_VIVO.timeOutsPorPartido - timeOutsUsados[entrenadoEnVivo] };
         if (respuesta?.timeOut && entrenadoEnVivo !== null) {
           const propio = equipos[entrenadoEnVivo][0];
           const hecho = timeOutEnVivo(propio.jugador, respuesta.timeOut, timeOutsUsados[entrenadoEnVivo], azar);
@@ -217,7 +217,7 @@ function jugarEncuentro(op) {
 
 /**
  * Partido de singles que se sigue por pasos (el entrenador desde el banco, v0.42): devuelve un generador que se detiene después de
- * cada punto (`{ tipo: 'punto' }`) y entre sets (`{ tipo: 'entreSets' }`); al terminar devuelve el mismo resultado que jugarPartido.
+ * cada punto (`{ tipo: 'punto', ..., golpes, final }`: los golpes del punto en orden y cómo terminó) y entre sets (`{ tipo: 'entreSets' }`); al terminar devuelve el mismo resultado que jugarPartido.
  * Con `entrenadoEnVivo` (0 o 1: el lado que entrena el que sigue el partido) puede responder `{ timeOut: planId }` a cualquier pausa de punto;
  * el partido avisa con `{ tipo: 'timeOut', plan, cumplido }` y el resultado trae `timeOuts`. Entre sets ya no cambia solo el plan de ese lado y, a cada pausa de set, se puede responder
  * `{ coucheo: { tipo: 'indicacion' | 'motivar' | 'calmar', plan? } }` (uno por pausa; el partido avisa con `{ tipo: 'coucheo' }` y el resultado trae `coucheos`).

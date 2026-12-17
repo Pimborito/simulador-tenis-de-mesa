@@ -1,4 +1,4 @@
-# Mapa de la API (v0.58.3)
+# Mapa de la API (v0.59.0)
 
 Mapa de entrada para coordinar la interfaz. **No reemplaza a `LEEME.md`** (ahí están todos los mensajes, los frenos, los partidos en vivo y las tablas de decisiones completas): dice dónde mirar y qué tener en cuenta. Si algo de acá contradice al LEEME o al código, manda el LEEME.
 
@@ -54,7 +54,7 @@ No se unificaron para no romper lo que ya se usa; si a la interfaz le molesta, s
 
 Los frenos son lo único que el juego pone adelante: todos con la misma forma (`id`, `tipo`, `titulo`, `texto`, `datos`, `opciones`, `porDefecto`). Los que **piden decidir** son los 12 del LEEME (`eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOcupacion`, `ofertaEntrenador`, `sinClub`, `ofertaSeleccion`, `ofertaSponsor`, `ofertaAuspicio`, `retiroDisponible`, `cursoDisponible`, `partidoEnVivo`); el resto son avisos con una sola opción (`entendido`). Las decisiones que solo existen como respuesta a un freno son las marcadas `via: 'freno'` de arriba.
 
-Partidos en vivo (`ajustes { partidosEnVivo }`: `ninguno`, `importantes` —por defecto— o `todos`; desde la v0.58 el freno trae `datos.decision.consejoDelProfe` con el plan del profe antes de empezar y un ajuste entre sets): punto a punto solo para el jugador en singles de los eventos importantes y, para el entrenador, el banco de los alumnos a los que fue. **Faltan** los dobles y mixtos del usuario y la Serie de equipos punto a punto. Mientras hay un partido a medias solo se puede mirar y contestar: no se puede pasar la semana, cambiar decisiones ni guardar.
+Partidos en vivo (`ajustes { partidosEnVivo }`: `ninguno`, `importantes` —por defecto— o `todos`; desde la v0.59 `ajustes { intervencion }` (`clave` o `todo`: con `todo` también se decide cada golpe del peloteo) y cada freno trae los golpes de los puntos ya jugados (`datos.partido.puntosNuevos`) y del punto en curso (`decision.situacion.puntoEnCurso`); desde la v0.58 el freno trae `datos.decision.consejoDelProfe` con el plan del profe antes de empezar y un ajuste entre sets): punto a punto solo para el jugador en singles de los eventos importantes y, para el entrenador, el banco de los alumnos a los que fue. **Faltan** los dobles y mixtos del usuario y la Serie de equipos punto a punto. Mientras hay un partido a medias solo se puede mirar y contestar: no se puede pasar la semana, cambiar decisiones ni guardar.
 
 ## Lo que todavía no está (conocido)
 

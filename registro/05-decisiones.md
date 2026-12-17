@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 17/12/2026 | Etapa A del punto interactivo (aprobada por el usuario): los golpes de cada punto se entregan por la API y el jugador puede decidir cada golpe del peloteo con `ajustes { intervencion: 'todo' }` (por defecto `clave`, como hasta ahora). La zona "medio" no se corrige todavía: queda para la v0.59.1 cuando el usuario elija la opción. | Vigente |
 | 16/12/2026 | `ver plantilla` devuelve `actividad.ejercicios` y `poner` parte de una semana libre si todavía no hay plantilla. Aprobado por el usuario. | Vigente |
 | 16/12/2026 | Los "Pedidos a Claude" de `registro/cambios-interfaz.md` se leen siempre, no solo al retomar: antes de empezar y antes de subir cada versión (`git pull` primero), todos, también los viejos. Se resuelven o se dice cuáles quedan y por qué. Pedido del usuario: se habían pasado 3 pedidos viejos. | Vigente |
 | 16/12/2026 | En una semana de campamento la rutina pagada de esa semana (preparador, nutricionista, psicólogo, kine, clases) no se revisa ni se avisa: el campamento reemplaza la plantilla entera. Aprobado por el usuario. | Vigente |

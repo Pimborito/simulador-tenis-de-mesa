@@ -19,7 +19,7 @@ import { jugarPartidoPorPasos } from '../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico, tendenciasDescubiertas } from '../engine/partido/ia.js';
 import { restaurarAzar } from '../engine/azar.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
-import { SAQUES, RECEPCIONES, TERCERAS_BOLAS, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
+import { SAQUES, RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PRESENCIA } from '../data/entrenador.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
@@ -48,6 +48,37 @@ const SIMULAR = { clave: 'simular', texto: 'Simular el resto del partido' };
 const NADA = { clave: 'nada', texto: 'No hacer nada' };
 const nombreDeZona = (z) => PARTIDO_EN_VIVO.zonas[z] ?? z;
 const planes = () => Object.entries(PLANES_TACTICOS).map(([clave, p]) => ({ clave, nombre: p.nombre }));
+
+// --- Los golpes de un punto, vistos desde el usuario (v0.59) -------------------------------------------------------------
+
+const GOLPES_POR_FASE = { saque: SAQUES, recepcion: RECEPCIONES, tercera: TERCERAS_BOLAS, peloteo: GOLPES_PELOTEO };
+const MOTIVOS_DEL_PUNTO = { ganador: 'Pelota ganadora', error: 'Error no forzado', errorSaque: 'Error de saque', resistencia: 'Punto larguísimo' };
+const redondear = (n) => Math.round(n * 100) / 100;
+
+/** Los golpes del punto en orden: quién pega (`usuario` o `rival`), la fase, el golpe, la zona a la que va y si salió bien (con su calidad) o fue error. */
+function golpesDelUsuario(golpes, sacaElUsuario) {
+  return golpes.map((g) => ({
+    quien: (g.quien === 0) === sacaElUsuario ? 'usuario' : 'rival',
+    fase: g.fase, golpe: g.golpe, nombre: GOLPES_POR_FASE[g.fase][g.golpe].nombre,
+    ...(g.zona ? { zona: g.zona, zonaTexto: nombreDeZona(g.zona) } : {}),
+    resultado: g.resultado === 'error' ? 'error' : 'bien',
+    ...(g.calidad !== undefined ? { calidad: redondear(g.calidad) } : {}),
+  }));
+}
+
+/** Cómo terminó el punto: el motivo del motor y quién falló (`null` si no falló nadie: lo definió la resistencia en un punto larguísimo). */
+function cierreDelPunto(final, golpes) {
+  const ultimo = golpes.at(-1);
+  const falla = ultimo.resultado === 'error' ? ultimo.quien : null;
+  const motivo = falla ? final : 'resistencia';
+  return { motivo, motivoTexto: MOTIVOS_DEL_PUNTO[motivo], falla };
+}
+
+/** Lo que ya se mostraba de cada punto antes de la v0.59 (`ultimosPuntos` no cambia de forma). */
+const puntoSinGolpes = ({ set, marcador, ganoElUsuario, sacaElUsuario }) => ({ set, marcador, ganoElUsuario, sacaElUsuario });
+
+/** Un punto del partido con su identificador (`partido.punto`, estable dentro de la semana). */
+const puntoPublico = (numeroDePartido, punto) => ({ id: `${numeroDePartido}.${punto.numero}`, ...punto });
 
 // --- Lo que se decide ---------------------------------------------------------------------------------------------------
 
@@ -99,7 +130,8 @@ function armarDecision(tipo, sit, lado, consejo = null) {
       elecciones: {}, opciones: [{ clave: 'seguir', texto: 'Seguir jugando' }, { clave: 'abandonar', texto: 'Abandonar' }] };
   }
   const tendencias = tendenciasDelRival(sit);
-  const base = { situacion: { ...situacionDelPartido(sit, lado), tendenciasDelRival: tendencias }, consejoDelProfe: ajusteDelProfe(sit, tendencias) };
+  const puntoEnCurso = golpesDelUsuario(sit.golpesDelPunto ?? [], sit.sacadorIndice === lado);
+  const base = { situacion: { ...situacionDelPartido(sit, lado), tendenciasDelRival: tendencias, puntoEnCurso }, consejoDelProfe: ajusteDelProfe(sit, tendencias) };
   if (tipo === 'saque') {
     return { tipo, titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.', ...base, elecciones: elecciones(SAQUES), opciones: combinaciones(SAQUES) };
   }
@@ -107,9 +139,17 @@ function armarDecision(tipo, sit, lado, consejo = null) {
     const saque = { tipo: sit.saque.tipo, nombre: SAQUES[sit.saque.tipo].nombre, zona: sit.saque.zona };
     return { tipo, titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.', ...base, situacion: { ...base.situacion, saque }, elecciones: elecciones(RECEPCIONES), opciones: combinaciones(RECEPCIONES) };
   }
+  const llega = { dificultad: redondear(sit.dificultad), zonaQueLlega: sit.zonaQueLlega };
+  if (tipo === 'peloteo') {
+    return {
+      tipo, titulo: 'Tu golpe', texto: 'Elegí cómo seguís el punto y a dónde.',
+      ...base, situacion: { ...base.situacion, ...llega, golpeNumero: sit.golpeNumero, pelotaCortada: sit.pelotaCortada },
+      elecciones: elecciones(GOLPES_PELOTEO), opciones: combinaciones(GOLPES_PELOTEO),
+    };
+  }
   return {
     tipo: 'tercera', titulo: 'Tercera bola', texto: 'Elegí cómo jugás la tercera bola y a dónde.',
-    ...base, situacion: { ...base.situacion, dificultad: Math.round(sit.dificultad * 100) / 100, zonaQueLlega: sit.zonaQueLlega },
+    ...base, situacion: { ...base.situacion, ...llega },
     elecciones: elecciones(TERCERAS_BOLAS), opciones: combinaciones(TERCERAS_BOLAS),
   };
 }
@@ -128,9 +168,9 @@ function traducirRespuesta(decision, clave) {
 
 /**
  * Juega el partido del usuario con sus respuestas anotadas. Si falta una, tira PausaDelPartido (con los puntos que ya se jugaron
- * en `puntos`). Las decisiones del peloteo las toma la IA; con `simular` las toma toda la IA.
+ * en `puntos`). Las decisiones del peloteo las toma la IA salvo con `intervencion: 'todo'`; con `simular` las toma toda la IA.
  */
-function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consejo = null }) {
+function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto }) {
   const jugador = lado === 0 ? a : b;
   const cursor = { n: 0, simular: false };
 
@@ -158,7 +198,7 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consej
     elegirSaque: (sit) => pedir('saque', sit, () => ia.elegirSaque(sit)),
     elegirRecepcion: (sit) => pedir('recepcion', sit, () => ia.elegirRecepcion(sit)),
     elegirTercera: (sit) => pedir('tercera', sit, () => ia.elegirTercera(sit)),
-    elegirPeloteo: (sit) => ia.elegirPeloteo(sit),
+    elegirPeloteo: (sit) => (intervencion === 'todo' ? pedir('peloteo', sit, () => ia.elegirPeloteo(sit)) : ia.elegirPeloteo(sit)),
   };
   const decidirAbandono = (quien, lesion) => {
     if (quien !== jugador) return null;
@@ -176,7 +216,8 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consej
   while (!paso.done) {
     if (paso.value.tipo === 'punto') {
       const v = paso.value;
-      puntos.push({ set: v.set, marcador: [v.marcador[lado], v.marcador[1 - lado]], ganoElUsuario: v.ganador === lado, sacaElUsuario: v.sacador === lado });
+      const golpes = golpesDelUsuario(v.golpes, v.sacador === lado);
+      puntos.push({ numero: puntos.length + 1, set: v.set, marcador: [v.marcador[lado], v.marcador[1 - lado]], ganoElUsuario: v.ganador === lado, sacaElUsuario: v.sacador === lado, ...cierreDelPunto(v.final, golpes), golpes });
       ultimaSituacion = { setNumero: v.set, marcador: v.marcador, setsGanados: v.setsGanados, puntoClave: v.puntoClave, sacadorIndice: v.sacador };
     }
     paso = partido.next();
@@ -191,7 +232,7 @@ function sondear(registro) {
   const azar = restaurarAzar(captura.azarEstado);
   const puntos = [];
   try {
-    const resultado = jugarConRespuestas({ a, b, lado: captura.lado, azar, info: captura.info, respuestas: registro.respuestas, puntos, consejo: captura.consejo });
+    const resultado = jugarConRespuestas({ a, b, lado: captura.lado, azar, info: captura.info, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion });
     return { fin: true, resultado, puntos };
   } catch (e) {
     if (e instanceof PausaDelPartido) return { fin: false, decision: e.decision, puntos };
@@ -206,7 +247,7 @@ const huellaDelResultado = (r) => JSON.stringify([r.ganador, r.sets, r.abandono]
 function resumenDelPartido(registro, resultado) {
   const lado = registro.captura.lado;
   return {
-    ronda: registro.captura.ronda, torneo: registro.captura.nombre, rival: registro.rival,
+    numero: registro.numero, ronda: registro.captura.ronda, torneo: registro.captura.nombre, rival: registro.rival,
     sets: resultado.sets.map(([x, y]) => (lado === 0 ? [x, y] : [y, x])),
     ganoElUsuario: resultado.ganador === lado,
     abandono: resultado.abandono ? { elUsuario: resultado.abandono.lado === lado } : null,
@@ -283,15 +324,15 @@ function ganchos(sesion) {
       let registro = ev.partidos[indice];
       if (registro?.terminado) {
         // Repetición: el partido ya está decidido entero, sale idéntico a lo que se vio.
-        const resultado = jugarConRespuestas({ a, b, lado, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo });
+        const resultado = jugarConRespuestas({ a, b, lado, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo, intervencion: registro.captura.intervencion });
         // Lo que se jugó tiene que ser exactamente lo que se vio al decidir (si no, la repetición no es determinista: es un error del motor).
         if (huellaDelResultado(resultado) !== registro.huella) throw new Error('El partido en vivo repetido no coincide con el que se jugó al decidir');
         registro.resultado = resumenDelPartido(registro, resultado);
         return resultado;
       }
       registro = {
-        respuestas: [], terminado: false, rival: { id: rival.id, nombre: rival.nombre, estilo: rival.estilo, nivel: Math.round(rival.elo ?? 0) },
-        captura: { a: structuredClone(a), b: structuredClone(b), lado, azarEstado: partida.azar.obtenerEstado(), consejo: consejoDePartido(partida, usuario, rival), info: { mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null) },
+        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, rival: { id: rival.id, nombre: rival.nombre, estilo: rival.estilo, nivel: Math.round(rival.elo ?? 0) },
+        captura: { a: structuredClone(a), b: structuredClone(b), lado, intervencion: sesion.intervencion ?? PARTIDO_EN_VIVO.intervencionPorDefecto, azarEstado: partida.azar.obtenerEstado(), consejo: consejoDePartido(partida, usuario, rival), info: { mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null) },
       };
       ev.partidos[indice] = registro;
       const sondeo = sondear(registro);
@@ -314,8 +355,11 @@ function frenoDePausa(sesion, decision, ubicacion) {
   if (registro) {
     datos.partido = {
       numero: ev.partidos.indexOf(registro) + 1, ronda: registro.captura.ronda, torneo: registro.captura.nombre, rival: registro.rival,
-      mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos),
+      mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos).map(puntoSinGolpes),
+      // Los puntos que se jugaron desde el último freno, con sus golpes; cada punto se entrega una sola vez.
+      puntosNuevos: ubicacion.puntos.slice(registro.mostrados).map((p) => puntoPublico(registro.numero, p)),
     };
+    registro.mostrados = ubicacion.puntos.length;
   }
   const opciones = registro ? [...decision.opciones, SIMULAR] : decision.opciones;
   return {
@@ -383,7 +427,11 @@ export function responderEnVivo(sesion, clave) {
   if (!sondeo.fin) return { ok: true, freno: frenoDePausa(sesion, sondeo.decision, { partido: ubicacion.partido, puntos: sondeo.puntos }) };
   registro.terminado = true;
   registro.huella = huellaDelResultado(sondeo.resultado);
-  return { ok: true, ...correr(sesion) };
+  registro.puntosSinMostrar = sondeo.puntos.slice(registro.mostrados);
+  const siguiente = correr(sesion);
+  // El partido que acaba de cerrarse: su resumen y los puntos que quedaron sin mostrar (desde el último freno hasta el final).
+  const partidoTerminado = registro.resultado && { ...registro.resultado, puntosNuevos: registro.puntosSinMostrar.map((p) => puntoPublico(registro.numero, p)) };
+  return { ok: true, ...siguiente, ...(partidoTerminado ? { partidoTerminado } : {}) };
 }
 
 /** La semana que se está jugando, para que `juego.js` sepa si hay un partido a medias. */
