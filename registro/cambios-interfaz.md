@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+17/12/2026. Se probó aparte un partido jugable en 3D. La interfaz publicada sigue en 0.9.5. El detalle de los golpes se pidió al final del registro.
+
 Actualizado el 16/12/2026. La versión 0.9.5 recuerda en el navegador el modo de partidos elegido y lo aplica al abrir de nuevo. La versión 0.9.4 preserva la intensidad al reeditar una franja y advierte que todavía no se puede recuperar el ejercicio elegido. La versión 0.9.3 muestra los consejos semanales y de partido, y permite pedir el ejercicio sugerido. La versión 0.9.2 probó campamentos y preparación y deja un pedido a Claude por un aviso durante el campamento. La versión 0.9.1 comprobó el TMT y la elección de material. La versión 0.9 se adaptó a la API 0.57.1 y suma opciones de TMT, material y campamento, ranking nacional, rivales, protección e historial de torneos. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API una pantalla de economía para analizar ingresos y gastos de la última semana y el año, Mi perfil con atributos, estado y estadísticas del jugador, Mi carrera con las acciones disponibles de la API y una consulta de ranking del jugador. La presentación es provisional. Las vistas se separaron por área y la conexión a la API tiene un módulo propio; el controlador todavía reúne los eventos de todas las pantallas.
 
 La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos anteriores se comprobaron con la API del commit b3f8c3c. Chrome a 390 y 1280 píxeles: creación, panel de pruebas, una actividad, avance, aviso, guardado, carga e inscripción. Se cargó una partida guardada con el paquete anterior en el mismo origen. Es una prueba corta, sin recorrer una carrera completa ni validar el balance. El usuario prueba en PC y también usa celular.
@@ -13,6 +15,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Partido 3D 06 · Prueba independiente | Prototipo HTML entregado aparte, con la API 0.58.3 de `8bdafb0` en un trabajador y una carrera temporal de semilla 7. Permite jugar el primer partido del TMT, consultar consejos y marcador, simular y repetir. Se verificaron 49 decisiones en navegador contra la API y el resultado de los dos sets. La animación de top y bloqueo es ilustrativa. |
 | 16/12/2026 | Preferencia de partidos 0.9.5 | El modo seleccionado se guarda por navegador y se envía a la API al abrir el juego, sin cambiar el guardado de la partida; si el almacenamiento no está disponible se usa el valor por defecto. Probados los tres modos tras recargar y cargar; `todos` produjo un TMT en vivo en Chrome a 390 y 1280 px. |
 | 16/12/2026 | Prueba de guardado y partido en vivo | En Chrome a 390 px se jugaron 4 semanas, se guardó, recargó y recuperó la fecha. Se jugó un partido completo punto por punto (52 decisiones) y se simularon los restantes; al cerrar la semana se vieron rivales y sets. Tras guardar y cargar, el historial conservó el torneo y su resultado global, no los marcadores individuales. El modo de partidos vuelve a `importantes` al recargar la página. Sin errores de consola observados. |
 | 16/12/2026 | Revisión retroactiva 0.9.4 | Probado en Chrome a 390 y 1280 px guardar y cargar, reeditar intensidad y ejercicios; se corrigió el cambio accidental de intensidad fuerte a normal. La API no devuelve los ejercicios elegidos en la plantilla: se agregó advertencia y pedido a Claude. Probado el paso de TMT a FeTeMBA con ambas opciones de continuidad y el ranking federado en 390 px. |
@@ -32,6 +35,8 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 ## Decisiones
 
+- 17/12/2026. El agarre, el top de derecha y el intercambio 3D contra bloqueo de revés se aceptan como base visual para probar el partido. Se prioriza reconocer el gesto a escala de juego. La interfaz definitiva sigue abierta.
+
 - Las propuestas de funciones nuevas pueden plantearse y evaluarse con Claude. Las ideas no existentes se identifican como tales y no se descartan por modificar el motor.
 - Objetivo inmediato: acercar una carrera jugable, con decisiones y resultados reales del motor. La dirección visual de las pantallas sigue abierta.
 - Ciudad como pantalla principal: descartada tras las pruebas. Los escenarios por actividad y las animaciones siguen siendo ideas a evaluar, no una solución visual aprobada.
@@ -40,6 +45,8 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 - Panel de pruebas: muestra datos ocultos del motor por pedido del usuario, exclusivamente para evaluar la progresión.
 
 ## Pendientes de interfaz
+
+- Evaluar el ritmo de decisión en la prueba 3D y la fluidez en celular. Para reproducir el punto fielmente falta el detalle de golpes de la API.
 
 - Completar creación y carrera de jugador, inscripciones y partidos con todas las opciones que exponga la API; probar partidos completos y varias semanas de forma manual.
 - Ampliar perfil, evolución, economía, mundo y las demás áreas del juego; incorporar etapa de entrenador, club propio, retiro y renacer.
@@ -52,6 +59,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Estado | Pedido |
 | --- | --- | --- |
+| 17/12/2026 | pendiente | Para representar los puntos en 3D, evaluar exponer por mensaje los puntos nuevos de singles del jugador desde la respuesta anterior, también si se resuelven varios y al cerrar set o partido. Incluir identificador estable dentro del partido, set, marcador, sacador, ganador, motivo del cierre y golpes en orden (usuario o rival, fase, golpe, zona cuando exista y resultado). En la v0.58.3 `engine/partido/punto.js` ya calcula `golpes` y `final`, pero el paso de punto en `engine/partido/partido.js` y `ultimosPuntos` en `api/enVivo.js` no los entregan. El resumen final solo da los sets y el resultado. Probar errores de saque, último punto y transición a otro partido sin cambiar el azar ni las decisiones. Alcance de la propuesta limitado a la partida en vivo, independiente del historial persistente. |
 | 16/12/2026 | pendiente | Evaluar historial persistente de partidos individuales del jugador: actualmente `torneosJugados` conserva el resultado general del torneo pero no los rivales ni los sets individuales después de guardar y cargar. Relevamiento GPT: `crearFuncionJugar` reúne temporalmente ronda, ids, ganador, sets, W.O. y abandono tanto en partidos jugados como simulados para los cuadros que usan esa función; `torneosDeLaSemana` solo conserva contadores, y el resumen de vivo pertenece a la sesión. WTT, continentales y equipos tienen recorridos distintos y requieren confirmar cobertura. Evaluar persistencia de partidas del usuario, nombres de rivales, alcance por competición, guardados anteriores, tamaño y pruebas; proponer alternativas antes de decidir. |
 | 16/12/2026 | pendiente | `ver plantilla` devuelve tipo e intensidad, pero no `actividad.ejercicios`: al reabrir una franja programada la interfaz no sabe qué ejercicios mostrar, y guardar sin revisar puede sustituirlos por el primero. Reproducido eligiendo `canastoSaques` en entrenamiento por cuenta propia: al reabrir aparece `multibolaDerecha`. Solicito exponer las claves de ejercicios guardados y pendientes en la actividad de cada franja para poder conservarlos y permitir uno o dos según el catálogo. La interfaz avisa provisionalmente. |
 | 16/12/2026 | resuelto | Corregido en v0.58.2 y cubierto por prueba de regresión. Campamento con rutina que incluye preparador o nutricionista: en las pruebas se eligió campamento técnico con saldo suficiente, se pagó y quedó registrado, pero `sinPlata` informó que esas actividades no se hicieron por falta de plata, aunque el campamento reemplaza toda la semana. En `jugarSemana`, `prepararSemana` revisa la plantilla anterior antes de aplicar `plantillaDeCampamento`; revisar bloqueos y reservas por actividades que serían reemplazadas. Reproducido en dos carreras desde la interfaz, con familia pudiente, 15 años, preparador lunes tarde y nutricionista lunes noche, campamento después de acumular su costo. |
