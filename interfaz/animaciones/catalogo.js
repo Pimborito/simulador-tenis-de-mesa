@@ -36,7 +36,8 @@ export const catalogo = Object.freeze([
 
 export const bases = Object.freeze([
   Object.freeze({ fase:'peloteo', golpe:'top', lado:'derecha', contacto:860, duracion:1800 }),
-  Object.freeze({ fase:'peloteo', golpe:'bloqueo', lado:'reves', contacto:920, duracion:1120 })
+  Object.freeze({ fase:'peloteo', golpe:'bloqueo', lado:'reves', contacto:920, duracion:1120 }),
+  Object.freeze({ fase:'peloteo', golpe:'top', lado:'reves', contacto:400, duracion:840 })
 ])
 
 // lado es la cara elegida por quien ejecuta, nunca la zona de destino.
@@ -146,8 +147,32 @@ export function crearBiblioteca(T) {
    [1.12,.22,-.232,-.37,.06,-.429,.099]]
   const mirarB=[[0,5,1],[.4,4,2],[.66,8,7],[.912,16,11],[1.04,9,5],[1.12,5,1]]
   
-  function pose(t,bloqueo=false,enlace=null){
+  // Revés compacto contra topspin. El codo prepara por delante de la mano.
+  const cuerpoR=[
+   [0,0,.025,.895,3,5,28,0],[.15,.026,.026,.874,5,9,30,1],
+   [.295,.073,.036,.79,11,21,36,4],[.342,.058,.008,.788,10,18,36,3],
+   [.40,.004,-.062,.833,4,6,32,0],[.485,-.052,-.078,.899,-2,-6,28,-1],
+   [.59,-.042,-.045,.913,-2,-6,26,0],[.74,-.007,.019,.898,2,3,28,0],[.84,0,.025,.895,3,5,28,0]]
+  const manoR=[
+   [0,-.065,-.36,-.31,.305,-.258,.077,49,29,-7],
+   [.12,-.083,-.348,-.295,.33,-.21,.018,69,14,-17],
+   [.235,-.143,-.39,-.158,.347,-.102,-.17,98,-10,-38],
+   [.308,-.226,-.398,-.039,.295,-.055,-.258,115,-15,-52],
+   [.344,-.215,-.407,-.042,.31,-.104,-.22,112,-10,-51],
+   [.375,-.165,-.43,-.062,.292,-.265,-.105,94,0,-42],
+   [.40,-.135,-.44,-.055,.159,-.365,.004,72,14,-30],
+   [.438,-.142,-.454,-.028,-.033,-.392,.098,48,31,-18],
+   [.48,-.168,-.448,-.01,-.122,-.381,.141,35,44,-11],
+   [.525,-.154,-.436,-.035,-.106,-.38,.147,31,48,-8],
+   [.615,-.117,-.427,-.114,.055,-.362,.132,39,40,-12],
+   [.745,-.08,-.383,-.255,.267,-.287,.07,54,22,-14],
+   [.84,-.065,-.36,-.31,.305,-.258,.077,49,29,-7]]
+  const apoyoR=[[0,.22,-.232,-.37,.06,-.429,.099],[.29,.189,-.297,-.302,-.042,-.382,.172],
+   [.44,.27,-.187,-.316,.071,-.393,.138],[.595,.247,-.189,-.324,.08,-.4,.101],[.84,.22,-.232,-.37,.06,-.429,.099]]
+  const miradaR=[[0,5,1],[.29,10,9],[.37,9,11],[.49,2,3],[.6,1,1],[.84,5,1]]
+  function pose(t,bloqueo=false,enlace=null,reves=false){
    function sample(a,b){
+    if(reves)return curve(b===torsoB?cuerpoR:b===brazoB?manoR:b===libreB?apoyoR:miradaR,t)
     if(enlace===null)return curve(bloqueo?b:a,t)
     const start=curve(a,0),end=curve(b,0)
     return start.map((x,i)=>x+(end[i]-x)*enlace)
@@ -165,7 +190,7 @@ export function crearBiblioteca(T) {
    bone(0,v(),v(),q());bone(1,P,pelvis,hip);bone(2,P,pelvis,delta);bone(3,neck0,newNeck,face)
    const toe=v(-.528-.27*Math.sin(.44),.25-.27*Math.cos(.44),.013)
    const [push]=curve([[0,0],[.719,0],[.86,4],[1.023,12],[1.15,10],[1.47,0],[1.8,0]],t)
-   const foot=yaw(-.44/r).multiply(pitch(bloqueo?0:push)).multiply(yaw(.44/r))
+   const foot=yaw(-.44/r).multiply(pitch(bloqueo||reves?0:push)).multiply(yaw(.44/r))
    bone(14,toe,toe,foot)
    const joints=[],dir=sample(arm,brazoB),off=sample(free,libreB)
    const grip=paddle(...dir.slice(6)),qHand=grip.clone().multiply(restHandle.clone().invert())
@@ -231,7 +256,7 @@ export function crearBiblioteca(T) {
     if (!base) return null
     if (!Number.isFinite(ms)) throw new TypeError('Tiempo inválido')
     const t = Math.max(0, Math.min(ms, base.duracion))
-    return pose(t / 1000, base.golpe === 'bloqueo')
+    return pose(t / 1000, base.golpe === 'bloqueo', null, base.golpe==='top' && base.lado==='reves')
   }
   return {muestra, skin}
 }

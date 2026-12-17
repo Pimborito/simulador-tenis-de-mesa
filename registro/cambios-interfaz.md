@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-17/12/2026. Biblioteca en `interfaz/animaciones/catalogo.js`. Dos bases de peloteo aprobadas y verificadas fuera de la partida. El lado de ejecución requiere información adicional a la zona de destino. Pendiente integración.
+17/12/2026. Biblioteca en `interfaz/animaciones/catalogo.js`. Tres bases de peloteo aprobadas y verificadas fuera de la partida. El lado de ejecución requiere información adicional a la zona de destino. Pendiente integración.
 
 17/12/2026. Club 17 probado por Román en celular. Falta PC. Club 18 permite investigar el límite de refresco.
 
@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Aprobación 21 | Román aprobó sin cambios el top de revés contra top. Incorporado a la biblioteca, comprobadas 85 posturas del revés y 294 de las bases anteriores. Pendiente integrarlo al partido. |
 | 17/12/2026 | Movimientos 21 | Prototipo de top de revés contra top en la biblioteca de Román. Referencia aportada de frente y perfil. Ciclo de 840 ms, contacto estimado a 400 ms, sin pelota. 85 posturas nuevas verificadas y 294 anteriores conservadas. Pendiente aprobación antes de integrar. |
 | 17/12/2026 | Movimientos 20 | 32 entradas en 8 familias. Verificadas las 15 claves por fase y 294 posturas frente a los originales. Visor independiente con seis personajes y dos gestos. Falta completar top de revés y bloqueo de derecha. |
 | 17/12/2026 | POCO X6 Pro · Club 19 | Pantalla configurada a 120 Hz. Navegador 60,4 ciclos/s. Ligera, original y alta dieron 60,0 / 59,8 / 60,0 FPS. CPU mediana 6,4 / 6,6 / 6,5 ms. Sin extensión GPU. Falta medir en PC y con el juego integrado. |
@@ -115,7 +116,7 @@ Revisión del 17/12/2026. Referencias de Claude en [decisiones](05-decisiones.md
 | Tercera | Colocar | `colocar` | Bloqueo | Redirigir con gesto corto | Pendiente |
 | Tercera | Toque corto | — | Toque y empuje | Amortiguar la devolución | Pendiente |
 | Peloteo | Plano fuerte | `ataque` | Plano y remate | Ataque actual, trayectoria directa | Pendiente |
-| Peloteo | Top | `top` | Top | Top en intercambio y vuelta a la espera | Base D · Prototipo R (21) |
+| Peloteo | Top | `top` | Top | Top en intercambio y vuelta a la espera | Base D · Base R aprobada contra top (21) |
 | Peloteo | Bloqueo | `bloqueo` | Bloqueo | Recibir cerca del cuerpo con codo alto | Base R |
 | Peloteo | Corte | `corte` | Corte | Barrido descendente | Pendiente |
 | Peloteo | Contraataque | — | Plano y remate | Reacción tras ataque rival | Pendiente |
