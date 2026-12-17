@@ -1,23 +1,35 @@
 // La libreta de cada jugador en un partido: lo que fue mostrando (observaciones) y cómo le fue con cada cosa (balance).
 // Es estado del partido: vive en `ctx`, no se guarda con la partida (la repetición determinista de los partidos en vivo la rehace sola)
 // y se arma sin gastar azar, así que anotar no cambia ningún resultado.
-//   ctx.observaciones = { saques, recepciones, terceras, peloteos }: cuántas veces eligió cada `golpe:zona`.
-//   ctx.balance = { total: { g, p }, golpes: { 'fase:golpe': { g, p } }, zonas: { zona: { g, p } } }: puntos ganados (g) y perdidos
-//   (p) en los que pegó ese golpe o mandó la pelota a esa zona. Con `memoria` < 1 lo viejo pesa cada vez menos.
+//   ctx.observaciones = { saques, recepciones, terceras, peloteos, golpes, cuenta }: cuántas veces eligió cada `golpe:zona` (y, para leer
+//   rápido, `golpes[tipo][golpe]` suma las zonas y `cuenta[tipo]` suma todo).
+//   ctx.balance = { total: { g, p }, golpes: { fase: { golpe: { g, p } } }, zonas: { zona: { g, p } } }: puntos ganados (g) y perdidos
+//   (p) en los que pegó ese golpe o mandó la pelota a esa zona. Con `memoria` < 1 lo viejo pesa cada vez menos: en vez de recorrer todo
+//   para achicarlo en cada punto, cada punto nuevo suma `unidad` (que crece 1/memoria por punto) y se lee dividiendo por `unidad`.
 
-export const crearObservaciones = () => ({ saques: {}, recepciones: {}, terceras: {}, peloteos: {} });
-export const crearBalance = () => ({ total: { g: 0, p: 0 }, golpes: {}, zonas: {} });
+export const crearObservaciones = () => ({
+  saques: {}, recepciones: {}, terceras: {}, peloteos: {},
+  golpes: { saques: {}, recepciones: {}, terceras: {}, peloteos: {} },
+  cuenta: { saques: 0, recepciones: 0, terceras: 0, peloteos: 0 },
+});
+export const crearBalance = () => ({ unidad: 1, total: { g: 0, p: 0 }, golpes: { saque: {}, recepcion: {}, tercera: {}, peloteo: {} }, zonas: {} });
+
+/** Lo que vale un puntaje de la libreta ahora (con el olvido ya aplicado). */
+export const ponderado = (balance, celda) => (celda ? { g: celda.g / balance.unidad, p: celda.p / balance.unidad } : { g: 0, p: 0 });
 
 /** Anota que `ctx` eligió este golpe en esta zona (lo que el rival puede ir descubriendo). */
 export function registrarObservacion(ctx, tipo, golpe, zona) {
   const obs = ctx.observaciones[tipo];
   const clave = `${golpe}:${zona}`;
   obs[clave] = (obs[clave] ?? 0) + 1;
+  const golpes = ctx.observaciones.golpes[tipo];
+  golpes[golpe] = (golpes[golpe] ?? 0) + 1;
+  ctx.observaciones.cuenta[tipo] += 1;
 }
 
-const sumar = (tabla, clave, ganado) => {
+const sumar = (tabla, clave, ganado, peso) => {
   const celda = (tabla[clave] ??= { g: 0, p: 0 });
-  if (ganado) celda.g += 1; else celda.p += 1;
+  if (ganado) celda.g += peso; else celda.p += peso;
 };
 
 /**
@@ -29,20 +41,14 @@ const sumar = (tabla, clave, ganado) => {
 export function registrarBalance(secuencia, resultado, memoria = 1) {
   // El total cuenta una vez por punto a cada jugador de la secuencia (en los lugares pares están los que sacan), haya pegado o no.
   secuencia.forEach(({ ctx }, i) => {
-    if (memoria < 1) olvidar(ctx.balance, memoria);
-    if ((i % 2 === 0) === (resultado.ganador === 'sacador')) ctx.balance.total.g += 1; else ctx.balance.total.p += 1;
+    const b = ctx.balance;
+    if (memoria < 1) b.unidad /= memoria;
+    sumar({ t: b.total }, 't', (i % 2 === 0) === (resultado.ganador === 'sacador'), b.unidad);
   });
   for (const g of resultado.golpes) {
-    const ctx = secuencia[g.pegador].ctx;
+    const b = secuencia[g.pegador].ctx.balance;
     const ganado = (g.quien === 0) === (resultado.ganador === 'sacador');
-    sumar(ctx.balance.golpes, `${g.fase}:${g.golpe}`, ganado);
-    if (g.zona) sumar(ctx.balance.zonas, g.zona, ganado);
+    sumar(b.golpes[g.fase], g.golpe, ganado, b.unidad);
+    if (g.zona) sumar(b.zonas, g.zona, ganado, b.unidad);
   }
-}
-
-function olvidar(balance, memoria) {
-  const bajar = (celda) => { celda.g *= memoria; celda.p *= memoria; };
-  bajar(balance.total);
-  for (const celda of Object.values(balance.golpes)) bajar(celda);
-  for (const celda of Object.values(balance.zonas)) bajar(celda);
 }

@@ -14,6 +14,7 @@ import { EN_VIVO, COUCHEO } from '../../data/entrenador.js';
 import { DOBLES } from '../../data/dobles.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
 import { crearObservaciones, crearBalance, registrarBalance } from './libreta.js';
+import { ADAPTACION } from '../../data/adaptacionIA.js';
 import { planInicialDelAlumno, planEnTimeOut, timeOutEnVivo } from '../entrenador/timeout.js';
 import { coucheoEnVivo } from '../entrenador/coucheo.js';
 
@@ -127,7 +128,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, registrarP
 
       const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, sacadorIndice: sacador };
       const resultado = jugarPunto({ secuencia, azar, situacion });
-      registrarBalance(secuencia, resultado);
+      registrarBalance(secuencia, resultado, ADAPTACION.memoria);
       const ganador = resultado.ganador === 'sacador' ? sacador : restador;
       marcador[ganador] += 1;
 
