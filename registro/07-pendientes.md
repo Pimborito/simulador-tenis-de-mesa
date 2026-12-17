@@ -317,3 +317,4 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] (17/12) Etapa B (pelota con estado y catálogo ampliado): alcance, orden y catálogo de 32 golpes con nombres aprobados (ver Decisiones); falta empezar. Antes se analizan C, D y E con el usuario.
 - [ ] (17/12) Etapa C (posicionamiento): alcance y orden aprobados (ver Decisiones); falta empezar, depende de la B. Quedan por analizar con el usuario la D y la E.
 - [ ] (17/12) Etapa D (IA que se adapta): alcance y orden aprobados (ver Decisiones); falta empezar, usa la B y la C para el paso 3. Queda por analizar con el usuario la E.
+- [ ] (17/12) Etapa E (niveles de intervención y partido a medias): alcance y orden aprobados (ver Decisiones); falta empezar. Las cinco etapas (A a E) están analizadas; falta decidir con el usuario el orden en que se construyen B, C, D y E.
