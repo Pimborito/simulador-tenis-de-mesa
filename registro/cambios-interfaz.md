@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+17/12/2026. Biblioteca en `interfaz/animaciones/catalogo.js`. Dos bases de peloteo aprobadas y verificadas fuera de la partida. El lado de ejecución requiere información adicional a la zona de destino. Pendiente integración.
+
 17/12/2026. Club 17 probado por Román en celular. Falta PC. Club 18 permite investigar el límite de refresco.
 
 17/12/2026. Prueba independiente de rendimiento WebGL 2 en `Club-17.html`. Fuentes en `Club-17-fuentes.zip` en la biblioteca de Román. Falta medir en dispositivos reales.
@@ -19,6 +21,8 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Movimientos 20 | 32 entradas en 8 familias. Verificadas las 15 claves por fase y 294 posturas frente a los originales. Visor independiente con seis personajes y dos gestos. Falta completar top de revés y bloqueo de derecha. |
+| 17/12/2026 | POCO X6 Pro · Club 19 | Pantalla configurada a 120 Hz. Navegador 60,4 ciclos/s. Ligera, original y alta dieron 60,0 / 59,8 / 60,0 FPS. CPU mediana 6,4 / 6,6 / 6,5 ms. Sin extensión GPU. Falta medir en PC y con el juego integrado. |
 | 17/12/2026 | Club 19 | Club 18 en celular registró 60,1 ciclos/s, 60,0 / 59,1 / 60,2 FPS visibles y 41,9 / 28,6 / 17,0 renders/s fuera de pantalla con sincronización. No inferir FPS máximos. Club 19 separa intervalos, envío CPU y temporizador GPU opcional. Informe completo probado por software con pocas muestras GPU. Inicio sin extensión y cancelación verificados. Pendiente celular. |
 | 17/12/2026 | Club 18 | Club 17 en celular a 1788 × 978 dio 60,1 FPS, p95 19,8 ms, máximo 43 ms y ningún intervalo mayor a 50 ms. Román observó unos 60 FPS en las tres calidades. Club 18 compara el ritmo de requestAnimationFrame con el club visible y con renderizado fuera de pantalla en lotes. Siete etapas verificadas en Chromium por software. |
 | 17/12/2026 | Club 17 | Cuatro mesas en tiempo real, ocho jugadores y profe fijo. Prueba de 60 s, pausa, cambio de resolución, acercamiento y cancelación en Chromium. SwiftShader dio 2,7 FPS a 1192 × 652 por software. Sin datos de GPU física. |
