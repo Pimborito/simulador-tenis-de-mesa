@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-17/12/2026. Se probó aparte un partido jugable en 3D. La interfaz publicada sigue en 0.9.5. El detalle de los golpes se pidió al final del registro.
+17/12/2026. La interfaz publicada sigue en 0.9.5. Las pruebas 3D son independientes. Ver el [catálogo de animaciones del punto](#catálogo-de-animaciones-del-punto) para seguir los gestos y su integración.
 
 Actualizado el 16/12/2026. La versión 0.9.5 recuerda en el navegador el modo de partidos elegido y lo aplica al abrir de nuevo. La versión 0.9.4 preserva la intensidad al reeditar una franja y advierte que todavía no se puede recuperar el ejercicio elegido. La versión 0.9.3 muestra los consejos semanales y de partido, y permite pedir el ejercicio sugerido. La versión 0.9.2 probó campamentos y preparación y deja un pedido a Claude por un aviso durante el campamento. La versión 0.9.1 comprobó el TMT y la elección de material. La versión 0.9 se adaptó a la API 0.57.1 y suma opciones de TMT, material y campamento, ranking nacional, rivales, protección e historial de torneos. Hay una versión de prueba para la etapa de jugador, conectada a la API por `api/cliente.js` y su trabajador. Permite crear partida, consultar el inicio, editar franjas, avanzar semanas, responder avisos, inscribirse, tomar decisiones de partido, guardar y cargar. Incluye un panel temporal con la vista `pruebas` de la API una pantalla de economía para analizar ingresos y gastos de la última semana y el año, Mi perfil con atributos, estado y estadísticas del jugador, Mi carrera con las acciones disponibles de la API y una consulta de ranking del jugador. La presentación es provisional. Las vistas se separaron por área y la conexión a la API tiene un módulo propio; el controlador todavía reúne los eventos de todas las pantallas.
 
@@ -15,6 +15,11 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Catálogo visual | 32 opciones contrastadas con las decisiones y 15 entradas de datos actuales. Sin cambios de código. |
+| 17/12/2026 | Contextura 10 | Comparación de igual altura y apariencia. El usuario confirmó que se distingue el robusto remodelado. |
+| 17/12/2026 | Físicos 09 | Cuatro tallas por tres estilos. Contacto programado. El robusto se confundía con el adolescente, corregido en 10. |
+| 17/12/2026 | Estilos 08 | Tres variantes del top D aceptadas por el usuario. Mismo contacto de referencia. |
+| 17/12/2026 | Plantel 07 | Seis apariencias, top D y bloqueo R compartidos. Cambio de peinado en pausa sin alterar el cuerpo. |
 | 17/12/2026 | Partido 3D 06 · Prueba independiente | Prototipo HTML entregado aparte, con la API 0.58.3 de `8bdafb0` en un trabajador y una carrera temporal de semilla 7. Permite jugar el primer partido del TMT, consultar consejos y marcador, simular y repetir. Se verificaron 49 decisiones en navegador contra la API y el resultado de los dos sets. La animación de top y bloqueo es ilustrativa. |
 | 16/12/2026 | Preferencia de partidos 0.9.5 | El modo seleccionado se guarda por navegador y se envía a la API al abrir el juego, sin cambiar el guardado de la partida; si el almacenamiento no está disponible se usa el valor por defecto. Probados los tres modos tras recargar y cargar; `todos` produjo un TMT en vivo en Chrome a 390 y 1280 px. |
 | 16/12/2026 | Prueba de guardado y partido en vivo | En Chrome a 390 px se jugaron 4 semanas, se guardó, recargó y recuperó la fecha. Se jugó un partido completo punto por punto (52 decisiones) y se simularon los restantes; al cerrar la semana se vieron rivales y sets. Tras guardar y cargar, el historial conservó el torneo y su resultado global, no los marcadores individuales. El modo de partidos vuelve a `importantes` al recargar la página. Sin errores de consola observados. |
@@ -35,6 +40,8 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 ## Decisiones
 
+- 17/12/2026. Mantener el catálogo visual en este registro y separar la aprobación del gesto de su integración con el motor.
+
 - 17/12/2026. El agarre, el top de derecha y el intercambio 3D contra bloqueo de revés se aceptan como base visual para probar el partido. Se prioriza reconocer el gesto a escala de juego. La interfaz definitiva sigue abierta.
 
 - Las propuestas de funciones nuevas pueden plantearse y evaluarse con Claude. Las ideas no existentes se identifican como tales y no se descartan por modificar el motor.
@@ -46,7 +53,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 ## Pendientes de interfaz
 
-- Evaluar el ritmo de decisión en la prueba 3D y la fluidez en celular. Para reproducir el punto fielmente falta el detalle de golpes de la API.
+- Evaluar el ritmo de decisión en la prueba 3D y la fluidez en celular. Conectar el detalle de golpes ya disponible en v0.59. Próximas pruebas visuales propuestas en el catálogo.
 
 - Completar creación y carrera de jugador, inscripciones y partidos con todas las opciones que exponga la API; probar partidos completos y varias semanas de forma manual.
 - Ampliar perfil, evolución, economía, mundo y las demás áreas del juego; incorporar etapa de entrenador, club propio, retiro y renacer.
@@ -55,11 +62,80 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 - La API guarda la partida pero no las decisiones pendientes de la semana. La interfaz advierte esta limitación.
 - Estética, accesibilidad y navegación definitiva pendientes de diseñar y probar. Dividir progresivamente el controlador de eventos, que aún concentra las acciones.
 
+## Catálogo de animaciones del punto
+
+Revisión del 17/12/2026. Referencias de Claude en [decisiones](05-decisiones.md), [guía visual](13-animaciones-del-punto.md), [golpes](../data/golpes.js) y [contrato](../api/LEEME.md). Son **32 opciones por fase en 8 familias**, con 15 claves actuales por fase y 17 opciones previstas. La raya identifica claves por confirmar. Al llegar B, validar familia, fase y clave antes de conectar la animación. El globo y el top de potencia desde lejos esperan a C.
+
+### Cómo mantener el catálogo
+
+- **Pendiente** → **Prototipo** → **Probado** → **Aprobado** → **Integrado**. Indicar por separado derecha (D) y revés (R) cuando corresponda. La mano hábil es otro dato. No imponer ambas caras a gestos específicos como el tomahawk.
+- **Base D** y **Base R** indican que hay un gesto aprobado reutilizable. Falta validar la situación concreta. Ninguna fila se da por integrada. Al cambiar un estado, registrar la prueba, la fecha, qué se observó y qué queda por validar en Cambios.
+- Los gestos de la tabla son propuestas de animación. Un estilo amplio o compacto caracteriza al jugador. No determina la intención táctica ni el resultado. La calidad expresa dificultad para el rival y no basta para inferir velocidad o efecto.
+
+### Golpes
+
+| Fase | Opción prevista | Clave actual | Familia | Gesto a preparar | Estado |
+| --- | --- | --- | --- | --- | --- |
+| Saque | Corto cortado | `cortoAbajo` | Saque | Contacto bajo y roce por debajo | Pendiente |
+| Saque | Corto sin efecto | `cortoSinEfecto` | Saque | Mismo armado corto, contacto más franco | Pendiente |
+| Saque | Largo rápido | `largoRapido` | Saque | Aceleración hacia adelante y pique profundo | Pendiente |
+| Saque | Lateral | `lateral` | Saque | Barrido lateral | Pendiente |
+| Saque | Péndulo corto lateral cortado | — | Saque | Arco de muñeca hacia adentro y abajo | Pendiente |
+| Saque | Péndulo inverso | — | Saque | Invertir el barrido, revisar la muñeca | Pendiente |
+| Saque | Tomahawk lateral topeado | — | Saque | Armado alto propio y barrido lateral | Pendiente |
+| Saque | Largo cortado | — | Saque | Corte y extensión hacia el fondo | Pendiente |
+| Recepción | Tocar corto | `tocarCorto` | Toque y empuje | Entrada y amortiguación sobre la mesa | Pendiente |
+| Recepción | Flip | `flip` | Flip y banana | Ataque corto de muñeca | Pendiente |
+| Recepción | Banana | — | Flip y banana | Arco lateral de revés sobre la mesa | Pendiente |
+| Recepción | Empujar largo | `empujarLargo` | Toque y empuje | Extensión dirigida del antebrazo | Pendiente |
+| Recepción | Corte pesado | — | Corte | Roce descendente marcado | Pendiente |
+| Recepción | Bloqueo de recepción | — | Bloqueo | Ajustar a un saque rápido | Base R |
+| Recepción | Top | `top` | Top | Apertura tras el saque | Base D |
+| Recepción | Contraataque | — | Plano y remate | Tomar temprano la pelota rápida | Pendiente |
+| Tercera | Atacar fuerte | `atacarFuerte` | Plano y remate | Acelerar sobre devolución favorable | Pendiente |
+| Tercera | Salida con efecto | — | Top | Levantar la cortada con arco y roce | Pendiente |
+| Tercera | Top seguro | `topSeguro` | Top | Controlar arco y recuperación | Pendiente |
+| Tercera | Colocar | `colocar` | Bloqueo | Redirigir con gesto corto | Pendiente |
+| Tercera | Toque corto | — | Toque y empuje | Amortiguar la devolución | Pendiente |
+| Peloteo | Plano fuerte | `ataque` | Plano y remate | Ataque actual, trayectoria directa | Pendiente |
+| Peloteo | Top | `top` | Top | Top en intercambio y vuelta a la espera | Base D |
+| Peloteo | Bloqueo | `bloqueo` | Bloqueo | Recibir cerca del cuerpo con codo alto | Base R |
+| Peloteo | Corte | `corte` | Corte | Barrido descendente | Pendiente |
+| Peloteo | Contraataque | — | Plano y remate | Reacción tras ataque rival | Pendiente |
+| Peloteo | Bloqueo activo | — | Bloqueo | Agregar empuje y dirección | Pendiente |
+| Peloteo | Corte agresivo | — | Corte | Combinar avance y descenso | Pendiente |
+| Peloteo | Globo defensivo | — | Globo | C. Elevar desde lejos y recuperar | Pendiente |
+| Peloteo | Remate | — | Plano y remate | Contacto alto y terminación descendente | Pendiente |
+| Peloteo | Top de potencia desde lejos | — | Top | C. Cargar piernas y ampliar el recorrido | Pendiente |
+| Peloteo | Toque corto | — | Toque y empuje | Acortar cuando el rival está lejos | Pendiente |
+
+### Pruebas compartidas y criterios de revisión
+
+| Área | Estado al 17/12 | Próxima comprobación |
+| --- | --- | --- |
+| Agarre clásico, top D y bloqueo R | Bases aprobadas, pruebas 03–05 | Conservar índice, rotación de cintura, orientación de paleta y distancia de bloqueo. Probar top R y bloqueo D. |
+| Apariencia y técnica | 07 probado y 08 aprobado visualmente | Cambiar pelo y accesorios sin reiniciar el golpe. Comparar compacto, original y amplio al mismo contacto. |
+| Altura y contextura | 09 probado con trayectoria fija. En 10 el usuario distinguió normal y robusto | Comparar delgado, normal, atlético y robusto con igual cara, altura, ropa y cámara. Revisar brazos, piernas y torso. La paleta todavía escala con la mano. |
+| Mano hábil | Pendiente | Validar diestro y zurdo, pie de apoyo, agarre y zona de destino. |
+| Pelota | Prototipo programado | Comprobar lanzamiento, dos piques del saque, altura sobre red, profundidad, efecto y contacto. B aporta parámetros. Si falta la causa del error, no atribuirle red, largo o ancho como hecho del motor. |
+| Desplazamiento | Pendiente, C | Posición de espera por estilo, pasos laterales, avance, retroceso, pivote, equilibrio, llegada tarde y recuperación a tres distancias. |
+| Decisión y cámara | Prototipo 06, ritmo por revisar | Mostrar vuelo y posiciones antes de frenar. Reanudar desde la misma pose. Probar plano general, seguimiento, zoom, cámara lenta y repetición sin duplicar puntos. |
+| Reacciones | Pendiente | Distinguir ganador, error propio, rival y de saque. Variar por cansancio y punto clave cuando haya datos. |
+| Partido | Pendiente | Saludos, cambio de lado, toalla, recoger pelota, tiempo muerto, indicaciones del banco, lesión, abandono y cierre. |
+
+### Orden de trabajo visual propuesto
+
+1. Completar contexturas y probar zurdos con el intercambio aceptado.
+2. Probar un punto de principio a fin con los datos disponibles. Verificar que se entiende qué pelota llega, dónde está el rival y qué decisión se toma. Controlar último punto y cambio de set.
+3. Completar las opciones actuales por familia. Incorporar las variantes de B y los desplazamientos de C al confirmar sus datos. Revisar en PC y celular antes de marcar cada integración.
+4. Sumar reacciones y presentación. Los niveles de intervención modifican las pausas y reutilizan el mismo repertorio.
+
 ## Pedidos a Claude
 
 | Fecha | Estado | Pedido |
 | --- | --- | --- |
-| 17/12/2026 | pendiente | Para representar los puntos en 3D, evaluar exponer por mensaje los puntos nuevos de singles del jugador desde la respuesta anterior, también si se resuelven varios y al cerrar set o partido. Incluir identificador estable dentro del partido, set, marcador, sacador, ganador, motivo del cierre y golpes en orden (usuario o rival, fase, golpe, zona cuando exista y resultado). En la v0.58.3 `engine/partido/punto.js` ya calcula `golpes` y `final`, pero el paso de punto en `engine/partido/partido.js` y `ultimosPuntos` en `api/enVivo.js` no los entregan. El resumen final solo da los sets y el resultado. Probar errores de saque, último punto y transición a otro partido sin cambiar el azar ni las decisiones. Alcance de la propuesta limitado a la partida en vivo, independiente del historial persistente. |
+| 17/12/2026 | pendiente | Confirmar si el motor distingue la cara de ejecución (derecha o revés) del destino y de la mano hábil. Si lo decide, exponerla por golpe junto con la mano hábil de ambos jugadores. Si no, documentar qué puede inferir la interfaz al pivotear o recibir al medio. |
+| 17/12/2026 | resuelto | El contrato v0.59 documenta `puntoEnCurso`, `datos.partido.puntosNuevos` y `partidoTerminado.puntosNuevos`. Falta probar la integración visual. Pedido original. Para representar los puntos en 3D, evaluar exponer por mensaje los puntos nuevos de singles del jugador desde la respuesta anterior, también si se resuelven varios y al cerrar set o partido. Incluir identificador estable dentro del partido, set, marcador, sacador, ganador, motivo del cierre y golpes en orden (usuario o rival, fase, golpe, zona cuando exista y resultado). En la v0.58.3 `engine/partido/punto.js` ya calcula `golpes` y `final`, pero el paso de punto en `engine/partido/partido.js` y `ultimosPuntos` en `api/enVivo.js` no los entregan. El resumen final solo da los sets y el resultado. Probar errores de saque, último punto y transición a otro partido sin cambiar el azar ni las decisiones. Alcance de la propuesta limitado a la partida en vivo, independiente del historial persistente. |
 | 16/12/2026 | pendiente | Evaluar historial persistente de partidos individuales del jugador: actualmente `torneosJugados` conserva el resultado general del torneo pero no los rivales ni los sets individuales después de guardar y cargar. Relevamiento GPT: `crearFuncionJugar` reúne temporalmente ronda, ids, ganador, sets, W.O. y abandono tanto en partidos jugados como simulados para los cuadros que usan esa función; `torneosDeLaSemana` solo conserva contadores, y el resumen de vivo pertenece a la sesión. WTT, continentales y equipos tienen recorridos distintos y requieren confirmar cobertura. Evaluar persistencia de partidas del usuario, nombres de rivales, alcance por competición, guardados anteriores, tamaño y pruebas; proponer alternativas antes de decidir. |
 | 16/12/2026 | pendiente | `ver plantilla` devuelve tipo e intensidad, pero no `actividad.ejercicios`: al reabrir una franja programada la interfaz no sabe qué ejercicios mostrar, y guardar sin revisar puede sustituirlos por el primero. Reproducido eligiendo `canastoSaques` en entrenamiento por cuenta propia: al reabrir aparece `multibolaDerecha`. Solicito exponer las claves de ejercicios guardados y pendientes en la actividad de cada franja para poder conservarlos y permitir uno o dos según el catálogo. La interfaz avisa provisionalmente. |
 | 16/12/2026 | resuelto | Corregido en v0.58.2 y cubierto por prueba de regresión. Campamento con rutina que incluye preparador o nutricionista: en las pruebas se eligió campamento técnico con saldo suficiente, se pagó y quedó registrado, pero `sinPlata` informó que esas actividades no se hicieron por falta de plata, aunque el campamento reemplaza toda la semana. En `jugarSemana`, `prepararSemana` revisa la plantilla anterior antes de aplicar `plantillaDeCampamento`; revisar bloqueos y reservas por actividades que serían reemplazadas. Reproducido en dos carreras desde la interfaz, con familia pudiente, 15 años, preparador lunes tarde y nutricionista lunes noche, campamento después de acumular su costo. |
