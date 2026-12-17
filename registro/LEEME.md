@@ -23,6 +23,7 @@ Esta carpeta es el registro oficial de "Una Vida de Mesa" (simulador de vida de 
 | `09-versiones.md` | Historial de versiones |
 | `cambios-interfaz.md` | Registro de la interfaz (de GPT): estado, cambios, decisiones, pendientes y pedidos a Claude con su estado |
 | `10-mapa-del-jugador.md`, `11-mapa-del-entrenador.md` | Mapas de pantallas y funciones |
+| `12-auditoria-motor-de-partido.md` | Auditoría del motor de partido (17/12/2026): cómo se resuelve un punto, qué falta para decidir golpe a golpe y propuesta por etapas |
 
 ## Reglas para quien edite (Claude o GPT)
 

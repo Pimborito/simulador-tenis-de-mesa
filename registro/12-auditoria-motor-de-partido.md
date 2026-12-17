@@ -5,7 +5,7 @@ Pedido: evaluar si el jugador puede construir el punto completo, golpe a golpe, 
 ## Conclusión corta
 
 1. **El motor de hoy no tiene con qué sostener un punto interactivo con profundidad.** Cada golpe es una tirada de error que depende de la habilidad, de un número de dificultad de la pelota anterior (`calidad`) y del riesgo del golpe elegido. No hay efecto, velocidad, altura, profundidad ni posición de los jugadores. La zona (derecha, medio, revés) casi no cuenta.
-2. **La repetición que se siente tiene causas medibles**, no solo de interfaz: el jugador decide 1,35 veces por punto (saque o recepción, y a veces la tercera bola) entre opciones que cambian poco el resultado; hay opciones dominadas y una dominante en cada fase; la zona "medio" es siempre la mejor; y la IA rival no se adapta nunca.
+2. **La repetición que se siente tiene causas medibles**, no solo de interfaz: el jugador decide 1,35 veces por punto (saque o recepción, y a veces la tercera bola) entre opciones que cambian poco el resultado; hay opciones que nunca conviene y estrategias seguras que casi siempre ganan; la zona "medio" es siempre la mejor; y la IA rival no se adapta nunca.
 3. **Lo bueno:** la estructura del punto (saque, recepción, tercera, peloteo), el registro de golpes, la interfaz de decisores y el sistema de partido en vivo por repetición determinista aguantan decidir golpe a golpe sin cambiar de arquitectura. Cuesta poco (milésimas de segundo).
 4. **Recomendación:** no tocar el motor que simula al resto del mundo (61 % del tiempo de un año simulado se va en partidos). Armar un **motor de punto detallado**, aparte, para los partidos del usuario, con estado de pelota, catálogo ampliado, posicionamiento e IA que se adapta, calibrado para dar las mismas probabilidades de ganar por diferencia de nivel que el motor rápido. En etapas, con una primera muy barata que ya permite probar el circuito de animación y decisión.
 
@@ -20,7 +20,7 @@ Pedido: evaluar si el jugador puede construir el punto completo, golpe a golpe, 
 
 **Qué información pasa de un golpe al siguiente:** solo tres cosas: la `calidad` (un número), la `zona` y si la pelota viene cortada (`cortada`, un booleano). Más, para la recepción, el tipo de saque (que entra en una tabla de efectividad de 4×4). El tipo de golpe anterior no pasa, ni el efecto, ni la altura, ni dónde quedó cada jugador.
 
-**Qué decide la duración y el final del punto:** nada más que quién falla primero. No hay golpes imposibles: con dificultad máxima la probabilidad de error sigue siendo de unos dos tercios. Un "ganador" (`final: 'ganador'`) es solo un error del rival ante una pelota de calidad 0,66 o más; es una etiqueta, no un mecanismo. Si el punto llega a 40 golpes lo define la resistencia (pasa en menos de 1 % de los puntos).
+**Qué decide la duración y el final del punto:** nada más que quién falla primero. No hay golpes imposibles: con la dificultad al máximo la probabilidad de error sigue en el orden de 55 a 65 %, según el golpe. Un "ganador" (`final: 'ganador'`) es solo un error del rival ante una pelota de calidad 0,66 o más; es una etiqueta, no un mecanismo. Si el punto llega a 40 golpes lo define la resistencia (pasa en menos de 1 % de los puntos).
 
 **Cómo se ven los puntos hoy** (partidos parejos, 400 por fila):
 
@@ -33,7 +33,7 @@ Pedido: evaluar si el jugador puede construir el punto completo, golpe a golpe, 
 | Puntos con "ganador" | 15,9 % | 30,8 % | 10,6 % | 25,9 % |
 | Gana el que saca | 60,8 % | 63,0 % | 58,0 % | 60,9 % |
 
-Lo que dicen: **el largo del punto no cambia con el nivel** (4,5 golpes con jugadores de 40 o de 80), así que un partido de élite se juega igual de largo que uno de principiantes; casi todo punto es un error (69 a 86 %); y el que saca gana 61 %, bastante más que en el tenis de mesa real (cerca de 52 a 55 %).
+Lo que dicen: **el largo del punto no cambia con el nivel** (4,5 golpes con jugadores de 40 o de 80), así que un partido de élite se juega igual de largo que uno de principiantes; casi todo punto es un error (69 a 86 %); y el que saca gana 61 % de los puntos (en el tenis de mesa real la ventaja del que saca es bastante menor; no está medido acá y conviene confirmarlo con datos reales antes de recalibrar).
 
 - **Existe y es aprovechable:** la cadena de fases, el registro `golpes` (quien, pegador, fase, golpe, zona, calidad, resultado), `habilidadEfectiva` (forma, cansancio, nervios, lesiones), la regla real de sets, saque y puntos clave. Nada fuera de `engine/partido/` y de las pruebas lee `golpes`, `puntos` o `estadisticas`, así que el formato del registro se puede cambiar sin romper nada.
 - **Hay que ampliar:** que el punto termine por algo más que "fallar" (pelotas ganadoras de verdad, errores forzados distinguidos de los no forzados, pelotas que obligan a un golpe defensivo).
@@ -64,7 +64,7 @@ Lo que dicen: **el largo del punto no cambia con el nivel** (4,5 golpes con juga
 
 Consecuencias: un golpe fuerte no deja al que pega fuera de posición; mandar la pelota lejos no obliga a correr; no hay defensores que se ubiquen lejos de la mesa y atacantes que jueguen cerca; no existe "dejarlo descubierto y cerrar el punto".
 
-- **Existe y es aprovechable:** el atributo `piernas`, el estilo del jugador (atacante, allround, defensor), la mano (`mano`, hoy solo se usa en el saque de dobles).
+- **Existe y es aprovechable:** el atributo `piernas`, el estilo del jugador (atacante, allround, defensor), la mano (`mano`, hoy solo se usa en dobles).
 - **Hay que ampliar:** nada: no hay base.
 - **Habría que rediseñar:** el punto pasa a tener estado por jugador (distancia a la mesa, desplazamiento lateral, equilibrio de 0 a 1) que se actualiza golpe a golpe, depende de `piernas` y de la dificultad de la pelota, y condiciona qué golpes están disponibles y cuánto cuestan. Es el módulo más nuevo y el que más aporta a la profundidad táctica.
 
@@ -90,7 +90,7 @@ El catálogo tiene **15 golpes**: 4 saques, 4 recepciones, 3 terceras bolas y 4 
 | Peloteo | `bloqueo` siempre | 51,6 % | 63 % |
 | Peloteo | `ataque` siempre | 47,3 % | 31 % |
 
-Lectura: hay **opciones que nunca conviene** (recepción top, ataque siempre) y una **estrategia segura que gana** (bloquear todo). Como la mayoría de los puntos se pierden por error, jugar seguro siempre es casi lo mejor. Y la diferencia entre la mejor y la peor opción de una fase es de 3 a 6 puntos porcentuales por punto, o sea de 20 a 40 puntos en el partido: pesa mucho, pero siempre en la misma dirección, así que no hay dilema.
+Lectura: hay **opciones que nunca conviene** (recepción top, ataque siempre) y una **estrategia segura que gana** (bloquear todo). Como la mayoría de los puntos se pierden por error, jugar seguro siempre es casi lo mejor. Y la diferencia entre la mejor y la peor opción de una fase es de 2 a 4 puntos porcentuales por punto, o sea de 20 a 30 puntos en el partido: pesa mucho, pero siempre en la misma dirección, así que no hay dilema.
 
 **La zona, además, tiene una trampa.** Con un rival cuyo revés es 20 puntos más flojo (45 contra 65): mandar todo al revés da 71 % de partidos ganados, pero mandar todo **al medio** da 76 %, porque el medio siempre usa "el menor de los dos lados menos 2". El medio es siempre la mejor zona contra cualquiera. Mandar a la derecha (el lado fuerte) da 49 %, o sea que elegir bien entre los dos lados sí importa, pero el medio le gana a los dos.
 
@@ -123,7 +123,7 @@ Lectura: hay **opciones que nunca conviene** (recepción top, ataque siempre) y 
 |---|---|---|
 | Por punto | 1,35 (saque o recepción, y la tercera si saca y llega) | 2,25 |
 | Por partido (60 contra 60, 78 puntos) | unas 105 | unas 175 |
-| Tope actual (`decisionesMaximas`) | 400 | 400 (alcanza; con mejor de 7 hay que subirlo) |
+| Tope actual (`decisionesMaximas`) | 400 | 400 (alcanza, también con mejor de 7: unas 250 estimadas) |
 
 No es un salto grande en cantidad: el cambio importante es la calidad de cada decisión (qué información tiene y qué consecuencia).
 
@@ -150,7 +150,7 @@ No es un salto grande en cantidad: el cambio importante es la calidad de cada de
 
 - El motor rápido actual cuesta unos 0,5 a 1,1 ms por partido (7 a 15 µs por punto) en esta máquina. En un año simulado del mundo (27 s con perfilador), el 61 % del tiempo está en partidos, 48 % en `jugarPunto` y 23 % solo en `elegirPonderado`. Son del orden de 15.000 partidos por año (estimado: 16,6 s de partidos divididos por un milisegundo).
 - **Consecuencia:** cualquier costo que se le agregue por golpe al motor general se paga en todos los partidos del mundo. Un motor detallado 5 veces más caro haría que la semana simulada tarde más del doble. No es aceptable para el mundo; sí lo es para los pocos partidos del usuario (decenas por año).
-- **Partido del usuario en vivo:** copiar los dos jugadores cuesta 0,03 ms y rejugar un partido entero cuesta menos de 1 ms; con 175 decisiones, la repetición total es del orden de 100 ms. El costo grande es una sola vez al terminar el partido: rehacer la semana desde la foto (empaquetar la partida pesa unos 160 ms y 6 MB en esta máquina). Con un motor detallado 5 a 10 veces más caro seguiría siendo cómodo en una PC y, estimado (no medido: no hay celular conectado), llevadero en el Poco X6 Pro. Falta medir en el celular antes de comprometer una animación fluida.
+- **Partido del usuario en vivo:** copiar los dos jugadores cuesta 0,03 ms y rejugar un partido entero cuesta menos de 1 ms; con 175 decisiones, la repetición total es del orden de 100 ms (estimado, no medido). El costo grande es una sola vez al terminar el partido: rehacer la semana desde la foto (empaquetar la partida pesa unos 160 ms y 6 MB en esta máquina). Con un motor detallado 5 a 10 veces más caro seguiría siendo cómodo en una PC y, estimado (no medido: no hay celular conectado), llevadero en el Poco X6 Pro. Falta medir en el celular antes de comprometer una animación fluida.
 
 **Determinismo.**
 
@@ -165,7 +165,7 @@ No es un salto grande en cantidad: el cambio importante es la calidad de cada de
 **Balance y mundo.**
 
 - Todo el balance de progresión, ELO y torneos está calibrado contra el motor rápido (`pruebas/calibracion.js`: 55 a 60 % de victorias de más nivel con diferencia de 0 a 5, 90 a 93 % con diferencia de 10 a 15, 99 % con 20 o más). **El motor detallado tiene que dar las mismas curvas** cuando los dos juegan con la IA base; si no, el usuario jugaría con reglas distintas a las del mundo en los partidos que se simulan. Hace falta una prueba de paridad nueva.
-- Aparte de la paridad, hay que **fijar cuánto vale la habilidad táctica del usuario**: cuánto se puede mejorar jugando bien contra la IA. Hoy, entre la mejor y la peor opción de una fase hay hasta 20 a 40 puntos porcentuales de partido, pero sobre todo porque hay opciones que nunca sirven. En el motor nuevo conviene un techo explícito (por ejemplo, que jugar óptimo mueva el partido unos 8 a 12 puntos porcentuales entre jugadores parejos), para que un jugador de nivel 40 no le gane sistemáticamente a uno de 60 y el ranking no se rompa.
+- Aparte de la paridad, hay que **fijar cuánto vale la habilidad táctica del usuario**: cuánto se puede mejorar jugando bien contra la IA. Hoy, entre la mejor y la peor opción de una fase hay hasta 20 a 30 puntos porcentuales de partido, pero sobre todo porque hay opciones que nunca sirven. En el motor nuevo conviene un techo explícito (por ejemplo, que jugar óptimo mueva el partido unos 8 a 12 puntos porcentuales entre jugadores parejos), para que un jugador de nivel 40 no le gane sistemáticamente a uno de 60 y el ranking no se rompa.
 - El resto del mundo (los partidos que no son del usuario, los torneos resumidos de afuera que usan `probabilidadDeGanar`) **no cambia** si el motor detallado es aparte.
 
 ## Propuesta de arquitectura (ambiciosa, en etapas)
