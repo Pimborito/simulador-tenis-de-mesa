@@ -338,6 +338,14 @@ function ganchos(sesion) {
       const indice = cuenta.partidos++;
       const rival = lado === 0 ? b : a;
       let registro = ev.partidos[indice];
+      if (registro && !registro.terminado) {
+        // Un partido a medias que se retoma (al cargar un guardado): sigue desde sus respuestas, no empieza de nuevo.
+        const sondeo = sondear(registro);
+        if (!sondeo.fin) throw new PausaDeLaSemana(sondeo.decision, { partido: indice, puntos: sondeo.puntos });
+        registro.terminado = true;
+        registro.huella = huellaDelResultado(sondeo.resultado);
+        registro.puntosSinMostrar = sondeo.puntos.slice(registro.mostrados);
+      }
       if (registro?.terminado) {
         // Repetición: el partido ya está decidido entero, sale idéntico a lo que se vio.
         const resultado = jugarConRespuestas({ a, b, lado, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo, intervencion: registro.captura.intervencion });
@@ -448,6 +456,40 @@ export function responderEnVivo(sesion, clave) {
   // El partido que acaba de cerrarse: su resumen y los puntos que quedaron sin mostrar (desde el último freno hasta el final).
   const partidoTerminado = registro.resultado && { ...registro.resultado, puntosNuevos: registro.puntosSinMostrar.map((p) => puntoPublico(registro.numero, p)) };
   return { ok: true, ...siguiente, ...(partidoTerminado ? { partidoTerminado } : {}) };
+}
+
+/**
+ * Lo que hay que guardar de la sesión además de la partida (v0.60.1): las decisiones de la semana que todavía no se jugó y, con un
+ * partido en vivo a medias, todo lo necesario para retomarlo. La foto de la partida no se guarda: la partida que se guarda ya está
+ * como antes de la semana y se vuelve a empaquetar al cargar.
+ * @returns {object} JSON puro, independiente de la sesión
+ */
+export function bloqueDeSesion(sesion) {
+  const bloque = { etapa: sesion.partida.etapa, decisiones: sesion.decisiones };
+  const ev = sesion.enVivo;
+  if (ev) {
+    bloque.partidosEnVivo = sesion.partidosEnVivo;
+    bloque.intervencion = sesion.intervencion;
+    bloque.enVivo = { decisiones: ev.decisiones, partidos: ev.partidos, banco: ev.banco, numero: ev.numero, etapa: ev.etapa };
+  }
+  return JSON.parse(JSON.stringify(bloque));
+}
+
+/**
+ * Retoma un partido en vivo guardado: arma la sesión del partido con lo guardado y repite la semana hasta la misma decisión.
+ * Los puntos ya jugados se vuelven a entregar en `puntosNuevos` (la interfaz recién abierta no los tiene).
+ * @param {object} sesion con la partida ya cargada (como estaba antes de la semana)
+ * @returns {object} lo mismo que `pasarSemana`: el freno de la decisión pendiente (o, si el partido ya no pide nada, el resultado de la semana)
+ */
+export function retomarPartidoEnVivo(sesion, bloque) {
+  const g = bloque.enVivo;
+  if (g.etapa !== sesion.partida.etapa) throw new Error('El partido guardado es de otra etapa de la vida');
+  sesion.partidosEnVivo = bloque.partidosEnVivo ?? sesion.partidosEnVivo;
+  sesion.intervencion = bloque.intervencion ?? sesion.intervencion;
+  sesion.enVivo = { foto: empaquetar(sesion.partida), decisiones: g.decisiones, partidos: g.partidos, banco: g.banco, numero: g.numero, etapa: g.etapa };
+  for (const registro of sesion.enVivo.partidos) if (registro) registro.mostrados = 0;
+  sesion.numeroEnVivo = g.numero;
+  return correr(sesion);
 }
 
 /** La semana que se está jugando, para que `juego.js` sepa si hay un partido a medias. */

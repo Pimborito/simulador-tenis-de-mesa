@@ -319,4 +319,7 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] (17/12) Etapa D (IA que se adapta): alcance y orden aprobados (ver Decisiones); falta empezar, usa la B y la C para el paso 3. Queda por analizar con el usuario la E.
 - [ ] (17/12) Etapa E (niveles de intervención y partido a medias): alcance y orden aprobados (ver Decisiones); falta empezar. Las cinco etapas (A a E) están analizadas; falta decidir con el usuario el orden en que se construyen B, C, D y E.
 - [x] (17/12) E paso 1 (cuatro niveles de intervención): hecho en la v0.60.0.
-- [ ] (17/12) Siguiente en el motor: E paso 3, guardado del partido a medias (v0.60.1, formato 14, jugador y entrenador), con la explicación de la prueba de guardar y cargar a mitad de partido. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
+- [x] (17/12) E paso 3, guardado del partido a medias (jugador y entrenador, formato 14): hecho en la v0.60.1.
+- [x] (Pedido de GPT, 15/12) Conservar las decisiones de la semana al guardar: resuelto en la v0.60.1. GPT puede sacarlo de `cambios-interfaz.md`.
+- [ ] (17/12) `redes.js` marca 1 MAL desde antes de la v0.59: `semanaAbsoluta` de `engine/redes/redes.js` usa 53 semanas por año (el año tiene 52) y el enfriamiento de los momentos virales queda una semana más corto al cruzar un año. Arreglarlo cambia `ultimoViral` de las partidas guardadas (hace falta migrar); menor, a decidir con el usuario.
+- [ ] (17/12) Siguiente en el motor: D pasos 1 y 2 (la IA lee lo que hace el usuario y ajusta), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.

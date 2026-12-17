@@ -1,4 +1,4 @@
-# Mapa de la API (v0.60.0)
+# Mapa de la API (v0.60.1)
 
 Mapa de entrada para coordinar la interfaz. **No reemplaza a `LEEME.md`** (ahí están todos los mensajes, los frenos, los partidos en vivo y las tablas de decisiones completas): dice dónde mirar y qué tener en cuenta. Si algo de acá contradice al LEEME o al código, manda el LEEME.
 
@@ -59,7 +59,7 @@ Partidos en vivo (`ajustes { partidosEnVivo }`: `ninguno`, `importantes` —por 
 ## Lo que todavía no está (conocido)
 
 - Una pantalla de datos propia del Rating FATM (el puesto en el Ranking Nacional ya sale en `ranking`), la inscripción a Regionales compartida, elección de pareja de dobles, viaje con la delegación del Nacional, y las pantallas de los WTT y de Europa (ofertas del mercado, concentraciones, tablas): el motor lo juega, la API no las ofrece como pantalla propia. Detalle en `registro/07-pendientes.md`.
-- El guardado se maneja con mensajes (`guardados`, `guardar`, `cargar`, `exportar`…), no tiene pantalla de datos.
+- El guardado se maneja con mensajes (`guardados`, `guardar`, `cargar`, `exportar`…), no tiene pantalla de datos. Desde la v0.60.1 (formato 14) guarda también las decisiones de la semana sin jugar y el partido en vivo a medias, y los retoma al cargar.
 - Las carreras largas con partidos en vivo en `importantes` y `todos` están en curso (GitHub Actions y la PC del usuario); hasta que terminen, ese flujo está probado solo en pruebas cortas. Cuando terminen hay que revisar por separado qué cubrió cada una y si apareció algún problema.
 - Balance jugado por una persona: calibración, economía y ranking se midieron con simulaciones; nadie los jugó todavía.
 

@@ -11,7 +11,7 @@
 // así que la misma puerta sirve en un Web Worker (api/trabajador.js).
 
 import { crearPartida } from '../engine/carrera/partida.js';
-import { pasarSemana, responderEnVivo } from './enVivo.js';
+import { pasarSemana, responderEnVivo, bloqueDeSesion, retomarPartidoEnVivo } from './enVivo.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { decisionesDeLaSemana } from '../engine/carrera/decisorAutomatico.js';
 import { describirFreno, aplicarRespuesta, FRENOS_QUE_SE_RECALCULAN } from './frenos.js';
@@ -80,8 +80,24 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
   function guardarSiCorresponde() {
     if (!guardado || !sesion.autoguardar || sesion.frenos.length || !sesion.partida) return null;
     if (sesion.partida.mundo.semana % CADA_CUANTO_AUTOGUARDA !== 1) return null;
-    const promesa = autoguardar(guardado, sesion.partida).catch(() => null);
+    const promesa = autoguardar(guardado, conSesion(sesion.partida)).catch(() => null);
     sesion.ultimoGuardado = promesa;
+    return 'en curso';
+  }
+
+  /** La partida con el bloque de sesión que se guarda con ella: las decisiones de la semana y el partido en vivo a medias (formato 14). */
+  const conSesion = (partida) => ({ ...partida, sesionGuardada: bloqueDeSesion(sesion) });
+
+  /** Con un partido en vivo a medias se autoguarda al llegar a la primera decisión de cada set (3 a 5 veces por partido). */
+  function autoguardarAlEmpezarSet(freno) {
+    if (!guardado || !sesion.autoguardar || !sesion.enVivo) return null;
+    const { decision, partido } = freno.publico.datos ?? {};
+    const set = decision?.situacion?.set;
+    if (set === undefined || partido === undefined) return null;
+    const marca = `${sesion.partida.mundo.semana}:${partido.numero}:${set}`;
+    if (sesion.setAutoguardado === marca) return null;
+    sesion.setAutoguardado = marca;
+    sesion.ultimoGuardado = autoguardar(guardado, conSesion(sesion.partida)).catch(() => null);
     return 'en curso';
   }
 
@@ -90,10 +106,11 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
    * la semana siguiente.
    * @param {{ resultado?: object, freno?: object, partidosJugados?: Array, etapa?: string }} r lo que devuelve `pasarSemana`
    */
-  function cerrarSemana(r) {
+  function cerrarSemana(r, { retomando = false } = {}) {
     if (r.freno) {
       sesion.frenos = [r.freno];
-      return listo(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {});
+      const autoguardado = retomando ? null : autoguardarAlEmpezarSet(r.freno);
+      return listo({ ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(autoguardado ? { autoguardado } : {}) });
     }
     sesion.ticker = r.resultado.mundo?.eventos?.map((e) => e.detalle) ?? null;
     sesion.decisiones = decisionesDeArranque();
@@ -182,8 +199,25 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     },
 
     ...mensajesDeGuardado(guardado, sesion, {
-      puedeGuardar: () => (sesion.frenos.length ? 'Hay algo para contestar: guardá cuando termines de contestar' : null),
-      alCargar: (cargada) => { sesion.partida = cargada; sesion.frenos = []; sesion.enVivo = null; sesion.ticker = null; sesion.decisiones = decisionesDeArranque(); },
+      // Se puede guardar con un partido en vivo a medias (queda en el archivo); con cualquier otra cosa pendiente, no.
+      puedeGuardar: () => (sesion.frenos.some((f) => !f.motor?.enVivo) || sesion.frenos.length > 1 ? 'Hay algo para contestar: guardá cuando termines de contestar' : null),
+      conSesion,
+      alCargar: (cargada) => {
+        const bloque = cargada.sesionGuardada;
+        delete cargada.sesionGuardada;
+        Object.assign(sesion, { partida: cargada, frenos: [], enVivo: null, ticker: null, setAutoguardado: null, decisiones: decisionesDeArranque() });
+        // Las decisiones de la semana que todavía no se jugó vuelven como estaban.
+        if (bloque?.etapa === cargada.etapa && bloque.decisiones) sesion.decisiones = bloque.decisiones;
+        if (!bloque?.enVivo) return;
+        try {
+          const freno = retomarPartidoEnVivo(sesion, bloque);
+          cerrarSemana(freno, { retomando: true });
+          if (sesion.frenos[0]) sesion.setAutoguardado = `${cargada.mundo.semana}:${sesion.frenos[0].publico.datos?.partido?.numero}:${sesion.frenos[0].publico.datos?.decision?.situacion?.set}`;
+        } catch (e) {
+          Object.assign(sesion, { enVivo: null, frenos: [], decisiones: decisionesDeArranque() });
+          throw new Error(`No se pudo retomar el partido guardado (${e.message}). La partida quedó al empezar esa semana, sin el partido.`);
+        }
+      },
     }),
 
     continuar: () => {

@@ -62,6 +62,9 @@ export const MIGRACIONES = {
     if (datos.carrera) datos.carrera.torneos ??= [];
     return datos;
   },
+  // 13 → 14 (v0.60.1): el archivo puede traer `sesionGuardada` (decisiones de la semana y partido en vivo a medias). Las partidas viejas
+  // no lo tienen y no hace falta nada: es un campo que solo existe en el archivo.
+  13: (datos) => datos,
 };
 
 /**

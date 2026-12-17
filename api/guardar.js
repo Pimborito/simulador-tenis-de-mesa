@@ -19,7 +19,7 @@ const ranuraEscrita = (ranura, cabecera) => ({ ranura, ...(cabecera.resumen ?? {
  * Los mensajes de guardado de un juego.
  * @param {object} guardado lo que devuelve crearGuardado() de guardado/guardado.js
  * @param {object} sesion la sesión del juego (partida y colas)
- * @param {object} gancho `{ alCargar(partida), puedeGuardar() }`: qué hace el juego al cargar una partida y si hoy se puede guardar
+ * @param {object} gancho `{ alCargar(partida), puedeGuardar(), conSesion(partida) }`: qué hace el juego al cargar una partida, si hoy se puede guardar y la partida con el bloque de sesión que se guarda con ella (`sesionGuardada`)
  */
 export function mensajesDeGuardado(guardado, sesion, gancho) {
   const sin = () => { throw new Error('Este juego no tiene dónde guardar (se creó sin guardado)'); };
@@ -30,7 +30,7 @@ export function mensajesDeGuardado(guardado, sesion, gancho) {
       exigirPartida();
       const motivo = gancho.puedeGuardar();
       if (motivo) return { ok: false, motivo };
-      const { bytes } = await (guardado ?? sin()).guardarEn(m.ranura ?? 'manual1', sesion.partida);
+      const { bytes } = await (guardado ?? sin()).guardarEn(m.ranura ?? 'manual1', gancho.conSesion(sesion.partida));
       return { ok: true, ranura: m.ranura ?? 'manual1', bytes };
     },
     cargar: async (m) => {
@@ -49,7 +49,7 @@ export function mensajesDeGuardado(guardado, sesion, gancho) {
       exigirPartida();
       const motivo = gancho.puedeGuardar();
       if (motivo) return { ok: false, motivo };
-      return { ok: true, base64: aBase64(await (guardado ?? sin()).exportar(sesion.partida)), resumen: resumenDe(sesion.partida) };
+      return { ok: true, base64: aBase64(await (guardado ?? sin()).exportar(gancho.conSesion(sesion.partida))), resumen: resumenDe(sesion.partida) };
     },
     importar: async (m) => {
       const partida = await (guardado ?? sin()).importar(deBase64(m.base64));
