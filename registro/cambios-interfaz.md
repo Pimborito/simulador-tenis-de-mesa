@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Drive 23 aprobado | C integrada en interfaz/animaciones/catalogo.js. Para demostraciones del drive usar 2 s por ciclo a 1× (antes ½×), 4 s a ½×. Visor local Drive-23-ritmo.html comprobado en Chromium. Ritmo de partido pendiente de validar con pelota. |
 | 17/12/2026 | Drive 23 | Comparador local B vs C. Terminación con el canto en diagonal delante de la frente, codo más alto y cambio de antebrazo. Centro y normal iguales al contacto. Probado en Chromium. C en evaluación, A sigue vigente. |
 | 17/12/2026 | Drive 22 | Comparación local del top de derecha contra top. B anticipa la vuelta de cadera y acorta la terminación. Contacto idéntico en centro y normal, revés y bloqueo sin cambios en muestras cada 5 ms. Visor probado en Chromium. B pendiente de aprobación, sigue vigente A. |
 | 17/12/2026 | Aprobación 21 | Román aprobó sin cambios el top de revés contra top. Incorporado a la biblioteca, comprobadas 85 posturas del revés y 294 de las bases anteriores. Pendiente integrarlo al partido. |
