@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Peloteo 27 | Prototipo local Rolo y Nico, 8 contactos con cuatro bases y enlace de guardias, 3 cámaras. Piques, red y separación al contacto comprobados. Chromium 390 × 820. Apoyos fijos y vuelo guiado, sin motor. Pendiente evaluar ritmo y desplazamientos. |
 | 17/12/2026 | Bloqueo 26 aprobado | Integrado bloqueo de derecha en interfaz/animaciones/catalogo.js. Los dos tops y el bloqueo de revés coinciden con la base previa cada 5 ms. Queda probar transiciones con pelota. |
 | 17/12/2026 | Bloqueo 26 | Comparación local con 25. Cierre hacia el centro y menor extensión (38 % menos avance del centro de paleta entre contacto y final). Visor probado en Chromium. Sigue en evaluación. |
 | 17/12/2026 | Bloqueo 25 | Rehechas poses de derecha, avance de hombro y extensión tras el contacto. Comparación local con 24 descartado. Chromium móvil simulado y regresión de tres bases cada 5 ms. Pendiente de aprobación, sin integrar. |
