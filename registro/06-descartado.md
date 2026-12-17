@@ -4,6 +4,7 @@ Lo que no va o quedó para después, con el motivo, para no volver a proponerlo 
 
 | Fecha | Opción | Estado | Motivo |
 | --- | --- | --- | --- |
+| 17/12/2026 | Dos motores según el nivel de detalle (el actual para "simple" y uno aparte para "táctico") | Descartado | Dos balances que mantener y un mismo jugador rendiría distinto según el ajuste; se eligió un solo motor con niveles de detalle |
 | 17/12/2026 | Zona "medio" neutra (sin costo ni ventaja) | Descartada | El usuario eligió "incómoda pero con costo"; ver `costoMedio` en `engine/partido/punto.js` |
 | 10/12/2026 | Mundo inventado con nombres ficticios | Descartado | Se eligieron nombres reales por identificación |
 | 10/12/2026 | Partidos como mini-juego de acción con timing táctil (modo 3) | No elegido | Se eligieron los modos 1 y 2; era el de mayor riesgo |
