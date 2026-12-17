@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Drive 22 | Comparación local del top de derecha contra top. B anticipa la vuelta de cadera y acorta la terminación. Contacto idéntico en centro y normal, revés y bloqueo sin cambios en muestras cada 5 ms. Visor probado en Chromium. B pendiente de aprobación, sigue vigente A. |
 | 17/12/2026 | Aprobación 21 | Román aprobó sin cambios el top de revés contra top. Incorporado a la biblioteca, comprobadas 85 posturas del revés y 294 de las bases anteriores. Pendiente integrarlo al partido. |
 | 17/12/2026 | Movimientos 21 | Prototipo de top de revés contra top en la biblioteca de Román. Referencia aportada de frente y perfil. Ciclo de 840 ms, contacto estimado a 400 ms, sin pelota. 85 posturas nuevas verificadas y 294 anteriores conservadas. Pendiente aprobación antes de integrar. |
 | 17/12/2026 | Movimientos 20 | 32 entradas en 8 familias. Verificadas las 15 claves por fase y 294 posturas frente a los originales. Visor independiente con seis personajes y dos gestos. Falta completar top de revés y bloqueo de derecha. |
