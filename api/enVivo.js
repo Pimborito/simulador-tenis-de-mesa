@@ -19,7 +19,7 @@ import { jugarPartidoPorPasos } from '../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico, tendenciasDescubiertas } from '../engine/partido/ia.js';
 import { restaurarAzar } from '../engine/azar.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
-import { SAQUES, RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
+import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PRESENCIA } from '../data/entrenador.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';

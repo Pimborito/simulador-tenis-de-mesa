@@ -1,19 +1,20 @@
 // El motor de punto detallado (v0.62, etapa B del punto interactivo): juega los puntos de los partidos del usuario. Mismo punto que el
-// motor rápido (`punto.js`: saque → recepción → tercera → peloteo, mismas probabilidades y mismo azar en el mismo orden), pero cada golpe
-// bueno deja una pelota con estado (`pelota.js`) que va en el golpe y que recibe el que devuelve. En esta versión las características de
-// la pelota no cambian las probabilidades: con la misma semilla da exactamente lo mismo que el motor rápido (lo comprueba
-// `pruebas/revisiones/punto-detallado.js`). Desde la v0.62.1 el catálogo se amplía y las características pasan a condicionar los golpes;
-// ahí se calibra para que el balance siga siendo el del rápido.
+// motor rápido (`punto.js`: saque → recepción → tercera → peloteo), pero cada golpe bueno deja una pelota con estado (`pelota.js`) que va
+// en el golpe y que recibe el que devuelve. Desde la v0.62.1 tiene su catálogo ampliado (8 saques y 8 recepciones: `SAQUES_DETALLADOS` y
+// `RECEPCIONES_DETALLADAS` de data/golpes.js) y lo bien que le sale una recepción el saque sale de las características de la pelota
+// (`efectividad.js`) y no de una tabla. El balance se calibra para que sea el del rápido (`pruebas/revisiones/golpes-ampliados.js`): la
+// paridad exacta de la v0.62.0 ya no vale. A los decisores les avisa con `detallado: true` en la situación para que elijan del catálogo ampliado.
 //
 // Mismo contrato que `jugarPunto`: recibe `{ secuencia, azar, situacion }` y devuelve `{ ganador, golpes, final }`; cada golpe lleva además
 // `pelota` (salvo los errores). Los decisores reciben en la situación `pelotaQueLlega` (la pelota que tienen que devolver).
 
-import { SAQUES, RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
+import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO } from '../../data/golpes.js';
 import { habilidadEfectiva } from './habilidad.js';
 import { sigmoide, limitar } from '../util.js';
 import { registrarObservacion } from './libreta.js';
 import { CALIBRACION, probabilidadError, calidadGolpe, costoDeZona, zonaDeSaqueCruzado, promedio, situacionPara } from './punto.js';
 import { crearPelota } from './pelota.js';
+import { efectividadDeRecepcion } from './efectividad.js';
 
 const C = CALIBRACION;
 
@@ -23,7 +24,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   const [sacador, restador] = secuencia;
 
   // --- Saque ---
-  const eleccionSaque = sacador.decisor.elegirSaque({ ...situacionPara(situacion, sacador, restador), golpesDelPunto: golpes });
+  const eleccionSaque = sacador.decisor.elegirSaque({ ...situacionPara(situacion, sacador, restador), golpesDelPunto: golpes, detallado: true });
   if (dobles) eleccionSaque.zona = zonaDeSaqueCruzado(eleccionSaque.zona, restador.jugador, azar);
   const saque = SAQUES[eleccionSaque.tipo];
   const habSaque = habilidadEfectiva(sacador.jugador, 'saque', null, sacador.ctx, { conMovimiento: false });
@@ -38,9 +39,9 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   golpes.push({ quien: 0, pegador: 0, fase: 'saque', golpe: eleccionSaque.tipo, zona: eleccionSaque.zona, calidad, pelota });
 
   // --- Recepción ---
-  const eleccionRec = restador.decisor.elegirRecepcion({ ...situacionPara(situacion, restador, secuencia[2 % secuencia.length]), saque: eleccionSaque, golpesDelPunto: golpes, pelotaQueLlega: pelota });
+  const eleccionRec = restador.decisor.elegirRecepcion({ ...situacionPara(situacion, restador, secuencia[2 % secuencia.length]), saque: eleccionSaque, golpesDelPunto: golpes, pelotaQueLlega: pelota, detallado: true });
   const rec = RECEPCIONES[eleccionRec.tipo];
-  const efect = EFECTIVIDAD_RECEPCION[eleccionSaque.tipo][eleccionRec.tipo];
+  const efect = efectividadDeRecepcion(eleccionRec.tipo, pelota);
   registrarObservacion(restador.ctx, 'recepciones', eleccionRec.tipo, eleccionRec.zona);
   const habRec = habilidadEfectiva(restador.jugador, rec.atributo, eleccionSaque.zona, restador.ctx, { conMovimiento: false });
   if (azar.chance(probabilidadError(habRec, calidad, rec.riesgo, efect))) {
@@ -59,7 +60,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     const quien = (n - 1) % 2;
     const actual = secuencia[pegador];
     const rival = secuencia[n % secuencia.length]; // quien tiene que devolver esta pelota
-    const sit = { ...situacionPara(situacion, actual, rival), dificultad: calidad, zonaQueLlega: zona, golpeNumero: n, pelotaCortada: cortada, golpesDelPunto: golpes, pelotaQueLlega: pelota };
+    const sit = { ...situacionPara(situacion, actual, rival), dificultad: calidad, zonaQueLlega: zona, golpeNumero: n, pelotaCortada: cortada, golpesDelPunto: golpes, pelotaQueLlega: pelota, detallado: true };
 
     let eleccion;
     let golpe;

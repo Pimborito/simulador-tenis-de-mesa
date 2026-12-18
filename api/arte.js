@@ -9,7 +9,7 @@
 import { ACTIVIDADES, HOBBIES } from '../data/actividades.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { ATRIBUTOS, ESTILOS } from '../data/atributos.js';
-import { SAQUES, RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
+import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { ZONAS_LESION, GRAVEDADES_LESION } from '../data/lesiones.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { EVENTOS } from '../data/eventosDeVida.js';

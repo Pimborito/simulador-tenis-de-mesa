@@ -325,4 +325,6 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (17/12) D paso 1 (la libreta): hecho en la v0.61.0.
 - [x] (17/12) D paso 2 (ajuste con techo): hecho en la v0.61.1.
 - [x] (17/12) Etapa B paso 1 (la pelota con estado, v0.62.0): hecho.
-- [ ] (17/12) Siguiente en el motor: etapa B paso 2 (v0.62.1: saques y recepciones de 4 a 8 cada uno, tabla saque × recepción nueva y paridad con tolerancia); antes, explicar y esperar aprobación (la IA lee lo que hace el usuario y ajusta), con la explicación y la aprobación antes de tocar código. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
+- [x] (17/12) Etapa B paso 2 (v0.62.1): hecho. 8 saques y 8 recepciones en el detallado, efectividad por reglas, sin cambio de formato.
+- [ ] (17/12) Siguiente en el motor: etapa B paso 3 (v0.62.2: terceras bolas de 3 a 5 y peloteo de 4 a 11; el globo y el top de potencia desde lejos esperan a la etapa C); antes, explicar y esperar aprobación. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
+- [ ] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B.

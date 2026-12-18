@@ -29,6 +29,62 @@ export const EFECTIVIDAD_RECEPCION = {
   lateral: { tocarCorto: 0.02, flip: 0, empujarLargo: 0.02, top: -0.1 },
 };
 
+// --- El catálogo ampliado del motor detallado (v0.62.1) ---------------------------------------------------------------------
+// Los partidos del usuario se juegan con el motor de punto detallado (engine/partido/puntoDetallado.js), que tiene 8 saques y 8
+// recepciones: los 4 de siempre y 4 más de cada uno. El resto del mundo sigue con los 4 y 4 de arriba y con la tabla
+// EFECTIVIDAD_RECEPCION (el motor rápido no cambia). En el detallado no hay tabla: lo bien que le sale a una recepción un saque sale de las
+// reglas de AFINIDAD_DE_RECEPCION aplicadas a la pelota que llega (engine/partido/efectividad.js), así que sumar un golpe es sumar su
+// descriptor y su afinidad y no 8 números nuevos contra cada otro.
+
+export const SAQUES_NUEVOS = {
+  penduloCortoCortado: { nombre: 'Péndulo corto lateral cortado', riesgo: 0.35, calidadBase: 0.46, pelota: { efecto: 'lateral', intensidad: 0.75, velocidad: 0.25, altura: 'rasante', profundidad: 'corta' } },
+  penduloInverso: { nombre: 'Péndulo inverso', riesgo: 0.5, calidadBase: 0.46, pelota: { efecto: 'lateral', intensidad: 0.8, velocidad: 0.35, altura: 'media', profundidad: 'media' } },
+  tomahawk: { nombre: 'Tomahawk lateral topeado', riesgo: 0.5, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.7, velocidad: 0.6, altura: 'media', profundidad: 'larga' } },
+  largoCortado: { nombre: 'Largo cortado', riesgo: 0.3, calidadBase: 0.4, pelota: { efecto: 'cortado', intensidad: 0.6, velocidad: 0.4, altura: 'media', profundidad: 'larga' } },
+};
+
+export const RECEPCIONES_NUEVAS = {
+  banana: { nombre: 'Banana', atributo: 'juegoCorto', riesgo: 0.7, calidadBase: 0.6, pelota: { efecto: 'lateral', intensidad: 0.7, velocidad: 0.55, altura: 'media', profundidad: 'media' } },
+  cortePesado: { nombre: 'Corte pesado', atributo: 'defensa', riesgo: 0.3, calidadBase: 0.36, pelota: { efecto: 'cortado', intensidad: 0.85, velocidad: 0.25, altura: 'alta', profundidad: 'larga' } },
+  bloqueoRecepcion: { nombre: 'Bloqueo de recepción', atributo: 'bloqueo', riesgo: 0.25, calidadBase: 0.33, pelota: { efecto: 'ninguno', intensidad: 0, velocidad: 0.4, altura: 'rasante', profundidad: 'media' } },
+  contraataque: { nombre: 'Contraataque', atributo: 'lado', riesgo: 0.8, calidadBase: 0.66, pelota: { efecto: 'topeado', intensidad: 0.45, velocidad: 0.9, altura: 'media', profundidad: 'larga' } },
+};
+
+export const SAQUES_DETALLADOS = { ...SAQUES, ...SAQUES_NUEVOS };
+export const RECEPCIONES_DETALLADAS = { ...RECEPCIONES, ...RECEPCIONES_NUEVAS };
+
+/**
+ * Qué tan bien le sale a cada recepción la pelota que llega: se suma, sobre la pelota del saque,
+ *   corta / media / larga (la profundidad), velocidad × (velocidad − 0.4), cortado / lateral / topeado × la intensidad de ese efecto.
+ * Positivo = le conviene (menos error, más calidad); negativo = le cuesta. Para los 4 saques de siempre da casi lo mismo que
+ * EFECTIVIDAD_RECEPCION (lo mira pruebas/revisiones/golpes-ampliados.js: así el balance del detallado es el del rápido).
+ */
+export const AFINIDAD_DE_RECEPCION = {
+  tocarCorto: { corta: 0, media: 0, larga: -0.27, velocidad: -0.12, cortado: 0.09, lateral: 0.03, topeado: 0 },
+  flip: { corta: 0.06, media: 0, larga: -0.15, velocidad: -0.08, cortado: -0.23, lateral: 0, topeado: 0 },
+  empujarLargo: { corta: -0.04, media: 0, larga: -0.04, velocidad: -0.01, cortado: 0.1, lateral: 0.03, topeado: 0 },
+  top: { corta: -0.23, media: 0, larga: 0.08, velocidad: 0.06, cortado: -0.07, lateral: -0.13, topeado: 0 },
+  banana: { corta: 0.08, media: -0.08, larga: -0.3, velocidad: -0.2, cortado: 0.05, lateral: -0.1, topeado: -0.1 },
+  cortePesado: { corta: -0.25, media: 0, larga: 0.12, velocidad: -0.2, cortado: -0.05, lateral: -0.05, topeado: 0.1 },
+  bloqueoRecepcion: { corta: -0.4, media: 0.1, larga: 0.1, velocidad: 0.08, cortado: -0.15, lateral: -0.02, topeado: 0.05 },
+  contraataque: { corta: -0.45, media: 0.02, larga: 0.1, velocidad: 0.05, cortado: -0.2, lateral: -0.1, topeado: 0.05 },
+};
+
+/**
+ * Cuánto usa cada jugador los golpes nuevos: se calcula de lo que ya tiene (las tendencias guardadas de su `perfilTactico`), sin guardar
+ * nada ni gastar azar. peso = la tendencia del golpe `padre` × `peso` × lo que el estilo lo empuja.
+ */
+export const TENDENCIA_DE_GOLPES_NUEVOS = {
+  penduloCortoCortado: { padre: 'cortoAbajo', peso: 0.7, estilos: {} },
+  penduloInverso: { padre: 'lateral', peso: 0.6, estilos: {} },
+  tomahawk: { padre: 'largoRapido', peso: 0.6, estilos: { atacante: 1.4, defensor: 0.7 } },
+  largoCortado: { padre: 'largoRapido', peso: 0.5, estilos: { atacante: 0.7, defensor: 1.4 } },
+  banana: { padre: 'flip', peso: 0.8, estilos: { atacante: 1.3, defensor: 0.6 } },
+  cortePesado: { padre: 'empujarLargo', peso: 0.6, estilos: { atacante: 0.3, defensor: 2 } },
+  bloqueoRecepcion: { padre: 'tocarCorto', peso: 0.5, estilos: {} },
+  contraataque: { padre: 'top', peso: 0.7, estilos: { atacante: 1.4, defensor: 0.5 } },
+};
+
 export const TERCERAS_BOLAS = {
   atacarFuerte: { nombre: 'Atacar fuerte', atributo: 'lado', riesgo: 0.85, calidadBase: 0.78, pelota: { efecto: 'topeado', intensidad: 0.4, velocidad: 0.95, altura: 'media', profundidad: 'larga' } },
   topSeguro: { nombre: 'Top seguro', atributo: 'lado', riesgo: 0.45, calidadBase: 0.55, pelota: { efecto: 'topeado', intensidad: 0.8, velocidad: 0.5, altura: 'alta', profundidad: 'larga' } },

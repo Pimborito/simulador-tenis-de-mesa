@@ -8,6 +8,8 @@ Lista de lo que se puede ir preparando mientras el motor se actualiza (17/12/202
 
 **Hoy (v0.59.1)**, cada golpe de un punto trae: `quien` (`usuario` o `rival`), `fase` (`saque`, `recepcion`, `tercera`, `peloteo`), `golpe` (clave), `nombre`, `zona` (`derecha`, `medio`, `reves`) y `zonaTexto`, `resultado` (`bien` o `error`) y `calidad` (0 a 1, cuánta dificultad le deja al rival). Cada punto trae `motivo` (`ganador`, `error`, `errorSaque`, `resistencia`), `falla` (quién falló o `null`), `sacaElUsuario`, `ganoElUsuario`, el marcador y `numero`. La decisión en curso trae `puntoEnCurso` (los golpes ya jugados de ese punto). Está en `api/LEEME.md`.
 
+**Desde la v0.62.1** el catálogo de saques y recepciones de los partidos del usuario tiene 8 y 8: se suman Péndulo corto lateral cortado (`penduloCortoCortado`), Péndulo inverso (`penduloInverso`), Tomahawk lateral topeado (`tomahawk`) y Largo cortado (`largoCortado`) de saque, y Banana (`banana`), Corte pesado (`cortePesado`), Bloqueo de recepción (`bloqueoRecepcion`) y Contraataque (`contraataque`) de recepción. Salen en `golpe` y `nombre` de cada golpe y en las opciones de `saque` y `recepcion` (hoy 8 por 3 zonas). El mundo sigue con 4 y 4.
+
 **Con la etapa B** se suma por golpe: efecto, intensidad, velocidad, altura, profundidad (corta, media, larga) y zona fina. **Con la C**: la posición de cada jugador (distancia a la mesa, lugar lateral, equilibrio) antes y después de cada golpe.
 
 **Compromiso de Claude:** cuando llegue la B, cada golpe publicado trae además una `familia` (por ejemplo `top`, `bloqueo`, `corte`), para que la animación no dependa de las 32 claves. Y se evalúa publicar el tipo de error (`red`, `largo`, `ancho`), que hoy no existe: el motor solo dice que fue error.

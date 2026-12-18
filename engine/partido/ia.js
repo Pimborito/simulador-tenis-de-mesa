@@ -2,7 +2,8 @@
 // La IA elige golpes según su perfil táctico (tendencias ocultas), el plan del partido y la situación.
 // El modo 1 usa la IA para los dos jugadores; el modo 2 reemplaza los primeros golpes por decisiones del jugador.
 
-import { SAQUES, RECEPCIONES, ZONAS, PLANES_TACTICOS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
+import { SAQUES, RECEPCIONES, SAQUES_NUEVOS, RECEPCIONES_NUEVAS, TENDENCIA_DE_GOLPES_NUEVOS, SAQUES_DETALLADOS, ZONAS, PLANES_TACTICOS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
+import { efectividadDeRecepcion } from './efectividad.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
 import { ADAPTACION } from '../../data/adaptacionIA.js';
 import { limitar } from '../util.js';
@@ -24,6 +25,31 @@ export function crearPerfilTactico(jugador, azar) {
   if (jugador.estilo === 'atacante') { perfil.recepciones.top += 0.6; perfil.recepciones.flip += 0.4; }
   return perfil;
 }
+
+/**
+ * Las tendencias de un jugador para el motor detallado, que tiene 4 saques y 4 recepciones más (v0.62.1): las de siempre (las guardadas)
+ * y las de los golpes nuevos, que salen de la tendencia de su golpe `padre` y de su estilo (ver TENDENCIA_DE_GOLPES_NUEVOS). No gasta azar
+ * ni se guarda: se arma igual cada vez.
+ */
+export function perfilAmpliado(perfil, jugador) {
+  const nuevos = (golpes, tendencias) => {
+    const pesos = { ...tendencias };
+    for (const clave in golpes) {
+      const t = TENDENCIA_DE_GOLPES_NUEVOS[clave];
+      pesos[clave] = Math.max(0.05, (tendencias[t.padre] ?? 1) * t.peso * (t.estilos[jugador.estilo] ?? 1));
+    }
+    return pesos;
+  };
+  return { ...perfil, saques: nuevos(SAQUES_NUEVOS, perfil.saques), recepciones: nuevos(RECEPCIONES_NUEVAS, perfil.recepciones) };
+}
+
+/** Lo bien que le sale a una recepción un saque, para elegir el saque contra lo que el rival recibe: la tabla en el motor rápido y las reglas en el detallado. */
+const efectividadRapida = (saque, recepcion) => EFECTIVIDAD_RECEPCION[saque]?.[recepcion] ?? 0;
+const memoDeEfectividad = {};
+const efectividadDetallada = (saque, recepcion) => (memoDeEfectividad[saque + ':' + recepcion] ??= efectividadDeRecepcion(recepcion, SAQUES_DETALLADOS[saque].pelota));
+
+/** Las recepciones que buscan atacar: la agresividad del plan las empuja. */
+const RECEPCIONES_DE_ATAQUE = new Set(['flip', 'top', 'banana', 'contraataque']);
 
 /** Lado más débil del rival (lo que una buena lectura táctica detecta). */
 function ladoDebil(rival) {
@@ -75,16 +101,15 @@ export function adaptarPesos(pesos, celdas, total, techo, unidad = 1, adaptados 
  * Lo que leyó de cómo recibe el rival: prefiere el saque con el que sus recepciones suelen andar peor.
  * Solo si ya vio golpes suficientes (los que pide su lectura táctica). Modifica y devuelve `pesos`.
  */
-function pesosDeSaqueContraElRival(pesos, propio, observacionesRival, techo) {
+function pesosDeSaqueContraElRival(pesos, propio, observacionesRival, techo, efectividad) {
   const total = observacionesRival.cuenta.recepciones;
   if (total < puntosParaLeer(propio)) return pesos;
   const recibidas = observacionesRival.golpes.recepciones;
   let suma = 0, cantidad = 0;
   const ventaja = {}; // lo bien que le sale al rival recibir ese saque: menos es mejor para quien saca
   for (const saque in pesos) {
-    const efect = EFECTIVIDAD_RECEPCION[saque];
     let v = 0;
-    if (efect) for (const tipo in recibidas) v += (recibidas[tipo] / total) * (efect[tipo] ?? 0);
+    for (const tipo in recibidas) v += (recibidas[tipo] / total) * efectividad(saque, tipo);
     ventaja[saque] = v;
     suma += v;
     cantidad += 1;
@@ -109,7 +134,11 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
   // Un escritorio por tipo de elección (con claves distintas): se reusan en cada elección y se consumen enseguida.
   let techoGuardado = null; // el techo no cambia durante el partido: se calcula la primera vez que hace falta
   const techo = (jugador) => (techoGuardado ??= techoDeAdaptacion(jugador));
-  const pesosDeSaque = {}, pesosDeRecepcion = {}, pesosDeTercera = {}, pesosDePeloteo = {};
+  // Los escritorios del motor rápido y los del detallado van aparte: tienen distintas claves (el rápido no tiene los golpes nuevos).
+  const escritorios = { rapido: { saque: {}, recepcion: {}, tercera: {}, peloteo: {} }, detallado: { saque: {}, recepcion: {}, tercera: {}, peloteo: {} } };
+  const escritorioDe = (sit) => (sit.detallado ? escritorios.detallado : escritorios.rapido);
+  let perfilDetallado = null; // el perfil con los golpes nuevos, armado la primera vez que juega con el motor detallado
+  const perfilDe = (sit) => (sit.detallado ? (perfilDetallado ??= perfilAmpliado(perfil, jugador)) : perfil);
 
   return {
     tipo: 'ia',
@@ -118,23 +147,25 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
 
     elegirSaque(sit) {
       const b = sit.ctxPropio.balance;
-      const pesos = pesosDeSaqueContraElRival(adaptarPesos(perfil.saques, b.golpes.saque, b.total, techo(sit.propio), b.unidad, pesosDeSaque), sit.propio, sit.ctxRival.observaciones, techo(sit.propio));
-      return { tipo: azar.elegirPonderado(pesos), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasSaque, b, techo(sit.propio)) };
+      const p = perfilDe(sit);
+      const pesos = pesosDeSaqueContraElRival(adaptarPesos(p.saques, b.golpes.saque, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).saque), sit.propio, sit.ctxRival.observaciones, techo(sit.propio), sit.detallado ? efectividadDetallada : efectividadRapida);
+      return { tipo: azar.elegirPonderado(pesos), zona: elegirZona(azar, sit.propio, sit.rival, plan, p.zonasSaque, b, techo(sit.propio)) };
     },
 
     elegirRecepcion(sit) {
-      const efect = EFECTIVIDAD_RECEPCION[sit.saque.tipo];
+      const perf = perfilDe(sit);
+      const efect = sit.detallado ? null : EFECTIVIDAD_RECEPCION[sit.saque.tipo]; // en el detallado se mira la pelota que llega
       const lectura = proporcionDeAtributo(sit.propio.atributos.lecturaTactica);
       const pesos = {};
-      for (const [tipo, peso] of Object.entries(perfil.recepciones)) {
-        // Quien lee bien se adapta al saque; la agresividad empuja hacia flip y top.
-        let p = peso * (1 + efect[tipo] * 4 * lectura);
-        if (tipo === 'flip' || tipo === 'top') p *= 0.6 + plan.agresividad;
+      for (const [tipo, peso] of Object.entries(perf.recepciones)) {
+        // Quien lee bien se adapta al saque; la agresividad empuja hacia los golpes de ataque (flip, banana, top y contraataque).
+        let p = peso * (1 + (efect ? efect[tipo] : efectividadDeRecepcion(tipo, sit.pelotaQueLlega)) * 4 * lectura);
+        if (RECEPCIONES_DE_ATAQUE.has(tipo)) p *= 0.6 + plan.agresividad;
         pesos[tipo] = Math.max(0.02, p);
       }
       const b = sit.ctxPropio.balance;
-      const adaptados = adaptarPesos(pesos, b.golpes.recepcion, b.total, techo(sit.propio), b.unidad, pesosDeRecepcion);
-      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio)) };
+      const adaptados = adaptarPesos(pesos, b.golpes.recepcion, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).recepcion);
+      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perf.zonasJuego, b, techo(sit.propio)) };
     },
 
     elegirTercera(sit) {
@@ -146,7 +177,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
         colocar: Math.max(0.05, (d - 0.35) * 3 + (1 - a) * 0.4),
       };
       const b = sit.ctxPropio.balance;
-      const adaptados = adaptarPesos(pesos, b.golpes.tercera, b.total, techo(sit.propio), b.unidad, pesosDeTercera);
+      const adaptados = adaptarPesos(pesos, b.golpes.tercera, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).tercera);
       return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio)) };
     },
 
@@ -161,7 +192,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
         corte: defensor ? Math.max(0.2, d * 2.5) : 0.02,
       };
       const b = sit.ctxPropio.balance;
-      const adaptados = adaptarPesos(pesos, b.golpes.peloteo, b.total, techo(sit.propio), b.unidad, pesosDePeloteo);
+      const adaptados = adaptarPesos(pesos, b.golpes.peloteo, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).peloteo);
       return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio)) };
     },
   };
