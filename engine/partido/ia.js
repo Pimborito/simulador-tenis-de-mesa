@@ -4,6 +4,7 @@
 
 import { SAQUES, RECEPCIONES, SAQUES_NUEVOS, RECEPCIONES_NUEVAS, TENDENCIA_DE_GOLPES_NUEVOS, GOLPES_NUEVOS_DE_LA_IA, SAQUES_DETALLADOS, ZONAS, PLANES_TACTICOS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
+import { ajusteDeRango } from './posicion.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
 import { ADAPTACION } from '../../data/adaptacionIA.js';
 import { limitar } from '../util.js';
@@ -64,7 +65,9 @@ function sumarGolpesNuevos(pesos, fase, sit, plan) {
     let p = n.peso * (n.estilos[sit.propio.estilo] ?? 1);
     if (n.tipo === 'ataque') p *= Math.max(0.1, (0.65 - d) * 2.5 * plan.agresividad + 0.15);
     else if (n.tipo === 'defensa') p *= Math.max(0.1, (d - 0.4) * 2);
-    pesos[clave] = p * Math.max(0.02, 1 + efectividadDeGolpe(clave, sit.pelotaQueLlega) * 5);
+    // La afinidad con la pelota que llega y el rango de distancia del golpe (v0.63.3: un globo de cerca o un remate de lejos casi no se eligen).
+    const conveniencia = efectividadDeGolpe(clave, sit.pelotaQueLlega) + (sit.posicion ? ajusteDeRango(clave, sit.posicion) : 0);
+    pesos[clave] = p * Math.max(0.02, 1 + conveniencia * 5);
   }
   return pesos;
 }

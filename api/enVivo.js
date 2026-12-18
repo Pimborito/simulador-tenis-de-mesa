@@ -20,7 +20,7 @@ import { crearDecisorIA, crearPerfilTactico, tendenciasDescubiertas } from '../e
 import { restaurarAzar } from '../engine/azar.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from '../engine/partido/efectividad.js';
-import { descubiertoPorZona } from '../engine/partido/posicion.js';
+import { descubiertoPorZona, ajusteDeRango, rangoDeGolpe } from '../engine/partido/posicion.js';
 import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PRESENCIA } from '../data/entrenador.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
@@ -106,19 +106,27 @@ function condicionDeUso(afinidad) {
   return afinidad >= c.buena ? 'buena' : afinidad <= c.mala ? 'mala' : 'normal';
 }
 /** La afinidad con la pelota que llega de cada golpe, o `null` si no llega ninguna (el saque). Recepción y golpes usan reglas distintas. */
-const afinidadesDe = (tipo, sit) => (!sit.pelotaQueLlega ? null : (clave) => (tipo === 'recepcion' ? efectividadDeRecepcion : efectividadDeGolpe)(clave, sit.pelotaQueLlega));
+const afinidadesDe = (tipo, sit) => (!sit.pelotaQueLlega ? null : (clave) => (tipo === 'recepcion'
+  ? efectividadDeRecepcion(clave, sit.pelotaQueLlega)
+  : efectividadDeGolpe(clave, sit.pelotaQueLlega) + (sit.posicion ? ajusteDeRango(clave, sit.posicion) : 0))); // v0.63.3: fuera de su rango de distancia, el golpe cuesta
+/** Si el golpe está dentro de su rango de distancia a la mesa (v0.63.3, rango suave: igual se puede elegir). Recepción y saque no tienen rango. */
+const rangosDe = (tipo, sit) => (tipo === 'recepcion' || !sit.posicion ? null : (clave) => {
+  const r = rangoDeGolpe(clave, sit.posicion);
+  return { enRango: r.enRango, ...(r.enRango ? {} : { motivo: r.motivo }) };
+});
 
 /** Las doce (o nueve) combinaciones de golpe y zona, con la clave `golpe:zona` (y la condición de uso del golpe, v0.62.3). */
 const combinaciones = (golpes, afinidad = null) => Object.entries(golpes).flatMap(([clave, g]) => ZONAS.map((zona) => ({
   clave: `${clave}:${zona}`, texto: `${g.nombre} · ${nombreDeZona(zona)}`, ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)) } : {}),
 })));
 /** `posRival`: dónde está parado el rival; si viene, cada zona trae `descubierto` (de 0 a 1: qué tan expuesto queda si la pelota va ahí). */
-const elecciones = (golpes, afinidad = null, posRival = null) => {
+const elecciones = (golpes, afinidad = null, posRival = null, rango = null) => {
   const descubierto = posRival ? descubiertoPorZona(posRival) : null;
   return {
   golpes: Object.entries(golpes).map(([clave, g]) => ({
     clave, nombre: g.nombre, riesgo: g.riesgo, familia: FAMILIA_DE_GOLPE[clave],
     ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)), afinidad: redondear(afinidad(clave)) } : {}),
+    ...(rango ? rango(clave) : {}),
   })),
   zonas: ZONAS.map((clave) => ({ clave, nombre: nombreDeZona(clave), ...(descubierto ? { descubierto: descubierto[clave] } : {}) })),
   };
@@ -166,13 +174,13 @@ function armarDecision(tipo, sit, lado, consejo = null) {
     return {
       tipo, titulo: 'Tu golpe', texto: 'Elegí cómo seguís el punto y a dónde.',
       ...base, situacion: { ...base.situacion, ...llega, golpeNumero: sit.golpeNumero, pelotaCortada: sit.pelotaCortada },
-      elecciones: elecciones(GOLPES_PELOTEO, afinidadesDe('peloteo', sit), sit.posicionRival), opciones: combinaciones(GOLPES_PELOTEO, afinidadesDe('peloteo', sit)),
+      elecciones: elecciones(GOLPES_PELOTEO, afinidadesDe('peloteo', sit), sit.posicionRival, rangosDe('peloteo', sit)), opciones: combinaciones(GOLPES_PELOTEO, afinidadesDe('peloteo', sit)),
     };
   }
   return {
     tipo: 'tercera', titulo: 'Tercera bola', texto: 'Elegí cómo jugás la tercera bola y a dónde.',
     ...base, situacion: { ...base.situacion, ...llega },
-    elecciones: elecciones(TERCERAS_BOLAS, afinidadesDe('tercera', sit), sit.posicionRival), opciones: combinaciones(TERCERAS_BOLAS, afinidadesDe('tercera', sit)),
+    elecciones: elecciones(TERCERAS_BOLAS, afinidadesDe('tercera', sit), sit.posicionRival, rangosDe('tercera', sit)), opciones: combinaciones(TERCERAS_BOLAS, afinidadesDe('tercera', sit)),
   };
 }
 

@@ -103,10 +103,16 @@ export const GOLPES_PELOTEO = {
 // 5 terceras bolas y 11 golpes de peloteo (los de siempre y los nuevos). Cada golpe, viejo o nuevo, tiene su afinidad con la pelota que llega
 // (AFINIDAD_DE_GOLPE, aplicada por engine/partido/efectividad.js): un ajuste que se suma a la probabilidad de error y a la calidad, igual que
 // el de las recepciones. Los de siempre casi no dependen de la pelota (salvo atacar una pelota cortada, que cuesta más); los nuevos rinden
-// en lo suyo y cuestan fuera de eso. El Globo y el Top de potencia desde lejos esperan a la etapa C (necesitan la posición del jugador).
+// en lo suyo y cuestan fuera de eso. Desde la v0.63.3 también hay golpes que dependen de dónde está parado el jugador: el Globo y el Top de
+// potencia (de lejos de la mesa) y, con su rango, el Remate, el Toque corto y el Bloqueo activo (de cerca); ver RANGO_DE_GOLPE en data/posicion.js.
 
 const PLANO_FUERTE = { nombre: 'Plano fuerte', atributo: 'lado', riesgo: 0.7, calidadBase: 0.6, pelota: { efecto: 'ninguno', intensidad: 0, velocidad: 0.9, altura: 'media', profundidad: 'larga' } };
 const TOQUE_CORTO = { nombre: 'Toque corto', atributo: 'juegoCorto', riesgo: 0.3, calidadBase: 0.4, pelota: { efecto: 'cortado', intensidad: 0.5, velocidad: 0.2, altura: 'rasante', profundidad: 'corta' } };
+
+/** El golpe defensivo del que juega lejos de la mesa: pelota alta, larga y lenta que le da tiempo para acomodarse (`tiempo`: recuperación extra). */
+const GLOBO = { nombre: 'Globo defensivo', atributo: 'defensa', riesgo: 0.15, calidadBase: 0.3, tiempo: 0.3, pelota: { efecto: 'topeado', intensidad: 0.5, velocidad: 0.1, altura: 'alta', profundidad: 'larga' } };
+/** El golpe de ataque del que está lejos de la mesa: un top lanzado con todo. */
+const TOP_DE_POTENCIA = { nombre: 'Top de potencia', atributo: 'lado', riesgo: 0.6, calidadBase: 0.58, pelota: { efecto: 'topeado', intensidad: 0.8, velocidad: 0.8, altura: 'alta', profundidad: 'larga' } };
 
 export const TERCERAS_NUEVAS = { planoFuerte: PLANO_FUERTE, toqueCorto: TOQUE_CORTO };
 
@@ -118,6 +124,8 @@ export const PELOTEO_NUEVO = {
   contraataque: { nombre: 'Contraataque', atributo: 'lado', riesgo: 0.8, calidadBase: 0.6, pelota: { efecto: 'topeado', intensidad: 0.45, velocidad: 0.9, altura: 'media', profundidad: 'larga' } },
   corteAgresivo: { nombre: 'Corte agresivo', atributo: 'defensa', riesgo: 0.5, calidadBase: 0.4, pelota: { efecto: 'cortado', intensidad: 0.9, velocidad: 0.45, altura: 'media', profundidad: 'larga' } },
   remate: { nombre: 'Remate', atributo: 'lado', riesgo: 0.9, calidadBase: 0.66, pelota: { efecto: 'topeado', intensidad: 0.2, velocidad: 1, altura: 'media', profundidad: 'larga' } },
+  globo: GLOBO,
+  topDePotencia: TOP_DE_POTENCIA,
 };
 
 export const TERCERAS_DETALLADAS = { ...TERCERAS_BOLAS, ...TERCERAS_NUEVAS };
@@ -145,6 +153,8 @@ export const AFINIDAD_DE_GOLPE = {
   contraataque: { corta: -0.35, larga: 0.08, velocidad: 0.15, cortado: -0.2, lateral: -0.12, topeado: 0.05 },
   corteAgresivo: { corta: -0.25, larga: 0.08, velocidad: -0.1, lateral: -0.05, topeado: 0.08, alta: 0.05 },
   remate: { corta: -0.3, velocidad: -0.05, alta: 0.2, rasante: -0.25 },
+  globo: { corta: -0.25, larga: 0.04, velocidad: 0.06, cortado: 0.05, rasante: -0.05 },
+  topDePotencia: { corta: -0.35, larga: 0.06, velocidad: -0.08, cortado: -0.1, lateral: -0.1, topeado: 0.06, alta: 0.1, rasante: -0.1 },
 };
 
 /**
@@ -165,13 +175,14 @@ export const GOLPES_NUEVOS_DE_LA_IA = {
     contraataque: { peso: 0.5, tipo: 'ataque', estilos: { atacante: 1.4, defensor: 0.4 } },
     corteAgresivo: { peso: 0.8, tipo: 'defensa', estilos: { atacante: 0.2, defensor: 2 } },
     remate: { peso: 0.35, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
+    globo: { peso: 0.5, tipo: 'defensa', estilos: { atacante: 0.1, defensor: 2.2 } },
+    topDePotencia: { peso: 0.3, tipo: 'ataque', estilos: { atacante: 0.5, defensor: 1.6 } },
   },
 };
 
 // --- Familias de golpe (v0.62.3) -------------------------------------------------------------------------------------------
 // Cada golpe del catálogo pertenece a una familia por función: la interfaz anima por familia y no por las 40 claves (ver
 // registro/13-animaciones-del-punto.md). Un golpe que aparece en dos fases (top, contraataque, toque corto...) está en la misma familia.
-// El Globo se suma en la etapa C.
 
 export const FAMILIAS = {
   saque: { nombre: 'Saque' },
@@ -181,6 +192,7 @@ export const FAMILIAS = {
   planoYRemate: { nombre: 'Plano y remate' },
   bloqueo: { nombre: 'Bloqueo' },
   corte: { nombre: 'Corte' },
+  globo: { nombre: 'Globo' },
 };
 
 export const FAMILIA_DE_GOLPE = {
@@ -193,7 +205,7 @@ export const FAMILIA_DE_GOLPE = {
   // terceras bolas y peloteo
   atacarFuerte: 'planoYRemate', topSeguro: 'top', colocar: 'bloqueo', planoFuerte: 'planoYRemate', toqueCorto: 'toqueYEmpuje',
   ataque: 'planoYRemate', bloqueo: 'bloqueo', corte: 'corte', salidaConEfecto: 'top', bloqueoActivo: 'bloqueo',
-  corteAgresivo: 'corte', remate: 'planoYRemate',
+  corteAgresivo: 'corte', remate: 'planoYRemate', globo: 'globo', topDePotencia: 'top',
 };
 
 export const ZONAS = ['derecha', 'medio', 'reves'];

@@ -58,6 +58,21 @@ export const POSICION = {
     equilibrio: { peso: 0.07, referencia: { derecha: 0.74, medio: 0.9, reves: 0.76 } },
     distancia: { pesoPelotaCorta: 0.04, pesoPelotaLarga: 0.04, centro: 0.5, referencia: -0.004 },
   },
+  /**
+   * Los golpes que dependen de dónde está parado el jugador (v0.63.3). `desde`: a partir de qué distancia a la mesa rinde (más cerca no
+   * es lo suyo); `hasta`: hasta qué distancia. Fuera de su rango el golpe se puede tirar igual, pero sale peor (rango suave): se resta al
+   * `ajuste` `peso` por la fracción del tramo que le falta. Los demás golpes no tienen rango.
+   */
+  rangoDeGolpe: {
+    peso: 0.4,
+    golpes: {
+      globo: { desde: 0.5 },
+      topDePotencia: { desde: 0.45 },
+      remate: { hasta: 0.6 },
+      toqueCorto: { hasta: 0.55 },
+      bloqueoActivo: { hasta: 0.6 },
+    },
+  },
   /** Cuánto de la distancia que le pide la pelota llega a recorrer al golpear (según sus piernas). */
   movilidad: { base: 0.5, porPiernas: 0.5 },
 };

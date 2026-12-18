@@ -29,7 +29,7 @@ function jugador(azar, nivel, estilo = 'allround') {
 const pelotaDe = (golpe, calidad = 0.5) => crearPelota(golpe, calidad, 'derecha');
 
 console.log('1. Las afinidades con la pelota');
-verificar(Object.keys(TERCERAS_DETALLADAS).length === 5 && Object.keys(PELOTEO_DETALLADO).length === 11, 'hay 5 terceras y 11 golpes de peloteo');
+verificar(Object.keys(TERCERAS_DETALLADAS).length === 5 && Object.keys(PELOTEO_DETALLADO).length === 13, 'hay 5 terceras y 13 golpes de peloteo');
 verificar(Object.keys(TERCERAS_DETALLADAS).concat(Object.keys(PELOTEO_DETALLADO)).every((k) => AFINIDAD_DE_GOLPE[k]), 'cada golpe tiene su afinidad');
 verificar(Object.values({ ...TERCERAS_NUEVAS, ...PELOTEO_NUEVO }).every((g) => g.pelota && g.riesgo >= 0 && g.riesgo <= 1 && g.nombre), 'cada golpe nuevo trae nombre, riesgo y pelota');
 const alta = pelotaDe(GOLPES_PELOTEO.top), rasante = pelotaDe(GOLPES_PELOTEO.bloqueo), corta = pelotaDe(SAQUES_DETALLADOS.cortoAbajo), cortada = pelotaDe(GOLPES_PELOTEO.corte), rapida = pelotaDe(GOLPES_PELOTEO.ataque);

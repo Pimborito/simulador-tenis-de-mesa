@@ -332,5 +332,6 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (17/12) Etapa C paso 1 hecho en la v0.63.0 (estado de posición publicado).
 - [x] (17/12) Etapa C paso 2 hecho en la v0.63.1 (la posición pesa y las zonas traen `descubierto`).
 - [x] (18/12) Etapa C paso 3 hecho en la v0.63.2 (fatiga, desarme y pelota estirada).
-- [ ] (18/12) Siguiente en el motor: etapa C paso 4, v0.63.3 (golpes que dependen de la posición: globo y top desde lejos, que aparecen solo con el jugador lejos de la mesa), antes explicar y esperar aprobación.
+- [x] (18/12) Etapa C paso 4 hecho en la v0.63.3 (globo y top de potencia, rango suave de distancia).
+- [ ] (18/12) Siguiente en el motor: etapa C paso 5, v0.63.4 (la IA lee la posición y elige zonas hacia lo descubierto, y cierre de la etapa C), antes explicar y esperar aprobación.
 - [ ] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B.
