@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Rival 36 | Román distinguió las llegadas de la 35 sin pistas. Prueba 36 con cuatro posiciones de Nico, llegada idéntica de Rolo y tres destinos. Doce combinaciones verificadas. Sin motor ni puntaje. Pendiente contrastar desplazado y en recuperación. |
 | 17/12/2026 | Llegadas 35 | Peloteo 34 aprobado como base. Tres llegadas de derecha guionadas con pausa previa y pistas ocultables. Piques, red y contactos verificados. Falta evaluar si se distingue la dificultad antes del golpe. |
 | 17/12/2026 | Peloteo 34 | Prueba visual independiente de ocho contactos con Rolo y Nico. Postura neutral, compacto al 80 %, lateral amplio 32 y ajuste corto 33 aprobados por separado. Se verificaron piques, red, contactos y apoyos. Pendiente evaluar las transiciones y variar el ritmo. |
 | 17/12/2026 | Desplazamientos 32 y 33 aprobados | Se eligen el ajuste corto 33 (reemplaza al 31) y el lateral amplio 32. Prototipo Ajuste-33-fuentes.zip. Próxima prueba sugerida con ambos desplazamientos, postura neutral, tops compactos al 80 % y bloqueos en peloteo. Pendiente integración en la biblioteca del juego. |
