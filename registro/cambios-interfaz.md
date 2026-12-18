@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Lateral 32 | Ajuste corto 31 aprobado e idéntico en muestras cada 10 ms. Amplio rehecho con un impulso lateral continuo. Comparador local con y sin tops, resolución del visor corregida. Pendiente evaluar. |
 | 17/12/2026 | Pasos 31 | Prototipo local de ajuste corto y dos pasos laterales con tops opcionales al 80 %. Longitud de piernas y desplazamiento lateral de apoyos comprobados cada 2 ms. Tres cámaras probadas en Chromium 390 × 820. Sin pelota ni integración. |
 | 17/12/2026 | Compacto 30 al 80 % | Referencia elegida para ambos tops con postura neutral. Factor 0,8 en la versión 30, normal 0. Recorrido de paleta −50 % derecha y −43 % revés. Visor local Compacto-30-80.html verificado. Pendiente integración y pasos laterales. |
 | 17/12/2026 | Compacto 30 | Nuevos controles de preparación y salida. Frente al compacto 29 el recorrido de la paleta baja 45 % en derecha y 34 % en revés. Visor local con opción normal en A. Sin integrar. |
