@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 18/12/2026 | Trayectoria 43 | Comparador externo 42/43 sobre los 12 tops largos de 0.63.1. Posición inicial común por escala, pique según zona fina, ajuste de pasos en ambos ejes e intercepción. Contactos, red, piques, apoyos y ángulos 2, 4 y 7 comprobados. Pendiente lectura visual y continuidad entre jugadas. |
 | 18/12/2026 | Auditoría 42 | Se revisaron 12 casos en 72 capturas. Ángulos invertidos en 2, 4 y 7. Solo 1 y 3 verifican contacto. Las trayectorias restantes fijan el destino por lado, sin zona fina ni retroceso desde la distancia inicial. Prioridad propuesta para 43: resolver trayectoria y apoyo desde el estado previo sin reubicar jugadores. |
 | 18/12/2026 | Trayectoria 42 | Román aprobó el gesto de la 41 y señaló la pelota demasiado centrada. Casos 1 y 3 con pique profundo lateral, ajuste de orígenes de la escena y continuación hasta el contacto con la goma. Sin cambios de poses ni motor. Pendiente validar y generalizar. |
 | 18/12/2026 | Alcance 41 | Román validó los apoyos de la 40 y señaló la paleta hacia adelante en la derecha desbordada. Variante lateral de antebrazo y paleta en los casos 1 y 3. Verificados pies y cadera sin cambios en las 12 llegadas. Pendiente validar la orientación. |
