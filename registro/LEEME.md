@@ -25,6 +25,7 @@ Esta carpeta es el registro oficial de "Una Vida de Mesa" (simulador de vida de 
 | `10-mapa-del-jugador.md`, `11-mapa-del-entrenador.md` | Mapas de pantallas y funciones |
 | `12-auditoria-motor-de-partido.md` | Auditoría del motor de partido (17/12/2026): cómo se resuelve un punto, qué falta para decidir golpe a golpe y propuesta por etapas |
 | `13-animaciones-del-punto.md` | Lista de animaciones del punto para preparar con GPT (familias de golpe, movimiento, pelota, reacciones, partido, cámara) y qué datos da la API hoy y con cada etapa |
+| `14-instrucciones-para-gpt.md` | Texto fijo para las instrucciones de GPT (reglas de colaboración y pasos de arranque) |
 
 ## Reglas para quien edite (Claude o GPT)
 
