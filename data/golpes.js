@@ -29,7 +29,7 @@ export const EFECTIVIDAD_RECEPCION = {
   lateral: { tocarCorto: 0.02, flip: 0, empujarLargo: 0.02, top: -0.1 },
 };
 
-// --- El catálogo ampliado del motor detallado (v0.62.1) ---------------------------------------------------------------------
+// --- El catálogo ampliado del motor detallado (v0.62.1 saques y recepciones; v0.62.2 terceras bolas y peloteo)  ---------------------------------------------------------------------
 // Los partidos del usuario se juegan con el motor de punto detallado (engine/partido/puntoDetallado.js), que tiene 8 saques y 8
 // recepciones: los 4 de siempre y 4 más de cada uno. El resto del mundo sigue con los 4 y 4 de arriba y con la tabla
 // EFECTIVIDAD_RECEPCION (el motor rápido no cambia). En el detallado no hay tabla: lo bien que le sale a una recepción un saque sale de las
@@ -97,6 +97,75 @@ export const GOLPES_PELOTEO = {
   top: { nombre: 'Top', atributo: 'lado', riesgo: 0.5, calidadBase: 0.56, pelota: { efecto: 'topeado', intensidad: 0.85, velocidad: 0.55, altura: 'alta', profundidad: 'larga' } },
   bloqueo: { nombre: 'Bloqueo', atributo: 'bloqueo', riesgo: 0.3, calidadBase: 0.45, pelota: { efecto: 'ninguno', intensidad: 0.1, velocidad: 0.4, altura: 'rasante', profundidad: 'media' } },
   corte: { nombre: 'Corte', atributo: 'defensa', riesgo: 0.32, calidadBase: 0.36, pelota: { efecto: 'cortado', intensidad: 0.8, velocidad: 0.25, altura: 'alta', profundidad: 'larga' } },
+};
+
+// --- Terceras bolas y peloteo del motor detallado (v0.62.2) ---------------------------------------------------------------
+// 5 terceras bolas y 11 golpes de peloteo (los de siempre y los nuevos). Cada golpe, viejo o nuevo, tiene su afinidad con la pelota que llega
+// (AFINIDAD_DE_GOLPE, aplicada por engine/partido/efectividad.js): un ajuste que se suma a la probabilidad de error y a la calidad, igual que
+// el de las recepciones. Los de siempre casi no dependen de la pelota (salvo atacar una pelota cortada, que cuesta más); los nuevos rinden
+// en lo suyo y cuestan fuera de eso. El Globo y el Top de potencia desde lejos esperan a la etapa C (necesitan la posición del jugador).
+
+const PLANO_FUERTE = { nombre: 'Plano fuerte', atributo: 'lado', riesgo: 0.7, calidadBase: 0.6, pelota: { efecto: 'ninguno', intensidad: 0, velocidad: 0.9, altura: 'media', profundidad: 'larga' } };
+const TOQUE_CORTO = { nombre: 'Toque corto', atributo: 'juegoCorto', riesgo: 0.3, calidadBase: 0.4, pelota: { efecto: 'cortado', intensidad: 0.5, velocidad: 0.2, altura: 'rasante', profundidad: 'corta' } };
+
+export const TERCERAS_NUEVAS = { planoFuerte: PLANO_FUERTE, toqueCorto: TOQUE_CORTO };
+
+export const PELOTEO_NUEVO = {
+  planoFuerte: PLANO_FUERTE,
+  salidaConEfecto: { nombre: 'Salida con efecto', atributo: 'lado', riesgo: 0.45, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.9, velocidad: 0.5, altura: 'alta', profundidad: 'larga' } },
+  toqueCorto: TOQUE_CORTO,
+  bloqueoActivo: { nombre: 'Bloqueo activo', atributo: 'bloqueo', riesgo: 0.45, calidadBase: 0.46, pelota: { efecto: 'topeado', intensidad: 0.3, velocidad: 0.6, altura: 'rasante', profundidad: 'media' } },
+  contraataque: { nombre: 'Contraataque', atributo: 'lado', riesgo: 0.8, calidadBase: 0.6, pelota: { efecto: 'topeado', intensidad: 0.45, velocidad: 0.9, altura: 'media', profundidad: 'larga' } },
+  corteAgresivo: { nombre: 'Corte agresivo', atributo: 'defensa', riesgo: 0.5, calidadBase: 0.4, pelota: { efecto: 'cortado', intensidad: 0.9, velocidad: 0.45, altura: 'media', profundidad: 'larga' } },
+  remate: { nombre: 'Remate', atributo: 'lado', riesgo: 0.9, calidadBase: 0.66, pelota: { efecto: 'topeado', intensidad: 0.2, velocidad: 1, altura: 'media', profundidad: 'larga' } },
+};
+
+export const TERCERAS_DETALLADAS = { ...TERCERAS_BOLAS, ...TERCERAS_NUEVAS };
+export const PELOTEO_DETALLADO = { ...GOLPES_PELOTEO, ...PELOTEO_NUEVO };
+
+/** Los golpes que cortan la pelota: la que sigue es "cortada" (la IA lo tiene en cuenta). */
+export const GOLPES_CORTADOS = ['corte', 'corteAgresivo'];
+
+/**
+ * Cuánto le conviene a cada golpe la pelota que llega (mismas reglas que AFINIDAD_DE_RECEPCION, más `alta` y `rasante` por la altura).
+ * Sin una clave vale 0. Los golpes de siempre casi no dependen de la pelota.
+ */
+export const AFINIDAD_DE_GOLPE = {
+  atacarFuerte: {},
+  topSeguro: {},
+  colocar: {},
+  ataque: { cortado: -0.075 },
+  top: {},
+  bloqueo: {},
+  corte: {},
+  planoFuerte: { corta: -0.2, larga: 0.05, velocidad: -0.05, cortado: -0.2, lateral: -0.1, topeado: 0.05, alta: 0.05, rasante: -0.1 },
+  toqueCorto: { corta: 0.12, media: -0.15, larga: -0.4, velocidad: -0.15, cortado: 0.05, alta: -0.15 },
+  salidaConEfecto: { corta: -0.1, velocidad: -0.1, cortado: 0.15, topeado: -0.05, rasante: -0.05 },
+  bloqueoActivo: { corta: -0.3, larga: 0.02, velocidad: 0.04, cortado: -0.15, topeado: 0.04, alta: -0.1 },
+  contraataque: { corta: -0.35, larga: 0.08, velocidad: 0.15, cortado: -0.2, lateral: -0.12, topeado: 0.05 },
+  corteAgresivo: { corta: -0.25, larga: 0.08, velocidad: -0.1, lateral: -0.05, topeado: 0.08, alta: 0.05 },
+  remate: { corta: -0.3, velocidad: -0.05, alta: 0.2, rasante: -0.25 },
+};
+
+/**
+ * Cómo elige la IA los golpes nuevos (no hay tendencias guardadas para terceras y peloteo): peso base, cuánto lo empuja el estilo y de
+ * qué tipo es (`ataque`: más con pelotas fáciles y más agresividad; `defensa`: más con pelotas difíciles; `neutro`: solo lo decide la pelota
+ * que llega). Se multiplica además por la afinidad con la pelota (engine/partido/ia.js).
+ */
+export const GOLPES_NUEVOS_DE_LA_IA = {
+  tercera: {
+    planoFuerte: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
+    toqueCorto: { peso: 0.5, tipo: 'neutro', estilos: { atacante: 0.7, defensor: 1.2 } },
+  },
+  peloteo: {
+    planoFuerte: { peso: 0.5, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.4 } },
+    salidaConEfecto: { peso: 0.7, tipo: 'neutro', estilos: { atacante: 1.1, defensor: 0.7 } },
+    toqueCorto: { peso: 0.8, tipo: 'neutro', estilos: { atacante: 0.7, defensor: 1.2 } },
+    bloqueoActivo: { peso: 0.6, tipo: 'defensa', estilos: { atacante: 1, defensor: 0.6 } },
+    contraataque: { peso: 0.5, tipo: 'ataque', estilos: { atacante: 1.4, defensor: 0.4 } },
+    corteAgresivo: { peso: 0.8, tipo: 'defensa', estilos: { atacante: 0.2, defensor: 2 } },
+    remate: { peso: 0.35, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
+  },
 };
 
 export const ZONAS = ['derecha', 'medio', 'reves'];

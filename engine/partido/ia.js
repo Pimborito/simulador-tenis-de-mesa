@@ -2,8 +2,8 @@
 // La IA elige golpes según su perfil táctico (tendencias ocultas), el plan del partido y la situación.
 // El modo 1 usa la IA para los dos jugadores; el modo 2 reemplaza los primeros golpes por decisiones del jugador.
 
-import { SAQUES, RECEPCIONES, SAQUES_NUEVOS, RECEPCIONES_NUEVAS, TENDENCIA_DE_GOLPES_NUEVOS, SAQUES_DETALLADOS, ZONAS, PLANES_TACTICOS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
-import { efectividadDeRecepcion } from './efectividad.js';
+import { SAQUES, RECEPCIONES, SAQUES_NUEVOS, RECEPCIONES_NUEVAS, TENDENCIA_DE_GOLPES_NUEVOS, GOLPES_NUEVOS_DE_LA_IA, SAQUES_DETALLADOS, ZONAS, PLANES_TACTICOS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
+import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
 import { ADAPTACION } from '../../data/adaptacionIA.js';
 import { limitar } from '../util.js';
@@ -50,6 +50,24 @@ const efectividadDetallada = (saque, recepcion) => (memoDeEfectividad[saque + ':
 
 /** Las recepciones que buscan atacar: la agresividad del plan las empuja. */
 const RECEPCIONES_DE_ATAQUE = new Set(['flip', 'top', 'banana', 'contraataque']);
+
+/**
+ * Suma a `pesos` los golpes nuevos de la fase (`tercera` o `peloteo`) en el motor detallado. Su peso sale de su base, del estilo, de la
+ * dificultad de la pelota (los de ataque buscan pelotas fáciles y agresividad; los de defensa, pelotas difíciles) y de cuánto le conviene
+ * la pelota que llega: un remate sin pelota alta o un toque corto contra una pelota larga casi no se eligen.
+ */
+function sumarGolpesNuevos(pesos, fase, sit, plan) {
+  const nuevos = GOLPES_NUEVOS_DE_LA_IA[fase];
+  const d = sit.dificultad;
+  for (const clave in nuevos) {
+    const n = nuevos[clave];
+    let p = n.peso * (n.estilos[sit.propio.estilo] ?? 1);
+    if (n.tipo === 'ataque') p *= Math.max(0.1, (0.65 - d) * 2.5 * plan.agresividad + 0.15);
+    else if (n.tipo === 'defensa') p *= Math.max(0.1, (d - 0.4) * 2);
+    pesos[clave] = p * Math.max(0.02, 1 + efectividadDeGolpe(clave, sit.pelotaQueLlega) * 5);
+  }
+  return pesos;
+}
 
 /** Lado más débil del rival (lo que una buena lectura táctica detecta). */
 function ladoDebil(rival) {
@@ -176,6 +194,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
         topSeguro: 1,
         colocar: Math.max(0.05, (d - 0.35) * 3 + (1 - a) * 0.4),
       };
+      if (sit.detallado) sumarGolpesNuevos(pesos, 'tercera', sit, plan);
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.tercera, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).tercera);
       return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio)) };
@@ -191,6 +210,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
         bloqueo: Math.max(0.05, (d - 0.4) * 2 * (defensor ? 0.4 : 1)),
         corte: defensor ? Math.max(0.2, d * 2.5) : 0.02,
       };
+      if (sit.detallado) sumarGolpesNuevos(pesos, 'peloteo', sit, plan);
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.peloteo, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).peloteo);
       return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio)) };

@@ -1,20 +1,20 @@
 // El motor de punto detallado (v0.62, etapa B del punto interactivo): juega los puntos de los partidos del usuario. Mismo punto que el
 // motor rápido (`punto.js`: saque → recepción → tercera → peloteo), pero cada golpe bueno deja una pelota con estado (`pelota.js`) que va
-// en el golpe y que recibe el que devuelve. Desde la v0.62.1 tiene su catálogo ampliado (8 saques y 8 recepciones: `SAQUES_DETALLADOS` y
-// `RECEPCIONES_DETALLADAS` de data/golpes.js) y lo bien que le sale una recepción el saque sale de las características de la pelota
+// en el golpe y que recibe el que devuelve. Tiene su catálogo ampliado (v0.62.1: 8 saques y 8 recepciones; v0.62.2: 5 terceras y 11 golpes
+// de peloteo; `*_DETALLADOS` de data/golpes.js) y lo bien que le sale a un golpe la pelota que le llega sale de sus características
 // (`efectividad.js`) y no de una tabla. El balance se calibra para que sea el del rápido (`pruebas/revisiones/golpes-ampliados.js`): la
 // paridad exacta de la v0.62.0 ya no vale. A los decisores les avisa con `detallado: true` en la situación para que elijan del catálogo ampliado.
 //
 // Mismo contrato que `jugarPunto`: recibe `{ secuencia, azar, situacion }` y devuelve `{ ganador, golpes, final }`; cada golpe lleva además
 // `pelota` (salvo los errores). Los decisores reciben en la situación `pelotaQueLlega` (la pelota que tienen que devolver).
 
-import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_BOLAS, GOLPES_PELOTEO } from '../../data/golpes.js';
+import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, GOLPES_CORTADOS } from '../../data/golpes.js';
 import { habilidadEfectiva } from './habilidad.js';
 import { sigmoide, limitar } from '../util.js';
 import { registrarObservacion } from './libreta.js';
 import { CALIBRACION, probabilidadError, calidadGolpe, costoDeZona, zonaDeSaqueCruzado, promedio, situacionPara } from './punto.js';
 import { crearPelota } from './pelota.js';
-import { efectividadDeRecepcion } from './efectividad.js';
+import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 
 const C = CALIBRACION;
 
@@ -74,9 +74,8 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
       registrarObservacion(actual.ctx, 'peloteos', eleccion.tipo, eleccion.zona);
     }
 
-    // Atacar una pelota cortada cuesta más (efecto abajo).
-    let ajuste = 0;
-    if (cortada && golpe.riesgo >= 0.7) ajuste -= 0.06;
+    // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, el remate pide una pelota alta, etc.).
+    const ajuste = efectividadDeGolpe(eleccion.tipo, pelota);
 
     const hab = habilidadEfectiva(actual.jugador, golpe.atributo, zona, actual.ctx);
     if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste))) {
@@ -85,7 +84,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     }
     calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste) - costoDeZona(eleccion.zona);
     zona = eleccion.zona;
-    cortada = eleccion.tipo === 'corte';
+    cortada = GOLPES_CORTADOS.includes(eleccion.tipo);
     pelota = crearPelota(golpe, calidad, zona);
     golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, zona, calidad, pelota });
   }

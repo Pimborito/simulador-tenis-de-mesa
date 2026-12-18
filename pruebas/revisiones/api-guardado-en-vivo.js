@@ -160,7 +160,9 @@ console.log('\n3. Las decisiones de la semana que todavía no se jugó');
   verificar(guardo.ok && cargo.ok, 'guardar y cargar con decisiones tomadas y sin jugar la semana');
   const ra = await a.enviar({ tipo: 'continuar' });
   const rb = await b.enviar({ tipo: 'continuar' });
-  verificar(ra.ok && rb.ok && JSON.stringify(ra.estado) === JSON.stringify(rb.estado), 'sin volver a decidir, la semana se juega igual que si no se hubiera guardado');
+  // El id de un freno (`f25`) es un contador de la sesión del API, no del juego: se compara sin él (antes coincidía de casualidad).
+const sinIdDeFreno = (e) => JSON.stringify(e, (k, v) => (k === 'id' && typeof v === 'string' && /^f\d+$/.test(v) ? undefined : v));
+  verificar(ra.ok && rb.ok && sinIdDeFreno(ra.estado) === sinIdDeFreno(rb.estado), 'sin volver a decidir, la semana se juega igual que si no se hubiera guardado (sin contar el número de id del freno, que es de la sesión)');
   const c = crearJuego({ guardado, autoguardar: false });
   await c.enviar({ tipo: 'ajustes', partidosEnVivo: 'ninguno' });
   await c.enviar({ tipo: 'cargar', ranura: 'manual2' });

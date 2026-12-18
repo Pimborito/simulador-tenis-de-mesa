@@ -9,7 +9,7 @@ import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido, jugarPartidoDobles, jugarPartidoPorPasos } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
 import { crearPelota, ZONAS_FINAS } from '../../engine/partido/pelota.js';
-import { SAQUES, SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_BOLAS, GOLPES_PELOTEO } from '../../data/golpes.js';
+import { SAQUES, SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_DETALLADAS, PELOTEO_DETALLADO } from '../../data/golpes.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { argumento } from './comun.js';
 
@@ -43,7 +43,7 @@ const forzado = jugarPartido({ jugadorA: u2, jugadorB: r2, azar: az4, registrarP
 verificar(forzado.puntos.every((p) => p.golpes.every((g) => !('pelota' in g))), 'se puede forzar el rápido con motorDePunto');
 
 console.log('\n2. La pelota es coherente');
-const catalogo = { saque: SAQUES_DETALLADOS, recepcion: RECEPCIONES_DETALLADAS, tercera: TERCERAS_BOLAS, peloteo: GOLPES_PELOTEO };
+const catalogo = { saque: SAQUES_DETALLADOS, recepcion: RECEPCIONES_DETALLADAS, tercera: TERCERAS_DETALLADAS, peloteo: PELOTEO_DETALLADO };
 let golpesVistos = 0, malos = 0;
 const visto = new Set();
 for (const p of rUsu.puntos) for (const g of p.golpes) {
