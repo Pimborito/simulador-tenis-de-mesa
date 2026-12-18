@@ -66,6 +66,7 @@ function golpesDelUsuario(golpes, sacaElUsuario) {
     ...(g.calidad !== undefined ? { calidad: redondear(g.calidad) } : {}),
     ...(g.pelota ? { pelota: g.pelota } : {}), // v0.62: cómo salió la pelota (ver engine/partido/pelota.js)
     ...(g.tipoDeError ? { tipoDeError: g.tipoDeError } : {}), // v0.62.3: cómo falló (`red`, `largo` o `ancho`; solo una etiqueta para animar)
+    ...(g.posicion ? { posicion: g.posicion, posicionRival: g.posicionRival } : {}), // v0.63.0: dónde estaba el que pega al golpear y dónde el rival (ver engine/partido/posicion.js)
   }));
 }
 
@@ -147,7 +148,7 @@ function armarDecision(tipo, sit, lado, consejo = null) {
   }
   const tendencias = tendenciasDelRival(sit);
   const puntoEnCurso = golpesDelUsuario(sit.golpesDelPunto ?? [], sit.sacadorIndice === lado);
-  const base = { situacion: { ...situacionDelPartido(sit, lado), tendenciasDelRival: tendencias, puntoEnCurso }, consejoDelProfe: ajusteDelProfe(sit, tendencias) };
+  const base = { situacion: { ...situacionDelPartido(sit, lado), tendenciasDelRival: tendencias, puntoEnCurso, ...(sit.posicion ? { posicion: sit.posicion, posicionRival: sit.posicionRival } : {}) }, consejoDelProfe: ajusteDelProfe(sit, tendencias) };
   if (tipo === 'saque') {
     return { tipo, titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.', ...base, elecciones: elecciones(SAQUES), opciones: combinaciones(SAQUES) };
   }

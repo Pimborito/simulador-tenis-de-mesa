@@ -329,5 +329,6 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (17/12) Etapa B paso 3 (v0.62.2): hecho. 5 terceras y 11 golpes de peloteo en el detallado, con afinidad con la pelota.
 - [x] (17/12) Etapa B paso 4 hecho en la v0.62.3 (familias, condiciones de uso y tipo de error; etapa B cerrada). Antes de eso: etapa B paso 4 (v0.62.3: condiciones de uso por pelota y agrupación por función de los golpes, la `familia` que se le prometió a GPT); antes, explicar y esperar aprobación. Animaciones a preparar con GPT: `13-animaciones-del-punto.md`.
 - [ ] (17/12) Etapa D: que la IA aprenda a castigar la repetición del usuario en el peloteo (repetir siempre el bloqueo gana más del 60 % forzado, ya pasaba antes de la etapa B).
-- [ ] (17/12) Siguiente en el motor: etapa C (posicionamiento), antes explicar y esperar aprobación.
+- [x] (17/12) Etapa C paso 1 hecho en la v0.63.0 (estado de posición publicado).
+- [ ] (17/12) Siguiente en el motor: etapa C paso 2, v0.63.1 (dejarlo descubierto: la posición baja o sube la efectividad de los golpes), antes explicar y esperar aprobación.
 - [ ] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B.

@@ -162,7 +162,7 @@ function jugarAnotando(intervencion, politica) {
         nota.tipos[d.decision.tipo] = (nota.tipos[d.decision.tipo] ?? 0) + 1;
         if (d.decision.situacion?.marcador) nota.decisiones.push({ tipo: d.decision.tipo, set: d.decision.situacion.set, marcador: d.decision.situacion.marcador });
         nota.puntos.push(...(d.partido.puntosNuevos ?? []));
-        if (d.decision.tipo !== 'plan' && d.decision.tipo !== 'abandono') nota.elecciones.push({ tipo: d.decision.tipo, elecciones: d.decision.elecciones, opciones: f.opciones });
+        if (d.decision.tipo !== 'plan' && d.decision.tipo !== 'abandono') nota.elecciones.push({ tipo: d.decision.tipo, elecciones: d.decision.elecciones, opciones: f.opciones, situacion: d.decision.situacion });
         if (d.decision.tipo !== 'plan') nota.enCurso.push({ puntoQueSigue: nota.puntos.length + 1, golpes: d.decision.situacion.puntoEnCurso, tipo: d.decision.tipo });
         r = juego.enviar({ tipo: 'responder', freno: f.id, clave: politica(f) });
       } else r = juego.enviar({ tipo: 'responder', freno: f.id, clave: 'porDefecto' });
@@ -220,6 +220,9 @@ verificar(conPelota.length > 20 && conPelota.every((e) => e.elecciones.golpes.ev
 verificar(t.elecciones.filter((e) => e.tipo === 'saque').every((e) => e.elecciones.golpes.every((g) => g.condicion === undefined)), 'v0.62.3: en el saque no hay condición (no llega ninguna pelota)');
 verificar(conPelota.every((e) => { const por = Object.fromEntries(e.elecciones.golpes.map((g) => [g.clave, g])); return e.opciones.filter((o) => o.clave !== 'simular').every((o) => o.condicion === por[o.clave.split(':')[0]].condicion); }), 'v0.62.3: la condición de la opción es la del golpe');
 verificar(conPelota.some((e) => e.elecciones.golpes.some((g) => g.condicion === 'mala')) && conPelota.some((e) => e.elecciones.golpes.some((g) => g.condicion === 'buena')), 'v0.62.3: se ven golpes buenos y malos para la pelota que llega');
+const posValida = (q) => q && q.distancia >= 0 && q.distancia <= 1 && ['cerca', 'media', 'lejos'].includes(q.cercania) && q.lateral >= -1 && q.lateral <= 1 && q.equilibrio >= 0 && q.equilibrio <= 1;
+verificar(t.puntos.every((p) => p.golpes.every((g) => posValida(g.posicion) && posValida(g.posicionRival))), 'v0.63.0: cada golpe del usuario y del rival (también los errores) trae la posición del que pega y la del rival');
+verificar(t.elecciones.length > 50 && t.elecciones.every((e) => posValida(e.situacion.posicion) && posValida(e.situacion.posicionRival)), `v0.63.0: cada decisión trae la posición del usuario y la del rival (${t.elecciones.length} decisiones)`);
 const tr = t.terminados[0];
 verificar(tr && t.puntos.length === tr.sets.reduce((acc, [x, y]) => acc + x + y, 0), 'con "todo" también llegan todos los puntos');
 verificar(t.puntos.every((p, i) => p.numero === i + 1) && new Set(t.puntos.map((p) => p.id)).size === t.puntos.length, 'con "todo" siguen en orden y sin repetirse');
