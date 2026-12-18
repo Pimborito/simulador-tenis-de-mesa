@@ -4,6 +4,8 @@
 import { PRESENCIA } from './entrenador.js';
 
 export const PARTIDO_EN_VIVO = {
+  /** Desde qué afinidad con la pelota que llega un golpe se marca como `buena` o `mala` (entre medio es `normal`; ver engine/partido/efectividad.js). */
+  condicionDeUso: { buena: 0.08, mala: -0.1 },
   /** Cuáles partidos se juegan en vivo: ninguno (todo de corrido), solo los de los eventos importantes o todos. */
   modos: ['ninguno', 'importantes', 'todos'],
   modoPorDefecto: 'importantes',

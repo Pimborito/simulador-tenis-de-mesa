@@ -9,7 +9,7 @@
 import { ACTIVIDADES, HOBBIES } from '../data/actividades.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { ATRIBUTOS, ESTILOS } from '../data/atributos.js';
-import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
+import { FAMILIAS, FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { ZONAS_LESION, GRAVEDADES_LESION } from '../data/lesiones.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { EVENTOS } from '../data/eventosDeVida.js';
@@ -21,6 +21,8 @@ import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { TIPOS_DE_FRENO } from './frenos.js';
 
 const deObjeto = (objeto) => Object.entries(objeto).map(([id, v]) => ({ id, nombre: v.nombre ?? id }));
+/** Un golpe del catálogo con la familia a la que pertenece (v0.62.3). */
+const deGolpes = (objeto) => deObjeto(objeto).map((g) => ({ ...g, familia: FAMILIA_DE_GOLPE[g.id] }));
 const deLista = (lista) => lista.map((x) => ({ id: x.id, nombre: x.nombre ?? x.titulo ?? x.id }));
 
 /** El catálogo completo. */
@@ -34,10 +36,11 @@ export function catalogoDeArte() {
       intensidades: deObjeto(INTENSIDADES),
       atributos: deObjeto(ATRIBUTOS),
       estilos: deObjeto(ESTILOS),
-      saques: deObjeto(SAQUES),
-      recepciones: deObjeto(RECEPCIONES),
-      terceras: deObjeto(TERCERAS_BOLAS),
-      golpesDelPeloteo: deObjeto(GOLPES_PELOTEO),
+      saques: deGolpes(SAQUES),
+      recepciones: deGolpes(RECEPCIONES),
+      terceras: deGolpes(TERCERAS_BOLAS),
+      golpesDelPeloteo: deGolpes(GOLPES_PELOTEO),
+      familiasDeGolpe: deObjeto(FAMILIAS),
       zonasDeLaMesa: ZONAS.map((id) => ({ id, nombre: PARTIDO_EN_VIVO.zonas[id] })),
       planesTacticos: deObjeto(PLANES_TACTICOS),
       zonasDeLesion: deObjeto(ZONAS_LESION),

@@ -4,6 +4,7 @@
 // Qué tiene que dar: todo "ok" y al final "errores 0". Lo que más importa: el partido que se vio al decidir es exactamente el que
 // se jugó en la semana (el motor lo comprueba y tira un error si no coinciden), y dos partidas iguales con las mismas respuestas
 // dan lo mismo.
+import { FAMILIAS } from '../../data/golpes.js';
 import { crearJuego } from '../../api/juego.js';
 import { esPuntoImportante } from '../../api/enVivo.js';
 import { partidaDeMuestra } from '../../api/partidaDeMuestra.js';
@@ -148,7 +149,7 @@ function jugarAnotando(intervencion, politica) {
   const juego = crearJuego({ autoguardar: false });
   juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'todos', intervencion });
   juego.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', familia: 'media' });
-  const nota = { puntos: [], tipos: {}, enCurso: [], terminados: [], malas: [], resumenes: [], ajustes: null, decisiones: [] };
+  const nota = { puntos: [], tipos: {}, enCurso: [], terminados: [], malas: [], resumenes: [], ajustes: null, decisiones: [], elecciones: [] };
   let estado = juego.enviar({ tipo: 'estado' }).estado;
   let partidoVisto = null;
   for (let i = 0; i < 4000 && nota.terminados.length < 1 && !nota.malas.length; i++) {
@@ -161,6 +162,7 @@ function jugarAnotando(intervencion, politica) {
         nota.tipos[d.decision.tipo] = (nota.tipos[d.decision.tipo] ?? 0) + 1;
         if (d.decision.situacion?.marcador) nota.decisiones.push({ tipo: d.decision.tipo, set: d.decision.situacion.set, marcador: d.decision.situacion.marcador });
         nota.puntos.push(...(d.partido.puntosNuevos ?? []));
+        if (d.decision.tipo !== 'plan' && d.decision.tipo !== 'abandono') nota.elecciones.push({ tipo: d.decision.tipo, elecciones: d.decision.elecciones, opciones: f.opciones });
         if (d.decision.tipo !== 'plan') nota.enCurso.push({ puntoQueSigue: nota.puntos.length + 1, golpes: d.decision.situacion.puntoEnCurso, tipo: d.decision.tipo });
         r = juego.enviar({ tipo: 'responder', freno: f.id, clave: politica(f) });
       } else r = juego.enviar({ tipo: 'responder', freno: f.id, clave: 'porDefecto' });
@@ -206,11 +208,18 @@ const enCursoBien = k.enCurso.every(({ puntoQueSigue, golpes }) => {
 verificar(enCursoBien, 'los golpes que se ven mientras se decide son el comienzo de los que después se publican');
 verificar(k.enCurso.some((x) => x.golpes.length > 0), 'en la decisión de recepción y tercera ya se ven los golpes anteriores del punto');
 verificar(k.puntos.every((p) => p.golpes.every((g) => (g.resultado === 'error' ? g.pelota === undefined : g.pelota && ['ninguno', 'cortado', 'topeado', 'lateral'].includes(g.pelota.efecto) && g.pelota.zona === g.zona && typeof g.pelota.velocidad === 'number' && g.pelota.zonaFina && g.pelota.altura && g.pelota.profundidad))), 'v0.62: cada golpe bueno del usuario trae su pelota (efecto, intensidad, velocidad, altura, profundidad, zona y zona fina) y los errores no');
+verificar(k.puntos.every((p) => p.golpes.every((g) => g.familia && (g.resultado === 'error' ? ['red', 'largo', 'ancho'].includes(g.tipoDeError) : g.tipoDeError === undefined))), 'v0.62.3: cada golpe trae su familia y cada error, cómo falló (red, largo o ancho)');
 verificar(puro(k.puntos) && puro(k.resumenes), 'lo que sale es JSON puro');
 
 const t = jugarAnotando('todo', sinSimular);
 verificar(t.malas.length === 0, `un partido con intervención "todo" se juega entero${t.malas[0] ? `: ${t.malas[0]}` : ''}`);
 verificar(t.tipos.peloteo > 0, `con "todo" pide los golpes del peloteo (${JSON.stringify(t.tipos)})`);
+const conPelota = t.elecciones.filter((e) => ['recepcion', 'tercera', 'peloteo'].includes(e.tipo));
+verificar(t.elecciones.every((e) => e.elecciones.golpes.every((g) => FAMILIAS[g.familia])), 'v0.62.3: cada golpe que se ofrece trae su familia');
+verificar(conPelota.length > 20 && conPelota.every((e) => e.elecciones.golpes.every((g) => ['buena', 'normal', 'mala'].includes(g.condicion) && typeof g.afinidad === 'number') && e.opciones.filter((o) => o.clave !== 'simular').every((o) => ['buena', 'normal', 'mala'].includes(o.condicion))), `v0.62.3: en recepción, tercera y peloteo cada golpe y cada opción traen su condición de uso (${conPelota.length} decisiones)`);
+verificar(t.elecciones.filter((e) => e.tipo === 'saque').every((e) => e.elecciones.golpes.every((g) => g.condicion === undefined)), 'v0.62.3: en el saque no hay condición (no llega ninguna pelota)');
+verificar(conPelota.every((e) => { const por = Object.fromEntries(e.elecciones.golpes.map((g) => [g.clave, g])); return e.opciones.filter((o) => o.clave !== 'simular').every((o) => o.condicion === por[o.clave.split(':')[0]].condicion); }), 'v0.62.3: la condición de la opción es la del golpe');
+verificar(conPelota.some((e) => e.elecciones.golpes.some((g) => g.condicion === 'mala')) && conPelota.some((e) => e.elecciones.golpes.some((g) => g.condicion === 'buena')), 'v0.62.3: se ven golpes buenos y malos para la pelota que llega');
 const tr = t.terminados[0];
 verificar(tr && t.puntos.length === tr.sets.reduce((acc, [x, y]) => acc + x + y, 0), 'con "todo" también llegan todos los puntos');
 verificar(t.puntos.every((p, i) => p.numero === i + 1) && new Set(t.puntos.map((p) => p.id)).size === t.puntos.length, 'con "todo" siguen en orden y sin repetirse');

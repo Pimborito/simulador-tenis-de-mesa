@@ -168,6 +168,34 @@ export const GOLPES_NUEVOS_DE_LA_IA = {
   },
 };
 
+// --- Familias de golpe (v0.62.3) -------------------------------------------------------------------------------------------
+// Cada golpe del catálogo pertenece a una familia por función: la interfaz anima por familia y no por las 40 claves (ver
+// registro/13-animaciones-del-punto.md). Un golpe que aparece en dos fases (top, contraataque, toque corto...) está en la misma familia.
+// El Globo se suma en la etapa C.
+
+export const FAMILIAS = {
+  saque: { nombre: 'Saque' },
+  toqueYEmpuje: { nombre: 'Toque y empuje' },
+  flipYBanana: { nombre: 'Flip y banana' },
+  top: { nombre: 'Top' },
+  planoYRemate: { nombre: 'Plano y remate' },
+  bloqueo: { nombre: 'Bloqueo' },
+  corte: { nombre: 'Corte' },
+};
+
+export const FAMILIA_DE_GOLPE = {
+  // saques
+  cortoAbajo: 'saque', cortoSinEfecto: 'saque', largoRapido: 'saque', lateral: 'saque',
+  penduloCortoCortado: 'saque', penduloInverso: 'saque', tomahawk: 'saque', largoCortado: 'saque',
+  // recepciones
+  tocarCorto: 'toqueYEmpuje', empujarLargo: 'toqueYEmpuje', flip: 'flipYBanana', banana: 'flipYBanana',
+  top: 'top', cortePesado: 'corte', bloqueoRecepcion: 'bloqueo', contraataque: 'planoYRemate',
+  // terceras bolas y peloteo
+  atacarFuerte: 'planoYRemate', topSeguro: 'top', colocar: 'bloqueo', planoFuerte: 'planoYRemate', toqueCorto: 'toqueYEmpuje',
+  ataque: 'planoYRemate', bloqueo: 'bloqueo', corte: 'corte', salidaConEfecto: 'top', bloqueoActivo: 'bloqueo',
+  corteAgresivo: 'corte', remate: 'planoYRemate',
+};
+
 export const ZONAS = ['derecha', 'medio', 'reves'];
 
 // Planes tácticos para la IA y para el modo 1.

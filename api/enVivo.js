@@ -19,7 +19,8 @@ import { jugarPartidoPorPasos } from '../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico, tendenciasDescubiertas } from '../engine/partido/ia.js';
 import { restaurarAzar } from '../engine/azar.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
-import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
+import { efectividadDeRecepcion, efectividadDeGolpe } from '../engine/partido/efectividad.js';
+import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PRESENCIA } from '../data/entrenador.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
@@ -59,11 +60,12 @@ const redondear = (n) => Math.round(n * 100) / 100;
 function golpesDelUsuario(golpes, sacaElUsuario) {
   return golpes.map((g) => ({
     quien: (g.quien === 0) === sacaElUsuario ? 'usuario' : 'rival',
-    fase: g.fase, golpe: g.golpe, nombre: GOLPES_POR_FASE[g.fase][g.golpe].nombre,
+    fase: g.fase, golpe: g.golpe, nombre: GOLPES_POR_FASE[g.fase][g.golpe].nombre, familia: FAMILIA_DE_GOLPE[g.golpe],
     ...(g.zona ? { zona: g.zona, zonaTexto: nombreDeZona(g.zona) } : {}),
     resultado: g.resultado === 'error' ? 'error' : 'bien',
     ...(g.calidad !== undefined ? { calidad: redondear(g.calidad) } : {}),
     ...(g.pelota ? { pelota: g.pelota } : {}), // v0.62: cómo salió la pelota (ver engine/partido/pelota.js)
+    ...(g.tipoDeError ? { tipoDeError: g.tipoDeError } : {}), // v0.62.3: cómo falló (`red`, `largo` o `ancho`; solo una etiqueta para animar)
   }));
 }
 
@@ -96,10 +98,23 @@ function situacionDelPartido(sit, lado) {
 
 const tendenciasDelRival = (sit) => tendenciasDescubiertas(sit.propio, sit.ctxRival.observaciones).slice(0, PARTIDO_EN_VIVO.tendenciasMaximas);
 
-/** Las doce (o nueve) combinaciones de golpe y zona, con la clave `golpe:zona`. */
-const combinaciones = (golpes) => Object.entries(golpes).flatMap(([clave, g]) => ZONAS.map((zona) => ({ clave: `${clave}:${zona}`, texto: `${g.nombre} · ${nombreDeZona(zona)}` })));
-const elecciones = (golpes) => ({
-  golpes: Object.entries(golpes).map(([clave, g]) => ({ clave, nombre: g.nombre, riesgo: g.riesgo })),
+/** Qué tan bien le sale un golpe la pelota que llega: `buena`, `normal` o `mala` (los cortes están en PARTIDO_EN_VIVO.condicionDeUso). */
+function condicionDeUso(afinidad) {
+  const c = PARTIDO_EN_VIVO.condicionDeUso;
+  return afinidad >= c.buena ? 'buena' : afinidad <= c.mala ? 'mala' : 'normal';
+}
+/** La afinidad con la pelota que llega de cada golpe, o `null` si no llega ninguna (el saque). Recepción y golpes usan reglas distintas. */
+const afinidadesDe = (tipo, sit) => (!sit.pelotaQueLlega ? null : (clave) => (tipo === 'recepcion' ? efectividadDeRecepcion : efectividadDeGolpe)(clave, sit.pelotaQueLlega));
+
+/** Las doce (o nueve) combinaciones de golpe y zona, con la clave `golpe:zona` (y la condición de uso del golpe, v0.62.3). */
+const combinaciones = (golpes, afinidad = null) => Object.entries(golpes).flatMap(([clave, g]) => ZONAS.map((zona) => ({
+  clave: `${clave}:${zona}`, texto: `${g.nombre} · ${nombreDeZona(zona)}`, ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)) } : {}),
+})));
+const elecciones = (golpes, afinidad = null) => ({
+  golpes: Object.entries(golpes).map(([clave, g]) => ({
+    clave, nombre: g.nombre, riesgo: g.riesgo, familia: FAMILIA_DE_GOLPE[clave],
+    ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)), afinidad: redondear(afinidad(clave)) } : {}),
+  })),
   zonas: ZONAS.map((clave) => ({ clave, nombre: nombreDeZona(clave) })),
 });
 
@@ -138,20 +153,20 @@ function armarDecision(tipo, sit, lado, consejo = null) {
   }
   if (tipo === 'recepcion') {
     const saque = { tipo: sit.saque.tipo, nombre: SAQUES[sit.saque.tipo].nombre, zona: sit.saque.zona };
-    return { tipo, titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.', ...base, situacion: { ...base.situacion, saque }, elecciones: elecciones(RECEPCIONES), opciones: combinaciones(RECEPCIONES) };
+    return { tipo, titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.', ...base, situacion: { ...base.situacion, saque }, elecciones: elecciones(RECEPCIONES, afinidadesDe('recepcion', sit)), opciones: combinaciones(RECEPCIONES, afinidadesDe('recepcion', sit)) };
   }
   const llega = { dificultad: redondear(sit.dificultad), zonaQueLlega: sit.zonaQueLlega };
   if (tipo === 'peloteo') {
     return {
       tipo, titulo: 'Tu golpe', texto: 'Elegí cómo seguís el punto y a dónde.',
       ...base, situacion: { ...base.situacion, ...llega, golpeNumero: sit.golpeNumero, pelotaCortada: sit.pelotaCortada },
-      elecciones: elecciones(GOLPES_PELOTEO), opciones: combinaciones(GOLPES_PELOTEO),
+      elecciones: elecciones(GOLPES_PELOTEO, afinidadesDe('peloteo', sit)), opciones: combinaciones(GOLPES_PELOTEO, afinidadesDe('peloteo', sit)),
     };
   }
   return {
     tipo: 'tercera', titulo: 'Tercera bola', texto: 'Elegí cómo jugás la tercera bola y a dónde.',
     ...base, situacion: { ...base.situacion, ...llega },
-    elecciones: elecciones(TERCERAS_BOLAS), opciones: combinaciones(TERCERAS_BOLAS),
+    elecciones: elecciones(TERCERAS_BOLAS, afinidadesDe('tercera', sit)), opciones: combinaciones(TERCERAS_BOLAS, afinidadesDe('tercera', sit)),
   };
 }
 

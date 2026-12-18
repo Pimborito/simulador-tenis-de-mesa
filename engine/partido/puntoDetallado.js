@@ -1,6 +1,6 @@
 // El motor de punto detallado (v0.62, etapa B del punto interactivo): juega los puntos de los partidos del usuario. Mismo punto que el
 // motor rápido (`punto.js`: saque → recepción → tercera → peloteo), pero cada golpe bueno deja una pelota con estado (`pelota.js`) que va
-// en el golpe y que recibe el que devuelve. Tiene su catálogo ampliado (v0.62.1: 8 saques y 8 recepciones; v0.62.2: 5 terceras y 11 golpes
+// en el golpe y que recibe el que devuelve, y cada error trae cómo falló (`tipoDeError`, `errores.js`: solo una etiqueta, no cambia el punto). Tiene su catálogo ampliado (v0.62.1: 8 saques y 8 recepciones; v0.62.2: 5 terceras y 11 golpes
 // de peloteo; `*_DETALLADOS` de data/golpes.js) y lo bien que le sale a un golpe la pelota que le llega sale de sus características
 // (`efectividad.js`) y no de una tabla. El balance se calibra para que sea el del rápido (`pruebas/revisiones/golpes-ampliados.js`): la
 // paridad exacta de la v0.62.0 ya no vale. A los decisores les avisa con `detallado: true` en la situación para que elijan del catálogo ampliado.
@@ -15,6 +15,7 @@ import { registrarObservacion } from './libreta.js';
 import { CALIBRACION, probabilidadError, calidadGolpe, costoDeZona, zonaDeSaqueCruzado, promedio, situacionPara } from './punto.js';
 import { crearPelota } from './pelota.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
+import { tipoDeError } from './errores.js';
 
 const C = CALIBRACION;
 
@@ -31,7 +32,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   const pErrorSaque = sigmoide(-((habSaque - 50) / 20) + saque.riesgo * 1.5 - 4.4);
   registrarObservacion(sacador.ctx, 'saques', eleccionSaque.tipo, eleccionSaque.zona);
   if (azar.chance(pErrorSaque)) {
-    golpes.push({ quien: 0, pegador: 0, fase: 'saque', golpe: eleccionSaque.tipo, zona: eleccionSaque.zona, resultado: 'error' });
+    golpes.push({ quien: 0, pegador: 0, fase: 'saque', golpe: eleccionSaque.tipo, zona: eleccionSaque.zona, resultado: 'error', tipoDeError: tipoDeError({ golpe: saque, dificultad: 0, numero: 1, zona: eleccionSaque.zona, marcador: situacion.marcador }) });
     return { ganador: 'restador', golpes, final: 'errorSaque' };
   }
   let calidad = limitar(saque.calidadBase + ((habSaque - 50) / 100) * 0.6 + azar.normal(0, 0.08) - costoDeZona(eleccionSaque.zona), 0.05, 1);
@@ -45,7 +46,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   registrarObservacion(restador.ctx, 'recepciones', eleccionRec.tipo, eleccionRec.zona);
   const habRec = habilidadEfectiva(restador.jugador, rec.atributo, eleccionSaque.zona, restador.ctx, { conMovimiento: false });
   if (azar.chance(probabilidadError(habRec, calidad, rec.riesgo, efect))) {
-    golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, resultado: 'error' });
+    golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, resultado: 'error', tipoDeError: tipoDeError({ golpe: rec, dificultad: calidad, numero: 2, marcador: situacion.marcador }) });
     return { ganador: 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
   }
   calidad = calidadGolpe(rec, habRec, calidad, azar, efect) - costoDeZona(eleccionRec.zona);
@@ -79,7 +80,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
 
     const hab = habilidadEfectiva(actual.jugador, golpe.atributo, zona, actual.ctx);
     if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste))) {
-      golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, resultado: 'error' });
+      golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, resultado: 'error', tipoDeError: tipoDeError({ golpe, dificultad: calidad, numero: n, marcador: situacion.marcador }) });
       return { ganador: quien === 0 ? 'restador' : 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
     }
     calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste) - costoDeZona(eleccion.zona);

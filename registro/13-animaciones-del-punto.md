@@ -14,7 +14,7 @@ Lista de lo que se puede ir preparando mientras el motor se actualiza (17/12/202
 
 **Con la etapa B** se suma por golpe: efecto, intensidad, velocidad, altura, profundidad (corta, media, larga) y zona fina. **Con la C**: la posición de cada jugador (distancia a la mesa, lugar lateral, equilibrio) antes y después de cada golpe.
 
-**Compromiso de Claude:** cuando llegue la B, cada golpe publicado trae además una `familia` (por ejemplo `top`, `bloqueo`, `corte`), para que la animación no dependa de las 32 claves. Y se evalúa publicar el tipo de error (`red`, `largo`, `ancho`), que hoy no existe: el motor solo dice que fue error.
+**Cumplido en la v0.62.3:** cada golpe publicado (`puntoEnCurso`, `puntosNuevos`, y los golpes ofrecidos en las decisiones) trae su `familia`: `saque`, `toqueYEmpuje`, `flipYBanana`, `top`, `planoYRemate`, `bloqueo` y `corte` (la tabla de abajo, menos el globo, que espera a la etapa C). Los errores traen además `tipoDeError` (`red`, `largo` o `ancho`). El catálogo `arte` suma el grupo `familiasDeGolpe` y la `familia` de cada golpe.
 
 ## 2. Familias de golpe (lo principal a preparar)
 
