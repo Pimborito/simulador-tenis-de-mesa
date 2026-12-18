@@ -73,6 +73,8 @@ export const MIGRACIONES = {
     if (datos.redes) datos.redes.ultimoViral = a52(datos.redes.ultimoViral);
     return datos;
   },
+  // 15 → 16 (v0.64.0): `usuario.cruces[rival].recuerdo` es un campo opcional (sin él, el rival no recuerda nada): no hace falta tocar nada.
+  15: (datos) => datos,
 };
 
 /**

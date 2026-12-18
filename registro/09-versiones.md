@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.64.0 | 18/12/2026 | Etapa D, paso 4 (memoria entre partidos): `usuario.cruces[rival].recuerdo` (observaciones y balance con topes), `engine/partido/recuerdo.js`, `RECUERDO` en `data/adaptacionIA.js`, `nivelDeLectura` en `ia.js`; formato de guardado 16 con migración vacía; prueba `recuerdo.js`. Calibración IDENTICA. |
 | 0.63.4 | 18/12/2026 | Etapa C, paso 5 (cierre): la IA lee la posición del rival y manda la pelota a la zona más descubierta según su lectura y su estilo (`LECTURA_DE_POSICION`); ganadores de `golpes-ampliados` medidos con 600 partidos; top de potencia más suave. Calibración IDENTICA; guardado 15. |
 | 0.63.3 | 18/12/2026 | Etapa C, paso 4 (golpes que dependen de la posición): Globo defensivo y Top de potencia, rango de distancia suave para ellos y para remate, toque corto y bloqueo activo (`ajusteDeRango`), `enRango` y `motivo` en la API, IA que lo respeta. Calibración IDENTICA; guardado 15. |
 | 0.63.2 | 18/12/2026 | Etapa C, paso 3 (postura y recuperación): `fatiga` en la posición (cansancio de la semana, resistencia, riesgo del golpe y estilo), desarme por golpe forzado y costo de equilibrio por pelota estirada (`POSICION.fatiga`, `desarme`, `estirada`); referencias de `ajusteDePosicion` recentradas. Calibración 1000 idéntica, formato 15; `posicion.js` ampliada y `golpes-ampliados` dentro de tolerancia. |

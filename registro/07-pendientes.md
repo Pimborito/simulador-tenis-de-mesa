@@ -334,5 +334,7 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] (18/12) Etapa C paso 3 hecho en la v0.63.2 (fatiga, desarme y pelota estirada).
 - [x] (18/12) Etapa C paso 4 hecho en la v0.63.3 (globo y top de potencia, rango suave de distancia).
 - [x] (18/12) Etapa C paso 5 hecho en la v0.63.4 (la IA lee la posición y va al hueco); etapa C cerrada.
-- [ ] (18/12) Siguiente en el motor: etapa D pasos 3 a 5 y etapa E pasos 2 y 4 (ver `registro/12-auditoria-motor-de-partido.md`), antes explicar y esperar aprobación.
+- [x] (18/12) Etapa D paso 3 ya estaba hecho (pelota desde la v0.62.2 y posición desde la v0.63.4) y paso 4 hecho en la v0.64.0 (memoria entre partidos).
+- [ ] (18/12) v0.64.1 (aprobada): etapa D paso 5 (`cabeza` pesa en los puntos importantes) y `dificultad` fácil/normal/difícil como ajuste de la sesión (`ajustes { dificultad }`, como `intervencion`; normal = todo como está, solo partidos del usuario, valores a medir).
+- [ ] (18/12) Después: etapa E pasos 2 y 4 (ver `registro/12-auditoria-motor-de-partido.md`), antes explicar y esperar aprobación.
 - [ ] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B.

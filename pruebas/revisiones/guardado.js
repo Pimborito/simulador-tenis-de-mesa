@@ -115,7 +115,7 @@ verificar(migrada.version === VERSION_PARTIDA && eu2.jugadores === undefined, 'u
 const once = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 delete once.redes; delete once.usuario.alcance;
 const migrada11 = desempaquetar(empaquetar({ ...once, version: 10 }));
-verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 15 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
+verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 16 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
 const doce = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const chico = doce.mundo.jugadores[0];
 chico.alumnoDe = { semanas: 7 };
@@ -213,6 +213,11 @@ catorce.eventos.ultimaSemana = 2030 * 53 + 10;
 catorce.redes.ultimoViral = 2030 * 53 + 52;
 const migrada15 = desempaquetar(empaquetar({ ...catorce, version: 14 }));
 verificar(migrada15.eventos.ultimaSemana === 2030 * 52 + 10 && migrada15.redes.ultimoViral === 2030 * 52 + 52, 'una partida del formato 14 se migra al 15 con las semanas absolutas de 52 por año');
+// 15 → 16: el recuerdo del rival es opcional; una partida del 15 se carga igual y sus cruces no tienen recuerdo
+const quince = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
+quince.usuario.cruces = { x1: { nombre: 'Rival', partidos: 2, ganados: 1, ajustados: 0 } };
+const migrada16 = desempaquetar(empaquetar({ ...quince, version: 15 }));
+verificar(migrada16.version === 16 && migrada16.usuario.cruces.x1.partidos === 2 && migrada16.usuario.cruces.x1.recuerdo === undefined, 'una partida del formato 15 se migra al 16 y sus cruces siguen igual, sin recuerdo');
 const sinViral = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const migradaSin = desempaquetar(empaquetar({ ...sinViral, version: 14 }));
 verificar(migradaSin.redes.ultimoViral === -99 && migradaSin.eventos.ultimaSemana === -99, 'la migración 14→15 deja el "nunca" (-99) como estaba');

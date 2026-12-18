@@ -100,8 +100,13 @@ function elegirZona(azar, propio, rival, plan, perfilZonas, balance, techo, posR
 /** Cuánto se puede mover un peso en el partido: más con buena lectura táctica y buena cabeza (ver data/adaptacionIA.js). */
 export function techoDeAdaptacion(jugador) {
   const A = ADAPTACION;
-  const nivel = A.pesoDeLaLectura * proporcionDeAtributo(jugador.atributos.lecturaTactica) + (1 - A.pesoDeLaLectura) * proporcionDeAtributo(jugador.atributos.cabeza);
-  return A.techoMinimo + (A.techoMaximo - A.techoMinimo) * nivel;
+  return A.techoMinimo + (A.techoMaximo - A.techoMinimo) * nivelDeLectura(jugador);
+}
+
+/** Qué tan bien lee el juego: de 0 a 1, según lecturaTactica y cabeza. De acá salen el techo de adaptación y lo que recuerda de un rival. */
+export function nivelDeLectura(jugador) {
+  const A = ADAPTACION;
+  return A.pesoDeLaLectura * proporcionDeAtributo(jugador.atributos.lecturaTactica) + (1 - A.pesoDeLaLectura) * proporcionDeAtributo(jugador.atributos.cabeza);
 }
 
 /**

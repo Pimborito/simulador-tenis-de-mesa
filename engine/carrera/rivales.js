@@ -3,6 +3,7 @@
 // mismo circuito, y más adelante, de entrenadores. Solo el jugador del usuario tiene cruces.
 
 import { RIVALES } from '../../data/carrera.js';
+import { guardarRecuerdo } from '../partido/recuerdo.js';
 
 /** Anota un partido de singles para quien lleva la cuenta de sus cruces (el usuario). */
 export function registrarCruce(jugadorA, jugadorB, resultado) {
@@ -12,6 +13,8 @@ export function registrarCruce(jugadorA, jugadorB, resultado) {
     c.partidos += 1;
     if (resultado.ganador === lado) c.ganados += 1;
     if (resultado.ajustado) c.ajustados += 1;
+    // v0.64.0: lo que se vio en el partido queda para que el rival lo recuerde en el próximo cruce (los de dobles no pasan por acá).
+    if (resultado.observaciones && resultado.balances) guardarRecuerdo(j.cruces, rival.id, resultado.observaciones[lado][0], resultado.balances[1 - lado][0], j.edad);
   }
 }
 

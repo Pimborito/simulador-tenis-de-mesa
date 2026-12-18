@@ -22,3 +22,19 @@ export const LECTURA_DE_POSICION = {
   estilos: { atacante: 1.2, allround: 1, defensor: 0.7 }, // el atacante busca el hueco para rematar; el defensor prefiere la seguridad
   minimoDeVentaja: 0.15,                                  // si ninguna zona queda al menos así de descubierta, no hay hueco que aprovechar
 };
+
+/**
+ * La memoria entre partidos con el mismo rival (v0.64.0, etapa D paso 4). Al terminar un singles del usuario, `usuario.cruces[rival].recuerdo`
+ * guarda lo que el rival había visto de él (observaciones) y lo que le funcionó al rival contra él (balance); en el cruce siguiente la libreta
+ * del rival arranca con una parte de eso (`engine/partido/recuerdo.js`). Lo guardado ya incluye el recuerdo con el que se arrancó, así que
+ * se va suavizando solo: lo viejo pesa cada vez menos.
+ */
+export const RECUERDO = {
+  pesoMinimo: 0.1,         // de lo guardado, cuánto entra a la libreta al arrancar con lectura y cabeza en cero
+  pesoMaximo: 0.5,         // y con lectura y cabeza al máximo (el mismo nivel que fija el techo de adaptación)
+  topeDeObservaciones: 60, // recepciones del usuario que guarda como mucho (si hay más, se achican todos en la misma proporción)
+  topeDeBalance: 60,       // puntos ganados y perdidos que guarda como mucho
+  maximoDeRivales: 40,     // a cuántos rivales distintos recuerda como mucho (se descarta al que hace más que no cruza)
+  olvidoPorAnio: 0.5,      // por cada año que cumplió el usuario desde el último cruce, lo guardado pesa esto de lo anterior
+  decimales: 1,            // cuántos decimales guarda (para que el archivo no crezca)
+};

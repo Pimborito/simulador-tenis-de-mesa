@@ -15,6 +15,7 @@ import { EN_VIVO, COUCHEO } from '../../data/entrenador.js';
 import { DOBLES } from '../../data/dobles.js';
 import { crearDecisorIA, crearPerfilTactico } from './ia.js';
 import { crearObservaciones, crearBalance, registrarBalance } from './libreta.js';
+import { sembrarRecuerdo } from './recuerdo.js';
 import { ADAPTACION } from '../../data/adaptacionIA.js';
 import { planInicialDelAlumno, planEnTimeOut, timeOutEnVivo } from '../entrenador/timeout.js';
 import { coucheoEnVivo } from '../entrenador/coucheo.js';
@@ -92,7 +93,12 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
   // Los partidos del usuario (el único jugador que no es NPC) se juegan con el motor de punto detallado; el resto del mundo, con el rápido.
   const resolverPunto = (motorDePunto ?? (equipos.flat().some((i) => i.jugador.esNpc === false) ? 'detallado' : 'rapido')) === 'detallado' ? jugarPuntoDetallado : jugarPunto;
   if (dobles) prepararPareja(equipos);
-  else aplicarPlanDelEntrenador(equipos, azar);
+  else {
+    aplicarPlanDelEntrenador(equipos, azar);
+    // Si el usuario ya jugó contra este rival, la libreta del rival arranca con lo que recuerda de él (v0.64.0).
+    sembrarRecuerdo(equipos[0][0], equipos[1][0]);
+    sembrarRecuerdo(equipos[1][0], equipos[0][0]);
+  }
   aplicarOficio(equipos);
 
   const setsParaGanar = Math.ceil(mejorDe / 2);
