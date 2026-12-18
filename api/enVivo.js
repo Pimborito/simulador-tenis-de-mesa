@@ -15,7 +15,8 @@
 // Sin decidir nada (`simular`), el partido sigue de corrido con la IA. Con el modo `ninguno` (ver `ajustes`) nada de esto corre.
 
 import { jugarSemana } from '../engine/carrera/semanaDelUsuario.js';
-import { jugarPartidoPorPasos } from '../engine/partido/partido.js';
+import { jugarPartido, jugarPartidoPorPasos } from '../engine/partido/partido.js';
+import { esPuntoImportante } from '../engine/partido/presion.js';
 import { crearDecisorIA, crearPerfilTactico, tendenciasDescubiertas } from '../engine/partido/ia.js';
 import { restaurarAzar } from '../engine/azar.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
@@ -197,22 +198,10 @@ function traducirRespuesta(decision, clave) {
 // --- Un partido del usuario ---------------------------------------------------------------------------------------------
 
 /**
- * Un punto importante es uno ajustado o de set: los puntos clave del motor (desde 9-9, con 10 y a dos o menos, y desde 8-8 en el set
- * decisivo) y cualquier punto de set, con la ventaja que sea (10-3 también). Los puntos de partido son puntos de set, así que entran.
- * Es aparte de `puntoClave` a propósito: ese cambia los nervios y las estadísticas de todos los partidos y esto solo decide cuándo frenar.
- * @param {{ marcador: number[], puntoClave: boolean }} sit la situación del punto, con el marcador antes de jugarlo
- */
-export function esPuntoImportante(sit) {
-  if (sit.puntoClave) return true;
-  const [a, b] = sit.marcador;
-  return (a >= 10 && a > b) || (b >= 10 && b > a);
-}
-
-/**
  * Juega el partido del usuario con sus respuestas anotadas. Si falta una, tira PausaDelPartido (con los puntos que ya se jugaron
  * en `puntos`). Cuáles golpes decide el usuario lo dice su `intervencion` (ver `PARTIDO_EN_VIVO.intervenciones`); con `simular` las toma toda la IA.
  */
-function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto }) {
+function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto, lecturaDeLaIA = 1 }) {
   const jugador = lado === 0 ? a : b;
   const nivel = PARTIDO_EN_VIVO.intervenciones[intervencion] ?? PARTIDO_EN_VIVO.intervenciones[PARTIDO_EN_VIVO.intervencionPorDefecto];
   const cursor = { n: 0, simular: false };
@@ -255,7 +244,7 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consej
   let ultimaSituacion = { setNumero: 1, marcador: [0, 0], setsGanados: [0, 0], puntoClave: false, sacadorIndice: 0 };
 
   const partido = jugarPartidoPorPasos({
-    jugadorA: a, jugadorB: b, azar, mejorDe: info.mejorDe ?? 5, ajusteNervios: info.ajusteNervios, decidirAbandono,
+    jugadorA: a, jugadorB: b, azar, mejorDe: info.mejorDe ?? 5, ajusteNervios: info.ajusteNervios, decidirAbandono, lecturaDeLaIA,
     ...(lado === 0 ? { decisorA: decisor, planA: planId } : { decisorB: decisor, planB: planId }),
   });
   let paso = partido.next();
@@ -278,7 +267,7 @@ function sondear(registro) {
   const azar = restaurarAzar(captura.azarEstado);
   const puntos = [];
   try {
-    const resultado = jugarConRespuestas({ a, b, lado: captura.lado, azar, info: captura.info, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion });
+    const resultado = jugarConRespuestas({ a, b, lado: captura.lado, azar, info: captura.info, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, lecturaDeLaIA: captura.lecturaDeLaIA });
     return { fin: true, resultado, puntos };
   } catch (e) {
     if (e instanceof PausaDelPartido) return { fin: false, decision: e.decision, puntos };
@@ -337,6 +326,22 @@ function respuestaDelBanco(clave) {
   return undefined;
 }
 
+/** Cuánto lee el juego la IA rival según la dificultad de la sesión (1 = normal). */
+export const lecturaDeLaIA = (sesion) => PARTIDO_EN_VIVO.dificultades[sesion.dificultad ?? PARTIDO_EN_VIVO.dificultadPorDefecto].lectura;
+
+/**
+ * El gancho `jugarPartidoDe` para los partidos del usuario que no se juegan en vivo: los juega el motor igual que siempre, pero con la IA rival
+ * que lee el juego según la dificultad. Con lectura 1 (normal) y en los partidos sin el usuario devuelve `null`: los juega el motor, sin cambios.
+ * @param {object} partida
+ * @param {number} lectura el factor de la dificultad (ver `lecturaDeLaIA`)
+ */
+function jugarSinPausas(partida, lectura) {
+  return (a, b, info) => {
+    if (lectura === 1 || (a !== partida.usuario && b !== partida.usuario)) return null;
+    return jugarPartido({ jugadorA: a, jugadorB: b, azar: partida.azar, mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios, decidirAbandono: info.decidirAbandono, lecturaDeLaIA: lectura });
+  };
+}
+
 /**
  * Los ganchos que el motor llama durante la semana. Se arman nuevos en cada repetición.
  * @returns {object} lo que se suma a las decisiones de la semana
@@ -345,6 +350,8 @@ function ganchos(sesion) {
   const ev = sesion.enVivo;
   const { partida } = sesion;
   const modo = sesion.partidosEnVivo;
+  const lectura = lecturaDeLaIA(sesion);
+  const sinPausas = jugarSinPausas(partida, lectura);
   const cuenta = { partidos: 0, banco: 0 };
   let evento = null;
   const esImportante = () => PARTIDO_EN_VIVO.importantes.includes(evento?.tipo);
@@ -364,7 +371,9 @@ function ganchos(sesion) {
     jugarPartidoDe(a, b, info) {
       const usuario = partida.usuario;
       const lado = a === usuario ? 0 : b === usuario ? 1 : null;
-      if (lado === null || !(modo === 'todos' || (modo === 'importantes' && esImportante()))) return null;
+      if (lado === null) return null;
+      // Un partido que no se juega en vivo lo juega el motor, con la dificultad de la sesión.
+      if (!(modo === 'todos' || (modo === 'importantes' && esImportante()))) return sinPausas(a, b, info);
       const indice = cuenta.partidos++;
       const rival = lado === 0 ? b : a;
       let registro = ev.partidos[indice];
@@ -378,7 +387,7 @@ function ganchos(sesion) {
       }
       if (registro?.terminado) {
         // Repetición: el partido ya está decidido entero, sale idéntico a lo que se vio.
-        const resultado = jugarConRespuestas({ a, b, lado, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo, intervencion: registro.captura.intervencion });
+        const resultado = jugarConRespuestas({ a, b, lado, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo, intervencion: registro.captura.intervencion, lecturaDeLaIA: registro.captura.lecturaDeLaIA });
         // Lo que se jugó tiene que ser exactamente lo que se vio al decidir (si no, la repetición no es determinista: es un error del motor).
         if (huellaDelResultado(resultado) !== registro.huella) throw new Error('El partido en vivo repetido no coincide con el que se jugó al decidir');
         registro.resultado = resumenDelPartido(registro, resultado);
@@ -386,7 +395,7 @@ function ganchos(sesion) {
       }
       registro = {
         numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, rival: { id: rival.id, nombre: rival.nombre, estilo: rival.estilo, nivel: Math.round(rival.elo ?? 0) },
-        captura: { a: structuredClone(a), b: structuredClone(b), lado, intervencion: sesion.intervencion ?? PARTIDO_EN_VIVO.intervencionPorDefecto, azarEstado: partida.azar.obtenerEstado(), consejo: consejoDePartido(partida, usuario, rival), info: { mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null) },
+        captura: { a: structuredClone(a), b: structuredClone(b), lado, intervencion: sesion.intervencion ?? PARTIDO_EN_VIVO.intervencionPorDefecto, lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo: consejoDePartido(partida, usuario, rival), info: { mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null) },
       };
       ev.partidos[indice] = registro;
       const sondeo = sondear(registro);
@@ -455,7 +464,13 @@ function correr(sesion) {
  * @param {object} decisiones las decisiones de la semana
  */
 export function pasarSemana(sesion, decisiones) {
-  if (sesion.partidosEnVivo === 'ninguno') { const etapa = sesion.partida.etapa; return { resultado: jugarSemana(sesion.partida, decisiones), partidosJugados: [], etapa }; }
+  if (sesion.partidosEnVivo === 'ninguno') {
+    const { partida } = sesion;
+    const lectura = lecturaDeLaIA(sesion);
+    // Con la dificultad en normal (y siempre en la etapa de entrenador) la semana pasa sin ganchos, igual que siempre.
+    const conDificultad = lectura !== 1 && partida.etapa !== 'entrenador' ? { ...decisiones, jugarPartidoDe: jugarSinPausas(partida, lectura) } : decisiones;
+    return { resultado: jugarSemana(partida, conDificultad), partidosJugados: [], etapa: partida.etapa };
+  }
   sesion.enVivo = { foto: empaquetar(sesion.partida), decisiones, partidos: [], banco: [], numero: sesion.numeroEnVivo ?? 0, etapa: sesion.partida.etapa };
   return correr(sesion);
 }
@@ -500,6 +515,7 @@ export function bloqueDeSesion(sesion) {
   if (ev) {
     bloque.partidosEnVivo = sesion.partidosEnVivo;
     bloque.intervencion = sesion.intervencion;
+    bloque.dificultad = sesion.dificultad;
     bloque.enVivo = { decisiones: ev.decisiones, partidos: ev.partidos, banco: ev.banco, numero: ev.numero, etapa: ev.etapa };
   }
   return JSON.parse(JSON.stringify(bloque));
@@ -516,6 +532,7 @@ export function retomarPartidoEnVivo(sesion, bloque) {
   if (g.etapa !== sesion.partida.etapa) throw new Error('El partido guardado es de otra etapa de la vida');
   sesion.partidosEnVivo = bloque.partidosEnVivo ?? sesion.partidosEnVivo;
   sesion.intervencion = bloque.intervencion ?? sesion.intervencion;
+  sesion.dificultad = bloque.dificultad ?? sesion.dificultad;
   sesion.enVivo = { foto: empaquetar(sesion.partida), decisiones: g.decisiones, partidos: g.partidos, banco: g.banco, numero: g.numero, etapa: g.etapa };
   for (const registro of sesion.enVivo.partidos) if (registro) registro.mostrados = 0;
   sesion.numeroEnVivo = g.numero;

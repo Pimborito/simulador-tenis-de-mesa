@@ -6,7 +6,7 @@
 // dan lo mismo.
 import { FAMILIAS } from '../../data/golpes.js';
 import { crearJuego } from '../../api/juego.js';
-import { esPuntoImportante } from '../../api/enVivo.js';
+import { esPuntoImportante } from '../../engine/partido/presion.js';
 import { partidaDeMuestra } from '../../api/partidaDeMuestra.js';
 import { ROLES } from '../../data/entrenador.js';
 import { argumento } from './comun.js';

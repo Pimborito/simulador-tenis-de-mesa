@@ -67,9 +67,12 @@ export function guardarRecuerdo(cruces, rivalId, observacionesDelUsuario, balanc
   }
 }
 
-/** Cuánto del recuerdo entra a la libreta: depende de qué tan bien lee el rival y se achica con los años que pasaron. */
-export function pesoDelRecuerdo(recuerdo, rival, edadDelUsuario) {
-  const nivel = RECUERDO.pesoMinimo + (RECUERDO.pesoMaximo - RECUERDO.pesoMinimo) * nivelDeLectura(rival);
+/**
+ * Cuánto del recuerdo entra a la libreta: depende de qué tan bien lee el rival y se achica con los años que pasaron.
+ * `lectura` es el factor de la dificultad (1 = como siempre; ver PARTIDO_EN_VIVO.dificultades).
+ */
+export function pesoDelRecuerdo(recuerdo, rival, edadDelUsuario, lectura = 1) {
+  const nivel = Math.min(1, (RECUERDO.pesoMinimo + (RECUERDO.pesoMaximo - RECUERDO.pesoMinimo) * nivelDeLectura(rival)) * lectura);
   return nivel * RECUERDO.olvidoPorAnio ** Math.max(0, edadDelUsuario - recuerdo.edad);
 }
 
@@ -77,11 +80,12 @@ export function pesoDelRecuerdo(recuerdo, rival, edadDelUsuario) {
  * Antes de arrancar un singles: si el usuario ya jugó contra este rival, la libreta del rival empieza con una parte de lo que recuerda.
  * @param {{ jugador, ctx }} usuario el integrante que lleva cruces
  * @param {{ jugador, ctx }} rival
+ * @param {number} [lectura] el factor de la dificultad del rival (1 = como siempre)
  */
-export function sembrarRecuerdo(usuario, rival) {
+export function sembrarRecuerdo(usuario, rival, lectura = 1) {
   const recuerdo = usuario.jugador.cruces?.[rival.jugador.id]?.recuerdo;
   if (!recuerdo) return;
-  const peso = pesoDelRecuerdo(recuerdo, rival.jugador, usuario.jugador.edad);
+  const peso = pesoDelRecuerdo(recuerdo, rival.jugador, usuario.jugador.edad, lectura);
   if (peso < 0.01) return;
   sumarEscalado(usuario.ctx.observaciones, recuerdo.observaciones, peso);
   sumarEscalado(rival.ctx.balance.total, recuerdo.balance.total, peso);

@@ -7,6 +7,7 @@ export const ADAPTACION = {
   muestrasMinimas: 6,       // puntos (con el olvido ya aplicado) en que usó un golpe o una zona antes de que su balance cuente
   techoMinimo: 0.05,        // cuánto se puede mover un peso (hacia arriba o abajo) con lectura y cabeza en cero
   techoMaximo: 0.45,        // y con lectura y cabeza al máximo
+  techoConDificultad: 0.6,  // lo más que puede valer el techo cuando la dificultad multiplica la lectura (v0.64.1; en normal nunca pasa de techoMaximo)
   pesoDeLaLectura: 0.7,     // del techo, cuánto depende de lecturaTactica; el resto, de cabeza
   fuerzaDelBalance: 1.4,    // cuánto se mueve un peso por cada punto de diferencia entre lo que gana con un golpe y lo que gana en general
   fuerzaContraElRival: 1.5, // cuánto pesa lo que leyó del rival al elegir el saque
@@ -37,4 +38,20 @@ export const RECUERDO = {
   maximoDeRivales: 40,     // a cuántos rivales distintos recuerda como mucho (se descarta al que hace más que no cruza)
   olvidoPorAnio: 0.5,      // por cada año que cumplió el usuario desde el último cruce, lo guardado pesa esto de lo anterior
   decimales: 1,            // cuántos decimales guarda (para que el archivo no crezca)
+};
+
+/**
+ * La cabeza bajo presión (v0.64.1, etapa D paso 5). En los puntos importantes (los puntos clave del motor y los puntos de set, ver
+ * `esPuntoImportante` de `engine/partido/presion.js`) quien tiene la cabeza débil se tienta: la IA le sube el peso de los golpes de
+ * riesgo y le baja el de los seguros. Quien la tiene fría (desde `cabezaFria`) mantiene su juego de siempre. Solo en el motor detallado
+ * (los partidos del usuario); el mundo y la calibración no cambian. Los nervios que restan habilidad en los puntos clave
+ * (`engine/partido/habilidad.js`) son aparte y siguen igual.
+ */
+export const PRESION = {
+  fuerza: 0.6,         // cuánto se mueve el peso de un golpe, como mucho, por cada unidad de tentación y de distancia al riesgo neutro (0,6 = ±60 %)
+  riesgoNeutro: 0.5,   // el golpe con este riesgo no cambia de peso: los de más se eligen más y los de menos, menos
+  cabezaFria: 0.75,    // proporción de `cabeza` desde la que no hay tentación; hacia 0 la tentación sube a 1
+  pesoMinimo: 0.2,     // un peso nunca baja de esta proporción de lo que valía
+  // Quién se tienta más según su estilo. Hoy los tres igual: la versión simple. Es el lugar para que el atacante se tiente y el defensor se encoja.
+  estilos: { atacante: 1, allround: 1, defensor: 1 },
 };

@@ -44,7 +44,7 @@ const sinFunciones = (objeto) => Object.fromEntries(Object.entries(objeto).filte
  * @param {boolean} [op.autoguardar] si se autoguarda al terminar de contestar lo de cada semana (solo con `guardado`; true por defecto)
  */
 export function crearJuego({ partida = null, guardado = null, autoguardar: conAutoguardado = true } = {}) {
-  const sesion = { partida, frenos: [], decisiones: {}, ticker: null, autoguardar: conAutoguardado, partidosEnVivo: PARTIDO_EN_VIVO.modoPorDefecto, intervencion: PARTIDO_EN_VIVO.intervencionPorDefecto, enVivo: null };
+  const sesion = { partida, frenos: [], decisiones: {}, ticker: null, autoguardar: conAutoguardado, partidosEnVivo: PARTIDO_EN_VIVO.modoPorDefecto, intervencion: PARTIDO_EN_VIVO.intervencionPorDefecto, dificultad: PARTIDO_EN_VIVO.dificultadPorDefecto, enVivo: null };
 
   const estado = () => estadoDelJuego(sesion.partida, sesion);
   const listo = (datos = {}) => ({ ok: true, ...datos, estado: estado() });
@@ -195,7 +195,12 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
         if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
         sesion.intervencion = m.intervencion;
       }
-      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo, intervencion: sesion.intervencion, intervenciones: Object.entries(PARTIDO_EN_VIVO.intervenciones).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })) } });
+      if (m.dificultad !== undefined) {
+        if (!Object.hasOwn(PARTIDO_EN_VIVO.dificultades, m.dificultad)) return error(`"dificultad" tiene que ser uno de: ${Object.keys(PARTIDO_EN_VIVO.dificultades).join(', ')}`);
+        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
+        sesion.dificultad = m.dificultad;
+      }
+      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo, intervencion: sesion.intervencion, intervenciones: Object.entries(PARTIDO_EN_VIVO.intervenciones).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })), dificultad: sesion.dificultad, dificultades: Object.entries(PARTIDO_EN_VIVO.dificultades).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })) } });
     },
 
     ...mensajesDeGuardado(guardado, sesion, {

@@ -58,6 +58,8 @@ function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar, ladoEnVivo = nu
  *   un jugador se lesiona en el partido; si sigue, juega con la penalidad por lesión
  * @param {function} [op.ajusteNervios] (jugador) => niveles de nervios de más (o de menos) en los puntos
  *   clave por el contexto del partido (por ejemplo, la Liga de Equipos)
+ * @param {number} [op.lecturaDeLaIA] la dificultad (v0.64.1): cuánto lee el juego la IA que enfrenta al usuario (`esNpc === false`) respecto de
+ *   lo normal, 1 = como siempre. Solo vale para los rivales del usuario que juegan con la IA del motor; sin usuario en el partido no hace nada
  * @returns resultado con abandono: { lado, jugadorId } si alguien abandonó (los sets que faltaban se completan)
  */
 export function jugarPartido({ jugadorA, jugadorB, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', ...op }) {
@@ -82,13 +84,16 @@ export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisore
   return jugarEncuentro({ ...op, equipos: [equipo(parejaA, decisoresA, planA), equipo(parejaB, decisoresB, planB)] });
 }
 
-function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePunto = null, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, seguimiento = false, entrenadoEnVivo = null }) {
+function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePunto = null, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, lecturaDeLaIA = 1, seguimiento = false, entrenadoEnVivo = null }) {
   const dobles = definicion[0].length === 2;
+  // La dificultad solo toca a los que enfrentan al usuario: cuánto lee cada integrante respecto de lo normal.
+  const ladoDelUsuario = definicion.findIndex((integrantes) => integrantes.some(({ jugador }) => jugador.esNpc === false));
   const equipos = definicion.map((integrantes, lado) => integrantes.map(({ jugador, decisor, plan }) => {
+    const lectura = ladoDelUsuario >= 0 && lado !== ladoDelUsuario ? lecturaDeLaIA : 1;
     if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
     const ctx = crearCtx(jugador, azar);
     ctx.ajusteNervios = ajusteNervios?.(jugador) ?? 0;
-    return { jugador, lado, decisor: decisor ?? crearDecisorIA(jugador, jugador.perfilTactico, plan, azar), ctx };
+    return { jugador, lado, lectura, decisor: decisor ?? crearDecisorIA(jugador, jugador.perfilTactico, plan, azar, lectura), ctx };
   }));
   // Los partidos del usuario (el único jugador que no es NPC) se juegan con el motor de punto detallado; el resto del mundo, con el rápido.
   const resolverPunto = (motorDePunto ?? (equipos.flat().some((i) => i.jugador.esNpc === false) ? 'detallado' : 'rapido')) === 'detallado' ? jugarPuntoDetallado : jugarPunto;
@@ -96,8 +101,8 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
   else {
     aplicarPlanDelEntrenador(equipos, azar);
     // Si el usuario ya jugó contra este rival, la libreta del rival arranca con lo que recuerda de él (v0.64.0).
-    sembrarRecuerdo(equipos[0][0], equipos[1][0]);
-    sembrarRecuerdo(equipos[1][0], equipos[0][0]);
+    sembrarRecuerdo(equipos[0][0], equipos[1][0], equipos[1][0].lectura);
+    sembrarRecuerdo(equipos[1][0], equipos[0][0], equipos[0][0].lectura);
   }
   aplicarOficio(equipos);
 

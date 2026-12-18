@@ -20,7 +20,7 @@ export const PARTIDO_EN_VIVO = {
   /**
    * Cuánto interviene el jugador (v0.60). Siempre elige el plan al empezar y, si se lesiona, si abandona; el resto lo juega la IA con
    * su plan salvo en lo que pide cada nivel: `fases` son los golpes que decide y, con `soloImportantes`, solo en los puntos importantes
-   * (ver `esPuntoImportante` de `api/enVivo.js`).
+   * (ver `esPuntoImportante` de `engine/partido/presion.js`).
    */
   intervenciones: {
     plan: { nombre: 'Solo el plan', texto: 'Elegís el plan del partido y la IA lo juega entero.', fases: [], soloImportantes: false },
@@ -29,6 +29,17 @@ export const PARTIDO_EN_VIVO = {
     todo: { nombre: 'Todo el punto', texto: 'Decidís cada golpe tuyo.', fases: ['saque', 'recepcion', 'tercera', 'peloteo'], soloImportantes: false },
   },
   intervencionPorDefecto: 'clave',
+  /**
+   * Cuánto lee el juego el rival del usuario (v0.64.1): `lectura` multiplica lo que la IA rival aprende del partido y del usuario (techo de
+   * adaptación, qué tan rápido lee saques y recepciones, el lado débil y cuánto recuerda de partidos anteriores). No toca sus atributos, ni
+   * su nivel, ni al usuario cuando juega la IA por él; el mundo tampoco. `normal` es todo como siempre.
+   */
+  dificultades: {
+    facil: { nombre: 'Fácil', texto: 'Los rivales leen poco tu juego y se adaptan menos.', lectura: 0.5 },
+    normal: { nombre: 'Normal', texto: 'Los rivales juegan como siempre.', lectura: 1 },
+    dificil: { nombre: 'Difícil', texto: 'Los rivales leen tu juego más rápido, se adaptan más y te recuerdan mejor.', lectura: 1.4 },
+  },
+  dificultadPorDefecto: 'normal',
   /** Tope de decisiones por partido (red de seguridad: un partido largo no pide más que esto, el resto lo juega la IA). */
   decisionesMaximas: 600,
 };
