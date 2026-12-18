@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Lectura 37 | Román distinguió la recuperación en la 36. Prototipo externo con 12 decisiones de API 0.63.0 semilla 7, tres golpes por tres zonas, 108 respuestas precalculadas y verificadas en Chromium. Movimiento interpolado entre posiciones. Sin animación tras decidir. Pendiente evaluar lectura simultánea. |
 | 17/12/2026 | Rival 36 | Román distinguió las llegadas de la 35 sin pistas. Prueba 36 con cuatro posiciones de Nico, llegada idéntica de Rolo y tres destinos. Doce combinaciones verificadas. Sin motor ni puntaje. Pendiente contrastar desplazado y en recuperación. |
 | 17/12/2026 | Llegadas 35 | Peloteo 34 aprobado como base. Tres llegadas de derecha guionadas con pausa previa y pistas ocultables. Piques, red y contactos verificados. Falta evaluar si se distingue la dificultad antes del golpe. |
 | 17/12/2026 | Peloteo 34 | Prueba visual independiente de ocho contactos con Rolo y Nico. Postura neutral, compacto al 80 %, lateral amplio 32 y ajuste corto 33 aprobados por separado. Se verificaron piques, red, contactos y apoyos. Pendiente evaluar las transiciones y variar el ritmo. |
