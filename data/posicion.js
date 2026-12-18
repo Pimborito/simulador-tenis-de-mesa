@@ -6,6 +6,8 @@
 // - `distancia`: de 0 (pegado a la mesa) a 1 (muy lejos). `cercania` la dice con palabras: cerca, media o lejos.
 // - `lateral`: de -1 (todo al lado del revés) a 1 (todo al lado de la derecha), 0 es el centro.
 // - `equilibrio`: de 0 (desarmado) a 1 (bien parado).
+// - `fatiga` (v0.63.2): de 0 (fresco) a 1 (reventado). Entra con parte del cansancio de la semana y sube con cada golpe; mientras más
+//   fatiga, peor se acomoda entre golpes.
 
 export const POSICION = {
   /** Dónde se para cada estilo cuando no lo corren: el atacante cerca de la mesa, el defensor lejos. */
@@ -25,6 +27,26 @@ export const POSICION = {
     equilibrio: { base: 0.4, porPiernas: 0.4 },
   },
   /**
+   * La fatiga dentro del punto (v0.63.2). Arranca con una parte del `cansancio` con el que entra al partido (de 0 a 100), sube con cada
+   * golpe (menos con más `resistencia`, más con un golpe de riesgo, y distinto según el estilo: el defensor aguanta los peloteos largos)
+   * y le quita a la recuperación entre golpes una proporción de lo que recuperaría fresco.
+   */
+  fatiga: {
+    inicialPorCansancio: 0.5,
+    porGolpe: 0.012,
+    /** Cuánto del desgaste por golpe se evita con la resistencia (a resistencia 100 se evita esta parte). */
+    alivioPorResistencia: 0.6,
+    /** Cuánto más cansa un golpe por su riesgo (un remate cansa más que un toque). */
+    porRiesgo: 0.8,
+    ritmoPorEstilo: { atacante: 1.1, allround: 1, defensor: 0.8 },
+    /** Con fatiga 1 recupera esta proporción menos de lo que recuperaría fresco. */
+    recuperaMenosPorFatiga: 0.5,
+  },
+  /** Un golpe forzado (de riesgo alto) deja al que pega fuera de posición: el equilibrio baja en proporción al riesgo que pasa de `riesgoDesde`. */
+  desarme: { riesgoDesde: 0.3, peso: 0.25 },
+  /** Cuánto cuesta en equilibrio que la pelota lo saque de su distancia habitual (adelante o atrás), según el recorrido y las piernas. */
+  estirada: { porDistancia: 0.15 },
+  /**
    * Cuánto pesa la posición del que pega en su golpe (v0.63.1). Entra como el `ajuste` de los golpes (el mismo que la afinidad con la
    * pelota que llega, ver efectividad.js) y está centrado: un jugador parado como suele estar no gana ni pierde, solo cuenta lo que se
    * aparta de ahí. `referencia` es el equilibrio con el que se pega en promedio, para cada zona a la que va la pelota que llega (ir a una punta
@@ -33,7 +55,7 @@ export const POSICION = {
    * una pelota corta cuesta (si está más lejos) o una larga y rápida cuesta (si está más cerca).
    */
   efecto: {
-    equilibrio: { peso: 0.07, referencia: { derecha: 0.77, medio: 0.93, reves: 0.79 } },
+    equilibrio: { peso: 0.07, referencia: { derecha: 0.74, medio: 0.9, reves: 0.76 } },
     distancia: { pesoPelotaCorta: 0.04, pesoPelotaLarga: 0.04, centro: 0.5, referencia: -0.004 },
   },
   /** Cuánto de la distancia que le pide la pelota llega a recorrer al golpear (según sus piernas). */

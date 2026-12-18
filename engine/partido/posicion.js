@@ -3,6 +3,9 @@
 // menos parado según sus piernas y lo difícil que viene) y entre golpe y golpe se acomoda. Funciones puras: no gastan azar, así que
 // publicar la posición no cambia ningún partido.
 //
+// v0.63.2: además la fatiga (entra con parte del cansancio de la semana, sube con cada golpe según la resistencia y el riesgo del golpe)
+// le quita a la recuperación entre golpes, y un golpe forzado deja al que pega desarmado.
+//
 // Cómo lo usa el motor detallado (`puntoDetallado.js`): `posicionInicial` al empezar el punto, `alRecibir` cuando le toca pegar
 // (esa es la posición con la que pega, la que se publica en el golpe) y `recuperar` cuando ya pegó, antes de que le llegue la
 // pelota siguiente.
@@ -23,7 +26,13 @@ export function cercaniaDe(distancia) {
 
 /** Dónde se para cada jugador al empezar el punto: según su estilo, al centro y bien parado. */
 export function posicionInicial(jugador) {
-  return { distancia: POSICION.distanciaBase[jugador.estilo] ?? POSICION.distanciaBase.allround, lateral: 0, equilibrio: 1 };
+  const cansancio = limitar((jugador.estado?.cansancio ?? 0) / 100, 0, 1);
+  return {
+    distancia: POSICION.distanciaBase[jugador.estilo] ?? POSICION.distanciaBase.allround,
+    lateral: 0,
+    equilibrio: 1,
+    fatiga: cansancio * POSICION.fatiga.inicialPorCansancio,
+  };
 }
 
 /**
@@ -43,24 +52,35 @@ export function alRecibir(pos, jugador, pelota, dificultad) {
   const lateral = POSICION.lateralDeZona[pelota.zona] ?? 0;
   const recorrido = Math.abs(lateral - pos.lateral);
   const E = POSICION.equilibrio;
-  const costo = recorrido * E.porRecorrido * (1.1 - piernas) + Math.max(0, dificultad - E.dificultadDesde) * E.porDificultad;
+  const estirada = Math.abs(objetivoDeDistancia - pos.distancia) * POSICION.estirada.porDistancia * (1.1 - piernas);
+  const costo = recorrido * E.porRecorrido * (1.1 - piernas) + Math.max(0, dificultad - E.dificultadDesde) * E.porDificultad + estirada;
   return {
     distancia: limitar(pos.distancia + (objetivoDeDistancia - pos.distancia) * movilidad, 0, 1),
+    fatiga: pos.fatiga ?? 0,
     lateral,
     equilibrio: limitar(pos.equilibrio - costo, E.minimo, 1),
   };
 }
 
-/** Cómo se acomoda después de pegar: vuelve hacia el centro, hacia su distancia base y recupera el equilibrio, según sus piernas. */
-export function recuperar(pos, jugador) {
+/**
+ * Cómo se acomoda después de pegar: se cansa un poco más (según su resistencia, su estilo y el riesgo del golpe), un golpe forzado lo
+ * deja desarmado y vuelve hacia el centro, hacia su distancia base y recupera el equilibrio, según sus piernas y su fatiga.
+ * @param {{riesgo}} golpe el golpe que acaba de tirar
+ */
+export function recuperar(pos, jugador, golpe = {}) {
   const piernas = piernasDe(jugador);
-  const R = POSICION.recuperacion;
+  const R = POSICION.recuperacion, F = POSICION.fatiga;
   const base = POSICION.distanciaBase[jugador.estilo] ?? POSICION.distanciaBase.allround;
-  const parte = (r) => limitar(r.base + r.porPiernas * piernas, 0, 1);
+  const resistencia = limitar((jugador.atributos?.resistencia ?? 50) / 100, 0, 1);
+  const desgaste = F.porGolpe * (1 - F.alivioPorResistencia * resistencia) * (1 + F.porRiesgo * (golpe.riesgo ?? 0)) * (F.ritmoPorEstilo[jugador.estilo] ?? 1);
+  const fatiga = limitar((pos.fatiga ?? 0) + desgaste, 0, 1);
+  const desarmado = Math.max(0, pos.equilibrio - Math.max(0, (golpe.riesgo ?? 0) - POSICION.desarme.riesgoDesde) * POSICION.desarme.peso);
+  const parte = (r) => limitar((r.base + r.porPiernas * piernas) * (1 - F.recuperaMenosPorFatiga * fatiga), 0, 1);
   return {
     distancia: pos.distancia + (base - pos.distancia) * parte(R.distancia),
     lateral: pos.lateral * (1 - parte(R.lateral)),
-    equilibrio: pos.equilibrio + (1 - pos.equilibrio) * parte(R.equilibrio),
+    equilibrio: desarmado + (1 - desarmado) * parte(R.equilibrio),
+    fatiga,
   };
 }
 
@@ -92,5 +112,5 @@ export function descubiertoPorZona(posRival) {
 
 /** La posición como se publica: números redondeados y con la cercanía dicha con palabras. */
 export function posicionPublica(pos) {
-  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), equilibrio: redondear(pos.equilibrio) };
+  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), equilibrio: redondear(pos.equilibrio), fatiga: redondear(pos.fatiga ?? 0) };
 }

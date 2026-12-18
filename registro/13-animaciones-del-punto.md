@@ -33,7 +33,7 @@ Todas en **derecha y revés** (lo da `zona`; el medio puede ser un paso de cambi
 
 ## 3. Movimiento del jugador (a partir de la etapa C)
 
-**Ya disponible desde la v0.63.0:** cada golpe publica `posicion` (la del que pega al golpear) y `posicionRival` (la del otro cuando sale la pelota), con `distancia`, `cercania` (cerca, media, lejos), `lateral` (-1 revés a 1 derecha) y `equilibrio` (0 a 1). Con eso se puede animar el paso lateral, el acercarse y alejarse de la mesa y el golpe apurado (equilibrio bajo). Todavía no condicionan el punto.
+**Ya disponible desde la v0.63.0:** cada golpe publica `posicion` (la del que pega al golpear) y `posicionRival` (la del otro cuando sale la pelota), con `distancia`, `cercania` (cerca, media, lejos), `lateral` (-1 revés a 1 derecha) y `equilibrio` (0 a 1). Con eso se puede animar el paso lateral, el acercarse y alejarse de la mesa y el golpe apurado (equilibrio bajo). Desde la v0.63.1 condicionan un poco el punto; desde la v0.63.2 la posición trae también `fatiga` (0 a 1: se puede animar el desgaste, el jadeo o la postura caída).
 
 - Postura base por estilo: atacante cerca de la mesa, defensor lejos, allround a media distancia.
 - Desplazamientos: paso lateral, paso adelante y atrás, apoyo y recuperación al centro entre golpes.

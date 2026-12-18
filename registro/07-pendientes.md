@@ -331,5 +331,6 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [ ] (17/12) Etapa D: que la IA aprenda a castigar la repetición del usuario en el peloteo (repetir siempre el bloqueo gana más del 60 % forzado, ya pasaba antes de la etapa B).
 - [x] (17/12) Etapa C paso 1 hecho en la v0.63.0 (estado de posición publicado).
 - [x] (17/12) Etapa C paso 2 hecho en la v0.63.1 (la posición pesa y las zonas traen `descubierto`).
-- [ ] (17/12) Siguiente en el motor: etapa C paso 3, v0.63.2 (postura y recuperación según piernas y cansancio), antes explicar y esperar aprobación.
+- [x] (18/12) Etapa C paso 3 hecho en la v0.63.2 (fatiga, desarme y pelota estirada).
+- [ ] (18/12) Siguiente en el motor: etapa C paso 4, v0.63.3 (golpes que dependen de la posición: globo y top desde lejos, que aparecen solo con el jugador lejos de la mesa), antes explicar y esperar aprobación.
 - [ ] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B.

@@ -45,9 +45,28 @@ verificar(JSON.stringify(aDerecha) === JSON.stringify(antes), 'no modifica lo qu
 verificar(Math.abs(despues.lateral) < Math.abs(aDerecha.lateral) && despues.equilibrio >= aDerecha.equilibrio, 'después de pegar vuelve hacia el centro y recupera el equilibrio');
 verificar(recuperar(aDerecha, parado).lateral < recuperar(aDerecha, flojo).lateral, 'con mejores piernas se recupera más rápido');
 let fuera = false, pos = at;
-for (let n = 0; n < 500; n++) { pos = alRecibir(pos, medio, pelota(['derecha', 'medio', 'reves'][n % 3], { velocidad: (n % 7) / 6, profundidad: ['corta', 'media', 'larga'][n % 3] }), (n % 10) / 9); if (n % 2) pos = recuperar(pos, medio); if (pos.distancia < 0 || pos.distancia > 1 || Math.abs(pos.lateral) > 1 || pos.equilibrio < 0 || pos.equilibrio > 1) fuera = true; }
+for (let n = 0; n < 500; n++) { pos = alRecibir(pos, medio, pelota(['derecha', 'medio', 'reves'][n % 3], { velocidad: (n % 7) / 6, profundidad: ['corta', 'media', 'larga'][n % 3] }), (n % 10) / 9); if (n % 2) pos = recuperar(pos, medio, { riesgo: (n % 5) / 5 }); if (pos.distancia < 0 || pos.distancia > 1 || Math.abs(pos.lateral) > 1 || pos.equilibrio < 0 || pos.equilibrio > 1 || pos.fatiga < 0 || pos.fatiga > 1) fuera = true; }
 verificar(!fuera, 'en 500 golpes seguidos nada se sale de los rangos');
-verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, equilibrio: 0.987 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"equilibrio":0.99}', 'la posición se publica redondeada y con su cercanía');
+verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, equilibrio: 0.987, fatiga: 0.1234 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"equilibrio":0.99,"fatiga":0.12}', 'la posición se publica redondeada, con su cercanía y su fatiga');
+
+console.log('\n1c. Fatiga, golpes forzados y pelota estirada (v0.63.2)');
+const cansado = jugador(az0, 60); cansado.estado.cansancio = 80;
+const fresco = jugador(az0, 60); fresco.estado.cansancio = 0;
+verificar(posicionInicial(cansado).fatiga > posicionInicial(fresco).fatiga && posicionInicial(fresco).fatiga === 0, 'entra con más fatiga el que llega cansado de la semana, y el fresco entra en cero');
+const sinResistencia = jugador(az0, 60, 'allround', 60); sinResistencia.atributos.resistencia = 10;
+const conResistencia = jugador(az0, 60, 'allround', 60); conResistencia.atributos.resistencia = 95;
+let pa = posicionInicial(sinResistencia), pb = posicionInicial(conResistencia);
+for (let k = 0; k < 20; k++) { pa = recuperar(pa, sinResistencia, { riesgo: 0.4 }); pb = recuperar(pb, conResistencia, { riesgo: 0.4 }); }
+verificar(pa.fatiga > pb.fatiga && pa.fatiga <= 1, `en un peloteo de 20 golpes se cansa más el de poca resistencia (${pa.fatiga.toFixed(2)} contra ${pb.fatiga.toFixed(2)})`);
+const ata = jugador(az0, 60, 'atacante'), def = jugador(az0, 60, 'defensor');
+let pc = posicionInicial(ata), pd = posicionInicial(def);
+for (let k = 0; k < 20; k++) { pc = recuperar(pc, ata, { riesgo: 0.4 }); pd = recuperar(pd, def, { riesgo: 0.4 }); }
+verificar(pd.fatiga < pc.fatiga, 'el defensor aguanta mejor el peloteo largo que el atacante');
+verificar(recuperar(aDerecha, medio, { riesgo: 0.9 }).equilibrio < recuperar(aDerecha, medio, { riesgo: 0.2 }).equilibrio, 'un golpe forzado deja más desarmado que un toque');
+const cansadoEnJuego = { ...aDerecha, fatiga: 0.9 }, frescoEnJuego = { ...aDerecha, fatiga: 0 };
+verificar(recuperar(cansadoEnJuego, medio, { riesgo: 0.4 }).equilibrio < recuperar(frescoEnJuego, medio, { riesgo: 0.4 }).equilibrio && Math.abs(recuperar(cansadoEnJuego, medio, { riesgo: 0.4 }).lateral) > Math.abs(recuperar(frescoEnJuego, medio, { riesgo: 0.4 }).lateral), 'cansado se acomoda peor: menos equilibrio y más lejos del centro');
+const lejos = { distancia: 0.9, lateral: 0, equilibrio: 1, fatiga: 0 };
+verificar(alRecibir(lejos, medio, pelota('medio', { profundidad: 'corta' }), 0.3).equilibrio < alRecibir({ ...lejos, distancia: 0.45 }, medio, pelota('medio', { profundidad: 'corta' }), 0.3).equilibrio, 'una pelota que lo saca de su distancia (corta con el jugador lejos) lo agarra con menos equilibrio');
 
 console.log('\n1b. Lo que pesa la posición y lo que se descubre');
 const parada = { distancia: 0.5, equilibrio: 1 }, apurada = { distancia: 0.5, equilibrio: 0.3 };
@@ -59,7 +78,7 @@ verificar(centro.medio === 0 && centro.derecha === centro.reves && centro.derech
 verificar(enDerecha.derecha === 0 && enDerecha.reves === 1 && enDerecha.medio > 0 && enDerecha.medio < 1, 'con el rival cargado a la derecha, el revés es lo más descubierto y la derecha nada');
 
 console.log(`\n2. En los partidos (${PARTIDOS} partidos)`);
-const valida = (q) => q && q.distancia >= 0 && q.distancia <= 1 && ['cerca', 'media', 'lejos'].includes(q.cercania) && Math.abs(q.lateral) <= 1 && q.equilibrio >= 0 && q.equilibrio <= 1;
+const valida = (q) => q && q.distancia >= 0 && q.distancia <= 1 && ['cerca', 'media', 'lejos'].includes(q.cercania) && Math.abs(q.lateral) <= 1 && q.equilibrio >= 0 && q.equilibrio <= 1 && q.fatiga >= 0 && q.fatiga <= 1;
 const estilos = ['atacante', 'allround', 'defensor'];
 const suma = { atacante: [0, 0], allround: [0, 0], defensor: [0, 0] };
 let todas = true, igual = true, golpes = 0;

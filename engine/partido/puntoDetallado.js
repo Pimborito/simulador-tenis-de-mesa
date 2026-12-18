@@ -47,7 +47,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   let calidad = limitar(saque.calidadBase + ((habSaque - 50) / 100) * 0.6 + azar.normal(0, 0.08) - costoDeZona(eleccionSaque.zona), 0.05, 1);
   let pelota = crearPelota(saque, calidad, eleccionSaque.zona);
   golpes.push({ quien: 0, pegador: 0, fase: 'saque', golpe: eleccionSaque.tipo, zona: eleccionSaque.zona, calidad, pelota, ...posiciones(0, 1) });
-  pos[0] = recuperar(pos[0], sacador.jugador);
+  pos[0] = recuperar(pos[0], sacador.jugador, saque);
 
   // --- Recepción ---
   const iRestador = 1, iSiguiente = 2 % secuencia.length;
@@ -66,7 +66,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   let cortada = false;
   pelota = crearPelota(rec, calidad, zona);
   golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, zona, calidad, pelota, ...posiciones(iRestador, iSiguiente) });
-  pos[iRestador] = recuperar(pos[iRestador], restador.jugador);
+  pos[iRestador] = recuperar(pos[iRestador], restador.jugador, rec);
 
   // --- Tercera bola y peloteo ---
   for (let n = 3; n <= C.maxGolpes; n++) {
@@ -103,7 +103,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     cortada = GOLPES_CORTADOS.includes(eleccion.tipo);
     pelota = crearPelota(golpe, calidad, zona);
     golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, zona, calidad, pelota, ...posiciones(pegador, iRival) });
-    pos[pegador] = recuperar(pos[pegador], actual.jugador);
+    pos[pegador] = recuperar(pos[pegador], actual.jugador, golpe);
   }
   // Peloteo larguísimo: lo define el lado con más resistencia.
   const resistencia = (lado) => promedio(secuencia.filter((_, i) => i % 2 === lado).map((s) => s.jugador.atributos.resistencia));
