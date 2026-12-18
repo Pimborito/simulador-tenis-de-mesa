@@ -6,8 +6,9 @@
 // paridad exacta de la v0.62.0 ya no vale. A los decisores les avisa con `detallado: true` en la situación para que elijan del catálogo ampliado.
 //
 // v0.63 (etapa C): cada jugador lleva su posición en el punto (`posicion.js`: distancia a la mesa, lugar lateral y equilibrio) y cada golpe
-// publica la del que pega (`posicion`) y la del rival cuando sale la pelota (`posicionRival`). Por ahora son solo datos para animar y para
-// los decisores: todavía no cambian ninguna probabilidad (la v0.63.1 en adelante hace que condicionen los golpes).
+// publica la del que pega (`posicion`) y la del rival cuando sale la pelota (`posicionRival`). Desde la v0.63.1 la posición también
+// pesa: pegar sin equilibrio, o con una pelota corta estando lejos de la mesa (o una larga y rápida estando pegado), suma o resta al mismo
+// `ajuste` que la afinidad con la pelota que llega (`ajusteDePosicion`, centrado: en promedio no mueve el balance).
 //
 // Mismo contrato que `jugarPunto`: recibe `{ secuencia, azar, situacion }` y devuelve `{ ganador, golpes, final }`; cada golpe lleva además
 // `pelota` (salvo los errores). Los decisores reciben en la situación `pelotaQueLlega` (la pelota que tienen que devolver).
@@ -20,7 +21,7 @@ import { CALIBRACION, probabilidadError, calidadGolpe, costoDeZona, zonaDeSaqueC
 import { crearPelota } from './pelota.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { tipoDeError } from './errores.js';
-import { posicionInicial, alRecibir, recuperar, posicionPublica } from './posicion.js';
+import { posicionInicial, alRecibir, recuperar, posicionPublica, ajusteDePosicion } from './posicion.js';
 
 const C = CALIBRACION;
 
@@ -53,7 +54,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   pos[iRestador] = alRecibir(pos[iRestador], restador.jugador, pelota, calidad);
   const eleccionRec = restador.decisor.elegirRecepcion({ ...situacionPara(situacion, restador, secuencia[2 % secuencia.length]), saque: eleccionSaque, golpesDelPunto: golpes, pelotaQueLlega: pelota, detallado: true, ...posiciones(iRestador, iSiguiente) });
   const rec = RECEPCIONES[eleccionRec.tipo];
-  const efect = efectividadDeRecepcion(eleccionRec.tipo, pelota);
+  const efect = efectividadDeRecepcion(eleccionRec.tipo, pelota) + ajusteDePosicion(pos[iRestador], pelota);
   registrarObservacion(restador.ctx, 'recepciones', eleccionRec.tipo, eleccionRec.zona);
   const habRec = habilidadEfectiva(restador.jugador, rec.atributo, eleccionSaque.zona, restador.ctx, { conMovimiento: false });
   if (azar.chance(probabilidadError(habRec, calidad, rec.riesgo, efect))) {
@@ -90,7 +91,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     }
 
     // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, el remate pide una pelota alta, etc.).
-    const ajuste = efectividadDeGolpe(eleccion.tipo, pelota);
+    const ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota);
 
     const hab = habilidadEfectiva(actual.jugador, golpe.atributo, zona, actual.ctx);
     if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste))) {

@@ -64,6 +64,32 @@ export function recuperar(pos, jugador) {
   };
 }
 
+/**
+ * Cuánto ayuda o complica la posición con la que pega al golpe que va a tirar (v0.63.1). Se suma a la afinidad del golpe con la pelota
+ * que llega. Positivo es a favor: pega más parado de lo normal. Negativo: pega apurado, o una pelota corta lo agarra lejos de la mesa,
+ * o una larga y rápida lo agarra pegado. Está centrado (ver `POSICION.efecto`): en promedio no mueve nada.
+ * @param {{distancia, equilibrio}} pos la posición con la que pega (la que sale de `alRecibir`)
+ * @param {{zona, profundidad, velocidad}} pelota la que le llega
+ */
+export function ajusteDePosicion(pos, pelota) {
+  const E = POSICION.efecto;
+  const porEquilibrio = E.equilibrio.peso * (pos.equilibrio - (E.equilibrio.referencia[pelota.zona] ?? 0.85));
+  const D = E.distancia;
+  let porDistancia = 0;
+  if (pelota.profundidad === 'corta') porDistancia = -D.pesoPelotaCorta * Math.max(0, pos.distancia - D.centro);
+  else if (pelota.profundidad === 'larga') porDistancia = -D.pesoPelotaLarga * Math.max(0, D.centro - pos.distancia) * pelota.velocidad;
+  return porEquilibrio + porDistancia - D.referencia;
+}
+
+/**
+ * Qué tan expuesto queda el rival si la pelota va a cada zona de la mesa, de 0 (ya está parado ahí) a 1 (tiene que cruzarse toda la
+ * mesa). Es lo que le cuesta correr hacia esa zona desde donde está (ver `alRecibir`). Sirve de pista para elegir a dónde pegar.
+ */
+export function descubiertoPorZona(posRival) {
+  const recorridoMaximo = Math.max(...Object.values(POSICION.lateralDeZona)) - Math.min(...Object.values(POSICION.lateralDeZona));
+  return Object.fromEntries(Object.entries(POSICION.lateralDeZona).map(([zona, lateral]) => [zona, redondear(limitar(Math.abs(lateral - posRival.lateral) / recorridoMaximo, 0, 1))]));
+}
+
 /** La posición como se publica: números redondeados y con la cercanía dicha con palabras. */
 export function posicionPublica(pos) {
   return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), equilibrio: redondear(pos.equilibrio) };

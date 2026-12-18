@@ -24,6 +24,18 @@ export const POSICION = {
     distancia: { base: 0.3, porPiernas: 0.4 },
     equilibrio: { base: 0.4, porPiernas: 0.4 },
   },
+  /**
+   * Cuánto pesa la posición del que pega en su golpe (v0.63.1). Entra como el `ajuste` de los golpes (el mismo que la afinidad con la
+   * pelota que llega, ver efectividad.js) y está centrado: un jugador parado como suele estar no gana ni pierde, solo cuenta lo que se
+   * aparta de ahí. `referencia` es el equilibrio con el que se pega en promedio, para cada zona a la que va la pelota que llega (ir a una punta
+   * siempre cuesta más equilibrio que ir al medio, y eso ya lo paga `costoDeZona`: lo que suma acá es llegar mejor o peor parado que
+   * lo normal para esa zona, por ejemplo cuando al rival lo agarran cargado del otro lado); `centro` es la distancia a la mesa a partir de la cual
+   * una pelota corta cuesta (si está más lejos) o una larga y rápida cuesta (si está más cerca).
+   */
+  efecto: {
+    equilibrio: { peso: 0.07, referencia: { derecha: 0.77, medio: 0.93, reves: 0.79 } },
+    distancia: { pesoPelotaCorta: 0.04, pesoPelotaLarga: 0.04, centro: 0.5, referencia: -0.004 },
+  },
   /** Cuánto de la distancia que le pide la pelota llega a recorrer al golpear (según sus piernas). */
   movilidad: { base: 0.5, porPiernas: 0.5 },
 };

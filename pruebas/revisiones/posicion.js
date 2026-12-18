@@ -1,4 +1,4 @@
-// Revisión del posicionamiento (v0.63.0, etapa C paso 1).
+// Revisión del posicionamiento (v0.63.0, etapa C paso 1; v0.63.1: la posición pesa en los golpes).
 // Mira: (1) las funciones de `engine/partido/posicion.js` (el estilo manda la distancia, la zona manda el lado, las piernas protegen el
 // equilibrio, la recuperación vuelve al centro, nada se pasa de los rangos ni se modifica lo que se le pasa), (2) que en los partidos
 // del usuario cada golpe lleve su posición y la del rival con valores válidos, que el rápido no la traiga, que dé lo mismo con la misma
@@ -9,7 +9,8 @@
 import { crearAzar } from '../../engine/azar.js';
 import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
-import { posicionInicial, alRecibir, recuperar, posicionPublica, cercaniaDe } from '../../engine/partido/posicion.js';
+import { posicionInicial, alRecibir, recuperar, posicionPublica, cercaniaDe, ajusteDePosicion, descubiertoPorZona } from '../../engine/partido/posicion.js';
+import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { argumento } from './comun.js';
 
@@ -48,6 +49,15 @@ for (let n = 0; n < 500; n++) { pos = alRecibir(pos, medio, pelota(['derecha', '
 verificar(!fuera, 'en 500 golpes seguidos nada se sale de los rangos');
 verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, equilibrio: 0.987 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"equilibrio":0.99}', 'la posición se publica redondeada y con su cercanía');
 
+console.log('\n1b. Lo que pesa la posición y lo que se descubre');
+const parada = { distancia: 0.5, equilibrio: 1 }, apurada = { distancia: 0.5, equilibrio: 0.3 };
+verificar(ajusteDePosicion(parada, pelota('medio')) > ajusteDePosicion(apurada, pelota('medio')), 'pegar más parado ayuda y pegar apurado complica');
+verificar(ajusteDePosicion({ distancia: 0.9, equilibrio: 0.8 }, pelota('medio', { profundidad: 'corta' })) < ajusteDePosicion({ distancia: 0.5, equilibrio: 0.8 }, pelota('medio', { profundidad: 'corta' })), 'una pelota corta complica más a quien está lejos de la mesa');
+verificar(ajusteDePosicion({ distancia: 0.1, equilibrio: 0.8 }, pelota('medio', { profundidad: 'larga', velocidad: 0.8 })) < ajusteDePosicion({ distancia: 0.5, equilibrio: 0.8 }, pelota('medio', { profundidad: 'larga', velocidad: 0.8 })), 'una pelota larga y rápida complica más a quien está pegado a la mesa');
+const centro = descubiertoPorZona({ lateral: 0 }), enDerecha = descubiertoPorZona({ lateral: 0.8 });
+verificar(centro.medio === 0 && centro.derecha === centro.reves && centro.derecha > 0, 'con el rival al centro, el medio no lo descubre y las puntas lo descubren igual');
+verificar(enDerecha.derecha === 0 && enDerecha.reves === 1 && enDerecha.medio > 0 && enDerecha.medio < 1, 'con el rival cargado a la derecha, el revés es lo más descubierto y la derecha nada');
+
 console.log(`\n2. En los partidos (${PARTIDOS} partidos)`);
 const valida = (q) => q && q.distancia >= 0 && q.distancia <= 1 && ['cerca', 'media', 'lejos'].includes(q.cercania) && Math.abs(q.lateral) <= 1 && q.equilibrio >= 0 && q.equilibrio <= 1;
 const estilos = ['atacante', 'allround', 'defensor'];
@@ -78,5 +88,48 @@ verificar(suma.atacante < suma.allround && suma.allround < suma.defensor, `al go
 const az9 = crearAzar(9);
 const rapido = jugarPartido({ jugadorA: jugador(az9, 60), jugadorB: jugador(az9, 60), azar: az9, motorDePunto: 'rapido', registrarPuntos: true });
 verificar(rapido.puntos.every((p) => p.golpes.every((g) => g.posicion === undefined && g.posicionRival === undefined)), 'el motor rápido (el mundo) no tiene posición');
+
+console.log('\n3. La posición pesa pero no rompe el balance');
+// (a) Centrado: en promedio, no mueve el balance.
+{
+  let n = 0, total = 0;
+  for (let i = 0; i < 60; i++) {
+    const az = crearAzar(9000 + i); const a = jugador(az, 50 + (i % 40), estilos[i % 3]), b = jugador(az, 60, estilos[(i + 1) % 3]);
+    const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, motorDePunto: 'detallado', registrarPuntos: true });
+    for (const p of r.puntos) for (let k = 1; k < p.golpes.length; k++) if (p.golpes[k - 1].pelota) { total += ajusteDePosicion(p.golpes[k].posicion, p.golpes[k - 1].pelota); n += 1; }
+  }
+  verificar(Math.abs(total / n) < 0.01, `el efecto de la posición está centrado: promedio ${(total / n).toFixed(4)} sobre ${n} golpes`);
+}
+// (b) Ninguna estrategia de zona domina. Se prueban contra un rival igual que se adapta: la IA común, mandar siempre a la zona más
+// descubierta, alternar las puntas sin mirar al rival (el control: mismas zonas, sin leer la posición) y mandar siempre al medio.
+let alterna = 0;
+const mejorZona = (pos) => { const d = descubiertoPorZona(pos); return Object.keys(d).reduce((m, z) => (d[z] > d[m] ? z : m)); };
+const estrategias = {
+  comun: null,
+  descubierta: (sit) => mejorZona(sit.posicionRival),
+  alternaPuntas: () => (alterna++ % 2 ? 'derecha' : 'reves'),
+  siempreMedio: () => 'medio',
+};
+const jugarConEstrategia = (semilla, zonaDe) => {
+  const az = crearAzar(semilla);
+  let gana = 0;
+  const n = 300;
+  for (let i = 0; i < n; i++) {
+    const a = jugador(az, 60), b = jugador(az, 60);
+    a.perfilTactico = crearPerfilTactico(a, az); b.perfilTactico = crearPerfilTactico(b, az);
+    const ia = crearDecisorIA(a, a.perfilTactico, 'equilibrado', az);
+    const decisorA = { ...ia };
+    if (zonaDe) for (const f of ['elegirSaque', 'elegirRecepcion', 'elegirTercera', 'elegirPeloteo']) decisorA[f] = (sit) => ({ ...ia[f](sit), zona: zonaDe(sit) });
+    const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, decisorA, motorDePunto: 'detallado' });
+    if (r.ganadorId === a.id || r.ganador === 'A' || r.ganadorIndice === 0) gana += 1;
+  }
+  return gana / n;
+};
+const r = Object.fromEntries(Object.entries(estrategias).map(([nombre, f]) => [nombre, jugarConEstrategia(777, f)]));
+const pct = (x) => `${Math.round(x * 100)} %`;
+console.log(`   (ganan: ${Object.entries(r).map(([n, x]) => `${n} ${pct(x)}`).join(' · ')})`);
+verificar(r.descubierta <= 0.65, `mandar siempre la pelota a la zona más descubierta no domina (${pct(r.descubierta)} contra un rival igual)`);
+verificar(r.descubierta >= r.alternaPuntas - 0.04, `y leer al rival no es peor que alternar las puntas a ciegas (${pct(r.descubierta)} contra ${pct(r.alternaPuntas)})`);
+verificar(r.alternaPuntas <= 0.65 && r.siempreMedio <= 0.5, 'las puntas ganan más que el medio pero ninguna zona fija arrasa');
 
 console.log(`\nerrores ${errores}`);

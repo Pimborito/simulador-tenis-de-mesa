@@ -38,7 +38,7 @@ export const EFECTIVIDAD_RECEPCION = {
 
 export const SAQUES_NUEVOS = {
   penduloCortoCortado: { nombre: 'Péndulo corto lateral cortado', riesgo: 0.35, calidadBase: 0.46, pelota: { efecto: 'lateral', intensidad: 0.75, velocidad: 0.25, altura: 'rasante', profundidad: 'corta' } },
-  penduloInverso: { nombre: 'Péndulo inverso', riesgo: 0.5, calidadBase: 0.46, pelota: { efecto: 'lateral', intensidad: 0.8, velocidad: 0.35, altura: 'media', profundidad: 'media' } },
+  penduloInverso: { nombre: 'Péndulo inverso', riesgo: 0.5, calidadBase: 0.44, pelota: { efecto: 'lateral', intensidad: 0.8, velocidad: 0.35, altura: 'media', profundidad: 'media' } },
   tomahawk: { nombre: 'Tomahawk lateral topeado', riesgo: 0.5, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.7, velocidad: 0.6, altura: 'media', profundidad: 'larga' } },
   largoCortado: { nombre: 'Largo cortado', riesgo: 0.3, calidadBase: 0.4, pelota: { efecto: 'cortado', intensidad: 0.6, velocidad: 0.4, altura: 'media', profundidad: 'larga' } },
 };

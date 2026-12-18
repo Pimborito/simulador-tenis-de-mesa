@@ -223,6 +223,7 @@ verificar(conPelota.some((e) => e.elecciones.golpes.some((g) => g.condicion === 
 const posValida = (q) => q && q.distancia >= 0 && q.distancia <= 1 && ['cerca', 'media', 'lejos'].includes(q.cercania) && q.lateral >= -1 && q.lateral <= 1 && q.equilibrio >= 0 && q.equilibrio <= 1;
 verificar(t.puntos.every((p) => p.golpes.every((g) => posValida(g.posicion) && posValida(g.posicionRival))), 'v0.63.0: cada golpe del usuario y del rival (también los errores) trae la posición del que pega y la del rival');
 verificar(t.elecciones.length > 50 && t.elecciones.every((e) => posValida(e.situacion.posicion) && posValida(e.situacion.posicionRival)), `v0.63.0: cada decisión trae la posición del usuario y la del rival (${t.elecciones.length} decisiones)`);
+verificar(t.elecciones.length > 50 && t.elecciones.every((e) => e.elecciones.zonas.length === 3 && e.elecciones.zonas.every((z) => z.descubierto >= 0 && z.descubierto <= 1)), 'v0.63.1: cada zona de cada decisión trae qué tan descubierto queda el rival si la pelota va ahí');
 const tr = t.terminados[0];
 verificar(tr && t.puntos.length === tr.sets.reduce((acc, [x, y]) => acc + x + y, 0), 'con "todo" también llegan todos los puntos');
 verificar(t.puntos.every((p, i) => p.numero === i + 1) && new Set(t.puntos.map((p) => p.id)).size === t.puntos.length, 'con "todo" siguen en orden y sin repetirse');
