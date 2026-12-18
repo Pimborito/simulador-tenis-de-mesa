@@ -11,3 +11,14 @@ export const ADAPTACION = {
   fuerzaDelBalance: 1.4,    // cuánto se mueve un peso por cada punto de diferencia entre lo que gana con un golpe y lo que gana en general
   fuerzaContraElRival: 1.5, // cuánto pesa lo que leyó del rival al elegir el saque
 };
+
+/**
+ * Cómo la IA aprovecha dónde está parado el rival (v0.63.4, etapa C paso 5; solo en el motor detallado, que es el que publica la posición).
+ * Con probabilidad `fuerza` × (techo de adaptación del jugador) × (el factor de su estilo) manda la pelota a la zona más descubierta
+ * del rival (`descubiertoPorZona`); el techo ya depende de lecturaTactica y cabeza, así que quien lee poco casi no la aprovecha.
+ */
+export const LECTURA_DE_POSICION = {
+  fuerza: 0.8,
+  estilos: { atacante: 1.2, allround: 1, defensor: 0.7 }, // el atacante busca el hueco para rematar; el defensor prefiere la seguridad
+  minimoDeVentaja: 0.15,                                  // si ninguna zona queda al menos así de descubierta, no hay hueco que aprovechar
+};

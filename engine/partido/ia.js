@@ -4,9 +4,9 @@
 
 import { SAQUES, RECEPCIONES, SAQUES_NUEVOS, RECEPCIONES_NUEVAS, TENDENCIA_DE_GOLPES_NUEVOS, GOLPES_NUEVOS_DE_LA_IA, SAQUES_DETALLADOS, ZONAS, PLANES_TACTICOS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
-import { ajusteDeRango } from './posicion.js';
+import { ajusteDeRango, descubiertoPorZona } from './posicion.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
-import { ADAPTACION } from '../../data/adaptacionIA.js';
+import { ADAPTACION, LECTURA_DE_POSICION } from '../../data/adaptacionIA.js';
 import { limitar } from '../util.js';
 
 /**
@@ -78,8 +78,20 @@ function ladoDebil(rival) {
 }
 
 const escritorio = {}; // donde `elegirZona` arma los pesos de cada elección (se usan enseguida: no hace falta uno por llamada)
-function elegirZona(azar, propio, rival, plan, perfilZonas, balance, techo) {
+/** La zona más descubierta del rival según dónde está parado (v0.63.4), o `null` si no hay posición o ninguna deja un hueco claro. */
+function zonaDescubierta(posRival) {
+  if (!posRival) return null;
+  const d = descubiertoPorZona(posRival);
+  let mejor = null;
+  for (const zona of ZONAS) if (mejor === null || d[zona] > d[mejor]) mejor = zona;
+  return d[mejor] >= LECTURA_DE_POSICION.minimoDeVentaja ? mejor : null;
+}
+
+function elegirZona(azar, propio, rival, plan, perfilZonas, balance, techo, posRival = null) {
   if (plan.zonaObjetivo && azar.chance(0.6)) return plan.zonaObjetivo;
+  // Con la posición del rival a la vista (motor detallado), quien lee el juego manda la pelota al hueco (v0.63.4).
+  const hueco = zonaDescubierta(posRival);
+  if (hueco && azar.chance(Math.min(1, LECTURA_DE_POSICION.fuerza * techo * (LECTURA_DE_POSICION.estilos[propio.estilo] ?? 1)))) return hueco;
   // Con buena lectura táctica se busca más el lado débil del rival.
   if (azar.chance(propio.atributos.lecturaTactica / 180)) return ladoDebil(rival);
   return azar.elegirPonderado(adaptarPesos(perfilZonas, balance.zonas, balance.total, techo, balance.unidad, escritorio));
@@ -170,7 +182,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
       const b = sit.ctxPropio.balance;
       const p = perfilDe(sit);
       const pesos = pesosDeSaqueContraElRival(adaptarPesos(p.saques, b.golpes.saque, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).saque), sit.propio, sit.ctxRival.observaciones, techo(sit.propio), sit.detallado ? efectividadDetallada : efectividadRapida);
-      return { tipo: azar.elegirPonderado(pesos), zona: elegirZona(azar, sit.propio, sit.rival, plan, p.zonasSaque, b, techo(sit.propio)) };
+      return { tipo: azar.elegirPonderado(pesos), zona: elegirZona(azar, sit.propio, sit.rival, plan, p.zonasSaque, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null) };
     },
 
     elegirRecepcion(sit) {
@@ -186,7 +198,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
       }
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.recepcion, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).recepcion);
-      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perf.zonasJuego, b, techo(sit.propio)) };
+      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perf.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null) };
     },
 
     elegirTercera(sit) {
@@ -200,7 +212,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
       if (sit.detallado) sumarGolpesNuevos(pesos, 'tercera', sit, plan);
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.tercera, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).tercera);
-      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio)) };
+      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null) };
     },
 
     elegirPeloteo(sit) {
@@ -216,7 +228,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar) {
       if (sit.detallado) sumarGolpesNuevos(pesos, 'peloteo', sit, plan);
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.peloteo, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).peloteo);
-      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio)) };
+      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null) };
     },
   };
 }

@@ -112,7 +112,7 @@ const TOQUE_CORTO = { nombre: 'Toque corto', atributo: 'juegoCorto', riesgo: 0.3
 /** El golpe defensivo del que juega lejos de la mesa: pelota alta, larga y lenta que le da tiempo para acomodarse (`tiempo`: recuperación extra). */
 const GLOBO = { nombre: 'Globo defensivo', atributo: 'defensa', riesgo: 0.15, calidadBase: 0.3, tiempo: 0.3, pelota: { efecto: 'topeado', intensidad: 0.5, velocidad: 0.1, altura: 'alta', profundidad: 'larga' } };
 /** El golpe de ataque del que está lejos de la mesa: un top lanzado con todo. */
-const TOP_DE_POTENCIA = { nombre: 'Top de potencia', atributo: 'lado', riesgo: 0.6, calidadBase: 0.58, pelota: { efecto: 'topeado', intensidad: 0.8, velocidad: 0.8, altura: 'alta', profundidad: 'larga' } };
+const TOP_DE_POTENCIA = { nombre: 'Top de potencia', atributo: 'lado', riesgo: 0.6, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.8, velocidad: 0.8, altura: 'alta', profundidad: 'larga' } };
 
 export const TERCERAS_NUEVAS = { planoFuerte: PLANO_FUERTE, toqueCorto: TOQUE_CORTO };
 
@@ -176,7 +176,7 @@ export const GOLPES_NUEVOS_DE_LA_IA = {
     corteAgresivo: { peso: 0.8, tipo: 'defensa', estilos: { atacante: 0.2, defensor: 2 } },
     remate: { peso: 0.35, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
     globo: { peso: 0.5, tipo: 'defensa', estilos: { atacante: 0.1, defensor: 2.2 } },
-    topDePotencia: { peso: 0.3, tipo: 'ataque', estilos: { atacante: 0.5, defensor: 1.6 } },
+    topDePotencia: { peso: 0.2, tipo: 'ataque', estilos: { atacante: 0.5, defensor: 1.6 } },
   },
 };
 

@@ -161,4 +161,33 @@ verificar(r.descubierta <= 0.65, `mandar siempre la pelota a la zona más descub
 verificar(r.descubierta >= r.alternaPuntas - 0.04, `y leer al rival no es peor que alternar las puntas a ciegas (${pct(r.descubierta)} contra ${pct(r.alternaPuntas)})`);
 verificar(r.alternaPuntas <= 0.65 && r.siempreMedio <= 0.5, 'las puntas ganan más que el medio pero ninguna zona fija arrasa');
 
+// (c) La IA lee la posición del rival (v0.63.4): quien tiene lectura táctica manda más la pelota al hueco que quien no la tiene.
+console.log('\n3c. La IA aprovecha el hueco (v0.63.4)');
+const frecuenciaDeHueco = (lectura, cabeza, estilo) => {
+  const az = crearAzar(4242);
+  let hueco = 0, total = 0, gana = 0;
+  const n = 150;
+  for (let i = 0; i < n; i++) {
+    const a = jugador(az, 60, estilo), b = jugador(az, 60, estilo);
+    a.atributos.lecturaTactica = lectura; a.atributos.cabeza = cabeza;
+    a.perfilTactico = crearPerfilTactico(a, az); b.perfilTactico = crearPerfilTactico(b, az);
+    const ia = crearDecisorIA(a, a.perfilTactico, 'equilibrado', az);
+    const decisorA = { ...ia };
+    for (const f of ['elegirSaque', 'elegirRecepcion', 'elegirTercera', 'elegirPeloteo']) decisorA[f] = (sit) => {
+      const e = ia[f](sit);
+      if (sit.posicionRival) { const d = descubiertoPorZona(sit.posicionRival); if (d[mejorZona(sit.posicionRival)] >= 0.15) { total += 1; if (e.zona === mejorZona(sit.posicionRival)) hueco += 1; } }
+      return e;
+    };
+    const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, decisorA, motorDePunto: 'detallado' });
+    if (r.ganadorId === a.id || r.ganador === 'A' || r.ganadorIndice === 0) gana += 1;
+  }
+  return { hueco: hueco / total, gana: gana / n };
+};
+const ciego = frecuenciaDeHueco(10, 10, 'allround'), lector = frecuenciaDeHueco(95, 95, 'allround');
+console.log(`   (al hueco: sin lectura ${pct(ciego.hueco)}, con lectura ${pct(lector.hueco)}; ganan ${pct(ciego.gana)} y ${pct(lector.gana)} contra un rival igual)`);
+verificar(lector.hueco > ciego.hueco + 0.1, 'con mucha lectura táctica la IA manda más la pelota a la zona descubierta que con poca');
+verificar(lector.gana <= 0.7, `leer el hueco ayuda pero no arrasa (${pct(lector.gana)} contra un rival igual)`);
+const atacante = frecuenciaDeHueco(95, 95, 'atacante'), defensor = frecuenciaDeHueco(95, 95, 'defensor');
+verificar(atacante.hueco > defensor.hueco, `el atacante busca más el hueco que el defensor (${pct(atacante.hueco)} contra ${pct(defensor.hueco)})`);
+
 console.log(`\nerrores ${errores}`);

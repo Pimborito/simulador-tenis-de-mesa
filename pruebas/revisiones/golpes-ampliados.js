@@ -49,9 +49,9 @@ for (const dif of [0, 5, 10, 15]) {
     let gana = 0, golpes = 0, puntos = 0, erroresDeSaque = 0, ganadores = 0;
     for (let i = 0; i < N; i++) {
       const a = jugador(az, nivel + dif), b = jugador(az, nivel);
-      const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, motorDePunto: motor, registrarPuntos: i < 200 });
+      const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, motorDePunto: motor, registrarPuntos: i < 600 });
       if (r.ganadorId === a.id || r.ganador === 'A' || r.ganadorIndice === 0) gana += 1;
-      if (i < 200) for (const p of r.puntos) { puntos += 1; golpes += p.golpes.length; if (p.final === 'errorSaque') erroresDeSaque += 1; if (p.final === 'ganador') ganadores += 1; }
+      if (i < 600) for (const p of r.puntos) { puntos += 1; golpes += p.golpes.length; if (p.final === 'errorSaque') erroresDeSaque += 1; if (p.final === 'ganador') ganadores += 1; }
     }
     return { gana: gana / N, golpes: golpes / puntos, erroresDeSaque: erroresDeSaque / puntos, ganadores: ganadores / puntos };
   };
