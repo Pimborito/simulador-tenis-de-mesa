@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 17/12/2026 | Desplazamientos 32 y 33 aprobados | Se eligen el ajuste corto 33 (reemplaza al 31) y el lateral amplio 32. Prototipo Ajuste-33-fuentes.zip. Próxima prueba sugerida con ambos desplazamientos, postura neutral, tops compactos al 80 % y bloqueos en peloteo. Pendiente integración en la biblioteca del juego. |
 | 17/12/2026 | Lateral 32 | Ajuste corto 31 aprobado e idéntico en muestras cada 10 ms. Amplio rehecho con un impulso lateral continuo. Comparador local con y sin tops, resolución del visor corregida. Pendiente evaluar. |
 | 17/12/2026 | Pasos 31 | Prototipo local de ajuste corto y dos pasos laterales con tops opcionales al 80 %. Longitud de piernas y desplazamiento lateral de apoyos comprobados cada 2 ms. Tres cámaras probadas en Chromium 390 × 820. Sin pelota ni integración. |
 | 17/12/2026 | Compacto 30 al 80 % | Referencia elegida para ambos tops con postura neutral. Factor 0,8 en la versión 30, normal 0. Recorrido de paleta −50 % derecha y −43 % revés. Visor local Compacto-30-80.html verificado. Pendiente integración y pasos laterales. |
