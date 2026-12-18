@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 18/12/2026 | Apoyos 40 | Román distinguió mejor las llegadas en la 39 pero la rodilla atravesaba el suelo en el caso 2. Se limita la cadera según los tobillos, se corrige la flexión y se muestra el nombre del rival. Longitudes y altura verificadas cada ms en las 12 llegadas hasta la pausa. |
 | 18/12/2026 | Equilibrio 39 | En la 38 se distinguía el armado pero no el desequilibrio. API 0.63.1, semillas 1–10, 120 partidos con decisiones aleatorias, 4006 decisiones de peloteo, 67 con equilibrio <0,40 y mínimo 0,28. La 38 saturaba en 0,46. Comparación externa con 12 casos seleccionados y nueva curva de alcance. Falta valoración visual. |
 | 17/12/2026 | Lectura 38 | En la 37 Román distinguía la posición rival pero veía todas sus llegadas cómodas. Comparación instantánea con la 37 a igualdad de cámara, pelota y pausa. Apoyos, inclinación y preparación según equilibrio y recorrido. Mismos 12 casos y 108 respuestas comprobadas. Pendiente validar la lectura visual. |
 | 17/12/2026 | Lectura 37 | Román distinguió la recuperación en la 36. Prototipo externo con 12 decisiones de API 0.63.0 semilla 7, tres golpes por tres zonas, 108 respuestas precalculadas y verificadas en Chromium. Movimiento interpolado entre posiciones. Sin animación tras decidir. Pendiente evaluar lectura simultánea. |
