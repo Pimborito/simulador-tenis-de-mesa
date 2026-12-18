@@ -21,6 +21,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 18/12/2026 | Trayectoria 42 | Román aprobó el gesto de la 41 y señaló la pelota demasiado centrada. Casos 1 y 3 con pique profundo lateral, ajuste de orígenes de la escena y continuación hasta el contacto con la goma. Sin cambios de poses ni motor. Pendiente validar y generalizar. |
 | 18/12/2026 | Alcance 41 | Román validó los apoyos de la 40 y señaló la paleta hacia adelante en la derecha desbordada. Variante lateral de antebrazo y paleta en los casos 1 y 3. Verificados pies y cadera sin cambios en las 12 llegadas. Pendiente validar la orientación. |
 | 18/12/2026 | Apoyos 40 | Román distinguió mejor las llegadas en la 39 pero la rodilla atravesaba el suelo en el caso 2. Se limita la cadera según los tobillos, se corrige la flexión y se muestra el nombre del rival. Longitudes y altura verificadas cada ms en las 12 llegadas hasta la pausa. |
 | 18/12/2026 | Equilibrio 39 | En la 38 se distinguía el armado pero no el desequilibrio. API 0.63.1, semillas 1–10, 120 partidos con decisiones aleatorias, 4006 decisiones de peloteo, 67 con equilibrio <0,40 y mínimo 0,28. La 38 saturaba en 0,46. Comparación externa con 12 casos seleccionados y nueva curva de alcance. Falta valoración visual. |
