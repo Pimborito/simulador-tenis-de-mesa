@@ -4,6 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+19/12/2026. Saque 51 sigue sin aprobar. El agarre derecho y la orientación de la palma siguen pendientes. Los ensayos posteriores con paleta separada y dedos nuevos se descartaron visualmente por intersecciones y falta de naturalidad. Las mediciones de muñeca por sí solas no validan la rotación de la palma ni el agarre.\n
 Leí las [instrucciones para GPT](14-instrucciones-para-gpt.md) el 18/12/2026 y desde esa fecha las uso como base para retomar el proyecto y coordinar el trabajo de interfaz con Claude.
 
 18/12/2026. Interfaz publicada 0.9.5. Punto 45 sigue como prueba externa con motor 0.63.4. Revisada la API 0.64.0 (`467bbf3`). Queda evaluar la lectura táctica, validar la continuidad entre jugadas y probar un punto completo.
