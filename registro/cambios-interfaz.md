@@ -4,6 +4,10 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+**19/12/2026 · Decisión de Román. Animaciones en pausa hasta que el juego esté listo.** Continuar con la jugabilidad y los partidos sin animaciones. Conservar el catálogo, las pruebas externas y las referencias. Recién cuando el juego esté listo Román evaluará si se retoman los partidos animados. Los pendientes de animación de las entradas anteriores quedan postergados. Saque 61 es la última prueba externa y no está aprobado.
+
+Se revisaron la vista de partido en vivo de `interfaz/vistas/avisos.js` y el contrato de `api/LEEME.md`. La vista ya ofrece marcador, consejos y decisiones. Próximo foco propuesto para la interfaz: aprovechar los datos de la jugada y las posiciones para que se entienda qué pasó y qué se puede decidir. Sin cambios en el juego publicado.
+
 19/12/2026. Saque 61, prueba externa del péndulo corto hasta el primer pique, pendiente de evaluación. Román aclaró que el primer video muestra un corto con contacto más alto y el segundo un largo con contacto más bajo. Mantener separadas las dos variantes. Base 58 aprobada, lanzamiento de 9° de Saque 60. Se revisaron ambos videos antes de animar. Contacto a 1,045 s y primer pique a 1,237 s, estimados. Revisado en Chromium a 390 y 1280 px. Salida ilustrativa sin API ni cálculo de efecto. Falta validar el gesto, los piques del lado rival y la recuperación. Sin cambios en el juego publicado.
 
 19/12/2026. Saque 60, prueba externa pendiente de evaluación. Se revisaron ambos videos de Román. Lanzamiento hacia el cuerpo desde el impulso de la mano izquierda, con 9° estimados respecto de la vertical y control de 0° a 11°. A 0° se reproduce Saque 59. Se conserva la postura aprobada de Saque 58. Revisado en Chromium a 390 y 1280 px. Sin API ni cambios en el juego publicado. Corte antes del golpe, a 0,920 s.
