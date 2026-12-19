@@ -73,6 +73,11 @@ export const MIGRACIONES = {
     if (datos.redes) datos.redes.ultimoViral = a52(datos.redes.ultimoViral);
     return datos;
   },
+  // 17 → 18 (v0.65.0): `economia.historial`, las últimas semanas de la cuenta. Las partidas viejas no la tienen y no se puede reconstruir: arranca vacía.
+  17: (datos) => {
+    if (datos.economia) datos.economia.historial ??= [];
+    return datos;
+  },
   // 16 → 17 (v0.64.2): `carrera.torneos[].partidos` (los singles del usuario en cada torneo) es opcional: las partidas viejas no lo tienen y no se puede
   // reconstruir, así que su historial de partidos empieza desde ahora y no hace falta tocar nada.
   16: (datos) => datos,

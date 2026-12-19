@@ -5,7 +5,7 @@
 
 import { DEUDA, INDEPENDENCIA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
-import { asentar, avanzarIndice, ingresoPropioDeLaSemana, margenDeDeuda } from './cuenta.js';
+import { asentar, anotarSemana, avanzarIndice, ingresoPropioDeLaSemana, margenDeDeuda } from './cuenta.js';
 import { cobrarCuotas } from './prestamos.js';
 import { edadMaximaDeAyuda, renovarAyuda } from './familia.js';
 
@@ -45,6 +45,8 @@ export function cerrarLaCuenta(partida, anioAntes, { puedeQuebrar = false } = {}
   cuenta.picoDeDeuda = Math.min(cuenta.picoDeDeuda, cuenta.saldo);
   if (puedeQuebrar && usuario.edad >= INDEPENDENCIA.desdeEdad && cuenta.saldo < -margen * DEUDA.quiebraMargenes) frenos.push({ tipo: 'quiebra' });
 
+  // La semana que se cierra: el mundo ya avanzó, así que es la anterior (la última del año si cambió el año).
+  anotarSemana(cuenta, anioAntes, mundo.anio !== anioAntes ? SEMANAS_POR_ANIO : mundo.semana - 1);
   avanzarIndice(cuenta, mundo.anio);
   if (mundo.anio !== anioAntes) {
     cuenta.anios.push({ anio: anioAntes, ingresos: cuenta.anual.ingresos, gastos: cuenta.anual.gastos, saldo: Math.round(cuenta.saldo) });

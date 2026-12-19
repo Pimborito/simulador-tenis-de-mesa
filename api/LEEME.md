@@ -65,7 +65,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
   - jugador y entrenador: `cursos` (ver "Áreas")
   - entrenador: `tecnico` y `negocios` (ver "Áreas")
   - jugador y entrenador: `pruebas` (**solo para la etapa de pruebas**, ver "Pruebas")
-  - las dos etapas: `economia`, `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
+  - las dos etapas: `economia`, `historialEconomia` `{ semanas? }` (v0.65.0: la evolución de la plata: por semana, de las últimas 104 como máximo y de la más vieja a la más nueva, el saldo (al cerrar la cuenta de esa semana: lo que traiga un evento de la misma semana se suma después y se ve en la semana siguiente), lo que entró, lo que salió, el neto y el saldo en pesos de 2026 (`real`), todo como `{ valor, texto }` con `anio` y `semana`; `semanas` pide solo las últimas; `mejorSemana` y `peorSemana` por neto; y `anios`, cada año cerrado con su saldo de cierre y el total por concepto de lo que entró y salió; las partidas de antes de la v0.65.0 arrancan sin historia semanal), `redes`, `mundo` `{ sexo?, division?, categoria?, cuantos? }` (clubes, rankings, mercado de pases y campeones)
   - entrenador: `club` (con o sin club propio) y `scouting` (ver "Áreas")
 - `arte` — el catálogo de todo lo que el juego nombra y se puede dibujar (ver "Arte").
 

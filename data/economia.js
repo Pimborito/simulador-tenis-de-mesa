@@ -86,6 +86,10 @@ export const EUROPA = { semanasPorMes: SEMANAS_POR_MES };
 
 // Deuda: el saldo puede ser negativo hasta el margen; con saldo negativo se bloquea lo que no es fijo. Pasado el margen
 // la familia ayuda (hasta su ayuda anual) y la semana siguiente es de ajuste (hay que hacer changas).
+// Historial semanal de la cuenta (v0.65.0): la foto de cada semana (saldo de cierre, lo que entró y lo que salió) de las últimas `semanas`; el año
+// ya cerrado queda aparte, en `cuenta.anios`.
+export const HISTORIAL_DE_LA_CUENTA = { semanas: 104 };
+
 export const DEUDA = {
   interesDescubiertoAnual: 0.5, // v0.30: bajó con la inflación (era 0,8 con el 24 % de arranque)
   margenPorIngreso: 8, // + semanas de ingreso medio sumadas al margen de la familia (el banco presta contra ingresos)

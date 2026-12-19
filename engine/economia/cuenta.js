@@ -2,7 +2,7 @@
 // mueve todos los precios, los préstamos y lo asentado en la semana y en el año. Está en partida.economia y es un
 // objeto común (se guarda tal cual). Los valores están en data/economia.js.
 
-import { INFLACION, DEUDA, FAMILIAS } from '../../data/economia.js';
+import { INFLACION, DEUDA, FAMILIAS, HISTORIAL_DE_LA_CUENTA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 
 // Lo que entra pero no es ingreso propio (no cuenta para pedir un préstamo al banco).
@@ -16,7 +16,7 @@ export function crearCuenta({ familia, anio, indice = 1 }) {
     familia: { tipo: familia, ayudaDisponible: Math.round(datos.ayudaAnual * indice) },
     prestamos: [], enAjuste: false,
     semana: { ingresos: {}, gastos: {} }, recientes: [],
-    anual: { ingresos: {}, gastos: {} }, anios: [],
+    anual: { ingresos: {}, gastos: {} }, anios: [], historial: [],
     picoDeDeuda: 0, totales: { ingresos: 0, gastos: 0 },
   };
 }
@@ -29,6 +29,16 @@ export function inflacionDelAnio(anio) {
 /** Lo que vale hoy un precio de 2026 (o de cuando se creó la cuenta). */
 export function precio(cuenta, base) {
   return Math.round(base * cuenta.indice);
+}
+
+/**
+ * Anota en `cuenta.historial` cómo cerró una semana: { anio, semana, saldo, ingresos, gastos, indice } (los montos de la semana en pesos de ese día;
+ * el `indice` sirve para pasarlos a pesos de 2026). Guarda las últimas `HISTORIAL_DE_LA_CUENTA.semanas`.
+ */
+export function anotarSemana(cuenta, anio, semana) {
+  const suma = (lado) => Math.round(Object.values(cuenta.semana[lado]).reduce((s, m) => s + m, 0));
+  cuenta.historial.push({ anio, semana, saldo: Math.round(cuenta.saldo), ingresos: suma('ingresos'), gastos: suma('gastos'), indice: Math.round(cuenta.indice * 10000) / 10000 });
+  if (cuenta.historial.length > HISTORIAL_DE_LA_CUENTA.semanas) cuenta.historial.splice(0, cuenta.historial.length - HISTORIAL_DE_LA_CUENTA.semanas);
 }
 
 /** Cada semana el índice sube lo que corresponde a un 52avo de la inflación del año. */

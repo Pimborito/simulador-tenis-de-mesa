@@ -270,6 +270,35 @@ export function vistaDeEconomia(partida) {
   };
 }
 
+/**
+ * La evolución de la plata (v0.65.0): el saldo y lo que entró y salió en cada una de las últimas semanas (hasta 104, de la más vieja a la más nueva)
+ * y, por año ya cerrado, el total por concepto. `semanas` pide cuántas de las últimas (todas por defecto). Los montos van como `{ valor, texto }`;
+ * `real` es el saldo en pesos de 2026 (para comparar entre años con inflación). Las partidas de antes de la v0.65.0 arrancan sin historia semanal.
+ */
+export function vistaDeHistorialDeEconomia(partida, { semanas = null } = {}) {
+  const { economia } = partida;
+  const todas = economia.historial ?? [];
+  const cuantas = semanas == null ? todas.length : Math.max(0, Math.min(todas.length, Math.round(Number(semanas) || 0)));
+  const monto = (valor) => ({ valor, texto: pesosEnPantalla(valor) });
+  const ultimas = todas.slice(todas.length - cuantas);
+  const vista = (s) => ({
+    anio: s.anio, semana: s.semana, saldo: monto(s.saldo), ingresos: monto(s.ingresos), gastos: monto(s.gastos), neto: monto(s.ingresos - s.gastos),
+    real: monto(Math.round(s.saldo / s.indice)),
+  });
+  const neto = (s) => s.ingresos - s.gastos;
+  const mejor = ultimas.reduce((m, s) => (!m || neto(s) > neto(m) ? s : m), null);
+  const peor = ultimas.reduce((m, s) => (!m || neto(s) < neto(m) ? s : m), null);
+  return {
+    semanas: ultimas.map(vista),
+    mejorSemana: mejor ? vista(mejor) : null,
+    peorSemana: peor ? vista(peor) : null,
+    anios: (economia.anios ?? []).map((a) => ({
+      anio: a.anio, saldo: monto(a.saldo), ingresos: lineas(a.ingresos), gastos: lineas(a.gastos),
+      totalIngresos: monto(Math.round(Object.values(a.ingresos).reduce((s, m) => s + m, 0))), totalGastos: monto(Math.round(Object.values(a.gastos).reduce((s, m) => s + m, 0))),
+    })),
+  };
+}
+
 /** Las redes sociales y las marcas. */
 export function vistaDeRedesJugador(partida) {
   const { redes } = partida;
