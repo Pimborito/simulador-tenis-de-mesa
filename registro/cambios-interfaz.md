@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+19/12/2026. Saque 60, prueba externa pendiente de evaluación. Se revisaron ambos videos de Román. Lanzamiento hacia el cuerpo desde el impulso de la mano izquierda, con 9° estimados respecto de la vertical y control de 0° a 11°. A 0° se reproduce Saque 59. Se conserva la postura aprobada de Saque 58. Revisado en Chromium a 390 y 1280 px. Sin API ni cambios en el juego publicado. Corte antes del golpe, a 0,920 s.
+
 19/12/2026. Saque 59, prueba externa de lanzamiento y preparación de 0,920 s, pendiente de evaluación. Parte de Saque 58 a −20° (transformaciones iniciales verificadas). Suelta a 0,360 s, máximo a 0,684 s y corte antes del golpe. Revisado en Chromium a 390 y 1280 px. Saque-59.html y Saque-59-fuentes.zip en la biblioteca de Román. Sin API ni cambios en el juego publicado. Pendientes contacto, botes y recuperación.
 
 19/12/2026. Román aprobó la preparación estática del saque péndulo de Saque 58 con el control de giro del antebrazo derecho en −20° respecto de la base. Usar preparar(-20) con el agarre habitual. Copia externa fija Saque-58-aprobada.html. Las seis vistas coinciden con el original a −20° en Chromium a 390 y 1280 px de ancho. Sin API ni cambios en la interfaz publicada. Quedan pendientes lanzamiento, golpe y recuperación a posición de juego.
