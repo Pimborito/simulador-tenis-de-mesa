@@ -9,6 +9,7 @@ import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { reputacionEn } from '../reputacion.js';
 import { rivalesFijos } from './rivales.js';
 import { LEGADO } from '../../data/retiro.js';
+import { HISTORIAL_DE_PARTIDOS } from '../../data/carrera.js';
 import { DIFICULTAD, METAS } from '../../data/metas.js';
 import { resumenDeSeleccion } from '../entrenador/seleccionTecnica.js';
 import { resumenDeRedes } from '../redes/redes.js';
@@ -71,7 +72,9 @@ export function registrarSemana(carrera, usuario, semanaDelMundo) {
  * Cada fila: { anio, semana, tipo, nombre, categoria, nivel, wo, ganados, perdidos } con nivel 1 = campeón, 2 = final, 3 = semifinal,
  * 4 = cuartos... (null si no se sabe hasta dónde llegó) y los partidos que tiene el cuadro de él (solo los que el motor juega partido por partido).
  * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, liga y copa (de estas dos, solo el podio).
- * No cubre las ligas de Europa ni los selectivos de la Selección.
+ * Desde la v0.64.2 cada fila trae también `partidos`: sus singles, uno por partido, con `partidoDelUsuario` (ronda, rival, sets desde su lado, si ganó
+ * y cómo terminó). Cubre lo mismo que los contadores más los WTT y los continentales (los singles y los de las series por equipos); no cubre los
+ * dobles, el mixto, la Liga y la Copa (solo el podio), las ligas de Europa ni los selectivos de la Selección.
  */
 export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   const r = semanaDelMundo;
@@ -80,7 +83,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   const suyos = (p) => (p.ids ?? [p.id]).includes(id);
   const conPartidos = (partidos) => {
     const mios = (partidos ?? []).filter((x) => x.aId === id || x.bId === id);
-    return { ganados: mios.filter((x) => x.ganadorId === id).length, perdidos: mios.filter((x) => x.ganadorId !== id).length };
+    return { ganados: mios.filter((x) => x.ganadorId === id).length, perdidos: mios.filter((x) => x.ganadorId !== id).length, partidos: mios.map((x) => partidoDelUsuario(x, id)) };
   };
   const cuadro = (tipo, t, categoria) => {
     const p = t.posiciones?.find(suyos);
@@ -92,17 +95,18 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   for (const [tipo, evento] of [...(r.nacional ? [['nacional', r.nacional]] : []), ...(r.torneosAbiertos ?? []).map((e) => ['abierto', e])]) {
     for (const c of evento.competencias ?? []) {
       const p = c.posiciones?.find(suyos);
-      if (p) fila(tipo, evento.nombre, c.nombre ?? c.categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(c.partidos) });
+      const delUsuario = evento.partidosDelUsuario?.find((x) => x.clave === c.clave && x.modalidad === c.modalidad)?.partidos;
+      if (p) fila(tipo, evento.nombre, c.nombre ?? c.categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario ?? c.partidos) });
     }
   }
   for (const w of r.internacional ?? []) {
     const a = w.argentinos?.find(suyos);
-    if (a) fila('wtt', w.nombre, w.lista, a.ronda ?? a.nivel ?? null);
+    if (a) fila('wtt', w.nombre, w.lista, a.ronda ?? a.nivel ?? null, conPartidos(w.partidosDelUsuario));
   }
   for (const torneo of r.continentales ?? []) {
     for (const c of torneo.competencias ?? []) {
       const a = c.argentinos?.find(suyos);
-      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { llave: a.llave ?? null });
+      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { llave: a.llave ?? null, ...conPartidos(torneo.partidosDelUsuario?.find((x) => x.nombre === c.nombre)?.partidos) });
     }
   }
   for (const [tipo, parte] of [['liga', r.liga], ['copa', r.copa]]) {
@@ -112,6 +116,25 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
     }
   }
   return filas;
+}
+
+/**
+ * Un partido de singles del usuario tal como queda guardado en su fila de torneo: { ronda, rivalId, sets (el primero es el suyo), gano } y, solo si
+ * pasó, `wo` (el motivo) y `abandono` ('yo' o 'rival'). El nombre del rival no se guarda: sale de `usuario.cruces`.
+ * @param {{ ronda, aId, bId, ganadorId, sets, wo?, abandono? }} partido uno de los de `crearFuncionJugar`
+ */
+export function partidoDelUsuario(partido, id) {
+  const soyA = partido.aId === id;
+  const guardado = { ronda: partido.ronda, rivalId: soyA ? partido.bId : partido.aId, sets: soyA ? partido.sets.map(([a, b]) => [a, b]) : partido.sets.map(([a, b]) => [b, a]), gano: partido.ganadorId === id };
+  if (partido.wo) guardado.wo = partido.wo.motivo;
+  if (partido.abandono) guardado.abandono = partido.abandono.jugadorId === id ? 'yo' : 'rival';
+  return guardado;
+}
+
+/** Descarta el detalle de los partidos de los torneos de hace más de `aniosConDetalle` años (queda la fila con sus contadores). */
+export function podarPartidosViejos(carrera, anio) {
+  const limite = anio - HISTORIAL_DE_PARTIDOS.aniosConDetalle;
+  for (const f of carrera.torneos) if (f.anio <= limite && f.partidos) delete f.partidos;
 }
 
 /** Lo que el historial del jugador cuenta desde siempre (para sacar lo de cada año por diferencia). */
@@ -138,6 +161,7 @@ export function rankingsDeHoy(mundo, usuario) {
 
 /** Foto del año que terminó (se llama con el año ya cerrado) y los mejores de la carrera. */
 export function registrarAnio(carrera, mundo, usuario, anio) {
+  podarPartidosViejos(carrera, anio);
   const ahora = contadores(usuario);
   const antes = carrera.ultimosContadores ?? Object.fromEntries(Object.keys(ahora).map((k) => [k, 0]));
   const delAnio = Object.fromEntries(Object.keys(ahora).map((k) => [k, ahora[k] - (antes[k] ?? 0)]));

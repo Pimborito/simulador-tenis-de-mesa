@@ -115,7 +115,7 @@ verificar(migrada.version === VERSION_PARTIDA && eu2.jugadores === undefined, 'u
 const once = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 delete once.redes; delete once.usuario.alcance;
 const migrada11 = desempaquetar(empaquetar({ ...once, version: 10 }));
-verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 16 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
+verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 17 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
 const doce = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const chico = doce.mundo.jugadores[0];
 chico.alumnoDe = { semanas: 7 };
@@ -217,7 +217,12 @@ verificar(migrada15.eventos.ultimaSemana === 2030 * 52 + 10 && migrada15.redes.u
 const quince = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 quince.usuario.cruces = { x1: { nombre: 'Rival', partidos: 2, ganados: 1, ajustados: 0 } };
 const migrada16 = desempaquetar(empaquetar({ ...quince, version: 15 }));
-verificar(migrada16.version === 16 && migrada16.usuario.cruces.x1.partidos === 2 && migrada16.usuario.cruces.x1.recuerdo === undefined, 'una partida del formato 15 se migra al 16 y sus cruces siguen igual, sin recuerdo');
+verificar(migrada16.version === VERSION_PARTIDA && migrada16.usuario.cruces.x1.partidos === 2 && migrada16.usuario.cruces.x1.recuerdo === undefined, 'una partida del formato 15 se migra al 16 y sus cruces siguen igual, sin recuerdo');
+// 16 → 17: los partidos de cada torneo son opcionales; una partida del 16 se carga igual con sus torneos como estaban (sin detalle)
+const dieciseis = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
+dieciseis.carrera.torneos.push({ anio: 2027, semana: 5, tipo: 'tmt', nombre: 'TMT', categoria: 'A', nivel: 2, wo: false, ganados: 3, perdidos: 1 });
+const migrada17 = desempaquetar(empaquetar({ ...dieciseis, version: 16 }));
+verificar(migrada17.version === 17 && migrada17.carrera.torneos[0].ganados === 3 && migrada17.carrera.torneos[0].partidos === undefined, 'una partida del formato 16 se migra al 17 y sus torneos siguen igual, sin detalle de partidos');
 const sinViral = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const migradaSin = desempaquetar(empaquetar({ ...sinViral, version: 14 }));
 verificar(migradaSin.redes.ultimoViral === -99 && migradaSin.eventos.ultimaSemana === -99, 'la migración 14→15 deja el "nunca" (-99) como estaba');

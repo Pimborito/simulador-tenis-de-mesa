@@ -138,7 +138,7 @@ export function jugarSemanaInternacional(mundo, azar, {
       idsSeleccion: idsDeLaSeleccion(mundo, anio),
     };
     for (const torneo of torneos) jugados.push(...jugarTorneo(torneo, semanaDeJuego));
-    estado.torneos.push(...jugados);
+    estado.torneos.push(...jugados.map(({ partidosDelUsuario, ...delMundo }) => delMundo));
     if (estado.torneos.length > TORNEOS_GUARDADOS) estado.torneos.splice(0, estado.torneos.length - TORNEOS_GUARDADOS);
   }
   recalcularRankingMundial(estado.ranking, ahora, datosParaElRanking(mundo, jugadorUsuario));
@@ -195,6 +195,9 @@ function jugarTorneo(torneo, s) {
             const porId = new Map(delCuadro.map((p) => [p.id, p]));
             resumen = resumenDelTorneo({ nombre, tipo: torneo.tipo, lista, sexo, inscriptos: delCuadro, rondas: r.rondas, campeon: porId.get(r.campeonId) });
             Object.assign(resumen, { completo: true, partidos: r.partidos });
+            // Los partidos del usuario van en el resumen de la semana (para su historial) pero no en lo que el mundo guarda de cada torneo (ver jugarSemanaInternacional).
+            const delUsuario = delCuadro.find((p) => p.esUsuario);
+            if (delUsuario) resumen.partidosDelUsuario = r.jugados.filter((x) => x.aId === delUsuario.jugador.id || x.bId === delUsuario.jugador.id);
             delMixto[sexo] = delCuadro;
             algunoCompleto = true;
           }

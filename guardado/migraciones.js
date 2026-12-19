@@ -73,6 +73,9 @@ export const MIGRACIONES = {
     if (datos.redes) datos.redes.ultimoViral = a52(datos.redes.ultimoViral);
     return datos;
   },
+  // 16 → 17 (v0.64.2): `carrera.torneos[].partidos` (los singles del usuario en cada torneo) es opcional: las partidas viejas no lo tienen y no se puede
+  // reconstruir, así que su historial de partidos empieza desde ahora y no hace falta tocar nada.
+  16: (datos) => datos,
   // 15 → 16 (v0.64.0): `usuario.cruces[rival].recuerdo` es un campo opcional (sin él, el rival no recuerda nada): no hace falta tocar nada.
   15: (datos) => datos,
 };

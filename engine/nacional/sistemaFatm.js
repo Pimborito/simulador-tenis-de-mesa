@@ -268,6 +268,14 @@ function tamanioDeLlave(cantidad) {
   return 2 ** Math.ceil(Math.log2(Math.max(2, cantidad)));
 }
 
+/** Dónde van los singles de un contexto de `crearJugarDeModalidad` (para después sacar los de una competencia con `singlesDeUnJugador`). */
+export const marcaDeSingles = (contexto) => ({ singles: contexto.singles.length, deEquipos: contexto.singlesDeEquipos?.length ?? 0 });
+
+/** Los singles que jugó `id` desde la `marca` (individuales y de las series por equipos), con la forma de los de `crearFuncionJugar`. */
+export function singlesDeUnJugador(contexto, marca, id) {
+  return [...contexto.singles.slice(marca.singles), ...(contexto.singlesDeEquipos?.slice(marca.deEquipos) ?? [])].filter((x) => x.aId === id || x.bId === id);
+}
+
 /**
  * Función de partido de cada modalidad: singles, parejas (dobles y mixto) o series de equipos. Quien abandona
  * lesionado da W.O. en lo que le queda del evento (las ausencias se comparten entre modalidades).
@@ -275,7 +283,8 @@ function tamanioDeLlave(cantidad) {
  * @param {string} nombre nombre completo de la competencia
  * @param {object} contexto { azar, ausencias: Map, jugarPartidoDe, decidirAbandono, partidos: número de partidos
  *   de dobles y de equipos (se suma), singles: Array (los singles jugados), ambito?: de la reputación ('nacional' por
- *   defecto), sistemaEquipos?: de las series (el del Campeonato Argentino por defecto) }
+ *   defecto), sistemaEquipos?: de las series (el del Campeonato Argentino por defecto), singlesDeEquipos?: Array (si está, recibe los singles
+ *   de las series con la forma de los de `crearFuncionJugar`, para quien quiera anotar los partidos de un jugador) }
  */
 export function crearJugarDeModalidad(modalidad, nombre, contexto) {
   const { azar, ausencias, jugarPartidoDe, decidirAbandono, ambito = 'nacional', sistemaEquipos = 'argentino' } = contexto;
@@ -293,6 +302,10 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
         sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono, ambito,
       });
       contexto.partidos += serie.detalle.length;
+      for (const d of serie.detalle) {
+        if (!contexto.singlesDeEquipos || d.ids.some((lado) => lado.length !== 1)) continue;
+        contexto.singlesDeEquipos.push({ ronda, aId: d.ids[0][0], bId: d.ids[1][0], ganadorId: d.ids[d.ganador][0], sets: d.sets, wo: d.wo, abandono: null });
+      }
       serie.abandonos.forEach(retirar);
       return serie.ganador === 1 ? b : a;
     };

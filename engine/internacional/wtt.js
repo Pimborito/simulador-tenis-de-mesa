@@ -111,7 +111,7 @@ function puestoNacional(mundo, categoria, jugador, sexo = jugador.sexo, op = {})
  * @param {Array} op.inscriptos vista del circuito, ordenados por ranking (ya cortados a la capacidad del cuadro)
  * @param {function} op.puestoDe (participante) => puesto mundial para la siembra
  * @param {object} op.contexto { azar, partidos: [], ausencias, jugarPartidoDe, decidirAbandono, completos: Map }
- * @returns {{ rondas: Map<id, ronda>, campeonId, partidos: number }} ronda: 1 campeón, 2 final…; la clasificación
+ * @returns {{ rondas: Map<id, ronda>, campeonId, partidos: number, jugados: Array }} ronda: 1 campeón, 2 final…; `jugados` son los partidos del cuadro (los de `crearFuncionJugar`); la clasificación
  *   previa, RONDA_CLASIFICACION
  */
 export function jugarSinglesCompleto({ tipo, juvenil, inscriptos, puestoDe, nombre, contexto }) {
@@ -153,7 +153,7 @@ export function jugarSinglesCompleto({ tipo, juvenil, inscriptos, puestoDe, nomb
     for (const { id, nivel } of r.resultados) rondas.set(id, nivel);
     campeonId = r.campeon?.id ?? null;
   }
-  return { rondas, campeonId, partidos: contexto.partidos.length - antes };
+  return { rondas, campeonId, partidos: contexto.partidos.length - antes, jugados: contexto.partidos.slice(antes) };
 }
 
 /**

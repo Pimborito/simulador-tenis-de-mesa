@@ -124,6 +124,10 @@ export const PASE_A_ENTRENADOR = {
   chance: { base: 0.04, porExperiencia: 0.0015, porReputacionLocal: 0.004, maximo: 0.5 },
 };
 
+// Historial de partidos del usuario (v0.64.2): cada fila de `carrera.torneos` guarda sus partidos de singles (ronda, rival, sets y
+// cómo terminó); pasados `aniosConDetalle` años se descarta el detalle y quedan los contadores de la fila (`ganados` y `perdidos`).
+export const HISTORIAL_DE_PARTIDOS = { aniosConDetalle: 10 };
+
 // Rivales fijos: los que más se cruzaron con el usuario y con quienes está parejo.
 export const RIVALES = { partidosMinimos: 4, ganadosEntre: [0.3, 0.7], cuantos: 5 };
 
