@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+19/12/2026. Saque 58, preparación estática externa. A pedido de Román se dejó de usar el video como guía del giro. Pala a unos 30° de la horizontal, pulgar del lado superior y ajuste del giro del antebrazo de ±20° con el agarre habitual. Probado en Chromium a 390 y 1280 px, sin API. Pendiente validar la postura. Sin cambios en la interfaz publicada.
+
 19/12/2026. Saque 57, prueba externa de la preparación estática del péndulo con agarre habitual. Se modificaron la forma y la rotación del antebrazo derecho y la posición conjunta de mano y paleta. Se revisaron vistas en Chromium a 390 y 1280 px. Falta validar con Román la postura, en especial la muñeca y la altura de la pala, antes de animar. Sin motor ni API. La interfaz publicada sigue igual.
 
 19/12/2026. Saque 51 sigue sin aprobar. El agarre derecho y la orientación de la palma siguen pendientes. Los ensayos posteriores con paleta separada y dedos nuevos se descartaron visualmente por intersecciones y falta de naturalidad. Las mediciones de muñeca por sí solas no validan la rotación de la palma ni el agarre.
