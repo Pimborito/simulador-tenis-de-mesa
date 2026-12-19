@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+19/12/2026. Saque 61, prueba externa del péndulo corto hasta el primer pique, pendiente de evaluación. Román aclaró que el primer video muestra un corto con contacto más alto y el segundo un largo con contacto más bajo. Mantener separadas las dos variantes. Base 58 aprobada, lanzamiento de 9° de Saque 60. Se revisaron ambos videos antes de animar. Contacto a 1,045 s y primer pique a 1,237 s, estimados. Revisado en Chromium a 390 y 1280 px. Salida ilustrativa sin API ni cálculo de efecto. Falta validar el gesto, los piques del lado rival y la recuperación. Sin cambios en el juego publicado.
+
 19/12/2026. Saque 60, prueba externa pendiente de evaluación. Se revisaron ambos videos de Román. Lanzamiento hacia el cuerpo desde el impulso de la mano izquierda, con 9° estimados respecto de la vertical y control de 0° a 11°. A 0° se reproduce Saque 59. Se conserva la postura aprobada de Saque 58. Revisado en Chromium a 390 y 1280 px. Sin API ni cambios en el juego publicado. Corte antes del golpe, a 0,920 s.
 
 19/12/2026. Saque 59, prueba externa de lanzamiento y preparación de 0,920 s, pendiente de evaluación. Parte de Saque 58 a −20° (transformaciones iniciales verificadas). Suelta a 0,360 s, máximo a 0,684 s y corte antes del golpe. Revisado en Chromium a 390 y 1280 px. Saque-59.html y Saque-59-fuentes.zip en la biblioteca de Román. Sin API ni cambios en el juego publicado. Pendientes contacto, botes y recuperación.
