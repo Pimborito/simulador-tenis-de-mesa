@@ -12,7 +12,7 @@
 
 import { CAMPEONATO_ARGENTINO as CA, SISTEMA_FATM, COPA_CHALLENGER, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { armarDelegacion, categoriasDelNacional } from './delegaciones.js';
-import { jugarCompetenciaFatm, crearJugarDeModalidad, puestoMundialDe, marcaDeSingles, singlesDeUnJugador } from './sistemaFatm.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad, puestoMundialDe, marcaDePartidos, partidosDeUnJugador } from './sistemaFatm.js';
 import { estaDeViaje } from '../jugador.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
@@ -60,9 +60,9 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
   for (const d of delegaciones) prepararViaje(d, d.afiliada === sede);
 
   const ausencias = new Map(); // los que abandonaron lesionados: W.O. en lo que les queda
-  const contexto = { azar, ausencias, jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], singlesDeEquipos: [] };
+  const contexto = { azar, ausencias, jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [] };
   const competencias = [];
-  const partidosDelUsuario = []; // los singles del usuario por competencia (para su historial; ver `torneosDeLaSemana`)
+  const partidosDelUsuario = []; // los partidos del usuario por competencia (para su historial; ver `torneosDeLaSemana`)
   const singlesParaRating = [];
   for (const modalidad of MODALIDADES) {
     for (const { clave, base, nombre, llaveB, participantes } of inscriptosDe(modalidad, delegaciones)) {
@@ -73,7 +73,7 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
       }
       const individual = modalidad === 'individual';
       const desde = contexto.singles.length;
-      const marca = marcaDeSingles(contexto);
+      const marca = marcaDePartidos(contexto);
       const resultado = jugarCompetenciaFatm({
         participantes, jugar: crearJugarDeModalidad(modalidad, nombreCompleto, contexto), azar,
         llaveB: individual && llaveB, mejorDeLlaveA: individual && base === 'tc' ? SISTEMA_FATM.mejorDeLlaveATodoCompetidor : 5,
@@ -81,7 +81,7 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
       });
       if (individual) singlesParaRating.push({ partidos: contexto.singles.slice(desde), todoCompetidor: base === 'tc' });
       competencias.push({ modalidad, clave, nombre, inscriptos: participantes.length, ...resultado });
-      const suyos = jugadorUsuario ? singlesDeUnJugador(contexto, marca, jugadorUsuario.id) : [];
+      const suyos = jugadorUsuario ? partidosDeUnJugador(contexto, marca, jugadorUsuario.id) : [];
       if (suyos.length) partidosDelUsuario.push({ clave, modalidad, partidos: suyos });
     }
   }

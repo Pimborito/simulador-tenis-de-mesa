@@ -72,9 +72,10 @@ export function registrarSemana(carrera, usuario, semanaDelMundo) {
  * Cada fila: { anio, semana, tipo, nombre, categoria, nivel, wo, ganados, perdidos } con nivel 1 = campeón, 2 = final, 3 = semifinal,
  * 4 = cuartos... (null si no se sabe hasta dónde llegó) y los partidos que tiene el cuadro de él (solo los que el motor juega partido por partido).
  * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, liga y copa (de estas dos, solo el podio).
- * Desde la v0.64.2 cada fila trae también `partidos`: sus singles, uno por partido, con `partidoDelUsuario` (ronda, rival, sets desde su lado, si ganó
- * y cómo terminó). Cubre lo mismo que los contadores más los WTT y los continentales (los singles y los de las series por equipos); no cubre los
- * dobles, el mixto, la Liga y la Copa (solo el podio), las ligas de Europa ni los selectivos de la Selección.
+ * Desde la v0.64.2 cada fila trae también `partidos`, uno por partido, con `partidoDelUsuario` (ronda, rival, sets desde su lado, si ganó
+ * y cómo terminó). Cubre lo mismo que los contadores más los WTT y los continentales (los singles y los de las series por equipos) y, desde la
+ * v0.66.0, los dobles y el mixto (en el Nacional, los abiertos y los continentales, y los dobles de las series por equipos); no cubre el mixto de
+ * los WTT juveniles, la Liga y la Copa (solo el podio), las ligas de Europa ni los selectivos de la Selección.
  */
 export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   const r = semanaDelMundo;
@@ -82,8 +83,9 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   const fila = (tipo, nombre, categoria, nivel, extra = {}) => filas.push({ anio, semana, tipo, nombre, categoria: categoria ?? null, nivel: nivel ?? null, wo: false, ganados: 0, perdidos: 0, ...extra });
   const suyos = (p) => (p.ids ?? [p.id]).includes(id);
   const conPartidos = (partidos) => {
-    const mios = (partidos ?? []).filter((x) => x.aId === id || x.bId === id);
-    return { ganados: mios.filter((x) => x.ganadorId === id).length, perdidos: mios.filter((x) => x.ganadorId !== id).length, partidos: mios.map((x) => partidoDelUsuario(x, id)) };
+    const mios = (partidos ?? []).filter((x) => x.aIds ? x.aIds.includes(id) || x.bIds.includes(id) : x.aId === id || x.bId === id);
+    const guardados = mios.map((x) => partidoDelUsuario(x, id));
+    return { ganados: guardados.filter((x) => x.gano).length, perdidos: guardados.filter((x) => !x.gano).length, partidos: guardados };
   };
   const cuadro = (tipo, t, categoria) => {
     const p = t.posiciones?.find(suyos);
@@ -119,11 +121,24 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
 }
 
 /**
- * Un partido de singles del usuario tal como queda guardado en su fila de torneo: { ronda, rivalId, sets (el primero es el suyo), gano } y, solo si
+ * Un partido del usuario tal como queda guardado en su fila de torneo: { ronda, rivalId, sets (el primero es el suyo), gano } y, solo si
  * pasó, `wo` (el motivo) y `abandono` ('yo' o 'rival'). El nombre del rival no se guarda: sale de `usuario.cruces`.
- * @param {{ ronda, aId, bId, ganadorId, sets, wo?, abandono? }} partido uno de los de `crearFuncionJugar`
+ * Uno de dobles o de mixto (v0.66.0) trae en cambio `modalidad`, `companeroId` y `rivalIds` (los dos rivales) en vez de `rivalId`.
+ * @param {{ ronda, aId, bId, ganadorId, sets, wo?, abandono? } | { ronda, modalidad, aIds, bIds, ganador, sets, wo?, abandono? }} partido uno de
+ *   los de `crearFuncionJugar` (singles) o de `partidoDeParejas` de engine/nacional/sistemaFatm.js
  */
 export function partidoDelUsuario(partido, id) {
+  if (partido.aIds) {
+    const lado = partido.aIds.includes(id) ? 0 : 1;
+    const [propios, rivales] = lado === 0 ? [partido.aIds, partido.bIds] : [partido.bIds, partido.aIds];
+    const guardado = {
+      ronda: partido.ronda, modalidad: partido.modalidad, companeroId: propios.find((x) => x !== id), rivalIds: [...rivales],
+      sets: lado === 0 ? partido.sets.map(([a, b]) => [a, b]) : partido.sets.map(([a, b]) => [b, a]), gano: partido.ganador === lado,
+    };
+    if (partido.wo) guardado.wo = partido.wo.motivo;
+    if (partido.abandono) guardado.abandono = [...propios].includes(partido.abandono.jugadorId) ? 'yo' : 'rival';
+    return guardado;
+  }
   const soyA = partido.aId === id;
   const guardado = { ronda: partido.ronda, rivalId: soyA ? partido.bId : partido.aId, sets: soyA ? partido.sets.map(([a, b]) => [a, b]) : partido.sets.map(([a, b]) => [b, a]), gano: partido.ganadorId === id };
   if (partido.wo) guardado.wo = partido.wo.motivo;

@@ -78,6 +78,8 @@ export const MIGRACIONES = {
     if (datos.economia) datos.economia.historial ??= [];
     return datos;
   },
+  // 18 → 19 (v0.66.0): los partidos de las filas de `carrera.torneos` pueden ser de dobles o mixto (campos nuevos en cada partido, opcionales). No hay nada que cambiar.
+  18: (datos) => datos,
   // 16 → 17 (v0.64.2): `carrera.torneos[].partidos` (los singles del usuario en cada torneo) es opcional: las partidas viejas no lo tienen y no se puede
   // reconstruir, así que su historial de partidos empieza desde ahora y no hace falta tocar nada.
   16: (datos) => datos,

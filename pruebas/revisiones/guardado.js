@@ -115,7 +115,7 @@ verificar(migrada.version === VERSION_PARTIDA && eu2.jugadores === undefined, 'u
 const once = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 delete once.redes; delete once.usuario.alcance;
 const migrada11 = desempaquetar(empaquetar({ ...once, version: 10 }));
-verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 18 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
+verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 19 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
 const doce = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const chico = doce.mundo.jugadores[0];
 chico.alumnoDe = { semanas: 7 };
@@ -223,6 +223,11 @@ const dieciseis = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, est
 dieciseis.carrera.torneos.push({ anio: 2027, semana: 5, tipo: 'tmt', nombre: 'TMT', categoria: 'A', nivel: 2, wo: false, ganados: 3, perdidos: 1 });
 const migrada17 = desempaquetar(empaquetar({ ...dieciseis, version: 16 }));
 verificar(migrada17.version === VERSION_PARTIDA && migrada17.carrera.torneos[0].ganados === 3 && migrada17.carrera.torneos[0].partidos === undefined, 'una partida del formato 16 se migra hasta el formato actual y sus torneos siguen igual, sin detalle de partidos');
+// 18 → 19: los partidos de cada torneo pueden ser de dobles o mixto; una partida del 18 con sus torneos de singles se carga igual
+const dieciocho = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
+dieciocho.carrera.torneos.push({ anio: 2027, semana: 5, tipo: 'nacional', nombre: 'Campeonato Argentino', categoria: 'Dobles', nivel: 3, wo: false, ganados: 1, perdidos: 1, partidos: [{ ronda: 'Cuartos', modalidad: 'dobles', companeroId: 'c1', rivalIds: ['r1', 'r2'], sets: [[11, 8], [11, 9], [7, 11], [11, 5]], gano: true }, { ronda: 'Semifinal', rivalId: 'r3', sets: [[5, 11]], gano: false }] });
+const migrada19 = desempaquetar(empaquetar({ ...dieciocho, version: 18 }));
+verificar(migrada19.version === VERSION_PARTIDA && JSON.stringify(migrada19.carrera.torneos) === JSON.stringify(dieciocho.carrera.torneos), 'una partida del formato 18 se migra al 19 y conserva sus partidos, los de singles y los de pareja, tal cual');
 const sinViral = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const migradaSin = desempaquetar(empaquetar({ ...sinViral, version: 14 }));
 verificar(migradaSin.redes.ultimoViral === -99 && migradaSin.eventos.ultimaSemana === -99, 'la migración 14→15 deja el "nunca" (-99) como estaba');

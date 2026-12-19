@@ -20,7 +20,7 @@ import { INSCRIPCION_ABIERTA as I, TORNEOS_ABIERTOS } from '../../data/torneosAb
 import { SISTEMA_FATM, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { CATEGORIAS, RAMAS, edadDeTemporada, categoriaPropia, categoriaSiguiente, puedeJugarCategoria } from '../../data/categorias.js';
 import { categoriasDelNacional } from './delegaciones.js';
-import { jugarCompetenciaFatm, crearJugarDeModalidad, crearEntidad, preclasificadosMenores, puestoMundialDe, marcaDeSingles, singlesDeUnJugador } from './sistemaFatm.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad, crearEntidad, preclasificadosMenores, puestoMundialDe, marcaDePartidos, partidosDeUnJugador } from './sistemaFatm.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
 import { nivelGeneral, estaDeViaje, estaEnElPais } from '../jugador.js';
@@ -97,8 +97,8 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
   const { individual, dobles, anotados } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados });
   for (const j of anotados) if (afiliadaDelJugador(j) !== sede) sumarCansancio(j, I.cansancioViaje);
 
-  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [] };
-  const partidosDelUsuario = []; // los singles del usuario por competencia (para su historial; ver `torneosDeLaSemana`)
+  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], partidosDeParejas: [] };
+  const partidosDelUsuario = []; // los partidos del usuario por competencia (para su historial; ver `torneosDeLaSemana`)
   const semifinalistas = new Set(); // de Sub-11 a Sub-19 individual (regla propia de los Grand Prix y los Challenger)
   const competencias = [];
   const singlesParaRating = [];
@@ -116,7 +116,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
     }
     const nombreCompleto = `${nombre}, ${c.modalidad === 'individual' ? 'Individual' : 'Dobles'} ${c.nombre}`;
     const desde = contexto.singles.length;
-    const marca = marcaDeSingles(contexto);
+    const marca = marcaDePartidos(contexto);
     const resultado = jugarCompetenciaFatm({
       participantes, jugar: crearJugarDeModalidad(c.modalidad, nombreCompleto, contexto), azar, ...formatoDe(c.modalidad, c.base, participantes.length),
       ...(c.modalidad === 'individual' && c.base === 'tc' ? { puestoMundialDe: puestoMundialDe(mundo), topMundial: I.preclasificadosRankingMundial } : {}),
@@ -124,7 +124,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
     if (c.modalidad === 'individual') singlesParaRating.push({ partidos: contexto.singles.slice(desde), todoCompetidor: c.base === 'tc' });
     if (c.bloque === 'menores') for (const p of resultado.posiciones) if (p.llave === 'A' && p.nivel <= 3) semifinalistas.add(p.id);
     competencias.push({ ...base, ...resultado });
-    const suyos = jugadorUsuario ? singlesDeUnJugador(contexto, marca, jugadorUsuario.id) : [];
+    const suyos = jugadorUsuario ? partidosDeUnJugador(contexto, marca, jugadorUsuario.id) : [];
     if (suyos.length) partidosDelUsuario.push({ clave: c.clave, modalidad: c.modalidad, partidos: suyos });
   }
 

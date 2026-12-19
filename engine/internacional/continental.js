@@ -16,7 +16,7 @@ import { PUNTOS_POR_TORNEO } from '../../data/internacional/rankingMundial.js';
 import { PARTE_MEDALLA_POR_PRUEBA } from '../../data/reputacion.js';
 import { semanaDeFecha } from '../../data/calendario.js';
 import { nivelGeneral, salirDeViaje } from '../jugador.js';
-import { jugarCompetenciaFatm, crearJugarDeModalidad, marcaDeSingles, singlesDeUnJugador } from '../nacional/sistemaFatm.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad, marcaDePartidos, partidosDeUnJugador } from '../nacional/sistemaFatm.js';
 import { descansarPadrones } from '../nacional/padrones.js';
 import { registrarResultadoInternacional } from '../reputacion.js';
 import { registrarResultadoMundial, puestoMundial } from './rankingMundial.js';
@@ -69,9 +69,9 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
     .filter(([, p]) => (torneo.region === 'america' || p.region === torneo.region) && azar.chance(ASISTENCIA.base + ASISTENCIA.porActividad * p.actividad))
     .map(([pais]) => pais);
 
-  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], singlesDeEquipos: [], ambito: 'internacional', sistemaEquipos: SISTEMA_EQUIPOS };
+  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [], ambito: 'internacional', sistemaEquipos: SISTEMA_EQUIPOS };
   const competencias = [];
-  const partidosDelUsuario = []; // los singles del usuario por competencia (para su historial; no se guardan en el mundo)
+  const partidosDelUsuario = []; // los partidos del usuario por competencia (para su historial; no se guardan en el mundo)
   const medallero = new Map();
   const porId = new Map();
   const listas = {}; // categoría → rama → país → jugadores en su orden
@@ -93,14 +93,14 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
         const nombre = `${nombreTorneo}, ${NOMBRE_PRUEBA[prueba]} ${CATEGORIAS_SELECCION[categoria].nombre}${sexo ? ` ${NOMBRE_RAMA[sexo]}` : ''}`;
         if (participantes.length < 2) continue;
         const valor = valorDeSiembra(mundo, categoria);
-        const marca = marcaDeSingles(contexto);
+        const marca = marcaDePartidos(contexto);
         const resultado = jugarCompetenciaFatm({
           participantes, jugar: crearJugarDeModalidad(prueba, nombre, contexto), azar, valor, grupoDe: paisDe,
         });
         const competencia = { prueba, categoria, sexo, nombre, inscriptos: participantes.length, ...resultado };
         registrarResultados({ mundo, torneo, competencia, porId, medallero, anio, nombre });
         if (jugadorUsuario) {
-          const suyos = singlesDeUnJugador(contexto, marca, jugadorUsuario.id);
+          const suyos = partidosDeUnJugador(contexto, marca, jugadorUsuario.id);
           if (suyos.length) partidosDelUsuario.push({ nombre, partidos: suyos });
         }
         competencias.push({

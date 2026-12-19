@@ -1,6 +1,6 @@
-// Revisión del historial de partidos del usuario (v0.64.2): cada fila de `carrera.torneos` guarda sus singles (ronda, rival, sets, si ganó y cómo terminó).
+// Revisión del historial de partidos del usuario (v0.64.2; dobles y mixto desde la v0.66.0): cada fila de `carrera.torneos` guarda sus partidos (ronda, rival, sets, si ganó y cómo terminó).
 // Mira: (1) cómo se arma un partido guardado (de qué lado estaba, W.O., abandono), (2) la cobertura en el motor: Nacional, WTT y continentales (individual y
-// series por equipos) traen sus partidos, suman exactamente `ganados` y `perdidos` y no se filtran al mundo que se guarda, (3) la poda a los 10 años,
+// series por equipos) traen sus partidos, y los dobles y el mixto también (con su compañero y sus dos rivales), suman exactamente `ganados` y `perdidos` y no se filtran al mundo que se guarda, (3) la poda a los 10 años,
 // (4) la API: `torneosJugados` con `partidos`, el filtro por rival y el nombre del rival, (5) el guardado y el tamaño.
 // Uso: node pruebas/revisiones/historial-partidos.js
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
@@ -26,6 +26,13 @@ verificar(g2.rivalId === 'rival' && JSON.stringify(g2.sets) === JSON.stringify(g
 const g3 = partidoDelUsuario({ ...delA, ganadorId: 'rival', wo: { motivo: 'lesion', certificado: true } }, 'yo');
 verificar(g3.gano === false && g3.wo === 'lesion', 'un W.O. guarda el motivo');
 verificar(partidoDelUsuario({ ...delA, abandono: { lado: 0, jugadorId: 'yo' } }, 'yo').abandono === 'yo' && partidoDelUsuario({ ...delA, abandono: { lado: 1, jugadorId: 'rival' } }, 'yo').abandono === 'rival', 'un abandono dice si fue del usuario o del rival');
+const pareja = { ronda: 'Semifinal', modalidad: 'mixto', aIds: ['yo', 'companera'], bIds: ['r1', 'r2'], ganador: 0, sets: [[11, 7], [9, 11], [11, 5]], wo: null, abandono: null };
+const p1 = partidoDelUsuario(pareja, 'yo');
+verificar(p1.modalidad === 'mixto' && p1.companeroId === 'companera' && JSON.stringify(p1.rivalIds) === '["r1","r2"]' && p1.gano === true && p1.rivalId === undefined, 'un partido de pareja guarda modalidad, compañero y los dos rivales');
+const p2 = partidoDelUsuario({ ...pareja, ganador: 1, aIds: ['r1', 'r2'], bIds: ['companera', 'yo'], sets: [[7, 11], [11, 9], [5, 11]] }, 'yo');
+verificar(p2.companeroId === 'companera' && JSON.stringify(p2.rivalIds) === '["r1","r2"]' && JSON.stringify(p2.sets) === JSON.stringify(p1.sets) && p2.gano === true, 'jugando del lado B de la pareja: los sets se dan vuelta, el compañero es el otro de su lado y gana si ganó el lado B');
+const p3 = partidoDelUsuario({ ...pareja, ganador: 1, wo: { motivo: 'lesion', certificado: true }, abandono: { lado: 1, jugadorId: 'r1' } }, 'yo');
+verificar(p3.gano === false && p3.wo === 'lesion' && p3.abandono === 'rival', 'en un partido de pareja el W.O. guarda el motivo y el abandono dice de quién fue (aquí, de un rival)');
 
 console.log('\n2. Cobertura en el motor');
 function jugarAnios({ edad, nivel, anios, torneos = null }) {
@@ -51,6 +58,10 @@ const tipos = resumirTipos([...conSeleccion.filas, ...enWtt.filas]);
 console.log(`   (${Object.entries(tipos).map(([t, x]) => `${t}: ${x.filas} filas, ${x.partidos} partidos`).join(' · ')})`);
 verificar(tipos.nacional?.partidos > 0, 'el Campeonato Argentino trae los partidos del usuario (antes sus contadores quedaban en 0)');
 verificar(tipos.wtt?.partidos > 0, 'los WTT traen los partidos del usuario');
+const deParejas = [...conSeleccion.filas, ...enWtt.filas].flatMap((f) => (f.partidos ?? []).filter((x) => x.rivalIds).map((x) => ({ ...x, tipo: f.tipo })));
+console.log(`   (partidos de pareja: ${deParejas.length}; ${['dobles', 'mixto'].map((m) => `${m} ${deParejas.filter((x) => x.modalidad === m).length}`).join(', ')}; en ${[...new Set(deParejas.map((x) => x.tipo))].join(', ') || 'ninguno'})`);
+verificar(deParejas.length > 0, 'los dobles y el mixto del usuario también quedan guardados');
+verificar(deParejas.every((x) => x.rivalIds.length === 2 && x.companeroId && !x.rivalIds.includes(x.companeroId) && x.sets.length > 0 && ['dobles', 'mixto'].includes(x.modalidad)), 'cada partido de pareja tiene compañero, dos rivales, sets y su modalidad');
 verificar(tipos.continental?.partidos > 0, 'los continentales traen los partidos del usuario (individuales y de las series por equipos)');
 verificar(Object.values(tipos).every((t) => t.desajustes === 0), 'en todas las filas con partidos, los partidos suman exactamente ganados y perdidos');
 const todas = [...conSeleccion.filas, ...enWtt.filas].filter((f) => f.partidos);
@@ -80,11 +91,18 @@ for (let i = 0; i < SEMANAS_POR_ANIO * 3; i++) {
 const lista = juego.enviar({ tipo: 'ver', pantalla: 'torneosJugados', porPagina: 200 }).datos;
 const filasApi = lista.torneos.filter((t) => t.partidos);
 verificar(filasApi.length > 0 && filasApi.every((t) => t.partidos.length === t.ganados + t.perdidos), `la lista trae los partidos de cada torneo y suman los contadores (${filasApi.length} torneos)`);
-const unPartido = filasApi.find((t) => t.partidos.length)?.partidos[0];
+const unPartido = filasApi.flatMap((t) => t.partidos).find((x) => x.modalidad === 'individual');
 verificar(unPartido && unPartido.rival.id && typeof unPartido.marcador === 'string' && unPartido.setsGanados + unPartido.setsPerdidos === unPartido.sets.length, 'cada partido trae rival, marcador y los sets ganados y perdidos');
 const rival = unPartido?.rival;
 const conRival = juego.enviar({ tipo: 'ver', pantalla: 'torneosJugados', porPagina: 200, rivalId: rival?.id }).datos;
-verificar(conRival.torneos.length > 0 && conRival.torneos.every((t) => t.partidos.length > 0 && t.partidos.every((x) => x.rival.id === rival.id)), 'con `rivalId` quedan solo los torneos donde jugó contra ese rival y solo esos partidos');
+verificar(conRival.torneos.length > 0 && conRival.torneos.every((t) => t.partidos.length > 0 && t.partidos.every((x) => x.rival?.id === rival.id || x.rivales?.some((r) => r.id === rival.id))), 'con `rivalId` quedan solo los torneos donde jugó contra ese rival y solo esos partidos');
+const deParejaApi = filasApi.flatMap((t) => t.partidos).filter((x) => x.modalidad !== 'individual');
+verificar(deParejaApi.every((x) => x.rival === null && x.companero?.id && x.rivales.length === 2 && x.setsGanados + x.setsPerdidos === x.sets.length), `los partidos de dobles y mixto traen compañero y los dos rivales, y no \`rival\` (${deParejaApi.length} en la API)`);
+const unRivalDePareja = deParejaApi[0]?.rivales[0];
+if (unRivalDePareja) {
+  const conEseRival = juego.enviar({ tipo: 'ver', pantalla: 'torneosJugados', porPagina: 200, rivalId: unRivalDePareja.id }).datos;
+  verificar(conEseRival.torneos.length > 0 && conEseRival.torneos.every((t) => t.partidos.every((x) => x.rival?.id === unRivalDePareja.id || x.rivales?.some((r) => r.id === unRivalDePareja.id))), 'con `rivalId` también aparecen los partidos de pareja contra ese rival');
+}
 verificar(rival?.nombre && conRival.filtro.rivalId === rival.id && conRival.resumen.jugados <= lista.resumen.jugados, 'el nombre del rival sale de los cruces y el filtro queda dicho');
 verificar(juego.enviar({ tipo: 'ver', pantalla: 'torneosJugados', rivalId: 'nadie' }).datos.torneos.length === 0, 'con un rival que nunca jugó la lista queda vacía');
 

@@ -16,7 +16,7 @@ const semanas = argumento(1, 150);
 console.log('1. El extractor con cuadros armados a mano');
 const yo = 'u1';
 const r = {
-  torneos: [{ nombre: 'Super Serie 1', claveCarrera: 'sub15-m', posiciones: [{ id: yo, nivel: 2 }, { id: 'x', nivel: 1 }], partidos: [{ aId: yo, bId: 'x', ganadorId: 'x' }, { aId: 'y', bId: yo, ganadorId: yo }] },
+  torneos: [{ nombre: 'Super Serie 1', claveCarrera: 'sub15-m', posiciones: [{ id: yo, nivel: 2 }, { id: 'x', nivel: 1 }], partidos: [{ ronda: 'Final', aId: yo, bId: 'x', ganadorId: 'x', sets: [[8, 11], [9, 11], [11, 7]] }, { ronda: 'Semifinal', aId: 'y', bId: yo, ganadorId: yo, sets: [[5, 11], [4, 11], [11, 9]] }] },
     { nombre: 'Grand Slam', granSlam: true, claveCarrera: 'honor', posiciones: [{ id: 'x', nivel: 1 }] }],
   tmt: { torneos: [{ nombre: 'TMT en un club', division: 'octava', posiciones: [{ id: yo, nivel: 1 }] }] },
   interescuelas: [{ nombre: 'Interescuelas', categoria: 'sub14', posiciones: [{ id: yo, wo: true, nivel: 9 }] }],

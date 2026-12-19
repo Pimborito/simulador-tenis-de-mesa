@@ -268,12 +268,22 @@ function tamanioDeLlave(cantidad) {
   return 2 ** Math.ceil(Math.log2(Math.max(2, cantidad)));
 }
 
-/** Dónde van los singles de un contexto de `crearJugarDeModalidad` (para después sacar los de una competencia con `singlesDeUnJugador`). */
-export const marcaDeSingles = (contexto) => ({ singles: contexto.singles.length, deEquipos: contexto.singlesDeEquipos?.length ?? 0 });
+/** Dónde van los partidos de un contexto de `crearJugarDeModalidad` (para después sacar los de una competencia con `partidosDeUnJugador`). */
+export const marcaDePartidos = (contexto) => ({ singles: contexto.singles.length, deEquipos: contexto.singlesDeEquipos?.length ?? 0, parejas: contexto.partidosDeParejas?.length ?? 0 });
 
-/** Los singles que jugó `id` desde la `marca` (individuales y de las series por equipos), con la forma de los de `crearFuncionJugar`. */
-export function singlesDeUnJugador(contexto, marca, id) {
-  return [...contexto.singles.slice(marca.singles), ...(contexto.singlesDeEquipos?.slice(marca.deEquipos) ?? [])].filter((x) => x.aId === id || x.bId === id);
+/**
+ * Los partidos que jugó `id` desde la `marca`: los singles (individuales y de las series por equipos), con la forma de los de
+ * `crearFuncionJugar`, y los de pareja (dobles y mixto, y los dobles de las series), con la de `partidoDeParejas`.
+ */
+export function partidosDeUnJugador(contexto, marca, id) {
+  const singles = [...contexto.singles.slice(marca.singles), ...(contexto.singlesDeEquipos?.slice(marca.deEquipos) ?? [])].filter((x) => x.aId === id || x.bId === id);
+  const parejas = (contexto.partidosDeParejas?.slice(marca.parejas) ?? []).filter((x) => x.aIds.includes(id) || x.bIds.includes(id));
+  return [...singles, ...parejas];
+}
+
+/** Un partido de pareja (dobles o mixto) con la forma que se anota en `contexto.partidosDeParejas`: los ids de cada lado, el lado que ganó y los sets. */
+function partidoDeParejas(modalidad, ronda, aIds, bIds, ganador, sets, extra = {}) {
+  return { ronda, modalidad, aIds, bIds, ganador, sets, wo: extra.wo ?? null, abandono: extra.abandono ?? null };
 }
 
 /**
@@ -284,7 +294,8 @@ export function singlesDeUnJugador(contexto, marca, id) {
  * @param {object} contexto { azar, ausencias: Map, jugarPartidoDe, decidirAbandono, partidos: número de partidos
  *   de dobles y de equipos (se suma), singles: Array (los singles jugados), ambito?: de la reputación ('nacional' por
  *   defecto), sistemaEquipos?: de las series (el del Campeonato Argentino por defecto), singlesDeEquipos?: Array (si está, recibe los singles
- *   de las series con la forma de los de `crearFuncionJugar`, para quien quiera anotar los partidos de un jugador) }
+ *   de las series con la forma de los de `crearFuncionJugar`, para quien quiera anotar los partidos de un jugador), partidosDeParejas?: Array
+ *   (si está, recibe los dobles y el mixto, y los dobles de las series, con la forma de `partidoDeParejas`) }
  */
 export function crearJugarDeModalidad(modalidad, nombre, contexto) {
   const { azar, ausencias, jugarPartidoDe, decidirAbandono, ambito = 'nacional', sistemaEquipos = 'argentino' } = contexto;
@@ -306,15 +317,25 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
         if (!contexto.singlesDeEquipos || d.ids.some((lado) => lado.length !== 1)) continue;
         contexto.singlesDeEquipos.push({ ronda, aId: d.ids[0][0], bId: d.ids[1][0], ganadorId: d.ids[d.ganador][0], sets: d.sets, wo: d.wo, abandono: null });
       }
+      if (contexto.partidosDeParejas) {
+        for (const d of serie.detalle) if (d.ids.every((lado) => lado.length === 2)) contexto.partidosDeParejas.push(partidoDeParejas('dobles', ronda, d.ids[0], d.ids[1], d.ganador, d.sets, { wo: d.wo }));
+      }
       serie.abandonos.forEach(retirar);
       return serie.ganador === 1 ? b : a;
     };
   }
   // Dobles y mixto: una pareja con alguien afuera pierde por W.O.
   return (a, b, ronda, { mejorDe = 5 } = {}) => {
+    const ids = [a, b].map((p) => p.jugadores.map((j) => j.id));
     const fuera = [a, b].map((p) => p.jugadores.some(afuera));
-    if (fuera[0] || fuera[1]) return fuera[0] && !fuera[1] ? b : a;
+    if (fuera[0] || fuera[1]) {
+      const ganador = fuera[0] && !fuera[1] ? 1 : 0;
+      const set = ganador === 0 ? [11, 0] : [0, 11];
+      contexto.partidosDeParejas?.push(partidoDeParejas(modalidad, ronda, ids[0], ids[1], ganador, Array.from({ length: Math.ceil(mejorDe / 2) }, () => [...set]), { wo: { motivo: 'lesion', certificado: true } }));
+      return ganador === 0 ? a : b;
+    }
     const r = jugarPartidoDobles({ parejaA: a.jugadores, parejaB: b.jugadores, azar, mejorDe, decidirAbandono });
+    contexto.partidosDeParejas?.push(partidoDeParejas(modalidad, ronda, ids[0], ids[1], r.ganador, r.sets, { abandono: r.abandono ?? null }));
     aplicarEfectosPartidoDobles(r, a.jugadores, b.jugadores, { importante: true });
     for (const p of [a, b]) registrarPartidoDeDobles(p.jugadores);
     contexto.partidos += 1;
