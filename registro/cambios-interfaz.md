@@ -25,6 +25,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 | Fecha | Entrega | Alcance y comprobación |
 | --- | --- | --- |
+| 19/12/2026 | Saque 51 | Laboratorio externo estático sin API. Manos ligadas a los antebrazos, orientación de cabeza y controles geométricos experimentales. Detecta ambas muñecas de 50. Seis vistas en Chromium a 390 y 1280 px. 1116 muestras de las cuatro bases del catálogo coinciden con 289e708. Pendiente validar naturalidad y movimiento. |
 | 19/12/2026 | Saque 50 | Pose estática externa sin motor. Corregidos giro de cadera, rodillas, apoyos, pecho y palma izquierda. Cámara de 49 conservada, vista de referencia aproximada y detalle de palma. Cinco vistas en Chromium a 390 y 1280 px. Pendiente evaluar postura. |
 | 19/12/2026 | Saque 49 | Prueba estática externa sin motor. Se descartan 46–48 como bases. Pose propia a partir de la referencia y la planta corregida. Cuatro vistas inspeccionadas en Chromium a 390 y 1280 px. Apoyos estimados. Pendiente evaluar postura antes de animar. |
 | 18/12/2026 | Péndulo 47 | Prueba externa sin motor. Un sacador desde la esquina hasta posición de juego, con cambio de apoyo, avance del pie atrasado y distancia lateral regulable. Chromium a 390 y 1280 px. HTML y fuentes en Library. Pendiente revisión del gesto y la recuperación por Román. |
