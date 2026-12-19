@@ -52,6 +52,7 @@ export const PRESION = {
   riesgoNeutro: 0.5,   // el golpe con este riesgo no cambia de peso: los de más se eligen más y los de menos, menos
   cabezaFria: 0.75,    // proporción de `cabeza` desde la que no hay tentación; hacia 0 la tentación sube a 1
   pesoMinimo: 0.2,     // un peso nunca baja de esta proporción de lo que valía
-  // Quién se tienta más según su estilo. Hoy los tres igual: la versión simple. Es el lugar para que el atacante se tiente y el defensor se encoja.
-  estilos: { atacante: 1, allround: 1, defensor: 1 },
+  // Cómo reacciona cada estilo a la presión, con signo (v0.65.1): multiplica la tentación de la cabeza débil. Positivo, se tienta (más peso a los golpes
+  // de riesgo); negativo, se achica (más peso a los seguros). El atacante se tienta más que el resto y el defensor se encoge; el allround, como la v0.64.1.
+  estilos: { atacante: 1.3, allround: 1, defensor: -0.6 },
 };

@@ -1,8 +1,9 @@
-// Revisión de la cabeza bajo presión (v0.64.1, etapa D paso 5): en los puntos importantes la IA con la cabeza débil se tienta y elige más
-// los golpes de riesgo; con la cabeza fría juega lo de siempre.
+// Revisión de la cabeza bajo presión (v0.64.1, etapa D paso 5; por estilo desde la v0.65.1): en los puntos importantes la IA con la cabeza débil
+// se tienta y elige más los golpes de riesgo (el atacante más; el defensor, al revés, se achica y elige los seguros); con la cabeza fría juega lo de siempre.
 // Mira: (1) qué es un punto importante, (2) cuánto se tienta cada cabeza, (3) cómo se mueven los pesos (y que el motor rápido no cambia),
 // (4) que en los partidos del usuario el que tiene la cabeza débil de verdad elige golpes más arriesgados en los puntos importantes y no en los
-// demás, (5) que el efecto es chico: no cambia mucho quién gana, (6) que es determinista.
+// demás, (5) que el efecto es chico: no cambia mucho quién gana, (6) que es determinista, (7) el estilo: el atacante se tienta más y el defensor
+// se achica, en los pesos y en los partidos, y ningún estilo queda muy por debajo del otro.
 // Uso: node pruebas/revisiones/presion.js
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
@@ -40,12 +41,12 @@ verificar(tentacionBajoPresion(debil, comun) === 0 && tentacionBajoPresion(fria,
 verificar(tentacionBajoPresion(fria, importante) === 0, 'la cabeza fría no se tienta ni en un punto importante');
 const td = tentacionBajoPresion(debil, importante), tm = tentacionBajoPresion(media, importante);
 verificar(td > tm && tm > 0 && td <= 1, `cuanto más débil la cabeza, más se tienta (débil ${td.toFixed(2)}, media ${tm.toFixed(2)})`);
-const conEstilos = { ...PRESION.estilos };
-PRESION.estilos.atacante = 1.5;
-const atacante = jugador(az, 50, { estilo: 'atacante' });
-verificar(tentacionBajoPresion(atacante, importante) > tm, 'el factor por estilo está listo: con otro valor, el atacante se tienta más');
-Object.assign(PRESION.estilos, conEstilos);
-verificar(new Set(Object.values(PRESION.estilos)).size === 1, 'hoy los tres estilos se tientan igual (la versión simple)');
+const atacante = jugador(az, 50, { estilo: 'atacante' }), defensor = jugador(az, 50, { estilo: 'defensor' });
+verificar(tentacionBajoPresion(atacante, importante) > tm, 'con la misma cabeza, el atacante se tienta más que el allround');
+verificar(tentacionBajoPresion(defensor, importante) < 0, 'el defensor no se tienta: se achica (tentación negativa)');
+verificar(PRESION.estilos.allround === 1 && PRESION.estilos.atacante > 1 && PRESION.estilos.defensor < 0, 'los factores de PRESION.estilos: allround 1, atacante más y defensor negativo');
+verificar(tentacionBajoPresion(jugador(az, 100, { estilo: 'defensor' }), importante) === 0 && tentacionBajoPresion(jugador(az, 100, { estilo: 'atacante' }), importante) === 0, 'con la cabeza fría ningún estilo cambia');
+verificar(tentacionBajoPresion(jugador(az, 10, { estilo: 'defensor' }), comun) === 0, 'en un punto común, tampoco el defensor');
 
 console.log('\n3. Cómo se mueven los pesos');
 const pesosBase = () => ({ ataque: 1, top: 1, bloqueo: 1, corte: 1 });
@@ -60,18 +61,23 @@ verificar(Math.max(...Object.keys(mov).map((c) => Math.abs(mov[c] - 1))) <= PRES
 verificar(JSON.stringify(aplicarPresion(pesosBase(), PELOTEO_DETALLADO, situacion(fria, importante))) === JSON.stringify(pesosBase()), 'la cabeza fría deja los pesos como estaban');
 verificar(JSON.stringify(aplicarPresion(pesosBase(), PELOTEO_DETALLADO, situacion(debil, comun))) === JSON.stringify(pesosBase()), 'en un punto común, también');
 verificar(JSON.stringify(aplicarPresion(pesosBase(), PELOTEO_DETALLADO, situacion(debil, importante, false))) === JSON.stringify(pesosBase()), 'en el motor rápido (el del mundo) no hace nada');
+const movDef = aplicarPresion(pesosBase(), PELOTEO_DETALLADO, situacion(jugador(az, 10, { estilo: 'defensor' }), importante));
+verificar(movDef.ataque < 1 && movDef.bloqueo > 1 && movDef.corte > 1, 'el defensor con la cabeza débil hace al revés: baja el ataque y sube el bloqueo y el corte');
+const movAta = aplicarPresion(pesosBase(), PELOTEO_DETALLADO, situacion(jugador(az, 10, { estilo: 'atacante' }), importante));
+verificar(movAta.ataque > mov.ataque, 'el atacante con la cabeza débil sube el ataque más que el allround');
+verificar(Object.values(movDef).every((p) => p >= PRESION.pesoMinimo), 'con tentación negativa tampoco baja un peso del mínimo');
 verificar(riesgoDe('ataque') > PRESION.riesgoNeutro && riesgoDe('bloqueo') < PRESION.riesgoNeutro, 'los golpes de prueba están a los dos lados del riesgo neutro');
 
 console.log('\n4. En los partidos del usuario');
 /** Juega `n` partidos del usuario (cabeza `cabezaA`) y mide el riesgo medio de lo que eligió él en puntos importantes y en los demás. */
-function medir(cabezaA, fuerza, n) {
+function medir(cabezaA, fuerza, n, estilo = 'allround') {
   const guardada = PRESION.fuerza;
   PRESION.fuerza = fuerza;
   const a = crearAzar(5);
   const importantes = [0, 0], comunes = [0, 0];
   let gana = 0;
   for (let i = 0; i < n; i++) {
-    const x = jugador(a, cabezaA), y = jugador(a, 60, { usuario: false });
+    const x = jugador(a, cabezaA, { estilo }), y = jugador(a, 60, { usuario: false });
     const r = jugarPartido({ jugadorA: x, jugadorB: y, azar: a, motorDePunto: 'detallado', registrarPuntos: true });
     if (r.ganador === 0) gana += 1;
     for (const p of r.puntos) {
@@ -99,6 +105,15 @@ console.log('\n5. El efecto es chico');
 const efecto = (medir(20, PRESION.fuerza, 1500).gana) - (medir(20, 0, 1500).gana);
 console.log(`   (cabeza 20 contra un rival de cabeza 60: la presión le cambia el ${(efecto * 100).toFixed(1)} % de partidos ganados)`);
 verificar(Math.abs(efecto) <= 0.06, 'la presión no cambia en más de 6 puntos los partidos que gana quien se tienta');
+
+console.log('\n7. Por estilo, en los partidos del usuario');
+const porEstilo = {};
+for (const e of ['atacante', 'allround', 'defensor']) porEstilo[e] = { con: medir(20, PRESION.fuerza, 600, e), sin: medir(20, 0, 600, e) };
+for (const e in porEstilo) console.log(`   (${e}, cabeza 20: riesgo medio en los puntos importantes con presión ${f(porEstilo[e].con.importantes)}, sin ${f(porEstilo[e].sin.importantes)}; gana ${(porEstilo[e].con.gana * 100).toFixed(0)} % con y ${(porEstilo[e].sin.gana * 100).toFixed(0)} % sin)`);
+verificar(porEstilo.atacante.con.importantes > porEstilo.atacante.sin.importantes + 0.008, 'el atacante con la cabeza débil elige más riesgo en los puntos importantes');
+verificar(porEstilo.defensor.con.importantes < porEstilo.defensor.sin.importantes - 0.004, 'el defensor con la cabeza débil elige menos riesgo en los puntos importantes');
+verificar(Math.abs(porEstilo.defensor.con.comunes - porEstilo.defensor.sin.comunes) < 0.006, 'y en los puntos comunes el defensor no cambia');
+for (const e in porEstilo) verificar(Math.abs(porEstilo[e].con.gana - porEstilo[e].sin.gana) <= 0.08, `la presión no cambia en más de 8 puntos los partidos que gana el ${e}`);
 
 console.log('\n6. Determinista');
 const huella = () => { const a = crearAzar(11); const x = jugador(a, 20), y = jugador(a, 60, { usuario: false }); return JSON.stringify(jugarPartido({ jugadorA: x, jugadorB: y, azar: a, motorDePunto: 'detallado' })); };

@@ -1,6 +1,7 @@
 // La presión de los puntos importantes (v0.64.1, etapa D paso 5). Ver PRESION en data/adaptacionIA.js.
 // Define qué es un punto importante (lo comparten la IA y los partidos en vivo de la API) y cómo la cabeza débil empuja a la IA a tentarse:
-// en esos puntos sube el peso de los golpes de riesgo y baja el de los seguros. No gasta azar. Solo actúa en el motor detallado.
+// en esos puntos sube el peso de los golpes de riesgo y baja el de los seguros; según el estilo (v0.65.1) el atacante se tienta más y el
+// defensor se achica (al revés: sube el de los seguros). No gasta azar. Solo actúa en el motor detallado.
 
 import { PRESION } from '../../data/adaptacionIA.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
@@ -19,7 +20,8 @@ export function esPuntoImportante(sit) {
 }
 
 /**
- * Cuánto se tienta `jugador` en este punto: 0 si no es importante o si tiene la cabeza fría, hasta 1 con la cabeza en cero.
+ * Cuánto se tienta `jugador` en este punto: 0 si no es importante o si tiene la cabeza fría; con la cabeza en cero, el factor de su estilo
+ * (`PRESION.estilos`: 1 el allround, más el atacante). Con signo negativo, como el del defensor, se achica en vez de tentarse.
  * @param {object} jugador
  * @param {object} sit la situación del punto
  */
@@ -30,7 +32,8 @@ export function tentacionBajoPresion(jugador, sit) {
 }
 
 /**
- * Mueve los pesos con que la IA elige un golpe: los de más riesgo que el neutro pesan más y los de menos, menos, según cuánto se tienta.
+ * Mueve los pesos con que la IA elige un golpe: con tentación positiva los de más riesgo que el neutro pesan más y los de menos, menos;
+ * con tentación negativa (se achica), al revés.
  * Modifica y devuelve `pesos`. En el motor rápido (`sit.detallado` falso) no hace nada.
  * @param {object} pesos { clave: peso }
  * @param {object} golpes el catálogo de esa fase ({ clave: { riesgo } })
