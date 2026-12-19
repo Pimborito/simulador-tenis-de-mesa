@@ -4,7 +4,10 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-19/12/2026. Saque 51 sigue sin aprobar. El agarre derecho y la orientación de la palma siguen pendientes. Los ensayos posteriores con paleta separada y dedos nuevos se descartaron visualmente por intersecciones y falta de naturalidad. Las mediciones de muñeca por sí solas no validan la rotación de la palma ni el agarre.\n
+19/12/2026. Saque 57, prueba externa de la preparación estática del péndulo con agarre habitual. Se modificaron la forma y la rotación del antebrazo derecho y la posición conjunta de mano y paleta. Se revisaron vistas en Chromium a 390 y 1280 px. Falta validar con Román la postura, en especial la muñeca y la altura de la pala, antes de animar. Sin motor ni API. La interfaz publicada sigue igual.
+
+19/12/2026. Saque 51 sigue sin aprobar. El agarre derecho y la orientación de la palma siguen pendientes. Los ensayos posteriores con paleta separada y dedos nuevos se descartaron visualmente por intersecciones y falta de naturalidad. Las mediciones de muñeca por sí solas no validan la rotación de la palma ni el agarre.
+
 Leí las [instrucciones para GPT](14-instrucciones-para-gpt.md) el 18/12/2026 y desde esa fecha las uso como base para retomar el proyecto y coordinar el trabajo de interfaz con Claude.
 
 18/12/2026. Interfaz publicada 0.9.5. Punto 45 sigue como prueba externa con motor 0.63.4. Revisada la API 0.64.0 (`467bbf3`). Queda evaluar la lectura táctica, validar la continuidad entre jugadas y probar un punto completo.
