@@ -2,6 +2,21 @@
 
 Lo que falta definir o hacer, en orden de prioridad.
 
+## Lo vigente al 20/12/2026
+
+Mío (motor y API; cada cosa se explica y se aprueba antes de hacerla):
+
+- Pedidos de GPT: cara de ejecución (derecha o revés) y mano hábil por golpe, espera el criterio de Román; del rendimiento por sesión (19/12) está todo entregado (v0.67 a v0.70) y solo quedan opcionales, la cronología antes del primer partido en vivo y el detalle sesión por sesión de los alumnos.
+- Etapa E, pasos 2 y 4 (partido a medias y niveles de intervención), ver `12-auditoria-motor-de-partido.md`.
+- Partidos en vivo de dobles, mixtos y la serie de equipos punto a punto; historial del WTT juvenil mixto.
+- Ideas abiertas: consejos del profe con el catálogo extendido de golpes, que la IA castigue el bloqueo repetido y el primer punto del set decisivo como importante; consejos para la etapa entrenador y para quien vive en Europa.
+- Campamentos sin calendario de vacaciones; la lista de torneos jugados con las ligas de Europa y los selectivos en corridas largas.
+- Revisiones largas (GitHub Actions, nunca desde la sesión): corridas con partidos en vivo, la quiebra del entrenador principal a los 62 años, la plata acumulada tras la v0.52 y el colgado del modo `todos`.
+- Balance jugado por una persona (los oros juveniles de Argentina, que bajaron).
+
+De GPT (interfaz): mostrar preparador, nutricionista, campamento, torneos jugados, consejos y las pantallas nuevas (v0.67 a v0.70); guardado de decisiones pendientes; integrar guardado, inscripciones, partidos, perfil y etapa entrenador; arte y sonido.
+
+
 - [x] Inflación del ranking: el corte de Honor sube unos 65 puntos por año (en 12 años llega a 2900 o 3200; el real está en unos 2300). Viene de que ganar suma más de lo que resta perder (×1,5 o ×2 contra ×1). Preguntar si el ranking real se infla con los años antes de proponer un arreglo
 
   Resuelto el 10/12/2026: no se corrige. La inflación es real y está hecha así: hace 10 años la punta de Honor andaba por 2400 puntos y hoy por 3300 (unos 90 por año). En el juego sube parecido o algo menos.
@@ -34,7 +49,9 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Ranking Nacional al cambiar de categoría por edad: hoy el jugador sigue figurando en la tabla de la categoría que dejó. Definir si se filtra por edad en la pantalla o en el motor
 
   Hecho en la v0.24.0 (11/12/2026): se filtra en el motor. tablaDelRanking acepta la edad de cada uno y deja afuera a quien ya no puede jugar la categoría; lo usan los WTT para elegir a los argentinos.
-- [ ] Pantallas del Ranking Nacional y del Rating FATM, y la inscripción del usuario a los Regionales (dos Regionales en la misma semana comparten la misma inscripción)
+- [x] Pantallas del Ranking Nacional y del Rating FATM, y la inscripción del usuario a los Regionales (dos Regionales en la misma semana comparten la misma inscripción)
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Economía: bonificación del Abierto a los 4 primeros del Ranking Nacional de U9 a U23 (es un descuento en la inscripción)
 
   Hecho en la v0.36.0 (12/12/2026): descuento del 50 % a los 4 primeros del Ranking Nacional de su categoría de menores (monto supuesto).
@@ -49,11 +66,15 @@ Lo que falta definir o hacer, en orden de prioridad.
   Hecho en la v0.24.0 (11/12/2026): un título de equipo o de dobles vale la mitad que uno individual del mismo torneo, para cada integrante (FATM, Liga, Copa y ligas de Europa).
 - [ ] Ranking mundial: hay unos 330 rankeados por rama (en la realidad, miles). Los puestos de arriba son los que importan; si alguna pantalla muestra puestos más abajo, sumar más jugadores livianos
 - [x] Redes sociales, segunda etapa (con la economía y los sponsors): publicar como actividad de la semana, publicaciones de los sponsors, momentos virales, community manager y, con los eventos de vida, polémicas
-- [ ] Pantallas del ranking mundial, de la reputación y de los seguidores
+- [x] Pantallas del ranking mundial, de la reputación y de los seguidores
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Damas que juegan en caballeros en el Abierto (reglamento 7.1.1.3 y 7.2.3.1), sin hacer
 
   Hecho en la v0.24.0 (11/12/2026): una dama puede jugar la categoría superior (Menores) o la inferior (Senior) en Caballeros; en el mundo, algunas de las mejores de su categoría. Falta la pantalla de inscripción (ya está en Pendientes).
-- [ ] Pantallas del Abierto: inscripción del usuario (categorías permitidas con opcionesDeInscripcion) y elección de pareja de dobles
+- [x] Pantallas del Abierto: inscripción del usuario (categorías permitidas con opcionesDeInscripcion) y elección de pareja de dobles
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Cuadro B para los que quedan afuera en zona (en la Carrera de Campeones real aparecen "FB" y "1º B", y también suman puntos). Se ve junto con el formato del Grand Slam
 
   (10/12/2026: en el Grand Slam ya existe la llave Elite B. Falta ver si las Súper Series tienen cuadro B; los datos sugieren que es solo del Grand Slam.)
@@ -70,7 +91,9 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Selección argentina y circuito internacional: usar el rating y los títulos nacionales para las convocatorias (Sudamericano, Latino) y aplicar la regla del top 400 mundial del Todo Competidor
 
   Resuelto el 11/12/2026 (v0.21.0) con el reglamento de selectivos. Convocan el Ranking Nacional y el cuerpo técnico, que mira nivel, Rating FATM y potencial; los títulos nacionales pesan a través del ranking. Los del top 400 mundial entran directo a la llave A del Todo Competidor en el Campeonato Argentino y los Abiertos. El Latino queda afuera hasta tener sus datos.
-- [ ] Pantallas del Nacional: viaje con la delegación, aviso de convocatoria (por la Carrera o por elección del cuerpo técnico) y opción de no viajar
+- [x] Pantallas del Nacional: viaje con la delegación, aviso de convocatoria (por la Carrera o por elección del cuerpo técnico) y opción de no viajar
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Normativa, parte 3: entrada de jugadores nuevos por el circuito TMT con tabla de equivalencias (los W.O. con certificado ya están hechos en la 0.10.0)
 - [x] Al hacer la Liga de Equipos: W.O. en el último partido sin chances más seguido que en las Súper Series. Al hacer la economía: la inscripción se paga aunque se dé W.O., y sin aviso a veces se cobra el doble
 
@@ -141,7 +164,9 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Confirmar cómo anota la FATM a los argentinos en los WTT (hoy copiado de Chile: Selección primero y después por ranking, cupo de 8 en Argentina y 4 afuera) y los tamaños de qualy (aproximados)
 
   Cerrado el 11/12/2026: queda como en Chile y con las qualy aproximadas (ver Decisiones, datos reales).
-- [ ] Pantallas de los WTT: lista de torneos para anotarse (torneosParaAnotarse), aviso si quedó afuera (cupo o cuadro lleno), opción de no ir con la Selección y costo del viaje
+- [x] Pantallas de los WTT: lista de torneos para anotarse (torneosParaAnotarse), aviso si quedó afuera (cupo o cuadro lleno), opción de no ir con la Selección y costo del viaje
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Economía: el Youth Contender y el Youth Star Contender de Río son semanas seguidas en la misma ciudad y hoy cuentan dos viajes; al hacer la economía, cobrar uno solo
 
   Hecho en la v0.36.0 (12/12/2026): torneos de la misma ciudad en semanas seguidas cobran un solo viaje.
@@ -152,7 +177,9 @@ Lo que falta definir o hacer, en orden de prioridad.
 
   Cerrado el 11/12/2026: quedan los formatos que pusimos (ver Decisiones, datos reales).
 - [x] Europa: unir a las figuras de la Pro A con la lista del resto del mundo (hoy son dos listas separadas y los de las ligas no tienen ranking mundial)
-- [ ] Pantallas de Europa: ofertas del mercado (aceptar, rechazar, dejar el contrato), concentraciones (ir o no), tablas y resultados de la liga, la semana en Mirandela
+- [x] Pantallas de Europa: ofertas del mercado (aceptar, rechazar, dejar el contrato), concentraciones (ir o no), tablas y resultados de la liga, la semana en Mirandela
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Reputación: los títulos de liga en Europa todavía no suman, igual que la Liga y la Copa de acá (va con la decisión de cuánto vale un título de equipo)
 
   Hecho en la v0.24.0 (11/12/2026): el título de liga suma en lo internacional, según la fuerza de la división.
@@ -184,14 +211,18 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Etapa entrenador: usa partida.entrenador (estilo que forma, especialidad, lectura táctica, contactos) y el legado ya armados al cerrar la etapa de jugador; sumar alumnos, planificación, scouting y cursos.
 
   v0.26: hecho. Ayudante con 2 alumnos y entrenador principal, plan de sesiones, pedidos, charlas, psicólogo, videos, plan del time-out, scouting, reclutar, prestigio, cursos en 3 niveles y ofertas de principal.
-- [ ] Pantallas de la carrera: decisiones de la semana, frenos (lesión, ofertas de club y de Europa, ocupación, libro de pases, retiro), pedidos al profe, clases particulares y legado.
+- [x] Pantallas de la carrera: decisiones de la semana, frenos (lesión, ofertas de club y de Europa, ocupación, libro de pases, retiro), pedidos al profe, clases particulares y legado.
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Fecha real del 2º libro de pases de FeTeMBA: hoy el 1 de julio es inventado; buscarla al ajustar y, si no se consigue, queda así.
 - [x] Descartado por el usuario (12/12/2026): la fecha del 2º libro de pases queda como está (1 de julio).
 - [x] Economía del entrenador: sueldo de ayudante y de principal, costo de los cursos y del psicólogo (ya quedan guardados en data/entrenador.js), la changa de dar una mano en el club, y fundar o comprar un club propio.
 
   v0.27: hecho. Sueldo de ayudante y de principal, costo de cursos, capacitación, psicólogo y scouting, reventa de material y TMT propio. La changa de dar una mano en el club es del jugador (ajuste por deuda). Fundar o comprar un club propio pasa a la v0.28.
 - [x] Dirigir la Selección y los torneos internacionales como técnico: el nivel 2 y 3 de curso ya lo habilita (puedeSerTecnicoDe), falta conectarlo con engine/internacional/.
-- [ ] Pantallas de la etapa entrenador (plan de sesiones, alumnos, scouting, cursos) y time-out interactivo en el partido.
+- [x] Pantallas de la etapa entrenador (plan de sesiones, alumnos, scouting, cursos) y time-out interactivo en el partido.
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Guardado de la etapa entrenador con su versión y migración (partida.entrenador, formacion del usuario). — Hecho: el guardado incluye partida.entrenador con migraciones (formato 12).
 - [x] Club propio (v0.28): fundar o comprar un club, con su plan a aprobar antes. La plata del entrenador hoy se acumula sin dónde gastarla.
 
@@ -201,13 +232,21 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Medido y dejado como está (ver Decisiones, 12/12/2026): no hay riesgo para la economía. Queda por ver el ingreso del entrenador con sponsors cuando una prueba larga lo ejercite.
 - [x] Revisión seleccion-tecnica.js: con la semilla 5 el selectivo no convoca a los que puso el técnico (ya pasaba en v0.40.0; con otras semillas da 0 errores).
 - [x] Resuelto en v0.41.1 (12/12/2026): la causa era el orden de las acciones de la semana (la convocatoria quedaba sin tiempo); el bloque del técnico ahora va antes. Confirmar en la corrida larga final.
-- [ ] Pantallas de la economía: saldo, préstamos, aviso de bloqueos y de semana de ajuste, y la elección de la familia al arrancar (hoy se sortea).
+- [x] Pantallas de la economía: saldo, préstamos, aviso de bloqueos y de semana de ajuste, y la elección de la familia al arrancar (hoy se sortea).
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Probar el almacén de IndexedDB en el celu y en la PC con la página de rendimiento (en Node no existe y no se pudo probar ahí); medir guardar y cargar con y sin gzip.
 
   Medido el 11/12/2026 en el Poco X6 Pro (Chrome 137), partida recién creada con mundo de 800: sin gzip 5879 KB, guardar 544 ms y cargar 148 ms; con gzip 743 KB, guardar 425 ms y cargar 122 ms. IndexedDB funciona y gzip es más rápido y mucho más chico. Falta medirlo en la PC y con una partida de varios años.
-- [ ] Pantallas del guardado: lista de ranuras con su resumen, guardar, cargar, copia de seguridad en archivo y aviso si la partida está dañada.
-- [ ] Diseño de las pantallas pensado primero para la PC (plataforma principal) y adaptable al celu.
-- [ ] Autoguardado en las pantallas (aprobado el 11/12/2026): al cerrar cada año, al apretar Salir y un intento al pasar la pestaña a segundo plano (visibilitychange), más la opción en ajustes (nunca, anual o mensual) y el guardado manual.
+- [x] Pantallas del guardado: lista de ranuras con su resumen, guardar, cargar, copia de seguridad en archivo y aviso si la partida está dañada.
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
+- [x] Diseño de las pantallas pensado primero para la PC (plataforma principal) y adaptable al celu.
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
+- [x] Autoguardado en las pantallas (aprobado el 11/12/2026): al cerrar cada año, al apretar Salir y un intento al pasar la pestaña a segundo plano (visibilitychange), más la opción en ajustes (nunca, anual o mensual) y el guardado manual.
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [ ] Club propio (v0.29): cuando haya pantallas, el retiro del entrenador (68 años) tiene que ofrecer vender el club; hoy el motor lo permite con salirDelClub pero no hay un paso de retiro que lo llame. Depende de las pantallas.
 - [x] Club propio: revisar con el usuario la lista de academias en venta (CLUBES\_EN\_VENTA) y los precios de la caja contra la realidad.
 - [x] Cerrado sin cambios (12/12/2026): el usuario no tiene datos de precios de clubes y no sabe dónde conseguirlos; quedan la lista de academias en venta y los precios de la caja como están.
@@ -218,7 +257,9 @@ Lo que falta definir o hacer, en orden de prioridad.
   Hecho en la v0.37.0 (12/12/2026): fundar baja costos (alquiler y servicios) y comprar sube el precio; el club fundado ya se sostiene y el comprado deja de ser un regalo.
 - [x] Retiro del entrenador, legado y renacer (v0.31): hecho, sin herencia de club ni alumno estrella.
 - [x] Investigar por qué la vida 3 de la prueba de vidas seguidas (semilla 21, comprar) quiebra a los 33 años como entrenadora.
-- [ ] Pantallas del retiro (elegir qué pasa con el club) y del renacer.
+- [x] Pantallas del retiro (elegir qué pasa con el club) y del renacer.
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Revisar el puntaje del legado (vidas de 460 a 650 puntos con 37 a 45 formados).
 
   Hecho en la v0.37.0 (12/12/2026): medallas de Selección y títulos de alumnos con menos peso; los puntajes quedan entre 660 y 825 (una vida con pocos formados dio 336).
@@ -248,11 +289,15 @@ Lo que falta definir o hacer, en orden de prioridad.
 - [x] Time-out interactivo, coucheo y presencia del entrenador en el partido.
 
   Hecho en las v0.42.0 a v0.45.0 (13 y 14/12/2026): partido por pasos, time-out en vivo, coucheo entre sets y presencia con seguimiento de los partidos importantes. Prueba larga de 3 vidas: 38 min, errores 0.
-- [ ] Pantallas del entrenador: ficha de alumno, menú, plata y torneos. Hechas: partido desde el banco, pausa entre sets, A dónde vas, Inicio y Plantel (PC y celular).
+- [x] Pantallas del entrenador: ficha de alumno, menú, plata y torneos. Hechas: partido desde el banco, pausa entre sets, A dónde vas, Inicio y Plantel (PC y celular).
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 - [x] Ficha de alumno del entrenador (PC y celular). — Hecha en la v0.46.0 (pantalla real en ui/).
 
   Dibujada el 14/12/2026 (PropE\_Alumno y PropE\_AlumnoCelu); el usuario todavía no la vio. Del grupo de pantallas del entrenador faltan menú, plata y torneos.
-- [ ] Pantallas reales del entrenador en ui/.
+- [x] Pantallas reales del entrenador en ui/.
+
+  Resuelto el 20/12/2026 (limpieza del registro): la pantalla la hace GPT en `interfaz/` desde el 15/12; el motor y la API ya entregan los datos (v0.49 a v0.70, ver `api/MAPA.md`). Lo que falte de la interfaz está en `registro/cambios-interfaz.md`.
 
   Hechas en la v0.46.0 (14/12/2026): esqueleto, Inicio, Plantel y Ficha de alumno, sobre una partida de muestra. Faltan: ver las pantallas en el Poco X6 Pro del usuario (publicar con GitHub Pages), Torneos, Plata, Scouting, Cursos, Ofertas, Club, Carrera, Yo, Vida, Mundo, el partido desde el banco, y empezar la partida real (hoy es solo de muestra); las del jugador.
 - [ ] Auditoría del 15/12/2026 (lo que falta para poder jugarlo, sin contar el dibujo de las pantallas). Probado: una partida de 2 vidas seguidas (jugador, entrenador, retiro y renacer) con los decisores automáticos, 100 años de juego, errores 0, 368 ms por semana al final contra 408 al principio, guardado de 9,4 MB que se carga y conserva las vidas. El motor no tiene TODO ni huecos abiertos. Lo que falta está en los ítems de abajo.
