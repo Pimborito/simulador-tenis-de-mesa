@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.67.1 | 20/12/2026 | Rendimiento por sesión, fase 3: el entrenamiento de la semana llega en `datos.entrenamientoDeLaSemana` de cada freno de partido en vivo del jugador (gancho `alEntrenar`, `resumenDelEntrenamiento`, `vistaDeUnEntrenamiento`), con los mismos `id`. Sin cambio de formato (19) ni de azar. Calibración IDENTICA. |
 | 0.67.0 | 20/12/2026 | Rendimiento por sesión en la API (fases 1 y 2): `simularSemana` registra `omitidas` con su motivo; `ultimaSemana.entrenamiento` guarda sesiones, omitidas, ajustes y pedido; pantalla nueva `entrenamientoDeLaSemana` con `id` estable por sesión. Sin cambio de formato (19). Calibración IDENTICA. |
 | 0.66.2 | 19/12/2026 | Historial de partidos, etapa 3: cada serie de la Liga de Equipos y de la Copa de Clubes del usuario queda como fila `ligaSerie` o `copaSerie` con sus partidos y `serie`. API `torneosJugados` con esos tipos. Sin cambio de formato (19). Calibración IDENTICA. |
 | 0.66.1 | 19/12/2026 | Historial de partidos, etapa 2: los selectivos de la Selección y las series de las ligas de Europa (una fila por serie, con `serie { ganada, equipo, rival }`) quedan en `carrera.torneos[].partidos`. `partidosDeLaSerie` compartido con los continentales. API `torneosJugados` con los tipos `selectivo` y `ligaEuropa` y el campo `serie`. Sin cambio de formato (19). Calibración IDENTICA. |

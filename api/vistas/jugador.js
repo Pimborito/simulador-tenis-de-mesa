@@ -324,7 +324,11 @@ const TEXTO_DEL_MOTIVO_OMITIDO = { lesion: 'Lesionado: la franja pasó a descans
  * ninguna semana o la partida es anterior a la v0.67.0. Cada sesión trae un `id` estable (año, semana, día y franja) para no repetir escenas.
  */
 export function vistaDelEntrenamientoDeLaSemana(partida) {
-  const e = partida.ultimaSemana?.entrenamiento;
+  return vistaDeUnEntrenamiento(partida.ultimaSemana?.entrenamiento);
+}
+
+/** La misma vista a partir del resumen de una semana (`resumenDelEntrenamiento`): la usa también el freno del partido en vivo (v0.67.1). */
+export function vistaDeUnEntrenamiento(e) {
   if (!e) return { semana: null, sesiones: [], omitidas: [], ajustes: [], pedido: null };
   const texto = (tipo) => ACTIVIDADES[tipo]?.nombre ?? tipo;
   const idDe = (x) => `${e.anio}-${e.semana}-${x.dia}-${x.franja}`;

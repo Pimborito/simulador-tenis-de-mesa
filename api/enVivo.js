@@ -29,6 +29,7 @@ import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { CONSEJOS } from '../data/consejos.js';
 import { consejoDePartido, ajusteDeSet } from '../engine/carrera/consejos.js';
 import { cambiarRelacion } from '../engine/carrera/profe.js';
+import { vistaDeUnEntrenamiento } from './vistas/jugador.js';
 
 /** Corta la semana en una decisión del usuario. */
 class PausaDeLaSemana extends Error {
@@ -368,6 +369,12 @@ function ganchos(sesion) {
   }
   return {
     alAbrirEvento: (e) => { evento = e; },
+    // El entrenamiento se resuelve antes de cualquier partido: se guarda la primera vez y, si al rehacer la semana saliera distinto, es un error.
+    alEntrenar(resumen) {
+      const nuevo = JSON.stringify(resumen);
+      if (ev.entrenamiento && JSON.stringify(ev.entrenamiento) !== nuevo) throw new Error('El entrenamiento cambió al rehacer la semana');
+      ev.entrenamiento = JSON.parse(nuevo);
+    },
     jugarPartidoDe(a, b, info) {
       const usuario = partida.usuario;
       const lado = a === usuario ? 0 : b === usuario ? 1 : null;
@@ -414,6 +421,8 @@ function frenoDePausa(sesion, decision, ubicacion) {
   const datos = {
     decision: { tipo: decision.tipo, situacion: decision.situacion, elecciones: decision.elecciones, consejoDelProfe: decision.consejoDelProfe ?? null },
     partidosAnteriores: ev.partidos.filter((p) => p.terminado && p.resultado).map((p) => p.resultado),
+    // Lo que pasó en su entrenamiento de esta semana (ya resuelto antes del primer partido; mismos `id` en todos los frenos de la semana).
+    entrenamientoDeLaSemana: vistaDeUnEntrenamiento(ev.entrenamiento ?? null),
   };
   if (registro) {
     datos.partido = {

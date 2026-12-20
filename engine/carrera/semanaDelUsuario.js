@@ -54,6 +54,7 @@ import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
  * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
  * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
+ * @param {function} [decisiones.alEntrenar] (resumen) => void, justo después de simular su entrenamiento y antes de los partidos (ver `resumenDelEntrenamiento`)
  * @param {function} [decisiones.alAbrirEvento] ver avanzarSemanaMundo (la API de los partidos en vivo sabe así de qué evento es cada partido)
  * @returns {{ entrenamiento, ajustes, pedido, mundo, titulos, frenos }}
  */
@@ -108,6 +109,10 @@ export function jugarSemana(partida, decisiones = {}) {
     });
   }
 
+  entrenamiento.semanaJugada = { anio, semana: mundo.semana };
+  // Quien juega la semana en vivo (api/enVivo.js) lo recibe acá, antes de cualquier partido: es lo ya calculado y no depende de ellos.
+  decisiones.alEntrenar?.(resumenDelEntrenamiento({ entrenamiento, ajustes, pedido: resultadoPedido }));
+
   // Qué consejos siguió: según lo que armó, el pico de carga que tuvo y cuánto fue al club; mueve la relación con el profe.
   registrarSeguimiento(partida, consejosDelProfe, {
     plantilla: semana, pico: usuario.carga?.pico ?? 1, pedido: usuario.pedidoAlProfe?.ejercicio ?? null, campamento, sesionesDeClub: entrenamiento.sesionesDeClub,
@@ -116,7 +121,6 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 2. El mundo avanza con el usuario adentro.
   const semanaDeJuego = mundo.semana;
-  entrenamiento.semanaJugada = { anio, semana: semanaDeJuego };
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
@@ -185,12 +189,20 @@ function moduloDeEstaSemana(partida) {
 }
 
 function cerrar(partida, resumen) {
-  // Lo que pasó en su entrenamiento (v0.67.0): cada sesión con su estado del día y lo que ganó, las franjas que no se hicieron, lo que se le
-  // ajustó de la plantilla y el pedido al profe (sin la chance). Es lo ya calculado: no se recalcula ni gasta azar.
-  const { sesiones, omitidas, semanaJugada } = resumen.entrenamiento;
-  const entrenamiento = { ...semanaJugada, sesiones, omitidas, ajustes: resumen.ajustes ?? [], pedido: resumen.pedido ? { ejercicio: resumen.pedido.ejercicio, aceptado: resumen.pedido.aceptado } : null };
-  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento };
+  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento: resumenDelEntrenamiento(resumen) };
   return resumen;
+}
+
+/**
+ * Lo que pasó en el entrenamiento de la semana (v0.67.0): la semana en que se jugó, cada sesión con su estado del día y lo que ganó, las
+ * franjas que no se hicieron, lo que se le ajustó de la plantilla y el pedido al profe (sin la chance). Es lo ya calculado: no se recalcula ni
+ * gasta azar. Queda en `partida.ultimaSemana.entrenamiento` y, desde la v0.67.1, llega antes de los partidos por `decisiones.alEntrenar`.
+ * @param {{ entrenamiento: object, ajustes?: Array, pedido?: object|null }} semana lo que devolvió `simularSemana` más los ajustes y el pedido
+ * @returns {{ anio, semana, sesiones, omitidas, ajustes, pedido }} JSON puro
+ */
+export function resumenDelEntrenamiento({ entrenamiento, ajustes, pedido }) {
+  const { sesiones, omitidas, semanaJugada } = entrenamiento;
+  return { ...semanaJugada, sesiones, omitidas, ajustes: ajustes ?? [], pedido: pedido ? { ejercicio: pedido.ejercicio, aceptado: pedido.aceptado } : null };
 }
 
 /** Un podio en el Interescuelas puede traer una oferta de club (los profes miran). */

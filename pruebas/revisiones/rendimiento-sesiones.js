@@ -8,6 +8,8 @@ import { simularSemana } from '../../engine/semana.js';
 import { crearAzar } from '../../engine/azar.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
+import { crearGuardado } from '../../guardado/guardado.js';
+import { crearAlmacenEnMemoria } from '../../guardado/almacen.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { argumento } from './comun.js';
 
@@ -104,5 +106,37 @@ console.log('\n5. Guardar, cargar y repetir');
   const v = crearJuego({ partida: vieja, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'entrenamientoDeLaSemana' });
   verificar(v.ok && v.datos.semana === null, 'una partida anterior a la v0.67.0 (sin ese dato) lo muestra vacío, sin romper');
 }
+console.log('\n6. Antes del primer partido en vivo (v0.67.1)');
+{
+  const guardado = crearGuardado({ almacen: crearAlmacenEnMemoria() });
+  const a = crearJuego({ guardado, autoguardar: false });
+  await a.enviar({ tipo: 'ajustes', partidosEnVivo: 'todos' });
+  await a.enviar({ tipo: 'nuevaPartida', semilla: 7, arranque: 'deAdolescente', familia: 'media' });
+  let estado = (await a.enviar({ tipo: 'estado' })).estado;
+  for (let i = 0; i < 200 && !(estado.estado === 'frenoPendiente' && estado.freno.tipo === 'partidoEnVivo'); i++) {
+    if (estado.estado === 'frenoPendiente') estado = (await a.enviar({ tipo: 'responder', freno: estado.freno.id, clave: 'porDefecto' })).estado;
+    else { await a.enviar({ tipo: 'decidir', automatico: true }); estado = (await a.enviar({ tipo: 'continuar' })).estado; }
+  }
+  const primero = estado.freno;
+  const e1 = primero.datos.entrenamientoDeLaSemana;
+  verificar(primero.tipo === 'partidoEnVivo' && e1?.semana && e1.sesiones.length > 0, `el primer freno de partido trae el entrenamiento de la semana (${e1?.sesiones.length} sesiones)`);
+  verificar(!/\b(marcador|ganador|resultado)\b/.test(JSON.stringify(e1)), 'y no trae nada de los partidos');
+  const clave = primero.opciones.map((o) => o.clave).find((c) => c !== 'simular');
+  const sig = (await a.enviar({ tipo: 'responder', freno: primero.id, clave })).estado;
+  verificar(sig.estado === 'frenoPendiente' && JSON.stringify(sig.freno.datos.entrenamientoDeLaSemana) === JSON.stringify(e1), 'el siguiente freno de la semana trae el mismo, con los mismos id (la interfaz no repite escenas)');
+  await a.enviar({ tipo: 'guardar', ranura: 'manual1' });
+  const b = crearJuego({ guardado, autoguardar: false });
+  const cargo = await b.enviar({ tipo: 'cargar', ranura: 'manual1' });
+  verificar(cargo.ok && JSON.stringify(cargo.estado.freno?.datos?.entrenamientoDeLaSemana) === JSON.stringify(e1), 'guardando a mitad de partido y cargando en otro juego, vuelve exactamente lo mismo');
+  let e = (await a.enviar({ tipo: 'estado' })).estado;
+  for (let i = 0; i < 400 && e.estado === 'frenoPendiente'; i++) {
+    const f = e.freno;
+    const c = f.tipo === 'partidoEnVivo' ? 'simular' : 'porDefecto';
+    e = (await a.enviar({ tipo: 'responder', freno: f.id, clave: c })).estado;
+  }
+  const final = (await a.enviar({ tipo: 'ver', pantalla: 'entrenamientoDeLaSemana' })).datos;
+  verificar(JSON.stringify(final) === JSON.stringify(e1), 'al cerrar la semana, la pantalla muestra exactamente lo que se vio antes del partido');
+}
+
 console.log(`\nerrores ${errores}`);
 process.exit(errores ? 1 : 0);
