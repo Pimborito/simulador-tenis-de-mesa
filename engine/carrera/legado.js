@@ -68,6 +68,9 @@ export function registrarSemana(carrera, usuario, semanaDelMundo) {
   return { titulos, podio };
 }
 
+// Cómo se llama cada etapa de la Liga de Equipos y de la Copa de Clubes en el nombre de la fila de cada serie (`ligaSerie` y `copaSerie`).
+const ETAPAS_DE_SERIE = { clasificacion: 'clasificación', campeonato: 'campeonato', playoff: 'play-off', etapa1: 'etapa 1', etapa2: 'etapa 2', reclasificacion: 'reclasificación' };
+
 // Cómo se llama cada fase de las ligas de Europa en el nombre de su fila (`ligaEuropa`).
 const FASES_DE_LIGA_EUROPA = { regular: 'fase regular', semifinal: 'semifinal', final: 'final' };
 
@@ -75,12 +78,13 @@ const FASES_DE_LIGA_EUROPA = { regular: 'fase regular', semifinal: 'semifinal', 
  * Los cuadros en los que figuró el usuario en lo que devolvió la semana del mundo, uno por torneo y categoría (v0.57).
  * Cada fila: { anio, semana, tipo, nombre, categoria, nivel, wo, ganados, perdidos } con nivel 1 = campeón, 2 = final, 3 = semifinal,
  * 4 = cuartos... (null si no se sabe hasta dónde llegó) y los partidos que tiene el cuadro de él (solo los que el motor juega partido por partido).
- * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, selectivo, ligaEuropa, liga y copa (de estas dos, solo el podio).
+ * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, selectivo, ligaEuropa, ligaSerie, copaSerie, liga y copa (de estas dos, solo el podio).
  * Desde la v0.64.2 cada fila trae también `partidos`, uno por partido, con `partidoDelUsuario` (ronda, rival, sets desde su lado, si ganó
  * y cómo terminó). Cubre lo mismo que los contadores más los WTT y los continentales (los singles y los de las series por equipos) y, desde la
  * v0.66.0, los dobles y el mixto (en el Nacional, los abiertos y los continentales, y los dobles de las series por equipos) y, desde la v0.66.1,
- * los selectivos de la Selección (una fila por categoría y rama) y las series de las ligas de Europa (una fila por serie, con su `serie`); no cubre el
- * mixto de los WTT juveniles ni la Liga y la Copa (solo el podio).
+ * los selectivos de la Selección (una fila por categoría y rama) y las series de las ligas de Europa (una fila por serie, con su `serie`) y, desde la
+ * v0.66.2, cada serie de la Liga de Equipos y de la Copa de Clubes (`ligaSerie` y `copaSerie`, igual que las de Europa; el podio sigue en `liga` y `copa`);
+ * no cubre el mixto de los WTT juveniles.
  */
 export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   const r = semanaDelMundo;
@@ -128,6 +132,19 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
       const propio = s.detalle.find((d) => d.ids.flat().includes(id));
       const ladoPropio = propio.ids.findIndex((ids) => ids.includes(id));
       fila('ligaEuropa', `${liga.nombre}, ${FASES_DE_LIGA_EUROPA[liga.fase] ?? liga.fase}`, null, null, {
+        serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio] },
+        ...conPartidos([...singles, ...parejas]),
+      });
+    }
+  }
+  for (const [tipo, parte, titulo] of [['ligaSerie', r.liga, 'Liga de equipos'], ['copaSerie', r.copa, 'Copa de clubes']]) {
+    for (const s of parte?.series ?? []) {
+      const propio = s.detalle.find((d) => d.ids.flat().includes(id));
+      if (!propio) continue;
+      const ladoPropio = propio.ids.findIndex((ids) => ids.includes(id));
+      const etapa = ETAPAS_DE_SERIE[s.etapa] ?? s.etapa;
+      const { singles, parejas } = partidosDeLaSerie(s.detalle, etapa);
+      fila(tipo, `${titulo}, ${etapa}`, s.categoria ?? null, null, {
         serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio] },
         ...conPartidos([...singles, ...parejas]),
       });

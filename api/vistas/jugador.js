@@ -311,7 +311,7 @@ export function vistaDeRedesJugador(partida) {
 
 const NOMBRES_DE_TIPO_DE_TORNEO = {
   superSerie: 'Super Serie', grandSlam: 'Grand Slam', tmt: 'TMT', interescuelas: 'Interescuelas', abierto: 'Abierto', nacional: 'Campeonato Argentino',
-  wtt: 'WTT', continental: 'Continental', selectivo: 'Selectivo de la Selección', ligaEuropa: 'Liga de Europa', liga: 'Liga de equipos', copa: 'Copa de clubes',
+  wtt: 'WTT', continental: 'Continental', selectivo: 'Selectivo de la Selección', ligaEuropa: 'Liga de Europa', ligaSerie: 'Serie de la Liga', copaSerie: 'Serie de la Copa', liga: 'Liga de equipos', copa: 'Copa de clubes',
 };
 const TEXTO_DE_NIVEL = { 1: 'Campeón', 2: 'Finalista', 3: 'Semifinal', 4: 'Cuartos de final', 5: 'Octavos de final' };
 const textoDeNivel = (fila) => (fila.serie ? (fila.serie.ganada ? 'Serie ganada' : 'Serie perdida') : fila.wo ? 'W.O.' : fila.nivel == null ? 'Sin dato' : TEXTO_DE_NIVEL[fila.nivel] ?? `Ronda de ${2 ** (fila.nivel - 1)}`);

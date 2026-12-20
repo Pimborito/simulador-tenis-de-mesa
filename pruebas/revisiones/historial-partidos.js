@@ -79,8 +79,11 @@ const todas = [...conSeleccion.filas, ...enWtt.filas, ...enEuropa.filas].filter(
 const ids = [conSeleccion.usuario.id, enWtt.usuario.id, enEuropa.usuario.id];
 verificar(todas.every((f) => f.partidos.every((x) => !ids.includes(x.rivalId) && x.sets.length > 0 && x.gano === (x.sets.filter(([a, b]) => a > b).length > x.sets.filter(([a, b]) => a < b).length))), 'cada partido tiene su rival (no el usuario), sets, y el que ganó es quien ganó más sets');
 verificar([conSeleccion, enWtt, enEuropa].every((x) => !JSON.stringify(x.mundo).includes('partidosDelUsuario')), 'los partidos del usuario no se meten en el mundo que se guarda (WTT, continentales, Nacional, selectivos ni Europa)');
+const seriesDeClub = [...conSeleccion.filas, ...enWtt.filas, ...enEuropa.filas].filter((f) => f.tipo === 'ligaSerie' || f.tipo === 'copaSerie');
+verificar(tipos.ligaSerie?.partidos > 0 && tipos.copaSerie?.partidos > 0, 'las series de la Liga y de la Copa traen los partidos del usuario');
+verificar(seriesDeClub.every((f) => typeof f.serie?.ganada === 'boolean' && f.serie.equipo && f.serie.rival && f.serie.equipo !== f.serie.rival && f.nivel === null && f.partidos.length === f.ganados + f.perdidos), 'cada serie de la Liga y la Copa dice si la ganó y contra qué equipo, y sus partidos suman los contadores');
 const sinDetalle = [...conSeleccion.filas, ...enWtt.filas].filter((f) => ['liga', 'copa'].includes(f.tipo));
-verificar(sinDetalle.every((f) => f.partidos === undefined), 'la Liga y la Copa (solo podio) quedan sin detalle, como se avisa');
+verificar(sinDetalle.every((f) => f.partidos === undefined), 'el podio de la Liga y la Copa queda sin detalle (el detalle va en sus series)');
 
 console.log('\n3. La poda');
 const filasViejas = [{ anio: 2027, ganados: 2, perdidos: 1, partidos: [{}, {}, {}] }, { anio: 2037, ganados: 1, perdidos: 0, partidos: [{}] }, { anio: 2038, ganados: 0, perdidos: 1, partidos: [{}] }];

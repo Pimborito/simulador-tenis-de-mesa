@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.66.2 | 19/12/2026 | Historial de partidos, etapa 3: cada serie de la Liga de Equipos y de la Copa de Clubes del usuario queda como fila `ligaSerie` o `copaSerie` con sus partidos y `serie`. API `torneosJugados` con esos tipos. Sin cambio de formato (19). Calibración IDENTICA. |
 | 0.66.1 | 19/12/2026 | Historial de partidos, etapa 2: los selectivos de la Selección y las series de las ligas de Europa (una fila por serie, con `serie { ganada, equipo, rival }`) quedan en `carrera.torneos[].partidos`. `partidosDeLaSerie` compartido con los continentales. API `torneosJugados` con los tipos `selectivo` y `ligaEuropa` y el campo `serie`. Sin cambio de formato (19). Calibración IDENTICA. |
 | 0.66.0 | 19/12/2026 | Historial de partidos, etapa 1: los dobles y el mixto del usuario (Nacional, abiertos, continentales y dobles de las series por equipos) quedan en `carrera.torneos[].partidos` con `modalidad`, compañero y dos rivales. Formato de guardado 19 (migración 18→19 sin cambios). API `torneosJugados` con `modalidad`, `companero` y `rivales`. Calibración IDENTICA. |
 | 0.65.1 | 19/12/2026 | Presión por estilo: `PRESION.estilos` con signo (atacante 1,3 se tienta más, allround 1, defensor −0,6 se achica) en los puntos importantes del motor detallado. Sin cambio de guardado ni de mundo. Calibración IDENTICA. |
