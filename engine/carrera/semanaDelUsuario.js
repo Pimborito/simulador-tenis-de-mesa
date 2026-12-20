@@ -116,6 +116,7 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 2. El mundo avanza con el usuario adentro.
   const semanaDeJuego = mundo.semana;
+  entrenamiento.semanaJugada = { anio, semana: semanaDeJuego };
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
@@ -184,7 +185,11 @@ function moduloDeEstaSemana(partida) {
 }
 
 function cerrar(partida, resumen) {
-  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo) };
+  // Lo que pasó en su entrenamiento (v0.67.0): cada sesión con su estado del día y lo que ganó, las franjas que no se hicieron, lo que se le
+  // ajustó de la plantilla y el pedido al profe (sin la chance). Es lo ya calculado: no se recalcula ni gasta azar.
+  const { sesiones, omitidas, semanaJugada } = resumen.entrenamiento;
+  const entrenamiento = { ...semanaJugada, sesiones, omitidas, ajustes: resumen.ajustes ?? [], pedido: resumen.pedido ? { ejercicio: resumen.pedido.ejercicio, aceptado: resumen.pedido.aceptado } : null };
+  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento };
   return resumen;
 }
 

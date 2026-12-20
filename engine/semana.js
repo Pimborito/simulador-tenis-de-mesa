@@ -32,11 +32,12 @@ const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'pr
  * @param {object} plantilla { lunes: { manana, tarde, noche }, ... }
  * @param {object} contexto { azar, club, profe, nivelSparring, buscarProfe }
  *   profe: el de su club, que arma las sesiones; buscarProfe(id) => { profe, club } para las clases con otro profe
- * @returns {object} resumen de la semana: sesiones, ganancias, lesion, hobbies, sesionesHechas, sesionesDeClub, clases y
+ * @returns {object} resumen de la semana: sesiones, omitidas (v0.67.0: las franjas de entrenamiento que no se hicieron, con su motivo:
+ *   `lesion`, `sinProfe` o `edad`), ganancias, lesion, hobbies, sesionesHechas, sesionesDeClub, clases y
  *   consumos (lo que después cobra la economía: viajeUnidades y las franjas de cada actividad que cuesta o paga)
  */
 export function simularSemana(jugador, plantilla, { azar, club = null, profe = null, nivelSparring = null, buscarProfe = null }) {
-  const resumen = { sesiones: [], ganancias: {}, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
+  const resumen = { sesiones: [], omitidas: [], ganancias: {}, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
   const viaje = club && jugador.zona ? costoViaje(jugador.zona, club.zona) : null;
   const usuario = !jugador.esNpc;
   let sesionesHechas = 0;
@@ -48,9 +49,9 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
 
       if (TIPOS_ENTRENAMIENTO.has(actividad.tipo)) {
         // Lesionado no se entrena: la franja pasa a descanso.
-        if (lesionado) { aplicarActividad(jugador, 'descanso'); continue; }
+        if (lesionado) { aplicarActividad(jugador, 'descanso'); resumen.omitidas.push({ dia, franja, tipo: actividad.tipo, motivo: 'lesion' }); continue; }
         const sesion = armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, viaje, buscarProfe, resumen, usuario });
-        if (!sesion) { aplicarActividad(jugador, 'libre'); continue; }
+        if (!sesion) { aplicarActividad(jugador, 'libre'); resumen.omitidas.push({ dia, franja, tipo: actividad.tipo, motivo: actividad.tipo === 'clase' ? 'sinProfe' : 'edad' }); continue; }
         aplicarActividad(jugador, actividad.tipo);
         const resultado = aplicarSesion(jugador, sesion, azar);
         sesionesHechas += 1;

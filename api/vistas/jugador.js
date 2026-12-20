@@ -28,7 +28,7 @@ import { margenDeDeuda } from '../../engine/economia/cuenta.js';
 import { ejerciciosQuePide } from '../jugador.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { consejoPublico } from './consejos.js';
-import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre } from './comun.js';
+import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
 
 const nombreDeCategoria = (c) => CATEGORIAS[c.replace(/@m$/, '')]?.nombre ?? c;
 const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
@@ -313,6 +313,35 @@ const NOMBRES_DE_TIPO_DE_TORNEO = {
   superSerie: 'Super Serie', grandSlam: 'Grand Slam', tmt: 'TMT', interescuelas: 'Interescuelas', abierto: 'Abierto', nacional: 'Campeonato Argentino',
   wtt: 'WTT', continental: 'Continental', selectivo: 'Selectivo de la Selección', ligaEuropa: 'Liga de Europa', ligaSerie: 'Serie de la Liga', copaSerie: 'Serie de la Copa', liga: 'Liga de equipos', copa: 'Copa de clubes',
 };
+const TEXTO_DEL_ESTADO_DEL_DIA = { malo: 'Día malo', normal: 'Día normal', inspirado: 'Día inspirado' };
+const TEXTO_DEL_MOTIVO_OMITIDO = { lesion: 'Lesionado: la franja pasó a descanso', sinProfe: 'El profe ya no puede darle la clase', edad: 'Todavía no tiene la edad mínima' };
+
+/**
+ * Lo que pasó en el entrenamiento de la última semana jugada (v0.67.0): cada sesión realizada (una por franja, aunque haya dos el mismo día)
+ * con su estado del día (`malo`, `normal` o `inspirado`), sus ejercicios y lo que ganó en cada atributo; las franjas de entrenamiento que
+ * no se hicieron (`omitidas`, con su motivo: lesión, sin profe o sin la edad) y lo ajustado de su plantilla; y el pedido al profe. Es lo que
+ * calculó el motor, sin recalcular ni agregar nada oculto: las ganancias son las de los atributos que ya muestra la ficha. `null` si todavía no jugó
+ * ninguna semana o la partida es anterior a la v0.67.0. Cada sesión trae un `id` estable (año, semana, día y franja) para no repetir escenas.
+ */
+export function vistaDelEntrenamientoDeLaSemana(partida) {
+  const e = partida.ultimaSemana?.entrenamiento;
+  if (!e) return { semana: null, sesiones: [], omitidas: [], ajustes: [], pedido: null };
+  const texto = (tipo) => ACTIVIDADES[tipo]?.nombre ?? tipo;
+  const idDe = (x) => `${e.anio}-${e.semana}-${x.dia}-${x.franja}`;
+  return {
+    semana: { anio: e.anio, semana: e.semana },
+    sesiones: e.sesiones.map((s) => ({
+      id: idDe(s), dia: s.dia, franja: s.franja, tipo: s.tipo, tipoTexto: texto(s.tipo),
+      ejercicios: s.ejercicios.map((x) => ({ id: x, nombre: nombreDelEjercicio(x) })),
+      estadoDia: s.estadoDia, estadoDiaTexto: TEXTO_DEL_ESTADO_DEL_DIA[s.estadoDia] ?? s.estadoDia,
+      ganancias: Object.entries(s.ganancias).filter(([, g]) => g > 0).map(([clave, g]) => ({ atributo: clave, nombre: ATRIBUTOS[clave]?.nombre ?? clave, valor: Math.round(g * 1000) / 1000 })),
+    })),
+    omitidas: e.omitidas.map((o) => ({ id: idDe(o), dia: o.dia, franja: o.franja, tipo: o.tipo, tipoTexto: texto(o.tipo), motivo: o.motivo, motivoTexto: TEXTO_DEL_MOTIVO_OMITIDO[o.motivo] ?? o.motivo })),
+    ajustes: e.ajustes.map((a) => ({ dia: a.dia, franja: a.franja, motivo: a.motivo })),
+    pedido: e.pedido ? { ejercicio: { id: e.pedido.ejercicio, nombre: nombreDelEjercicio(e.pedido.ejercicio) }, aceptado: e.pedido.aceptado } : null,
+  };
+}
+
 const TEXTO_DE_NIVEL = { 1: 'Campeón', 2: 'Finalista', 3: 'Semifinal', 4: 'Cuartos de final', 5: 'Octavos de final' };
 const textoDeNivel = (fila) => (fila.serie ? (fila.serie.ganada ? 'Serie ganada' : 'Serie perdida') : fila.wo ? 'W.O.' : fila.nivel == null ? 'Sin dato' : TEXTO_DE_NIVEL[fila.nivel] ?? `Ronda de ${2 ** (fila.nivel - 1)}`);
 
