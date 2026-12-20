@@ -70,7 +70,7 @@ export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo 
   const club = {
     id: azar.nuevoId('club'), nombre: nombre.trim(), zona, mesas, direccion: '',
     nivel: Math.min(FUNDAR.nivelInicial.maximo, FUNDAR.nivelInicial.base + nivelAlumnos * FUNDAR.nivelInicial.porNivelDeAlumnos),
-    zonaCopa: zonaCopaMasCercana(mundo, zona), copa: 'habitual', liga: true, propio: true, mejoras: 0,
+    zonaCopa: zonaCopaMasCercana(mundo, zona), copa: 'habitual', liga: true, propio: true, mejoras: [], mesasDeTorneo: 0,
     reputacion: FUNDAR.reputacionInicial, perfilFormador: 0.6, profes: [],
   };
   club.profes.push(crearProfe(club, azar)); // lo reemplaza el usuario al pasar de principal
@@ -102,7 +102,8 @@ export function comprarClub(partida, { clubId, aporte = 0, prestamo = 0 }) {
   if (!pago.ok) return pago;
   club.propio = true;
   club.liga = true;
-  club.mejoras ??= 0;
+  club.mejoras ??= [];
+  club.mesasDeTorneo ??= 0;
   empezar(partida, club, 'comprado', pago);
   partida.club.precioPagado = monto;
   return { ok: true, club, precio: monto };
@@ -189,7 +190,7 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
       const destino = clubMasCercano(mundo, club, j);
       if (destino) cambiarDeClub(mundo, j, destino.id);
     }
-    club.propio = false; club.cerrado = true; club.cerradoEn = mundo.anio; club.mesas = 0; club.copa = 'ninguna'; club.liga = false;
+    club.propio = false; club.cerrado = true; club.cerradoEn = mundo.anio; club.mesas = 0; club.mejoras = []; club.mesasDeTorneo = 0; club.copa = 'ninguna'; club.liga = false;
     quitarDelClub(mundo, azar, entrenador);
     club.profes = [];
     entrenador.rol = null;

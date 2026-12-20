@@ -3,12 +3,13 @@
 // prestigio del dueño, mejoras, visibilidad en redes y cuota baja, y cuanto más cerca) y, si la cuota es alta, algunos socios se van. Los chicos
 // nuevos del mundo ya llegan en proporción a las mesas (engine/mundo.js). Valores en data/club.js (SOCIOS).
 
-import { SOCIOS, INVERSIONES } from '../../data/club.js';
+import { SOCIOS } from '../../data/club.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { nivelGeneral } from '../jugador.js';
 import { juegaFederacion } from '../tmt.js';
 import { cambiarDeClub } from '../carrera/pases.js';
 import { limitar } from '../util.js';
+import { atractivoDelLocal } from './local.js';
 
 /** Los jugadores de un club (sin los retirados). */
 export function sociosDelClub(mundo, clubId) {
@@ -23,7 +24,7 @@ export function cupoDeSocios(club) {
 /** Qué tan atractivo es el club para un jugador (1 es neutro). */
 export function atractivoDelClub(partida, club, jugador) {
   const a = SOCIOS.atractivo;
-  const nivel = club.nivel + (club.mejoras ?? 0) * INVERSIONES.mejorarElLocal.nivelDelClub;
+  const nivel = club.nivel + atractivoDelLocal(club);
   const cuota = Math.exp(-a.porCuotaBaja * (partida.club.cuotaFactor - 1));
   const cerca = 1 / (1 + distanciaKm(jugador.zona, club.zona) / SOCIOS.captacion.escalaKm);
   return Math.exp(a.porNivelDelClub * (nivel - 50)) * Math.exp(a.porPrestigio * partida.entrenador.prestigio) * Math.exp(a.porVisibilidad * (partida.club.redes?.visibilidad ?? 0)) * cuota * cerca * 2;
@@ -65,6 +66,38 @@ export function moverSocios(partida) {
     }
   }
   return { llegaron, seFueron };
+}
+
+/**
+ * Si el club quedó con más socios que cupo (v0.71: vendió mesas), se van los más lejanos que juegan por su cuenta: los alumnos
+ * del dueño y él mismo no se tocan.
+ * @returns {Array<string>} ids de los que se fueron
+ */
+export function ajustarSociosAlCupo(partida) {
+  const { mundo, club: propio, entrenador } = partida;
+  const club = mundo.clubes.find((c) => c.id === propio.clubId);
+  const socios = sociosDelClub(mundo, club.id);
+  const sobran = socios.length - cupoDeSocios(club);
+  if (sobran <= 0) return [];
+  const seFueron = [];
+  const candidatos = socios.filter((j) => j.esNpc && j.profeId !== entrenador.profeId)
+    .sort((a, b) => distanciaKm(b.zona, club.zona) - distanciaKm(a.zona, club.zona) || (a.id < b.id ? -1 : 1));
+  for (const j of candidatos) {
+    if (seFueron.length >= sobran) break;
+    const destino = clubMasCercano(mundo, club, j);
+    if (!destino) continue;
+    cambiarDeClub(mundo, j, destino.id);
+    seFueron.push(j.id);
+  }
+  return seFueron;
+}
+
+/** Cuántos socios se irían si el club quedara con `mesas` mesas (sin tocar nada). */
+export function sociosQueSobranCon(partida, mesas) {
+  const { mundo, club: propio, entrenador } = partida;
+  const socios = sociosDelClub(mundo, propio.clubId);
+  const sobran = socios.length - mesas * SOCIOS.porMesa;
+  return Math.max(0, Math.min(sobran, socios.filter((j) => j.esNpc && j.profeId !== entrenador.profeId).length));
 }
 
 /** El club abierto más cercano que no es el propio. */

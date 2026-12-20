@@ -45,7 +45,7 @@ Fuentes: `engine/entrenador/` (`semanaDelEntrenador.js`, `etapa.js`, `profeDelUs
 | Oferta de la Selección | `aceptarSeleccion`, `rechazarSeleccion`, `dejarSeleccion` | El principal con curso nivel 2 (menores) o 3 (Mayores) y prestigio. Si cae la aprobación, lo echan. | Carrera |
 | Fundar un club | `fundarClub` `{ nombre, zona, mesas, aporte, prestamo }` | Principal, con tiempo en el rol, prestigio mínimo, curso nivel 1 y plata. | Club |
 | Comprar un club | `comprarClub` | Solo las academias en venta; los institucionales no se venden. | Club |
-| Cuota, personal y local | `cuotaFactor` (0,6 a 1,8 de la estándar), `contratar`, `despedir`, `administrador`, `kinesiologo`, `communityManager`, `mesas`, `mejorarLocal` | Cada una gasta 1 acción sin administrador. El personal tiene sueldo. | Club |
+| Cuota, personal y local | `cuotaFactor` (0,6 a 1,8 de la estándar), `contratar`, `despedir`, `administrador`, `kinesiologo`, `communityManager`, `mesas`, `mesasDeTorneo`, `mejorar`, `venderMesas`, `venderMejoras`, `financiar` (v0.71) | Cada una gasta 1 acción sin administrador. El personal tiene sueldo. | Club |
 | Liga y Copa del club | `inscripciones` `{ liga, copa }` | Cambia a qué compite el club. | Club |
 | Plata del club | `retirar`, `aportar`, `prestamo` | Retirar y aportar no gastan tiempo. La caja es aparte de la personal. | Club, Plata |
 | Salir del club | `salir` (vender o cerrar) | Un club propio no se deja en herencia; al retirarse hay que vender, cerrar o traspasar a un alumno formado. | Club |

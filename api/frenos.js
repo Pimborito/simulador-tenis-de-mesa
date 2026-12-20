@@ -205,6 +205,7 @@ const AVISOS = {
   communityManagerSeVa: () => aviso('Se fue tu community manager', 'La cuenta quedó en rojo y no pudiste pagarle.'),
   clubEnApuros: (p, f) => aviso('Tu club está en apuros', `La caja del club está en ${pesos(f.saldo)}.`, f),
   clubEnQuiebra: (p, f) => aviso('Tu club quebró', `La caja llegó a ${pesos(f.saldo)}.`, f),
+  clubVendioActivos: (p, f) => aviso('El banco te hizo vender parte del local', `Se vendieron ${cantidad(f.mesas, 'mesa')} y ${cantidad(f.mejoras.length, 'mejora')} por ${pesos(f.recupero)}; la caja quedó en ${pesos(f.saldo)}.`, f),
   seleccionTorneo: (p, f) => aviso(`Torneo de la Selección: ${f.torneo}`, `Medallas: ${f.medallas?.oro ?? 0} de oro. Aprobación: ${f.aprobacion}.`, f),
   seleccionDespido: (p, f) => aviso('Te echaron de la Selección', `Dejás la categoría ${f.categoria}.`, f),
   seleccionAviso: (p, f) => aviso('Aviso de la federación', `Tu aprobación en ${f.categoria} está en ${f.aprobacion}.`, f),

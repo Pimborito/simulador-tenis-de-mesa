@@ -7,6 +7,8 @@ Lo que falta definir o hacer, en orden de prioridad.
 Mío (motor y API; cada cosa se explica y se aprueba antes de hacerla):
 
 - Pedidos de GPT: cara de ejecución (derecha o revés) y mano hábil por golpe, espera el criterio de Román; del rendimiento por sesión (19/12) está todo entregado (v0.67 a v0.70) y solo quedan opcionales, la cronología antes del primer partido en vivo y el detalle sesión por sesión de los alumnos.
+- Club propio, etapas 2 y 3 (aprobadas el 20/12; la 1 es la v0.71.0): 2) efectos de las mejoras en las sesiones y la recuperación (piso y luces, gimnasio, lanzabolas, sala de kinesiología y sala de video; mueve el balance y hay que medirlo con las carreras y la prueba larga de 3 vidas, de a una cosa por vez); 3) desgaste y mantenimiento de las mejoras, y el club como sede de torneos. Cada una se explica antes de hacerla.
+- Idea opcional del usuario (20/12, puede romper el balance): que cada club tenga días fijos de entrenamiento (2 a 5 por semana). Hoy los clubes no tienen agenda: la sesión de club se pone en cualquier franja y los jugadores del mundo entrenan según su dedicación. Se haría por etapas: datos y API sin efecto, después solo para el usuario con franjas cerradas omitidas, y al final para el mundo midiendo el balance. Faltan los datos reales de cada club.
 - Etapa E, pasos 2 y 4 (partido a medias y niveles de intervención), ver `12-auditoria-motor-de-partido.md`.
 - Partidos en vivo de dobles, mixtos y la serie de equipos punto a punto; historial del WTT juvenil mixto.
 - Ideas abiertas: consejos del profe con el catálogo extendido de golpes, que la IA castigue el bloqueo repetido y el primer punto del set decisivo como importante; consejos para la etapa entrenador y para quien vive en Europa.

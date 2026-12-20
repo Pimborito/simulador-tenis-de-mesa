@@ -128,7 +128,7 @@ Los montos vienen como `{ valor, texto }` (el número y el texto en pesos: `{ "v
 
 Sin club (`tiene: false`): `puedeTener` y `motivoDeNo`, los `requisitos` con lo que se cumple, el `saldo`, `maximoDePrestamo`, las academias `enVenta` con su precio y `fundar` (zonas, entre 2 y 6 mesas y el costo de cada combinación).
 
-Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, semana y año), `cuota`, `socios`, `personal` (profes, administrador, kinesiólogo, community manager y sus sueldos), `local` (mesas y mejoras con sus costos), `redes` (visibilidad, auspicios y ofertas), `salir` (precio de venta) y `decisionesPuestas` (lo que ya se decidió esta semana).
+Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, semana y año), `cuota`, `socios`, `personal` (profes, administrador, kinesiólogo, community manager y sus sueldos), `local` (v0.71.0: mesas comunes y de torneo con sus costos, el tope de mejoras, las `mejoras` puestas con su recupero, el `catalogo` con `puedeInstalar` y `motivoDeNo`, el mantenimiento y el atractivo del local, y la `venta` con cuántas mesas se pueden vender, lo que recupera cada una y cuántos socios se irían), `redes` (visibilidad, auspicios y ofertas), `salir` (precio de venta) y `decisionesPuestas` (lo que ya se decidió esta semana). Con la caja más allá del margen de quiebra, el banco hace vender las mesas ociosas y las mejoras antes de dejar quebrar al club: llega un freno de aviso `clubVendioActivos` (`mesas`, `mejoras`, `recupero`, `sociosQueSeFueron`, `saldo`).
 
 | Decisión | `via` | Qué manda | Restricciones |
 | --- | --- | --- | --- |
@@ -136,7 +136,10 @@ Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, s
 | `comprarClub` | `accion` | `{ clubId, aporte, prestamo }` | Solo las de `enVenta`; aporte más préstamo cubren el precio. |
 | `cuotaFactor` | `decidir` | número | Entre 0,6 y 1,8; una acción de gestión. |
 | `contratar` / `despedir` | `decidir` | `[nivel]` / `[id]` | Máximo de profes por mesas; nunca al dueño; el despido cuesta 4 semanas de sueldo. |
-| `mesas` / `mejorarLocal` | `decidir` | cantidad / `true` | Salen de la caja del club (sin deuda); hasta 16 mesas y 3 mejoras. |
+| `mesas` / `mesasDeTorneo` | `decidir` | cantidad | Suman mesas comunes (hasta 16) o pasan comunes a de torneo; salen de la caja del club, o del banco con `financiar`. |
+| `mejorar` / `venderMejoras` | `decidir` | `[idDeLaMejora, ...]` | Ids de `local.catalogo` (instalar: una mejora cada dos mesas y el tamaño que pide cada una) o de `local.mejoras` (vender: recupera el 30 % de lo que costó). Una acción por mejora. |
+| `venderMesas` | `decidir` | cantidad | Hasta `local.venta.mesasQueSePuedenVender` (mínimo 2 y las que piden las mejoras); recupera el 45 % del precio; los socios que sobran del cupo se van, menos tus alumnos. |
+| `financiar` | `decidir` | `true` | El banco presta lo que le falta a la caja para las inversiones de la semana (nunca con la caja en rojo); se devuelve en 104 semanas. |
 | `administrador`, `kinesiologo`, `communityManager` | `decidir` | `true` / `false` | Cobran sueldo; con administrador la gestión no gasta acciones. |
 | `publicar`, `inscripciones` | `decidir` | cantidad / `{ liga, copa }` | Una acción por publicación; la inscripción se paga por año. |
 | `aportar`, `retirar`, `prestamo` | `decidir` | monto (`retirar` acepta `"todo"`) | No gastan acciones; se retira hasta `caja.retirable`; el préstamo hasta `caja.maximoDePrestamo`. |

@@ -73,11 +73,24 @@ export const SOCIOS = {
   bajaPorCuota: { desdeFactor: 1.25, chancePorPunto: 0.5 }, // chance de irse cada libro = (factor - desde) × chancePorPunto × 0.1
 };
 
-// Inversiones.
+// Inversiones (v0.71): mesas, mesas de torneo y las mejoras con nombre del local. Todo se paga de la caja del club (o con un
+// préstamo del banco si el dueño pide financiar). Se puede vender: la caja recupera una parte de lo que costó.
 export const INVERSIONES = {
-  mesaNueva: 700000,
+  mesa: { comun: 700000, deTorneo: 1100000 }, // el precio de una mesa nueva; pasar una común a de torneo cuesta la diferencia
   ampliarLocal: { porMesa: 160000, maximoDeMesas: 16 }, // sumar mesas obliga a un salto del alquiler (se ve en la caja)
-  mejorarElLocal: { costo: 900000, nivelDelClub: 2 }, // vestuario, piso, iluminación: sube un poco el nivel de atracción
+  mesaDeTorneo: { atractivo: 0.3, mantenimiento: 1500 }, // por mesa y por semana, en pesos de 2026; el atractivo son puntos de nivel
+  mesasPorMejora: 2, // el local aguanta una mejora cada dos mesas
+  venta: { mesas: 0.45, mejoras: 0.3 }, // qué parte del precio de hoy recupera la caja al vender
+};
+
+// Mejoras del local con nombre. `costo` y `mantenimiento` (por semana) en pesos de 2026; `mesasMinimas` es el tamaño del local que
+// hace falta para instalarla; `efectos`: `atractivo` (puntos de nivel para captar socios) e `ingresoPorSocio` (por semana).
+export const MEJORAS = {
+  vestuario: { nombre: 'Vestuario y duchas', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, efectos: { atractivo: 2 } },
+  pisoYLuces: { nombre: 'Piso y luces', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, efectos: { atractivo: 2 } },
+  estacionamiento: { nombre: 'Estacionamiento', costo: 900000, mantenimiento: 1000, mesasMinimas: 2, efectos: { atractivo: 2 } },
+  cantina: { nombre: 'Cantina', costo: 1300000, mantenimiento: 3500, mesasMinimas: 4, efectos: { atractivo: 1, ingresoPorSocio: 500 } },
+  salaDeVisitantes: { nombre: 'Sala de estar y vestuario de visitantes', costo: 1800000, mantenimiento: 3000, mesasMinimas: 6, efectos: { atractivo: 3 } },
 };
 
 // Deuda y caja del club.

@@ -2,13 +2,18 @@
 // academias se venden y cuánto cuesta fundar. Con club propio muestra la caja, los socios, el personal, las mesas, las redes y lo
 // que se puede decidir esta semana. Solo lee: no cambia la partida. Cada decisión dice cómo se ejecuta (`via`) y qué restricciones tiene.
 
-import { FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, ADMINISTRACION, GASTOS, SALIDA } from '../../data/club.js';
+import { FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, SALIDA } from '../../data/club.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { deudaTotal } from '../../engine/economia/prestamos.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, precioDeVenta } from '../../engine/club/fundar.js';
 import { cuotaDeSocio, gastosFijosDelClub, margenDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
-import { sociosDelClub, cupoDeSocios } from '../../engine/club/socios.js';
+import { sociosDelClub, cupoDeSocios, sociosQueSobranCon } from '../../engine/club/socios.js';
+import {
+  mejorasDelClub, mesasDeTorneoDelClub, topeDeMejoras, mantenimientoDelLocal, atractivoDelLocal, costoDeMesaNueva, costoDeSubirAMesaDeTorneo,
+  costoDeMejora, recuperoDeMesa, recuperoDeMejora, motivoDeNoInstalar,
+} from '../../engine/club/local.js';
+import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
 import { famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
 import { nivelGeneral } from '../../engine/jugador.js';
@@ -64,13 +69,11 @@ function vistaConClub(partida, decisiones) {
   const deuda = deudaTotal(propio.caja);
   const caja = propio.caja;
   const cuotaEstandar = cuotaDeSocio(economia, club, 1);
-  const costoMesa = precio(economia, INVERSIONES.mesaNueva + INVERSIONES.ampliarLocal.porMesa);
   const contratados = club.profes.filter((p) => !p.usuario);
-  const mejoras = club.mejoras ?? 0;
   const puestas = decisiones?.club ?? null;
   return {
     tiene: true, id: club.id, nombre: propio.nombre, origen: propio.origen, desde: propio.desde, zona: ZONAS_GEO[club.zona]?.nombre ?? club.zona,
-    nivel: Math.round(club.nivel), mesas: club.mesas, cupoDeSocios: cupoDeSocios(club), reputacion: Math.round(club.reputacion ?? 0), mejoras,
+    nivel: Math.round(club.nivel), mesas: club.mesas, cupoDeSocios: cupoDeSocios(club), reputacion: Math.round(club.reputacion ?? 0),
     liga: propio.inscripciones.liga, copa: propio.inscripciones.copa,
     caja: {
       saldo: dinero(caja.saldo), deuda: dinero(deuda), margenDeDeuda: dinero(margenDelClub(partida)), enApuros: Boolean(caja.enApuros), gastosFijosPorSemana: dinero(gastos),
@@ -91,10 +94,7 @@ function vistaConClub(partida, decisiones) {
       administrador: Boolean(propio.administrador), kinesiologo: Boolean(propio.kinesiologo), communityManager: Boolean(propio.redes.communityManager),
       sueldos: { administrador: dinero(precio(economia, GASTOS.sueldoDelAdministrador)), kinesiologo: dinero(precio(economia, GASTOS.sueldoDelKinesiologo)), communityManager: dinero(precio(economia, GASTOS.sueldoDelCommunityManager)) },
     },
-    local: {
-      mesas: club.mesas, maximoDeMesas: INVERSIONES.ampliarLocal.maximoDeMesas, costoPorMesa: dinero(costoMesa),
-      mejoras, maximoDeMejoras: 3, costoDeMejora: dinero(precio(economia, INVERSIONES.mejorarElLocal.costo)),
-    },
+    local: vistaDelLocal(partida, club),
     redes: {
       visibilidad: Math.round(propio.redes.visibilidad), fama: Math.round(famaDelClub(partida)), maximoDeAuspicios: maximoDeAuspicios(partida),
       auspicios: propio.redes.contratos.map((c) => ({ id: c.id, marca: c.marca, pagoSemanal: dinero(c.pagoSemanal) })),
@@ -107,8 +107,12 @@ function vistaConClub(partida, decisiones) {
       { clave: 'cuotaFactor', texto: 'Cambiar la cuota', via: VIA.decidir, pide: 'número', restricciones: `Entre ${INGRESOS.cuotaMinima} y ${INGRESOS.cuotaMaxima} de la cuota estándar; una acción de gestión; con cuota alta algunos socios se van en el libro de pases` },
       { clave: 'contratar', texto: 'Contratar profes', via: VIA.decidir, pide: '[nivel, ...]', restricciones: `Hasta ${maximoDeProfes(club)} profes contratados (uno cada tres mesas, más uno); una acción por profe; cobran sueldo semanal` },
       { clave: 'despedir', texto: 'Despedir profes', via: VIA.decidir, pide: '[idDelProfe, ...]', restricciones: 'Nunca al dueño ni dejando al club sin profes; cuesta 4 semanas de sueldo; una acción por profe' },
-      { clave: 'mesas', texto: 'Sumar mesas', via: VIA.decidir, pide: 'cantidad', restricciones: `Hasta ${INVERSIONES.ampliarLocal.maximoDeMesas} mesas; sale de la caja del club (no se invierte a deuda); sube el alquiler; una acción` },
-      { clave: 'mejorarLocal', texto: 'Mejorar el local', via: VIA.decidir, pide: 'true', restricciones: 'Hasta 3 mejoras; sale de la caja del club; una acción' },
+      { clave: 'mesas', texto: 'Sumar mesas', via: VIA.decidir, pide: 'cantidad', restricciones: `Hasta ${INVERSIONES.ampliarLocal.maximoDeMesas} mesas; sale de la caja del club (con \`financiar\`, el banco presta lo que falta); sube el alquiler; una acción` },
+      { clave: 'mesasDeTorneo', texto: 'Pasar mesas comunes a mesas de torneo', via: VIA.decidir, pide: 'cantidad', restricciones: 'Solo mesas comunes; suman atractivo y mantenimiento; sale de la caja (o `financiar`); una acción' },
+      { clave: 'mejorar', texto: 'Instalar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.catalogo` con `puedeInstalar`; una mejora cada dos mesas; sale de la caja (o `financiar`); una acción por mejora' },
+      { clave: 'venderMesas', texto: 'Vender mesas', via: VIA.decidir, pide: 'cantidad', restricciones: 'Hasta `local.venta.mesasQueSePuedenVender` (mínimo 2 y las que piden las mejoras); recupera una parte de lo que costó; los socios que sobran del cupo se van (`local.venta.sociosQueSeIrian`); una acción' },
+      { clave: 'venderMejoras', texto: 'Vender mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.mejoras`; recupera una parte de lo que costó; una acción por mejora' },
+      { clave: 'financiar', texto: 'Financiar las inversiones de la semana con el banco', via: VIA.decidir, pide: 'true', restricciones: 'El banco presta lo que falta en la caja (hasta `caja.maximoDePrestamo`, nunca con la caja en rojo); se devuelve en 104 semanas' },
       { clave: 'administrador', texto: 'Contratar o despedir al administrador', via: VIA.decidir, pide: 'true | false', restricciones: 'Con administrador la gestión no gasta acciones; cobra sueldo' },
       { clave: 'kinesiologo', texto: 'Contratar o despedir al kinesiólogo', via: VIA.decidir, pide: 'true | false', restricciones: 'Una sesión gratis por semana a cada socio lesionado o volviendo; cobra sueldo' },
       { clave: 'communityManager', texto: 'Contratar o despedir al community manager', via: VIA.decidir, pide: 'true | false', restricciones: 'Publica por el club y sube la visibilidad; cobra sueldo; se va si la caja queda en rojo' },
@@ -120,6 +124,35 @@ function vistaConClub(partida, decisiones) {
       { clave: 'salir', texto: 'Vender o cerrar el club', via: VIA.decidir, pide: '"vender" | "cerrar"', restricciones: 'Vender cobra el valor menos el descuento; cerrar reparte los socios y deja al dueño sin club. Traspasar a un alumno formado solo se ofrece en el freno de retiro' },
       { clave: 'ofertasDeAuspicio', texto: 'Aceptar o rechazar auspicios', via: VIA.freno, pide: 'freno `ofertaAuspicio`', restricciones: 'Hasta `redes.maximoDeAuspicios` a la vez' },
     ],
+  };
+}
+
+/** El local del club propio: mesas, mejoras puestas, el catálogo con lo que se puede instalar, y lo que se puede vender. */
+function vistaDelLocal(partida, club) {
+  const { economia } = partida;
+  const puestas = mejorasDelClub(club);
+  const tope = topeDeMejoras(club);
+  const efectos = (m) => ({ atractivo: m.efectos.atractivo ?? 0, ingresoPorSocio: m.efectos.ingresoPorSocio ? dinero(precio(economia, m.efectos.ingresoPorSocio)) : null });
+  const deTorneo = mesasDeTorneoDelClub(club);
+  const vendibles = mesasQueSePuedenVender(club);
+  return {
+    mesas: club.mesas, mesasDeTorneo: deTorneo, mesasComunes: club.mesas - deTorneo, maximoDeMesas: INVERSIONES.ampliarLocal.maximoDeMesas,
+    costoPorMesa: dinero(costoDeMesaNueva(economia)), costoDeSubirATorneo: dinero(costoDeSubirAMesaDeTorneo(economia)),
+    atractivo: Math.round(atractivoDelLocal(club) * 10) / 10, mantenimientoPorSemana: dinero(precio(economia, mantenimientoDelLocal(club))),
+    topeDeMejoras: tope,
+    mejoras: puestas.map((id) => ({ id, nombre: MEJORAS[id].nombre, efectos: efectos(MEJORAS[id]), mantenimiento: dinero(precio(economia, MEJORAS[id].mantenimiento)), recupero: dinero(recuperoDeMejora(economia, id)) })),
+    catalogo: Object.entries(MEJORAS).map(([id, m]) => {
+      const motivo = motivoDeNoInstalar(club, id);
+      return {
+        id, nombre: m.nombre, costo: dinero(costoDeMejora(economia, id)), mantenimiento: dinero(precio(economia, m.mantenimiento)), mesasMinimas: m.mesasMinimas,
+        efectos: efectos(m), instalada: puestas.includes(id), puedeInstalar: !motivo, motivoDeNo: motivo,
+      };
+    }),
+    venta: {
+      mesasQueSePuedenVender: vendibles,
+      recuperoPorMesaComun: dinero(recuperoDeMesa(economia)), recuperoPorMesaDeTorneo: dinero(recuperoDeMesa(economia, { deTorneo: true })),
+      sociosQueSeIrian: Array.from({ length: vendibles }, (_, i) => sociosQueSobranCon(partida, club.mesas - i - 1)), // de a 1, 2, 3... mesas vendidas
+    },
   };
 }
 

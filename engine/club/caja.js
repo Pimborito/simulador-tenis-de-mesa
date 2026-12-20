@@ -2,7 +2,8 @@
 // una cuenta personal: saldo, préstamos, lo asentado en la semana y en el año). Cada semana entran las cuotas, las clases y
 // los negocios y los auspicios (v0.41), y salen el alquiler, el mantenimiento, los profes, el community manager, las inscripciones, el sueldo del dueño y las cuotas de los
 // préstamos. El dueño retira ganancias a mano (retirarGanancias) y puede aportar plata propia. Con deuda pasada de
-// margen el club entra en apuros y, mucho más allá, en quiebra. Valores en data/club.js.
+// margen el club entra en apuros y, mucho más allá, en quiebra (v0.71: antes de quebrar, el banco hace vender las mesas y mejoras que sobran; la cantina del local
+// también paga). Valores en data/club.js.
 
 import { GASTOS, INGRESOS, CAJA } from '../../data/club.js';
 import { GASTOS_FIJOS, PRESTAMOS, DEUDA } from '../../data/economia.js';
@@ -10,6 +11,8 @@ import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
 import { cobrarCuotas, deudaTotal } from '../economia/prestamos.js';
 import { sociosDelClub } from './socios.js';
+import { mantenimientoDelLocal, ingresoPorSocioDelLocal } from './local.js';
+import { ventaForzosa } from './venta.js';
 import { cerrarSemanaDeRedesDelClub } from '../redes/club.js';
 
 /** Una caja vacía. */
@@ -30,7 +33,7 @@ export function gastosFijosDelClub(partida) {
   const { economia: cuenta, mundo, club: propio } = partida;
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
   return gastosFijosDe(cuenta, {
-    mesas: club.mesas, zona: club.zona, profes: club.profes.filter((p) => !p.usuario),
+    mesas: club.mesas, zona: club.zona, profes: club.profes.filter((p) => !p.usuario), mejoras: club.mejoras, mesasDeTorneo: club.mesasDeTorneo,
     administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, communityManager: !!propio.redes?.communityManager, inscripciones: propio.inscripciones,
   });
 }
@@ -39,10 +42,10 @@ export function gastosFijosDelClub(partida) {
  * Lo mismo para un club que todavía no existe o se mira desde afuera (v0.39.1): sirve para calcular cuánta plata de
  * trabajo hace falta antes de abrirlo. `profes` son los contratados (sin el dueño).
  */
-export function gastosFijosDe(cuenta, { mesas, zona, profes = [], administrador = false, kinesiologo = false, communityManager = false, inscripciones = { liga: true, copa: true } }) {
+export function gastosFijosDe(cuenta, { mesas, zona, profes = [], mejoras = [], mesasDeTorneo = 0, administrador = false, kinesiologo = false, communityManager = false, inscripciones = { liga: true, copa: true } }) {
   const alquiler = GASTOS.alquilerPorMesa * (GASTOS.zonaDelAlquiler[zona] ?? 1);
   const sueldos = profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0);
-  const base = mesas * (alquiler + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + sueldos
+  const base = mesas * (alquiler + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + mantenimientoDelLocal({ mesas, mejoras, mesasDeTorneo }) + sueldos
     + (administrador ? GASTOS.sueldoDelAdministrador : 0) + (kinesiologo ? GASTOS.sueldoDelKinesiologo : 0) + (communityManager ? GASTOS.sueldoDelCommunityManager : 0)
     + ((inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO;
   return precio(cuenta, base);
@@ -104,6 +107,7 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   const socios = sociosDelClub(mundo, club.id);
   asentar(caja, 'ingreso', 'cuotas', socios.length * cuotaDeSocio(cuenta, club, propio.cuotaFactor) * INGRESOS.cobranza);
   asentar(caja, 'ingreso', 'clases', socios.filter((j) => j.tomaClases && j.edad >= 8).length * precio(cuenta, INGRESOS.clasePrivada) * INGRESOS.comisionDeClases);
+  asentar(caja, 'ingreso', 'cantina', precio(cuenta, ingresoPorSocioDelLocal(club) * socios.length));
   asentar(caja, 'ingreso', 'reventa', ventas);
   if (tmt?.ok) {
     asentar(caja, 'ingreso', 'tmtPropio', tmt.ingreso);
@@ -115,7 +119,7 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   const zona = GASTOS.zonaDelAlquiler[club.zona] ?? 1;
   const profes = club.profes.filter((p) => !p.usuario);
   asentar(caja, 'gasto', 'alquiler', precio(cuenta, club.mesas * GASTOS.alquilerPorMesa * zona));
-  asentar(caja, 'gasto', 'mantenimiento', precio(cuenta, club.mesas * GASTOS.mantenimientoPorMesa + GASTOS.servicios));
+  asentar(caja, 'gasto', 'mantenimiento', precio(cuenta, club.mesas * GASTOS.mantenimientoPorMesa + GASTOS.servicios + mantenimientoDelLocal(club)));
   asentar(caja, 'gasto', 'sueldosDeProfes', precio(cuenta, profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0)));
   if (propio.administrador) asentar(caja, 'gasto', 'administrador', precio(cuenta, GASTOS.sueldoDelAdministrador));
   if (propio.kinesiologo) asentar(caja, 'gasto', 'kinesiologo', precio(cuenta, GASTOS.sueldoDelKinesiologo));
@@ -140,6 +144,11 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   }
   caja.gastoDeLaSemana = Object.values(caja.semana.gastos).reduce((s, m) => s + m, 0) - (caja.semana.gastos.interesDelSaldo ?? 0);
 
+  // Con la caja más allá del margen de quiebra, el banco hace vender lo que sobra del local antes de dejar quebrar al club (v0.71).
+  if (caja.saldo < -margenDelClub(partida) * CAJA.quiebraEnMargenes) {
+    const vendido = ventaForzosa(partida, { hasta: -margenDelClub(partida) });
+    if (vendido) frenos.push({ tipo: 'clubVendioActivos', mesas: vendido.mesas, mejoras: vendido.mejoras, recupero: Math.round(vendido.recupero), sociosQueSeFueron: vendido.seFueron.length, saldo: Math.round(caja.saldo) });
+  }
   const margen = margenDelClub(partida);
   if (!caja.enApuros && caja.saldo < -margen) {
     caja.enApuros = true;

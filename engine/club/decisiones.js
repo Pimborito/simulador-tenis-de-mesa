@@ -1,5 +1,6 @@
 // Las decisiones del dueño en la semana (v0.29), dentro de decisiones.club de la semana del entrenador:
-//   cuotaFactor (0,6 a 1,8 de la cuota estándar), contratar: [nivel de cada profe], despedir: [ids], mesas: n, mejorarLocal: true,
+//   cuotaFactor (0,6 a 1,8 de la cuota estándar), contratar: [nivel de cada profe], despedir: [ids], mesas: n,
+//   mesasDeTorneo: n (pasa n mesas comunes a de torneo), mejorar: [ids de MEJORAS], venderMesas: n, venderMejoras: [ids], financiar: true (v0.71: el banco presta lo que falta para estas inversiones),
 //   administrador: true | false, kinesiologo: true | false, communityManager: true | false (v0.41), inscripciones: { liga, copa }, retirar: monto | 'todo',
 //   aportar: monto, prestamo: monto, publicar: cuántas veces publica por el club (v0.41; una acción cada vez), salir: 'vender' | 'cerrar'
 // Cada decisión de gestión gasta una acción de la semana (ADMINISTRACION.accionesPorSemana si hay administrador: ninguna).
@@ -8,7 +9,8 @@
 import { INGRESOS } from '../../data/club.js';
 import { limitar } from '../util.js';
 import { contratarProfe, despedirProfe, ponerAdministrador, ponerKinesiologo } from './personal.js';
-import { agregarMesas, mejorarElLocal } from './inversiones.js';
+import { agregarMesas, subirMesasATorneo, instalarMejora } from './inversiones.js';
+import { venderMesas, venderMejora } from './venta.js';
 import { aportarAlClub, pedirPrestamoDelClub } from './caja.js';
 import { salirDelClub } from './fundar.js';
 import { ponerCommunityManagerDelClub, anotarPublicacionesDelClub } from '../redes/club.js';
@@ -51,8 +53,17 @@ export function aplicarDecisionesDelClub(partida, d, hacer) {
   if (d.aportar) { const m = aportarAlClub(partida, d.aportar); if (m > 0) resultado.hechos.push('aporte'); }
   for (const nivel of d.contratar ?? []) if (gestion('contratar un profe')) intentar(contratarProfe(partida, { nivel }), 'contrato');
   for (const id of d.despedir ?? []) if (gestion('despedir a un profe')) intentar(despedirProfe(partida, id), 'despido');
-  if (d.mesas && gestion('sumar mesas')) intentar(agregarMesas(partida, d.mesas), 'mesas');
-  if (d.mejorarLocal && gestion('mejorar el local')) intentar(mejorarElLocal(partida), 'mejora');
+  // Primero se vende (la plata entra a la caja) y después se invierte.
+  for (const id of d.venderMejoras ?? []) if (gestion('vender una mejora')) intentar(venderMejora(partida, id), 'ventaDeMejora');
+  if (d.venderMesas && gestion('vender mesas')) {
+    const r = venderMesas(partida, d.venderMesas);
+    intentar(r, 'ventaDeMesas');
+    if (r.ok && r.seFueron.length) resultado.avisos.push(`Se fueron ${r.seFueron.length} socios por el cupo`);
+  }
+  const financiar = Boolean(d.financiar);
+  if (d.mesas && gestion('sumar mesas')) intentar(agregarMesas(partida, d.mesas, { financiar }), 'mesas');
+  if (d.mesasDeTorneo && gestion('pasar mesas a torneo')) intentar(subirMesasATorneo(partida, d.mesasDeTorneo, { financiar }), 'mesasDeTorneo');
+  for (const id of d.mejorar ?? []) if (gestion('mejorar el local')) intentar(instalarMejora(partida, id, { financiar }), 'mejora');
   resultado.retirar = d.retirar ?? null;
   return resultado;
 }

@@ -1,11 +1,13 @@
 // Decisor automático del club propio (v0.29): maneja el club como lo haría un dueño prudente (cuota según la ocupación,
-// contrata cuando hay demasiados socios por profe, suma mesas con la caja llena, publica y acepta auspicios (v0.41), retira lo que sobra) y, cuando se puede, funda
+// contrata cuando hay demasiados socios por profe, suma mesas con la caja llena, instala mejoras del local (v0.71) y vende mesas ociosas con la caja flaca, publica y acepta auspicios (v0.41), retira lo que sobra) y, cuando se puede, funda
 // o compra. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia para las pantallas. Las reglas no dependen
 // de él: cualquier decisión se puede tomar a mano.
 
-import { CAJA, FUNDAR, INGRESOS } from '../../data/club.js';
+import { CAJA, FUNDAR, INGRESOS, SOCIOS } from '../../data/club.js';
 import { gastosFijosDelClub, gastosFijosDe, cuotaDeSocio, retirable, maximoDePrestamoDelClub } from './caja.js';
 import { sociosDelClub, cupoDeSocios } from './socios.js';
+import { costoDeMejora, mejorasDelClub, motivoDeNoInstalar } from './local.js';
+import { mesasQueSePuedenVender } from './venta.js';
 import { maximoDeProfes } from './personal.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, fundarClub, comprarClub } from './fundar.js';
 import { alumnosDelEntrenador } from '../entrenador/profeDelUsuario.js';
@@ -14,6 +16,8 @@ import { distanciaKm } from '../../data/geografia.js';
 
 const SOCIOS_POR_PROFE = 12;
 const MARGEN_PARA_CONTRATAR = 1.1; // las cuotas tienen que superar en un 10 % los gastos fijos con el profe nuevo
+const SOCIOS_PARA_CANTINA = 20; // la cantina rinde por socio: con pocos no paga ni su mantenimiento
+const MESAS_DE_MARGEN = 1.25; // el decisor no vende mesas mientras los socios las llenen a menos de esto
 const SOCIOS_PARA_KINESIOLOGO = 25; // su sueldo pesa como el de un profe: solo un club grande y con la caja con reserva lo contrata
 
 /** Las decisiones de la semana de un dueño. */
@@ -37,10 +41,23 @@ export function decisionesDelClub(partida) {
   if (!propio.kinesiologo && socios >= SOCIOS_PARA_KINESIOLOGO && propio.caja.saldo > reserva * 1.5) d.kinesiologo = true;
   else if (propio.kinesiologo && propio.caja.saldo < reserva * 0.3) d.kinesiologo = false;
   if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
-  else if (!club.mejoras && propio.caja.saldo > reserva * 3) d.mejorarLocal = true;
+  else {
+    const mejora = proximaMejora(club, socios, propio.caja.saldo, reserva, partida.economia);
+    if (mejora) d.mejorar = [mejora];
+  }
+  // Con la caja flaca y mesas que los socios no llenan, vende una antes de hundirse.
+  const ociosas = club.mesas - Math.max(FUNDAR.mesasMinimas, Math.ceil(socios / SOCIOS.porMesa * MESAS_DE_MARGEN));
+  if (partida.mundo.semana % 4 === 0 && ociosas >= 1 && mesasQueSePuedenVender(club) >= 1 && propio.caja.saldo < reserva * 0.3) d.venderMesas = 1;
   if (retirable(partida) > reserva * 0.5) d.retirar = Math.floor(retirable(partida) * 0.7);
   Object.assign(d, decisionesDeRedesDelClub(partida, { reserva, socios }));
   return d;
+}
+
+/** La próxima mejora que instalaría un dueño prudente: el vestuario primero y la cantina cuando hay socios que la usen; o null. */
+function proximaMejora(club, socios, saldo, reserva, economia) {
+  if (!mejorasDelClub(club).length) return saldo > reserva * 3 && !motivoDeNoInstalar(club, 'vestuario') ? 'vestuario' : null;
+  if (socios >= SOCIOS_PARA_CANTINA && saldo > reserva * 3 + costoDeMejora(economia, 'cantina') && !motivoDeNoInstalar(club, 'cantina')) return 'cantina';
+  return null;
 }
 
 /**
@@ -52,6 +69,7 @@ function puedePagarOtroProfe(partida, club, socios) {
   const gastos = gastosFijosDe(economia, {
     mesas: club.mesas, zona: club.zona, profes: [...club.profes.filter((p) => !p.usuario), { nivel: Math.round(club.nivel) }],
     administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, inscripciones: propio.inscripciones,
+    mejoras: club.mejoras, mesasDeTorneo: club.mesasDeTorneo,
   });
   return socios * cuotaDeSocio(economia, club, propio.cuotaFactor) * INGRESOS.cobranza > gastos * MARGEN_PARA_CONTRATAR;
 }
