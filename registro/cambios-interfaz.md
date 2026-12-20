@@ -4,7 +4,9 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-20/12/2026. Inicio 04 externo con API 0.66.2. Román percibió tirones al girar la cabeza. Se conserva gestos.js idéntico a Inicio 03. Se quitó la espera fija de 35 ms, objetivo 60 FPS con resolución 3D adaptable, menos triángulos y geometría fija agrupada. Menú → Mostrar FPS cuenta fotogramas enviados a WebGL. Prueba breve en Chromium SwiftShader de 03 a 04, 390×844 de 5,76 a 9,58 FPS y 1280×800 de 4,46 a 7,25 FPS. Sin medición en equipos físicos. Verificados menú, contador, tres zonas, movimiento reducido, guardado, inscripción y semana 2. En Biblioteca Inicio-04.html, Inicio-04-fuentes.zip e Inicio-04.mp4 a 60 FPS generado cuadro a cuadro. Pendiente comparar giro en video y en el equipo de Román. Sin cambios a la interfaz publicada.
+20/12/2026. Cierre de sesión. Queda aprobada la animación ambiental de Inicio 04. Conservar los gestos y la habitación. Próximo paso propuesto para conversar con Román al retomar, trabajar la planificación semanal con la habitación de fondo. Todavía no se inició esa pantalla. Las animaciones de partidos siguen en pausa.
+
+20/12/2026. Inicio 04 externo con API 0.66.2. Román percibió tirones al girar la cabeza. Se conserva gestos.js idéntico a Inicio 03. Se quitó la espera fija de 35 ms, objetivo 60 FPS con resolución 3D adaptable, menos triángulos y geometría fija agrupada. Menú → Mostrar FPS cuenta fotogramas enviados a WebGL. Prueba breve en Chromium SwiftShader de 03 a 04, 390×844 de 5,76 a 9,58 FPS y 1280×800 de 4,46 a 7,25 FPS. Verificados menú, contador, tres zonas, movimiento reducido, guardado, inscripción y semana 2. En Biblioteca Inicio-04.html, Inicio-04-fuentes.zip e Inicio-04.mp4 a 60 FPS generado cuadro a cuadro. Román probó el HTML, informó 28–29 FPS en el contador y confirmó que el giro ya se ve bien. Sin cambios a la interfaz publicada.
 
 20/12/2026. Inicio 03 externo con API 0.66.2. Román encontró demasiado sutil Inicio 02. Se articuló a Nico sentado para que respire, levante el celular, mueva el pulgar y mire por la ventana. Luz del celular, nube, iluminación y hojas. Pausa al ocultar o abrir diálogos y soporte para movimiento reducido. Comparadas poses a 390 y 1280, revisados 320 y 920. Chromium completó edición, guardado, carga, inscripción, frenos y segunda semana. Prueba de tres zonas y movimiento reducido. Biblioteca con Inicio-03.html, Inicio-03-fuentes.zip e Inicio-03.mp4 (vista móvil renderizada a tiempos fijos). Pendiente opinión de Román y fluidez en dispositivos físicos. Sin cambios al juego publicado.
 
@@ -156,6 +158,9 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 - Panel de pruebas: muestra datos ocultos del motor por pedido del usuario, exclusivamente para evaluar la progresión.
 
 ## Pendientes de interfaz
+
+- Retomar desde Inicio-04-fuentes.zip. Antes de diseñar la planificación semanal, revisar el contrato vigente de la API, la plantilla y las decisiones registradas. La prueba externa usa el motor 0.66.2.
+- Dejar la optimización adicional para más adelante. Los 28–29 FPS informados corresponden a la habitación. Falta medir escenarios con varios personajes.
 
 - Medir el club en tiempo real en PC y celular con cuatro mesas, ocho jugadores y el profe. Las comparaciones usaron video prerenderizado y no permiten estimar el rendimiento 3D del dispositivo.
 
