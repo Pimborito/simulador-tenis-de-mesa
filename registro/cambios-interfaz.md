@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+20/12/2026. Semana 01 externa sobre Inicio 04, con motor y API 0.69.0. En Biblioteca Semana-01.html, Semana-01-fuentes.zip y capturas de PC, celular y entrenamiento. Desde un día en Inicio o el menú se abre la agenda con semana, tres franjas, horarios fijos, catálogo, selección de intensidad y ejercicios. Se permite repetir en días con esa franja libre mediante mensajes poner individuales. Editar y liberar afectan un solo día. La habitación se mantiene visible en pausa. Ranura separada semana-demo-01. Chromium a 390 y 1280, validación sin ejercicio y reintento, repetición lunes/sábado/domingo, sábado mañana con ejercicio alternativo, reapertura, liberar, guardar y cargar, torneo, frenos y avance a semana 2. Revisados también 320 y 920. ZIP reconstruido y HTML idéntico. Pendiente devolución de Román y prueba física. Sin cambios al juego publicado.
+
 20/12/2026. Cierre de sesión. Queda aprobada la animación ambiental de Inicio 04. Conservar los gestos y la habitación. Próximo paso propuesto para conversar con Román al retomar, trabajar la planificación semanal con la habitación de fondo. Todavía no se inició esa pantalla. Las animaciones de partidos siguen en pausa.
 
 20/12/2026. Inicio 04 externo con API 0.66.2. Román percibió tirones al girar la cabeza. Se conserva gestos.js idéntico a Inicio 03. Se quitó la espera fija de 35 ms, objetivo 60 FPS con resolución 3D adaptable, menos triángulos y geometría fija agrupada. Menú → Mostrar FPS cuenta fotogramas enviados a WebGL. Prueba breve en Chromium SwiftShader de 03 a 04, 390×844 de 5,76 a 9,58 FPS y 1280×800 de 4,46 a 7,25 FPS. Verificados menú, contador, tres zonas, movimiento reducido, guardado, inscripción y semana 2. En Biblioteca Inicio-04.html, Inicio-04-fuentes.zip e Inicio-04.mp4 a 60 FPS generado cuadro a cuadro. Román probó el HTML, informó 28–29 FPS en el contador y confirmó que el giro ya se ve bien. Sin cambios a la interfaz publicada.
@@ -159,7 +161,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 ## Pendientes de interfaz
 
-- Retomar desde Inicio-04-fuentes.zip. Antes de diseñar la planificación semanal, revisar el contrato vigente de la API, la plantilla y las decisiones registradas. La prueba externa usa el motor 0.66.2.
+- Retomar desde Semana-01-fuentes.zip, API 0.69.0. Pendientes de diseño para el jugador los pedidos al profe, campamentos y la cronología de lo realizado frente a lo previsto.
 - Dejar la optimización adicional para más adelante. Los 28–29 FPS informados corresponden a la habitación. Falta medir escenarios con varios personajes.
 
 - Medir el club en tiempo real en PC y celular con cuatro mesas, ocho jugadores y el profe. Las comparaciones usaron video prerenderizado y no permiten estimar el rendimiento 3D del dispositivo.
