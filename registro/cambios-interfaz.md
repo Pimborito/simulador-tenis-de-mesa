@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+20/12/2026. Clubes 01, prueba externa de identidad con nombres tentativos. Remanso (gtm, Escobar), Fulgor del Sur (tmr, Berazategui) y Corte Oeste (studio, Morón). Escudos, dos camisetas, banderines y fondos de laptop en Habitación 01. Salón compartido de cuatro mesas para comparar. Los personajes llevan los colores base, falta aplicar los estampados. Verificado en Chromium a 1280×800 y con celular emulado de 390×844. En Biblioteca, Clubes-01.html, Clubes-01.png y Clubes-01-fuentes.zip con 15 SVG. Pendiente devolución de Román. Sin cambios de catálogo, API, guardados ni interfaz publicada.
+
 20/12/2026. Román valoró Inicio 01 como primera propuesta. Base visual preliminar. Para revisar antes de Inicio 02, movimiento ambiental, textos, alinear Niv. con la base de las cifras de igual altura y reemplazar la imagen de la laptop. Escudo del club actual y nombres ficticios en evaluación, sin decisión de cambiar el catálogo.
 
 20/12/2026. Auditoría de identidad con motor 0.67.0. Semillas 7, 41 y 2026, 21 clubes locales iniciales en 7 zonas, 10 institucionales y 11 privados, 12 elegibles para venta (TMR también es institucional). Tope de 30 activos, academias nuevas con nombre generado y fundación por el usuario. La sesión entrega persona.clubId. Los gráficos pueden vincularse al ID. En prueba temporal, cambiar el nombre de GTM en el catálogo afectó una partida nueva y al cargar la anterior volvió el nombre guardado con el mismo ID. Revisar direcciones, equipos de Liga y Copa, TMT e historial antes de distribuir una versión ficticia. En Europa hay búsquedas por nombre en mercadoEuropa.js. Sin cambios en el juego.
