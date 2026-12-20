@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+20/12/2026. **Habitación 01 aprobada en primera instancia por Román** como base visual del dormitorio adolescente. La aprobación corresponde al escenario limpio. Queda evaluar el conjunto con la interfaz de Inicio superpuesta en PC y celular. Esta decisión actualiza la evaluación pendiente de la entrada anterior.
+
 20/12/2026. Habitación 01, primera prueba de escenario del jugador adolescente, pendiente de evaluación de Román. Miniatura 3D estática con cámara interactiva, referencia del club Miniatura 14 y geometría de Saque 58 adaptada a una nueva postura sentada con celular. Medallas y objetos ilustrativos. Archivos externos Habitacion-01.html, Habitacion-01.png y Habitacion-01-fuentes.zip en la biblioteca de Román. Revisado en Chromium a 1280 × 800 y 390 × 844 con giro y zoom, doble toque emulado de ida y vuelta. En vertical quedan márgenes amplios. Falta probar en equipo real. Sin conexión a la API, sin menús ni cambios en la versión publicada. Motor de referencia 0.66.2. No implica retomar animaciones de partido.
 
 19/12/2026. Revisión de pedidos contra API 0.66.1 y registros de Claude. En `07-pendientes.md` quedan menciones antiguas abiertas sobre guardado semanal e historial individual que las entradas posteriores ya dan por resueltas (0.60.1 y 0.64.2). No reabrir esos pedidos. La prioridad para la reproducción semanal es distinguir el rendimiento real de cada sesión. Se amplió el pedido de análisis. Sin cambios de código.
