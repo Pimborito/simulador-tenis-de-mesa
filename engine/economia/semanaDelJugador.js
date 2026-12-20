@@ -24,15 +24,17 @@ const NO_SE_ANOTA = new Set(['ligaEquipos', 'copaClubes', 'continental', 'select
 /**
  * Lo que puede pagar esta semana. Cambia la plantilla (que ya viene ajustada a su ocupación) y las inscripciones, y
  * devuelve el módulo del curso si lo puede pagar.
- * @returns {{ plantilla, inscripciones, modulo, bloqueos: Array<{ concepto: string, detalle?: string, monto: number }> }}
+ * @returns {{ plantilla, inscripciones, modulo, bloqueos: Array<{ concepto: string, detalle?: string, monto: number }>, reemplazos }}
+ *   `reemplazos` (v0.69.0): las franjas que cambió por plata, `{ dia, franja, motivo: 'sinPlata' | 'changa', concepto? }`, para la cronología
  */
 export function prepararSemana(partida, { plantilla, inscripciones, modulo, campamento = null }) {
   const { economia: cuenta, usuario, mundo } = partida;
   const presupuesto = crearPresupuesto(cuenta);
   const bloqueos = [];
+  const reemplazos = [];
   const bloquear = (concepto, monto, detalle) => bloqueos.push({ concepto, monto, ...(detalle ? { detalle } : {}) });
 
-  if (cuenta.enAjuste) ponerChangas(plantilla, usuario);
+  if (cuenta.enAjuste) reemplazos.push(...ponerChangas(plantilla, usuario));
 
   // Un campamento se paga primero: si se hace, no hay torneos individuales esa semana.
   let campamentoPermitido = campamento;
@@ -84,12 +86,13 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo, camp
         const costo = actividad.tipo === tipo ? costoDeFranja(actividad) : 0;
         if (costo && !presupuesto.pedir(costo)) {
           bloquear(tipo === 'hobby' ? actividad.hobby : tipo, costo);
+          reemplazos.push({ dia, franja, motivo: 'sinPlata', concepto: tipo === 'hobby' ? actividad.hobby : tipo });
           plantilla[dia][franja] = { tipo: 'libre' };
         }
       }
     }
   }
-  return { plantilla, inscripciones: permitidas, modulo: moduloPermitido, campamento: campamentoPermitido, bloqueos };
+  return { plantilla, inscripciones: permitidas, modulo: moduloPermitido, campamento: campamentoPermitido, bloqueos, reemplazos };
 }
 
 /** Si el viaje es el mismo que el anterior: otro torneo de la misma ciudad la semana siguiente. */
@@ -97,19 +100,44 @@ function seguidoEnLaMismaCiudad(anterior, viaje) {
   return Boolean(anterior && viaje.ciudad && anterior.ciudad === viaje.ciudad && anterior.anio === viaje.anio && viaje.semana === anterior.semana + 1);
 }
 
-/** En una semana de ajuste, las franjas libres o de hobby pasan a dar una mano en el club (si tiene edad). */
+/** En una semana de ajuste, las franjas libres o de hobby pasan a dar una mano en el club (si tiene edad). Devuelve las franjas que cambió. */
 function ponerChangas(plantilla, usuario) {
-  if (usuario.edad < 15) return;
+  const cambiadas = [];
+  if (usuario.edad < 15) return cambiadas;
   let faltan = DEUDA.ajuste.franjasDeChanga;
   for (const franja of ['tarde', 'noche']) {
     for (const dia of DIAS) {
-      if (faltan <= 0) return;
+      if (faltan <= 0) return cambiadas;
       if (['libre', 'hobby'].includes(plantilla[dia][franja].tipo)) {
         plantilla[dia][franja] = { tipo: 'manoEnElClub' };
+        cambiadas.push({ dia, franja, motivo: 'changa' });
         faltan -= 1;
       }
     }
   }
+  return cambiadas;
+}
+
+/**
+ * Lo que cuesta y lo que paga una franja ya jugada (v0.69.0), con los mismos precios con que `liquidarSemana` asienta la semana: el viaje, la clase,
+ * el psicólogo, el preparador, el nutricionista, la kinesiología, la salida y lo que se cobra por trabajar, dar clases o dar una mano en el club.
+ * El campamento, el curso, las inscripciones y los torneos se cobran enteros y no se reparten por franja. No asienta nada.
+ * @param {object} cuenta la cuenta de la partida
+ * @param {{ viajeUnidades?: number, clases?: number, franjas?: object, hobby?: string }} consumo lo que consumió esa franja (`resumen.cronologia[].consumo`)
+ * @returns {{ gasto: number, ingreso: number }} pesos de hoy
+ */
+export function costoDeLaFranja(cuenta, consumo) {
+  const franjas = consumo.franjas ?? {};
+  const veces = (clave) => franjas[clave] ?? 0;
+  const gasto = (consumo.viajeUnidades ?? 0) * precio(cuenta, PRECIOS.viajeUnidad)
+    + (consumo.clases ?? 0) * precio(cuenta, PRECIOS.clasePrivada)
+    + veces('psicologo') * precio(cuenta, PRECIOS.psicologo)
+    + veces('preparador') * precio(cuenta, PRECIOS.preparadorFisico)
+    + veces('nutricionista') * precio(cuenta, PRECIOS.nutricionista)
+    + veces('kinesiologia') * precio(cuenta, PRECIOS.kinesiologia)
+    + (consumo.hobby ? precio(cuenta, PRECIOS.hobby[consumo.hobby] ?? 0) : 0);
+  const ingreso = ['trabajo', 'darClases', 'manoEnElClub'].reduce((suma, clave) => suma + veces(clave) * ingresoDeLaFranja(cuenta, clave), 0);
+  return { gasto, ingreso };
 }
 
 /**

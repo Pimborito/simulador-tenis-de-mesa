@@ -41,6 +41,8 @@ import { revisarMetas } from '../metas.js';
 import { puedeIrDeCampamento, plantillaDeCampamento, registrarCampamento } from './campamento.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
+import { armarCronologia } from './cronologia.js';
+import { DIAS, FRANJAS } from '../../data/actividades.js';
 
 /**
  * Juega una semana del usuario.
@@ -72,7 +74,9 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 1. Entrenamiento: en Mirandela, lo que arma el centro; si no, su plantilla con su profe.
   if (pedido !== undefined) pedirAlProfe(usuario, pedido);
+  const pedida = structuredClone(plantilla ?? usuario.plantilla ?? {});
   const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases));
+  const ajustada = structuredClone(semana);
   usuario.plantilla = plantilla ?? usuario.plantilla ?? structuredClone(semana);
   // Un módulo del curso de entrenador ocupa el fin de semana: no entrena ni juega torneos de esa fecha.
   // Antes de jugar, lo que puede pagar: la plata decide qué clases, torneos y curso se hacen.
@@ -84,15 +88,18 @@ export function jugarSemana(partida, decisiones = {}) {
   const campamento = plata.campamento;
   const modulo = plata.modulo;
   inscripciones = plata.inscripciones;
+  const pagada = structuredClone(semana);
   if (campamento) {
     Object.assign(semana, plantillaDeCampamento(campamento));
     registrarCampamento(partida, campamento);
   }
+  const conCampamento = structuredClone(semana);
   const viajesAntes = usuario.historial.viajes.length;
   if (modulo) {
     for (const [dia, franja] of CURSOS.franjasDelModulo) semana[dia][franja] = { tipo: 'curso' };
     inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([clave]) => ['ligaEquipos', 'copaClubes'].includes(clave)));
   }
+  const conCurso = structuredClone(semana);
   const lesionAntes = usuario.estado.lesion;
   let entrenamiento;
   let resultadoPedido = null;
@@ -110,6 +117,11 @@ export function jugarSemana(partida, decisiones = {}) {
   }
 
   entrenamiento.semanaJugada = { anio, semana: mundo.semana };
+  // Lo previsto, lo realizado y lo que costó cada franja (con los precios de antes de cerrar la cuenta): ver engine/carrera/cronologia.js.
+  const cronologia = armarCronologia({
+    cuenta: partida.economia, ajustes, reemplazos: plata.reemplazos, filas: entrenamiento.cronologia, semanaJugada: entrenamiento.semanaJugada, campamento, modulo,
+    etapas: { pedida: completa(pedida), ajustada, pagada, conCampamento, conCurso, ...(enMirandela ? { delCentro: enMirandela.plantillaSugerida } : {}) },
+  });
   // Quien juega la semana en vivo (api/enVivo.js) lo recibe acá, antes de cualquier partido: es lo ya calculado y no depende de ellos.
   decisiones.alEntrenar?.(resumenDelEntrenamiento({ entrenamiento, ajustes, pedido: resultadoPedido }));
 
@@ -135,7 +147,7 @@ export function jugarSemana(partida, decisiones = {}) {
   frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
   if (frenos.some((f) => f.tipo === 'quiebra')) {
     cerrarEtapaJugador(partida, 'economia');
-    return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
+    return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, cronologia, mundo: r, titulos, frenos });
   }
 
   const lesion = usuario.estado.lesion;
@@ -143,7 +155,7 @@ export function jugarSemana(partida, decisiones = {}) {
     if (lesion.terminaCarrera) {
       cerrarEtapaJugador(partida, 'lesion');
       frenos.push({ tipo: 'carreraTerminada', lesion });
-      return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
+      return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, cronologia, mundo: r, titulos, frenos });
     }
     frenos.push({ tipo: 'lesion', lesion });
   }
@@ -179,7 +191,7 @@ export function jugarSemana(partida, decisiones = {}) {
     }
   }
   frenos.push(...avanzarEventos(partida));
-  return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, mundo: r, titulos, frenos });
+  return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, cronologia, mundo: r, titulos, frenos });
 }
 
 /** El módulo del curso de entrenador de esta semana si lo puede hacer (null si no). */
@@ -188,8 +200,13 @@ function moduloDeEstaSemana(partida) {
   return eventosDeLaSemana(mundo).find((e) => puedeAnotarseAlModulo(usuario.formacion, e, { edad: usuario.edad, practica: usuario.experienciaEntrenador ?? 0 }).ok) ?? null;
 }
 
+/** La plantilla con las 21 franjas (las que faltan, libres): lo previsto puede venir incompleto de una partida nueva. */
+function completa(plantilla) {
+  return Object.fromEntries(DIAS.map((dia) => [dia, Object.fromEntries(FRANJAS.map((franja) => [franja, plantilla?.[dia]?.[franja] ?? { tipo: 'libre' }]))]));
+}
+
 function cerrar(partida, resumen) {
-  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento: resumenDelEntrenamiento(resumen) };
+  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento: resumenDelEntrenamiento(resumen), cronologia: resumen.cronologia };
   return resumen;
 }
 

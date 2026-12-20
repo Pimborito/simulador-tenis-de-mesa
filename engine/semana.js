@@ -33,11 +33,12 @@ const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'pr
  * @param {object} contexto { azar, club, profe, nivelSparring, buscarProfe }
  *   profe: el de su club, que arma las sesiones; buscarProfe(id) => { profe, club } para las clases con otro profe
  * @returns {object} resumen de la semana: sesiones, omitidas (v0.67.0: las franjas de entrenamiento que no se hicieron, con su motivo:
- *   `lesion`, `sinProfe` o `edad`), ganancias, lesion, hobbies, sesionesHechas, sesionesDeClub, clases y
+ *   `lesion`, `sinProfe` o `edad`), cronologia (v0.69.0: solo del usuario, una fila por franja con lo que se hizo de verdad, el motivo si no
+ *   fue lo que decía la plantilla y lo que consumió esa franja), ganancias, lesion, hobbies, sesionesHechas, sesionesDeClub, clases y
  *   consumos (lo que después cobra la economía: viajeUnidades y las franjas de cada actividad que cuesta o paga)
  */
 export function simularSemana(jugador, plantilla, { azar, club = null, profe = null, nivelSparring = null, buscarProfe = null }) {
-  const resumen = { sesiones: [], omitidas: [], ganancias: {}, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
+  const resumen = { sesiones: [], omitidas: [], cronologia: [], ganancias: {}, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
   const viaje = club && jugador.zona ? costoViaje(jugador.zona, club.zona) : null;
   const usuario = !jugador.esNpc;
   let sesionesHechas = 0;
@@ -46,12 +47,17 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
     for (const franja of FRANJAS) {
       const actividad = plantilla[dia]?.[franja] ?? { tipo: 'libre' };
       const lesionado = Boolean(jugador.estado.lesion);
+      // Lo que se hizo de verdad en la franja (v0.69.0): solo se anota para el usuario y no toca nada de lo que se simula.
+      const antes = usuario ? fotoDeConsumos(resumen) : null;
+      let hecho = actividad.tipo;
+      let motivo = null;
+      const anotarFranja = () => { if (usuario) resumen.cronologia.push(filaDeLaFranja({ dia, franja, hecho, hobby: actividad.hobby, motivo, antes, resumen })); };
 
       if (TIPOS_ENTRENAMIENTO.has(actividad.tipo)) {
         // Lesionado no se entrena: la franja pasa a descanso.
-        if (lesionado) { aplicarActividad(jugador, 'descanso'); resumen.omitidas.push({ dia, franja, tipo: actividad.tipo, motivo: 'lesion' }); continue; }
+        if (lesionado) { aplicarActividad(jugador, 'descanso'); resumen.omitidas.push({ dia, franja, tipo: actividad.tipo, motivo: 'lesion' }); hecho = 'descanso'; motivo = 'lesion'; anotarFranja(); continue; }
         const sesion = armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, viaje, buscarProfe, resumen, usuario });
-        if (!sesion) { aplicarActividad(jugador, 'libre'); resumen.omitidas.push({ dia, franja, tipo: actividad.tipo, motivo: actividad.tipo === 'clase' ? 'sinProfe' : 'edad' }); continue; }
+        if (!sesion) { aplicarActividad(jugador, 'libre'); motivo = actividad.tipo === 'clase' ? 'sinProfe' : 'edad'; resumen.omitidas.push({ dia, franja, tipo: actividad.tipo, motivo }); hecho = 'libre'; anotarFranja(); continue; }
         aplicarActividad(jugador, actividad.tipo);
         const resultado = aplicarSesion(jugador, sesion, azar);
         sesionesHechas += 1;
@@ -62,12 +68,12 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         resumen.hobbies[actividad.hobby] = (resumen.hobbies[actividad.hobby] ?? 0) + 1;
         aplicarHobby(jugador, actividad.hobby, { vecesEnSemana: resumen.hobbies[actividad.hobby], franja });
       } else if (actividad.tipo === 'kinesiologia') {
-        if (jugador.edad < ACTIVIDADES.kinesiologia.edadMinima) { aplicarActividad(jugador, 'libre'); continue; }
+        if (jugador.edad < ACTIVIDADES.kinesiologia.edadMinima) { aplicarActividad(jugador, 'libre'); hecho = 'libre'; motivo = 'edad'; anotarFranja(); continue; }
         aplicarActividad(jugador, 'kinesiologia');
         resumen.consumos.franjas.kinesiologia = (resumen.consumos.franjas.kinesiologia ?? 0) + 1;
         if (resumen.consumos.franjas.kinesiologia <= KINESIOLOGIA.sesionesUtilesPorSemana && sesionDeKinesiologia(jugador)) resumen.kinesiologiaAcorto = (resumen.kinesiologiaAcorto ?? 0) + 1;
       } else if (actividad.tipo === 'nutricionista') {
-        if (jugador.edad < PREPARACION.edadMinima) { aplicarActividad(jugador, 'libre'); continue; }
+        if (jugador.edad < PREPARACION.edadMinima) { aplicarActividad(jugador, 'libre'); hecho = 'libre'; motivo = 'edad'; anotarFranja(); continue; }
         aplicarActividad(jugador, 'nutricionista');
         resumen.consumos.franjas.nutricionista = (resumen.consumos.franjas.nutricionista ?? 0) + 1;
         jugador.estado.nutri = PREPARACION.nutricionista.semanasDeProteccion;
@@ -82,6 +88,7 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         }
         if (actividad.tipo === 'charlaProfe' && usuario) cambiarRelacion(jugador, RELACION_PROFE.porCharla);
       }
+      anotarFranja();
     }
   }
 
@@ -90,6 +97,24 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
   cierreSemanalEstado(jugador);
   resumen.sesionesHechas = sesionesHechas;
   return resumen;
+}
+
+/** Los contadores de consumo antes de una franja, para saber después qué consumió ella sola. */
+function fotoDeConsumos(resumen) {
+  return { viajeUnidades: resumen.consumos.viajeUnidades, clases: resumen.clases, franjas: { ...resumen.consumos.franjas }, hobbies: { ...resumen.hobbies } };
+}
+
+/** Una fila de `resumen.cronologia`: lo realizado, el motivo si se reemplazó y lo que consumió la franja (solo lo que no es cero). */
+function filaDeLaFranja({ dia, franja, hecho, hobby, motivo, antes, resumen }) {
+  const consumo = {};
+  const viajeUnidades = resumen.consumos.viajeUnidades - antes.viajeUnidades;
+  if (viajeUnidades) consumo.viajeUnidades = viajeUnidades;
+  if (resumen.clases - antes.clases) consumo.clases = resumen.clases - antes.clases;
+  for (const [clave, veces] of Object.entries(resumen.consumos.franjas)) {
+    if (veces !== (antes.franjas[clave] ?? 0)) (consumo.franjas ??= {})[clave] = veces - (antes.franjas[clave] ?? 0);
+  }
+  if (hecho === 'hobby' && resumen.hobbies[hobby] !== antes.hobbies[hobby]) consumo.hobby = hobby;
+  return { dia, franja, tipo: hecho, ...(hecho === 'hobby' ? { hobby } : {}), motivo, consumo };
 }
 
 /**
