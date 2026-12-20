@@ -215,6 +215,8 @@ export function nivelGrupoClub(mundo, clubId) {
  *   jornada: { ausencia } } (ver engine/internacional/europa.js).
  * @param {function} [op.alAbrirEvento] (evento|null) => void, antes de jugar cada evento del calendario de la semana (y con null al terminar el calendario) (el entrenador marca ahí
  *   en qué competencias está presente, ver engine/entrenador/presencia.js)
+ * @param {function} [op.alEntrenarUnJugador] (jugador, resumen) => void, con lo que devolvió `simularSemana` de cada jugador del mundo (v0.70.0: el entrenador mira así a sus
+ *   alumnos, ver engine/entrenador/entrenamientoDeAlumnos.js); solo mira, no debe cambiar nada
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
  *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
  *   internacional: Array, continentales: Array, selectivos: Array, europa: object }}
@@ -227,7 +229,7 @@ export function nivelGrupoClub(mundo, clubId) {
  *   de la semana (ver jugarSemanaInternacional); europa: { mercado, concentracion, enMirandela, ligas, concentrados,
  *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono, alAbrirEvento = null } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono, alAbrirEvento = null, alEntrenarUnJugador = null } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
   const inscripcionEuropa = inscripcionesUsuario.europa ?? {};
   // Europa: mercado de pases y concentración de la semana; los que están en Mirandela entrenan allá.
@@ -251,6 +253,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     if (j.pedidoAlProfe) resolverPedido(j, profe, puestoEnElClub(j, grupos.porClub.get(j.clubId) ?? []), azar);
     // Su semana de siempre, cambiada según cómo está (estrés, cansancio, vuelta de una lesión, parate).
     const resumen = simularSemana(j, semanaDelJugador(j, j.plantilla), { azar, club, profe, nivelSparring: sparringPorClub.get(j.clubId) });
+    alEntrenarUnJugador?.(j, resumen);
     if (resumen.lesion && azar.chance(CHANCES_WO.lesionTrasInscripcion)) lesionadosRecientes.add(j.id);
   }
 

@@ -9,6 +9,7 @@ import { vistaDeLaFicha } from './vistas/ficha.js';
 import { vistaDeTorneos } from './vistas/torneos.js';
 import { vistaDePresencia } from './vistas/presencia.js';
 import { vistaDeAccionesDeLaSemana } from './vistas/accionesEntrenador.js';
+import { vistaDelEntrenamientoDeAlumnos } from './vistas/entrenamientoAlumnos.js';
 import { vistaDeLaCronologia } from './vistas/cronologia.js';
 import {
   vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeTorneosJugados, vistaDeEconomia, vistaDeHistorialDeEconomia, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
@@ -40,6 +41,7 @@ export const PANTALLAS = {
   torneos: { para: ['entrenador'], datos: (partida, d) => vistaDeTorneos(partida, d) },
   presencia: { para: ['entrenador'], datos: (partida, d) => vistaDePresencia(partida, d) },
   accionesDeLaSemana: { para: ['entrenador'], datos: (partida) => vistaDeAccionesDeLaSemana(partida) },
+  entrenamientoDeAlumnos: { para: ['entrenador'], datos: (partida) => vistaDelEntrenamientoDeAlumnos(partida) },
   scouting: { para: ['entrenador'], datos: (partida, d) => vistaDeScouting(partida, d) },
   // SOLO PARA PRUEBAS: la ficha oculta (techo y avance). Se borra esta línea y el archivo y no pasa nada.
   pruebas: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDePruebas(partida) },

@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.70.0 | 20/12/2026 | Entrenamiento de la semana de cada alumno del entrenador: observador `alEntrenarUnJugador` en `avanzarSemanaMundo`, `ultimaSemana.alumnos` y pantalla `entrenamientoDeAlumnos`. Sin cambio de formato; calibración IDENTICA; prueba `entrenamiento-alumnos.js`. |
 | 0.69.0 | 20/12/2026 | Cronología de la semana del jugador: `ultimaSemana.cronologia` y pantalla `cronologiaDeLaSemana` (previsto, realizado, motivos y costo o ingreso por franja; campamento y curso aparte). Sin cambio de formato; calibración IDENTICA; prueba `cronologia-semana.js`. |
 | 0.68.0 | 20/12/2026 | Acciones efectivas del entrenador: `ultimaSemana.acciones` y pantalla `accionesDeLaSemana` (hecha, sin tiempo, sin plata, sin edad o no disponible, con el tiempo gastado). Sin cambio de formato; calibración IDENTICA; prueba `acciones-entrenador.js`. |
 | 0.67.1 | 20/12/2026 | Rendimiento por sesión, fase 3: el entrenamiento de la semana llega en `datos.entrenamientoDeLaSemana` de cada freno de partido en vivo del jugador (gancho `alEntrenar`, `resumenDelEntrenamiento`, `vistaDeUnEntrenamiento`), con los mismos `id`. Sin cambio de formato (19) ni de azar. Calibración IDENTICA. |

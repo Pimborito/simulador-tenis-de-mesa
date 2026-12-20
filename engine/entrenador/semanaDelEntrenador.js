@@ -26,6 +26,7 @@ import { ROLES, ALUMNOS, ACCIONES, CURSOS, PRESENCIA } from '../../data/entrenad
 import { opcionesDePresencia, costoDeViaje, prepararPresencia, seCombinan } from './presencia.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
+import { observarEntrenamientoDeAlumnos } from './entrenamientoDeAlumnos.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { RETIRO } from '../../data/retiro.js';
 import { avanzarEventos } from '../eventos.js';
@@ -183,7 +184,8 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
   const presencia = prepararPresencia(alumnos, presentes, { azar, decidirEnVivo: decisiones.decidirEnVivo ?? null });
-  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador, anio), alAbrirEvento: presencia.alAbrirEvento, jugarPartidoDe: presencia.jugarPartidoDe });
+  const observador = observarEntrenamientoDeAlumnos(idsAntes);
+  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador, anio), alAbrirEvento: presencia.alAbrirEvento, jugarPartidoDe: presencia.jugarPartidoDe, alEntrenarUnJugador: observador.alEntrenar });
   presencia.cerrar();
   acciones.presencia = { eventos: [...(presentes ?? [])], gasto: gastoDePresencia, enVivo: presencia.enVivo };
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
@@ -253,7 +255,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   }
   if (partida.etapa === 'entrenador') frenos.push(...avanzarEventos(partida));
   // Qué se hizo de lo que pidió (v0.68.0): cada acción con su estado y el tiempo que tenía; se sobreescribe cada semana. Es lo ya decidido: no gasta azar.
-  partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };
+  partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), alumnos: { ...semanaJugada, porAlumno: observador.resumen() }, acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };
   return { acciones, avisos, mundo: r, titulos, frenos, alumnos: delMundo.length };
 }
 
