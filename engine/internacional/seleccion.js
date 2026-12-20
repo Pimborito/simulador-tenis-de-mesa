@@ -150,7 +150,8 @@ export function jugarSelectivosDeLaSemana(mundo, azar, { jugadorUsuario = null, 
     }
   }
   const estado = mundo.internacional.seleccion;
-  estado.selectivos.push(...resultados);
+  // Los partidos del usuario van en el resultado de la semana (para su historial) pero no en lo que el mundo guarda de cada selectivo.
+  estado.selectivos.push(...resultados.map(({ partidosDelUsuario, ...delMundo }) => delMundo));
   if (estado.selectivos.length > SELECTIVOS_GUARDADOS) estado.selectivos.splice(0, estado.selectivos.length - SELECTIVOS_GUARDADOS);
   return resultados;
 }
@@ -158,8 +159,8 @@ export function jugarSelectivosDeLaSemana(mundo, azar, { jugadorUsuario = null, 
 /**
  * Selectivo de una categoría y rama: arma la selección del año siguiente.
  * @returns {{ categoria, sexo, anio, nombre, directos, convocados, delTecnico (los que puso el usuario), selectivos: Array<{ campeonId, resultados }>,
- *   puntos: Array<{ id, puntos }>, titulares, suplentes, jugaron: Array<string> }}
- *   anio: el de la selección que arma; jugaron: ids de quienes jugaron algún partido
+ *   puntos: Array<{ id, puntos }>, titulares, suplentes, jugaron: Array<string>, partidosDelUsuario: Array }}
+ *   anio: el de la selección que arma; jugaron: ids de quienes jugaron algún partido; partidosDelUsuario: los de él, si jugó (no se guardan en el mundo)
  */
 function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripcionUsuario, tecnico, jugarPartidoDe, decidirAbandono }) {
   const estado = mundo.internacional.seleccion;
@@ -234,6 +235,7 @@ function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripc
     categoria, sexo, anio, nombre, directos, convocados: convocados.map((j) => j.id), delTecnico, selectivos: jugados,
     puntos: convocados.map((j) => ({ id: j.id, puntos: puntos.get(j.id) })).sort((a, b) => b.puntos - a.puntos),
     titulares, suplentes, jugaron: [...new Set(partidos.flatMap((p) => [p.aId, p.bId]))],
+    partidosDelUsuario: jugadorUsuario ? partidos.filter((p) => p.aId === jugadorUsuario.id || p.bId === jugadorUsuario.id) : [],
   };
 }
 

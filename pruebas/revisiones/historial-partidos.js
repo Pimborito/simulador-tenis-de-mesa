@@ -35,14 +35,17 @@ const p3 = partidoDelUsuario({ ...pareja, ganador: 1, wo: { motivo: 'lesion', ce
 verificar(p3.gano === false && p3.wo === 'lesion' && p3.abandono === 'rival', 'en un partido de pareja el W.O. guarda el motivo y el abandono dice de quién fue (aquí, de un rival)');
 
 console.log('\n2. Cobertura en el motor');
-function jugarAnios({ edad, nivel, anios, torneos = null }) {
-  const { azar, mundo, usuario } = mundoConUsuario({ semilla, edad, nivel, techo: nivel + 4 });
+function jugarAnios({ edad, nivel, anios, torneos = null, europa = false, semilla: laSemilla = semilla }) {
+  const { azar, mundo, usuario } = mundoConUsuario({ semilla: laSemilla, edad, nivel, techo: europa ? 93 : nivel + 4 });
   const contador = contadorDePartidos(usuario);
   const filas = [];
+  let acepta = null;
   for (let s = 0; s < SEMANAS_POR_ANIO * anios; s++) {
     const anio = mundo.anio, semana = mundo.semana;
     semanaDelUsuario(mundo, usuario, azar);
-    const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: torneos ? { internacional: { torneos } } : {}, jugarPartidoDe: contador.jugarPartidoDe });
+    const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: { ...(torneos ? { internacional: { torneos } } : {}), ...(europa ? { europa: { mercado: acepta ? { acepta } : null } } : {}) }, jugarPartidoDe: contador.jugarPartidoDe });
+    acepta = null;
+    if (europa && !usuario.residencia) acepta = r.europa.mercado.ofertasUsuario[0]?.id ?? null;
     filas.push(...torneosDeLaSemana(r, usuario.id, { anio, semana }));
   }
   return { filas, mundo, usuario };
@@ -53,21 +56,29 @@ const resumirTipos = (filas) => {
   return por;
 }
 const conSeleccion = jugarAnios({ edad: 22, nivel: 102, anios: 2 });
+const enEuropa = jugarAnios({ edad: 23, nivel: 88, anios: 3, europa: true, semilla: 4 }); // con la semilla 4 le llega una oferta de Portugal (como en mirandela.js)
 const enWtt = jugarAnios({ edad: 17, nivel: 92, anios: 1, torneos: ['youthContender-10', 'youthContender-23', 'youthStarContender-24', 'contender-28'] });
-const tipos = resumirTipos([...conSeleccion.filas, ...enWtt.filas]);
+const tipos = resumirTipos([...conSeleccion.filas, ...enWtt.filas, ...enEuropa.filas]);
 console.log(`   (${Object.entries(tipos).map(([t, x]) => `${t}: ${x.filas} filas, ${x.partidos} partidos`).join(' · ')})`);
 verificar(tipos.nacional?.partidos > 0, 'el Campeonato Argentino trae los partidos del usuario (antes sus contadores quedaban en 0)');
 verificar(tipos.wtt?.partidos > 0, 'los WTT traen los partidos del usuario');
+verificar(tipos.selectivo?.partidos > 0, 'los selectivos de la Selección traen los partidos del usuario');
+verificar(tipos.ligaEuropa?.partidos > 0, 'las series de las ligas de Europa traen los partidos del usuario (singles y dobles)');
+const series = enEuropa.filas.filter((f) => f.tipo === 'ligaEuropa');
+verificar(series.length > 0 && series.every((f) => typeof f.serie?.ganada === 'boolean' && f.serie.equipo && f.serie.rival && f.serie.equipo !== f.serie.rival && f.nivel === null), 'cada serie de Europa dice si la ganó y contra qué equipo, y no tiene `nivel`');
+verificar(series.every((f) => f.partidos.length > 0 && f.partidos.length === f.ganados + f.perdidos && f.partidos.every((x) => x.gano === (x.sets.filter(([a, b]) => a > b).length > x.sets.filter(([a, b]) => a < b).length || false) || x.wo)), 'y sus partidos suman los contadores y los que ganó son los de más sets');
+const delSelectivo = [...conSeleccion.filas, ...enEuropa.filas, ...enWtt.filas].filter((f) => f.tipo === 'selectivo');
+verificar(delSelectivo.every((f) => f.nombre.startsWith('Selectivo') && (f.nivel === null || f.nivel >= 1)), 'cada fila de selectivo lleva el nombre de la categoría y la rama');
 const deParejas = [...conSeleccion.filas, ...enWtt.filas].flatMap((f) => (f.partidos ?? []).filter((x) => x.rivalIds).map((x) => ({ ...x, tipo: f.tipo })));
 console.log(`   (partidos de pareja: ${deParejas.length}; ${['dobles', 'mixto'].map((m) => `${m} ${deParejas.filter((x) => x.modalidad === m).length}`).join(', ')}; en ${[...new Set(deParejas.map((x) => x.tipo))].join(', ') || 'ninguno'})`);
 verificar(deParejas.length > 0, 'los dobles y el mixto del usuario también quedan guardados');
 verificar(deParejas.every((x) => x.rivalIds.length === 2 && x.companeroId && !x.rivalIds.includes(x.companeroId) && x.sets.length > 0 && ['dobles', 'mixto'].includes(x.modalidad)), 'cada partido de pareja tiene compañero, dos rivales, sets y su modalidad');
 verificar(tipos.continental?.partidos > 0, 'los continentales traen los partidos del usuario (individuales y de las series por equipos)');
 verificar(Object.values(tipos).every((t) => t.desajustes === 0), 'en todas las filas con partidos, los partidos suman exactamente ganados y perdidos');
-const todas = [...conSeleccion.filas, ...enWtt.filas].filter((f) => f.partidos);
-const ids = [conSeleccion.usuario.id, enWtt.usuario.id];
+const todas = [...conSeleccion.filas, ...enWtt.filas, ...enEuropa.filas].filter((f) => f.partidos);
+const ids = [conSeleccion.usuario.id, enWtt.usuario.id, enEuropa.usuario.id];
 verificar(todas.every((f) => f.partidos.every((x) => !ids.includes(x.rivalId) && x.sets.length > 0 && x.gano === (x.sets.filter(([a, b]) => a > b).length > x.sets.filter(([a, b]) => a < b).length))), 'cada partido tiene su rival (no el usuario), sets, y el que ganó es quien ganó más sets');
-verificar(!JSON.stringify(conSeleccion.mundo).includes('partidosDelUsuario') && !JSON.stringify(enWtt.mundo).includes('partidosDelUsuario'), 'los partidos del usuario no se meten en el mundo que se guarda (WTT, continentales ni Nacional)');
+verificar([conSeleccion, enWtt, enEuropa].every((x) => !JSON.stringify(x.mundo).includes('partidosDelUsuario')), 'los partidos del usuario no se meten en el mundo que se guarda (WTT, continentales, Nacional, selectivos ni Europa)');
 const sinDetalle = [...conSeleccion.filas, ...enWtt.filas].filter((f) => ['liga', 'copa'].includes(f.tipo));
 verificar(sinDetalle.every((f) => f.partidos === undefined), 'la Liga y la Copa (solo podio) quedan sin detalle, como se avisa');
 

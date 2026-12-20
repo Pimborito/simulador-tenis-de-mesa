@@ -281,6 +281,20 @@ export function partidosDeUnJugador(contexto, marca, id) {
   return [...singles, ...parejas];
 }
 
+/**
+ * Los partidos de una serie por equipos (el `detalle` de `jugarSerie`) con la forma de los de singles (`crearFuncionJugar`) y de pareja
+ * (`partidoDeParejas`). Un partido con otra cantidad de jugadores por lado no se anota.
+ * @returns {{ singles: Array, parejas: Array }}
+ */
+export function partidosDeLaSerie(detalle, ronda) {
+  const singles = [], parejas = [];
+  for (const d of detalle) {
+    if (d.ids.every((lado) => lado.length === 1)) singles.push({ ronda, aId: d.ids[0][0], bId: d.ids[1][0], ganadorId: d.ids[d.ganador][0], sets: d.sets, wo: d.wo, abandono: null });
+    else if (d.ids.every((lado) => lado.length === 2)) parejas.push(partidoDeParejas('dobles', ronda, d.ids[0], d.ids[1], d.ganador, d.sets, { wo: d.wo }));
+  }
+  return { singles, parejas };
+}
+
 /** Un partido de pareja (dobles o mixto) con la forma que se anota en `contexto.partidosDeParejas`: los ids de cada lado, el lado que ganó y los sets. */
 function partidoDeParejas(modalidad, ronda, aIds, bIds, ganador, sets, extra = {}) {
   return { ronda, modalidad, aIds, bIds, ganador, sets, wo: extra.wo ?? null, abandono: extra.abandono ?? null };
@@ -313,13 +327,9 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
         sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono, ambito,
       });
       contexto.partidos += serie.detalle.length;
-      for (const d of serie.detalle) {
-        if (!contexto.singlesDeEquipos || d.ids.some((lado) => lado.length !== 1)) continue;
-        contexto.singlesDeEquipos.push({ ronda, aId: d.ids[0][0], bId: d.ids[1][0], ganadorId: d.ids[d.ganador][0], sets: d.sets, wo: d.wo, abandono: null });
-      }
-      if (contexto.partidosDeParejas) {
-        for (const d of serie.detalle) if (d.ids.every((lado) => lado.length === 2)) contexto.partidosDeParejas.push(partidoDeParejas('dobles', ronda, d.ids[0], d.ids[1], d.ganador, d.sets, { wo: d.wo }));
-      }
+      const { singles, parejas } = partidosDeLaSerie(serie.detalle, ronda);
+      contexto.singlesDeEquipos?.push(...singles);
+      contexto.partidosDeParejas?.push(...parejas);
       serie.abandonos.forEach(retirar);
       return serie.ganador === 1 ? b : a;
     };
