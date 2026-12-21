@@ -4,7 +4,9 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-21/12/2026. Semana 07 quedó incompleta en la copia temporal s7. Se recuperó una copia del motor del commit 9a22cf547056a5d21439c473a075c51c67eecde5 a través de GitHub tras fallar git pull por certificado. Compila. La integración de turnos, precios y gasto previsto está incompleta y sin verificar. No es una entrega. Retomar con contrato vigente, comprobar motor y pruebas en celular y PC.
+21/12/2026. Semana 07 externa. Turnos de la API 0.76.0 sustituyen los horarios ilustrativos. El catálogo y el detalle muestran costo por franja. Antes de simular se suman costos de actividades programadas y saldo, aclarando que otros gastos se calculan aparte. Probados en Chromium a 390 y 1280 px turno de club, preparador en dos franjas, total $60.000, guardado y carga, avance de semana y detalle diario. Comparadas capturas reales. Usa motor del commit 9a22cf547056a5d21439c473a075c51c67eecde5, mientras main avanza a 0.77.0. Pendiente probar otros clubes y validar en teléfono real. Biblioteca Semana-07.html y Semana-07-fuentes.zip, reconstrucción idéntica. Juego publicado sin cambios.
+
+21/12/2026. Antes de terminar esta entrega, Semana 07 quedó incompleta en la copia temporal s7. Se recuperó una copia del motor del commit 9a22cf547056a5d21439c473a075c51c67eecde5 a través de GitHub tras fallar git pull por certificado. Compila. Esa etapa parcial fue completada en la entrada de Semana 07 de arriba.
 
 21/12/2026. Semana 06 externa, API 0.71.0 de Semana 05. Primera propuesta de repaso después de resolver los frenos. Se cruzan cronologiaDeLaSemana y entrenamientoDeLaSemana por semana e id. Hasta tres momentos de siete segundos, pausa, navegación, salto, resumen y detalle de las 21 franjas. Arte fijo y transición de texto. Pruebas en Chromium a 320, 390 y 1280 px con sesión inspirada sin ganancias registradas y cambio por falta de plata, guardado y carga a 390 y 1280. Biblioteca Semana-06.html y Semana-06-fuentes.zip con capturas y reconstrucción idéntica. Pendiente opinión de Román sobre ritmo y selección. Sin cambios al juego publicado.
 
