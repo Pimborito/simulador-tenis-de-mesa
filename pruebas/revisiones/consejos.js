@@ -16,7 +16,7 @@ import { crearJuego } from '../../api/juego.js';
 import { CONSEJOS, TEXTOS, TEXTOS_DE_PARTIDO } from '../../data/consejos.js';
 import { CARACTERES_PROFE } from '../../data/clubes.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
-import { SAQUES, TERCERAS_BOLAS, PLANES_TACTICOS } from '../../data/golpes.js';
+import { SAQUES_DETALLADOS as SAQUES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, RECEPCIONES_DETALLADAS as RECEPCIONES, PLANES_TACTICOS } from '../../data/golpes.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -268,6 +268,11 @@ console.log('\n10. El plan para un partido');
   p.usuario.residencia = { pais: 'portugal' };
   verificar(consejoDePartido(p, usuario, fuerte) === null, 'sin profe no hay consejo de partido');
   delete p.usuario.residencia;
+  // v0.80.0: el ajuste entiende los 8 saques y propone una de las 8 recepciones (también para los saques nuevos).
+  for (const golpe of Object.keys(SAQUES)) {
+    const r = ajusteDeSet([{ tipo: 'saques', golpe, zona: 'derecha', porcentaje: 60 }], usuario);
+    verificar(r && RECEPCIONES[r.recepcion] && TEXTOS_DE_PARTIDO.recepcion[r.recepcion], `el ajuste contra ${golpe} propone una recepción del catálogo (${r?.recepcion})`);
+  }
   const ajuste = ajusteDeSet([{ tipo: 'saques', golpe: 'cortoAbajo', zona: 'derecha', porcentaje: 60 }], usuario);
   verificar(ajuste?.recepcion && ajuste.texto.length > 10, `el ajuste entre sets elige una recepción (${ajuste?.recepcion})`);
   verificar(ajusteDeSet([], usuario) === null, 'sin tendencias no hay ajuste');
@@ -275,7 +280,7 @@ console.log('\n10. El plan para un partido');
   // ¿Seguir el plan del profe es peor que jugar siempre equilibrado? Mismos partidos (misma semilla), con y sin el plan.
   console.log(`   (probando ${partidos} partidos entre jugadores del mundo, con y sin el plan del profe)`);
   let conPlan = 0; let sinPlan = 0; let jugados = 0;
-  const planes = {};
+  const planes = {}, saquesAconsejados = {}, tercerasAconsejadas = {};
   const gente = adultos.filter((j) => nivelGeneral(j) > 35);
   for (let i = 0; i < partidos; i++) {
     const azar = crearAzar(1000 + i);
@@ -284,6 +289,8 @@ console.log('\n10. El plan para un partido');
     if (a === b || Math.abs(nivelGeneral(a) - nivelGeneral(b)) > 25) continue;
     const consejo = consejoDePartido(p, a, b);
     planes[consejo.plan] = (planes[consejo.plan] ?? 0) + 1;
+    saquesAconsejados[consejo.saque] = (saquesAconsejados[consejo.saque] ?? 0) + 1;
+    tercerasAconsejadas[consejo.tercera] = (tercerasAconsejadas[consejo.tercera] ?? 0) + 1;
     const juega = (plan) => jugarPartido({ jugadorA: structuredClone(a), jugadorB: structuredClone(b), azar: crearAzar(5000 + i), planA: plan, planB: 'equilibrado' }).ganadorId === a.id;
     if (juega(consejo.plan)) conPlan += 1;
     if (juega('equilibrado')) sinPlan += 1;
@@ -295,6 +302,11 @@ console.log('\n10. El plan para un partido');
   const margen = Math.ceil(2 * Math.sqrt(jugados / 2));
   verificar(jugados > 100 && conPlan >= sinPlan - margen, `seguir el plan del profe no es peor que jugar siempre equilibrado (margen de azar: ${margen})`);
   verificar(Object.keys(planes).length >= 3, 'no recomienda siempre lo mismo');
+  console.log(`   saques aconsejados: ${JSON.stringify(saquesAconsejados)}; terceras: ${JSON.stringify(tercerasAconsejadas)}`);
+  verificar(Object.keys(saquesAconsejados).length >= 3 && Object.keys(tercerasAconsejadas).length >= 2, 'aconseja varios saques y varias terceras bolas, no siempre lo mismo');
+  verificar(Object.keys(saquesAconsejados).some((k) => !['cortoAbajo', 'cortoSinEfecto', 'largoRapido', 'lateral'].includes(k)), 'aconseja también alguno de los saques nuevos');
+  verificar(Object.keys(tercerasAconsejadas).some((k) => ['planoFuerte', 'toqueCorto'].includes(k)), 'aconseja también alguna de las terceras bolas nuevas');
+  verificar(Object.keys(saquesAconsejados).every((k) => SAQUES[k] && TEXTOS_DE_PARTIDO.saque[k]) && Object.keys(tercerasAconsejadas).every((k) => TEXTOS_DE_PARTIDO.tercera[k]), 'todo lo que aconseja tiene su texto');
 }
 
 console.log(`\nerrores ${errores}`);

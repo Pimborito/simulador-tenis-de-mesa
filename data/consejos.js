@@ -86,6 +86,10 @@ export const CONSEJOS = {
     diferenciaParaApretar: 6, // el nivel propio supera al del rival en tanto o más: plan agresivo
     diferenciaParaAsegurar: 8, // el nivel del rival supera al propio en tanto o más: plan seguro
     pesoDeLaRecepcionRival: 0.5, // cuánto del atributo del rival suma a su mejor recepción al elegir el saque
+    pesoDelRiesgoDelSaque: 0.4, // cuánto resta de un saque su riesgo cuando el jugador tiene poco saque (v0.80.0)
+    pesoDeLaEjecucion: 0.3, // cuánto suma de una tercera bola lo que el jugador domina el atributo del golpe
+    pesoDeLaVentaja: 3, // cuánto pesa que su ataque supere (o no) el bloqueo del rival sobre los golpes de más o menos riesgo
+    riesgoNeutro: 0.5, // el riesgo de un golpe que no sube ni baja con esa ventaja
     pesoDeLaDefensaRival: 1, // un defensor rival se ataca solo si el ataque propio lo supera por esto o más
   },
 };
@@ -183,12 +187,15 @@ export const TEXTOS_DE_PARTIDO = {
   },
   saque: {
     cortoAbajo: 'Sacale corto con efecto abajo.', cortoSinEfecto: 'Sacale corto sin efecto.', largoRapido: 'Sacale largo y rápido.', lateral: 'Sacale lateral.',
+    penduloCortoCortado: 'Sacale péndulo corto cortado.', penduloInverso: 'Sacale péndulo inverso: no lo lee.', tomahawk: 'Sacale tomahawk, largo y con velocidad.', largoCortado: 'Sacale largo cortado.',
   },
   tercera: {
     atacarFuerte: 'En la tercera bola, ataque fuerte: no puede con tu golpe.', topSeguro: 'En la tercera bola, top seguro: el bloqueo de él es bueno.', colocar: 'En la tercera bola, colocá: él cierra bien los espacios.',
+    planoFuerte: 'En la tercera bola, plano fuerte: ahí le ganás por velocidad.', toqueCorto: 'En la tercera bola, toque corto: sacalo de la mesa.',
   },
   recepcion: {
     tocarCorto: 'Recibí tocando corto.', flip: 'Recibí con flip.', empujarLargo: 'Recibí empujando largo.', top: 'Recibí con top.',
+    banana: 'Recibí con banana.', cortePesado: 'Recibí con corte pesado.', bloqueoRecepcion: 'Recibí bloqueando.', contraataque: 'Recibí contraatacando.',
   },
   ajuste: 'Ajuste: ',
   ajusteDeRecepcion: 'Usa mucho ese saque; recibilo así:',

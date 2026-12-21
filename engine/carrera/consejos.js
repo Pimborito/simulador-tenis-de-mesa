@@ -11,7 +11,8 @@
 import { CONSEJOS, TEXTOS, TEXTOS_DE_PARTIDO, FRASES_DE_DUDA } from '../../data/consejos.js';
 import { ATRIBUTOS, ESTILOS } from '../../data/atributos.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
-import { SAQUES, EFECTIVIDAD_RECEPCION, RECEPCIONES } from '../../data/golpes.js';
+import { SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_DETALLADAS } from '../../data/golpes.js';
+import { efectividadDeRecepcion, efectividadDeGolpe } from '../partido/efectividad.js';
 import { SESION_DEL_PROFE, RELACION_PROFE } from '../../data/carrera.js';
 import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO } from '../../data/calendario.js';
@@ -365,7 +366,8 @@ function verRival(partida, profe, rival) {
 
 /**
  * El plan del profe para un partido: qué plan táctico jugar, qué saque, qué tercera bola y cómo recibir, según lo que ve del rival
- * (con ruido) y de su alumno (sin él). Lo que sugiere está en las claves de PLANES_TACTICOS, SAQUES, TERCERAS_BOLAS y RECEPCIONES.
+ * (con ruido) y de su alumno (sin él). Lo que sugiere está en las claves de PLANES_TACTICOS y del catálogo ampliado del motor detallado
+ * (SAQUES_DETALLADOS y TERCERAS_DETALLADAS; desde la v0.80.0, los 8 saques y las 5 terceras bolas).
  * @returns {{ texto, seguridad, plan, saque, tercera, recepcion }|null} null si no hay profe
  */
 export function consejoDePartido(partida, usuario, rival) {
@@ -384,12 +386,24 @@ export function consejoDePartido(partida, usuario, rival) {
   else if (diferencia >= P.diferenciaParaApretar && !(rival.estilo === 'defensor' && Math.max(mio.derecha, mio.reves) - a.defensa < P.pesoDeLaDefensaRival)) plan = 'agresivo';
   else if (diferencia <= -P.diferenciaParaAsegurar) plan = 'seguro';
 
-  // El saque que menos le conviene a su mejor recepción (la efectividad de cada recepción contra ese saque más cuánto la domina).
-  const mejorRecepcion = (saque) => Math.max(...Object.entries(RECEPCIONES).map(([clave, r]) => EFECTIVIDAD_RECEPCION[saque][clave] + (valorDe(a, r.atributo) / 100) * P.pesoDeLaRecepcionRival));
-  const saque = Object.keys(SAQUES).sort((x, y) => mejorRecepcion(x) - mejorRecepcion(y))[0];
+  // El saque que menos le conviene a su mejor recepción: la afinidad de cada recepción con la pelota que deja el saque (las reglas del motor) más
+  // cuánto domina el rival esa recepción; y el que más le sale a quien saca: un saque de riesgo le cuesta más al que tiene poco saque.
+  const mejorRecepcion = (saque) => Object.entries(RECEPCIONES_DETALLADAS)
+    .map(([clave, r]) => ({ clave, valor: efectividadDeRecepcion(clave, SAQUES_DETALLADOS[saque].pelota) + (valorDe(a, r.atributo) / 100) * P.pesoDeLaRecepcionRival }))
+    .sort((x, y) => y.valor - x.valor)[0];
+  const falloDelSaque = 1 - valorDe(mio, 'saque') / 100;
+  const puntajeDeSaque = (saque) => mejorRecepcion(saque).valor + P.pesoDelRiesgoDelSaque * SAQUES_DETALLADOS[saque].riesgo * falloDelSaque;
+  const saque = Object.keys(SAQUES_DETALLADOS).sort((x, y) => puntajeDeSaque(x) - puntajeDeSaque(y))[0];
 
-  // La tercera bola: si él bloquea mejor de lo que yo ataco, asegurar o colocar; si no, atacar.
-  const tercera = a.bloqueo - valorDe(mio, 'lado') >= 10 ? 'colocar' : a.bloqueo - valorDe(mio, 'lado') >= 0 ? 'topSeguro' : 'atacarFuerte';
+  // La tercera bola: lo que mejor le va contra la pelota de esa recepción (la mejor que tiene contra el saque elegido), según cuánto domina yo
+  // cada golpe y si mi ataque supera su bloqueo (con ventaja, el golpe de riesgo; con desventaja, los seguros).
+  const pelotaDeLaRecepcion = RECEPCIONES_DETALLADAS[mejorRecepcion(saque).clave].pelota;
+  const ventaja = (valorDe(mio, 'lado') - a.bloqueo) / 100;
+  const puntajeDeTercera = (clave) => {
+    const t = TERCERAS_DETALLADAS[clave];
+    return efectividadDeGolpe(clave, pelotaDeLaRecepcion) + P.pesoDeLaEjecucion * (valorDe(mio, t.atributo) / 100) + P.pesoDeLaVentaja * ventaja * (t.riesgo - P.riesgoNeutro);
+  };
+  const tercera = Object.keys(TERCERAS_DETALLADAS).sort((x, y) => puntajeDeTercera(y) - puntajeDeTercera(x))[0];
 
   const m = mirada(partida, profe);
   const seguridad = seguridadDe(v.ruido);
@@ -406,10 +420,10 @@ export function consejoDePartido(partida, usuario, rival) {
  * @param {Array<{ tipo, golpe, zona, porcentaje }>} tendencias
  */
 export function ajusteDeSet(tendencias, usuario) {
-  const saque = tendencias.find((t) => t.tipo === 'saques' && EFECTIVIDAD_RECEPCION[t.golpe]);
+  const saque = tendencias.find((t) => t.tipo === 'saques' && SAQUES_DETALLADOS[t.golpe]);
   if (!saque) return null;
-  const mejor = Object.entries(RECEPCIONES)
-    .map(([clave, r]) => ({ clave, valor: EFECTIVIDAD_RECEPCION[saque.golpe][clave] + (valorDe(usuario.atributos, r.atributo) / 100) * CONSEJOS.partido.pesoDeLaRecepcionRival }))
+  const mejor = Object.entries(RECEPCIONES_DETALLADAS)
+    .map(([clave, r]) => ({ clave, valor: efectividadDeRecepcion(clave, SAQUES_DETALLADOS[saque.golpe].pelota) + (valorDe(usuario.atributos, r.atributo) / 100) * CONSEJOS.partido.pesoDeLaRecepcionRival }))
     .sort((x, y) => y.valor - x.valor)[0].clave;
   return { saque: saque.golpe, recepcion: mejor, texto: `${TEXTOS_DE_PARTIDO.ajuste}${TEXTOS_DE_PARTIDO.ajusteDeRecepcion} ${TEXTOS_DE_PARTIDO.recepcion[mejor].toLowerCase()}` };
 }
