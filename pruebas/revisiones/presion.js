@@ -32,6 +32,7 @@ console.log('1. Qué es un punto importante');
 verificar(esPuntoImportante({ marcador: [10, 3], puntoClave: false }) && esPuntoImportante({ marcador: [4, 10], puntoClave: false }), 'un punto de set es importante con la ventaja que sea');
 verificar(!esPuntoImportante({ marcador: [5, 5], puntoClave: false }) && !esPuntoImportante({ marcador: [9, 7], puntoClave: false }), 'uno del medio del set no lo es');
 verificar(esPuntoImportante({ marcador: [9, 9], puntoClave: true }) && esPuntoImportante({ marcador: [8, 8], puntoClave: true }), 'los puntos clave del motor sí');
+verificar(esPuntoImportante({ marcador: [0, 0], puntoClave: false, setDecisivo: true }) && !esPuntoImportante({ marcador: [0, 0], puntoClave: false, setDecisivo: false }) && !esPuntoImportante({ marcador: [1, 0], puntoClave: false, setDecisivo: true }), 'el primer punto del set decisivo es importante (0-0); el del set común y el segundo del decisivo, no');
 
 console.log('\n2. Cuánto se tienta cada cabeza');
 const az = crearAzar(3);

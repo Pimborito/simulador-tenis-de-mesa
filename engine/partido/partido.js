@@ -142,7 +142,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
         integrante.ctx.puntoClave = clave;
       }
 
-      const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, sacadorIndice: sacador };
+      const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, setDecisivo, sacadorIndice: sacador };
       const resultado = resolverPunto({ secuencia, azar, situacion });
       registrarBalance(secuencia, resultado, ADAPTACION.memoria);
       const ganador = resultado.ganador === 'sacador' ? sacador : restador;

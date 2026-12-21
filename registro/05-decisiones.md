@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 21/12/2026 | El primer punto del set decisivo (0-0) es un punto importante (v0.78.0): se tienta la cabeza floja y el nivel `puntosImportantes` frena ahí. | Vigente |
 | 21/12/2026 | Los turnos de entrenamiento por club no se llevan al mundo: valen solo para el usuario y los jugadores del mundo siguen con `plantillaTipica`, para no tocar el balance. | Vigente |
 | 21/12/2026 | Cara de ejecución y mano hábil (v0.77.0), solo la opción A: se exponen, no pesan en el partido. La cara de un golpe es la zona de la pelota que le llegó (el saque no tiene; el medio es cambio de lado) y `ladoEnLaMesa` se calcula con la mano de quien recibe, visto desde el extremo del usuario. Que la mano de zurdos y diestros cambie los singles (opción B) el usuario la descartó: no se hace. | Vigente |
 | 21/12/2026 | Antes de lanzar una prueba larga se corre una corta local del mismo script para comprobar que imprime lo que se quiere medir y se dice qué decisión sale de cada dato (v0.76.1). Salió de la prueba larga de la v0.73.0, que no mostraba el local del club y ocultó un error del decisor. | Vigente |

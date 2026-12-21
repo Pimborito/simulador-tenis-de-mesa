@@ -9,13 +9,15 @@ import { proporcionDeAtributo } from '../../data/atributos.js';
 /**
  * Un punto importante es uno ajustado o de set: los puntos clave del motor (desde 9-9, con 10 y a dos o menos, y desde 8-8 en el set
  * decisivo) y cualquier punto de set, con la ventaja que sea (10-3 también). Los puntos de partido son puntos de set, así que entran.
+ * Desde la v0.78.0 también lo es el primero del set decisivo (0-0): todo el partido se define ahí.
  * Es aparte de `puntoClave` a propósito: ese cambia los nervios y las estadísticas de todos los partidos; esto decide cuándo el usuario
  * frena en los partidos en vivo y cuándo la cabeza pesa en lo que elige la IA.
- * @param {{ marcador: number[], puntoClave: boolean }} sit la situación del punto, con el marcador antes de jugarlo
+ * @param {{ marcador: number[], puntoClave: boolean, setDecisivo?: boolean }} sit la situación del punto, con el marcador antes de jugarlo
  */
 export function esPuntoImportante(sit) {
   if (sit.puntoClave) return true;
   const [a, b] = sit.marcador;
+  if (sit.setDecisivo && a === 0 && b === 0) return true;
   return (a >= 10 && a > b) || (b >= 10 && b > a);
 }
 
