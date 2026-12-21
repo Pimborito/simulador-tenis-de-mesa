@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.80.1 | 21/12/2026 | `acumulado` en `entrenamientoDeLaSemana`: lo ganado en la semana por atributo y por tipo de sesión, sumado antes de redondear (pedido de GPT). Calibración IDENTICA; sin cambio de formato. |
 | 0.80.0 | 21/12/2026 | Consejos del profe con el catálogo ampliado: 8 saques, 5 terceras y 8 recepciones (`consejoDePartido`, `ajusteDeSet`), con textos nuevos. Calibración IDENTICA; sin cambio de formato ni de forma de la API. |
 | 0.79.0 | 21/12/2026 | La IA castiga el golpe repetido del peloteo (`pesosContraElGolpeRepetido`, `repeticionMinima` y `fuerzaContraElGolpe`); revisión nueva `golpe-repetido.js`. Calibración IDENTICA; sin cambio de formato ni de API. |
 | 0.78.1 | 21/12/2026 | Decisor del club: instala mejoras con la caja con reserva más el costo y margen medido con el ingreso regular (antes nunca instalaba); el dueño no retira mientras junta. Calibración IDENTICA; sin cambio de formato. |

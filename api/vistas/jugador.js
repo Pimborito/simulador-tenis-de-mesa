@@ -358,7 +358,6 @@ export function vistaDelEntrenamientoDeLaSemana(partida) {
   return vistaDeUnEntrenamiento(partida.ultimaSemana?.entrenamiento);
 }
 
-/** La misma vista a partir del resumen de una semana (`resumenDelEntrenamiento`): la usa también el freno del partido en vivo (v0.67.1). */
 /**
  * El estado de un atributo frente a su límite (v0.76), sin el techo: `estado` (`conMargen`, `gananciaMinima`, `limiteTemporal` o `limiteDefinitivo`) y su texto.
  * Con `ganancia` (la de una sesión ya hecha) dice además si no subió por el límite: `sinGananciaPorLimite`.
@@ -381,8 +380,33 @@ function conLimites(pide, jugador) {
   };
 }
 
+/** Lo que subió en cada atributo, con su nombre y redondeado a milésimas recién acá. */
+const vistaDeGanancias = (ganancias) => Object.entries(ganancias).filter(([, g]) => g > 0)
+  .map(([clave, g]) => ({ atributo: clave, nombre: ATRIBUTOS[clave]?.nombre ?? clave, valor: Math.round(g * 1000) / 1000 }));
+
+/**
+ * Lo que ganó en toda la semana (v0.80.1): por atributo y, aparte, por tipo de sesión en el orden en que aparecen. Suma las ganancias
+ * exactas de cada sesión y redondea al final, así que puede diferir en milésimas de sumar las sesiones ya redondeadas.
+ */
+function vistaDelAcumulado(sesiones) {
+  const sumar = (lista) => {
+    const total = {};
+    for (const s of lista) for (const [clave, g] of Object.entries(s.ganancias)) total[clave] = (total[clave] ?? 0) + g;
+    return vistaDeGanancias(total);
+  };
+  const tipos = [...new Set(sesiones.map((s) => s.tipo))];
+  return {
+    ganancias: sumar(sesiones),
+    porTipo: tipos.map((tipo) => {
+      const suyas = sesiones.filter((s) => s.tipo === tipo);
+      return { tipo, tipoTexto: ACTIVIDADES[tipo]?.nombre ?? tipo, sesiones: suyas.length, ganancias: sumar(suyas) };
+    }),
+  };
+}
+
+/** La misma vista a partir del resumen de una semana (`resumenDelEntrenamiento`): la usa también el freno del partido en vivo (v0.67.1). */
 export function vistaDeUnEntrenamiento(e) {
-  if (!e) return { semana: null, sesiones: [], omitidas: [], ajustes: [], pedido: null };
+  if (!e) return { semana: null, sesiones: [], acumulado: vistaDelAcumulado([]), omitidas: [], ajustes: [], pedido: null };
   const texto = (tipo) => ACTIVIDADES[tipo]?.nombre ?? tipo;
   const idDe = (x) => `${e.anio}-${e.semana}-${x.dia}-${x.franja}`;
   return {
@@ -391,9 +415,10 @@ export function vistaDeUnEntrenamiento(e) {
       id: idDe(s), dia: s.dia, franja: s.franja, tipo: s.tipo, tipoTexto: texto(s.tipo),
       ejercicios: s.ejercicios.map((x) => ({ id: x, nombre: nombreDelEjercicio(x) })),
       estadoDia: s.estadoDia, estadoDiaTexto: TEXTO_DEL_ESTADO_DEL_DIA[s.estadoDia] ?? s.estadoDia,
-      ganancias: Object.entries(s.ganancias).filter(([, g]) => g > 0).map(([clave, g]) => ({ atributo: clave, nombre: ATRIBUTOS[clave]?.nombre ?? clave, valor: Math.round(g * 1000) / 1000 })),
+      ganancias: vistaDeGanancias(s.ganancias),
       limites: Object.entries(s.limites ?? {}).map(([clave, estado]) => vistaDeUnLimite(clave, estado, s.ganancias[clave] ?? 0)),
     })),
+    acumulado: vistaDelAcumulado(e.sesiones),
     omitidas: e.omitidas.map((o) => ({ id: idDe(o), dia: o.dia, franja: o.franja, tipo: o.tipo, tipoTexto: texto(o.tipo), motivo: o.motivo, motivoTexto: TEXTO_DEL_MOTIVO_OMITIDO[o.motivo] ?? o.motivo })),
     ajustes: e.ajustes.map((a) => ({ dia: a.dia, franja: a.franja, motivo: a.motivo })),
     pedido: e.pedido ? { ejercicio: { id: e.pedido.ejercicio, nombre: nombreDelEjercicio(e.pedido.ejercicio) }, aceptado: e.pedido.aceptado } : null,
