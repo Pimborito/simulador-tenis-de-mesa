@@ -166,6 +166,8 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 ## Decisiones
 
+- 21/12/2026. Román aprobó un consejo al elegir un ejercicio que ya no puede mejorar los atributos que trabaja. Mostrar antes de confirmar, sin bloquear. Ejemplo para velocidad en Semana 06 «Por ahora llegaste a tu límite en Piernas. Este ejercicio no va a mejorar ese atributo». Si hay progreso posible en otros atributos, no generalizar. No mostrar el potencial oculto.
+
 - 21/12/2026. Román eligió la miniatura 3D por su calidad visual. El tono de la carrera deportiva debe ser maduro y evitar una estética infantil. Usar expresiones naturales según la situación, ambientes creíbles, iluminación cuidada, interfaz deportiva sobria y textos sin condescendencia ni entusiasmo permanente. Mostrar la evolución del personaje con la edad. Semana 05 es la referencia para las expresiones. Se mantienen las proporciones de Contextura 10. Probar otras proporciones al diseñar personajes queda como idea por evaluar.
 
 - 17/12/2026. Adoptar la miniatura 3D original para el juego. Se prioriza el detalle del modelo y la iluminación. Conservar las proporciones de Contextura 10 y la biblioteca compartida de movimientos. Se cierra la exploración del pixel art y las variantes intermedias como estilo principal.
@@ -269,6 +271,7 @@ Revisión del 17/12/2026. Referencias de Claude en [decisiones](05-decisiones.md
 
 | Fecha | Estado | Pedido |
 | --- | --- | --- |
+| 21/12/2026 | pendiente | Consejo aprobado por Román. En ver plantilla, informar por opción de ejercicio qué atributos están en su límite actual y si queda alguno con margen, calculado por el motor sin redondear. En entrenamientoDeLaSemana, indicar si la falta de ganancias se debió al límite al realizar la sesión. Distinguir el límite temporal por madurez del definitivo y de ganancias pequeñas redondeadas a cero. Sin revelar techos ocultos. Caso de prueba de Semana 06 con API 0.71.0, semilla 1, adolescente, martes tarde, fisicoVelocidad, día inspirado y Piernas al límite. En 0.75.0 el catálogo solo trae clave y nombre y el techo de hoy está en pruebas. |
 | 21/12/2026 | a evaluar | En ver plantilla, incluir en el catálogo el costo vigente por franja de actividades pagas como preparador, en número y texto, para mostrarlo antes de confirmar sin duplicar precios ni inflación. El catálogo consultado en 0.72.0 no lo expone. |
 | 21/12/2026 | a evaluar | Román propone días y franjas de entrenamiento propios de cada club, asistencia opcional. Evaluar balance para jugador y rivales, compatibilidad con escuela/trabajo y pases. Si se aprueba, exponer turnos por club en plantilla y separar disponibilidad de asistencia. Los tres turnos de Semana 02 son ilustrativos. |
 | 20/12/2026 | resuelto | Rendimiento por sesión, fases 1 y 2. API 0.67.0 expone `entrenamientoDeLaSemana` con sesiones, ejercicios, estado del día, ganancias, omitidas, ajustes y pedido al profe. Verificado con semilla 7 tras guardar y cargar, sesión 2027-1-lunes-tarde, normal. |
