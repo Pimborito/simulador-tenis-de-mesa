@@ -17,6 +17,7 @@
 import { jugarSemana } from '../engine/carrera/semanaDelUsuario.js';
 import { jugarPartido, jugarPartidoPorPasos } from '../engine/partido/partido.js';
 import { esPuntoImportante } from '../engine/partido/presion.js';
+import { manoDe, ladoEnLaMesa, caraDelGolpe } from '../engine/partido/mesa.js';
 import { crearDecisorIA, crearPerfilTactico, tendenciasDescubiertas } from '../engine/partido/ia.js';
 import { restaurarAzar } from '../engine/azar.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
@@ -59,18 +60,22 @@ const GOLPES_POR_FASE = { saque: SAQUES, recepcion: RECEPCIONES, tercera: TERCER
 const MOTIVOS_DEL_PUNTO = { ganador: 'Pelota ganadora', error: 'Error no forzado', errorSaque: 'Error de saque', resistencia: 'Punto larguísimo' };
 const redondear = (n) => Math.round(n * 100) / 100;
 
-/** Los golpes del punto en orden: quién pega (`usuario` o `rival`), la fase, el golpe, la zona a la que va y si salió bien (con su calidad) o fue error. */
-function golpesDelUsuario(golpes, sacaElUsuario) {
-  return golpes.map((g) => ({
-    quien: (g.quien === 0) === sacaElUsuario ? 'usuario' : 'rival',
-    fase: g.fase, golpe: g.golpe, nombre: GOLPES_POR_FASE[g.fase][g.golpe].nombre, familia: FAMILIA_DE_GOLPE[g.golpe],
-    ...(g.zona ? { zona: g.zona, zonaTexto: nombreDeZona(g.zona) } : {}),
-    resultado: g.resultado === 'error' ? 'error' : 'bien',
-    ...(g.calidad !== undefined ? { calidad: redondear(g.calidad) } : {}),
-    ...(g.pelota ? { pelota: g.pelota } : {}), // v0.62: cómo salió la pelota (ver engine/partido/pelota.js)
-    ...(g.tipoDeError ? { tipoDeError: g.tipoDeError } : {}), // v0.62.3: cómo falló (`red`, `largo` o `ancho`; solo una etiqueta para animar)
-    ...(g.posicion ? { posicion: g.posicion, posicionRival: g.posicionRival } : {}), // v0.63.0: dónde estaba el que pega al golpear y dónde el rival (ver engine/partido/posicion.js)
-  }));
+/** Los golpes del punto en orden: quién pega (`usuario` o `rival`), la fase, el golpe, la zona a la que va (y `ladoEnLaMesa`, `cara` y `cambioDeLado`, v0.77) y si salió bien (con su calidad) o fue error. `manos`: `{ usuario, rival }`. */
+function golpesDelUsuario(golpes, sacaElUsuario, manos) {
+  return golpes.map((g, i) => {
+    const pegaElUsuario = (g.quien === 0) === sacaElUsuario;
+    return {
+      quien: pegaElUsuario ? 'usuario' : 'rival',
+      fase: g.fase, golpe: g.golpe, nombre: GOLPES_POR_FASE[g.fase][g.golpe].nombre, familia: FAMILIA_DE_GOLPE[g.golpe],
+      ...(g.zona ? { zona: g.zona, zonaTexto: nombreDeZona(g.zona), ladoEnLaMesa: ladoEnLaMesa(g.zona, pegaElUsuario ? manos.rival : manos.usuario, !pegaElUsuario) } : {}), // v0.77: dónde cae la pelota en la mesa (la recibe el otro)
+      ...caraDelGolpe(golpes, i), // v0.77: la cara con la que pega (la zona de la pelota que le llegó) y si fue un cambio de lado
+      resultado: g.resultado === 'error' ? 'error' : 'bien',
+      ...(g.calidad !== undefined ? { calidad: redondear(g.calidad) } : {}),
+      ...(g.pelota ? { pelota: g.pelota } : {}), // v0.62: cómo salió la pelota (ver engine/partido/pelota.js)
+      ...(g.tipoDeError ? { tipoDeError: g.tipoDeError } : {}), // v0.62.3: cómo falló (`red`, `largo` o `ancho`; solo una etiqueta para animar)
+      ...(g.posicion ? { posicion: g.posicion, posicionRival: g.posicionRival } : {}), // v0.63.0: dónde estaba el que pega al golpear y dónde el rival (ver engine/partido/posicion.js)
+    };
+  });
 }
 
 /** Cómo terminó el punto: el motivo del motor y quién falló (`null` si no falló nadie: lo definió la resistencia en un punto larguísimo). */
@@ -162,8 +167,9 @@ function armarDecision(tipo, sit, lado, consejo = null) {
       elecciones: {}, opciones: [{ clave: 'seguir', texto: 'Seguir jugando' }, { clave: 'abandonar', texto: 'Abandonar' }] };
   }
   const tendencias = tendenciasDelRival(sit);
-  const puntoEnCurso = golpesDelUsuario(sit.golpesDelPunto ?? [], sit.sacadorIndice === lado);
-  const base = { situacion: { ...situacionDelPartido(sit, lado), tendenciasDelRival: tendencias, puntoEnCurso, ...(sit.posicion ? { posicion: sit.posicion, posicionRival: sit.posicionRival } : {}) }, consejoDelProfe: ajusteDelProfe(sit, tendencias) };
+  const manos = { usuario: manoDe(sit.propio), rival: manoDe(sit.rival) };
+  const puntoEnCurso = golpesDelUsuario(sit.golpesDelPunto ?? [], sit.sacadorIndice === lado, manos);
+  const base = { situacion: { ...situacionDelPartido(sit, lado), manos, tendenciasDelRival: tendencias, puntoEnCurso, ...(sit.posicion ? { posicion: sit.posicion, posicionRival: sit.posicionRival } : {}) }, consejoDelProfe: ajusteDelProfe(sit, tendencias) };
   if (tipo === 'saque') {
     return { tipo, titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.', ...base, elecciones: elecciones(SAQUES, null, sit.posicionRival), opciones: combinaciones(SAQUES) };
   }
@@ -252,7 +258,7 @@ function jugarConRespuestas({ a, b, lado, azar, info, respuestas, puntos, consej
   while (!paso.done) {
     if (paso.value.tipo === 'punto') {
       const v = paso.value;
-      const golpes = golpesDelUsuario(v.golpes, v.sacador === lado);
+      const golpes = golpesDelUsuario(v.golpes, v.sacador === lado, { usuario: manoDe(lado === 0 ? a : b), rival: manoDe(lado === 0 ? b : a) });
       puntos.push({ numero: puntos.length + 1, set: v.set, marcador: [v.marcador[lado], v.marcador[1 - lado]], ganoElUsuario: v.ganador === lado, sacaElUsuario: v.sacador === lado, ...cierreDelPunto(v.final, golpes), golpes });
       ultimaSituacion = { setNumero: v.set, marcador: v.marcador, setsGanados: v.setsGanados, puntoClave: v.puntoClave, sacadorIndice: v.sacador };
     }
@@ -401,7 +407,7 @@ function ganchos(sesion) {
         return resultado;
       }
       registro = {
-        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, rival: { id: rival.id, nombre: rival.nombre, estilo: rival.estilo, nivel: Math.round(rival.elo ?? 0) },
+        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, rival: { id: rival.id, nombre: rival.nombre, estilo: rival.estilo, mano: manoDe(rival), nivel: Math.round(rival.elo ?? 0) },
         captura: { a: structuredClone(a), b: structuredClone(b), lado, intervencion: sesion.intervencion ?? PARTIDO_EN_VIVO.intervencionPorDefecto, lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo: consejoDePartido(partida, usuario, rival), info: { mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null) },
       };
       ev.partidos[indice] = registro;

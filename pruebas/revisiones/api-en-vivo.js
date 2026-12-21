@@ -9,6 +9,7 @@ import { crearJuego } from '../../api/juego.js';
 import { esPuntoImportante } from '../../engine/partido/presion.js';
 import { partidaDeMuestra } from '../../api/partidaDeMuestra.js';
 import { ROLES } from '../../data/entrenador.js';
+import { ladoEnLaMesa } from '../../engine/partido/mesa.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -149,7 +150,7 @@ function jugarAnotando(intervencion, politica) {
   const juego = crearJuego({ autoguardar: false });
   juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'todos', intervencion });
   juego.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', familia: 'media' });
-  const nota = { puntos: [], tipos: {}, enCurso: [], terminados: [], malas: [], resumenes: [], ajustes: null, decisiones: [], elecciones: [] };
+  const nota = { puntos: [], tipos: {}, enCurso: [], terminados: [], malas: [], resumenes: [], ajustes: null, decisiones: [], elecciones: [], manosDelRival: new Set() };
   let estado = juego.enviar({ tipo: 'estado' }).estado;
   let partidoVisto = null;
   for (let i = 0; i < 4000 && nota.terminados.length < 1 && !nota.malas.length; i++) {
@@ -162,6 +163,7 @@ function jugarAnotando(intervencion, politica) {
         nota.tipos[d.decision.tipo] = (nota.tipos[d.decision.tipo] ?? 0) + 1;
         if (d.decision.situacion?.marcador) nota.decisiones.push({ tipo: d.decision.tipo, set: d.decision.situacion.set, marcador: d.decision.situacion.marcador });
         nota.puntos.push(...(d.partido.puntosNuevos ?? []));
+        nota.manosDelRival.add(d.partido.rival?.mano);
         if (d.decision.tipo !== 'plan' && d.decision.tipo !== 'abandono') nota.elecciones.push({ tipo: d.decision.tipo, elecciones: d.decision.elecciones, opciones: f.opciones, situacion: d.decision.situacion });
         if (d.decision.tipo !== 'plan') nota.enCurso.push({ puntoQueSigue: nota.puntos.length + 1, golpes: d.decision.situacion.puntoEnCurso, tipo: d.decision.tipo });
         r = juego.enviar({ tipo: 'responder', freno: f.id, clave: politica(f) });
@@ -229,6 +231,18 @@ verificar(t.elecciones.filter((e) => e.tipo === 'saque' || e.tipo === 'recepcion
 const tr = t.terminados[0];
 verificar(tr && t.puntos.length === tr.sets.reduce((acc, [x, y]) => acc + x + y, 0), 'con "todo" también llegan todos los puntos');
 verificar(t.puntos.every((p, i) => p.numero === i + 1) && new Set(t.puntos.map((p) => p.id)).size === t.puntos.length, 'con "todo" siguen en orden y sin repetirse');
+
+// v0.77: la cara con la que se pega, dónde cae la pelota en la mesa y la mano de los dos.
+const LADOS = ['izquierda', 'centro', 'derecha'];
+const golpesDeT = t.puntos.flatMap((p) => p.golpes);
+verificar(golpesDeT.length > 100 && t.puntos.every((p) => p.golpes.every((g) => g.zona === undefined || (LADOS.includes(g.ladoEnLaMesa) && (g.ladoEnLaMesa === 'centro') === (g.zona === 'medio')))), 'v0.77: cada golpe con zona dice de qué lado de la mesa cae (centro solo si va al medio)');
+verificar(t.puntos.every((p) => p.golpes.every((g, i) => (i === 0 ? g.cara === null : g.cara === (p.golpes[i - 1].zona ?? null)) && g.cambioDeLado === (i > 0 && p.golpes[i - 1].zona === 'medio'))), 'v0.77: la cara es la zona de la pelota que llegó (el saque no tiene) y cambioDeLado marca el medio');
+verificar(golpesDeT.some((g) => g.cambioDeLado) && golpesDeT.some((g) => g.cara === 'derecha') && golpesDeT.some((g) => g.cara === 'reves'), 'v0.77: en un partido se ven las tres caras');
+verificar(t.elecciones.length > 50 && t.elecciones.every((e) => ['diestra', 'zurda'].includes(e.situacion.manos?.usuario) && ['diestra', 'zurda'].includes(e.situacion.manos?.rival)), 'v0.77: cada decisión trae la mano del usuario y la del rival');
+verificar([...t.manosDelRival].every((m) => ['diestra', 'zurda'].includes(m)), 'v0.77: el partido trae la mano del rival');
+const mismoLado = (z, m, u) => ladoEnLaMesa(z, m, u);
+verificar(mismoLado('derecha', 'diestra', true) === 'derecha' && mismoLado('reves', 'diestra', true) === 'izquierda' && mismoLado('derecha', 'zurda', true) === 'izquierda' && mismoLado('reves', 'zurda', true) === 'derecha', 'v0.77: lo que recibe el usuario: un zurdo tiene la derecha del lado contrario al de un diestro');
+verificar(mismoLado('derecha', 'diestra', false) === 'izquierda' && mismoLado('reves', 'diestra', false) === 'derecha' && mismoLado('derecha', 'zurda', false) === 'derecha' && mismoLado('medio', 'zurda', false) === 'centro', 'v0.77: lo que recibe el rival se ve espejado desde el extremo del usuario');
 
 const juegoDeAjustes = crearJuego({ autoguardar: false });
 verificar(juegoDeAjustes.enviar({ tipo: 'ajustes' }).ajustes?.intervencion === 'clave', 'por defecto la intervención es "clave"');

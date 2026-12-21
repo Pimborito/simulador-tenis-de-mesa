@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.77.0 | 21/12/2026 | Cara de ejecución y mano hábil expuestas (pedido de GPT, opción A): `cara`, `cambioDeLado` y `ladoEnLaMesa` por golpe, `situacion.manos` por decisión y `rival.mano` por partido en vivo; `engine/partido/mesa.js`. Sin efecto en el partido ni en el guardado. |
 | 0.76.1 | 21/12/2026 | Decisor del club: renueva el local con la reserva más el costo y el dueño no retira mientras haya algo por renovar (antes las mesas se gastaban hasta el piso). `vidasSeguidas` imprime el seguimiento del club propio. Prueba de regresión en `club-infraestructura.js`. |
 | 0.76.0 | 21/12/2026 | Límites de atributos (pedido de GPT): `estadoDeLimite` (`conMargen`, `gananciaMinima`, `limiteTemporal`, `limiteDefinitivo`) en `engine/progresion.js` y `data/limites.js`; `atributos` y `conMargen` por opción de ejercicio en `ver plantilla`; `limites` y `sinGananciaPorLimite` por sesión en `entrenamientoDeLaSemana`. Sin cambio de azar ni de formato. Revisión `limites-de-atributos.js`. |
 | 0.75.0 | 21/12/2026 | Turnos de entrenamiento por club, solo para el usuario: `data/turnos.js`, `engine/club/turnos.js` (3 a 6 turnos por club desde su id, o `club.turnos` si los eligió el dueño con `decisiones.club.turnos`), restricción en `poner` y `ajustarPlantilla`, `club.turnos` y `turnoDelClub` en `ver plantilla`, `turnos` en la pantalla `club`. Mundo sin cambios, formato de guardado 21. Revisión `turnos-del-club.js`. |
