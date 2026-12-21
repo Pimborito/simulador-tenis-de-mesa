@@ -62,7 +62,7 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         aplicarActividad(jugador, actividad.tipo);
         const resultado = aplicarSesion(jugador, sesion, azar);
         sesionesHechas += 1;
-        resumen.sesiones.push({ dia, franja, tipo: actividad.tipo, ejercicios: sesion.ejercicios, estadoDia: resultado.estadoDia.tipo, ganancias: resultado.ganancias });
+        resumen.sesiones.push({ dia, franja, tipo: actividad.tipo, ejercicios: sesion.ejercicios, estadoDia: resultado.estadoDia.tipo, ganancias: resultado.ganancias, limites: resultado.limites });
         for (const [clave, g] of Object.entries(resultado.ganancias)) resumen.ganancias[clave] = (resumen.ganancias[clave] ?? 0) + g;
         if (resultado.lesion) resumen.lesion = resultado.lesion;
       } else if (actividad.tipo === 'hobby') {

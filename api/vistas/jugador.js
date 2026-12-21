@@ -28,6 +28,9 @@ import { margenDeDeuda } from '../../engine/economia/cuenta.js';
 import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
 import { turnosDelUsuario, claveDeTurno } from '../../engine/club/turnos.js';
 import { ejerciciosQuePide } from '../jugador.js';
+import { estadoDeLimite } from '../../engine/progresion.js';
+import { EJERCICIOS } from '../../data/ejercicios.js';
+import { LIMITES } from '../../data/limites.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { consejoPublico } from './consejos.js';
 import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
@@ -112,7 +115,7 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   const catalogo = [
     ...Object.entries(ACTIVIDADES)
       .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento')
-      .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: ejerciciosQuePide(clave, usuario.edad) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}), ...(clave === 'club' && turnos ? { soloEnTurnos: true } : {}) })),
+      .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: conLimites(ejerciciosQuePide(clave, usuario.edad), usuario) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}), ...(clave === 'club' && turnos ? { soloEnTurnos: true } : {}) })),
     ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby', costo: costoDe('hobby', clave) })),
   ];
   return {
@@ -356,6 +359,28 @@ export function vistaDelEntrenamientoDeLaSemana(partida) {
 }
 
 /** La misma vista a partir del resumen de una semana (`resumenDelEntrenamiento`): la usa también el freno del partido en vivo (v0.67.1). */
+/**
+ * El estado de un atributo frente a su límite (v0.76), sin el techo: `estado` (`conMargen`, `gananciaMinima`, `limiteTemporal` o `limiteDefinitivo`) y su texto.
+ * Con `ganancia` (la de una sesión ya hecha) dice además si no subió por el límite: `sinGananciaPorLimite`.
+ */
+function vistaDeUnLimite(clave, estado, ganancia = null) {
+  return {
+    atributo: clave, nombre: ATRIBUTOS[clave]?.nombre ?? clave, estado, estadoTexto: LIMITES.textos[estado],
+    ...(ganancia == null ? {} : { sinGananciaPorLimite: Math.round(ganancia * 1000) === 0 && estado !== 'conMargen' }),
+  };
+}
+
+/** Las opciones de ejercicio con el estado de cada atributo que entrenan y si alguno todavía tiene margen (`conMargen`: alguno sube con una sesión normal). */
+function conLimites(pide, jugador) {
+  return {
+    ...pide,
+    opciones: pide.opciones.map((o) => {
+      const atributos = Object.entries(EJERCICIOS[o.clave].atributos).map(([clave, peso]) => vistaDeUnLimite(clave, estadoDeLimite(jugador, clave, peso)));
+      return { ...o, atributos, conMargen: atributos.some((a) => a.estado === 'conMargen') };
+    }),
+  };
+}
+
 export function vistaDeUnEntrenamiento(e) {
   if (!e) return { semana: null, sesiones: [], omitidas: [], ajustes: [], pedido: null };
   const texto = (tipo) => ACTIVIDADES[tipo]?.nombre ?? tipo;
@@ -367,6 +392,7 @@ export function vistaDeUnEntrenamiento(e) {
       ejercicios: s.ejercicios.map((x) => ({ id: x, nombre: nombreDelEjercicio(x) })),
       estadoDia: s.estadoDia, estadoDiaTexto: TEXTO_DEL_ESTADO_DEL_DIA[s.estadoDia] ?? s.estadoDia,
       ganancias: Object.entries(s.ganancias).filter(([, g]) => g > 0).map(([clave, g]) => ({ atributo: clave, nombre: ATRIBUTOS[clave]?.nombre ?? clave, valor: Math.round(g * 1000) / 1000 })),
+      limites: Object.entries(s.limites ?? {}).map(([clave, estado]) => vistaDeUnLimite(clave, estado, s.ganancias[clave] ?? 0)),
     })),
     omitidas: e.omitidas.map((o) => ({ id: idDe(o), dia: o.dia, franja: o.franja, tipo: o.tipo, tipoTexto: texto(o.tipo), motivo: o.motivo, motivoTexto: TEXTO_DEL_MOTIVO_OMITIDO[o.motivo] ?? o.motivo })),
     ajustes: e.ajustes.map((a) => ({ dia: a.dia, franja: a.franja, motivo: a.motivo })),

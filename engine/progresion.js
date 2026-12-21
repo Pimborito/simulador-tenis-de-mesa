@@ -8,7 +8,8 @@ import { ATRIBUTOS, CLAVES_ATRIBUTOS } from '../data/atributos.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
 import { estadoDelDia, nivelGeneral, techoAlcanzable } from './jugador.js';
-import { aceleracionPorPrecocidad } from '../data/madurez.js';
+import { aceleracionPorPrecocidad, parteDeMadurez } from '../data/madurez.js';
+import { LIMITES } from '../data/limites.js';
 import { sumarCarga, riesgoPorPico } from './carga.js';
 import { generarLesion, aplicarLesion, avanzarLesion, riesgoPorEstado } from './lesiones.js';
 import { limitar, interpolar } from './util.js';
@@ -49,18 +50,36 @@ export function factorTecho(actual, techo) {
 }
 
 /**
+ * En qué estado está un atributo frente a su límite (v0.76), sin revelar el techo: `conMargen`, `gananciaMinima` (hay margen, pero una sesión
+ * típica sube menos de lo que se ve en pantalla), `limiteTemporal` (llegó a lo que su madurez deja hoy y va a poder subir más con los años) o
+ * `limiteDefinitivo` (llegó al techo con la madurez completa). Es una función pura del jugador: no gasta azar.
+ * La sesión típica es de un ejercicio de peso `peso`, con intensidad normal, día normal, sin profe ni mejoras del local.
+ */
+export function estadoDeLimite(jugador, clave, peso = 1) {
+  const actual = jugador.atributos[clave];
+  const techo = techoAlcanzable(jugador, clave);
+  if (techo - actual <= LIMITES.margenDelLimite) {
+    return parteDeMadurez(clave, jugador.edad, jugador.precocidad ?? 0) < 1 - 1e-9 ? 'limiteTemporal' : 'limiteDefinitivo';
+  }
+  const tipica = MEJORA_BASE * 3 * peso * jugador.talento * aceleracionPorPrecocidad(clave, jugador.precocidad) *
+    factorTecho(actual, techo) * factorEdad(ATRIBUTOS[clave].categoria, jugador.edad) * INTENSIDADES.normal.mejora;
+  return tipica < LIMITES.gananciaMinima ? 'gananciaMinima' : 'conMargen';
+}
+
+/**
  * Aplica una sesión de entrenamiento.
  * @param {object} jugador
  * @param {object} sesion { ejercicios: [id], intensidad: 'suave'|'normal'|'fuerte', profe, nivelSparring, calidadExtra, calidadPorCategoria }
  *   calidadExtra: multiplica la calidad del profe (en una clase particular está solo con el alumno)
  *   calidadPorCategoria: { tecnico, fisico, mental } lo que suman las mejoras del local del club (v0.72), si las hay
  * @param {object} azar
- * @returns {{ estadoDia, ganancias: object, cansancio: number, lesion: object|null }}
+ * @returns {{ estadoDia, ganancias: object, limites: object, cansancio: number, lesion: object|null }} `limites`: el estado de cada atributo que entrena, antes de la sesión (`estadoDeLimite`)
  */
 export function aplicarSesion(jugador, sesion, azar) {
   const intensidad = INTENSIDADES[sesion.intensidad ?? 'normal'];
   const dia = estadoDelDia(jugador, azar);
   const ganancias = {};
+  const limites = {};
   let carga = 0;
   let lesion = null;
   const n = sesion.ejercicios.length;
@@ -72,6 +91,7 @@ export function aplicarSesion(jugador, sesion, azar) {
     for (const [clave, peso] of Object.entries(ej.atributos)) {
       const actual = jugador.atributos[clave];
       const techo = techoAlcanzable(jugador, clave);
+      limites[clave] ??= estadoDeLimite(jugador, clave, peso);
       const ganancia =
         (MEJORA_BASE / n) * 3 * peso *
         jugador.talento *
@@ -102,7 +122,7 @@ export function aplicarSesion(jugador, sesion, azar) {
 
   const cansancio = sumarCarga(jugador, carga);
   if (lesion) aplicarLesion(jugador, lesion, azar);
-  return { estadoDia: dia, ganancias, cansancio, lesion };
+  return { estadoDia: dia, ganancias, limites, cansancio, lesion };
 }
 
 /**
