@@ -131,17 +131,19 @@ const sinPlata = jugarSemanaEntrenador(e, { psicologo: alumnos.slice(0, 1).map((
 verificar(e.entrenador.formacion.capacitaciones === antesCurso, 'sin plata no se paga una capacitación');
 verificar(sinPlata.frenos.some((f) => f.tipo === 'sinPlata' && f.bloqueos.some((b) => b.concepto === 'psicologoDeAlumnos')), 'sin plata no deriva a un alumno al psicólogo');
 
-console.log('7. Una semana completa por tipo de familia');
+console.log('7. Medio año por tipo de familia (suma de 3 semillas: una sola puede traer una lesión y torcer el orden)');
 const resumen = {};
 for (const familia of ['apretada', 'media', 'pudiente']) {
-  const j = crearPartida({ semilla, arranque: 'deAdolescente', familia });
-  let bloqueos = 0;
-  for (let s = 0; s < 26; s++) {
-    const r = jugarSemana(j, decisionesDeLaSemana(j));
-    bloqueos += r.frenos.filter((f) => f.tipo === 'sinPlata').reduce((t, f) => t + f.bloqueos.length, 0);
+  resumen[familia] = { saldo: 0, bloqueos: 0 };
+  for (const semillaDeLaFamilia of [semilla, semilla + 2, semilla + 6]) {
+    const j = crearPartida({ semilla: semillaDeLaFamilia, arranque: 'deAdolescente', familia });
+    for (let s = 0; s < 26; s++) {
+      const r = jugarSemana(j, decisionesDeLaSemana(j));
+      resumen[familia].bloqueos += r.frenos.filter((f) => f.tipo === 'sinPlata').reduce((t, f) => t + f.bloqueos.length, 0);
+    }
+    resumen[familia].saldo += j.economia.saldo;
   }
-  resumen[familia] = { saldo: j.economia.saldo, bloqueos };
-  console.log(`   ${familia}: saldo ${pesos(j.economia.saldo)}, ${bloqueos} cosas bloqueadas en 26 semanas`);
+  console.log(`   ${familia}: saldo ${pesos(resumen[familia].saldo)}, ${resumen[familia].bloqueos} cosas bloqueadas en 3 medios años`);
 }
 verificar(resumen.pudiente.saldo > resumen.media.saldo && resumen.media.saldo >= resumen.apretada.saldo, 'más plata de la familia, más saldo');
 verificar(resumen.apretada.bloqueos >= resumen.media.bloqueos && resumen.media.bloqueos >= resumen.pudiente.bloqueos, 'más plata de la familia, menos bloqueos');

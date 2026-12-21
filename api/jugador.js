@@ -7,6 +7,7 @@ import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
+import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
 import { puedeIrDeCampamento } from '../engine/carrera/campamento.js';
 
 const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
@@ -60,6 +61,8 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
     if (malos.length) return { ok: false, motivo: `Ejercicios que no sirven para esta actividad: ${malos.join(', ')}. Los que hay: ${[...validos].join(', ')}` };
     if (elegidos.length < pide.minimo || elegidos.length > pide.maximo) return { ok: false, motivo: `Elegí entre ${pide.minimo} y ${pide.maximo} ejercicios` };
   }
+  const turnos = tipo === 'club' ? turnosDelUsuario(partida.mundo, partida.usuario) : null;
+  if (turnos && !turnos.some((t) => t.dia === dia && t.franja === franja)) return { ok: false, motivo: `Tu club no entrena ese día y esa franja. Sus turnos: ${textoDeTurnos(turnos)}` };
   const plantilla = copiaDeLaPlantilla(partida, decisiones);
   const intensidad = actividad.intensidad ?? 'normal';
   if (tipo === 'hobby') plantilla[dia][franja] = { tipo, hobby: actividad.hobby };

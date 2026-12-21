@@ -1,7 +1,7 @@
 // Las decisiones del dueño en la semana (v0.29), dentro de decisiones.club de la semana del entrenador:
 //   cuotaFactor (0,6 a 1,8 de la cuota estándar), contratar: [nivel de cada profe], despedir: [ids], mesas: n,
 //   mesasDeTorneo: n (pasa n mesas comunes a de torneo), renovarMesas: true y renovarMejoras: [ids] (v0.73: vuelven a condición 1), mejorar: [ids de MEJORAS], venderMesas: n, venderMejoras: [ids], financiar: true (v0.71: el banco presta lo que falta para estas inversiones),
-//   administrador: true | false, kinesiologo: true | false, communityManager: true | false (v0.41), inscripciones: { liga, copa }, retirar: monto | 'todo',
+//   turnos: [{ dia, franja }] (v0.75: de 3 a 7 turnos de entrenamiento que ofrece el club), administrador: true | false, kinesiologo: true | false, communityManager: true | false (v0.41), inscripciones: { liga, copa }, retirar: monto | 'todo',
 //   aportar: monto, prestamo: monto, publicar: cuántas veces publica por el club (v0.41; una acción cada vez), salir: 'vender' | 'cerrar'
 // Cada decisión de gestión gasta una acción de la semana (ADMINISTRACION.accionesPorSemana si hay administrador: ninguna).
 // Retirar y aportar plata no gastan tiempo. Devuelve lo que pasó, para los avisos.
@@ -13,6 +13,7 @@ import { agregarMesas, subirMesasATorneo, instalarMejora, renovarMesas, renovarM
 import { venderMesas, venderMejora } from './venta.js';
 import { aportarAlClub, pedirPrestamoDelClub } from './caja.js';
 import { salirDelClub } from './fundar.js';
+import { elegirTurnos } from './turnos.js';
 import { ponerCommunityManagerDelClub, anotarPublicacionesDelClub } from '../redes/club.js';
 
 /**
@@ -49,6 +50,7 @@ export function aplicarDecisionesDelClub(partida, d, hacer) {
     propio.cuotaFactor = limitar(d.cuotaFactor, INGRESOS.cuotaMinima, INGRESOS.cuotaMaxima);
     resultado.hechos.push('cuota');
   }
+  if (d.turnos && gestion('cambiar los turnos')) intentar(elegirTurnos(partida, d.turnos), 'turnos');
   if (d.prestamo) intentar(pedirPrestamoDelClub(partida, propio.caja, d.prestamo), 'prestamo');
   if (d.aportar) { const m = aportarAlClub(partida, d.aportar); if (m > 0) resultado.hechos.push('aporte'); }
   for (const nivel of d.contratar ?? []) if (gestion('contratar un profe')) intentar(contratarProfe(partida, { nivel }), 'contrato');

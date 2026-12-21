@@ -31,6 +31,7 @@ import { reputacionEn } from '../reputacion.js';
 import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarRelacion } from './profe.js';
 import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
+import { turnosDelUsuario } from '../club/turnos.js';
 import { registrarSemana, registrarAnio, torneosDeLaSemana } from './legado.js';
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
 import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
@@ -75,7 +76,7 @@ export function jugarSemana(partida, decisiones = {}) {
   // 1. Entrenamiento: en Mirandela, lo que arma el centro; si no, su plantilla con su profe.
   if (pedido !== undefined) pedirAlProfe(usuario, pedido);
   const pedida = structuredClone(plantilla ?? usuario.plantilla ?? {});
-  const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases));
+  const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
   const ajustada = structuredClone(semana);
   usuario.plantilla = plantilla ?? usuario.plantilla ?? structuredClone(semana);
   // Un módulo del curso de entrenador ocupa el fin de semana: no entrena ni juega torneos de esa fecha.

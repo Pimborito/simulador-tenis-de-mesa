@@ -18,6 +18,8 @@ import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
 import { famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
+import { turnosDelClub } from '../../engine/club/turnos.js';
+import { TURNOS } from '../../data/turnos.js';
 import { lineas } from './jugador.js';
 
 // Cómo se ejecuta cada decisión desde la interfaz:
@@ -95,6 +97,7 @@ function vistaConClub(partida, decisiones) {
       sueldos: { administrador: dinero(precio(economia, GASTOS.sueldoDelAdministrador)), kinesiologo: dinero(precio(economia, GASTOS.sueldoDelKinesiologo)), communityManager: dinero(precio(economia, GASTOS.sueldoDelCommunityManager)) },
     },
     local: vistaDelLocal(partida, club),
+    turnos: { turnos: turnosDelClub(club), eligidosPorElDueno: Boolean(club.turnos), minimo: TURNOS.minimo, maximo: TURNOS.maximo },
     redes: {
       visibilidad: Math.round(propio.redes.visibilidad), fama: Math.round(famaDelClub(partida)), maximoDeAuspicios: maximoDeAuspicios(partida),
       auspicios: propio.redes.contratos.map((c) => ({ id: c.id, marca: c.marca, pagoSemanal: dinero(c.pagoSemanal) })),
@@ -112,6 +115,7 @@ function vistaConClub(partida, decisiones) {
       { clave: 'mejorar', texto: 'Instalar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.catalogo` con `puedeInstalar`; una mejora cada dos mesas; sale de la caja (o `financiar`); una acción por mejora' },
       { clave: 'renovarMesas', texto: 'Renovar las mesas del local', via: VIA.decidir, pide: 'true', restricciones: 'Cuesta `local.costoDeRenovarMesas` (por lo gastado) y deja las mesas al 100 %; con `financiar`, el banco presta lo que falta; gasta una acción de gestión' },
       { clave: 'renovarMejoras', texto: 'Renovar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.mejoras`; cuesta su `costoDeRenovar` y la deja al 100 %; gasta una acción de gestión cada una' },
+      { clave: 'turnos', texto: 'Elegir los turnos de entrenamiento del club', via: VIA.decidir, pide: '[{ dia, franja }, ...]', restricciones: `Entre ${TURNOS.minimo} y ${TURNOS.maximo} turnos sin repetir; son los que usa el jugador del usuario cuando entrena en este club (v0.75). Sin elegir, salen del id del club. Cambiarlos no cuesta nada` },
       { clave: 'venderMesas', texto: 'Vender mesas', via: VIA.decidir, pide: 'cantidad', restricciones: 'Hasta `local.venta.mesasQueSePuedenVender` (mínimo 2 y las que piden las mejoras); recupera una parte de lo que costó; los socios que sobran del cupo se van (`local.venta.sociosQueSeIrian`); una acción' },
       { clave: 'venderMejoras', texto: 'Vender mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.mejoras`; recupera una parte de lo que costó; una acción por mejora' },
       { clave: 'financiar', texto: 'Financiar las inversiones de la semana con el banco', via: VIA.decidir, pide: 'true', restricciones: 'El banco presta lo que falta en la caja (hasta `caja.maximoDePrestamo`, nunca con la caja en rojo); se devuelve en 104 semanas' },

@@ -7,6 +7,7 @@ import { margenDeDeuda, precio } from '../economia/cuenta.js';
 import { maximoDePrestamo } from '../economia/prestamos.js';
 import { nivelGeneral } from '../jugador.js';
 import { plantillaTipica } from '../semana.js';
+import { turnosDelUsuario } from '../club/turnos.js';
 import { juegaFederacion } from '../tmt.js';
 import { inscripcionHabitual } from '../circuito.js';
 import { inscripcionHabitualTmt } from '../tmt.js';
@@ -51,7 +52,7 @@ export function decisionesDeLaSemana(partida) {
   usuario.dedicacion = PERFIL.dedicacion;
   usuario.frecuenciaTorneos = PERFIL.frecuenciaTorneos;
   const conClase = usuario.edad >= 12 && pedirClases(partida, null);
-  const plantilla = plantillaTipica({ edad: usuario.edad, dedicacion: PERFIL.dedicacion, estilo: usuario.estilo, hobby: usuario.hobbyFavorito, clase: conClase, azar });
+  const plantilla = plantillaTipica({ edad: usuario.edad, dedicacion: PERFIL.dedicacion, estilo: usuario.estilo, hobby: usuario.hobbyFavorito, clase: conClase, turnos: turnosDelUsuario(mundo, usuario), azar });
   for (const dia of DIAS) if (plantilla[dia].tarde.tipo === 'clase') plantilla[dia].tarde = { tipo: 'clase', profeId: null, ejercicios: claseDelMundo(usuario, azar) };
   if (usuario.edad >= PERFIL.darClasesDesde) {
     const dia = DIAS.find((d) => plantilla[d].noche.tipo === 'hobby' && d !== 'sabado');

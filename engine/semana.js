@@ -195,7 +195,7 @@ export function aplicarAnalisisVideo(jugador, { conProfe, multiplicador = 1 }) {
  * La usan los jugadores del mundo y sirve de punto de partida para el jugador. Las sesiones del club no traen
  * ejercicios: los elige el profe. clase: una clase particular por semana con su profe, con ejercicios de su estilo.
  */
-export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hobby = 'series', clase = false, azar }) {
+export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hobby = 'series', clase = false, turnos = null, azar }) {
   const obligacion = edad < 18 ? 'escuela' : edad < 23 ? 'facultad' : 'trabajo';
   const plantilla = {};
   const noches = nochesDeHobby(hobby);
@@ -207,16 +207,19 @@ export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hob
       noche: { tipo: 'hobby', hobby: noches[dia] },
     };
   }
-  const diasClub = ['lunes', 'miercoles', 'viernes', 'martes', 'jueves', 'sabado'].slice(0, dedicacion);
-  for (const dia of diasClub) {
-    plantilla[dia].tarde = { tipo: 'club', intensidad: 'normal' };
+  // Con `turnos` (los del club del usuario, v0.75) entrena en ellos; sin ellos, en los días de siempre, de tarde.
+  const franjasDeClub = turnos
+    ? turnos.slice(0, dedicacion).map(({ dia, franja }) => [dia, franja])
+    : ['lunes', 'miercoles', 'viernes', 'martes', 'jueves', 'sabado'].slice(0, dedicacion).map((dia) => [dia, 'tarde']);
+  for (const [dia, franja] of franjasDeClub) {
+    plantilla[dia][franja] = { tipo: 'club', intensidad: 'normal' };
   }
   if (clase) {
     const dia = ['sabado', 'domingo', 'jueves'].find((d) => plantilla[d].tarde.tipo === 'libre');
     if (dia) plantilla[dia].tarde = { tipo: 'clase', profeId: null, ejercicios: claseDelMundo({ estilo, edad }, azar) };
   }
-  if (dedicacion >= 4 && edad >= 13) plantilla.sabado.manana = { tipo: 'fisico', ejercicios: [azar.elegir(['fisicoVelocidad', 'fisicoFondo'])] };
-  if (edad >= 15 && dedicacion >= 4) plantilla.domingo.tarde = { tipo: 'analisisVideo' };
+  if (dedicacion >= 4 && edad >= 13 && plantilla.sabado.manana.tipo !== 'club') plantilla.sabado.manana = { tipo: 'fisico', ejercicios: [azar.elegir(['fisicoVelocidad', 'fisicoFondo'])] };
+  if (edad >= 15 && dedicacion >= 4 && plantilla.domingo.tarde.tipo !== 'club') plantilla.domingo.tarde = { tipo: 'analisisVideo' };
   return plantilla;
 }
 

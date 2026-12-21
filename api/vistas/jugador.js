@@ -26,6 +26,7 @@ import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { puedeIrDeCampamento, costoDelCampamento } from '../../engine/carrera/campamento.js';
 import { margenDeDeuda } from '../../engine/economia/cuenta.js';
 import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
+import { turnosDelUsuario, claveDeTurno } from '../../engine/club/turnos.js';
 import { ejerciciosQuePide } from '../jugador.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { consejoPublico } from './consejos.js';
@@ -105,15 +106,19 @@ export function vistaDePlantilla(partida, decisiones = {}) {
     const pesos = precioDeLaActividad(partida.economia, clave, hobby);
     return pesos === null ? null : { valor: Math.round(pesos), texto: pesosEnPantalla(pesos) };
   };
+  // Los turnos del club del usuario (v0.75): solo en ellos se puede poner `club`. null si no hay restricción (sin club en el mundo o en Europa).
+  const turnos = turnosDelUsuario(partida.mundo, usuario);
+  const clavesDeTurnos = new Set((turnos ?? []).map((t) => claveDeTurno(t.dia, t.franja)));
   const catalogo = [
     ...Object.entries(ACTIVIDADES)
       .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento')
-      .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: ejerciciosQuePide(clave, usuario.edad) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}) })),
+      .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: ejerciciosQuePide(clave, usuario.edad) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}), ...(clave === 'club' && turnos ? { soloEnTurnos: true } : {}) })),
     ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby', costo: costoDe('hobby', clave) })),
   ];
   return {
     ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion,
     cambiada: Boolean(decisiones.plantilla),
+    club: turnos ? vistaDeLosTurnos(partida, turnos, fijas) : null,
     dias: DIAS.map((dia) => ({
       dia, nombre: DIA_ESCRITO[dia],
       franjas: FRANJAS.map((franja) => {
@@ -121,12 +126,29 @@ export function vistaDePlantilla(partida, decisiones = {}) {
         // Una franja fija es siempre de la ocupación (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
         const a = fija ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
         const nombre = fija ? OCUPACIONES[ocupacion].nombre : a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
-        return { franja, nombre: FRANJA_ESCRITA[franja], actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto: nombre, fija };
+        return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto: nombre, fija };
       }),
     })),
     catalogo,
     pedidoAlProfe: usuario.pedidoAlProfe ?? null,
     campamento: vistaDeCampamento(partida, decisiones),
+  };
+}
+
+/**
+ * Los turnos del club del usuario (v0.75): cada uno con si lo ocupa la escuela, el trabajo o la facultad (`ocupado`), y si hoy hay una sesión del club puesta (`puesto`).
+ * Los turnos de un club no se guardan: salen de su id, salvo que su dueño los haya elegido.
+ */
+function vistaDeLosTurnos(partida, turnos, fijas) {
+  const { usuario, mundo } = partida;
+  const club = mundo.clubes.find((c) => c.id === usuario.clubId);
+  const plantilla = usuario.plantilla;
+  return {
+    id: club.id, nombre: club.nombre, eligidosPorElDueno: Boolean(club.turnos),
+    turnos: turnos.map(({ dia, franja }) => ({
+      dia, nombre: DIA_ESCRITO[dia], franja, nombreFranja: FRANJA_ESCRITA[franja],
+      ocupado: (fijas[franja] ?? []).includes(dia), puesto: plantilla?.[dia]?.[franja]?.tipo === 'club',
+    })),
   };
 }
 
