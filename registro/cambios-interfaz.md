@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+21/12/2026. Semana 07 quedó incompleta en la copia temporal s7. Se recuperó una copia del motor del commit 9a22cf547056a5d21439c473a075c51c67eecde5 a través de GitHub tras fallar git pull por certificado. Compila. La integración de turnos, precios y gasto previsto está incompleta y sin verificar. No es una entrega. Retomar con contrato vigente, comprobar motor y pruebas en celular y PC.
+
 21/12/2026. Semana 06 externa, API 0.71.0 de Semana 05. Primera propuesta de repaso después de resolver los frenos. Se cruzan cronologiaDeLaSemana y entrenamientoDeLaSemana por semana e id. Hasta tres momentos de siete segundos, pausa, navegación, salto, resumen y detalle de las 21 franjas. Arte fijo y transición de texto. Pruebas en Chromium a 320, 390 y 1280 px con sesión inspirada sin ganancias registradas y cambio por falta de plata, guardado y carga a 390 y 1280. Biblioteca Semana-06.html y Semana-06-fuentes.zip con capturas y reconstrucción idéntica. Pendiente opinión de Román sobre ritmo y selección. Sin cambios al juego publicado.
 
 21/12/2026. Semana 05 externa, API 0.71.0. Román valora la calidad de Semana 04 y pidió expresiones acordes a cada actividad. Ajustadas las ilustraciones de Nico y secundarios para distinguir esfuerzo, concentración, escucha, curiosidad e incomodidad. Conservados descanso, amigos, series y análisis de video. Las expresiones son fijas por actividad. Adaptarlas al estado del jugador sigue como posibilidad futura. Probado catálogo de 14 opciones en Chromium a 320, 390 y 1280 px, confirmación y reapertura a 390 y 1280, club, guardado, carga, avance semanal y comparación con Semana 04. Biblioteca Semana-05.html y Semana-05-fuentes.zip, reconstrucción idéntica. Román valoró la mejora de las expresiones y señaló que la sonrisa constante daba un tono infantil. Sin cambios al juego publicado.
@@ -165,6 +167,8 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 | 15/12/2026 | Interfaz 0.3 | Panel temporal de `ver pruebas`: techos, avance, comparación por edad y rama, atributos y curva. Probado antes y después de avanzar una semana, en Chrome a 390 y 1280 píxeles. |
 
 ## Decisiones
+
+- 21/12/2026. Criterio de continuidad aprobado por Román. Una tarea aceptada sigue activa hasta terminarla o encontrar un bloqueo concreto que no se pueda resolver. Antes de responder, comprobar lo pendiente y continuar dentro del alcance autorizado. Ante fallo de git pull, intentar la conexión de GitHub y verificar la versión recuperada. Si se interrumpe, registrar avances, tareas pendientes y ubicación de la copia, sin presentar un trabajo parcial como terminado. Esto no controla límites de uso ni interrupciones de la plataforma.
 
 - 21/12/2026. Román aprobó un consejo al elegir un ejercicio que ya no puede mejorar los atributos que trabaja. Mostrar antes de confirmar, sin bloquear. Ejemplo para velocidad en Semana 06 «Por ahora llegaste a tu límite en Piernas. Este ejercicio no va a mejorar ese atributo». Si hay progreso posible en otros atributos, no generalizar. No mostrar el potencial oculto.
 
