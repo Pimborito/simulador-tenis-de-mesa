@@ -84,13 +84,20 @@ export const INVERSIONES = {
 };
 
 // Mejoras del local con nombre. `costo` y `mantenimiento` (por semana) en pesos de 2026; `mesasMinimas` es el tamaño del local que
-// hace falta para instalarla; `efectos`: `atractivo` (puntos de nivel para captar socios) e `ingresoPorSocio` (por semana).
+// hace falta para instalarla; `efectos`: `atractivo` (puntos de nivel para captar socios), `ingresoPorSocio` (por semana) y, desde
+// la v0.72, lo que mejoran en el entrenamiento: `calidad` (cuánto más rinden las sesiones de club por categoría de atributo:
+// +0,08 es un 8 % más), `videos` (cuánto más rinden los análisis de video: +0,5 es una vez y media) y `kinesiologia` (cuánto más
+// rinde el kinesiólogo fijo del club: `progreso` extra por sesión y semanas de `proteccion` de más).
 export const MEJORAS = {
   vestuario: { nombre: 'Vestuario y duchas', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, efectos: { atractivo: 2 } },
-  pisoYLuces: { nombre: 'Piso y luces', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, efectos: { atractivo: 2 } },
+  pisoYLuces: { nombre: 'Piso y luces', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, efectos: { atractivo: 2, calidad: { tecnico: 0.04, fisico: 0.04, mental: 0.04 } } },
   estacionamiento: { nombre: 'Estacionamiento', costo: 900000, mantenimiento: 1000, mesasMinimas: 2, efectos: { atractivo: 2 } },
   cantina: { nombre: 'Cantina', costo: 1300000, mantenimiento: 3500, mesasMinimas: 4, efectos: { atractivo: 1, ingresoPorSocio: 500 } },
   salaDeVisitantes: { nombre: 'Sala de estar y vestuario de visitantes', costo: 1800000, mantenimiento: 3000, mesasMinimas: 6, efectos: { atractivo: 3 } },
+  gimnasio: { nombre: 'Gimnasio', costo: 2200000, mantenimiento: 5000, mesasMinimas: 6, efectos: { atractivo: 1, calidad: { fisico: 0.08 } } },
+  lanzabolas: { nombre: 'Máquina lanzabolas', costo: 1600000, mantenimiento: 2500, mesasMinimas: 4, efectos: { atractivo: 1, calidad: { tecnico: 0.08 } } },
+  salaDeVideo: { nombre: 'Sala de video', costo: 1200000, mantenimiento: 2000, mesasMinimas: 4, efectos: { atractivo: 1, calidad: { mental: 0.08 }, videos: 0.5 } },
+  salaDeKinesiologia: { nombre: 'Sala de kinesiología', costo: 1900000, mantenimiento: 3000, mesasMinimas: 6, efectos: { atractivo: 1, kinesiologia: { progreso: 0.5, proteccion: 1 } } },
 };
 
 // Deuda y caja del club.

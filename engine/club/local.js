@@ -31,6 +31,33 @@ export function ingresoPorSocioDelLocal(club) {
   return mejorasDelClub(club).reduce((s, id) => s + (MEJORAS[id].efectos.ingresoPorSocio ?? 0), 0);
 }
 
+/**
+ * Cuánto más rinden las sesiones de club por categoría de atributo (v0.72): `{ tecnico, fisico, mental }` como multiplicadores
+ * (1,08 es un 8 % más), o `null` si el club no tiene ninguna mejora que lo haga (así los clubes del mundo no cambian en nada).
+ */
+export function calidadDelLocal(club) {
+  const calidad = {};
+  for (const id of mejorasDelClub(club)) {
+    for (const [categoria, extra] of Object.entries(MEJORAS[id].efectos.calidad ?? {})) calidad[categoria] = (calidad[categoria] ?? 1) + extra;
+  }
+  return Object.keys(calidad).length ? calidad : null;
+}
+
+/** Cuánto rinde un análisis de video entrenando en este club (1 sin sala de video). */
+export function multiplicadorDeVideos(club) {
+  return 1 + mejorasDelClub(club).reduce((s, id) => s + (MEJORAS[id].efectos.videos ?? 0), 0);
+}
+
+/** Lo que suma el local al kinesiólogo fijo del club: `{ progreso, proteccion }` para `sesionDeKinesiologia` (sin mejoras, ni uno ni otro). */
+export function ajusteDeKinesiologia(club) {
+  const ajuste = { progreso: 1, proteccion: 0 };
+  for (const id of mejorasDelClub(club)) {
+    const k = MEJORAS[id].efectos.kinesiologia;
+    if (k) { ajuste.progreso += k.progreso ?? 0; ajuste.proteccion += k.proteccion ?? 0; }
+  }
+  return ajuste;
+}
+
 /** Lo que cuesta sumar una mesa común (con el salto del local), a precios de hoy. */
 export function costoDeMesaNueva(cuenta) {
   return precio(cuenta, INVERSIONES.mesa.comun + INVERSIONES.ampliarLocal.porMesa);

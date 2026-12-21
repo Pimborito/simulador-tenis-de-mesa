@@ -34,6 +34,7 @@ import { revisarMetas } from '../metas.js';
 import { retirarseDeEntrenador } from '../carrera/retiro.js';
 import { aplicarActividad } from '../estado.js';
 import { aplicarAnalisisVideo } from '../semana.js';
+import { multiplicadorDeVideos } from '../club/local.js';
 import { cambiarRelacion } from '../carrera/profe.js';
 import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelEvento } from './cursos.js';
 import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
@@ -140,13 +141,14 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     anotar('publicar', null, 'hecha');
     acciones.publicadas += 1;
   }
+  const clubPropio = partida.club ? mundo.clubes.find((c) => c.id === partida.club.clubId) : null;
   for (const id of decisiones.videos ?? []) {
     const a = deAlumno(id);
     if (!a) { anotar('video', id, 'noDisponible'); continue; }
     if (a.edad < 14) { anotar('video', id, 'sinEdad'); continue; }
     if (!hacer(ACCIONES.video.costo, 'analizar un video')) { anotar('video', id, 'sinTiempo'); continue; }
     anotar('video', id, 'hecha');
-    aplicarAnalisisVideo(a, { conProfe: true });
+    aplicarAnalisisVideo(a, { conProfe: true, multiplicador: clubPropio ? multiplicadorDeVideos(clubPropio) : 1 }); // la sala de video del club propio (v0.72)
     cambiarRelacion(a, ALUMNOS.relacion.porVideo);
     acciones.videos += 1;
   }

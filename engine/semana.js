@@ -23,6 +23,7 @@ import { sesionDeKinesiologia } from './lesiones.js';
 import { PREPARACION } from '../data/preparacion.js';
 import { CAMPAMENTOS } from '../data/campamentos.js';
 import { nivelGeneral } from './jugador.js';
+import { calidadDelLocal, multiplicadorDeVideos } from './club/local.js';
 
 const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'preparador', 'campamento']);
 
@@ -79,7 +80,7 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         jugador.estado.nutri = PREPARACION.nutricionista.semanasDeProteccion;
       } else if (actividad.tipo === 'analisisVideo') {
         aplicarActividad(jugador, 'analisisVideo');
-        aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe) });
+        aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe), multiplicador: club ? multiplicadorDeVideos(club) : 1 });
       } else {
         aplicarActividad(jugador, actividad.tipo);
         resumen.consumos.franjas[actividad.tipo] = (resumen.consumos.franjas[actividad.tipo] ?? 0) + 1;
@@ -131,7 +132,8 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
     }
     resumen.sesionesDeClub += 1;
     const ejercicios = actividad.ejercicios ?? ejerciciosDeLaSesion(profe, jugador, azar);
-    return { ejercicios, intensidad, profe, nivelSparring };
+    const calidadPorCategoria = club ? calidadDelLocal(club) : null; // las mejoras del local (v0.72); los clubes del mundo no las tienen
+    return { ejercicios, intensidad, profe, nivelSparring, ...(calidadPorCategoria && { calidadPorCategoria }) };
   }
   if (actividad.tipo === 'preparador') {
     if (jugador.edad < PREPARACION.edadMinima) return null;
@@ -178,12 +180,12 @@ function relacionDeLaSemana(jugador, resumen) {
 }
 
 /** Análisis de video: lectura táctica. Rinde más con la edad y con el profe. */
-export function aplicarAnalisisVideo(jugador, { conProfe }) {
+export function aplicarAnalisisVideo(jugador, { conProfe, multiplicador = 1 }) {
   if (jugador.edad < ACTIVIDADES.analisisVideo.edadMinima) return 0;
   const a = jugador.atributos;
   const techo = jugador.techos.lecturaTactica;
   const factorEdad = Math.min(1.3, 0.6 + (jugador.edad - 14) * 0.05);
-  const ganancia = 0.22 * factorEdad * (conProfe ? 1.4 : 1) * jugador.talento * Math.max(0, (techo - a.lecturaTactica) / 35);
+  const ganancia = 0.22 * factorEdad * (conProfe ? 1.4 : 1) * multiplicador * jugador.talento * Math.max(0, (techo - a.lecturaTactica) / 35);
   a.lecturaTactica = Math.min(techo, a.lecturaTactica + ganancia);
   return ganancia;
 }

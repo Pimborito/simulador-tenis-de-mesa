@@ -87,16 +87,17 @@ export function riesgoPorEstado(jugador) {
 /**
  * Una sesión de kinesiología (v0.39): protege unas semanas y, con una lesión o volviendo de una, suma progreso: al llegar a 1
  * acorta una semana, hasta un máximo y sin dejar menos de una semana. El progreso y lo acortado se guardan en la lesión (o en
- * la vuelta) y se pierden cuando termina.
+ * la vuelta) y se pierden cuando termina. `progreso` y `proteccion` los suma la sala de kinesiología del club (v0.72): por cuánto
+ * se multiplica el progreso de la sesión y cuántas semanas más protege.
  * @returns {boolean} si esta sesión acortó una semana
  */
-export function sesionDeKinesiologia(jugador) {
+export function sesionDeKinesiologia(jugador, { progreso = 1, proteccion = 0 } = {}) {
   const e = jugador.estado;
-  e.kine = KINESIOLOGIA.semanasDeProteccion;
+  e.kine = KINESIOLOGIA.semanasDeProteccion + proteccion;
   const actual = e.lesion ?? e.volviendo;
   if (!actual) return false;
   const maximo = e.lesion ? KINESIOLOGIA.maximoAcortado[actual.gravedad] ?? 0 : KINESIOLOGIA.maximoAcortadoVuelta;
-  actual.progresoKine = (actual.progresoKine ?? 0) + KINESIOLOGIA.progresoPorSesion;
+  actual.progresoKine = (actual.progresoKine ?? 0) + KINESIOLOGIA.progresoPorSesion * progreso;
   if (actual.progresoKine < 1) return false;
   actual.progresoKine -= 1;
   if ((actual.acortadas ?? 0) >= maximo || actual.semanasRestantes <= 1) return false;

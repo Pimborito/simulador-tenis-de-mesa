@@ -8,6 +8,7 @@ import { limitar } from '../util.js';
 import { aplicarActividad } from '../estado.js';
 import { sesionDeKinesiologia } from '../lesiones.js';
 import { sociosDelClub } from './socios.js';
+import { ajusteDeKinesiologia } from './local.js';
 
 /** Cuántos profes (sin el dueño) puede sostener el club: uno cada tres mesas, más uno. */
 export function maximoDeProfes(club) {
@@ -71,11 +72,12 @@ export function ponerKinesiologo(partida, si) {
  */
 export function sesionesDelKinesiologo(partida) {
   if (!partida.club?.kinesiologo) return 0;
+  const ajuste = ajusteDeKinesiologia(partida.mundo.clubes.find((c) => c.id === partida.club.clubId)); // la sala de kinesiología (v0.72)
   let atendidos = 0;
   for (const j of sociosDelClub(partida.mundo, partida.club.clubId)) {
     if (!j.estado.lesion && !j.estado.volviendo) continue;
     aplicarActividad(j, 'kinesiologia');
-    sesionDeKinesiologia(j);
+    sesionDeKinesiologia(j, ajuste);
     atendidos += 1;
   }
   return atendidos;

@@ -132,7 +132,16 @@ function vistaDelLocal(partida, club) {
   const { economia } = partida;
   const puestas = mejorasDelClub(club);
   const tope = topeDeMejoras(club);
-  const efectos = (m) => ({ atractivo: m.efectos.atractivo ?? 0, ingresoPorSocio: m.efectos.ingresoPorSocio ? dinero(precio(economia, m.efectos.ingresoPorSocio)) : null });
+  // Lo que hace cada mejora: calidad = % más que rinden las sesiones de club por categoría (técnico, físico, mental), videos = % más que rinden
+  // los análisis de video y kinesiología = % más de progreso de las sesiones del kinesiólogo y semanas de protección de más.
+  const porcentaje = (x) => Math.round(x * 100);
+  const efectos = (m) => ({
+    atractivo: m.efectos.atractivo ?? 0,
+    ingresoPorSocio: m.efectos.ingresoPorSocio ? dinero(precio(economia, m.efectos.ingresoPorSocio)) : null,
+    calidad: m.efectos.calidad ? Object.fromEntries(Object.entries(m.efectos.calidad).map(([categoria, x]) => [categoria, porcentaje(x)])) : null,
+    videos: m.efectos.videos ? porcentaje(m.efectos.videos) : null,
+    kinesiologia: m.efectos.kinesiologia ? { progreso: porcentaje(m.efectos.kinesiologia.progreso ?? 0), proteccion: m.efectos.kinesiologia.proteccion ?? 0 } : null,
+  });
   const deTorneo = mesasDeTorneoDelClub(club);
   const vendibles = mesasQueSePuedenVender(club);
   return {

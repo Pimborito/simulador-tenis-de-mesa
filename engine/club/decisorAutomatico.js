@@ -16,7 +16,17 @@ import { distanciaKm } from '../../data/geografia.js';
 
 const SOCIOS_POR_PROFE = 12;
 const MARGEN_PARA_CONTRATAR = 1.1; // las cuotas tienen que superar en un 10 % los gastos fijos con el profe nuevo
-const SOCIOS_PARA_CANTINA = 20; // la cantina rinde por socio: con pocos no paga ni su mantenimiento
+// Qué mejoras instala un dueño prudente y en qué orden, con los socios que hacen falta para que rindan (la cantina cobra por socio,
+// el gimnasio y la sala de video sirven con grupo, la sala de kinesiología solo con el kinesiólogo contratado).
+const ORDEN_DE_MEJORAS = [
+  { id: 'vestuario', cuando: () => true },
+  { id: 'cantina', cuando: (socios) => socios >= 20 },
+  { id: 'pisoYLuces', cuando: (socios) => socios >= 15 },
+  { id: 'lanzabolas', cuando: (socios) => socios >= 20 },
+  { id: 'gimnasio', cuando: (socios) => socios >= 25 },
+  { id: 'salaDeVideo', cuando: (socios) => socios >= 25 },
+  { id: 'salaDeKinesiologia', cuando: (socios, propio) => socios >= 25 && propio.kinesiologo },
+];
 const MESAS_DE_MARGEN = 1.25; // el decisor no vende mesas mientras los socios las llenen a menos de esto
 const SOCIOS_PARA_KINESIOLOGO = 25; // su sueldo pesa como el de un profe: solo un club grande y con la caja con reserva lo contrata
 
@@ -42,7 +52,7 @@ export function decisionesDelClub(partida) {
   else if (propio.kinesiologo && propio.caja.saldo < reserva * 0.3) d.kinesiologo = false;
   if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
   else {
-    const mejora = proximaMejora(club, socios, propio.caja.saldo, reserva, partida.economia);
+    const mejora = proximaMejora(partida, club, socios, reserva);
     if (mejora) d.mejorar = [mejora];
   }
   // Con la caja flaca y mesas que los socios no llenan, vende una antes de hundirse.
@@ -53,10 +63,18 @@ export function decisionesDelClub(partida) {
   return d;
 }
 
-/** La próxima mejora que instalaría un dueño prudente: el vestuario primero y la cantina cuando hay socios que la usen; o null. */
-function proximaMejora(club, socios, saldo, reserva, economia) {
-  if (!mejorasDelClub(club).length) return saldo > reserva * 3 && !motivoDeNoInstalar(club, 'vestuario') ? 'vestuario' : null;
-  if (socios >= SOCIOS_PARA_CANTINA && saldo > reserva * 3 + costoDeMejora(economia, 'cantina') && !motivoDeNoInstalar(club, 'cantina')) return 'cantina';
+/**
+ * La próxima mejora que instalaría un dueño prudente, o null: la primera de ORDEN_DE_MEJORAS que tiene socios para rendir, que el
+ * local aguanta, que la caja paga dejando la reserva y cuyo mantenimiento pagan las cuotas con margen.
+ */
+function proximaMejora(partida, club, socios, reserva) {
+  const { economia, club: propio } = partida;
+  for (const { id, cuando } of ORDEN_DE_MEJORAS) {
+    if (mejorasDelClub(club).includes(id)) continue;
+    if (!cuando(socios, propio) || motivoDeNoInstalar(club, id)) continue;
+    if (propio.caja.saldo <= reserva * 3 + costoDeMejora(economia, id)) continue;
+    if (cuotasAlcanzanCon(partida, club, socios, { mejoras: [...mejorasDelClub(club), id] })) return id;
+  }
   return null;
 }
 
@@ -65,11 +83,16 @@ function proximaMejora(club, socios, saldo, reserva, economia) {
  * club, y con pocos socios contratarlo hunde la caja aunque haya reserva.
  */
 function puedePagarOtroProfe(partida, club, socios) {
+  return cuotasAlcanzanCon(partida, club, socios, { profes: [...club.profes.filter((p) => !p.usuario), { nivel: Math.round(club.nivel) }] });
+}
+
+/** Si las cuotas de hoy pagan con un 10 % de margen los gastos fijos del club con los cambios pedidos (más profes o más mejoras). */
+function cuotasAlcanzanCon(partida, club, socios, { profes = club.profes.filter((p) => !p.usuario), mejoras = club.mejoras } = {}) {
   const { economia, club: propio } = partida;
   const gastos = gastosFijosDe(economia, {
-    mesas: club.mesas, zona: club.zona, profes: [...club.profes.filter((p) => !p.usuario), { nivel: Math.round(club.nivel) }],
+    mesas: club.mesas, zona: club.zona, profes,
     administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, inscripciones: propio.inscripciones,
-    mejoras: club.mejoras, mesasDeTorneo: club.mesasDeTorneo,
+    mejoras, mesasDeTorneo: club.mesasDeTorneo,
   });
   return socios * cuotaDeSocio(economia, club, propio.cuotaFactor) * INGRESOS.cobranza > gastos * MARGEN_PARA_CONTRATAR;
 }

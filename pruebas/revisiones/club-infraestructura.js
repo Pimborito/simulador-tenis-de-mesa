@@ -1,6 +1,7 @@
-// Revisión del local del club propio (v0.71): el catálogo de mejoras con nombre, las mesas de torneo, comprar y vender (con
+// Revisión del local del club propio (v0.71 y v0.72): el catálogo de mejoras con nombre, las mesas de torneo, comprar y vender (con
 // lo que recupera la caja y los socios que se van del cupo), financiar con el banco, la venta forzosa que hace el banco antes de
-// la quiebra, el decisor automático, la migración del formato 19 al 20, el guardado y la vista de la API.
+// la quiebra, el decisor automático, la migración del formato 19 al 20, el guardado, la vista de la API y lo que mejoran en el
+// entrenamiento (calidad de las sesiones por categoría, videos y kinesiología).
 // Uso: node pruebas/revisiones/club-infraestructura.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
@@ -15,7 +16,15 @@ import { venderMesas, venderMejora, ventaForzosa, mesasQueSePuedenVender } from 
 import { aplicarDecisionesDelClub } from '../../engine/club/decisiones.js';
 import { sociosDelClub, cupoDeSocios, sociosQueSobranCon, atractivoDelClub } from '../../engine/club/socios.js';
 import { gastosFijosDelClub, margenDelClub } from '../../engine/club/caja.js';
-import { atractivoDelLocal, mantenimientoDelLocal, topeDeMejoras, costoDeMejora, costoDeMesaNueva, recuperoDeMesa, recuperoDeMejora } from '../../engine/club/local.js';
+import { atractivoDelLocal, mantenimientoDelLocal, topeDeMejoras, costoDeMejora, costoDeMesaNueva, recuperoDeMesa, recuperoDeMejora, calidadDelLocal, multiplicadorDeVideos, ajusteDeKinesiologia } from '../../engine/club/local.js';
+import { sesionesDelKinesiologo } from '../../engine/club/personal.js';
+import { aplicarSesion } from '../../engine/progresion.js';
+import { simularSemana, plantillaTipica, aplicarAnalisisVideo } from '../../engine/semana.js';
+import { sesionDeKinesiologia } from '../../engine/lesiones.js';
+import { crearAzar } from '../../engine/azar.js';
+import { EJERCICIOS } from '../../data/ejercicios.js';
+import { ATRIBUTOS } from '../../data/atributos.js';
+import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { pesos } from '../../engine/economia/cuenta.js';
 import { vistaDelClub } from '../../api/vistas/club.js';
 import { MEJORAS, INVERSIONES } from '../../data/club.js';
@@ -240,6 +249,65 @@ console.log('9. La vista de la API');
   verificar(l.venta.mesasQueSePuedenVender === 4 && l.venta.sociosQueSeIrian.length === 4 && l.venta.recuperoPorMesaDeTorneo.valor > l.venta.recuperoPorMesaComun.valor, 'la venta dice cuántas mesas se pueden vender y cuántos socios se irían');
   const claves = vista.decisiones.map((d) => d.clave);
   verificar(['mesas', 'mesasDeTorneo', 'mejorar', 'venderMesas', 'venderMejoras', 'financiar'].every((k) => claves.includes(k)) && !claves.includes('mejorarLocal'), 'las decisiones del local son las nuevas');
+}
+
+console.log('10. Lo que mejoran en el entrenamiento (v0.72)');
+{
+  const vacio = { mesas: 8, mejoras: [] };
+  verificar(calidadDelLocal(vacio) === null && multiplicadorDeVideos(vacio) === 1 && ajusteDeKinesiologia(vacio).progreso === 1 && ajusteDeKinesiologia(vacio).proteccion === 0, 'un club sin mejoras no cambia nada');
+  const completo = { mesas: 12, mejoras: ['pisoYLuces', 'gimnasio', 'lanzabolas', 'salaDeVideo', 'salaDeKinesiologia'] };
+  const cal = calidadDelLocal(completo);
+  verificar(Math.abs(cal.fisico - 1.12) < 1e-9 && Math.abs(cal.tecnico - 1.12) < 1e-9 && Math.abs(cal.mental - 1.12) < 1e-9, 'piso y luces suma 4 % a todo y cada mejora suma 8 % en lo suyo');
+  verificar(multiplicadorDeVideos(completo) === 1.5 && ajusteDeKinesiologia(completo).progreso === 1.5 && ajusteDeKinesiologia(completo).proteccion === 1, 'la sala de video rinde una vez y media y la de kinesiología suma progreso y protección');
+
+  // La sesión: con gimnasio rinden un 8 % más los atributos físicos y nada más.
+  const base = a.mundo.jugadores.find((j) => j.esNpc && j.edad >= 13 && j.edad <= 16);
+  const ejercicios = Object.entries(EJERCICIOS).filter(([, e]) => Object.keys(e.atributos).some((k) => ATRIBUTOS[k].categoria === 'fisico') || Object.keys(e.atributos).some((k) => ATRIBUTOS[k].categoria === 'tecnico')).slice(0, 4).map(([id]) => id);
+  const sesion = (calidadPorCategoria) => {
+    const j = structuredClone(base);
+    for (const k of Object.keys(j.atributos)) j.atributos[k] = Math.min(j.atributos[k], 25); // con margen para crecer
+    const r = aplicarSesion(j, { ejercicios, intensidad: 'normal', profe: null, nivelSparring: 40, ...(calidadPorCategoria && { calidadPorCategoria }) }, crearAzar(9));
+    return r.ganancias;
+  };
+  const sin = sesion(null); const con = sesion({ fisico: 1.08 });
+  const fisicos = Object.keys(sin).filter((k) => ATRIBUTOS[k].categoria === 'fisico' && sin[k] > 0);
+  const tecnicos = Object.keys(sin).filter((k) => ATRIBUTOS[k].categoria === 'tecnico' && sin[k] > 0);
+  verificar(fisicos.length > 0 && fisicos.every((k) => con[k] / sin[k] > 1.07 && con[k] / sin[k] < 1.09), `con gimnasio los atributos físicos ganan un 8 % más (${fisicos.map((k) => `${k} ${sin[k]} -> ${con[k]}`).join(', ')})`);
+  verificar(tecnicos.length > 0 && tecnicos.every((k) => Math.abs(con[k] - sin[k]) < 1e-12), 'y los técnicos ganan lo mismo');
+
+  // En la semana: el socio de un club con mejoras gana más que el de uno sin ellas, con el mismo azar.
+  const semana = (mejoras) => {
+    const j = structuredClone(base);
+    const club = { id: 'x', zona: j.zona, mesas: 8, mejoras, profes: [], nivel: 50 };
+    const plantilla = plantillaTipica({ edad: j.edad, dedicacion: 4, azar: crearAzar(3) });
+    const r = simularSemana(j, plantilla, { azar: crearAzar(5), club, profe: null, nivelSparring: 45 });
+    return Object.values(r.ganancias).reduce((x, y) => x + y, 0);
+  };
+  verificar(semana(['gimnasio', 'lanzabolas']) > semana([]), 'en la semana, entrenar en un club con gimnasio y lanzabolas rinde más');
+  verificar(semana(['vestuario', 'cantina']) === semana([]), 'y las mejoras sin efecto en el entrenamiento no lo cambian');
+
+  // El video.
+  const v0 = structuredClone(base); const v1 = structuredClone(base);
+  v0.edad = v1.edad = 16;
+  const g0 = aplicarAnalisisVideo(v0, { conProfe: true });
+  const g1 = aplicarAnalisisVideo(v1, { conProfe: true, multiplicador: multiplicadorDeVideos(completo) });
+  verificar(g0 > 0 && Math.abs(g1 / g0 - 1.5) < 1e-9, 'con sala de video el análisis rinde una vez y media');
+
+  // La kinesiología.
+  const k0 = structuredClone(base); const k1 = structuredClone(base);
+  for (const j of [k0, k1]) j.estado.lesion = { gravedad: 'media', semanasRestantes: 6, zona: 'hombro' };
+  sesionDeKinesiologia(k0); sesionDeKinesiologia(k1, ajusteDeKinesiologia(completo));
+  verificar(Math.abs(k1.estado.lesion.progresoKine / k0.estado.lesion.progresoKine - 1.5) < 1e-9 && k1.estado.kine === k0.estado.kine + 1, 'la sala de kinesiología suma progreso y una semana de protección');
+  // El kinesiólogo fijo del club usa la sala.
+  const { p: q, club: cq } = dueñoConClub(semilla + 14);
+  cq.mesas = 8; cq.mejoras = ['salaDeKinesiologia']; q.club.kinesiologo = true;
+  const lesionado = sociosDelClub(q.mundo, cq.id).find((j) => j.esNpc);
+  lesionado.estado.lesion = { gravedad: 'media', semanasRestantes: 6, zona: 'hombro' };
+  sesionesDelKinesiologo(q);
+  verificar(Math.abs(lesionado.estado.lesion.progresoKine - KINESIOLOGIA.progresoPorSesion * 1.5) < 1e-9 && lesionado.estado.kine === KINESIOLOGIA.semanasDeProteccion + 1, 'el kinesiólogo del club atiende con la sala y rinde más');
+  // En la vista.
+  const g = vistaDelClub(q, {}).local.catalogo.find((m) => m.id === 'gimnasio');
+  verificar(g.efectos.calidad.fisico === 8 && vistaDelClub(q, {}).local.catalogo.find((m) => m.id === 'salaDeVideo').efectos.videos === 50, 'la vista trae los efectos en porcentajes');
 }
 
 console.log(errores === 0 ? '\nTodo bien: errores 0' : `\nHay problemas: errores ${errores}`);
