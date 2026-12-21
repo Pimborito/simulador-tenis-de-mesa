@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 21/12/2026 | La IA castiga el golpe repetido (v0.79.0): desde el 40 % de repetición prefiere los golpes con mejor afinidad contra la pelota que deja, en proporción a su techo de adaptación; solo en el motor detallado. Efecto medido: unos 2,5 puntos de partidos contra quien repite el bloqueo. | Vigente |
 | 21/12/2026 | El decisor del club instala mejoras con `caja > reserva + costo` y margen medido con el ingreso regular (v0.78.1); el dueño no retira mientras junta para la próxima mejora. | Vigente |
 | 21/12/2026 | El primer punto del set decisivo (0-0) es un punto importante (v0.78.0): se tienta la cabeza floja y el nivel `puntosImportantes` frena ahí. | Vigente |
 | 21/12/2026 | Los turnos de entrenamiento por club no se llevan al mundo: valen solo para el usuario y los jugadores del mundo siguen con `plantillaTipica`, para no tocar el balance. | Vigente |

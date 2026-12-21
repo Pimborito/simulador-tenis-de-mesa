@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.79.0 | 21/12/2026 | La IA castiga el golpe repetido del peloteo (`pesosContraElGolpeRepetido`, `repeticionMinima` y `fuerzaContraElGolpe`); revisión nueva `golpe-repetido.js`. Calibración IDENTICA; sin cambio de formato ni de API. |
 | 0.78.1 | 21/12/2026 | Decisor del club: instala mejoras con la caja con reserva más el costo y margen medido con el ingreso regular (antes nunca instalaba); el dueño no retira mientras junta. Calibración IDENTICA; sin cambio de formato. |
 | 0.78.0 | 21/12/2026 | El primer punto del set decisivo (0-0) es un punto importante: `setDecisivo` en la situación del punto (`partido.js`) y `esPuntoImportante` (`presion.js`). Calibración IDENTICA; sin cambio de formato. |
 | 0.77.0 | 21/12/2026 | Cara de ejecución y mano hábil expuestas (pedido de GPT, opción A): `cara`, `cambioDeLado` y `ladoEnLaMesa` por golpe, `situacion.manos` por decisión y `rival.mano` por partido en vivo; `engine/partido/mesa.js`. Sin efecto en el partido ni en el guardado. |

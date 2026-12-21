@@ -11,6 +11,8 @@ export const ADAPTACION = {
   pesoDeLaLectura: 0.7,     // del techo, cuánto depende de lecturaTactica; el resto, de cabeza
   fuerzaDelBalance: 1.4,    // cuánto se mueve un peso por cada punto de diferencia entre lo que gana con un golpe y lo que gana en general
   fuerzaContraElRival: 1.5, // cuánto pesa lo que leyó del rival al elegir el saque
+  repeticionMinima: 0.4,    // v0.79.0: desde qué parte de los golpes de peloteo del rival cuenta un golpe como su costumbre
+  fuerzaContraElGolpe: 2,   // v0.79.0: cuánto se mueve el peso de un golpe por cada punto de afinidad con la pelota que repite el rival
 };
 
 /**

@@ -167,6 +167,39 @@ function pesosDeSaqueContraElRival(pesos, propio, observacionesRival, techo, efe
 }
 
 /**
+ * Lo que leyó del peloteo del rival (v0.79.0): si repite un golpe (desde `repeticionMinima` de sus golpes del peloteo) prefiere los
+ * golpes que mejor le salen contra la pelota que ese golpe deja, con las mismas reglas de afinidad que usa el motor. Cuanto más lo
+ * repite, más pesa, y cuánto lo aprovecha depende de su techo de adaptación (lectura táctica y cabeza). Solo en el motor detallado y solo si ya vio los puntos que pide su lectura táctica. Modifica y devuelve `pesos`.
+ */
+export function pesosContraElGolpeRepetido(pesos, propio, observacionesRival, techo, lectura = 1) {
+  const A = ADAPTACION;
+  const total = observacionesRival.cuenta.peloteos;
+  if (total < puntosParaLeer(propio, lectura)) return pesos;
+  let repetido = null, veces = 0;
+  for (const golpe in observacionesRival.golpes.peloteos) {
+    if (observacionesRival.golpes.peloteos[golpe] > veces) { repetido = golpe; veces = observacionesRival.golpes.peloteos[golpe]; }
+  }
+  const costumbre = veces / total;
+  const pelota = PELOTEO_DETALLADO[repetido]?.pelota;
+  if (!pelota || costumbre < A.repeticionMinima) return pesos;
+  const intensidad = (costumbre - A.repeticionMinima) / (1 - A.repeticionMinima);
+  const afinidad = {};
+  let suma = 0, cantidad = 0;
+  for (const clave in pesos) {
+    afinidad[clave] = efectividadDeGolpe(clave, pelota);
+    suma += afinidad[clave];
+    cantidad += 1;
+  }
+  const media = suma / cantidad;
+  const aprovechamiento = techo / A.techoMaximo; // quien lee y se concentra poco casi no lo aprovecha
+  for (const clave in pesos) {
+    const f = 1 + (afinidad[clave] - media) * A.fuerzaContraElGolpe * (0.5 + intensidad) * aprovechamiento;
+    pesos[clave] *= f < 1 - techo ? 1 - techo : f > 1 + techo ? 1 + techo : f;
+  }
+  return pesos;
+}
+
+/**
  * Decisor de IA.
  * @param {object} jugador
  * @param {object} perfil perfil táctico
@@ -243,6 +276,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar, lectura = 1) {
       if (sit.detallado) sumarGolpesNuevos(pesos, 'peloteo', sit, plan);
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.peloteo, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).peloteo);
+      if (sit.detallado) pesosContraElGolpeRepetido(adaptados, sit.propio, sit.ctxRival.observaciones, techo(sit.propio), lectura);
       aplicarPresion(adaptados, PELOTEO_DETALLADO, sit);
       return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
     },
