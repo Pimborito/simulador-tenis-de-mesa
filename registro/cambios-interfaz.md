@@ -287,7 +287,7 @@ Revisión del 17/12/2026. Referencias de Claude en [decisiones](05-decisiones.md
 
 | Fecha | Estado | Pedido |
 | --- | --- | --- |
-| 21/12/2026 | a evaluar | Para balance semanal, ¿podría `entrenamientoDeLaSemana` entregar ganancias acumuladas por atributo y por tipo calculadas antes del redondeo? Actualmente la interfaz suma valores de sesiones ya redondeados a tres decimales, lo que puede diferir del acumulado real. Mantener sesiones y no revelar atributos ocultos. |
+| 21/12/2026 | resuelto | API 0.80.1. `entrenamientoDeLaSemana.acumulado` trae `ganancias` por atributo y `porTipo` con sesiones y ganancias, sumadas antes de redondear a milésimas. Conserva el detalle por sesión y no expone atributos ocultos. Verificado el contrato y `api/vistas/jugador.js`. Falta integrarlo en Semana 11, que todavía suma valores ya redondeados. |
 | 21/12/2026 | resuelto | v0.76.0. `plantilla` informa `atributos` con estado y `conMargen` por ejercicio. `entrenamientoDeLaSemana` informa `limites` previos y `sinGananciaPorLimite`. Distingue ganancia mínima, límite temporal y definitivo, sin exponer techo. Falta integrar consejos y explicación en interfaz. |
 | 21/12/2026 | resuelto | v0.74.0. `ver plantilla` devuelve `catalogo[].costo` con valor y texto al precio vigente de cada franja, incluida la inflación, o `null` si es gratis. Falta incorporarlo al cuaderno. |
 | 21/12/2026 | resuelto | v0.75.0. Turnos por club para el usuario. `plantilla.club.turnos`, `ocupado`, `puesto` y `turnoDelClub` separan disponibilidad, obligaciones y asistencia. `poner` rechaza entrenar en el club fuera de turno. Los rivales siguen sin cambios. Extenderlo al mundo y medir el balance queda opcional. Falta reemplazar los horarios de ejemplo en la interfaz. |
