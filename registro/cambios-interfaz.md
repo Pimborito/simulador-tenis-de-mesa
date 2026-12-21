@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+21/12/2026. Semana 06 externa, API 0.71.0 de Semana 05. Primera propuesta de repaso después de resolver los frenos. Se cruzan cronologiaDeLaSemana y entrenamientoDeLaSemana por semana e id. Hasta tres momentos de siete segundos, pausa, navegación, salto, resumen y detalle de las 21 franjas. Arte fijo y transición de texto. Pruebas en Chromium a 320, 390 y 1280 px con sesión inspirada sin ganancias registradas y cambio por falta de plata, guardado y carga a 390 y 1280. Biblioteca Semana-06.html y Semana-06-fuentes.zip con capturas y reconstrucción idéntica. Pendiente opinión de Román sobre ritmo y selección. Sin cambios al juego publicado.
+
 21/12/2026. Semana 05 externa, API 0.71.0. Román valora la calidad de Semana 04 y pidió expresiones acordes a cada actividad. Ajustadas las ilustraciones de Nico y secundarios para distinguir esfuerzo, concentración, escucha, curiosidad e incomodidad. Conservados descanso, amigos, series y análisis de video. Las expresiones son fijas por actividad. Adaptarlas al estado del jugador sigue como posibilidad futura. Probado catálogo de 14 opciones en Chromium a 320, 390 y 1280 px, confirmación y reapertura a 390 y 1280, club, guardado, carga, avance semanal y comparación con Semana 04. Biblioteca Semana-05.html y Semana-05-fuentes.zip, reconstrucción idéntica. Román valoró la mejora de las expresiones y señaló que la sonrisa constante daba un tono infantil. Sin cambios al juego publicado.
 
 21/12/2026. Semana 04 externa. Catálogo del sábado a la tarde con ilustración estática propia para cada una de las 14 actividades disponibles de Nico en tmr, además del club en sus turnos de ejemplo. Arte por actividad, sin variantes por hora o ejercicio. La clase particular tiene arte preparado pero no está habilitada en esta partida. Otros clubes conservan el selector genérico. Se mantiene la API 0.71.0 de Semana 03 para comparar con Gimnasio 02. El repo ya está en 0.74.0. Probado en Chromium a 320, 390 y 1280 px. Confirmación y reapertura de las 14 actividades a 390 y 1280, guardado, carga y avance de semana. Verificado el encuadre de entrenamiento individual tras ajustar la barra en PC. Biblioteca Semana-04.html y Semana-04-fuentes.zip con reconstrucción idéntica. Pendiente devolución de Román y revisión de variantes al cambiar de club. Sin cambios al juego publicado.
@@ -181,7 +183,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 ## Pendientes de interfaz
 
-- Retomar desde Semana-03-fuentes.zip, API 0.71.0. Pendientes de diseño para el jugador los pedidos al profe, campamentos y la cronología de lo realizado frente a lo previsto.
+- Retomar desde Semana-06-fuentes.zip, API 0.71.0. Pendientes de diseño para el jugador los pedidos al profe, campamentos y evaluación del repaso semanal.
 - Dejar la optimización adicional para más adelante. Los 28–29 FPS informados corresponden a la habitación. Falta medir escenarios con varios personajes.
 
 - Medir el club en tiempo real en PC y celular con cuatro mesas, ocho jugadores y el profe. Las comparaciones usaron video prerenderizado y no permiten estimar el rendimiento 3D del dispositivo.
