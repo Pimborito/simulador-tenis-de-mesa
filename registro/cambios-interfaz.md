@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+21/12/2026. Semana 03 externa. Román encontró cómodo el cuaderno y señaló demora al seleccionar y disparidad de íconos en Semana 02. El recorte de su captura se debía al desplazamiento. Nueva lámina de miniaturas para agenda, catálogo y detalle, con hobbies diferenciados. Se conservan las casillas entre selecciones. Con el mismo motor 0.71.0 y Chromium móvil emulado a 390, 28 toques, mediana de procesamiento del clic de 93,2 a 0,2 ms y hasta el segundo requestAnimationFrame de 141,25 a 31,8 ms. No son mediciones físicas. Probados scroll, hobbies, horarios, guardar/cargar y semana 2. Fuentes reconstruidas y HTML idéntico. Biblioteca Semana-03.html, Semana-03-actividades.png y Semana-03-fuentes.zip. Pendiente devolución sobre respuesta en el teléfono. Sin cambios al juego publicado.
+
 21/12/2026. Semana 02, prototipo externo con API 0.71.0. Román eligió combinar cuaderno y escena del club. Las dos ilustraciones conceptuales se usan como arte estático, con controles y 21 franjas funcionales. En PC se ven juntas al editar, en móvil se alternan. Para tmr solamente se ilustran tres tardes de ejemplo con escudo, lun/mié/vie. No asistir envía libre, queda el escudo tenue y se puede reasignar o volver a asistir. La escuela es fija. Los horarios de club aún no son una regla del motor. Las otras actividades comparten selector. Verificados en Chromium 390 y 1280 asistencia, ausencia, intensidad múltiple, reemplazo, sábado mañana, guardado/carga, inscripción, frenos y semana 2. Revisados 320 y 920. Biblioteca Semana-02.html y Semana-02-fuentes.zip con reconstrucción idéntica, tres capturas. Pendiente devolución de Román. Sin cambios al juego publicado.
 
 20/12/2026. Román observó que Semana 01 se parecía demasiado a Inicio. La interfaz provisoria queda como herramienta de comprobación funcional. Conservar habitación, personajes y dirección artística de Inicio 04. Antes de programar, comparar conceptos visuales independientes. Se mostraron dos bocetos móviles estáticos sobre la misma semana, con referencia al contrato 0.69.0. A, cuaderno de Nico sobre el escritorio con 21 franjas y acciones por horario. B, comenzar por la actividad en el escenario correspondiente y marcar varias tardes desde el club. Posible combinación en evaluación, cuaderno como vista general y escena para configurar la actividad. Aclarar alcance de la selección de días y evitar modificar otros entrenamientos sin decisión expresa. Pendiente devolución de Román. Sin implementación ni cambios en el juego.
@@ -165,7 +167,7 @@ La versión 0.9 se probó con la API v0.57.1 (commit a2c9318); los recorridos an
 
 ## Pendientes de interfaz
 
-- Retomar desde Semana-02-fuentes.zip, API 0.71.0. Pendientes de diseño para el jugador los pedidos al profe, campamentos y la cronología de lo realizado frente a lo previsto.
+- Retomar desde Semana-03-fuentes.zip, API 0.71.0. Pendientes de diseño para el jugador los pedidos al profe, campamentos y la cronología de lo realizado frente a lo previsto.
 - Dejar la optimización adicional para más adelante. Los 28–29 FPS informados corresponden a la habitación. Falta medir escenarios con varios personajes.
 
 - Medir el club en tiempo real en PC y celular con cuatro mesas, ocho jugadores y el profe. Las comparaciones usaron video prerenderizado y no permiten estimar el rendimiento 3D del dispositivo.
