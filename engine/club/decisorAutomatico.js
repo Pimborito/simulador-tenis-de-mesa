@@ -6,7 +6,8 @@
 import { CAJA, FUNDAR, INGRESOS, SOCIOS } from '../../data/club.js';
 import { gastosFijosDelClub, gastosFijosDe, cuotaDeSocio, retirable, maximoDePrestamoDelClub } from './caja.js';
 import { sociosDelClub, cupoDeSocios } from './socios.js';
-import { costoDeMejora, mejorasDelClub, motivoDeNoInstalar } from './local.js';
+import { costoDeMejora, mejorasDelClub, motivoDeNoInstalar, condicionDeMesas, costoDeRenovarMesas, costoDeRenovarMejora } from './local.js';
+import { mejorasGastadas } from './desgaste.js';
 import { mesasQueSePuedenVender } from './venta.js';
 import { maximoDeProfes } from './personal.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, fundarClub, comprarClub } from './fundar.js';
@@ -15,6 +16,7 @@ import { decisionesDeRedesDelClub, responderAuspicios } from '../redes/decisor.j
 import { distanciaKm } from '../../data/geografia.js';
 
 const SOCIOS_POR_PROFE = 12;
+const CONDICION_PARA_RENOVAR = 0.5; // renueva lo que bajó de esta condición, con la caja holgada (v0.73)
 const MARGEN_PARA_CONTRATAR = 1.1; // las cuotas tienen que superar en un 10 % los gastos fijos con el profe nuevo
 // Qué mejoras instala un dueño prudente y en qué orden, con los socios que hacen falta para que rindan (la cantina cobra por socio,
 // el gimnasio y la sala de video sirven con grupo, la sala de kinesiología solo con el kinesiólogo contratado).
@@ -50,6 +52,10 @@ export function decisionesDelClub(partida) {
   if (socios / Math.max(1, profes.length + 1) > SOCIOS_POR_PROFE && profes.length < maximoDeProfes(club) && propio.caja.saldo > reserva * 0.8 && puedePagarOtroProfe(partida, club, socios)) d.contratar = [Math.round(club.nivel)];
   if (!propio.kinesiologo && socios >= SOCIOS_PARA_KINESIOLOGO && propio.caja.saldo > reserva * 1.5) d.kinesiologo = true;
   else if (propio.kinesiologo && propio.caja.saldo < reserva * 0.3) d.kinesiologo = false;
+  // Renueva lo gastado: las mesas y las mejoras que bajaron de la mitad, de a dos por semana, mientras la caja quede con la reserva.
+  const renovables = mejorasGastadas(club, CONDICION_PARA_RENOVAR).filter((id) => propio.caja.saldo > reserva * 3 + costoDeRenovarMejora(partida.economia, club, id));
+  if (renovables.length) d.renovarMejoras = renovables.slice(0, 2);
+  if (condicionDeMesas(club) < CONDICION_PARA_RENOVAR && propio.caja.saldo > reserva * 3 + costoDeRenovarMesas(partida.economia, club)) d.renovarMesas = true;
   if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
   else {
     const mejora = proximaMejora(partida, club, socios, reserva);

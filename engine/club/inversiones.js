@@ -1,12 +1,14 @@
 // Inversiones del club propio (v0.29; v0.71: mesas de torneo, mejoras con nombre y financiar): sumar mesas, pasarlas a mesas de
 // torneo e instalar las mejoras del catálogo (MEJORAS de data/club.js). Se pagan de la caja del club, que tiene que tener la plata:
 // salvo que el dueño pida financiar, y entonces el banco presta lo que falta (nunca con la caja en rojo). Valores en data/club.js.
+// v0.73: también renovar lo gastado (mesas y mejoras vuelven a condición 1).
 // Vender está en venta.js.
 
 import { INVERSIONES } from '../../data/club.js';
 import { asentar } from '../economia/cuenta.js';
 import { pedirPrestamoDelClub } from './caja.js';
-import { costoDeMesaNueva, costoDeSubirAMesaDeTorneo, costoDeMejora, mesasDeTorneoDelClub, mejorasDelClub, motivoDeNoInstalar } from './local.js';
+import { costoDeMesaNueva, costoDeSubirAMesaDeTorneo, costoDeMejora, costoDeRenovarMesas, costoDeRenovarMejora, condicionDeMesas, mesasDeTorneoDelClub, mejorasDelClub, motivoDeNoInstalar } from './local.js';
+import { condicionDelClub } from './desgaste.js';
 
 const clubDe = (partida) => partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
 
@@ -30,6 +32,8 @@ export function agregarMesas(partida, cantidad, { financiar = false } = {}) {
   if (club.mesas + cantidad > INVERSIONES.ampliarLocal.maximoDeMesas) return { ok: false, motivo: `El local no da para más de ${INVERSIONES.ampliarLocal.maximoDeMesas} mesas` };
   const pago = cobrarInversion(partida, cantidad * costoDeMesaNueva(partida.economia), financiar);
   if (!pago.ok) return pago;
+  const c = condicionDelClub(club);
+  c.mesas = (condicionDeMesas(club) * club.mesas + cantidad) / (club.mesas + cantidad); // las mesas nuevas vienen en condición 1
   club.mesas += cantidad;
   for (const p of club.profes) if (!p.usuario) p.cupo = club.mesas * 4;
   return pago;
@@ -55,5 +59,27 @@ export function instalarMejora(partida, id, { financiar = false } = {}) {
   const pago = cobrarInversion(partida, costoDeMejora(partida.economia, id), financiar);
   if (!pago.ok) return pago;
   club.mejoras = [...mejorasDelClub(club), id];
+  delete condicionDelClub(club).mejoras[id]; // nueva: condición 1
+  return pago;
+}
+
+/** Renueva las mesas del local (vuelven a condición 1). @returns {{ ok: boolean, motivo?: string, costo?: number }} */
+export function renovarMesas(partida, { financiar = false } = {}) {
+  const club = clubDe(partida);
+  if (condicionDeMesas(club) >= 1) return { ok: false, motivo: 'Las mesas están como nuevas' };
+  const pago = cobrarInversion(partida, costoDeRenovarMesas(partida.economia, club), financiar);
+  if (!pago.ok) return pago;
+  condicionDelClub(club).mesas = 1;
+  return pago;
+}
+
+/** Renueva una mejora del local (vuelve a condición 1). @returns {{ ok: boolean, motivo?: string, costo?: number }} */
+export function renovarMejora(partida, id, { financiar = false } = {}) {
+  const club = clubDe(partida);
+  if (!mejorasDelClub(club).includes(id)) return { ok: false, motivo: 'El local no tiene esa mejora' };
+  if (!(club.condicion?.mejoras?.[id] < 1)) return { ok: false, motivo: 'Esa mejora está como nueva' };
+  const pago = cobrarInversion(partida, costoDeRenovarMejora(partida.economia, club, id), financiar);
+  if (!pago.ok) return pago;
+  delete condicionDelClub(club).mejoras[id];
   return pago;
 }

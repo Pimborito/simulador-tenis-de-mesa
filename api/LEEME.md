@@ -137,7 +137,8 @@ Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, s
 | `cuotaFactor` | `decidir` | número | Entre 0,6 y 1,8; una acción de gestión. |
 | `contratar` / `despedir` | `decidir` | `[nivel]` / `[id]` | Máximo de profes por mesas; nunca al dueño; el despido cuesta 4 semanas de sueldo. |
 | `mesas` / `mesasDeTorneo` | `decidir` | cantidad | Suman mesas comunes (hasta 16) o pasan comunes a de torneo; salen de la caja del club, o del banco con `financiar`. |
-| `mejorar` / `venderMejoras` | `decidir` | `[idDeLaMejora, ...]` | Ids de `local.catalogo` (instalar: una mejora cada dos mesas y el tamaño que pide cada una) o de `local.mejoras` (vender: recupera el 30 % de lo que costó). Una acción por mejora. |
+| `mejorar` / `venderMejoras` | `decidir` | `[idDeLaMejora, ...]` | Ids de `local.catalogo` (instalar: una mejora cada dos mesas y el tamaño que pide cada una) o de `local.mejoras` (vender: recupera el 30 % de lo que costó). Una acción por mejora. Lo gastado recupera menos: el recupero se multiplica por la condición. |
+| `renovarMesas` / `renovarMejoras` | `decidir` | `true` / `[idDeLaMejora, ...]` | (v0.73) Vuelven a condición 100 %. Las mesas y cada mejora se gastan con las semanas (más con el local lleno) y rinden en proporción a su `condicion`; renovar cuesta `local.costoDeRenovarMesas` o el `costoDeRenovar` de cada mejora (por lo gastado); con `financiar`, el banco presta lo que falta. Una acción por cada una. |
 | `venderMesas` | `decidir` | cantidad | Hasta `local.venta.mesasQueSePuedenVender` (mínimo 2 y las que piden las mejoras); recupera el 45 % del precio; los socios que sobran del cupo se van, menos tus alumnos. |
 | `financiar` | `decidir` | `true` | El banco presta lo que le falta a la caja para las inversiones de la semana (nunca con la caja en rojo); se devuelve en 104 semanas. |
 | `administrador`, `kinesiologo`, `communityManager` | `decidir` | `true` / `false` | Cobran sueldo; con administrador la gestión no gasta acciones. |
@@ -203,7 +204,7 @@ La decisión `tecnico` se manda entera y reemplaza a la anterior de la semana.
 | Decisión | `via` | Qué manda | Restricciones |
 | --- | --- | --- | --- |
 | `reventa` | `decidir` | `true` | Una acción; vende el margen sobre el material de cada alumno de 8 años o más y, si sos principal y el club no es tuyo, al club. |
-| `organizarTmt` | `decidir` | `true` | Solo el principal; dos acciones y el costo fijo por adelantado; 3 semanas entre uno y otro y, si organizás seguido, se anotan menos; no se puede la semana de un curso. |
+| `organizarTmt` | `decidir` | `true` | Solo el principal; dos acciones y el costo fijo por adelantado; 3 semanas entre uno y otro y, si organizás seguido, se anotan menos; no se puede la semana de un curso. Con club propio (v0.73, `tmt.enSuLocal`) se juega en el local: hacen falta 4 mesas, el máximo de inscriptos depende de las mesas (`tmt.maximo`), no se alquila sede (costo fijo a la mitad), la cantina y la sala de visitantes rinden ese día, las mesas se gastan un poco y con 2 mesas de torneo en buen estado suma prestigio. |
 
 ### Qué falta (todavía sin pantalla de datos)
 

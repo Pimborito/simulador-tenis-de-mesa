@@ -83,6 +83,29 @@ export const INVERSIONES = {
   venta: { mesas: 0.45, mejoras: 0.3 }, // qué parte del precio de hoy recupera la caja al vender
 };
 
+// El desgaste del local (v0.73): las mesas y cada mejora tienen una condición de 0 a 1 (`club.condicion`) que baja cada semana, más con el
+// local lleno, y de la que depende cuánto rinden (el efecto se multiplica por la condición), cuánto recupera la caja al venderlas y, en
+// las mesas, el atractivo del club. Renovar cuesta una fracción del costo por lo gastado y deja todo al 100 %.
+export const DESGASTE = {
+  porSemana: { mesas: 0.003, mejoras: 0.004 }, // lo que baja la condición por semana con el local a medio uso (unos cinco años hasta gastarse)
+  usoMinimo: 0.5, // multiplicador del desgaste con el local vacío; se le suma el uso (socios sobre cupo, hasta 1): lleno gasta el triple
+  piso: 0.1, // la condición no baja de acá
+  atractivoPerdidoDeMesas: 2, // puntos de nivel que resta un local con las mesas hechas pelota (en proporción a lo gastado)
+  renovacion: { mesas: 0.2, mejoras: 0.3 }, // fracción del precio de hoy que cuesta renovar del todo (se paga por lo gastado)
+};
+
+// Un TMT en el local propio (v0.73): lo que cambia respecto del TMT abstracto del entrenador (ENTRENADOR.tmtPropio en data/economia.js).
+export const TMT_EN_SEDE = {
+  mesasMinimas: 4, // el local necesita al menos estas mesas
+  inscriptosPorMesa: { comun: 3, deTorneo: 5 }, // cuántos aguanta en el día cada mesa
+  fraccionDelCostoFijo: 0.5, // sin alquilar sede
+  cantinaPorInscripto: 1500, // pesos de 2026, solo con cantina (y por su condición)
+  masInscriptosConSalaDeVisitantes: 0.15, // proporción, por su condición
+  prestigioExtra: { mesasDeTorneoMinimas: 2, condicionMinima: 0.7, valor: 0.1 },
+  desgasteDeMesas: 0.01, // lo que bajan las mesas de condición en cada torneo
+  efectoDeMesasViejas: 0.2, // los inscriptos se multiplican por (1 - esto * lo gastado de las mesas)
+};
+
 // Mejoras del local con nombre. `costo` y `mantenimiento` (por semana) en pesos de 2026; `mesasMinimas` es el tamaño del local que
 // hace falta para instalarla; `efectos`: `atractivo` (puntos de nivel para captar socios), `ingresoPorSocio` (por semana) y, desde
 // la v0.72, lo que mejoran en el entrenamiento: `calidad` (cuánto más rinden las sesiones de club por categoría de atributo:

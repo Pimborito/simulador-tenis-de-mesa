@@ -1,6 +1,6 @@
 // Las decisiones del dueño en la semana (v0.29), dentro de decisiones.club de la semana del entrenador:
 //   cuotaFactor (0,6 a 1,8 de la cuota estándar), contratar: [nivel de cada profe], despedir: [ids], mesas: n,
-//   mesasDeTorneo: n (pasa n mesas comunes a de torneo), mejorar: [ids de MEJORAS], venderMesas: n, venderMejoras: [ids], financiar: true (v0.71: el banco presta lo que falta para estas inversiones),
+//   mesasDeTorneo: n (pasa n mesas comunes a de torneo), renovarMesas: true y renovarMejoras: [ids] (v0.73: vuelven a condición 1), mejorar: [ids de MEJORAS], venderMesas: n, venderMejoras: [ids], financiar: true (v0.71: el banco presta lo que falta para estas inversiones),
 //   administrador: true | false, kinesiologo: true | false, communityManager: true | false (v0.41), inscripciones: { liga, copa }, retirar: monto | 'todo',
 //   aportar: monto, prestamo: monto, publicar: cuántas veces publica por el club (v0.41; una acción cada vez), salir: 'vender' | 'cerrar'
 // Cada decisión de gestión gasta una acción de la semana (ADMINISTRACION.accionesPorSemana si hay administrador: ninguna).
@@ -9,7 +9,7 @@
 import { INGRESOS } from '../../data/club.js';
 import { limitar } from '../util.js';
 import { contratarProfe, despedirProfe, ponerAdministrador, ponerKinesiologo } from './personal.js';
-import { agregarMesas, subirMesasATorneo, instalarMejora } from './inversiones.js';
+import { agregarMesas, subirMesasATorneo, instalarMejora, renovarMesas, renovarMejora } from './inversiones.js';
 import { venderMesas, venderMejora } from './venta.js';
 import { aportarAlClub, pedirPrestamoDelClub } from './caja.js';
 import { salirDelClub } from './fundar.js';
@@ -63,6 +63,8 @@ export function aplicarDecisionesDelClub(partida, d, hacer) {
   const financiar = Boolean(d.financiar);
   if (d.mesas && gestion('sumar mesas')) intentar(agregarMesas(partida, d.mesas, { financiar }), 'mesas');
   if (d.mesasDeTorneo && gestion('pasar mesas a torneo')) intentar(subirMesasATorneo(partida, d.mesasDeTorneo, { financiar }), 'mesasDeTorneo');
+  if (d.renovarMesas && gestion('renovar las mesas')) intentar(renovarMesas(partida, { financiar }), 'renovacionDeMesas');
+  for (const id of d.renovarMejoras ?? []) if (gestion('renovar una mejora')) intentar(renovarMejora(partida, id, { financiar }), 'renovacionDeMejora');
   for (const id of d.mejorar ?? []) if (gestion('mejorar el local')) intentar(instalarMejora(partida, id, { financiar }), 'mejora');
   resultado.retirar = d.retirar ?? null;
   return resultado;

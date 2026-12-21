@@ -1,10 +1,11 @@
 // Vender el local del club propio (v0.71): mesas y mejoras, a mano o a la fuerza cuando la caja se hunde. La caja recupera
 // una parte de lo que costó (INVERSIONES.venta, a precios de hoy), así que comprar y vender enseguida siempre pierde plata.
+// Lo gastado se recupera menos: el recupero se multiplica por la condición (v0.73).
 // Con menos mesas el cupo baja y los socios que sobran se van (los alumnos del dueño no). Comprar está en inversiones.js.
 
 import { FUNDAR, INVERSIONES, MEJORAS, SOCIOS } from '../../data/club.js';
 import { asentar } from '../economia/cuenta.js';
-import { mejorasDelClub, mesasDeTorneoDelClub, recuperoDeMesa, recuperoDeMejora } from './local.js';
+import { mejorasDelClub, mesasDeTorneoDelClub, recuperoDeMesa, recuperoDeMejora, condicionDeMesas, condicionDeMejora } from './local.js';
 import { ajustarSociosAlCupo, sociosDelClub } from './socios.js';
 
 const clubDe = (partida) => partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
@@ -17,7 +18,7 @@ export function mesasQueSePuedenVender(club) {
 /** Saca una mesa (primero las comunes) y la caja cobra lo que recupera. @returns {number} lo cobrado */
 function quitarUnaMesa(partida, club) {
   const deTorneo = club.mesas - mesasDeTorneoDelClub(club) <= 0;
-  const cobro = asentar(partida.club.caja, 'ingreso', 'ventaDeMesas', recuperoDeMesa(partida.economia, { deTorneo }));
+  const cobro = asentar(partida.club.caja, 'ingreso', 'ventaDeMesas', recuperoDeMesa(partida.economia, { deTorneo, condicion: condicionDeMesas(club) }));
   if (deTorneo) club.mesasDeTorneo -= 1;
   club.mesas -= 1;
   for (const p of club.profes) if (!p.usuario) p.cupo = club.mesas * 4;
@@ -26,8 +27,10 @@ function quitarUnaMesa(partida, club) {
 
 /** Saca una mejora y la caja cobra lo que recupera. @returns {number} lo cobrado */
 function quitarUnaMejora(partida, club, id) {
+  const cobro = asentar(partida.club.caja, 'ingreso', 'ventaDeMejoras', recuperoDeMejora(partida.economia, id, { condicion: condicionDeMejora(club, id) }));
   club.mejoras = mejorasDelClub(club).filter((m) => m !== id);
-  return asentar(partida.club.caja, 'ingreso', 'ventaDeMejoras', recuperoDeMejora(partida.economia, id));
+  if (club.condicion?.mejoras) delete club.condicion.mejoras[id];
+  return cobro;
 }
 
 /**

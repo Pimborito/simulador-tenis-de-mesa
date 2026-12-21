@@ -82,6 +82,15 @@ export const MIGRACIONES = {
   // aparecen las mesas de torneo. Las genéricas de antes valían lo mismo cada una, así que quedan como las tres primeras del catálogo
   // (vestuario, piso y luces, estacionamiento), que suman lo mismo al atractivo del club. Los ids van escritos acá: este paso no
   // depende del catálogo de hoy.
+  // 20 → 21 (v0.73.0): el local del club propio se gasta: aparece `club.condicion` ({ mesas, mejoras: { id } }, de 0 a 1). Todo lo que ya
+  // existía queda como nuevo (condición 1), así que los clubes con mejoras siguen rindiendo igual hasta que empiecen a gastarse.
+  20: (datos) => {
+    for (const club of datos.mundo?.clubes ?? []) {
+      if (club.mejoras === undefined) continue; // los clubes del mundo que nunca fueron de nadie no llevan condición
+      club.condicion ??= { mesas: 1, mejoras: {} };
+    }
+    return datos;
+  },
   19: (datos) => {
     for (const club of datos.mundo?.clubes ?? []) {
       if (club.mejoras === undefined) continue; // los clubes del mundo que nunca fueron de nadie no traen mejoras

@@ -4,7 +4,7 @@
 import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { ventasDeMaterial, estadoDelTmt, inscriptosEsperados } from '../../engine/entrenador/negocios.js';
+import { ventasDeMaterial, estadoDelTmt, inscriptosEsperados, motivoDeNoTmt as motivoDeNoOrganizar, maximoDeInscriptos, costoFijoDelTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
 import { sociosDelClub } from '../../engine/club/socios.js';
 import { pesosEnPantalla } from './comun.js';
 
@@ -22,10 +22,8 @@ export function vistaDeNegocios(partida, decisiones = {}) {
   const reventaPorSemana = ventasDeMaterial(economia, entrenador, quienesCompran, { propio: !!club });
   const alAlClub = principal && !club ? precio(economia, r.ventaAlClub) : 0;
 
-  const { semanasParaElProximo, recientes } = estadoDelTmt(partida);
-  let motivoDeNoTmt = null;
-  if (!principal) motivoDeNoTmt = 'Solo el entrenador principal organiza un TMT';
-  else if (semanasParaElProximo > 0) motivoDeNoTmt = `Organizaste uno hace poco: faltan ${semanasParaElProximo} semana${semanasParaElProximo === 1 ? '' : 's'}`;
+  const { recientes } = estadoDelTmt(partida);
+  const motivoDeNoTmt = motivoDeNoOrganizar(partida);
   const inscriptos = principal ? Math.round(inscriptosEsperados(partida, alumnos) * 10) / 10 : null;
 
   return {
@@ -39,13 +37,12 @@ export function vistaDeNegocios(partida, decisiones = {}) {
     },
     tmt: {
       acciones: t.acciones, puede: motivoDeNoTmt === null, motivoDeNo: motivoDeNoTmt,
-      costoFijo: dinero(precio(economia, t.costoFijo)), costoPorInscripto: dinero(precio(economia, t.costoPorInscripto)), cuotaDeInscripcion: dinero(precio(economia, t.cuotaDeInscripcion)),
-      inscriptosEsperados: inscriptos, minimo: t.inscriptos.minimo, maximo: t.inscriptos.maximo,
-      resultadoEsperado: inscriptos === null ? null : {
-        ingreso: dinero(precio(economia, inscriptos * t.cuotaDeInscripcion)),
-        gasto: dinero(precio(economia, t.costoFijo + inscriptos * t.costoPorInscripto)),
-        neto: dinero(precio(economia, inscriptos * (t.cuotaDeInscripcion - t.costoPorInscripto) - t.costoFijo)),
-      },
+      costoFijo: dinero(costoFijoDelTmt(partida)), enSuLocal: !!club, costoPorInscripto: dinero(precio(economia, t.costoPorInscripto)), cuotaDeInscripcion: dinero(precio(economia, t.cuotaDeInscripcion)),
+      inscriptosEsperados: inscriptos, minimo: t.inscriptos.minimo, maximo: maximoDeInscriptos(partida),
+      resultadoEsperado: inscriptos === null ? null : (() => {
+        const r = resultadoDelTmt(partida, inscriptos);
+        return { ingreso: dinero(r.ingreso), gasto: dinero(r.gasto), neto: dinero(r.ingreso - r.gasto) };
+      })(),
       prestigioPorTorneo: t.prestigio, enfriamientoSemanas: t.enfriamientoSemanas, organizadosRecientemente: recientes.length, ventanaSemanas: t.inscriptos.ventanaSemanas,
       anotado: Boolean(decisiones.organizarTmt),
     },

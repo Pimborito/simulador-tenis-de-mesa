@@ -1,7 +1,7 @@
-// Revisión del local del club propio (v0.71 y v0.72): el catálogo de mejoras con nombre, las mesas de torneo, comprar y vender (con
+// Revisión del local del club propio (v0.71, v0.72 y v0.73): el catálogo de mejoras con nombre, las mesas de torneo, comprar y vender (con
 // lo que recupera la caja y los socios que se van del cupo), financiar con el banco, la venta forzosa que hace el banco antes de
-// la quiebra, el decisor automático, la migración del formato 19 al 20, el guardado, la vista de la API y lo que mejoran en el
-// entrenamiento (calidad de las sesiones por categoría, videos y kinesiología).
+// la quiebra, el decisor automático, la migración de los formatos 19 al 21, el guardado, la vista de la API, lo que mejoran en el
+// entrenamiento (calidad de las sesiones por categoría, videos y kinesiología) y, desde la v0.73, el desgaste del local, renovar y el TMT en sede.
 // Uso: node pruebas/revisiones/club-infraestructura.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
@@ -18,6 +18,13 @@ import { sociosDelClub, cupoDeSocios, sociosQueSobranCon, atractivoDelClub } fro
 import { gastosFijosDelClub, margenDelClub } from '../../engine/club/caja.js';
 import { atractivoDelLocal, mantenimientoDelLocal, topeDeMejoras, costoDeMejora, costoDeMesaNueva, recuperoDeMesa, recuperoDeMejora, calidadDelLocal, multiplicadorDeVideos, ajusteDeKinesiologia } from '../../engine/club/local.js';
 import { sesionesDelKinesiologo } from '../../engine/club/personal.js';
+import { desgastarLocal, factorDeUso } from '../../engine/club/desgaste.js';
+import { renovarMesas, renovarMejora } from '../../engine/club/inversiones.js';
+import { condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenovarMejora } from '../../engine/club/local.js';
+import { decisionesDelClub } from '../../engine/club/decisorAutomatico.js';
+import { organizarTmt, inscriptosEsperados, maximoDeInscriptos, motivoDeNoTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
+import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
+import { DESGASTE, TMT_EN_SEDE } from '../../data/club.js';
 import { aplicarSesion } from '../../engine/progresion.js';
 import { simularSemana, plantillaTipica, aplicarAnalisisVideo } from '../../engine/semana.js';
 import { sesionDeKinesiologia } from '../../engine/lesiones.js';
@@ -25,7 +32,8 @@ import { crearAzar } from '../../engine/azar.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
-import { pesos } from '../../engine/economia/cuenta.js';
+import { pesos, precio } from '../../engine/economia/cuenta.js';
+import { ENTRENADOR } from '../../data/economia.js';
 import { vistaDelClub } from '../../api/vistas/club.js';
 import { MEJORAS, INVERSIONES } from '../../data/club.js';
 import { VERSION_PARTIDA } from '../../engine/carrera/partida.js';
@@ -217,10 +225,11 @@ verificar(cj.mejoras.length <= topeDeMejoras(cj), 'siempre dentro del tope de me
 
 console.log('8. Migración y guardado');
 const vieja = { version: 19, mundo: { clubes: [{ id: 'a', mejoras: 2 }, { id: 'b', mejoras: 0 }, { id: 'c', mejoras: 3 }, { id: 'd' }] } };
-const nueva = migrar(structuredClone(vieja), 19, 20, MIGRACIONES);
+const nueva = migrar(structuredClone(vieja), 19, 21, MIGRACIONES);
 verificar(nueva.mundo.clubes[0].mejoras.join() === 'vestuario,pisoYLuces' && nueva.mundo.clubes[1].mejoras.length === 0 && nueva.mundo.clubes[2].mejoras.join() === 'vestuario,pisoYLuces,estacionamiento', 'las mejoras genéricas pasan a las tres primeras del catálogo');
 verificar(nueva.mundo.clubes[0].mesasDeTorneo === 0 && nueva.mundo.clubes[3].mejoras === undefined && nueva.mundo.clubes[3].mesasDeTorneo === undefined, 'los clubes con mejoras ganan mesas de torneo y los que nunca fueron de nadie no se tocan');
-verificar(VERSION_PARTIDA === 20 && nueva.version === 20, 'el formato es el 20');
+verificar(VERSION_PARTIDA === 21 && nueva.version === 21, 'el formato es el 21');
+verificar(nueva.mundo.clubes.slice(0, 3).every((c) => c.condicion.mesas === 1 && Object.keys(c.condicion.mejoras).length === 0) && nueva.mundo.clubes[3].condicion === undefined, 'los clubes con mejoras ganan su condición al 100 % y los del mundo no la llevan (v0.73)');
 {
   const { p: g, club: cg } = dueñoConClub(semilla + 12);
   cg.mesas = 8; cg.mejoras = ['vestuario', 'cantina']; cg.mesasDeTorneo = 3;
@@ -310,5 +319,94 @@ console.log('10. Lo que mejoran en el entrenamiento (v0.72)');
   verificar(g.efectos.calidad.fisico === 8 && vistaDelClub(q, {}).local.catalogo.find((m) => m.id === 'salaDeVideo').efectos.videos === 50, 'la vista trae los efectos en porcentajes');
 }
 
+console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
+{
+  const { p: g, club: cg } = dueñoConClub(semilla + 20);
+  cg.mesas = 8; cg.mesasDeTorneo = 2; cg.mejoras = ['pisoYLuces', 'gimnasio', 'cantina'];
+  const nuevo = JSON.stringify(calidadDelLocal(cg));
+  verificar(condicionDeMesas(cg) === 1 && condicionDeMejora(cg, 'gimnasio') === 1, 'un club recién armado está como nuevo');
+  const lleno = factorDeUso(cg, cg.mesas * 6); const vacio = factorDeUso(cg, 0);
+  verificar(Math.abs(vacio - DESGASTE.usoMinimo) < 1e-9 && Math.abs(lleno - 3) < 1e-9, 'el local lleno se gasta el triple y vacío, la mitad');
+  const antes = condicionDeMesas(cg);
+  const r = desgastarLocal(g);
+  verificar(condicionDeMesas(cg) < antes && condicionDeMejora(cg, 'gimnasio') < 1 && r.mesas === condicionDeMesas(cg), 'una semana de desgaste baja la condición de las mesas y de cada mejora');
+  for (let i = 0; i < 3000; i++) desgastarLocal(g);
+  verificar(Math.abs(condicionDeMesas(cg) - DESGASTE.piso) < 1e-9 && Math.abs(condicionDeMejora(cg, 'cantina') - DESGASTE.piso) < 1e-9, 'la condición no baja del piso');
+
+  // Los efectos valen en proporción a la condición.
+  const calidad = calidadDelLocal(cg);
+  verificar(Math.abs(calidad.fisico - (1 + (0.04 + 0.08) * DESGASTE.piso)) < 1e-9, 'con todo gastado, los efectos valen el piso: lo que suma el gimnasio y el piso y luces se multiplica por su condición');
+  verificar(JSON.stringify(calidadDelLocal(cg)) !== nuevo, 'y rinden menos que nuevos');
+  const atractivoGastado = atractivoDelLocal(cg);
+  g.economia.saldo = 5e7; g.club.caja.saldo = 5e7;
+
+  // Renovar.
+  const costoMesas = costoDeRenovarMesas(g.economia, cg); const costoGim = costoDeRenovarMejora(g.economia, cg, 'gimnasio');
+  verificar(costoMesas > 0 && Math.abs(costoGim - Math.round(MEJORAS.gimnasio.costo * DESGASTE.renovacion.mejoras * (1 - DESGASTE.piso) * g.economia.indice)) <= 2 * g.economia.indice + 2, 'renovar cuesta la fracción del costo por lo gastado');
+  const saldo0 = g.club.caja.saldo;
+  verificar(renovarMesas(g).ok && condicionDeMesas(cg) === 1 && Math.abs(saldo0 - g.club.caja.saldo - costoMesas) <= 1, 'renovar las mesas las deja al 100 % y cobra el costo');
+  verificar(renovarMejora(g, 'gimnasio').ok && condicionDeMejora(cg, 'gimnasio') === 1, 'renovar una mejora la deja al 100 %');
+  verificar(!renovarMesas(g).ok && !renovarMejora(g, 'gimnasio').ok && !renovarMejora(g, 'lanzabolas').ok, 'no se renueva lo que está como nuevo ni lo que no hay');
+  verificar(atractivoDelLocal(cg) > atractivoGastado, 'con las mesas renovadas el atractivo del club sube');
+  g.club.caja.saldo = 0;
+  const sinPlata = renovarMejora(g, 'cantina');
+  verificar(!sinPlata.ok && /no alcanza/i.test(sinPlata.motivo), 'sin plata en la caja no se renueva');
+  verificar(renovarMejora(g, 'cantina', { financiar: true }).ok, 'con financiar el banco presta lo que falta');
+  g.club.caja.saldo = 5e7;
+  verificar(aplicarDecisionesDelClub(g, { renovarMejoras: ['pisoYLuces'], renovarMesas: true }, () => true).hechos.includes('renovacionDeMejora'), 'las decisiones renovarMejoras y renovarMesas llegan al motor');
+
+  // Vender lo gastado recupera menos.
+  const entera = recuperoDeMejora(g.economia, 'gimnasio');
+  verificar(recuperoDeMejora(g.economia, 'gimnasio', { condicion: 0.5 }) < entera && recuperoDeMesa(g.economia, { condicion: 0.5 }) < recuperoDeMesa(g.economia), 'vender lo gastado recupera menos');
+  cg.condicion.mesas = 0.5; cg.condicion.mejoras.gimnasio = 0.5;
+  const antesDeVender = g.club.caja.saldo;
+  venderMejora(g, 'gimnasio');
+  verificar(Math.abs(g.club.caja.saldo - antesDeVender - recuperoDeMejora(g.economia, 'gimnasio', { condicion: 0.5 })) <= 1 && cg.condicion.mejoras.gimnasio === undefined, 'la venta cobra por la condición y borra su registro');
+  cg.condicion.mesas = 0.5;
+  agregarMesas(g, 2);
+  verificar(Math.abs(condicionDeMesas(cg) - (0.5 * 8 + 2) / 10) < 1e-9, 'las mesas nuevas vienen al 100 % y promedian con las viejas');
+
+  // El decisor renueva lo que bajó de la mitad.
+  cg.condicion.mesas = 0.3; cg.condicion.mejoras.cantina = 0.3;
+  g.club.caja.saldo = 5e8;
+  const d = decisionesDelClub(g);
+  verificar(d.renovarMesas === true && d.renovarMejoras.includes('cantina'), 'el decisor renueva las mesas y las mejoras que bajaron de la mitad');
+  g.club.caja.saldo = 0;
+  const dPobre = decisionesDelClub(g);
+  verificar(!dPobre.renovarMesas && !dPobre.renovarMejoras, 'pero no con la caja flaca');
+
+  // La vista.
+  g.club.caja.saldo = 5e7;
+  const vista = vistaDelClub(g, {}).local;
+  verificar(vista.condicionDeMesas === 30 && vista.mejoras.every((m) => typeof m.condicion === 'number' && m.costoDeRenovar.valor >= 0) && vistaDelClub(g, {}).decisiones.some((x) => x.clave === 'renovarMejoras'), 'la vista trae la condición en porcentaje, los costos de renovar y las decisiones nuevas');
+
+  // El TMT en sede.
+  const { p: t, club: ct } = dueñoConClub(semilla + 21);
+  ct.mesas = 8; ct.mesasDeTorneo = 0; ct.mejoras = [];
+  const alumnos = alumnosDelEntrenador(t.mundo, t.entrenador);
+  verificar(motivoDeNoTmt(t) === null, 'con 8 mesas se puede organizar un TMT en el local');
+  verificar(maximoDeInscriptos(t) === 8 * TMT_EN_SEDE.inscriptosPorMesa.comun, 'cuántos entran lo limitan las mesas');
+  ct.mesasDeTorneo = 3;
+  verificar(maximoDeInscriptos(t) === Math.min(40, 5 * TMT_EN_SEDE.inscriptosPorMesa.comun + 3 * TMT_EN_SEDE.inscriptosPorMesa.deTorneo), 'las mesas de torneo aguantan más');
+  const base = inscriptosEsperados(t, alumnos);
+  ct.mejoras = ['salaDeVisitantes'];
+  verificar(inscriptosEsperados(t, alumnos) > base || base >= maximoDeInscriptos(t), 'la sala de visitantes suma inscriptos');
+  ct.mejoras = []; ct.condicion.mesas = 0.2;
+  verificar(inscriptosEsperados(t, alumnos) <= base, 'con las mesas gastadas se anotan menos');
+  ct.condicion.mesas = 1;
+  const sinCantina = resultadoDelTmt(t, 20);
+  ct.mejoras = ['cantina'];
+  const conCantina = resultadoDelTmt(t, 20);
+  verificar(conCantina.ingreso > sinCantina.ingreso && conCantina.gasto === sinCantina.gasto, 'la cantina suma ingresos ese día');
+  verificar(Math.abs(sinCantina.gasto - (precio(t.economia, ENTRENADOR.tmtPropio.costoFijo * TMT_EN_SEDE.fraccionDelCostoFijo) + precio(t.economia, 20 * ENTRENADOR.tmtPropio.costoPorInscripto))) <= 2, 'en el local propio no se alquila sede: el costo fijo es la mitad');
+  const prestigio0 = t.entrenador.prestigio;
+  const res = organizarTmt(t, alumnos);
+  verificar(res.ok && res.inscriptos <= maximoDeInscriptos(t) && condicionDeMesas(ct) < 1, 'organizar el TMT anda, respeta el máximo y gasta las mesas');
+  verificar(Math.abs(t.entrenador.prestigio - prestigio0 - (0.15 + TMT_EN_SEDE.prestigioExtra.valor)) < 1e-9, 'con 2 mesas de torneo o más en buen estado suma el prestigio extra');
+  ct.mesas = 3; t.entrenador.tmtPropios = [];
+  verificar(/4 mesas/.test(motivoDeNoTmt(t) ?? '') && !organizarTmt(t, alumnos).ok, 'con menos de 4 mesas el local no sirve de sede');
+}
+
 console.log(errores === 0 ? '\nTodo bien: errores 0' : `\nHay problemas: errores ${errores}`);
+
 process.exit(errores === 0 ? 0 : 1);

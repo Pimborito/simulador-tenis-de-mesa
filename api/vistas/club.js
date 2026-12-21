@@ -11,7 +11,7 @@ import { cuotaDeSocio, gastosFijosDelClub, margenDelClub, retirable, maximoDePre
 import { sociosDelClub, cupoDeSocios, sociosQueSobranCon } from '../../engine/club/socios.js';
 import {
   mejorasDelClub, mesasDeTorneoDelClub, topeDeMejoras, mantenimientoDelLocal, atractivoDelLocal, costoDeMesaNueva, costoDeSubirAMesaDeTorneo,
-  costoDeMejora, recuperoDeMesa, recuperoDeMejora, motivoDeNoInstalar,
+  costoDeMejora, recuperoDeMesa, recuperoDeMejora, motivoDeNoInstalar, condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenovarMejora,
 } from '../../engine/club/local.js';
 import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
@@ -110,6 +110,8 @@ function vistaConClub(partida, decisiones) {
       { clave: 'mesas', texto: 'Sumar mesas', via: VIA.decidir, pide: 'cantidad', restricciones: `Hasta ${INVERSIONES.ampliarLocal.maximoDeMesas} mesas; sale de la caja del club (con \`financiar\`, el banco presta lo que falta); sube el alquiler; una acción` },
       { clave: 'mesasDeTorneo', texto: 'Pasar mesas comunes a mesas de torneo', via: VIA.decidir, pide: 'cantidad', restricciones: 'Solo mesas comunes; suman atractivo y mantenimiento; sale de la caja (o `financiar`); una acción' },
       { clave: 'mejorar', texto: 'Instalar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.catalogo` con `puedeInstalar`; una mejora cada dos mesas; sale de la caja (o `financiar`); una acción por mejora' },
+      { clave: 'renovarMesas', texto: 'Renovar las mesas del local', via: VIA.decidir, pide: 'true', restricciones: 'Cuesta `local.costoDeRenovarMesas` (por lo gastado) y deja las mesas al 100 %; con `financiar`, el banco presta lo que falta; gasta una acción de gestión' },
+      { clave: 'renovarMejoras', texto: 'Renovar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.mejoras`; cuesta su `costoDeRenovar` y la deja al 100 %; gasta una acción de gestión cada una' },
       { clave: 'venderMesas', texto: 'Vender mesas', via: VIA.decidir, pide: 'cantidad', restricciones: 'Hasta `local.venta.mesasQueSePuedenVender` (mínimo 2 y las que piden las mejoras); recupera una parte de lo que costó; los socios que sobran del cupo se van (`local.venta.sociosQueSeIrian`); una acción' },
       { clave: 'venderMejoras', texto: 'Vender mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.mejoras`; recupera una parte de lo que costó; una acción por mejora' },
       { clave: 'financiar', texto: 'Financiar las inversiones de la semana con el banco', via: VIA.decidir, pide: 'true', restricciones: 'El banco presta lo que falta en la caja (hasta `caja.maximoDePrestamo`, nunca con la caja en rojo); se devuelve en 104 semanas' },
@@ -149,7 +151,13 @@ function vistaDelLocal(partida, club) {
     costoPorMesa: dinero(costoDeMesaNueva(economia)), costoDeSubirATorneo: dinero(costoDeSubirAMesaDeTorneo(economia)),
     atractivo: Math.round(atractivoDelLocal(club) * 10) / 10, mantenimientoPorSemana: dinero(precio(economia, mantenimientoDelLocal(club))),
     topeDeMejoras: tope,
-    mejoras: puestas.map((id) => ({ id, nombre: MEJORAS[id].nombre, efectos: efectos(MEJORAS[id]), mantenimiento: dinero(precio(economia, MEJORAS[id].mantenimiento)), recupero: dinero(recuperoDeMejora(economia, id)) })),
+    // La condición (v0.73) es un porcentaje de 0 a 100: los efectos y el atractivo valen en esa proporción; renovar cuesta por lo gastado.
+    condicionDeMesas: porcentaje(condicionDeMesas(club)), costoDeRenovarMesas: dinero(costoDeRenovarMesas(economia, club)),
+    mejoras: puestas.map((id) => ({
+      id, nombre: MEJORAS[id].nombre, efectos: efectos(MEJORAS[id]), mantenimiento: dinero(precio(economia, MEJORAS[id].mantenimiento)),
+      condicion: porcentaje(condicionDeMejora(club, id)), costoDeRenovar: dinero(costoDeRenovarMejora(economia, club, id)),
+      recupero: dinero(recuperoDeMejora(economia, id, { condicion: condicionDeMejora(club, id) })),
+    })),
     catalogo: Object.entries(MEJORAS).map(([id, m]) => {
       const motivo = motivoDeNoInstalar(club, id);
       return {
@@ -159,7 +167,7 @@ function vistaDelLocal(partida, club) {
     }),
     venta: {
       mesasQueSePuedenVender: vendibles,
-      recuperoPorMesaComun: dinero(recuperoDeMesa(economia)), recuperoPorMesaDeTorneo: dinero(recuperoDeMesa(economia, { deTorneo: true })),
+      recuperoPorMesaComun: dinero(recuperoDeMesa(economia, { condicion: condicionDeMesas(club) })), recuperoPorMesaDeTorneo: dinero(recuperoDeMesa(economia, { deTorneo: true, condicion: condicionDeMesas(club) })),
       sociosQueSeIrian: Array.from({ length: vendibles }, (_, i) => sociosQueSobranCon(partida, club.mesas - i - 1)), // de a 1, 2, 3... mesas vendidas
     },
   };

@@ -35,6 +35,7 @@ import { retirarseDeEntrenador } from '../carrera/retiro.js';
 import { aplicarActividad } from '../estado.js';
 import { aplicarAnalisisVideo } from '../semana.js';
 import { multiplicadorDeVideos } from '../club/local.js';
+import { desgastarLocal } from '../club/desgaste.js';
 import { cambiarRelacion } from '../carrera/profe.js';
 import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelEvento } from './cursos.js';
 import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
@@ -45,7 +46,7 @@ import { ofertasDeEntrenador } from './ofertas.js';
 import {
   aplicarDecisionesDelTecnico, contextoDelTecnico, evaluarTorneos, evaluarCircuito, proximosDeLaSeleccion, ofertaDeSeleccion,
 } from './seleccionTecnica.js';
-import { ventasDeMaterial, organizarTmt } from './negocios.js';
+import { ventasDeMaterial, organizarTmt, costoFijoDelTmt } from './negocios.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { REDES } from '../../data/redes.js';
 import { crearPresupuesto, precio } from '../economia/cuenta.js';
@@ -175,7 +176,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   }
   if (decisiones.organizarTmt) {
     if (hechoDeCurso) anotar('tmt', null, 'sinTiempo', 'El curso ocupa el fin de semana');
-    else if (!caja.pedir(precio(partida.economia, ENTRENADOR.tmtPropio.costoFijo))) anotar('tmt', null, 'sinPlata');
+    else if (!caja.pedir(costoFijoDelTmt(partida))) anotar('tmt', null, 'sinPlata');
     else if (!hacer(ENTRENADOR.tmtPropio.acciones, 'organizar un TMT')) anotar('tmt', null, 'sinTiempo');
     else {
       acciones.tmt = organizarTmt(partida, alumnos);
@@ -248,6 +249,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if ((finDeAnio && usuario.edad >= RETIRO.edadVoluntaria) || usuario.edad >= RETIRO.edadObligatoria) {
     frenos.push({ tipo: 'retiroDisponible', obligatorio: usuario.edad >= RETIRO.edadObligatoria });
   }
+  if (partida.club) desgastarLocal(partida); // el local se gasta con la semana (v0.73)
   frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, partida.club ? sociosDelClub(mundo, partida.club.clubId) : delMundo, { propio: !!partida.club }) : 0, titulos, anioAntes: anio }));
   if (bloqueos.length) frenos.push({ tipo: 'sinPlata', bloqueos });
   // La plata lo obliga a dejar (v0.31): la vida termina con el club cerrado y la deuda en el legado.
