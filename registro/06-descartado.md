@@ -4,6 +4,7 @@ Lo que no va o quedó para después, con el motivo, para no volver a proponerlo 
 
 | Fecha | Opción | Estado | Motivo |
 | --- | --- | --- | --- |
+| 21/12/2026 | Que la mano hábil (zurdo contra diestro) pese en los singles del motor detallado (opción B de la v0.77.0) | Descartada | Decisión del usuario; la mano solo se expone en la API y sigue pesando en los dobles |
 | 17/12/2026 | Dos motores según el nivel de detalle (el actual para "simple" y uno aparte para "táctico") | Descartado | Dos balances que mantener y un mismo jugador rendiría distinto según el ajuste; se eligió un solo motor con niveles de detalle |
 | 17/12/2026 | Zona "medio" neutra (sin costo ni ventaja) | Descartada | El usuario eligió "incómoda pero con costo"; ver `costoMedio` en `engine/partido/punto.js` |
 | 10/12/2026 | Mundo inventado con nombres ficticios | Descartado | Se eligieron nombres reales por identificación |

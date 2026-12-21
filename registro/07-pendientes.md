@@ -7,7 +7,7 @@ Lo que falta definir o hacer, en orden de prioridad.
 Mío (motor y API; cada cosa se explica y se aprueba antes de hacerla):
 
 - [x] (21/12) Pedido de GPT de límites de atributos hecho en la v0.76.0 (etiquetas por ejercicio y por sesión, sin techos). Queda opcional: lo mismo para los alumnos del entrenador.
-- [x] (21/12) Cara de ejecución y mano hábil, opción A, hecha en la v0.77.0. Idea opcional aparte: que la mano pese en singles (zurdo contra diestro), solo en el motor detallado y medido con `golpes-ampliados`.
+- [x] (21/12) Cara de ejecución y mano hábil, opción A, hecha en la v0.77.0. La opción B (que la mano pese en singles) el usuario la descartó (21/12).
 - (viejo) Pedidos de GPT: cara de ejecución (derecha o revés) y mano hábil por golpe, espera el criterio de Román; del rendimiento por sesión (19/12) está todo entregado (v0.67 a v0.70) y solo quedan opcionales, la cronología antes del primer partido en vivo y el detalle sesión por sesión de los alumnos.
 - (21/12) Lanzar la prueba larga de 3 vidas con la v0.76.1 (con club comprado) y mirar el seguimiento del club: condición, renovaciones, caja y si el decisor instala mejoras (hoy exige 3 reservas de caja). Primero decirle al usuario qué va a mostrar.
 - Club propio, las 3 etapas hechas (v0.71.0, v0.72.0 y v0.73.0, esta el 21/12): falta medir la etapa 3 con la prueba larga de 3 vidas (el desgaste es un gasto nuevo que puede hundir clubes chicos y el TMT en sede mueve plata y prestigio), con permiso del usuario. Los números del desgaste y del TMT en sede son un primer valor a calibrar. Idea abierta: mostrar en la prueba larga un resumen de mejoras y condición del club por vida.
