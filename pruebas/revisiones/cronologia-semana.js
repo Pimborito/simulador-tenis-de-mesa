@@ -1,4 +1,4 @@
-// Revisión de la cronología de la semana del jugador (v0.69.0): para cada franja, lo previsto, lo realizado, el motivo del cambio y lo que costó
+// Revisión de la cronología de la semana del jugador (v0.69.0, y el costo por franja del catálogo de `ver plantilla`, v0.74.0): para cada franja, lo previsto, lo realizado, el motivo del cambio y lo que costó
 // o pagó, por la API (pantalla `cronologiaDeLaSemana`). Lo central: la suma de lo que cuesta cada franja cuadra, peso por peso, con lo que asentó la
 // economía esa semana, también con campamento, sin plata, semana de ajuste y lesión; y mirar la semana no cambia nada de lo que pasa.
 // Uso: node pruebas/revisiones/cronologia-semana.js [semilla]
@@ -8,6 +8,7 @@ import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
+import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -130,6 +131,29 @@ console.log('\n7. Pantalla, guardado y partidas viejas');
   const vieja = nueva(); vieja.ultimaSemana = { anio: 2026, semana: 3, frenos: [] };
   const w = crearJuego({ partida: vieja, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'cronologiaDeLaSemana' });
   verificar(w.ok && w.datos.semana === null && w.datos.franjas.length === 0, 'una partida anterior (sin ese dato) la muestra vacía');
+}
+
+console.log('Costo por franja en el catálogo de ver plantilla (v0.74.0)');
+{
+  const p = nueva();
+  const catalogo = () => crearJuego({ partida: p, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos.catalogo;
+  const pagas = ['clase', 'psicologo', 'preparador', 'nutricionista', 'kinesiologia'];
+  const c = catalogo();
+  const entre = (tipo) => c.find((a) => a.tipo === tipo);
+  verificar(pagas.filter((t) => entre(t)).every((t) => entre(t).costo.valor === Math.round(precioDeLaActividad(p.economia, t)) && /\$/.test(entre(t).costo.texto)), 'el costo de cada actividad paga sale del mismo precio que usa la economía, en número y texto');
+  verificar(['psicologo', 'preparador', 'nutricionista', 'kinesiologia'].every((t) => entre(t)) && ['club', 'porCuenta', 'descanso', 'libre'].every((t) => entre(t).costo === null), 'las actividades gratis traen costo null y las pagas, su precio');
+  const amigos = c.find((a) => a.tipo === 'hobby' && a.hobby === 'amigos');
+  verificar(amigos.costo.valor === Math.round(precioDeLaActividad(p.economia, 'hobby', 'amigos')) && c.filter((a) => a.tipo === 'hobby' && a.hobby !== 'amigos').every((a) => a.costo === null), 'el hobby con plata trae su costo y los otros, null');
+  // Lo que anuncia el catálogo es lo que asienta la semana: una franja de cada una cuesta exactamente su precio.
+  const q = nueva();
+  const una = (tipo, extra = {}) => { const pl = libre(); pl.martes.tarde = { tipo, ...extra }; return pl; };
+  const anunciado = Math.round(precioDeLaActividad(q.economia, 'psicologo')); // antes de jugar: al cerrar la semana la inflación se mueve
+  jugarSemana(q, { plantilla: una('psicologo') });
+  verificar(q.economia.semana.gastos.psicologo === anunciado, 'una franja de psicólogo asienta lo que anunciaba el catálogo');
+  // La inflación se ve en el catálogo sin tocar ningún precio.
+  const antesDeInflar = entre('psicologo').costo.valor;
+  p.economia.indice *= 1.5;
+  verificar(Math.abs(catalogo().find((a) => a.tipo === 'psicologo').costo.valor / antesDeInflar - 1.5) < 0.01, 'con la inflación el costo del catálogo sube solo');
 }
 
 console.log(`\nerrores ${errores}`);

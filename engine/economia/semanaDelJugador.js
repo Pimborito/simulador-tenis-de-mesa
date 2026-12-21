@@ -119,6 +119,22 @@ function ponerChangas(plantilla, usuario) {
 }
 
 /**
+ * Lo que cuesta una franja de una actividad paga, a precios de hoy (v0.74.0): la clase particular, el psicólogo, el preparador, el nutricionista,
+ * la kinesiología y los hobbies con plata. Es el único lugar donde sale ese precio: lo usan `costoDeLaFranja` y el catálogo de `ver plantilla`.
+ * El viaje no entra: depende de la distancia y no de la actividad.
+ * @param {string} clave la actividad (`clase`, `psicologo`, `preparador`, `nutricionista`, `kinesiologia` o `hobby`)
+ * @param {string} [hobby] cuál, si es un hobby
+ * @returns {number|null} pesos de hoy, o `null` si la actividad no cuesta nada
+ */
+export function precioDeLaActividad(cuenta, clave, hobby = null) {
+  const pesos = {
+    clase: PRECIOS.clasePrivada, psicologo: PRECIOS.psicologo, preparador: PRECIOS.preparadorFisico,
+    nutricionista: PRECIOS.nutricionista, kinesiologia: PRECIOS.kinesiologia,
+  }[clave] ?? (clave === 'hobby' ? PRECIOS.hobby[hobby] : 0);
+  return pesos ? precio(cuenta, pesos) : null;
+}
+
+/**
  * Lo que cuesta y lo que paga una franja ya jugada (v0.69.0), con los mismos precios con que `liquidarSemana` asienta la semana: el viaje, la clase,
  * el psicólogo, el preparador, el nutricionista, la kinesiología, la salida y lo que se cobra por trabajar, dar clases o dar una mano en el club.
  * El campamento, el curso, las inscripciones y los torneos se cobran enteros y no se reparten por franja. No asienta nada.
@@ -130,12 +146,12 @@ export function costoDeLaFranja(cuenta, consumo) {
   const franjas = consumo.franjas ?? {};
   const veces = (clave) => franjas[clave] ?? 0;
   const gasto = (consumo.viajeUnidades ?? 0) * precio(cuenta, PRECIOS.viajeUnidad)
-    + (consumo.clases ?? 0) * precio(cuenta, PRECIOS.clasePrivada)
-    + veces('psicologo') * precio(cuenta, PRECIOS.psicologo)
-    + veces('preparador') * precio(cuenta, PRECIOS.preparadorFisico)
-    + veces('nutricionista') * precio(cuenta, PRECIOS.nutricionista)
-    + veces('kinesiologia') * precio(cuenta, PRECIOS.kinesiologia)
-    + (consumo.hobby ? precio(cuenta, PRECIOS.hobby[consumo.hobby] ?? 0) : 0);
+    + (consumo.clases ?? 0) * precioDeLaActividad(cuenta, 'clase')
+    + veces('psicologo') * precioDeLaActividad(cuenta, 'psicologo')
+    + veces('preparador') * precioDeLaActividad(cuenta, 'preparador')
+    + veces('nutricionista') * precioDeLaActividad(cuenta, 'nutricionista')
+    + veces('kinesiologia') * precioDeLaActividad(cuenta, 'kinesiologia')
+    + (consumo.hobby ? precioDeLaActividad(cuenta, 'hobby', consumo.hobby) ?? 0 : 0);
   const ingreso = ['trabajo', 'darClases', 'manoEnElClub'].reduce((suma, clave) => suma + veces(clave) * ingresoDeLaFranja(cuenta, clave), 0);
   return { gasto, ingreso };
 }

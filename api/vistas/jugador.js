@@ -25,6 +25,7 @@ import { deudaTotal, maximoDePrestamo } from '../../engine/economia/prestamos.js
 import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { puedeIrDeCampamento, costoDelCampamento } from '../../engine/carrera/campamento.js';
 import { margenDeDeuda } from '../../engine/economia/cuenta.js';
+import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
 import { ejerciciosQuePide } from '../jugador.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { consejoPublico } from './consejos.js';
@@ -99,11 +100,16 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
   const fijas = OCUPACIONES[ocupacion]?.franjas ?? {};
   const profe = partida.profesDeClases.includes('propio');
+  // Lo que cuesta cada franja de una actividad paga (v0.74.0), con los mismos precios y la misma inflación con que se asienta la semana; null si es gratis.
+  const costoDe = (clave, hobby = null) => {
+    const pesos = precioDeLaActividad(partida.economia, clave, hobby);
+    return pesos === null ? null : { valor: Math.round(pesos), texto: pesosEnPantalla(pesos) };
+  };
   const catalogo = [
     ...Object.entries(ACTIVIDADES)
       .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento')
-      .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: ejerciciosQuePide(clave, usuario.edad) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}) })),
-    ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby' })),
+      .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: ejerciciosQuePide(clave, usuario.edad) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}) })),
+    ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby', costo: costoDe('hobby', clave) })),
   ];
   return {
     ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion,
