@@ -56,14 +56,16 @@ export function decisionesDelClub(partida) {
   // por renovar el dueño no retira (abajo): si no, la caja nunca junta lo que cuesta renovar y el local se gasta hasta el piso (v0.76.1).
   const gastadas = mejorasGastadas(club, CONDICION_PARA_RENOVAR);
   const mesasGastadas = condicionDeMesas(club) < CONDICION_PARA_RENOVAR;
-  const costoPendiente = gastadas.reduce((t, id) => t + costoDeRenovarMejora(partida.economia, club, id), mesasGastadas ? costoDeRenovarMesas(partida.economia, club) : 0);
+  let costoPendiente = gastadas.reduce((t, id) => t + costoDeRenovarMejora(partida.economia, club, id), mesasGastadas ? costoDeRenovarMesas(partida.economia, club) : 0);
   const renovables = gastadas.filter((id) => propio.caja.saldo > reserva + costoDeRenovarMejora(partida.economia, club, id));
   if (renovables.length) d.renovarMejoras = renovables.slice(0, 2);
   if (mesasGastadas && propio.caja.saldo > reserva + costoDeRenovarMesas(partida.economia, club)) d.renovarMesas = true;
   if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
   else {
-    const mejora = proximaMejora(partida, club, socios, reserva);
-    if (mejora) d.mejorar = [mejora];
+    // Instala la próxima mejora con la caja con reserva; si todavía no alcanza, el dueño no retira lo que la acerca (v0.78.1).
+    const mejora = proximaMejora(partida, club, socios);
+    if (mejora && propio.caja.saldo > reserva + mejora.costo) d.mejorar = [mejora.id];
+    else if (mejora) costoPendiente += mejora.costo;
   }
   // Con la caja flaca y mesas que los socios no llenan, vende una antes de hundirse.
   const ociosas = club.mesas - Math.max(FUNDAR.mesasMinimas, Math.ceil(socios / SOCIOS.porMesa * MESAS_DE_MARGEN));
@@ -76,17 +78,29 @@ export function decisionesDelClub(partida) {
 
 /**
  * La próxima mejora que instalaría un dueño prudente, o null: la primera de ORDEN_DE_MEJORAS que tiene socios para rendir, que el
- * local aguanta, que la caja paga dejando la reserva y cuyo mantenimiento pagan las cuotas con margen.
+ * local aguanta y cuyo mantenimiento paga el ingreso regular del club con margen. Devuelve `{ id, costo }`; si la caja alcanza
+ * para pagarla dejando la reserva lo decide quien la llama (si no, el dueño deja de retirar hasta juntarla).
+ * @returns {{ id: string, costo: number }|null}
  */
-function proximaMejora(partida, club, socios, reserva) {
+function proximaMejora(partida, club, socios) {
   const { economia, club: propio } = partida;
   for (const { id, cuando } of ORDEN_DE_MEJORAS) {
     if (mejorasDelClub(club).includes(id)) continue;
     if (!cuando(socios, propio) || motivoDeNoInstalar(club, id)) continue;
-    if (propio.caja.saldo <= reserva * 3 + costoDeMejora(economia, id)) continue;
-    if (cuotasAlcanzanCon(partida, club, socios, { mejoras: [...mejorasDelClub(club), id] })) return id;
+    if (ingresoRegularAlcanzaCon(partida, club, socios, { mejoras: [...mejorasDelClub(club), id] })) return { id, costo: costoDeMejora(economia, id) };
   }
   return null;
+}
+
+/**
+ * Lo que el club cobra cada semana sin contar lo que viene a golpes (el TMT propio y la reventa): lo de la última semana cerrada
+ * (cuotas, clases, cantina y auspicios) o, en un club recién abierto, solo las cuotas de hoy (v0.78.1).
+ */
+function ingresoRegular(partida, club, socios) {
+  const cuotas = cuotasDelClub(partida, club, socios);
+  const ultima = partida.club.caja.semana?.ingresos ?? {};
+  const regular = Object.entries(ultima).reduce((t, [concepto, monto]) => (concepto === 'tmtPropio' || concepto === 'reventa' ? t : t + monto), 0);
+  return Math.max(cuotas, regular);
 }
 
 /**
@@ -97,15 +111,26 @@ function puedePagarOtroProfe(partida, club, socios) {
   return cuotasAlcanzanCon(partida, club, socios, { profes: [...club.profes.filter((p) => !p.usuario), { nivel: Math.round(club.nivel) }] });
 }
 
-/** Si las cuotas de hoy pagan con un 10 % de margen los gastos fijos del club con los cambios pedidos (más profes o más mejoras). */
-function cuotasAlcanzanCon(partida, club, socios, { profes = club.profes.filter((p) => !p.usuario), mejoras = club.mejoras } = {}) {
+/** Si las cuotas de hoy pagan con un 10 % de margen los gastos fijos del club con un profe más (el sueldo pesa como media caja: solo las cuotas, a propósito). */
+function cuotasAlcanzanCon(partida, club, socios, cambios = {}) {
+  return alcanza(partida, club, socios, cuotasDelClub(partida, club, socios), cambios);
+}
+
+/** Si el ingreso regular del club (ver `ingresoRegular`) paga con un 10 % de margen los gastos fijos con más mejoras. */
+function ingresoRegularAlcanzaCon(partida, club, socios, cambios) {
+  return alcanza(partida, club, socios, ingresoRegular(partida, club, socios), cambios);
+}
+
+const cuotasDelClub = (partida, club, socios) => socios * cuotaDeSocio(partida.economia, club, partida.club.cuotaFactor) * INGRESOS.cobranza;
+
+function alcanza(partida, club, socios, ingreso, { profes = club.profes.filter((p) => !p.usuario), mejoras = club.mejoras } = {}) {
   const { economia, club: propio } = partida;
   const gastos = gastosFijosDe(economia, {
     mesas: club.mesas, zona: club.zona, profes,
     administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, inscripciones: propio.inscripciones,
     mejoras, mesasDeTorneo: club.mesasDeTorneo,
   });
-  return socios * cuotaDeSocio(economia, club, propio.cuotaFactor) * INGRESOS.cobranza > gastos * MARGEN_PARA_CONTRATAR;
+  return ingreso > gastos * MARGEN_PARA_CONTRATAR;
 }
 
 /** Contesta los frenos del club: apuros, el banco presta si puede; en quiebra pone plata propia o cierra. @returns {Array<string>} lo que decidió */

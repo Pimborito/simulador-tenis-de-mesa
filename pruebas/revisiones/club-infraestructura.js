@@ -384,6 +384,16 @@ console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
   g.club.caja.saldo = Math.floor(reservaDelClub + costoDeRenovarMesas(g.economia, cg) * 0.5);
   verificar(!decisionesDelClub(g).retirar, 'mientras junta para renovar, el dueño no retira');
   cg.condicion = condicionAntes;
+  // v0.78.1: instala una mejora con la caja justo por encima de la reserva más el costo (ya no exige tres reservas) y, si no alcanza, no retira.
+  const mejorasAntes = [...cg.mejoras];
+  cg.mejoras = []; cg.condicion = { mesas: 1, mejoras: {} };
+  const costoVestuario = costoDeMejora(g.economia, 'vestuario');
+  g.club.caja.saldo = Math.ceil(reservaDelClub + costoVestuario) + 1000;
+  verificar(decisionesDelClub(g).mejorar?.[0] === 'vestuario', 'instala la próxima mejora con la caja justo por encima de la reserva más el costo');
+  g.club.caja.saldo = Math.floor(reservaDelClub + costoVestuario * 0.5);
+  const dSinAlcanzar = decisionesDelClub(g);
+  verificar(!dSinAlcanzar.mejorar && !dSinAlcanzar.retirar, 'si la caja no alcanza para la mejora, no la instala y el dueño no retira mientras junta');
+  cg.mejoras = mejorasAntes; cg.condicion = condicionAntes;
 
   // La vista.
   g.club.caja.saldo = 5e7;
