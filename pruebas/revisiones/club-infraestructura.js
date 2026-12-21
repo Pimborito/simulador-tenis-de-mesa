@@ -24,7 +24,7 @@ import { condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenova
 import { decisionesDelClub } from '../../engine/club/decisorAutomatico.js';
 import { organizarTmt, inscriptosEsperados, maximoDeInscriptos, motivoDeNoTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { DESGASTE, TMT_EN_SEDE } from '../../data/club.js';
+import { DESGASTE, TMT_EN_SEDE, CAJA } from '../../data/club.js';
 import { aplicarSesion } from '../../engine/progresion.js';
 import { simularSemana, plantillaTipica, aplicarAnalisisVideo } from '../../engine/semana.js';
 import { sesionDeKinesiologia } from '../../engine/lesiones.js';
@@ -374,6 +374,16 @@ console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
   g.club.caja.saldo = 0;
   const dPobre = decisionesDelClub(g);
   verificar(!dPobre.renovarMesas && !dPobre.renovarMejoras, 'pero no con la caja flaca');
+  // v0.76.1: con la caja justo por encima de la reserva más el costo, renueva (y no retira lo que necesita para renovar).
+  const condicionAntes = structuredClone(cg.condicion);
+  cg.condicion.mesas = 0.2; cg.condicion.mejoras = {};
+  const reservaDelClub = gastosFijosDelClub(g) * CAJA.reservaDeSemanas;
+  g.club.caja.saldo = Math.ceil(reservaDelClub + costoDeRenovarMesas(g.economia, cg)) + 1000;
+  const dJusto = decisionesDelClub(g);
+  verificar(dJusto.renovarMesas === true, 'renueva las mesas con la caja justo por encima de la reserva más el costo');
+  g.club.caja.saldo = Math.floor(reservaDelClub + costoDeRenovarMesas(g.economia, cg) * 0.5);
+  verificar(!decisionesDelClub(g).retirar, 'mientras junta para renovar, el dueño no retira');
+  cg.condicion = condicionAntes;
 
   // La vista.
   g.club.caja.saldo = 5e7;

@@ -52,10 +52,14 @@ export function decisionesDelClub(partida) {
   if (socios / Math.max(1, profes.length + 1) > SOCIOS_POR_PROFE && profes.length < maximoDeProfes(club) && propio.caja.saldo > reserva * 0.8 && puedePagarOtroProfe(partida, club, socios)) d.contratar = [Math.round(club.nivel)];
   if (!propio.kinesiologo && socios >= SOCIOS_PARA_KINESIOLOGO && propio.caja.saldo > reserva * 1.5) d.kinesiologo = true;
   else if (propio.kinesiologo && propio.caja.saldo < reserva * 0.3) d.kinesiologo = false;
-  // Renueva lo gastado: las mesas y las mejoras que bajaron de la mitad, de a dos por semana, mientras la caja quede con la reserva.
-  const renovables = mejorasGastadas(club, CONDICION_PARA_RENOVAR).filter((id) => propio.caja.saldo > reserva * 3 + costoDeRenovarMejora(partida.economia, club, id));
+  // Renueva lo gastado: las mesas y las mejoras que bajaron de la mitad, de a dos por semana, mientras la caja quede con la reserva. Mientras haya algo
+  // por renovar el dueño no retira (abajo): si no, la caja nunca junta lo que cuesta renovar y el local se gasta hasta el piso (v0.76.1).
+  const gastadas = mejorasGastadas(club, CONDICION_PARA_RENOVAR);
+  const mesasGastadas = condicionDeMesas(club) < CONDICION_PARA_RENOVAR;
+  const costoPendiente = gastadas.reduce((t, id) => t + costoDeRenovarMejora(partida.economia, club, id), mesasGastadas ? costoDeRenovarMesas(partida.economia, club) : 0);
+  const renovables = gastadas.filter((id) => propio.caja.saldo > reserva + costoDeRenovarMejora(partida.economia, club, id));
   if (renovables.length) d.renovarMejoras = renovables.slice(0, 2);
-  if (condicionDeMesas(club) < CONDICION_PARA_RENOVAR && propio.caja.saldo > reserva * 3 + costoDeRenovarMesas(partida.economia, club)) d.renovarMesas = true;
+  if (mesasGastadas && propio.caja.saldo > reserva + costoDeRenovarMesas(partida.economia, club)) d.renovarMesas = true;
   if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
   else {
     const mejora = proximaMejora(partida, club, socios, reserva);
@@ -64,7 +68,8 @@ export function decisionesDelClub(partida) {
   // Con la caja flaca y mesas que los socios no llenan, vende una antes de hundirse.
   const ociosas = club.mesas - Math.max(FUNDAR.mesasMinimas, Math.ceil(socios / SOCIOS.porMesa * MESAS_DE_MARGEN));
   if (partida.mundo.semana % 4 === 0 && ociosas >= 1 && mesasQueSePuedenVender(club) >= 1 && propio.caja.saldo < reserva * 0.3) d.venderMesas = 1;
-  if (retirable(partida) > reserva * 0.5) d.retirar = Math.floor(retirable(partida) * 0.7);
+  const paraRetirar = retirable(partida) - costoPendiente;
+  if (paraRetirar > reserva * 0.5) d.retirar = Math.floor(paraRetirar * 0.7);
   Object.assign(d, decisionesDeRedesDelClub(partida, { reserva, socios }));
   return d;
 }
