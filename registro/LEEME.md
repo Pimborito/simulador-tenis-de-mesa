@@ -22,7 +22,7 @@ Esta carpeta es el registro oficial de "Una Vida de Mesa" (simulador de vida de 
 | `08-consultas.md` | Consultas abiertas |
 | `09-versiones.md` | Historial de versiones |
 | `cambios-interfaz.md` | Registro de la interfaz (de GPT): estado, cambios, decisiones, pendientes y pedidos a Claude con su estado |
-| `cambios-interfaz-claude.md` | Registro de lo que hace Claude en la interfaz: tareas tomadas con sus archivos, imágenes y pedidos a GPT |
+| `cambios-interfaz-claude.md` | Registro de lo que hace el chat de Claude de la interfaz: tareas tomadas con sus archivos, imágenes, pedidos a GPT y pedidos al motor |
 | `10-mapa-del-jugador.md`, `11-mapa-del-entrenador.md` | Mapas de pantallas y funciones |
 | `12-auditoria-motor-de-partido.md` | Auditoría del motor de partido (17/12/2026): cómo se resuelve un punto, qué falta para decidir golpe a golpe y propuesta por etapas |
 | `13-animaciones-del-punto.md` | Lista de animaciones del punto para preparar con GPT (familias de golpe, movimiento, pelota, reacciones, partido, cámara) y qué datos da la API hoy y con cada etapa |
@@ -39,6 +39,20 @@ Acordado por Román, GPT y Claude para aprovechar mejor el uso disponible de cad
 - **Prototipos compartidos:** `interfaz/prototipos/<nombre>/`, con el código, las imágenes en archivos aparte y las instrucciones para ejecutarlo, y qué está aprobado por Román y qué sigue en prueba. Tienen que alcanzar para reconstruir la prueba. No son parte del juego.
 - **Los dos en `main`, sin ramas,** con cambios chicos.
 - **Román tiene la última palabra:** nada pasa de prototipo al juego sin su aprobación.
+
+## Dos chats de Claude en paralelo (desde el 22/12/2026)
+
+Román trabaja con dos chats de Claude a la vez. Cada uno toca solo lo suyo:
+
+| Chat | Toca | No toca |
+|---|---|---|
+| Motor y API | `engine/`, `data/`, `api/`, `guardado/`, `pruebas/`, `package.json`, `CLAUDE.md` y los archivos de `registro/` que son de Claude, menos `cambios-interfaz-claude.md` | `interfaz/`, `cambios-interfaz.md`, `cambios-interfaz-claude.md` |
+| Interfaz | `interfaz/` y `registro/cambios-interfaz-claude.md` | Todo lo demás |
+
+- **Pedidos al motor:** si al chat de la interfaz le falta un dato de la API o encuentra un error, lo anota en la sección "Pedidos al motor" de `cambios-interfaz-claude.md`, con fecha y estado `pendiente`. El chat del motor los lee antes de empezar y antes de subir cada versión, y contesta en `09-versiones.md` y `api/LEEME.md`; el de la interfaz pasa el pedido a `resuelto` cuando lo comprueba.
+- **Lo compartido de la interfaz** (estilos, navegación, `juego.js`, `estado.js`, `servicio.js`) lo coordina el chat de la interfaz.
+- **La versión de `package.json`** es la del motor y la API: los cambios de la interfaz no la suben.
+- Un chat que no sabe cuál es, le pregunta a Román antes de tocar nada.
 
 ## Reglas para quien edite (Claude o GPT)
 
