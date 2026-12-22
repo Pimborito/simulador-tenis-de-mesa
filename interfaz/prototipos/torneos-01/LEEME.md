@@ -1,6 +1,6 @@
 # Torneos 01: los torneos del jugador en la laptop
 
-Prototipo de Claude (22/12/2026), con "Esta semana", "De afuera" y "Mi plan" aprobadas por Román el 22/12; la carpeta de "Mis torneos" y la foto de la laptop, **pendientes de que las apruebe**. El jugador se anota a los torneos desde la laptop de su habitación. Abre con la laptop ya en primer plano: tocarla desde la habitación (Inicio, de GPT) queda para cuando se implemente. La cartelera del club es para la etapa de entrenador.
+Prototipo de Claude (22/12/2026), **aprobado entero por Román el 22/12**; faltan los 12 afiches finales, que hace GPT (ver `pedido-afiches/`). El jugador se anota a los torneos desde la laptop de su habitación. Abre con la laptop ya en primer plano: tocarla desde la habitación (Inicio, de GPT) queda para cuando se implemente. La cartelera del club es para la etapa de entrenador.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/torneos-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor. Los partidos solo se simulan.
 

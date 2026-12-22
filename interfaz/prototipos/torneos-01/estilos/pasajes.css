@@ -18,7 +18,7 @@ button.pasaje { transition: transform .16s; } button.pasaje:hover { transform: t
 .pieza .mapa { border-radius: .6rem .6rem 0 0; }
 .pieza .cuerpo { padding: 1rem 1.2rem; gap: .15rem; border-radius: 0 0 var(--muesca) var(--muesca); } .pieza .cuerpo > b { font-size: clamp(1.7rem, 12.500cqw, 3rem); } .pieza .campo { margin-top: .8rem; font-size: 1.6rem; } .pieza .campo small { font-size: .84rem; }
 .pieza .colilla { flex-direction: row; padding: .8rem 1.2rem; border-left: 0; border-top: 2px dashed #14263a55; border-radius: var(--muesca) var(--muesca) .6rem .6rem; }
-.pieza .colilla > b { font-size: 2.4rem; } .pieza .colilla small { margin-right: auto; margin-left: .8rem; font-size: .9rem; } .pieza .sello { left: 50%; top: 32%; font-size: 3rem; }
+.pieza .colilla > b { font-size: 2.4rem; } .pieza .colilla small { margin-right: auto; margin-left: .8rem; font-size: .9rem; } .pasaje.pieza .sello { left: 50%; top: 32%; font-size: 3rem; }
 .chances { list-style: none; padding: 0; } .chances li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1.5px dotted #2b262275; } .chances .tinta { font-size: 1.15rem; }
 @media (max-aspect-ratio: 11/10) {
   .pasajes { grid-template-columns: minmax(0, 1fr); } .pasaje { grid-template-columns: 5.8rem minmax(0, 1fr) 6.600rem; } .pasaje.pieza { grid-template-columns: minmax(0, 1fr); width: min(76%, 18rem); min-height: auto; aspect-ratio: auto; grid-template-rows: 9rem auto auto; }

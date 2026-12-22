@@ -44,8 +44,14 @@ export function destinoDe({ lugar }) {
   return EN_AMERICA_DEL_SUR.has(lugar.pais) ? 'america-sur' : CONTINENTES[lugar.continente] ?? 'america';
 }
 
-export const idDe = (t) => `${t.anio}-${t.semana}-${t.tipo}-${t.nombre}-${t.categoria}`;
-export const nombreDelJugado = (t) => (t.serie ? `${conAlias(t.serie.equipo)} contra ${conAlias(t.serie.rival)}` : conAlias(/^[a-z]/.test(t.nombre) ? `${t.tipoTexto}, ${t.nombre}` : t.nombre));
+/** Un torneo jugado como se muestra: con el nombre corto y los clubes con su nombre de la interfaz. */
+export function jugadoALaVista(t) {
+  const serie = t.serie && { ...t.serie, equipo: conAlias(t.serie.equipo), rival: conAlias(t.serie.rival) };
+  const sede = t.sede && conAlias(t.sede);
+  const nombre = serie ? `${serie.equipo} contra ${serie.rival}` : t.tipo === 'tmt' && sede ? `TMT en ${sede}` : conAlias(t.titulo);
+  return { ...t, serie, sede, nombre };
+}
+export const idDe = (t) => `${t.anio}-${t.semana}-${t.fecha}-${t.tipo}-${t.nombre}-${t.categoria}`;
 export function rivalesDe(p) {
   const rivales = p.rivales ? p.rivales.map((r) => r.nombre || 'Sin datos').join(' y ') : p.rival?.nombre ?? 'Rival';
   return p.companero?.nombre ? `${rivales} (con ${p.companero.nombre})` : rivales;

@@ -1,7 +1,7 @@
 // Torneos 01: el estado de la laptop y qué hace cada botón. Lo que se ve lo arman las vistas; acá no hay HTML de las pantallas.
 
 import { enviar, iniciar, ver } from './servicio.js';
-import { eleccionDe, idDe, maximoDeCategorias, medallaDe, pideCategoria, torneosDeLaSemana } from './datos.js';
+import { eleccionDe, idDe, jugadoALaVista, maximoDeCategorias, medallaDe, pideCategoria, torneosDeLaSemana } from './datos.js';
 import { vistaDeLaSemana } from './vistas/semana.js';
 import { vistaDeAfuera } from './vistas/afuera.js';
 import { vistaDeMiPlan } from './vistas/plan.js';
@@ -41,13 +41,13 @@ async function leerTodo() {
   $('#saldo').textContent = inicio.saldo;
   await leerJugados();
   const { datos } = await enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API });
-  Object.assign(s, { conMedalla: datos.torneos.filter(medallaDe), resumenDeSiempre: datos.resumen });
+  Object.assign(s, { conMedalla: datos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: datos.resumen });
   copiarEleccion();
 }
 
 async function leerJugados() {
   const { datos } = await enviar('ver', { pantalla: 'torneosJugados', porPagina: s.cuantosJugados, ...(s.filtroDeTipo ? { tipoDeTorneo: s.filtroDeTipo } : {}) });
-  s.jugados = datos;
+  s.jugados = { ...datos, torneos: datos.torneos.map(jugadoALaVista) };
   if (!s.filtroDeTipo) s.tiposJugados = datos.resumen.porTipo.map((x) => x.tipo);
 }
 

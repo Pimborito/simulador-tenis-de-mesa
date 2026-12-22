@@ -1,7 +1,7 @@
 // "Mis torneos": la pared con las medallas y la carpeta con las planillas de todo lo jugado. Con la semana recién jugada, los partidos se anotan de a uno.
 
-import { cartelDe, nombreSolo } from '../carteles.js';
-import { conAlias, idDe, medallaDe, nombreDelJugado, plural, rivalesDe } from '../datos.js';
+import { cartelDe } from '../carteles.js';
+import { idDe, medallaDe, plural, rivalesDe } from '../datos.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, vacio } from './piezas.js';
 
 const imagenDeMedalla = (metal, clase = '') => `<img class="${clase}" src="imagenes/medalla-${metal}.webp" alt="Medalla de ${metal}">`;
@@ -14,7 +14,7 @@ function estadoDe(t, vivo) {
 }
 
 function pared(conMedalla, { jugados, finales, titulos }) {
-  const medallas = conMedalla.map((t) => `<button data-a="elegir:${limpio(idDe(t))}">${imagenDeMedalla(medallaDe(t))}<small>${limpio(conAlias(nombreSolo(t.nombre)).replace(/^Torneo (TMT) en/, '$1'))}<br>${t.anio}</small></button>`);
+  const medallas = conMedalla.map((t) => `<button data-a="elegir:${limpio(idDe(t))}">${imagenDeMedalla(medallaDe(t))}<small>${limpio(t.nombre.replace('TMT en', 'TMT'))}<br>${t.anio}</small></button>`);
   return `<div class="placas"><p><b>${jugados}</b>Jugados</p><p><b>${finales}</b>Finales</p><p><b>${titulos}</b>Títulos</p></div>
     <div class="barral" tabindex="0" aria-label="Medallas">${medallas.length ? medallas.join('') : '<p>Acá van a colgar tus medallas: las dan la final y las semifinales.</p>'}</div>`;
 }
@@ -27,9 +27,8 @@ function hoja(t, vivo) {
   const estado = estadoDe(t, vivo);
   const tinta = { terminado: medallaDe(t) ?? (t.serie?.ganada ? 'gano' : ''), enJuego: 'falta', porJugar: 'falta' }[estado];
   const queDice = { terminado: t.resultado, enJuego: 'En juego', porJugar: 'Por jugar' }[estado];
-  const nombre = t.serie ? `Contra ${conAlias(t.serie.rival)}` : conAlias(nombreSolo(nombreDelJugado(t))).replace('Torneo ', '');
-  return `<button class="hoja" data-a="elegir:${limpio(idDe(t))}" ${estado === 'porJugar' ? 'disabled' : ''}>${afiche({ ...cartelDe({ ...t, nombre: conAlias(t.nombre), serie: t.serie && { ...t.serie, rival: conAlias(t.serie.rival) } }), cuando: '' }, { etiqueta: 'span' })}
-    <span class="a-mano"><b>${limpio(nombre)}</b>${limpio(t.serie ? t.tipoTexto : t.categoria)}<br>Semana ${t.semana}</span><span class="estampa ${tinta}">${limpio(queDice)}</span></button>`;
+  return `<button class="hoja" data-a="elegir:${limpio(idDe(t))}" ${estado === 'porJugar' ? 'disabled' : ''}>${afiche({ ...cartelDe(t), cuando: '' }, { etiqueta: 'span' })}
+    <span class="a-mano"><b>${limpio(t.serie ? `Contra ${t.serie.rival}` : t.nombre)}</b>${limpio(t.serie ? t.tipoTexto : t.categoria)}<br>Semana ${t.semana}</span><span class="estampa ${tinta}">${limpio(queDice)}</span></button>`;
 }
 
 /** Las hojas, con un separador cada vez que cambia el año. */
@@ -56,10 +55,9 @@ function planilla(t, vivo) {
   const enJuego = estadoDe(t, vivo) === 'enJuego';
   const partidos = t.partidos ?? [];
   const filas = enJuego ? partidos.slice(0, vivo.partido + 1).map((p, i) => fila(p, i < vivo.partido ? null : vivo.sets)) : partidos.map((p) => fila(p, null));
-  const sede = t.nombre.match(/\(sede ([^)]*)\)/)?.[1];
   const cierre = enJuego ? '<p aria-live="polite">Anotando los resultados…</p><button class="borde" data-a="verTodo">Ver todo</button>'
     : `<p>${partidos.length ? `<small>${plural(t.ganados, 'ganado', 'ganados')} y ${plural(t.perdidos, 'perdido', 'perdidos')}</small>` : ''}<b>${limpio(t.resultado)}</b></p>`;
-  return `<h2>Planilla</h2>${datosAMano(aMano(t.serie ? 'Serie' : 'Torneo', t.serie ? nombreDelJugado(t) : conAlias(nombreSolo(nombreDelJugado(t)))), aMano(t.serie ? 'Torneo' : 'Categoría', t.serie ? t.tipoTexto : t.categoria), aMano('Fecha', `Semana ${t.semana}, ${t.anio}`), aMano('Sede', sede))}
+  return `<h2>Planilla</h2>${datosAMano(aMano(t.serie ? 'Serie' : 'Torneo', t.nombre), aMano(t.serie ? 'Torneo' : 'Categoría', t.serie ? t.tipoTexto : t.categoria), aMano('Fecha', t.fecha ?? `Semana ${t.semana}, ${t.anio}`), aMano('Sede', t.tipo !== 'tmt' && t.sede))}
     ${filas.length ? `<table class="planilla"><tbody>${filas.join('')}</tbody></table>` : t.wo ? '<p>No te presentaste.</p>' : '<p>De este torneo quedó solo el resultado final.</p>'}<div class="talon">${cierre}</div>`;
 }
 
@@ -71,7 +69,7 @@ export function vistaDeMisTorneos(d) {
   if (d.enDetalle) {
     const t = [...(d.vivo?.cola ?? []), ...d.jugados.torneos, ...d.conMedalla].find((x) => idDe(x) === d.elegido) ?? d.jugados.torneos[0];
     const metal = estadoDe(t, d.vivo) === 'terminado' ? medallaDe(t) : null;
-    return deCerca('La pared', afiche(cartelDe({ ...t, nombre: conAlias(t.nombre), serie: t.serie && { ...t.serie, rival: conAlias(t.serie.rival) } }), { clase: 'pieza', pie: String(t.anio), encima: metal ? imagenDeMedalla(metal, `colgada ${d.recien ? 'cae' : ''}`) : '' }), planilla(t, d.vivo));
+    return deCerca('La pared', afiche(cartelDe(t), { clase: 'pieza', pie: String(t.anio), encima: metal ? imagenDeMedalla(metal, `colgada ${d.recien ? 'cae' : ''}`) : '' }), planilla(t, d.vivo));
   }
   if (!total.jugados) return `<div class="lista pared">${avisos(d.avisos)}${pared([], total)}${vacio('Todavía no jugaste ningún torneo', 'Anotate a uno en "Esta semana". Acá van a quedar todos, con sus partidos.')}</div>`;
   return `<div class="lista pared">${avisos(d.avisos)}${pared(conMedalla, total)}${carpeta(d)}</div>`;

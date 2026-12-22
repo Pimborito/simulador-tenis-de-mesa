@@ -26,22 +26,19 @@ function imagenDe({ clase: clases, variantes }, clave = '') {
   return `imagenes/afiche-${clase}-${Number(clave.replace(/\D/g, '')) % variantes + 1}.webp`;
 }
 
-/** El nombre de un torneo jugado trae pegados la fecha, la sede y la categoría, que se muestran aparte. */
-export const nombreSolo = (nombre) => nombre.replace(/ - .*$/, '').replace(/, (Sub-|Mayores|Todo Competidor).*$/, '').replace(/ \d+\/\d+\/\d{4}/, '').replace(/ \d{4}\b/, '').replace(/ \((sede [^)]*|FATM)\)/, '');
-
-/** Lo que el nombre dice además del título: la sede de un TMT, o para quiénes es. */
+/** Lo que va debajo del título: la sede, o para quiénes es. En los de la semana la sede de un TMT viene en el nombre. */
 function bajadaDe({ tipo, nombre, dia, serie, sede }, cartel) {
+  const lugar = sede?.texto ?? sede;
   if (serie) return `contra ${serie.rival}`;
   if (tipo === 'equipo') return dia;
-  const solo = nombreSolo(nombre);
-  if (sede) return `Abierto en ${sede.texto}`;
-  if (tipo === 'tmt') return solo.replace(/^Torneo TMT en /, '');
-  const resto = solo.replace(cartel.antes ?? '', '').replace(cartel.titulo, '').replace(/[()]/g, '').trim();
+  if (tipo === 'tmt') return lugar ?? nombre.replace(/^Torneo TMT en /, '');
+  if (cartel.clase === 'regional' && lugar) return `Abierto en ${lugar}`;
+  const resto = nombre.replace(cartel.antes ?? '', '').replace(cartel.titulo, '').replace('(FATM)', '').replace(/[()]/g, '').trim();
   return resto.replace(/\bTC\b/, 'Todo Competidor').replace('Interescuelas', '');
 }
 
 /** El afiche de un torneo, de la semana o ya jugado. */
 export function cartelDe(torneo) {
-  const cartel = cartelDeTipo(torneo) ?? { ...COMUN, antes: '', titulo: nombreSolo(torneo.nombre) };
-  return { clase: cartel.clase, imagen: imagenDe(cartel, torneo.clave ?? nombreSolo(torneo.nombre).length.toString()), antes: torneo.serie ? '' : cartel.antes ?? '', titulo: cartel.titulo, bajada: bajadaDe(torneo, cartel), cuando: torneo.tipo === 'equipo' ? 'Esta semana' : torneo.dia ?? `Semana ${torneo.semana}` };
+  const cartel = cartelDeTipo(torneo) ?? { ...COMUN, antes: '', titulo: torneo.nombre };
+  return { clase: cartel.clase, imagen: imagenDe(cartel, torneo.clave ?? String(torneo.nombre.length)), antes: torneo.serie ? '' : cartel.antes ?? '', titulo: cartel.titulo, bajada: bajadaDe(torneo, cartel), cuando: torneo.tipo === 'equipo' ? 'Esta semana' : torneo.dia ?? `Semana ${torneo.semana}` };
 }
