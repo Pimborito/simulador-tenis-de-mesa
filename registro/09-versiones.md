@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.95.1 | 22/12/2026 | "Súper Serie" con tilde en los tipos de `torneosJugados`. Responde el pedido del chat de interfaz. Formato 21 |
 | 0.95.0 | 22/12/2026 | Los seis campeones del Grand Slam (`LLAVES_GRAN_SLAM`, `llaveDelJugador`), cada uno con su título, premio, legado y prestigio, y una meta nueva; faltar a la Liga o al play-off de la Copa para ir a un torneo abierto (`faltaAlEquipo.js`, `faltarAlEquipo`, aviso `faltaAlEquipo`). Formato 21 |
 | 0.94.1 | 22/12/2026 | Lugar asegurado del usuario en las Súper Series llenas (`recortarAlMaximo`), Grand Slam completo en el historial (`zona`, `instancia`), `titulo`, `fecha` y `sede` en `torneosJugados` (`api/vistas/torneosJugados.js`) y nombre del Campeonato Argentino. Responde el último pedido del chat de interfaz para Torneos 01. Formato 21 |
 | 0.94.0 | 22/12/2026 | Inscripción a los torneos de la semana: costo, si alcanza, si puede y por qué no, sede de cada Regional y aviso si se cruza con la Liga o la Copa; solo se cobra lo que se jugó (`engine/carrera/inscripciones.js`, freno `inscripcionesSinJugar`); nombres de los dobles en el historial, categorías escritas y días corregidos. Responde los pedidos del chat de interfaz para Torneos 01, salvo separar el `nombre`. Formato 21 |

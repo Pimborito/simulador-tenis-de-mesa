@@ -7,7 +7,7 @@ import { categoriaDelTorneoJugado } from './categorias.js';
 import { planVisto } from './planTactico.js';
 
 const NOMBRES_DE_TIPO_DE_TORNEO = {
-  superSerie: 'Super Serie', grandSlam: 'Grand Slam', tmt: 'TMT', interescuelas: 'Interescuelas', abierto: 'Abierto', nacional: 'Campeonato Argentino',
+  superSerie: 'Súper Serie', grandSlam: 'Grand Slam', tmt: 'TMT', interescuelas: 'Interescuelas', abierto: 'Abierto', nacional: 'Campeonato Argentino',
   wtt: 'WTT', continental: 'Continental', selectivo: 'Selectivo de la Selección', ligaEuropa: 'Liga de Europa', ligaSerie: 'Serie de la Liga', copaSerie: 'Serie de la Copa', liga: 'Liga de equipos', copa: 'Copa de clubes',
 };
 
