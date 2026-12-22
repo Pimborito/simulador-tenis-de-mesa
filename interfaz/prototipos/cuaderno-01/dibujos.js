@@ -11,6 +11,13 @@ const TRAZOS = {
 };
 export const icono = (nombre, lado = 22) => `<svg width="${lado}" height="${lado}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TRAZOS[nombre] ?? TRAZOS.calendario}"/></svg>`;
 
+/** Baja las dos láminas del cuaderno antes de mostrarlo. Si una falla, se sigue igual. */
+export const esperarLaminas = () => Promise.allSettled(['libreta', 'figuras'].map((nombre) => {
+  const imagen = new Image();
+  imagen.src = `../semana-13/interfaz/inicio/${nombre}.webp`;
+  return imagen.decode();
+}));
+
 // Lugar de cada figurita en la lámina de 4 por 4.
 const FIGURAS = { escuela: 0, fisico: 1, porCuenta: 2, club: 2, clase: 2, descanso: 3, preparador: 4, analisisVideo: 5, amigos: 6, videojuegos: 7, series: 8, redes: 9, psicologo: 10, kinesiologia: 11, nutricionista: 12, charlaProfe: 13, publicar: 14, estudiar: 15, facultad: 15 };
 

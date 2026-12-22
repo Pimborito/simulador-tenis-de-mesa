@@ -6,7 +6,7 @@ import { cuaderno, pie } from './cuaderno.js';
 import { accionDeLaPropuesta, hojaDelProfe, tarjeta } from './nota.js';
 import { actividad, catalogo, leerSeleccion, ponerAlDia } from './editor.js';
 import { NOMBRE_DEL_CLUB } from './escudo.js';
-import { limpio } from './dibujos.js';
+import { esperarLaminas, limpio } from './dibujos.js';
 import { CASOS } from './prueba/casos.js';
 
 const SEGUNDOS_PARA_DESHACER = 9;
@@ -180,7 +180,7 @@ document.addEventListener('keydown', (evento) => {
 });
 
 try {
-  await iniciar();
+  await Promise.all([iniciar(), esperarLaminas()]);
   await abrirCaso(new URLSearchParams(location.search).get('caso') ?? s.caso);
   document.querySelector('.boton-prueba').hidden = false;
 } catch (error) {

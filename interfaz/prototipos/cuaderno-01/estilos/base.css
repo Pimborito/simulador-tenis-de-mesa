@@ -5,6 +5,7 @@
 @font-face { font-family: mano; font-weight: 700; src: url(../fuentes/kalam-700.woff2); }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { --mint: #66e3c3; --tinta: #102537; --madera: #502710; margin: 0; color: #fff3d8; background: #6a3817; font: 16px/1.35 n, sans-serif; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
