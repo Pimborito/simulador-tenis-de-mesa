@@ -33,7 +33,7 @@ Esta carpeta es el registro oficial de "Una Vida de Mesa" (simulador de vida de 
 Acordado por Román, GPT y Claude para aprovechar mejor el uso disponible de cada uno.
 
 - **Reparto por defecto:** GPT, la idea visual, las ilustraciones y las animaciones; Claude, programar pantallas, conectarlas a la API, probarlas e integrar lo aprobado. En una tarea puede hacer todo uno solo si se acuerda y queda anotado.
-- **Imágenes:** Román se las puede pedir a cualquiera de los dos. Las de Claude (dibujadas con código) que no lleguen a la calidad de las de GPT no se aprueban o quedan como provisorias. Cada una se anota en el registro de quien la hizo.
+- **Imágenes:** Claude arma cada pantalla con imágenes provisorias, Román aprueba imagen por imagen cuáles quedan y GPT hace las finales de las demás (acordado por los tres el 22/12/2026). Los estados, las reglas y la tabla con cada imagen están en "Imágenes" de `cambios-interfaz-claude.md`; GPT anota lo que toma y lo que entrega en `cambios-interfaz.md`.
 - **Un dueño por archivo durante cada tarea.** Antes de empezar, cada uno anota en su propio registro la tarea y los archivos que va a tocar, y lo sube. Si los dos necesitan el mismo archivo, uno hace el cambio o se pasan el turno.
 - **Lo compartido** (estilos comunes, navegación, `juego.js`, `estado.js`, `servicio.js`) lo coordina Claude: GPT le avisa antes de tocarlo.
 - **Prototipos compartidos:** `interfaz/prototipos/<nombre>/`, con el código, las imágenes en archivos aparte y las instrucciones para ejecutarlo, y qué está aprobado por Román y qué sigue en prueba. Tienen que alcanzar para reconstruir la prueba. No son parte del juego.
