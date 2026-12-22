@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-22/12/2026. **Remanso (identificador `gtm`, Escobar):** Román aclaró que GTM, el club real en el que se basa, es exclusivo de tenis de mesa. Tenerlo como referencia para la identidad y el ambiente de Remanso. El carácter, el ambiente específico y su presencia visual en el juego siguen como propuesta a evaluar; no dar por aprobados detalles todavía no confirmados. La cantidad de mesas y situación deportiva pueden variar durante la partida.
+22/12/2026. **Remanso (`gtm`, Escobar): identidad aprobada por Román.** Academia exclusiva de tenis de mesa, según la referencia GTM; ambiente funcional dedicado al entrenamiento, con identidad ligada al agua y la vegetación de Escobar, expresada en la garza, las ondas y los tonos petróleo y turquesa. Escudo, separadores y cartelería pueden reflejarla. El nivel, la cantidad de mesas y el perfil deportivo dependen de la partida y pueden evolucionar. Camiseta principal petróleo y escudo original aceptados; adaptación al juego pendiente.
 
 22/12/2026. **Remanso: identidad visual aceptada por Román.** Le gustaron el diseño de la camiseta principal petróleo con ondas y el escudo original de la garza, que considera original. Una sola camiseta principal por club; las variantes alternativas presentadas no hacen falta. La ilustración de la camiseta es referencia de diseño; el escudo generado es una interpretación y se conserva el original de Clubes 01. Adaptación a personajes y pantallas pendiente.
 
