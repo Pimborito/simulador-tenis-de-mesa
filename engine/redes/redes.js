@@ -11,7 +11,7 @@
 // viral, cobra el community manager y cierra la semana de sponsors. Frenos que puede devolver: momentoViral,
 // communityManagerSeVa y los de los sponsors (ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido).
 
-import { REDES, SPONSORS } from '../../data/redes.js';
+import { REDES, SPONSORS, SPONSORS_DEL_ENTRENADOR } from '../../data/redes.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { famaDeRedes, acercarSeguidores } from '../reputacion.js';
@@ -41,10 +41,13 @@ export function famaDeLaPersona(partida) {
   return partida.etapa === 'entrenador' && partida.entrenador ? Math.max(propia, partida.entrenador.prestigio * REDES.entrenador.famaPorPrestigio) : propia;
 }
 
-/** Las reglas de sponsors de la persona (los seguidores que tiene mueven lo que le pagan). */
-function reglasDeLaPersona(usuario) {
+/** Los escalones de marcas del entrenador: los de todos con lo que cambia para él. */
+const ESCALONES_DEL_ENTRENADOR = Object.fromEntries(Object.entries(SPONSORS.escalones).map(([clave, e]) => [clave, { ...e, ...SPONSORS_DEL_ENTRENADOR.escalones[clave] }]));
+
+/** Las reglas de sponsors de la persona, según su etapa (los seguidores que tiene mueven lo que le pagan). */
+function reglasDeLaPersona({ usuario, etapa }) {
   return {
-    escalones: SPONSORS.escalones, contratosPorFama: SPONSORS.contratosPorFama, chanceSemanal: SPONSORS.chanceSemanal,
+    escalones: etapa === 'entrenador' ? ESCALONES_DEL_ENTRENADOR : SPONSORS.escalones, contratosPorFama: SPONSORS.contratosPorFama, chanceSemanal: SPONSORS.chanceSemanal,
     factorDePago: (escalon) => factorPorSeguidores(usuario.seguidores ?? 0, escalon.seguidoresDeReferencia),
   };
 }
@@ -98,7 +101,7 @@ export function cerrarSemanaDeRedes(partida, { publicadas = 0, titulos = [] } = 
 
   frenos.push(...cerrarSemanaDeSponsors({
     sponsors: redes, libro: cuenta, indice: cuenta.indice, azar, ahora: ahoraDe(mundo),
-    fama: famaDeLaPersona(partida), publicaciones, reglas: reglasDeLaPersona(usuario),
+    fama: famaDeLaPersona(partida), publicaciones, reglas: reglasDeLaPersona(partida),
   }));
   return frenos;
 }

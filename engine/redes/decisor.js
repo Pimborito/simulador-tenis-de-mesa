@@ -24,7 +24,9 @@ export function publicacionesDeLaSemana(partida) {
   const { usuario, redes, economia } = partida;
   if (usuario.edad < REDES.edadMinima) return 0;
   const sueldo = precio(economia, REDES.communityManager.sueldoSemanal);
-  if (!redes.communityManager && famaDeLaPersona(partida) >= PERFIL.communityManagerDesdeFama && economia.saldo > sueldo * PERFIL.semanasDeSueldoDeReserva) contratarCommunityManager(partida);
+  // Al entrenador las marcas le pagan menos: lo contrata recién cuando sus contratos lo pagan solos.
+  const loPaganLasMarcas = partida.etapa !== 'entrenador' || redes.contratos.reduce((suma, c) => suma + precio(economia, c.pagoSemanal), 0) > sueldo;
+  if (!redes.communityManager && loPaganLasMarcas && famaDeLaPersona(partida) >= PERFIL.communityManagerDesdeFama && economia.saldo > sueldo * PERFIL.semanasDeSueldoDeReserva) contratarCommunityManager(partida);
   else if (redes.communityManager && economia.saldo < sueldo * PERFIL.semanasParaDespedirlo) despedirCommunityManager(partida);
   const base = partida.etapa === 'entrenador' && !redes.contratos.length && famaDeLaPersona(partida) < PERFIL.famaParaPublicarElEntrenador ? 0 : PERFIL.publicacionesPorSemana;
   const delCm = redes.communityManager ? REDES.communityManager.publicacionesPorSemana : 0;

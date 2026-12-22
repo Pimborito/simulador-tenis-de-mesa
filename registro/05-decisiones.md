@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | Los sponsors del entrenador pagan menos que los del jugador, con una sola marca global a la vez y desde prestigio 80 (v0.96.0). Es el paso 1 de la plata que se acumula; el 2 es darle en qué gastar. | Vigente |
 | 22/12/2026 | El Grand Slam tiene seis campeones y los seis cuentan como título, cada uno el suyo (v0.95.0). La meta de ganar un Grand Slam es la Elite A. | Vigente |
 | 22/12/2026 | La Liga y el play-off de la Copa tienen prioridad sobre un torneo del mismo fin de semana. Faltar es una opción que se elige a propósito y tiene un costo con el profe (v0.95.0). | Vigente |
 | 22/12/2026 | El usuario que se anota en una Súper Serie siempre tiene su lugar, aunque la categoría esté llena (v0.94.1). | Vigente |

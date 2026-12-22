@@ -6,7 +6,7 @@
 //     respuesta unas semanas; aceptarla la vuelve un contrato.
 //   - El contrato paga cada semana. Cada SPONSORS.semanasDeCiclo semanas se cuentan las publicaciones que pidió: si no llegó,
 //     hay una multa y una falta; con SPONSORS.faltasParaRescindir faltas seguidas la marca rescinde.
-//   - Al vencer, si conserva la fama con la que firmó y no tuvo faltas, la marca ofrece renovar.
+//   - Al vencer, si conserva la fama con la que firmó (y la que pide el escalón) y no tuvo faltas, la marca ofrece renovar.
 // Las publicaciones de la semana se reparten entre los contratos que todavía las necesitan, el que más paga primero.
 // Los montos del contrato están en pesos de 2026 y se cobran con el índice de inflación de la cuenta.
 
@@ -47,7 +47,7 @@ export function factorPorSeguidores(seguidores, referencia) {
  * @param {{ anio: number, semana: number }} x.ahora
  * @param {number} x.fama la fama de redes del titular (0 a 100)
  * @param {number} x.publicaciones las que se hicieron esta semana
- * @param {object} x.reglas { escalones, contratosPorFama, chanceSemanal, factorDePago(escalon) }
+ * @param {object} x.reglas { escalones (cada uno puede traer `maximo`), contratosPorFama, chanceSemanal, factorDePago(escalon) }
  * @returns {Array} frenos: sponsorIncumplido, sponsorRescindido, sponsorVencido y ofertaSponsor
  */
 export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, fama, publicaciones, reglas }) {
@@ -66,7 +66,8 @@ export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, f
     if (c.semanaDelCiclo >= SPONSORS.semanasDeCiclo) cerrarCiclo(sponsors, c, { libro, indice, ahora, frenos });
     if (c.semanasRestantes <= 0 && sponsors.contratos.includes(c)) {
       quitar(sponsors, c, 'vencio', ahora);
-      const renueva = c.faltas === 0 && fama >= c.famaAlFirmar * SPONSORS.renovacionConFama;
+      const { fama: famaDelEscalon } = reglas.escalones[c.escalon];
+      const renueva = c.faltas === 0 && fama >= Math.max(c.famaAlFirmar, famaDelEscalon) * SPONSORS.renovacionConFama && hayLugarEnElEscalon(sponsors, nuevasOfertas, reglas, c.escalon);
       if (renueva) nuevasOfertas.push(crearOferta({ clave: c.escalon, marca: c.marca, fama, azar, reglas, renovacion: true }));
       frenos.push({ tipo: 'sponsorVencido', marca: c.marca, renovacion: renueva });
     }
@@ -76,7 +77,7 @@ export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, f
   sponsors.ofertas = sponsors.ofertas.filter((o) => (o.esperaRestante -= 1) > 0);
   sponsors.ofertas.push(...nuevasOfertas);
   const hayLugar = () => sponsors.contratos.length + sponsors.ofertas.length < maximoDeContratos(reglas.contratosPorFama, fama) && sponsors.ofertas.length < SPONSORS.ofertasPendientes;
-  const alcanza = escalonesQueAlcanza(reglas.escalones, fama);
+  const alcanza = escalonesQueAlcanza(reglas.escalones, fama).filter(([clave]) => hayLugarEnElEscalon(sponsors, [], reglas, clave));
   if (alcanza.length && hayLugar() && azar.chance(reglas.chanceSemanal * Math.min(2.5, fama / alcanza[0][1].fama))) {
     const clave = azar.elegirPonderado(Object.fromEntries(alcanza.map(([k], i) => [k, i + 1])));
     const ocupadas = new Set([...sponsors.contratos, ...sponsors.ofertas].map((x) => x.marca));
@@ -85,6 +86,12 @@ export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, f
   }
   if (sponsors.ofertas.some((o) => o.esperaRestante === SPONSORS.semanasDeOferta)) frenos.push({ tipo: 'ofertaSponsor', ofertas: sponsors.ofertas.map(describirOferta) });
   return frenos;
+}
+
+/** Si todavía entra otra marca de ese escalón (algunos tienen un `maximo` de contratos a la vez, contando las ofertas). */
+function hayLugarEnElEscalon(sponsors, nuevasOfertas, reglas, clave) {
+  const { maximo = Infinity } = reglas.escalones[clave];
+  return [...sponsors.contratos, ...sponsors.ofertas, ...nuevasOfertas].filter((x) => x.escalon === clave).length < maximo;
 }
 
 /** Fin de ciclo: se cumplieron las publicaciones o hay multa y una falta (y, con demasiadas, la marca rescinde). */

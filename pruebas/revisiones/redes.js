@@ -323,5 +323,37 @@ delete viejaClub.redes; delete viejaClub.club.redes; delete viejaClub.usuario.al
 const migradaClub = desempaquetar(empaquetar({ ...viejaClub, version: 10 }));
 verificar(migradaClub.club.redes.visibilidad === 0 && migradaClub.club.redes.contratos.length === 0 && !migradaClub.club.redes.communityManager, 'el club de una partida del formato 10 queda sin visibilidad ni auspicios');
 
+console.log('\n=== Los sponsors del entrenador (v0.96.0)');
+{
+  /** Los contratos que junta en `semanas` con ese prestigio (sin pasar la semana del mundo: solo la de redes), aceptando todo. */
+  const firmar = (prestigio, { etapa = 'entrenador', semanas = 520, contratos = [] } = {}) => {
+    const p = crearPartida({ semilla: 11, arranque: 'deGrande', familia: 'media' });
+    p.etapa = etapa;
+    p.usuario.edad = 45;
+    p.usuario.seguidores = 90000;
+    p.entrenador = { prestigio };
+    if (etapa === 'jugador') p.usuario.reputacion.valores.internacional = 80;
+    p.redes.contratos.push(...contratos);
+    p.economia.saldo = 1e9;
+    const alaVez = { marcaGlobal: 0 };
+    let cobrado = 0;
+    for (let s = 0; s < semanas; s++) {
+      p.mundo.semana = (s % 52) + 1; p.mundo.anio = 2030 + Math.floor(s / 52);
+      cerrarSemanaDeRedes(p, { publicadas: 4 });
+      for (const o of [...p.redes.ofertas]) aceptarSponsor(p, o.id);
+      alaVez.marcaGlobal = Math.max(alaVez.marcaGlobal, p.redes.contratos.filter((c) => c.escalon === 'marcaGlobal').length);
+      if (s >= semanas - 104) cobrado += p.redes.contratos.reduce((t, c) => t + c.pagoSemanal, 0);
+    }
+    return { globales: alaVez.marcaGlobal, porAnio: cobrado / 2 / 1e6, contratos: p.redes.contratos };
+  };
+  const medio = firmar(45), cima = firmar(95), jugador = firmar(0, { etapa: 'jugador' });
+  verificar(medio.globales === 0 && medio.contratos.length > 0, `con prestigio 45 no lo buscan las marcas globales (cobra ${medio.porAnio.toFixed(1)} millones por año)`);
+  verificar(cima.globales === 1 && cima.porAnio > medio.porAnio && cima.porAnio < 16, `en la cima, publicando lo máximo, tiene una sola a la vez y junta poco más que otro sueldo (${cima.porAnio.toFixed(1)} millones por año)`);
+  verificar(jugador.porAnio > cima.porAnio * 2, `los del jugador no bajan (${jugador.porAnio.toFixed(1)} millones por año)`);
+  const viejo = (n) => ({ id: `viejo${n}`, marca: `Marca vieja ${n}`, escalon: 'marcaGlobal', pagoSemanal: 270000, semanas: 104, publicaciones: 1, famaAlFirmar: 40, desde: { anio: 2029, semana: 1 }, semanasRestantes: 10, hechas: 0, semanaDelCiclo: 0, faltas: 0, cobradoReal: 0 });
+  const siguen = firmar(50, { semanas: 5, contratos: [viejo(1), viejo(2)] }), vencidos = firmar(50, { semanas: 60, contratos: [viejo(1), viejo(2)] });
+  verificar(siguen.contratos.filter((c) => c.pagoSemanal === 270000).length === 2 && !vencidos.contratos.some((c) => c.escalon === 'marcaGlobal'), 'los contratos ya firmados siguen hasta que vencen, y sin el prestigio que piden no se renuevan');
+}
+
 console.log(`\nerrores ${errores}`);
 process.exit(errores ? 1 : 0);

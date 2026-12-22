@@ -69,7 +69,7 @@ export function vistaDeInicioJugador(partida) {
     estado: estadoDelUsuario(usuario),
     // Lo que el profe aconseja esta semana (el detalle está en la pantalla `consejos`).
     consejosDelProfe: consejosDeLaSemana(partida).consejos.map(consejoPublico),
-    federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
+    federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, divisionTexto: NOMBRES_DIVISION[usuario.federacion.division] ?? null, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
     competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
@@ -88,7 +88,10 @@ export function vistaDeFichaJugador(partida) {
     nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, mano: usuario.mano, nivel: redondear(nivelGeneral(usuario)),
     grupos: GRUPOS_DE_ATRIBUTOS.map(([categoria, nombre]) => ({
       nombre,
-      atributos: Object.entries(ATRIBUTOS).filter(([, a]) => a.categoria === categoria).map(([clave, a]) => ({ clave, nombre: a.nombre, valor: redondear(usuario.atributos[clave]), techo: redondear(usuario.techos?.[clave] ?? usuario.atributos[clave]) })),
+      atributos: Object.entries(ATRIBUTOS).filter(([, a]) => a.categoria === categoria).map(([clave, a]) => {
+        const { estado, estadoTexto } = vistaDeUnLimite(clave, estadoDeLimite(usuario, clave));
+        return { clave, nombre: a.nombre, valor: redondear(usuario.atributos[clave]), estado, estadoTexto };
+      }),
     })),
     estado: estadoDelUsuario(usuario),
     partidos: { jugados: usuario.historial.partidosJugados, ganados: usuario.historial.partidosGanados },
@@ -336,7 +339,7 @@ export function vistaDeRanking(partida) {
   const fila = (j, i) => ({ posicion: i + 1, nombre: j.nombre, puntos: redondear(j.federacion.puntosPublicados), esVos: j.id === usuario.id });
   const desde = Math.max(0, Math.min(posicion - 4, lista.length - 7));
   return {
-    division, federado: juegaFederacion(usuario), puntos: redondear(usuario.federacion.puntosPublicados), posicionEnLaDivision: posicion, deCuantos: lista.length,
+    division, divisionTexto: NOMBRES_DIVISION[division] ?? null, federado: juegaFederacion(usuario), puntos: redondear(usuario.federacion.puntosPublicados), posicionEnLaDivision: posicion, deCuantos: lista.length,
     primeros: lista.slice(0, 5).map(fila), alrededor: lista.slice(desde, desde + 7).map((j, i) => fila(j, desde + i)),
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     nacional: rankingNacionalDelJugador(partida),

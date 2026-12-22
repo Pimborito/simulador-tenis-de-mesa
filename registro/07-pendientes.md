@@ -9,7 +9,8 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 Motor y API:
 
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
-- [ ] Plata del entrenador que se acumula. Medido el 22/12 con la v0.95.1 (decisor automático, clase media, de los 32 a los 52 años, en millones de pesos de 2026): a los 40 tiene 65, a los 45 más de 230 y a los 52, 470, sin club; comprar un club casi no lo cambia (234 a los 45). La causa son los sponsors: con prestigio cerca de 40 ya firma tres contratos con marcas globales y cobra 42 por año, cuatro veces su sueldo de 10,6. Gasta 7 por año, siempre lo mismo. Propuestas a aprobar: bajar los sponsors del entrenador y, aparte, darle en qué gastar.
+- [ ] Plata del entrenador, paso 2: en qué gastar (becas y giras de alumnos, equipo propio, nivel de vida, un proyecto grande). El paso 1, los sponsors, quedó en la v0.96.0: a los 52 años tiene de 47 a 126 millones de pesos de 2026 en vez de 470, pero sigue gastando 7 por año haga lo que haga. Falta explicarlo y aprobarlo.
+- [ ] En una de esas carreras, un club fundado de 3 mesas perdió socios desde el año 13 y quedó con la caja en cero, con el dueño con 50 millones en su cuenta: el decisor no pone plata. Ver si es solo del decisor.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
 - [ ] Opcionales: límites de atributos para los alumnos; detalle sesión por sesión de los alumnos; historial del WTT juvenil mixto; datos reales de los turnos de cada club.
