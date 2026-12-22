@@ -8,6 +8,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
+| 22/12/2026 | La pantalla de partido en vivo de singles, como prototipo (Partido 01): mesa vista desde el lado del jugador, golpe y zona en dos toques, pelota en movimiento sin jugadores animados, plan, pausa entre sets, ajustes y resultado. Series y dobles, después | `interfaz/prototipos/partido-01/` y `interfaz/prototipos/comun/` (carpetas nuevas; `cuaderno-01/servicio.js` pasa a usar lo común) | en curso; aprobado por Román el 22/12. Los personajes animados pueden volver más adelante |
 | 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | prototipo aprobado por Román el 22/12; falta el arreglo de las salidas con amigos (Pedidos al motor). Se implementa en el juego más adelante, con las demás pantallas |
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
