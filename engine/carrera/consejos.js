@@ -40,7 +40,7 @@ function hashear(texto) {
 /** Un número de -1 a 1 que depende solo del texto. */
 const unidad = (texto) => (hashear(texto) / 4294967295) * 2 - 1;
 /** Una variante de una lista, elegida por el texto. */
-const variante = (lista, texto) => lista[hashear(texto) % lista.length];
+export const variante = (lista, texto) => lista[hashear(texto) % lista.length];
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
 // --- El profe y lo que ve ------------------------------------------------------------------------------------------------
@@ -55,16 +55,17 @@ export function profeDelConsejo(partida) {
 }
 
 /**
- * Lo que el profe ve del jugador: cada estimación sale con ruido (de -1 a 1 por el ruido máximo de ese tema) y el sesgo de su
- * carácter. `grupo` es el dominio donde cuenta su especialidad (ver dominioDeLaEspecialidad).
+ * Cómo ve un profe a un jugador: cada estimación sale con ruido (de -1 a 1 por el ruido máximo de ese tema) y el sesgo de su
+ * carácter. `grupo` es el dominio donde cuenta su especialidad (ver dominioDeLaEspecialidad). La usan el profe con su alumno y, en la etapa
+ * entrenador, el principal del club con los alumnos de su ayudante (engine/entrenador/consejosDelPrincipal.js).
+ * @param {{ mundo, profe, jugador, relacion: number, factor?: number }} op `relacion`: con quien recibe el consejo (0 a 100); `factor` multiplica
+ *   el ruido (más de 1 si lo conoce menos)
  */
-function mirada(partida, profe) {
-  const { usuario, mundo } = partida;
+export function miradaDelProfe({ mundo, profe, jugador, relacion, factor = 1 }) {
   const R = CONSEJOS.ruido;
-  const relacion = relacionActual(usuario);
-  const base = `${profe.id}|${usuario.id}|${mundo.anio}|${mundo.semana}`;
+  const base = `${profe.id}|${jugador.id}|${mundo.anio}|${mundo.semana}`;
   const sesgo = CONSEJOS.sesgoPorCaracter[profe.caracter] ?? CONSEJOS.sesgoPorCaracter.equilibrado;
-  const ruidoMaximo = (grupo) => interpolar(R.porRelacion, relacion) * interpolar(R.porNivelDelProfe, profe.nivel ?? 50)
+  const ruidoMaximo = (grupo) => interpolar(R.porRelacion, relacion) * interpolar(R.porNivelDelProfe, profe.nivel ?? 50) * factor
     * (CONSEJOS.dominioDeLaEspecialidad[profe.especialidad]?.includes(grupo) ? R.enSuEspecialidad : 1);
   /** Lo que ve de una variable de estado (cansancio, estres, ritmo): { valor, ruido }. */
   const ver = (variable, real) => {
@@ -74,8 +75,11 @@ function mirada(partida, profe) {
   return { relacion, base, ruidoMaximo, ver };
 }
 
+/** Lo que el profe ve del jugador del usuario. */
+const mirada = ({ mundo, usuario }, profe) => miradaDelProfe({ mundo, profe, jugador: usuario, relacion: relacionActual(usuario) });
+
 /** Qué tan seguro lo dice el profe (0 a 1) según su ruido. */
-function seguridadDe(ruido) {
+export function seguridadDe(ruido) {
   const s = CONSEJOS.seguridad;
   return limitar(1 - (ruido - s.ruidoSeguro) / (s.ruidoInseguro - s.ruidoSeguro), 0, 1);
 }
@@ -111,24 +115,23 @@ export const cuando = (semanas) => (semanas === 0 ? 'esta semana' : semanas === 
 // --- Los consejos de la semana ---------------------------------------------------------------------------------------------
 
 /** El ejercicio del club (de los que se le puede pedir al profe) que más trabaja un atributo, o null. */
-function ejercicioParaTrabajar(clave, edad) {
+export function ejercicioParaTrabajar(clave, edad) {
   const candidatos = SESION_DEL_PROFE.base.filter((id) => EJERCICIOS[id] && edad >= (EJERCICIOS[id].edadMinima ?? 0) && (EJERCICIOS[id].atributos[clave] ?? 0) > 0);
   candidatos.sort((a, b) => (EJERCICIOS[b].atributos[clave] - EJERCICIOS[a].atributos[clave]) || (EJERCICIOS[a].carga - EJERCICIOS[b].carga));
   return candidatos[0] ?? null;
 }
 
 /** El atributo que más le falta frente a su nivel (como lo ve el profe), con sus valores: { clave, brecha } o null. */
-function debilidadDelJugador(partida, profe, m) {
-  const { usuario } = partida;
+export function debilidadDelJugador(jugador, m) {
   const U = CONSEJOS.umbrales;
-  const nivel = nivelGeneral(usuario);
+  const nivel = nivelGeneral(jugador);
   const ruido = m.ruidoMaximo('atributos') * CONSEJOS.ruido.enAtributos;
   let mejor = null;
-  for (const [clave, peso] of Object.entries(ESTILOS[usuario.estilo].pesos)) {
+  for (const [clave, peso] of Object.entries(ESTILOS[jugador.estilo].pesos)) {
     if (peso < U.pesoMinimoDeDebilidad) continue;
-    const visto = usuario.atributos[clave] + unidad(`${m.base}|atributo|${clave}`) * ruido;
+    const visto = jugador.atributos[clave] + unidad(`${m.base}|atributo|${clave}`) * ruido;
     const brecha = nivel - visto;
-    if (brecha < U.debilidad || techoAlcanzable(usuario, clave) - usuario.atributos[clave] < U.margenDelTecho) continue;
+    if (brecha < U.debilidad || techoAlcanzable(jugador, clave) - jugador.atributos[clave] < U.margenDelTecho) continue;
     if (!mejor || brecha * peso > mejor.brecha * mejor.peso) mejor = { clave, brecha, peso, ruido };
   }
   return mejor;
@@ -147,7 +150,7 @@ export function loQueVeElProfe(partida) {
   const ver = (variable) => m.ver(variable, estado[variable]).valor;
   return {
     profe, cansancio: ver('cansancio'), estres: ver('estres'), ritmo: ver('ritmo'), torneo: torneoImportanteCerca(partida),
-    debilidad: debilidadDelJugador(partida, profe, m), lesion: estado.lesion ?? null, volviendo: estado.volviendo ?? null,
+    debilidad: debilidadDelJugador(partida.usuario, m), lesion: estado.lesion ?? null, volviendo: estado.volviendo ?? null,
   };
 }
 
@@ -252,7 +255,7 @@ export function consejosDeLaSemana(partida) {
   }
 
   // Lo que le falta y las formas de trabajarlo (ejercicio, preparador, psicólogo, análisis de video, campamento).
-  const debil = lesionado ? null : debilidadDelJugador(partida, profe, m);
+  const debil = lesionado ? null : debilidadDelJugador(partida.usuario, m);
   let debilidad = null;
   if (debil) {
     const atributo = ATRIBUTOS[debil.clave];

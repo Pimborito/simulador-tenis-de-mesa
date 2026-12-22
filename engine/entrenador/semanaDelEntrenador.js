@@ -40,6 +40,7 @@ import { cambiarRelacion } from '../carrera/profe.js';
 import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelEvento } from './cursos.js';
 import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
 import { cumpleElPlan } from './timeout.js';
+import { consejosDelPrincipal, registrarConsejosDelPrincipal } from './consejosDelPrincipal.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { ofertasDeEntrenador } from './ofertas.js';
@@ -93,6 +94,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
 
   const profe = profeDelEntrenador(mundo, entrenador);
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
+  const delPrincipal = consejosDelPrincipal(partida); // lo que le aconseja si es ayudante, con el estado de antes de la semana (v0.83)
   aplicarPlanes(entrenador, profe, alumnos, decisiones);
 
   // Curso o capacitación del fin de semana: ocupa lo que quede del tiempo.
@@ -183,6 +185,8 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
       if (acciones.tmt.ok) anotar('tmt', null, 'hecha'); else { avisos.push(acciones.tmt.motivo); anotar('tmt', null, 'noDisponible', acciones.tmt.motivo); }
     }
   }
+
+  if (delPrincipal.principal) registrarConsejosDelPrincipal(partida, delPrincipal.principal, delPrincipal.consejos, { efectivas, presentes, profe });
 
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));

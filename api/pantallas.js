@@ -4,6 +4,7 @@
 import { vistaDelMarco } from './vistas/marco.js';
 import { vistaDeConsejos } from './vistas/consejos.js';
 import { vistaDelPlanDelProfe, vistaDelAvisoDelPlan } from './vistas/planDelProfe.js';
+import { vistaDeConsejosDelPrincipal, consejosDelPrincipalPublicos } from './vistas/consejosDelPrincipal.js';
 import { vistaDeInicio } from './vistas/inicio.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
@@ -37,7 +38,8 @@ export const PANTALLAS = {
   planDelProfe: { para: ['jugador'], datos: (partida, d) => vistaDelPlanDelProfe(partida, d) },
   consejos: { para: ['jugador'], datos: (partida) => vistaDeConsejos(partida) },
   // Entrenador
-  inicio: { para: ['entrenador'], datos: (partida, d) => vistaDeInicio(partida, d) },
+  inicio: { para: ['entrenador'], datos: (partida, d) => ({ ...vistaDeInicio(partida, d), consejosDelPrincipal: consejosDelPrincipalPublicos(partida, d) }) },
+  consejosDelPrincipal: { para: ['entrenador'], datos: (partida, d) => vistaDeConsejosDelPrincipal(partida, d) },
   plantel: { para: ['entrenador'], datos: (partida, d) => vistaDelPlantel(partida, d) },
   ficha: { para: ['entrenador'], datos: (partida, d, p) => vistaDeLaFicha(partida, p.id, d) },
   torneos: { para: ['entrenador'], datos: (partida, d) => vistaDeTorneos(partida, d) },

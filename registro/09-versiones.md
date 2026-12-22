@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.83.0 | 22/12/2026 | Los consejos del principal cuando el usuario es ayudante: motor, pantalla `consejosDelPrincipal` e `inicio.consejosDelPrincipal`; revisión nueva `consejos-del-principal.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.82.0 | 21/12/2026 | La semana y los consejos en el centro de Mirandela (Europa y concentraciones): turnos adaptados, franjas propias, pedidos y relación con el cuerpo técnico; revisión nueva `semana-del-centro.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.81.1 | 21/12/2026 | El profe avisa cuando la semana que armó una vez quedó vieja (`avisoDelPlan` en `inicioJugador` y `plantilla`). Calibración IDENTICA; sin cambio de formato. |
 | 0.81.0 | 21/12/2026 | La semana que arma el profe: motor (`planDelProfe`), pantalla y mensajes `usarPlanDelProfe` y `repetirPlanDelProfe`; revisión nueva `plan-del-profe.js`. Calibración IDENTICA; sin cambio de formato. |
