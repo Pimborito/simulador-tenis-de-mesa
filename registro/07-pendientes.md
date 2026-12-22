@@ -13,7 +13,7 @@ Mío (motor y API; cada cosa se explica y se aprueba antes de hacerla):
 - [x] (21/12) Pedido de GPT del acumulado semanal sin redondear, hecho en la v0.80.1.
 - [x] (21/12) Idea 8, parte 1: consejos y semana en Europa, hecha en la v0.82.0.
 - [x] (22/12) Idea 8, parte 2: los consejos del principal cuando sos ayudante, hecha en la v0.83.0.
-- [ ] (21/12) Idea 8, parte 3 (con aprobación): propuesta de la semana cuando sos principal según lo que ve el entrenador.
+- [x] (22/12) Idea 8, parte 3: propuesta de la semana cuando sos principal según lo que ve el entrenador, hecha en la v0.84.0.
 - [ ] (22/12) Idea, con aprobación: que la relación con el principal pese en la chance de que el propio club ofrezca el puesto de principal.
 - [ ] (22/12) Con aprobación: los textos del profe al jugador (consejos y plan de la semana) están en masculino aunque el personaje sea mujer ("Te veo cansado"); usar la concordancia de `data/consejosDelPrincipal.js`.
 - [ ] (21/12) El plan del profe dentro del cuaderno (interfaz, lo hace Claude cuando Román lo pida; mientras, siguen los pendientes del motor): las fuentes de Semana 13 y la guía de estilo ya están en `interfaz/prototipos/`; antes de programar, explicarle a Román cómo quedaría.

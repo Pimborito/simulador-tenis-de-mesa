@@ -1,29 +1,19 @@
 // Los consejos del principal del club cuando el usuario es su ayudante (v0.83; datos y textos en data/consejosDelPrincipal.js): a quién ve
-// cansado, estresado o lesionado, qué trabajar con cada alumno, qué pedido aceptar y a qué competencia acompañarlos. Usa la misma mirada que el profe
-// con su jugador (engine/carrera/consejos.js): con ruido, según su nivel, su especialidad, su carácter y la relación con el ayudante.
+// cansado, estresado o lesionado, qué trabajar con cada alumno, qué pedido aceptar y a qué competencia acompañarlos. Los mira con
+// engine/entrenador/miradaDeAlumnos.js: con ruido, según su nivel, su especialidad, su carácter y la relación con el ayudante.
 //
 // `consejosDelPrincipal` es una función pura del estado (no gasta azar). Lo único que se guarda es el seguimiento, en `entrenador.principal`
 // (opcional): { profeId, relacion, dados, seguidos, ignorados, rachas }; si cambia de club o de principal, arranca de nuevo.
 
 import { CONSEJOS_DEL_PRINCIPAL, TEXTOS_DEL_PRINCIPAL, DUDAS_DEL_PRINCIPAL } from '../../data/consejosDelPrincipal.js';
 import { CONSEJOS } from '../../data/consejos.js';
-import { ATRIBUTOS } from '../../data/atributos.js';
-import { ACTIVIDADES } from '../../data/actividades.js';
-import { EJERCICIOS } from '../../data/ejercicios.js';
-import { SESION_DEL_PROFE, RELACION_PROFE } from '../../data/carrera.js';
-import { miradaDelProfe, debilidadDelJugador, ejercicioParaTrabajar, seguridadDe, variante } from '../carrera/consejos.js';
-import { nivelGeneral } from '../jugador.js';
-import { enCondicionesDeJugar } from '../nacional/torneoAbierto.js';
-import { nombreDeZona } from '../lesiones.js';
-import { juegaFederacion } from '../tmt.js';
+import { RELACION_PROFE } from '../../data/carrera.js';
+import { seguridadDe, variante } from '../carrera/consejos.js';
 import { limitar } from '../util.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from './profeDelUsuario.js';
-import { opcionesDePresencia, alumnosQuePuedenJugar } from './presencia.js';
+import { loQueVeDelAlumno, competenciasParaAcompanar, llenarTexto } from './miradaDeAlumnos.js';
 
 const P = CONSEJOS_DEL_PRINCIPAL;
-const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
-const primerNombre = (jugador) => jugador.nombre.split(' ')[0];
-const nombreDelEjercicio = (id) => minuscula(EJERCICIOS[id].nombre);
 
 /** El principal del club donde el usuario es ayudante, o null si no lo es (o el club no tiene otro profe). */
 export function principalDelAyudante({ etapa, mundo, entrenador }) {
@@ -35,64 +25,6 @@ export function principalDelAyudante({ etapa, mundo, entrenador }) {
 export function seguimientoDelPrincipal(entrenador, principal) {
   const guardado = entrenador.principal;
   return guardado?.profeId === principal.id ? guardado : { profeId: principal.id, relacion: P.relacionInicial, dados: 0, seguidos: 0, ignorados: 0, rachas: {} };
-}
-
-/** Los ejercicios del club que menos cansan, para una semana liviana. */
-function ejerciciosLivianos(edad) {
-  return SESION_DEL_PROFE.base.filter((id) => edad >= (EJERCICIOS[id].edadMinima ?? 0)).sort((a, b) => EJERCICIOS[a].carga - EJERCICIOS[b].carga).slice(0, P.ejerciciosLivianos);
-}
-
-/** Lo que le diría de un alumno, con todos los temas que ve: [{ tema, alumnoId, que, ruido, vars }]. */
-function loQueVeDelAlumno(alumno, { mundo, principal, relacion, plan }) {
-  const U = CONSEJOS.umbrales;
-  const m = miradaDelProfe({ mundo, profe: principal, jugador: alumno, relacion, factor: P.factorDeRuido });
-  const { estado, edad } = alumno;
-  const candidatos = [];
-  const decir = (tema, que, { ruido = 0, vars = {} } = {}) => candidatos.push({ tema, alumnoId: alumno.id, que, ruido, vars: { alumno: primerNombre(alumno), ...(alumno.sexo === 'f' ? { o: 'a', lo: 'la' } : { o: 'o', lo: 'lo' }), ...vars } });
-  const accion = (tipo) => ({ tipo, alumnoId: alumno.id });
-
-  const cuerpo = estado.lesion ?? estado.volviendo;
-  if (cuerpo && edad >= ACTIVIDADES.kinesiologia.edadMinima) decir(estado.lesion ? 'lesionado' : 'volviendo', accion('kinesiologia'), { vars: { zona: nombreDeZona(cuerpo.zona).toLowerCase() } });
-  if (!estado.lesion) {
-    const cansancio = m.ver('cansancio', estado.cansancio);
-    const livianos = ejerciciosLivianos(edad);
-    if (cansancio.valor >= U.cansancio && !livianos.every((id) => plan.includes(id))) decir('cansado', { tipo: 'plan', alumnoId: alumno.id, ejercicios: livianos }, { ruido: cansancio.ruido });
-    else if (cansancio.valor < U.cansancio) loQueLeFalta(alumno, m, plan, decir, accion);
-  }
-  const estres = m.ver('estres', estado.estres);
-  if (estres.valor >= U.estres) decir('estres', accion('charla'), { ruido: estres.ruido });
-  else {
-    const animo = m.ver('animo', estado.animo);
-    if (animo.valor <= P.animoBajo) decir('animo', accion('charla'), { ruido: animo.ruido });
-  }
-
-  // Un pedido vale la pena si trabaja algo que no le sobra.
-  const pedido = alumno.pedidoAlProfe?.ejercicio;
-  if (pedido && Object.keys(EJERCICIOS[pedido].atributos).some((clave) => alumno.atributos[clave] <= nivelGeneral(alumno) + P.margenDelPedido)) {
-    decir('pedido', accion('pedido'), { vars: { ejercicio: nombreDelEjercicio(pedido) } });
-  }
-  return candidatos.map((c) => ({ ...c, base: m.base }));
-}
-
-/** El atributo que le falta y cómo trabajarlo: con un video si es la lectura del juego o con un ejercicio que todavía no esté en su plan. */
-function loQueLeFalta(alumno, m, plan, decir, accion) {
-  const debil = debilidadDelJugador(alumno, m);
-  if (!debil) return;
-  if (debil.clave === 'lecturaTactica' && alumno.edad >= ACTIVIDADES.analisisVideo.edadMinima) { decir('video', accion('video'), { ruido: debil.ruido }); return; }
-  const ejercicio = ejercicioParaTrabajar(debil.clave, alumno.edad);
-  if (!ejercicio || plan.includes(ejercicio)) return;
-  const otros = plan.filter((id) => id !== ejercicio).slice(0, SESION_DEL_PROFE.ejercicios - 1);
-  decir('debilidad', { tipo: 'plan', alumnoId: alumno.id, ejercicios: [ejercicio, ...otros] }, { ruido: debil.ruido, vars: { atributo: ATRIBUTOS[debil.clave].nombre.toLowerCase(), ejercicio: nombreDelEjercicio(ejercicio) } });
-}
-
-/** La competencia importante de la semana en la que pueden jugar sus alumnos, si hay. */
-function competenciaParaAcompanar(mundo, alumnos) {
-  const federados = alumnos.some((a) => enCondicionesDeJugar(a) && juegaFederacion(a));
-  return opcionesDePresencia(mundo).find((o) => {
-    if (!o.importante) return false;
-    const cuantos = alumnosQuePuedenJugar(mundo, alumnos, o);
-    return cuantos === null ? federados : cuantos > 0;
-  }) ?? null;
 }
 
 /**
@@ -108,8 +40,8 @@ export function consejosDelPrincipal(partida) {
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const { relacion } = seguimientoDelPrincipal(entrenador, principal);
   const planes = profeDelEntrenador(mundo, entrenador)?.plan?.porAlumno ?? {};
-  const candidatos = alumnos.flatMap((a) => loQueVeDelAlumno(a, { mundo, principal, relacion, plan: planes[a.id] ?? [] }));
-  const torneo = competenciaParaAcompanar(mundo, alumnos);
+  const candidatos = alumnos.flatMap((a) => loQueVeDelAlumno(a, { mundo, profe: principal, relacion, factor: P.factorDeRuido, plan: planes[a.id] ?? [] })).filter((c) => P.prioridad[c.tema]);
+  const [torneo] = competenciasParaAcompanar(mundo, alumnos);
   if (torneo) candidatos.push({ tema: 'acompanar', alumnoId: null, que: { tipo: 'presencia', clave: torneo.clave }, ruido: 0, vars: { torneo: torneo.nombre }, base: `${principal.id}|${mundo.anio}|${mundo.semana}` });
 
   candidatos.sort((a, b) => P.prioridad[b.tema] - P.prioridad[a.tema]);
@@ -126,7 +58,7 @@ export function consejosDelPrincipal(partida) {
 /** El texto de un consejo: la variante del carácter del principal y, si no está seguro, con una duda adelante. */
 function redactar({ tema, alumnoId, que, ruido, vars, base }, principal) {
   const t = TEXTOS_DEL_PRINCIPAL[tema];
-  const llenar = (texto) => texto.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '').replace(/^./, (l) => l.toUpperCase()).replace(/\. ([a-záéíóú])/g, (_, l) => `. ${l.toUpperCase()}`);
+  const llenar = (texto) => llenarTexto(texto, vars);
   const seguridad = ruido ? seguridadDe(ruido) : 1;
   const texto = llenar(variante(t[principal.caracter] ?? t.equilibrado, `${base}|${tema}`));
   const conDuda = seguridad < CONSEJOS.seguridad.umbralDeDuda ? `${variante(DUDAS_DEL_PRINCIPAL, `${base}|${tema}|duda`)} ${texto}` : texto;

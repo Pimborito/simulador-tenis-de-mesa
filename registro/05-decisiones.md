@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | Propuesta de la semana del principal (v0.84.0): sale de su propio ojo, puede equivocarse y muestra qué tan seguro está; el usuario la usa entera, de a una cosa o no la usa. No arma scouting, negocios, club, Selección ni cursos. | Vigente |
 | 22/12/2026 | Consejos del principal al ayudante (v0.83.0): como mucho 3 por semana, pueden equivocarse y no obligan; la relación con el principal solo cambia qué tan bien aconseja (que pese en la oferta de principal queda como idea, con aprobación). | Vigente |
 | 21/12/2026 | Idea 8, de a una parte: 1) Europa (v0.82.0, hecha): el centro arma los turnos y los adapta, y las noches, el sábado a la tarde y el domingo son del jugador; 2) de ayudante, el principal del club aconseja sobre los alumnos; 3) de principal, una propuesta de la semana según el propio ojo, que mejora con cursos y experiencia. Las partes 2 y 3 se aprueban antes de hacerlas. | Vigente |
 | 21/12/2026 | La interfaz la hacen GPT y Claude: por defecto GPT la idea visual, ilustraciones y animaciones, y Claude programar, conectar, probar e integrar. Un dueño por archivo en cada tarea, los dos en `main`, prototipos en `interfaz/prototipos/` y registro propio de cada uno (reglas en `LEEME.md`). Las imágenes se pueden pedir a cualquiera; las de Claude que no alcancen la calidad quedan provisorias o no se aprueban. | Vigente |

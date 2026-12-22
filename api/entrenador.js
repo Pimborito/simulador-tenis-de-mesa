@@ -6,6 +6,7 @@ import { opcionesDePlan, planDelAlumno } from './vistas/comun.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
 import { vistaDePresencia } from './vistas/presencia.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
+import { propuestaDeLaSemana, DECISIONES_DE_LA_PROPUESTA } from '../engine/entrenador/propuestaDeLaSemana.js';
 import { alumnosDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
 
 /** Las decisiones con las que arranca cada semana del entrenador. `presencia` siempre va explícita: sin elegir, no va a ninguna. */
@@ -91,6 +92,25 @@ export function alternarPresencia(partida, decisiones, { clave, importantes = fa
   if (!c) return { ok: false, motivo: `No hay una competencia "${clave}" esta semana` };
   if (c.motivoDeNo) return { ok: false, motivo: c.motivoDeNo };
   lista.push(clave);
+  return { ok: true };
+}
+
+/**
+ * Usa para esta semana la propuesta del propio ojo del principal (v0.84): reemplaza las charlas, las derivaciones, los videos, los pedidos, la presencia
+ * y las sesiones; el resto de lo decidido queda. Después se puede tocar cada cosa.
+ */
+export function usarPropuesta(partida, decisiones) {
+  normalizar(decisiones);
+  const propuesta = propuestaDeLaSemana(partida, decisiones);
+  if (!propuesta) return { ok: false, motivo: 'La propuesta es para el entrenador principal de un club' };
+  Object.assign(decisiones, propuesta.decisiones);
+  return { ok: true };
+}
+
+/** Deja sin decidir todo lo que arma la propuesta: las sesiones vuelven a ser las que ya tenía cada alumno. */
+export function descartarPropuesta(partida, decisiones) {
+  for (const clave of DECISIONES_DE_LA_PROPUESTA) delete decisiones[clave];
+  normalizar(decisiones);
   return { ok: true };
 }
 

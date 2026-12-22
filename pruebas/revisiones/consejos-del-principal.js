@@ -61,6 +61,7 @@ console.log('\n2. Qué dice de cada alumno');
     animo: (a) => { a.estado.animo = 0; },
     pedido: (a) => { a.pedidoAlProfe = { ejercicio: 'canastoSaques', aceptado: false, rechazosSeguidos: 0 }; },
     debilidad: (a) => { a.atributos.derecha = 15; },
+    video: (a) => { a.atributos.lecturaTactica = 15; },
   };
   for (const [tema, cambiar] of Object.entries(casos)) {
     const x = con(cambiar);

@@ -121,18 +121,21 @@ export function ejercicioParaTrabajar(clave, edad) {
   return candidatos[0] ?? null;
 }
 
-/** El atributo que más le falta frente a su nivel (como lo ve el profe), con sus valores: { clave, brecha } o null. */
-export function debilidadDelJugador(jugador, m) {
+/** Cuánto le falta en un atributo frente a su nivel, como lo ve el profe: { clave, brecha, ruido }, o null si no se nota o ya no puede crecer ahí. */
+export function loQueLeFaltaEn(jugador, clave, m) {
   const U = CONSEJOS.umbrales;
-  const nivel = nivelGeneral(jugador);
   const ruido = m.ruidoMaximo('atributos') * CONSEJOS.ruido.enAtributos;
+  const brecha = nivelGeneral(jugador) - (jugador.atributos[clave] + unidad(`${m.base}|atributo|${clave}`) * ruido);
+  if (brecha < U.debilidad || techoAlcanzable(jugador, clave) - jugador.atributos[clave] < U.margenDelTecho) return null;
+  return { clave, brecha, ruido };
+}
+
+/** El atributo de los que valora su estilo que más le falta (como lo ve el profe): { clave, brecha, peso, ruido } o null. */
+export function debilidadDelJugador(jugador, m) {
   let mejor = null;
   for (const [clave, peso] of Object.entries(ESTILOS[jugador.estilo].pesos)) {
-    if (peso < U.pesoMinimoDeDebilidad) continue;
-    const visto = jugador.atributos[clave] + unidad(`${m.base}|atributo|${clave}`) * ruido;
-    const brecha = nivel - visto;
-    if (brecha < U.debilidad || techoAlcanzable(jugador, clave) - jugador.atributos[clave] < U.margenDelTecho) continue;
-    if (!mejor || brecha * peso > mejor.brecha * mejor.peso) mejor = { clave, brecha, peso, ruido };
+    const falta = peso >= CONSEJOS.umbrales.pesoMinimoDeDebilidad ? loQueLeFaltaEn(jugador, clave, m) : null;
+    if (falta && (!mejor || falta.brecha * peso > mejor.brecha * mejor.peso)) mejor = { ...falta, peso };
   }
   return mejor;
 }

@@ -7,11 +7,6 @@ export const CONSEJOS_DEL_PRINCIPAL = {
   // A los alumnos del ayudante los ve menos que a los suyos: multiplica el ruido.
   factorDeRuido: 1.25,
   relacionInicial: 50,
-  // Los que cansan menos, para una semana liviana.
-  ejerciciosLivianos: 3,
-  animoBajo: 35,
-  // Aceptar un pedido vale la pena si trabaja algo que no está más de estos puntos por encima de su nivel.
-  margenDelPedido: 4,
   prioridad: { lesionado: 100, volviendo: 88, cansado: 85, estres: 80, acompanar: 75, animo: 60, pedido: 55, debilidad: 50, video: 45 },
 };
 

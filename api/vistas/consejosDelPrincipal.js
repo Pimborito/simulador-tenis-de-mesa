@@ -3,35 +3,12 @@
 
 import { CARACTERES_PROFE, ESPECIALIDADES_PROFE } from '../../data/clubes.js';
 import { consejosDelPrincipal, seguimientoDelPrincipal } from '../../engine/entrenador/consejosDelPrincipal.js';
-import { profeDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { nombreDelEjercicio, redondear } from './comun.js';
-
-// Las acciones que se alternan por alumno: la lista de las decisiones y cómo se escribe el botón.
-const POR_ALUMNO = {
-  charla: { clave: 'charlas', texto: 'Tener una charla' },
-  kinesiologia: { clave: 'kinesiologia', texto: 'Derivar a kinesiología' },
-  video: { clave: 'videos', texto: 'Analizar un video' },
-  pedido: { clave: 'aceptarPedidos', texto: 'Aceptar el pedido' },
-};
-
-/** El mensaje que hace un consejo y si ya está decidido: { accion, hecho }. */
-function accionDelConsejo(partida, decisiones, { tipo, alumnoId, ejercicios, clave }) {
-  if (tipo === 'presencia') return { accion: { mensaje: 'presencia', clave, texto: 'Ir con ellos' }, hecho: Boolean(decisiones.presencia?.includes(clave)) };
-  if (tipo === 'plan') {
-    // El plan se manda entero: el de los demás alumnos queda como estaba.
-    const actual = decisiones.plan?.porAlumno ?? profeDelEntrenador(partida.mundo, partida.entrenador)?.plan?.porAlumno ?? {};
-    return {
-      accion: { mensaje: 'decidir', decision: { plan: { grupo: null, porAlumno: { ...actual, [alumnoId]: [...ejercicios] } } }, texto: `Armarle la sesión: ${ejercicios.map(nombreDelEjercicio).join(', ')}` },
-      hecho: ejercicios.some((id) => decisiones.plan?.porAlumno?.[alumnoId]?.includes(id)),
-    };
-  }
-  const { clave: lista, texto } = POR_ALUMNO[tipo];
-  return { accion: { mensaje: 'alternar', clave: lista, id: alumnoId, texto }, hecho: Boolean(decisiones[lista]?.includes(alumnoId)) };
-}
+import { accionParaHacerlo } from './accionesDeAlumnos.js';
+import { redondear } from './comun.js';
 
 /** Los consejos de la semana como los ve la interfaz. */
 export function consejosDelPrincipalPublicos(partida, decisiones = {}) {
-  return consejosDelPrincipal(partida).consejos.map(({ tema, alumnoId, titulo, texto, seguridad, que }) => ({ tema, alumnoId, titulo, texto, seguridad, ...accionDelConsejo(partida, decisiones, que) }));
+  return consejosDelPrincipal(partida).consejos.map(({ tema, alumnoId, titulo, texto, seguridad, que }) => ({ tema, alumnoId, titulo, texto, seguridad, ...accionParaHacerlo(partida, decisiones, que) }));
 }
 
 /**
