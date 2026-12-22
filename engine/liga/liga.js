@@ -38,9 +38,10 @@ export function crearEstadoLiga() {
  *   { ausencia: { motivo, certificado } } para faltar a esta fecha
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar
  * @param {function} [op.decidirAbandono] ver jugarPartido
+ * @param {{ jugador, respuestas }} [op.pedidoDeDobles] ver jugarSerie
  * @returns {{ series: Array, jugaron: Set<string>, campeones: Array }}
  */
-export function jugarFechaLiga({ mundo, evento, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono }) {
+export function jugarFechaLiga({ mundo, evento, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null }) {
   const liga = mundo.liga;
   const clave = `${mundo.anio}-${semestreDe(mundo.semana)}`;
   if (evento.etapa === 'clasificacion' && liga.semestre !== clave) iniciarSemestre(liga, clave, mundo, azar, jugadorUsuario, inscripcionUsuario);
@@ -51,7 +52,7 @@ export function jugarFechaLiga({ mundo, evento, azar, jugadorUsuario = null, ins
   if (jugadorUsuario) porId.set(jugadorUsuario.id, jugadorUsuario);
   const anotados = Object.values(liga.categorias).flatMap((c) => c.equipos.flatMap((e) => e.jugadorIds)).map((id) => porId.get(id)).filter(Boolean);
   const ausencias = ausenciasDeLaFecha(anotados, azar, { jugadorUsuario, ausenciaUsuario: inscripcionUsuario?.ausencia ?? null });
-  const contexto = { azar, porId, ausencias, jugarPartidoDe, decidirAbandono, resumen, mundo, jugadorUsuario, nombreFecha: evento.detalle };
+  const contexto = { azar, porId, ausencias, jugarPartidoDe, decidirAbandono, pedidoDeDobles, resumen, mundo, jugadorUsuario, nombreFecha: evento.detalle };
 
   for (const categoria of CATEGORIAS_LIGA) {
     const estado = liga.categorias[categoria];
@@ -225,11 +226,11 @@ export function armarLlaveLiga(clasificados) {
 // Serie
 
 /** @param {Set<string>} [noVienen] equipos que no se presentan (sin chances en la última ronda): W.O. */
-function serieEntre(estado, idA, idB, playoff, { azar, porId, ausencias, jugarPartidoDe, decidirAbandono, resumen, nombreFecha }, noVienen = null) {
+function serieEntre(estado, idA, idB, playoff, { azar, porId, ausencias, jugarPartidoDe, decidirAbandono, pedidoDeDobles, resumen, nombreFecha }, noVienen = null) {
   const equipos = [idA, idB].map((id) => estado.equipos.find((e) => e.id === id));
   const presentes = equipos.map((e) => (noVienen?.has(e.id) ? [] : e.jugadorIds.map((id) => porId.get(id)).filter((j) => j && !j.retirado && ausencias.get(j.id)?.partidos !== Infinity)));
   const nombre = `Liga de Equipos ${NOMBRES_DIVISION[estado.categoria]}: ${equipos[0].nombre} - ${equipos[1].nombre}`;
-  const serie = jugarSerie({ equipos, presentes, sistema: SISTEMA_DE_CATEGORIA[estado.categoria], azar, playoff, nombre, jugarPartidoDe, decidirAbandono });
+  const serie = jugarSerie({ equipos, presentes, sistema: SISTEMA_DE_CATEGORIA[estado.categoria], azar, playoff, nombre, jugarPartidoDe, decidirAbandono, pedidoDeDobles });
   for (const d of serie.detalle) for (const id of d.ids.flat()) resumen.jugaron.add(id);
   resumen.series.push({ categoria: estado.categoria, etapa: estado.etapa, fecha: nombreFecha, nombres: equipos.map((e) => e.nombre), ...serie });
   return serie;

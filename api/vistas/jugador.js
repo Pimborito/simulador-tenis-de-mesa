@@ -17,6 +17,7 @@ import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { NOMBRES_DIVISION_TMT } from '../../data/tmt.js';
 import { eventosDeLaSemana } from '../../engine/mundo.js';
 import { categoriasPosibles } from '../../engine/circuito.js';
+import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
 import { categoriaInterescuelas } from '../../engine/carrera/interescuelas.js';
 import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
@@ -202,6 +203,12 @@ function doblesParaAnotarse(usuario, semana, tipo, eleccion) {
   };
 }
 
+/** El dobles de las series de equipos de la semana, que se le pide al capitán: { disponible, motivo, series: [{ clave, nombre }], pedido } (v0.87.0). */
+function doblesDeEquipo({ mundo, usuario }, decisiones) {
+  const series = seriesConDoblesDeLaSemana(mundo, usuario);
+  return { disponible: series.length > 0, motivo: series.length ? null : 'Esta semana tu equipo no tiene series con dobles', series, pedido: Boolean(decisiones.pideElDobles) };
+}
+
 /**
  * Los torneos de la semana a los que se puede anotar el jugador, con las opciones que tiene cada uno y lo que ya decidió.
  * La clave del evento es el tipo (`superSerieTC`, `regionalAbierto`...) y `tmt` para los torneos TMT del fin de semana.
@@ -230,7 +237,7 @@ export function vistaDeInscripciones(partida, decisiones = {}) {
       torneos.push({ clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', categorias: divisionesPosiblesTmt(usuario).posibles.map((c) => ({ clave: c, texto: NOMBRES_DIVISION_TMT[c] ?? c })), inscripto: puestas.tmt?.torneoId === t.id, eleccion: puestas.tmt?.torneoId === t.id ? puestas.tmt : null, torneoId: t.id });
     }
   }
-  return { semana: mundo.semana, federado, torneos, anotados: torneos.filter((t) => t.inscripto).length };
+  return { semana: mundo.semana, federado, torneos, anotados: torneos.filter((t) => t.inscripto).length, doblesDeEquipo: doblesDeEquipo(partida, decisiones) };
 }
 
 const textoDeCategoriaNacional = (categoria) => {

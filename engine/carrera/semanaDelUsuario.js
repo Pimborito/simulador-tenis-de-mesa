@@ -17,6 +17,7 @@
 //   ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen }, quiebra   la deuda (ver engine/economia/cierre.js)
 //   eventoDeVida { evento }           pasó algo fuera de la cancha (v0.32): responderEvento (engine/eventos.js); si no, vale la opción por defecto
 //   metaCumplida { metas }            cumplió metas (v0.32; ver engine/metas.js)
+//   pedidoDeDobles { respuestas }     lo que le contestó el capitán en cada serie, si le pidió el dobles (v0.87.0)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -58,6 +59,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
  * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
  * @param {{ origen: 'familia'|'banco', monto: number }} [decisiones.prestamo] pedir un préstamo antes de jugar la semana
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
+ * @param {boolean} [decisiones.pideElDobles] le pide a su capitán jugar el dobles en las series de equipos de la semana (decide él: ver engine/equipos/capitan.js)
  * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
  * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
  * @param {function} [decisiones.alEntrenar] (resumen) => void, justo después de simular su entrenamiento y antes de los partidos (ver `resumenDelEntrenamiento`)
@@ -150,7 +152,9 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 2. El mundo avanza con el usuario adentro.
   const semanaDeJuego = mundo.semana;
-  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento });
+  const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  if (pedidoDeDobles) frenos.push({ tipo: 'pedidoDeDobles', respuestas: pedidoDeDobles.respuestas });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 
   // 3. Lo que ganó, el curso, la relación con el profe y lo que frena.

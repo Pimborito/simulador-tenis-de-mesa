@@ -11,7 +11,7 @@
 
 import { TORNEOS_CONTINENTALES, CUPOS, SISTEMA_EQUIPOS, ASISTENCIA, CANSANCIO_VIAJE } from '../../data/internacional/continentales.js';
 import { CATEGORIAS_SELECCION } from '../../data/internacional/seleccion.js';
-import { SELECCIONES_AMERICA } from '../../data/internacional/paises.js';
+import { SELECCIONES_AMERICA, ARGENTINA as DATOS_DE_ARGENTINA } from '../../data/internacional/paises.js';
 import { PUNTOS_POR_TORNEO } from '../../data/internacional/rankingMundial.js';
 import { PARTE_MEDALLA_POR_PRUEBA } from '../../data/reputacion.js';
 import { semanaDeFecha } from '../../data/calendario.js';
@@ -46,6 +46,7 @@ export function torneosContinentalesDeLaSemana(anio, semana) {
  * Juega un torneo continental completo.
  * @param {object} op
  * @param {string} op.clave de TORNEOS_CONTINENTALES
+ * @param {{ jugador, respuestas }} [op.pedidoDeDobles] ver jugarSerie
  * @param {object} [op.inscripcionUsuario] { noViaja: true } o { categoria } si está en dos categorías del torneo
  * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.34): { categoria, alineaciones: { clave: [ids] } }; en esa
  *   categoría la delegación va como la alineó, y en equipos juega con su orden (A, la pareja del 2º y el 3º)
@@ -54,7 +55,7 @@ export function torneosContinentalesDeLaSemana(anio, semana) {
  *   competencias: { prueba, categoria, sexo (null en el mixto), nombre, inscriptos, podio, argentinos: [{ ids, nivel }] };
  *   viajaron: ids de los argentinos de la delegación
  */
-export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, jugarPartidoDe, decidirAbandono }) {
+export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null }) {
   const torneo = TORNEOS_CONTINENTALES[clave];
   const anio = mundo.anio;
   const nombreTorneo = `${torneo.nombre} ${anio}`;
@@ -69,7 +70,7 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
     .filter(([, p]) => (torneo.region === 'america' || p.region === torneo.region) && azar.chance(ASISTENCIA.base + ASISTENCIA.porActividad * p.actividad))
     .map(([pais]) => pais);
 
-  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [], ambito: 'internacional', sistemaEquipos: SISTEMA_EQUIPOS };
+  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, pedidoDeDobles, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [], ambito: 'internacional', sistemaEquipos: SISTEMA_EQUIPOS };
   const competencias = [];
   const partidosDelUsuario = []; // los partidos del usuario por competencia (para su historial; no se guardan en el mundo)
   const medallero = new Map();
@@ -158,7 +159,7 @@ function inscriptos(prueba, porRama, sexo, cupos, categoria, clave, conTecnico) 
   }
   return Object.entries(porPais)
     .filter(([, lista]) => lista.length >= 3)
-    .map(([pais, lista]) => ({ ...entidad(`${clave}-${categoria}-${sexo}-e-${pais}`, pais, lista.slice(0, cupos.equipo)), ordenDelTecnico: conTecnico && pais === ARGENTINA }));
+    .map(([pais, lista]) => ({ ...entidad(`${clave}-${categoria}-${sexo}-e-${pais}`, pais, lista.slice(0, cupos.equipo)), nombre: (SELECCIONES_AMERICA[pais] ?? DATOS_DE_ARGENTINA).nombre, ordenDelTecnico: conTecnico && pais === ARGENTINA }));
 }
 
 /** Pareja o equipo de un país. Siembra: el nivel de sus 2 mejores. */

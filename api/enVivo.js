@@ -30,6 +30,7 @@ import { CONSEJOS } from '../data/consejos.js';
 import { consejoDePartido, consejoDeDobles } from '../engine/carrera/consejos.js';
 import { cambiarRelacion } from '../engine/carrera/profe.js';
 import { vistaDeUnEntrenamiento } from './vistas/jugador.js';
+import { vistaDeLaSerie, resumenDeLaSerie, textoDeLaSerie } from './serieEnVivo.js';
 import { armarDecision, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes } from './decisionesEnVivo.js';
 
 /** Corta la semana en una decisión del usuario. */
@@ -167,6 +168,9 @@ function quienesJuegan(lados, { lado, puesto }, modalidad) {
   };
 }
 
+/** La serie de equipos de un partido, vista desde el usuario (null si no es de una serie). */
+const serieDelPartido = (info, lados, lado, usuario) => (info.serie ? vistaDeLaSerie(info.serie, lados, { lado, usuario }) : null);
+
 /** Cómo salió un partido, visto desde el usuario. */
 function resumenDelPartido(registro, resultado) {
   const { lado, puesto, lados, ronda, nombre } = registro.captura;
@@ -175,6 +179,7 @@ function resumenDelPartido(registro, resultado) {
     sets: resultado.sets.map(([x, y]) => (lado === 0 ? [x, y] : [y, x])),
     ganoElUsuario: resultado.ganador === lado,
     abandono: resultado.abandono ? { elUsuario: resultado.abandono.jugadorId === lados[lado][puesto].id } : null,
+    serie: null, // si es de una serie de equipos, cómo va o cómo terminó: se completa al cortar o cerrar la semana (ver `correr`)
   };
 }
 
@@ -235,7 +240,7 @@ function jugarSinPausas(partida, lectura) {
 
 /**
  * Los ganchos que el motor llama durante la semana. Se arman nuevos en cada repetición.
- * @returns {object} lo que se suma a las decisiones de la semana
+ * @returns {object} lo que se suma a las decisiones de la semana, y `series`: Map de cada partido en vivo ya jugado de una serie de equipos a esa serie
  */
 function ganchos(sesion) {
   const ev = sesion.enVivo;
@@ -244,11 +249,13 @@ function ganchos(sesion) {
   const lectura = lecturaDeLaIA(sesion);
   const sinPausas = jugarSinPausas(partida, lectura);
   const cuenta = { partidos: 0, banco: 0 };
+  const series = new Map(); // las series de equipos de los partidos ya jugados, para contar cómo van o cómo terminaron
   let evento = null;
   const esImportante = () => PARTIDO_EN_VIVO.importantes.includes(evento?.tipo);
 
   if (partida.etapa === 'entrenador') {
     return {
+      series,
       decidirEnVivo(paso, contexto) {
         if (!pideAlBanco(paso, contexto.lado)) return undefined;
         const n = cuenta.banco++;
@@ -258,6 +265,7 @@ function ganchos(sesion) {
     };
   }
   return {
+    series,
     alAbrirEvento: (e) => { evento = e; },
     // El entrenamiento se resuelve antes de cualquier partido: se guarda la primera vez y, si al rehacer la semana saliera distinto, es un error.
     alEntrenar(resumen) {
@@ -279,6 +287,7 @@ function ganchos(sesion) {
       if (registro && !registro.terminado) {
         // Un partido a medias que se retoma (al cargar un guardado): sigue desde sus respuestas, no empieza de nuevo.
         registro.captura.info.nervios ??= nerviosDe(lados, info); // los guardados de antes de la v0.86.0 no los traen
+        registro.serie ??= serieDelPartido(info, lados, lugar.lado, usuario); // ni la serie los de antes de la v0.87.0
         const sondeo = sondear(registro);
         if (!sondeo.fin) throw new PausaDeLaSemana(sondeo.decision, { partido: indice, puntos: sondeo.puntos });
         registro.terminado = true;
@@ -291,12 +300,13 @@ function ganchos(sesion) {
         // Lo que se jugó tiene que ser exactamente lo que se vio al decidir (si no, la repetición no es determinista: es un error del motor).
         if (huellaDelResultado(resultado) !== registro.huella) throw new Error('El partido en vivo repetido no coincide con el que se jugó al decidir');
         registro.resultado = resumenDelPartido(registro, resultado);
+        if (info.serie) series.set(registro, info.serie);
         return resultado;
       }
       const [rival] = lados[1 - lugar.lado];
       const consejo = modalidad === 'singles' ? consejoDePartido(partida, usuario, rival) : consejoDeDobles(partida, usuario, lados[lugar.lado][1 - lugar.puesto], lados[1 - lugar.lado]);
       registro = {
-        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(lados, lugar, modalidad),
+        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(lados, lugar, modalidad), serie: serieDelPartido(info, lados, lugar.lado, usuario),
         captura: {
           lados: structuredClone(lados), ...lugar, intervencion: sesion.intervencion ?? PARTIDO_EN_VIVO.intervencionPorDefecto, lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo,
           info: { mejorDe: info.mejorDe, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),
@@ -325,15 +335,16 @@ function frenoDePausa(sesion, decision, ubicacion) {
   if (registro) {
     datos.partido = {
       numero: ev.partidos.indexOf(registro) + 1, ronda: registro.captura.ronda, torneo: registro.captura.nombre, ...registro.quienes,
-      mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos).map(puntoSinGolpes),
+      serie: registro.serie, mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos).map(puntoSinGolpes),
       // Los puntos que se jugaron desde el último freno, con sus golpes; cada punto se entrega una sola vez.
       puntosNuevos: ubicacion.puntos.slice(registro.mostrados).map((p) => puntoPublico(registro.numero, p)),
     };
     registro.mostrados = ubicacion.puntos.length;
   }
   const opciones = registro ? [...decision.opciones, SIMULAR] : decision.opciones;
+  const texto = decision.tipo === 'plan' && registro?.serie ? `${decision.texto} ${textoDeLaSerie(registro.serie)}` : decision.texto;
   return {
-    publico: { id: `enVivo${ev.numero}`, tipo: 'partidoEnVivo', titulo: decision.titulo, texto: decision.texto, datos, opciones, porDefecto: registro ? SIMULAR.clave : NADA.clave },
+    publico: { id: `enVivo${ev.numero}`, tipo: 'partidoEnVivo', titulo: decision.titulo, texto, datos, opciones, porDefecto: registro ? SIMULAR.clave : NADA.clave },
     motor: { enVivo: true, decision, ubicacion },
     etapa: ev.etapa,
     pideDecidir: true,
@@ -346,9 +357,12 @@ function frenoDePausa(sesion, decision, ubicacion) {
  */
 function correr(sesion) {
   const ev = sesion.enVivo;
+  const { series, ...ganchosDelMotor } = ganchos(sesion);
+  const contarLasSeries = () => { for (const [registro, serie] of series) registro.resultado.serie = resumenDeLaSerie(serie, registro.captura.lado); };
   try {
     // Las decisiones se copian en cada repetición: el motor puede dejar guardado algo de ellas en la partida.
-    const resultado = jugarSemana(sesion.partida, { ...structuredClone(ev.decisiones), ...ganchos(sesion) });
+    const resultado = jugarSemana(sesion.partida, { ...structuredClone(ev.decisiones), ...ganchosDelMotor });
+    contarLasSeries();
     const partidosJugados = ev.partidos.filter((p) => p.terminado && p.resultado).map((p) => p.resultado);
     const etapa = ev.etapa;
     sesion.enVivo = null;
@@ -359,6 +373,7 @@ function correr(sesion) {
       sesion.enVivo = null;
       throw e;
     }
+    contarLasSeries();
     // La partida vuelve a como estaba antes de la semana: lo que se jugó hasta acá se rehace con las respuestas.
     sesion.partida = desempaquetar(ev.foto);
     return { freno: frenoDePausa(sesion, e.decision, e.ubicacion) };

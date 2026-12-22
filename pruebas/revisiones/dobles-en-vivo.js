@@ -3,71 +3,23 @@
 // Qué tiene que dar: todo "ok" y al final "errores 0". Mira que por pasos salga el mismo partido que de corrido, que el usuario decida solo sus golpes, que
 // el orden y el saque cruzado sean los del reglamento, que se jueguen en vivo los dobles de los torneos abiertos, los de la Selección y los de las series, que
 // apagado no frene ninguno, que lo que se vio sea lo que queda en el historial y que se pueda guardar y retomar a mitad de un dobles o de una serie.
-import { crearPartida } from '../../engine/carrera/partida.js';
 import { crearAzar } from '../../engine/azar.js';
 import { jugarPartidoDobles, jugarPartidoDoblesPorPasos } from '../../engine/partido/partido.js';
-import { sumarAlPlantel } from '../../engine/internacional/ligasEuropa.js';
-import { crearJuego } from '../../api/juego.js';
-import { crearGuardado } from '../../guardado/guardado.js';
-import { crearAlmacenEnMemoria } from '../../guardado/almacen.js';
-import { empaquetar, desempaquetar } from '../../guardado/formato.js';
-import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
 import { ZONAS_SAQUE_DOBLES } from '../../data/dobles.js';
 import { argumento } from './comun.js';
+import * as comun from './enVivoComun.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
 const semilla = argumento(0, 3);
-const copia = (partida) => desempaquetar(JSON.parse(JSON.stringify(empaquetar(partida))));
 
-/** Una partida con un jugador muy bueno, sano y con plata. */
-function figura({ nivel = 80, edad = 22, semana } = {}) {
-  const p = crearPartida({ semilla, arranque: 'deGrande', edad, sexo: 'm', familia: 'pudiente' });
-  for (const k of Object.keys(p.usuario.atributos)) { p.usuario.atributos[k] = nivel; p.usuario.techos[k] = 99; }
-  p.usuario.elo = 2600;
-  p.usuario.tmt = { perfil: null };
-  p.economia.saldo = 1e9;
-  if (semana) p.mundo.semana = semana;
-  return p;
-}
-const enElAbierto = () => figura({ semana: EVENTOS_CALENDARIO.find((e) => e.tipo === 'abiertoRepublica').semana });
-const enEuropa = () => {
-  const p = figura({ nivel: 82, edad: 23, semana: 37 });
-  const division = p.mundo.internacional.europa.divisiones.find((d) => d.pais === 'portugal' && d.sexo === 'm');
-  sumarAlPlantel(p.mundo, division.equipos[0].id, p.usuario.id);
-  p.usuario.residencia = { tipo: 'temporada', divisionId: division.id, equipoId: division.equipos[0].id, desde: { anio: p.mundo.anio, semana: 28 }, hasta: { anio: 2099, semana: 28 }, sueldo: 1500, semanasAfuera: 20 };
-  return p;
-};
-
-/** Una política fija: contesta siempre algo que depende solo de la decisión. */
-const contestar = (f) => {
-  const claves = f.opciones.map((o) => o.clave).filter((c) => c !== 'simular');
-  const { situacion } = f.datos.decision;
-  return claves[((situacion.marcador?.[0] ?? 0) * 5 + (situacion.marcador?.[1] ?? 0) * 3 + (situacion.golpeNumero ?? 0)) % claves.length];
-};
-const esDobles = (f) => f.tipo === 'partidoEnVivo' && f.datos.partido.modalidad !== 'singles';
-
-/** Sigue la semana desde `estado`: juega entero lo que diga `jugar` y simula el resto. `hasta(f)`: corta en ese freno, sin contestarlo. */
-async function seguir(juego, estado, { jugar = esDobles, hasta = () => false } = {}) {
-  const vistos = []; const puntos = []; const terminados = [];
-  while (estado.freno) {
-    const f = estado.freno;
-    const enVivo = f.tipo === 'partidoEnVivo';
-    if (enVivo) { vistos.push(f); puntos.push(...f.datos.partido.puntosNuevos.map((x) => ({ ...x, modalidad: f.datos.partido.modalidad }))); }
-    if (hasta(f, vistos)) return { vistos, puntos, terminados, estado };
-    const r = await juego.enviar({ tipo: 'responder', freno: f.id, clave: !enVivo ? 'porDefecto' : jugar(f) ? contestar(f) : 'simular' });
-    if (!r.ok) { verificar(false, `falló al contestar: ${r.motivo}`); break; }
-    if (r.partidoTerminado) { terminados.push(r.partidoTerminado); puntos.push(...r.partidoTerminado.puntosNuevos.map((x) => ({ ...x, modalidad: r.partidoTerminado.modalidad }))); }
-    estado = r.estado;
-  }
-  return { vistos, puntos, terminados, estado };
-}
-async function empezar(partida, { ajustes = {}, inscripcion = null, guardado = null } = {}) {
-  const juego = crearJuego({ partida, guardado, autoguardar: false });
-  await juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'todos', doblesEnVivo: true, ...ajustes });
-  if (inscripcion) { const r = await juego.enviar({ tipo: 'inscribir', ...inscripcion }); if (!r.ok) verificar(false, `no se pudo anotar: ${r.motivo}`); }
-  return juego;
-}
+const { copia, esDobles } = comun;
+const figura = (op) => comun.figura({ semilla, ...op });
+const enElAbierto = () => comun.enElAbierto({ semilla });
+const enEuropa = () => comun.enEuropa({ semilla });
+const seguir = (juego, estado, op) => comun.seguir(juego, estado, { verificar, ...op });
+const empezar = (partida, op) => comun.empezar(partida, { verificar, ...op });
+const guardarYRetomar = (nombre, partida, op) => comun.guardarYRetomar(nombre, partida, { verificar, ...op });
 const DOBLES_DEL_ABIERTO = { clave: 'abiertoRepublica', categorias: ['tc'], dobles: true };
 
 console.log('1. El motor por pasos');
@@ -157,22 +109,6 @@ console.log('\n4. La Selección y las series de equipos');
 }
 
 console.log('\n5. Guardar y retomar');
-/** Guarda en el freno que diga `donde`, carga en otro juego y sigue los dos con las mismas respuestas. `alGuardar` puede tocar lo guardado. */
-async function guardarYRetomar(nombre, partida, { donde, inscripcion = null, semanas = 1, jugar = () => true, alCargar = (x) => x }) {
-  const guardado = crearGuardado({ almacen: crearAlmacenEnMemoria() });
-  const a = await empezar(partida, { guardado, inscripcion });
-  let corte;
-  for (let s = 0; s < semanas; s++) { corte = await seguir(a, (await a.enviar({ tipo: 'continuar' })).estado, { jugar, hasta: donde }); if (corte.estado.freno) break; }
-  if (!corte.estado.freno) { verificar(false, `${nombre}: no se llegó al punto donde guardar`); return; }
-  const guardo = await a.enviar({ tipo: 'guardar', ranura: 'manual1' });
-  const b = crearJuego({ guardado: alCargar(guardado), autoguardar: false });
-  const cargo = await b.enviar({ tipo: 'cargar', ranura: 'manual1' });
-  verificar(guardo.ok && cargo.ok && JSON.stringify(cargo.estado.freno?.datos.decision) === JSON.stringify(corte.estado.freno.datos.decision), `${nombre}: vuelve a la misma decisión${cargo.ok ? '' : ` (${cargo.motivo})`}`);
-  if (!cargo.ok) return;
-  const [x, y] = [await seguir(a, corte.estado, { jugar }), await seguir(b, cargo.estado, { jugar })];
-  const huella = (r) => JSON.stringify(r.terminados.map((t) => [t.torneo, t.ronda, t.rival, t.sets, t.ganoElUsuario]));
-  verificar(huella(x) === huella(y) && x.terminados.length > 0, `${nombre}: sigue y termina igual que sin guardar (${x.terminados.length} partidos)`);
-}
 {
   const aMitad = (f, vistos) => esDobles(f) && vistos.filter(esDobles).length === 25;
   await guardarYRetomar('un dobles a medias', enElAbierto(), { donde: aMitad, inscripcion: DOBLES_DEL_ABIERTO, jugar: esDobles });

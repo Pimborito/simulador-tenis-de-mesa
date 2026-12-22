@@ -309,10 +309,10 @@ function partidoDeParejas(modalidad, ronda, aIds, bIds, ganador, sets, extra = {
  *   de dobles y de equipos (se suma), singles: Array (los singles jugados), ambito?: de la reputación ('nacional' por
  *   defecto), sistemaEquipos?: de las series (el del Campeonato Argentino por defecto), singlesDeEquipos?: Array (si está, recibe los singles
  *   de las series con la forma de los de `crearFuncionJugar`, para quien quiera anotar los partidos de un jugador), partidosDeParejas?: Array
- *   (si está, recibe los dobles y el mixto, y los dobles de las series, con la forma de `partidoDeParejas`) }
+ *   (si está, recibe los dobles y el mixto, y los dobles de las series, con la forma de `partidoDeParejas`), pedidoDeDobles?: ver jugarSerie }
  */
 export function crearJugarDeModalidad(modalidad, nombre, contexto) {
-  const { azar, ausencias, jugarPartidoDe, decidirAbandono, ambito = 'nacional', sistemaEquipos = 'argentino' } = contexto;
+  const { azar, ausencias, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null, ambito = 'nacional', sistemaEquipos = 'argentino' } = contexto;
   const afuera = (j) => (ausencias.get(j.id)?.partidos ?? 0) > 0;
   const retirar = (id) => ausencias.set(id, { motivo: 'lesion', certificado: true, partidos: 99, porAbandono: true });
 
@@ -324,7 +324,7 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
       const presentes = [a, b].map((e) => e.jugadores.filter((j) => !afuera(j)));
       const serie = jugarSerie({
         equipos: [a, b], presentes, sistema: sistemaEquipos, azar, playoff: !ronda.startsWith('Grupo'), cortaAlDefinir: true, ordenFijo: [Boolean(a.ordenDelTecnico), Boolean(b.ordenDelTecnico)],
-        sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono, ambito,
+        sumaAlRanking: false, nombre, jugarPartidoDe, decidirAbandono, pedidoDeDobles, ambito,
       });
       contexto.partidos += serie.detalle.length;
       const { singles, parejas } = partidosDeLaSerie(serie.detalle, ronda);

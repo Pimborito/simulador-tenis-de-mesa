@@ -37,15 +37,16 @@ export function crearEstadoCopa() {
  * @param {object} [op.inscripcionUsuario] { ausencia: { motivo, certificado } } para faltar a esta fecha
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar
  * @param {function} [op.decidirAbandono] ver jugarPartido
+ * @param {{ jugador, respuestas }} [op.pedidoDeDobles] ver jugarSerie
  * @returns {{ series: Array, jugaron: Set<string>, campeones: Array, fogueos: number }}
  */
-export function jugarFechaCopa({ mundo, evento, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono }) {
+export function jugarFechaCopa({ mundo, evento, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null }) {
   const copa = mundo.copa;
   if (evento.etapa === 'etapa1' && copa.anio !== mundo.anio) iniciarCopa(copa, mundo, azar);
   const resumen = { series: [], jugaron: new Set(), campeones: [], fogueos: 0 };
   if (copa.anio !== mundo.anio || copa.etapa === 'terminada') return resumen; // el mundo arrancó con la Copa empezada
 
-  const contexto = { mundo, azar, jugadorUsuario, inscripcionUsuario, jugarPartidoDe, decidirAbandono, resumen, nombreFecha: evento.detalle };
+  const contexto = { mundo, azar, jugadorUsuario, inscripcionUsuario, jugarPartidoDe, decidirAbandono, pedidoDeDobles, resumen, nombreFecha: evento.detalle };
   contexto.disponibles = disponiblesDeLaFecha(copa, contexto);
 
   ponerAlDia(copa, evento.etapa, contexto);
@@ -245,12 +246,12 @@ function disponiblesDeLaFecha(copa, { mundo, azar, jugadorUsuario, inscripcionUs
   return porClub;
 }
 
-function serieEntre(copa, idLocal, idVisitante, playoff, { azar, disponibles, jugarPartidoDe, decidirAbandono, resumen, nombreFecha }) {
+function serieEntre(copa, idLocal, idVisitante, playoff, { azar, disponibles, jugarPartidoDe, decidirAbandono, pedidoDeDobles, resumen, nombreFecha }) {
   const equipos = [idLocal, idVisitante].map((id) => copa.equipos.find((e) => e.id === id));
   // Cada jugador juega una sola serie por fecha (en el play-off, todas las del fin de semana).
   const presentes = equipos.map((e) => anotarParaLaSerie((disponibles.get(e.clubId) ?? []).filter((j) => playoff || !resumen.jugaron.has(j.id)), CONVOCATORIA_COPA.anotados, e.perfilFormador, azar));
   const nombre = `Copa de Clubes: ${equipos[0].nombre} - ${equipos[1].nombre}`;
-  const serie = jugarSerie({ equipos, presentes, sistema: SISTEMA, azar, playoff, perfilFormador: equipos.map((e) => e.perfilFormador), nombre, jugarPartidoDe, decidirAbandono });
+  const serie = jugarSerie({ equipos, presentes, sistema: SISTEMA, azar, playoff, perfilFormador: equipos.map((e) => e.perfilFormador), nombre, jugarPartidoDe, decidirAbandono, pedidoDeDobles });
   for (const d of serie.detalle) for (const id of d.ids.flat()) resumen.jugaron.add(id);
   resumen.fogueos += serie.fogueos.length;
   resumen.series.push({ etapa: copa.etapa, fecha: nombreFecha, nombres: equipos.map((e) => e.nombre), ...serie });

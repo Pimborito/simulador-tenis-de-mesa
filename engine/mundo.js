@@ -213,6 +213,7 @@ export function nivelGrupoClub(mundo, clubId) {
  * Francia. Quien vive en Europa no juega lo de FeTeMBA; si vino al Campeonato Argentino o a un selectivo, vuelve.
  * inscripcionesUsuario.europa: { mercado: { acepta: ofertaId } o { vuelve }, concentracion: { noVa },
  *   jornada: { ausencia } } (ver engine/internacional/europa.js).
+ * @param {{ jugador, respuestas }} [op.pedidoDeDobles] le pide el dobles al capitán en cada serie de equipos de la semana (ver jugarSerie)
  * @param {function} [op.alAbrirEvento] (evento|null) => void, antes de jugar cada evento del calendario de la semana (y con null al terminar el calendario); lo que se juega fuera
  *   del calendario se avisa solo con su `tipo` (v0.85.0): 'continental', 'selectivo', 'internacional' o 'ligaEuropa' (el entrenador marca ahí
  *   en qué competencias está presente, ver engine/entrenador/presencia.js)
@@ -230,7 +231,7 @@ export function nivelGrupoClub(mundo, clubId) {
  *   de la semana (ver jugarSemanaInternacional); europa: { mercado, concentracion, enMirandela, ligas, concentrados,
  *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono, alAbrirEvento = null, alEntrenarUnJugador = null } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono, alAbrirEvento = null, alEntrenarUnJugador = null, pedidoDeDobles = null } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
   const inscripcionEuropa = inscripcionesUsuario.europa ?? {};
   // Europa: mercado de pases y concentración de la semana; los que están en Mirandela entrenan allá.
@@ -262,7 +263,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   guardarCortesDelRanking(mundo);
   alAbrirEvento?.({ tipo: 'continental' });
   const continentales = torneosContinentalesDeLaSemana(mundo.anio, mundo.semana).map((clave) => jugarTorneoContinental({
-    mundo, clave, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.continental ?? null, tecnico, jugarPartidoDe, decidirAbandono,
+    mundo, clave, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.continental ?? null, tecnico, jugarPartidoDe, decidirAbandono, pedidoDeDobles,
   }));
   alAbrirEvento?.({ tipo: 'selectivo' });
   const selectivos = jugarSelectivosDeLaSemana(mundo, azar, {
@@ -274,7 +275,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   });
   // Las ligas de Europa y los concentrados en Mirandela (quedan de viaje con la Selección para lo de acá).
   alAbrirEvento?.({ tipo: 'ligaEuropa' });
-  const europaSemana = jugarSemanaEuropa(mundo, azar, { jugadorUsuario, inscripcion: inscripcionEuropa, jugarPartidoDe, decidirAbandono });
+  const europaSemana = jugarSemanaEuropa(mundo, azar, { jugadorUsuario, inscripcion: inscripcionEuropa, jugarPartidoDe, decidirAbandono, pedidoDeDobles });
 
   const torneos = [];
   const fechasJugadas = [];
@@ -317,17 +318,17 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       continue;
     }
     if (evento.tipo === 'ligaEquipos') {
-      liga = jugarFechaLiga({ mundo, evento, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.ligaEquipos ?? null, jugarPartidoDe, decidirAbandono });
+      liga = jugarFechaLiga({ mundo, evento, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.ligaEquipos ?? null, jugarPartidoDe, decidirAbandono, pedidoDeDobles });
       sumarJugaron(liga.jugaron);
       continue;
     }
     if (evento.tipo === 'copaClubes') {
-      copa = jugarFechaCopa({ mundo, evento, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.copaClubes ?? null, jugarPartidoDe, decidirAbandono });
+      copa = jugarFechaCopa({ mundo, evento, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.copaClubes ?? null, jugarPartidoDe, decidirAbandono, pedidoDeDobles });
       if (!evento.entreSemana) sumarJugaron(copa.jugaron);
       continue;
     }
     if (evento.tipo === 'campeonatoArgentino') {
-      nacional = jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.campeonatoArgentino ?? null, jugarPartidoDe, decidirAbandono });
+      nacional = jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.campeonatoArgentino ?? null, jugarPartidoDe, decidirAbandono, pedidoDeDobles });
       sumarJugaron(nacional.jugaron);
       registrarEnRanking('campeonatoArgentino', evento, competenciasFatmParaRanking(nacional.competencias));
       continue;

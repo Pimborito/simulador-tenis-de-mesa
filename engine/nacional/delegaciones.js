@@ -12,7 +12,7 @@
 //   de damas de la categoría. Cada uno juega una pareja de su sexo y una mixta.
 // El Nacional de julio cierra la temporada: las categorías por edad son las de la temporada que terminó.
 
-import { CAMPEONATO_ARGENTINO as CA } from '../../data/nacional.js';
+import { CAMPEONATO_ARGENTINO as CA, AFILIADAS } from '../../data/nacional.js';
 import { CATEGORIAS, RAMAS, GRUPOS_CATEGORIAS, categoriasDelGrupo, puedeJugarCategoria } from '../../data/categorias.js';
 import { nivelGeneral } from '../jugador.js';
 import { crearEntidad as entidad } from './sistemaFatm.js';
@@ -119,7 +119,7 @@ function armarEquipos(afiliada, categorias, individual, esSede) {
       const miembros = lista.filter((j) => !enEquipo.has(j)).slice(0, CA.integrantesEquipo);
       if (miembros.length < 2) break;
       miembros.forEach((j) => enEquipo.add(j));
-      (equipos[cat.clave] ??= []).push(entidad(`${afiliada}-${cat.clave}-equipo${n + 1}`, afiliada, ordenDelEquipo(miembros)));
+      (equipos[cat.clave] ??= []).push({ ...entidad(`${afiliada}-${cat.clave}-equipo${n + 1}`, afiliada, ordenDelEquipo(miembros)), nombre: `${AFILIADAS[afiliada].sigla}${n ? ` ${n + 1}` : ''}` });
     }
   }
   return equipos;

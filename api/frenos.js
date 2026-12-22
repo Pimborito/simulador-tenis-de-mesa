@@ -17,6 +17,7 @@ import { aceptarSponsor, rechazarSponsors, maximoDeSponsors } from '../engine/re
 import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios } from '../engine/redes/club.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
 import { describirOferta } from '../engine/redes/sponsors.js';
+import { minuscula } from '../engine/textos.js';
 import { pesos, cantidad } from './formato.js';
 
 const ENTENDIDO = [{ clave: 'entendido', texto: 'Entendido' }];
@@ -188,6 +189,11 @@ const AVISOS = {
   lesion: (p, f) => aviso('Te lesionaste', `Lesión ${f.lesion.gravedad} en ${f.lesion.zona}: ${cantidad(f.lesion.semanasRestantes, 'semana')} de recuperación${f.lesion.recaida ? ' (es una recaída)' : ''}.`, { lesion: f.lesion }),
   carreraTerminada: (p, f) => aviso('Se terminó tu carrera de jugador', 'La lesión te obliga a dejar de jugar. Empieza tu etapa de entrenador.', { lesion: f.lesion }),
   libroDePases: (p, f) => aviso('Se abrió el libro de pases', `Hasta la semana ${f.hasta} podés cambiar de club.`, f),
+  pedidoDeDobles: (partida, f) => aviso(
+    'El dobles de tu equipo',
+    f.respuestas.length ? f.respuestas.map((r) => `Contra ${r.rival}: ${minuscula(r.texto)}`).join(' ') : 'Esta semana no jugaste ninguna serie con dobles.',
+    { respuestas: f.respuestas },
+  ),
   finDeTemporada: () => aviso('Terminó la temporada', 'Empieza una temporada nueva.'),
   finDeAnio: (p, f) => aviso(`Terminó ${f.anio}`, 'Cumpliste años y se cerró el año.', f),
   metaCumplida: (p, f) => aviso('Meta cumplida', f.metas.map((m) => m.titulo).join('. ') + '.', f),

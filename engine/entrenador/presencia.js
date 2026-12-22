@@ -15,7 +15,7 @@ import { eventosDeLaSemana } from '../mundo.js';
 import { jugarPartidoPorPasos } from '../partido/partido.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { precio } from '../economia/cuenta.js';
-import { semestreDe } from '../equipos/fixture.js';
+import { listaDeLaLiga, clubesDeLaCopa } from '../equipos/convocados.js';
 import { juegaFederacion } from '../tmt.js';
 import { juegaTorneo } from '../cuidado.js';
 import { enCondicionesDeJugar, opcionesDeInscripcion } from '../nacional/torneoAbierto.js';
@@ -63,14 +63,12 @@ export function alumnosQuePuedenJugar(mundo, alumnos, opcion) {
   const sanos = alumnos.filter((a) => enCondicionesDeJugar(a) && juegaFederacion(a));
   const { tipo } = opcion;
   if (tipo === 'ligaEquipos') {
-    if (mundo.liga.semestre !== `${mundo.anio}-${semestreDe(mundo.semana)}`) return null;
-    const enLista = new Set(Object.values(mundo.liga.categorias).flatMap((c) => c.equipos.flatMap((e) => e.jugadorIds)));
-    return sanos.filter((a) => enLista.has(a.id)).length;
+    const enLista = listaDeLaLiga(mundo);
+    return enLista && sanos.filter((a) => enLista.has(a.id)).length;
   }
   if (tipo === 'copaClubes') {
-    if (mundo.copa.anio !== mundo.anio || mundo.copa.etapa === 'terminada') return null;
-    const clubes = new Set(mundo.copa.equipos.map((e) => e.clubId));
-    return sanos.filter((a) => clubes.has(a.clubId)).length;
+    const clubes = clubesDeLaCopa(mundo);
+    return clubes && sanos.filter((a) => clubes.has(a.clubId)).length;
   }
   const ficha = TORNEOS_ABIERTOS[tipo];
   if (ficha) return sanos.filter((a) => juegaTorneo(a, tipo) && opcionesDeInscripcion(a, mundo.semana, ficha).propia).length;

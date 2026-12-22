@@ -10,6 +10,7 @@ import { LIGAS_EUROPA, PLANTELES_EUROPA, TEMPORADA_EUROPA, VIAJES_EUROPA } from 
 import { SISTEMAS, LISTA_BUENA_FE, MEJOR_DE_SERIE } from '../../data/series.js';
 import { nivelGeneral } from '../jugador.js';
 import { jugarSerie } from '../equipos/serie.js';
+import { tieneDobles } from '../equipos/sistemas.js';
 import { ordenarZona } from '../equipos/tabla.js';
 import { rendimientoEsperado } from '../equipos/capitan.js';
 import { rondasTodosContraTodos } from '../equipos/fixture.js';
@@ -147,16 +148,16 @@ function iniciarTemporada(division, anioInicio) {
 /**
  * La semana de las ligas de Europa: al empezar la temporada se arma el fixture; después, las jornadas, el play-off y, en
  * junio, el cierre (campeones, ascensos y descensos, y los planteles de la temporada que viene).
- * @param {object} op { jugadorUsuario, inscripcionUsuario: { ausencia } (no va a la jornada), jugarPartidoDe, decidirAbandono }
+ * @param {object} op { jugadorUsuario, inscripcionUsuario: { ausencia } (no va a la jornada), jugarPartidoDe, decidirAbandono, pedidoDeDobles (ver jugarSerie) }
  * @returns {Array<{ division, nombre, fase, series: Array }>} lo jugado en cada división esta semana; en cada serie,
  *   argentinos: ids de los argentinos que jugaron
  */
-export function jugarSemanaLigasEuropa(mundo, azar, { jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono } = {}) {
+export function jugarSemanaLigasEuropa(mundo, azar, { jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null } = {}) {
   const europa = mundo.internacional.europa;
   const { anio, semana } = mundo;
   if (semana === TEMPORADA_EUROPA.semanaInicio) for (const division of europa.divisiones) iniciarTemporada(division, anio);
   const porId = jugadoresDeEuropaPorId(mundo, jugadorUsuario);
-  const contexto = { azar, porId, jugadorUsuario, inscripcionUsuario, jugarPartidoDe, decidirAbandono, completos: new Map() };
+  const contexto = { azar, porId, jugadorUsuario, inscripcionUsuario, jugarPartidoDe, decidirAbandono, pedidoDeDobles, completos: new Map() };
   const resultados = [];
   for (const division of europa.divisiones) {
     const t = division.temporada;
@@ -235,6 +236,16 @@ export function playoffDeSuEquipo(mundo, equipoId) {
   return proxima === undefined ? null : { nombre: enFinal ? 'partido final de la liga' : 'play-off de la liga', semanas: proxima - mundo.semana };
 }
 
+/** La serie que juega un equipo esta semana: `{ sistema, nombre }` (la de la jornada o la del play-off), o null si no juega. */
+export function serieDeSuEquipo(mundo, equipoId) {
+  const { division } = buscarEquipo(mundo.internacional.europa, equipoId) ?? {};
+  if (!division?.temporada) return null;
+  const def = datosDeDivision(division);
+  const jornada = division.temporada.jornadas.find((j) => j.anio === mundo.anio && j.semana === mundo.semana);
+  if (jornada?.cruces.some((cruce) => cruce.includes(equipoId))) return { sistema: def.sistema, nombre: division.nombre };
+  return playoffDeSuEquipo(mundo, equipoId)?.semanas === 0 ? { sistema: def.sistemaPlayoff ?? def.sistema, nombre: division.nombre } : null;
+}
+
 function crearCruce(ids, mejorDe) {
   return { ids, mejorDe, encuentros: [], ganadorId: null };
 }
@@ -252,7 +263,7 @@ function jugarCruce(division, [localId, visitanteId], { sistema, playoff, nombre
     const completos = presentes.map((lado) => lado.map((j) => (j.liviano ? completarLiviano(j, contexto) : j)));
     serie = jugarSerie({
       equipos, presentes: completos, sistema, azar: contexto.azar, playoff, cortaAlDefinir: true, sumaAlRanking: false, nombre,
-      jugarPartidoDe: contexto.jugarPartidoDe, decidirAbandono: contexto.decidirAbandono, ambito: 'internacional',
+      jugarPartidoDe: contexto.jugarPartidoDe, decidirAbandono: contexto.decidirAbandono, pedidoDeDobles: contexto.pedidoDeDobles, ambito: 'internacional',
     });
     // Los argentinos de visitante viajan (desde Mirandela).
     const jugaron = new Set(serie.detalle.flatMap((d) => d.ids.flat()));
@@ -288,8 +299,6 @@ function anotados(equipo, sistema, { azar, porId, jugadorUsuario, inscripcionUsu
   const conValor = disponibles.map((j) => ({ j, v: valor(j) })).sort((a, b) => b.v - a.v);
   return conValor.slice(0, SISTEMAS[sistema].singlistas.length + (tieneDobles(sistema) ? 1 : 0)).map((x) => x.j);
 }
-
-const tieneDobles = (sistema) => SISTEMAS[sistema].partidos.some((p) => p.tipo === 'dobles');
 
 /** Nivel para la serie resumida. */
 const nivelDe = (j) => (j.liviano ? j.nivel : nivelGeneral(j));

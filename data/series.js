@@ -125,6 +125,17 @@ export const PUNTOS_RANKING_WO_EQUIPO = 18;
 // Partidos de las series: al mejor de 5 sets.
 export const MEJOR_DE_SERIE = 5;
 
+// Pedirle el dobles al capitán (v0.87.0, engine/equipos/capitan.js). El capitán acepta si el equipo no pierde mucho: `nivelesDeDiferencia` es cuánto puede
+// bajar, en niveles y sumando los partidos de la serie, la formación con el que lo pide contra la que él armaría.
+export const PEDIDO_DE_DOBLES = {
+  nivelesDeDiferencia: 3,
+  textos: {
+    aceptado: 'El capitán te puso en el dobles con {companero}.',
+    yaJuega: 'El capitán ya te tenía en el dobles, con {companero}.',
+    rechazado: 'El capitán eligió a {pareja} para el dobles.',
+  },
+};
+
 // Cómo vive cada jugador jugar en equipo (rasgo oculto, aprobado por el usuario el 10/12/2026).
 // reaccion: de -1 (se suelta) a 1 (se presiona). Pesa en los nervios de los puntos clave y en el estrés de
 // cada serie; más cuanto más importa el partido. La cabeza achica el efecto (ver habilidadEfectiva) y

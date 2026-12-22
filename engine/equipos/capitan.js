@@ -4,11 +4,12 @@
 // la Superliga decide los reemplazos y, con la serie definida, si fogue a un chico con futuro. No conoce cómo
 // vive cada uno jugar en equipo (es oculto). En la etapa de entrenador, todo esto lo decide el usuario.
 
-import { SISTEMAS } from '../../data/series.js';
+import { SISTEMAS, PEDIDO_DE_DOBLES } from '../../data/series.js';
 import { REEMPLAZO, FOGUEO } from '../../data/copa.js';
 import { nivelGeneral } from '../jugador.js';
 import { ventajaDePareja } from '../dobles.js';
 import { penalidadDeLesionEnNivel } from '../lesiones.js';
+import { llenar } from '../textos.js';
 
 /** Cómo ve el capitán a un jugador para la serie: su nivel, con el cansancio y la lesión. */
 export function rendimientoEsperado(j) {
@@ -55,6 +56,42 @@ export function armarFormacion(sistema, presentes, { ordenFijo = false } = {}) {
   }
   def.singlistas.forEach((lugar, i) => { lugares[lugar] = ordenados[i]; });
   return { lugares, pareja: mejorPareja(ordenados) };
+}
+
+/** Lo que vale una formación para el capitán: la suma de lo que espera de los que ponen en cada partido del sistema. */
+function valorDeFormacion(sistema, { lugares, pareja }) {
+  return SISTEMAS[sistema].partidos.reduce((suma, p) => suma + (p.tipo === 'dobles' ? valorDePareja(...pareja) : rendimientoEsperado(lugares[p.lugares[0]])), 0);
+}
+
+/** La mejor formación con un jugador en el dobles: se le busca el compañero con el que mejor se combina. */
+function formacionConEnElDobles(sistema, presentes, formacion, jugador, { ordenFijo }) {
+  const conSuMejorPareja = (otros) => [jugador, otros.reduce((m, j) => (valorDePareja(jugador, j) > valorDePareja(jugador, m) ? j : m))];
+  const otros = presentes.filter((j) => j !== jugador);
+  if (!SISTEMAS[sistema].pareja) return { ...formacion, pareja: conSuMejorPareja(otros) };
+  // La pareja son B y C: A tiene que ser otro (el mejor de los que quedan, o el primero en el orden de su técnico).
+  const A = ordenFijo ? otros[0] : otros.reduce((m, j) => (rendimientoEsperado(j) > rendimientoEsperado(m) ? j : m));
+  const pareja = conSuMejorPareja(otros.filter((j) => j !== A));
+  const [B, C] = [...pareja].sort((a, b) => rendimientoEsperado(b) - rendimientoEsperado(a));
+  return { lugares: { A, B, C }, pareja };
+}
+
+/**
+ * Un jugador le pide el dobles al capitán (v0.87.0): si con él el equipo no pierde mucho (PEDIDO_DE_DOBLES), arma la serie de nuevo con él en la pareja.
+ * @param {{ lugares, pareja }} formacion la que armó el capitán (ver armarFormacion)
+ * @returns {{ formacion, respuesta: { resultado: 'aceptado'|'yaJuega'|'rechazado', texto: string } }}
+ */
+export function pedirElDobles(sistema, presentes, formacion, jugador, { ordenFijo = false } = {}) {
+  const responder = (resultado, elegida) => ({
+    formacion: elegida,
+    respuesta: {
+      resultado,
+      texto: llenar(PEDIDO_DE_DOBLES.textos[resultado], { companero: elegida.pareja.find((j) => j !== jugador).nombre, pareja: elegida.pareja.map((j) => j.nombre).join(' y ') }),
+    },
+  });
+  if (formacion.pareja.includes(jugador)) return responder('yaJuega', formacion);
+  const conEl = formacionConEnElDobles(sistema, presentes, formacion, jugador, { ordenFijo });
+  const pierde = valorDeFormacion(sistema, formacion) - valorDeFormacion(sistema, conEl);
+  return pierde <= PEDIDO_DE_DOBLES.nivelesDeDiferencia ? responder('aceptado', conEl) : responder('rechazado', formacion);
 }
 
 /** Chico con futuro: joven con talento o techo altos (el club conoce a sus chicos). */

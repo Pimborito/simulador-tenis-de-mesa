@@ -51,8 +51,8 @@ export function entrenarEnMirandela(mundo, azar, enMirandela, { jugadorUsuario =
  * Después de los torneos de afuera: las jornadas de las ligas y los concentrados que quedan de viaje con la Selección.
  * @returns {{ ligas: Array, concentrados: Array<string> }}
  */
-export function jugarSemanaEuropa(mundo, azar, { jugadorUsuario = null, inscripcion = {}, jugarPartidoDe, decidirAbandono } = {}) {
-  const ligas = jugarSemanaLigasEuropa(mundo, azar, { jugadorUsuario, inscripcionUsuario: inscripcion.jornada ?? null, jugarPartidoDe, decidirAbandono });
+export function jugarSemanaEuropa(mundo, azar, { jugadorUsuario = null, inscripcion = {}, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null } = {}) {
+  const ligas = jugarSemanaLigasEuropa(mundo, azar, { jugadorUsuario, inscripcionUsuario: inscripcion.jornada ?? null, jugarPartidoDe, decidirAbandono, pedidoDeDobles });
   const concentrados = marcarConcentrados(mundo, jugadorUsuario);
   return { ligas, concentrados };
 }

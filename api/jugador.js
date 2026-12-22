@@ -154,6 +154,16 @@ export function inscribirse(partida, decisiones, { clave, anotado = true, catego
   return { ok: true };
 }
 
+/** Le pide a su capitán jugar el dobles en las series de equipos de la semana, o deja de pedirlo (`pedir: false`). Decide él el día de la serie (v0.87.0). */
+export function pedirElDobles(partida, decisiones, { pedir = true }) {
+  if (typeof pedir !== 'boolean') return { ok: false, motivo: '"pedir" tiene que ser true o false' };
+  if (!pedir) { delete decisiones.pideElDobles; return { ok: true }; }
+  const { disponible, motivo } = vistaDeInscripciones(partida, decisiones).doblesDeEquipo;
+  if (!disponible) return { ok: false, motivo };
+  decisiones.pideElDobles = true;
+  return { ok: true };
+}
+
 /** Pide un préstamo antes de jugar la semana (o lo saca con `monto: 0`). */
 export function pedirPrestamoDeLaSemana(partida, decisiones, { origen, monto }) {
   if (!monto) { delete decisiones.prestamo; return { ok: true }; }

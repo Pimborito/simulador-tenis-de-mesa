@@ -34,6 +34,7 @@ export function crearEstadoNacional() {
  * @param {object} op.mundo con padrones (otras afiliadas), carrerasCerradas y nacional (estado)
  * @param {object} op.azar
  * @param {object} [op.jugadorUsuario] viaja si FeTeMBA lo elige
+ * @param {{ jugador, respuestas }} [op.pedidoDeDobles] ver jugarSerie
  * @param {object} [op.inscripcionUsuario] { noViaja: true } si el usuario no quiere ir
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (singles)
  * @param {function} [op.decidirAbandono] ver jugarPartido
@@ -42,7 +43,7 @@ export function crearEstadoNacional() {
  *   competencias: { modalidad, clave, nombre, inscriptos, podio: [{ puesto, ids, afiliada }], posiciones } o
  *   { …, noSeJugo: true }; jugaron: ids de los de FeTeMBA que viajaron; viajaron: los de todas las afiliadas
  */
-export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono }) {
+export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null }) {
   const estado = mundo.nacional;
   const edicion = mundo.anio - CA.primeraEdicion;
   const sede = sortearSede(estado.sedeAnterior, azar);
@@ -60,7 +61,7 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
   for (const d of delegaciones) prepararViaje(d, d.afiliada === sede);
 
   const ausencias = new Map(); // los que abandonaron lesionados: W.O. en lo que les queda
-  const contexto = { azar, ausencias, jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [] };
+  const contexto = { azar, ausencias, jugarPartidoDe, decidirAbandono, pedidoDeDobles, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [] };
   const competencias = [];
   const partidosDelUsuario = []; // los partidos del usuario por competencia (para su historial; ver `torneosDeLaSemana`)
   const singlesParaRating = [];
