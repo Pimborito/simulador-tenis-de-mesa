@@ -3,7 +3,8 @@
 // con la Selección las parejas las arma la federación.
 //
 // `usuario.dobles` (opcional): { pareja: null | { companeroId, desde: { anio, semana }, ultima: semana absoluta de la última vez que jugaron juntos (o en que
-//   empezaron), torneos }, negativas: { id: semana absoluta } }. Sin pareja, los torneos la arman entre los anotados y nada gasta azar.
+//   empezaron), torneos }, negativas: { id: semana absoluta }, terminadas?: { id: semana absoluta } }: a quién le dijo que no y con quién se terminó, hasta que lo
+//   puede volver a invitar. Sin pareja, los torneos la arman entre los anotados y nada gasta azar.
 
 import { PAREJA_DE_DOBLES as P } from '../../data/parejaDeDobles.js';
 import { nivelGeneral, estaEnElPais } from '../jugador.js';
@@ -46,9 +47,10 @@ function disposicion(usuario, j) {
 
 /** Por qué no lo puede invitar esta semana, o null. */
 function motivoParaNoInvitar(partida, j) {
-  const cuando = partida.usuario.dobles?.negativas[j.id];
-  const faltan = cuando === undefined ? 0 : cuando + P.semanasParaInsistir - ahora(partida);
-  return faltan > 0 ? `Hace poco te dijo que no: esperá ${faltan} ${faltan === 1 ? 'semana' : 'semanas'}` : null;
+  const { negativas = {}, terminadas = {} } = partida.usuario.dobles ?? {};
+  const faltanDesde = (cuando) => (cuando === undefined ? 0 : cuando + P.semanasParaInsistir - ahora(partida));
+  const [faltan, porQue] = faltanDesde(terminadas[j.id]) > 0 ? [faltanDesde(terminadas[j.id]), 'terminaron la pareja'] : [faltanDesde(negativas[j.id]), 'te dijo que no'];
+  return faltan > 0 ? `Hace poco ${porQue}: esperá ${faltan} ${faltan === 1 ? 'semana' : 'semanas'}` : null;
 }
 
 /** Todos los que podrían ser su pareja: de su rama, en el país y con una categoría de dobles en común. */
@@ -94,7 +96,7 @@ export function invitarPareja(partida, id) {
   const { chance, freno } = disposicion(usuario, jugador);
   usuario.dobles ??= { pareja: null, negativas: {} };
   if (!azar.chance(chance)) {
-    anotarNegativa(partida, id);
+    anotarHoy(partida, usuario.dobles.negativas, id);
     return { ok: true, acepto: false, texto: llenar(P.respuestas[freno], concordancia(jugador)) };
   }
   usuario.dobles.pareja = { companeroId: id, desde: { anio: mundo.anio, semana: mundo.semana }, ultima: ahora(partida), torneos: 0 };
@@ -109,17 +111,17 @@ export function cortarPareja(partida) {
   return { ok: true };
 }
 
-/** Anota el no de alguien y olvida los que ya vencieron (así no crece con los años). */
-function anotarNegativa(partida, id) {
-  const { negativas } = partida.usuario.dobles;
+/** Anota a alguien con la semana de hoy en `negativas` o `terminadas` y olvida a los que ya vencieron (así no crece con los años). */
+function anotarHoy(partida, lista, id) {
   const vence = ahora(partida) - P.semanasParaInsistir;
-  for (const [otro, cuando] of Object.entries(negativas)) if (cuando <= vence) delete negativas[otro];
-  negativas[id] = ahora(partida);
+  for (const [otro, cuando] of Object.entries(lista)) if (cuando <= vence) delete lista[otro];
+  lista[id] = ahora(partida);
 }
 
 function terminar(partida, id) {
-  partida.usuario.dobles.pareja = null;
-  anotarNegativa(partida, id);
+  const { dobles } = partida.usuario;
+  dobles.pareja = null;
+  anotarHoy(partida, dobles.terminadas ??= {}, id);
 }
 
 /** Por qué termina la pareja esta semana, o null si sigue. */

@@ -5,6 +5,7 @@ import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../data/actividades.js';
 import { PEDIDOS } from '../data/carrera.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
+import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
 import { anotadosAfuera, proximosTorneosDeAfuera } from '../engine/carrera/torneosDeAfuera.js';
@@ -126,10 +127,12 @@ export function ejerciciosParaPedir() {
  */
 export function inscribirse(partida, decisiones, { clave, anotado = true, categorias = [], subirDeDivision = false, dobles = false }) {
   const torneo = vistaDeInscripciones(partida, decisiones).torneos.find((t) => t.clave === clave);
-  if (!torneo) return { ok: false, motivo: `No hay un torneo "${clave}" esta semana al que puedas anotarte` };
+  if (!torneo) return { ok: false, motivo: `No hay un torneo "${clave}" esta semana` };
   const inscripciones = { ...(decisiones.inscripciones ?? {}) };
-  const llave = torneo.tipo === 'tmt' ? 'tmt' : torneo.tipo;
-  if (!anotado) { delete inscripciones[llave]; decisiones.inscripciones = inscripciones; return { ok: true }; }
+  const llave = torneo.tipo;
+  if (!anotado) { if (torneo.inscripto) delete inscripciones[llave]; decisiones.inscripciones = inscripciones; return { ok: true }; }
+  // La plata se mira al final, con las categorías elegidas: de ellas depende lo que cuesta el Abierto de la República.
+  if (torneo.motivo && torneo.alcanza) return { ok: false, motivo: torneo.motivo };
   if (torneo.tipo === 'tmt') {
     const permitidas = new Set(torneo.categorias.map((c) => c.clave));
     const malas = categorias.filter((c) => !permitidas.has(c));
@@ -149,8 +152,10 @@ export function inscribirse(partida, decisiones, { clave, anotado = true, catego
       const opcion = torneo.dobles && doblesDelTorneo(partida.usuario, partida.mundo.semana, torneo.tipo, categorias);
       if (!opcion?.clave) return { ok: false, motivo: opcion?.motivo ?? 'Este torneo no tiene dobles' };
     }
-    inscripciones[llave] = torneo.tipo === 'superSerieTC' ? { division: true, superior: Boolean(subirDeDivision), categorias } : { categorias, ...(dobles ? { dobles: true } : {}) };
+    inscripciones[llave] = torneo.tipo === 'superSerieTC' ? { division: true, superior: Boolean(subirDeDivision), categorias } : { categorias, ...(dobles ? { dobles: true } : {}), ...(torneo.sede ? { sede: torneo.sede.clave } : {}) };
   }
+  const { motivo } = mirarInscripcion(partida, decisiones, torneo.tipo, inscripciones[llave]);
+  if (motivo) return { ok: false, motivo };
   decisiones.inscripciones = inscripciones;
   return { ok: true };
 }

@@ -7,7 +7,6 @@ import { estaEnMirandela } from '../../engine/internacional/mirandela.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
 import { OCUPACIONES } from '../../data/carrera.js';
-import { CATEGORIAS } from '../../data/categorias.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { GRUPOS_DE_ATRIBUTOS } from '../../data/interfaz.js';
@@ -15,13 +14,13 @@ import { nivelGeneral } from '../../engine/jugador.js';
 import { juegaFederacion, divisionesPosiblesTmt, divisionTmt } from '../../engine/tmt.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { NOMBRES_DIVISION_TMT } from '../../data/tmt.js';
-import { eventosDeLaSemana } from '../../engine/mundo.js';
+import { eventosDeLaSemana, todosLosJugadores } from '../../engine/mundo.js';
 import { categoriasPosibles } from '../../engine/circuito.js';
 import { planVisto } from './planTactico.js';
 import { companeroDelUsuario } from '../../engine/carrera/parejaDeDobles.js';
 import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
-import { categoriaInterescuelas } from '../../engine/carrera/interescuelas.js';
+import { mirarInscripcion } from '../../engine/carrera/inscripciones.js';
 import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
@@ -40,9 +39,9 @@ import { EJERCICIOS } from '../../data/ejercicios.js';
 import { LIMITES } from '../../data/limites.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { consejoPublico } from './consejos.js';
+import { nombreDeCategoria, textoDeCategoriaNacional, categoriaDelTorneoJugado } from './categorias.js';
 import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
 
-const nombreDeCategoria = (c) => CATEGORIAS[c.replace(/@m$/, '')]?.nombre ?? c;
 const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
 const FRANJA_ESCRITA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
 
@@ -72,7 +71,7 @@ export function vistaDeInicioJugador(partida) {
     federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
-    competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(mundo, e), detalle: e.detalle })),
+    competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
     avisos: [
       ...(usuario.estado.lesion ? [{ urgente: true, titulo: `Lesión: ${usuario.estado.lesion.zona}`, detalle: `Quedan ${usuario.estado.lesion.semanasRestantes} semanas` }] : []),
       ...(usuario.estado.estres >= 75 ? [{ urgente: true, titulo: 'Estrés al límite', detalle: 'Conviene descansar o ver al psicólogo' }] : []),
@@ -216,41 +215,61 @@ function doblesDeEquipo({ mundo, usuario }, decisiones) {
   return { disponible: series.length > 0, motivo: series.length ? null : 'Esta semana tu equipo no tiene series con dobles', series, pedido: Boolean(decisiones.pideElDobles) };
 }
 
+// Los torneos del calendario a los que se anota cada uno por su cuenta (los TMT van aparte: los arman los clubes).
+const TORNEOS_CON_INSCRIPCION = new Set(['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandSlam', 'interescuelas', ...Object.keys(TORNEOS_ABIERTOS)]);
+
+/** Lo propio de cada torneo: las categorías que puede elegir y, según el tipo, la división, el máximo y el dobles. */
+function opcionesDelTorneo(partida, tipo, eleccion) {
+  const { usuario, mundo } = partida;
+  const conTexto = (claves) => claves.map((c) => ({ clave: c, texto: nombreDeCategoria(c) }));
+  if (TORNEOS_ABIERTOS[tipo]) {
+    const op = opcionesDeInscripcion(usuario, mundo.semana, TORNEOS_ABIERTOS[tipo]);
+    const claves = [op.propia, ...op.superiores, op.inferior, op.sub23 ? 'sub23' : null, 'tc'].filter(Boolean);
+    return { categorias: conTexto(claves), maximo: op.maximo, dobles: doblesParaAnotarse(partida, tipo, eleccion) };
+  }
+  if (tipo === 'grandSlam' || tipo === 'interescuelas') return { categorias: [] };
+  const { division } = usuario.federacion ?? {};
+  return { categorias: conTexto(categoriasPosibles(tipo, usuario, mundo.semana)), puedeSubirDeDivision: tipo === 'superSerieTC', ...(tipo === 'superSerieTC' && division ? { division: { clave: division, texto: NOMBRES_DIVISION[division] } } : {}) };
+}
+
+/** Lo que sale un torneo y si se puede anotar (`mirarInscripcion` de engine/carrera/inscripciones.js), escrito para la pantalla. */
+function condicionesDeInscripcion(partida, decisiones, tipo, valor) {
+  const { costo, alcanza, motivo, advertencia } = mirarInscripcion(partida, decisiones, tipo, valor);
+  return { costo: { valor: Math.round(costo), texto: pesosEnPantalla(costo) }, alcanza, puedeAnotarse: !motivo, motivo, advertencia };
+}
+
 /**
- * Los torneos de la semana a los que se puede anotar el jugador, con las opciones que tiene cada uno y lo que ya decidió.
- * La clave del evento es el tipo (`superSerieTC`, `regionalAbierto`...) y `tmt` para los torneos TMT del fin de semana.
+ * Los torneos de la semana, con lo que sale cada uno, si el jugador se puede anotar (y si no, por qué), las opciones que tiene y lo que ya decidió. Están todos, también
+ * los que no puede jugar (v0.94.0).
+ * La clave del evento es el tipo (`superSerieTC`, `regionalAbierto`...), con la sede si esa semana hay dos del mismo (`regionalAbierto:astm`), y `tmt:<id>` para los torneos
+ * TMT del fin de semana.
  */
 export function vistaDeInscripciones(partida, decisiones = {}) {
   const { usuario, mundo } = partida;
-  const federado = juegaFederacion(usuario);
   const puestas = decisiones.inscripciones ?? {};
   const torneos = [];
-  for (const e of eventosDeLaSemana(mundo)) {
-    const base = { clave: e.tipo, tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo]?.nombre ?? e.tipo, dia: diaDelEvento(mundo, e), detalle: e.detalle, inscripto: Boolean(puestas[e.tipo]), eleccion: puestas[e.tipo] ?? null };
-    if (['superSerieTC', 'superSerieMenores', 'superSerieMaxi'].includes(e.tipo) && federado) {
-      torneos.push({ ...base, categorias: categoriasPosibles(e.tipo, usuario, mundo.semana).map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), puedeSubirDeDivision: e.tipo === 'superSerieTC', ...(e.tipo === 'superSerieTC' ? { division: { clave: usuario.federacion.division, texto: NOMBRES_DIVISION[usuario.federacion.division] } } : {}) });
-    } else if (e.tipo === 'grandSlam' && federado) {
-      torneos.push({ ...base, categorias: [] });
-    } else if (TORNEOS_ABIERTOS[e.tipo] && federado) {
-      const op = opcionesDeInscripcion(usuario, mundo.semana, TORNEOS_ABIERTOS[e.tipo]);
-      const claves = [op.propia, ...op.superiores, op.inferior, op.sub23 ? 'sub23' : null, 'tc'].filter(Boolean);
-      torneos.push({ ...base, categorias: claves.map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), maximo: op.maximo, dobles: doblesParaAnotarse(partida, e.tipo, puestas[e.tipo]) });
-    } else if (e.tipo === 'interescuelas' && !federado && categoriaInterescuelas(usuario.edad)) {
-      torneos.push({ ...base, categorias: [] });
-    }
+  const eventos = eventosDeLaSemana(mundo).filter((e) => TORNEOS_CON_INSCRIPCION.has(e.tipo));
+  for (const e of eventos) {
+    const repetido = eventos.filter((x) => x.tipo === e.tipo).length > 1;
+    const suya = puestas[e.tipo] && (!puestas[e.tipo].sede || puestas[e.tipo].sede === e.sede) ? puestas[e.tipo] : null;
+    const opciones = opcionesDelTorneo(partida, e.tipo, suya);
+    torneos.push({
+      clave: repetido ? `${e.tipo}:${e.sede}` : e.tipo, tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle, sede: e.sede ? { clave: e.sede, texto: e.detalle } : null,
+      inscripto: Boolean(suya), eleccion: suya, ...opciones, ...condicionesDeInscripcion(partida, decisiones, e.tipo, suya ?? { categorias: opciones.categorias.slice(0, 1).map((c) => c.clave) }),
+    });
   }
-  if (usuario.tmt?.perfil && mundo.tmt.proximos.length) {
+  if (usuario.tmt?.perfil) {
+    const categorias = divisionesPosiblesTmt(usuario).posibles.map((c) => ({ clave: c, texto: NOMBRES_DIVISION_TMT[c] ?? c }));
     for (const t of mundo.tmt.proximos) {
-      torneos.push({ clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', categorias: divisionesPosiblesTmt(usuario).posibles.map((c) => ({ clave: c, texto: NOMBRES_DIVISION_TMT[c] ?? c })), inscripto: puestas.tmt?.torneoId === t.id, eleccion: puestas.tmt?.torneoId === t.id ? puestas.tmt : null, torneoId: t.id });
+      const suya = puestas.tmt?.torneoId === t.id ? puestas.tmt : null;
+      torneos.push({
+        clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', sede: null,
+        inscripto: Boolean(suya), eleccion: suya, categorias, ...condicionesDeInscripcion(partida, decisiones, 'tmt', suya ?? true), torneoId: t.id,
+      });
     }
   }
-  return { semana: mundo.semana, federado, torneos, anotados: torneos.filter((t) => t.inscripto).length, doblesDeEquipo: doblesDeEquipo(partida, decisiones) };
+  return { semana: mundo.semana, federado: juegaFederacion(usuario), torneos, anotados: torneos.filter((t) => t.inscripto).length, doblesDeEquipo: doblesDeEquipo(partida, decisiones) };
 }
-
-const textoDeCategoriaNacional = (categoria) => {
-  const base = categoria.slice(0, categoria.lastIndexOf('-'));
-  return (base === 'tc' ? 'Todo Competidor' : nombreDeCategoria(base)) + (categoria.endsWith('-f') ? ' (damas)' : '');
-};
 
 /** Las categorías del Ranking Nacional (FATM) en las que figura el jugador (la de Todo Competidor y las que le sumaron resultados), con su puesto. */
 function rankingNacionalDelJugador(partida) {
@@ -470,6 +489,19 @@ export function vistaDeUnEntrenamiento(e) {
 const TEXTO_DE_NIVEL = { 1: 'Campeón', 2: 'Finalista', 3: 'Semifinal', 4: 'Cuartos de final', 5: 'Octavos de final' };
 const textoDeNivel = (fila) => (fila.serie ? (fila.serie.ganada ? 'Serie ganada' : 'Serie perdida') : fila.wo ? 'W.O.' : fila.nivel == null ? 'Sin dato' : TEXTO_DE_NIVEL[fila.nivel] ?? `Ronda de ${2 ** (fila.nivel - 1)}`);
 
+/** El podio de la Liga y de la Copa se guardaba con la división de nombre ('octava') antes de la v0.94.0. */
+const nombreDelTorneoJugado = (f) => (['liga', 'copa'].includes(f.tipo) ? NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] : f.nombre);
+
+/**
+ * Quién es cada uno en los partidos del historial: sus rivales de singles salen de `usuario.cruces`; los demás, de lo que guardó la fila (`anotarNombres`) y, en las filas
+ * de antes de la v0.94.0, del mundo de hoy. null si esa persona ya no está.
+ */
+function nombresDelHistorial({ usuario, mundo }) {
+  let delMundo = null;
+  const enElMundo = (id) => (delMundo ??= new Map(todosLosJugadores(mundo).map((j) => [j.id, j.nombre]))).get(id) ?? null;
+  return (id, fila) => usuario?.cruces?.[id]?.nombre ?? fila.nombres?.[id] ?? enElMundo(id);
+}
+
 /**
  * Todos los torneos que jugó el usuario en su vida de jugador (v0.57), del más nuevo al más viejo, con filtro por año y tipo y paginado
  * (`anio`, `tipoDeTorneo` (porque `tipo` ya es el del mensaje), `rivalId` (solo los torneos donde jugó contra ese rival), `pagina` desde 1, `porPagina`, 30 por defecto). El resumen es de toda la carrera (con el filtro de año, tipo y rival).
@@ -480,17 +512,16 @@ const textoDeNivel = (fila) => (fila.serie ? (fila.serie.ganada ? 'Serie ganada'
  */
 export function vistaDeTorneosJugados(partida, { anio = null, tipoDeTorneo = null, rivalId = null, pagina = 1, porPagina = 30 } = {}) {
   const todos = partida.carrera.torneos ?? [];
-  const cruces = partida.usuario?.cruces ?? {};
-  const jugadorVisto = (id) => ({ id, nombre: cruces[id]?.nombre ?? null });
+  const nombreDe = nombresDelHistorial(partida);
   const esContra = (x) => (x.rivalIds ? x.rivalIds.includes(rivalId) : x.rivalId === rivalId);
   const filtrados = todos.filter((f) => (anio == null || f.anio === Number(anio)) && (!tipoDeTorneo || f.tipo === tipoDeTorneo) && (rivalId == null || f.partidos?.some(esContra)));
-  const partidoVisto = (x) => ({ ronda: x.ronda, modalidad: x.modalidad ?? 'individual', rival: x.rivalIds ? null : jugadorVisto(x.rivalId), companero: x.rivalIds ? jugadorVisto(x.companeroId) : null, rivales: x.rivalIds ? x.rivalIds.map(jugadorVisto) : null, gano: x.gano, sets: x.sets, marcador: x.sets.map(([a, b]) => `${a}-${b}`).join(' '), setsGanados: x.sets.filter(([a, b]) => a > b).length, setsPerdidos: x.sets.filter(([a, b]) => a < b).length, wo: x.wo ?? null, abandono: x.abandono ?? null, plan: planVisto(x.plan) });
+  const partidoVisto = (x, jugadorVisto) => ({ ronda: x.ronda, modalidad: x.modalidad ?? 'individual', rival: x.rivalIds ? null : jugadorVisto(x.rivalId), companero: x.rivalIds ? jugadorVisto(x.companeroId) : null, rivales: x.rivalIds ? x.rivalIds.map(jugadorVisto) : null, gano: x.gano, sets: x.sets, marcador: x.sets.map(([a, b]) => `${a}-${b}`).join(' '), setsGanados: x.sets.filter(([a, b]) => a > b).length, setsPerdidos: x.sets.filter(([a, b]) => a < b).length, wo: x.wo ?? null, abandono: x.abandono ?? null, plan: planVisto(x.plan) });
   const total = filtrados.length;
   const tam = Math.max(1, Math.min(200, Math.round(Number(porPagina) || 30)));
   const paginas = Math.max(1, Math.ceil(total / tam));
   const actual = Math.max(1, Math.min(paginas, Math.round(Number(pagina) || 1)));
   const ordenados = [...filtrados].reverse();
-  const fila = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: f.nombre, categoria: f.categoria, nivel: f.nivel, resultado: textoDeNivel(f), serie: f.serie ? { ...f.serie } : null, wo: f.wo, ganados: f.ganados, perdidos: f.perdidos, partidos: f.partidos ? f.partidos.filter((x) => rivalId == null || esContra(x)).map(partidoVisto) : null });
+  const fila = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: nombreDelTorneoJugado(f), categoria: categoriaDelTorneoJugado(f), nivel: f.nivel, resultado: textoDeNivel(f), serie: f.serie ? { ...f.serie } : null, wo: f.wo, ganados: f.ganados, perdidos: f.perdidos, partidos: f.partidos ? f.partidos.filter((x) => rivalId == null || esContra(x)).map((x) => partidoVisto(x, (id) => ({ id, nombre: nombreDe(id, f) }))) : null });
   const porTipo = {};
   for (const f of filtrados) {
     const t = (porTipo[f.tipo] ??= { tipo: f.tipo, texto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, jugados: 0, titulos: 0, finales: 0 });

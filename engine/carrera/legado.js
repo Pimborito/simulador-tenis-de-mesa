@@ -123,7 +123,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   for (const s of r.selectivos ?? []) {
     if (!s.partidosDelUsuario?.length) continue;
     const mejor = Math.min(...s.selectivos.flatMap((x) => x.resultados.filter((y) => y.id === id).map((y) => y.nivel)));
-    fila('selectivo', s.nombre, null, Number.isFinite(mejor) ? mejor : null, conPartidos(s.partidosDelUsuario));
+    fila('selectivo', s.nombre, s.categoria ? `${s.categoria}-${s.sexo}` : null, Number.isFinite(mejor) ? mejor : null, conPartidos(s.partidosDelUsuario));
   }
   for (const liga of r.europa?.ligas ?? []) {
     for (const s of liga.series ?? []) {
@@ -153,7 +153,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   for (const [tipo, parte] of [['liga', r.liga], ['copa', r.copa]]) {
     for (const c of parte?.campeones ?? []) {
       const lugar = (c.podio ?? []).findIndex((ids) => ids?.includes(id));
-      if (lugar >= 0) fila(tipo, c.nombre ?? c.categoria ?? (tipo === 'liga' ? 'Liga de equipos' : 'Copa de clubes'), c.categoria ?? null, lugar + 1);
+      if (lugar >= 0) fila(tipo, tipo === 'liga' ? 'Liga de equipos' : 'Copa de clubes', c.categoria ?? null, lugar + 1);
     }
   }
   return filas;
@@ -161,7 +161,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
 
 /**
  * Un partido del usuario tal como queda guardado en su fila de torneo: { ronda, rivalId, sets (el primero es el suyo), gano } y, solo si
- * pasó, `wo` (el motivo), `abandono` ('yo' o 'rival') y `plan` (con qué plan táctico lo jugó, v0.90.0). El nombre del rival no se guarda: sale de `usuario.cruces`.
+ * pasó, `wo` (el motivo), `abandono` ('yo' o 'rival') y `plan` (con qué plan táctico lo jugó, v0.90.0). El nombre del rival no se guarda acá: ver `anotarNombres`.
  * Uno de dobles o de mixto (v0.66.0) trae en cambio `modalidad`, `companeroId` y `rivalIds` (los dos rivales) en vez de `rivalId`.
  * @param {{ ronda, aId, bId, ganadorId, sets, wo?, abandono? } | { ronda, modalidad, aIds, bIds, ganador, sets, wo?, abandono? }} partido uno de
  *   los de `crearFuncionJugar` (singles) o de `partidoDeParejas` de engine/nacional/sistemaFatm.js
@@ -187,10 +187,27 @@ export function partidoDelUsuario(partido, id) {
   return guardado;
 }
 
+/**
+ * Deja en cada fila los nombres de los que jugaron con él o contra él y no están en `usuario.cruces`, que solo tiene a sus rivales de singles (v0.94.0): los
+ * compañeros, los rivales de dobles y quien le dio un W.O. Se guardan porque años después alguno puede no estar más en el mundo.
+ * @param {Array} filas de torneosDeLaSemana
+ * @param {function(): Array} jugadores todos los que existen; se pide solo si falta algún nombre
+ */
+export function anotarNombres(filas, usuario, jugadores) {
+  const faltan = filas.map((f) => (f.partidos ?? []).flatMap((x) => (x.rivalIds ? [x.companeroId, ...x.rivalIds] : [x.rivalId])).filter((id) => id && !usuario.cruces?.[id]));
+  if (!faltan.some((ids) => ids.length)) return filas;
+  const nombres = new Map(jugadores().map((j) => [j.id, j.nombre]));
+  filas.forEach((f, i) => {
+    const suyos = faltan[i].filter((id) => nombres.has(id));
+    if (suyos.length) f.nombres = Object.fromEntries(suyos.map((id) => [id, nombres.get(id)]));
+  });
+  return filas;
+}
+
 /** Descarta el detalle de los partidos de los torneos de hace más de `aniosConDetalle` años (queda la fila con sus contadores). */
 export function podarPartidosViejos(carrera, anio) {
   const limite = anio - HISTORIAL_DE_PARTIDOS.aniosConDetalle;
-  for (const f of carrera.torneos) if (f.anio <= limite && f.partidos) delete f.partidos;
+  for (const f of carrera.torneos) if (f.anio <= limite && f.partidos) { delete f.partidos; delete f.nombres; }
 }
 
 /** Lo que el historial del jugador cuenta desde siempre (para sacar lo de cada año por diferencia). */

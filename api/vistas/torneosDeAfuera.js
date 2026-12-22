@@ -2,12 +2,10 @@
 // engine/carrera/torneosDeAfuera.js.
 
 import { CONTINENTES, SELECCIONES_AMERICA, ARGENTINA } from '../../data/internacional/paises.js';
-import { CATEGORIAS_WTT_JUVENILES } from '../../data/internacional/circuito.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { puedeJugarAfuera, proximosTorneosDeAfuera } from '../../engine/carrera/torneosDeAfuera.js';
+import { NOMBRE_DE_LISTA } from './categorias.js';
 import { fechaDeLaSemana, pesosEnPantalla } from './comun.js';
-
-const NOMBRE_DE_LISTA = { mayores: 'Mayores', ...Object.fromEntries(Object.entries(CATEGORIAS_WTT_JUVENILES).map(([clave, c]) => [clave, c.nombre])) };
 
 /** Las otras competencias a las que ya se anotó esta semana: si entra al de afuera, no las juega. */
 function loQueSePierde(decisiones) {

@@ -150,10 +150,10 @@ export function inscripcionesDeLaSemana(partida) {
       const i = inscripcionHabitual(usuario, tipo, mundo.semana, azar);
       if (i) ins[tipo] = i;
     } else if (tipo === 'grandSlam' && federado) ins.grandSlam = true;
-    else if (TORNEOS_ABIERTOS[tipo] && federado) {
+    else if (TORNEOS_ABIERTOS[tipo] && federado && !ins[tipo]) {
       const op = opcionesDeInscripcion(usuario, mundo.semana);
       const categorias = [op.propia, nivelGeneral(usuario) >= 60 ? 'tc' : null].filter(Boolean);
-      if (categorias.length) ins[tipo] = { categorias };
+      if (categorias.length) ins[tipo] = { categorias, ...(evento.sede ? { sede: evento.sede } : {}) };
     } else if (tipo === 'interescuelas' && !federado && categoriaInterescuelas(usuario.edad)) ins.interescuelas = true;
   }
   if (usuario.tmt?.perfil && mundo.tmt.proximos.length) {

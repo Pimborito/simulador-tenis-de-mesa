@@ -24,6 +24,17 @@ export function clubesDeLaCopa(mundo) {
   return new Set(mundo.copa.equipos.map((e) => e.clubId));
 }
 
+/** Si un jugador puede jugar con su equipo la fecha de la Liga o de la Copa de esta semana; si las listas todavía no se armaron, cuenta como posible. */
+const EN_LISTA = {
+  ligaEquipos: (mundo, jugador) => listaDeLaLiga(mundo)?.has(jugador.id) ?? true,
+  copaClubes: (mundo, jugador) => clubesDeLaCopa(mundo)?.has(jugador.clubId) ?? mundo.copa.etapa !== 'terminada',
+};
+
+/** Los nombres de las competencias por equipos en las que puede jugar este fin de semana: quien las juega se pierde los torneos abiertos (v0.94.0). */
+export function equiposDelFinDeSemana(mundo, jugador) {
+  return eventosDeLaSemana(mundo).filter((e) => !e.entreSemana && EN_LISTA[e.tipo]?.(mundo, jugador)).map((e) => TIPOS_EVENTO[e.tipo].nombre);
+}
+
 /**
  * Las competencias de la semana en las que un jugador puede estar en una serie con dobles: [{ clave, nombre }]. Que figure no asegura que juegue (el
  * capitán arma el equipo ese día); si las listas todavía no se armaron, cuenta como posible.
@@ -31,9 +42,8 @@ export function clubesDeLaCopa(mundo) {
 export function seriesConDoblesDeLaSemana(mundo, jugador) {
   const series = [];
   const enElPais = estaEnElPais(jugador);
-  const enLista = { ligaEquipos: () => listaDeLaLiga(mundo)?.has(jugador.id) ?? true, copaClubes: () => clubesDeLaCopa(mundo)?.has(jugador.clubId) ?? mundo.copa.etapa !== 'terminada' };
   for (const { tipo } of eventosDeLaSemana(mundo)) {
-    const puede = tipo === 'campeonatoArgentino' || (enElPais && enLista[tipo]?.());
+    const puede = tipo === 'campeonatoArgentino' || (enElPais && EN_LISTA[tipo]?.(mundo, jugador));
     if (puede && juegaFederacion(jugador)) series.push({ clave: tipo, nombre: TIPOS_EVENTO[tipo].nombre });
   }
   for (const clave of torneosContinentalesDeLaSemana(mundo.anio, mundo.semana)) {

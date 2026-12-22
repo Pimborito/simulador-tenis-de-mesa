@@ -335,7 +335,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     }
     if (TORNEOS_ABIERTOS[evento.tipo]) {
       const torneoAbierto = jugarTorneoAbierto({
-        tipo: evento.tipo, evento, mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario[evento.tipo] ?? null,
+        tipo: evento.tipo, evento, mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionParaElEvento(inscripcionesUsuario, evento),
         ocupados: new Set(jugaronFederacion), jugarPartidoDe, decidirAbandono,
       });
       torneosAbiertos.push(torneoAbierto);
@@ -347,7 +347,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     const fecha = jugarEvento({
       tipo: evento.tipo, jugadores: mundo.jugadores, azar, semana: mundo.semana, jugadorUsuario, jugarPartidoDe,
       lesionadosRecientes, decidirAbandono,
-      inscripcionUsuario: inscripcionesUsuario[evento.tipo] ?? null,
+      inscripcionUsuario: inscripcionParaElEvento(inscripcionesUsuario, evento),
       nombreFecha: `${TIPOS_EVENTO[evento.tipo].nombre} ${fechaLegible(evento, mundo.anio)}`,
     });
     torneos.push(...fecha.torneos);
@@ -475,6 +475,12 @@ export function eventosDeLaSemana(mundo) {
 // Compromisos con el club: se juegan antes que el resto de la semana, y quien los juega se pierde un torneo
 // abierto que caiga el mismo fin de semana.
 const COMPROMISOS_DE_CLUB = ['ligaEquipos', 'copaClubes'];
+
+/** La inscripción del usuario que le toca a un evento, o null: con `sede`, solo la del torneo que se juega ahí (puede haber dos Regionales la misma semana). */
+function inscripcionParaElEvento(inscripciones, evento) {
+  const suya = inscripciones[evento.tipo] ?? null;
+  return suya?.sede && suya.sede !== evento.sede ? null : suya;
+}
 
 /** Eventos de la semana en el orden en que se resuelven: primero los compromisos con el club. */
 function ordenDeLaSemana(eventos) {

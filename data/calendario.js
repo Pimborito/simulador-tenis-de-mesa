@@ -29,6 +29,9 @@ export const TIPOS_EVENTO = {
   libroPases: { nombre: 'Libro de pases', implementado: true },
 };
 
+/** El año real del que salen las fechas: el día de la semana de cada una es el de ese año. */
+export const ANIO_DEL_CALENDARIO = 2026;
+
 // Fecha de 2026 (primer día del evento), tipo, detalle y datos propios del evento (en la Liga y la Copa, la
 // etapa; entreSemana: se juega un día de semana a la noche, no el fin de semana; en los Regionales, la sede).
 // Las Súper Series de FeTeMBA que valen como Regional Abierto están en data/rankingNacional.js.

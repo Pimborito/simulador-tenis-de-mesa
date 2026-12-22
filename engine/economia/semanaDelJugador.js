@@ -153,7 +153,7 @@ export function costoDeLaFranja(cuenta, consumo) {
 
 /**
  * Asienta la semana que pasó y cierra la cuenta.
- * @param {object} semana { entrenamiento (de simularSemana), inscripciones (las que se pagaron), modulo, campamento (su tipo si fue), titulos,
+ * @param {object} semana { entrenamiento (de simularSemana), inscripciones (las que se cobran: ver cerrarInscripciones de engine/carrera/inscripciones.js), modulo, campamento (su tipo si fue), titulos,
  *   viajesAntes (cantidad de viajes anotados antes de jugar), anioAntes, bloqueos }
  * @returns {Array} frenos de la economía
  */
@@ -191,7 +191,6 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   }
 
   for (const [tipo, valor] of Object.entries(inscripciones)) {
-    if (!valor || tipo === 'internacional' || NO_SE_ANOTA.has(tipo)) continue;
     const costo = costoDeInscripcionDelUsuario(partida, tipo, valor);
     // Dar W.O. no devuelve la inscripción y, sin aviso, a veces se cobra el doble.
     asentar(cuenta, 'gasto', 'inscripciones', cobranElDobleDeLaInscripcion(partida.azar, valor) ? costo * 2 : costo);

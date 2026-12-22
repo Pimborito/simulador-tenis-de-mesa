@@ -3,6 +3,7 @@
 
 import { MESES, AVISOS_DE_ALUMNOS, DIAS_DE_LA_SEMANA } from '../../data/interfaz.js';
 import { pesos } from '../../engine/economia/cuenta.js';
+import { ANIO_DEL_CALENDARIO } from '../../data/calendario.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
 import { ROLES, PRESENCIA } from '../../data/entrenador.js';
@@ -23,10 +24,10 @@ export const redondear = (n) => Math.round(n);
 /** Pesos como se ven en las pantallas: "$ 85.000" (con espacio, como en los bocetos). */
 export const pesosEnPantalla = (monto) => pesos(monto).replace('$', '$ ');
 
-/** El día de la semana de un evento del calendario: su fecha es 'MM-DD' y el año es el de la partida. */
-export const diaDelEvento = (mundo, evento) => {
+/** El día de la semana de un evento del calendario (su fecha es 'MM-DD'). El juego repite todos los años el calendario real de ese año, así que el día es el de ahí. */
+export const diaDelEvento = (evento) => {
   const [mes, dia] = evento.fecha.split('-').map(Number);
-  return DIAS_DE_LA_SEMANA[new Date(Date.UTC(mundo.anio, mes - 1, dia)).getUTCDay()];
+  return DIAS_DE_LA_SEMANA[new Date(Date.UTC(ANIO_DEL_CALENDARIO, mes - 1, dia)).getUTCDay()];
 };
 
 /** Semana y mes de la partida: { texto: 'Semana 12 · Marzo 2027', corto: 'S12 · MAR 2027' }. */

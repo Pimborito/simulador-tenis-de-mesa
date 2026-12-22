@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | Nunca se cobra un torneo que no se jugó (v0.94.0). La excepción es faltar por decisión propia (W.O.). Con dos torneos iguales la misma semana se elige a cuál ir. | Vigente |
 | 22/12/2026 | Repetir siempre el mismo golpe no tiene que ser la mejor forma de ganar (v0.93.0): el rival se lo espera, más si lee bien. Quien vive del bloqueo lo tiene que poder seguir aprovechando. | Vigente |
 | 22/12/2026 | En el partido no aparecen golpes que en la realidad no se pueden hacer: no se muestran apagados, no existen, y vale también para el rival (v0.92.0, decisión del usuario; la tabla está en `CUANDO_SE_PUEDE` de `data/golpes.js`). Flip, Banana y Empujar largo se suman a la tercera y al peloteo con pelota corta. | Vigente |
 | 22/12/2026 | Los ajustes de un partido en vivo se eligen antes y valen hasta que termina (decisión del usuario). | Vigente |

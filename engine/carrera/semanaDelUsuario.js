@@ -20,13 +20,14 @@
 //   pedidoDeDobles { respuestas }     lo que le contestó el capitán en cada serie, si le pidió el dobles (v0.87.0)
 //   parejaDeDobles { avisos }         su pareja de dobles no pudo ir a un torneo o se terminó (v0.88.0; ver engine/carrera/parejaDeDobles.js)
 //   torneosDeAfuera { avisos }        se anotó a un torneo de afuera y no lo jugó, con el motivo (v0.89.0; ver engine/carrera/torneosDeAfuera.js)
+//   inscripcionesSinJugar { avisos }  se anotó a un torneo de la semana y no lo jugó, con el motivo: no se cobra (v0.94.0; ver engine/carrera/inscripciones.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
 import { CURSOS } from '../../data/entrenador.js';
 import { SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
 import { distanciaKm } from '../../data/geografia.js';
-import { avanzarSemanaMundo, clubDe, nivelGrupoClub, eventosDeLaSemana } from '../mundo.js';
+import { avanzarSemanaMundo, clubDe, nivelGrupoClub, eventosDeLaSemana, todosLosJugadores } from '../mundo.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { simularSemana } from '../semana.js';
 import { contextoDeEntrenamientoDelUsuario } from '../internacional/mirandela.js';
@@ -35,7 +36,7 @@ import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarR
 import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
 import { turnosDelUsuario } from '../club/turnos.js';
-import { registrarSemana, registrarAnio, torneosDeLaSemana } from './legado.js';
+import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from './legado.js';
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
 import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
 import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js';
@@ -51,6 +52,7 @@ import { armarCronologia } from './cronologia.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
 import { jugarConSuPlan } from './planTactico.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
+import { cerrarInscripciones } from './inscripciones.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
 /**
@@ -160,9 +162,13 @@ export function jugarSemana(partida, decisiones = {}) {
   const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe: jugarConSuPlan(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  const ocupado = loQueLoOcupa({ curso: modulo, campamento });
+  const viajo = usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id));
+  const { seCobran, avisos: sinJugar } = cerrarInscripciones({ usuario, pedidas: decisiones.inscripciones ?? {}, pagadas: inscripciones, r, semana: semanaDeJuego, ocupado, viajo });
+  if (sinJugar.length) frenos.push({ tipo: 'inscripcionesSinJugar', avisos: sinJugar });
   const noJugados = torneosQueNoJugo({
     pedidos: anotadosAfuera(decisiones), pagados: inscripciones.internacional?.torneos ?? [], internacional: r.internacional, anio, semana: semanaDeJuego,
-    ocupado: loQueLoOcupa({ curso: modulo, campamento }), viajo: usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id)),
+    ocupado, viajo,
   });
   if (noJugados.length) frenos.push({ tipo: 'torneosDeAfuera', avisos: noJugados });
   const avisosDeLaPareja = cerrarSemanaDeLaPareja(partida, { torneosAbiertos: r.torneosAbiertos ?? [], companero });
@@ -176,9 +182,9 @@ export function jugarSemana(partida, decisiones = {}) {
     if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });
   }
   const { titulos, podio } = registrarSemana(carrera, usuario, r);
-  carrera.torneos.push(...torneosDeLaSemana(r, usuario.id, { anio, semana: semanaDeJuego }));
+  carrera.torneos.push(...anotarNombres(torneosDeLaSemana(r, usuario.id, { anio, semana: semanaDeJuego }), usuario, () => todosLosJugadores(mundo)));
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
-  frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
+  frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones: seCobran, modulo, campamento, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
   if (frenos.some((f) => f.tipo === 'quiebra')) {
     cerrarEtapaJugador(partida, 'economia');
     return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, cronologia, mundo: r, titulos, frenos });

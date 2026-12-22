@@ -29,7 +29,7 @@ export function competenciasDeLaSemana(partida, decisiones = {}) {
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const elegidas = new Set(decisiones.presencia ?? []);
   return opcionesDePresencia(mundo).map((o) => {
-    const dia = diaDelEvento(mundo, eventos.get(o.clave));
+    const dia = diaDelEvento(eventos.get(o.clave));
     const corto = detalleCorto(o.detalle);
     return {
       clave: o.clave, tipo: o.tipo, nombre: o.nombre, texto: corto ? `${o.nombre} · ${corto}` : o.nombre, dia,
