@@ -1,6 +1,6 @@
 # Punto 01: un punto del partido en 3D
 
-Prueba de Claude (22/12/2026) para decidir si el partido se recrea así. Es un solo punto, 10 iguales en el quinto set, con una elección en el medio. **Está escrito a mano: no usa el motor ni la API.** Estado: sin aprobar.
+Prueba de Claude (22/12/2026) para decidir si el partido se recrea así. Es un solo punto, 10 iguales en el quinto set, con una elección en el medio. **Está escrito a mano: no usa el motor ni la API.** Estado: **no aprobado** (22/12/2026), obliga a animar a los jugadores.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/punto-01/ (o con un servidor en la raíz del repo).
 
