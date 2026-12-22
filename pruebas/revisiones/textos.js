@@ -64,6 +64,7 @@ console.log('\n3. Lo que se dice del rival');
   const deTodos = (sexo) => p.mundo.jugadores.filter((j) => j.sexo === sexo && j.id !== p.usuario.id).map((j) => consejoDePartido(p, p.usuario, j).texto).join(' ');
   verificar(/\b(ella|dejala|la dejes|sacala)\b/.test(deTodos('f')) && !/\b(él|dejalo|lo dejes|sacalo|lo conozco)\b/.test(deTodos('f')), 'de una rival se habla en femenino');
   verificar(/\b(dejalo|lo dejes|sacalo)\b|él/.test(deTodos('m')) && !/\b(ella|dejala|la dejes|sacala|la conozco)\b/.test(deTodos('m')), 'y de un rival en masculino');
+  p.usuario.atributos.bloqueo = 5; // que ataque mejor de lo que bloquea: así también salen las frases de ir al ataque (v0.90.0)
   const deParejas = (...sexos) => {
     const [companero, ...otros] = p.mundo.jugadores.filter((j) => j.id !== p.usuario.id);
     const tomar = (sexo, k) => { const lista = otros.filter((j) => j.sexo === sexo); return lista[k % lista.length]; };

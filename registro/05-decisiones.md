@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | Plan táctico para los partidos que no se deciden en vivo (v0.90.0): uno fijo o "que decida el profe", y vale hasta que se cambie. Los planes pesan poco (1 a 3 puntos de 100) y ninguno tiene que dominar; el equilibrado no se toca porque lo usa todo el mundo. | Vigente |
 | 22/12/2026 | Dos chats de Claude en paralelo: uno de motor y API y otro de interfaz, cada uno con sus carpetas (ver `LEEME.md`). | Vigente |
 | 22/12/2026 | Torneos de afuera (v0.89.0): se anota la semana que se juegan, uno por semana, y se pagan solo si entra. Hay que ser federado (los anota la federación). La chance de entrar se muestra en palabras. | Vigente |
 | 22/12/2026 | Pareja de dobles (v0.88.0): se invita, el otro puede decir que no, y dura hasta que alguno la corta. Vale en los torneos abiertos; en el Campeonato Argentino y la Selección las parejas las sigue armando la federación, y en los equipos, el capitán. | Vigente |

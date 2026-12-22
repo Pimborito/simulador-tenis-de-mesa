@@ -30,6 +30,7 @@ import { CONSEJOS } from '../data/consejos.js';
 import { consejoDePartido, consejoDeDobles } from '../engine/carrera/consejos.js';
 import { cambiarRelacion } from '../engine/carrera/profe.js';
 import { vistaDeUnEntrenamiento } from './vistas/jugador.js';
+import { planVisto } from './vistas/planTactico.js';
 import { vistaDeLaSerie, resumenDeLaSerie, textoDeLaSerie } from './serieEnVivo.js';
 import { armarDecision, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes } from './decisionesEnVivo.js';
 
@@ -86,10 +87,11 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
   /** Si en este golpe le toca decidir al usuario según su nivel de intervención. Depende solo del partido, así la repetición pide lo mismo. */
   const pideDecidir = (fase, sit) => nivel.fases.includes(fase) && (!nivel.soloImportantes || esPuntoImportante(sit));
 
-  const elegido = pedir('plan', null, () => ({ plan: 'equilibrado' }));
-  const planId = elegido.plan && PLANES_TACTICOS[elegido.plan] ? elegido.plan : 'equilibrado';
+  // Si no lo elige (simula el partido entero), sale con su plan de base (engine/carrera/planTactico.js) o equilibrado.
+  const elegido = pedir('plan', null, () => ({ plan: info.plan }));
+  const planId = PLANES_TACTICOS[elegido.plan] ? elegido.plan : 'equilibrado';
   // Jugar el plan que le armó el profe le suma relación (en el sondeo el jugador es una copia: no cambia nada).
-  if (consejo && elegido.plan === consejo.plan) cambiarRelacion(jugador, CONSEJOS.seguimiento.relacionSiSigueElPlan);
+  if (consejo && !cursor.simular && elegido.plan === consejo.plan) cambiarRelacion(jugador, CONSEJOS.seguimiento.relacionSiSigueElPlan);
   if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
   const ia = crearDecisorIA(jugador, jugador.perfilTactico, planId, azar);
   const decisor = {
@@ -123,18 +125,18 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
     }
     paso = partido.next();
   }
-  return paso.value;
+  return { ...paso.value, planDelUsuario: planId };
 }
 
 /** Avanza un partido en vivo sobre copias: o termina, o dice cuál es la próxima decisión. */
 function sondear(registro) {
   const { captura } = registro;
-  const { mejorDe, nervios } = captura.info;
+  const { mejorDe, nervios, plan } = captura.info;
   const lados = structuredClone(captura.lados);
   const azar = restaurarAzar(captura.azarEstado);
   const puntos = [];
   try {
-    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, lecturaDeLaIA: captura.lecturaDeLaIA });
+    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, plan, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, lecturaDeLaIA: captura.lecturaDeLaIA });
     return { fin: true, resultado, puntos };
   } catch (e) {
     if (e instanceof PausaDelPartido) return { fin: false, decision: e.decision, puntos };
@@ -233,7 +235,7 @@ function jugarSinPausas(partida, lectura) {
   return (a, b, info) => {
     const lados = [a, b].flat();
     if (lectura === 1 || !lados.includes(partida.usuario)) return null;
-    const opciones = { azar: partida.azar, mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios, decidirAbandono: info.decidirAbandono, lecturaDeLaIA: lectura };
+    const opciones = { azar: partida.azar, mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios, decidirAbandono: info.decidirAbandono, lecturaDeLaIA: lectura, ...(info.plan ? { [lados.indexOf(partida.usuario) < lados.length / 2 ? 'planA' : 'planB']: info.plan } : {}) };
     return lados.length === 4 ? jugarPartidoDobles({ ...opciones, parejaA: a, parejaB: b }) : jugarPartido({ ...opciones, jugadorA: a, jugadorB: b });
   };
 }
@@ -309,7 +311,7 @@ function ganchos(sesion) {
         numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(lados, lugar, modalidad), serie: serieDelPartido(info, lados, lugar.lado, usuario),
         captura: {
           lados: structuredClone(lados), ...lugar, intervencion: sesion.intervencion ?? PARTIDO_EN_VIVO.intervencionPorDefecto, lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo,
-          info: { mejorDe: info.mejorDe, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),
+          info: { mejorDe: info.mejorDe, plan: info.plan, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),
         },
       };
       ev.partidos[indice] = registro;
@@ -335,7 +337,7 @@ function frenoDePausa(sesion, decision, ubicacion) {
   if (registro) {
     datos.partido = {
       numero: ev.partidos.indexOf(registro) + 1, ronda: registro.captura.ronda, torneo: registro.captura.nombre, ...registro.quienes,
-      serie: registro.serie, mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos).map(puntoSinGolpes),
+      serie: registro.serie, planPropio: planVisto(registro.captura.info.plan), mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos).map(puntoSinGolpes),
       // Los puntos que se jugaron desde el último freno, con sus golpes; cada punto se entrega una sola vez.
       puntosNuevos: ubicacion.puntos.slice(registro.mostrados).map((p) => puntoPublico(registro.numero, p)),
     };

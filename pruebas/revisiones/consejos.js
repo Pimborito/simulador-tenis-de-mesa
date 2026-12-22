@@ -264,8 +264,10 @@ console.log('\n10. El plan para un partido');
   verificar(planDe(flojoDerecha) === 'atacarDerecha', `derecha floja → ${planDe(flojoDerecha)}`);
   const fuerte = modelo(Object.fromEntries(Object.keys(adultos[1].atributos).map((k) => [k, Math.min(100, Math.max(usuario.atributos[k] + 30, 70))])));
   verificar(planDe(fuerte) === 'seguro', `un rival muy superior → ${planDe(fuerte)}`);
-  const debil = modelo(Object.fromEntries(Object.keys(adultos[1].atributos).map((k) => [k, Math.max(10, usuario.atributos[k] - 30)])));
-  verificar(['agresivo', 'atacarReves', 'atacarDerecha'].includes(planDe(debil)), `un rival muy inferior → ${planDe(debil)}`);
+  // v0.90.0: contra uno muy inferior manda a atacar solo a quien ataca mejor de lo que bloquea (a los demás el plan agresivo les cuesta).
+  const conAtaque = (dif) => ({ ...usuario, atributos: { ...usuario.atributos, bloqueo: Math.round((usuario.atributos.derecha + usuario.atributos.reves) / 2) - dif } });
+  const parejo = modelo(Object.fromEntries(Object.keys(adultos[1].atributos).map((k) => [k, 20])));
+  verificar(planDe(parejo, conAtaque(20)) === 'agresivo' && planDe(parejo, conAtaque(-5)) === 'equilibrado', `un rival muy inferior → ${planDe(parejo, conAtaque(20))} si ataca bien, ${planDe(parejo, conAtaque(-5))} si no`);
   const c = consejoDePartido(p, usuario, fuerte);
   verificar(SAQUES[c.saque] && TERCERAS_BOLAS[c.tercera] && c.texto.length > 20 && c.seguridad >= 0 && c.seguridad <= 1, `trae saque (${c.saque}), tercera (${c.tercera}) y texto`);
   p.usuario.residencia = { pais: 'portugal' };

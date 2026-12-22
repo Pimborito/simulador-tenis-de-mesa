@@ -157,7 +157,7 @@ function sumarPartido(serie, r, lados) {
     serie.tantos[0] += a;
     serie.tantos[1] += b;
   }
-  serie.detalle.push({ ids: lados.map((l) => l.map((j) => j.id)), ganador: r.ganador, sets: r.sets, wo: r.wo ?? null });
+  serie.detalle.push({ ids: lados.map((l) => l.map((j) => j.id)), ganador: r.ganador, sets: r.sets, wo: r.wo ?? null, ...(r.planDelUsuario ? { planDelUsuario: r.planDelUsuario } : {}) });
 }
 
 /** W.O. de un equipo (o de los dos): pierde todos los partidos; los presentes del rival suman al ranking. */

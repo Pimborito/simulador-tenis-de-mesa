@@ -49,6 +49,7 @@ import { planDelProfe, plantillaPropia, esLaMismaSemana } from './planDelProfe.j
 import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
+import { jugarConSuPlan } from './planTactico.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
@@ -158,7 +159,7 @@ export function jugarSemana(partida, decisiones = {}) {
   const semanaDeJuego = mundo.semana;
   const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
-  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe: jugarConSuPlan(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
   const noJugados = torneosQueNoJugo({
     pedidos: anotadosAfuera(decisiones), pagados: inscripciones.internacional?.torneos ?? [], internacional: r.internacional, anio, semana: semanaDeJuego,
     ocupado: loQueLoOcupa({ curso: modulo, campamento }), viajo: usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id)),

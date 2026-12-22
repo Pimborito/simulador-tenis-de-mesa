@@ -161,7 +161,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
 
 /**
  * Un partido del usuario tal como queda guardado en su fila de torneo: { ronda, rivalId, sets (el primero es el suyo), gano } y, solo si
- * pasó, `wo` (el motivo) y `abandono` ('yo' o 'rival'). El nombre del rival no se guarda: sale de `usuario.cruces`.
+ * pasó, `wo` (el motivo), `abandono` ('yo' o 'rival') y `plan` (con qué plan táctico lo jugó, v0.90.0). El nombre del rival no se guarda: sale de `usuario.cruces`.
  * Uno de dobles o de mixto (v0.66.0) trae en cambio `modalidad`, `companeroId` y `rivalIds` (los dos rivales) en vez de `rivalId`.
  * @param {{ ronda, aId, bId, ganadorId, sets, wo?, abandono? } | { ronda, modalidad, aIds, bIds, ganador, sets, wo?, abandono? }} partido uno de
  *   los de `crearFuncionJugar` (singles) o de `partidoDeParejas` de engine/nacional/sistemaFatm.js
@@ -176,12 +176,14 @@ export function partidoDelUsuario(partido, id) {
     };
     if (partido.wo) guardado.wo = partido.wo.motivo;
     if (partido.abandono) guardado.abandono = [...propios].includes(partido.abandono.jugadorId) ? 'yo' : 'rival';
+    if (partido.planDelUsuario) guardado.plan = partido.planDelUsuario;
     return guardado;
   }
   const soyA = partido.aId === id;
   const guardado = { ronda: partido.ronda, rivalId: soyA ? partido.bId : partido.aId, sets: soyA ? partido.sets.map(([a, b]) => [a, b]) : partido.sets.map(([a, b]) => [b, a]), gano: partido.ganadorId === id };
   if (partido.wo) guardado.wo = partido.wo.motivo;
   if (partido.abandono) guardado.abandono = partido.abandono.jugadorId === id ? 'yo' : 'rival';
+  if (partido.planDelUsuario) guardado.plan = partido.planDelUsuario;
   return guardado;
 }
 

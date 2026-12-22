@@ -214,7 +214,7 @@ export const ZONAS = ['derecha', 'medio', 'reves'];
 // agresividad: sesgo hacia golpes de más riesgo. zonaObjetivo: zona preferida para jugar.
 export const PLANES_TACTICOS = {
   equilibrado: { nombre: 'Equilibrado', agresividad: 0.5, zonaObjetivo: null },
-  agresivo: { nombre: 'Agresivo', agresividad: 0.8, zonaObjetivo: null },
+  agresivo: { nombre: 'Agresivo', agresividad: 0.7, zonaObjetivo: null },
   seguro: { nombre: 'Seguro', agresividad: 0.25, zonaObjetivo: null },
   atacarReves: { nombre: 'Atacar el revés', agresividad: 0.55, zonaObjetivo: 'reves' },
   atacarDerecha: { nombre: 'Atacar la derecha', agresividad: 0.55, zonaObjetivo: 'derecha' },

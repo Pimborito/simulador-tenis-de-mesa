@@ -83,7 +83,8 @@ export const CONSEJOS = {
   // Partido: cómo arma el profe el plan. diferencia = puntos del atributo del rival contra el otro lado.
   partido: {
     diferenciaDeLado: 8, // el revés (o la derecha) del rival está tantos puntos peor que el otro lado: se le juega ahí
-    diferenciaParaApretar: 6, // el nivel propio supera al del rival en tanto o más: plan agresivo
+    diferenciaParaApretar: 6, // el nivel propio supera al del rival en tanto o más: plan agresivo...
+    ataqueParaApretar: 8, // ...si además ataca tanto mejor de lo que bloquea (v0.90.0: a los demás el plan agresivo les cuesta)
     diferenciaParaAsegurar: 8, // el nivel del rival supera al propio en tanto o más: plan seguro
     pesoDeLaRecepcionRival: 0.5, // cuánto del atributo del rival suma a su mejor recepción al elegir el saque
     pesoDelRiesgoDelSaque: 0.4, // cuánto resta de un saque su riesgo cuando el jugador tiene poco saque (v0.80.0)

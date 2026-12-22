@@ -21,6 +21,7 @@ import { catalogoDeArte } from './arte.js';
 import { verPantalla } from './pantallas.js';
 import * as entrenador from './entrenador.js';
 import * as jugador from './jugador.js';
+import { elegirPlanTactico } from '../engine/carrera/planTactico.js';
 import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
 import { mensajesDeGuardado, autoguardar } from './guardar.js';
 
@@ -149,6 +150,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     repetirPlanDelProfe: (m) => interactiva('jugador', (p, d) => jugador.repetirElPlan(p, d, m)),
     pedirEjercicio: (m) => interactiva('jugador', (p, d) => jugador.pedirEjercicio(p, d, m)),
     inscribir: (m) => interactiva('jugador', (p, d) => jugador.inscribirse(p, d, m)),
+    elegirPlanTactico: (m) => interactiva('jugador', (p) => elegirPlanTactico(p, m.plan)),
     invitarPareja: (m) => {
       let respuesta;
       const r = interactiva('jugador', (p) => { respuesta = invitarPareja(p, m.id); return respuesta; });

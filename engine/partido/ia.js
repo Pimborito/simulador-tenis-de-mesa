@@ -89,10 +89,11 @@ function zonaDescubierta(posRival) {
 }
 
 function elegirZona(azar, propio, rival, plan, perfilZonas, balance, techo, posRival = null, lectura = 1) {
-  if (plan.zonaObjetivo && azar.chance(0.6)) return plan.zonaObjetivo;
   // Con la posición del rival a la vista (motor detallado), quien lee el juego manda la pelota al hueco (v0.63.4).
   const hueco = zonaDescubierta(posRival);
   if (hueco && azar.chance(Math.min(1, LECTURA_DE_POSICION.fuerza * techo * (LECTURA_DE_POSICION.estilos[propio.estilo] ?? 1)))) return hueco;
+  // El lado que pide el plan, si no hay un hueco mejor a la vista.
+  if (plan.zonaObjetivo && azar.chance(0.6)) return plan.zonaObjetivo;
   // Con buena lectura táctica se busca más el lado débil del rival.
   if (azar.chance(propio.atributos.lecturaTactica / 180 * lectura)) return ladoDebil(rival);
   return azar.elegirPonderado(adaptarPesos(perfilZonas, balance.zonas, balance.total, techo, balance.unidad, escritorio));
@@ -252,7 +253,7 @@ export function crearDecisorIA(jugador, perfil, planId, azar, lectura = 1) {
       const a = plan.agresividad;
       const d = sit.dificultad;
       const pesos = {
-        atacarFuerte: Math.max(0.02, (0.55 - d) * 3 * a + (a > 0.7 ? 0.3 : 0)),
+        atacarFuerte: Math.max(0.02, (0.55 - d) * 3 * a),
         topSeguro: 1,
         colocar: Math.max(0.05, (d - 0.35) * 3 + (1 - a) * 0.4),
       };

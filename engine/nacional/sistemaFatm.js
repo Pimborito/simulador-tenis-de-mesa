@@ -289,15 +289,18 @@ export function partidosDeUnJugador(contexto, marca, id) {
 export function partidosDeLaSerie(detalle, ronda) {
   const singles = [], parejas = [];
   for (const d of detalle) {
-    if (d.ids.every((lado) => lado.length === 1)) singles.push({ ronda, aId: d.ids[0][0], bId: d.ids[1][0], ganadorId: d.ids[d.ganador][0], sets: d.sets, wo: d.wo, abandono: null });
-    else if (d.ids.every((lado) => lado.length === 2)) parejas.push(partidoDeParejas('dobles', ronda, d.ids[0], d.ids[1], d.ganador, d.sets, { wo: d.wo }));
+    if (d.ids.every((lado) => lado.length === 1)) singles.push({ ronda, aId: d.ids[0][0], bId: d.ids[1][0], ganadorId: d.ids[d.ganador][0], sets: d.sets, wo: d.wo, abandono: null, ...conSuPlan(d) });
+    else if (d.ids.every((lado) => lado.length === 2)) parejas.push(partidoDeParejas('dobles', ronda, d.ids[0], d.ids[1], d.ganador, d.sets, d));
   }
   return { singles, parejas };
 }
 
+/** El plan táctico con que lo jugó el usuario, si tenía uno (ver engine/carrera/planTactico.js). */
+const conSuPlan = ({ planDelUsuario }) => (planDelUsuario ? { planDelUsuario } : {});
+
 /** Un partido de pareja (dobles o mixto) con la forma que se anota en `contexto.partidosDeParejas`: los ids de cada lado, el lado que ganó y los sets. */
 function partidoDeParejas(modalidad, ronda, aIds, bIds, ganador, sets, extra = {}) {
-  return { ronda, modalidad, aIds, bIds, ganador, sets, wo: extra.wo ?? null, abandono: extra.abandono ?? null };
+  return { ronda, modalidad, aIds, bIds, ganador, sets, wo: extra.wo ?? null, abandono: extra.abandono ?? null, ...conSuPlan(extra) };
 }
 
 /**
@@ -346,7 +349,7 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
     }
     const r = jugarPartidoDe?.(a.jugadores, b.jugadores, { modalidad, ronda, nombre, mejorDe, decidirAbandono })
       ?? jugarPartidoDobles({ parejaA: a.jugadores, parejaB: b.jugadores, azar, mejorDe, decidirAbandono });
-    contexto.partidosDeParejas?.push(partidoDeParejas(modalidad, ronda, ids[0], ids[1], r.ganador, r.sets, { abandono: r.abandono ?? null }));
+    contexto.partidosDeParejas?.push(partidoDeParejas(modalidad, ronda, ids[0], ids[1], r.ganador, r.sets, r));
     aplicarEfectosPartidoDobles(r, a.jugadores, b.jugadores, { importante: true });
     for (const p of [a, b]) registrarPartidoDeDobles(p.jugadores);
     contexto.partidos += 1;

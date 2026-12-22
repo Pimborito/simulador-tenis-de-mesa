@@ -17,6 +17,7 @@ import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { NOMBRES_DIVISION_TMT } from '../../data/tmt.js';
 import { eventosDeLaSemana } from '../../engine/mundo.js';
 import { categoriasPosibles } from '../../engine/circuito.js';
+import { planVisto } from './planTactico.js';
 import { companeroDelUsuario } from '../../engine/carrera/parejaDeDobles.js';
 import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
@@ -474,6 +475,7 @@ const textoDeNivel = (fila) => (fila.serie ? (fila.serie.ganada ? 'Serie ganada'
  * (`anio`, `tipoDeTorneo` (porque `tipo` ya es el del mensaje), `rivalId` (solo los torneos donde jugó contra ese rival), `pagina` desde 1, `porPagina`, 30 por defecto). El resumen es de toda la carrera (con el filtro de año, tipo y rival).
  * Cada torneo trae sus `partidos` (v0.64.2; sin ellos si pasaron más de 10 años o si el torneo es de antes de esa versión): con `rivalId` quedan solo los de ese rival.
  * Los partidos de dobles y mixto (v0.66.0) traen `modalidad` ('dobles' o 'mixto'), `companero` y `rivales` (los dos) en vez de `rival`.
+ * `plan` (v0.90.0) es el plan táctico con que lo jugó: el de base o el que eligió en vivo; null si no tenía ninguno.
  * Desde la v0.66.1 incluye los selectivos de la Selección y cada serie de las ligas de Europa (con `serie`). De la Liga y la Copa solo figura el podio.
  */
 export function vistaDeTorneosJugados(partida, { anio = null, tipoDeTorneo = null, rivalId = null, pagina = 1, porPagina = 30 } = {}) {
@@ -482,7 +484,7 @@ export function vistaDeTorneosJugados(partida, { anio = null, tipoDeTorneo = nul
   const jugadorVisto = (id) => ({ id, nombre: cruces[id]?.nombre ?? null });
   const esContra = (x) => (x.rivalIds ? x.rivalIds.includes(rivalId) : x.rivalId === rivalId);
   const filtrados = todos.filter((f) => (anio == null || f.anio === Number(anio)) && (!tipoDeTorneo || f.tipo === tipoDeTorneo) && (rivalId == null || f.partidos?.some(esContra)));
-  const partidoVisto = (x) => ({ ronda: x.ronda, modalidad: x.modalidad ?? 'individual', rival: x.rivalIds ? null : jugadorVisto(x.rivalId), companero: x.rivalIds ? jugadorVisto(x.companeroId) : null, rivales: x.rivalIds ? x.rivalIds.map(jugadorVisto) : null, gano: x.gano, sets: x.sets, marcador: x.sets.map(([a, b]) => `${a}-${b}`).join(' '), setsGanados: x.sets.filter(([a, b]) => a > b).length, setsPerdidos: x.sets.filter(([a, b]) => a < b).length, wo: x.wo ?? null, abandono: x.abandono ?? null });
+  const partidoVisto = (x) => ({ ronda: x.ronda, modalidad: x.modalidad ?? 'individual', rival: x.rivalIds ? null : jugadorVisto(x.rivalId), companero: x.rivalIds ? jugadorVisto(x.companeroId) : null, rivales: x.rivalIds ? x.rivalIds.map(jugadorVisto) : null, gano: x.gano, sets: x.sets, marcador: x.sets.map(([a, b]) => `${a}-${b}`).join(' '), setsGanados: x.sets.filter(([a, b]) => a > b).length, setsPerdidos: x.sets.filter(([a, b]) => a < b).length, wo: x.wo ?? null, abandono: x.abandono ?? null, plan: planVisto(x.plan) });
   const total = filtrados.length;
   const tam = Math.max(1, Math.min(200, Math.round(Number(porPagina) || 30)));
   const paginas = Math.max(1, Math.ceil(total / tam));

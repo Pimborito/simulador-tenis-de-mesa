@@ -411,7 +411,7 @@ function jugadaContra({ mio, a, estilo, diferencia }) {
   let plan = 'equilibrado';
   if (a.derecha - a.reves >= P.diferenciaDeLado) plan = 'atacarReves';
   else if (a.reves - a.derecha >= P.diferenciaDeLado) plan = 'atacarDerecha';
-  else if (diferencia >= P.diferenciaParaApretar && !(estilo === 'defensor' && Math.max(mio.derecha, mio.reves) - a.defensa < P.pesoDeLaDefensaRival)) plan = 'agresivo';
+  else if (diferencia >= P.diferenciaParaApretar && valorDe(mio, 'lado') - mio.bloqueo >= P.ataqueParaApretar && !(estilo === 'defensor' && Math.max(mio.derecha, mio.reves) - a.defensa < P.pesoDeLaDefensaRival)) plan = 'agresivo';
   else if (diferencia <= -P.diferenciaParaAsegurar) plan = 'seguro';
 
   // El saque que menos le conviene a su mejor recepción: la afinidad de cada recepción con la pelota que deja el saque (las reglas del motor) más

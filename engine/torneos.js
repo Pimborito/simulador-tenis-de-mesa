@@ -28,7 +28,7 @@ export function siembraFederacion(jugador) {
  * @param {object} op
  * @param {string|null} op.competencia clave de COEFICIENTES_COMPETENCIA, o null si no suma al ranking
  * @param {function} [op.jugarPartidoDe] (jugadorA, jugadorB, info) => resultado | null (null = simular). En los dobles y el mixto (v0.86.0, engine/equipos/serie.js y
- *   engine/nacional/sistemaFatm.js) recibe las dos parejas en vez de los dos jugadores y `info.modalidad` ('dobles' | 'mixto'); en una serie de equipos, también `info.serie` (ver jugarSerie)
+ *   engine/nacional/sistemaFatm.js) recibe las dos parejas en vez de los dos jugadores y `info.modalidad` ('dobles' | 'mixto'); en una serie de equipos, también `info.serie` (ver jugarSerie). Si el usuario tiene un plan táctico llega en `info.plan`, y el resultado lo devuelve en `planDelUsuario` (engine/carrera/planTactico.js)
  * @param {Map} [op.ausencias] id => { motivo, certificado, partidos } (ver ausenciasDeLaFecha); se descuentan
  *   los partidos perdidos de quien llegó tarde
  * @param {function} [op.decidirAbandono] para el jugador del usuario, ver jugarPartido
@@ -60,7 +60,7 @@ export function crearFuncionJugar({ azar, nombre, partidos, competencia = null, 
       const [ganador, perdedor] = r.ganador === 0 ? [a, b] : [b, a];
       puntuarPartido(ganador, perdedor, { restaAlPerdedor: !r.wo?.certificado });
     }
-    partidos.push({ ronda, aId: a.id, bId: b.id, ganadorId: r.ganadorId, sets: r.sets, wo: r.wo ?? null, abandono: r.abandono ?? null });
+    partidos.push({ ronda, aId: a.id, bId: b.id, ganadorId: r.ganadorId, sets: r.sets, wo: r.wo ?? null, abandono: r.abandono ?? null, ...(r.planDelUsuario ? { planDelUsuario: r.planDelUsuario } : {}) });
     return r.ganador === 0 ? a : b;
   };
 }
