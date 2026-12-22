@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-22/12/2026. **En curso — GPT: catálogo de identidad de clubes.** Por pedido de Román, preparar `interfaz/prototipos/identidad-clubes/` con referencias visuales y catálogo de los 21 clubes iniciales y sumar tabla de equivalencias al propio `registro/cambios-interfaz.md`. GPT reserva esa carpeta nueva y su registro para esta tarea; no modifica estilos compartidos, cuaderno, motor ni código. La entrega conservará aprobaciones, indicará límites de las imágenes conceptuales y liberará las rutas al finalizar.
+22/12/2026. **Completado — GPT: catálogo de identidad de clubes.** Compartido `interfaz/prototipos/identidad-clubes/` con las 21 equivalencias, referencias visuales y estados; agregada la tabla de equivalencias a este registro. Son conceptos aprobados por Román, no recursos finales integrados. La lámina de la tanda 01 tiene los escudos por separado; faltan adaptación y pruebas a escala, así como comprobar coincidencias del nombre Espiral. Se liberan las rutas de esta tarea. El recorrido semanal continúa en curso por separado.
 
 22/12/2026. **Puente Tenis de Mesa (`yabrudense`): identidad aprobada por Román.** Aceptó la variante de camiseta amarillo dorado con mangas gris oscuro y escudo de puente dorado sobre gris oscuro, en lugar del petróleo. Club ficticio exclusivo de tenis de mesa por decisión de Román; situación de la institución real sin confirmar. Román indicó que Puente no coincide con clubes de tenis de mesa. Diseño conceptual pendiente de adaptación al juego y comprobación de legibilidad. Con Albor, Faro y Trama aprobados, queda aprobada la tanda 04.
 
@@ -358,6 +358,34 @@ Revisión del 17/12/2026. Referencias de Claude en [decisiones](05-decisiones.md
 2. Probar un punto de principio a fin con los datos disponibles. Verificar que se entiende qué pelota llega, dónde está el rival y qué decisión se toma. Controlar último punto y cambio de set.
 3. Completar las opciones actuales por familia. Incorporar las variantes de B y los desplazamientos de C al confirmar sus datos. Revisar en PC y celular antes de marcar cada integración.
 4. Sumar reacciones y presentación. Los niveles de intervención modifican las pausas y reutilizan el mismo repertorio.
+
+## Equivalencias de clubes iniciales
+
+Aprobadas por Román como identidades ficticias para el proyecto. Los nombres anteriores son los que actualmente identifica el catálogo del motor; los nombres nuevos todavía no implican cambios en motor, guardados ni pantallas. El nombre Espiral queda pendiente de verificar frente a clubes de tenis de mesa. Los diseños aprobados y sus limitaciones están en [el catálogo compartido](../interfaz/prototipos/identidad-clubes/LEEME.md).
+
+| ID | Club anterior | Identidad nueva |
+| --- | --- | --- |
+| `tmr` | TMR Berazategui | Club Deportivo Berazategui (CDB) |
+| `gtm` | GTM | Remanso |
+| `studio` | Studio Ping Pong | Corte Oeste |
+| `alvear` | Alvear Club | Club Social y Deportivo Pasaje |
+| `versailles` | Ateneo de Versailles | Club Social y Deportivo Senderos |
+| `astros` | Astros Tenis de Mesa | Horizonte |
+| `spin` | Spin TDM | Espiral Tenis de Mesa |
+| `tomodachi` | Tomodachi | Encuentro |
+| `fenix` | Fénix | Impulso |
+| `river` | River Plate | Atlético Ribera |
+| `ferro` | Ferro Carril Oeste | Unión del Andén |
+| `jorge-newbery` | Jorge Newbery TDM | Social Los Tejados |
+| `nikkei` | Nikkei TDM | Nexo Tenis de Mesa |
+| `banco-nacion` | Banco Nación | Cumbre |
+| `la-legion` | La Legión TDM | Centella |
+| `atlanta` | Atlanta | Club Social Laureles |
+| `porteno` | Porteño de TDM | Barrilete |
+| `san-lorenzo` | San Lorenzo | Club Atlético Albor |
+| `bar-nte` | Bar Ping Pong NTE | Faro Tenis de Mesa |
+| `aguero` | Intendente Agüero | Trama Tenis de Mesa |
+| `yabrudense` | Asociación Yabrudense | Puente Tenis de Mesa |
 
 ## Pedidos a Claude
 
