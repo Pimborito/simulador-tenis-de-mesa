@@ -1,0 +1,48 @@
+/* El cuaderno. Parte del de Semana 13 (GPT); lo nuevo es el modo `propuesta`. */
+.cuaderno { container-type: inline-size; position: relative; flex: none; color: var(--tinta); background: url(../../semana-13/interfaz/inicio/libreta.webp) 50% 50% / 100% 100%; box-shadow: 0 10px 44px #240b0480; }
+.salir { position: absolute; left: 6%; top: 10%; width: 15%; height: 8%; }
+.hoja { position: absolute; inset: 18.35% 5.4% 9.15% 9.4%; display: grid; grid-template-rows: 5% 11% 61% 16% 7%; background: linear-gradient(105deg, #ffe5bd, #ffebca 36%, #fff1d8 64%, #ffebc9); box-shadow: 0 0 8px 3px #ffeac8; }
+.fecha, .columnas, .fila, .pie, .gasto { font: italic 5cqw/1 b; }
+.fecha { text-align: center; margin-right: 5%; }
+.columnas, .fila { display: grid; grid-template-columns: 17% repeat(3, 1fr); align-items: center; text-align: center; }
+.columnas span { display: grid; justify-items: center; gap: 3px; }
+.columnas svg { color: #ed8b20; }
+.columnas span:last-child svg { color: #7570b4; }
+.grilla { display: grid; grid-template-rows: repeat(7, 1fr); }
+.fila { border-top: 1px solid #65432146; min-height: 0; }
+.fila strong, .pie strong, .pie b { font-weight: 400; }
+
+.casilla { position: relative; height: 100%; min-height: 0; isolation: isolate; }
+.casilla[aria-pressed=true]::before { content: ''; position: absolute; inset: 2% 8%; border: 3px solid #009e88; border-radius: 51% 57% 44% 58%; transform: rotate(-8deg); z-index: -1; }
+.casilla:is(:hover, :active) { background: #09857a1c; }
+:is(.casilla, .choices button, .copies i) > :is(.figura, .otra, svg) { display: grid; flex: none; aspect-ratio: 1; width: auto; }
+.casilla > :is(.figura, .otra, .libre, svg) { height: min(10.6cqw, 86%); }
+.casilla > svg { filter: drop-shadow(0 2px 1px #6720063b); }
+.figura { background: url(../../semana-13/interfaz/inicio/figuras.webp) 0 0 / 400% 400% no-repeat; }
+.libre { display: grid; place-items: center; aspect-ratio: 1; border: 2px dashed #9a80638c; color: #957d63; border-radius: 50%; font: 6cqw/1 n; scale: .8; }
+.otra { place-items: center; color: #163146; background: #84dfd7; border: 2px solid #fff8e6; border-radius: 50%; }
+.turno { position: absolute; right: 8%; bottom: 6%; height: 46%; aspect-ratio: 1; opacity: .58; transform: rotate(13deg); }
+.turno svg { width: 100%; height: 100%; }
+.candado { position: absolute; left: 18%; bottom: 8%; display: grid; padding: 3px; border-radius: 50%; color: #fff7dd; background: #17374c; }
+
+.pie { display: flex; align-items: center; justify-content: space-between; gap: 2%; padding-right: 2cqw; border-top: 1px solid #65432177; }
+.pie strong, .pie b, .pie small { display: block; }
+.pie strong { width: max-content; padding: 4px; font-size: 5.2cqw; background: linear-gradient(-5deg, transparent 5%, #83e2b0 6% 91%, transparent 92%); }
+.pie b { margin: 5px 0 3px; font-size: 4.6cqw; }
+.pie small { font-size: 3.8cqw; line-height: 1.12; }
+.gasto { display: flex; align-items: center; justify-content: space-between; padding-right: 3cqw; border-top: 1px solid #65432146; font-size: 4.1cqw; text-transform: uppercase; color: #3a5560; }
+.gasto strong { font-size: 5cqw; font-weight: 400; color: var(--tinta); }
+
+/* La propuesta del profe: un papel tapa el título y lo que cambia va pintado con resaltador. */
+/* El título viene dibujado en la lámina: primero se tapa con el color de la hoja. */
+.propuesta::before { content: ''; position: absolute; left: 21%; top: 10.4%; width: 67%; height: 8.2%; background: #ffe9c4; }
+.tapa { position: absolute; z-index: 1; left: 19%; top: 8.3%; width: 68%; height: 8.6%; margin: 0; display: grid; place-items: center; transform: rotate(-1.6deg); background: #fffdf2; box-shadow: 0 3px 8px #6b3d1566; font: italic 9.4cqw/1 b; text-transform: uppercase; color: #8a2a12; }
+.tapa::before, .tapa::after { content: ''; position: absolute; width: 13%; height: 30%; top: -14%; background: #83d9b1d9; }
+.tapa::before { left: -6%; rotate: -24deg; }
+.tapa::after { right: -6%; rotate: 22deg; }
+.referencia.hay::before { content: ''; display: inline-block; width: 1.5em; height: .8em; margin-right: .4em; border-radius: 3px; background: #ffd84a; }
+.distinta::after { content: ''; position: absolute; inset: 7% 10%; z-index: -2; border-radius: 9px 14px 8px 15px; background: #ffd84ac4; transform: rotate(-2deg); }
+.propuesta .pie > section { flex: 1; min-width: 0; }
+.propuesta .pie small:last-child::first-letter { text-transform: uppercase; }
+.comparado { padding: 1.2cqw 2cqw; border-radius: 6px; }
+.comparado.cambia { background: #ffd84a8c; }

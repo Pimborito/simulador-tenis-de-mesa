@@ -1,0 +1,63 @@
+/* El papel del profe y cómo se acomoda todo en celular y en PC. */
+.nota { container-type: inline-size; color: #22323a; background: #fffbea; box-shadow: 0 8px 24px #240b0466; }
+.nota h2 { margin: 0; font: italic 24px/1 b; text-transform: uppercase; color: #8a2a12; }
+.nota p { margin: 0; }
+.nota .goldbtn { min-width: 0; height: 46px; padding: 0 16px; font-size: 21px; }
+.tarjeta { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 16px; }
+.tarjeta p { margin-top: 3px; font-size: 15px; line-height: 1.25; }
+.tarjeta.llamado { background: #ffe27a; }
+
+.hoja-profe { padding: 18px 18px 0; }
+.carta { font: 17px/1.4 mano; color: #1d3f7a; }
+.saludo { font-weight: 700; font-size: 19px; }
+.carta ul { margin: 8px 0; padding-left: 20px; }
+.carta li { margin: 4px 0; }
+.firma { text-align: right; font-size: 21px; font-weight: 700; }
+fieldset { margin: 14px 0 0; padding: 12px 0 0; border: 0; border-top: 1px solid #d9cfae; }
+legend { float: left; width: 100%; font: italic 21px/1 b; text-transform: uppercase; color: #8a2a12; }
+.sugerencia, .siempre { position: relative; clear: both; display: flex; gap: 12px; padding: 10px 0; cursor: pointer; }
+.sugerencia input, .siempre input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sugerencia b, .siempre b { font-size: 16px; }
+.sugerencia em { float: right; font-style: normal; font-weight: 700; }
+.sugerencia > span:last-child { flex: 1; }
+.nota small { display: block; font-size: 14px; line-height: 1.3; color: #51605f; }
+.nota .falta { color: #a32418; font-weight: 700; }
+.saldo { font-size: 14px; text-align: right; }
+.tilde { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid #51605f; border-radius: 6px; font: 700 16px/1 n; }
+input:checked + .tilde { background: #0b8f7c; border-color: #0b8f7c; color: #fff; }
+input:checked + .tilde::before { content: '✓'; }
+.siempre { margin-top: 12px; border-top: 1px solid #d9cfae; padding-top: 14px; }
+.llave { flex: none; width: 46px; height: 26px; border-radius: 13px; background: #99a5a2; transition: background .15s; }
+.llave::before { content: ''; display: block; width: 20px; height: 20px; margin: 3px; border-radius: 50%; background: #fff; transition: translate .15s; }
+input:checked + .llave { background: #0b8f7c; }
+input:checked + .llave::before { translate: 20px; }
+input:focus-visible + :is(.tilde, .llave) { outline: 3px solid #0b8f7c; outline-offset: 2px; }
+.acciones { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px -18px 0; padding: 12px 18px 16px; background: #fffbea; border-top: 1px solid #d9cfae; }
+.acciones .volver { padding: 0 14px 0 0; font: 21px b; text-transform: uppercase; color: #0b6f61; }
+.acciones .goldbtn { flex: 1; max-width: 240px; }
+@media (prefers-reduced-motion: reduce) { .llave, .llave::before { transition: none; } }
+
+/* Celular: una cosa debajo de la otra. */
+@media (max-width: 860px) {
+  .mesa { flex-direction: column; justify-content: flex-start; align-items: center; }
+  .cuaderno, .nota, .inkpad { width: min(100vw, 480px); }
+  .cuaderno { height: max(600px, calc(100dvh - 86px)); }
+  .tarjeta { position: relative; z-index: 2; margin-top: -26px; min-height: 112px; }
+  [data-vista=propuesta] .cuaderno { height: clamp(590px, 76dvh, 700px); }
+  [data-vista=propuesta] .hoja-profe { position: relative; z-index: 2; margin-top: -40px; flex: 1; }
+  :is([data-vista=catalogo], [data-vista=actividad]) { background: #061c27; }
+  :is([data-vista=catalogo], [data-vista=actividad])::before, :is([data-vista=catalogo], [data-vista=actividad]) .cuaderno { display: none; }
+  .inkpad { min-height: 100dvh; }
+  body:has([data-vista=catalogo], [data-vista=actividad]) .boton-prueba { display: none; }
+}
+
+/* PC: el papel al lado del cuaderno. */
+@media (min-width: 861px) {
+  .mesa { align-items: center; gap: 36px; padding: 2dvh 24px; }
+  .cuaderno, .inkpad { width: clamp(400px, 60dvh, 45vw); height: 96dvh; min-height: 645px; border-radius: 15px; overflow: hidden auto; }
+  .nota { width: 380px; border-radius: 4px; }
+  .tarjeta { flex-direction: column; align-items: stretch; padding: 20px; rotate: 1deg; }
+  .tarjeta p { font-size: 16px; }
+  .hoja-profe { max-height: 96dvh; overflow: auto; }
+  .boton-prueba { top: 14px; left: 14px; }
+}

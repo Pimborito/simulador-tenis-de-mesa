@@ -1,0 +1,135 @@
+/* Selector y detalle de actividades: el mismo de Semana 13 (GPT), ya aprobado, sin cambios de diseño. */
+.inkpad{color:#fff5dc;background:radial-gradient(ellipse at 70% 50%,#123c49,#041c2a 80%);padding:0 5cqw 25px;overflow:auto;box-shadow:0 10px 44px #240b0480}
+.inkpad:not(.venue){padding:0 min(5vw,28px) 28px}
+.inkpad h2,.inkpad h3,.inkpad .intensity b,.copies b{font:italic 8cqw/1 b;text-transform:uppercase;margin:0}
+.inkpad h3{color:#ffbf50;font-size:5.2cqw;margin:5cqw 0 2cqw}
+.inkpad p{font-size:clamp(13px,3.6cqw,17px);color:#c7e2e8}
+.inkpad .rail,.tools,.intensity,.copies{display:flex;align-items:center;justify-content:space-between}
+.rail{padding:9px 0 18px;color:var(--mint);font-size:14px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.choices button{justify-content:flex-start;text-align:left;line-height:1.1;font-size:clamp(14px,4.1cqw,18px);min-height:58px}
+.choices i{height:34px}
+.bigpic i,.bigpic svg{height:60px;margin-bottom:12px}
+.venue{padding:0}
+.court{position:relative;width:100%;height:44%;background:none;mask-image:linear-gradient(black 90%,transparent)}
+.court button{width:14%;height:13%;position:absolute;left:1%;top:0}
+.court span{position:absolute;top:1.2cqw;right:2cqw;width:10.5cqw;background:#24130f;color:#ffca5c;text-align:center;font:italic 6cqw b}
+.brush{position:relative;text-align:center;margin:-6cqw 0 0;padding:3cqw 0;transform:rotate(-2deg);background:#041c2afa;clip-path:polygon(2% 9%,83% 0,80% 5%,100% 0,100% 95%,76% 92%,25% 100%,33% 93%,0 100%,0 11%)}
+.venue .brush h2{font-size:8.9cqw}.venue section{padding:0 5% 22px}
+.intensity label,.copies label{position:relative;margin:0;cursor:pointer;display:grid;justify-items:center;gap:1.5cqw;padding:0;min-height:44px}
+.intensity label{width:32%}.copies label{width:14%}
+.inkpad input:is([name=rep],[name=carga]){position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.intensity b,.copies b{font-size:4.8cqw!important;display:block}
+.intensity b{padding:7px 10px}
+.intensity input:checked+b{background:#69efc1;color:#082636;clip-path:polygon(3% 4%,96% 0,91% 14%,100% 12%,95% 95%,7% 100%,10% 93%,0 92%)}
+.copies i{display:grid;place-items:center;border:2px solid #98b4b8;border-radius:50%;height:9.7cqw;aspect-ratio:1;font:6cqw/1 n}
+.copies input:checked~i{color:#06383f;background:#64eaca;border-color:#64eaca}
+.copies input:checked~i span{display:none}.copies input:checked~i:after{content:'✓';font:bold 5cqw n}
+.copies input:disabled:not(:checked)~i{color:#efc17b;border-color:#516a73}
+.explain{text-align:center}
+.tools{gap:7px;margin-top:5cqw}
+.tools button{font:italic 4.2cqw/1 b}
+.tools .goldbtn{font:5.2cqw b;margin-left:auto}
+.drills label{cursor:pointer}.inkpad input:focus-visible+b{outline:2px solid #fda}
+.choices button>svg,.choices button>i{width:34px;height:34px;flex:none}
+.choices button{overflow-wrap:normal}
+.choices .other svg{height:20px}
+.court{height:min(44%,74cqw);background-position:center -9cqw}
+.court button{inset:0 0 auto;width:100%;height:12cqw;justify-content:flex-start;padding:0 5%;font:italic 4.6cqw b;text-transform:uppercase;background:linear-gradient(#0f1927da,transparent);text-shadow:0 1px 3px #131018}
+.court span{top:0;right:5%;height:12cqw;display:flex;align-items:center;justify-content:end;width:auto;background:none;gap:4px;text-shadow:0 1px 3px #171009;pointer-events:none}
+.venue section>p{margin:2.8cqw 0}.venue .tools{gap:3cqw}
+.tools button:not(.goldbtn){font:4.2cqw b}.tools button:first-child{color:#8ce5cc}.tools button:nth-child(2):not(.goldbtn){border-left:1px solid #fff4;padding-left:3cqw}
+.inkpad .tools{margin-top:4cqw}
+.inkpad .intensity b{font-size:5.2cqw!important}
+@media(min-aspect-ratio:3/5){
+.venue .court{height:43%;background-position:center -11cqw}
+.venue .brush{margin-top:-5cqw;padding:2cqw 0}
+.venue .brush h2{font-size:7.3cqw}
+.venue h3{font-size:4.3cqw;margin:2.1cqw 0 1cqw}
+.venue section>p{margin:1.8cqw 0;font-size:3.2cqw}
+.venue .copies i{height:8cqw}.venue .copies b{font-size:4cqw!important}
+.venue .tools{margin-top:2cqw}.venue .goldbtn{height:10cqw}
+.venue .intensity b{font-size:4.5cqw!important}
+}
+.venue .tools{margin-top:4cqw}.venue .explain{margin:3cqw 0}
+.venue .copies input:disabled:not(:checked)~i{color:#ffc665}
+.venue .count{font:italic 4.1cqw b;color:var(--mint);display:block;text-align:center;margin-top:3cqw}
+@media(max-aspect-ratio:53/100){
+ .venue .tools{margin-top:8cqw}
+ .venue h3{margin:7cqw 0 3cqw}
+ .venue .count{margin-top:6cqw;font-size:5cqw}
+ .venue .explain{margin:3cqw 0}
+}
+@media(min-aspect-ratio:3/5){
+ .venue .count{margin-top:1.5cqw;font-size:3.9cqw}
+ .venue .explain{margin:1.5cqw 0}
+ .venue .tools{margin-top:2cqw}
+}
+.choices button>.figura{height:clamp(35px,10cqw,46px);width:auto}
+.bigpic .figura{height:68px;margin:auto}
+.choices button{gap:8px;touch-action:manipulation}
+.paper .inkpad{overscroll-behavior:contain}
+@media(max-width:365px){.choices button{gap:5px;font-size:13px}.choices button>.figura{height:31px}}
+.gym .pista{position:relative;isolation:isolate;aspect-ratio:3/2;overflow:hidden}
+.pista img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gym .brush{margin-top:-3cqw;padding:2.1cqw 0}
+.gym .gline,.gym .costo,.ejercicios{display:flex;align-items:center;justify-content:space-between}
+.gline{font-size:clamp(14px,4cqw,18px)}
+.gym .gline button{font-size:inherit;color:var(--mint);gap:6px;min-height:44px}
+.gym h3{font-size:clamp(17px,5.2cqw,24px);margin:clamp(5px,1.75dvh,18px) 0 2cqw}
+.ejercicios label{position:relative;cursor:pointer;width:48%;margin:0;display:block;padding:0}
+.gym .ejercicios input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ejercicios b{display:flex;align-items:center;justify-content:center;gap:8px;background:#194454;border:1px solid #497380;border-radius:10px;min-height:44px;font-size:clamp(16px,4.6cqw,21px)}
+.ejercicios b:before{content:'';display:grid;place-items:center;border:1.5px solid currentColor;border-radius:5px;width:17px;height:17px;line-height:1;font-size:14px}
+.ejercicios input:checked+b{background:#73eac6;color:#082636;border-color:#73eac6}
+.ejercicios input:checked+b:before{content:'✓'}
+.gym .copies i{height:clamp(29px,9cqw,40px)}
+.gym .copies b{font-size:clamp(14px,4.3cqw,20px)!important}
+.gym section>.costo{font-size:clamp(12px,3.6cqw,16px);margin:3.5cqw 0 0;gap:4px;flex-wrap:wrap}
+.gym .tools{margin-top:3.5cqw;gap:2cqw}
+.gym .tools button{min-height:44px;font-size:clamp(14px,4.4cqw,21px)}
+.gym .tools .goldbtn{font-size:clamp(16px,5cqw,24px)}
+.gym section>.aviso{font-size:clamp(13px,3.5cqw,15px);line-height:1.24;margin:6px 0 0;color:#ffda96}
+.gym section{padding-bottom:12px}
+@media(min-aspect-ratio:4/5){
+.gym h3{margin:4px 0 7px}
+.gym section>.costo,.gym .tools{margin-top:9px}
+.gym .gline{min-height:44px}
+.gym .brush{padding:1.6cqw 0}
+.gym .copies label{gap:4px}
+.gym .copies i{height:32px}
+}
+@media(max-aspect-ratio:3/5) and (min-height:750px){
+.gym h3{margin-top:3.5dvh;margin-bottom:1.3dvh}
+.gym .gline{margin-top:1dvh}
+.gym .tools,.gym section>.costo{margin-top:3dvh}
+.gym .ejercicios b{min-height:6.1dvh}
+.gym section>.aviso{font-size:15px}
+}
+.pista .lamina{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+.pista .cuarto{inset:-.55%;background-size:200% 200%}
+.gym .brush h2{font-size:7.1cqw}
+.gym section>.relato{font:clamp(16px,4.4cqw,21px)/1.35 n;color:#f7eee0;margin:3cqw 0 5cqw}
+.simple section>.costo span:only-child{color:var(--mint);margin:auto}
+.gym .varios{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gym .varios label{width:100%}
+.gym .varios b{font-size:clamp(13px,3.65cqw,17px);padding:3px 6px;line-height:1.08;justify-content:flex-start}
+.varios b:before{flex:none}
+.rutina:has([name=carga]) h3{margin:1.6cqw 0 1cqw}
+.rutina:has([name=carga]) .tools,.rutina:has([name=carga]) .costo{margin-top:2cqw}
+.gym .ejercicios input[type=radio]+b:before{border-radius:50%}
+.gym .ejercicios input[type=radio]:checked+b:before{content:'●'}
+.gym .brush{margin-inline:2px}.gym{overflow-x:hidden}
+@media(min-width:861px){
+ .gym:has(.varios) section>.costo:has(span:only-child){display:none}
+ .gym:has(.varios) section{padding-bottom:7px}
+ .gym:has(.varios) h3{margin:4px 0}
+ .gym:has(.varios) .tools{margin-top:5px}
+}
+.venue .court{height:auto;aspect-ratio:3/2;overflow:hidden}
+.venue .court:before{content:"";position:absolute;inset:-.55%;background:url("../../semana-13/interfaz/inicio/gestos.webp") bottom right/200% 200% no-repeat}
+.venue .court button{background:linear-gradient(#091c2bf5,#091c2b99 55%,transparent)}
+/* Ajustes de Cuaderno 01: el papel se mide a sí mismo, los botones de abajo entran siempre en el ancho y ninguno se estira. */
+.inkpad { container-type: inline-size; position: relative; flex: none; }
+.tools { flex-wrap: wrap; }
+.tools .goldbtn { flex: 0 1 auto; min-width: 0; padding: 0 4cqw; }

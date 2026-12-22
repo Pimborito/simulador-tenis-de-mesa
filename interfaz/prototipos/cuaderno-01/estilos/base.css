@@ -1,0 +1,36 @@
+/* Lo común: letras, colores y la mesa de madera donde está el cuaderno. */
+@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); }
+@font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
+@font-face { font-family: mano; font-weight: 400; src: url(../fuentes/kalam-400.woff2); }
+@font-face { font-family: mano; font-weight: 700; src: url(../fuentes/kalam-700.woff2); }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { --mint: #66e3c3; --tinta: #102537; --madera: #502710; margin: 0; color: #fff3d8; background: #6a3817; font: 16px/1.35 n, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+button:disabled { cursor: default; opacity: .55; }
+:is(button, input, a):focus-visible { outline: 3px solid #0b8f7c; outline-offset: 2px; }
+.ocupado { cursor: progress; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.mesa { position: relative; isolation: isolate; display: flex; justify-content: center; min-height: 100dvh; background: radial-gradient(ellipse at 45% 25%, #b97439, #502710 93%); }
+.mesa::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .75; background: repeating-linear-gradient(94deg, #290e030f 0 2px, #ffc99409 4px 6px, transparent 9px 18px), repeating-linear-gradient(93deg, transparent 0 154px, #39170455 155px 156px, #ffdb943d 158px 159px); }
+.cargando { margin: auto; padding: 24px; text-align: center; font-size: 18px; }
+
+.goldbtn { flex: none; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217, 0 7px 6px #25130940; transform: skew(-7deg); border-radius: 8px; color: #101f2b; font: 6cqw/1 b; text-transform: uppercase; min-width: 28cqw; padding: 0 3cqw; height: 12cqw; }
+.goldbtn:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
+
+.mensaje { position: fixed; z-index: 9; top: 10px; left: 50%; translate: -50%; width: max-content; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 16px; padding: 0 16px; min-height: 48px; border-radius: 10px; background: #0d2f3d; color: #fff3d8; box-shadow: 0 8px 26px #0006; }
+.mensaje:empty { display: none; }
+.mensaje.error { background: #761b24; }
+.mensaje button { color: var(--mint); font: 20px b; text-transform: uppercase; }
+
+.boton-prueba { position: absolute; top: 6px; left: 8px; z-index: 5; min-height: 36px; padding: 0 12px; border-radius: 18px; background: #0d2f3dd9; font-size: 13px; }
+dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 14px; padding: 20px; background: #0d2f3d; color: #fff3d8; }
+dialog::backdrop { background: #03131eb5; }
+dialog h2 { font: 28px b; margin: 0; }
+dialog p { margin: 4px 0 12px; color: #b9d3da; font-size: 14px; }
+dialog button { width: 100%; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 12px; border-top: 1px solid #bfdfea32; }
+dialog button[aria-current=true] { background: #1c4c5a; }
+dialog small { color: #b9d3da; font-size: 13px; }
+dialog .cerrar { align-items: center; color: var(--mint); }

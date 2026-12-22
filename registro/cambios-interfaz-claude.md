@@ -8,7 +8,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | en curso; aprobado por Román el 22/12 |
+| 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | prototipo publicado, falta la opinión de Román |
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
@@ -34,7 +34,10 @@ Las que hizo Claude, con su estado: `provisoria` (sirve para avanzar, la definit
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 22/12/2026 | pendiente | Consulta: `planDelProfe` puede poner salidas con amigos ($ 12.000 cada una) que no se cubren con el saldo: con $ 12.000 armó una semana de $ 24.000 (`engine/carrera/planDelProfe.js` solo mira `saldo <= 0`). ¿Es a propósito, porque en la semana entra plata, o tendría que mirar si alcanza? Se ve en Cuaderno 01, caso "Volviendo de una lesión". |
 
 ## Cambios
 
-Todavía ninguno.
+| Fecha | Entrega | Alcance y comprobación |
+|---|---|---|
+| 22/12/2026 | Cuaderno 01, prototipo (`interfaz/prototipos/cuaderno-01/`) | El plan del profe en el cuaderno: tarjeta con el estado, propuesta con los cambios marcados, comparación por franja, nota con motivos, sugerencias pagas, todas las semanas, aviso de plan viejo y Deshacer. API 0.89.0 en vivo, sin copia del motor. Prueba automática en Chrome a 320, 390, 393, 1280, 1366 y 1920 px con 0 errores; capturas revisadas en PC y celular emulado, falta el celular real. Sin cambios al juego. Dato para cuando se implemente: en la interfaz publicada el motor no cargó una vez al abrir (al recargar anduvo); el prototipo reintenta solo. |
