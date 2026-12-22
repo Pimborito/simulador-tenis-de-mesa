@@ -170,6 +170,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
         if (typeof valor === 'function') return error(`La decisión "${clave}" tiene que ser un dato, no una función`);
         sesion.decisiones[clave] = valor;
       }
+      if (sesion.partida.etapa === 'jugador' && (m.automatico || m.decision?.plantilla)) sesion.decisiones.modoDelPlan = null; // esa semana ya no es la del plan del profe
       return listo();
     },
 

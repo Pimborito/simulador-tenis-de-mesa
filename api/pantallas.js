@@ -3,7 +3,7 @@
 
 import { vistaDelMarco } from './vistas/marco.js';
 import { vistaDeConsejos } from './vistas/consejos.js';
-import { vistaDelPlanDelProfe } from './vistas/planDelProfe.js';
+import { vistaDelPlanDelProfe, vistaDelAvisoDelPlan } from './vistas/planDelProfe.js';
 import { vistaDeInicio } from './vistas/inicio.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
@@ -27,9 +27,9 @@ import { ejerciciosParaPedir } from './jugador.js';
 
 export const PANTALLAS = {
   // Jugador
-  inicioJugador: { para: ['jugador'], datos: (partida, d) => vistaDeInicioJugador(partida, d) },
+  inicioJugador: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDeInicioJugador(partida, d), avisoDelPlan: vistaDelAvisoDelPlan(partida, d) }) },
   fichaJugador: { para: ['jugador'], datos: (partida) => vistaDeFichaJugador(partida) },
-  plantilla: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDePlantilla(partida, d), ejerciciosParaPedir: ejerciciosParaPedir() }) },
+  plantilla: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDePlantilla(partida, d), avisoDelPlan: vistaDelAvisoDelPlan(partida, d), ejerciciosParaPedir: ejerciciosParaPedir() }) },
   inscripciones: { para: ['jugador'], datos: (partida, d) => vistaDeInscripciones(partida, d) },
   ranking: { para: ['jugador'], datos: (partida) => vistaDeRanking(partida) },
   entrenamientoDeLaSemana: { para: ['jugador'], datos: (partida) => vistaDelEntrenamientoDeLaSemana(partida) },

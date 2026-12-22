@@ -59,6 +59,22 @@ export const TEXTOS_DEL_PLAN = {
   publicar: 'Te guardé lugar para las publicaciones que pide tu marca.',
 };
 
+// El aviso del profe (v0.81.1) cuando la semana que armó una vez ya no va con cómo está el jugador. Con `normal` y `ritmo` el texto depende de por qué
+// era distinta la que quedó puesta (`alVolver`). Un torneo que se acerca no avisa: hay uno semana por medio y de eso ya hablan los consejos.
+export const AVISOS_DEL_PLAN = {
+  alVolver: {
+    cansado: 'Ya te veo descansado y seguís con la semana suave. ¿Te la armo de nuevo?',
+    fundido: 'Ya te veo recuperado y seguís con la semana de descanso. ¿Te la armo de nuevo?',
+    volviendo: 'Ya estás para entrenar normal y seguís con la semana de vuelta. ¿Te la armo de nuevo?',
+    lesionado: 'Ya no estás lesionado y seguís con la semana de reposo. ¿Te la armo de nuevo?',
+    torneo: 'Seguís con la semana que te armé para llegar fresco al torneo. ¿Te la armo de nuevo?',
+  },
+  cansado: 'Te veo cansado para la semana que tenés puesta. ¿Te armo una más suave?',
+  fundido: 'Te veo fundido y la semana que tenés puesta no te deja recuperar. ¿Te armo otra?',
+  volviendo: 'Estás volviendo de una lesión y la semana que tenés puesta no es para eso. ¿Te armo una de a poco?',
+  lesionado: 'Estás lesionado y la semana que tenés puesta no es para eso. ¿Te armo una de recuperación?',
+};
+
 // Lo que el profe sugiere y se paga aparte: el jugador decide si lo suma.
 export const SUGERENCIAS_DEL_PLAN = {
   kinesiologia: 'La kinesiología te acorta la vuelta y te protege.',

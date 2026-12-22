@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 21/12/2026 | Si la semana del profe se usó una sola vez y quedó vieja, el profe avisa y el jugador decide (v0.81.1); no se cambia sola ni vence a la semana. Los torneos cercanos no disparan el aviso. | Vigente |
 | 21/12/2026 | La semana la puede armar el profe (v0.81.0): el jugador la usa tal cual, la retoca o la arma de cero. El plan depende de lo que ve el profe y no es perfecto; lo pago va como sugerencia; la opción de repetirlo cada semana viene apagada y no pisa la semana propia; usarlo tal cual suma menos relación. | Vigente |
 | 21/12/2026 | El dueño automático del club renueva mesas y mejoras gastadas si le queda media reserva en la caja (v0.80.2); instalar mejoras nuevas y agrandar el club siguen pidiendo la reserva entera. En las pruebas largas la plata se compara en pesos de 2026. | Vigente |
 | 21/12/2026 | El balance semanal usa `acumulado` de `entrenamientoDeLaSemana` (v0.80.1): lo suma la API con los valores exactos y redondea al final; se calcula al mirar y no se guarda. | Vigente |

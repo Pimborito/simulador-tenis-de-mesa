@@ -78,7 +78,7 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
 export function usarPlanDelProfe(partida, decisiones) {
   const plan = planDelProfe(partida, decisiones.plantilla ?? partida.usuario.plantilla);
   if (!plan) return { ok: false, motivo: 'No hay profe que te arme la semana (vivís afuera o tu club no tiene)' };
-  decisiones.plantilla = plan.plantilla;
+  Object.assign(decisiones, { plantilla: plan.plantilla, modoDelPlan: plan.modo });
   return { ok: true };
 }
 
@@ -86,13 +86,14 @@ export function usarPlanDelProfe(partida, decisiones) {
 export function repetirElPlan(partida, decisiones, { activar }) {
   if (typeof activar !== 'boolean') return { ok: false, motivo: '"activar" tiene que ser true o false' };
   const r = repetirPlanDelProfe(partida, activar);
-  if (r.ok) delete decisiones.plantilla;
+  if (r.ok) dejarLaPlantillaComoEstaba(partida, decisiones);
   return r;
 }
 
 /** Descarta lo cambiado en la plantilla de esta semana: vuelve a la que ya tenía. */
 export function dejarLaPlantillaComoEstaba(partida, decisiones) {
   delete decisiones.plantilla;
+  delete decisiones.modoDelPlan;
   return { ok: true };
 }
 

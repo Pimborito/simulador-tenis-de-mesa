@@ -4,9 +4,10 @@
 //
 // Es una función pura del estado: no gasta azar y la misma semana da siempre el mismo plan, así que se puede mirar antes de usarlo. Lo que
 // se paga aparte (kinesiólogo, psicólogo, preparador, clase) nunca entra en el plan: sale como sugerencia. Con `usuario.semanaDelProfe` el
-// profe arma todas las semanas y la plantilla propia queda guardada para cuando se apague.
+// profe arma todas las semanas y la plantilla propia queda guardada para cuando se apague. Si el plan se usó una sola vez, `usuario.modoDelPlan`
+// recuerda para qué tipo de semana era y el profe avisa cuando ya no va (v0.81.1, `avisoDelPlan`).
 
-import { PLAN_DEL_PROFE, TEXTOS_DEL_PLAN, SUGERENCIAS_DEL_PLAN } from '../../data/planDelProfe.js';
+import { PLAN_DEL_PROFE, TEXTOS_DEL_PLAN, AVISOS_DEL_PLAN, SUGERENCIAS_DEL_PLAN } from '../../data/planDelProfe.js';
 import { CONSEJOS } from '../../data/consejos.js';
 import { DIAS, FRANJAS, ACTIVIDADES } from '../../data/actividades.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
@@ -212,6 +213,24 @@ function sugerenciasDelProfe(partida, plantilla, vista, debilidad) {
 export function plantillaDeArranque(partida) {
   const { usuario } = partida;
   return (usuario.semanaDelProfe ? planDelProfe(partida)?.plantilla : null) ?? usuario.plantilla;
+}
+
+const SEMANAS_DE_ENTRENAR = new Set(['normal', 'ritmo']); // entre estas dos el aviso no vale la pena
+
+/**
+ * El aviso del profe cuando la semana que armó una vez quedó vieja: hoy armaría otro tipo de semana (que se acerque un torneo no
+ * alcanza: eso lo dicen los consejos). Función pura.
+ * @param {string|null} [modoPuesto] el tipo de semana del plan que está puesto (null si la semana no salió del profe)
+ * @returns {{ antes: string, ahora: string, texto: string }|null} null si no hay nada que avisar (o si la arma él todas las semanas)
+ */
+export function avisoDelPlan(partida, modoPuesto = partida.usuario.modoDelPlan ?? null) {
+  if (!modoPuesto || partida.usuario.semanaDelProfe) return null;
+  const vista = partida.etapa === 'jugador' ? loQueVeElProfe(partida) : null;
+  if (!vista) return null;
+  const ahora = modoDeLaSemana(vista);
+  if (ahora === modoPuesto || ahora === 'torneo' || (SEMANAS_DE_ENTRENAR.has(ahora) && SEMANAS_DE_ENTRENAR.has(modoPuesto))) return null;
+  const texto = SEMANAS_DE_ENTRENAR.has(ahora) ? AVISOS_DEL_PLAN.alVolver[modoPuesto] : AVISOS_DEL_PLAN[ahora];
+  return { antes: modoPuesto, ahora, texto };
 }
 
 /** Le pide al profe que arme todas las semanas, o vuelve a armarlas él. @returns {{ ok: boolean, motivo?: string }} */

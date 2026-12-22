@@ -6,7 +6,7 @@
 import { crearPartida, pasarAFetemba } from '../../engine/carrera/partida.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { ajustarPlantilla } from '../../engine/carrera/vida.js';
-import { planDelProfe, plantillaDeArranque, esLaMismaSemana } from '../../engine/carrera/planDelProfe.js';
+import { planDelProfe, avisoDelPlan, plantillaDeArranque, esLaMismaSemana } from '../../engine/carrera/planDelProfe.js';
 import { registrarSeguimiento, profeDelConsejo } from '../../engine/carrera/consejos.js';
 import { turnosDelUsuario } from '../../engine/club/turnos.js';
 import { nivelGeneral } from '../../engine/jugador.js';
@@ -135,7 +135,52 @@ console.log('\n5. Los mensajes de la API');
   delete p.usuario.residencia;
 }
 
-console.log('\n6. Un año con el plan');
+console.log('\n6. El aviso cuando la semana quedó vieja (v0.81.1)');
+{
+  const p = nueva();
+  const juego = crearJuego({ partida: p, autoguardar: false });
+  juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'ninguno' });
+  const aviso = () => juego.enviar({ tipo: 'ver', pantalla: 'inicioJugador' }).datos.avisoDelPlan;
+  const pasar = () => { juego.enviar({ tipo: 'continuar' }); juego.enviar({ tipo: 'responderTodos' }); };
+  const estar = (cansancio) => { Object.assign(p.usuario.estado, { cansancio, estres: 10, lesion: null, volviendo: null }); p.mundo.semana = 2; };
+  estar(100);
+  verificar(aviso() === null, 'quien nunca usó el plan no recibe el aviso');
+  juego.enviar({ tipo: 'usarPlanDelProfe' });
+  verificar(aviso() === null, 'recién usado, tampoco');
+  pasar(); estar(100);
+  verificar(p.usuario.modoDelPlan === 'fundido' && aviso() === null, 'mientras sigue igual de cansado, no molesta');
+  estar(0);
+  const foto = JSON.stringify([p.usuario, p.azar.obtenerEstado()]);
+  const a = aviso();
+  verificar(a?.antes === 'fundido' && a.ahora === 'normal' && a.accion.mensaje === 'usarPlanDelProfe' && foto === JSON.stringify([p.usuario, p.azar.obtenerEstado()]), `recuperado, avisa sin cambiar nada ("${a?.texto}")`);
+  verificar(JSON.stringify(juego.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos.avisoDelPlan) === JSON.stringify(a), 'también en la pantalla de la semana');
+  const cargada = desempaquetar(JSON.parse(JSON.stringify(empaquetar(p))));
+  verificar(JSON.stringify(avisoDelPlan(cargada)) === JSON.stringify(avisoDelPlan(p)), 'y sigue después de guardar y cargar');
+  verificar(juego.enviar({ tipo: a.accion.mensaje }).ok && aviso() === null, 'al armarla de nuevo se va');
+  juego.enviar({ tipo: 'descartarPlantilla' });
+  verificar(aviso() !== null, 'si la descarta, vuelve');
+  juego.enviar({ tipo: 'poner', dia: 'lunes', franja: 'noche', actividad: { tipo: 'descanso' } });
+  verificar(aviso() !== null, 'retocar una franja de la semana vieja no lo saca');
+  juego.enviar({ tipo: 'descartarPlantilla' });
+  juego.enviar({ tipo: 'repetirPlanDelProfe', activar: true });
+  verificar(aviso() === null, 'con la repetición prendida no hace falta');
+  juego.enviar({ tipo: 'repetirPlanDelProfe', activar: false });
+  for (const [modo, estado] of [['cansado', { cansancio: 65 }], ['fundido', { cansancio: 100 }], ['volviendo', { volviendo: { zona: 'hombro', semanasRestantes: 3 } }], ['lesionado', { lesion: { zona: 'hombro', gravedad: 'leve', semanasRestantes: 2 } }]]) {
+    estar(0); Object.assign(p.usuario.estado, estado);
+    const x = avisoDelPlan(p, 'normal'); estar(0); const vuelta = avisoDelPlan(p, modo);
+    verificar(x && ['cansado', 'fundido', modo].includes(x.ahora) && x.texto && vuelta?.texto && !/[{}]|undefined/.test(x.texto + vuelta.texto), `avisa al pasar de normal a ${modo} y al revés`);
+  }
+  verificar(avisoDelPlan(p, 'ritmo') === null, 'entre normal y ritmo no avisa');
+  estar(0); p.mundo.semana = EVENTOS_CALENDARIO.find((e) => e.tipo === 'grandSlam').semana; p.usuario.tmt.rating = 1200; pasarAFetemba(p);
+  verificar(planDelProfe(p).modo === 'torneo' && avisoDelPlan(p, 'normal') === null, 'un torneo cerca no dispara el aviso');
+  estar(0);
+  juego.enviar({ tipo: 'decidir', automatico: true });
+  verificar(aviso() === null, 'si arma otra semana entera, ya no es la del profe y no avisa');
+  pasar();
+  verificar(p.usuario.modoDelPlan === undefined, 'y queda olvidado al jugarla');
+}
+
+console.log('\n7. Un año con el plan');
 {
   const p = nueva(15);
   p.usuario.semanaDelProfe = true;

@@ -51,6 +51,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
  * @param {object} partida ver engine/carrera/partida.js
  * @param {object} [decisiones]
  * @param {object} [decisiones.plantilla] la de la semana (si falta, la última que usó o, con `usuario.semanaDelProfe`, la que arma el profe)
+ * @param {string|null} [decisiones.modoDelPlan] si la plantilla salió del plan del profe, su tipo de semana (null si ya no; si falta, sigue igual): con eso avisa cuando queda vieja
  * @param {string|null} [decisiones.pedido] ejercicio que le pide al profe (null deja de pedir; si falta, sigue igual)
  * @param {string} [decisiones.campamento] 'tecnico' | 'fisico' | 'competitivo': la semana es un campamento (ver engine/carrera/campamento.js)
  * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
@@ -84,7 +85,11 @@ export function jugarSemana(partida, decisiones = {}) {
   const pedida = structuredClone(elegida ?? {});
   const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
   const ajustada = structuredClone(semana);
-  if (!armaElProfe || !usuario.plantilla) usuario.plantilla = elegida ?? structuredClone(semana);
+  if (!armaElProfe || !usuario.plantilla) {
+    usuario.plantilla = elegida ?? structuredClone(semana);
+    if (decisiones.modoDelPlan) usuario.modoDelPlan = decisiones.modoDelPlan;
+    else if (decisiones.modoDelPlan === null) delete usuario.modoDelPlan;
+  }
   // Un módulo del curso de entrenador ocupa el fin de semana: no entrena ni juega torneos de esa fecha.
   // Antes de jugar, lo que puede pagar: la plata decide qué clases, torneos y curso se hacen.
   if (decisiones.prestamo) partida.ultimoPrestamo = pedirPrestamo(partida.economia, decisiones.prestamo.origen, decisiones.prestamo.monto, usuario.edad);
