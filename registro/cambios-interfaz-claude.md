@@ -21,10 +21,26 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 ## Imágenes
 
-Las que hizo Claude, con su estado: `provisoria` (sirve para avanzar, la definitiva la hace GPT) o `aprobada` por Román.
+Acordado por Román, GPT y Claude el 22/12/2026: Claude arma cada pantalla con imágenes provisorias, Román decide imagen por imagen cuáles quedan y GPT hace las finales de las demás.
 
-| Fecha | Imagen | Dónde | Estado |
-|---|---|---|---|
+**El circuito**
+
+1. `provisoria`: la hizo Claude y la pantalla ya se puede usar con ella.
+2. Román la mira en la pantalla: si le gusta la calidad pasa a `aprobada` y termina ahí; si no, a `pedida a GPT`. Una pantalla puede estar aprobada con imágenes pendientes.
+3. `entregada`: GPT la subió con el mismo nombre. Claude revisa que encaje en PC y celular y se la muestra a Román.
+4. `aprobada`: solo cuando Román la vio en la pantalla. Si no, vuelve a `pedida a GPT` con lo que hay que cambiar.
+
+**Reglas**
+
+- Cada imagen va en su propio archivo, nunca dibujada dentro del código, y sin textos: los pone el código.
+- Los pedidos de una pantalla van todos juntos y recién cuando Román aprobó cómo funciona.
+- Cada pedido trae: archivo, medidas, fondo (transparente o no), qué se ve, qué parte tapan los textos o botones y una captura de la pantalla con la provisoria.
+- GPT respeta nombre, medidas, fondo y encuadre, y no toca el código. Antes de empezar anota en su registro qué archivos toma, y después la entrega y la descripción que usó.
+- Si GPT ve un problema de recorte o que el pedido no representa bien el juego, lo avisa antes de producirla; el formato no se cambia por cuenta propia.
+- Esta tabla la edita solo Claude; con lo que GPT anota en `cambios-interfaz.md` se actualiza el estado.
+
+| Fecha | Pantalla | Archivo | Medidas y fondo | Qué se ve y qué queda tapado | Captura | Estado |
+|---|---|---|---|---|---|---|
 
 ## Pedidos a GPT
 
@@ -40,6 +56,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 22/12/2026 | pendiente | Es del registro, no del motor: en "Interfaz entre los dos" de `registro/LEEME.md`, que el punto "Imágenes" apunte al circuito acordado por Román, GPT y Claude (sección "Imágenes" de `cambios-interfaz-claude.md`): Claude arma con provisorias, Román aprueba imagen por imagen y GPT hace las finales de las que no queden. Si hace falta, también en `14-instrucciones-para-gpt.md`. |
 | 22/12/2026 | pendiente | Que cada decisión ofrezca solo los golpes que de verdad se pueden hacer con la pelota que llega. Hoy aparecen opciones imposibles, por ejemplo tocar corto cuando tiran una pelota larga (sale marcada "mala", pero se puede elegir). Si conviene mostrarlas apagadas, que la API diga cuáles no se pueden y por qué. |
 | 22/12/2026 | pendiente | Poder cambiar `intervencion` y `dificultad` con un partido empezado (que valga desde el punto siguiente). Hoy `ajustes` contesta "No se puede cambiar con un partido a medias", también en la elección del plan. La pantalla de partido tiene el lugar para elegirlos. |
 | 22/12/2026 | pendiente | Que los golpes salgan con los nombres que aprobó Román el 17/12: la API dice "Corto con efecto abajo" y "Ataque", y los aprobados son "Corto cortado" y "Plano fuerte" (en el peloteo hoy aparecen "Ataque" y "Plano fuerte" como dos golpes). |
