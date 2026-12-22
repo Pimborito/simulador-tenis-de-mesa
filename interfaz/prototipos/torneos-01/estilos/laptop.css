@@ -8,7 +8,8 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; font-size: clamp(15px, calc(var(--ancho) / 66), 22px); }
-:root { --ancho: min(94vw, calc((100dvh - 176px) * 1.7196)); --alto: calc(var(--ancho) / 1.7196); --arriba: calc((100dvh - var(--alto) - 62px) / 2 + 6px); --izquierda: calc((100vw - var(--ancho)) / 2); --fondo-ancho: calc(var(--ancho) / var(--w)); }
+/* El borde de arriba de la tapa ocupa .11 del alto de la pantalla y el de los costados, .047 del ancho: tienen que entrar en la ventana. */
+:root { --ancho: min(90vw, calc((100dvh - 98px) / 1.11 * 1.7196)); --alto: calc(var(--ancho) / 1.7196); --arriba: max(calc(var(--alto) * .11 + 8px), calc((100dvh - var(--alto) - 62px) / 2 + 6px)); --izquierda: calc((100vw - var(--ancho)) / 2); --fondo-ancho: calc(var(--ancho) / var(--w)); }
 body { --tinta: #12303f; --suave: #4d6873; --papel: #f6f3ea; --blanco: #fffdf7; --linea: #12303f24; --petroleo: #0d3142; --verde: #0b7a63; --menta: #66e3c3; --oro: #ffb938; --mal: #a8322b; height: 100dvh; overflow: hidden; background: #1a0f0a; color: var(--tinta); font: 1rem/1.4 n, sans-serif; overscroll-behavior: none; }
 button, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -16,7 +17,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 
 #laptop { position: fixed; width: var(--fondo-ancho); aspect-ratio: var(--forma); left: calc(var(--izquierda) - var(--x) * var(--fondo-ancho)); top: calc(var(--arriba) - var(--y) * var(--fondo-ancho) / var(--forma)); background: var(--imagen) center / 100% 100%; }
 #pantalla { position: fixed; left: var(--izquierda); top: var(--arriba); width: var(--ancho); height: var(--alto); display: grid; overflow: hidden; animation: prende .5s ease-out; }
-#pantalla::after { content: ''; position: absolute; z-index: 4; inset: 0; pointer-events: none; box-shadow: inset 0 0 24px #0a1e2c38; background: linear-gradient(115deg, #ffffff17, transparent 32%); }
+#pantalla::after { content: ''; position: absolute; z-index: 4; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px #0009, inset 0 3px 7px #0008, inset 0 0 20px #0a1e2c50; background: linear-gradient(115deg, #ffffff17, transparent 32%); }
 @keyframes prende { from { opacity: 0; filter: brightness(1.7); } }
 footer { position: fixed; left: var(--izquierda); right: var(--izquierda); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; }
 .oro { min-height: 48px; padding: 0 24px; border-radius: 9px; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217; color: #101f2b; font: italic 23px/1 b; text-transform: uppercase; }

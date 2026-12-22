@@ -1,15 +1,11 @@
-// El trabajador de la prueba: la misma puerta de la API, más tres cosas que son solo de la prueba.
+// El trabajador de la prueba: la misma puerta de la API, más dos cosas que son solo de la prueba.
 //  - `caso` { clave } abre una de las partidas de casos.js.
 //  - `jugarSemana` cierra la semana y contesta los frenos con su valor por defecto: en el juego eso lo hace la habitación.
-//  - a `inscripciones` le agrega lo que se le pidió a la API y todavía no trae (ver "Pedidos al motor" del registro): el costo de cada torneo y el
-//    nombre de la categoría "tc". El costo sale de la misma función con que se cobra.
 
 import { crearJuego } from '../../../../api/juego.js';
 import { crearPartida } from '../../../../engine/carrera/partida.js';
-import { costoDeInscripcionDelUsuario } from '../../../../engine/economia/costos.js';
 import { desempaquetar } from '../../../../guardado/formato.js';
 import { descomprimir } from '../../../../guardado/compresion.js';
-import { enPesos } from '../datos.js';
 import { CASOS, NICO } from './casos.js';
 
 let partida = null;
@@ -28,16 +24,6 @@ async function abrirCaso({ clave }) {
   if (caso.saldo !== undefined) partida.economia.saldo = caso.saldo;
   juego = crearJuego({ partida });
   return juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'ninguno' });
-}
-
-function conLoPedido(respuesta) {
-  if (!respuesta.ok || respuesta.pantalla !== 'inscripciones') return respuesta;
-  for (const t of respuesta.datos.torneos) {
-    const valor = costoDeInscripcionDelUsuario(partida, t.tipo, t.eleccion);
-    t.costo = { valor, texto: valor ? enPesos(valor) : 'Gratis' };
-    for (const c of t.categorias) if (c.texto === 'tc') c.texto = 'Todo Competidor';
-  }
-  return respuesta;
 }
 
 async function jugarSemana() {
@@ -59,7 +45,6 @@ globalThis.onmessage = async ({ data: { id, mensaje } }) => {
   try {
     const propios = { caso: () => abrirCaso(mensaje), jugarSemana };
     respuesta = await (propios[mensaje.tipo]?.() ?? juego.enviar(mensaje));
-    respuesta = conLoPedido(respuesta);
   } catch (error) { respuesta = { ok: false, motivo: error.message }; }
   globalThis.postMessage({ id, respuesta });
 };

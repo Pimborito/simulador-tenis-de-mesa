@@ -1,20 +1,29 @@
-/* La pared de "Mis torneos": placas, medallas colgadas del barral y las planillas. */
+/* La pared de "Mis torneos": placas, medallas colgadas del barral y la carpeta con las planillas. */
 .pared { padding: .9rem 1.2rem 1.2rem .9rem; color: #2b2622; } .pared > * + * { margin-top: .9rem; }
 .placas { display: flex; justify-content: center; gap: .8rem; }
 .placas p { min-width: 6.400rem; padding: .4rem .8rem .3rem; border-radius: .3rem; text-align: center; font-size: .84rem; font-weight: 700; color: #3a2408; background: linear-gradient(135deg, #f7dc8f, #d9a53c 45%, #f3d17a 60%, #b9822a); box-shadow: 0 2px 4px #0006, inset 0 0 0 1px #fff3c080, inset 0 0 0 4px #8a5a1830; } .placas b { display: block; font: italic 1.9rem/1 b; }
-.barral { position: relative; display: flex; align-items: start; gap: .3rem; min-height: 13.5rem; padding: .55rem 1rem .3rem; overflow: auto hidden; overscroll-behavior-x: contain; background: url(../imagenes/madera.webp) left top / 34rem 1.5rem repeat-x local; scrollbar-width: thin; scrollbar-color: #8a4a22 transparent; }
+.barral { position: relative; display: flex; align-items: start; gap: .3rem; min-height: 13.5rem; padding: .55rem 1rem .3rem; overflow: auto hidden; overscroll-behavior-x: contain; background: url(../imagenes/madera.webp) left top / 34rem 1.5rem repeat-x local; --barra: #6b3516b0; }
 .barral > :first-child { margin-left: auto; } .barral > :last-child { margin-right: auto; }
 .barral button { flex: none; width: 5.7rem; text-align: center; transform-origin: 50% 4%; } .barral button:hover { animation: hamaca .9s ease-in-out; }
 .barral img { display: block; height: 10.4rem; margin: 0 auto; filter: drop-shadow(4px 7px 5px #3b1c0880); }
 .barral small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: .15rem .15rem 0; font-size: .75rem; line-height: 1.15; font-weight: 700; } .barral p { align-self: center; margin-top: 2rem; }
 @keyframes hamaca { 25% { rotate: 5deg; } 60% { rotate: -3deg; } }
 
-.planillas header { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; grid-column: 1 / -1; } select { min-height: 2.75rem; padding: 0 .6rem; border: 2px solid #2b2622; border-radius: 3px; background: #fffaf0; color: #2b2622; }
-.planillas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .8rem; }
-.renglon { display: flex; align-items: center; gap: .7rem; min-height: 3.9rem; padding: .4rem .7rem .4rem .4rem; text-align: left; border-radius: 3px; background: #fffaf0; box-shadow: 0 2px 4px #3b1c0850; } .renglon:hover { background: #fff; } .renglon:disabled { opacity: .65; }
-.renglon img { flex: none; width: 2.300rem; height: 3.2rem; object-fit: cover; border-radius: 2px; } .renglon span { flex: 1; min-width: 0; } .renglon span b { display: block; line-height: 1.2; } .renglon small { color: #6b6058; }
-.resultado { flex: none; max-width: 6.4rem; padding: .25rem .45rem .15rem; font: italic 1.05rem/1 b; text-transform: uppercase; text-align: center; color: #5c5148; }
-.resultado:is(.oro, .plata, .bronce, .gano) { min-height: 0; border-radius: .25rem; box-shadow: none; color: #2a1a06; background: #ffc53d; } .resultado.plata { background: #cdd6de; } .resultado.bronce { background: #e8a878; } .resultado.gano { background: #a9e0cb; }
+/* La carpeta: solapas de cartulina para elegir el tipo de torneo y las hojas adentro. */
+.solapas { display: flex; align-items: end; gap: .15rem; padding: .35rem .8rem 0; overflow: auto hidden; scrollbar-width: none; } .solapas::-webkit-scrollbar { display: none; }
+.solapa { --color: #d9ab68; --letra: #2b1a08; flex: none; min-height: 2.75rem; margin-bottom: -.35rem; padding: .1rem 1.1rem .45rem; border-radius: .7rem .7rem 0 0; background: linear-gradient(#ffffff38, transparent 40%), var(--color); color: var(--letra); font: italic 1.15rem/1 b; text-transform: uppercase; white-space: nowrap; box-shadow: inset 0 0 0 1px #0000001f, 2px 0 4px #3b1c0840; transition: margin .15s; }
+.solapa:hover { margin-bottom: -.1rem; } .solapa[aria-pressed=true] { min-height: 3.15rem; margin-bottom: 0; padding-bottom: .1rem; box-shadow: 0 -2px 6px #3b1c0850, inset 0 3px #fff8; }
+.rojo { --color: #c63d30; --letra: #fff; } .azul { --color: #2a5fa8; --letra: #fff; } .verde { --color: #22785f; --letra: #fff; } .violeta { --color: #6d4394; --letra: #fff; } .naranja { --color: #f0a23a; } .celeste { --color: #79c1de; }
+.hojas { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.3rem 1rem; padding: 1.2rem 1.1rem 1.3rem; border-radius: .7rem; background: url(../imagenes/carton.webp) center / cover; box-shadow: 0 10px 22px #3b1c0880, inset 0 0 0 1px #fff0cf60, inset 0 -8px 18px #6b3c1c50; }
+.separador { grid-column: 1 / -1; display: flex; align-items: center; gap: .8rem; margin-bottom: -.3rem; font-size: 1.7rem; color: #4a2a0e; } .separador::after { content: ''; flex: 1; border-top: 2px dashed #4a2a0e66; }
+.hoja { position: relative; display: flex; flex-direction: column; padding: .5rem .5rem .6rem; text-align: center; background: linear-gradient(#fffdf6, #f8efdc); color: #1c4a94; border-radius: 2px; box-shadow: 0 1px 2px #3b1c0870, 0 6px 12px #3b1c0860; rotate: -.8deg; transition: transform .15s; }
+.hoja:nth-of-type(3n + 2) { rotate: .9deg; } .hoja:nth-of-type(4n) { rotate: -.2deg; } .hoja:hover { transform: translateY(-4px); } .hoja:disabled { opacity: .7; }
+.hoja::before { content: ''; position: absolute; z-index: 2; left: 3%; top: -.95rem; width: 1.15rem; height: 2.7rem; background: url(../imagenes/clip.webp) center / contain no-repeat; filter: drop-shadow(1px 2px 1px #0007); rotate: 4deg; }
+.hoja .papel { box-shadow: 0 1px 3px #0006; } .hoja .pie { min-height: 0; }
+.a-mano { flex: 1; margin: .45rem 0 .5rem; font: .95rem/1.2 k; overflow-wrap: anywhere; } .a-mano b { display: block; margin-bottom: .1rem; font-size: 1.06rem; line-height: 1.12; }
+.estampa { align-self: center; max-width: 100%; padding: .3rem .55rem .2rem; border: 2.5px solid; border-radius: .3rem; font: italic 1.12rem/1 b; text-transform: uppercase; color: #6f665c; rotate: -4deg; }
+.estampa.oro { min-height: 0; background: #ffd35a55; color: #8a5a00; box-shadow: none; } .estampa.plata { color: #4c5b6b; background: #cfd8e066; } .estampa.bronce { color: #97431a; background: #f0b48a55; } .estampa.gano { color: #0b7350; } .estampa.falta { border-style: dashed; }
+.hojas .mas { grid-column: 1 / -1; border-radius: .4rem; color: #4a2a0e; } .hojas .mas:hover { background: #fff3; }
 .avisos { list-style: none; padding: 0; display: grid; gap: .5rem; } .avisos li { padding: .6rem .9rem; background: linear-gradient(170deg, #ffe58a, #ffd457); box-shadow: 0 4px 8px #3b1c0860; } .avisos b { display: block; }
 
 /* La planilla, completada a mano, y la medalla colgada del afiche. */
@@ -26,5 +35,6 @@
 .sets i { display: inline-block; margin-right: .7rem; font-style: normal; } .sets .gano { color: #1c4a94; font-weight: 700; }
 tr.gano .fin { color: #0b7350; } tr.perdio .fin { color: var(--mal); } .jugando { animation: entra .25s ease-out; } @keyframes entra { from { opacity: 0; } }
 .puntos u { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: #1c4a94; animation: late 1s infinite; } .puntos u:nth-child(2) { animation-delay: .15s; } .puntos u:nth-child(3) { animation-delay: .3s; } @keyframes late { 50% { opacity: .2; } }
-@media (max-aspect-ratio: 11/10) { .colgada { right: -13%; height: 66%; } .pared { padding: .8rem .8rem 1rem; } .placas { gap: .5rem; } .placas p { flex: 1; min-width: 0; padding-inline: .3rem; } .planillas { grid-template-columns: minmax(0, 1fr); } .barral { margin-inline: -.8rem; } }
+@media (max-aspect-ratio: 11/10) { .colgada { right: -13%; height: 66%; } .pared { padding: .8rem .8rem 1rem; } .placas { gap: .5rem; } .placas p { flex: 1; min-width: 0; padding-inline: .3rem; } .hojas { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: .8rem; gap: 1.2rem .8rem; } .solapas { padding-inline: .4rem; } .barral { margin-inline: -.8rem; } }
+@media (min-width: 1700px) and (min-aspect-ratio: 11/10) { .hojas { gap: 1.5rem 1.3rem; } }
 @media (prefers-reduced-motion: reduce) { .colgada.cae, .barral button:hover, .jugando, .puntos u { animation: none; } }

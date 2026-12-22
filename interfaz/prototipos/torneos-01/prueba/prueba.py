@@ -11,10 +11,10 @@ capturas = sys.argv[1] if len(sys.argv) > 1 else None
 fallas = []
 
 REVISAR = '''() => { const x = [], p = document.querySelector('#pantalla').getBoundingClientRect();
-  for (const e of document.querySelectorAll('#pantalla *, footer *')) { const c = e.getBoundingClientRect(); if (!c.width || e.closest('svg') || e.matches('.cruz input') || e.closest('h1') || e.closest('.barral') && !e.matches('.barral')) continue;
+  for (const e of document.querySelectorAll('#pantalla *, footer *')) { const c = e.getBoundingClientRect(); if (!c.width || e.closest('svg') || e.matches('.cruz input') || e.closest('h1') || e.closest('.barral, .solapas') && !e.matches('.barral, .solapas')) continue;
     const quien = e.tagName + '.' + e.className + ' "' + e.textContent.trim().slice(0, 28) + '"', enPie = e.closest('footer');
     if (c.left < (enPie ? 0 : p.left) - 1 || c.right > (enPie ? innerWidth : p.right) + 1) x.push('se sale a los costados: ' + quien);
-    if (!e.matches('.barral, .barral *, .afiche, .pasaje') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien);
+    if (!e.matches('.barral, .barral *, .solapas, .afiches, .afiche, .pasaje') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien);
     if (e.matches('button, select, .cruz') && c.height < 41) x.push('boton chico (' + Math.round(c.height) + '): ' + quien); }
   const f = document.querySelector('footer').getBoundingClientRect(); if (f.top < p.bottom - 1 || f.bottom > innerHeight) x.push('el pie pisa la pantalla o se sale');
   const l = document.querySelector('#laptop').getBoundingClientRect(); if (l.left > 0 || l.right < innerWidth || l.top > 0 || l.bottom < innerHeight) x.push('la foto no cubre la ventana');
@@ -89,7 +89,8 @@ with sync_playwright() as p:
 
     g = abrir(1280, 720, 'temporada')
     tocar(g, '.afiche.tmt >> nth=0'); tocar(g, '[data-a=anotar]'); tocar(g, '[data-a=volver]'); tocar(g, '.afiche.tmt >> nth=1')
-    esperar('avisa que el TMT es uno por fin de semana', g.locator('.detalle .aviso').count() == 1)
+    esperar('avisa que el TMT es uno por fin de semana', 'uno por fin de semana' in g.inner_text('.detalle'))
+    tocar(g, '[data-a=volver]'); tocar(g, '.afiche.regional >> nth=1'); tocar(g, '.cruz >> nth=1'); tocar(g, '[data-a=anotar]'); esperar('se anota a la segunda sede del Regional', g.locator('.sello').count() == 1)
     tocar(g, '[data-a=volver]'); tocar(g, '.afiche.equipos'); tocar(g, '[data-a="pedirDobles:si"]'); tocar(g, '[data-a=volver]'); esperar('pide el dobles del equipo', 'pediste' in g.inner_text('.lista').lower())
     tocar(g, '[data-a=jugarSemana]')
     for _ in range(60): # entre un torneo y el otro hay una pausa sin el botón
@@ -99,8 +100,8 @@ with sync_playwright() as p:
             if not g.locator('[data-a=verTodo]').count(): break
     esperar('los resultados terminan solos', g.locator('.jugando').count() == 0 and g.locator('.planilla tr').count() > 0)
     tocar(g, '[data-a=volver]')
-    antes = g.locator('.lista .renglon').count(); tocar(g, '[data-a=masTorneos]'); esperar('carga más torneos', g.locator('.lista .renglon').count() > antes)
-    g.select_option('[name=tipo]', 'abierto'); g.wait_for_timeout(500); esperar('filtra por tipo', 0 < g.locator('.lista .renglon').count() < antes)
+    antes = g.locator('.hoja').count(); tocar(g, '[data-a=masTorneos]'); esperar('carga más torneos', g.locator('.hoja').count() > antes)
+    tocar(g, '[data-a="tipo:abierto"]'); esperar('filtra por tipo', 0 < g.locator('.hoja').count() < antes)
     g.close()
 
     for caso, texto in (('nueva', 'TMT'), ('sinPlata', 'no te alcanza'), ('libre', 'no hay torneos')):

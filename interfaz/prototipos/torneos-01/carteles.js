@@ -29,14 +29,12 @@ function imagenDe({ clase: clases, variantes }, clave = '') {
 /** El nombre de un torneo jugado trae pegados la fecha, la sede y la categoría, que se muestran aparte. */
 export const nombreSolo = (nombre) => nombre.replace(/ - .*$/, '').replace(/, (Sub-|Mayores|Todo Competidor).*$/, '').replace(/ \d+\/\d+\/\d{4}/, '').replace(/ \d{4}\b/, '').replace(/ \((sede [^)]*|FATM)\)/, '');
 
-/** Para quién fue un torneo jugado: lo que el nombre trae pegado al final, que está mejor escrito que la categoría suelta. */
-export const categoriaDe = ({ nombre, categoria }) => nombre.match(/ - (.*)$/)?.[1] ?? nombre.match(/, ((?:Sub-|Mayores|Todo Competidor).*)$/)?.[1] ?? categoria;
-
 /** Lo que el nombre dice además del título: la sede de un TMT, o para quiénes es. */
-function bajadaDe({ tipo, nombre, dia, serie }, cartel) {
+function bajadaDe({ tipo, nombre, dia, serie, sede }, cartel) {
   if (serie) return `contra ${serie.rival}`;
   if (tipo === 'equipo') return dia;
   const solo = nombreSolo(nombre);
+  if (sede) return `Abierto en ${sede.texto}`;
   if (tipo === 'tmt') return solo.replace(/^Torneo TMT en /, '');
   const resto = solo.replace(cartel.antes ?? '', '').replace(cartel.titulo, '').replace(/[()]/g, '').trim();
   return resto.replace(/\bTC\b/, 'Todo Competidor').replace('Interescuelas', '');

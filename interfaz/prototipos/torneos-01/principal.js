@@ -182,6 +182,7 @@ const ACCIONES = {
   async invitar(id) { const { respuesta } = await enviar('invitarPareja', { id }); await leerTodo(); dibujar(); decir(respuesta.texto, !respuesta.acepto); },
   async cortar() { await enviar('cortarPareja'); await leerTodo(); dibujar(); decir('Terminaste la pareja.'); },
   masCandidatos() { s.candidatosALaVista = Infinity; dibujar(); },
+  async tipo(cual) { s.filtroDeTipo = cual; s.cuantosJugados = TORNEOS_POR_PAGINA; await leerJugados(); dibujar(); },
   async masTorneos() { s.cuantosJugados += TORNEOS_POR_PAGINA; await leerJugados(); dibujar(); },
   verTodo,
   jugarSemana,
@@ -206,7 +207,6 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('change', ({ target }) => {
-  if (target.name === 'tipo') { hacer(async () => { s.filtroDeTipo = target.value; s.elegido.jugados = null; s.cuantosJugados = TORNEOS_POR_PAGINA; await leerJugados(); dibujar({ arriba: true }); }); return; }
   if (!s.borrador) return;
   if (target.name === 'dobles') s.borrador.dobles = target.checked;
   if (target.name === 'categoria') {

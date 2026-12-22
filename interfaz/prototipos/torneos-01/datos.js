@@ -6,23 +6,15 @@ const NOMBRES_A_LA_VISTA = [['TMR Berazategui', NOMBRE_DEL_CLUB.tmr]];
 /** El club del usuario se muestra con el nombre de la interfaz, también cuando es sede de un torneo. */
 export const conAlias = (texto) => NOMBRES_A_LA_VISTA.reduce((t, [motor, vista]) => t.replaceAll(motor, vista), texto ?? '');
 
-const POR_CATEGORIA = new Set(['superSerieMenores', 'superSerieMaxi']);
 const CLAVE_DEL_EQUIPO = 'equipo';
 
-/** Los torneos de la semana, primero los anotados y al final los que no puede jugar. Dos sedes de un mismo torneo son una sola inscripción. */
+/** Los torneos de la semana, primero los anotados y al final los que no puede jugar. */
 export function torneosDeLaSemana({ torneos, doblesDeEquipo }) {
-  const porClave = new Map();
-  for (const t of torneos) {
-    const ya = porClave.get(t.clave);
-    if (ya) { if (t.detalle && !ya.detalle.includes(t.detalle)) { ya.detalle += ` y ${t.detalle}`; ya.sedes = true; } continue; }
-    const sinCategoria = POR_CATEGORIA.has(t.tipo) && !t.categorias.length;
-    porClave.set(t.clave, { ...t, nombre: conAlias(t.nombre), motivo: sinCategoria ? 'Por tu edad no tenés categoría en este torneo.' : null });
-  }
-  const lista = [...porClave.values()];
+  const lista = torneos.map((t) => ({ ...t, nombre: conAlias(t.nombre), cerrado: !t.inscripto && !t.puedeAnotarse }));
   if (doblesDeEquipo.disponible) {
-    lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, equipo: doblesDeEquipo });
+    lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: doblesDeEquipo });
   }
-  const orden = (t) => (t.inscripto ? 0 : t.motivo ? 2 : 1);
+  const orden = (t) => (t.inscripto ? 0 : t.cerrado ? 2 : 1);
   return lista.sort((a, b) => orden(a) - orden(b));
 }
 

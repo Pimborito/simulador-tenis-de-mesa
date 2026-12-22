@@ -14,6 +14,15 @@ small { display: block; font-size: .84rem; line-height: 1.3; }
 #saldo { color: #ffcd69; white-space: nowrap; }
 h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* La barra para deslizar: una pastilla del color de cada sección, sin flechas. */
+.lista, .detalle, .barral, .solapas, dialog { --barra: #ffe2a8b0; }
+[data-seccion=jugados] :is(.lista, .detalle) { --barra: #6b3516b0; } .lista.pizarra { --barra: #fff7e2a0; } dialog { --barra: #12303f80; }
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 14px; height: 12px; } ::-webkit-scrollbar-button { display: none; } ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: none; }
+  ::-webkit-scrollbar-thumb { min-height: 48px; border: 4px solid transparent; border-radius: 9px; background: var(--barra) padding-box; }
+}
+@supports not selector(::-webkit-scrollbar) { .lista, .detalle, .barral, dialog { scrollbar-width: thin; scrollbar-color: var(--barra) transparent; } }
+
 nav { grid-area: iconos; display: flex; flex-direction: column; justify-content: center; gap: .3rem; padding: .3rem .2rem .3rem .5rem; }
 nav button { position: relative; display: grid; justify-items: center; width: 5.6rem; padding: .3rem .1rem .4rem; border-radius: .7rem; color: #fff; font-size: .84rem; line-height: 1.1; text-shadow: 0 1px 3px #000c, 0 0 5px #0008; }
 nav img { width: 4.1rem; height: 4.1rem; object-fit: contain; filter: drop-shadow(0 4px 4px #0008); transition: transform .15s; }
@@ -31,7 +40,6 @@ nav [aria-selected=true] { background: #ffffff2b; box-shadow: inset 0 0 0 1px #f
 .recibo p { font-size: .94rem; text-align: center; }
 .recibo dl > div { display: flex; justify-content: space-between; gap: 1rem; } .recibo dd { white-space: nowrap; }
 .recibo .total { font: italic 1.45rem/1.1 b; text-transform: uppercase; } .recibo div + .total { margin-top: .35rem; padding-top: .35rem; border-top: 1.5px dashed #2b262270; }
-.falta { color: var(--mal); }
 
 /* De cerca: la pieza en grande (afiche o pasaje) y su ficha de papel. */
 .de-cerca { display: grid; grid-template: "volver volver" auto "pieza ficha" 1fr / minmax(0, 9fr) minmax(0, 11fr); gap: .3rem 1.5rem; align-items: start; padding: .5rem 1.4rem 1.2rem .8rem; }
