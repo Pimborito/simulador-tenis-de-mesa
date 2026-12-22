@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una Vida de Mesa · Punto 01</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body data-vista="cargando">
+<canvas id="escena" role="img" aria-label="La mesa del club vista desde tu lado, con el rival enfrente"></canvas>
+<header id="marcador"><span>Vos</span><b id="vos">10</b><small>Set 5</small><b id="rival">10</b><span>Rival</span></header>
+<div id="letreros" role="group" aria-label="Adónde va"></div>
+<main id="panel"></main>
+<details id="ajustes"><summary>Prueba</summary>
+  <p>Cómo se ve el rival</p>
+  <button data-hace="jugadores" data-id="paletas">Solo la paleta</button>
+  <button data-hace="jugadores" data-id="rival">Entero</button>
+  <p id="fluidez"></p>
+</details>
+<p id="cargando">Armando el club…</p>
+<script type="module" src="principal.js"></script>
+</body>
+</html>
