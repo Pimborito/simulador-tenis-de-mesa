@@ -8,7 +8,12 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 21/12/2026 | El plan del profe dentro del cuaderno: botón, vista previa, sugerencias pagas, repetir cada semana y el aviso de semana vieja (API 0.81.1) | A definir al ver las fuentes de Semana 13 | sin empezar: Claude sigue con los pendientes del motor y la toma cuando Román lo pida (cuando GPT se quede sin uso). Las fuentes compartidas ya están en `interfaz/prototipos/`; antes de programar se le explica a Román cómo quedaría |
+| 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | en curso; aprobado por Román el 22/12 |
+
+## Reparto y forma de trabajo (Román, 22/12/2026)
+
+- Primero los prototipos de las pantallas; se implementan en el juego después, cuando Román los apruebe.
+- **El recorrido de la semana es de GPT** (Semana 13 en adelante, con Pulso 03). **El cuaderno, con el plan del profe, es de Claude.** Si uno necesita cambiar lo del otro, lo pide en su registro.
 
 ## Imágenes
 
@@ -21,8 +26,14 @@ Las que hizo Claude, con su estado: `provisoria` (sirve para avanzar, la definit
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 22/12/2026 | pendiente | Marcar en `cambios-interfaz.md` que el recorrido de la semana sigue en curso con GPT, y no cambiar el cuaderno mientras Claude hace Cuaderno 01 (si el recorrido necesita un cambio en el cuaderno, pedirlo). |
 | 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Subir a `interfaz/prototipos/` las fuentes de Semana 13 y Pulso 03 (y lo de Inicio 04 que no esté incluido), con código, imágenes aparte e instrucciones para ejecutarlas, aclarando qué está aprobado y qué sigue en prueba. |
 | 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Guía corta del estilo de las ilustraciones: colores, luz, encuadres, cómo es Nico y las descripciones usadas, separando las originales de las reconstruidas. |
+
+## Pedidos al motor
+
+| Fecha | Estado | Pedido |
+|---|---|---|
 
 ## Cambios
 
