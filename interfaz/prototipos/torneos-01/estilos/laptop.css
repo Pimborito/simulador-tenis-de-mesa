@@ -1,0 +1,46 @@
+/* La laptop de la habitación: la foto de fondo y la página, que cae justo sobre su pantalla. */
+/* Las medidas salen de las imágenes: en qué parte de cada una está la pantalla (de 0 a 1). Si cambia una imagen y no el encuadre, no hay que tocar nada. */
+:root { --x: .21; --y: .1805; --w: .58; --h: .589; --forma: calc(2560 / 1466); --imagen: url(../imagenes/laptop-pc.webp); }
+
+@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); }
+@font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; font-size: clamp(15px, calc(var(--ancho) / 66), 22px); }
+:root { --ancho: min(94vw, calc((100dvh - 176px) * 1.7196)); --alto: calc(var(--ancho) / 1.7196); --arriba: calc((100dvh - var(--alto) - 62px) / 2 + 6px); --izquierda: calc((100vw - var(--ancho)) / 2); --fondo-ancho: calc(var(--ancho) / var(--w)); }
+body { --tinta: #12303f; --suave: #4d6873; --papel: #f6f3ea; --blanco: #fffdf7; --linea: #12303f24; --petroleo: #0d3142; --verde: #0b7a63; --menta: #66e3c3; --oro: #ffb938; --mal: #a8322b; height: 100dvh; overflow: hidden; background: #1a0f0a; color: var(--tinta); font: 1rem/1.4 n, sans-serif; overscroll-behavior: none; }
+button, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #e58a00; outline-offset: 2px; }
+
+#laptop { position: fixed; width: var(--fondo-ancho); aspect-ratio: var(--forma); left: calc(var(--izquierda) - var(--x) * var(--fondo-ancho)); top: calc(var(--arriba) - var(--y) * var(--fondo-ancho) / var(--forma)); background: var(--imagen) center / 100% 100%; }
+#pantalla { position: fixed; left: var(--izquierda); top: var(--arriba); width: var(--ancho); height: var(--alto); display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; background: var(--papel); animation: prende .5s ease-out; }
+#pantalla::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 24px #0a1e2c38; background: linear-gradient(115deg, #ffffff17, transparent 32%); }
+@keyframes prende { from { opacity: 0; filter: brightness(1.7); } }
+footer { position: fixed; left: var(--izquierda); right: var(--izquierda); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; }
+.oro { min-height: 48px; padding: 0 24px; border-radius: 9px; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217; color: #101f2b; font: italic 23px/1 b; text-transform: uppercase; }
+.oro:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
+.chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0a1e2ccc; color: #fff3d8; font-size: .94rem; }
+.ocupado .oro { opacity: .6; }
+
+dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; border: 0; border-radius: 14px; background: var(--papel); color: var(--tinta); }
+dialog::backdrop { background: #03131ebd; }
+dialog .borde { width: 100%; margin-top: 12px; }
+
+/* Pantalla parada: la laptop de cerca, con los costados afuera. */
+@media (max-aspect-ratio: 11/10) {
+  :root { --x: -.35; --y: .09367; --w: 1.7; --h: .71267; --forma: calc(1730 / 2400); --imagen: url(../imagenes/laptop-celular.webp); --alto: calc(100dvh - max(5.5dvh, 34px) - 92px); --arriba: max(5.5dvh, 34px); --ancho: 100vw; --izquierda: 0px; --fondo-ancho: calc(var(--alto) / var(--h) * var(--forma)); }
+  html { font-size: clamp(15px, 2.1vw, 19px); }
+  #laptop { left: calc(50vw - var(--fondo-ancho) / 2); }
+  footer { left: 12px; right: 12px; }
+}
+/* Celular acostado: se ve la parte de arriba de la pantalla. */
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) {
+  :root { --ancho: 96vw; --arriba: 14px; }
+  html { font-size: 15px; }
+  #pantalla { height: calc(100dvh - 14px - 56px); }
+  footer { bottom: 5px; }
+  .oro { min-height: 44px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { #pantalla { animation: none; } }

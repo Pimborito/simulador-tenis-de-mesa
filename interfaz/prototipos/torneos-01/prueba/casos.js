@@ -1,0 +1,12 @@
+// Los casos para probar los torneos de la laptop. `archivo` es una partida ya jugada (ver armar.mjs); sin él, es una carrera nueva.
+
+export const NICO = { semilla: 3, zona: 'berazategui', estilo: 'atacante', arranque: 'deAdolescente', nombre: 'Nico', familia: 'media', sexo: 'm' };
+
+export const CASOS = [
+  { clave: 'temporada', nombre: 'Semana cargada', texto: 'Súper Serie, Regional, TMT y series con tu equipo.', archivo: 'temporada' },
+  { clave: 'nueva', nombre: 'Carrera nueva', texto: 'Todavía jugás solo el TMT.', saldo: 60000 },
+  { clave: 'sinPlata', nombre: 'Sin plata', texto: 'No te alcanza para la inscripción.', saldo: 1500 },
+  { clave: 'afuera', nombre: 'Un torneo de afuera', texto: 'Esta semana hay un WTT en Buenos Aires.', archivo: 'afuera' },
+  { clave: 'dobles', nombre: 'Con pareja de dobles', texto: 'Un Challenger con dobles.', archivo: 'dobles' },
+  { clave: 'libre', nombre: 'Semana sin torneos', texto: 'No hay nada para anotarse.', archivo: 'libre' },
+];
