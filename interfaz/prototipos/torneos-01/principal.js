@@ -1,12 +1,12 @@
 // Torneos 01: el estado de la laptop y qué hace cada botón. Lo que se ve lo arman las vistas; acá no hay HTML de las pantallas.
 
 import { enviar, iniciar, ver } from './servicio.js';
-import { eleccionDe, idDe, maximoDeCategorias, pideCategoria, torneosDeLaSemana } from './datos.js';
+import { eleccionDe, idDe, maximoDeCategorias, medallaDe, pideCategoria, torneosDeLaSemana } from './datos.js';
 import { vistaDeLaSemana } from './vistas/semana.js';
 import { vistaDeAfuera } from './vistas/afuera.js';
-import { vistaDeMiJuego } from './vistas/juego.js';
+import { vistaDeMiPlan } from './vistas/plan.js';
 import { vistaDeMisTorneos } from './vistas/jugados.js';
-import { limpio, ventana } from './vistas/piezas.js';
+import { limpio } from './vistas/piezas.js';
 import { ESCUDO } from '../comun/escudo.js';
 import { CASOS } from './prueba/casos.js';
 
@@ -14,20 +14,15 @@ const $ = (s) => document.querySelector(s);
 const pagina = $('#pagina');
 const aviso = $('#aviso');
 const dialogo = $('#casos');
-/** "Esta semana" va suelta sobre el escritorio; las demás, en una ventana. */
-const VISTAS = {
-  semana: vistaDeLaSemana,
-  afuera: (d) => ventana('De afuera', vistaDeAfuera(d)),
-  juego: (d) => ventana('Mi plan', vistaDeMiJuego(d)),
-  jugados: (d) => ventana('Mis torneos', vistaDeMisTorneos(d)),
-};
+const VISTAS = { semana: vistaDeLaSemana, afuera: vistaDeAfuera, juego: vistaDeMiPlan, jugados: vistaDeMisTorneos };
 const RITMO = { empieza: 650, set: 420, entrePartidos: 520, entreTorneos: 1100 };
 const TORNEOS_POR_PAGINA = 20;
+const TODOS_LOS_QUE_DA_LA_API = 200;
 const CANDIDATOS_DE_ENTRADA = 5;
 
 const s = {
-  pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recienAnotado: false,
-  torneos: [], saldo: 0, jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [],
+  pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false,
+  torneos: [], saldo: 0, jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null,
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
   vivo: null, avisos: [], caso: CASOS[0].clave,
 };
@@ -45,6 +40,8 @@ async function leerTodo() {
   $('#fecha').textContent = inicio.fecha;
   $('#saldo').textContent = inicio.saldo;
   await leerJugados();
+  const { datos } = await enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API });
+  Object.assign(s, { conMedalla: datos.torneos.filter(medallaDe), resumenDeSiempre: datos.resumen });
   copiarEleccion();
 }
 
@@ -69,8 +66,8 @@ function hayCambios() {
 function dibujar({ arriba = false } = {}) {
   for (const parte of Object.keys(corridas)) corridas[parte] = arriba ? 0 : pagina.querySelector(`.${parte}`)?.scrollTop ?? corridas[parte];
   pagina.innerHTML = VISTAS[s.pestana]({ ...s, elegido: s.elegido[s.pestana], cambio: s.pestana === 'semana' && hayCambios() });
-  s.recienAnotado = false;
-  pagina.dataset.vista = s.enDetalle ? 'detalle' : 'lista';
+  s.recien = false;
+  $('#pantalla').dataset.seccion = s.pestana;
   for (const parte of Object.keys(corridas)) { const e = pagina.querySelector(`.${parte}`); if (e) e.scrollTop = corridas[parte]; }
   for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.a === `pestana:${s.pestana}`);
 }
@@ -93,6 +90,7 @@ function mostrarResultados(cola) {
 
 /** Deja ver un momento cómo terminó el torneo y abre el que sigue. */
 function pasarAlSiguiente() {
+  s.recien = true;
   dibujar();
   relojDeLosResultados = setTimeout(() => {
     s.elegido.jugados = idDe(s.vivo.cola[s.vivo.torneo]);
@@ -119,7 +117,7 @@ function siguienteResultado() {
   relojDeLosResultados = setTimeout(siguienteResultado, espera);
 }
 
-function terminarResultados() { clearTimeout(relojDeLosResultados); s.vivo = null; dibujar(); }
+function terminarResultados() { clearTimeout(relojDeLosResultados); Object.assign(s, { vivo: null, recien: true }); dibujar(); }
 
 /** Muestra de una vez el torneo en juego y pasa al siguiente; en el último, termina. */
 function verTodo() {
@@ -139,7 +137,7 @@ async function anotar(anotado) {
   s.elegido.semana = t.clave;
   await leerTodo();
   const recien = anotado && !t.inscripto;
-  s.recienAnotado = recien;
+  s.recien = recien;
   dibujar();
   if (recien) pagina.querySelector('.sello').scrollIntoView({ block: 'center' });
   else decir(anotado ? 'Cambios guardados.' : 'Te borraste del torneo.');
@@ -170,8 +168,7 @@ async function abrirCaso(clave) {
 
 const ACCIONES = {
   pestana(cual) { decir(''); if (s.vivo) terminarResultados(); Object.assign(s, { pestana: cual, enDetalle: false }); if (cual !== 'jugados') s.avisos = []; dibujar({ arriba: true }); },
-  elegir(cual) { s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); corridas.detalle = 0; pagina.querySelector('.detalle').scrollTop = 0; },
-  abrir() { s.enDetalle = true; dibujar(); },
+  elegir(cual) { s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); pagina.querySelector('.detalle').scrollTop = 0; },
   volver() { s.enDetalle = false; dibujar(); },
   anotar: () => anotar(true),
   borrar: () => anotar(false),
@@ -179,7 +176,7 @@ const ACCIONES = {
   async afuera(si) {
     const id = s.elegido.afuera ?? s.afuera.torneos[0].id;
     await enviar('anotarseAfuera', { id, anotado: si === 'si' });
-    await leerTodo(); dibujar(); decir(si === 'si' ? 'Listo. El viaje se paga solo si entrás.' : 'Te borraste del torneo.');
+    s.elegido.afuera = id; await leerTodo(); s.recien = si === 'si'; dibujar(); decir(si === 'si' ? 'El viaje se paga solo si entrás.' : 'Te borraste del torneo.');
   },
   async plan(cual) { const { elegido } = s.plan; await enviar('elegirPlanTactico', { plan: cual === elegido ? null : cual }); s.plan = await ver('planTactico'); dibujar(); },
   async invitar(id) { const { respuesta } = await enviar('invitarPareja', { id }); await leerTodo(); dibujar(); decir(respuesta.texto, !respuesta.acepto); },
@@ -188,7 +185,7 @@ const ACCIONES = {
   async masTorneos() { s.cuantosJugados += TORNEOS_POR_PAGINA; await leerJugados(); dibujar(); },
   verTodo,
   jugarSemana,
-  casos() { $('#lista-de-casos').innerHTML = CASOS.map((c) => `<button class="renglon" data-a="caso:${c.clave}" aria-current="${c.clave === s.caso}"><span class="que"><b>${limpio(c.nombre)}</b><small>${limpio(c.texto)}</small></span></button>`).join(''); dialogo.showModal(); },
+  casos() { $('#lista-de-casos').innerHTML = CASOS.map((c) => `<button class="caso" data-a="caso:${c.clave}" aria-current="${c.clave === s.caso}"><b>${limpio(c.nombre)}</b><small>${limpio(c.texto)}</small></button>`).join(''); dialogo.showModal(); },
   caso: abrirCaso,
   cerrar: () => dialogo.close(),
 };

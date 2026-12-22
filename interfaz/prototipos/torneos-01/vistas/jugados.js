@@ -1,10 +1,10 @@
-// "Mis torneos": todo lo que jugaste y la planilla de cada torneo. Con la semana recién jugada, los partidos se cargan de a uno.
+// "Mis torneos": la pared con las medallas y las planillas de todo lo jugado. Con la semana recién jugada, los partidos se anotan de a uno.
 
-import { imagenDelTorneo } from '../carteles.js';
-import { idDe, metalDe, nombreDelJugado, plural, rivalesDe } from '../datos.js';
-import { dosColumnas, limpio, portada, vacio, volver } from './piezas.js';
+import { cartelDe, categoriaDe, nombreSolo } from '../carteles.js';
+import { conAlias, idDe, medallaDe, nombreDelJugado, plural, rivalesDe } from '../datos.js';
+import { aMano, afiche, datosAMano, deCerca, limpio, vacio } from './piezas.js';
 
-const resultado = (t) => `<b class="resultado ${metalDe(t)}">${limpio(t.resultado)}</b>`;
+const imagenDeMedalla = (metal, clase = '') => `<img class="${clase}" src="imagenes/medalla-${metal}.webp" alt="Medalla de ${metal}">`;
 
 /** Qué se sabe de un torneo: los de la semana recién jugada se revelan en orden. */
 function estadoDe(t, vivo) {
@@ -13,11 +13,17 @@ function estadoDe(t, vivo) {
   return i === vivo.torneo ? 'enJuego' : 'porJugar';
 }
 
-function renglon(t, elegido, vivo) {
+function pared(conMedalla, { jugados, finales, titulos }) {
+  const medallas = conMedalla.map((t) => `<button data-a="elegir:${limpio(idDe(t))}">${imagenDeMedalla(medallaDe(t))}<small>${limpio(conAlias(nombreSolo(t.nombre)).replace(/^Torneo (TMT) en/, '$1'))}<br>${t.anio}</small></button>`);
+  return `<div class="placas"><p><b>${jugados}</b>Jugados</p><p><b>${finales}</b>Finales</p><p><b>${titulos}</b>Títulos</p></div>
+    <div class="barral" tabindex="0" aria-label="Medallas">${medallas.length ? medallas.join('') : '<p>Acá van a colgar tus medallas: las dan la final y las semifinales.</p>'}</div>`;
+}
+
+function renglon(t, vivo) {
   const estado = estadoDe(t, vivo);
-  return `<button class="renglon" data-a="elegir:${limpio(idDe(t))}" aria-current="${idDe(t) === elegido}" ${estado === 'porJugar' ? 'disabled' : ''}>
-    <img src="${imagenDelTorneo(t)}" alt=""><span class="que"><b>${limpio(nombreDelJugado(t))}</b><small>Semana ${t.semana} · ${t.anio}</small></span>
-    ${{ terminado: resultado(t), enJuego: '<b class="resultado vivo">En juego</b>', porJugar: '<b class="resultado">Por jugar</b>' }[estado]}</button>`;
+  const metal = medallaDe(t);
+  const queDice = { terminado: `<b class="resultado ${metal ?? (t.serie?.ganada ? 'gano' : '')}">${limpio(t.resultado)}</b>`, enJuego: '<b class="resultado">En juego</b>', porJugar: '<b class="resultado">Por jugar</b>' }[estado];
+  return `<button class="renglon" data-a="elegir:${limpio(idDe(t))}" ${estado === 'porJugar' ? 'disabled' : ''}><img src="${cartelDe(t).imagen}" alt=""><span><b>${limpio(t.serie ? nombreDelJugado(t) : conAlias(nombreSolo(nombreDelJugado(t))))}</b><small>${limpio([t.serie ? t.tipoTexto : categoriaDe(t), `Semana ${t.semana}, ${t.anio}`].filter(Boolean).join(' · '))}</small></span>${queDice}</button>`;
 }
 
 const parciales = (p, hasta) => p.sets.slice(0, hasta).map(([a, b]) => `<i class="${a > b ? 'gano' : ''}">${a}-${b}</i>`).join('');
@@ -26,33 +32,37 @@ const parciales = (p, hasta) => p.sets.slice(0, hasta).map(([a, b]) => `<i class
 function fila(p, sets) {
   const listo = sets === null;
   const fin = p.wo ? 'W.O.' : p.abandono ? 'Abandono' : '';
-  return `<tr class="${listo ? (p.gano ? 'gano' : 'perdio') : 'jugando'}"><td class="ronda">${limpio(p.ronda)}${p.modalidad === 'individual' ? '' : `<small>· ${limpio(p.modalidad)}</small>`}</td>
+  return `<tr class="${listo ? (p.gano ? 'gano' : 'perdio') : 'jugando'}"><td class="ronda">${limpio(p.ronda)}${p.modalidad === 'individual' ? '' : ` · ${limpio(p.modalidad)}`}</td>
     <td class="rival">${limpio(rivalesDe(p))}</td><td class="sets">${parciales(p, listo ? undefined : sets)}${listo ? limpio(fin) : ''}</td>
-    <td class="fin">${listo ? `<b>${p.gano ? 'Ganado' : 'Perdido'}</b>` : '<span class="puntos" aria-label="Jugando"><u></u><u></u><u></u></span>'}</td></tr>`;
+    <td class="fin">${listo ? (p.gano ? 'Ganado' : 'Perdido') : '<span class="puntos" aria-label="Jugando"><u></u><u></u><u></u></span>'}</td></tr>`;
 }
 
 function planilla(t, vivo) {
   const enJuego = estadoDe(t, vivo) === 'enJuego';
   const partidos = t.partidos ?? [];
   const filas = enJuego ? partidos.slice(0, vivo.partido + 1).map((p, i) => fila(p, i < vivo.partido ? null : vivo.sets)) : partidos.map((p) => fila(p, null));
-  const cierre = enJuego ? '<p class="cierre" aria-live="polite">Cargando resultados…</p><div class="acciones"><button class="borde" data-a="verTodo">Ver todo</button></div>'
-    : `<p class="cierre">${resultado(t)}${partidos.length ? `<span>${plural(t.ganados, 'ganado', 'ganados')} y ${plural(t.perdidos, 'perdido', 'perdidos')}</span>` : ''}</p>`;
-  return `${volver('Mis torneos')}${portada(imagenDelTorneo(t))}<h2>${limpio(nombreDelJugado(t))}</h2>
-    <p class="datos"><span>${limpio(t.tipoTexto)}</span><span>Semana ${t.semana} · ${t.anio}</span></p>
-    ${partidos.length || enJuego ? `<table class="planilla"><caption>Planilla</caption><tbody>${filas.join('')}</tbody></table>` : t.wo ? '<p>No te presentaste.</p>' : '<p>De este torneo quedó solo el resultado final.</p>'}${cierre}`;
+  const sede = t.nombre.match(/\(sede ([^)]*)\)/)?.[1];
+  const cierre = enJuego ? '<p aria-live="polite">Anotando los resultados…</p><button class="borde" data-a="verTodo">Ver todo</button>'
+    : `<p>${partidos.length ? `<small>${plural(t.ganados, 'ganado', 'ganados')} y ${plural(t.perdidos, 'perdido', 'perdidos')}</small>` : ''}<b>${limpio(t.resultado)}</b></p>`;
+  return `<h2>Planilla</h2>${datosAMano(aMano(t.serie ? 'Serie' : 'Torneo', t.serie ? nombreDelJugado(t) : conAlias(nombreSolo(nombreDelJugado(t)))), aMano(t.serie ? 'Torneo' : 'Categoría', t.serie ? t.tipoTexto : categoriaDe(t)), aMano('Fecha', `Semana ${t.semana}, ${t.anio}`), aMano('Sede', sede))}
+    ${filas.length ? `<table class="planilla"><tbody>${filas.join('')}</tbody></table>` : t.wo ? '<p>No te presentaste.</p>' : '<p>De este torneo quedó solo el resultado final.</p>'}<div class="talon">${cierre}</div>`;
 }
 
-const avisos = (lista) => (lista.length ? `<ul class="notas">${lista.map((a) => `<li><b>${limpio(a.titulo)}</b>${limpio(a.texto)}</li>`).join('')}</ul>` : '');
+const avisos = (lista) => (lista.length ? `<ul class="avisos">${lista.map((a) => `<li><b>${limpio(a.titulo)}</b>${limpio(a.texto)}</li>`).join('')}</ul>` : '');
 
 export function vistaDeMisTorneos(d) {
-  const { resumen, torneos, tipos, filtro, pagina, paginas } = d.jugados;
-  if (!resumen.jugados && !filtro.tipo) {
-    return `<div class="lista ancha">${avisos(d.avisos)}${portada('imagenes/medallas.webp')}${vacio('Todavía no jugaste ningún torneo', 'Anotate a uno en "Esta semana". Acá van a quedar todos, con sus partidos.')}</div>`;
+  const { torneos, tipos, filtro, pagina, paginas } = d.jugados;
+  const total = d.resumenDeSiempre;
+  const conMedalla = d.conMedalla.filter((t) => estadoDe(t, d.vivo) === 'terminado');
+  if (d.enDetalle) {
+    const t = [...(d.vivo?.cola ?? []), ...torneos, ...d.conMedalla].find((x) => idDe(x) === d.elegido) ?? torneos[0];
+    const metal = estadoDe(t, d.vivo) === 'terminado' ? medallaDe(t) : null;
+    return deCerca('La pared', afiche(cartelDe({ ...t, nombre: conAlias(t.nombre), serie: t.serie && { ...t.serie, rival: conAlias(t.serie.rival) } }), { clase: 'pieza', pie: String(t.anio), encima: metal ? imagenDeMedalla(metal, `colgada ${d.recien ? 'cae' : ''}`) : '' }), planilla(t, d.vivo));
   }
-  const t = torneos.find((x) => idDe(x) === d.elegido) ?? d.vivo?.cola[d.vivo.torneo] ?? torneos[0];
-  const conAlguno = tipos.filter((x) => resumen.porTipo.some((r) => r.tipo === x.clave));
-  const cabeza = d.vivo ? '' : `<dl class="resumen"><div><dt>Jugados</dt><dd>${resumen.jugados}</dd></div><div><dt>Finales</dt><dd>${resumen.finales}</dd></div><div><dt>Títulos</dt><dd>${resumen.titulos}</dd></div></dl>
-    ${conAlguno.length > 1 || filtro.tipo ? `<label class="filtro">Ver <select name="tipo"><option value="">todos</option>${(filtro.tipo ? tipos.filter((x) => d.tiposJugados.includes(x.clave)) : conAlguno).map((x) => `<option value="${x.clave}" ${x.clave === filtro.tipo ? 'selected' : ''}>${limpio(x.texto)}</option>`).join('')}</select></label>` : ''}`;
-  return dosColumnas(`${cabeza}${avisos(d.avisos)}${(d.vivo ? d.vivo.cola : torneos).map((x) => renglon(x, t && idDe(t), d.vivo)).join('')}
-    ${!d.vivo && pagina < paginas ? '<button class="mas" data-a="masTorneos">Ver más</button>' : ''}`, t ? planilla(t, d.vivo) : '');
+  if (!total.jugados) return `<div class="lista pared">${avisos(d.avisos)}${pared([], total)}${vacio('Todavía no jugaste ningún torneo', 'Anotate a uno en "Esta semana". Acá van a quedar todos, con sus partidos.')}</div>`;
+  const conAlguno = tipos.filter((x) => d.tiposJugados.includes(x.clave));
+  const filtroDeTipo = d.vivo || conAlguno.length < 2 ? '' : `<label>Ver <select name="tipo"><option value="">todos</option>${conAlguno.map((x) => `<option value="${x.clave}" ${x.clave === filtro.tipo ? 'selected' : ''}>${limpio(x.texto)}</option>`).join('')}</select></label>`;
+  return `<div class="lista pared">${avisos(d.avisos)}${pared(conMedalla, total)}
+    <div class="planillas"><header><h2>Planillas</h2>${filtroDeTipo}</header>${(d.vivo ? d.vivo.cola : torneos).map((t) => renglon(t, d.vivo)).join('')}</div>
+    ${!d.vivo && pagina < paginas ? '<button class="mas" data-a="masTorneos">Ver más</button>' : ''}</div>`;
 }

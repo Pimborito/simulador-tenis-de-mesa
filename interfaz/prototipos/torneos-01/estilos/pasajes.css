@@ -1,0 +1,26 @@
+/* Los pasajes de los torneos de afuera. En la lista van acostados; de cerca, parados al lado de su control. */
+.pasajes { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .9rem 1.1rem; }
+.pasaje { --muesca: .55rem; position: relative; display: grid; grid-template-columns: 7rem minmax(0, 1fr) 6.700rem; container-type: inline-size; width: 100%; min-height: 8.200rem; text-align: left; color: #14263a; filter: drop-shadow(0 6px 8px #0007); }
+button.pasaje { transition: transform .16s; } button.pasaje:hover { transform: translateY(-3px); }
+.mapa { background: center / cover; border-radius: .6rem 0 0 .6rem; }
+.cuerpo, .colilla { background: #fffaf0; }
+.cuerpo { display: flex; flex-direction: column; padding: .6rem .7rem .55rem; border-radius: 0 var(--muesca) var(--muesca) 0; }
+.cuerpo > small { font-weight: 700; color: #55687a; } .cuerpo > b { font: italic 1.55rem/1 b; text-transform: uppercase; margin: .1rem 0; }
+.campo { margin-top: auto; font: italic 1.2rem/1 b; } .campo small { font: .75rem/1.2 n; color: #55687a; }
+.colilla { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: .6rem .3rem .6rem; border-left: 2px dashed #14263a55; border-radius: var(--muesca) .6rem .6rem var(--muesca); text-align: center; }
+.colilla > b { font: italic 2.1rem/.9 b; } .colilla small { font-size: .78rem; font-weight: 700; color: #55687a; }
+.hoy .colilla { background: #ffc64d; } .hoy .colilla small { color: #14263a; }
+.tinta { display: inline-block; padding: .28rem .5rem .18rem; border: 2px solid; border-radius: .3rem; font: italic .94rem/1 b; text-transform: uppercase; white-space: nowrap; rotate: -5deg; }
+.e4, .e3 { color: #0b7350; } .e2 { color: #9a5200; } .e1 { color: #a8322b; } .hoy .colilla .e2 { color: #7a3f00; } .hoy .colilla .e1 { color: #8d1f1a; } .hoy .colilla :is(.e3, .e4) { color: #06573b; }
+.pasaje .sello { left: 45%; top: 50%; font-size: 2.2rem; padding: .5rem .9rem .3rem; border-width: 5px; border-radius: .4rem; }
+
+.pasaje.pieza { grid-template: minmax(0, 1.15fr) auto auto / minmax(0, 1fr); aspect-ratio: 5 / 7; min-height: 0; }
+.pieza .mapa { border-radius: .6rem .6rem 0 0; }
+.pieza .cuerpo { padding: 1rem 1.2rem; gap: .15rem; border-radius: 0 0 var(--muesca) var(--muesca); } .pieza .cuerpo > b { font-size: clamp(1.7rem, 12.500cqw, 3rem); } .pieza .campo { margin-top: .8rem; font-size: 1.6rem; } .pieza .campo small { font-size: .84rem; }
+.pieza .colilla { flex-direction: row; padding: .8rem 1.2rem; border-left: 0; border-top: 2px dashed #14263a55; border-radius: var(--muesca) var(--muesca) .6rem .6rem; }
+.pieza .colilla > b { font-size: 2.4rem; } .pieza .colilla small { margin-right: auto; margin-left: .8rem; font-size: .9rem; } .pieza .sello { left: 50%; top: 32%; font-size: 3rem; }
+.chances { list-style: none; padding: 0; } .chances li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1.5px dotted #2b262275; } .chances .tinta { font-size: 1.15rem; }
+@media (max-aspect-ratio: 11/10) {
+  .pasajes { grid-template-columns: minmax(0, 1fr); } .pasaje { grid-template-columns: 5.8rem minmax(0, 1fr) 6.600rem; } .pasaje.pieza { grid-template-columns: minmax(0, 1fr); width: min(76%, 18rem); min-height: auto; aspect-ratio: auto; grid-template-rows: 9rem auto auto; }
+}
+@media (max-width: 360px) { .pasaje:not(.pieza) { grid-template-columns: 3.6rem minmax(0, 1fr) 6.200rem; } .tinta { font-size: .88rem; } }

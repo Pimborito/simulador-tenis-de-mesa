@@ -2,17 +2,10 @@
 
 import { cartelDe } from '../carteles.js';
 import { enPesos, maximoDeCategorias } from '../datos.js';
-import { limpio, vacio, volver } from './piezas.js';
+import { aMano, afiche, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
-const SELLO = '<b class="sello">Anotado</b>';
-
-export function afiche(t, { etiqueta = 'div', atributos = '', sello = '' } = {}) {
-  const c = cartelDe(t);
-  const pie = t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : '') : t.motivo ? 'Sin categoría' : t.costo?.texto ?? '';
-  return `<${etiqueta} class="afiche ${c.clase} ${t.motivo ? 'apagado' : ''}" ${atributos}><span class="papel" style="background-image:url(${c.imagen})">
-    <span class="titular">${c.antes ? `<i>${limpio(c.antes)}</i>` : ''}<b>${limpio(c.titulo)}</b>${c.bajada ? `<i class="bajada">${limpio(c.bajada)}</i>` : ''}</span>
-    <span class="pie"><span>${limpio(c.cuando)}</span><span>${limpio(pie)}</span></span></span>${sello}</${etiqueta}>`;
-}
+/** Lo que dice el pie del afiche: el costo o por qué no hay que pagar. */
+const pieDe = (t) => (t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : '') : t.motivo ? 'Sin categoría' : t.costo?.texto ?? '');
 
 /** Lo que vas a gastar, como un recibo. */
 function recibo(torneos, saldo) {
@@ -24,7 +17,6 @@ function recibo(torneos, saldo) {
 }
 
 const cruz = (nombre, marcado, texto, valor = '') => `<label class="cruz"><input type="checkbox" name="${nombre}" ${valor ? `value="${limpio(valor)}"` : ''} ${marcado ? 'checked' : ''}><u aria-hidden="true"></u><span>${texto}</span></label>`;
-const aMano = (que, valor) => `<div><dt>${que}</dt><dd>${limpio(valor)}</dd></div>`;
 
 function categorias(t, borrador) {
   const maximo = maximoDeCategorias(t);
@@ -41,7 +33,7 @@ function dobles({ dobles: d }, borrador) {
 }
 
 function fichaDelEquipo({ equipo }) {
-  return `<h2>Series con tu equipo</h2><dl class="datos-a-mano">${equipo.series.map((s) => aMano('Juegan', s.nombre)).join('')}</dl>
+  return `<h2>Series con tu equipo</h2>${datosAMano(...equipo.series.map((x) => aMano('Juegan', x.nombre)))}
     <p>A los singles te convoca el capitán: no hay que anotarse ni pagar.</p>
     <fieldset><legend>Dobles del equipo</legend><p>${equipo.pedido ? 'Ya se lo pediste. El capitán decide el día de la serie.' : 'Le podés pedir al capitán que te ponga en el dobles. Decide él, el día de la serie.'}</p></fieldset>
     <div class="talon"><button class="${equipo.pedido ? 'borde' : 'oro'}" data-a="pedirDobles:${equipo.pedido ? 'no' : 'si'}">${equipo.pedido ? 'Ya no quiero jugarlo' : 'Pedir el dobles'}</button></div>`;
@@ -53,7 +45,7 @@ function fichaDeInscripcion(t, { borrador, cambio, saldo, jugador, otroTmt }) {
     ? `${cambio ? '<button class="oro" data-a="anotar">Guardar cambios</button>' : ''}<button class="borde" data-a="borrar">Borrarme</button>`
     : '<button class="oro" data-a="anotar">Anotarme</button>';
   return `<h2>Ficha de inscripción</h2>
-    <dl class="datos-a-mano">${aMano('Torneo', t.nombre)}${aMano('Jugador', jugador)}${aMano('Día', t.dia)}${t.sedes ? aMano('Sedes', t.detalle) : ''}${t.division ? aMano('División', t.division.texto) : ''}</dl>
+    ${datosAMano(aMano('Torneo', t.nombre), aMano('Jugador', jugador), aMano('Día', t.dia), aMano('Sedes', t.sedes && t.detalle), aMano('División', t.division?.texto))}
     ${t.detalle && !t.sedes ? `<p>${limpio(t.detalle)}.</p>` : ''}
     ${t.motivo ? `<p class="aviso">${limpio(t.motivo)}</p>` : `${categorias(t, borrador)}${dobles(t, borrador)}
     ${otroTmt && !t.inscripto ? `<p class="aviso">El TMT es uno por fin de semana: si te anotás acá, dejás el de ${limpio(otroTmt.nombre.replace('Torneo TMT en ', ''))}.</p>` : ''}
@@ -64,12 +56,14 @@ function fichaDeInscripcion(t, { borrador, cambio, saldo, jugador, otroTmt }) {
 export function vistaDeLaSemana(d) {
   if (!d.torneos.length) return `<div class="lista escritorio">${vacio('Esta semana no hay torneos', 'Buen momento para entrenar o descansar. En "De afuera" está lo que se viene de los WTT.')}</div>`;
   if (!d.enDetalle) {
-    const afiches = d.torneos.map((t) => afiche(t, { etiqueta: 'button', atributos: `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`, sello: t.inscripto ? SELLO : '' }));
+    const afiches = d.torneos.map((t) => afiche(cartelDe(t), {
+      etiqueta: 'button', atributos: `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`,
+      clase: t.motivo ? 'apagado' : '', pie: pieDe(t), encima: t.inscripto ? sello() : '',
+    }));
     return `<div class="lista escritorio"><div class="afiches" style="--cuantos:${Math.min(5, Math.max(4, afiches.length))}">${afiches.join('')}</div>${recibo(d.torneos, d.saldo)}</div>`;
   }
   const t = d.torneos.find((x) => x.clave === d.elegido) ?? d.torneos[0];
   const otroTmt = t.tipo === 'tmt' ? d.torneos.find((x) => x.tipo === 'tmt' && x.inscripto && x.clave !== t.clave) : null;
-  return `<article class="detalle inscripcion" tabindex="-1">${volver('Todos los afiches')}
-    ${afiche(t, { sello: t.inscripto ? SELLO.replace('sello', `sello ${d.recienAnotado ? 'cae' : ''}`) : '' })}
-    <div class="ficha">${t.equipo ? fichaDelEquipo(t) : fichaDeInscripcion(t, { ...d, otroTmt })}</div></article>`;
+  const pieza = afiche(cartelDe(t), { clase: `pieza ${t.motivo ? 'apagado' : ''}`, pie: pieDe(t), encima: t.inscripto ? sello(d.recien) : '' });
+  return deCerca('Todos los afiches', pieza, t.equipo ? fichaDelEquipo(t) : fichaDeInscripcion(t, { ...d, otroTmt }));
 }

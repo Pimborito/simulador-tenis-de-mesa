@@ -1,0 +1,18 @@
+/* La pizarra de "Mi plan": marco de madera, jugadas en tiza y la ficha de la pareja pegada con un imán. */
+.pizarra { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 14.5rem); align-items: start; gap: 1rem; margin: .8rem .9rem .9rem .5rem; padding: 1rem 1.1rem 1.2rem; border: .85rem solid #8a4a22; border-image: url(../imagenes/madera.webp) 90 / .85rem / 0 stretch; background: #1c5143 url(../imagenes/fondo-pizarra.webp) center / cover; box-shadow: 0 14px 30px #0009, inset 0 5px 14px #000a; color: #fff7e2; }
+.plan h2 { font: 700 1.9rem/1 tiza; text-transform: none; } .plan > p { margin: .1rem 0 .3rem; }
+.jugadas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem .7rem; }
+.jugada { position: relative; display: grid; grid-template: "dibujo nombre" auto "dibujo texto" auto "dibujo balance" 1fr / auto minmax(0, 1fr); align-items: start; gap: .1rem .6rem; padding: .7rem .8rem .7rem .6rem; text-align: left; }
+.jugada > b { font: 700 1.25rem/1.1 k; } .jugada img { grid-area: dibujo; align-self: center; height: 6.500rem; } .jugada small { color: #e7f3e6; } .jugada i { font: 700 .98rem/1.2 k; color: #ffcf4a; }
+.jugada::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.jugada:hover { background: #ffffff12; border-radius: 1rem; }
+.jugada[aria-pressed=true]::before { inset: 0; background: url(../imagenes/tiza-circulo.webp) center / 100% 100%; animation: tiza .35s ease-out; }
+@keyframes tiza { from { opacity: 0; transform: scale(1.12) rotate(-4deg); } }
+.con-iman { margin-top: .8rem; padding-bottom: 1rem; rotate: .7deg; } .con-iman::before { content: ''; position: absolute; left: 50%; top: -.6rem; width: 1.500rem; height: 1.5rem; border-radius: 50%; translate: -50%; background: radial-gradient(circle at 35% 30%, #ff9c86, #d5301f 55%, #8d150b); box-shadow: 0 3px 5px #0008; }
+.con-iman .talon { margin-bottom: -1rem; --hueco: #1c5143; }
+.candidatos { list-style: none; padding: 0; } .candidatos li { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem .7rem; padding: .55rem 0; border-bottom: 1.5px dotted #2b262275; } .candidatos li > span { flex: 1 1 9.5rem; } .candidatos .borde { flex: none; min-height: 2.75rem; padding: 0 .8rem; font-size: 1.1rem; }
+.candidatos .alta { color: #0b7350; } .candidatos .baja { color: var(--mal); }
+@media (max-aspect-ratio: 11/10) { .pizarra { grid-template-columns: minmax(0, 1fr); margin: .5rem; padding: .8rem .6rem 1.1rem; } .jugada { display: flex; flex-direction: column; align-items: center; padding: 1.1rem .7rem .9rem; text-align: center; } .jugada img { height: 8rem; } .jugadas { gap: .6rem; } .con-iman { margin: 1rem .3rem 0; } }
+/* Celular acostado: la ficha de la pareja va abajo. */
+@media (max-height: 500px) and (min-aspect-ratio: 11/10) { .pizarra { grid-template-columns: minmax(0, 1fr); } .con-iman { max-width: 24rem; } }
+@media (prefers-reduced-motion: reduce) { .jugada::before { animation: none !important; } }

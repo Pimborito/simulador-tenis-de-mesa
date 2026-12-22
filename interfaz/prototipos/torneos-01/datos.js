@@ -37,13 +37,19 @@ const ESCALONES = { segura: 4, probable: 3, dificil: 2, casiImposible: 1 };
 /** La categoría con la que tiene más chances de entrar a un torneo de afuera. */
 export const mejorEntrada = ({ categorias }) => [...categorias].sort((a, b) => ESCALONES[b.entrada.clave] - ESCALONES[a.entrada.clave])[0]?.entrada ?? null;
 export const escalonDe = (entrada) => ESCALONES[entrada.clave];
+/** La chance en dos palabras, como un sello de migraciones. */
+export const CHANCES = { segura: 'Casi seguro', probable: 'Probable', dificil: 'Difícil', casiImposible: 'Casi imposible' };
 
-export const lugarDe = ({ lugar }) => [lugar.ciudad, lugar.pais].filter(Boolean).join(', ') || lugar.continente;
+const MEDALLAS = { Campeón: 'oro', Campeona: 'oro', Finalista: 'plata', Semifinal: 'bronce' };
+/** Qué medalla dejó un torneo jugado: oro, plata, bronce o `null`. Las series con el equipo no dan. */
+export const medallaDe = ({ resultado, serie }) => (serie ? null : MEDALLAS[resultado] ?? null);
 
-/** El color del resultado: oro, plata, bronce o ninguno. */
-export function metalDe({ resultado, serie }) {
-  if (serie) return serie.ganada ? 'gano' : '';
-  return { Campeón: 'oro', Campeona: 'oro', Finalista: 'plata', Semifinal: 'bronce' }[resultado] ?? '';
+const EN_AMERICA_DEL_SUR = new Set(['Brasil', 'Paraguay', 'Venezuela', 'Chile', 'Uruguay', 'Perú', 'Colombia', 'Ecuador', 'Bolivia']);
+const CONTINENTES = { América: 'america', Europa: 'europa', Asia: 'asia', África: 'africa', Oceanía: 'oceania' };
+/** El mapa del pasaje. */
+export function destinoDe({ lugar }) {
+  if (lugar.enArgentina) return 'argentina';
+  return EN_AMERICA_DEL_SUR.has(lugar.pais) ? 'america-sur' : CONTINENTES[lugar.continente] ?? 'america';
 }
 
 export const idDe = (t) => `${t.anio}-${t.semana}-${t.tipo}-${t.nombre}-${t.categoria}`;

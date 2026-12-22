@@ -39,12 +39,14 @@
 .equipos { --letra: graduate; --cuerpo: 15.500cqw; }
 .equipos b { text-shadow: 0 .8cqw 0 #2b0510; } .equipos i { color: #ffcf62; }
 
+.mundial { --letra: anton; --cuerpo: 34cqw; }
+.seleccion { --cuerpo: 19cqw; }
+.mundial b { text-shadow: 0 1cqw 0 #02192b; } .mundial .bajada { color: #ffc247; }
+
 .apagado .papel { filter: grayscale(.85) brightness(.75); }
 .sello { position: absolute; z-index: 2; left: 50%; top: 54%; padding: 2.5cqw 5cqw 1.600cqw; border: 1.7cqw double; border-radius: 1.6cqw; background: #fff4e8eb; color: #c3171c; font: italic 19cqw/1 b; text-transform: uppercase; letter-spacing: .02em; transform: translate(-50%, -50%) rotate(-13deg); mix-blend-mode: normal; box-shadow: 0 1cqw 2cqw #0004; }
 .sello.cae { animation: cae .38s cubic-bezier(.5, 0, .9, .4) both; }
 @keyframes cae { from { opacity: 0; transform: translate(-50%, -50%) rotate(4deg) scale(2.6); } 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-13deg) scale(.94); } }
-.afiche:has(.cae) { animation: golpe .3s .36s ease-out; }
+.afiche:has(.sello.cae), .pasaje:has(.sello.cae) { animation: golpe .3s .36s ease-out; }
 @keyframes golpe { 30% { transform: translateY(3px) rotate(.6deg); } }
-@media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.cae) { animation: none; } }
-/* El sello en las portadas anchas de las ventanas. */
-.portada .sello { left: auto; right: 0; top: 68%; font-size: 1.7rem; padding: .35rem .8rem .2rem; border-width: 5px; }
+@media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.sello.cae) { animation: none; } }
