@@ -1,9 +1,9 @@
 // Revisión de Mirandela y las ligas de Europa (v0.23) con el jugador del usuario: acepta la primera oferta que le llega,
 // vive un año en Europa (entrena con la semana que propone el centro) y se mira qué juega (series de su liga partido por partido, nada de FeTeMBA mientras vive allá,
 // vuelve al Campeonato Argentino si lo convocan), las concentraciones, cómo progresan los residentes del mundo contra
-// los que se quedan con el mismo nivel y edad, y el tiempo por semana. Con la semilla 4 (desde la v0.24; antes, la 1), 23 años y nivel 88, le llega
-// una oferta de la 1ª Divisão de Portugal en la ventana de julio de 2028, juega su liga y no juega nada de FeTeMBA
-// mientras vive allá; los que pasaron un año o más en Europa progresan algo más que los que no salieron.
+// los que se quedan con el mismo nivel y edad, y el tiempo por semana. Con la semilla 6 (desde la v0.85; antes, la 4), 23 años
+// y nivel 88, firma con un equipo de la 1ª Divisão de Portugal en la ventana de julio de 2027 y con uno de la Pro A de Francia en la de 2028, y no juega
+// nada de FeTeMBA mientras vive allá; los que pasaron un año o más en Europa progresan algo más que los que no salieron.
 // Uso: node pruebas/revisiones/mirandela.js [semilla] [edad] [nivel]
 
 import { avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../../engine/mundo.js';
@@ -12,7 +12,7 @@ import { jugadoresArgentinos } from '../../engine/internacional/seleccion.js';
 import { tablaDeDivision, buscarEquipo } from '../../engine/internacional/ligasEuropa.js';
 import { argumento, mundoConUsuario, semanaDelUsuario } from './comun.js';
 
-const { azar, mundo, usuario } = mundoConUsuario({ semilla: argumento(0, 4), edad: argumento(1, 23), nivel: argumento(2, 88) });
+const { azar, mundo, usuario } = mundoConUsuario({ semilla: argumento(0, 6), edad: argumento(1, 23), nivel: argumento(2, 88) });
 const partidos = { europa: 0, otros: 0, otrosViviendoAfuera: 0 };
 const jugarPartidoDe = (a, b, { nombre = '' } = {}) => {
   if (a !== usuario && b !== usuario) return null;

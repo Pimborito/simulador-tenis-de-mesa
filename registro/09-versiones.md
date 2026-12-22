@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.85.0 | 22/12/2026 | La Selección, los selectivos, los WTT y las ligas de Europa cuentan como partidos importantes en vivo; inscripción a los dobles de los torneos abiertos; arreglo de la inscripción al Todo Competidor. Revisión nueva `en-vivo-afuera.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.84.1 | 22/12/2026 | Los textos del profe concuerdan con la persona y con el rival (`engine/textos.js`), revisión nueva `textos.js`, y limpieza de los pendientes. Calibración IDENTICA; sin cambio de formato. |
 | 0.84.0 | 22/12/2026 | La propuesta de la semana del entrenador principal: motor, pantalla `propuestaDeLaSemana`, mensajes `usarPropuesta` y `descartarPropuesta`; arreglo del consejo de video de la v0.83.0; revisión nueva `propuesta-de-la-semana.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.83.0 | 22/12/2026 | Los consejos del principal cuando el usuario es ayudante: motor, pantalla `consejosDelPrincipal` e `inicio.consejosDelPrincipal`; revisión nueva `consejos-del-principal.js`. Calibración IDENTICA; sin cambio de formato. |

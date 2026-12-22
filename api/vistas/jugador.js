@@ -13,10 +13,11 @@ import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { GRUPOS_DE_ATRIBUTOS } from '../../data/interfaz.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { juegaFederacion, divisionesPosiblesTmt, divisionTmt } from '../../engine/tmt.js';
+import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { NOMBRES_DIVISION_TMT } from '../../data/tmt.js';
 import { eventosDeLaSemana } from '../../engine/mundo.js';
 import { categoriasPosibles } from '../../engine/circuito.js';
-import { opcionesDeInscripcion } from '../../engine/nacional/torneoAbierto.js';
+import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
 import { categoriaInterescuelas } from '../../engine/carrera/interescuelas.js';
 import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
@@ -192,6 +193,15 @@ export function vistaDeCampamento(partida, decisiones = {}) {
   };
 }
 
+/** El dobles de un torneo abierto con las categorías individuales ya elegidas: { disponible, categoria, motivo, elegido }, o null si no tiene (v0.85.0). */
+function doblesParaAnotarse(usuario, semana, tipo, eleccion) {
+  const dobles = doblesDelTorneo(usuario, semana, tipo, eleccion?.categorias);
+  return dobles && {
+    disponible: Boolean(dobles.clave), categoria: dobles.clave && { clave: dobles.clave, texto: dobles.nombre },
+    motivo: dobles.motivo, elegido: Boolean(eleccion?.dobles),
+  };
+}
+
 /**
  * Los torneos de la semana a los que se puede anotar el jugador, con las opciones que tiene cada uno y lo que ya decidió.
  * La clave del evento es el tipo (`superSerieTC`, `regionalAbierto`...) y `tmt` para los torneos TMT del fin de semana.
@@ -204,13 +214,13 @@ export function vistaDeInscripciones(partida, decisiones = {}) {
   for (const e of eventosDeLaSemana(mundo)) {
     const base = { clave: e.tipo, tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo]?.nombre ?? e.tipo, dia: diaDelEvento(mundo, e), detalle: e.detalle, inscripto: Boolean(puestas[e.tipo]), eleccion: puestas[e.tipo] ?? null };
     if (['superSerieTC', 'superSerieMenores', 'superSerieMaxi'].includes(e.tipo) && federado) {
-      torneos.push({ ...base, categorias: categoriasPosibles(e.tipo, usuario, mundo.semana).map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), puedeSubirDeDivision: e.tipo === 'superSerieTC' });
+      torneos.push({ ...base, categorias: categoriasPosibles(e.tipo, usuario, mundo.semana).map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), puedeSubirDeDivision: e.tipo === 'superSerieTC', ...(e.tipo === 'superSerieTC' ? { division: { clave: usuario.federacion.division, texto: NOMBRES_DIVISION[usuario.federacion.division] } } : {}) });
     } else if (e.tipo === 'grandSlam' && federado) {
       torneos.push({ ...base, categorias: [] });
     } else if (TORNEOS_ABIERTOS[e.tipo] && federado) {
       const op = opcionesDeInscripcion(usuario, mundo.semana, TORNEOS_ABIERTOS[e.tipo]);
       const claves = [op.propia, ...op.superiores, op.inferior, op.sub23 ? 'sub23' : null, 'tc'].filter(Boolean);
-      torneos.push({ ...base, categorias: claves.map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), maximo: op.maximo });
+      torneos.push({ ...base, categorias: claves.map((c) => ({ clave: c, texto: nombreDeCategoria(c) })), maximo: op.maximo, dobles: doblesParaAnotarse(usuario, mundo.semana, e.tipo, puestas[e.tipo]) });
     } else if (e.tipo === 'interescuelas' && !federado && categoriaInterescuelas(usuario.edad)) {
       torneos.push({ ...base, categorias: [] });
     }

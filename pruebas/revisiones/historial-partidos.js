@@ -56,7 +56,7 @@ const resumirTipos = (filas) => {
   return por;
 }
 const conSeleccion = jugarAnios({ edad: 22, nivel: 102, anios: 2 });
-const enEuropa = jugarAnios({ edad: 23, nivel: 88, anios: 3, europa: true, semilla: 4 }); // con la semilla 4 le llega una oferta de Portugal (como en mirandela.js)
+const enEuropa = jugarAnios({ edad: 23, nivel: 88, anios: 3, europa: true, semilla: 6 }); // con la semilla 6 le llegan ofertas de Europa (como en mirandela.js)
 const enWtt = jugarAnios({ edad: 17, nivel: 92, anios: 1, torneos: ['youthContender-10', 'youthContender-23', 'youthStarContender-24', 'contender-28'] });
 const tipos = resumirTipos([...conSeleccion.filas, ...enWtt.filas, ...enEuropa.filas]);
 console.log(`   (${Object.entries(tipos).map(([t, x]) => `${t}: ${x.filas} filas, ${x.partidos} partidos`).join(' · ')})`);

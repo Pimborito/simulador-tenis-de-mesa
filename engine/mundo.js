@@ -213,7 +213,8 @@ export function nivelGrupoClub(mundo, clubId) {
  * Francia. Quien vive en Europa no juega lo de FeTeMBA; si vino al Campeonato Argentino o a un selectivo, vuelve.
  * inscripcionesUsuario.europa: { mercado: { acepta: ofertaId } o { vuelve }, concentracion: { noVa },
  *   jornada: { ausencia } } (ver engine/internacional/europa.js).
- * @param {function} [op.alAbrirEvento] (evento|null) => void, antes de jugar cada evento del calendario de la semana (y con null al terminar el calendario) (el entrenador marca ahí
+ * @param {function} [op.alAbrirEvento] (evento|null) => void, antes de jugar cada evento del calendario de la semana (y con null al terminar el calendario); lo que se juega fuera
+ *   del calendario se avisa solo con su `tipo` (v0.85.0): 'continental', 'selectivo', 'internacional' o 'ligaEuropa' (el entrenador marca ahí
  *   en qué competencias está presente, ver engine/entrenador/presencia.js)
  * @param {function} [op.alEntrenarUnJugador] (jugador, resumen) => void, con lo que devolvió `simularSemana` de cada jugador del mundo (v0.70.0: el entrenador mira así a sus
  *   alumnos, ver engine/entrenador/entrenamientoDeAlumnos.js); solo mira, no debe cambiar nada
@@ -259,16 +260,20 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
 
   // Afuera: continentales, selectivos y circuito resumido.
   guardarCortesDelRanking(mundo);
+  alAbrirEvento?.({ tipo: 'continental' });
   const continentales = torneosContinentalesDeLaSemana(mundo.anio, mundo.semana).map((clave) => jugarTorneoContinental({
     mundo, clave, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.continental ?? null, tecnico, jugarPartidoDe, decidirAbandono,
   }));
+  alAbrirEvento?.({ tipo: 'selectivo' });
   const selectivos = jugarSelectivosDeLaSemana(mundo, azar, {
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.selectivo ?? null, tecnico, jugarPartidoDe, decidirAbandono,
   });
+  alAbrirEvento?.({ tipo: 'internacional' });
   const internacional = jugarSemanaInternacional(mundo, azar, {
     jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, tecnico, jugarPartidoDe, decidirAbandono,
   });
   // Las ligas de Europa y los concentrados en Mirandela (quedan de viaje con la Selección para lo de acá).
+  alAbrirEvento?.({ tipo: 'ligaEuropa' });
   const europaSemana = jugarSemanaEuropa(mundo, azar, { jugadorUsuario, inscripcion: inscripcionEuropa, jugarPartidoDe, decidirAbandono });
 
   const torneos = [];

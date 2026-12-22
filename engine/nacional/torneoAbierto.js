@@ -235,8 +235,9 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
   if (jugadorUsuario && libre(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
 
   if (!ficha.dobles) return { individual, dobles: {}, anotados };
+  const categoriaDe = (j) => categoriaDeDobles(j, { ficha, semana, categorias: categoriasDe.get(j) });
   const quierenDobles = anotados.filter((j) => (j === jugadorUsuario ? Boolean(inscripcionUsuario?.dobles) : azar.chance(I.chanceDobles)));
-  return { individual, dobles: armarParejas(quierenDobles, { ficha, semana, categoriasDe, azar }), anotados };
+  return { individual, dobles: armarParejas(quierenDobles, categoriaDe, azar), anotados };
 }
 
 /** Puesto de cada jugador por rating dentro de su categoría y rama: 0 el último, 1 el primero. */
@@ -276,10 +277,11 @@ function elegirCategorias(j, semana, ficha, azar, puesto) {
  * Categoría de dobles de un jugador: la de menores si le da la edad (en los Grand Prix y los Challenger, no si juega Sub-23 o Todo
  * Competidor individual); un adulto, la Senior de su edad si el torneo la tiene y no tiene nivel para el Todo
  * Competidor; los demás, Todo Competidor si tienen el nivel. null: no juega dobles.
+ * @param {object} op `categorias`: las del individual en las que se anotó
  */
-function categoriaDeDobles(j, { ficha, semana, categoriasDe }) {
+function categoriaDeDobles(j, { ficha, semana, categorias = [] }) {
   const edad = edadDeTemporada(j.edad, semana);
-  const juegaTc = (categoriasDe.get(j) ?? []).some((c) => c === 'tc' || c === 'sub23');
+  const juegaTc = categorias.some((c) => c === 'tc' || c === 'sub23');
   const menores = ficha.dobles.menores.find((base) => puedeJugarCategoria(base, edad));
   if (menores && !(ficha.doblesSub13SinTodoCompetidor && juegaTc)) return `${menores}-${j.sexo}`;
   const nivelTc = ficha.dobles.todoCompetidor && nivelGeneral(j) >= I.nivelDoblesTodoCompetidor;
@@ -288,16 +290,30 @@ function categoriaDeDobles(j, { ficha, semana, categoriasDe }) {
   return nivelTc ? `tc-${j.sexo}` : null;
 }
 
+/**
+ * La categoría de dobles que le toca a un jugador en un torneo según las categorías individuales que elija, o por qué no puede (para la
+ * inscripción del usuario; en el torneo, la pareja la arma `armarParejas`).
+ * @returns {{ clave: string|null, nombre: string|null, motivo: string|null }|null} null si el torneo no tiene dobles
+ */
+export function doblesDelTorneo(jugador, semana, tipo, categorias = []) {
+  const ficha = TORNEOS_ABIERTOS[tipo];
+  if (!ficha.dobles) return null;
+  const clave = categoriaDeDobles(jugador, { ficha, semana, categorias });
+  if (clave) return { clave, nombre: categoriasDeDobles(ficha).find((c) => c.clave === clave).nombre, motivo: null };
+  const porElTc = ficha.doblesSub13SinTodoCompetidor && categoriaDeDobles(jugador, { ficha, semana });
+  return { clave: null, nombre: null, motivo: porElTc ? 'Quien juega dobles de menores acá no puede jugar Sub-23 ni Todo Competidor en individual' : 'Todavía no tenés nivel para el dobles Todo Competidor' };
+}
+
 /** Parejas de cada categoría: cada uno con la mejor pareja disponible (rating con ruido), de cualquier afiliada. */
-function armarParejas(jugadores, op) {
+function armarParejas(jugadores, categoriaDe, azar) {
   const porCategoria = {};
   for (const j of jugadores) {
-    const clave = categoriaDeDobles(j, op);
+    const clave = categoriaDe(j);
     if (clave) (porCategoria[clave] ??= []).push(j);
   }
   const dobles = {};
   for (const [clave, lista] of Object.entries(porCategoria)) {
-    const orden = lista.map((j) => ({ j, valor: j.elo + op.azar.normal(0, I.ruidoParejas) })).sort((a, b) => b.valor - a.valor).map((x) => x.j);
+    const orden = lista.map((j) => ({ j, valor: j.elo + azar.normal(0, I.ruidoParejas) })).sort((a, b) => b.valor - a.valor).map((x) => x.j);
     for (let i = 0; i + 1 < orden.length; i += 2) {
       const pareja = [orden[i], orden[i + 1]];
       const afiliadas = new Set(pareja.map(afiliadaDelJugador));

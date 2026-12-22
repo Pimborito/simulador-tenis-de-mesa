@@ -7,6 +7,7 @@ import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
+import { doblesDelTorneo } from '../engine/nacional/torneoAbierto.js';
 import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
 import { planDelProfe, plantillaDeArranque, repetirPlanDelProfe } from '../engine/carrera/planDelProfe.js';
 import { motivoDeNoPoder } from '../engine/carrera/semanaDelCentro.js';
@@ -117,10 +118,12 @@ export function ejerciciosParaPedir() {
 }
 
 /**
- * Se anota a un torneo (o se desanota con `anotado: false`).
- * @param {{ clave: string, anotado?: boolean, categorias?: string[], subirDeDivision?: boolean }} p
+ * Se anota a un torneo (o se desanota con `anotado: false`). En la Súper Serie Todo Competidor juega siempre su división: las `categorias` (la de Damas)
+ * son aparte y pueden faltar.
+ * @param {{ clave: string, anotado?: boolean, categorias?: string[], subirDeDivision?: boolean, dobles?: boolean }} p `dobles` (v0.85.0): también el dobles, en los torneos abiertos que lo
+ *   tienen; la pareja la arma el torneo entre los anotados
  */
-export function inscribirse(partida, decisiones, { clave, anotado = true, categorias = [], subirDeDivision = false }) {
+export function inscribirse(partida, decisiones, { clave, anotado = true, categorias = [], subirDeDivision = false, dobles = false }) {
   const torneo = vistaDeInscripciones(partida, decisiones).torneos.find((t) => t.clave === clave);
   if (!torneo) return { ok: false, motivo: `No hay un torneo "${clave}" esta semana al que puedas anotarte` };
   const inscripciones = { ...(decisiones.inscripciones ?? {}) };
@@ -139,9 +142,13 @@ export function inscribirse(partida, decisiones, { clave, anotado = true, catego
     const permitidas = new Set(torneo.categorias.map((c) => c.clave));
     const malas = categorias.filter((c) => !permitidas.has(c));
     if (malas.length) return { ok: false, motivo: `Categorías que no podés jugar acá: ${malas.join(', ')}. Las que hay: ${[...permitidas].join(', ')}` };
-    if (!categorias.length) return { ok: false, motivo: 'Elegí al menos una categoría' };
+    if (!categorias.length && torneo.tipo !== 'superSerieTC') return { ok: false, motivo: 'Elegí al menos una categoría' };
     if (torneo.maximo && categorias.length > torneo.maximo) return { ok: false, motivo: `Como máximo ${torneo.maximo} categorías` };
-    inscripciones[llave] = torneo.tipo === 'superSerieTC' ? { division: true, superior: Boolean(subirDeDivision), categorias } : { categorias };
+    if (dobles) {
+      const opcion = torneo.dobles && doblesDelTorneo(partida.usuario, partida.mundo.semana, torneo.tipo, categorias);
+      if (!opcion?.clave) return { ok: false, motivo: opcion?.motivo ?? 'Este torneo no tiene dobles' };
+    }
+    inscripciones[llave] = torneo.tipo === 'superSerieTC' ? { division: true, superior: Boolean(subirDeDivision), categorias } : { categorias, ...(dobles ? { dobles: true } : {}) };
   }
   decisiones.inscripciones = inscripciones;
   return { ok: true };

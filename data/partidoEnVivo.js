@@ -9,8 +9,11 @@ export const PARTIDO_EN_VIVO = {
   /** Cuáles partidos se juegan en vivo: ninguno (todo de corrido), solo los de los eventos importantes o todos. */
   modos: ['ninguno', 'importantes', 'todos'],
   modoPorDefecto: 'importantes',
-  /** Los eventos importantes son los mismos en que el entrenador sigue a sus alumnos desde el banco. */
-  importantes: PRESENCIA.importantes,
+  /**
+   * Los eventos importantes: los mismos en que el entrenador sigue a sus alumnos desde el banco y, del jugador, lo que se juega fuera del
+   * calendario local (v0.85.0): los torneos con la Selección, los selectivos, los WTT y mundiales, y las ligas de Europa.
+   */
+  importantes: [...PRESENCIA.importantes, 'continental', 'selectivo', 'internacional', 'ligaEuropa'],
   /** Cuántos de los últimos puntos se le cuentan al usuario en cada decisión. */
   ultimosPuntos: 10,
   /** Cuántas tendencias del rival que ya descubrió se le muestran (las más marcadas). */
