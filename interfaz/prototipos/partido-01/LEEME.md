@@ -1,6 +1,6 @@
 # Partido 01 · La pantalla de partido
 
-Prototipo de Claude (22/12/2026). **Pendiente de la opinión de Román: no está aprobado ni es parte del juego.** Solo singles: la serie de equipos y los dobles vienen después.
+Prototipo de Claude (22/12/2026). **No aprobado (Román, 22/12/2026): hay que rehacer la imagen y revisar las opciones; ver `registro/cambios-interfaz-claude.md`. No es parte del juego.** Solo singles: la serie de equipos y los dobles vienen después.
 
 ## Abrirlo
 
