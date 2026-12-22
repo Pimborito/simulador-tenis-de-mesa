@@ -1,6 +1,6 @@
 # Cuaderno 01 · El plan del profe
 
-Prototipo de Claude (22/12/2026). **Pendiente de la opinión de Román: no está aprobado ni es parte del juego.** El recorrido de la semana no está acá: es de GPT.
+Prototipo de Claude (22/12/2026). **Aprobado por Román el 22/12/2026 como prototipo; todavía no es parte del juego.** Falta que el motor pase las salidas con amigos a sugerencia (ver Pedidos al motor en `registro/cambios-interfaz-claude.md`). El recorrido de la semana no está acá: es de GPT.
 
 ## Abrirlo
 

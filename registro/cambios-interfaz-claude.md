@@ -8,7 +8,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | prototipo publicado, falta la opinión de Román |
+| 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | prototipo aprobado por Román el 22/12; falta el arreglo de las salidas con amigos (Pedidos al motor). Se implementa en el juego más adelante, con las demás pantallas |
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
@@ -26,7 +26,7 @@ Las que hizo Claude, con su estado: `provisoria` (sirve para avanzar, la definit
 
 | Fecha | Estado | Pedido |
 |---|---|---|
-| 22/12/2026 | pendiente | Marcar en `cambios-interfaz.md` que el recorrido de la semana sigue en curso con GPT, y no cambiar el cuaderno mientras Claude hace Cuaderno 01 (si el recorrido necesita un cambio en el cuaderno, pedirlo). |
+| 22/12/2026 | resuelto (GPT lo registró el 22/12) | Marcar en `cambios-interfaz.md` que el recorrido de la semana sigue en curso con GPT, y no cambiar el cuaderno mientras Claude hace Cuaderno 01 (si el recorrido necesita un cambio en el cuaderno, pedirlo). |
 | 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Subir a `interfaz/prototipos/` las fuentes de Semana 13 y Pulso 03 (y lo de Inicio 04 que no esté incluido), con código, imágenes aparte e instrucciones para ejecutarlas, aclarando qué está aprobado y qué sigue en prueba. |
 | 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Guía corta del estilo de las ilustraciones: colores, luz, encuadres, cómo es Nico y las descripciones usadas, separando las originales de las reconstruidas. |
 
@@ -34,10 +34,10 @@ Las que hizo Claude, con su estado: `provisoria` (sirve para avanzar, la definit
 
 | Fecha | Estado | Pedido |
 |---|---|---|
-| 22/12/2026 | pendiente | Consulta: `planDelProfe` puede poner salidas con amigos ($ 12.000 cada una) que no se cubren con el saldo: con $ 12.000 armó una semana de $ 24.000 (`engine/carrera/planDelProfe.js` solo mira `saldo <= 0`). ¿Es a propósito, porque en la semana entra plata, o tendría que mirar si alcanza? Se ve en Cuaderno 01, caso "Volviendo de una lesión". |
+| 22/12/2026 | pendiente | **Las salidas con amigos no van puestas en el plan del profe: van como sugerencia paga** (decisión de Román). Hoy `planDelProfe` pone de 1 a 3 por semana, y una más con estrés, si el saldo es mayor a 0, aunque no alcance: con $ 12.000 armó una semana de $ 24.000. Sale de `nochesDeHobby` y de `noches.domingo = 'amigos'` con estrés (`engine/carrera/planDelProfe.js`), que solo miran `saldo <= 0`; contradice la regla de que lo pago nunca entra en el plan. Pedido: esas noches con un hobby gratis y "Juntarse con amigos" en `sugerencias`, con la forma de las demás (`nombre`, `texto`, `costo` y `poner` con `{ tipo: 'hobby', hobby: 'amigos' }`); la pantalla ya la muestra así. A definir en el motor: cuántas sugerir, y si lo mismo vale para las noches que completa el centro de Mirandela (`semanaDelCentro.js` usa la misma función). |
 
 ## Cambios
 
 | Fecha | Entrega | Alcance y comprobación |
 |---|---|---|
-| 22/12/2026 | Cuaderno 01, prototipo (`interfaz/prototipos/cuaderno-01/`) | El plan del profe en el cuaderno: tarjeta con el estado, propuesta con los cambios marcados, comparación por franja, nota con motivos, sugerencias pagas, todas las semanas, aviso de plan viejo y Deshacer. API 0.89.0 en vivo, sin copia del motor. Prueba automática en Chrome a 320, 390, 393, 1280, 1366 y 1920 px con 0 errores; capturas revisadas en PC y celular emulado, falta el celular real. Sin cambios al juego. Dato para cuando se implemente: en la interfaz publicada el motor no cargó una vez al abrir (al recargar anduvo); el prototipo reintenta solo. |
+| 22/12/2026 | Cuaderno 01, prototipo (`interfaz/prototipos/cuaderno-01/`) | El plan del profe en el cuaderno: tarjeta con el estado, propuesta con los cambios marcados, comparación por franja, nota con motivos, sugerencias pagas, todas las semanas, aviso de plan viejo y Deshacer. API 0.89.0 en vivo, sin copia del motor. Prueba automática en Chrome a 320, 390, 393, 1280, 1366 y 1920 px con 0 errores; capturas revisadas en PC y celular emulado, aprobado por Román el 22/12. Sin cambios al juego. Dato para cuando se implemente: en la interfaz publicada el motor no cargó una vez al abrir (al recargar anduvo); el prototipo reintenta solo. |
