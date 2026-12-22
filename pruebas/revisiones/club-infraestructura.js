@@ -374,13 +374,20 @@ console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
   g.club.caja.saldo = 0;
   const dPobre = decisionesDelClub(g);
   verificar(!dPobre.renovarMesas && !dPobre.renovarMejoras, 'pero no con la caja flaca');
-  // v0.76.1: con la caja justo por encima de la reserva más el costo, renueva (y no retira lo que necesita para renovar).
+  // v0.80.2: alcanza con que quede media reserva después de renovar (y, mientras junta, el dueño no retira lo que necesita).
   const condicionAntes = structuredClone(cg.condicion);
   cg.condicion.mesas = 0.2; cg.condicion.mejoras = {};
   const reservaDelClub = gastosFijosDelClub(g) * CAJA.reservaDeSemanas;
-  g.club.caja.saldo = Math.ceil(reservaDelClub + costoDeRenovarMesas(g.economia, cg)) + 1000;
-  const dJusto = decisionesDelClub(g);
-  verificar(dJusto.renovarMesas === true, 'renueva las mesas con la caja justo por encima de la reserva más el costo');
+  const costoDeLasMesas = costoDeRenovarMesas(g.economia, cg);
+  g.club.caja.saldo = Math.ceil(reservaDelClub * 0.5 + costoDeLasMesas) + 1000;
+  verificar(decisionesDelClub(g).renovarMesas === true, 'renueva las mesas con la caja justo por encima de media reserva más el costo');
+  g.club.caja.saldo = Math.floor(reservaDelClub * 0.5 + costoDeLasMesas) - 1000;
+  verificar(!decisionesDelClub(g).renovarMesas, 'y no si la caja quedaría con menos de media reserva');
+  cg.condicion.mejoras = { cantina: 0.2 };
+  g.club.caja.saldo = Math.ceil(reservaDelClub * 0.5 + costoDeLasMesas) + 1000;
+  const dMesasPrimero = decisionesDelClub(g);
+  verificar(dMesasPrimero.renovarMesas === true && !dMesasPrimero.renovarMejoras, 'con plata para una sola cosa renueva las mesas y deja la mejora para después (no gasta dos veces la misma plata)');
+  cg.condicion.mejoras = {};
   g.club.caja.saldo = Math.floor(reservaDelClub + costoDeRenovarMesas(g.economia, cg) * 0.5);
   verificar(!decisionesDelClub(g).retirar, 'mientras junta para renovar, el dueño no retira');
   cg.condicion = condicionAntes;

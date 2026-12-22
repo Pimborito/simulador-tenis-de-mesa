@@ -16,7 +16,8 @@ import { decisionesDeRedesDelClub, responderAuspicios } from '../redes/decisor.j
 import { distanciaKm } from '../../data/geografia.js';
 
 const SOCIOS_POR_PROFE = 12;
-const CONDICION_PARA_RENOVAR = 0.5; // renueva lo que bajó de esta condición, con la caja holgada (v0.73)
+const CONDICION_PARA_RENOVAR = 0.5; // renueva lo que bajó de esta condición (v0.73)
+const COLCHON_PARA_RENOVAR = 0.5; // qué parte de la reserva tiene que quedar en la caja después de renovar (v0.80.2)
 const MARGEN_PARA_CONTRATAR = 1.1; // las cuotas tienen que superar en un 10 % los gastos fijos con el profe nuevo
 // Qué mejoras instala un dueño prudente y en qué orden, con los socios que hacen falta para que rindan (la cantina cobra por socio,
 // el gimnasio y la sala de video sirven con grupo, la sala de kinesiología solo con el kinesiólogo contratado).
@@ -52,19 +53,27 @@ export function decisionesDelClub(partida) {
   if (socios / Math.max(1, profes.length + 1) > SOCIOS_POR_PROFE && profes.length < maximoDeProfes(club) && propio.caja.saldo > reserva * 0.8 && puedePagarOtroProfe(partida, club, socios)) d.contratar = [Math.round(club.nivel)];
   if (!propio.kinesiologo && socios >= SOCIOS_PARA_KINESIOLOGO && propio.caja.saldo > reserva * 1.5) d.kinesiologo = true;
   else if (propio.kinesiologo && propio.caja.saldo < reserva * 0.3) d.kinesiologo = false;
-  // Renueva lo gastado: las mesas y las mejoras que bajaron de la mitad, de a dos por semana, mientras la caja quede con la reserva. Mientras haya algo
-  // por renovar el dueño no retira (abajo): si no, la caja nunca junta lo que cuesta renovar y el local se gasta hasta el piso (v0.76.1).
+  // Renueva lo gastado: primero las mesas y después hasta dos mejoras por semana, de la más gastada a la menos. Alcanza con que la caja quede
+  // con una parte de la reserva: en un club con poca caja el sueldo del dueño se lleva la ganancia y, si se esperara a tener la reserva entera,
+  // el local se gastaría hasta el piso (v0.80.2). Mientras haya algo por renovar el dueño no retira (abajo).
   const gastadas = mejorasGastadas(club, CONDICION_PARA_RENOVAR);
-  const mesasGastadas = condicionDeMesas(club) < CONDICION_PARA_RENOVAR;
-  let costoPendiente = gastadas.reduce((t, id) => t + costoDeRenovarMejora(partida.economia, club, id), mesasGastadas ? costoDeRenovarMesas(partida.economia, club) : 0);
-  const renovables = gastadas.filter((id) => propio.caja.saldo > reserva + costoDeRenovarMejora(partida.economia, club, id));
-  if (renovables.length) d.renovarMejoras = renovables.slice(0, 2);
-  if (mesasGastadas && propio.caja.saldo > reserva + costoDeRenovarMesas(partida.economia, club)) d.renovarMesas = true;
-  if (ocupacion > 0.95 && propio.caja.saldo > reserva * 2) d.mesas = 1;
+  const costoDeMesas = condicionDeMesas(club) < CONDICION_PARA_RENOVAR ? costoDeRenovarMesas(partida.economia, club) : 0;
+  let costoPendiente = costoDeMesas;
+  let caja = propio.caja.saldo;
+  const paga = (costo) => { if (caja <= reserva * COLCHON_PARA_RENOVAR + costo) return false; caja -= costo; return true; };
+  if (costoDeMesas && paga(costoDeMesas)) d.renovarMesas = true;
+  const renovables = [];
+  for (const id of gastadas) {
+    const costo = costoDeRenovarMejora(partida.economia, club, id);
+    costoPendiente += costo;
+    if (renovables.length < 2 && paga(costo)) renovables.push(id);
+  }
+  if (renovables.length) d.renovarMejoras = renovables;
+  if (ocupacion > 0.95 && caja > reserva * 2) d.mesas = 1;
   else {
-    // Instala la próxima mejora con la caja con reserva; si todavía no alcanza, el dueño no retira lo que la acerca (v0.78.1).
+    // Instala la próxima mejora con lo que queda en la caja después de renovar; si todavía no alcanza, el dueño no retira lo que la acerca (v0.78.1).
     const mejora = proximaMejora(partida, club, socios);
-    if (mejora && propio.caja.saldo > reserva + mejora.costo) d.mejorar = [mejora.id];
+    if (mejora && caja > reserva + mejora.costo) d.mejorar = [mejora.id];
     else if (mejora) costoPendiente += mejora.costo;
   }
   // Con la caja flaca y mesas que los socios no llenan, vende una antes de hundirse.

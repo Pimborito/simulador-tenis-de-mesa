@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 21/12/2026 | El dueño automático del club renueva mesas y mejoras gastadas si le queda media reserva en la caja (v0.80.2); instalar mejoras nuevas y agrandar el club siguen pidiendo la reserva entera. En las pruebas largas la plata se compara en pesos de 2026. | Vigente |
 | 21/12/2026 | El balance semanal usa `acumulado` de `entrenamientoDeLaSemana` (v0.80.1): lo suma la API con los valores exactos y redondea al final; se calcula al mirar y no se guarda. | Vigente |
 | 21/12/2026 | Los consejos del profe usan el catálogo ampliado (v0.80.0): el saque sale de los 8 según la afinidad con la mejor recepción del rival y el riesgo contra el saque del jugador; la tercera, de las 5 según la pelota de esa recepción, lo que el jugador domina y su ventaja sobre el bloqueo rival. | Vigente |
 | 21/12/2026 | La IA castiga el golpe repetido (v0.79.0): desde el 40 % de repetición prefiere los golpes con mejor afinidad contra la pelota que deja, en proporción a su techo de adaptación; solo en el motor detallado. Efecto medido: unos 2,5 puntos de partidos contra quien repite el bloqueo. | Vigente |
