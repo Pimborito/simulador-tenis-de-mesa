@@ -1,6 +1,7 @@
 // "De afuera": los WTT y los Grand Smash de las próximas 12 semanas. Cada uno es un pasaje; de cerca, al lado va el control con las chances de entrar.
 
-import { CHANCES, conAlias, destinoDe, escalonDe, mejorEntrada } from '../datos.js';
+import { CHANCES, destinoDe, escalonDe, mejorEntrada } from '../datos.js';
+import { conAlias } from '../../comun/escudo.js';
 import { aMano, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
 const chance = (entrada) => `<span class="tinta e${escalonDe(entrada)}">${CHANCES[entrada.clave]}</span>`;

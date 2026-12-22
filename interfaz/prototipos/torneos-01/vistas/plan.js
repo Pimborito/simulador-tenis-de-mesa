@@ -1,6 +1,7 @@
 // "Mi plan": la pizarra con la jugada de cada plan, y pegada al lado la ficha de tu pareja de dobles.
 
-import { conAlias, plural } from '../datos.js';
+import { plural } from '../datos.js';
+import { conAlias } from '../../comun/escudo.js';
 import { aMano, datosAMano, limpio } from './piezas.js';
 
 const balance = ({ ganados, perdidos }) => (ganados + perdidos ? `${ganados} G · ${perdidos} P` : 'Sin usar');

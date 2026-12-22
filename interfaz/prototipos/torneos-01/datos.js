@@ -1,10 +1,6 @@
 // De lo que contesta la API a lo que muestran las vistas. Funciones puras: no tocan la pantalla.
 
-import { NOMBRE_DEL_CLUB } from '../comun/escudo.js';
-
-const NOMBRES_A_LA_VISTA = [['TMR Berazategui', NOMBRE_DEL_CLUB.tmr]];
-/** El club del usuario se muestra con el nombre de la interfaz, también cuando es sede de un torneo. */
-export const conAlias = (texto) => NOMBRES_A_LA_VISTA.reduce((t, [motor, vista]) => t.replaceAll(motor, vista), texto ?? '');
+import { conAlias } from '../comun/escudo.js';
 
 const CLAVE_DEL_EQUIPO = 'equipo';
 

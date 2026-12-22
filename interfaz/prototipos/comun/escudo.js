@@ -12,3 +12,7 @@ function dibujo() {
 
 export const ESCUDO = `<svg viewBox="0 0 200 200" aria-hidden="true">${dibujo()}</svg>`;
 export const NOMBRE_DEL_CLUB = { tmr: 'Deportivo Berazategui' };
+
+const NOMBRES_A_LA_VISTA = [['TMR Berazategui', NOMBRE_DEL_CLUB.tmr]];
+/** El club del usuario se muestra con el nombre de la interfaz, también cuando es sede de un torneo. */
+export const conAlias = (texto) => NOMBRES_A_LA_VISTA.reduce((t, [motor, vista]) => t.replaceAll(motor, vista), texto ?? '');

@@ -1,0 +1,6 @@
+/* La ficha médica del botiquín y la del club. */
+.receta { background: linear-gradient(90deg, #0000 2.1rem, #e8a0a066 2.1rem calc(2.1rem + 1.5px), #0000 calc(2.1rem + 1.5px)), #fdfdf8; padding-left: 3rem; border-top: .7rem solid #d5332a; }
+.sello-medico { width: max-content; margin: .7rem 0 .5rem; padding: .05em .55em; border: 3px solid; border-radius: 6px; font: italic 1.9rem/1.2 b; text-transform: uppercase; rotate: -4deg; opacity: .88; } .sello-medico.bien { color: var(--verde); } .sello-medico.medio { color: #a8630a; } .sello-medico.mal { color: var(--rojo); }
+.club { border-left: .9rem solid var(--bordo); } .club header { display: flex; align-items: center; gap: .8rem; } .club header svg { width: 3.8rem; flex: none; }
+blockquote { width: fit-content; margin: .9rem .3rem .3rem; padding: .7rem 1rem; background: linear-gradient(160deg, #fff2a6, #ffe57c); box-shadow: 2px 5px 9px #0004; rotate: -1deg; font: 1.12rem/1.35 k; color: #3a2f12; } blockquote b { display: block; }
+.clubes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: .5rem; } .clubes button { min-height: 44px; padding: .2em .9em; border: 1.5px solid #0003; border-radius: 8px; background: #fff8; } .clubes [aria-pressed=true] { border-color: var(--bordo); background: var(--bordo); color: #fff6e4; }

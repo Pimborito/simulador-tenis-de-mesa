@@ -1,0 +1,44 @@
+# Placard 01: el perfil del jugador en su placard
+
+Prototipo de Claude (22/12/2026), **a la espera de que Román lo mire**. Es el primero de tres objetos de la habitación: después vienen la lata de ahorros (plata) y el álbum de figuritas (carrera). Abre con el placard ya abierto: tocarlo desde la habitación queda para cuando se implemente.
+
+Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/placard-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor.
+
+## Qué tiene
+
+Cada objeto se toca, sale de su estante y al lado muestra su papel.
+
+| Objeto | De un vistazo | De cerca |
+|---|---|---|
+| Paleta | Promedio de técnica | Los 7 atributos técnicos y las gomas para elegir el material |
+| Zapatillas | Promedio físico | Piernas y resistencia, en la etiqueta de la caja |
+| Vincha | Promedio mental | Cabeza, consistencia y lectura táctica |
+| Reloj | La energía | Energía, ánimo, estrés, cansancio y ritmo, en palabras, y los avisos |
+| Botiquín | La lesión y cuánto falta | La ficha médica: lesión o vuelta, lo que te cuida y la historia |
+| Camiseta | El club | El profe y lo que dice esta semana, las clases particulares y el pase |
+| Carnet | Foto, nombre y división | Datos, rankings, partidos y, si toca, pasar a la federación |
+
+En los atributos, el mejor va en un círculo, el más flojo subrayado, y una flecha marca los que subieron la última semana. El techo de cada atributo, que la API manda, no se muestra.
+
+"Avanzar semana" y "Casos de prueba" son de la prueba.
+
+## Lo que falta decidir
+
+La camiseta y el escudo son los de Deportivo Berazategui aunque cambies de club, y la foto del carnet es siempre la de Nico.
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `principal.js` | El estado y qué hace cada botón |
+| `datos.js` | De la API a lo que se muestra, y qué palabra le toca a cada estado |
+| `vistas/placard.js` | La lista de objetos, con su cartel |
+| `vistas/{carnet,paleta,zapatillas,vincha,reloj,botiquin,camiseta}.js` | Cada objeto de cerca |
+| `estilos/placard.css` | La foto y dónde cae cada objeto sobre ella (medidas arriba de cada tamaño) |
+| `estilos/` (los demás) | El objeto de cerca y cada papel |
+| `imagenes/` | Todas provisorias, una por archivo |
+| `prueba/` | Casos, partidas ya jugadas (`armar.mjs` las rehace, tarda unos 6 minutos) y `prueba.py` |
+
+## Imágenes
+
+Las hizo Claude con geometría 3D y luz calculada, sin texto adentro. El placard tiene dos fotos: `placard-pc.webp` (2560 × 1440) y `placard-celular.webp` (1290 × 2400). Si se reemplazan, los objetos tienen que quedar en el mismo lugar, el gancho del carnet libre y la pantalla del reloj en negro. La foto del carnet sale del modelo de Nico de Inicio 04 (GPT).
