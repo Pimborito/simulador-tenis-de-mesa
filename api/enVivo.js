@@ -163,7 +163,7 @@ function armarDecision(tipo, sit, lado, consejo = null) {
       opciones: planes().map((p) => ({ clave: `plan:${p.clave}`, texto: p.nombre })), consejoDelProfe: consejoDelPlan(consejo) };
   }
   if (tipo === 'abandono') {
-    return { tipo, titulo: 'Te lesionaste en el partido', texto: 'Podés seguir jugando lesionado o abandonar.', situacion: { ...situacionDelPartido(sit.situacion, lado), lesion: sit.lesion },
+    return { tipo, titulo: 'Te lesionaste en el partido', texto: 'Podés seguir jugando con la lesión o abandonar.', situacion: { ...situacionDelPartido(sit.situacion, lado), lesion: sit.lesion },
       elecciones: {}, opciones: [{ clave: 'seguir', texto: 'Seguir jugando' }, { clave: 'abandonar', texto: 'Abandonar' }] };
   }
   const tendencias = tendenciasDelRival(sit);

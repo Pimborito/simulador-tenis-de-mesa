@@ -151,7 +151,7 @@ export const EVENTOS = {
       etapas: ['jugador', 'entrenador'], cuando: { edadMin: 17, edadMax: 38, sinMarca: ['pareja', 'ruptura'] }, peso: 1, enfriamiento: 3,
       opciones: [
         { id: 'salir', texto: 'Salir a conocerla', efectos: { marca: 'pareja', plata: -60000, estres: -5 } },
-        { id: 'dejarPasar', texto: 'Estás enfocado en lo tuyo', efectos: { estres: 1 }, porDefecto: true },
+        { id: 'dejarPasar', texto: 'Seguís con lo tuyo', efectos: { estres: 1 }, porDefecto: true },
       ],
     },
     {

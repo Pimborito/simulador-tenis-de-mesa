@@ -34,7 +34,8 @@ export const PLAN_DEL_PROFE = {
   porCuentaPorEstilo: { atacante: 'multibolaDerecha', allround: 'multibolaReves', defensor: 'canastoSaques' },
 };
 
-// Lo que dice el profe. {torneo}, {cuando}, {zona}, {atributo}, {ejercicio} y {n} se llenan con los datos de la semana.
+// Lo que dice el profe. {torneo}, {cuando}, {zona}, {atributo}, {ejercicio} y {n} se llenan con los datos de la semana; {o} concuerda con
+// el jugador o la jugadora (o/a).
 export const TEXTOS_DEL_PLAN = {
   presentacion: {
     exigente: 'Esta es tu semana. Cumplila.',
@@ -44,15 +45,15 @@ export const TEXTOS_DEL_PLAN = {
   modo: {
     normal: 'Semana normal: entrenamiento parejo y tiempo para despejarte.',
     ritmo: 'Te falta ritmo para {torneo}: sumé trabajo en la mesa.',
-    torneo: '{torneo} es {cuando}: bajé la carga y dejé libre el fin de semana para que llegues fresco.',
-    cansado: 'Te veo cansado: sesiones suaves y más descanso.',
-    fundido: 'Te veo fundido: lo mínimo en la mesa y a descansar.',
+    torneo: '{torneo} es {cuando}: bajé la carga y dejé libre el fin de semana para que llegues fresc{o}.',
+    cansado: 'Te veo cansad{o}: sesiones suaves y más descanso.',
+    fundido: 'Te veo fundid{o}: lo mínimo en la mesa y a descansar.',
     volviendo: 'Estás volviendo de una lesión: poca carga y todo suave.',
     lesionado: 'Con la lesión ({zona}) no se entrena: a descansar y recuperarte.',
   },
   debilidad: 'Te falta trabajar {atributo}: va {ejercicio}.',
   video: 'Una franja de análisis de video para leer mejor los partidos.',
-  estres: 'Te veo cargado: puse una charla conmigo y tiempo para despejarte.',
+  estres: 'Te veo cargad{o}: puse una charla conmigo y tiempo para despejarte.',
   fueraDeTurno: 'El club no tiene más turnos que te sirvan: completé por tu cuenta.',
   cargaDeAPoco: 'Venís con poca carga: subimos de a poco para no lesionarte.',
   compromisos: 'Dejé en su lugar lo que ya tenías comprometido.',
@@ -63,16 +64,16 @@ export const TEXTOS_DEL_PLAN = {
 // era distinta la que quedó puesta (`alVolver`). Un torneo que se acerca no avisa: hay uno semana por medio y de eso ya hablan los consejos.
 export const AVISOS_DEL_PLAN = {
   alVolver: {
-    cansado: 'Ya te veo descansado y seguís con la semana suave. ¿Te la armo de nuevo?',
-    fundido: 'Ya te veo recuperado y seguís con la semana de descanso. ¿Te la armo de nuevo?',
+    cansado: 'Ya te veo descansad{o} y seguís con la semana suave. ¿Te la armo de nuevo?',
+    fundido: 'Ya te veo recuperad{o} y seguís con la semana de descanso. ¿Te la armo de nuevo?',
     volviendo: 'Ya estás para entrenar normal y seguís con la semana de vuelta. ¿Te la armo de nuevo?',
-    lesionado: 'Ya no estás lesionado y seguís con la semana de reposo. ¿Te la armo de nuevo?',
-    torneo: 'Seguís con la semana que te armé para llegar fresco al torneo. ¿Te la armo de nuevo?',
+    lesionado: 'Ya no estás lesionad{o} y seguís con la semana de reposo. ¿Te la armo de nuevo?',
+    torneo: 'Seguís con la semana que te armé para llegar fresc{o} al torneo. ¿Te la armo de nuevo?',
   },
-  cansado: 'Te veo cansado para la semana que tenés puesta. ¿Te armo una más suave?',
-  fundido: 'Te veo fundido y la semana que tenés puesta no te deja recuperar. ¿Te armo otra?',
+  cansado: 'Te veo cansad{o} para la semana que tenés puesta. ¿Te armo una más suave?',
+  fundido: 'Te veo fundid{o} y la semana que tenés puesta no te deja recuperar. ¿Te armo otra?',
   volviendo: 'Estás volviendo de una lesión y la semana que tenés puesta no es para eso. ¿Te armo una de a poco?',
-  lesionado: 'Estás lesionado y la semana que tenés puesta no es para eso. ¿Te armo una de recuperación?',
+  lesionado: 'Estás lesionad{o} y la semana que tenés puesta no es para eso. ¿Te armo una de recuperación?',
 };
 
 // Lo que el profe sugiere y se paga aparte: el jugador decide si lo suma.

@@ -26,15 +26,16 @@ export const SEMANA_DEL_CENTRO = {
   ],
 };
 
-// Lo que dice el cuerpo técnico. {torneo}, {cuando} y {zona} se llenan con los datos de la semana.
+// Lo que dice el cuerpo técnico. {torneo}, {cuando} y {zona} se llenan con los datos de la semana; {o}
+// concuerda con el jugador o la jugadora (o/a).
 export const TEXTOS_DEL_CENTRO = {
   presentacion: 'Esta es tu semana en el centro. Las noches, el sábado a la tarde y el domingo los manejás vos.',
   modo: {
     normal: 'Doble turno de lunes a viernes y físico el sábado.',
     concentracion: 'Concentración con la Selección: doble turno, con la tarde fuerte, y físico el sábado.',
-    torneo: 'Se viene el {torneo} ({cuando}): bajamos la carga para que llegues fresco.',
-    cansado: 'Te vemos cansado: menos turnos y todo suave.',
-    fundido: 'Te vemos fundido: lo mínimo en la mesa y a descansar.',
+    torneo: 'Se viene el {torneo} ({cuando}): bajamos la carga para que llegues fresc{o}.',
+    cansado: 'Te vemos cansad{o}: menos turnos y todo suave.',
+    fundido: 'Te vemos fundid{o}: lo mínimo en la mesa y a descansar.',
     volviendo: 'Estás volviendo de una lesión: menos turnos y todo suave.',
     lesionado: 'Con la lesión ({zona}) no se entrena: a descansar y recuperarte.',
   },

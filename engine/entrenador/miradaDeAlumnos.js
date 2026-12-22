@@ -11,17 +11,17 @@ import { EJERCICIOS } from '../../data/ejercicios.js';
 import { SESION_DEL_PROFE } from '../../data/carrera.js';
 import { miradaDelProfe, debilidadDelJugador, loQueLeFaltaEn, ejercicioParaTrabajar } from '../carrera/consejos.js';
 import { nivelGeneral } from '../jugador.js';
+import { minuscula, concordancia } from '../textos.js';
 import { enCondicionesDeJugar } from '../nacional/torneoAbierto.js';
 import { nombreDeZona } from '../lesiones.js';
 import { juegaFederacion } from '../tmt.js';
 import { opcionesDePresencia, alumnosQuePuedenJugar } from './presencia.js';
 
-const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const primerNombre = (jugador) => jugador.nombre.split(' ')[0];
 const nombreDelEjercicio = (id) => minuscula(EJERCICIOS[id].nombre);
 
 /** Las variables de los textos sobre un alumno: su nombre y cómo concuerdan {o} y {lo}. */
-export const variablesDelAlumno = (alumno) => ({ alumno: primerNombre(alumno), ...(alumno.sexo === 'f' ? { o: 'a', lo: 'la' } : { o: 'o', lo: 'lo' }) });
+export const variablesDelAlumno = (alumno) => ({ alumno: primerNombre(alumno), ...concordancia(alumno) });
 
 /** Los ejercicios del club que menos cansan, para una semana liviana. */
 function ejerciciosLivianos(edad) {
@@ -95,6 +95,3 @@ export function competenciasParaAcompanar(mundo, alumnos) {
     return cuantos === null ? federados : cuantos > 0;
   });
 }
-
-/** Completa un texto con sus variables ({alumno}, {o}, {lo}...), con mayúscula al empezar cada oración. */
-export const llenarTexto = (texto, vars) => texto.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '').replace(/^./, (l) => l.toUpperCase()).replace(/\. ([a-záéíóú])/g, (_, l) => `. ${l.toUpperCase()}`);

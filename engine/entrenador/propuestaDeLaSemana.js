@@ -13,7 +13,8 @@ import { crearPresupuesto, precio } from '../economia/cuenta.js';
 import { interpolar } from '../util.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from './profeDelUsuario.js';
 import { costoDeViaje, seCombinan } from './presencia.js';
-import { loQueVeDelAlumno, competenciasParaAcompanar, llenarTexto, variablesDelAlumno } from './miradaDeAlumnos.js';
+import { llenarOraciones } from '../textos.js';
+import { loQueVeDelAlumno, competenciasParaAcompanar, variablesDelAlumno } from './miradaDeAlumnos.js';
 
 // Cada cosa que gasta tiempo: la lista de decisiones donde va, las acciones que cuesta y lo que se paga.
 const POR_ALUMNO = {
@@ -83,7 +84,7 @@ function videosDeMas(mundo, profe, alumnos, conVideo) {
 function redactar({ tema, alumnoId, que, ruido, vars, base }, { acciones, costo }) {
   const t = TEXTOS_DE_LA_PROPUESTA[tema];
   const seguridad = ruido ? seguridadDe(ruido) : 1;
-  return { tema, alumnoId, titulo: llenarTexto(t.titulo, vars), texto: llenarTexto(variante(t.textos, `${base}|${tema}`), vars), seguridad: Math.round(seguridad * 100) / 100, certeza: certezaDe(seguridad), acciones, costo, que };
+  return { tema, alumnoId, titulo: llenarOraciones(t.titulo, vars), texto: llenarOraciones(variante(t.textos, `${base}|${tema}`), vars), seguridad: Math.round(seguridad * 100) / 100, certeza: certezaDe(seguridad), acciones, costo, que };
 }
 
 /**
@@ -112,7 +113,7 @@ export function propuestaDeLaSemana(partida, decisiones = {}) {
   /** Por qué no entra (null si entra, y ya queda pagada). */
   const noEntra = ({ alumnoId, torneo }, { acciones, costo }) => {
     const lejos = torneo && torneos.find((otro) => !seCombinan(torneo, otro));
-    if (lejos) return llenarTexto(MOTIVOS_AFUERA.otraProvincia, { otra: lejos.nombre });
+    if (lejos) return llenarOraciones(MOTIVOS_AFUERA.otraProvincia, { otra: lejos.nombre });
     if (acciones && alumnoId && (porAlumno[alumnoId] ?? 0) >= P.maximoPorAlumno) return MOTIVOS_AFUERA.yaTiene;
     if (comprometidas + usadas + acciones > total) return MOTIVOS_AFUERA.sinTiempo;
     return caja.pedir(costo) ? null : MOTIVOS_AFUERA.sinPlata;

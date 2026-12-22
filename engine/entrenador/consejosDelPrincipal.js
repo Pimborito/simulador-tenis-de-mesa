@@ -11,7 +11,8 @@ import { RELACION_PROFE } from '../../data/carrera.js';
 import { seguridadDe, variante } from '../carrera/consejos.js';
 import { limitar } from '../util.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from './profeDelUsuario.js';
-import { loQueVeDelAlumno, competenciasParaAcompanar, llenarTexto } from './miradaDeAlumnos.js';
+import { llenarOraciones } from '../textos.js';
+import { loQueVeDelAlumno, competenciasParaAcompanar } from './miradaDeAlumnos.js';
 
 const P = CONSEJOS_DEL_PRINCIPAL;
 
@@ -58,7 +59,7 @@ export function consejosDelPrincipal(partida) {
 /** El texto de un consejo: la variante del carácter del principal y, si no está seguro, con una duda adelante. */
 function redactar({ tema, alumnoId, que, ruido, vars, base }, principal) {
   const t = TEXTOS_DEL_PRINCIPAL[tema];
-  const llenar = (texto) => llenarTexto(texto, vars);
+  const llenar = (texto) => llenarOraciones(texto, vars);
   const seguridad = ruido ? seguridadDe(ruido) : 1;
   const texto = llenar(variante(t[principal.caracter] ?? t.equilibrado, `${base}|${tema}`));
   const conDuda = seguridad < CONSEJOS.seguridad.umbralDeDuda ? `${variante(DUDAS_DEL_PRINCIPAL, `${base}|${tema}|duda`)} ${texto}` : texto;

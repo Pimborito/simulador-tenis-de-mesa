@@ -8,6 +8,7 @@
 // siempre los mismos consejos y la pantalla puede pedirlos las veces que quiera. Lo único que se guarda es el seguimiento
 // (`usuario.consejos`, opcional: cuántos le dio y cuántos siguió); seguir o ignorar un consejo mueve la relación.
 
+import { llenar, minuscula, concordancia } from '../textos.js';
 import { CONSEJOS, TEXTOS, TEXTOS_DE_PARTIDO, FRASES_DE_DUDA } from '../../data/consejos.js';
 import { PLAN_DEL_PROFE } from '../../data/planDelProfe.js';
 import { ATRIBUTOS, ESTILOS } from '../../data/atributos.js';
@@ -41,7 +42,6 @@ function hashear(texto) {
 const unidad = (texto) => (hashear(texto) / 4294967295) * 2 - 1;
 /** Una variante de una lista, elegida por el texto. */
 export const variante = (lista, texto) => lista[hashear(texto) % lista.length];
-const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
 // --- El profe y lo que ve ------------------------------------------------------------------------------------------------
 
@@ -299,22 +299,21 @@ export function consejosDeLaSemana(partida) {
     if (dichos.length >= CONSEJOS.maximoPorSemana) break;
     if (grupos.has(c.grupo)) continue;
     grupos.add(c.grupo);
-    dichos.push(redactar(c, profe, m));
+    dichos.push(redactar(c, partida.usuario, profe, m));
   }
   return { profe, consejos: dichos };
 }
 
 /** El texto de un candidato: la variante del carácter del profe y, si no está seguro, un "creo que". */
-function redactar(c, profe, m) {
+function redactar(c, usuario, profe, m) {
   const t = TEXTOS[c.tema];
   const variantes = t[profe.caracter] ?? t.equilibrado;
-  const vars = { ...c.vars };
-  const llenar = (texto) => texto.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
-  let texto = llenar(variante(variantes, `${m.base}|${c.tema}`));
+  const vars = { ...concordancia(usuario), ...c.vars };
+  let texto = llenar(variante(variantes, `${m.base}|${c.tema}`), vars);
   const seguridad = c.ruido ? seguridadDe(c.ruido) : 1;
   if (seguridad < CONSEJOS.seguridad.umbralDeDuda) texto = `${variante(FRASES_DE_DUDA, `${m.base}|${c.tema}|duda`)} ${minuscula(texto)}`;
   return {
-    tema: c.tema, titulo: llenar(t.titulo), texto, motivo: c.motivo, seguridad: Math.round(seguridad * 100) / 100,
+    tema: c.tema, titulo: llenar(t.titulo, vars), texto, motivo: c.motivo, seguridad: Math.round(seguridad * 100) / 100,
     prioridad: c.prioridad, accion: c.accion, cumple: c.cumple, real: c.real,
   };
 }
@@ -446,7 +445,7 @@ export function consejoDePartido(partida, usuario, rival) {
   const T = TEXTOS_DE_PARTIDO;
   const frase = variante(T.plan[plan], `${m.base}|partido|${rival.id}|plan`);
   const partes = [frase, T.saque[saque], T.tercera[tercera]];
-  const texto = (seguridad < CONSEJOS.seguridad.umbralDeDuda ? T.dudaDelPartido + minuscula(partes[0]) : partes[0]) + ` ${partes[1]} ${partes[2]}`;
+  const texto = llenar(`${seguridad < CONSEJOS.seguridad.umbralDeDuda ? T.dudaDelPartido + minuscula(partes[0]) : partes[0]} ${partes[1]} ${partes[2]}`, concordancia(rival));
   return { texto, seguridad: Math.round(seguridad * 100) / 100, plan, saque, tercera };
 }
 

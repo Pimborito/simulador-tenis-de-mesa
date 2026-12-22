@@ -15,9 +15,9 @@ import { nombreDeZona } from '../lesiones.js';
 import { elegirEjercicios, nochesDeHobby } from '../semana.js';
 import { loQueVeElProfe, cuando } from './consejos.js';
 import { modoDeLaSemana } from './modoDeLaSemana.js';
+import { llenar, concordancia } from '../textos.js';
 
 const ENTRE_SEMANA = DIAS.filter((dia) => dia !== 'sabado' && dia !== 'domingo');
-const llenar = (texto, vars) => texto.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
 /** La clave de una franja, `lunes:tarde`. */
 const clave = (dia, franja) => `${dia}:${franja}`;
@@ -66,7 +66,7 @@ export function planDelCentro(partida, propia) {
   const cual = modo === 'normal' || modo === 'ritmo' ? (concentrado ? 'concentracion' : 'normal') : modo;
   const motivos = [{
     clave: 'modo',
-    texto: llenar(TEXTOS_DEL_CENTRO.modo[cual], { torneo: torneo?.nombre, cuando: torneo ? cuando(torneo.semanas) : '', zona: vista.lesion ? nombreDeZona(vista.lesion.zona).toLowerCase() : '' }),
+    texto: llenar(TEXTOS_DEL_CENTRO.modo[cual], { ...concordancia(usuario), torneo: torneo?.nombre, cuando: torneo ? cuando(torneo.semanas) : '', zona: vista.lesion ? nombreDeZona(vista.lesion.zona).toLowerCase() : '' }),
   }];
   if (estudia) motivos.push({ clave: 'estudio', texto: TEXTOS_DEL_CENTRO.estudio });
   return { profe: vista.profe, modo, plantilla, texto: TEXTOS_DEL_CENTRO.presentacion, motivos, sugerencias: [], delCentro };

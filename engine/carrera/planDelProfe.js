@@ -26,14 +26,13 @@ import { loQueVeElProfe, cuando } from './consejos.js';
 import { modoDeLaSemana } from './modoDeLaSemana.js';
 import { planDelCentro } from './semanaDelCentro.js';
 import { estaEnMirandela } from '../internacional/mirandela.js';
+import { llenar, minuscula, concordancia } from '../textos.js';
 import { ocupacionInicial } from './vida.js';
 
 const ENTRENAMIENTOS = new Set(['club', 'clase', 'fisico', 'preparador', 'porCuenta']);
 const FIN_DE_SEMANA = new Set(['sabado', 'domingo']);
 const FACTOR_DE_CARGA = 1.3; // lo que carga una sesión por punto de carga de sus ejercicios (ver aplicarSesion de engine/progresion.js)
 
-const llenar = (texto, vars) => texto.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
-const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const cargaMedia = (ejercicios) => ejercicios.reduce((s, id) => s + EJERCICIOS[id].carga, 0) / ejercicios.length * FACTOR_DE_CARGA;
 const CARGA_DEL_CLUB = cargaMedia(SESION_DEL_PROFE.base);
 
@@ -81,7 +80,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   const { intensidad } = modo;
   const debilidad = vista.debilidad && !vista.lesion ? vista.debilidad.clave : null;
   const motivos = [];
-  const decir = (que, texto, vars = {}) => { if (!motivos.some((m) => m.clave === que)) motivos.push({ clave: que, texto: llenar(texto, vars) }); };
+  const decir = (que, texto, vars = {}) => { if (!motivos.some((m) => m.clave === que)) motivos.push({ clave: que, texto: llenar(texto, { ...concordancia(usuario), ...vars }) }); };
   decir('modo', TEXTOS_DEL_PLAN.modo[clave], { torneo: torneo?.nombre, cuando: torneo ? cuando(torneo.semanas) : '', zona: vista.lesion ? nombreDeZona(vista.lesion.zona).toLowerCase() : '' });
 
   // 1. Lo que no se toca: la ocupación y los compromisos.
@@ -227,7 +226,7 @@ export function avisoDelPlan(partida, modoPuesto = partida.usuario.modoDelPlan ?
   const ahora = modoDeLaSemana(vista);
   if (ahora === modoPuesto || ahora === 'torneo' || (SEMANAS_DE_ENTRENAR.has(ahora) && SEMANAS_DE_ENTRENAR.has(modoPuesto))) return null;
   const texto = SEMANAS_DE_ENTRENAR.has(ahora) ? AVISOS_DEL_PLAN.alVolver[modoPuesto] : AVISOS_DEL_PLAN[ahora];
-  return { antes: modoPuesto, ahora, texto };
+  return { antes: modoPuesto, ahora, texto: llenar(texto, concordancia(partida.usuario)) };
 }
 
 /** Le pide al profe que arme todas las semanas, o vuelve a armarlas él. @returns {{ ok: boolean, motivo?: string }} */

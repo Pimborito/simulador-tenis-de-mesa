@@ -99,13 +99,13 @@ const dudas = ['Creo que', 'Me parece que', 'No estoy seguro, pero creo que'];
 export const FRASES_DE_DUDA = dudas;
 
 // Por tema: { titulo, caracter: [variantes] }. {cuando} cuándo es el torneo, {sinClub} semanas sin ir al club, {torneo} su nombre, {atributo} el atributo,
-// {ejercicio} el ejercicio que sugiere, {zona} la zona lesionada.
+// {ejercicio} el ejercicio que sugiere, {zona} la zona lesionada. {o} concuerda con el jugador o la jugadora (o/a).
 export const TEXTOS = {
   lesionado: {
     titulo: 'Cuidá la lesión',
     exigente: ['Con la lesión no hay vuelta: kinesiología y nada de apurarte, que después es peor.', 'Te lesionaste, toca paciencia. Hacé la kine en serio y volvemos cuando el cuerpo diga.'],
-    equilibrado: ['Estás lesionado: lo mejor es hacer kinesiología y dejar que pase el tiempo.', 'Con la lesión de {zona}, kine y descanso; no apures la vuelta.'],
-    contenedor: ['No te preocupes por entrenar: lo que importa es que te recuperes. Kinesiología y a descansar tranquilo.', 'Cuidate la {zona}, el resto puede esperar. Hacé kine y no te exijas.'],
+    equilibrado: ['Estás lesionad{o}: lo mejor es hacer kinesiología y dejar que pase el tiempo.', 'Con la lesión de {zona}, kine y descanso; no apures la vuelta.'],
+    contenedor: ['No te preocupes por entrenar: lo que importa es que te recuperes. Kinesiología y a descansar tranquil{o}.', 'Cuidate la {zona}, el resto puede esperar. Hacé kine y no te exijas.'],
   },
   volviendo: {
     titulo: 'Volvé de a poco',
@@ -115,21 +115,21 @@ export const TEXTOS = {
   },
   descansarMucho: {
     titulo: 'Descansá',
-    exigente: ['Se te nota el cansancio. Bajá un poco la carga esta semana, así rendís mejor después.', 'Estás fundido; hay que descargar esta semana, no queda otra.'],
-    equilibrado: ['Te veo cansado: conviene bajar la carga y meter un par de descansos esta semana.', 'Venís con mucha carga; descansá más esta semana para no lesionarte.'],
-    contenedor: ['Estás muy cansado, descansá esta semana y no te preocupes por entrenar de más.', 'Te veo agotado. Esta semana, descanso y poca carga; lo demás espera.'],
+    exigente: ['Se te nota el cansancio. Bajá un poco la carga esta semana, así rendís mejor después.', 'Estás fundid{o}; hay que descargar esta semana, no queda otra.'],
+    equilibrado: ['Te veo cansad{o}: conviene bajar la carga y meter un par de descansos esta semana.', 'Venís con mucha carga; descansá más esta semana para no lesionarte.'],
+    contenedor: ['Estás muy cansad{o}, descansá esta semana y no te preocupes por entrenar de más.', 'Te veo agotad{o}. Esta semana, descanso y poca carga; lo demás espera.'],
   },
   llegarFresco: {
-    titulo: 'Llegá fresco al torneo',
-    exigente: ['El {torneo} es {cuando}: no llegues con las piernas cargadas, bajá el volumen.', 'Falta poco para el {torneo}. Hay que llegar descansado, así que bajá la carga.'],
-    equilibrado: ['Con el {torneo} cerca conviene bajar la carga y llegar fresco.', 'Descarguemos un poco para llegar bien: el {torneo} es {cuando}.'],
-    contenedor: ['El {torneo} se acerca, así que descansá y llegá tranquilo; con lo que hiciste alcanza.', 'Para el {torneo} lo mejor es llegar descansado: bajá la carga esta semana.'],
+    titulo: 'Llegá fresc{o} al torneo',
+    exigente: ['El {torneo} es {cuando}: no llegues con las piernas cargadas, bajá el volumen.', 'Falta poco para el {torneo}. Hay que llegar descansad{o}, así que bajá la carga.'],
+    equilibrado: ['Con el {torneo} cerca conviene bajar la carga y llegar fresc{o}.', 'Descarguemos un poco para llegar bien: el {torneo} es {cuando}.'],
+    contenedor: ['El {torneo} se acerca, así que descansá y llegá tranquil{o}; con lo que hiciste alcanza.', 'Para el {torneo} lo mejor es llegar descansad{o}: bajá la carga esta semana.'],
   },
   estres: {
     titulo: 'Despejate',
-    exigente: ['Se te nota la cabeza saturada. Hablá con un psicólogo o con alguien: así no rendís.', 'Estás pasado de rosca; hay que despejar la cabeza esta semana.'],
-    equilibrado: ['Te noto con estrés; conviene hablar con el psicólogo o con el profe esta semana.', 'Venís estresado: dedicale una franja a despejarte, psicólogo o una charla.'],
-    contenedor: ['Te veo con la cabeza llena. Charlemos o andá al psicólogo; lo importante sos vos, no el entrenamiento.', 'Estás estresado, y eso pesa. Una charla o el psicólogo esta semana te va a hacer bien.'],
+    exigente: ['Se te nota la cabeza saturada. Hablá con un psicólogo o con alguien: así no rendís.', 'Estás pasad{o} de rosca; hay que despejar la cabeza esta semana.'],
+    equilibrado: ['Te noto con estrés; conviene hablar con el psicólogo o con el profe esta semana.', 'Venís estresad{o}: dedicale una franja a despejarte, psicólogo o una charla.'],
+    contenedor: ['Te veo con la cabeza llena. Charlemos o andá al psicólogo; lo importante sos vos, no el entrenamiento.', 'Estás estresad{o}, y eso pesa. Una charla o el psicólogo esta semana te va a hacer bien.'],
   },
   afinar: {
     titulo: 'Afiná para el torneo',
@@ -139,15 +139,15 @@ export const TEXTOS = {
   },
   ritmo: {
     titulo: 'Te falta ritmo',
-    exigente: ['Te falta ritmo de juego y el {torneo} se acerca. Hay que entrenar más, no te quedes.', 'Estás frío: subí la carga, sumá sesiones y partidos antes del {torneo}.'],
+    exigente: ['Te falta ritmo de juego y el {torneo} se acerca. Hay que entrenar más, no te quedes.', 'Estás frí{o}: subí la carga, sumá sesiones y partidos antes del {torneo}.'],
     equilibrado: ['Te veo con poco ritmo para lo que viene; sumá un par de sesiones esta semana.', 'Con el torneo cerca te falta ritmo: entrená un poco más.'],
     contenedor: ['Si te sentís bien, podés sumar algo de entrenamiento: te falta un poco de ritmo.', 'Te falta ritmo, nada grave: unas sesiones más y llegás.'],
   },
   faltasAlClub: {
     titulo: 'Venís faltando',
-    exigente: ['Hace {sinClub} semanas que no aparecés por el club. Así no se progresa: venite.', 'No venís al club; no se puede mejorar solo. Esta semana te quiero ver.'],
+    exigente: ['Hace {sinClub} semanas que no aparecés por el club. Así no se progresa: venite.', 'No venís al club; no se puede mejorar sol{o}. Esta semana te quiero ver.'],
     equilibrado: ['Hace unas semanas que casi no venís al club. Volvé a entrenar con el grupo.', 'Te estás alejando del club; tratá de venir al menos un par de veces esta semana.'],
-    contenedor: ['Hace tiempo que no te veo por el club; si estás ocupado lo entiendo, pero te extraño. Pasá cuando puedas.', 'Venite al club esta semana, aunque sea un rato; el grupo te hace bien.'],
+    contenedor: ['Hace tiempo que no te veo por el club; si estás ocupad{o} lo entiendo, pero te extraño. Pasá cuando puedas.', 'Venite al club esta semana, aunque sea un rato; el grupo te hace bien.'],
   },
   debilidad: {
     titulo: 'A trabajar: {atributo}',
@@ -171,18 +171,18 @@ export const TEXTOS = {
     titulo: 'Un campamento te haría bien',
     exigente: ['No tenés torneos cerca: aprovechá y andá a un campamento {tipo}, que ahí se progresa.', 'Con tiempo libre, un campamento {tipo} te viene perfecto. Aprovechalo.'],
     equilibrado: ['Sin torneos a la vista, un campamento {tipo} te puede servir para dar un salto.', 'Es buen momento para un campamento {tipo}: no tenés competencias cerca.'],
-    contenedor: ['Si podés, un campamento {tipo} te vendría bien para cambiar de aire; no tenés torneos cerca.', 'Un campamento {tipo} es una linda opción ahora que estás tranquilo.'],
+    contenedor: ['Si podés, un campamento {tipo} te vendría bien para cambiar de aire; no tenés torneos cerca.', 'Un campamento {tipo} es una linda opción ahora que estás tranquil{o}.'],
   },
 };
 
-// Partido en vivo: lo que dice el profe antes de salir y entre sets.
+// Partido en vivo: lo que dice el profe antes de salir y entre sets. {el} y {lo} concuerdan con el rival o la rival.
 export const TEXTOS_DE_PARTIDO = {
   titulo: 'Plan del profe',
   plan: {
     atacarReves: ['Su revés es lo más flojo: jugale ahí.', 'Mandale a la zona del revés, que ahí sufre.'],
     atacarDerecha: ['Su derecha es lo más flojo: jugale ahí.', 'Mandale a la derecha, que ahí le cuesta.'],
-    agresivo: ['Sos mejor que él: salí a atacar y no lo dejes pensar.', 'Hoy hay que ir al frente; tenés con qué.'],
-    seguro: ['Está por encima tuyo: sin arriesgar, que se equivoque él.', 'No regales puntos; ordenado y dejalo que falle.'],
+    agresivo: ['Sos mejor que {el}: salí a atacar y no {lo} dejes pensar.', 'Hoy hay que ir al frente; tenés con qué.'],
+    seguro: ['Está por encima tuyo: sin arriesgar, que se equivoque {el}.', 'No regales puntos; con orden, y deja{lo} que falle.'],
     equilibrado: ['Es parejo: jugá tu partido sin cambiar nada.', 'Parejo: sin sorpresas, a lo tuyo.'],
   },
   saque: {
@@ -190,8 +190,8 @@ export const TEXTOS_DE_PARTIDO = {
     penduloCortoCortado: 'Sacale péndulo corto cortado.', penduloInverso: 'Sacale péndulo inverso: no lo lee.', tomahawk: 'Sacale tomahawk, largo y con velocidad.', largoCortado: 'Sacale largo cortado.',
   },
   tercera: {
-    atacarFuerte: 'En la tercera bola, ataque fuerte: no puede con tu golpe.', topSeguro: 'En la tercera bola, top seguro: el bloqueo de él es bueno.', colocar: 'En la tercera bola, colocá: él cierra bien los espacios.',
-    planoFuerte: 'En la tercera bola, plano fuerte: ahí le ganás por velocidad.', toqueCorto: 'En la tercera bola, toque corto: sacalo de la mesa.',
+    atacarFuerte: 'En la tercera bola, ataque fuerte: no puede con tu golpe.', topSeguro: 'En la tercera bola, top seguro: su bloqueo es bueno.', colocar: 'En la tercera bola, colocá: {el} cierra bien los espacios.',
+    planoFuerte: 'En la tercera bola, plano fuerte: ahí le ganás por velocidad.', toqueCorto: 'En la tercera bola, toque corto: saca{lo} de la mesa.',
   },
   recepcion: {
     tocarCorto: 'Recibí tocando corto.', flip: 'Recibí con flip.', empujarLargo: 'Recibí empujando largo.', top: 'Recibí con top.',
@@ -200,5 +200,5 @@ export const TEXTOS_DE_PARTIDO = {
   ajuste: 'Ajuste: ',
   ajusteDeRecepcion: 'Usa mucho ese saque; recibilo así:',
   ajusteDeSet: 'Vamos {sets}: ',
-  dudaDelPartido: 'No lo conozco bien, pero ',
+  dudaDelPartido: 'No {lo} conozco bien, pero ',
 };

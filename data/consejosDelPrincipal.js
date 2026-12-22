@@ -26,7 +26,7 @@ export const TEXTOS_DEL_PRINCIPAL = {
     titulo: '{alumno}: la vuelta',
     exigente: ['{alumno} vuelve de una lesión. No me {lo} rompas de nuevo: kinesiología.', 'Que {alumno} no saltee la kinesiología ahora que vuelve.'],
     equilibrado: ['{alumno} está volviendo de una lesión: otra sesión de kinesiología {lo} protege.', 'Cuidá la vuelta de {alumno}, seguí con kinesiología.'],
-    contenedor: ['{alumno} vuelve con miedo a lesionarse. La kinesiología {lo} va a dejar más tranquilo.', 'De a poco con {alumno}: kinesiología y sin apuro.'],
+    contenedor: ['{alumno} vuelve con miedo a lesionarse. La kinesiología {lo} va a dejar más tranquil{o}.', 'De a poco con {alumno}: kinesiología y sin apuro.'],
   },
   cansado: {
     titulo: '{alumno}: carga alta',
