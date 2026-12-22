@@ -17,6 +17,8 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 - Primero los prototipos de las pantallas; se implementan en el juego después, cuando Román los apruebe.
 - **El recorrido de la semana es de GPT** (Semana 13 en adelante, con Pulso 03). **El cuaderno, con el plan del profe, es de Claude.** Si uno necesita cambiar lo del otro, lo pide en su registro.
 
+- **El partido no puede depender de poner a los personajes en pose** (Román, 22/12/2026), ni animados ni quietos: llegar a la pose es lo que más costaba. Tampoco de una ilustración por personaje, porque la idea es que haya variedad. Contar el partido en escenas, como un manga, le pareció interesante, pero quedó sin efecto por esos dos motivos (ilustraciones de GPT o fotos del muñeco 3D). También quedaron afuera cartas por intención, jugada armada antes del punto y arrastrar en la mesa. Sin definir todavía cómo se recrea el partido.
+
 ## Imágenes
 
 Las que hizo Claude, con su estado: `provisoria` (sirve para avanzar, la definitiva la hace GPT) o `aprobada` por Román.
