@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+22/12/2026. **Tanda 01: identidades aprobadas por Román.** Todos exclusivos de tenis de mesa; sus recursos, tamaño y perfil deportivo pueden variar con la partida. Horizonte (`astros`): ambiente activo, cometa azul y naranja; Espiral (`spin`): salón funcional de entrenamiento, espiral rojo y dorado; Encuentro (`tomodachi`): ambiente cercano e intercambio entre edades y niveles, formas cruzadas negro/rojo/turquesa; Impulso (`fenix`): ambiente sobrio, ala violeta y bronce. Román ya había aceptado las camisetas y escudos de los cuatro y eligió el nombre Espiral. Falta verificar coincidencias del nombre Espiral; adaptar escudos en camisetas y comprobar lectura en juego. La lámina de referencia es `Cuatro clubes argentinos de tenis de mesa.png` en la biblioteca de Román.
+
 22/12/2026. **Espiral Tenis de Mesa (`spin`):** Román eligió Espiral en lugar de Giro. Conserva la camiseta roja y el escudo con espiral aprobados en la tanda 01. No se verificaron aún coincidencias del nuevo nombre con clubes reales. Pendiente definir ambiente, adaptar escudo a camiseta y comprobar legibilidad en juego.
 
 22/12/2026. **Tanda 01 — devolución de Román:** aceptó las cuatro camisetas y los cuatro escudos propuestos para Astros, Spin, Tomodachi y Fénix; señaló que los nombres propuestos no coinciden con clubes de tenis de mesa. Le gustaron Horizonte (`astros`), Encuentro (`tomodachi`) e Impulso (`fenix`); rechazó Giro (`spin`) y pidió buscar otro nombre acorde a la camiseta roja y el escudo espiral, que sí le gustaron. Pendientes: nuevo nombre de Spin, definir ambiente y carácter de los cuatro, adaptar los escudos a las camisetas y comprobar legibilidad en juego.
