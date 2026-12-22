@@ -63,9 +63,9 @@ export async function empezar(partida, { verificar, ajustes = {}, inscripcion = 
 }
 
 /** Guarda en el freno que diga `donde`, carga en otro juego y sigue los dos con las mismas respuestas. `alGuardar` puede tocar lo guardado. */
-export async function guardarYRetomar(nombre, partida, { verificar, donde, inscripcion = null, semanas = 1, jugar = () => true, alCargar = (x) => x }) {
+export async function guardarYRetomar(nombre, partida, { verificar, donde, inscripcion = null, ajustes = {}, semanas = 1, jugar = () => true, alCargar = (x) => x }) {
   const guardado = crearGuardado({ almacen: crearAlmacenEnMemoria() });
-  const a = await empezar(partida, { verificar, guardado, inscripcion });
+  const a = await empezar(partida, { verificar, guardado, inscripcion, ajustes });
   let corte;
   for (let s = 0; s < semanas; s++) { corte = await seguir(a, (await a.enviar({ tipo: 'continuar' })).estado, { verificar, jugar, hasta: donde }); if (corte.estado.freno) break; }
   if (!corte.estado.freno) { verificar(false, `${nombre}: no se llegó al punto donde guardar`); return; }

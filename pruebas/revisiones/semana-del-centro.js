@@ -54,6 +54,12 @@ console.log('1. La semana del centro');
   verificar(cansado.modo === 'cansado' && fundido.modo === 'fundido' && turnos(plan) > turnos(cansado) && turnos(cansado) > turnos(fundido), `cansado y fundido, menos turnos (${turnos(plan)}, ${turnos(cansado)} y ${turnos(fundido)})`);
   verificar(turnos(volviendo) < turnos(plan) && franjas(volviendo.plantilla).filter((f) => f.tipo === 'club').every((f) => f.intensidad === 'suave'), 'volviendo de una lesión, menos turnos y todo suave');
   verificar(turnos(lesionado) === 0, 'lesionado no tiene turnos');
+  const salidas = (x) => x.sugerencias.map((s) => `${s.clave} ${s.dia}`).join();
+  const [solo, sinPlata] = [enEuropa(), enEuropa()];
+  sinPlata.economia.saldo = 0;
+  const elegida = planDelProfe(solo, { sabado: { noche: { tipo: 'hobby', hobby: 'amigos' } } });
+  verificar(!franjas(planDelProfe(solo, {}).plantilla).some((f) => f.hobby === 'amigos') && salidas(planDelProfe(solo, {})) === 'amigos sabado' && salidas(planDelProfe(sinPlata, {})) === '', 'v0.91.0: las noches que completa el centro son gratis y la salida con amigos se sugiere, si alcanza');
+  verificar(elegida.plantilla.sabado.noche.hobby === 'amigos' && salidas(elegida) === '', 'v0.91.0: la salida que puso el jugador se queda, y no se la sugieren de nuevo');
   verificar([plan, cansado, fundido, volviendo, lesionado].every((x) => x.motivos.length && x.motivos.every((m) => m.texto && !/[{}]|undefined/.test(m.texto))), 'siempre explica por qué');
 }
 

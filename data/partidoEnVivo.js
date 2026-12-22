@@ -38,6 +38,30 @@ export const PARTIDO_EN_VIVO = {
   },
   intervencionPorDefecto: 'clave',
   /**
+   * Con cuánto detalle decide cada golpe (v0.91.0). Es aparte de `intervenciones` (cuáles golpes decide) y no cambia las reglas: el motor es uno solo.
+   * `porIntencion`: elige qué busca y su jugador elige el golpe (data/intenciones.js); si no, elige golpe y zona. `ayudas`: ve la pelota que le llega, dónde
+   * están parados los dos y qué tan bien le queda cada golpe.
+   */
+  detalles: {
+    simple: { nombre: 'Simple', texto: 'Elegís qué buscás —atacar, asegurar o mover al rival— y tu jugador elige el golpe.', porIntencion: true, ayudas: false },
+    intermedio: { nombre: 'Intermedio', texto: 'Elegís el golpe y a dónde va.', porIntencion: false, ayudas: false },
+    tactico: { nombre: 'Táctico', texto: 'Elegís el golpe y a dónde va viendo la pelota, las posiciones y qué tan bien te queda cada golpe.', porIntencion: false, ayudas: true },
+  },
+  detallePorDefecto: 'intermedio',
+  /**
+   * Los tipos de partido que pueden tener su propio detalle y su propia intervención (v0.91.0); el que no los tiene usa los generales. `eventos` son los
+   * tipos que avisa `alAbrirEvento` de `avanzarSemanaMundo`; el que no está en ninguno (los TMT) es de `otros`.
+   */
+  tiposDePartido: {
+    equipos: { nombre: 'Liga y Copa de Clubes', eventos: ['ligaEquipos', 'copaClubes'] },
+    circuito: { nombre: 'Circuito local', eventos: ['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandPrix', 'challenger', 'grandSlam', 'regionalAbierto'] },
+    nacionales: { nombre: 'Campeonatos nacionales', eventos: ['campeonatoArgentino', 'abiertoRepublica'] },
+    seleccion: { nombre: 'Selección y selectivos', eventos: ['continental', 'selectivo'] },
+    internacionales: { nombre: 'WTT y mundiales', eventos: ['internacional'] },
+    europa: { nombre: 'Ligas de Europa', eventos: ['ligaEuropa'] },
+    otros: { nombre: 'TMT e Interescuelas', eventos: ['interescuelas'] },
+  },
+  /**
    * Cuánto lee el juego el rival del usuario (v0.64.1): `lectura` multiplica lo que la IA rival aprende del partido y del usuario (techo de
    * adaptación, qué tan rápido lee saques y recepciones, el lado débil y cuánto recuerda de partidos anteriores). No toca sus atributos, ni
    * su nivel, ni al usuario cuando juega la IA por él; el mundo tampoco. `normal` es todo como siempre.

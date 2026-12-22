@@ -6,6 +6,7 @@ import { SAQUES, RECEPCIONES, SAQUES_NUEVOS, RECEPCIONES_NUEVAS, TENDENCIA_DE_GO
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { ajusteDeRango, descubiertoPorZona } from './posicion.js';
 import { aplicarPresion } from './presion.js';
+import { aplicarIntencion, zonaDeLaIntencion } from './intencion.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
 import { ADAPTACION, LECTURA_DE_POSICION } from '../../data/adaptacionIA.js';
 import { limitar } from '../util.js';
@@ -72,6 +73,9 @@ function sumarGolpesNuevos(pesos, fase, sit, plan) {
   }
   return pesos;
 }
+
+/** Lo último que mueve los pesos de un golpe: la intención que pidió el usuario (detalle simple) o, si elige la IA sola, la presión del punto. */
+const inclinar = (pesos, golpes, sit) => (sit.intencion ? aplicarIntencion : aplicarPresion)(pesos, golpes, sit);
 
 /** Lado más débil del rival (lo que una buena lectura táctica detecta). */
 function ladoDebil(rival) {
@@ -228,8 +232,8 @@ export function crearDecisorIA(jugador, perfil, planId, azar, lectura = 1) {
       const b = sit.ctxPropio.balance;
       const p = perfilDe(sit);
       const pesos = pesosDeSaqueContraElRival(adaptarPesos(p.saques, b.golpes.saque, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).saque), sit.propio, sit.ctxRival.observaciones, techo(sit.propio), sit.detallado ? efectividadDetallada : efectividadRapida, lectura);
-      aplicarPresion(pesos, SAQUES_DETALLADOS, sit);
-      return { tipo: azar.elegirPonderado(pesos), zona: elegirZona(azar, sit.propio, sit.rival, plan, p.zonasSaque, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
+      inclinar(pesos, SAQUES_DETALLADOS, sit);
+      return { tipo: azar.elegirPonderado(pesos), zona: zonaDeLaIntencion(sit, azar) ?? elegirZona(azar, sit.propio, sit.rival, plan, p.zonasSaque, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
     },
 
     elegirRecepcion(sit) {
@@ -245,8 +249,8 @@ export function crearDecisorIA(jugador, perfil, planId, azar, lectura = 1) {
       }
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.recepcion, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).recepcion);
-      aplicarPresion(adaptados, RECEPCIONES_DETALLADAS, sit);
-      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perf.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
+      inclinar(adaptados, RECEPCIONES_DETALLADAS, sit);
+      return { tipo: azar.elegirPonderado(adaptados), zona: zonaDeLaIntencion(sit, azar) ?? elegirZona(azar, sit.propio, sit.rival, plan, perf.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
     },
 
     elegirTercera(sit) {
@@ -260,8 +264,8 @@ export function crearDecisorIA(jugador, perfil, planId, azar, lectura = 1) {
       if (sit.detallado) sumarGolpesNuevos(pesos, 'tercera', sit, plan);
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.tercera, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).tercera);
-      aplicarPresion(adaptados, TERCERAS_DETALLADAS, sit);
-      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
+      inclinar(adaptados, TERCERAS_DETALLADAS, sit);
+      return { tipo: azar.elegirPonderado(adaptados), zona: zonaDeLaIntencion(sit, azar) ?? elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
     },
 
     elegirPeloteo(sit) {
@@ -278,8 +282,8 @@ export function crearDecisorIA(jugador, perfil, planId, azar, lectura = 1) {
       const b = sit.ctxPropio.balance;
       const adaptados = adaptarPesos(pesos, b.golpes.peloteo, b.total, techo(sit.propio), b.unidad, escritorioDe(sit).peloteo);
       if (sit.detallado) pesosContraElGolpeRepetido(adaptados, sit.propio, sit.ctxRival.observaciones, techo(sit.propio), lectura);
-      aplicarPresion(adaptados, PELOTEO_DETALLADO, sit);
-      return { tipo: azar.elegirPonderado(adaptados), zona: elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
+      inclinar(adaptados, PELOTEO_DETALLADO, sit);
+      return { tipo: azar.elegirPonderado(adaptados), zona: zonaDeLaIntencion(sit, azar) ?? elegirZona(azar, sit.propio, sit.rival, plan, perfil.zonasJuego, b, techo(sit.propio), sit.detallado ? sit.posicionRival : null, lectura) };
     },
   };
 }

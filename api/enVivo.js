@@ -32,7 +32,7 @@ import { cambiarRelacion } from '../engine/carrera/profe.js';
 import { vistaDeUnEntrenamiento } from './vistas/jugador.js';
 import { planVisto } from './vistas/planTactico.js';
 import { vistaDeLaSerie, resumenDeLaSerie, textoDeLaSerie } from './serieEnVivo.js';
-import { armarDecision, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes } from './decisionesEnVivo.js';
+import { armarDecision, ajusteDelProfe, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes } from './decisionesEnVivo.js';
 
 /** Corta la semana en una decisión del usuario. */
 class PausaDeLaSemana extends Error {
@@ -64,9 +64,9 @@ function lugarDelUsuario(lados, usuario) {
 
 /**
  * Juega el partido del usuario con sus respuestas anotadas. `lados`: los jugadores de cada lado (uno en singles, dos en dobles); `puesto`: el lugar del usuario en el suyo. Si falta una, tira PausaDelPartido (con los puntos que ya se jugaron
- * en `puntos`). Cuáles golpes decide el usuario lo dice su `intervencion` (ver `PARTIDO_EN_VIVO.intervenciones`); con `simular` las toma toda la IA.
+ * en `puntos`). Cuáles golpes decide el usuario lo dice su `intervencion` y con cuánto detalle, su `detalle` (ver `PARTIDO_EN_VIVO`); con `simular` las toma toda la IA.
  */
-function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, puntos, consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto, lecturaDeLaIA = 1 }) {
+function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, puntos, consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto, detalle = PARTIDO_EN_VIVO.detallePorDefecto, lecturaDeLaIA = 1 }) {
   const jugador = lados[lado][puesto];
   const dobles = lados[lado].length === 2;
   const mira = { lado, usuario: jugador, companero: dobles ? lados[lado][1 - puesto] : null };
@@ -78,7 +78,7 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
     if (cursor.simular) return porIA();
     if (cursor.n >= PARTIDO_EN_VIVO.decisionesMaximas) return porIA();
     const n = cursor.n++;
-    if (n >= respuestas.length) throw new PausaDelPartido(armarDecision(tipo, sit, mira, consejo));
+    if (n >= respuestas.length) throw new PausaDelPartido(armarDecision(tipo, sit, mira, { consejo, detalle }));
     const r = respuestas[n];
     if (r.simular) { cursor.simular = true; return porIA(); }
     return r;
@@ -94,14 +94,28 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
   if (consejo && !cursor.simular && elegido.plan === consejo.plan) cambiarRelacion(jugador, CONSEJOS.seguimiento.relacionSiSigueElPlan);
   if (!jugador.perfilTactico) jugador.perfilTactico = crearPerfilTactico(jugador, azar);
   const ia = crearDecisorIA(jugador, jugador.perfilTactico, planId, azar);
+  // En el detalle simple el usuario dice la intención y su jugador elige el golpe, con lo que le aconsejó el profe: el saque y la tercera del plan y, desde
+  // que se lo dice entre sets, la recepción contra el saque que más repite el rival.
+  let ajuste = null;
+  const golpeAconsejado = (fase, sit) => {
+    ajuste = ajusteDelProfe(fase, sit, mira) ?? ajuste;
+    return fase === 'recepcion' ? (sit.saque.tipo === ajuste?.saque ? ajuste.recepcion.clave : null) : consejo?.[fase] ?? null;
+  };
+  /** Un golpe del usuario: lo decide él, lo elige su jugador con la intención que pidió o, si no le toca decidir, lo elige la IA. */
+  const golpe = (fase, elegir) => (sit) => {
+    if (!pideDecidir(fase, sit)) return elegir(sit);
+    const aconsejado = golpeAconsejado(fase, sit);
+    const r = pedir(fase, sit, () => elegir(sit));
+    return r.intencion ? elegir({ ...sit, intencion: r.intencion, golpeAconsejado: aconsejado }) : r;
+  };
   const decisor = {
     tipo: 'usuario',
     cambiarPlan: ia.cambiarPlan,
     planActual: ia.planActual,
-    elegirSaque: (sit) => (pideDecidir('saque', sit) ? pedir('saque', sit, () => ia.elegirSaque(sit)) : ia.elegirSaque(sit)),
-    elegirRecepcion: (sit) => (pideDecidir('recepcion', sit) ? pedir('recepcion', sit, () => ia.elegirRecepcion(sit)) : ia.elegirRecepcion(sit)),
-    elegirTercera: (sit) => (pideDecidir('tercera', sit) ? pedir('tercera', sit, () => ia.elegirTercera(sit)) : ia.elegirTercera(sit)),
-    elegirPeloteo: (sit) => (pideDecidir('peloteo', sit) ? pedir('peloteo', sit, () => ia.elegirPeloteo(sit)) : ia.elegirPeloteo(sit)),
+    elegirSaque: golpe('saque', ia.elegirSaque),
+    elegirRecepcion: golpe('recepcion', ia.elegirRecepcion),
+    elegirTercera: golpe('tercera', ia.elegirTercera),
+    elegirPeloteo: golpe('peloteo', ia.elegirPeloteo),
   };
   const decidirAbandono = (quien, lesion) => {
     if (quien !== jugador) return null;
@@ -136,7 +150,7 @@ function sondear(registro) {
   const azar = restaurarAzar(captura.azarEstado);
   const puntos = [];
   try {
-    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, plan, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, lecturaDeLaIA: captura.lecturaDeLaIA });
+    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, plan, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, detalle: captura.detalle, lecturaDeLaIA: captura.lecturaDeLaIA });
     return { fin: true, resultado, puntos };
   } catch (e) {
     if (e instanceof PausaDelPartido) return { fin: false, decision: e.decision, puntos };
@@ -225,6 +239,14 @@ function respuestaDelBanco(clave) {
 /** Cuánto lee el juego la IA rival según la dificultad de la sesión (1 = normal). */
 export const lecturaDeLaIA = (sesion) => PARTIDO_EN_VIVO.dificultades[sesion.dificultad ?? PARTIDO_EN_VIVO.dificultadPorDefecto].lectura;
 
+/** Cuánto interviene el usuario y con cuánto detalle en un partido de ese evento (`null`: ninguno del calendario): lo suyo de ese tipo de partido o lo general. */
+function ajustesDelPartido(sesion, evento) {
+  const tipos = PARTIDO_EN_VIVO.tiposDePartido;
+  const tipo = Object.keys(tipos).find((clave) => tipos[clave].eventos.includes(evento?.tipo)) ?? 'otros';
+  const propios = sesion.porTipoDePartido[tipo];
+  return { tipoDePartido: tipo, intervencion: propios?.intervencion ?? sesion.intervencion, detalle: propios?.detalle ?? sesion.detalle };
+}
+
 /**
  * El gancho `jugarPartidoDe` para los partidos del usuario que no se juegan en vivo: los juega el motor igual que siempre, pero con la IA rival
  * que lee el juego según la dificultad. Con lectura 1 (normal) y en los partidos sin el usuario devuelve `null`: los juega el motor, sin cambios.
@@ -298,7 +320,7 @@ function ganchos(sesion) {
       }
       if (registro?.terminado) {
         // Repetición: el partido ya está decidido entero, sale idéntico a lo que se vio.
-        const resultado = jugarConRespuestas({ lados, ...lugar, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo, intervencion: registro.captura.intervencion, lecturaDeLaIA: registro.captura.lecturaDeLaIA });
+        const resultado = jugarConRespuestas({ lados, ...lugar, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo, intervencion: registro.captura.intervencion, detalle: registro.captura.detalle, lecturaDeLaIA: registro.captura.lecturaDeLaIA });
         // Lo que se jugó tiene que ser exactamente lo que se vio al decidir (si no, la repetición no es determinista: es un error del motor).
         if (huellaDelResultado(resultado) !== registro.huella) throw new Error('El partido en vivo repetido no coincide con el que se jugó al decidir');
         registro.resultado = resumenDelPartido(registro, resultado);
@@ -310,7 +332,7 @@ function ganchos(sesion) {
       registro = {
         numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(lados, lugar, modalidad), serie: serieDelPartido(info, lados, lugar.lado, usuario),
         captura: {
-          lados: structuredClone(lados), ...lugar, intervencion: sesion.intervencion ?? PARTIDO_EN_VIVO.intervencionPorDefecto, lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo,
+          lados: structuredClone(lados), ...lugar, ...ajustesDelPartido(sesion, evento), lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo,
           info: { mejorDe: info.mejorDe, plan: info.plan, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),
         },
       };
@@ -337,7 +359,7 @@ function frenoDePausa(sesion, decision, ubicacion) {
   if (registro) {
     datos.partido = {
       numero: ev.partidos.indexOf(registro) + 1, ronda: registro.captura.ronda, torneo: registro.captura.nombre, ...registro.quienes,
-      serie: registro.serie, planPropio: planVisto(registro.captura.info.plan), mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos).map(puntoSinGolpes),
+      tipoDePartido: registro.captura.tipoDePartido, intervencion: registro.captura.intervencion, detalle: registro.captura.detalle, serie: registro.serie, planPropio: planVisto(registro.captura.info.plan), mejorDe: registro.captura.info.mejorDe ?? 5, ultimosPuntos: ubicacion.puntos.slice(-PARTIDO_EN_VIVO.ultimosPuntos).map(puntoSinGolpes),
       // Los puntos que se jugaron desde el último freno, con sus golpes; cada punto se entrega una sola vez.
       puntosNuevos: ubicacion.puntos.slice(registro.mostrados).map((p) => puntoPublico(registro.numero, p)),
     };
@@ -439,6 +461,8 @@ export function bloqueDeSesion(sesion) {
   if (ev) {
     bloque.partidosEnVivo = sesion.partidosEnVivo;
     bloque.intervencion = sesion.intervencion;
+    bloque.detalle = sesion.detalle;
+    bloque.porTipoDePartido = sesion.porTipoDePartido;
     bloque.dificultad = sesion.dificultad;
     bloque.doblesEnVivo = sesion.doblesEnVivo;
     bloque.enVivo = { decisiones: ev.decisiones, partidos: ev.partidos, banco: ev.banco, numero: ev.numero, etapa: ev.etapa };
@@ -446,8 +470,12 @@ export function bloqueDeSesion(sesion) {
   return JSON.parse(JSON.stringify(bloque));
 }
 
-/** Un partido guardado antes de la v0.86.0 (`captura.a` y `captura.b`, `rival`) con la forma de ahora. */
-function alDia(registro) {
+/**
+ * Un partido guardado por una versión anterior con la forma de ahora: antes de la v0.91.0 no había `detalle` ni tipo de partido (eran golpe y zona) y antes de la
+ * v0.86.0 eran `captura.a`, `captura.b` y `rival`.
+ */
+function alDia(guardado) {
+  const registro = { ...guardado, captura: { tipoDePartido: null, detalle: PARTIDO_EN_VIVO.detallePorDefecto, ...guardado.captura } };
   if (registro.captura.lados) return registro;
   const { rival, captura: { a, b, ...captura }, ...resto } = registro;
   return { ...resto, quienes: { modalidad: 'singles', rival }, captura: { ...captura, lados: [[a], [b]], puesto: 0 } };
@@ -464,6 +492,8 @@ export function retomarPartidoEnVivo(sesion, bloque) {
   if (g.etapa !== sesion.partida.etapa) throw new Error('El partido guardado es de otra etapa de la vida');
   sesion.partidosEnVivo = bloque.partidosEnVivo ?? sesion.partidosEnVivo;
   sesion.intervencion = bloque.intervencion ?? sesion.intervencion;
+  sesion.detalle = bloque.detalle ?? sesion.detalle;
+  sesion.porTipoDePartido = bloque.porTipoDePartido ?? sesion.porTipoDePartido;
   sesion.dificultad = bloque.dificultad ?? sesion.dificultad;
   // Tiene que ser el del partido guardado: con otro, la semana repetida frenaría en otros partidos. Los de antes de la v0.86.0 no lo traen: eran solo singles.
   sesion.doblesEnVivo = bloque.doblesEnVivo ?? false;

@@ -14,6 +14,8 @@ import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
+import { PRECIOS } from '../../data/economia.js';
+import { precio } from '../../engine/economia/cuenta.js';
 import { PLAN_DEL_PROFE } from '../../data/planDelProfe.js';
 import { argumento } from './comun.js';
 
@@ -21,6 +23,7 @@ let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
 const semilla = argumento(0, 7);
 const PAGAS = ['clase', 'preparador', 'psicologo', 'kinesiologia', 'nutricionista'];
+const pagas = (plantilla) => franjas(plantilla).filter((f) => PAGAS.includes(f.tipo) || PRECIOS.hobby[f.hobby]).length;
 const franjas = (plantilla) => DIAS.flatMap((dia) => FRANJAS.map((franja) => ({ dia, franja, ...plantilla[dia][franja] })));
 const cuantas = (plantilla, ...tipos) => franjas(plantilla).filter((f) => tipos.includes(f.tipo)).length;
 const entrena = (plantilla) => cuantas(plantilla, 'club', 'fisico', 'porCuenta');
@@ -43,7 +46,7 @@ console.log('1. El plan es válido, puro y siempre el mismo');
     const { ajustes } = ajustarPlantilla(p.usuario, plan.plantilla, new Set(), turnosDelUsuario(p.mundo, p.usuario));
     verificar(ajustes.length === 0, `con ${edad} años el motor no le tiene que corregir nada (${entrena(plan.plantilla)} entrenamientos)`);
     verificar(foto === JSON.stringify([p.usuario, p.azar.obtenerEstado()]) && esLaMismaSemana(plan.plantilla, planDelProfe(p).plantilla) && esLaMismaSemana(plan.plantilla, planDelProfe(p, plan.plantilla).plantilla), '   no cambia nada ni gasta azar, y pedirlo de nuevo (también sobre sí mismo) da lo mismo');
-    verificar(cuantas(plan.plantilla, ...PAGAS) === 0 && plan.motivos.length > 0 && plan.motivos.every((m) => m.texto && !/[{}]|undefined/.test(m.texto)), '   no mete nada pago y explica por qué');
+    verificar(pagas(plan.plantilla) === 0 && plan.motivos.length > 0 && plan.motivos.every((m) => m.texto && !/[{}]|undefined/.test(m.texto)), '   no mete nada pago y explica por qué');
   }
 }
 
@@ -64,6 +67,23 @@ console.log('\n2. Se adapta a cómo está');
   verificar(torneo.modo === 'torneo' && !franjas(torneo.plantilla).some((f) => ['sabado', 'domingo'].includes(f.dia) && ['club', 'fisico', 'porCuenta'].includes(f.tipo)) && /Grand Slam/.test(torneo.motivos[0].texto), `la semana del Grand Slam baja la carga y no entrena el fin de semana ("${torneo.motivos[0].texto}")`);
   const pocaCarga = con({}, (p) => { p.usuario.carga.habitual = 15; });
   verificar(entrena(pocaCarga.plantilla) < entrena(normal.plantilla) && pocaCarga.motivos.some((m) => m.clave === 'cargaDeAPoco'), 'quien viene con poca carga la sube de a poco');
+}
+
+console.log('\n2b. Las salidas con amigos se sugieren (v0.91.0)');
+{
+  const con = (salidas, { estres = 10, favorito = 'series' } = {}) => {
+    const p = nueva();
+    p.usuario.hobbyFavorito = favorito;
+    p.usuario.estado.estres = estres;
+    p.economia.saldo = salidas * precio(p.economia, PRECIOS.hobby.amigos);
+    const plan = planDelProfe(p);
+    return { plan, dias: plan.sugerencias.filter((s) => s.clave === 'amigos').map((s) => s.dia).join() };
+  };
+  verificar(con(9).dias === 'sabado' && con(9, { estres: 100 }).dias === 'sabado,domingo', 'una por semana y, estresado, dos');
+  verificar(con(0.9).dias === '' && con(1, { estres: 100 }).dias === 'sabado' && con(-3).dias === '', 'solo las que alcanza a pagar');
+  const favoritos = ['amigos', 'series', 'videojuegos', 'redes'].map((favorito) => ({ favorito, noches: franjas(con(9, { favorito }).plan.plantilla).filter((f) => f.tipo === 'hobby').map((f) => f.hobby) }));
+  verificar(favoritos.every(({ noches }) => noches.length > 4 && !noches.includes('amigos') && Math.max(...['series', 'videojuegos', 'redes'].map((h) => noches.filter((n) => n === h).length)) <= 3), `las noches van con hobbies gratis y ninguno más de tres veces (${favoritos.map((f) => `${f.favorito}: ${f.noches.join(' ')}`).join('; ')})`);
+  verificar(favoritos.filter((f) => f.favorito !== 'amigos').every(({ favorito, noches }) => noches.filter((n) => n === favorito).length === 3), 'y el favorito sigue siendo el que más va');
 }
 
 console.log('\n3. Depende del profe');
@@ -111,10 +131,11 @@ console.log('\n5. Los mensajes de la API');
   juego.enviar({ tipo: 'descartarPlantilla' });
 
   // Las sugerencias se suman con el `poner` que traen.
+  p.economia.saldo = 1e6;
   p.usuario.estado.estres = 100;
   juego.enviar({ tipo: 'usarPlanDelProfe' });
   const sugerencias = ver('planDelProfe').datos.sugerencias;
-  verificar(sugerencias.length > 0 && sugerencias.every((s) => s.costo?.valor > 0 && s.texto && juego.enviar({ tipo: 'poner', ...s.poner }).ok), `cada sugerencia trae su costo y el mensaje que la suma (${sugerencias.map((s) => `${s.clave} ${s.costo.texto}`).join(', ')})`);
+  verificar(sugerencias.filter((s) => s.clave === 'amigos' && s.nombre === 'Juntarse con amigos').length === 2 && sugerencias.every((s) => s.costo?.valor > 0 && s.texto && juego.enviar({ tipo: 'poner', ...s.poner }).ok), `cada sugerencia trae su costo y el mensaje que la suma (${sugerencias.map((s) => `${s.clave} ${s.costo.texto}`).join(', ')})`);
   juego.enviar({ tipo: 'descartarPlantilla' });
   p.usuario.estado.estres = 10;
 

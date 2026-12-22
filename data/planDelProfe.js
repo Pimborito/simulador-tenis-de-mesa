@@ -28,6 +28,8 @@ export const PLAN_DEL_PROFE = {
   cansancioParaLlegarFresco: 40,
   // Usar el plan tal cual hace que cumpla los consejos sin pensarlo: por eso suma menos a la relación que seguirlos por su cuenta.
   relacionPorConsejoSeguido: 0.5,
+  // Las salidas con amigos que se sugieren (v0.91.0; se pagan): en qué noches, cuántas por semana y cuántas si lo ve estresado.
+  salidas: { noches: ['sabado', 'domingo'], normal: 1, conEstres: 2 },
   // Lo que el jugador ya tiene comprometido en su semana y el profe no toca.
   compromisos: ['darClases', 'manoEnElClub', 'estudiar', 'publicar'],
   // Para la franja por cuenta propia: el ejercicio de cada estilo cuando no hay nada flojo que trabajar.
@@ -82,4 +84,6 @@ export const SUGERENCIAS_DEL_PLAN = {
   psicologo: 'Una sesión con el psicólogo te bajaría el estrés.',
   preparador: 'Con el preparador, el físico te rinde más.',
   clase: 'Una clase particular para trabajar {atributo}.',
+  amigos: 'Una salida con amigos te despeja más que quedarte en casa.',
+  amigosConEstres: 'Juntarte con amigos te bajaría el estrés.',
 };

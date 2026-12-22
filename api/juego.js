@@ -12,7 +12,7 @@
 
 import { crearPartida } from '../engine/carrera/partida.js';
 import { pasarSemana, responderEnVivo, bloqueDeSesion, retomarPartidoEnVivo } from './enVivo.js';
-import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
+import { ajustesDeArranque, cambiarAjustes, vistaDeAjustes } from './ajustes.js';
 import { decisionesDeLaSemana } from '../engine/carrera/decisorAutomatico.js';
 import { describirFreno, aplicarRespuesta, FRENOS_QUE_SE_RECALCULAN } from './frenos.js';
 import { acciones, hacerAccion } from './acciones.js';
@@ -46,7 +46,7 @@ const sinFunciones = (objeto) => Object.fromEntries(Object.entries(objeto).filte
  * @param {boolean} [op.autoguardar] si se autoguarda al terminar de contestar lo de cada semana (solo con `guardado`; true por defecto)
  */
 export function crearJuego({ partida = null, guardado = null, autoguardar: conAutoguardado = true } = {}) {
-  const sesion = { partida, frenos: [], decisiones: {}, ticker: null, autoguardar: conAutoguardado, partidosEnVivo: PARTIDO_EN_VIVO.modoPorDefecto, intervencion: PARTIDO_EN_VIVO.intervencionPorDefecto, dificultad: PARTIDO_EN_VIVO.dificultadPorDefecto, doblesEnVivo: PARTIDO_EN_VIVO.doblesEnVivoPorDefecto, enVivo: null };
+  const sesion = { partida, frenos: [], decisiones: {}, ticker: null, autoguardar: conAutoguardado, ...ajustesDeArranque(), enVivo: null };
 
   const estado = () => estadoDelJuego(sesion.partida, sesion);
   const listo = (datos = {}) => ({ ok: true, ...datos, estado: estado() });
@@ -201,28 +201,8 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     arte: () => listo({ arte: catalogoDeArte() }),
 
     ajustes: (m) => {
-      if (typeof m.autoguardar === 'boolean') sesion.autoguardar = m.autoguardar;
-      if (m.partidosEnVivo !== undefined) {
-        if (!PARTIDO_EN_VIVO.modos.includes(m.partidosEnVivo)) return error(`"partidosEnVivo" tiene que ser uno de: ${PARTIDO_EN_VIVO.modos.join(', ')}`);
-        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
-        sesion.partidosEnVivo = m.partidosEnVivo;
-      }
-      if (m.intervencion !== undefined) {
-        if (!Object.hasOwn(PARTIDO_EN_VIVO.intervenciones, m.intervencion)) return error(`"intervencion" tiene que ser uno de: ${Object.keys(PARTIDO_EN_VIVO.intervenciones).join(', ')}`);
-        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
-        sesion.intervencion = m.intervencion;
-      }
-      if (m.dificultad !== undefined) {
-        if (!Object.hasOwn(PARTIDO_EN_VIVO.dificultades, m.dificultad)) return error(`"dificultad" tiene que ser uno de: ${Object.keys(PARTIDO_EN_VIVO.dificultades).join(', ')}`);
-        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
-        sesion.dificultad = m.dificultad;
-      }
-      if (m.doblesEnVivo !== undefined) {
-        if (typeof m.doblesEnVivo !== 'boolean') return error('"doblesEnVivo" tiene que ser true o false');
-        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
-        sesion.doblesEnVivo = m.doblesEnVivo;
-      }
-      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo, doblesEnVivo: sesion.doblesEnVivo, intervencion: sesion.intervencion, intervenciones: Object.entries(PARTIDO_EN_VIVO.intervenciones).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })), dificultad: sesion.dificultad, dificultades: Object.entries(PARTIDO_EN_VIVO.dificultades).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })) } });
+      const r = cambiarAjustes(sesion, m);
+      return r.ok ? listo({ ajustes: vistaDeAjustes(sesion) }) : error(r.motivo);
     },
 
     ...mensajesDeGuardado(guardado, sesion, {

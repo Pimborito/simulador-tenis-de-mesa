@@ -1,7 +1,7 @@
 // La semana que arma el profe (v0.81), para mirarla antes de usarla: la calcula engine/carrera/planDelProfe.js y acá se escribe para la pantalla.
 
 import { CARACTERES_PROFE } from '../../data/clubes.js';
-import { ACTIVIDADES, DIAS, FRANJAS } from '../../data/actividades.js';
+import { ACTIVIDADES, DIAS, FRANJAS, HOBBIES } from '../../data/actividades.js';
 import { planDelProfe, avisoDelPlan, esLaMismaSemana, plantillaDeArranque, plantillaPropia } from '../../engine/carrera/planDelProfe.js';
 import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
 import { pesosEnPantalla } from './comun.js';
@@ -35,8 +35,9 @@ export function vistaDelPlanDelProfe(partida, decisiones = {}) {
     dias: vistaDeLosDias(partida, plan.plantilla, { delCentro: plan.delCentro }),
     resumen: Object.entries(cuantas).map(([tipo, franjas]) => ({ tipo, nombre: tipo === 'hobby' ? 'Hobbies' : ACTIVIDADES[tipo]?.nombre ?? tipo, franjas })),
     sugerencias: plan.sugerencias.map((s) => {
-      const pesos = precioDeLaActividad(economia, s.clave);
-      return { clave: s.clave, nombre: ACTIVIDADES[s.clave].nombre, texto: s.texto, costo: pesos === null ? null : { valor: Math.round(pesos), texto: pesosEnPantalla(pesos) }, poner: { dia: s.dia, franja: s.franja, actividad: s.actividad } };
+      const { tipo, hobby } = s.actividad;
+      const pesos = precioDeLaActividad(economia, tipo, hobby);
+      return { clave: s.clave, nombre: tipo === 'hobby' ? HOBBIES[hobby].nombre : ACTIVIDADES[tipo].nombre, texto: s.texto, costo: pesos === null ? null : { valor: Math.round(pesos), texto: pesosEnPantalla(pesos) }, poner: { dia: s.dia, franja: s.franja, actividad: s.actividad } };
     }),
     enUso: esLaMismaSemana(decisiones.plantilla ?? plantillaDeArranque(partida), plan.plantilla),
   };

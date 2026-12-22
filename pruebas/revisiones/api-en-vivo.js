@@ -148,7 +148,7 @@ console.log('\n6. Los golpes de cada punto y la intervención en el peloteo (v0.
 /** Juega un partido en vivo anotando todo lo que la API entrega de los puntos. */
 function jugarAnotando(intervencion, politica) {
   const juego = crearJuego({ autoguardar: false });
-  juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'todos', intervencion });
+  juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'todos', intervencion, detalle: 'tactico' });
   juego.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', familia: 'media' });
   const nota = { puntos: [], tipos: {}, enCurso: [], terminados: [], malas: [], resumenes: [], ajustes: null, decisiones: [], elecciones: [], manosDelRival: new Set() };
   let estado = juego.enviar({ tipo: 'estado' }).estado;

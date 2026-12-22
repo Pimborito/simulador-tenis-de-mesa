@@ -9,6 +9,7 @@ import { efectividadDeRecepcion, efectividadDeGolpe } from '../engine/partido/ef
 import { descubiertoPorZona, ajusteDeRango, rangoDeGolpe } from '../engine/partido/posicion.js';
 import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
+import { INTENCIONES, TEXTOS_DE_INTENCION } from '../data/intenciones.js';
 import { ajusteDeSet } from '../engine/carrera/consejos.js';
 
 const nombreDeZona = (z) => PARTIDO_EN_VIVO.zonas[z] ?? z;
@@ -154,7 +155,7 @@ function consejoDelPlan(consejo) {
  * Entre sets el profe ajusta la recepción según el saque que más repite el rival que le saca. En singles, en el primer punto de cada set desde el
  * segundo; en dobles, en la primera recepción del usuario en el set (el primer punto puede no ser suyo).
  */
-function ajusteDelProfe(tipo, sit, mira) {
+export function ajusteDelProfe(tipo, sit, mira) {
   if (sit.setNumero < 2) return null;
   const jugados = sit.marcador[0] + sit.marcador[1];
   const esElMomento = mira.companero ? tipo === 'recepcion' && jugados < 2 * sit.enJuego.length && jugados % 2 === 0 : jugados === 0;
@@ -186,13 +187,41 @@ const TITULOS_DEL_GOLPE = {
   peloteo: { titulo: 'Tu golpe', texto: 'Elegí cómo seguís el punto y a dónde.', golpes: GOLPES_PELOTEO },
 };
 
-/** Un golpe del usuario: el saque, la recepción, la tercera bola o uno del peloteo. */
-function decisionDeGolpe(tipo, sit, mira) {
-  const { titulo, texto, golpes } = TITULOS_DEL_GOLPE[tipo];
+/** El detalle simple: qué busca con el golpe. Con qué pega lo elige su jugador (engine/partido/intencion.js), que sigue lo que le aconsejó el profe. */
+function elegirIntencion(tipo) {
+  const intenciones = Object.entries(INTENCIONES).map(([clave, { nombre }]) => ({ clave, nombre, texto: TEXTOS_DE_INTENCION[tipo][clave] }));
+  return {
+    texto: 'Elegí qué buscás: tu jugador elige el golpe.',
+    elecciones: { intenciones }, opciones: intenciones.map((i) => ({ clave: `intencion:${i.clave}`, texto: i.nombre })),
+  };
+}
+
+const PALABRAS_DE_LA_PELOTA = {
+  efecto: { ninguno: 'Sin efecto', cortado: 'Cortada', lateral: 'Con efecto lateral', topeado: 'Con topspin' },
+  profundidad: { corta: 'corta', media: 'a media mesa', larga: 'larga' },
+  altura: { rasante: 'baja', alta: 'alta' },
+};
+/** La pelota que llega dicha en una línea: "Cortada, lenta, corta y baja". */
+function textoDeLaPelota({ efecto, velocidad, profundidad, altura }) {
+  const P = PALABRAS_DE_LA_PELOTA;
+  const rapidez = velocidad < 0.35 ? ', lenta' : velocidad > 0.65 ? ', rápida' : '';
+  return `${P.efecto[efecto]}${rapidez}${P.altura[altura] ? `, ${P.profundidad[profundidad]} y ${P.altura[altura]}` : ` y ${P.profundidad[profundidad]}`}`;
+}
+
+/** El golpe y la zona; con `ayudas` (el detalle táctico), además qué tan bien le queda cada golpe y cuánto descubre cada zona al rival. */
+function elegirGolpe(tipo, sit, mira, ayudas) {
+  const { texto, golpes } = TITULOS_DEL_GOLPE[tipo];
   // En dobles el saque va cruzado: solo se ofrecen las zonas que valen.
   const zonas = tipo === 'saque' && mira.companero ? zonasDeSaqueCruzado(sit.rival) : ZONAS;
-  const afinidad = tipo === 'saque' ? null : afinidadesDe(tipo, sit);
-  const rango = tipo === 'saque' ? null : rangosDe(tipo, sit);
+  const conPelota = ayudas && tipo !== 'saque';
+  const afinidad = conPelota ? afinidadesDe(tipo, sit) : null;
+  const rango = conPelota ? rangosDe(tipo, sit) : null;
+  return { texto, elecciones: elecciones(golpes, { afinidad, posRival: ayudas ? sit.posicionRival : null, rango, zonas }), opciones: combinaciones(golpes, { afinidad, zonas }) };
+}
+
+/** Un golpe del usuario: el saque, la recepción, la tercera bola o uno del peloteo. `detalle`: clave de PARTIDO_EN_VIVO.detalles. */
+function decisionDeGolpe(tipo, sit, mira, detalle) {
+  const { porIntencion, ayudas } = PARTIDO_EN_VIVO.detalles[detalle];
   const propio = {
     saque: () => ({}),
     recepcion: () => ({ saque: { tipo: sit.saque.tipo, nombre: SAQUES[sit.saque.tipo].nombre, zona: sit.saque.zona } }),
@@ -202,23 +231,23 @@ function decisionDeGolpe(tipo, sit, mira) {
   // Al recibir importa el que saca; en el resto, el que tiene que devolver la pelota del usuario (en singles es el mismo).
   const rivalQueImporta = enElOrden(sit.enJuego, mira.usuario, tipo === 'recepcion' ? -1 : 1);
   return {
-    tipo, titulo, texto,
+    tipo, titulo: TITULOS_DEL_GOLPE[tipo].titulo, ...(porIntencion ? elegirIntencion(tipo) : elegirGolpe(tipo, sit, mira, ayudas)),
     situacion: {
       ...situacionDelPartido(sit, mira), manos: { usuario: manoDe(sit.propio), rival: manoDe(rivalQueImporta.jugador) }, tendenciasDelRival: tendenciasDe(sit, rivalQueImporta),
       puntoEnCurso: golpesDesde(mira, sit.golpesDelPunto ?? [], sit.enJuego),
-      ...(sit.posicion ? { posicion: sit.posicion, posicionRival: sit.posicionRival } : {}),
+      ...(ayudas ? { posicion: sit.posicion, posicionRival: sit.posicionRival } : {}),
+      ...(ayudas && sit.pelotaQueLlega ? { pelotaQueLlega: { ...sit.pelotaQueLlega, texto: textoDeLaPelota(sit.pelotaQueLlega) } } : {}),
       ...(mira.companero ? { dobles: situacionDeDobles(sit, mira) } : {}), ...propio,
     },
     consejoDelProfe: ajusteDelProfe(tipo, sit, mira),
-    elecciones: elecciones(golpes, { afinidad, posRival: sit.posicionRival, rango, zonas }), opciones: combinaciones(golpes, { afinidad, zonas }),
   };
 }
 
 /** Arma la decisión que se le muestra al usuario. */
-export function armarDecision(tipo, sit, mira, consejo = null) {
+export function armarDecision(tipo, sit, mira, { consejo = null, detalle }) {
   if (tipo === 'plan') return decisionDelPlan(mira, consejo);
   if (tipo === 'abandono') return decisionDeAbandono(sit, mira);
-  return decisionDeGolpe(tipo, sit, mira);
+  return decisionDeGolpe(tipo, sit, mira, detalle);
 }
 
 /** Traduce la clave que elige la interfaz a lo que entiende el motor. */
@@ -228,5 +257,5 @@ export function traducirRespuesta(decision, clave) {
   if (decision.tipo === 'plan') return { plan: clave.split(':')[1] };
   if (decision.tipo === 'abandono') return { abandonar: clave === 'abandonar' };
   const [tipo, zona] = clave.split(':');
-  return { tipo, zona };
+  return tipo === 'intencion' ? { intencion: zona } : { tipo, zona };
 }

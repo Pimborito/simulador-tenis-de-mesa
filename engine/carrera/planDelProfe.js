@@ -3,7 +3,7 @@
 // cómo lo ve (con el ruido y el carácter de los consejos, ver engine/carrera/consejos.js).
 //
 // Es una función pura del estado: no gasta azar y la misma semana da siempre el mismo plan, así que se puede mirar antes de usarlo. Lo que
-// se paga aparte (kinesiólogo, psicólogo, preparador, clase) nunca entra en el plan: sale como sugerencia. Con `usuario.semanaDelProfe` el
+// se paga aparte (kinesiólogo, psicólogo, preparador, clase, salidas con amigos) nunca entra en el plan: sale como sugerencia. Con `usuario.semanaDelProfe` el
 // profe arma todas las semanas y la plantilla propia queda guardada para cuando se apague. Si el plan se usó una sola vez, `usuario.modoDelPlan`
 // recuerda para qué tipo de semana era y el profe avisa cuando ya no va (v0.81.1, `avisoDelPlan`).
 
@@ -14,10 +14,9 @@ import { ATRIBUTOS } from '../../data/atributos.js';
 import { EJERCICIOS, INTENSIDADES } from '../../data/ejercicios.js';
 import { OCUPACIONES, SESION_DEL_PROFE } from '../../data/carrera.js';
 import { CARGA } from '../../data/carga.js';
-import { PRECIOS } from '../../data/economia.js';
 import { cargaHabitualPorNivel } from '../carga.js';
 import { nivelGeneral } from '../jugador.js';
-import { nochesDeHobby } from '../semana.js';
+import { nochesGratis, sugerirSalidas } from './nochesDelPlan.js';
 import { turnosDelUsuario } from '../club/turnos.js';
 import { publicacionesNecesarias } from '../redes/redes.js';
 import { REDES } from '../../data/redes.js';
@@ -126,7 +125,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   for (let i = 0; i < cuantas.fisico; i++) ponerPropio('fisico');
   for (let i = 0; i < cuantas.porCuenta; i++) ponerPropio('porCuenta');
 
-  // 3. La cabeza: el video, y con estrés la charla y los amigos.
+  // 3. La cabeza: el video, y con estrés la charla.
   const enLaPrimeraLibre = (lugares, actividad) => {
     const lugar = lugares.find(([dia, franja]) => libre(dia, franja));
     if (lugar) plantilla[lugar[0]][lugar[1]] = actividad;
@@ -140,15 +139,9 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   const estresado = vista.estres >= CONSEJOS.umbrales.estres;
   if (estresado && enLaPrimeraLibre([...deTarde(ENTRE_SEMANA), ...ENTRE_SEMANA.map((dia) => [dia, 'noche'])], { tipo: 'charlaProfe' })) decir('estres', TEXTOS_DEL_PLAN.estres);
 
-  // 4. Las noches son para despejarse (sin plata, con lo que no cuesta), y las publicaciones que pide un contrato salen de ahí.
-  const noches = nochesDeHobby(usuario.hobbyFavorito);
-  if (estresado) noches.domingo = 'amigos';
-  const sinPlata = partida.economia.saldo <= 0;
-  for (const dia of DIAS) {
-    if (!libre(dia, 'noche')) continue;
-    const hobby = sinPlata && PRECIOS.hobby[noches[dia]] ? 'series' : noches[dia];
-    plantilla[dia].noche = { tipo: 'hobby', hobby };
-  }
+  // 4. Las noches son para despejarse (con lo que no cuesta: las salidas se sugieren), y las publicaciones que pide un contrato salen de ahí.
+  const noches = nochesGratis(usuario.hobbyFavorito);
+  for (const dia of DIAS) if (libre(dia, 'noche')) plantilla[dia].noche = { tipo: 'hobby', hobby: noches[dia] };
   const publicadas = DIAS.reduce((n, dia) => n + FRANJAS.filter((f) => plantilla[dia][f]?.tipo === 'publicar').length, 0);
   let faltanPublicar = usuario.edad >= REDES.edadMinima ? publicacionesNecesarias(partida) - publicadas : 0;
   for (const dia of ['martes', 'jueves', 'domingo', 'lunes', 'miercoles', 'viernes']) {
@@ -168,7 +161,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
 
   return {
     profe, modo: clave, plantilla, texto: TEXTOS_DEL_PLAN.presentacion[profe.caracter] ?? TEXTOS_DEL_PLAN.presentacion.equilibrado, motivos,
-    sugerencias: sugerenciasDelProfe(partida, plantilla, vista, debilidad),
+    sugerencias: [...sugerenciasDelProfe(partida, plantilla, vista, debilidad), ...sugerirSalidas(partida, plantilla, vista.estres)],
   };
 }
 

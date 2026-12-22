@@ -12,7 +12,8 @@ import { ATRIBUTOS } from '../../data/atributos.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { PEDIDOS } from '../../data/carrera.js';
 import { nombreDeZona } from '../lesiones.js';
-import { elegirEjercicios, nochesDeHobby } from '../semana.js';
+import { elegirEjercicios } from '../semana.js';
+import { nochesGratis, sugerirSalidas } from './nochesDelPlan.js';
 import { loQueVeElProfe, cuando } from './consejos.js';
 import { modoDeLaSemana } from './modoDeLaSemana.js';
 import { llenar, concordancia } from '../textos.js';
@@ -51,7 +52,7 @@ export function planDelCentro(partida, propia) {
   if (M.fisico) poner('sabado', 'manana', { tipo: 'fisico', ejercicios: [ejercicioFisico(vista.debilidad?.clave, mundo.semana)], intensidad: 'normal' });
 
   // Lo del jugador: lo que tenía en esas franjas, si allá se puede (si no, un hobby a la noche); lo que deja libre el domingo lo completa el centro.
-  const noches = nochesDeHobby(usuario.hobbyFavorito);
+  const noches = nochesGratis(usuario.hobbyFavorito);
   for (const dia of DIAS) {
     for (const franja of FRANJAS) {
       if (plantilla[dia][franja]) continue;
@@ -69,7 +70,7 @@ export function planDelCentro(partida, propia) {
     texto: llenar(TEXTOS_DEL_CENTRO.modo[cual], { ...concordancia(usuario), torneo: torneo?.nombre, cuando: torneo ? cuando(torneo.semanas) : '', zona: vista.lesion ? nombreDeZona(vista.lesion.zona).toLowerCase() : '' }),
   }];
   if (estudia) motivos.push({ clave: 'estudio', texto: TEXTOS_DEL_CENTRO.estudio });
-  return { profe: vista.profe, modo, plantilla, texto: TEXTOS_DEL_CENTRO.presentacion, motivos, sugerencias: [], delCentro };
+  return { profe: vista.profe, modo, plantilla, texto: TEXTOS_DEL_CENTRO.presentacion, motivos, sugerencias: sugerirSalidas(partida, plantilla, vista.estres), delCentro };
 }
 
 /** El físico del sábado: el que trabaja lo que le falta o, si no es del cuerpo, uno cada semana. */

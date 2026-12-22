@@ -8,7 +8,7 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 
 Motor y API:
 
-- [ ] Etapa E, paso 2 (nivel de detalle del partido: simple, intermedio o táctico, junto con `intervencion`) y paso 4 (configuración por tipo de partido). Alcance aprobado el 17/12 (ver Decisiones).
+- [ ] Cuánto pesa decidir bien en los partidos en vivo (medido en la v0.91.0): contra un rival parejo, decidir todo con las ayudas gana cerca del 84 % y un táctico perfecto, más del 90 %. Ver con el usuario si se quiere más parejo.
 - [ ] Plata del entrenador que se acumula: en las corridas largas del 16/12 (v0.53) terminó con una cuenta de 173 a 1.447 millones de pesos de 2026. No hay quiebras; la pregunta es en qué gastarla.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
@@ -34,6 +34,8 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (22/12) Etapa E, pasos 2 y 4 (detalle del partido y configuración por tipo de partido): hechos en la v0.91.0. Falta la interfaz.
+- [x] (22/12) Pedido al motor: las salidas con amigos como sugerencia paga: hecho en la v0.91.0, también en Mirandela.
 - [x] (22/12) Plan táctico para los partidos que no son en vivo: hecho en la v0.90.0. Falta la interfaz.
 - [x] (22/12) Anotarse en un WTT desde la API: hecho en la v0.89.0. Falta la interfaz.
 - [x] (22/12) Partidos en vivo de dobles, mixtos y la serie de equipos, en 4 etapas: v0.85.0 (lo de afuera como importante e inscripción a dobles), v0.86.0 (dobles y mixto en vivo), v0.87.0 (la serie de equipos y pedirle el dobles al capitán) y v0.88.0 (elegir pareja). Falta solo la interfaz.
