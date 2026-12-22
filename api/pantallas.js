@@ -18,8 +18,9 @@ import { vistaDeTorneosDeAfuera } from './vistas/torneosDeAfuera.js';
 import { vistaDeLaPareja } from './vistas/parejaDeDobles.js';
 import { vistaDeLaCronologia } from './vistas/cronologia.js';
 import {
-  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeTorneosJugados, vistaDeEconomia, vistaDeHistorialDeEconomia, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
+  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeEconomia, vistaDeHistorialDeEconomia, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
 } from './vistas/jugador.js';
+import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
 import { vistaDelMundo } from './vistas/mundo.js';
 import { vistaDelLegado } from './vistas/legado.js';

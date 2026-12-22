@@ -100,6 +100,13 @@ function armarCuadros(grupo, sexo, inscripciones, semana) {
   return cuadros;
 }
 
+/** Los que entran en un cuadro: hasta el máximo, en el orden en que se anotaron, y siempre el usuario si se anotó. */
+function recortarAlMaximo(participantes, usuario) {
+  if (participantes.length <= MAXIMO_POR_CUADRO) return participantes;
+  const entran = participantes.slice(0, MAXIMO_POR_CUADRO);
+  return usuario && participantes.includes(usuario) && !entran.includes(usuario) ? [...entran.slice(0, -1), usuario] : entran;
+}
+
 function nombreCuadro(categoria, juntadas, sexo) {
   const otras = juntadas.filter((c) => c !== categoria).map((c) => CATEGORIAS[c].nombre);
   return `${CATEGORIAS[categoria].nombre} ${RAMAS[sexo]}${otras.length ? ` (con ${otras.join(' y ')})` : ''}`;
@@ -143,7 +150,7 @@ export function jugarFecha({ tipo, jugadores, azar, semana, jugadorUsuario = nul
   const resultadosPorJugador = new Map();
   const jugar = (participantes, nombre, { competencia, divisionIndice = null, claveCarrera = null }) => {
     if (participantes.length < MINIMO_INSCRIPTOS_CATEGORIA) return null;
-    const t = jugarTorneo({ participantes: participantes.slice(0, MAXIMO_POR_CUADRO), azar, nombre: `${nombreFecha} - ${nombre}`, competencia, jugarPartidoDe, ausencias, decidirAbandono });
+    const t = jugarTorneo({ participantes: recortarAlMaximo(participantes, jugadorUsuario), azar, nombre: `${nombreFecha} - ${nombre}`, competencia, jugarPartidoDe, ausencias, decidirAbandono });
     t.claveCarrera = claveCarrera;
     for (const p of t.posiciones) {
       if (p.wo) continue; // faltó a toda la fecha: no cuenta como resultado

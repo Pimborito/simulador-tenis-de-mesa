@@ -96,7 +96,7 @@ export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscrip
     for (const zona of ordenadas) zona.slice(3).forEach((j) => anotar(j.id, divisionIndice, llave.rondas + (esElite ? NIVEL_CAMPEON_ELITE_B : 1) + 1));
 
     if (!esElite) {
-      if (llave.campeon) torneos.push({ nombre, campeonId: llave.campeon.id, posiciones: llave.resultados, partidos, claveCarrera: null });
+      if (llave.campeon) torneos.push({ nombre, instancia: inst.clave, campeonId: llave.campeon.id, posiciones: llave.resultados, partidos, claveCarrera: null });
       quienesSuben = primeros;
       return;
     }
@@ -109,7 +109,7 @@ export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscrip
     });
     for (const r of eliteA.resultados) anotar(r.id, divisionIndice, r.nivel);
     torneos.push({
-      nombre, campeonId: eliteA.campeon?.id ?? null, partidos, claveCarrera: 'honor', granSlam: true,
+      nombre, instancia: inst.clave, campeonId: eliteA.campeon?.id ?? null, partidos, claveCarrera: 'honor', granSlam: true,
       posiciones: [...eliteA.resultados, ...llave.resultados].sort((a, b) => a.nivel - b.nivel),
     });
     marcarAusentes(torneos.at(-1).posiciones, ausencias);

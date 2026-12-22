@@ -9,9 +9,7 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 Motor y API:
 
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
-- [ ] Pedido del chat de interfaz (22/12): que el `nombre` de los torneos jugados no traiga pegados la fecha, la sede y la categoría, sino aparte. Falta explicarlo y aprobarlo.
-- [ ] En una Súper Serie con más de 48 anotados en su categoría el usuario queda siempre afuera, porque se anota último (`MAXIMO_POR_CUADRO` de `engine/circuito.js`): pasa casi siempre en 7ma, 8va, Sub-19 y Sub-23. Encontrado el 22/12 con la v0.94.0, que ya no lo cobra y avisa. Propuesta: que tenga siempre su lugar, como en el Interescuelas.
-- [ ] Un Grand Slam en que el usuario queda afuera en la zona no figura en `torneosJugados`: las posiciones solo traen a los de la llave. Encontrado el 22/12.
+- [ ] Ganar la llave de una instancia baja del Grand Slam (Pre-Qually, Qually, Challenger o Campeonato) cuenta como título de Súper Serie en la carrera, con su premio. Encontrado el 22/12. Falta hablarlo.
 - [ ] Cuando la Liga y un torneo abierto caen el mismo fin de semana, hoy manda la Liga. Se podría dejar elegir faltar a la Liga para ir al torneo (v0.94.0). Falta hablarlo.
 - [ ] Plata del entrenador que se acumula: en las corridas largas del 16/12 (v0.53) terminó con una cuenta de 173 a 1.447 millones de pesos de 2026. No hay quiebras; la pregunta es en qué gastarla.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
@@ -38,6 +36,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (22/12) Lugar en las Súper Series, Grand Slam en el historial y `nombre` separado en `torneosJugados`: resueltos en la v0.94.1.
 - [x] (22/12) Torneos 01: costo, dos Regionales, nombres de los dobles, por qué no puede anotarse y textos: resueltos en la v0.94.0.
 - [x] (22/12) Repetir el Bloqueo o el Globo ganaba más del 70 %: resuelto en la v0.93.0.
 - [x] (22/12) Pedidos al motor de la pantalla de partido: golpes imposibles y nombres, hechos en la v0.92.0; cambiar ajustes con el partido empezado, descartado por el usuario.

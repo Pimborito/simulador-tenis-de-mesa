@@ -26,6 +26,6 @@ export const INSCRIPCIONES = {
     viaje: 'No jugaste {torneo} porque estabas de viaje con otra competencia. No se te cobró.',
     otraCompetencia: 'No jugaste {torneo} porque el mismo fin de semana jugaste {otra}. No se te cobró.',
     lesion: 'No jugaste {torneo} porque estabas lesionad{o}. No se te cobró.',
-    sinCuadro: 'No jugaste {torneo} porque en tu categoría no quedó lugar o no se juntaron los jugadores que hacían falta. No se te cobró.',
+    sinCuadro: 'No jugaste {torneo} porque en tu categoría no se juntaron los jugadores que hacían falta. No se te cobró.',
   },
 };

@@ -6,6 +6,7 @@ import { crearPartida, pasarAFetemba } from '../../engine/carrera/partida.js';
 import { invitarPareja, cortarPareja, candidatosAPareja } from '../../engine/carrera/parejaDeDobles.js';
 import { equiposDelFinDeSemana } from '../../engine/equipos/convocados.js';
 import { semestreDe } from '../../engine/equipos/fixture.js';
+import { jugarFecha } from '../../engine/circuito.js';
 import { crearJuego } from '../../api/juego.js';
 import { diaDelEvento } from '../../api/vistas/comun.js';
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
@@ -115,6 +116,32 @@ console.log('\n2. Solo se cobra lo que se jugó');
   verificar(/Súper Serie/.test(cruce) && !(jugoLaSerie && jugoElRegional) && (!jugoLaSerie || d.avisos.some((a) => a.tipo === 'regionalAbierto' && a.motivo === 'otraCompetencia')), `con la Súper Serie el viernes, avisa que no llega al Regional ("${cruce}")`);
 }
 
+console.log('\n   El lugar en las Súper Series y el Grand Slam');
+{
+  let jugadas = 0, llenas = 0, pasados = 0, semanas = 0;
+  for (const e of EVENTOS_CALENDARIO.filter((x) => x.tipo === 'superSerieMenores')) {
+    const p = crearPartida({ semilla, arranque: 'deGrande', edad: 22, sexo: 'm', familia: 'pudiente' });
+    p.mundo.semana = e.semana;
+    const r = jugarFecha({ tipo: e.tipo, jugadores: p.mundo.jugadores, azar: p.azar, semana: e.semana, jugadorUsuario: p.usuario, inscripcionUsuario: { categorias: ['sub23'] }, nombreFecha: 'x' });
+    const cuadro = r.torneos.find((t) => t.posiciones.some((x) => x.id === p.usuario.id));
+    semanas += 1;
+    if (cuadro) jugadas += 1;
+    if (cuadro?.posiciones.length === 48) llenas += 1;
+    if (r.torneos.some((t) => t.posiciones.length > 48)) pasados += 1;
+  }
+  verificar(jugadas === semanas && llenas > 0 && !pasados, `anotado, siempre tiene su lugar y el cuadro no pasa de 48 (${jugadas} de ${semanas}; ${llenas} llenos)`);
+  const textos = new Set();
+  let faltan = 0;
+  for (let i = 0; i < 8; i++) {
+    const s = partidaEn(semanaDe('grandSlam'), { nivel: 20 + i * 10 });
+    s.inscribir('grandSlam');
+    const slams = s.jugar().torneos.filter((t) => t.tipo === 'grandSlam');
+    if (!slams.length || slams.some((t) => !t.partidos.length || t.resultado === 'Sin dato' || t.titulo !== 'Grand Slam' || !t.fecha || !t.categoria)) faltan += 1;
+    slams.forEach((t) => textos.add(`${t.categoria}: ${t.resultado}`));
+  }
+  verificar(!faltan && [...textos].some((t) => /afuera/.test(t)), `el Grand Slam figura siempre, con sus partidos (${[...textos].join('; ')})`);
+}
+
 console.log('\n3. Cuánto sale y si se puede anotar');
 {
   const maxi = semanaDe('superSerieMaxi');
@@ -156,6 +183,8 @@ console.log('\n4. Los días y los nombres');
   const SIN_CATEGORIA = ['copaSerie', 'copa', 'ligaEuropa'];
   const sueltas = torneos.filter((t) => (SIN_CATEGORIA.includes(t.tipo) ? false : !t.categoria || /^[a-z]/.test(t.categoria) || t.categoria.includes(t.nombre)));
   verificar(torneos.length > 20 && !sueltas.length, `la categoría de cada torneo jugado sale escrita (${torneos.length}: ${[...new Set(torneos.map((t) => t.categoria))].filter(Boolean).slice(0, 12).join(', ')})${sueltas.length ? ` MAL: ${JSON.stringify(sueltas.slice(0, 3).map((t) => [t.tipo, t.nombre, t.categoria]))}` : ''}`);
+  const pegados = torneos.filter((t) => !t.titulo || /\d{4}|sede| - |undefined/.test(t.titulo) || (t.tipo === 'tmt' && !t.sede) || (/sede/.test(t.nombre) && !t.sede));
+  verificar(!pegados.length, `el título sale sin la fecha, la sede ni la categoría (${[...new Set(torneos.map((t) => [t.titulo, t.sede, t.fecha].filter(Boolean).join(' / ')))].slice(0, 8).join('; ')})${pegados.length ? ` MAL: ${JSON.stringify(pegados.slice(0, 3).map((t) => [t.nombre, t.titulo, t.sede]))}` : ''}`);
   const deParejas = torneos.flatMap((t) => t.partidos ?? []).filter((x) => x.companero);
   const sinNombre = torneos.flatMap((t) => t.partidos ?? []).flatMap((x) => [x.rival, x.companero, ...(x.rivales ?? [])]).filter((j) => j && !j.nombre);
   verificar(deParejas.length > 0 && !sinNombre.length, `todos los rivales y compañeros tienen nombre (${deParejas.length} partidos de dobles)`);

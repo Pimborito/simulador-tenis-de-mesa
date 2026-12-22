@@ -1,0 +1,95 @@
+// Los torneos que jugó el usuario en su vida (v0.57): la pantalla `torneosJugados`, con sus filtros, sus partidos y los datos de cada torneo ya separados y escritos.
+
+import { AFILIADAS } from '../../data/nacional.js';
+import { todosLosJugadores } from '../../engine/mundo.js';
+import { categoriaDelTorneoJugado } from './categorias.js';
+import { planVisto } from './planTactico.js';
+
+const NOMBRES_DE_TIPO_DE_TORNEO = {
+  superSerie: 'Super Serie', grandSlam: 'Grand Slam', tmt: 'TMT', interescuelas: 'Interescuelas', abierto: 'Abierto', nacional: 'Campeonato Argentino',
+  wtt: 'WTT', continental: 'Continental', selectivo: 'Selectivo de la Selección', ligaEuropa: 'Liga de Europa', ligaSerie: 'Serie de la Liga', copaSerie: 'Serie de la Copa', liga: 'Liga de equipos', copa: 'Copa de clubes',
+};
+
+const TEXTO_DE_NIVEL = { 1: 'Campeón', 2: 'Finalista', 3: 'Semifinal', 4: 'Cuartos de final', 5: 'Octavos de final' };
+const TEXTO_DE_LA_ZONA = { subio: 'Ganó la zona y pasó a la instancia que sigue', afuera: 'Quedó afuera en la zona' };
+
+/** Hasta dónde llegó, escrito. En el Grand Slam el campeón es el de la Elite: ganar la llave de otra instancia no es ganar el torneo. */
+function textoDelResultado(fila) {
+  if (fila.serie) return fila.serie.ganada ? 'Serie ganada' : 'Serie perdida';
+  if (fila.wo) return 'W.O.';
+  if (fila.zona) return TEXTO_DE_LA_ZONA[fila.zona];
+  if (fila.nivel == null) return 'Sin dato';
+  if (fila.tipo === 'grandSlam' && fila.nivel === 1 && !/ - Elite$/.test(fila.nombre)) return 'Ganó la llave';
+  return TEXTO_DE_NIVEL[fila.nivel] ?? `Ronda de ${2 ** (fila.nivel - 1)}`;
+}
+
+/**
+ * Una fila guardada con lo que hoy trae cualquiera: antes de la v0.94.1 las instancias bajas del Grand Slam se guardaban como Súper Serie y el Campeonato Argentino, sin
+ * nombre; antes de la v0.94.0, el podio de la Liga y de la Copa tenía la división de nombre ('octava').
+ */
+function alDia(f) {
+  const tipo = f.tipo === 'superSerie' && /^Grand Slam/.test(f.nombre) ? 'grandSlam' : f.tipo;
+  const nombre = ['liga', 'copa'].includes(tipo) || !f.nombre ? NOMBRES_DE_TIPO_DE_TORNEO[tipo] : f.nombre;
+  return { ...f, tipo, nombre };
+}
+
+/** El lugar donde se jugó un abierto: su nombre lleva la sigla de la afiliada ('(sede FMTM)'). */
+const provinciaDe = (sigla) => Object.values(AFILIADAS).find((a) => a.sigla === sigla)?.provincia ?? sigla;
+
+/** Lo que el `nombre` de un torneo lleva pegado, por separado (v0.94.1): el título solo, la fecha y la sede (null si no la dice). La categoría va en `categoria`. */
+function partesDelNombre({ tipo, nombre }) {
+  const fecha = nombre.match(/\d{1,2}\/\d{1,2}\/\d{4}/)?.[0] ?? null;
+  if (tipo === 'tmt') return { titulo: 'Torneo TMT', fecha, sede: nombre.match(/^Torneo TMT en (.+?)(?: - [^-]+)?$/)?.[1] ?? null };
+  if (tipo === 'interescuelas' || tipo === 'selectivo') return { titulo: NOMBRES_DE_TIPO_DE_TORNEO[tipo], fecha, sede: null };
+  const sigla = nombre.match(/\(sede ([^)]+)\)/)?.[1];
+  const sinLaCategoria = tipo === 'wtt' ? nombre.replace(/, [^,]*$/, '') : nombre.replace(/ - .*$/, '');
+  return { titulo: sinLaCategoria.replace(/ \(sede [^)]*\)/, '').replace(/ \d{1,2}\/\d{1,2}\/\d{4}/, '').replace(/ \d{4}$/, ''), fecha, sede: sigla ? provinciaDe(sigla) : null };
+}
+
+/**
+ * Quién es cada uno en los partidos del historial: sus rivales de singles salen de `usuario.cruces`; los demás, de lo que guardó la fila (`anotarNombres`) y, en las filas
+ * de antes de la v0.94.0, del mundo de hoy. null si esa persona ya no está.
+ */
+function nombresDelHistorial({ usuario, mundo }) {
+  let delMundo = null;
+  const enElMundo = (id) => (delMundo ??= new Map(todosLosJugadores(mundo).map((j) => [j.id, j.nombre]))).get(id) ?? null;
+  return (id, fila) => usuario?.cruces?.[id]?.nombre ?? fila.nombres?.[id] ?? enElMundo(id);
+}
+
+/**
+ * Todos los torneos que jugó el usuario en su vida de jugador (v0.57), del más nuevo al más viejo, con filtro por año y tipo y paginado
+ * (`anio`, `tipoDeTorneo` (porque `tipo` ya es el del mensaje), `rivalId` (solo los torneos donde jugó contra ese rival), `pagina` desde 1, `porPagina`, 30 por defecto). El resumen es de toda la carrera (con el filtro de año, tipo y rival).
+ * El `nombre` es el completo; `titulo`, `fecha`, `sede` y `categoria` son sus partes (v0.94.1).
+ * Cada torneo trae sus `partidos` (v0.64.2; sin ellos si pasaron más de 10 años o si el torneo es de antes de esa versión): con `rivalId` quedan solo los de ese rival.
+ * Los partidos de dobles y mixto (v0.66.0) traen `modalidad` ('dobles' o 'mixto'), `companero` y `rivales` (los dos) en vez de `rival`.
+ * `plan` (v0.90.0) es el plan táctico con que lo jugó: el de base o el que eligió en vivo; null si no tenía ninguno.
+ * Desde la v0.66.1 incluye los selectivos de la Selección y cada serie de las ligas de Europa (con `serie`). De la Liga y la Copa solo figura el podio.
+ */
+export function vistaDeTorneosJugados(partida, { anio = null, tipoDeTorneo = null, rivalId = null, pagina = 1, porPagina = 30 } = {}) {
+  const todos = (partida.carrera.torneos ?? []).map(alDia);
+  const nombreDe = nombresDelHistorial(partida);
+  const esContra = (x) => (x.rivalIds ? x.rivalIds.includes(rivalId) : x.rivalId === rivalId);
+  const filtrados = todos.filter((f) => (anio == null || f.anio === Number(anio)) && (!tipoDeTorneo || f.tipo === tipoDeTorneo) && (rivalId == null || f.partidos?.some(esContra)));
+  const partidoVisto = (x, jugadorVisto) => ({ ronda: x.ronda, modalidad: x.modalidad ?? 'individual', rival: x.rivalIds ? null : jugadorVisto(x.rivalId), companero: x.rivalIds ? jugadorVisto(x.companeroId) : null, rivales: x.rivalIds ? x.rivalIds.map(jugadorVisto) : null, gano: x.gano, sets: x.sets, marcador: x.sets.map(([a, b]) => `${a}-${b}`).join(' '), setsGanados: x.sets.filter(([a, b]) => a > b).length, setsPerdidos: x.sets.filter(([a, b]) => a < b).length, wo: x.wo ?? null, abandono: x.abandono ?? null, plan: planVisto(x.plan) });
+  const total = filtrados.length;
+  const tam = Math.max(1, Math.min(200, Math.round(Number(porPagina) || 30)));
+  const paginas = Math.max(1, Math.ceil(total / tam));
+  const actual = Math.max(1, Math.min(paginas, Math.round(Number(pagina) || 1)));
+  const ordenados = [...filtrados].reverse();
+  const fila = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: f.nombre, ...partesDelNombre(f), categoria: categoriaDelTorneoJugado(f), nivel: f.nivel, resultado: textoDelResultado(f), serie: f.serie ? { ...f.serie } : null, wo: f.wo, ganados: f.ganados, perdidos: f.perdidos, partidos: f.partidos ? f.partidos.filter((x) => rivalId == null || esContra(x)).map((x) => partidoVisto(x, (id) => ({ id, nombre: nombreDe(id, f) }))) : null });
+  const porTipo = {};
+  for (const f of filtrados) {
+    const t = (porTipo[f.tipo] ??= { tipo: f.tipo, texto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, jugados: 0, titulos: 0, finales: 0 });
+    t.jugados += 1;
+    if (f.nivel === 1) t.titulos += 1;
+    if (f.nivel != null && f.nivel <= 2) t.finales += 1;
+  }
+  return {
+    filtro: { anio: anio == null ? null : Number(anio), tipo: tipoDeTorneo ?? null, rivalId: rivalId ?? null },
+    resumen: { jugados: total, titulos: filtrados.filter((f) => f.nivel === 1).length, finales: filtrados.filter((f) => f.nivel != null && f.nivel <= 2).length, porTipo: Object.values(porTipo) },
+    anios: [...new Set(todos.map((f) => f.anio))].sort((a, b) => b - a),
+    tipos: Object.entries(NOMBRES_DE_TIPO_DE_TORNEO).map(([clave, texto]) => ({ clave, texto })),
+    pagina: actual, paginas, porPagina: tam,
+    torneos: ordenados.slice((actual - 1) * tam, actual * tam).map(fila),
+  };
+}

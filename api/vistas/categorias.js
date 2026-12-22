@@ -34,8 +34,8 @@ const POR_TIPO = {
   superSerie: delNombre,
   grandSlam: delNombre,
   tmt: (f) => NOMBRES_DIVISION_TMT[f.categoria] ?? f.categoria,
-  interescuelas: (f) => INTERESCUELAS.nombres[f.categoria] ?? f.categoria,
-  wtt: (f) => NOMBRE_DE_LISTA[f.categoria] ?? f.categoria,
+  interescuelas: (f) => f.nombre.match(/^Interescuelas (.+) \d+\/\d+\/\d+$/)?.[1] ?? INTERESCUELAS.nombres[f.categoria] ?? f.categoria,
+  wtt: (f) => { const cuadro = f.nombre.match(/, ([^,]+)$/)?.[1]; return !cuadro ? NOMBRE_DE_LISTA[f.categoria] ?? f.categoria : f.categoria === 'mayores' ? `Mayores ${cuadro}` : cuadro; }, // 'WTT Contender Lima, Sub-19 Caballeros'; el de mayores dice solo la rama
   selectivo: (f) => (f.categoria ? conRama(f.categoria, CATEGORIAS_SELECCION) : f.nombre.match(/^Selectivo (.+) \d{4}$/)?.[1] ?? null), // antes de la v0.94.0 no se guardaba
   liga: (f) => NOMBRES_DIVISION[f.categoria] ?? f.categoria,
   ligaSerie: (f) => NOMBRES_DIVISION[f.categoria] ?? f.categoria,

@@ -78,6 +78,7 @@ const FASES_DE_LIGA_EUROPA = { regular: 'fase regular', semifinal: 'semifinal', 
  * Los cuadros en los que figuró el usuario en lo que devolvió la semana del mundo, uno por torneo y categoría (v0.57).
  * Cada fila: { anio, semana, tipo, nombre, categoria, nivel, wo, ganados, perdidos } con nivel 1 = campeón, 2 = final, 3 = semifinal,
  * 4 = cuartos... (null si no se sabe hasta dónde llegó) y los partidos que tiene el cuadro de él (solo los que el motor juega partido por partido).
+ * En el Grand Slam hay una fila por instancia que jugó; si no llegó a la llave trae `zona`: 'subio' (ganó la zona y pasó a la que sigue) o 'afuera' (v0.94.1).
  * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, selectivo, ligaEuropa, ligaSerie, copaSerie, liga y copa (de estas dos, solo el podio).
  * Desde la v0.64.2 cada fila trae también `partidos`, uno por partido, con `partidoDelUsuario` (ronda, rival, sets desde su lado, si ganó
  * y cómo terminó). Cubre lo mismo que los contadores más los WTT y los continentales (los singles y los de las series por equipos) y, desde la
@@ -100,14 +101,23 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
     const p = t.posiciones?.find(suyos);
     if (p) fila(tipo, t.nombre, categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), ...conPartidos(t.partidos) });
   };
-  for (const t of r.torneos ?? []) cuadro(t.granSlam ? 'grandSlam' : 'superSerie', t, t.claveCarrera);
+  const delGrandSlam = (r.torneos ?? []).filter((t) => t.instancia);
+  for (const t of r.torneos ?? []) {
+    const tipo = t.instancia ? 'grandSlam' : 'superSerie';
+    const suyos = t.partidos?.filter((x) => x.aId === id || x.bId === id) ?? [];
+    if (t.posiciones?.some((p) => p.id === id) || !t.instancia || !suyos.length) { cuadro(tipo, t, t.claveCarrera); continue; }
+    // Las posiciones de una instancia son las de su llave: el que gana la zona juega la que sigue y el que queda afuera en la zona no llega.
+    const sube = delGrandSlam.slice(delGrandSlam.indexOf(t) + 1).some((otra) => otra.partidos.some((x) => x.aId === id || x.bId === id));
+    const falto = suyos.every((x) => x.wo && x.ganadorId !== id);
+    fila(tipo, t.nombre, null, null, { wo: falto, ...(falto ? {} : { zona: sube ? 'subio' : 'afuera' }), ...conPartidos(t.partidos) });
+  }
   for (const t of r.tmt?.torneos ?? []) cuadro('tmt', t, t.division ?? t.categoria);
   for (const t of r.interescuelas ?? []) cuadro('interescuelas', t, t.categoria);
   for (const [tipo, evento] of [...(r.nacional ? [['nacional', r.nacional]] : []), ...(r.torneosAbiertos ?? []).map((e) => ['abierto', e])]) {
     for (const c of evento.competencias ?? []) {
       const p = c.posiciones?.find(suyos);
       const delUsuario = evento.partidosDelUsuario?.find((x) => x.clave === c.clave && x.modalidad === c.modalidad)?.partidos;
-      if (p) fila(tipo, evento.nombre, c.nombre ?? c.categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario ?? c.partidos) });
+      if (p) fila(tipo, evento.nombre ?? 'Campeonato Argentino', c.nombre ?? c.categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario ?? c.partidos) });
     }
   }
   for (const w of r.internacional ?? []) {
