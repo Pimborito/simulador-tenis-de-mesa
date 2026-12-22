@@ -2,7 +2,7 @@
 // engine/carrera/consejos.js a partir del estado (la misma semana da siempre lo mismo); acá solo se arman los datos de la pantalla.
 
 import { CARACTERES_PROFE, ESPECIALIDADES_PROFE } from '../../data/clubes.js';
-import { RELACION_PROFE } from '../../data/carrera.js';
+import { relacionActual } from '../../engine/carrera/profe.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { redondear } from './comun.js';
 
@@ -10,7 +10,7 @@ import { redondear } from './comun.js';
 export const consejoPublico = (c) => ({ tema: c.tema, titulo: c.titulo, texto: c.texto, motivo: c.motivo, seguridad: c.seguridad, accion: c.accion });
 
 /**
- * Pantalla `consejos` (jugador): el profe, sus consejos de la semana y el seguimiento.
+ * Pantalla `consejos` (jugador): el profe (en Mirandela, el cuerpo técnico del centro), sus consejos de la semana y el seguimiento.
  * `seguridad` (0 a 1) es qué tan seguro lo dice: con poca, el texto ya viene con un "creo que". `accion` dice qué mensaje de la API lo hace
  * (`poner`, `pedirEjercicio` o `campamento`) y con qué datos; `null` si no hay nada para hacer.
  */
@@ -23,10 +23,10 @@ export function vistaDeConsejos(partida) {
       nombre: profe.nombre,
       caracter: { clave: profe.caracter, nombre: CARACTERES_PROFE[profe.caracter]?.nombre ?? profe.caracter },
       especialidad: { clave: profe.especialidad, nombre: ESPECIALIDADES_PROFE[profe.especialidad]?.nombre ?? profe.especialidad },
-      relacion: redondear(usuario.relacionProfe ?? RELACION_PROFE.inicial),
+      relacion: redondear(relacionActual(usuario)),
     } : null,
     consejos: consejos.map(consejoPublico),
     seguimiento: { dados: seguimiento.dados, seguidos: seguimiento.seguidos, ignorados: seguimiento.ignorados },
-    sinProfe: profe ? null : 'No hay profe que te aconseje (vivís afuera o tu club no tiene).',
+    sinProfe: profe ? null : 'No hay profe que te aconseje: tu club no tiene.',
   };
 }

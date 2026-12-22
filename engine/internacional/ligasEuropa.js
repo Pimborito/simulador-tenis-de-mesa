@@ -222,6 +222,19 @@ function jugarSemanaDelPlayoff(division, def, contexto, { anio, semana }) {
   return series.length ? { division: division.id, nombre: division.nombre, fase, series } : null;
 }
 
+/** Lo próximo del play-off de un equipo: `{ nombre, semanas }` hasta su semifinal o su final, o null si no le queda nada esta temporada. */
+export function playoffDeSuEquipo(mundo, equipoId) {
+  const { division } = buscarEquipo(mundo.internacional.europa, equipoId) ?? {};
+  const p = division?.temporada?.playoff;
+  if (!p || mundo.anio !== division.temporada.anioInicio + 1) return null;
+  const { semanasSemifinal, semanasFinal } = TEMPORADA_EUROPA;
+  const semifinal = p.semifinales.find((c) => c.ids.includes(equipoId));
+  const enFinal = semifinal?.ganadorId === equipoId && !p.final?.ganadorId;
+  const semanas = !semifinal ? [] : !semifinal.ganadorId ? semanasSemifinal : enFinal ? semanasFinal : [];
+  const proxima = semanas.find((s) => s >= mundo.semana);
+  return proxima === undefined ? null : { nombre: enFinal ? 'partido final de la liga' : 'play-off de la liga', semanas: proxima - mundo.semana };
+}
+
 function crearCruce(ids, mejorDe) {
   return { ids, mejorDe, encuentros: [], ganadorId: null };
 }

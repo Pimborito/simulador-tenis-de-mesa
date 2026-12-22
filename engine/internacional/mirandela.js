@@ -32,16 +32,28 @@ function semanaDelTorneo(antesDe, anio) {
   return fecha.semana;
 }
 
-/** La concentración de esta semana (la más larga si se pisan), con sus semanas: { def, desde, hasta } o null. */
+/** Las concentraciones que tocan esta semana, con sus semanas: [{ def, desde, hasta }]. */
+function concentracionesEnCurso(anio, semana) {
+  return CONCENTRACIONES.map((def) => ({ def, delTorneo: semanaDelTorneo(def.antesDe, anio) }))
+    .filter(({ def, delTorneo }) => delTorneo !== null && semana >= delTorneo - def.semanas && semana < delTorneo)
+    .map(({ def, delTorneo }) => ({ def, desde: delTorneo - def.semanas, hasta: delTorneo - 1 }));
+}
+
+/** La concentración de esta semana (la más larga si se pisan): { def, desde, hasta } o null. */
 export function concentracionDeLaSemana(anio, semana) {
-  let elegida = null;
-  for (const def of CONCENTRACIONES) {
-    const delTorneo = semanaDelTorneo(def.antesDe, anio);
-    if (delTorneo === null) continue;
-    const desde = delTorneo - def.semanas;
-    if (semana >= desde && semana < delTorneo && (!elegida || def.semanas > elegida.def.semanas)) elegida = { def, desde, hasta: delTorneo - 1 };
-  }
-  return elegida;
+  return concentracionesEnCurso(anio, semana).reduce((elegida, c) => (!elegida || c.def.semanas > elegida.def.semanas ? c : elegida), null);
+}
+
+/**
+ * El torneo más cercano para el que se prepara un concentrado: `{ nombre, semanas }` o null si no lo está. Con dos concentraciones pisadas (la del
+ * Mundial dentro de la larga de los Panamericanos), cuenta también la otra si es titular de esa categoría.
+ */
+export function torneoDeSuConcentracion(mundo, jugador) {
+  if (!mundo.internacional.europa.concentracion?.ids.includes(jugador.id)) return null;
+  const actual = concentracionDeLaSemana(mundo.anio, mundo.semana);
+  const suyas = concentracionesEnCurso(mundo.anio, mundo.semana).filter((c) => c.def === actual.def || esConvocable(mundo, jugador, c.def));
+  const proxima = suyas.sort((a, b) => a.hasta - b.hasta)[0];
+  return proxima ? { nombre: proxima.def.torneo, semanas: proxima.hasta + 1 - mundo.semana } : null;
 }
 
 /**
@@ -79,7 +91,7 @@ export function prepararConcentracion(mundo, azar, { jugadorUsuario = null, insc
       }
     }
   }
-  if (jugadorUsuario && esConvocableElUsuario(mundo, jugadorUsuario, actual.def)) convocados.add(jugadorUsuario.id);
+  if (jugadorUsuario && esConvocable(mundo, jugadorUsuario, actual.def)) convocados.add(jugadorUsuario.id);
   const ids = [];
   const rechazaron = [];
   for (const id of convocados) {
@@ -92,12 +104,15 @@ export function prepararConcentracion(mundo, azar, { jugadorUsuario = null, insc
   return europa.concentracion;
 }
 
-/** Si el jugador del usuario está entre los convocables de una concentración (titular de alguna de sus categorías). */
-function esConvocableElUsuario(mundo, jugadorUsuario, def) {
+/** Si un jugador está entre los convocables de una concentración (titular de alguna de sus categorías). */
+function esConvocable(mundo, jugador, def) {
   const categorias = [...def.categorias.map((c) => [c, def.edadMinima ?? 0]), ...(def.juveniles ? [[def.juveniles.categoria, def.juveniles.edadMinima]] : [])];
-  return categorias.some(([c, edadMinima]) => jugadorUsuario.edad >= edadMinima
-    && (seleccionDe(mundo, mundo.anio, c, jugadorUsuario.sexo)?.titulares ?? []).includes(jugadorUsuario.id));
+  return categorias.some(([c, edadMinima]) => jugador.edad >= edadMinima
+    && (seleccionDe(mundo, mundo.anio, c, jugador.sexo)?.titulares ?? []).includes(jugador.id));
 }
+
+/** Si un jugador entrena en Mirandela esta semana: vive en Europa o está concentrado. */
+export const estaEnMirandela = (mundo, jugador) => viveAfuera(jugador) || Boolean(mundo.internacional?.europa.concentracion?.ids.includes(jugador.id));
 
 /** Ids de los que están en Mirandela esta semana: los que viven en Europa y los concentrados. */
 export function quienesEstanEnMirandela(mundo, jugadorUsuario = null) {
@@ -169,16 +184,15 @@ export function marcarConcentrados(mundo, jugadorUsuario = null) {
 }
 
 /**
- * Para la interfaz: si el jugador del usuario está en Mirandela esta semana, con qué entrena (el profe del centro y el
- * sparring) y la semana tipo para proponerle; si no, null.
+ * Si el jugador del usuario está en Mirandela esta semana, con quién entrena: el profe del centro, los argentinos que están y el nivel del
+ * sparring; si no, null. La semana la arma engine/carrera/semanaDelCentro.js.
  */
-export function contextoDeEntrenamientoDelUsuario(mundo, jugadorUsuario, azar) {
+export function contextoDeEntrenamientoDelUsuario(mundo, jugadorUsuario) {
+  if (!estaEnMirandela(mundo, jugadorUsuario)) return null;
   const ids = quienesEstanEnMirandela(mundo, jugadorUsuario);
-  if (!ids.has(jugadorUsuario.id)) return null;
   const presentes = jugadoresArgentinos(mundo, jugadorUsuario).filter((j) => ids.has(j.id));
-  const concentracion = Boolean(mundo.internacional.europa.concentracion?.ids.includes(jugadorUsuario.id));
   return {
-    lugar: CENTRO_MIRANDELA.nombre, club: null, profe: PROFE_MIRANDELA, nivelSparring: sparringDeMirandela(presentes, jugadorUsuario.sexo),
-    concentracion, plantillaSugerida: plantillaDeMirandela({ edad: jugadorUsuario.edad, estilo: jugadorUsuario.estilo, hobby: jugadorUsuario.hobbyFavorito, concentracion, azar }),
+    profe: PROFE_MIRANDELA, presentes, nivelSparring: sparringDeMirandela(presentes, jugadorUsuario.sexo),
+    concentracion: Boolean(mundo.internacional.europa.concentracion?.ids.includes(jugadorUsuario.id)),
   };
 }

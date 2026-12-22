@@ -24,7 +24,9 @@ import { categoriasPosibles } from '../circuito.js';
 import { nombreDeZona } from '../lesiones.js';
 import { limitar, interpolar } from '../util.js';
 import { puedeIrDeCampamento, costoDelCampamento } from './campamento.js';
-import { cambiarRelacion } from './profe.js';
+import { cambiarRelacion, relacionActual } from './profe.js';
+import { estaEnMirandela, torneoDeSuConcentracion, PROFE_MIRANDELA } from '../internacional/mirandela.js';
+import { playoffDeSuEquipo } from '../internacional/ligasEuropa.js';
 
 // --- Ruido determinista --------------------------------------------------------------------------------------------------
 
@@ -43,10 +45,10 @@ const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
 // --- El profe y lo que ve ------------------------------------------------------------------------------------------------
 
-/** El profe que le habla al jugador: el de su club (null si vive afuera o su club no tiene). */
+/** El profe que le habla al jugador: el del centro si está en Mirandela (v0.82) y, si no, el de su club (null si no tiene). */
 export function profeDelConsejo(partida) {
   const { mundo, usuario } = partida;
-  if (usuario.residencia) return null;
+  if (estaEnMirandela(mundo, usuario)) return PROFE_MIRANDELA;
   const club = clubDe(mundo, usuario);
   if (!club?.profes?.length) return null;
   return club.profes.find((p) => p.id === usuario.profeId) ?? club.profes.find((p) => !p.soloAsignados) ?? club.profes[0];
@@ -59,7 +61,7 @@ export function profeDelConsejo(partida) {
 function mirada(partida, profe) {
   const { usuario, mundo } = partida;
   const R = CONSEJOS.ruido;
-  const relacion = usuario.relacionProfe ?? RELACION_PROFE.inicial;
+  const relacion = relacionActual(usuario);
   const base = `${profe.id}|${usuario.id}|${mundo.anio}|${mundo.semana}`;
   const sesgo = CONSEJOS.sesgoPorCaracter[profe.caracter] ?? CONSEJOS.sesgoPorCaracter.equilibrado;
   const ruidoMaximo = (grupo) => interpolar(R.porRelacion, relacion) * interpolar(R.porNivelDelProfe, profe.nivel ?? 50)
@@ -83,6 +85,7 @@ function seguridadDe(ruido) {
 /** El torneo importante más cercano que puede jugar (de esta semana a las próximas): { tipo, nombre, semanas } o null. */
 export function torneoImportanteCerca(partida) {
   const { mundo, usuario } = partida;
+  if (estaEnMirandela(mundo, usuario)) return torneoCercaEnEuropa(mundo, usuario);
   if (!juegaFederacion(usuario)) return null;
   let mejor = null;
   for (const e of EVENTOS_CALENDARIO) {
@@ -93,6 +96,14 @@ export function torneoImportanteCerca(partida) {
     mejor = { tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo]?.nombre ?? e.tipo, semanas };
   }
   return mejor;
+}
+
+/** Lo mismo en el centro (v0.82): el torneo de la concentración o, si vive allá, el play-off de su liga. */
+function torneoCercaEnEuropa(mundo, usuario) {
+  const deLaSeleccion = torneoDeSuConcentracion(mundo, usuario);
+  if (deLaSeleccion) return deLaSeleccion.semanas <= CONSEJOS.semanasDeAnticipacion ? { tipo: 'concentracion', ...deLaSeleccion } : null;
+  const playoff = usuario.residencia ? playoffDeSuEquipo(mundo, usuario.residencia.equipoId) : null;
+  return playoff && playoff.semanas <= CONSEJOS.semanasDeAnticipacion ? { tipo: 'playoffEuropa', nombre: playoff.nombre, semanas: playoff.semanas } : null;
 }
 
 export const cuando = (semanas) => (semanas === 0 ? 'esta semana' : semanas === 1 ? 'la semana que viene' : `en ${semanas} semanas`);
@@ -164,6 +175,7 @@ export function consejosDeLaSemana(partida) {
     + (CONSEJOS.prioridadExtra[profe.caracter]?.[tema] ?? 0);
   const poner = (tema, plantilla, vars = {}, ruido = 0) => candidatos.push({ tema, ...plantilla, vars, ruido, prioridad: extra(tema, plantilla.prioridad) });
   const kine = usuario.edad >= 12;
+  const enElCentro = estaEnMirandela(partida.mundo, usuario); // allá los turnos los arma el centro: no se le pide que sume o falte
 
   if (lesionado) {
     poner('lesionado', {
@@ -184,7 +196,7 @@ export function consejosDeLaSemana(partida) {
   // La carga: cansancio alto o un torneo cerca con algo de cansancio. Un solo consejo (el que más pesa).
   const cansancio = m.ver('cansancio', usuario.estado.cansancio);
   if (!lesionado && !volviendo) {
-    const bajar = { mensaje: 'poner', actividad: 'descanso', texto: 'Bajá la carga: descansos o sesiones suaves' };
+    const bajar = { mensaje: 'poner', actividad: 'descanso', texto: enElCentro ? 'Poné descansos en tus franjas' : 'Bajá la carga: descansos o sesiones suaves' };
     const cumpleBajar = { o: [{ picoMaximo: CONSEJOS.carga.bajoHasta }, { franjas: { descanso: 2 } }] };
     if (torneo && cansancio.valor >= U.cansancio - 10) {
       poner('llegarFresco', {
@@ -211,7 +223,7 @@ export function consejosDeLaSemana(partida) {
   }
 
   // Ritmo: poco para lo que viene.
-  if (!lesionado && !volviendo && torneo && cansancio.valor < U.cansancio) {
+  if (!enElCentro && !lesionado && !volviendo && torneo && cansancio.valor < U.cansancio) {
     const ritmo = m.ver('ritmo', usuario.estado.ritmo);
     if (ritmo.valor <= (profe.caracter === 'exigente' ? U.ritmoBajoExigente : U.ritmoBajo)) {
       poner('ritmo', {
@@ -232,7 +244,7 @@ export function consejosDeLaSemana(partida) {
 
   // Venir al club.
   const sinClub = usuario.consejos?.semanasSinClub ?? 0;
-  if (!lesionado && !volviendo && sinClub >= U.semanasSinClub) {
+  if (!enElCentro && !lesionado && !volviendo && sinClub >= U.semanasSinClub) {
     poner('faltasAlClub', {
       prioridad: CONSEJOS.prioridad.faltasAlClub, grupo: 'club', accion: { mensaje: 'poner', actividad: 'club', texto: 'Poné al menos dos sesiones de club' },
       cumple: { sesionesDeClubMinimo: 2 }, motivo: `${sinClub} semanas sin ir al club`, real: { semanasSinClub: U.semanasSinClub },

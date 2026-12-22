@@ -131,7 +131,8 @@ console.log('\n5. Los mensajes de la API');
   verificar(esLaMismaSemana(plantillaDeArranque(p), propia) && !ver('plantilla').datos.armaElProfe, 'al apagarlo vuelve a su semana');
 
   p.usuario.residencia = { pais: 'portugal' };
-  verificar(!juego.enviar({ tipo: 'usarPlanDelProfe' }).ok && ver('planDelProfe').datos.disponible === false && ver('planDelProfe').datos.motivo, 'viviendo en Europa no hay plan y dice por qué');
+  const enEuropa = ver('planDelProfe').datos;
+  verificar(!juego.enviar({ tipo: 'usarPlanDelProfe' }).ok && !juego.enviar({ tipo: 'repetirPlanDelProfe', activar: true }).ok && enEuropa.delCentro && enEuropa.enUso, 'viviendo en Europa la semana es la del centro y ya está puesta (v0.82, ver semana-del-centro.js)');
   delete p.usuario.residencia;
 }
 

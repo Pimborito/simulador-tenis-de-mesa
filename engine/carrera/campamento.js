@@ -1,5 +1,6 @@
 // Campamentos del jugador (v0.55; datos en data/campamentos.js): si puede ir a uno esta semana, la plantilla que arma y cuánto cuesta.
 
+import { estaEnMirandela } from '../internacional/mirandela.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { PRECIOS } from '../../data/economia.js';
@@ -20,7 +21,7 @@ export function puedeIrDeCampamento(partida, tipo) {
   if (partida.etapa !== 'jugador') return { ok: false, motivo: 'Los campamentos son de la etapa jugador' };
   if (usuario.edad < CAMPAMENTOS.edadMinima) return { ok: false, motivo: `Desde los ${CAMPAMENTOS.edadMinima} años` };
   if (usuario.estado.lesion) return { ok: false, motivo: 'Lesionado no se puede ir de campamento' };
-  if (usuario.residencia) return { ok: false, motivo: 'Viviendo en Europa no hay campamentos' };
+  if (estaEnMirandela(mundo, usuario)) return { ok: false, motivo: usuario.residencia ? 'Viviendo en Europa no hay campamentos' : 'Está concentrado con la Selección' };
   const desde = semanasDesdeElCampamento({ usuario, mundo });
   if (desde < CAMPAMENTOS.semanasEntreCampamentos) return { ok: false, motivo: `Pasaron ${desde} semanas del último: hacen falta ${CAMPAMENTOS.semanasEntreCampamentos}` };
   return { ok: true };

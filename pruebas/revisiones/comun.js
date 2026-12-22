@@ -4,7 +4,7 @@ import { crearAzar } from '../../engine/azar.js';
 import { crearMundo, clubDe } from '../../engine/mundo.js';
 import { crearJugador } from '../../engine/jugador.js';
 import { simularSemana, plantillaTipica } from '../../engine/semana.js';
-import { contextoDeEntrenamientoDelUsuario } from '../../engine/internacional/mirandela.js';
+import { contextoDeEntrenamientoDelUsuario, plantillaDeMirandela } from '../../engine/internacional/mirandela.js';
 
 /** El argumento número `i` de la línea de comandos (desde 0), como número, o el valor por defecto. */
 export function argumento(i, porDefecto) {
@@ -44,9 +44,10 @@ export function contadorDePartidos(usuario) {
  * ella el cansancio de los partidos se le acumula y una lesión no se cura.
  */
 export function semanaDelUsuario(mundo, usuario, azar) {
-  const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario, azar);
+  const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario);
   if (enMirandela) {
-    simularSemana(usuario, enMirandela.plantillaSugerida, { azar, profe: enMirandela.profe, nivelSparring: enMirandela.nivelSparring });
+    const plantilla = plantillaDeMirandela({ edad: usuario.edad, estilo: usuario.estilo, hobby: usuario.hobbyFavorito, concentracion: enMirandela.concentracion, azar });
+    simularSemana(usuario, plantilla, { azar, profe: enMirandela.profe, nivelSparring: enMirandela.nivelSparring });
     return;
   }
   const club = clubDe(mundo, usuario);

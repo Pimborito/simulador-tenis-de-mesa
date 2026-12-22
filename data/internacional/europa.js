@@ -46,14 +46,14 @@ export const VIDA_AFUERA = {
 
 // Concentraciones de la Selección en Mirandela, antes de los torneos grandes de mayores y juveniles. antesDe: el torneo
 // (un continental de data/internacional/continentales.js o un tipo del circuito de data/internacional/circuito.js).
-// semanas: cuántas antes. categorias: de la Selección (data/internacional/seleccion.js), en las dos ramas.
+// torneo: cómo lo nombra el cuerpo técnico ("el ..."). semanas: cuántas antes. categorias: de la Selección (data/internacional/seleccion.js), en las dos ramas.
 // juveniles: en las largas se suman los chicos de la Selección Sub-19 desde esa edad, como en 2021.
 // aceptan: chance de que vaya un convocado del mundo según su dedicación (el que vive afuera ya está ahí).
 export const CONCENTRACIONES = [
-  { antesDe: { continental: 'juegosPanamericanos' }, nombre: 'Concentración para los Juegos Panamericanos', semanas: 12, categorias: ['mayores'], juveniles: { categoria: 'sub19', edadMinima: 16 } },
-  { antesDe: { circuito: 'mundial' }, nombre: 'Concentración para el Mundial', semanas: 3, categorias: ['mayores'] },
-  { antesDe: { continental: 'panamericanoJuvenil' }, nombre: 'Concentración para el Panamericano Juvenil', semanas: 3, categorias: ['sub19', 'sub15'], edadMinima: 15 },
-  { antesDe: { continental: 'panamericanoMayores' }, nombre: 'Concentración para el Panamericano', semanas: 4, categorias: ['mayores'] },
+  { antesDe: { continental: 'juegosPanamericanos' }, nombre: 'Concentración para los Juegos Panamericanos', torneo: 'torneo de los Juegos Panamericanos', semanas: 12, categorias: ['mayores'], juveniles: { categoria: 'sub19', edadMinima: 16 } },
+  { antesDe: { circuito: 'mundial' }, nombre: 'Concentración para el Mundial', torneo: 'Mundial', semanas: 3, categorias: ['mayores'] },
+  { antesDe: { continental: 'panamericanoJuvenil' }, nombre: 'Concentración para el Panamericano Juvenil', torneo: 'Panamericano Juvenil', semanas: 3, categorias: ['sub19', 'sub15'], edadMinima: 15 },
+  { antesDe: { continental: 'panamericanoMayores' }, nombre: 'Concentración para el Panamericano', torneo: 'Panamericano', semanas: 4, categorias: ['mayores'] },
 ];
 export const ACEPTAN_CONCENTRACION = { 2: 0.3, 3: 0.6, 4: 0.85, 5: 0.95 };
 

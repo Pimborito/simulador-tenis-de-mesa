@@ -42,7 +42,8 @@ import { revisarMetas } from '../metas.js';
 import { puedeIrDeCampamento, plantillaDeCampamento, registrarCampamento } from './campamento.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
-import { planDelProfe, esLaMismaSemana } from './planDelProfe.js';
+import { planDelProfe, plantillaPropia, esLaMismaSemana } from './planDelProfe.js';
+import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
@@ -75,17 +76,20 @@ export function jugarSemana(partida, decisiones = {}) {
   // Lo que el profe le aconseja esta semana (con el estado de antes de jugarla; ver engine/carrera/consejos.js).
   const consejosDelProfe = consejosDeLaSemana(partida).consejos;
 
-  // 1. Entrenamiento: en Mirandela, lo que arma el centro; si no, su plantilla con su profe.
+  // 1. Entrenamiento: en Mirandela, los turnos del centro y sus franjas propias; si no, su plantilla con su profe.
   if (pedido !== undefined) pedirAlProfe(usuario, pedido);
   // Con `semanaDelProfe` la arma el profe todas las semanas y la plantilla propia no se toca (v0.81, ver engine/carrera/planDelProfe.js).
-  const plan = planDelProfe(partida, plantilla ?? usuario.plantilla);
-  const armaElProfe = Boolean(usuario.semanaDelProfe && plan);
-  const elegida = plantilla ?? (armaElProfe ? plan.plantilla : usuario.plantilla);
+  // En Mirandela los turnos los pone el centro y sus franjas propias se guardan aparte (v0.82, ver engine/carrera/semanaDelCentro.js).
+  const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario);
+  const plan = planDelProfe(partida, plantilla ?? plantillaPropia(partida));
+  const armaElProfe = Boolean(usuario.semanaDelProfe && plan && !enMirandela);
+  const elegida = plantilla ?? (armaElProfe || enMirandela ? plan.plantilla : usuario.plantilla);
   const conElPlan = Boolean(plan) && esLaMismaSemana(elegida, plan.plantilla);
   const pedida = structuredClone(elegida ?? {});
-  const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
+  const { plantilla: semana, ajustes } = enMirandela ? { plantilla: structuredClone(plan.plantilla), ajustes: [] } : ajustarPlantilla(usuario, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
   const ajustada = structuredClone(semana);
-  if (!armaElProfe || !usuario.plantilla) {
+  if (enMirandela) usuario.plantillaEnElCentro = franjasPropias(plan);
+  else if (!armaElProfe || !usuario.plantilla) {
     usuario.plantilla = elegida ?? structuredClone(semana);
     if (decisiones.modoDelPlan) usuario.modoDelPlan = decisiones.modoDelPlan;
     else if (decisiones.modoDelPlan === null) delete usuario.modoDelPlan;
@@ -115,9 +119,10 @@ export function jugarSemana(partida, decisiones = {}) {
   const lesionAntes = usuario.estado.lesion;
   let entrenamiento;
   let resultadoPedido = null;
-  const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario, azar);
   if (enMirandela) {
-    entrenamiento = simularSemana(usuario, enMirandela.plantillaSugerida, { azar, profe: enMirandela.profe, nivelSparring: enMirandela.nivelSparring });
+    const { profe, presentes, nivelSparring } = enMirandela;
+    resultadoPedido = resolverPedido(usuario, profe, puestoEnElClub(usuario, presentes), azar);
+    entrenamiento = simularSemana(usuario, conEjerciciosDelCentro(semana, usuario, azar), { azar, profe, nivelSparring });
   } else {
     const club = clubDe(mundo, usuario);
     const profe = profeDelJugador(club, usuario);
@@ -132,7 +137,7 @@ export function jugarSemana(partida, decisiones = {}) {
   // Lo previsto, lo realizado y lo que costó cada franja (con los precios de antes de cerrar la cuenta): ver engine/carrera/cronologia.js.
   const cronologia = armarCronologia({
     cuenta: partida.economia, ajustes, reemplazos: plata.reemplazos, filas: entrenamiento.cronologia, semanaJugada: entrenamiento.semanaJugada, campamento, modulo,
-    etapas: { pedida: completa(pedida), ajustada, pagada, conCampamento, conCurso, ...(enMirandela ? { delCentro: enMirandela.plantillaSugerida } : {}) },
+    etapas: { pedida: completa(pedida), ajustada, pagada, conCampamento, conCurso }, delCentro: Boolean(enMirandela),
   });
   // Quien juega la semana en vivo (api/enVivo.js) lo recibe acá, antes de cualquier partido: es lo ya calculado y no depende de ellos.
   decisiones.alEntrenar?.(resumenDelEntrenamiento({ entrenamiento, ajustes, pedido: resultadoPedido }));

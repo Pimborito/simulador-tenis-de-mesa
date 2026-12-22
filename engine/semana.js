@@ -16,7 +16,7 @@ import { aplicarSesion, cierreSemanalAtributos } from './progresion.js';
 import { aplicarActividad, aplicarHobby, cierreSemanalEstado } from './estado.js';
 import { costoViaje } from '../data/geografia.js';
 import { sumarCansancio } from './carga.js';
-import { ejerciciosDeLaSesion, ejerciciosDeLaClase, cambiarRelacion, claseDelMundo } from './carrera/profe.js';
+import { ejerciciosDeLaSesion, ejerciciosDeLaClase, cambiarRelacion, relacionActual, claseDelMundo } from './carrera/profe.js';
 import { CLASES_PARTICULARES, RELACION_PROFE } from '../data/carrera.js';
 import { KINESIOLOGIA } from '../data/lesiones.js';
 import { sesionDeKinesiologia } from './lesiones.js';
@@ -173,7 +173,7 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
  * (sano y en el país) resta.
  */
 function relacionDeLaSemana(jugador, resumen) {
-  cambiarRelacion(jugador, (RELACION_PROFE.inicial - (jugador.relacionProfe ?? RELACION_PROFE.inicial)) * RELACION_PROFE.vueltaPorSemana);
+  cambiarRelacion(jugador, (RELACION_PROFE.inicial - relacionActual(jugador)) * RELACION_PROFE.vueltaPorSemana);
   if (resumen.campamento) cambiarRelacion(jugador, CAMPAMENTOS.relacionConElProfe);
   else if (resumen.sesionesDeClub >= 2) cambiarRelacion(jugador, RELACION_PROFE.porSemanaConClub);
   else if (resumen.sesionesDeClub === 0 && !jugador.estado.lesion && !jugador.residencia) cambiarRelacion(jugador, RELACION_PROFE.porSemanaSinClub);

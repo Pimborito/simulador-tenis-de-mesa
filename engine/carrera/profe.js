@@ -80,7 +80,7 @@ export function chanceDePedido(jugador, profe, puesto) {
   if (!profe) return 0;
   const p = PEDIDOS;
   const chance = interpolar(p.porEdad, jugador.edad)
-    * interpolar(p.porRelacion, jugador.relacionProfe ?? RELACION_PROFE.inicial)
+    * interpolar(p.porRelacion, relacionActual(jugador))
     * interpolar(p.porPuestoEnElClub, puesto)
     * (p.porCaracter[profe.caracter] ?? 1);
   return Math.min(p.maximo, chance);
@@ -121,8 +121,15 @@ export function pedirAlProfe(jugador, ejercicio) {
   jugador.pedidoAlProfe = ejercicio ? { ejercicio, aceptado: false, rechazosSeguidos: 0 } : null;
 }
 
+// Con qué profe es la relación de hoy: el usuario que vive en Europa la tiene con el cuerpo técnico del centro (v0.82, `relacionConElCentro`,
+// opcional) y la de su club queda como la dejó. Los del mundo tienen siempre la de su club.
+const claveDeRelacion = (jugador) => (jugador.residencia && !jugador.esNpc ? 'relacionConElCentro' : 'relacionProfe');
+
+/** La relación con el profe con el que entrena hoy (0 a 100). */
+export const relacionActual = (jugador) => jugador[claveDeRelacion(jugador)] ?? RELACION_PROFE.inicial;
+
 export function cambiarRelacion(jugador, delta) {
-  jugador.relacionProfe = limitar((jugador.relacionProfe ?? RELACION_PROFE.inicial) + delta);
+  jugador[claveDeRelacion(jugador)] = limitar(relacionActual(jugador) + delta);
 }
 
 /** Relación con el profe de un jugador del mundo al empezar. */

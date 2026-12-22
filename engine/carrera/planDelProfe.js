@@ -23,6 +23,9 @@ import { publicacionesNecesarias } from '../redes/redes.js';
 import { REDES } from '../../data/redes.js';
 import { nombreDeZona } from '../lesiones.js';
 import { loQueVeElProfe, cuando } from './consejos.js';
+import { modoDeLaSemana } from './modoDeLaSemana.js';
+import { planDelCentro } from './semanaDelCentro.js';
+import { estaEnMirandela } from '../internacional/mirandela.js';
 import { ocupacionInicial } from './vida.js';
 
 const ENTRENAMIENTOS = new Set(['club', 'clase', 'fisico', 'preparador', 'porCuenta']);
@@ -33,20 +36,6 @@ const llenar = (texto, vars) => texto.replace(/\{(\w+)\}/g, (_, k) => vars[k] ??
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const cargaMedia = (ejercicios) => ejercicios.reduce((s, id) => s + EJERCICIOS[id].carga, 0) / ejercicios.length * FACTOR_DE_CARGA;
 const CARGA_DEL_CLUB = cargaMedia(SESION_DEL_PROFE.base);
-
-/** Qué tipo de semana le conviene, según lo que ve el profe. */
-function modoDeLaSemana(vista) {
-  const P = PLAN_DEL_PROFE;
-  const U = CONSEJOS.umbrales;
-  if (vista.lesion) return 'lesionado';
-  if (vista.volviendo) return 'volviendo';
-  if (vista.cansancio >= U.cansancioMuyAlto) return 'fundido';
-  if (vista.torneo && vista.torneo.semanas === 0) return 'torneo';
-  if (vista.torneo && vista.torneo.semanas <= P.semanasParaLlegarFresco && vista.cansancio >= P.cansancioParaLlegarFresco) return 'torneo';
-  if (vista.cansancio >= U.cansancio) return 'cansado';
-  if (vista.torneo && vista.ritmo <= (vista.profe.caracter === 'exigente' ? U.ritmoBajoExigente : U.ritmoBajo)) return 'ritmo';
-  return 'normal';
-}
 
 /** Cuántas sesiones de cada tipo, por la edad, la ocupación y el modo de la semana. */
 function sesionesDeLaSemana(usuario, ocupacion, modo) {
@@ -76,9 +65,11 @@ function ejercicioPropio(tipo, usuario, debilidad, semana) {
  * @param {object} partida
  * @param {object} [propia] la semana del jugador, para respetar lo que ya tiene comprometido (por defecto, su plantilla)
  * @returns {{ profe, modo: string, plantilla: object, texto: string, motivos: Array<{ clave, texto }>,
- *   sugerencias: Array<{ clave, dia, franja, actividad, texto }> }|null} null si no hay profe que la arme
+ *   sugerencias: Array<{ clave, dia, franja, actividad, texto }>, delCentro?: Array<string> }|null} null si no hay profe que la arme. En Mirandela
+ *   es la semana del centro, que no se elige: `delCentro` dice qué franjas pone él (v0.82, ver semanaDelCentro.js)
  */
-export function planDelProfe(partida, propia = partida.usuario.plantilla) {
+export function planDelProfe(partida, propia = plantillaPropia(partida)) {
+  if (partida.etapa === 'jugador' && estaEnMirandela(partida.mundo, partida.usuario)) return planDelCentro(partida, propia);
   const vista = partida.etapa === 'jugador' ? loQueVeElProfe(partida) : null;
   if (!vista) return null;
   const { usuario, mundo } = partida;
@@ -209,10 +200,16 @@ function sugerenciasDelProfe(partida, plantilla, vista, debilidad) {
   return sugerencias;
 }
 
-/** La plantilla con la que arranca la semana si el jugador no toca nada: la del profe si le pidió que la arme siempre o, si no, la suya. */
+/** La semana que armó el jugador: en Mirandela, la de allá (la primera vez, la que traía). */
+export function plantillaPropia({ mundo, usuario }) {
+  return (estaEnMirandela(mundo, usuario) ? usuario.plantillaEnElCentro : null) ?? usuario.plantilla;
+}
+
+/** La plantilla con la que arranca la semana si el jugador no toca nada: la del centro, la del profe si le pidió que la arme siempre o la suya. */
 export function plantillaDeArranque(partida) {
-  const { usuario } = partida;
-  return (usuario.semanaDelProfe ? planDelProfe(partida)?.plantilla : null) ?? usuario.plantilla;
+  const { mundo, usuario } = partida;
+  const laArmaOtro = usuario.semanaDelProfe || estaEnMirandela(mundo, usuario);
+  return (laArmaOtro ? planDelProfe(partida)?.plantilla : null) ?? usuario.plantilla;
 }
 
 const SEMANAS_DE_ENTRENAR = new Set(['normal', 'ritmo']); // entre estas dos el aviso no vale la pena
@@ -224,7 +221,7 @@ const SEMANAS_DE_ENTRENAR = new Set(['normal', 'ritmo']); // entre estas dos el 
  * @returns {{ antes: string, ahora: string, texto: string }|null} null si no hay nada que avisar (o si la arma él todas las semanas)
  */
 export function avisoDelPlan(partida, modoPuesto = partida.usuario.modoDelPlan ?? null) {
-  if (!modoPuesto || partida.usuario.semanaDelProfe) return null;
+  if (!modoPuesto || partida.usuario.semanaDelProfe || estaEnMirandela(partida.mundo, partida.usuario)) return null;
   const vista = partida.etapa === 'jugador' ? loQueVeElProfe(partida) : null;
   if (!vista) return null;
   const ahora = modoDeLaSemana(vista);
@@ -235,7 +232,8 @@ export function avisoDelPlan(partida, modoPuesto = partida.usuario.modoDelPlan ?
 
 /** Le pide al profe que arme todas las semanas, o vuelve a armarlas él. @returns {{ ok: boolean, motivo?: string }} */
 export function repetirPlanDelProfe(partida, activar) {
-  if (activar && !planDelProfe(partida)) return { ok: false, motivo: 'No hay profe que te arme la semana (vivís afuera o tu club no tiene)' };
+  if (activar && estaEnMirandela(partida.mundo, partida.usuario)) return { ok: false, motivo: 'En el centro la semana ya la arma el cuerpo técnico' };
+  if (activar && !planDelProfe(partida)) return { ok: false, motivo: 'No hay profe que te arme la semana: tu club no tiene' };
   if (activar) partida.usuario.semanaDelProfe = true;
   else delete partida.usuario.semanaDelProfe;
   return { ok: true };

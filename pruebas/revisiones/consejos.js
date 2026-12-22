@@ -82,8 +82,11 @@ console.log('\n3. Cada situación tiene su consejo');
   v.usuario.estado.volviendo = { zona: 'hombro', semanasRestantes: 2 };
   verificar(consejosDeLaSemana(v).consejos[0]?.tema === 'volviendo', 'volviendo de una lesión: de a poco');
   const sinProfe = partidaConProfe();
-  sinProfe.usuario.residencia = { pais: 'portugal' };
-  verificar(consejosDeLaSemana(sinProfe).profe === null && consejosDeLaSemana(sinProfe).consejos.length === 0, 'viviendo afuera no hay profe que aconseje');
+  sinProfe.mundo.clubes.find((c) => c.id === sinProfe.usuario.clubId).profes = [];
+  verificar(consejosDeLaSemana(sinProfe).profe === null && consejosDeLaSemana(sinProfe).consejos.length === 0, 'en un club sin profe nadie aconseja');
+  const afuera = partidaConProfe();
+  afuera.usuario.residencia = { pais: 'portugal' };
+  verificar(/Mirandela/.test(consejosDeLaSemana(afuera).profe?.nombre), 'viviendo en Europa aconseja el cuerpo técnico del centro (v0.82)');
   const ent = partidaConProfe();
   ent.etapa = 'entrenador';
   verificar(consejosDeLaSemana(ent).consejos.length === 0, 'en la etapa entrenador no aconseja');
@@ -266,8 +269,13 @@ console.log('\n10. El plan para un partido');
   const c = consejoDePartido(p, usuario, fuerte);
   verificar(SAQUES[c.saque] && TERCERAS_BOLAS[c.tercera] && c.texto.length > 20 && c.seguridad >= 0 && c.seguridad <= 1, `trae saque (${c.saque}), tercera (${c.tercera}) y texto`);
   p.usuario.residencia = { pais: 'portugal' };
-  verificar(consejoDePartido(p, usuario, fuerte) === null, 'sin profe no hay consejo de partido');
+  verificar(consejoDePartido(p, usuario, fuerte)?.texto.length > 20, 'viviendo en Europa, el consejo de partido lo da el centro');
   delete p.usuario.residencia;
+  const clubDelUsuario = p.mundo.clubes.find((x) => x.id === p.usuario.clubId);
+  const profes = clubDelUsuario.profes;
+  clubDelUsuario.profes = [];
+  verificar(consejoDePartido(p, usuario, fuerte) === null, 'sin profe no hay consejo de partido');
+  clubDelUsuario.profes = profes;
   // v0.80.0: el ajuste entiende los 8 saques y propone una de las 8 recepciones (también para los saques nuevos).
   for (const golpe of Object.keys(SAQUES)) {
     const r = ajusteDeSet([{ tipo: 'saques', golpe, zona: 'derecha', porcentaje: 60 }], usuario);

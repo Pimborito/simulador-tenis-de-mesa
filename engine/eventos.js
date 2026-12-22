@@ -13,7 +13,7 @@
 import { EVENTOS } from '../data/eventosDeVida.js';
 import { SEMANAS_POR_ANIO } from '../data/calendario.js';
 import { asentar, margenDeDeuda } from './economia/cuenta.js';
-import { cambiarRelacion } from './carrera/profe.js';
+import { cambiarRelacion, relacionActual } from './carrera/profe.js';
 import { elegirOcupacion } from './carrera/vida.js';
 import { reputacionEn, sumarLogro } from './reputacion.js';
 import { GRAVEDADES_LESION } from '../data/lesiones.js';
@@ -41,7 +41,7 @@ export function cumpleLasCondiciones(partida, evento) {
   if (c.edadMin != null && usuario.edad < c.edadMin) return false;
   if (c.edadMax != null && usuario.edad > c.edadMax) return false;
   if (c.reputacionLocalMin != null && reputacionEn(usuario, 'local') < c.reputacionLocalMin) return false;
-  if (c.relacionProfeMin != null && (usuario.relacionProfe ?? 0) < c.relacionProfeMin) return false;
+  if (c.relacionProfeMin != null && relacionActual(usuario) < c.relacionProfeMin) return false;
   if (c.estresMin != null && usuario.estado.estres < c.estresMin) return false;
   if (c.prestigioMin != null && (entrenador?.prestigio ?? 0) < c.prestigioMin) return false;
   if (c.saldoRealMax != null && economia.saldo / economia.indice > c.saldoRealMax) return false;

@@ -3,6 +3,7 @@
 // `{ dia, franja }`). Valen solo para el usuario: restringen su plantilla (engine/carrera/vida.js) y no cambian nada de los jugadores del mundo.
 // Los datos están en data/turnos.js.
 
+import { estaEnMirandela } from '../internacional/mirandela.js';
 import { TURNOS } from '../../data/turnos.js';
 import { CLUBES_INSTITUCIONALES } from '../../data/clubes.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
@@ -26,9 +27,9 @@ export const turnosDelClub = (club) => club.turnos ?? turnosPorDefecto(club);
 /** Si el club entrena en ese día y esa franja. */
 export const esTurnoDelClub = (club, dia, franja) => turnosDelClub(club).some((t) => t.dia === dia && t.franja === franja);
 
-/** Los turnos del club del usuario, o null si no hay restricción (sin club en el mundo, o viviendo en Europa, donde entrena el centro). */
+/** Los turnos del club del usuario, o null si no hay restricción (sin club en el mundo, o en Mirandela, donde los turnos los arma el centro). */
 export function turnosDelUsuario(mundo, usuario) {
-  if (usuario.residencia) return null;
+  if (estaEnMirandela(mundo, usuario)) return null;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
   return club && !club.cerrado ? turnosDelClub(club) : null;
 }

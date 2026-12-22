@@ -9,6 +9,7 @@ import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
 import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
 import { planDelProfe, plantillaDeArranque, repetirPlanDelProfe } from '../engine/carrera/planDelProfe.js';
+import { motivoDeNoPoder } from '../engine/carrera/semanaDelCentro.js';
 import { puedeIrDeCampamento } from '../engine/carrera/campamento.js';
 
 const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
@@ -42,6 +43,11 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
   if (!DIAS.includes(dia)) return { ok: false, motivo: `Día desconocido: "${dia}". Los que hay: ${DIAS.join(', ')}` };
   if (!FRANJAS.includes(franja)) return { ok: false, motivo: `Franja desconocida: "${franja}". Las que hay: ${FRANJAS.join(', ')}` };
   const tipo = actividad?.tipo;
+  // En Mirandela los turnos los pone el centro: solo se cambian las franjas propias (v0.82).
+  const delCentro = planDelProfe(partida, decisiones.plantilla)?.delCentro;
+  if (delCentro?.includes(`${dia}:${franja}`)) return { ok: false, motivo: 'Esa franja la arma el cuerpo técnico del centro. Las tuyas son las noches, el sábado a la tarde y el domingo' };
+  const noSePuede = delCentro && tipo ? motivoDeNoPoder(partida.usuario, tipo) : null;
+  if (noSePuede) return { ok: false, motivo: noSePuede };
   if (tipo === 'campamento') return { ok: false, motivo: 'El campamento ocupa la semana entera: se pide con el mensaje `campamento`' };
   if (tipo === 'hobby') {
     if (!HOBBIES[actividad.hobby]) return { ok: false, motivo: `Hobby desconocido: "${actividad.hobby}". Los que hay: ${Object.keys(HOBBIES).join(', ')}` };
@@ -77,7 +83,8 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
 /** Usa para esta semana la plantilla que arma el profe (v0.81): reemplaza lo que había puesto, salvo sus compromisos, y después se puede tocar con `poner`. */
 export function usarPlanDelProfe(partida, decisiones) {
   const plan = planDelProfe(partida, decisiones.plantilla ?? partida.usuario.plantilla);
-  if (!plan) return { ok: false, motivo: 'No hay profe que te arme la semana (vivís afuera o tu club no tiene)' };
+  if (!plan) return { ok: false, motivo: 'No hay profe que te arme la semana: tu club no tiene' };
+  if (plan.delCentro) return { ok: false, motivo: 'En el centro la semana ya la arma el cuerpo técnico' };
   Object.assign(decisiones, { plantilla: plan.plantilla, modoDelPlan: plan.modo });
   return { ok: true };
 }
