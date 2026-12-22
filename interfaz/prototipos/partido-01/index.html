@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Una Vida de Mesa · Partido 01</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilos/base.css">
+<link rel="stylesheet" href="estilos/escena.css">
+<link rel="stylesheet" href="estilos/panel.css">
+</head>
+<body data-vista="cargando">
+<p class="cargando" id="cargando">Entrando al club…</p>
+<main class="partido" hidden>
+  <header id="marcador"></header>
+  <section class="cancha"><div id="escena"></div><div id="cartel" class="cartel" role="status"></div><button class="saltear" data-a="saltear" hidden>Saltear</button></section>
+  <section id="relato" class="relato" aria-label="El punto golpe por golpe"></section>
+  <section id="panel" class="panel"></section>
+</main>
+<div id="mensaje" class="mensaje" role="alert"></div>
+<dialog id="dialogo" aria-labelledby="titulo-dialogo"></dialog>
+<script type="module" src="principal.js"></script>
+</body>
+</html>

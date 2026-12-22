@@ -1,0 +1,82 @@
+/* El marcador, la mesa y el relato del punto. */
+#marcador { position: relative; z-index: 3; padding: 8px 52px 7px 12px; background: #081824; transition: background .3s; }
+.tantos { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.jugador b { display: block; font: italic 21px/1.05 b; font-weight: 400; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jugador.rival { text-align: right; }
+.sets { display: inline-flex; gap: 4px; }
+.sets i { width: 16px; height: 6px; border-radius: 3px; background: #ffffff30; }
+.sets .ganado { background: var(--oro); }
+.numeros { position: relative; display: flex; align-items: center; gap: 7px; padding: 0 18px; font: 42px/1 b; }
+.numeros strong { min-width: 1.05em; text-align: center; font-weight: 400; }
+.numeros em { font-style: normal; color: var(--apagado); font-size: 30px; }
+.al-saque { position: absolute; left: 0; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #ffffff30; }
+strong ~ .al-saque { left: auto; right: 0; }
+.al-saque + strong ~ .al-saque { display: none; }
+.debajo { margin-top: 3px; text-align: center; font-size: 12.5px; color: var(--apagado); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peso { font: italic 18px/1 b; text-transform: uppercase; color: var(--oro); }
+.peso.contra { color: var(--mal); }
+[data-peso=favor] #marcador { background: linear-gradient(90deg, #5a3a06, #081824 45% 55%, #5a3a06); }
+[data-peso=contra] #marcador { background: linear-gradient(90deg, #5c1a16, #081824 45% 55%, #5c1a16); }
+.ajustes { position: absolute; right: 4px; top: 6px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--menta); }
+
+#escena { position: absolute; inset: 0; background: #6c3517; }
+.escena { display: block; width: 100%; height: 100%; overflow: visible; }
+[data-peso=favor] .cancha::after, [data-peso=contra] .cancha::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px #ffb02e99; }
+[data-peso=contra] .cancha::after { box-shadow: inset 0 0 60px #ff3b2699; }
+.vallas text { font-family: b; font-style: italic; text-anchor: middle; fill: #fff3d8; }
+.piso { fill: #180a05; opacity: .42; }
+[data-quien=usuario] .goma { fill: url(#roja); }
+[data-quien=rival] .goma { fill: url(#negra); }
+.ficha { pointer-events: none; }
+.estela { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1 6; }
+.estela[data-quien=usuario] { stroke: #ffd36b; }
+.estela[data-quien=rival] { stroke: #fff; }
+.sombra { fill: #04101c; opacity: .45; }
+.bola { stroke: #6b5b46; stroke-width: .5; }
+
+.zona { fill: #66e3c3; fill-opacity: calc(var(--hueco) * .3); }
+.eligiendo .zona { fill-opacity: calc(.14 + var(--hueco) * .42); stroke: #baffea; stroke-width: 1.5; }
+.toque { pointer-events: none; }
+.toque polygon { fill: transparent; }
+.toque text { display: none; fill: #fff; font: italic 13.5px b; text-anchor: middle; paint-order: stroke; stroke: #0b2c4a; stroke-width: 3px; }
+.toque .libre { font-size: 12.5px; fill: #ffe27a; }
+.eligiendo .toque { pointer-events: all; cursor: pointer; }
+.eligiendo .toque text { display: block; }
+.eligiendo .toque:is(:hover, :focus-visible) polygon { fill: #ffd36b66; }
+.toque:focus-visible { outline: none; }
+
+.cartel { position: absolute; left: 50%; top: 9%; translate: -50%; width: max-content; max-width: 92%; padding: 9px 20px 10px; text-align: center; background: #081824e8; border-bottom: 4px solid var(--oro); pointer-events: none; }
+.cartel:empty { display: none; }
+.cartel b { display: block; font: italic 30px/1.05 b; font-weight: 400; text-transform: uppercase; }
+.cartel.favor { border-color: var(--menta); }
+.cartel.contra { border-color: var(--mal); }
+.cartel.chico b { font-size: 21px; }
+.cartel.chico { padding: 6px 14px; font-size: 14px; }
+.saltear { position: absolute; right: 8px; bottom: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #081824d9; font-size: 15px; }
+
+.relato { padding: 0 12px; background: #091f2d; border-block: 1px solid var(--linea); }
+.relato:empty { display: none; }
+.relato ol { display: flex; gap: 6px; margin: 0; padding: 7px 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.relato li { flex: none; padding: 4px 10px; border-radius: 7px; background: #1b3f52; font-size: 13px; line-height: 1.2; white-space: nowrap; border-left: 4px solid #aebfca; }
+.relato li.usuario { border-color: #ff6a55; }
+.relato li.fallo { background: #4d2227; }
+.relato li span { color: var(--apagado); }
+.final { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: 14px; line-height: 1.2; }
+.final.favor b { color: var(--menta); }
+.final.contra b { color: var(--mal); }
+.final button { flex: none; min-height: 44px; color: var(--oro); font-weight: 700; }
+[data-vista=jugando] .final button, [data-vista=repeticion] .final button { visibility: hidden; }
+@media (max-width: 350px) {
+  .numeros { font-size: 34px; gap: 3px; padding: 0 15px; }
+  .tantos { gap: 4px; }
+  .jugador b { font-size: 18px; }
+}
+@media (min-width: 861px) {
+  #marcador { padding-inline: 20px 60px; }
+  .tantos { max-width: 900px; margin: auto; }
+  .jugador b { font-size: 30px; }
+  .numeros { font-size: 54px; }
+  .relato { padding-inline: 20px; min-height: 46px; }
+  .cartel b { font-size: 40px; }
+  .cartel { font-size: 18px; }
+}

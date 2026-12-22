@@ -5,7 +5,7 @@ import { casillaDe, casillasDistintas, comoPlantilla, conSugerencias, diaDe, enE
 import { cuaderno, pie } from './cuaderno.js';
 import { accionDeLaPropuesta, hojaDelProfe, tarjeta } from './nota.js';
 import { actividad, catalogo, leerSeleccion, ponerAlDia } from './editor.js';
-import { NOMBRE_DEL_CLUB } from './escudo.js';
+import { NOMBRE_DEL_CLUB } from '../comun/escudo.js';
 import { esperarLaminas, limpio } from './dibujos.js';
 import { CASOS } from './prueba/casos.js';
 

@@ -1,0 +1,60 @@
+/* Lo que se elige: plan, golpes, pausa y final. */
+.situacion h2 { color: var(--oro); }
+.situacion p { font-size: 15px; }
+.situacion .cuerpo { color: var(--mal); font-weight: 700; }
+.centrado { text-align: center; }
+.grande { font: italic 44px/1.1 b; }
+.situacion p.grande { font-size: 44px; }
+h2.favor { color: var(--menta); }
+h2.contra { color: var(--mal); }
+.paso { margin: 6px 0 8px; font-size: 14px; color: var(--menta); }
+
+.golpes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.golpes.muchos { grid-template-columns: repeat(3, 1fr); }
+.golpe { position: relative; min-height: 50px; padding: 5px 9px 11px; text-align: left; border-radius: 8px; background: #1b4457; overflow: hidden; }
+.golpe b { display: block; font: 18px/1.05 b; font-weight: 400; }
+.muchos .golpe b { font-size: 16.5px; }
+.golpe[aria-pressed=true] { background: #ffc160; color: #10222e; }
+.notas { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.etiqueta { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11.5px; line-height: 1.35; font-weight: 700; background: #2d6076; color: #fff; }
+.etiqueta.buena { background: #1c7a5f; }
+.etiqueta.mala { background: #8a332b; }
+.etiqueta.profe { background: #fff3d8; color: #8a2a12; }
+.etiqueta.tuyo { background: #2d6076; }
+.riesgo { display: inline-block; background: linear-gradient(90deg, #ffb13d, #ff6a4a) 0 0 / calc(var(--r) * 100%) 100% no-repeat #00000045; }
+.golpe .riesgo { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; }
+.referencia { margin-top: 8px; font-size: 13px; color: var(--apagado); }
+.referencia .riesgo { width: 34px; height: 6px; vertical-align: middle; }
+.visto { margin-top: 10px; font-size: 15px; }
+h3 { font-size: 20px; color: var(--oro); }
+
+.previa { display: grid; grid-template-columns: 132px 1fr; gap: 14px; align-items: center; }
+.previa .lamina { aspect-ratio: 1; border-radius: 10px; background: url(../../semana-13/interfaz/inicio/golpes.webp) 86% 100% / 300% 200%; }
+.previa h1 { font-size: 34px; }
+.donde { color: var(--apagado); font-size: 14px; }
+.panel > h2 { margin-top: 14px; font-size: 24px; color: var(--oro); }
+blockquote { margin: 14px 0 0; padding: 12px 14px; background: #fffbea; color: #1d3f7a; font: 17px/1.4 mano; border-radius: 4px; }
+blockquote small { margin-top: 4px; font: 14px n; color: #51605f; }
+blockquote b { display: block; font: italic 18px/1 b; text-transform: uppercase; color: #8a2a12; }
+.planes { display: grid; gap: 7px; margin-top: 8px; }
+.plan { min-height: 54px; padding: 8px 12px; text-align: left; border-radius: 8px; background: #1b4457; }
+.plan b { margin-right: 8px; font: 21px/1.1 b; font-weight: 400; }
+.plan .etiqueta { vertical-align: 3px; margin-right: 4px; }
+.plan:is(:hover, :focus-visible), .golpe:hover:not([aria-pressed=true]) { background: #24576e; }
+.suelto { width: 100%; min-height: 48px; margin-top: 8px; color: var(--menta); }
+[data-vista=pausa] .oro, [data-vista=final] .panel > .oro, [data-vista=jornada] .oro { display: block; width: 100%; margin-top: 16px; }
+table { width: 100%; margin-top: 10px; border-collapse: collapse; text-align: center; }
+td { width: 26%; font: 24px b; }
+th { font-weight: 400; font-size: 14px; color: var(--apagado); padding: 5px 0; }
+thead th { font: italic 19px b; text-transform: uppercase; color: var(--papel); }
+tbody tr { border-top: 1px solid var(--linea); }
+.repeticiones { margin-top: 12px; }
+.repeticiones button { width: 100%; min-height: 50px; padding: 6px 0; text-align: left; border-top: 1px solid var(--linea); }
+.repeticiones span { display: block; font-size: 14px; color: var(--apagado); }
+@media (min-width: 861px) {
+  .golpe { min-height: 64px; padding: 10px 12px 16px; }
+  .golpe b { font-size: 21px; }
+  .muchos .golpe b { font-size: 19px; }
+  .situacion p { font-size: 17px; }
+}
+[data-vista=repeticion] .panel { visibility: hidden; }

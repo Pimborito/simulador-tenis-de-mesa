@@ -21,10 +21,10 @@ No hay que armar nada: son módulos web y usan la API y el motor **actuales** de
 | Archivo | Qué hace |
 |---|---|
 | `principal.js` | Estado de la pantalla y botones |
-| `servicio.js` | Conexión con la API; si el motor no baja la primera vez, prueba de nuevo |
+| `servicio.js` | Conexión con la API (usa `../comun/servicio.js`) |
 | `semana.js` | Cuentas sobre la semana (cambios, gasto), sin pantalla |
 | `cuaderno.js`, `nota.js`, `editor.js` | Lo que se ve |
-| `dibujos.js`, `escudo.js` | Figuritas, íconos e ilustraciones |
+| `dibujos.js` (y `../comun/escudo.js`) | Figuritas, íconos e ilustraciones |
 | `estilos/` | Base, cuaderno, editor y nota |
 | `prueba/` | Casos, el trabajador que los arma y la prueba automática |
 

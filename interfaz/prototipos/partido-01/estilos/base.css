@@ -1,0 +1,49 @@
+/* Lo común y cómo se acomoda la pantalla en celular y en PC. */
+@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); }
+@font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
+@font-face { font-family: mano; font-weight: 400; src: url(../../cuaderno-01/fuentes/kalam-400.woff2); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { --menta: #66e3c3; --oro: #ffc160; --papel: #fff3d8; --apagado: #b4cbd3; --linea: #bfdfea32; --mal: #ff9b82; margin: 0; color: var(--papel); background: #0a1e2c; font: 16px/1.35 n, sans-serif; overscroll-behavior: none; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font: italic 28px/1.05 b; text-transform: uppercase; font-weight: 400; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+.cargando { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px; text-align: center; font-size: 18px; padding: 24px; z-index: 5; background: #0a1e2c; }
+.oro { min-height: 50px; padding: 0 22px; border-radius: 9px; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217; color: #101f2b; font: italic 23px/1 b; text-transform: uppercase; }
+.oro:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
+
+.partido { height: 100dvh; display: grid; grid-template: auto minmax(0, 42dvh) auto minmax(0, 1fr) / minmax(0, 1fr); }
+.cancha { position: relative; overflow: hidden; }
+#marcador { grid-row: 1; }
+.cancha { grid-row: 2; }
+.relato { grid-row: 3; }
+.panel { grid-row: 4; transition: opacity .2s; overflow: auto; overscroll-behavior: contain; padding: 10px 12px 16px; background: #0d2736; }
+[data-vista=plan] .partido, [data-vista=final] .partido, [data-vista=jornada] .partido { grid-template-rows: auto 0 auto minmax(0, 1fr); }
+[data-vista=jugando] .panel { opacity: .38; }
+:is([data-vista=pausa], [data-vista=final], [data-vista=jornada], [data-vista=plan]) .saltear { display: none; }
+[data-vista=pausa] .partido { grid-template-rows: auto minmax(0, 30dvh) auto minmax(0, 1fr); }
+
+@media (min-width: 861px) {
+  .partido { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 430px; }
+  body .partido { grid-template-rows: auto minmax(0, 1fr) auto !important; }
+  #marcador { grid-column: 1 / -1; }
+  .panel { grid-area: 2 / 2 / 4 / 3; padding: 20px; border-left: 1px solid var(--linea); }
+}
+
+.mensaje { position: fixed; z-index: 9; left: 50%; translate: -50%; bottom: 18px; width: max-content; max-width: calc(100% - 24px); padding: 12px 18px; border-radius: 10px; background: #761b24; box-shadow: 0 8px 26px #0008; }
+.mensaje:empty { display: none; }
+dialog { width: min(440px, calc(100% - 20px)); max-height: calc(100dvh - 20px); border: 0; border-radius: 14px; padding: 18px; background: #12384a; color: var(--papel); }
+dialog::backdrop { background: #03131ebd; }
+fieldset { margin: 12px 0 0; padding: 0; border: 0; }
+legend { font: italic 20px b; text-transform: uppercase; color: var(--oro); }
+fieldset label { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; cursor: pointer; }
+fieldset input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: #2fc5a4; }
+small { display: block; font-size: 13px; color: var(--apagado); }
+.nota { margin: 10px 0; font-size: 14px; color: var(--apagado); }
+.nota b { color: var(--papel); }
+.renglon { width: 100%; min-height: 52px; padding: 7px 10px; text-align: left; border-top: 1px solid var(--linea); }
+.renglon[aria-current=true] { background: #1d5266; }
+.cerrar { width: 100%; min-height: 48px; border-top: 1px solid var(--linea); color: var(--menta); }

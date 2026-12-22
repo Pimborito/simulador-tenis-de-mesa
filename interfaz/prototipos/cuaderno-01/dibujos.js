@@ -1,6 +1,6 @@
 // Íconos, figuritas e ilustraciones. Las imágenes son las de Semana 13 (GPT) y se leen de su carpeta, sin copiarlas.
 
-import { ESCUDO } from './escudo.js';
+import { ESCUDO } from '../comun/escudo.js';
 
 const TRAZOS = {
   volver: 'M15 4l-8 8 8 8', lapiz: 'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4', candado: 'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3',
