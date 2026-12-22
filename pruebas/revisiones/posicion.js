@@ -9,7 +9,7 @@
 import { crearAzar } from '../../engine/azar.js';
 import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
-import { posicionInicial, alRecibir, recuperar, posicionPublica, cercaniaDe, ajusteDePosicion, descubiertoPorZona, rangoDeGolpe, ajusteDeRango } from '../../engine/partido/posicion.js';
+import { posicionInicial, alRecibir, recuperar, posicionPublica, cercaniaDe, ajusteDePosicion, descubiertoPorZona } from '../../engine/partido/posicion.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { argumento } from './comun.js';
@@ -50,11 +50,6 @@ verificar(!fuera, 'en 500 golpes seguidos nada se sale de los rangos');
 verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, equilibrio: 0.987, fatiga: 0.1234 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"equilibrio":0.99,"fatiga":0.12}', 'la posición se publica redondeada, con su cercanía y su fatiga');
 
 console.log('\n1b2. Golpes que dependen de la distancia (v0.63.3)');
-verificar(rangoDeGolpe('globo', { distancia: 0.8 }).enRango && !rangoDeGolpe('globo', { distancia: 0.1 }).enRango && rangoDeGolpe('globo', { distancia: 0.1 }).falta === 'cerca', 'el globo rinde desde lejos y de cerca está fuera de rango');
-verificar(rangoDeGolpe('remate', { distancia: 0.2 }).enRango && rangoDeGolpe('remate', { distancia: 0.95 }).falta === 'lejos', 'el remate rinde de cerca y de muy lejos está fuera de rango');
-verificar(rangoDeGolpe('top', { distancia: 0.1 }).enRango && ajusteDeRango('top', { distancia: 0.1 }) === 0, 'los golpes sin rango siempre están dentro y no pierden nada');
-verificar(ajusteDeRango('globo', { distancia: 0.2 }) < 0 && ajusteDeRango('globo', { distancia: 0.0 }) < ajusteDeRango('globo', { distancia: 0.3 }) && ajusteDeRango('globo', { distancia: 0.9 }) === 0, 'fuera de rango el golpe cuesta, y cuesta más cuanto más afuera');
-verificar(typeof rangoDeGolpe('remate', { distancia: 1 }).motivo === 'string', 'el golpe fuera de rango trae el motivo escrito');
 const lejosYa = recuperar({ distancia: 0.9, lateral: 0.8, equilibrio: 0.6, fatiga: 0 }, medio, { riesgo: 0.15, tiempo: 0.3 });
 const lejosSin = recuperar({ distancia: 0.9, lateral: 0.8, equilibrio: 0.6, fatiga: 0 }, medio, { riesgo: 0.15 });
 verificar(lejosYa.equilibrio > lejosSin.equilibrio, 'tirar un globo le da tiempo para acomodarse');

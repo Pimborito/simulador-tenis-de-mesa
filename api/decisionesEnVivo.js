@@ -6,7 +6,8 @@ import { manoDe, ladoEnLaMesa, caraDelGolpe } from '../engine/partido/mesa.js';
 import { tendenciasDescubiertas } from '../engine/partido/ia.js';
 import { zonasDeSaqueCruzado } from '../engine/partido/punto.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from '../engine/partido/efectividad.js';
-import { descubiertoPorZona, ajusteDeRango, rangoDeGolpe } from '../engine/partido/posicion.js';
+import { descubiertoPorZona } from '../engine/partido/posicion.js';
+import { golpesPosibles } from '../engine/partido/posibles.js';
 import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { INTENCIONES, TEXTOS_DE_INTENCION } from '../data/intenciones.js';
@@ -113,15 +114,8 @@ function condicionDeUso(afinidad) {
   const c = PARTIDO_EN_VIVO.condicionDeUso;
   return afinidad >= c.buena ? 'buena' : afinidad <= c.mala ? 'mala' : 'normal';
 }
-/** La afinidad con la pelota que llega de cada golpe, o `null` si no llega ninguna (el saque). Recepción y golpes usan reglas distintas. */
-const afinidadesDe = (tipo, sit) => (!sit.pelotaQueLlega ? null : (clave) => (tipo === 'recepcion'
-  ? efectividadDeRecepcion(clave, sit.pelotaQueLlega)
-  : efectividadDeGolpe(clave, sit.pelotaQueLlega) + (sit.posicion ? ajusteDeRango(clave, sit.posicion) : 0))); // v0.63.3: fuera de su rango de distancia, el golpe cuesta
-/** Si el golpe está dentro de su rango de distancia a la mesa (v0.63.3, rango suave: igual se puede elegir). Recepción y saque no tienen rango. */
-const rangosDe = (tipo, sit) => (tipo === 'recepcion' || !sit.posicion ? null : (clave) => {
-  const r = rangoDeGolpe(clave, sit.posicion);
-  return { enRango: r.enRango, ...(r.enRango ? {} : { motivo: r.motivo }) };
-});
+/** La afinidad de cada golpe con la pelota que llega. Recepción y golpes usan reglas distintas. */
+const afinidadesDe = (tipo, pelota) => (clave) => (tipo === 'recepcion' ? efectividadDeRecepcion : efectividadDeGolpe)(clave, pelota);
 
 /** Todas las combinaciones de golpe y zona, con la clave `golpe:zona` (y la condición de uso del golpe, v0.62.3). */
 const combinaciones = (golpes, { afinidad = null, zonas = ZONAS } = {}) => Object.entries(golpes).flatMap(([clave, g]) => zonas.map((zona) => ({
@@ -129,13 +123,12 @@ const combinaciones = (golpes, { afinidad = null, zonas = ZONAS } = {}) => Objec
 })));
 
 /** Lo mismo por separado, para dibujar. `posRival`: dónde está parado el que recibe; si viene, cada zona trae `descubierto` (de 0 a 1: qué tan expuesto queda si la pelota va ahí). */
-function elecciones(golpes, { afinidad = null, posRival = null, rango = null, zonas = ZONAS } = {}) {
+function elecciones(golpes, { afinidad = null, posRival = null, zonas = ZONAS } = {}) {
   const descubierto = posRival ? descubiertoPorZona(posRival) : null;
   return {
     golpes: Object.entries(golpes).map(([clave, g]) => ({
       clave, nombre: g.nombre, riesgo: g.riesgo, familia: FAMILIA_DE_GOLPE[clave],
       ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)), afinidad: redondear(afinidad(clave)) } : {}),
-      ...(rango ? rango(clave) : {}),
     })),
     zonas: zonas.map((clave) => ({ clave, nombre: nombreDeZona(clave), ...(descubierto ? { descubierto: descubierto[clave] } : {}) })),
   };
@@ -181,10 +174,10 @@ function decisionDeAbandono({ situacion, lesion }, mira) {
 }
 
 const TITULOS_DEL_GOLPE = {
-  saque: { titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.', golpes: SAQUES },
-  recepcion: { titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.', golpes: RECEPCIONES },
-  tercera: { titulo: 'Tercera bola', texto: 'Elegí cómo jugás la tercera bola y a dónde.', golpes: TERCERAS_BOLAS },
-  peloteo: { titulo: 'Tu golpe', texto: 'Elegí cómo seguís el punto y a dónde.', golpes: GOLPES_PELOTEO },
+  saque: { titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.' },
+  recepcion: { titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.' },
+  tercera: { titulo: 'Tercera bola', texto: 'Elegí cómo jugás la tercera bola y a dónde.' },
+  peloteo: { titulo: 'Tu golpe', texto: 'Elegí cómo seguís el punto y a dónde.' },
 };
 
 /** El detalle simple: qué busca con el golpe. Con qué pega lo elige su jugador (engine/partido/intencion.js), que sigue lo que le aconsejó el profe. */
@@ -208,15 +201,17 @@ function textoDeLaPelota({ efecto, velocidad, profundidad, altura }) {
   return `${P.efecto[efecto]}${rapidez}${P.altura[altura] ? `, ${P.profundidad[profundidad]} y ${P.altura[altura]}` : ` y ${P.profundidad[profundidad]}`}`;
 }
 
+/** Los golpes que se le ofrecen: los que se pueden hacer con la pelota que llega y desde donde está (v0.92.0); en el saque, todos. */
+export const golpesParaElegir = (tipo, sit) => (tipo === 'saque' ? SAQUES : golpesPosibles(tipo, sit.pelotaQueLlega, sit.posicion));
+
 /** El golpe y la zona; con `ayudas` (el detalle táctico), además qué tan bien le queda cada golpe y cuánto descubre cada zona al rival. */
 function elegirGolpe(tipo, sit, mira, ayudas) {
-  const { texto, golpes } = TITULOS_DEL_GOLPE[tipo];
+  const { texto } = TITULOS_DEL_GOLPE[tipo];
+  const golpes = golpesParaElegir(tipo, sit);
   // En dobles el saque va cruzado: solo se ofrecen las zonas que valen.
   const zonas = tipo === 'saque' && mira.companero ? zonasDeSaqueCruzado(sit.rival) : ZONAS;
-  const conPelota = ayudas && tipo !== 'saque';
-  const afinidad = conPelota ? afinidadesDe(tipo, sit) : null;
-  const rango = conPelota ? rangosDe(tipo, sit) : null;
-  return { texto, elecciones: elecciones(golpes, { afinidad, posRival: ayudas ? sit.posicionRival : null, rango, zonas }), opciones: combinaciones(golpes, { afinidad, zonas }) };
+  const afinidad = ayudas && tipo !== 'saque' ? afinidadesDe(tipo, sit.pelotaQueLlega) : null;
+  return { texto, elecciones: elecciones(golpes, { afinidad, posRival: ayudas ? sit.posicionRival : null, zonas }), opciones: combinaciones(golpes, { afinidad, zonas }) };
 }
 
 /** Un golpe del usuario: el saque, la recepción, la tercera bola o uno del peloteo. `detalle`: clave de PARTIDO_EN_VIVO.detalles. */

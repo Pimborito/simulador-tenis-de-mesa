@@ -89,7 +89,7 @@ function porcentaje(factor, n, semillas = [900, 901, 902, 903]) {
   }
   return gana / (n * semillas.length);
 }
-const [facil, normal, dificil] = Object.keys(D).map((c) => porcentaje(lectura(c), 250));
+const [facil, normal, dificil] = Object.keys(D).map((c) => porcentaje(lectura(c), 750));
 const pct = (x) => `${Math.round(x * 100)} %`;
 console.log(`   (el usuario gana contra un rival que lee a medias: fácil ${pct(facil)} · normal ${pct(normal)} · difícil ${pct(dificil)})`);
 verificar(facil > normal + 0.04, 'en fácil el usuario gana más que en normal');

@@ -4,6 +4,8 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | En el partido no aparecen golpes que en la realidad no se pueden hacer: no se muestran apagados, no existen, y vale también para el rival (v0.92.0, decisión del usuario; la tabla está en `CUANDO_SE_PUEDE` de `data/golpes.js`). Flip, Banana y Empujar largo se suman a la tercera y al peloteo con pelota corta. | Vigente |
+| 22/12/2026 | Los ajustes de un partido en vivo se eligen antes y valen hasta que termina (decisión del usuario). | Vigente |
 | 22/12/2026 | Las salidas con amigos no van puestas en la semana que arma el profe ni en la del centro de Mirandela: se sugieren como lo demás que se paga (v0.91.0, decisión del usuario). Una por semana, dos con estrés, solo si alcanza la plata. | Vigente |
 | 22/12/2026 | Detalle del partido (v0.91.0): simple, intermedio (por defecto) y táctico, en general y por tipo de partido, junto con la intervención. Es un solo motor: simple no puede rendir menos que táctico con las ayudas, y se mide con `detalle-del-partido.js`. | Vigente |
 | 22/12/2026 | Plan táctico para los partidos que no se deciden en vivo (v0.90.0): uno fijo o "que decida el profe", y vale hasta que se cambie. Los planes pesan poco (1 a 3 puntos de 100) y ninguno tiene que dominar; el equilibrado no se toca porque lo usa todo el mundo. | Vigente |

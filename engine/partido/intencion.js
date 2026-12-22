@@ -5,13 +5,12 @@
 import { INTENCIONES, PESO_DEL_CONSEJO } from '../../data/intenciones.js';
 import { PRESION } from '../../data/adaptacionIA.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
-import { ajusteDeRango, descubiertoPorZona } from './posicion.js';
+import { descubiertoPorZona } from './posicion.js';
 
-/** Cómo le queda un golpe a la pelota que llega y a dónde está parado (0 en el saque: no llega ninguna). */
+/** Cómo le queda un golpe a la pelota que llega (0 en el saque: no llega ninguna). */
 function conveniencia(clave, sit) {
   if (!sit.pelotaQueLlega) return 0;
-  if (sit.saque) return efectividadDeRecepcion(clave, sit.pelotaQueLlega);
-  return efectividadDeGolpe(clave, sit.pelotaQueLlega) + ajusteDeRango(clave, sit.posicion);
+  return (sit.saque ? efectividadDeRecepcion : efectividadDeGolpe)(clave, sit.pelotaQueLlega);
 }
 
 /**

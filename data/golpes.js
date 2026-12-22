@@ -7,7 +7,7 @@
 //   'media', 'alta') y profundidad ('corta', 'media', 'larga'). El motor rápido no la usa.
 
 export const SAQUES = {
-  cortoAbajo: { nombre: 'Corto con efecto abajo', riesgo: 0.25, calidadBase: 0.42, pelota: { efecto: 'cortado', intensidad: 0.7, velocidad: 0.25, altura: 'rasante', profundidad: 'corta' } },
+  cortoAbajo: { nombre: 'Corto cortado', riesgo: 0.25, calidadBase: 0.42, pelota: { efecto: 'cortado', intensidad: 0.7, velocidad: 0.25, altura: 'rasante', profundidad: 'corta' } },
   cortoSinEfecto: { nombre: 'Corto sin efecto', riesgo: 0.2, calidadBase: 0.36, pelota: { efecto: 'ninguno', intensidad: 0, velocidad: 0.25, altura: 'rasante', profundidad: 'corta' } },
   largoRapido: { nombre: 'Largo rápido', riesgo: 0.4, calidadBase: 0.5, pelota: { efecto: 'topeado', intensidad: 0.2, velocidad: 0.85, altura: 'media', profundidad: 'larga' } },
   lateral: { nombre: 'Lateral', riesgo: 0.3, calidadBase: 0.44, pelota: { efecto: 'lateral', intensidad: 0.7, velocidad: 0.45, altura: 'media', profundidad: 'media' } },
@@ -93,32 +93,33 @@ export const TERCERAS_BOLAS = {
 
 // Golpes del peloteo libre (los elige la IA, también en el modo 2).
 export const GOLPES_PELOTEO = {
-  ataque: { nombre: 'Ataque', atributo: 'lado', riesgo: 0.75, calidadBase: 0.72, pelota: { efecto: 'topeado', intensidad: 0.4, velocidad: 0.95, altura: 'media', profundidad: 'larga' } },
+  ataque: { nombre: 'Plano fuerte', atributo: 'lado', riesgo: 0.75, calidadBase: 0.72, pelota: { efecto: 'topeado', intensidad: 0.4, velocidad: 0.95, altura: 'media', profundidad: 'larga' } },
   top: { nombre: 'Top', atributo: 'lado', riesgo: 0.5, calidadBase: 0.56, pelota: { efecto: 'topeado', intensidad: 0.85, velocidad: 0.55, altura: 'alta', profundidad: 'larga' } },
   bloqueo: { nombre: 'Bloqueo', atributo: 'bloqueo', riesgo: 0.3, calidadBase: 0.45, pelota: { efecto: 'ninguno', intensidad: 0.1, velocidad: 0.4, altura: 'rasante', profundidad: 'media' } },
   corte: { nombre: 'Corte', atributo: 'defensa', riesgo: 0.32, calidadBase: 0.36, pelota: { efecto: 'cortado', intensidad: 0.8, velocidad: 0.25, altura: 'alta', profundidad: 'larga' } },
 };
 
 // --- Terceras bolas y peloteo del motor detallado (v0.62.2) ---------------------------------------------------------------
-// 5 terceras bolas y 11 golpes de peloteo (los de siempre y los nuevos). Cada golpe, viejo o nuevo, tiene su afinidad con la pelota que llega
+// 8 terceras bolas y 15 golpes de peloteo (los de siempre y los nuevos). Cada golpe, viejo o nuevo, tiene su afinidad con la pelota que llega
 // (AFINIDAD_DE_GOLPE, aplicada por engine/partido/efectividad.js): un ajuste que se suma a la probabilidad de error y a la calidad, igual que
 // el de las recepciones. Los de siempre casi no dependen de la pelota (salvo atacar una pelota cortada, que cuesta más); los nuevos rinden
-// en lo suyo y cuestan fuera de eso. Desde la v0.63.3 también hay golpes que dependen de dónde está parado el jugador: el Globo y el Top de
-// potencia (de lejos de la mesa) y, con su rango, el Remate, el Toque corto y el Bloqueo activo (de cerca); ver RANGO_DE_GOLPE en data/posicion.js.
+// en lo suyo y cuestan fuera de eso. Cuáles se pueden hacer con cada pelota y desde dónde lo dice CUANDO_SE_PUEDE.
 
-const PLANO_FUERTE = { nombre: 'Plano fuerte', atributo: 'lado', riesgo: 0.7, calidadBase: 0.6, pelota: { efecto: 'ninguno', intensidad: 0, velocidad: 0.9, altura: 'media', profundidad: 'larga' } };
+const SALIDA_CON_EFECTO = { nombre: 'Salida con efecto', atributo: 'lado', riesgo: 0.45, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.9, velocidad: 0.5, altura: 'alta', profundidad: 'larga' } };
 const TOQUE_CORTO = { nombre: 'Toque corto', atributo: 'juegoCorto', riesgo: 0.3, calidadBase: 0.4, pelota: { efecto: 'cortado', intensidad: 0.5, velocidad: 0.2, altura: 'rasante', profundidad: 'corta' } };
 
 /** El golpe defensivo del que juega lejos de la mesa: pelota alta, larga y lenta que le da tiempo para acomodarse (`tiempo`: recuperación extra). */
 const GLOBO = { nombre: 'Globo defensivo', atributo: 'defensa', riesgo: 0.15, calidadBase: 0.3, tiempo: 0.3, pelota: { efecto: 'topeado', intensidad: 0.5, velocidad: 0.1, altura: 'alta', profundidad: 'larga' } };
 /** El golpe de ataque del que está lejos de la mesa: un top lanzado con todo. */
-const TOP_DE_POTENCIA = { nombre: 'Top de potencia', atributo: 'lado', riesgo: 0.6, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.8, velocidad: 0.8, altura: 'alta', profundidad: 'larga' } };
+const TOP_DE_POTENCIA = { nombre: 'Top de potencia desde lejos', atributo: 'lado', riesgo: 0.6, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.8, velocidad: 0.8, altura: 'alta', profundidad: 'larga' } };
 
-export const TERCERAS_NUEVAS = { planoFuerte: PLANO_FUERTE, toqueCorto: TOQUE_CORTO };
+/** Los de la recepción que también sirven más adelante en el punto, con una pelota corta (v0.92.0). */
+const CON_PELOTA_CORTA = { flip: RECEPCIONES.flip, banana: RECEPCIONES_NUEVAS.banana, empujarLargo: RECEPCIONES.empujarLargo };
+
+export const TERCERAS_NUEVAS = { salidaConEfecto: SALIDA_CON_EFECTO, toqueCorto: TOQUE_CORTO, ...CON_PELOTA_CORTA };
 
 export const PELOTEO_NUEVO = {
-  planoFuerte: PLANO_FUERTE,
-  salidaConEfecto: { nombre: 'Salida con efecto', atributo: 'lado', riesgo: 0.45, calidadBase: 0.52, pelota: { efecto: 'topeado', intensidad: 0.9, velocidad: 0.5, altura: 'alta', profundidad: 'larga' } },
+  salidaConEfecto: SALIDA_CON_EFECTO,
   toqueCorto: TOQUE_CORTO,
   bloqueoActivo: { nombre: 'Bloqueo activo', atributo: 'bloqueo', riesgo: 0.45, calidadBase: 0.46, pelota: { efecto: 'topeado', intensidad: 0.3, velocidad: 0.6, altura: 'rasante', profundidad: 'media' } },
   contraataque: { nombre: 'Contraataque', atributo: 'lado', riesgo: 0.8, calidadBase: 0.6, pelota: { efecto: 'topeado', intensidad: 0.45, velocidad: 0.9, altura: 'media', profundidad: 'larga' } },
@@ -126,13 +127,14 @@ export const PELOTEO_NUEVO = {
   remate: { nombre: 'Remate', atributo: 'lado', riesgo: 0.9, calidadBase: 0.66, pelota: { efecto: 'topeado', intensidad: 0.2, velocidad: 1, altura: 'media', profundidad: 'larga' } },
   globo: GLOBO,
   topDePotencia: TOP_DE_POTENCIA,
+  ...CON_PELOTA_CORTA,
 };
 
 export const TERCERAS_DETALLADAS = { ...TERCERAS_BOLAS, ...TERCERAS_NUEVAS };
 export const PELOTEO_DETALLADO = { ...GOLPES_PELOTEO, ...PELOTEO_NUEVO };
 
 /** Los golpes que cortan la pelota: la que sigue es "cortada" (la IA lo tiene en cuenta). */
-export const GOLPES_CORTADOS = ['corte', 'corteAgresivo'];
+export const GOLPES_CORTADOS = ['corte', 'corteAgresivo', 'toqueCorto', 'empujarLargo'];
 
 /**
  * Cuánto le conviene a cada golpe la pelota que llega (mismas reglas que AFINIDAD_DE_RECEPCION, más `alta` y `rasante` por la altura).
@@ -146,15 +148,42 @@ export const AFINIDAD_DE_GOLPE = {
   top: {},
   bloqueo: {},
   corte: {},
-  planoFuerte: { corta: -0.2, larga: 0.05, velocidad: -0.05, cortado: -0.2, lateral: -0.1, topeado: 0.05, alta: 0.05, rasante: -0.1 },
-  toqueCorto: { corta: 0.12, media: -0.15, larga: -0.4, velocidad: -0.15, cortado: 0.05, alta: -0.15 },
-  salidaConEfecto: { corta: -0.1, velocidad: -0.1, cortado: 0.15, topeado: -0.05, rasante: -0.05 },
-  bloqueoActivo: { corta: -0.3, larga: 0.02, velocidad: 0.04, cortado: -0.15, topeado: 0.04, alta: -0.1 },
-  contraataque: { corta: -0.35, larga: 0.08, velocidad: 0.15, cortado: -0.2, lateral: -0.12, topeado: 0.05 },
-  corteAgresivo: { corta: -0.25, larga: 0.08, velocidad: -0.1, lateral: -0.05, topeado: 0.08, alta: 0.05 },
-  remate: { corta: -0.3, velocidad: -0.05, alta: 0.2, rasante: -0.25 },
-  globo: { corta: -0.25, larga: 0.04, velocidad: 0.06, cortado: 0.05, rasante: -0.05 },
-  topDePotencia: { corta: -0.35, larga: 0.06, velocidad: -0.08, cortado: -0.1, lateral: -0.1, topeado: 0.06, alta: 0.1, rasante: -0.1 },
+  toqueCorto: { corta: 0.12, media: -0.15, velocidad: -0.15, cortado: 0.05, alta: -0.15 },
+  salidaConEfecto: { velocidad: -0.1, cortado: 0.15, topeado: -0.05, rasante: -0.05 },
+  bloqueoActivo: { larga: 0.02, velocidad: 0.04, topeado: 0.04, alta: -0.1 },
+  contraataque: { larga: 0.08, velocidad: 0.15, lateral: -0.12, topeado: 0.05 },
+  corteAgresivo: { larga: 0.08, velocidad: -0.1, lateral: -0.05, topeado: 0.08, alta: 0.05 },
+  remate: { velocidad: -0.05, alta: 0.12 },
+  globo: { larga: 0.04, velocidad: 0.06, cortado: 0.05, rasante: -0.05 },
+  topDePotencia: { larga: 0.06, velocidad: -0.08, cortado: -0.1, lateral: -0.1, topeado: 0.06, alta: 0.1, rasante: -0.1 },
+  flip: AFINIDAD_DE_RECEPCION.flip,
+  banana: AFINIDAD_DE_RECEPCION.banana,
+  empujarLargo: AFINIDAD_DE_RECEPCION.empujarLargo,
+};
+
+// --- Qué golpes se pueden hacer (v0.92.0) ---------------------------------------------------------------------------------
+// Lo que en la realidad no se puede hacer, en el partido no existe: ni se le ofrece al usuario ni lo elige la IA (engine/partido/posibles.js). De cada
+// golpe se dice qué pelotas admite (`profundidad`, `altura`, `efecto`: las que valen) y a qué `distancia` de la mesa se hace (`desde`, `hasta`; ver
+// data/posicion.js). Lo que no se nombra vale siempre; un golpe posible puede igual quedarle mal (AFINIDAD_DE_GOLPE).
+
+const NO_CORTA = { profundidad: ['media', 'larga'] };
+const NO_LARGA = { profundidad: ['corta', 'media'] };
+const SOLO_CORTA = { profundidad: ['corta'] };
+/** Bloquear o contraatacar pide una pelota larga o a media mesa que no venga cortada. */
+const CONTRA_LA_PELOTA = { ...NO_CORTA, efecto: ['ninguno', 'lateral', 'topeado'] };
+/** Los de la recepción, en la tercera y el peloteo, son para meterse sobre la mesa. */
+const SOBRE_LA_MESA = { flip: SOLO_CORTA, banana: SOLO_CORTA, empujarLargo: SOLO_CORTA };
+const CERCA_DE_LA_MESA = { ...NO_LARGA, distancia: { hasta: 0.55 } };
+
+export const CUANDO_SE_PUEDE = {
+  recepcion: { tocarCorto: NO_LARGA, flip: NO_LARGA, banana: NO_LARGA, top: NO_CORTA, cortePesado: NO_CORTA, bloqueoRecepcion: CONTRA_LA_PELOTA, contraataque: CONTRA_LA_PELOTA },
+  tercera: { atacarFuerte: NO_CORTA, topSeguro: NO_CORTA, salidaConEfecto: NO_CORTA, toqueCorto: CERCA_DE_LA_MESA, ...SOBRE_LA_MESA },
+  peloteo: {
+    ataque: NO_CORTA, top: NO_CORTA, salidaConEfecto: NO_CORTA, corte: NO_CORTA, corteAgresivo: NO_CORTA,
+    bloqueo: CONTRA_LA_PELOTA, contraataque: CONTRA_LA_PELOTA, bloqueoActivo: { ...CONTRA_LA_PELOTA, distancia: { hasta: 0.6 } },
+    toqueCorto: CERCA_DE_LA_MESA, remate: { altura: ['alta'], distancia: { hasta: 0.6 } },
+    globo: { ...NO_CORTA, distancia: { desde: 0.5 } }, topDePotencia: { ...NO_CORTA, distancia: { desde: 0.45 } }, ...SOBRE_LA_MESA,
+  },
 };
 
 /**
@@ -164,19 +193,24 @@ export const AFINIDAD_DE_GOLPE = {
  */
 export const GOLPES_NUEVOS_DE_LA_IA = {
   tercera: {
-    planoFuerte: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
+    salidaConEfecto: { peso: 0.6, tipo: 'neutro', estilos: { atacante: 1.1, defensor: 0.7 } },
     toqueCorto: { peso: 0.5, tipo: 'neutro', estilos: { atacante: 0.7, defensor: 1.2 } },
+    flip: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
+    banana: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
+    empujarLargo: { peso: 0.6, tipo: 'neutro', estilos: { atacante: 0.8, defensor: 1 } },
   },
   peloteo: {
-    planoFuerte: { peso: 0.5, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.4 } },
     salidaConEfecto: { peso: 0.7, tipo: 'neutro', estilos: { atacante: 1.1, defensor: 0.7 } },
     toqueCorto: { peso: 0.8, tipo: 'neutro', estilos: { atacante: 0.7, defensor: 1.2 } },
     bloqueoActivo: { peso: 0.6, tipo: 'defensa', estilos: { atacante: 1, defensor: 0.6 } },
     contraataque: { peso: 0.5, tipo: 'ataque', estilos: { atacante: 1.4, defensor: 0.4 } },
     corteAgresivo: { peso: 0.8, tipo: 'defensa', estilos: { atacante: 0.2, defensor: 2 } },
-    remate: { peso: 0.35, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
+    remate: { peso: 0.3, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
     globo: { peso: 0.5, tipo: 'defensa', estilos: { atacante: 0.1, defensor: 2.2 } },
     topDePotencia: { peso: 0.2, tipo: 'ataque', estilos: { atacante: 0.5, defensor: 1.6 } },
+    flip: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
+    banana: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
+    empujarLargo: { peso: 0.6, tipo: 'neutro', estilos: { atacante: 0.8, defensor: 1 } },
   },
 };
 
@@ -203,7 +237,7 @@ export const FAMILIA_DE_GOLPE = {
   tocarCorto: 'toqueYEmpuje', empujarLargo: 'toqueYEmpuje', flip: 'flipYBanana', banana: 'flipYBanana',
   top: 'top', cortePesado: 'corte', bloqueoRecepcion: 'bloqueo', contraataque: 'planoYRemate',
   // terceras bolas y peloteo
-  atacarFuerte: 'planoYRemate', topSeguro: 'top', colocar: 'bloqueo', planoFuerte: 'planoYRemate', toqueCorto: 'toqueYEmpuje',
+  atacarFuerte: 'planoYRemate', topSeguro: 'top', colocar: 'bloqueo', toqueCorto: 'toqueYEmpuje',
   ataque: 'planoYRemate', bloqueo: 'bloqueo', corte: 'corte', salidaConEfecto: 'top', bloqueoActivo: 'bloqueo',
   corteAgresivo: 'corte', remate: 'planoYRemate', globo: 'globo', topDePotencia: 'top',
 };

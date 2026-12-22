@@ -187,12 +187,13 @@ export const TEXTOS_DE_PARTIDO = {
     equilibrado: ['Es parejo: jugá tu partido sin cambiar nada.', 'Parejo: sin sorpresas, a lo tuyo.'],
   },
   saque: {
-    cortoAbajo: 'Sacale corto con efecto abajo.', cortoSinEfecto: 'Sacale corto sin efecto.', largoRapido: 'Sacale largo y rápido.', lateral: 'Sacale lateral.',
+    cortoAbajo: 'Sacale corto cortado.', cortoSinEfecto: 'Sacale corto sin efecto.', largoRapido: 'Sacale largo y rápido.', lateral: 'Sacale lateral.',
     penduloCortoCortado: 'Sacale péndulo corto cortado.', penduloInverso: 'Sacale péndulo inverso: no lo lee.', tomahawk: 'Sacale tomahawk, largo y con velocidad.', largoCortado: 'Sacale largo cortado.',
   },
   tercera: {
     atacarFuerte: 'En la tercera bola, ataque fuerte: no puede con tu golpe.', topSeguro: 'En la tercera bola, top seguro: su bloqueo es bueno.', colocar: 'En la tercera bola, colocá: {el} cierra bien los espacios.',
-    planoFuerte: 'En la tercera bola, plano fuerte: ahí le ganás por velocidad.', toqueCorto: 'En la tercera bola, toque corto: saca{lo} de la mesa.',
+    salidaConEfecto: 'En la tercera bola, salida con efecto: levantá la pelota cortada con mucho giro.', toqueCorto: 'En la tercera bola, toque corto: saca{lo} de la mesa.',
+    flip: 'En la tercera bola, si te la deja corta, flip.', banana: 'En la tercera bola, si te la deja corta, banana.', empujarLargo: 'En la tercera bola, si te la deja corta, empujá largo.',
   },
   recepcion: {
     tocarCorto: 'Recibí tocando corto.', flip: 'Recibí con flip.', empujarLargo: 'Recibí empujando largo.', top: 'Recibí con top.',
@@ -216,7 +217,8 @@ export const TEXTOS_DE_DOBLES = {
   },
   tercera: {
     atacarFuerte: 'Si te toca la tercera bola, ataque fuerte: no pueden con tu golpe.', topSeguro: 'Si te toca la tercera bola, top seguro: bloquean bien.', colocar: 'Si te toca la tercera bola, colocá: cierran bien los espacios.',
-    planoFuerte: 'Si te toca la tercera bola, plano fuerte: ahí les ganás por velocidad.', toqueCorto: 'Si te toca la tercera bola, toque corto: saca{los} de la mesa.',
+    salidaConEfecto: 'Si te toca la tercera bola, salida con efecto: levantá la pelota cortada con mucho giro.', toqueCorto: 'Si te toca la tercera bola, toque corto: saca{los} de la mesa.',
+    flip: 'Si te toca la tercera bola y te la dejan corta, flip.', banana: 'Si te toca la tercera bola y te la dejan corta, banana.', empujarLargo: 'Si te toca la tercera bola y te la dejan corta, empujá largo.',
   },
   dudaDelPartido: 'No {los} conozco bien, pero ',
 };

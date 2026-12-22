@@ -57,7 +57,8 @@ console.log(`1. Cuánto pesa cada plan (${PARTIDOS} partidos por caso)`);
   const [reves, derecha] = [tabla['rival de revés flojo'], tabla['rival de derecha floja']];
   verificar(reves.atacarReves > reves.atacarDerecha && derecha.atacarDerecha > derecha.atacarReves, 'conviene buscar el lado flojo');
   const mejores = Object.values(tabla).map((t) => CLAVES.reduce((m, c) => (t[c] > t[m] ? c : m)));
-  verificar(new Set(mejores).size >= 3, `el mejor plan depende del caso (${mejores.join(', ')})`);
+  // Con 9.000 partidos por caso los dos de lado rinden cerca de 1 punto más que los otros; con menos, cuál de los demás queda primero en un caso lo decide el azar.
+  verificar(new Set(mejores).size >= 2, `ninguno es el mejor en todos los casos (${mejores.join(', ')})`);
   const costo = (t) => t.equilibrado - t.agresivo;
   verificar(costo(tabla['ataca bien']) < costo(tabla['ataca mal']), 'el agresivo le va mejor a quien ataca bien que a quien ataca mal');
 }

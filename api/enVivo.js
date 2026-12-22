@@ -32,7 +32,7 @@ import { cambiarRelacion } from '../engine/carrera/profe.js';
 import { vistaDeUnEntrenamiento } from './vistas/jugador.js';
 import { planVisto } from './vistas/planTactico.js';
 import { vistaDeLaSerie, resumenDeLaSerie, textoDeLaSerie } from './serieEnVivo.js';
-import { armarDecision, ajusteDelProfe, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes } from './decisionesEnVivo.js';
+import { armarDecision, golpesParaElegir, ajusteDelProfe, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes } from './decisionesEnVivo.js';
 
 /** Corta la semana en una decisión del usuario. */
 class PausaDeLaSemana extends Error {
@@ -106,7 +106,10 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
     if (!pideDecidir(fase, sit)) return elegir(sit);
     const aconsejado = golpeAconsejado(fase, sit);
     const r = pedir(fase, sit, () => elegir(sit));
-    return r.intencion ? elegir({ ...sit, intencion: r.intencion, golpeAconsejado: aconsejado }) : r;
+    if (r.intencion) return elegir({ ...sit, intencion: r.intencion, golpeAconsejado: aconsejado });
+    // Un partido guardado a medias por una versión anterior puede traer un golpe que ya no se ofrece: no se puede retomar.
+    if (!golpesParaElegir(fase, sit)[r.tipo]) throw new Error('es de una versión anterior del juego y las reglas del partido cambiaron');
+    return r;
   };
   const decisor = {
     tipo: 'usuario',

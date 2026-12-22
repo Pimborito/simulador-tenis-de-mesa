@@ -102,22 +102,6 @@ export function ajusteDePosicion(pos, pelota) {
 }
 
 /**
- * Si el golpe está dentro de su rango de distancia a la mesa (v0.63.3) y, si no, qué le falta: `falta` es `lejos` (está lejos de la mesa
- * para este golpe) o `cerca`, y `exceso` es la fracción del tramo de la distancia que se pasó (de 0 a 1). Los golpes sin rango siempre
- * están dentro.
- */
-export function rangoDeGolpe(tipo, pos) {
-  const r = POSICION.rangoDeGolpe.golpes[tipo];
-  if (!r) return { enRango: true, falta: null, exceso: 0 };
-  if (r.hasta !== undefined && pos.distancia > r.hasta) return { enRango: false, falta: 'lejos', exceso: limitar((pos.distancia - r.hasta) / (1 - r.hasta), 0, 1), motivo: 'Estás muy lejos de la mesa para este golpe' };
-  if (r.desde !== undefined && pos.distancia < r.desde) return { enRango: false, falta: 'cerca', exceso: limitar((r.desde - pos.distancia) / r.desde, 0, 1), motivo: 'Estás muy cerca de la mesa para este golpe' };
-  return { enRango: true, falta: null, exceso: 0 };
-}
-
-/** Lo que le resta al golpe estar fuera de su rango (cero o negativo). Rango suave: el golpe se puede tirar igual, pero sale peor. */
-export const ajusteDeRango = (tipo, pos) => -POSICION.rangoDeGolpe.peso * rangoDeGolpe(tipo, pos).exceso;
-
-/**
  * Qué tan expuesto queda el rival si la pelota va a cada zona de la mesa, de 0 (ya está parado ahí) a 1 (tiene que cruzarse toda la
  * mesa). Es lo que le cuesta correr hacia esa zona desde donde está (ver `alRecibir`). Sirve de pista para elegir a dónde pegar.
  */

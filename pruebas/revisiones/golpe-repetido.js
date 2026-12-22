@@ -14,12 +14,13 @@ import { crearObservaciones, crearBalance } from '../../engine/partido/libreta.j
 import { efectividadDeGolpe } from '../../engine/partido/efectividad.js';
 import { ADAPTACION } from '../../data/adaptacionIA.js';
 import { PELOTEO_DETALLADO } from '../../data/golpes.js';
+import { sePuede } from '../../engine/partido/posibles.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
-const N = argumento(0, 600);
+const N = argumento(0, 4000); // el efecto es de 1 a 2 puntos: con pocos partidos lo tapa el azar
 
 function jugador(azar, { nivel = 60, lectura = 60, estilo = 'allround', usuario = false } = {}) {
   const j = crearJugador({ azar, edad: 22, nivelBase: nivel, techoMedio: 99, estilo, sexo: 'm' });
@@ -102,7 +103,7 @@ function ganaLaIA(lecturaDelRival, fuerza, n) {
     const ia = jugador(a, { lectura: lecturaDelRival });
     const base = crearDecisorIA(usuario, crearPerfilTactico(usuario, a), 'equilibrado', a);
     let golpe = 0;
-    const bloqueador = { ...base, elegirPeloteo(sit) { const e = base.elegirPeloteo(sit); return (golpe++ % 10) < 7 ? { tipo: 'bloqueo', zona: e.zona } : e; } };
+    const bloqueador = { ...base, elegirPeloteo(sit) { const e = base.elegirPeloteo(sit); return (golpe++ % 10) < 7 && sePuede('peloteo', 'bloqueo', sit.pelotaQueLlega, sit.posicion) ? { tipo: 'bloqueo', zona: e.zona } : e; } };
     const r = jugarPartido({ jugadorA: usuario, jugadorB: ia, decisorA: bloqueador, azar: a, motorDePunto: 'detallado' });
     if (r.ganador === 1) gana += 1;
   }

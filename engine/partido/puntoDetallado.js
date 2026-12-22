@@ -3,7 +3,7 @@
 // en el golpe y que recibe el que devuelve, y cada error trae cómo falló (`tipoDeError`, `errores.js`: solo una etiqueta, no cambia el punto). Tiene su catálogo ampliado (v0.62.1: 8 saques y 8 recepciones; v0.62.2: 5 terceras y 11 golpes
 // de peloteo; `*_DETALLADOS` de data/golpes.js) y lo bien que le sale a un golpe la pelota que le llega sale de sus características
 // (`efectividad.js`) y no de una tabla. El balance se calibra para que sea el del rápido (`pruebas/revisiones/golpes-ampliados.js`): la
-// paridad exacta de la v0.62.0 ya no vale. A los decisores les avisa con `detallado: true` en la situación para que elijan del catálogo ampliado.
+// paridad exacta de la v0.62.0 ya no vale. Lo que en la realidad no se puede hacer no se elige (v0.92.0, `posibles.js`). A los decisores les avisa con `detallado: true` en la situación para que elijan del catálogo ampliado.
 //
 // v0.63 (etapa C): cada jugador lleva su posición en el punto (`posicion.js`: distancia a la mesa, lugar lateral y equilibrio) y cada golpe
 // publica la del que pega (`posicion`) y la del rival cuando sale la pelota (`posicionRival`). Desde la v0.63.1 la posición también
@@ -21,7 +21,7 @@ import { CALIBRACION, probabilidadError, calidadGolpe, costoDeZona, zonaDeSaqueC
 import { crearPelota } from './pelota.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { tipoDeError } from './errores.js';
-import { posicionInicial, alRecibir, recuperar, posicionPublica, ajusteDePosicion, ajusteDeRango } from './posicion.js';
+import { posicionInicial, alRecibir, recuperar, posicionPublica, ajusteDePosicion } from './posicion.js';
 
 const C = CALIBRACION;
 
@@ -90,8 +90,8 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
       registrarObservacion(actual.ctx, 'peloteos', eleccion.tipo, eleccion.zona);
     }
 
-    // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, el remate pide una pelota alta, etc.).
-    const ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota) + ajusteDeRango(eleccion.tipo, pos[pegador]);
+    // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, etc.) y cómo llegó parado.
+    const ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota);
 
     const hab = habilidadEfectiva(actual.jugador, golpe.atributo, zona, actual.ctx);
     if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste))) {

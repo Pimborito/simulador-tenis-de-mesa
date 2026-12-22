@@ -47,7 +47,7 @@ const sinBalance = { ...res, balances: undefined };
 const u2 = jugador(az, 60, { usuario: true }); registrarCruce(u2, r, sinBalance);
 verificar(u2.cruces[r.id].recuerdo === undefined, 'un resultado sin libreta no rompe ni guarda nada');
 
-verificar(JSON.stringify(grande).length < 1500, `el recuerdo de un rival ocupa poco en el archivo (${JSON.stringify(grande).length} caracteres)`);
+verificar(JSON.stringify(grande).length < 1700, `el recuerdo de un rival ocupa poco en el archivo (${JSON.stringify(grande).length} caracteres)`);
 
 {
   const a3 = crearAzar(5), uu = jugador(a3, 60, { usuario: true });

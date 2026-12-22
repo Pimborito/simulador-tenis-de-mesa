@@ -315,7 +315,7 @@ console.log('\n10. El plan para un partido');
   console.log(`   saques aconsejados: ${JSON.stringify(saquesAconsejados)}; terceras: ${JSON.stringify(tercerasAconsejadas)}`);
   verificar(Object.keys(saquesAconsejados).length >= 3 && Object.keys(tercerasAconsejadas).length >= 2, 'aconseja varios saques y varias terceras bolas, no siempre lo mismo');
   verificar(Object.keys(saquesAconsejados).some((k) => !['cortoAbajo', 'cortoSinEfecto', 'largoRapido', 'lateral'].includes(k)), 'aconseja también alguno de los saques nuevos');
-  verificar(Object.keys(tercerasAconsejadas).some((k) => ['planoFuerte', 'toqueCorto'].includes(k)), 'aconseja también alguna de las terceras bolas nuevas');
+  verificar(Object.keys(tercerasAconsejadas).some((k) => ['salidaConEfecto', 'toqueCorto', 'flip', 'banana', 'empujarLargo'].includes(k)), 'aconseja también alguna de las terceras bolas nuevas');
   verificar(Object.keys(saquesAconsejados).every((k) => SAQUES[k] && TEXTOS_DE_PARTIDO.saque[k]) && Object.keys(tercerasAconsejadas).every((k) => TEXTOS_DE_PARTIDO.tercera[k]), 'todo lo que aconseja tiene su texto');
 }
 

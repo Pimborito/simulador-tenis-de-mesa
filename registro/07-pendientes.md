@@ -8,7 +8,7 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 
 Motor y API:
 
-- [ ] Cuánto pesa decidir bien en los partidos en vivo (medido en la v0.91.0): contra un rival parejo, decidir todo con las ayudas gana cerca del 84 % y un táctico perfecto, más del 90 %. Ver con el usuario si se quiere más parejo.
+- [ ] Cuánto pesa decidir bien en los partidos en vivo (medido en la v0.92.0): contra un rival parejo, decidir todo con las ayudas gana cerca del 75 %. Y repetir siempre el Bloqueo en el peloteo gana más del 70 % (ya pasaba antes). Ver con el usuario si se quiere más parejo.
 - [ ] Plata del entrenador que se acumula: en las corridas largas del 16/12 (v0.53) terminó con una cuenta de 173 a 1.447 millones de pesos de 2026. No hay quiebras; la pregunta es en qué gastarla.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
@@ -34,6 +34,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (22/12) Pedidos al motor de la pantalla de partido: golpes imposibles y nombres, hechos en la v0.92.0; cambiar ajustes con el partido empezado, descartado por el usuario.
 - [x] (22/12) Etapa E, pasos 2 y 4 (detalle del partido y configuración por tipo de partido): hechos en la v0.91.0. Falta la interfaz.
 - [x] (22/12) Pedido al motor: las salidas con amigos como sugerencia paga: hecho en la v0.91.0, también en Mirandela.
 - [x] (22/12) Plan táctico para los partidos que no son en vivo: hecho en la v0.90.0. Falta la interfaz.

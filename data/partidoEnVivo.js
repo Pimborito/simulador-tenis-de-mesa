@@ -63,7 +63,7 @@ export const PARTIDO_EN_VIVO = {
   },
   /**
    * Cuánto lee el juego el rival del usuario (v0.64.1): `lectura` multiplica lo que la IA rival aprende del partido y del usuario (techo de
-   * adaptación, qué tan rápido lee saques y recepciones, el lado débil y cuánto recuerda de partidos anteriores). No toca sus atributos, ni
+   * adaptación, cuánto mira la pelota que le llega para elegir el golpe, qué tan rápido lee saques y recepciones, el lado débil y cuánto recuerda de partidos anteriores). No toca sus atributos, ni
    * su nivel, ni al usuario cuando juega la IA por él; el mundo tampoco. `normal` es todo como siempre.
    */
   dificultades: {

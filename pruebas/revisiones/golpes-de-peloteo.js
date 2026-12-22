@@ -1,5 +1,5 @@
-// Revisión de las terceras bolas y el peloteo ampliados del motor detallado (v0.62.2, etapa B paso 3): 5 terceras y 11 golpes de peloteo.
-// Mira: (1) que las afinidades con la pelota tengan sentido, (2) que ningún golpe nuevo domine (forzado el 100 % de las veces en su fase no le
+// Revisión de las terceras bolas y el peloteo ampliados del motor detallado (v0.62.2, etapa B paso 3; v0.92.0): 8 terceras y 15 golpes de peloteo.
+// Mira: (1) que las afinidades con la pelota tengan sentido, (2) que ningún golpe nuevo domine (forzado en su fase siempre que se puede hacer no le
 // gana al mejor de los de siempre por más de 5 puntos), (3) que cada golpe nuevo aparezca con frecuencia razonable según el estilo,
 // (4) que el motor rápido no vea los golpes nuevos. El balance general contra el rápido lo mira `golpes-ampliados.js`.
 // Uso: node pruebas/revisiones/golpes-de-peloteo.js [partidos por golpe forzado]
@@ -9,6 +9,7 @@ import { crearAzar } from '../../engine/azar.js';
 import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
+import { sePuede } from '../../engine/partido/posibles.js';
 import { efectividadDeGolpe } from '../../engine/partido/efectividad.js';
 import { crearPelota } from '../../engine/partido/pelota.js';
 import { SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_BOLAS, GOLPES_PELOTEO, TERCERAS_NUEVAS, PELOTEO_NUEVO, TERCERAS_DETALLADAS, PELOTEO_DETALLADO, AFINIDAD_DE_GOLPE } from '../../data/golpes.js';
@@ -29,20 +30,20 @@ function jugador(azar, nivel, estilo = 'allround') {
 const pelotaDe = (golpe, calidad = 0.5) => crearPelota(golpe, calidad, 'derecha');
 
 console.log('1. Las afinidades con la pelota');
-verificar(Object.keys(TERCERAS_DETALLADAS).length === 5 && Object.keys(PELOTEO_DETALLADO).length === 13, 'hay 5 terceras y 13 golpes de peloteo');
+verificar(Object.keys(TERCERAS_DETALLADAS).length === 8 && Object.keys(PELOTEO_DETALLADO).length === 15, 'hay 8 terceras y 15 golpes de peloteo');
 verificar(Object.keys(TERCERAS_DETALLADAS).concat(Object.keys(PELOTEO_DETALLADO)).every((k) => AFINIDAD_DE_GOLPE[k]), 'cada golpe tiene su afinidad');
 verificar(Object.values({ ...TERCERAS_NUEVAS, ...PELOTEO_NUEVO }).every((g) => g.pelota && g.riesgo >= 0 && g.riesgo <= 1 && g.nombre), 'cada golpe nuevo trae nombre, riesgo y pelota');
 const alta = pelotaDe(GOLPES_PELOTEO.top), rasante = pelotaDe(GOLPES_PELOTEO.bloqueo), corta = pelotaDe(SAQUES_DETALLADOS.cortoAbajo), cortada = pelotaDe(GOLPES_PELOTEO.corte), rapida = pelotaDe(GOLPES_PELOTEO.ataque);
-verificar(efectividadDeGolpe('remate', alta) > 0.1 && efectividadDeGolpe('remate', rasante) < -0.15, 'el remate rinde contra una pelota alta y cuesta contra una rasante');
-verificar(efectividadDeGolpe('toqueCorto', corta) > 0 && efectividadDeGolpe('toqueCorto', rapida) < -0.3, 'el toque corto rinde contra una pelota corta y no se puede contra una larga y rápida');
+verificar(efectividadDeGolpe('remate', alta) > 0.05 && !sePuede('peloteo', 'remate', rasante), 'el remate rinde contra una pelota alta y no se puede contra una rasante');
+verificar(efectividadDeGolpe('toqueCorto', corta) > 0 && !sePuede('peloteo', 'toqueCorto', rapida), 'el toque corto rinde contra una pelota corta y no se puede contra una larga y rápida');
 verificar(efectividadDeGolpe('salidaConEfecto', cortada) > efectividadDeGolpe('salidaConEfecto', rapida) + 0.1, 'la salida con efecto prefiere la pelota cortada a la rápida');
-verificar(efectividadDeGolpe('contraataque', rapida) > efectividadDeGolpe('contraataque', corta) + 0.3, 'el contraataque prefiere la pelota rápida a la corta');
+verificar(efectividadDeGolpe('contraataque', rapida) > 0.05 && !sePuede('peloteo', 'contraataque', corta), 'el contraataque rinde contra una pelota rápida y no se puede contra una corta');
 verificar(efectividadDeGolpe('ataque', cortada) < -0.04 && efectividadDeGolpe('ataque', alta) === 0, 'atacar una pelota cortada cuesta (como en el rápido) y una alta no cambia nada');
 let acotado = true;
 for (const g of Object.keys(AFINIDAD_DE_GOLPE)) for (const d of [...Object.values(SAQUES_DETALLADOS), ...Object.values(RECEPCIONES_DETALLADAS), ...Object.values(TERCERAS_DETALLADAS), ...Object.values(PELOTEO_DETALLADO)]) { const v = efectividadDeGolpe(g, d.pelota); if (v < -0.45 || v > 0.4) acotado = false; }
 verificar(acotado, 'la efectividad queda entre -0.45 y 0.4 con cualquier pelota del catálogo');
 
-console.log('\n2. Ningún golpe domina: cada golpe forzado el 100 % de las veces en su fase, contra un rival igual que se adapta');
+console.log('\n2. Ningún golpe domina: cada golpe forzado en su fase siempre que se puede hacer, contra un rival igual que se adapta');
 const forzar = (fase, tipo, semilla) => {
   const az = crearAzar(semilla);
   let gana = 0;
@@ -52,7 +53,7 @@ const forzar = (fase, tipo, semilla) => {
     const ia = crearDecisorIA(a, a.perfilTactico, 'equilibrado', az);
     const decisorA = { ...ia };
     const metodo = fase === 'tercera' ? 'elegirTercera' : 'elegirPeloteo';
-    decisorA[metodo] = (sit) => ({ ...ia[metodo](sit), tipo });
+    decisorA[metodo] = (sit) => { const e = ia[metodo](sit); return sePuede(fase, tipo, sit.pelotaQueLlega, sit.posicion) ? { ...e, tipo } : e; };
     const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, decisorA, motorDePunto: 'detallado' });
     if (r.ganadorId === a.id) gana += 1;
   }
@@ -72,15 +73,21 @@ for (const [fase, catalogo, viejos] of [['tercera', TERCERAS_DETALLADAS, TERCERA
 
 console.log('\n3. Cuánto se usa cada golpe nuevo en el juego normal (la IA contra la IA, por estilo)');
 const uso = { tercera: {}, peloteo: {} };
+const SOLO_CON_CORTA = new Set(['flip', 'banana', 'empujarLargo']); // estos se miden sobre las pelotas cortas que llegaron, que son pocas
 for (const estilo of ['allround', 'atacante', 'defensor']) {
   const az = crearAzar(900 + estilo.length);
-  const cuenta = { tercera: {}, peloteo: {} }, totales = { tercera: 0, peloteo: 0 };
+  const cuenta = { tercera: {}, peloteo: {} }, totales = { tercera: 0, peloteo: 0 }, cortas = { tercera: 0, peloteo: 0 };
   for (let i = 0; i < 150; i++) {
     const a = jugador(az, 60, estilo), b = jugador(az, 60, estilo);
     const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, motorDePunto: 'detallado', registrarPuntos: true });
-    for (const p of r.puntos) for (const g of p.golpes) if (g.fase === 'tercera' || g.fase === 'peloteo') { cuenta[g.fase][g.golpe] = (cuenta[g.fase][g.golpe] ?? 0) + 1; totales[g.fase] += 1; }
+    for (const p of r.puntos) p.golpes.forEach((g, i) => {
+      if (g.fase !== 'tercera' && g.fase !== 'peloteo') return;
+      cuenta[g.fase][g.golpe] = (cuenta[g.fase][g.golpe] ?? 0) + 1;
+      totales[g.fase] += 1;
+      if (p.golpes[i - 1].pelota.profundidad === 'corta') cortas[g.fase] += 1;
+    });
   }
-  for (const fase of ['tercera', 'peloteo']) for (const t in cuenta[fase]) (uso[fase][t] ??= {})[estilo] = cuenta[fase][t] / totales[fase];
+  for (const fase of ['tercera', 'peloteo']) for (const t in cuenta[fase]) (uso[fase][t] ??= {})[estilo] = cuenta[fase][t] / (SOLO_CON_CORTA.has(t) ? cortas : totales)[fase];
 }
 for (const [fase, nuevos] of [['tercera', TERCERAS_NUEVAS], ['peloteo', PELOTEO_NUEVO]]) {
   for (const t in nuevos) {

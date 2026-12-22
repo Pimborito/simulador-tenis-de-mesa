@@ -8,8 +8,9 @@ import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from '../../engine/partido/efectividad.js';
-import { ajusteDeRango, descubiertoPorZona } from '../../engine/partido/posicion.js';
-import { SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_DETALLADAS, PELOTEO_DETALLADO, ZONAS } from '../../data/golpes.js';
+import { descubiertoPorZona } from '../../engine/partido/posicion.js';
+import { golpesPosibles } from '../../engine/partido/posibles.js';
+import { SAQUES_DETALLADOS, PELOTEO_DETALLADO, ZONAS } from '../../data/golpes.js';
 import { INTENCIONES, TEXTOS_DE_INTENCION } from '../../data/intenciones.js';
 import { PARTIDO_EN_VIVO } from '../../data/partidoEnVivo.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
@@ -23,7 +24,6 @@ const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${
 const semilla = argumento(0, 3);
 const PARTIDOS = argumento(1, 1500);
 const FASES = { saque: 'elegirSaque', recepcion: 'elegirRecepcion', tercera: 'elegirTercera', peloteo: 'elegirPeloteo' };
-const GOLPES = { saque: SAQUES_DETALLADOS, recepcion: RECEPCIONES_DETALLADAS, tercera: TERCERAS_DETALLADAS, peloteo: PELOTEO_DETALLADO };
 
 console.log(`1. Cuánto rinde cada forma de jugar (${PARTIDOS} partidos por caso)`);
 {
@@ -34,14 +34,14 @@ console.log(`1. Cuánto rinde cada forma de jugar (${PARTIDOS} partidos por caso
     if (usuario) { j.esNpc = false; j.cruces = {}; }
     return j;
   };
-  const afinidad = (fase, clave, sit) => (fase === 'recepcion' ? efectividadDeRecepcion(clave, sit.pelotaQueLlega) : efectividadDeGolpe(clave, sit.pelotaQueLlega) + ajusteDeRango(clave, sit.posicion));
+  const afinidad = (fase, clave, sit) => (fase === 'recepcion' ? efectividadDeRecepcion : efectividadDeGolpe)(clave, sit.pelotaQueLlega);
   const formas = {
     // Lee la pelota: ataca la fácil, asegura la difícil y con las demás mueve al rival.
     'simple leyendo la pelota': (fase, sit) => { const d = sit.pelotaQueLlega?.calidad; return { intencion: d < 0.35 ? 'atacar' : d > 0.55 ? 'asegurar' : 'mover' }; },
     ...Object.fromEntries(Object.keys(INTENCIONES).map((intencion) => [`simple, siempre ${intencion}`, () => ({ intencion })])),
     // Una persona que usa las ayudas: cualquiera de los golpes que dicen "buena" (si no hay, de los "normal") y casi siempre a la zona más descubierta.
     'táctico con las ayudas': (fase, sit, azar) => {
-      const todos = Object.keys(GOLPES[fase]);
+      const todos = Object.keys(fase === 'saque' ? SAQUES_DETALLADOS : golpesPosibles(fase, sit.pelotaQueLlega, sit.posicion));
       const de = (desde) => todos.filter((clave) => afinidad(fase, clave, sit) >= desde);
       const { buena, mala } = PARTIDO_EN_VIVO.condicionDeUso;
       const golpes = fase === 'saque' ? todos : [de(buena), de(mala), todos].find((g) => g.length);
@@ -120,9 +120,9 @@ console.log('\n3. Qué se ve en cada detalle');
   const de = (f) => f.datos.decision;
   const claves = Object.keys(INTENCIONES).map((i) => `intencion:${i}`).join();
   verificar(simple.length > 30 && simple.every((f) => f.opciones.map((o) => o.clave).join() === `${claves},simular` && de(f).elecciones.intenciones.every((i) => i.nombre && i.texto) && !de(f).elecciones.golpes), 'simple: solo las tres intenciones, con su texto');
-  const ayudas = (f) => JSON.stringify([de(f).elecciones, f.opciones]).match(/condicion|afinidad|descubierto|enRango/) || de(f).situacion.posicion || de(f).situacion.pelotaQueLlega;
+  const ayudas = (f) => JSON.stringify([de(f).elecciones, f.opciones]).match(/condicion|afinidad|descubierto/) || de(f).situacion.posicion || de(f).situacion.pelotaQueLlega;
   verificar([...simple, ...intermedio].every((f) => !ayudas(f)), 'simple e intermedio no traen las ayudas');
-  verificar(intermedio.every((f) => de(f).elecciones.golpes.length >= 5 && de(f).elecciones.zonas.length === 3), 'intermedio: golpe y zona');
+  verificar(intermedio.every((f) => de(f).elecciones.golpes.length >= 3 && de(f).elecciones.zonas.length === 3), 'intermedio: golpe y zona');
   verificar(JSON.stringify(porDefecto.map(de)) === JSON.stringify(intermedio.map(de)), 'es el de por defecto');
   const conPelota = tactico.filter((f) => de(f).tipo !== 'saque');
   verificar(tactico.every((f) => ayudas(f)) && conPelota.every((f) => de(f).elecciones.golpes.every((g) => g.condicion) && de(f).situacion.pelotaQueLlega.texto) && tactico.every((f) => de(f).elecciones.zonas.every((z) => z.descubierto >= 0)), `táctico: además la pelota, las posiciones y cómo queda cada golpe ("${conPelota[0] && de(conPelota[0]).situacion.pelotaQueLlega.texto}")`);

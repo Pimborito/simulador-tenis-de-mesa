@@ -1,7 +1,7 @@
 // Revisión del catálogo ampliado del motor detallado (v0.62.1, etapa B paso 2): 8 saques y 8 recepciones en los partidos del usuario.
 // Mira: (1) que las reglas de efectividad den casi lo mismo que la tabla vieja con los golpes de siempre y tengan sentido con los nuevos,
 // (2) que el balance del detallado sea el del rápido (tasas de victoria por diferencia de nivel, puntos por partido, errores de saque),
-// (3) que ningún golpe nuevo domine (forzado el 100 % de las veces no le gana al mejor de los de siempre por más de 5 puntos),
+// (3) que ningún golpe nuevo domine (forzado siempre que se puede hacer no le gana al mejor de los de siempre por más de 5 puntos),
 // (4) que cada golpe nuevo aparezca con frecuencia razonable según el estilo, (5) que el motor rápido y el mundo no vean los golpes nuevos.
 // Uso: node pruebas/revisiones/golpes-ampliados.js [partidos por fila]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
@@ -10,6 +10,7 @@ import { crearAzar } from '../../engine/azar.js';
 import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico, perfilAmpliado } from '../../engine/partido/ia.js';
+import { sePuede } from '../../engine/partido/posibles.js';
 import { efectividadDeRecepcion } from '../../engine/partido/efectividad.js';
 import { SAQUES, RECEPCIONES, SAQUES_NUEVOS, RECEPCIONES_NUEVAS, SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, EFECTIVIDAD_RECEPCION } from '../../data/golpes.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
@@ -61,7 +62,7 @@ for (const dif of [0, 5, 10, 15]) {
   verificar(Math.abs(r.golpes - d.golpes) <= 0.35 && Math.abs(r.erroresDeSaque - d.erroresDeSaque) <= 0.02 && Math.abs(r.ganadores - d.ganadores) <= 0.05, `+${dif}: golpes por punto, errores de saque y ganadores se parecen`);
 }
 
-console.log('\n3. Ningún golpe domina: cada golpe forzado el 100 % de las veces contra un rival igual que se adapta');
+console.log('\n3. Ningún golpe domina: cada golpe forzado siempre que se puede hacer, contra un rival igual que se adapta');
 const forzar = (fase, tipo, semilla) => {
   const az = crearAzar(semilla);
   let gana = 0;
@@ -72,7 +73,7 @@ const forzar = (fase, tipo, semilla) => {
     const ia = crearDecisorIA(a, a.perfilTactico, 'equilibrado', az);
     const decisorA = { ...ia };
     if (fase === 'saque') decisorA.elegirSaque = (sit) => ({ ...ia.elegirSaque(sit), tipo });
-    else decisorA.elegirRecepcion = (sit) => ({ ...ia.elegirRecepcion(sit), tipo });
+    else decisorA.elegirRecepcion = (sit) => { const e = ia.elegirRecepcion(sit); return sePuede('recepcion', tipo, sit.pelotaQueLlega, sit.posicion) ? { ...e, tipo } : e; };
     const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, decisorA, motorDePunto: 'detallado' });
     if (r.ganadorId === a.id || r.ganador === 'A' || r.ganadorIndice === 0) gana += 1;
   }

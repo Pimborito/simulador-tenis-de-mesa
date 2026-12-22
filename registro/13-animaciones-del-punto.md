@@ -16,13 +16,15 @@ Lista de lo que se puede ir preparando mientras el motor se actualiza (17/12/202
 
 **Cumplido en la v0.62.3:** cada golpe publicado (`puntoEnCurso`, `puntosNuevos`, y los golpes ofrecidos en las decisiones) trae su `familia`: `saque`, `toqueYEmpuje`, `flipYBanana`, `top`, `planoYRemate`, `bloqueo` y `corte` (la tabla de abajo, menos el globo, que espera a la etapa C). Los errores traen además `tipoDeError` (`red`, `largo` o `ancho`). El catálogo `arte` suma el grupo `familiasDeGolpe` y la `familia` de cada golpe.
 
+**Desde la v0.92.0** en el partido solo existen golpes que en la realidad se pueden hacer con la pelota que llega. En la tercera y el peloteo, con pelota corta, aparecen también Flip, Banana y Empujar largo (las mismas claves y familias que en la recepción). `planoFuerte` ya no existe: es el `ataque` del peloteo, que ahora se llama Plano fuerte; en la tercera su lugar lo ocupa `salidaConEfecto`. Los golpes ya no traen `enRango` ni `motivo`.
+
 ## 2. Familias de golpe (lo principal a preparar)
 
 | Familia | Golpes que cubre | Variantes a animar |
 |---|---|---|
 | Saque | Corto cortado, Corto sin efecto, Largo rápido, Lateral, Péndulo corto lateral cortado, Péndulo inverso, Tomahawk lateral topeado, Largo cortado | Rutina previa (botar y lanzar la pelota), contacto bajo (cortado), barrido rápido (largo), lateral y de péndulo (muñeca), tomahawk (brazo sobre el hombro) |
-| Toque y empuje | Tocar corto, Empujar largo, Toque corto (terceras y peloteo) | Corto (pelota que cae cerca de la red) y largo (empuje con antebrazo) |
-| Flip y banana | Flip, Banana | Muñeca rápida sobre pelota corta; la banana con arco más abierto |
+| Toque y empuje | Tocar corto, Empujar largo (recepción y, con pelota corta, terceras y peloteo), Toque corto (terceras y peloteo) | Corto (pelota que cae cerca de la red) y largo (empuje con antebrazo) |
+| Flip y banana | Flip, Banana (recepción y, con pelota corta, terceras y peloteo) | Muñeca rápida sobre pelota corta; la banana con arco más abierto |
 | Top | Top, Top seguro, Salida con efecto, Top de potencia desde lejos | Suave, seguro, con mucho giro, y desde lejos con swing amplio |
 | Plano y remate | Plano fuerte, Atacar fuerte, Contraataque (recepción y peloteo), Remate | Swing corto y rápido, y remate sobre pelota alta (de arriba hacia abajo) |
 | Bloqueo | Bloqueo, Bloqueo activo, Bloqueo de recepción, Colocar | Paleta casi fija; el activo con dirección y empuje |
@@ -33,7 +35,7 @@ Todas en **derecha y revés** (lo da `zona`; el medio puede ser un paso de cambi
 
 ## 3. Movimiento del jugador (a partir de la etapa C)
 
-**Ya disponible desde la v0.63.0:** cada golpe publica `posicion` (la del que pega al golpear) y `posicionRival` (la del otro cuando sale la pelota), con `distancia`, `cercania` (cerca, media, lejos), `lateral` (-1 revés a 1 derecha) y `equilibrio` (0 a 1). Con eso se puede animar el paso lateral, el acercarse y alejarse de la mesa y el golpe apurado (equilibrio bajo). Desde la v0.63.1 condicionan un poco el punto; desde la v0.63.2 la posición trae también `fatiga` (0 a 1: se puede animar el desgaste, el jadeo o la postura caída). Desde la v0.63.3 existen el Globo defensivo (`globo`, familia nueva `globo`: pelota alta, larga y lenta desde lejos de la mesa, el que lo tira tiene tiempo para acomodarse) y el Top de potencia (`topDePotencia`, familia `top`, con recorrido amplio), y cada golpe de tercera y peloteo trae `enRango` y `motivo` (remate, toque corto y bloqueo activo rinden de cerca; globo y top de potencia, de lejos).
+**Ya disponible desde la v0.63.0:** cada golpe publica `posicion` (la del que pega al golpear) y `posicionRival` (la del otro cuando sale la pelota), con `distancia`, `cercania` (cerca, media, lejos), `lateral` (-1 revés a 1 derecha) y `equilibrio` (0 a 1). Con eso se puede animar el paso lateral, el acercarse y alejarse de la mesa y el golpe apurado (equilibrio bajo). Desde la v0.63.1 condicionan un poco el punto; desde la v0.63.2 la posición trae también `fatiga` (0 a 1: se puede animar el desgaste, el jadeo o la postura caída). Desde la v0.63.3 existen el Globo defensivo (`globo`, familia nueva `globo`: pelota alta, larga y lenta desde lejos de la mesa, el que lo tira tiene tiempo para acomodarse) y el Top de potencia (`topDePotencia`, familia `top`, con recorrido amplio) (remate, toque corto y bloqueo activo se hacen de cerca; globo y top de potencia, de lejos).
 
 - Postura base por estilo: atacante cerca de la mesa, defensor lejos, allround a media distancia.
 - Desplazamientos: paso lateral, paso adelante y atrás, apoyo y recuperación al centro entre golpes.
