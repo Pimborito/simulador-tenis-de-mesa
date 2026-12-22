@@ -8,7 +8,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 21/12/2026 | El plan del profe dentro del cuaderno: botón, vista previa, sugerencias pagas, repetir cada semana y el aviso de semana vieja (API 0.81.1) | A definir al ver las fuentes de Semana 13 | en espera de las fuentes compartidas; antes de programar se le explica a Román cómo quedaría |
+| 21/12/2026 | El plan del profe dentro del cuaderno: botón, vista previa, sugerencias pagas, repetir cada semana y el aviso de semana vieja (API 0.81.1) | A definir al ver las fuentes de Semana 13 | sin empezar: Claude sigue con los pendientes del motor y la toma cuando Román lo pida (cuando GPT se quede sin uso). Necesita las fuentes compartidas; antes de programar se le explica a Román cómo quedaría |
 
 ## Imágenes
 
