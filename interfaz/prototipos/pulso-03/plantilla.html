@@ -1,0 +1,57 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulso de entrenamiento</title><style>
+@font-face{font-family:n;src:url(data:font/woff;base64,__N__)}@font-face{font-family:b;src:url(data:font/woff;base64,__B__)}
+*{box-sizing:border-box}body{margin:0;background:#061a25;color:#fff4db;font:16px n,sans-serif;min-height:100svh}button{font:inherit;cursor:pointer;touch-action:manipulation}
+main{width:min(100%,980px);margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 18px}header p{font:italic 18px b;color:#79e1c6;margin:0}header b{font:italic 16px b;color:#ffbf5a}
+.scene{display:grid;grid-template-columns:1.08fr 1fr;border-radius:16px;overflow:hidden;background:radial-gradient(at 10% 10%,#1b4550,#082331 78%);box-shadow:0 12px 45px #0005}
+.picture{position:relative;min-height:480px;background-image:url(data:image/webp;base64,__IMG__);background-size:auto 200%;background-position:left top;background-repeat:no-repeat;background-color:#102c38}
+.picture:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 70%,#0a293377)}.badge{position:absolute;z-index:1;left:18px;top:18px;background:#061f2cf2;padding:7px 14px;font:italic 18px b;color:#f9c866}
+.info{padding:32px 28px;display:flex;flex-direction:column;justify-content:center;min-height:480px}
+.eyebrow{font:italic 19px b;color:#f9bd58;text-transform:uppercase;letter-spacing:.05em}h1{font:italic 44px/.98 b;text-transform:uppercase;margin:10px 0 12px}p{margin:0;color:#c3d7db;line-height:1.4}.hint{font-size:15px}
+.scale{margin:32px 0 0}.labels{display:grid;grid-template-columns:52% 17% 31%;gap:0;text-align:center;font:italic 18px b;text-transform:uppercase;color:#b4d1d5}.labels span:first-child{color:#ffa181}.labels span:last-child{color:#74e6bf}
+.track{position:relative;width:100%;height:48px;padding:12px 0;margin:4px 0 0;border:0;background:transparent;display:block}
+.groove{height:18px;position:relative;overflow:hidden;border-radius:6px;background:#53717a88;border:1px solid #ffffff35;box-shadow:inset 0 2px 4px #0004}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#f3bb60,#ffe29b);border-radius:4px;will-change:width}
+.ticks{position:absolute;inset:0;pointer-events:none}.ticks i{position:absolute;top:11px;height:26px;width:2px;background:#e1f3e89c}.ticks i:first-child{left:52%}.ticks i:last-child{left:69%}
+.result{min-height:62px;margin-top:12px;font:italic 32px/1 b;text-transform:uppercase;color:#78e8bf}.result small{display:block;font:14px n;color:#c6dbdc;margin-top:6px;text-transform:none}
+.actions{display:flex;gap:10px;align-items:center;margin-top:25px}.actions button{min-height:48px;border:0;border-radius:7px;padding:0 18px}.reveal{background:#ffc363;color:#072330;font:italic 20px b;text-transform:uppercase}.replay{background:#32505a;color:#fff3d8;font-weight:bold}.actions button:disabled{opacity:.5}
+.test{margin:20px auto 0;padding:14px 18px;max-width:980px;border:1px solid #4b7478;border-radius:12px}.test p{font-size:14px}.modes{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.modes button{min-height:44px;border:1px solid #72949a;border-radius:7px;background:transparent;color:#e2f2ed;padding:0 14px}.modes button[aria-pressed=true]{background:#80e4bf;color:#09242d;border-color:#80e4bf}.assist{font-size:13px;color:#a8c7ca;margin-top:8px}
+@media(max-width:760px){main{padding:10px 0 20px}header{padding:0 18px;margin-bottom:10px}.scene{display:block;border-radius:0}.picture{min-height:0;aspect-ratio:3/1.7;background-size:200% auto}.picture:after{background:linear-gradient(0deg,#0a2933b0,transparent 30%)}.info{min-height:0;padding:20px 20px 26px}h1{font-size:35px}.scale{margin-top:24px}.result{min-height:59px}.actions{margin-top:10px}.test{margin:12px 12px 0}.badge{top:10px;left:12px}}
+@media(prefers-reduced-motion:reduce){.fill{will-change:auto}}
+</style></head><body><main><header><p>UNA VIDA DE MESA</p><b>PRUEBA · PULSO 03</b></header><div class="scene"><div class="picture" role="img" aria-label="Nico entrena con el preparador físico"><span class="badge">ENTRENAMIENTO</span></div><section class="info"><div class="eyebrow">Una sesión</div><h1>¿Cómo salió<br>el entrenamiento?</h1><p class="hint">El resultado se revela cuando la barra se detiene.</p><div class="scale"><div class="labels"><span>Malo</span><span>Normal</span><span>Inspirado</span></div><button class="track" type="button" aria-label="Mostrar resultado ahora"><div class="groove"><div class="fill"></div></div><div class="ticks"><i></i><i></i></div></button></div><div class="result" role="status" aria-live="polite"></div><div class="actions"><button class="reveal">Mostrar resultado</button><button class="replay">Repetir</button></div></section></div><section class="test"><p>Prueba de la animación. Elegí un resultado para comprobar cómo se detiene o dejalo en sorpresa.</p><div class="modes"><button data-mode="azar">Sorpresa</button><button data-mode="malo">Malo</button><button data-mode="normal">Normal</button><button data-mode="inspirado">Inspirado</button></div><div class="assist">En el juego, el motor define el resultado antes de que empiece la animación.</div></section></main><script>
+const fill=document.querySelector('.fill'),result=document.querySelector('.result'),modes=[...document.querySelectorAll('[data-mode]')],reveal=document.querySelector('.reveal'),track=document.querySelector('.track')
+let mode='azar',chosen=null,token=0,phase='listo',raf=null
+const states=['malo','normal','inspirado'],name={malo:'Día malo',normal:'Día normal',inspirado:'Día inspirado'},color={malo:'#ff9878',normal:'#ffca6c',inspirado:'#75e8bf'},goal={malo:44,normal:61,inspirado:79}
+function sync(){modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))}
+function finish(){
+ if(!chosen||phase==='terminado')return
+ token++;cancelAnimationFrame(raf);phase='terminado';fill.style.width=goal[chosen]+'%';fill.style.background=color[chosen]
+ result.style.color=color[chosen];result.innerHTML=name[chosen]+'<small>Resultado de la sesión</small>';reveal.disabled=true;track.disabled=true
+}
+function start(){
+ token++;cancelAnimationFrame(raf);const mine=token
+ chosen=mode==='azar'?states[Math.floor(Math.random()*states.length)]:mode
+ phase='animando';result.style.color='';reveal.disabled=false;track.disabled=false;result.textContent='';fill.style.background='linear-gradient(90deg,#f3bb60,#ffe29b)';fill.style.width='0%'
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+ const jitter=()=>Math.random()*5-2.5
+ const trayectos=[[[420,27],[880,19],[1400,55],[1950,36],[2550,76]],[[420,34],[960,22],[1500,62],[2070,45],[2620,75]],[[480,23],[960,17],[1540,51],[2110,39],[2690,77]]]
+ const indice=Math.floor(Math.random()*trayectos.length),camino=trayectos[indice]
+ const final=chosen==='inspirado'?[[[3150,55],[3200,58],[3240,59]][indice],[4050,goal[chosen]]]:[[3200,goal[chosen]+7+jitter()],[3500,goal[chosen]+12+jitter()],[4300,goal[chosen]]]
+ if(chosen==='inspirado')final[0][1]+=jitter()
+ const points=[[0,0],...camino.map(([t,v])=>[t,v+jitter()]),...final]
+
+ let begin=null
+ function tick(now){
+  if(mine!==token)return;if(begin===null)begin=now
+  const t=now-begin
+  if(t>=points.at(-1)[0]){finish();return}
+  let k=1;while(points[k][0]<t)k++
+  const [a,x]=points[k-1],[z,y]=points[k];let u=(t-a)/(z-a);u=u*u*(3-2*u)
+  fill.style.width=Math.max(0,Math.min(100,x+(y-x)*u))+'%';raf=requestAnimationFrame(tick)
+ }
+ raf=requestAnimationFrame(tick)
+}
+modes.forEach(btn=>btn.addEventListener('click',()=>{mode=btn.dataset.mode;sync();start()}))
+reveal.addEventListener('click',finish);track.addEventListener('click',finish);document.querySelector('.replay').addEventListener('click',start)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='animando')finish()})
+sync();start()
+</script></body></html>

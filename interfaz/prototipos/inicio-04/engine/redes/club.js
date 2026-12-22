@@ -1,0 +1,109 @@
+// Redes y auspicios del club propio (v0.41): el club tiene visibilidad en redes (0 a 100) en vez de seguidores. Sube con lo que
+// publica el dueño (una acción de su semana) o el community manager del club (personal con sueldo en data/club.js: GASTOS), se
+// va olvidando, atrae socios (engine/club/socios.js: atractivoDelClub) y le da fama para los auspicios de comercios y marcas,
+// que entran a la caja del club. Las reglas de los contratos son las de engine/redes/sponsors.js. Los números están en
+// data/redes.js (REDES_DEL_CLUB).
+//
+//   partida.club.redes = { contratos, ofertas, historial, firmados, cobradoReal (auspicios), visibilidad, communityManager: boolean,
+//                          publicadasDeLaSemana }
+//
+// Los frenos que devuelve `cerrarSemanaDeRedesDelClub` son los de los sponsors con `titular: 'club'`.
+
+import { REDES_DEL_CLUB } from '../../data/redes.js';
+import { GASTOS } from '../../data/club.js';
+import { asentar, precio } from '../economia/cuenta.js';
+import { limitar } from '../util.js';
+import { crearSponsors, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas } from './sponsors.js';
+import { publicacionesEfectivas } from './redes.js';
+
+/** Las redes de un club recién puesto en marcha. */
+export function crearRedesDelClub() {
+  return { ...crearSponsors(), visibilidad: 0, communityManager: false, publicadasDeLaSemana: 0 };
+}
+
+const clubDeLaPartida = (partida) => partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
+const ahoraDe = (mundo) => ({ anio: mundo.anio, semana: mundo.semana });
+
+/** La fama del club para los auspicios (0 a 100): su nivel, el prestigio del dueño y la visibilidad. */
+export function famaDelClub(partida) {
+  const f = REDES_DEL_CLUB.fama;
+  return f.nivel * clubDeLaPartida(partida).nivel + f.prestigio * partida.entrenador.prestigio + f.visibilidad * partida.club.redes.visibilidad;
+}
+
+/** Las reglas de los auspicios: pagan más cuantas más mesas tiene el club. */
+function reglasDelClub(club) {
+  const { referencia, exponente, minimo, maximo } = REDES_DEL_CLUB.pagoPorMesas;
+  const porMesas = limitar(Math.pow(club.mesas / referencia, exponente), minimo, maximo);
+  return {
+    escalones: REDES_DEL_CLUB.escalones, contratosPorFama: REDES_DEL_CLUB.contratosPorFama, chanceSemanal: REDES_DEL_CLUB.chanceSemanal,
+    factorDePago: () => porMesas,
+  };
+}
+
+/** Cuántos auspicios puede tener a la vez con la fama de hoy. */
+export function maximoDeAuspicios(partida) {
+  return maximoDeContratos(REDES_DEL_CLUB.contratosPorFama, famaDelClub(partida));
+}
+
+/** Cuántas publicaciones por semana necesita el club para cumplir sus auspicios (sin contar las del community manager). */
+export function publicacionesNecesariasDelClub(partida) {
+  const redes = partida.club.redes;
+  const pedidas = publicacionesPedidas(redes) / 4;
+  return Math.max(0, Math.min(REDES_DEL_CLUB.visibilidad.maximoPorSemana, Math.ceil(pedidas - (redes.communityManager ? REDES_DEL_CLUB.communityManager.publicacionesPorSemana : 0))));
+}
+
+/** El dueño publica por el club esta semana: queda anotado y se cuenta al cerrarla. @returns {number} cuántas anotó */
+export function anotarPublicacionesDelClub(partida, n) {
+  const redes = partida.club.redes;
+  redes.publicadasDeLaSemana = Math.min(REDES_DEL_CLUB.visibilidad.maximoPorSemana, Math.max(0, n));
+  return redes.publicadasDeLaSemana;
+}
+
+/** Pone o saca al community manager del club. */
+export function ponerCommunityManagerDelClub(partida, si) {
+  partida.club.redes.communityManager = Boolean(si);
+  return { ok: true };
+}
+
+/** Suma visibilidad de golpe (un video del club que se hace conocido). */
+export function sumarVisibilidadDelClub(partida, puntos) {
+  const redes = partida.club?.redes;
+  if (redes) redes.visibilidad = limitar(redes.visibilidad + puntos, 0, REDES_DEL_CLUB.visibilidad.maxima);
+}
+
+/**
+ * Cierra la semana de redes del club dentro de su caja: paga al community manager, mueve la visibilidad y cierra la semana de auspicios.
+ * @returns {Array} frenos (con titular: 'club')
+ */
+export function cerrarSemanaDeRedesDelClub(partida, caja) {
+  const { club: propio, economia, mundo, azar } = partida;
+  const redes = propio.redes;
+  const V = REDES_DEL_CLUB.visibilidad;
+  let delCm = 0;
+  if (redes.communityManager) {
+    asentar(caja, 'gasto', 'communityManager', precio(economia, GASTOS.sueldoDelCommunityManager));
+    delCm = REDES_DEL_CLUB.communityManager.publicacionesPorSemana;
+  }
+  const publicaciones = Math.min(redes.publicadasDeLaSemana, V.maximoPorSemana) + delCm;
+  redes.publicadasDeLaSemana = 0;
+  redes.visibilidad = limitar(redes.visibilidad * V.olvido + V.porPublicacion * publicacionesEfectivas(publicaciones, V.repeticion), 0, V.maxima);
+  return cerrarSemanaDeSponsors({
+    sponsors: redes, libro: caja, indice: economia.indice, azar, ahora: ahoraDe(mundo),
+    fama: famaDelClub(partida), publicaciones, reglas: reglasDelClub(clubDeLaPartida(partida)),
+  }).map((f) => ({ ...f, titular: 'club' }));
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Decisiones del dueño
+
+export function aceptarAuspicio(partida, ofertaId) {
+  return aceptarOferta(partida.club.redes, ofertaId, { ahora: ahoraDe(partida.mundo), maximo: maximoDeAuspicios(partida) });
+}
+
+export function rechazarAuspicios(partida, ofertaId = null) {
+  rechazarOfertas(partida.club.redes, ofertaId);
+}
+
+export function rescindirAuspicio(partida, contratoId) {
+  return rescindirContrato(partida.club.redes, contratoId, { libro: partida.club.caja, indice: partida.economia.indice, ahora: ahoraDe(partida.mundo) });
+}

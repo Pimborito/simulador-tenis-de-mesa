@@ -1,0 +1,12 @@
+# Semana 13
+Prueba externa con motor y API 0.81.0 del commit e378bd871d77ee7869d9d0cb0e22a7978e5ebfea. Abrí Semana-13.html en Chrome. La ranura semana-demo-13 es independiente.
+Arranca con las 21 franjas completas, contando escuela. Se usa la semilla 3 y una agenda de ejemplo con cuatro entrenamientos en los turnos del club y otras actividades gratuitas, para observar los tres estados del motor. La agenda se puede editar. No es un plan generado por el profe. Al avanzar, las decisiones reales pueden detener la semana.
+Una línea de siete días muestra una actividad realizada por día. Se prioriza un cambio del plan, luego entrenamiento y luego otra actividad. Si hay varias actividades por día, el detalle del balance conserva las franjas. Las sesiones de club muestran la barra Pulso 03 con estados del motor. La barra puede pasar por otra zona y volver antes de detenerse. El resultado ya fue calculado por el motor.
+Al cerrar la semana aparece un único bloque de mejoras usando el acumulado exacto que entrega la API. Si hay más de cuatro, revela las tres más grandes y agrupa las demás. Las imágenes de derecha, revés, saque y lectura táctica son ilustrativas. Los demás atributos usan una escena general. El balance completo conserva todos los valores.
+Se puede pausar, revelar el resultado actual, pasar al siguiente día o al siguiente resultado y saltar al balance. Con movimiento reducido comienza pausado. Al volver a abrir el archivo empieza una partida de ejemplo, salvo que se cargue un guardado de esta prueba.
+Para reconstruir, instalar three@0.180.0 y esbuild@0.25.5 y ejecutar python build.py en interfaz/inicio. Con Playwright y Chromium, prueba-linea13.py, prueba-controles13.py y prueba-automatica13.py comprueban siete días, acumulado, controles y recorrido automático.
+
+## Estado y reconstrucción
+La presentación del recorrido semanal no está aprobada. Este paquete preserva la prueba para evaluación, no es una interfaz lista para integrar. Pulso 03 sí fue aprobado como movimiento de barra en su prueba aislada.
+
+Desde la raíz de esta carpeta: `npm install --no-save --ignore-scripts=false three@0.180.0 esbuild@0.25.5` y luego `cd interfaz/inicio && python3 build.py`. Abre el HTML generado. Las imágenes y fuentes están separadas; el generador las incrusta en el HTML. La copia de `api/`, `engine/`, `data/` y `guardado/` es una instantánea histórica para reconstrucción, no el contrato vigente del juego.

@@ -4,7 +4,7 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
-21/12/2026. Tarea en curso de GPT, autorizada por Román y coordinada con Claude. Preparar fuentes compartidas de Semana 13, Pulso 03, lo que falte de Inicio 04 y guía de ilustraciones bajo interfaz/prototipos/. GPT trabaja exclusivamente en interfaz/prototipos/semana-13/, interfaz/prototipos/pulso-03/, interfaz/prototipos/inicio-04/, interfaz/prototipos/GUIA-ILUSTRACIONES.md y su registro. No modifica navegación ni estilos compartidos. Pulso 03 aprobado; recorrido de Semana 13 no aprobado. Claude no tomó aún archivos de estas rutas.
+21/12/2026. Tarea completada de GPT: fuentes compartidas de Semana 13, Pulso 03 e Inicio 04 y guía de ilustraciones en `interfaz/prototipos/`. Pulso 03 aprobado por Román para el movimiento de la barra; la presentación de Semana 13 sigue sin aprobar. Imágenes existentes de GPT compartidas como referencia; no se atribuye aprobación general a las láminas. Incluye instantáneas históricas de los motores 0.81.0 y 0.66.2 solo para reconstrucción. Los tres HTML se reconstruyeron y se compararon con sus originales. Se liberan los archivos de esta tarea para coordinación con Claude. Próximo paso de Claude: plan del profe en el cuaderno, según su registro.
 
 21/12/2026. Román probó Semana 13. La barra quedó resuelta, pero la implementación general del recorrido semanal todavía no le convence. Busca además que Claude pueda ayudar con interfaz para aprovechar mejor los límites de uso. La división concreta de tareas y archivos está a definir con ambos. La línea semanal y Pulso 03 continúan como base de exploración, sin aprobar la presentación de Semana 13.
 

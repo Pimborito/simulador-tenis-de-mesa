@@ -1,0 +1,255 @@
+// Los frenos con una sola forma (v0.49). El motor devuelve frenos de ~40 tipos con datos distintos; la interfaz recibe
+// siempre lo mismo:
+//   { id, tipo, titulo, texto, datos, opciones: [{ clave, texto, costo? }], porDefecto }
+// - `tipo` es el del motor (para elegir un dibujo o un ícono), `datos` lo que trae el motor ya limpio.
+// - `opciones` nunca está vacía: un aviso trae una sola opción, "entendido".
+// - `porDefecto` es la clave que vale si la interfaz deja pasar el freno (ver `responderTodos`).
+// Cada tipo tiene `describir(partida, freno)` y, si pide decidir algo, `aplicar(partida, freno, clave, sesion)`: devuelve
+// `{ ok, motivo? , sigue? }` (con `sigue: true` el freno queda abierto, recalculado, por ejemplo con varias ofertas de marcas).
+
+import { responderEvento } from '../engine/eventos.js';
+import {
+  aceptarOfertaClub, rechazarOfertasDeClub, elegirOcupacion, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador,
+} from '../engine/carrera/partida.js';
+import { aceptarPropuesta, rechazarPropuestas } from '../engine/entrenador/etapa.js';
+import { aceptarSeleccion, rechazarSeleccion } from '../engine/entrenador/seleccionTecnica.js';
+import { aceptarSponsor, rechazarSponsors, maximoDeSponsors } from '../engine/redes/redes.js';
+import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios } from '../engine/redes/club.js';
+import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
+import { describirOferta } from '../engine/redes/sponsors.js';
+import { pesos, cantidad } from './formato.js';
+
+const ENTENDIDO = [{ clave: 'entendido', texto: 'Entendido' }];
+const aviso = (titulo, texto, datos = {}) => ({ titulo, texto, datos, opciones: ENTENDIDO, porDefecto: 'entendido' });
+const nombreDelClub = (partida, id) => partida.mundo.clubes.find((c) => c.id === id)?.nombre ?? id;
+const ok = { ok: true };
+const NOMBRE_OCUPACION = { facultad: 'Estudiar en la facultad', trabajo: 'Trabajar', dedicacion: 'Dedicarme de lleno al tenis de mesa' };
+
+/** Los tipos de freno que piden una decisión (el resto son avisos que se contestan con "entendido"). */
+// Ofertas de marcas (del usuario o del club): solo se ofrece aceptar mientras haya lugar para otro contrato; sin lugar queda solo rechazar,
+// y al aceptar la última que entra las que sobran se descartan (si no, el freno ofrecería opciones que dan error).
+const lugarParaSponsors = (partida) => maximoDeSponsors(partida) - partida.redes.contratos.length;
+const lugarParaAuspicios = (partida) => maximoDeAuspicios(partida) - partida.club.redes.contratos.length;
+
+function describirOfertasDeMarcas(listaDeOfertas, lugar, titulo, texto, textoSinLugar, quien) {
+  const ofertas = listaDeOfertas.map(describirOferta);
+  const hayLugar = lugar > 0;
+  return {
+    titulo, texto: hayLugar ? texto : textoSinLugar, datos: { ofertas, lugar: Math.max(0, lugar), quien },
+    opciones: [
+      ...(hayLugar ? ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `${o.marca}: ${pesos(o.pagoSemanal)} por semana` })) : []),
+      { clave: 'rechazar', texto: hayLugar ? 'Rechazar las que quedan' : 'Entendido' },
+    ],
+    porDefecto: 'rechazar',
+  };
+}
+
+function seguirConLasOfertas(redes, lugar, descartarLasQueSobran) {
+  if (!redes.ofertas.length) return ok;
+  if (lugar > 0) return { ok: true, sigue: true };
+  descartarLasQueSobran();
+  return ok;
+}
+
+const TIPOS = {
+  // --- Decisiones -------------------------------------------------------------------------------------------------
+  eventoDeVida: {
+    describir: (partida, f) => ({
+      titulo: f.evento.titulo, texto: f.evento.texto, datos: { eventoId: f.evento.id },
+      opciones: f.evento.opciones.map((o) => ({ clave: o.id, texto: o.texto, costo: o.costo ?? 0 })),
+      porDefecto: (f.evento.opciones.find((o) => o.porDefecto) ?? f.evento.opciones.find((o) => !o.costo) ?? f.evento.opciones[0]).id,
+    }),
+    aplicar: (partida, f, clave) => responderEvento(partida, clave),
+  },
+  ofertaClub: {
+    describir: (partida, f) => ({
+      titulo: 'Te quieren en otro club', texto: 'Llegaron ofertas de pase. Podés aceptar una o quedarte donde estás.',
+      datos: { ofertas: f.ofertas.map((o) => ({ ...o, club: nombreDelClub(partida, o.clubId) })) },
+      opciones: [...f.ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `Ir a ${nombreDelClub(partida, o.clubId)}${o.beca ? ' (con beca)' : ''}` })), { clave: 'rechazar', texto: 'Quedarme donde estoy' }],
+      porDefecto: 'rechazar',
+    }),
+    aplicar: (partida, f, clave) => {
+      if (clave === 'rechazar') rechazarOfertasDeClub(partida);
+      else aceptarOfertaClub(partida, clave.split(':')[1]);
+      return ok;
+    },
+  },
+  ofertaEuropa: {
+    describir: (partida, f) => ({
+      titulo: 'Contratos en Europa', texto: 'Clubes de Portugal y Francia te ofrecen jugar una temporada. Si aceptás, se arma en la semana que sigue.',
+      datos: { ofertas: f.ofertas },
+      opciones: [...f.ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `Aceptar: ${o.equipo ?? o.id}${o.division ? ` (${o.division})` : ''}` })), { clave: 'rechazar', texto: 'No me interesa' }],
+      porDefecto: 'rechazar',
+    }),
+    aplicar: (partida, f, clave, sesion) => {
+      if (clave !== 'rechazar') sesion.decisiones.inscripciones = { ...sesion.decisiones.inscripciones, europa: { mercado: { acepta: clave.split(':')[1] } } };
+      return ok;
+    },
+  },
+  elegirOcupacion: {
+    describir: (partida, f) => ({
+      titulo: '¿A qué te dedicás?', texto: 'Hay que elegir en qué va a usar el tiempo la vida de afuera del tenis de mesa.', datos: { opciones: f.opciones },
+      opciones: f.opciones.map((o) => ({ clave: o, texto: NOMBRE_OCUPACION[o] ?? o })),
+      porDefecto: f.opciones[0],
+    }),
+    aplicar: (partida, f, clave) => { elegirOcupacion(partida, clave); return ok; },
+  },
+  ofertaEntrenador: {
+    describir: (partida, f) => {
+      const sinRol = partida.etapa === 'entrenador' && !partida.entrenador.rol;
+      const ofertas = f.ofertas.map((o) => ({ ...o, club: nombreDelClub(partida, o.clubId) }));
+      return {
+        titulo: partida.etapa === 'jugador' ? 'Te ofrecen entrenar' : 'Propuestas para entrenar',
+        texto: partida.etapa === 'jugador' ? 'Un club te ofrece dejar de jugar y empezar como entrenador.' : 'Hay clubes que te quieren como entrenador.',
+        datos: { ofertas },
+        opciones: [...ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `${o.rol === 'principal' ? 'Principal' : 'Ayudante'} en ${o.club}` })), ...(sinRol ? [] : [{ clave: 'rechazar', texto: 'Por ahora no' }])],
+        porDefecto: sinRol ? `aceptar:${(ofertas.find((o) => o.fija) ?? ofertas[0]).clubId}` : 'rechazar',
+      };
+    },
+    aplicar: (partida, f, clave) => {
+      const clubId = clave.split(':')[1];
+      if (partida.etapa === 'jugador') { if (clave === 'rechazar') rechazarOfertasDeEntrenador(partida); else aceptarOfertaEntrenador(partida, clubId); } else if (clave === 'rechazar') rechazarPropuestas(partida); else aceptarPropuesta(partida, clubId);
+      return ok;
+    },
+  },
+  sinClub: {
+    describir: (partida) => {
+      const ofertas = partida.ofertasPendientes.entrenador.map((o) => ({ ...o, club: nombreDelClub(partida, o.clubId) }));
+      return {
+        titulo: 'Todavía sin club', texto: 'Para trabajar de entrenador tenés que aceptar una propuesta.', datos: { ofertas },
+        opciones: ofertas.length ? ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `Ayudante en ${o.club}` })) : ENTENDIDO,
+        porDefecto: ofertas.length ? `aceptar:${(ofertas.find((o) => o.fija) ?? ofertas[0]).clubId}` : 'entendido',
+      };
+    },
+    aplicar: (partida, f, clave) => { if (clave.startsWith('aceptar:')) aceptarPropuesta(partida, clave.split(':')[1]); return ok; },
+  },
+  ofertaSeleccion: {
+    describir: (partida, f) => ({
+      titulo: 'La federación te llama', texto: `Te ofrecen dirigir una categoría de la Selección (${f.categoria}).`, datos: { categoria: f.categoria },
+      opciones: [{ clave: 'aceptar', texto: 'Aceptar el cargo' }, { clave: 'rechazar', texto: 'Dejarlo pasar' }], porDefecto: 'rechazar',
+    }),
+    aplicar: (partida, f, clave) => { if (clave === 'aceptar') aceptarSeleccion(partida); else rechazarSeleccion(partida); return ok; },
+  },
+  ofertaSponsor: {
+    describir: (partida) => describirOfertasDeMarcas(partida.redes.ofertas, lugarParaSponsors(partida), 'Ofertas de marcas', 'Hay marcas que quieren auspiciarte. Podés aceptar las que quieras mientras entren.', 'Ya tenés todos los contratos que podés atender con tu fama: no podés aceptar más por ahora.', 'sponsors'),
+    aplicar: (partida, f, clave) => {
+      if (clave === 'rechazar') { rechazarSponsors(partida); return ok; }
+      const r = aceptarSponsor(partida, clave.split(':')[1]);
+      if (!r.ok) return r;
+      return seguirConLasOfertas(partida.redes, lugarParaSponsors(partida), () => rechazarSponsors(partida));
+    },
+  },
+  ofertaAuspicio: {
+    describir: (partida) => describirOfertasDeMarcas(partida.club.redes.ofertas, lugarParaAuspicios(partida), 'Auspicios para el club', 'Marcas quieren auspiciar a tu club.', 'Tu club ya tiene todos los auspicios que puede atender: no podés aceptar más por ahora.', 'auspicios'),
+    aplicar: (partida, f, clave) => {
+      if (clave === 'rechazar') { rechazarAuspicios(partida); return ok; }
+      const r = aceptarAuspicio(partida, clave.split(':')[1]);
+      if (!r.ok) return r;
+      return seguirConLasOfertas(partida.club.redes, lugarParaAuspicios(partida), () => rechazarAuspicios(partida));
+    },
+  },
+  retiroDisponible: {
+    describir: (partida, f) => {
+      const estado = estadoDelRetiro(partida);
+      const opciones = [];
+      if (!f.obligatorio) opciones.push({ clave: 'seguir', texto: 'Seguir un tiempo más' });
+      if (!estado.club.length) opciones.push({ clave: 'retirarse', texto: 'Retirarme' });
+      else {
+        if (estado.club.includes('vender')) opciones.push({ clave: 'vender', texto: 'Retirarme y vender el club' });
+        if (estado.club.includes('cerrar')) opciones.push({ clave: 'cerrar', texto: 'Retirarme y cerrar el club' });
+        for (const j of estado.formados) opciones.push({ clave: `traspasar:${j.id}`, texto: `Retirarme y dejarle el club a ${j.nombre}` });
+      }
+      return {
+        titulo: f.obligatorio ? 'Llegó la hora de retirarte' : 'Podés retirarte', datos: { obligatorio: f.obligatorio, edad: estado.edad },
+        texto: f.obligatorio ? 'A tu edad ya no se puede seguir: hay que cerrar la carrera.' : 'Si te retirás termina esta vida y se cuenta tu legado.',
+        opciones, porDefecto: f.obligatorio ? opciones[0].clave : 'seguir',
+      };
+    },
+    aplicar: (partida, f, clave) => {
+      if (clave === 'seguir') return ok;
+      const [modo, alumnoId] = clave.split(':');
+      return retirarseDeEntrenador(partida, modo === 'retirarse' ? {} : { club: modo, alumnoId: alumnoId ?? null });
+    },
+  },
+  cursoDisponible: {
+    describir: (partida, f) => ({
+      titulo: f.capacitacion ? 'Hay una capacitación' : 'Hay un módulo del curso de entrenador', texto: `${f.evento}. Si te anotás ocupa el fin de semana.`, datos: { evento: f.evento, capacitacion: Boolean(f.capacitacion) },
+      opciones: [{ clave: 'anotarme', texto: 'Anotarme' }, { clave: 'ahora no', texto: 'Ahora no' }], porDefecto: 'ahora no',
+    }),
+    aplicar: (partida, f, clave, sesion) => {
+      if (clave === 'anotarme') sesion.decisiones[f.capacitacion ? 'capacitacion' : 'curso'] = true;
+      return ok;
+    },
+  },
+};
+
+/** Los avisos: el texto sale de lo que trae el motor. */
+const AVISOS = {
+  lesion: (p, f) => aviso('Te lesionaste', `Lesión ${f.lesion.gravedad} en ${f.lesion.zona}: ${cantidad(f.lesion.semanasRestantes, 'semana')} de recuperación${f.lesion.recaida ? ' (es una recaída)' : ''}.`, { lesion: f.lesion }),
+  carreraTerminada: (p, f) => aviso('Se terminó tu carrera de jugador', 'La lesión te obliga a dejar de jugar. Empieza tu etapa de entrenador.', { lesion: f.lesion }),
+  libroDePases: (p, f) => aviso('Se abrió el libro de pases', `Hasta la semana ${f.hasta} podés cambiar de club.`, f),
+  finDeTemporada: () => aviso('Terminó la temporada', 'Empieza una temporada nueva.'),
+  finDeAnio: (p, f) => aviso(`Terminó ${f.anio}`, 'Cumpliste años y se cerró el año.', f),
+  metaCumplida: (p, f) => aviso('Meta cumplida', f.metas.map((m) => m.titulo).join('. ') + '.', f),
+  momentoViral: (p, f) => aviso('¡Se hizo viral!', `Ganaste ${cantidad(f.seguidores, 'seguidor')}.`, f),
+  cursoCompleto: (p, f) => aviso('Completaste un nivel del curso', `Ya tenés el nivel ${f.nivel} del curso de entrenador.`, f),
+  sinPlata: (p, f) => aviso('No te alcanzó la plata', `Quedaron sin hacerse ${cantidad(f.bloqueos.length, 'cosa')} por falta de plata.`, f),
+  ayudaDeLaFamilia: (p, f) => aviso('Te ayudó la familia', `Tu familia te dio ${pesos(f.monto)}.`, f),
+  semanaDeAjuste: () => aviso('Semana de ajuste', 'Con tanta deuda tuviste que hacer changas esta semana.'),
+  deuda: (p, f) => aviso('Estás en deuda', `Debés ${pesos(-f.saldo)}; tu margen es ${pesos(f.margen)}.`, f),
+  quiebra: () => aviso('Quebraste', 'La deuda te pasó del límite.'),
+  retiroForzado: () => aviso('La plata te obliga a dejar', 'Quebraste: se termina esta vida y se cierra el club si tenías uno.'),
+  sponsorVencido: (p, f) => aviso('Venció un contrato', `Terminó tu contrato con ${f.marca}${f.renovacion ? ' y se renovó' : ''}.`, f),
+  sponsorIncumplido: (p, f) => aviso('Incumpliste un contrato', `${f.marca} te cobró una multa de ${pesos(f.multa)}.`, f),
+  sponsorRescindido: (p, f) => aviso('Te rescindieron un contrato', `${f.marca} rompió el contrato por incumplimiento.`, f),
+  communityManagerSeVa: () => aviso('Se fue tu community manager', 'La cuenta quedó en rojo y no pudiste pagarle.'),
+  clubEnApuros: (p, f) => aviso('Tu club está en apuros', `La caja del club está en ${pesos(f.saldo)}.`, f),
+  clubEnQuiebra: (p, f) => aviso('Tu club quebró', `La caja llegó a ${pesos(f.saldo)}.`, f),
+  seleccionTorneo: (p, f) => aviso(`Torneo de la Selección: ${f.torneo}`, `Medallas: ${f.medallas?.oro ?? 0} de oro. Aprobación: ${f.aprobacion}.`, f),
+  seleccionDespido: (p, f) => aviso('Te echaron de la Selección', `Dejás la categoría ${f.categoria}.`, f),
+  seleccionAviso: (p, f) => aviso('Aviso de la federación', `Tu aprobación en ${f.categoria} está en ${f.aprobacion}.`, f),
+  seleccionProxima: (p, f) => aviso('Se acerca algo de la Selección', 'Hay convocatorias o torneos próximos para tu categoría.', f),
+  alumnoEstresado: (p, f) => aviso('Un alumno está estresado', 'Convendría una charla o el psicólogo.', f),
+  alumnoLesionado: (p, f) => aviso('Un alumno se lesionó', 'Podés derivarlo a kinesiología.', f),
+  pedidoDeAlumno: (p, f) => aviso('Pedidos de tus alumnos', 'Tus alumnos te pidieron cambios en el entrenamiento.', f),
+  alumnoSeVa: (p, f) => aviso('Un alumno se va', 'Alguien dejó de entrenar con vos.', f),
+};
+
+/** Todos los tipos de freno que existen (los que piden decidir y los avisos), para el catálogo de arte. */
+export const TIPOS_DE_FRENO = [...Object.keys(TIPOS), ...Object.keys(AVISOS), 'partidoEnVivo'];
+
+let contador = 0;
+
+/**
+ * Convierte un freno del motor en el uniforme.
+ * @returns {{ publico: object, motor: object }} lo que ve la interfaz (con `id` nuevo) y el freno original que hace falta para aplicar la respuesta
+ */
+export function describirFreno(partida, frenoDelMotor) {
+  // Las ofertas de marcas del club vienen con el mismo tipo que las del usuario y `titular: 'club'`.
+  const freno = frenoDelMotor.titular === 'club' && frenoDelMotor.tipo === 'ofertaSponsor' ? { ...frenoDelMotor, tipo: 'ofertaAuspicio' } : frenoDelMotor;
+  const hecho = TIPOS[freno.tipo]
+    ? TIPOS[freno.tipo].describir(partida, freno)
+    : (AVISOS[freno.tipo] ?? (() => aviso(freno.tipo, 'Novedad.', freno)))(partida, freno);
+  contador += 1;
+  return { publico: { id: `f${contador}`, tipo: freno.tipo, ...hecho }, motor: freno };
+}
+
+/** Si el tipo pide decidir algo (si no, es un aviso). */
+export const pideDecidir = (tipo) => Boolean(TIPOS[tipo]);
+
+/**
+ * Aplica la respuesta a un freno.
+ * @returns {{ ok: boolean, motivo?: string, sigue?: boolean }}
+ */
+export function aplicarRespuesta(partida, freno, clave, sesion) {
+  const tipo = TIPOS[freno.tipo];
+  if (!tipo) return clave === 'entendido' ? { ok: true } : { ok: false, motivo: 'Este aviso solo se contesta con "entendido"' };
+  try {
+    return tipo.aplicar(partida, freno, clave, sesion);
+  } catch (error) {
+    return { ok: false, motivo: error.message };
+  }
+}
+
+/** Un freno del motor para el freno de ofertas de auspicio del club (el motor no lo devuelve como freno propio). */
+export const FRENOS_QUE_SE_RECALCULAN = new Set(['ofertaSponsor', 'ofertaAuspicio']);

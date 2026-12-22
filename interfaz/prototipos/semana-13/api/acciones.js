@@ -1,0 +1,118 @@
+// Las acciones de la carrera que no esperan un freno (v0.49): cambiar de club, pedir clases, pasar a FeTeMBA, recategorizarse,
+// retirarse de jugador, cambiar el enfoque del entrenador, fundar o comprar un club propio (v0.50.1) y renacer. `acciones(partida)` dice cuáles hay hoy y con qué
+// parámetros; `hacerAccion` la ejecuta. Nada de esto toca reglas: son las funciones de engine/carrera y engine/entrenador.
+
+import { ZONAS_GEO } from '../data/geografia.js';
+import { ESTILOS } from '../data/atributos.js';
+import { ARRANQUES } from '../data/carrera.js';
+import { FAMILIAS } from '../data/economia.js';
+import { juegaFederacion } from '../engine/tmt.js';
+import { puedeRecategorizarse } from '../engine/carrera/recategorizacion.js';
+import {
+  puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, retirarse, profeDelUsuario,
+} from '../engine/carrera/partida.js';
+import { cambiarEnfoque } from '../engine/entrenador/etapa.js';
+import { renacer } from '../engine/carrera/renacer.js';
+import { FUNDAR } from '../data/club.js';
+import { puedeTenerClub, clubesEnVenta, valorDelClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
+import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
+import { pesos } from '../engine/economia/cuenta.js';
+import { MATERIAL } from '../data/economia.js';
+import { calidadDeMaterial, costoSemanalDeMaterial, puedeUsarMaterial, cambiarDeMaterial } from '../engine/economia/material.js';
+
+const lista = (objeto) => Object.entries(objeto).map(([clave, v]) => ({ clave, texto: v.nombre ?? clave }));
+export const OPCIONES_DE_PARTIDA = {
+  arranques: lista(ARRANQUES), zonas: lista(ZONAS_GEO), estilos: lista(ESTILOS), familias: lista(FAMILIAS),
+  sexos: [{ clave: 'm', texto: 'Varón' }, { clave: 'f', texto: 'Mujer' }],
+};
+
+const clubesAbiertos = (partida) => partida.mundo.clubes.filter((c) => !c.cerrado).map((c) => ({ clave: c.id, texto: c.nombre }));
+/** Un parámetro libre (no es una lista de opciones): `{ tipo: 'texto' | 'numero', minimo?, maximo?, texto }`. */
+const numero = (texto, minimo, maximo) => ({ tipo: 'numero', texto, minimo, maximo });
+const dispo = (id, texto, parametros = null) => ({ id, texto, disponible: true, parametros });
+const noDispo = (id, texto, motivo) => ({ id, texto, disponible: false, motivo });
+
+/** Fundar o comprar un club propio: las dos piden aporte (plata propia) y préstamo (del banco para el club); entre los dos cubren el costo. */
+function accionesParaTenerClub(partida) {
+  const puede = puedeTenerClub(partida);
+  if (!puede.ok) return [noDispo('fundarClub', 'Fundar un club', puede.motivo), noDispo('comprarClub', 'Comprar una academia', puede.motivo)];
+  const plata = { aporte: numero('Plata propia', 0, Math.max(0, Math.floor(partida.economia.saldo))), prestamo: numero('Préstamo del banco para el club', 0, maximoDePrestamoDelClub(partida, 0)) };
+  const enVenta = clubesEnVenta(partida.mundo).map((c) => ({ clave: c.id, texto: `${c.nombre} (${pesos(valorDelClub(partida, c))})` }));
+  return [
+    dispo('fundarClub', 'Fundar un club', { nombre: { tipo: 'texto', texto: 'Nombre del club' }, zona: OPCIONES_DE_PARTIDA.zonas, mesas: numero('Mesas', FUNDAR.mesasMinimas, FUNDAR.mesasMaximas), ...plata }),
+    enVenta.length ? dispo('comprarClub', 'Comprar una academia', { clubId: enVenta, ...plata }) : noDispo('comprarClub', 'Comprar una academia', 'No hay academias en venta'),
+  ];
+}
+
+/** Elegir la calidad del material (v0.53): cada opción dice cuánto cuesta por semana y qué da; las que no puede usar traen el motivo. */
+function accionDeMaterial(partida) {
+  const actual = calidadDeMaterial(partida.usuario);
+  if (partida.usuario.edad < MATERIAL.edadMinima) return noDispo('material', 'Elegir el material', `El material se elige desde los ${MATERIAL.edadMinima} años`);
+  const calidad = Object.entries(MATERIAL.calidades).map(([clave, c]) => ({
+    clave, texto: `${c.nombre} (${pesos(costoSemanalDeMaterial(partida, clave))} por semana)${clave === actual ? ' · el que usás' : ''}`,
+    costoPorSemana: costoSemanalDeMaterial(partida, clave), actual: clave === actual, puede: clave === actual ? false : puedeUsarMaterial(partida, clave).ok,
+    motivo: clave === actual ? null : puedeUsarMaterial(partida, clave).motivo ?? null,
+  }));
+  return dispo('material', 'Elegir el material', { calidad });
+}
+
+/** Las acciones de hoy: { id, texto, disponible, motivo?, parametros? }. */
+export function acciones(partida) {
+  const { usuario } = partida;
+  if (partida.etapa === 'retirado') {
+    return [dispo('renacer', 'Empezar otra vida', {
+      modo: [{ clave: 'nuevo', texto: 'Una persona nueva' }, { clave: 'heredero', texto: 'Un heredero con tu apellido' }],
+      arranque: OPCIONES_DE_PARTIDA.arranques, zona: OPCIONES_DE_PARTIDA.zonas, estilo: OPCIONES_DE_PARTIDA.estilos, familia: OPCIONES_DE_PARTIDA.familias, sexo: OPCIONES_DE_PARTIDA.sexos,
+    })];
+  }
+  if (partida.etapa === 'entrenador') {
+    const principal = partida.entrenador?.rol === 'principal';
+    return [principal
+      ? dispo('cambiarEnfoque', 'Cambiar el enfoque', { estilo: OPCIONES_DE_PARTIDA.estilos })
+      : noDispo('cambiarEnfoque', 'Cambiar el enfoque', 'Solo el entrenador principal elige el enfoque'),
+    ...(partida.club ? [] : accionesParaTenerClub(partida))];
+  }
+  const resultado = [];
+  resultado.push(puedeCambiarDeClub(partida) ? dispo('pedirPase', 'Pedir el pase a otro club', { clubId: clubesAbiertos(partida) }) : noDispo('pedirPase', 'Pedir el pase a otro club', 'El libro de pases está cerrado'));
+  const conClases = partida.profesDeClases.includes('propio');
+  resultado.push(conClases ? dispo('dejarClases', 'Dejar las clases particulares') : usuario.edad >= 12 && profeDelUsuario(partida)
+    ? dispo('pedirClases', 'Pedirle clases particulares a tu profe') : noDispo('pedirClases', 'Pedirle clases particulares a tu profe', 'Se piden desde los 12 años y con un profe en el club'));
+  if (!juegaFederacion(usuario)) {
+    resultado.push(usuario.tmt?.rating != null ? dispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', { sigueEnTmt: [{ clave: 'no', texto: 'Dejar el TMT' }, { clave: 'si', texto: 'Seguir también en el TMT' }] })
+      : noDispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', 'Primero tenés que jugar un torneo TMT'));
+  }
+  resultado.push(accionDeMaterial(partida));
+  if (puedeRecategorizarse(usuario)) resultado.push(dispo('pedirRecategorizacion', 'Pedir la recategorización'));
+  resultado.push(dispo('retirarse', 'Retirarme de jugador'));
+  return resultado;
+}
+
+/**
+ * Hace una acción.
+ * @returns {{ ok: boolean, motivo?: string, resultado?: any }}
+ */
+export function hacerAccion(partida, { id, parametros = {} }) {
+  const disponible = acciones(partida).find((a) => a.id === id);
+  if (!disponible) return { ok: false, motivo: `No existe la acción "${id}" ahora` };
+  if (!disponible.disponible) return { ok: false, motivo: disponible.motivo };
+  switch (id) {
+    case 'pedirPase': pedirPase(partida, parametros.clubId); return { ok: true };
+    case 'pedirClases': return pedirClases(partida, null) ? { ok: true } : { ok: false, motivo: 'Tu profe no aceptó darte clases' };
+    case 'dejarClases': dejarClases(partida, null); return { ok: true };
+    case 'pasarAFetemba': return { ok: true, resultado: { puntos: pasarAFetemba(partida, { sigueEnTmt: parametros.sigueEnTmt === 'si' }) } };
+    case 'pedirRecategorizacion': return { ok: true, resultado: pedirRecategorizacion(partida) };
+    case 'retirarse': retirarse(partida); return { ok: true };
+    case 'material': return cambiarDeMaterial(partida, parametros.calidad);
+    case 'cambiarEnfoque': cambiarEnfoque(partida, parametros); return { ok: true };
+    case 'fundarClub': {
+      const r = fundarClub(partida, { nombre: parametros.nombre, zona: parametros.zona, mesas: Number(parametros.mesas), aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0) });
+      return r.ok ? { ok: true, resultado: { club: { id: r.club.id, nombre: r.club.nombre } } } : r;
+    }
+    case 'comprarClub': {
+      const r = comprarClub(partida, { clubId: parametros.clubId, aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0) });
+      return r.ok ? { ok: true, resultado: { club: { id: r.club.id, nombre: r.club.nombre }, precio: Math.round(r.precio) } } : r;
+    }
+    case 'renacer': return renacer(partida, parametros);
+    default: return { ok: false, motivo: `La acción "${id}" todavía no está` };
+  }
+}

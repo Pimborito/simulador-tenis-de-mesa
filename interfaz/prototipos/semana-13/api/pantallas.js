@@ -1,0 +1,75 @@
+// Las pantallas que se pueden pedir con el mensaje `ver` (v0.49): cada una lee la partida y devuelve datos listos para dibujar.
+// `para` dice en qué etapa tiene sentido; pedir una que no va con la etapa da un error claro.
+
+import { vistaDelMarco } from './vistas/marco.js';
+import { vistaDeConsejos } from './vistas/consejos.js';
+import { vistaDelPlanDelProfe } from './vistas/planDelProfe.js';
+import { vistaDeInicio } from './vistas/inicio.js';
+import { vistaDelPlantel } from './vistas/plantel.js';
+import { vistaDeLaFicha } from './vistas/ficha.js';
+import { vistaDeTorneos } from './vistas/torneos.js';
+import { vistaDePresencia } from './vistas/presencia.js';
+import { vistaDeAccionesDeLaSemana } from './vistas/accionesEntrenador.js';
+import { vistaDelEntrenamientoDeAlumnos } from './vistas/entrenamientoAlumnos.js';
+import { vistaDeLaCronologia } from './vistas/cronologia.js';
+import {
+  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeTorneosJugados, vistaDeEconomia, vistaDeHistorialDeEconomia, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
+} from './vistas/jugador.js';
+import { vistaDelClub } from './vistas/club.js';
+import { vistaDelMundo } from './vistas/mundo.js';
+import { vistaDelLegado } from './vistas/legado.js';
+import { vistaDeScouting } from './vistas/scouting.js';
+import { vistaDeCursos } from './vistas/cursos.js';
+import { vistaDelTecnico } from './vistas/tecnico.js';
+import { vistaDeNegocios } from './vistas/negocios.js';
+import { vistaDePruebas } from './vistas/pruebas.js';
+import { ejerciciosParaPedir } from './jugador.js';
+
+export const PANTALLAS = {
+  // Jugador
+  inicioJugador: { para: ['jugador'], datos: (partida, d) => vistaDeInicioJugador(partida, d) },
+  fichaJugador: { para: ['jugador'], datos: (partida) => vistaDeFichaJugador(partida) },
+  plantilla: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDePlantilla(partida, d), ejerciciosParaPedir: ejerciciosParaPedir() }) },
+  inscripciones: { para: ['jugador'], datos: (partida, d) => vistaDeInscripciones(partida, d) },
+  ranking: { para: ['jugador'], datos: (partida) => vistaDeRanking(partida) },
+  entrenamientoDeLaSemana: { para: ['jugador'], datos: (partida) => vistaDelEntrenamientoDeLaSemana(partida) },
+  cronologiaDeLaSemana: { para: ['jugador'], datos: (partida) => vistaDeLaCronologia(partida) },
+  planDelProfe: { para: ['jugador'], datos: (partida, d) => vistaDelPlanDelProfe(partida, d) },
+  consejos: { para: ['jugador'], datos: (partida) => vistaDeConsejos(partida) },
+  // Entrenador
+  inicio: { para: ['entrenador'], datos: (partida, d) => vistaDeInicio(partida, d) },
+  plantel: { para: ['entrenador'], datos: (partida, d) => vistaDelPlantel(partida, d) },
+  ficha: { para: ['entrenador'], datos: (partida, d, p) => vistaDeLaFicha(partida, p.id, d) },
+  torneos: { para: ['entrenador'], datos: (partida, d) => vistaDeTorneos(partida, d) },
+  presencia: { para: ['entrenador'], datos: (partida, d) => vistaDePresencia(partida, d) },
+  accionesDeLaSemana: { para: ['entrenador'], datos: (partida) => vistaDeAccionesDeLaSemana(partida) },
+  entrenamientoDeAlumnos: { para: ['entrenador'], datos: (partida) => vistaDelEntrenamientoDeAlumnos(partida) },
+  scouting: { para: ['entrenador'], datos: (partida, d) => vistaDeScouting(partida, d) },
+  // SOLO PARA PRUEBAS: la ficha oculta (techo y avance). Se borra esta línea y el archivo y no pasa nada.
+  pruebas: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDePruebas(partida) },
+  negocios: { para: ['entrenador'], datos: (partida, d) => vistaDeNegocios(partida, d) },
+  tecnico: { para: ['entrenador'], datos: (partida, d) => vistaDelTecnico(partida, d) },
+  torneosJugados: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida, d, p) => vistaDeTorneosJugados(partida, p) },
+  cursos: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeCursos(partida, d) },
+  // Las dos etapas
+  economia: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeEconomia(partida) },
+  historialEconomia: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeHistorialDeEconomia(partida, p) },
+  redes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeRedesJugador(partida) },
+  legado: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDelLegado(partida) },
+  mundo: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDelMundo(partida, p) },
+  // Solo el entrenador (con o sin club propio: sin club muestra si puede tener uno y qué se vende)
+  club: { para: ['entrenador'], datos: (partida, d) => vistaDelClub(partida, d) },
+};
+
+/**
+ * @returns {{ ok: boolean, motivo?: string, pantalla?: string, datos?: object, marco?: object }}
+ */
+export function verPantalla(partida, decisiones, ticker, { pantalla, ...parametros }) {
+  const def = PANTALLAS[pantalla];
+  if (!def) return { ok: false, motivo: `Pantalla desconocida: "${pantalla}". Las que hay: ${Object.keys(PANTALLAS).join(', ')}` };
+  if (!def.para.includes(partida.etapa)) return { ok: false, motivo: `La pantalla "${pantalla}" es para ${def.para.join(' y ')}, y ahora estás en la etapa ${partida.etapa}` };
+  const datos = def.datos(partida, decisiones, parametros);
+  if (datos === null) return { ok: false, motivo: 'No existe eso (por ejemplo, un alumno que ya no es tuyo)' };
+  const marco = partida.etapa === 'entrenador' ? vistaDelMarco(partida, decisiones, ticker) : null;
+  return { ok: true, pantalla, datos, marco };
+}

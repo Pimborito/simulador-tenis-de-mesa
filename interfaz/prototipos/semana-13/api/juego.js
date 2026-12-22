@@ -1,0 +1,289 @@
+// La puerta única del juego (v0.49). La interfaz (de GPT, de una prueba, de lo que sea) solo manda mensajes y recibe JSON:
+//
+//   const juego = crearJuego();
+//   juego.enviar({ tipo: 'nuevaPartida', semilla: 7, arranque: 'deChico' });
+//   juego.enviar({ tipo: 'decidir', automatico: true });
+//   juego.enviar({ tipo: 'continuar' });                       // pasa la semana
+//   juego.enviar({ tipo: 'responder', freno: 'f1', clave: 'entendido' });
+//
+// Toda respuesta es `{ ok, motivo?, ...datos, estado }`, con `estado` el "dónde estamos" de api/estado.js. Los mensajes y sus
+// datos están explicados con ejemplos en api/LEEME.md. Nada que salga de acá es un objeto vivo del motor: todo es JSON,
+// así que la misma puerta sirve en un Web Worker (api/trabajador.js).
+
+import { crearPartida } from '../engine/carrera/partida.js';
+import { pasarSemana, responderEnVivo, bloqueDeSesion, retomarPartidoEnVivo } from './enVivo.js';
+import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
+import { decisionesDeLaSemana } from '../engine/carrera/decisorAutomatico.js';
+import { describirFreno, aplicarRespuesta, FRENOS_QUE_SE_RECALCULAN } from './frenos.js';
+import { acciones, hacerAccion } from './acciones.js';
+import { estadoDelJuego } from './estado.js';
+import { catalogoDeArte } from './arte.js';
+import { verPantalla } from './pantallas.js';
+import * as entrenador from './entrenador.js';
+import * as jugador from './jugador.js';
+import { mensajesDeGuardado, autoguardar } from './guardar.js';
+
+export const CADA_CUANTO_AUTOGUARDA = 13;
+
+// Las decisiones de la semana que acepta cada etapa (el resto de las claves se rechaza).
+const DECISIONES = {
+  jugador: ['plantilla', 'pedido', 'curso', 'prestamo', 'inscripciones', 'campamento'],
+  entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar',
+    'capacitacion', 'reventa', 'organizarTmt', 'publicar', 'tecnico', 'curso', 'prestamo', 'club'],
+};
+
+/** Las decisiones que se le pasan al motor: en el entrenador, con la forma completa. */
+const completas = (sesion) => (sesion.partida.etapa === 'entrenador' ? entrenador.completarDecisiones(sesion.decisiones) : sesion.decisiones);
+
+const sinFunciones = (objeto) => Object.fromEntries(Object.entries(objeto).filter(([, v]) => typeof v !== 'function'));
+
+/**
+ * @param {object} [op]
+ * @param {object} [op.partida] una partida ya armada (para probar)
+ * @param {object} [op.guardado] lo que devuelve crearGuardado() (guardado/guardado.js); sin esto, los mensajes de guardado dan error
+ * @param {boolean} [op.autoguardar] si se autoguarda al terminar de contestar lo de cada semana (solo con `guardado`; true por defecto)
+ */
+export function crearJuego({ partida = null, guardado = null, autoguardar: conAutoguardado = true } = {}) {
+  const sesion = { partida, frenos: [], decisiones: {}, ticker: null, autoguardar: conAutoguardado, partidosEnVivo: PARTIDO_EN_VIVO.modoPorDefecto, intervencion: PARTIDO_EN_VIVO.intervencionPorDefecto, dificultad: PARTIDO_EN_VIVO.dificultadPorDefecto, enVivo: null };
+
+  const estado = () => estadoDelJuego(sesion.partida, sesion);
+  const listo = (datos = {}) => ({ ok: true, ...datos, estado: estado() });
+  const error = (motivo) => ({ ok: false, motivo, estado: estado() });
+  const exigirPartida = () => { if (!sesion.partida) throw new Error('No hay una partida: mandá primero "nuevaPartida"'); };
+
+  /** Quita de la cola los frenos que ya no tienen sentido porque la etapa cambió (los avisos se quedan). */
+  function purgarFrenos() {
+    sesion.frenos = sesion.frenos.filter((f) => f.etapa === sesion.partida.etapa || !f.pideDecidir);
+  }
+
+  /** Las decisiones con que arranca cada semana: las del entrenador llevan su forma (presencia explícita); las del jugador, nada. */
+  const decisionesDeArranque = () => (sesion.partida?.etapa === 'entrenador' ? entrenador.decisionesVacias() : {});
+  /** Pasa una decisión interactiva (de api/entrenador.js o api/jugador.js) con las reglas de "solo antes de jugar la semana". */
+  function interactiva(etapa, hacer) {
+    exigirPartida();
+    if (sesion.frenos.length) return error('Hay algo para contestar antes de decidir la semana');
+    if (sesion.partida.etapa !== etapa) return error(`Esto es para la etapa ${etapa} y ahora estás en la etapa ${sesion.partida.etapa}`);
+    const r = hacer(sesion.partida, sesion.decisiones);
+    return r.ok ? listo() : error(r.motivo);
+  }
+
+  /** Un entrenador que todavía no tiene club tiene que elegir una propuesta antes de seguir (el motor no lo avisa hasta la semana). */
+  function frenoDeSinClub() {
+    const { partida } = sesion;
+    if (partida?.etapa !== 'entrenador' || partida.entrenador.rol || sesion.frenos.some((f) => f.publico.tipo === 'sinClub')) return;
+    if (!partida.ofertasPendientes.entrenador.length) return;
+    const { publico, motor } = describirFreno(partida, { tipo: 'sinClub' });
+    sesion.frenos.push({ publico, motor, etapa: 'entrenador', pideDecidir: true });
+  }
+
+  /** Autoguarda cuando no queda nada por contestar, cada `CADA_CUANTO_AUTOGUARDA` semanas de juego (guardar pesa: ~9 MB sin comprimir al final de una vida). */
+  function guardarSiCorresponde() {
+    if (!guardado || !sesion.autoguardar || sesion.frenos.length || !sesion.partida) return null;
+    if (sesion.partida.mundo.semana % CADA_CUANTO_AUTOGUARDA !== 1) return null;
+    const promesa = autoguardar(guardado, conSesion(sesion.partida)).catch(() => null);
+    sesion.ultimoGuardado = promesa;
+    return 'en curso';
+  }
+
+  /** La partida con el bloque de sesión que se guarda con ella: las decisiones de la semana y el partido en vivo a medias (formato 14). */
+  const conSesion = (partida) => ({ ...partida, sesionGuardada: bloqueDeSesion(sesion) });
+
+  /** Con un partido en vivo a medias se autoguarda al llegar a la primera decisión de cada set (3 a 5 veces por partido). */
+  function autoguardarAlEmpezarSet(freno) {
+    if (!guardado || !sesion.autoguardar || !sesion.enVivo) return null;
+    const { decision, partido } = freno.publico.datos ?? {};
+    const set = decision?.situacion?.set;
+    if (set === undefined || partido === undefined) return null;
+    const marca = `${sesion.partida.mundo.semana}:${partido.numero}:${set}`;
+    if (sesion.setAutoguardado === marca) return null;
+    sesion.setAutoguardado = marca;
+    sesion.ultimoGuardado = autoguardar(guardado, conSesion(sesion.partida)).catch(() => null);
+    return 'en curso';
+  }
+
+  /**
+   * Termina de pasar la semana (o deja en pausa el partido en vivo que la frenó): deja los frenos, el ticker y las decisiones de
+   * la semana siguiente.
+   * @param {{ resultado?: object, freno?: object, partidosJugados?: Array, etapa?: string }} r lo que devuelve `pasarSemana`
+   */
+  function cerrarSemana(r, { retomando = false } = {}) {
+    if (r.freno) {
+      sesion.frenos = [r.freno];
+      const autoguardado = retomando ? null : autoguardarAlEmpezarSet(r.freno);
+      return listo({ ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(autoguardado ? { autoguardado } : {}) });
+    }
+    sesion.ticker = r.resultado.mundo?.eventos?.map((e) => e.detalle) ?? null;
+    sesion.decisiones = decisionesDeArranque();
+    sesion.frenos = r.resultado.frenos.map((f) => {
+      const { publico, motor } = describirFreno(sesion.partida, f);
+      return { publico, motor, etapa: r.etapa, pideDecidir: publico.opciones.length > 1 || publico.opciones[0].clave !== 'entendido' };
+    });
+    purgarFrenos();
+    const pendiente = guardarSiCorresponde();
+    return listo({ titulos: r.resultado.titulos ?? [], partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
+  }
+
+  const mensajes = {
+    estado: () => listo(),
+
+    ver: (m) => {
+      exigirPartida();
+      const { tipo, ...pedido } = m;
+      if (sesion.partida.etapa === 'entrenador') entrenador.completarDecisiones(sesion.decisiones);
+      const r = verPantalla(sesion.partida, sesion.decisiones, sesion.ticker, pedido);
+      return r.ok ? listo({ pantalla: r.pantalla, datos: r.datos, marco: r.marco }) : error(r.motivo);
+    },
+
+    alternar: (m) => interactiva('entrenador', (p, d) => entrenador.alternar(p, d, m)),
+    aceptarTodos: () => interactiva('entrenador', (p, d) => entrenador.aceptarTodos(p, d)),
+    plan: (m) => interactiva('entrenador', (p, d) => entrenador.elegirPlan(p, d, m)),
+    presencia: (m) => interactiva('entrenador', (p, d) => entrenador.alternarPresencia(p, d, m)),
+
+    poner: (m) => interactiva('jugador', (p, d) => jugador.ponerEnFranja(p, d, m)),
+    descartarPlantilla: () => interactiva('jugador', (p, d) => jugador.dejarLaPlantillaComoEstaba(p, d)),
+    usarPlanDelProfe: () => interactiva('jugador', (p, d) => jugador.usarPlanDelProfe(p, d)),
+    repetirPlanDelProfe: (m) => interactiva('jugador', (p, d) => jugador.repetirElPlan(p, d, m)),
+    pedirEjercicio: (m) => interactiva('jugador', (p, d) => jugador.pedirEjercicio(p, d, m)),
+    inscribir: (m) => interactiva('jugador', (p, d) => jugador.inscribirse(p, d, m)),
+    prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),
+    campamento: (m) => interactiva('jugador', (p, d) => jugador.elegirCampamento(p, d, { tipo: m.tipoDeCampamento })),
+
+    nuevaPartida: (m) => {
+      const { tipo, ...datos } = m;
+      sesion.partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia, mundo: datos.mundo });
+      sesion.frenos = [];
+      sesion.enVivo = null;
+      sesion.ticker = null;
+      sesion.decisiones = decisionesDeArranque();
+      return listo();
+    },
+
+    decidir: (m) => {
+      exigirPartida();
+      if (sesion.frenos.length) return error('Hay algo para contestar antes de decidir la semana');
+      if (sesion.partida.etapa === 'retirado') return error('La vida terminó: no hay semana para decidir');
+      const permitidas = DECISIONES[sesion.partida.etapa];
+      if (m.automatico) Object.assign(sesion.decisiones, sinFunciones(decisionesDeLaSemana(sesion.partida)));
+      if (sesion.partida.etapa === 'entrenador' && m.decision) entrenador.completarDecisiones(sesion.decisiones);
+      for (const [clave, valor] of Object.entries(m.decision ?? {})) {
+        if (!permitidas.includes(clave)) return error(`La decisión "${clave}" no existe en la etapa ${sesion.partida.etapa}. Las que hay: ${permitidas.join(', ')}`);
+        if (typeof valor === 'function') return error(`La decisión "${clave}" tiene que ser un dato, no una función`);
+        sesion.decisiones[clave] = valor;
+      }
+      return listo();
+    },
+
+    accion: (m) => {
+      exigirPartida();
+      if (sesion.frenos.length) return error('Hay algo para contestar antes de hacer una acción');
+      const r = hacerAccion(sesion.partida, { id: m.id, parametros: m.parametros });
+      if (!r.ok) return error(r.motivo);
+      sesion.decisiones = decisionesDeArranque();
+      frenoDeSinClub();
+      return listo({ resultado: r.resultado ?? null });
+    },
+
+    arte: () => listo({ arte: catalogoDeArte() }),
+
+    ajustes: (m) => {
+      if (typeof m.autoguardar === 'boolean') sesion.autoguardar = m.autoguardar;
+      if (m.partidosEnVivo !== undefined) {
+        if (!PARTIDO_EN_VIVO.modos.includes(m.partidosEnVivo)) return error(`"partidosEnVivo" tiene que ser uno de: ${PARTIDO_EN_VIVO.modos.join(', ')}`);
+        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
+        sesion.partidosEnVivo = m.partidosEnVivo;
+      }
+      if (m.intervencion !== undefined) {
+        if (!Object.hasOwn(PARTIDO_EN_VIVO.intervenciones, m.intervencion)) return error(`"intervencion" tiene que ser uno de: ${Object.keys(PARTIDO_EN_VIVO.intervenciones).join(', ')}`);
+        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
+        sesion.intervencion = m.intervencion;
+      }
+      if (m.dificultad !== undefined) {
+        if (!Object.hasOwn(PARTIDO_EN_VIVO.dificultades, m.dificultad)) return error(`"dificultad" tiene que ser uno de: ${Object.keys(PARTIDO_EN_VIVO.dificultades).join(', ')}`);
+        if (sesion.enVivo) return error('No se puede cambiar con un partido a medias');
+        sesion.dificultad = m.dificultad;
+      }
+      return listo({ ajustes: { autoguardar: sesion.autoguardar, partidosEnVivo: sesion.partidosEnVivo, intervencion: sesion.intervencion, intervenciones: Object.entries(PARTIDO_EN_VIVO.intervenciones).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })), dificultad: sesion.dificultad, dificultades: Object.entries(PARTIDO_EN_VIVO.dificultades).map(([clave, n]) => ({ clave, nombre: n.nombre, texto: n.texto })) } });
+    },
+
+    ...mensajesDeGuardado(guardado, sesion, {
+      // Se puede guardar con un partido en vivo a medias (queda en el archivo); con cualquier otra cosa pendiente, no.
+      puedeGuardar: () => (sesion.frenos.some((f) => !f.motor?.enVivo) || sesion.frenos.length > 1 ? 'Hay algo para contestar: guardá cuando termines de contestar' : null),
+      conSesion,
+      alCargar: (cargada) => {
+        const bloque = cargada.sesionGuardada;
+        delete cargada.sesionGuardada;
+        Object.assign(sesion, { partida: cargada, frenos: [], enVivo: null, ticker: null, setAutoguardado: null, decisiones: decisionesDeArranque() });
+        // Las decisiones de la semana que todavía no se jugó vuelven como estaban.
+        if (bloque?.etapa === cargada.etapa && bloque.decisiones) sesion.decisiones = bloque.decisiones;
+        if (!bloque?.enVivo) return;
+        try {
+          const freno = retomarPartidoEnVivo(sesion, bloque);
+          cerrarSemana(freno, { retomando: true });
+          if (sesion.frenos[0]) sesion.setAutoguardado = `${cargada.mundo.semana}:${sesion.frenos[0].publico.datos?.partido?.numero}:${sesion.frenos[0].publico.datos?.decision?.situacion?.set}`;
+        } catch (e) {
+          Object.assign(sesion, { enVivo: null, frenos: [], decisiones: decisionesDeArranque() });
+          throw new Error(`No se pudo retomar el partido guardado (${e.message}). La partida quedó al empezar esa semana, sin el partido.`);
+        }
+      },
+    }),
+
+    continuar: () => {
+      exigirPartida();
+      if (sesion.frenos.length) return error('Hay algo para contestar antes de seguir');
+      if (sesion.partida.etapa === 'retirado') return error('La vida terminó: hay que empezar otra (acción "renacer")');
+      return cerrarSemana(pasarSemana(sesion, completas(sesion)));
+    },
+
+    responder: (m) => {
+      exigirPartida();
+      const indice = sesion.frenos.findIndex((f) => f.publico.id === m.freno);
+      if (indice < 0) return error(`No hay un freno "${m.freno}" esperando`);
+      const f = sesion.frenos[indice];
+      const clave = m.clave === 'porDefecto' ? f.publico.porDefecto : m.clave;
+      if (f.motor?.enVivo) {
+        const r = responderEnVivo(sesion, clave);
+        return r.ok ? cerrarSemana(r) : error(r.motivo);
+      }
+      if (!f.publico.opciones.some((o) => o.clave === clave)) return error(`La opción "${clave}" no existe en este freno. Las que hay: ${f.publico.opciones.map((o) => o.clave).join(', ')}`);
+      const r = aplicarRespuesta(sesion.partida, f.motor, clave, sesion);
+      if (!r.ok) return error(r.motivo ?? 'No se pudo');
+      if (r.sigue && FRENOS_QUE_SE_RECALCULAN.has(f.publico.tipo)) {
+        const nuevo = describirFreno(sesion.partida, f.motor);
+        sesion.frenos[indice] = { ...f, publico: { ...nuevo.publico } };
+      } else sesion.frenos.splice(indice, 1);
+      purgarFrenos();
+      if (!sesion.frenos.length) frenoDeSinClub();
+      if (!sesion.frenos.length) guardarSiCorresponde();
+      return listo();
+    },
+
+    responderTodos: () => {
+      exigirPartida();
+      let guarda = 0;
+      while (sesion.frenos.length && guarda++ < 200) {
+        const r = mensajes.responder({ freno: sesion.frenos[0].publico.id, clave: 'porDefecto' });
+        if (!r.ok) return r;
+      }
+      return listo();
+    },
+  };
+
+  return {
+    /** Recibe un mensaje y devuelve JSON. Nunca tira: un error sale como `{ ok: false, motivo }`. */
+    enviar(mensaje) {
+      const manejador = mensajes[mensaje?.tipo];
+      if (!manejador) return error(`Mensaje desconocido: "${mensaje?.tipo}". Los que hay: ${Object.keys(mensajes).join(', ')}`);
+      try {
+        const respuesta = manejador(mensaje);
+        // Los mensajes de guardado devuelven una promesa: un error adentro también sale como `{ ok: false, motivo }`.
+        return typeof respuesta?.then === 'function' ? respuesta.then((r) => (r.estado ? r : { ...r, estado: estado() }), (e) => error(e.message)) : respuesta;
+      } catch (e) {
+        return error(e.message);
+      }
+    },
+    /** Espera a que termine el último autoguardado (para las pruebas y para cerrar la pestaña). */
+    esperarGuardado: () => sesion.ultimoGuardado ?? Promise.resolve(),
+    /** Solo para las pruebas del motor: la partida viva. La interfaz no la usa. */
+    _partida: () => sesion.partida,
+  };
+}

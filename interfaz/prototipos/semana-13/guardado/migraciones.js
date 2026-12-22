@@ -1,0 +1,125 @@
+// Migraciones de la partida guardada. Cada paso lleva los datos del formato N al N+1; la clave es el formato de
+// origen. Cuando cambie la forma de la partida: subir VERSION_PARTIDA (engine/carrera/partida.js) y sumar acá
+// el paso que arregla las partidas viejas.
+
+export const MIGRACIONES = {
+  // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.
+  1: (datos) => { datos.club ??= null; return datos; },
+  // Formato 2 → 3 (v0.31): aparecen las vidas terminadas y la etapa 'retirado'; las partidas viejas no tienen vidas anteriores.
+  2: (datos) => { datos.vidas ??= []; return datos; },
+  // Formato 3 → 4 (v0.32): aparecen los eventos de vida; las partidas viejas empiezan sin ninguno pendiente.
+  3: (datos) => { datos.eventos ??= { pendiente: null, ultimaSemana: -99, ultimos: {}, historial: [] }; return datos; },
+  // Formato 4 → 5 (v0.32): aparecen las metas y los logros.
+  4: (datos) => { datos.metas ??= { cumplidas: [] }; datos.logros ??= []; return datos; },
+  // Formato 5 → 6 (v0.34): aparece el cargo de técnico de la Selección; las partidas viejas no dirigen ninguna categoría.
+  5: (datos) => {
+    datos.ofertasPendientes.seleccion ??= null;
+    if (datos.entrenador) Object.assign(datos.entrenador, { tecnico: datos.entrenador.tecnico ?? null, cargosDeTecnico: datos.entrenador.cargosDeTecnico ?? [], medallasDeSeleccion: datos.entrenador.medallasDeSeleccion ?? { oro: 0, plata: 0, bronce: 0 } });
+    return datos;
+  },
+  // Formato 6 → 7 (v0.35): el técnico también manda a los torneos del circuito (listas de viaje) y se cuentan las medallas olímpicas.
+  6: (datos) => {
+    const e = datos.entrenador;
+    if (e?.tecnico) e.tecnico.viajes ??= {};
+    if (e?.medallasDeSeleccion) e.medallasDeSeleccion.olimpicas ??= 0;
+    return datos;
+  },
+  // Formato 7 → 8 (v0.38): los eventos de vida tienen marcas (memoria entre eventos); las partidas viejas empiezan sin ninguna.
+  7: (datos) => { datos.eventos.marcas ??= {}; return datos; },
+  // Formato 8 → 9 (v0.39): aparece la kinesiología; los jugadores empiezan sin protección y el club propio sin kinesiólogo.
+  8: (datos) => {
+    for (const j of [datos.usuario, ...datos.mundo.jugadores]) if (j?.estado) j.estado.kine ??= 0;
+    if (datos.club) datos.club.kinesiologo ??= false;
+    return datos;
+  },
+  // Formato 9 → 10 (v0.40): los planteles de las ligas de Europa usan la lista del resto del mundo; los livianos propios de
+  // Europa pasan a esa lista con `liga` = el equipo en que están (los que no estaban en ningún plantel quedan libres).
+  9: (datos) => {
+    const { europa, resto } = datos.mundo.internacional;
+    const equipoDe = new Map();
+    for (const division of europa.divisiones) for (const equipo of division.equipos) for (const id of equipo.plantel) equipoDe.set(id, equipo.id);
+    for (const j of europa.jugadores ?? []) { j.liga = equipoDe.get(j.id) ?? null; resto.jugadores.push(j); }
+    delete europa.jugadores;
+    return datos;
+  },
+  // Formato 10 → 11 (v0.41): aparecen las redes sociales y los sponsors; las partidas viejas empiezan sin contratos, sin community
+  // manager y con el alcance de quien nunca publicó (el club propio, sin visibilidad ni auspicios).
+  10: (datos) => {
+    const sponsors = () => ({ contratos: [], ofertas: [], historial: [], firmados: 0, cobradoReal: 0 });
+    datos.redes ??= { ...sponsors(), communityManager: null, ultimoViral: -99, seguidoresMaximos: datos.usuario?.seguidores ?? 0 };
+    if (datos.usuario) datos.usuario.alcance ??= 1;
+    if (datos.club) datos.club.redes ??= { ...sponsors(), visibilidad: 0, communityManager: false, publicadasDeLaSemana: 0 };
+    return datos;
+  },
+  // 11 → 12 (v0.47): cada alumno del usuario guarda sus atributos al llegar. A los que ya eran alumnos se les pone lo que
+  // tienen hoy, así su evolución arranca en cero.
+  11: (datos) => {
+    for (const j of datos.mundo?.jugadores ?? []) if (j.alumnoDe && !j.alumnoDe.atributosAlLlegar) j.alumnoDe.atributosAlLlegar = { ...j.atributos };
+    return datos;
+  },
+  // 12 → 13 (v0.57): la lista de torneos que jugó el usuario. Las partidas viejas no la tienen y no se puede reconstruir: arranca vacía.
+  12: (datos) => {
+    if (datos.carrera) datos.carrera.torneos ??= [];
+    return datos;
+  },
+  // 13 → 14 (v0.60.1): el archivo puede traer `sesionGuardada` (decisiones de la semana y partido en vivo a medias). Las partidas viejas
+  // no lo tienen y no hace falta nada: es un campo que solo existe en el archivo.
+  13: (datos) => datos,
+  // 14 → 15 (v0.60.2): `eventos.ultimaSemana` y `redes.ultimoViral` guardaban año × 53 + semana, y el año tiene 52 semanas: el
+  // enfriamiento quedaba una semana más corto cada vez que cruzaba un año. Pasan a año × 52 + semana (el -99 de "nunca" queda).
+  14: (datos) => {
+    const a52 = (n) => (n < 0 ? n : Math.floor(n / 53) * 52 + (n % 53));
+    if (datos.eventos) datos.eventos.ultimaSemana = a52(datos.eventos.ultimaSemana);
+    if (datos.redes) datos.redes.ultimoViral = a52(datos.redes.ultimoViral);
+    return datos;
+  },
+  // 17 → 18 (v0.65.0): `economia.historial`, las últimas semanas de la cuenta. Las partidas viejas no la tienen y no se puede reconstruir: arranca vacía.
+  17: (datos) => {
+    if (datos.economia) datos.economia.historial ??= [];
+    return datos;
+  },
+  // 19 → 20 (v0.71.0): las mejoras del local pasan de un número (cuántas mejoras genéricas) a la lista de ids de las mejoras con nombre y
+  // aparecen las mesas de torneo. Las genéricas de antes valían lo mismo cada una, así que quedan como las tres primeras del catálogo
+  // (vestuario, piso y luces, estacionamiento), que suman lo mismo al atractivo del club. Los ids van escritos acá: este paso no
+  // depende del catálogo de hoy.
+  // 20 → 21 (v0.73.0): el local del club propio se gasta: aparece `club.condicion` ({ mesas, mejoras: { id } }, de 0 a 1). Todo lo que ya
+  // existía queda como nuevo (condición 1), así que los clubes con mejoras siguen rindiendo igual hasta que empiecen a gastarse.
+  20: (datos) => {
+    for (const club of datos.mundo?.clubes ?? []) {
+      if (club.mejoras === undefined) continue; // los clubes del mundo que nunca fueron de nadie no llevan condición
+      club.condicion ??= { mesas: 1, mejoras: {} };
+    }
+    return datos;
+  },
+  19: (datos) => {
+    for (const club of datos.mundo?.clubes ?? []) {
+      if (club.mejoras === undefined) continue; // los clubes del mundo que nunca fueron de nadie no traen mejoras
+      if (typeof club.mejoras === 'number') club.mejoras = ['vestuario', 'pisoYLuces', 'estacionamiento'].slice(0, club.mejoras);
+      club.mesasDeTorneo ??= 0;
+    }
+    return datos;
+  },
+  // 18 → 19 (v0.66.0): los partidos de las filas de `carrera.torneos` pueden ser de dobles o mixto (campos nuevos en cada partido, opcionales). No hay nada que cambiar.
+  18: (datos) => datos,
+  // 16 → 17 (v0.64.2): `carrera.torneos[].partidos` (los singles del usuario en cada torneo) es opcional: las partidas viejas no lo tienen y no se puede
+  // reconstruir, así que su historial de partidos empieza desde ahora y no hace falta tocar nada.
+  16: (datos) => datos,
+  // 15 → 16 (v0.64.0): `usuario.cruces[rival].recuerdo` es un campo opcional (sin él, el rival no recuerda nada): no hace falta tocar nada.
+  15: (datos) => datos,
+};
+
+/**
+ * Lleva `datos` del formato `desde` al formato `hasta`, aplicando los pasos en orden.
+ * Falla si la partida es de un formato más nuevo que el del juego o si falta un paso.
+ */
+export function migrar(datos, desde, hasta, migraciones = MIGRACIONES) {
+  if (desde > hasta) throw new Error(`La partida es del formato ${desde} y este juego llega hasta el ${hasta}: hace falta una versión más nueva del juego.`);
+  let actual = datos;
+  for (let formato = desde; formato < hasta; formato++) {
+    const paso = migraciones[formato];
+    if (!paso) throw new Error(`No hay migración del formato ${formato} al ${formato + 1}.`);
+    actual = paso(actual) ?? actual;
+    actual.version = formato + 1;
+  }
+  return actual;
+}

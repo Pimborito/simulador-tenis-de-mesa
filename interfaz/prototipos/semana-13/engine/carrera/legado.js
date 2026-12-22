@@ -1,0 +1,319 @@
+// Historial y legado de la carrera del usuario (v0.25): lo que gana semana a semana (títulos y podios), una foto por
+// año (club, nivel, división, rankings, títulos, partidos y lesiones) y el resumen del legado al cerrar la vida
+// (Diseño > Cierre de la vida: títulos propios, alumnos formados y ranking máximo alcanzado).
+
+import { nivelGeneral } from '../jugador.js';
+import { DIVISIONES } from '../../data/ranking.js';
+import { puestoMundial } from '../internacional/rankingMundial.js';
+import { puestoEnElRanking } from '../nacional/rankingNacional.js';
+import { reputacionEn } from '../reputacion.js';
+import { rivalesFijos } from './rivales.js';
+import { LEGADO } from '../../data/retiro.js';
+import { HISTORIAL_DE_PARTIDOS } from '../../data/carrera.js';
+import { DIFICULTAD, METAS } from '../../data/metas.js';
+import { resumenDeSeleccion } from '../entrenador/seleccionTecnica.js';
+import { resumenDeRedes } from '../redes/redes.js';
+import { partidosDeLaSerie } from '../nacional/sistemaFatm.js';
+
+const METAS_POR_ID = new Map(METAS.map((m) => [m.id, m]));
+
+/** La parte de la partida que lleva la carrera. */
+export function crearCarrera({ arranque, anio, edad, clubId }) {
+  return {
+    arranque,
+    inicio: { anio, edad, clubId },
+    anios: [], // una foto por año (ver registrarAnio)
+    titulos: { superSeries: 0, grandSlam: 0, tmt: 0, interescuelas: 0, ligaEquipos: 0, copaClubes: 0 },
+    podios: 0,
+    torneos: [], // los torneos que jugó, uno por cuadro (ver torneosDeLaSemana)
+    mejores: { puestoFetemba: null, division: null, puestoNacional: null, puestoMundial: null, nivel: 0 },
+    cierre: null, // { motivo, anio, edad, clubId } al terminar la etapa de jugador
+  };
+}
+
+/**
+ * Títulos y podios de un jugador en lo que devolvió la semana del mundo (los alumnos del entrenador usan lo mismo).
+ * @returns {{ titulos: Array<string>, podio: boolean }} los títulos de la semana (claves de carrera.titulos)
+ */
+export function resultadosDeLaSemana(semanaDelMundo, id) {
+  const r = semanaDelMundo;
+  const titulos = [];
+  let podio = false;
+  const enCuadro = (posiciones) => {
+    const p = posiciones?.find((x) => x.id === id && !x.wo);
+    if (p && p.nivel <= 3) podio = true;
+    return p;
+  };
+  for (const t of r.torneos ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push(t.granSlam ? 'grandSlam' : 'superSeries');
+  for (const t of r.tmt?.torneos ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push('tmt');
+  for (const t of r.interescuelas ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push('interescuelas');
+  for (const c of r.liga?.campeones ?? []) if (c.podio?.[0]?.includes(id)) titulos.push('ligaEquipos');
+  for (const c of r.copa?.campeones ?? []) if (c.podio?.[0]?.includes(id)) titulos.push('copaClubes');
+  for (const evento of [...(r.nacional ? [r.nacional] : []), ...(r.torneosAbiertos ?? [])]) {
+    for (const c of evento.competencias ?? []) {
+      if (c.posiciones?.some((p) => (p.ids ?? [p.id]).includes(id) && p.llave === 'A' && p.nivel <= 3)) podio = true;
+    }
+  }
+  return { titulos, podio: podio || titulos.length > 0 };
+}
+
+/**
+ * Títulos y podios del usuario en lo que devolvió la semana del mundo: los suma a la carrera.
+ * @returns {{ titulos: Array<string>, podio: boolean }} los títulos de la semana (claves de carrera.titulos)
+ */
+export function registrarSemana(carrera, usuario, semanaDelMundo) {
+  const { titulos, podio } = resultadosDeLaSemana(semanaDelMundo, usuario.id);
+  for (const clave of titulos) carrera.titulos[clave] += 1;
+  if (podio) carrera.podios += 1;
+  return { titulos, podio };
+}
+
+// Cómo se llama cada etapa de la Liga de Equipos y de la Copa de Clubes en el nombre de la fila de cada serie (`ligaSerie` y `copaSerie`).
+const ETAPAS_DE_SERIE = { clasificacion: 'clasificación', campeonato: 'campeonato', playoff: 'play-off', etapa1: 'etapa 1', etapa2: 'etapa 2', reclasificacion: 'reclasificación' };
+
+// Cómo se llama cada fase de las ligas de Europa en el nombre de su fila (`ligaEuropa`).
+const FASES_DE_LIGA_EUROPA = { regular: 'fase regular', semifinal: 'semifinal', final: 'final' };
+
+/**
+ * Los cuadros en los que figuró el usuario en lo que devolvió la semana del mundo, uno por torneo y categoría (v0.57).
+ * Cada fila: { anio, semana, tipo, nombre, categoria, nivel, wo, ganados, perdidos } con nivel 1 = campeón, 2 = final, 3 = semifinal,
+ * 4 = cuartos... (null si no se sabe hasta dónde llegó) y los partidos que tiene el cuadro de él (solo los que el motor juega partido por partido).
+ * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, selectivo, ligaEuropa, ligaSerie, copaSerie, liga y copa (de estas dos, solo el podio).
+ * Desde la v0.64.2 cada fila trae también `partidos`, uno por partido, con `partidoDelUsuario` (ronda, rival, sets desde su lado, si ganó
+ * y cómo terminó). Cubre lo mismo que los contadores más los WTT y los continentales (los singles y los de las series por equipos) y, desde la
+ * v0.66.0, los dobles y el mixto (en el Nacional, los abiertos y los continentales, y los dobles de las series por equipos) y, desde la v0.66.1,
+ * los selectivos de la Selección (una fila por categoría y rama) y las series de las ligas de Europa (una fila por serie, con su `serie`) y, desde la
+ * v0.66.2, cada serie de la Liga de Equipos y de la Copa de Clubes (`ligaSerie` y `copaSerie`, igual que las de Europa; el podio sigue en `liga` y `copa`);
+ * no cubre el mixto de los WTT juveniles.
+ */
+export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
+  const r = semanaDelMundo;
+  const filas = [];
+  const fila = (tipo, nombre, categoria, nivel, extra = {}) => filas.push({ anio, semana, tipo, nombre, categoria: categoria ?? null, nivel: nivel ?? null, wo: false, ganados: 0, perdidos: 0, ...extra });
+  const suyos = (p) => (p.ids ?? [p.id]).includes(id);
+  const conPartidos = (partidos) => {
+    const mios = (partidos ?? []).filter((x) => x.aIds ? x.aIds.includes(id) || x.bIds.includes(id) : x.aId === id || x.bId === id);
+    const guardados = mios.map((x) => partidoDelUsuario(x, id));
+    return { ganados: guardados.filter((x) => x.gano).length, perdidos: guardados.filter((x) => !x.gano).length, partidos: guardados };
+  };
+  const cuadro = (tipo, t, categoria) => {
+    const p = t.posiciones?.find(suyos);
+    if (p) fila(tipo, t.nombre, categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), ...conPartidos(t.partidos) });
+  };
+  for (const t of r.torneos ?? []) cuadro(t.granSlam ? 'grandSlam' : 'superSerie', t, t.claveCarrera);
+  for (const t of r.tmt?.torneos ?? []) cuadro('tmt', t, t.division ?? t.categoria);
+  for (const t of r.interescuelas ?? []) cuadro('interescuelas', t, t.categoria);
+  for (const [tipo, evento] of [...(r.nacional ? [['nacional', r.nacional]] : []), ...(r.torneosAbiertos ?? []).map((e) => ['abierto', e])]) {
+    for (const c of evento.competencias ?? []) {
+      const p = c.posiciones?.find(suyos);
+      const delUsuario = evento.partidosDelUsuario?.find((x) => x.clave === c.clave && x.modalidad === c.modalidad)?.partidos;
+      if (p) fila(tipo, evento.nombre, c.nombre ?? c.categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario ?? c.partidos) });
+    }
+  }
+  for (const w of r.internacional ?? []) {
+    const a = w.argentinos?.find(suyos);
+    if (a) fila('wtt', w.nombre, w.lista, a.ronda ?? a.nivel ?? null, conPartidos(w.partidosDelUsuario));
+  }
+  for (const torneo of r.continentales ?? []) {
+    for (const c of torneo.competencias ?? []) {
+      const a = c.argentinos?.find(suyos);
+      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { llave: a.llave ?? null, ...conPartidos(torneo.partidosDelUsuario?.find((x) => x.nombre === c.nombre)?.partidos) });
+    }
+  }
+  for (const s of r.selectivos ?? []) {
+    if (!s.partidosDelUsuario?.length) continue;
+    const mejor = Math.min(...s.selectivos.flatMap((x) => x.resultados.filter((y) => y.id === id).map((y) => y.nivel)));
+    fila('selectivo', s.nombre, null, Number.isFinite(mejor) ? mejor : null, conPartidos(s.partidosDelUsuario));
+  }
+  for (const liga of r.europa?.ligas ?? []) {
+    for (const s of liga.series ?? []) {
+      if (!s.argentinos?.includes(id)) continue;
+      const { singles, parejas } = partidosDeLaSerie(s.detalle, FASES_DE_LIGA_EUROPA[liga.fase] ?? liga.fase);
+      const propio = s.detalle.find((d) => d.ids.flat().includes(id));
+      const ladoPropio = propio.ids.findIndex((ids) => ids.includes(id));
+      fila('ligaEuropa', `${liga.nombre}, ${FASES_DE_LIGA_EUROPA[liga.fase] ?? liga.fase}`, null, null, {
+        serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio] },
+        ...conPartidos([...singles, ...parejas]),
+      });
+    }
+  }
+  for (const [tipo, parte, titulo] of [['ligaSerie', r.liga, 'Liga de equipos'], ['copaSerie', r.copa, 'Copa de clubes']]) {
+    for (const s of parte?.series ?? []) {
+      const propio = s.detalle.find((d) => d.ids.flat().includes(id));
+      if (!propio) continue;
+      const ladoPropio = propio.ids.findIndex((ids) => ids.includes(id));
+      const etapa = ETAPAS_DE_SERIE[s.etapa] ?? s.etapa;
+      const { singles, parejas } = partidosDeLaSerie(s.detalle, etapa);
+      fila(tipo, `${titulo}, ${etapa}`, s.categoria ?? null, null, {
+        serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio] },
+        ...conPartidos([...singles, ...parejas]),
+      });
+    }
+  }
+  for (const [tipo, parte] of [['liga', r.liga], ['copa', r.copa]]) {
+    for (const c of parte?.campeones ?? []) {
+      const lugar = (c.podio ?? []).findIndex((ids) => ids?.includes(id));
+      if (lugar >= 0) fila(tipo, c.nombre ?? c.categoria ?? (tipo === 'liga' ? 'Liga de equipos' : 'Copa de clubes'), c.categoria ?? null, lugar + 1);
+    }
+  }
+  return filas;
+}
+
+/**
+ * Un partido del usuario tal como queda guardado en su fila de torneo: { ronda, rivalId, sets (el primero es el suyo), gano } y, solo si
+ * pasó, `wo` (el motivo) y `abandono` ('yo' o 'rival'). El nombre del rival no se guarda: sale de `usuario.cruces`.
+ * Uno de dobles o de mixto (v0.66.0) trae en cambio `modalidad`, `companeroId` y `rivalIds` (los dos rivales) en vez de `rivalId`.
+ * @param {{ ronda, aId, bId, ganadorId, sets, wo?, abandono? } | { ronda, modalidad, aIds, bIds, ganador, sets, wo?, abandono? }} partido uno de
+ *   los de `crearFuncionJugar` (singles) o de `partidoDeParejas` de engine/nacional/sistemaFatm.js
+ */
+export function partidoDelUsuario(partido, id) {
+  if (partido.aIds) {
+    const lado = partido.aIds.includes(id) ? 0 : 1;
+    const [propios, rivales] = lado === 0 ? [partido.aIds, partido.bIds] : [partido.bIds, partido.aIds];
+    const guardado = {
+      ronda: partido.ronda, modalidad: partido.modalidad, companeroId: propios.find((x) => x !== id), rivalIds: [...rivales],
+      sets: lado === 0 ? partido.sets.map(([a, b]) => [a, b]) : partido.sets.map(([a, b]) => [b, a]), gano: partido.ganador === lado,
+    };
+    if (partido.wo) guardado.wo = partido.wo.motivo;
+    if (partido.abandono) guardado.abandono = [...propios].includes(partido.abandono.jugadorId) ? 'yo' : 'rival';
+    return guardado;
+  }
+  const soyA = partido.aId === id;
+  const guardado = { ronda: partido.ronda, rivalId: soyA ? partido.bId : partido.aId, sets: soyA ? partido.sets.map(([a, b]) => [a, b]) : partido.sets.map(([a, b]) => [b, a]), gano: partido.ganadorId === id };
+  if (partido.wo) guardado.wo = partido.wo.motivo;
+  if (partido.abandono) guardado.abandono = partido.abandono.jugadorId === id ? 'yo' : 'rival';
+  return guardado;
+}
+
+/** Descarta el detalle de los partidos de los torneos de hace más de `aniosConDetalle` años (queda la fila con sus contadores). */
+export function podarPartidosViejos(carrera, anio) {
+  const limite = anio - HISTORIAL_DE_PARTIDOS.aniosConDetalle;
+  for (const f of carrera.torneos) if (f.anio <= limite && f.partidos) delete f.partidos;
+}
+
+/** Lo que el historial del jugador cuenta desde siempre (para sacar lo de cada año por diferencia). */
+function contadores(usuario) {
+  const h = usuario.historial;
+  const m = h.medallasInternacionales ?? {};
+  return {
+    partidos: h.partidosJugados, ganados: h.partidosGanados, lesiones: h.lesiones,
+    titulosNacionales: h.titulosNacionales, titulosAbiertos: Object.values(h.titulosAbiertos ?? {}).reduce((s, n) => s + n, 0),
+    medallas: (m.oro ?? 0) + (m.plata ?? 0) + (m.bronce ?? 0), titulosEuropa: h.titulosEuropa ?? 0,
+  };
+}
+
+/** Rankings de hoy del usuario: FeTeMBA, Ranking Nacional (Todo Competidor de su rama) y mundial de mayores. */
+export function rankingsDeHoy(mundo, usuario) {
+  const f = usuario.federacion;
+  return {
+    puestoFetemba: f.inactivo ? null : f.posicion,
+    division: f.division,
+    puestoNacional: puestoEnElRanking(mundo.rankingNacional, `tc-${usuario.sexo}`, usuario.id)?.puesto ?? null,
+    puestoMundial: puestoMundial(mundo.internacional.ranking, 'mayores', usuario.id),
+  };
+}
+
+/** Foto del año que terminó (se llama con el año ya cerrado) y los mejores de la carrera. */
+export function registrarAnio(carrera, mundo, usuario, anio) {
+  podarPartidosViejos(carrera, anio);
+  const ahora = contadores(usuario);
+  const antes = carrera.ultimosContadores ?? Object.fromEntries(Object.keys(ahora).map((k) => [k, 0]));
+  const delAnio = Object.fromEntries(Object.keys(ahora).map((k) => [k, ahora[k] - (antes[k] ?? 0)]));
+  const titulosAntes = carrera.ultimosTitulos ?? {};
+  const rankings = rankingsDeHoy(mundo, usuario);
+  const nivel = Math.round(nivelGeneral(usuario) * 10) / 10;
+  carrera.anios.push({
+    anio, edad: usuario.edad, clubId: usuario.clubId, nivel, ...rankings, ...delAnio,
+    titulos: Object.fromEntries(Object.entries(carrera.titulos).map(([k, n]) => [k, n - (titulosAntes[k] ?? 0)])),
+    relacionProfe: Math.round(usuario.relacionProfe ?? 0), ocupacion: usuario.vida?.ocupacion ?? null,
+    residencia: usuario.residencia ? usuario.residencia.liga : null,
+  });
+  carrera.ultimosContadores = ahora;
+  carrera.ultimosTitulos = { ...carrera.titulos };
+  actualizarMejores(carrera, { ...rankings, nivel });
+}
+
+/** Los mejores de la carrera (los puestos, el más bajo; la división, la más alta; el nivel, el más alto). */
+export function actualizarMejores(carrera, { puestoFetemba, division, puestoNacional, puestoMundial: mundial, nivel }) {
+  const m = carrera.mejores;
+  const menor = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
+  m.puestoFetemba = menor(m.puestoFetemba, puestoFetemba);
+  m.puestoNacional = menor(m.puestoNacional, puestoNacional);
+  m.puestoMundial = menor(m.puestoMundial, mundial);
+  if (division && (!m.division || DIVISIONES.indexOf(division) < DIVISIONES.indexOf(m.division))) m.division = division;
+  m.nivel = Math.max(m.nivel, nivel ?? 0);
+}
+
+/**
+ * El resumen del legado: títulos propios, ranking máximo, medallas, clubes, rivales y, cuando exista la etapa
+ * entrenador, los alumnos formados.
+ */
+export function resumenDeLegado(partida) {
+  const { carrera, usuario } = partida;
+  const h = usuario.historial;
+  const total = contadores(usuario);
+  return {
+    nombre: usuario.nombre,
+    arranque: carrera.arranque,
+    desde: carrera.inicio, hasta: carrera.cierre,
+    anios: carrera.anios.length,
+    titulos: { ...carrera.titulos, nacionales: total.titulosNacionales, abiertos: total.titulosAbiertos, europa: total.titulosEuropa },
+    medallasInternacionales: { ...(h.medallasInternacionales ?? {}) },
+    mejores: { ...carrera.mejores },
+    partidos: total.partidos, ganados: total.ganados, lesiones: total.lesiones,
+    clubes: h.clubes ?? [carrera.inicio.clubId],
+    reputacion: { local: reputacionEn(usuario, 'local'), nacional: reputacionEn(usuario, 'nacional'), internacional: reputacionEn(usuario, 'internacional') },
+    rivales: rivalesFijos(usuario),
+    redes: resumenDeRedes(partida), // v0.41: seguidores, sponsors firmados y lo que cobró en pesos de 2026
+    alumnosFormados: partida.entrenador?.alumnosFormados ?? 0, // etapa entrenador (pendiente)
+  };
+}
+
+/**
+ * El puntaje del legado de una vida terminada (para comparar vidas): títulos como jugador, medallas, el mejor puesto
+ * mundial y, como entrenador, los alumnos formados, sus títulos, el prestigio y los años de club propio.
+ */
+export function puntajeDeLegado(legado) {
+  const L = LEGADO;
+  let puntos = 0;
+  for (const [clave, n] of Object.entries(legado.titulos)) puntos += (L.porTitulo[clave] ?? 0) * n;
+  for (const [clave, n] of Object.entries(legado.medallasInternacionales ?? {})) puntos += (L.porMedalla[clave] ?? 0) * n;
+  const puesto = legado.mejores.puestoMundial;
+  if (puesto) puntos += L.puestoMundial.maximo / (1 + (puesto - 1) / L.puestoMundial.escala);
+  const e = legado.entrenador;
+  if (e) {
+    puntos += L.porAlumnoFormado * e.alumnosFormados + L.porPrestigio * e.prestigio;
+    puntos += L.porTituloDeAlumno * Object.values(e.titulosDeAlumnos).reduce((a, b) => a + b, 0);
+    for (const [medalla, n] of Object.entries(e.seleccion?.medallas ?? {})) puntos += (L.porMedallaDeSeleccion[medalla] ?? 0) * n;
+    puntos += L.porMedallaOlimpicaDeSeleccion * (e.seleccion?.olimpicas ?? 0);
+    puntos += L.porAnioDeClubPropio * e.clubesPropios.reduce((s, c) => s + Math.max(0, c.hasta.anio - c.desde.anio), 0);
+  }
+  for (const m of legado.metas ?? []) puntos += DIFICULTAD[METAS_POR_ID.get(m.id)?.dificultad] ?? 0;
+  return Math.round(puntos * 10) / 10;
+}
+
+/** Lo del entrenador para el legado (null si nunca llegó a esa etapa). */
+export function resumenDeEntrenador(partida) {
+  const e = partida.entrenador;
+  if (!e) return null;
+  return {
+    nivelDeCurso: e.formacion.nivel, prestigio: Math.round(e.prestigio * 10) / 10, alumnosFormados: e.alumnosFormados,
+    titulosDeAlumnos: { ...e.titulosDeAlumnos }, roles: e.roles.map((r) => ({ rol: r.rol, clubId: r.clubId, anio: r.anio })),
+    clubesPropios: (e.clubesPropios ?? []).map((c) => ({ nombre: c.nombre, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
+    clubPropio: (e.clubesPropios?.length || partida.club) ? 1 : 0,
+    seleccion: resumenDeSeleccion(e),
+  };
+}
+
+/**
+ * El legado de toda la vida, al retirarse: lo de jugador (resumenDeLegado) más lo de entrenador, los eventos, las metas
+ * cumplidas y el puntaje. Es un resumen chico (no guarda a nadie, solo números y nombres), para que `partida.vidas` no
+ * haga crecer el guardado.
+ */
+export function legadoDeLaVida(partida) {
+  const base = resumenDeLegado(partida);
+  const eventos = (partida.eventos?.historial ?? []).map((e) => ({ id: e.id, opcion: e.opcion, anio: e.anio, edad: e.edad }));
+  const metas = (partida.metas?.cumplidas ?? []).map((m) => ({ id: m.id, anio: m.anio, edad: m.edad }));
+  const legado = { ...base, entrenador: resumenDeEntrenador(partida), eventos, metas };
+  return { ...legado, puntaje: puntajeDeLegado(legado) };
+}

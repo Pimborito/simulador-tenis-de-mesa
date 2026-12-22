@@ -1,0 +1,108 @@
+// Lo que comparten las vistas del entrenador (v0.46): una vista lee la partida y devuelve datos simples (números, textos y
+// listas), sin tocar el DOM ni cambiar nada de la partida. Así se prueba en Node y la pantalla solo dibuja.
+
+import { MESES, AVISOS_DE_ALUMNOS, DIAS_DE_LA_SEMANA } from '../../data/interfaz.js';
+import { pesos } from '../../engine/economia/cuenta.js';
+import { ZONAS_LESION } from '../../data/lesiones.js';
+import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
+import { ROLES, PRESENCIA } from '../../data/entrenador.js';
+import { EJERCICIOS } from '../../data/ejercicios.js';
+import { PLANES_TACTICOS } from '../../data/golpes.js';
+import { nivelGeneral } from '../../engine/jugador.js';
+import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
+
+/** "Camila Ríos" → { nombre: 'Camila', apellido: 'Ríos' } (el apellido es la última palabra). */
+export function partirNombre(completo) {
+  const partes = completo.trim().split(/\s+/);
+  const apellido = partes.length > 1 ? partes.pop() : '';
+  return { nombre: partes.join(' '), apellido };
+}
+
+export const redondear = (n) => Math.round(n);
+
+/** Pesos como se ven en las pantallas: "$ 85.000" (con espacio, como en los bocetos). */
+export const pesosEnPantalla = (monto) => pesos(monto).replace('$', '$ ');
+
+/** El día de la semana de un evento del calendario: su fecha es 'MM-DD' y el año es el de la partida. */
+export const diaDelEvento = (mundo, evento) => {
+  const [mes, dia] = evento.fecha.split('-').map(Number);
+  return DIAS_DE_LA_SEMANA[new Date(Date.UTC(mundo.anio, mes - 1, dia)).getUTCDay()];
+};
+
+/** Semana y mes de la partida: { texto: 'Semana 12 · Marzo 2027', corto: 'S12 · MAR 2027' }. */
+export function fechaDeLaSemana(mundo) {
+  const mes = MESES[Math.min(11, Math.floor(((mundo.semana - 1) * 12) / 52))];
+  return { semana: mundo.semana, anio: mundo.anio, texto: `Semana ${mundo.semana} · ${mes} ${mundo.anio}`, corto: `S${mundo.semana} · ${mes.slice(0, 3).toUpperCase()} ${mundo.anio}` };
+}
+
+export const categoriaDelAlumno = (alumno) => CATEGORIAS[categoriaPropia('menores', alumno.edad)]?.nombre ?? 'Libre';
+
+export function lesionDelAlumno(alumno) {
+  const l = alumno.estado.lesion;
+  return l ? { zona: ZONAS_LESION[l.zona]?.nombre ?? 'Lesión', gravedad: l.gravedad, semanasRestantes: l.semanasRestantes } : null;
+}
+
+export const nombreDelEjercicio = (clave) => EJERCICIOS[clave]?.nombre ?? clave;
+
+/**
+ * Lo que necesita un alumno, ordenado de lo más urgente a lo menos: lesión, estrés, un pedido sin responder.
+ * @returns {Array<{ tipo: 'lesion'|'estres'|'animo'|'pedido', urgente: boolean, texto: string }>}
+ */
+export function avisosDelAlumno(alumno, aceptado = false) {
+  const avisos = [];
+  const lesion = lesionDelAlumno(alumno);
+  if (lesion) avisos.push({ tipo: 'lesion', urgente: true, texto: `Lesionado · ${lesion.zona.toLowerCase()} ${lesion.gravedad}` });
+  const { estres, animo } = alumno.estado;
+  if (estres >= AVISOS_DE_ALUMNOS.estresAlto) avisos.push({ tipo: 'estres', urgente: estres >= AVISOS_DE_ALUMNOS.estresUrgente, texto: 'Estrés alto' });
+  else if (animo <= AVISOS_DE_ALUMNOS.animoBajo) avisos.push({ tipo: 'animo', urgente: false, texto: 'Ánimo bajo' });
+  if (alumno.pedidoAlProfe && !aceptado) avisos.push({ tipo: 'pedido', urgente: false, texto: 'Pidió un ejercicio' });
+  return avisos;
+}
+
+/** Los datos de un alumno que se repiten en el plantel, el inicio y la ficha. */
+export function resumenDelAlumno(alumno, decisiones = {}) {
+  const { nombre, apellido } = partirNombre(alumno.nombre);
+  const aceptado = decisiones.aceptarPedidos?.includes(alumno.id) ?? false;
+  return {
+    id: alumno.id, nombre, apellido, completo: alumno.nombre, sexo: alumno.sexo, edad: alumno.edad, categoria: categoriaDelAlumno(alumno),
+    nivel: redondear(nivelGeneral(alumno)), estres: redondear(alumno.estado.estres), animo: redondear(alumno.estado.animo),
+    relacion: redondear(alumno.relacionProfe ?? 0), avisos: avisosDelAlumno(alumno, aceptado),
+  };
+}
+
+/** Los alumnos con su resumen, primero los que necesitan algo (más urgentes antes) y después por nivel. */
+export function alumnosOrdenados(partida, decisiones = {}) {
+  const resumenes = alumnosDelEntrenador(partida.mundo, partida.entrenador).map((a) => resumenDelAlumno(a, decisiones));
+  const peso = (r) => (r.avisos.some((a) => a.urgente) ? 2 : r.avisos.length ? 1 : 0);
+  return resumenes.sort((a, b) => peso(b) - peso(a) || b.nivel - a.nivel || a.completo.localeCompare(b.completo));
+}
+
+/** Las acciones de la semana: cuántas tiene el rol, cuántas gastaron las decisiones tomadas y cuántas quedan. */
+export function accionesDeLaSemana(partida, decisiones = {}) {
+  const rol = partida.entrenador.rol ? ROLES[partida.entrenador.rol] : null;
+  const total = rol?.accionesPorSemana ?? 0;
+  const usadas = ['charlas', 'psicologo', 'kinesiologia', 'videos'].reduce((s, k) => s + (decisiones[k]?.length ?? 0), 0)
+    + (decisiones.presencia?.length ?? 0) * PRESENCIA.acciones;
+  return { total, usadas, quedan: Math.max(0, total - usadas) };
+}
+
+export const cupo = (partida) => cupoDeAlumnos(partida.entrenador);
+
+// --- El plan del time-out: lo elegido esta semana gana sobre el plan general y este sobre el guardado en el alumno ---
+
+export const PLAN_A_CRITERIO = 'auto';
+/** Las opciones del selector: "A criterio del alumno" y los planes tácticos del motor. */
+export const opcionesDePlan = () => [{ clave: PLAN_A_CRITERIO, nombre: 'A criterio del alumno' }, ...Object.entries(PLANES_TACTICOS).map(([clave, p]) => ({ clave, nombre: p.nombre }))];
+export const nombreDelPlan = (clave) => PLANES_TACTICOS[clave]?.nombre ?? 'A criterio del alumno';
+
+/** El plan que va a quedar para el alumno (misma prioridad que usa la semana del entrenador) y si es una decisión sin jugar. */
+export function planDelAlumno(alumno, decisiones = {}) {
+  const elegido = decisiones.planes?.[alumno.id] ?? decisiones.planGeneral;
+  const guardado = alumno.planDelEntrenador;
+  return {
+    inicial: elegido?.inicial ?? guardado?.inicial ?? PLAN_A_CRITERIO,
+    siPierde: elegido?.siPierde ?? guardado?.siPierde ?? PLAN_A_CRITERIO,
+    pendiente: Boolean(elegido),
+    cumple: guardado?.cumple ?? null,
+  };
+}

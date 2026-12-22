@@ -1,0 +1,172 @@
+// Decisor automático del entrenador (v0.26): toma por el usuario las decisiones de la semana y contesta los frenos como lo haría un
+// entrenador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia para las pantallas. No es parte
+// de las reglas: cualquier decisión se puede tomar a mano.
+
+import { PEDIDOS, SESION_DEL_PROFE } from '../../data/carrera.js';
+import { CUPO_ARGENTINO } from '../../data/internacional/circuito.js';
+import { eventosDeLaSemana, clubDe } from '../mundo.js';
+import { decidirDesdeElBanco } from './presencia.js';
+import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
+import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
+import { candidatosDeLaSemana, informeDe } from './scouting.js';
+import { puedeAnotarseAlModulo } from './cursos.js';
+import { nivelGeneral } from '../jugador.js';
+import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
+import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
+import { RETIRO } from '../../data/retiro.js';
+import { KINESIOLOGIA } from '../../data/lesiones.js';
+import { estadoDelRetiro, retirarseDeEntrenador } from '../carrera/retiro.js';
+import { precioDeVenta } from '../club/fundar.js';
+import { SELECTIVOS } from '../../data/internacional/seleccion.js';
+import {
+  aceptarSeleccion, rechazarSeleccion, categoriasQuePuedeDirigir, candidatosDeLaSeleccion, integrantesDeSuSeleccion,
+  proximosDeLaSeleccion, clavesDelTecnico, fichaDelJugador,
+} from './seleccionTecnica.js';
+
+// Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
+// observaciones) y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3 };
+
+/** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
+const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
+
+/** Las decisiones de la semana del entrenador. */
+export function decisionesDelEntrenador(partida) {
+  const { mundo, entrenador, usuario } = partida;
+  if (!entrenador.rol) return {};
+  const alumnos = alumnosDelEntrenador(mundo, entrenador);
+  const decisiones = { aceptarPedidos: alumnos.filter((a) => a.edad >= 15).map((a) => a.id) };
+
+  // Sesiones: el ayudante arma la de cada alumno con el ejercicio de su estilo y dos del club; el principal deja que su
+  // enfoque (estilo y especialidad) arme el grupo.
+  if (entrenador.rol === 'ayudante') {
+    const comunes = SESION_DEL_PROFE.base.filter((id) => id !== 'partidoDesde8a8');
+    decisiones.plan = { grupo: null, porAlumno: Object.fromEntries(alumnos.map((a) => [a.id, [PEDIDOS.ejercicioPorEstilo[a.estilo], comunes[(a.edad + mundo.semana) % comunes.length]]])) };
+  }
+
+  // Presencia (v0.45): va a las competencias importantes de sus alumnos y los sigue desde el banco; en el resto los deja con el plan previo.
+  if (alumnos.length) { decisiones.presencia = 'importantes'; decisiones.decidirEnVivo = decidirDesdeElBanco; }
+
+  decisiones.publicar = publicacionesDeLaSemana(partida);
+  const mas = (lista, n) => lista.slice(0, n).map((a) => a.id);
+  decisiones.psicologo = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.psicologoDesdeEstres).sort((a, b) => b.estado.estres - a.estado.estres), 1);
+  decisiones.kinesiologia = mas(alumnos.filter(necesitaKinesiologia).sort((a, b) => (b.estado.lesion?.semanasRestantes ?? 0) - (a.estado.lesion?.semanasRestantes ?? 0)), PERFIL.kinesiologiasPorSemana);
+  decisiones.charlas = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.charlaDesdeEstres && !decisiones.psicologo.includes(a.id)).sort((a, b) => b.estado.estres - a.estado.estres), 2);
+  decisiones.videos = mas(alumnos.filter((a) => a.edad >= 15).sort((a, b) => b.edad - a.edad), PERFIL.videosPorSemana);
+
+  // Scouting: mira a los candidatos de la semana; recluta (el principal) al que ya vio varias veces y promete.
+  if (entrenador.rol === 'principal') {
+    const candidatos = candidatosDeLaSemana(mundo, entrenador);
+    const vistos = candidatos.filter((j) => (entrenador.informes[j.id]?.observaciones ?? 0) >= 1);
+    decisiones.scouting = (vistos.length ? vistos : candidatos).slice(0, 1).map((j) => j.id);
+    decisiones.reclutar = alumnos.length < cupoDeAlumnos(entrenador)
+      ? Object.keys(entrenador.informes).filter((id) => {
+        const j = mundo.jugadores.find((x) => x.id === id);
+        const informe = j && informeDe(entrenador, j);
+        return informe && !j.retirado && j.clubId !== entrenador.clubId && informe.observaciones >= PERFIL.observacionesParaReclutar && informe.potencial[1] >= PERFIL.potencialParaReclutar;
+      }).slice(0, 1)
+      : [];
+  }
+
+  // Técnico de la Selección: la convocatoria y la alineación cuando se acercan, y de vez en cuando va a ver a alguien.
+  if (entrenador.tecnico) decisiones.tecnico = decisionesDelTecnico(partida);
+
+  // Negocios: vende material siempre y, de principal, organiza un TMT cuando el enfriamiento lo deja.
+  decisiones.reventa = true;
+  if (entrenador.rol === 'principal') decisiones.organizarTmt = true;
+
+  // Club propio: lo maneja con las reglas del decisor del club (y aplica lo que decidió en un freno).
+  if (partida.club) {
+    decisiones.club = { ...decisionesDelClub(partida), ...(partida.club.decisionPendiente ?? {}) };
+    partida.club.decisionPendiente = null;
+  }
+
+  // Cursos: va a todos los módulos del nivel que cursa.
+  const eventos = eventosDeLaSemana(mundo);
+  if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
+  else if (eventos.some((e) => e.tipo === 'capacitacion') && entrenador.formacion.capacitaciones < 3) decisiones.capacitacion = true;
+  return decisiones;
+}
+
+/**
+ * Lo que decide el técnico de la Selección: antes del selectivo convoca a los de mayor valor que ve (el motor toma los que
+ * no entraron por el Ranking Nacional), antes de un torneo alinea a su selección de mayor a menor nivel que ve y, si no
+ * hay nada cerca, va a ver a quien todavía no miró (una rama por semana, alternando). En los torneos del circuito que no son
+ * por selección (los WTT) anota a los de mayor nivel que ve, tantos como el cupo argentino.
+ */
+export function decisionesDelTecnico(partida) {
+  const { mundo, entrenador } = partida;
+  const claves = clavesDelTecnico(entrenador.tecnico);
+  const proximos = proximosDeLaSeleccion(partida);
+  const decision = { convocatoria: {}, alineacion: {}, anotar: {}, mirar: [] };
+  if (proximos.selectivo) {
+    for (const clave of claves) decision.convocatoria[clave] = candidatosDeLaSeleccion(partida, clave, { siguienteAnio: true }).slice(0, SELECTIVOS.convocados).map((f) => f.id);
+  }
+  const delCircuito = proximos.circuito.filter((c) => !c.porSeleccion);
+  if (proximos.torneos.length || delCircuito.length) {
+    for (const clave of claves) {
+      decision.alineacion[clave] = integrantesDeSuSeleccion(partida, clave).map((j) => fichaDelJugador(entrenador, j))
+        .sort((a, b) => (b.nivel ?? 0) - (a.nivel ?? 0)).map((f) => f.id);
+    }
+    for (const { id } of delCircuito) {
+      decision.anotar[id] = claves.flatMap((clave) => decision.alineacion[clave].slice(0, CUPO_ARGENTINO.mayores.local));
+    }
+  } else if (!proximos.selectivo) {
+    const sinMirar = candidatosDeLaSeleccion(partida, claves[mundo.semana % claves.length], { siguienteAnio: true })
+      .slice(0, 12).find((f) => f.observaciones < 3);
+    if (sinMirar) decision.mirar.push(sinMirar.id);
+  }
+  return decision;
+}
+
+/**
+ * Se retira a la edad del decisor (o a la obligatoria). Con club propio: lo traspasa a un alumno formado si hay (el mejor
+ * de nivel), si no lo vende cuando le pagan algo y si no lo cierra.
+ * @returns {boolean} si se retiró
+ */
+export function decidirRetiro(partida) {
+  if (partida.etapa !== 'entrenador') return false;
+  const estado = estadoDelRetiro(partida);
+  if (!estado.puede || partida.usuario.edad < RETIRO.decisorAutomatico) return false;
+  let op = {};
+  if (partida.club) {
+    const formados = [...estado.formados].sort((a, b) => nivelGeneral(b) - nivelGeneral(a));
+    op = formados.length ? { club: 'traspasar', alumnoId: formados[0].id } : { club: precioDeVenta(partida) > 0 ? 'vender' : 'cerrar' };
+  }
+  return retirarseDeEntrenador(partida, op).ok;
+}
+
+/**
+ * Contesta los frenos: sin club acepta la propuesta del club propio; las ofertas de principal las acepta si son de un club
+ * de más nivel (o del propio).
+ * @returns {Array<string>} lo que decidió
+ */
+export function responderFrenosDelEntrenador(partida, frenos = []) {
+  const { mundo, entrenador } = partida;
+  const hechos = [...responderFrenosDelClub(partida, frenos), ...responderSponsors(partida)];
+  if (!entrenador.rol && partida.ofertasPendientes.entrenador.length) {
+    const propuesta = partida.ofertasPendientes.entrenador.find((o) => o.fija) ?? partida.ofertasPendientes.entrenador[0];
+    aceptarPropuesta(partida, propuesta.clubId);
+    hechos.push(`ayudante:${propuesta.clubId}`);
+    return hechos;
+  }
+  if (frenos.some((f) => f.tipo === 'retiroDisponible') && decidirRetiro(partida)) { hechos.push('retiro'); return hechos; }
+  // La Selección: acepta la oferta si todavía cumple lo que pide la categoría.
+  if (partida.ofertasPendientes.seleccion) {
+    if (categoriasQuePuedeDirigir(entrenador).includes(partida.ofertasPendientes.seleccion.categoria) && !entrenador.tecnico) {
+      hechos.push(`seleccion:${partida.ofertasPendientes.seleccion.categoria}`);
+      aceptarSeleccion(partida);
+    } else rechazarSeleccion(partida);
+  }
+  for (const f of frenos) {
+    if (f.tipo !== 'ofertaEntrenador') continue;
+    const actual = clubDe(mundo, { clubId: entrenador.clubId });
+    const mejor = f.ofertas.map((o) => ({ ...o, club: mundo.clubes.find((c) => c.id === o.clubId) }))
+      .sort((a, b) => (b.propio ? 1000 : 0) + b.club.nivel - ((a.propio ? 1000 : 0) + a.club.nivel))[0];
+    if (mejor && (mejor.propio || entrenador.rol === 'ayudante' || mejor.club.nivel >= (actual?.nivel ?? 0))) {
+      aceptarPropuesta(partida, mejor.clubId);
+      hechos.push(`principal:${mejor.clubId}`);
+    } else { rechazarPropuestas(partida); }
+  }
+  return hechos;
+}
