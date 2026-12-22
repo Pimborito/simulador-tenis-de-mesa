@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 21/12/2026 | La interfaz la hacen GPT y Claude: por defecto GPT la idea visual, ilustraciones y animaciones, y Claude programar, conectar, probar e integrar. Un dueño por archivo en cada tarea, los dos en `main`, prototipos en `interfaz/prototipos/` y registro propio de cada uno (reglas en `LEEME.md`). Las imágenes se pueden pedir a cualquiera; las de Claude que no alcancen la calidad quedan provisorias o no se aprueban. | Vigente |
 | 21/12/2026 | Si la semana del profe se usó una sola vez y quedó vieja, el profe avisa y el jugador decide (v0.81.1); no se cambia sola ni vence a la semana. Los torneos cercanos no disparan el aviso. | Vigente |
 | 21/12/2026 | La semana la puede armar el profe (v0.81.0): el jugador la usa tal cual, la retoca o la arma de cero. El plan depende de lo que ve el profe y no es perfecto; lo pago va como sugerencia; la opción de repetirlo cada semana viene apagada y no pisa la semana propia; usarlo tal cual suma menos relación. | Vigente |
 | 21/12/2026 | El dueño automático del club renueva mesas y mejoras gastadas si le queda media reserva en la caja (v0.80.2); instalar mejoras nuevas y agrandar el club siguen pidiendo la reserva entera. En las pruebas largas la plata se compara en pesos de 2026. | Vigente |

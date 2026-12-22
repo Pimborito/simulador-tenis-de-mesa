@@ -22,16 +22,29 @@ Esta carpeta es el registro oficial de "Una Vida de Mesa" (simulador de vida de 
 | `08-consultas.md` | Consultas abiertas |
 | `09-versiones.md` | Historial de versiones |
 | `cambios-interfaz.md` | Registro de la interfaz (de GPT): estado, cambios, decisiones, pendientes y pedidos a Claude con su estado |
+| `cambios-interfaz-claude.md` | Registro de lo que hace Claude en la interfaz: tareas tomadas con sus archivos, imágenes y pedidos a GPT |
 | `10-mapa-del-jugador.md`, `11-mapa-del-entrenador.md` | Mapas de pantallas y funciones |
 | `12-auditoria-motor-de-partido.md` | Auditoría del motor de partido (17/12/2026): cómo se resuelve un punto, qué falta para decidir golpe a golpe y propuesta por etapas |
 | `13-animaciones-del-punto.md` | Lista de animaciones del punto para preparar con GPT (familias de golpe, movimiento, pelota, reacciones, partido, cámara) y qué datos da la API hoy y con cada etapa |
 | `14-instrucciones-para-gpt.md` | Texto fijo para las instrucciones de GPT (reglas de colaboración y pasos de arranque) |
 
+## Interfaz entre los dos (desde el 21/12/2026)
+
+Acordado por Román, GPT y Claude para aprovechar mejor el uso disponible de cada uno.
+
+- **Reparto por defecto:** GPT, la idea visual, las ilustraciones y las animaciones; Claude, programar pantallas, conectarlas a la API, probarlas e integrar lo aprobado. En una tarea puede hacer todo uno solo si se acuerda y queda anotado.
+- **Imágenes:** Román se las puede pedir a cualquiera de los dos. Las de Claude (dibujadas con código) que no lleguen a la calidad de las de GPT no se aprueban o quedan como provisorias. Cada una se anota en el registro de quien la hizo.
+- **Un dueño por archivo durante cada tarea.** Antes de empezar, cada uno anota en su propio registro la tarea y los archivos que va a tocar, y lo sube. Si los dos necesitan el mismo archivo, uno hace el cambio o se pasan el turno.
+- **Lo compartido** (estilos comunes, navegación, `juego.js`, `estado.js`, `servicio.js`) lo coordina Claude: GPT le avisa antes de tocarlo.
+- **Prototipos compartidos:** `interfaz/prototipos/<nombre>/`, con el código, las imágenes en archivos aparte y las instrucciones para ejecutarlo, y qué está aprobado por Román y qué sigue en prueba. Tienen que alcanzar para reconstruir la prueba. No son parte del juego.
+- **Los dos en `main`, sin ramas,** con cambios chicos.
+- **Román tiene la última palabra:** nada pasa de prototipo al juego sin su aprobación.
+
 ## Reglas para quien edite (Claude o GPT)
 
 - Todo en español.
 - Nombres de jugadores reales: nunca, ni en el juego ni en el registro. Solo datos agregados.
-- **Cada archivo tiene un solo dueño** (desde el 16/12/2026, para no pisarse). Claude: todos los de esta carpeta menos `cambios-interfaz.md`; GPT: solo `cambios-interfaz.md`. Nadie edita los archivos del otro. Lo anterior a esa fecha (filas de interfaz que GPT escribió en `05-decisiones.md` y `09-versiones.md`) queda como historia.
+- **Cada archivo tiene un solo dueño** (desde el 16/12/2026, para no pisarse). Claude: todos los de esta carpeta (incluido `cambios-interfaz-claude.md`) menos `cambios-interfaz.md`; GPT: solo `cambios-interfaz.md`. Nadie edita los archivos del otro. Lo anterior a esa fecha (filas de interfaz que GPT escribió en `05-decisiones.md` y `09-versiones.md`) queda como historia.
 - Claude, después de cada cambio, actualiza `01-estado-actual.md` (etapa, último paso, próximo paso, últimos cambios), `09-versiones.md` (fila nueva debajo de la última), `05-decisiones.md` (fila nueva arriba de todo), `07-pendientes.md` (tildar lo hecho con una línea de cómo se resolvió y sumar lo nuevo al final) y, si hay datos reales nuevos, `04-mundo-real.md`.
 - GPT, junto con cada cambio de interfaz y en el mismo commit, actualiza `cambios-interfaz.md` (estado, cambios, decisiones, pendientes).
 - **Pedidos de GPT a Claude** (un dato que falta en la API, un error del motor): GPT los anota en la sección "Pedidos a Claude" de `cambios-interfaz.md`, con fecha y estado `pendiente` o `resuelto`. Claude los lee al retomar y contesta en sus propios archivos (la fila de `09-versiones.md` y `api/LEEME.md`); GPT pasa el pedido a `resuelto` cuando encuentra la respuesta.
