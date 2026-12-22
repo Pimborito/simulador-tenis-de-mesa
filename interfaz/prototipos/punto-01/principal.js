@@ -8,8 +8,8 @@ import { crearPantalla } from './pantalla.js';
 
 const RITMO = 0.86;
 const CAMARA_LENTA = 0.05;
-const FRENO = 0.52; // en qué parte del último vuelo se frena para decidir
-const ESPERA = 0.68; // hasta dónde llega como mucho mientras se piensa: siempre a la vista
+const FRENO = 0.6; // en qué parte del último vuelo se frena para decidir
+const ESPERA = 0.78; // hasta dónde llega como mucho mientras se piensa: siempre a la vista
 const MODOS = ['paletas', 'rival'];
 
 const lienzo = document.querySelector('#escena');
