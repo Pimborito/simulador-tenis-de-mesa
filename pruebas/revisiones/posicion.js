@@ -137,7 +137,7 @@ const estrategias = {
 const jugarConEstrategia = (semilla, zonaDe) => {
   const az = crearAzar(semilla);
   let gana = 0;
-  const n = 300;
+  const n = 2000; // con 300 la diferencia entre dos estrategias se movía 7 puntos solo por azar
   for (let i = 0; i < n; i++) {
     const a = jugador(az, 60), b = jugador(az, 60);
     a.perfilTactico = crearPerfilTactico(a, az); b.perfilTactico = crearPerfilTactico(b, az);

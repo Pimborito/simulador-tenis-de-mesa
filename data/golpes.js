@@ -66,7 +66,7 @@ export const AFINIDAD_DE_RECEPCION = {
   top: { corta: -0.23, media: 0, larga: 0.08, velocidad: 0.06, cortado: -0.07, lateral: -0.13, topeado: 0 },
   banana: { corta: 0.08, media: -0.08, larga: -0.3, velocidad: -0.2, cortado: 0.05, lateral: -0.1, topeado: -0.1 },
   cortePesado: { corta: -0.25, media: 0, larga: 0.12, velocidad: -0.2, cortado: -0.05, lateral: -0.05, topeado: 0.1 },
-  bloqueoRecepcion: { corta: -0.4, media: 0.1, larga: 0.1, velocidad: 0.08, cortado: -0.15, lateral: -0.02, topeado: 0.05 },
+  bloqueoRecepcion: { corta: -0.4, media: 0.07, larga: 0.07, velocidad: 0.08, cortado: -0.15, lateral: -0.02, topeado: 0.05 },
   contraataque: { corta: -0.45, media: 0.02, larga: 0.1, velocidad: 0.05, cortado: -0.2, lateral: -0.1, topeado: 0.05 },
 };
 
@@ -146,16 +146,16 @@ export const AFINIDAD_DE_GOLPE = {
   colocar: {},
   ataque: { cortado: -0.075 },
   top: {},
-  bloqueo: {},
-  corte: {},
+  bloqueo: { media: -0.07, larga: -0.06, velocidad: 0.12 }, // usa la velocidad del otro: contra una pelota lenta no lastima
+  corte: { topeado: 0.08 }, // le devuelve el giro al que topea
   toqueCorto: { corta: 0.12, media: -0.15, velocidad: -0.15, cortado: 0.05, alta: -0.15 },
   salidaConEfecto: { velocidad: -0.1, cortado: 0.15, topeado: -0.05, rasante: -0.05 },
   bloqueoActivo: { larga: 0.02, velocidad: 0.04, topeado: 0.04, alta: -0.1 },
   contraataque: { larga: 0.08, velocidad: 0.15, lateral: -0.12, topeado: 0.05 },
-  corteAgresivo: { larga: 0.08, velocidad: -0.1, lateral: -0.05, topeado: 0.08, alta: 0.05 },
+  corteAgresivo: { media: -0.03, larga: 0.05, velocidad: -0.1, lateral: -0.05, topeado: 0.08, alta: 0.05 },
   remate: { velocidad: -0.05, alta: 0.12 },
-  globo: { larga: 0.04, velocidad: 0.06, cortado: 0.05, rasante: -0.05 },
-  topDePotencia: { larga: 0.06, velocidad: -0.08, cortado: -0.1, lateral: -0.1, topeado: 0.06, alta: 0.1, rasante: -0.1 },
+  globo: { media: -0.05, larga: -0.01, velocidad: 0.06, cortado: 0.05, rasante: -0.05 },
+  topDePotencia: { larga: 0.03, velocidad: -0.08, cortado: -0.1, lateral: -0.1, topeado: 0.06, alta: 0.1, rasante: -0.1 },
   flip: AFINIDAD_DE_RECEPCION.flip,
   banana: AFINIDAD_DE_RECEPCION.banana,
   empujarLargo: AFINIDAD_DE_RECEPCION.empujarLargo,
@@ -197,7 +197,7 @@ export const GOLPES_NUEVOS_DE_LA_IA = {
     toqueCorto: { peso: 0.5, tipo: 'neutro', estilos: { atacante: 0.7, defensor: 1.2 } },
     flip: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
     banana: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
-    empujarLargo: { peso: 0.6, tipo: 'neutro', estilos: { atacante: 0.8, defensor: 1 } },
+    empujarLargo: { peso: 0.6, tipo: 'neutro', estilos: { atacante: 0.8, defensor: 0.9 } },
   },
   peloteo: {
     salidaConEfecto: { peso: 0.7, tipo: 'neutro', estilos: { atacante: 1.1, defensor: 0.7 } },
@@ -205,12 +205,12 @@ export const GOLPES_NUEVOS_DE_LA_IA = {
     bloqueoActivo: { peso: 0.6, tipo: 'defensa', estilos: { atacante: 1, defensor: 0.6 } },
     contraataque: { peso: 0.5, tipo: 'ataque', estilos: { atacante: 1.4, defensor: 0.4 } },
     corteAgresivo: { peso: 0.8, tipo: 'defensa', estilos: { atacante: 0.2, defensor: 2 } },
-    remate: { peso: 0.3, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
+    remate: { peso: 0.27, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.5 } },
     globo: { peso: 0.5, tipo: 'defensa', estilos: { atacante: 0.1, defensor: 2.2 } },
     topDePotencia: { peso: 0.2, tipo: 'ataque', estilos: { atacante: 0.5, defensor: 1.6 } },
     flip: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
     banana: { peso: 0.6, tipo: 'ataque', estilos: { atacante: 1.3, defensor: 0.6 } },
-    empujarLargo: { peso: 0.6, tipo: 'neutro', estilos: { atacante: 0.8, defensor: 1 } },
+    empujarLargo: { peso: 0.6, tipo: 'neutro', estilos: { atacante: 0.8, defensor: 0.9 } },
   },
 };
 

@@ -21,6 +21,7 @@ import { CALIBRACION, probabilidadError, calidadGolpe, costoDeZona, zonaDeSaqueC
 import { crearPelota } from './pelota.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { tipoDeError } from './errores.js';
+import { anticipacion } from './anticipacion.js';
 import { posicionInicial, alRecibir, recuperar, posicionPublica, ajusteDePosicion } from './posicion.js';
 
 const C = CALIBRACION;
@@ -90,8 +91,9 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
       registrarObservacion(actual.ctx, 'peloteos', eleccion.tipo, eleccion.zona);
     }
 
-    // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, etc.) y cómo llegó parado.
-    const ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota);
+    // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, etc.), cómo llegó parado y, desde el segundo golpe del peloteo, si se la esperaba.
+    let ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota);
+    if (n > 4) ajuste += anticipacion(golpes.at(-1).golpe, { golpes, turno: golpes.length - 1, enJuego: secuencia.length, pega: secuencia[(pegador - 1 + secuencia.length) % secuencia.length], recibe: actual });
 
     const hab = habilidadEfectiva(actual.jugador, golpe.atributo, zona, actual.ctx);
     if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste))) {

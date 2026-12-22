@@ -8,6 +8,7 @@ import { zonasDeSaqueCruzado } from '../engine/partido/punto.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from '../engine/partido/efectividad.js';
 import { descubiertoPorZona } from '../engine/partido/posicion.js';
 import { golpesPosibles } from '../engine/partido/posibles.js';
+import { anticipacion } from '../engine/partido/anticipacion.js';
 import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { INTENCIONES, TEXTOS_DE_INTENCION } from '../data/intenciones.js';
@@ -117,18 +118,26 @@ function condicionDeUso(afinidad) {
 /** La afinidad de cada golpe con la pelota que llega. Recepción y golpes usan reglas distintas. */
 const afinidadesDe = (tipo, pelota) => (clave) => (tipo === 'recepcion' ? efectividadDeRecepcion : efectividadDeGolpe)(clave, pelota);
 
+/** Si el rival ya se espera ese golpe, porque lo repite seguido en el punto o en todo el partido (solo en el peloteo, v0.93.0). */
+const previsibleDe = (sit, mira) => {
+  const golpes = sit.golpesDelPunto;
+  const [pega, recibe] = [0, 1].map((pasos) => enElOrden(sit.enJuego, mira.usuario, pasos));
+  return (clave) => anticipacion(clave, { golpes, turno: golpes.length, enJuego: sit.enJuego.length, pega, recibe }) > 0;
+};
+
 /** Todas las combinaciones de golpe y zona, con la clave `golpe:zona` (y la condición de uso del golpe, v0.62.3). */
 const combinaciones = (golpes, { afinidad = null, zonas = ZONAS } = {}) => Object.entries(golpes).flatMap(([clave, g]) => zonas.map((zona) => ({
   clave: `${clave}:${zona}`, texto: `${g.nombre} · ${nombreDeZona(zona)}`, ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)) } : {}),
 })));
 
 /** Lo mismo por separado, para dibujar. `posRival`: dónde está parado el que recibe; si viene, cada zona trae `descubierto` (de 0 a 1: qué tan expuesto queda si la pelota va ahí). */
-function elecciones(golpes, { afinidad = null, posRival = null, zonas = ZONAS } = {}) {
+function elecciones(golpes, { afinidad = null, previsible = null, posRival = null, zonas = ZONAS } = {}) {
   const descubierto = posRival ? descubiertoPorZona(posRival) : null;
   return {
     golpes: Object.entries(golpes).map(([clave, g]) => ({
       clave, nombre: g.nombre, riesgo: g.riesgo, familia: FAMILIA_DE_GOLPE[clave],
       ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)), afinidad: redondear(afinidad(clave)) } : {}),
+      ...(previsible ? { previsible: previsible(clave) } : {}),
     })),
     zonas: zonas.map((clave) => ({ clave, nombre: nombreDeZona(clave), ...(descubierto ? { descubierto: descubierto[clave] } : {}) })),
   };
@@ -211,7 +220,7 @@ function elegirGolpe(tipo, sit, mira, ayudas) {
   // En dobles el saque va cruzado: solo se ofrecen las zonas que valen.
   const zonas = tipo === 'saque' && mira.companero ? zonasDeSaqueCruzado(sit.rival) : ZONAS;
   const afinidad = ayudas && tipo !== 'saque' ? afinidadesDe(tipo, sit.pelotaQueLlega) : null;
-  return { texto, elecciones: elecciones(golpes, { afinidad, posRival: ayudas ? sit.posicionRival : null, zonas }), opciones: combinaciones(golpes, { afinidad, zonas }) };
+  return { texto, elecciones: elecciones(golpes, { afinidad, previsible: ayudas && tipo === 'peloteo' ? previsibleDe(sit, mira) : null, posRival: ayudas ? sit.posicionRival : null, zonas }), opciones: combinaciones(golpes, { afinidad, zonas }) };
 }
 
 /** Un golpe del usuario: el saque, la recepción, la tercera bola o uno del peloteo. `detalle`: clave de PARTIDO_EN_VIVO.detalles. */

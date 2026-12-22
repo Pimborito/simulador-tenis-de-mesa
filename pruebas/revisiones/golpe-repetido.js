@@ -12,7 +12,7 @@ import { jugarPartido } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico, techoDeAdaptacion, pesosContraElGolpeRepetido } from '../../engine/partido/ia.js';
 import { crearObservaciones, crearBalance } from '../../engine/partido/libreta.js';
 import { efectividadDeGolpe } from '../../engine/partido/efectividad.js';
-import { ADAPTACION } from '../../data/adaptacionIA.js';
+import { ADAPTACION, ANTICIPACION } from '../../data/adaptacionIA.js';
 import { PELOTEO_DETALLADO } from '../../data/golpes.js';
 import { sePuede } from '../../engine/partido/posibles.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
@@ -92,10 +92,11 @@ verificar(mueveBueno <= techoDeAdaptacion(lector) + 1e-9, 'y nunca más que el t
 
 console.log('\n3. En los partidos del usuario');
 // El usuario repite el bloqueo en 7 de cada 10 golpes del peloteo (lo demás lo elige su IA de siempre) y se mide cuánto le gana la IA rival
-// con y sin la lectura del golpe repetido, con una lectura buena y con una mala.
-function ganaLaIA(lecturaDelRival, fuerza, n) {
-  const guardada = ADAPTACION.fuerzaContraElGolpe;
-  ADAPTACION.fuerzaContraElGolpe = fuerza;
+// con y sin el castigo al golpe repetido, con una lectura buena y con una mala. El castigo son las dos cosas que hace: elegir lo que mejor le va contra esa pelota
+// (`fuerzaContraElGolpe`) y esperárselo (`ANTICIPACION`, v0.93.0), que es lo que más pesa.
+function ganaLaIA(lecturaDelRival, conCastigo, n) {
+  const guardado = [ADAPTACION.fuerzaContraElGolpe, { ...ANTICIPACION }];
+  if (!conCastigo) { ADAPTACION.fuerzaContraElGolpe = 0; Object.assign(ANTICIPACION, { porSeguida: 0, porCostumbre: 0 }); }
   const a = crearAzar(23);
   let gana = 0;
   for (let i = 0; i < n; i++) {
@@ -107,16 +108,17 @@ function ganaLaIA(lecturaDelRival, fuerza, n) {
     const r = jugarPartido({ jugadorA: usuario, jugadorB: ia, decisorA: bloqueador, azar: a, motorDePunto: 'detallado' });
     if (r.ganador === 1) gana += 1;
   }
-  ADAPTACION.fuerzaContraElGolpe = guardada;
+  ADAPTACION.fuerzaContraElGolpe = guardado[0];
+  Object.assign(ANTICIPACION, guardado[1]);
   return gana / n;
 }
-const conBuena = ganaLaIA(90, ADAPTACION.fuerzaContraElGolpe, N), sinBuena = ganaLaIA(90, 0, N);
-const conMala = ganaLaIA(5, ADAPTACION.fuerzaContraElGolpe, N), sinMala = ganaLaIA(5, 0, N);
+const conBuena = ganaLaIA(90, true, N), sinBuena = ganaLaIA(90, false, N);
+const conMala = ganaLaIA(5, true, N), sinMala = ganaLaIA(5, false, N);
 const p = (x) => `${(x * 100).toFixed(1)} %`;
 console.log(`   (partidos que gana la IA contra un usuario que repite el bloqueo, ${N} por fila: lectura 90 con ${p(conBuena)} y sin ${p(sinBuena)}; lectura 5 con ${p(conMala)} y sin ${p(sinMala)})`);
-verificar(conBuena - sinBuena >= 0.01, 'la IA que lee bien le gana más a quien repite el bloqueo con la lectura del golpe repetido que sin ella');
+verificar(conBuena - sinBuena >= 0.01, 'la IA que lee bien le gana más a quien repite el bloqueo con el castigo que sin él');
 verificar(Math.abs(conMala - sinMala) <= Math.abs(conBuena - sinBuena) + 0.03, 'la que lee mal casi no cambia');
-verificar(Math.abs(conBuena - sinBuena) <= 0.08, 'el efecto es chico: no cambia en más de 8 puntos los partidos que gana la IA');
+verificar(conBuena - sinBuena <= 0.12, 'y castiga sin arrasar: no más de 12 puntos');
 
 console.log('\n4. Es determinista');
 verificar(JSON.stringify(eleccionesDe(lector, { bloqueo: 40, top: 10 })) === JSON.stringify(eleccionesDe(lector, { bloqueo: 40, top: 10 })), 'las mismas observaciones dan las mismas elecciones');

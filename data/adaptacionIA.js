@@ -58,3 +58,15 @@ export const PRESION = {
   // de riesgo); negativo, se achica (más peso a los seguros). El atacante se tienta más que el resto y el defensor se encoge; el allround, como la v0.64.1.
   estilos: { atacante: 1.3, allround: 1, defensor: -0.6 },
 };
+
+/**
+ * Cuánto se la espera el que recibe cuando el otro repite siempre el mismo golpe del peloteo (v0.93.0, engine/partido/anticipacion.js). Se suma al ajuste de su
+ * golpe, como la afinidad con la pelota: 0,1 es una pelota que le queda bastante mejor.
+ */
+export const ANTICIPACION = {
+  porSeguida: 0.01,     // por cada vez seguida que lo repite en el mismo punto, desde la segunda
+  topeDeSeguidas: 0.04,
+  costumbreMinima: 0.4, // desde qué parte de sus golpes del peloteo en el partido es una costumbre
+  porCostumbre: 0.06,   // si pega siempre el mismo
+  sinLectura: 0.6,      // qué parte aprovecha quien no lee nada el juego (el resto depende de lecturaTactica y cabeza)
+};
