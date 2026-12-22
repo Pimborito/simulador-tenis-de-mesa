@@ -7,20 +7,19 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="estilos/laptop.css">
 <link rel="stylesheet" href="estilos/pagina.css">
+<link rel="stylesheet" href="estilos/escritorio.css">
+<link rel="stylesheet" href="estilos/afiches.css">
 </head>
 <body>
 <div id="laptop" aria-hidden="true"></div>
 <main id="pantalla">
-  <header>
-    <h1>Torneos</h1>
-    <p><span id="fecha"></span><b id="saldo"></b></p>
-    <nav role="tablist">
-      <button role="tab" data-a="pestana:semana">Esta semana</button>
-      <button role="tab" data-a="pestana:afuera">De afuera</button>
-      <button role="tab" data-a="pestana:juego">Mi plan</button>
-      <button role="tab" data-a="pestana:jugados">Mis torneos</button>
-    </nav>
-  </header>
+  <header><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
+  <nav role="tablist">
+    <button role="tab" data-a="pestana:semana"><img src="imagenes/icono-semana.webp" alt="">Esta semana</button>
+    <button role="tab" data-a="pestana:afuera"><img src="imagenes/icono-afuera.webp" alt="">De afuera</button>
+    <button role="tab" data-a="pestana:juego"><img src="imagenes/icono-plan.webp" alt="">Mi plan</button>
+    <button role="tab" data-a="pestana:jugados"><img src="imagenes/icono-medallas.webp" alt="">Mis torneos</button>
+  </nav>
   <section id="pagina"></section>
   <p id="aviso" role="status"></p>
   <p id="cargando">Abriendo la laptop…</p>

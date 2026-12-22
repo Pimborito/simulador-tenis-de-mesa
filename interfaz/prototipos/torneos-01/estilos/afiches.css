@@ -1,0 +1,50 @@
+/* Los afiches de los torneos. Todo se mide en partes del ancho del afiche (cqw): el mismo sirve en la grilla y en grande. */
+@font-face { font-family: bungee; src: url(../fuentes/bungee.woff2); }
+@font-face { font-family: anton; src: url(../fuentes/anton.woff2); }
+@font-face { font-family: limelight; src: url(../fuentes/limelight.woff2); }
+@font-face { font-family: lobster; src: url(../fuentes/lobster.woff2); }
+@font-face { font-family: bangers; src: url(../fuentes/bangers.woff2); }
+@font-face { font-family: racing; src: url(../fuentes/racing-sans-one.woff2); }
+@font-face { font-family: abril; src: url(../fuentes/abril-fatface.woff2); }
+@font-face { font-family: graduate; src: url(../fuentes/graduate.woff2); }
+@font-face { font-family: tiza; src: url(../fuentes/cabin-sketch.woff2); }
+
+.afiche { --letra: n; --color: #fff; --alto-pie: 13cqw; position: relative; display: block; container-type: inline-size; aspect-ratio: 5 / 7; text-align: center; color: var(--color); }
+.papel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 1cqw; background: center / cover; box-shadow: 0 2px 3px #0006, 0 10px 20px #0007; }
+.papel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, #ffffff24, transparent 22% 74%, #00000026); }
+.titular { display: grid; justify-items: center; padding: 5.5cqw 4cqw 0; }
+.titular b { font: 400 var(--cuerpo)/.92 var(--letra); text-transform: var(--caja, uppercase); }
+.titular i { font: italic 6.6cqw/1.1 b; text-transform: uppercase; letter-spacing: .06em; }
+.titular .bajada { margin-top: 2.2cqw; font-size: 7.6cqw; line-height: 1; letter-spacing: .01em; text-wrap: balance; }
+.pie { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 2cqw; min-height: var(--alto-pie); padding: 0 5cqw 3cqw; font: italic 8.200cqw/1 b; text-transform: uppercase; color: var(--color-pie, var(--color)); }
+.pie span:first-child { text-align: left; } .pie span + span { white-space: nowrap; }
+
+.tmt { --letra: bungee; --cuerpo: 27cqw; --color: #fff8e6; --alto-pie: 15cqw; }
+.tmt b { text-shadow: 0 1.3cqw 0 #3a1023; letter-spacing: -.02em; } .tmt i { color: #2d0e1c; } .tmt .bajada { padding: 1.300cqw 3.500cqw; background: #2d0e1c; color: #fff8e6; rotate: -2deg; }
+.super-serie { --letra: anton; --cuerpo: 21cqw; }
+.super-serie .titular { padding-top: 8cqw; } .super-serie b { max-width: 76cqw; transform: skew(-9deg); text-shadow: .9cqw .9cqw 0 #0b1f57; } .super-serie .bajada { color: #ffd23f; }
+.grand-slam { --letra: limelight; --cuerpo: 15.500cqw; --color: #ffe09a; }
+.grand-slam b { background: linear-gradient(#fff3c9, #e9a92f 55%, #ffe7a4); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .8cqw .5cqw #000); }
+.grand-slam .papel::before { content: ''; position: absolute; inset: 2.6cqw; border: .7cqw solid #e2ae48; border-radius: .6cqw; }
+.grand-slam .titular { padding-top: 8cqw; } .grand-slam .pie { padding: 0 8cqw 6.5cqw; }
+.regional { --letra: lobster; --cuerpo: 24cqw; --caja: none; }
+.regional b { color: #c22b1e; text-shadow: 0 0 1cqw #fff, .5cqw .5cqw 0 #fff, -.5cqw .5cqw 0 #fff, .5cqw -.5cqw 0 #fff, -.5cqw -.5cqw 0 #fff; } .regional .bajada { color: #123f63; margin-top: 1cqw; }
+.challenger { --letra: bangers; --cuerpo: 22.500cqw; --color: #ffd935; }
+.challenger b { rotate: -4deg; text-shadow: .9cqw .9cqw 0 #1b0540, 1.6cqw 1.6cqw 0 #1b054088; } .challenger .bajada { color: #fff; } .challenger .pie { color: #fff; text-shadow: 0 .6cqw 1.200cqw #2b0338, 0 0 1cqw #2b0338; }
+.grand-prix { --letra: racing; --cuerpo: 23cqw; }
+.grand-prix .titular { justify-items: start; text-align: left; } .grand-prix b { text-shadow: .8cqw .8cqw 0 #6d060a; }
+.republica { --letra: abril; --cuerpo: 17.500cqw; --caja: none; --color: #14375f; --color-pie: #fff; }
+.interescuelas { --letra: tiza; --cuerpo: 18.500cqw; --color: #fbfff4; }
+.interescuelas b { hyphens: manual; } .interescuelas i { font-family: tiza; }
+.equipos { --letra: graduate; --cuerpo: 15.500cqw; }
+.equipos b { text-shadow: 0 .8cqw 0 #2b0510; } .equipos i { color: #ffcf62; }
+
+.apagado .papel { filter: grayscale(.85) brightness(.75); }
+.sello { position: absolute; z-index: 2; left: 50%; top: 54%; padding: 2.5cqw 5cqw 1.600cqw; border: 1.7cqw double; border-radius: 1.6cqw; background: #fff4e8eb; color: #c3171c; font: italic 19cqw/1 b; text-transform: uppercase; letter-spacing: .02em; transform: translate(-50%, -50%) rotate(-13deg); mix-blend-mode: normal; box-shadow: 0 1cqw 2cqw #0004; }
+.sello.cae { animation: cae .38s cubic-bezier(.5, 0, .9, .4) both; }
+@keyframes cae { from { opacity: 0; transform: translate(-50%, -50%) rotate(4deg) scale(2.6); } 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-13deg) scale(.94); } }
+.afiche:has(.cae) { animation: golpe .3s .36s ease-out; }
+@keyframes golpe { 30% { transform: translateY(3px) rotate(.6deg); } }
+@media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.cae) { animation: none; } }
+/* El sello en las portadas anchas de las ventanas. */
+.portada .sello { left: auto; right: 0; top: 68%; font-size: 1.7rem; padding: .35rem .8rem .2rem; border-width: 5px; }

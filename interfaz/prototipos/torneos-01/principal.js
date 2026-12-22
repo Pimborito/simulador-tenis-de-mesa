@@ -6,24 +6,32 @@ import { vistaDeLaSemana } from './vistas/semana.js';
 import { vistaDeAfuera } from './vistas/afuera.js';
 import { vistaDeMiJuego } from './vistas/juego.js';
 import { vistaDeMisTorneos } from './vistas/jugados.js';
-import { limpio } from './vistas/piezas.js';
+import { limpio, ventana } from './vistas/piezas.js';
+import { ESCUDO } from '../comun/escudo.js';
 import { CASOS } from './prueba/casos.js';
 
 const $ = (s) => document.querySelector(s);
 const pagina = $('#pagina');
 const aviso = $('#aviso');
 const dialogo = $('#casos');
-const VISTAS = { semana: vistaDeLaSemana, afuera: vistaDeAfuera, juego: vistaDeMiJuego, jugados: vistaDeMisTorneos };
+/** "Esta semana" va suelta sobre el escritorio; las demás, en una ventana. */
+const VISTAS = {
+  semana: vistaDeLaSemana,
+  afuera: (d) => ventana('De afuera', vistaDeAfuera(d)),
+  juego: (d) => ventana('Mi plan', vistaDeMiJuego(d)),
+  jugados: (d) => ventana('Mis torneos', vistaDeMisTorneos(d)),
+};
 const RITMO = { empieza: 650, set: 420, entrePartidos: 520, entreTorneos: 1100 };
 const TORNEOS_POR_PAGINA = 20;
 const CANDIDATOS_DE_ENTRADA = 5;
 
 const s = {
-  pestana: 'semana', enDetalle: false, elegido: {}, borrador: null,
-  torneos: [], saldo: 0, afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [],
+  pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recienAnotado: false,
+  torneos: [], saldo: 0, jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [],
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
   vivo: null, avisos: [], caso: CASOS[0].clave,
 };
+const corridas = { lista: 0, detalle: 0 }; // hasta dónde se corrió cada parte, para no perderlo al volver a dibujar
 let ocupado = false;
 let relojDelAviso; let relojDeLosResultados;
 
@@ -33,6 +41,7 @@ async function leerTodo() {
   const [inscripciones, afuera, plan, pareja, inicio] = [await ver('inscripciones'), await ver('torneosDeAfuera'), await ver('planTactico'), await ver('parejaDeDobles'), await ver('inicioJugador')];
   Object.assign(s, { torneos: torneosDeLaSemana(inscripciones), afuera, plan, pareja });
   s.saldo = Number(inicio.saldo.replace(/[^\d-]/g, ''));
+  s.jugador = inicio.persona.completo;
   $('#fecha').textContent = inicio.fecha;
   $('#saldo').textContent = inicio.saldo;
   await leerJugados();
@@ -58,10 +67,11 @@ function hayCambios() {
 
 /** @param {{ arriba?: boolean }} como `arriba` vuelve al principio la lista y el detalle */
 function dibujar({ arriba = false } = {}) {
-  const corridas = arriba ? [] : [...pagina.querySelectorAll('.lista, .detalle')].map((e) => e.scrollTop);
+  for (const parte of Object.keys(corridas)) corridas[parte] = arriba ? 0 : pagina.querySelector(`.${parte}`)?.scrollTop ?? corridas[parte];
   pagina.innerHTML = VISTAS[s.pestana]({ ...s, elegido: s.elegido[s.pestana], cambio: s.pestana === 'semana' && hayCambios() });
+  s.recienAnotado = false;
   pagina.dataset.vista = s.enDetalle ? 'detalle' : 'lista';
-  pagina.querySelectorAll('.lista, .detalle').forEach((e, i) => { e.scrollTop = corridas[i] ?? 0; });
+  for (const parte of Object.keys(corridas)) { const e = pagina.querySelector(`.${parte}`); if (e) e.scrollTop = corridas[parte]; }
   for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.a === `pestana:${s.pestana}`);
 }
 
@@ -128,8 +138,11 @@ async function anotar(anotado) {
   await enviar('inscribir', anotado ? { clave: t.clave, categorias, ...(t.dobles?.disponible ? { dobles } : {}) } : { clave: t.clave, anotado: false });
   s.elegido.semana = t.clave;
   await leerTodo();
+  const recien = anotado && !t.inscripto;
+  s.recienAnotado = recien;
   dibujar();
-  decir(anotado ? (t.inscripto ? 'Cambios guardados.' : 'Listo, estás anotado.') : 'Te borraste del torneo.');
+  if (recien) pagina.querySelector('.sello').scrollIntoView({ block: 'center' });
+  else decir(anotado ? 'Cambios guardados.' : 'Te borraste del torneo.');
 }
 
 async function jugarSemana() {
@@ -157,7 +170,7 @@ async function abrirCaso(clave) {
 
 const ACCIONES = {
   pestana(cual) { decir(''); if (s.vivo) terminarResultados(); Object.assign(s, { pestana: cual, enDetalle: false }); if (cual !== 'jugados') s.avisos = []; dibujar({ arriba: true }); },
-  elegir(cual) { s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); pagina.querySelector('.detalle').scrollTop = 0; },
+  elegir(cual) { s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); corridas.detalle = 0; pagina.querySelector('.detalle').scrollTop = 0; },
   abrir() { s.enDetalle = true; dibujar(); },
   volver() { s.enDetalle = false; dibujar(); },
   anotar: () => anotar(true),
@@ -207,6 +220,7 @@ document.addEventListener('change', ({ target }) => {
   dibujar();
 });
 
+$('#club').innerHTML = ESCUDO;
 hacer(async () => {
   await iniciar();
   await abrirCaso(new URLSearchParams(location.search).get('caso') ?? s.caso);

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Torneos 01 · Todos los afiches</title><link rel="icon" href="data:,">
+<base href="../">
+<link rel="stylesheet" href="estilos/laptop.css"><link rel="stylesheet" href="estilos/afiches.css">
+<style>body { height: auto; overflow: auto; padding: 20px; background: #4a0d1f; } main { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 20px; max-width: 1400px; margin: auto; }</style>
+</head>
+<body><main></main>
+<script type="module">
+// Todos los afiches juntos, con los nombres que usa el motor: en una semana real salen de a pocos.
+import { afiche } from './vistas/semana.js';
+import { TIPOS_EVENTO } from '../../../data/calendario.js';
+const torneo = (tipo, nombre, extra) => ({ clave: tipo, tipo, nombre, dia: 'Sábado', costo: { texto: '$ 47.543' }, ...extra });
+const deLaSemana = ['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandSlam', 'grandPrix', 'challenger', 'regionalAbierto', 'abiertoRepublica', 'campeonatoArgentino', 'interescuelas'].map((tipo) => torneo(tipo, TIPOS_EVENTO[tipo].nombre));
+const tmt = ['Deportivo Berazategui', 'Bar Ping Pong NTE', 'Asociación Yabrudense'].map((sede, i) => torneo('tmt', `Torneo TMT en ${sede}`, { clave: `tmt:tmt-${i + 1}`, dia: 'Fin de semana' }));
+const equipo = torneo('equipo', 'Series con tu equipo', { dia: 'Liga de Equipos y Copa de Clubes', equipo: {} });
+document.querySelector('main').innerHTML = [...tmt, ...deLaSemana, equipo, torneo('superSerieMenores', 'Súper Serie Menores', { motivo: 'x' })].map((t) => afiche(t)).join('');
+</script>
+</body>
+</html>

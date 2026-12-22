@@ -1,6 +1,7 @@
 // "Mis torneos": todo lo que jugaste y la planilla de cada torneo. Con la semana recién jugada, los partidos se cargan de a uno.
 
-import { aficheDe, idDe, metalDe, nombreDelJugado, plural, rivalesDe } from '../datos.js';
+import { imagenDelTorneo } from '../carteles.js';
+import { idDe, metalDe, nombreDelJugado, plural, rivalesDe } from '../datos.js';
 import { dosColumnas, limpio, portada, vacio, volver } from './piezas.js';
 
 const resultado = (t) => `<b class="resultado ${metalDe(t)}">${limpio(t.resultado)}</b>`;
@@ -15,7 +16,7 @@ function estadoDe(t, vivo) {
 function renglon(t, elegido, vivo) {
   const estado = estadoDe(t, vivo);
   return `<button class="renglon" data-a="elegir:${limpio(idDe(t))}" aria-current="${idDe(t) === elegido}" ${estado === 'porJugar' ? 'disabled' : ''}>
-    <img src="${aficheDe(t.tipo)}" alt=""><span class="que"><b>${limpio(nombreDelJugado(t))}</b><small>Semana ${t.semana} · ${t.anio}</small></span>
+    <img src="${imagenDelTorneo(t)}" alt=""><span class="que"><b>${limpio(nombreDelJugado(t))}</b><small>Semana ${t.semana} · ${t.anio}</small></span>
     ${{ terminado: resultado(t), enJuego: '<b class="resultado vivo">En juego</b>', porJugar: '<b class="resultado">Por jugar</b>' }[estado]}</button>`;
 }
 
@@ -36,7 +37,7 @@ function planilla(t, vivo) {
   const filas = enJuego ? partidos.slice(0, vivo.partido + 1).map((p, i) => fila(p, i < vivo.partido ? null : vivo.sets)) : partidos.map((p) => fila(p, null));
   const cierre = enJuego ? '<p class="cierre" aria-live="polite">Cargando resultados…</p><div class="acciones"><button class="borde" data-a="verTodo">Ver todo</button></div>'
     : `<p class="cierre">${resultado(t)}${partidos.length ? `<span>${plural(t.ganados, 'ganado', 'ganados')} y ${plural(t.perdidos, 'perdido', 'perdidos')}</span>` : ''}</p>`;
-  return `${volver('Mis torneos')}${portada(aficheDe(t.tipo))}<h2>${limpio(nombreDelJugado(t))}</h2>
+  return `${volver('Mis torneos')}${portada(imagenDelTorneo(t))}<h2>${limpio(nombreDelJugado(t))}</h2>
     <p class="datos"><span>${limpio(t.tipoTexto)}</span><span>Semana ${t.semana} · ${t.anio}</span></p>
     ${partidos.length || enJuego ? `<table class="planilla"><caption>Planilla</caption><tbody>${filas.join('')}</tbody></table>` : t.wo ? '<p>No te presentaste.</p>' : '<p>De este torneo quedó solo el resultado final.</p>'}${cierre}`;
 }

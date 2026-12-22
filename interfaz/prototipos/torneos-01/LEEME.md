@@ -6,10 +6,12 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 
 ## Qué tiene
 
-- **Esta semana:** los torneos para anotarse, categorías, dobles, costo, cuánta plata queda, y el dobles de las series con el equipo.
-- **De afuera:** los WTT y Grand Smash de las próximas 12 semanas, con el viaje, el costo y las chances de entrar.
-- **Mi plan:** el plan táctico, con ganados y perdidos de cada uno, y la pareja de dobles.
-- **Mis torneos:** todo lo jugado con su planilla. Al avanzar la semana, los partidos se cargan set por set; "Ver todo" lo saltea.
+La laptop es la del jugador: calcomanías, notas pegadas y sus cosas alrededor. Al abrirla está su escritorio, con el fondo del club y cuatro íconos.
+
+- **Esta semana:** los torneos son afiches sobre el escritorio, cada uno con su letra y su color. Al tocar uno se ve en grande con su ficha de inscripción (categorías y dobles se marcan con una cruz) y, al anotarse, le cae el sello. Abajo, un recibo con lo que gastás y lo que te queda.
+- **De afuera, Mi plan y Mis torneos:** abren en una ventana, todavía con el diseño anterior. Aprobado para después: pasajes de avión, pizarra táctica y pared de medallas.
+
+`prueba/afiches.html` muestra todos los afiches juntos.
 
 "Avanzar semana" y "Casos de prueba" son de la prueba: en el juego, la semana se avanza desde la habitación y los avisos se contestan ahí.
 
@@ -23,12 +25,16 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 |---|---|
 | `principal.js` | El estado y qué hace cada botón |
 | `datos.js` | De la API a lo que se muestra: nombres, imagen de cada torneo, orden |
-| `vistas/` | Las cuatro pestañas |
+| `carteles.js` | Qué afiche, título y bajada lleva cada torneo |
+| `vistas/` | Las cuatro secciones |
 | `estilos/laptop.css` | La foto y dónde cae la página sobre su pantalla |
-| `estilos/pagina.css` | La página |
+| `estilos/escritorio.css` | El escritorio, los íconos, la ficha, el recibo y las ventanas |
+| `estilos/afiches.css` | La letra y el color de cada afiche, y el sello |
+| `estilos/pagina.css` | Lo que hay adentro de las ventanas |
+| `fuentes/` | Las letras de los afiches, todas de licencia libre (OFL) |
 | `imagenes/` | Todas provisorias, una por archivo |
 | `prueba/` | Casos, partidas ya jugadas (`armar.mjs` las rehace) y `prueba.py` |
 
 ## Imágenes
 
-Las hizo Claude con geometría 3D y luz calculada, sin personas. La laptop sale de la habitación de Inicio 04 (GPT), con teclado y bisagra nuevos; los afiches, del club de Club 17 (GPT) con objetos sobre la mesa. Al reemplazar `laptop-pc.webp` (2560 × 1466) o `laptop-celular.webp` (1730 × 2400), la pantalla de la laptop tiene que quedar en el mismo lugar: las medidas están arriba de todo en `laptop.css`.
+Las hizo Claude con geometría 3D y luz calculada, sin personas. La laptop sale de la habitación de Inicio 04 (GPT), con teclado y bisagra nuevos; los afiches y los íconos son objetos propios; `de-afuera` y `medallas` salen del club de Club 17 (GPT). Al reemplazar `laptop-pc.webp` (2560 × 1466) o `laptop-celular.webp` (1730 × 2400), la pantalla de la laptop tiene que quedar en el mismo lugar: las medidas están arriba de todo en `laptop.css`. En los afiches (900 × 1260, sin textos) los títulos ocupan el 40 % de arriba y la fecha con el precio, el 12 % de abajo.

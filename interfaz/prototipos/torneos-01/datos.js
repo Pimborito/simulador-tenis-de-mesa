@@ -6,19 +6,6 @@ const NOMBRES_A_LA_VISTA = [['TMR Berazategui', NOMBRE_DEL_CLUB.tmr]];
 /** El club del usuario se muestra con el nombre de la interfaz, también cuando es sede de un torneo. */
 export const conAlias = (texto) => NOMBRES_A_LA_VISTA.reduce((t, [motor, vista]) => t.replaceAll(motor, vista), texto ?? '');
 
-const AFICHES = {
-  tmt: 'tmt', interescuelas: 'interescuelas', grandSlam: 'grand-slam',
-  superSerie: 'super-serie', superSerieTC: 'super-serie', superSerieMenores: 'super-serie', superSerieMaxi: 'super-serie',
-  liga: 'equipos', copa: 'equipos', ligaSerie: 'equipos', copaSerie: 'equipos', ligaEuropa: 'equipos', equipo: 'equipos',
-  wtt: 'de-afuera', continental: 'de-afuera', selectivo: 'de-afuera', afuera: 'de-afuera',
-};
-/** La imagen de cada tipo de torneo. Los abiertos (Regional, Challenger, Grand Prix, República y Argentino) comparten la suya. */
-export const aficheDe = (tipo) => `imagenes/${AFICHES[tipo] ?? 'abierto'}.webp`;
-
-/** A qué altura de cada imagen está lo que hay que ver cuando se recorta (0 arriba, 100 abajo). */
-const FOCO = { abierto: 88, interescuelas: 52, equipos: 62, 'de-afuera': 68, medallas: 82, 'super-serie': 34, 'grand-slam': 36 };
-export const focoDe = (imagen) => FOCO[imagen.match(/([^/]+)\.webp$/)[1]] ?? 50;
-
 const POR_CATEGORIA = new Set(['superSerieMenores', 'superSerieMaxi']);
 const CLAVE_DEL_EQUIPO = 'equipo';
 
@@ -27,7 +14,7 @@ export function torneosDeLaSemana({ torneos, doblesDeEquipo }) {
   const porClave = new Map();
   for (const t of torneos) {
     const ya = porClave.get(t.clave);
-    if (ya) { if (t.detalle && !ya.detalle.includes(t.detalle)) ya.detalle += ` y ${t.detalle}`; continue; }
+    if (ya) { if (t.detalle && !ya.detalle.includes(t.detalle)) { ya.detalle += ` y ${t.detalle}`; ya.sedes = true; } continue; }
     const sinCategoria = POR_CATEGORIA.has(t.tipo) && !t.categorias.length;
     porClave.set(t.clave, { ...t, nombre: conAlias(t.nombre), motivo: sinCategoria ? 'Por tu edad no tenés categoría en este torneo.' : null });
   }

@@ -1,6 +1,7 @@
 // "De afuera": los WTT y los Grand Smash de las próximas 12 semanas, con el viaje, el costo y las chances de entrar.
 
-import { aficheDe, conAlias, escalonDe, lugarDe, mejorEntrada } from '../datos.js';
+import { conAlias, escalonDe, lugarDe, mejorEntrada } from '../datos.js';
+import { imagenDelTorneo } from '../carteles.js';
 import { dosColumnas, icono, limpio, portada, vacio, volver } from './piezas.js';
 
 const chances = (entrada) => `<i class="chances e${escalonDe(entrada)}" aria-hidden="true">${'<u></u>'.repeat(4)}</i>`;
@@ -13,7 +14,7 @@ function renglon(t, elegido) {
 }
 
 function detalle(t, { sePierde }) {
-  return `${volver('De afuera')}${portada(aficheDe('afuera'), t.anotado ? '<b class="sello">Anotado</b>' : '')}<h2>${limpio(t.nombre)}</h2>
+  return `${volver('De afuera')}${portada(imagenDelTorneo({ tipo: 'afuera' }), t.anotado ? '<b class="sello">Anotado</b>' : '')}<h2>${limpio(t.nombre)}</h2>
     <p class="datos"><span>${icono('calendario')}${limpio(t.cuando.texto)}</span><span>${icono('avion')}${limpio(lugarDe(t))}</span></p>
     <table><caption>Tus chances de entrar</caption>${t.categorias.map((c) => `<tr><th scope="row">${limpio(c.nombre)}<small>${c.puestoMundial ? `Puesto mundial ${c.puestoMundial}` : 'Sin ranking mundial'}</small></th><td>${chances(c.entrada)}${limpio(c.entrada.texto)}</td></tr>`).join('')}</table>
     <p class="dato">${t.pagaLaFederacion ? 'El viaje lo paga la federación.' : t.costo.valor ? `El viaje cuesta <b>${limpio(t.costo.texto)}</b> y se paga solo si entrás.` : 'No tenés que pagar el viaje: seguís en la misma ciudad.'}</p>
