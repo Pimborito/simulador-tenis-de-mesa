@@ -22,3 +22,14 @@ export const JUGADORES_POR_ZONA = 4;
 export const ELITE_A_MEJOR_DE_7_DESDE = 4;
 // Nivel del campeón de la llave Elite B en la escala de la Carrera de Campeones (sigue a la Elite A).
 export const NIVEL_CAMPEON_ELITE_B = 6;
+
+// Las seis llaves que tienen campeón, de la más importante a la menos: cinco instancias y, en la Elite, dos llaves. `titulo` es su clave en los títulos de la carrera
+// (cuánto vale cada una está en PREMIOS, LEGADO y PRESTIGIO) y `de`, cómo se nombra a su campeón.
+export const LLAVES_GRAN_SLAM = {
+  eliteA: { nombre: 'Elite A', titulo: 'grandSlam', de: 'de la Elite A' },
+  eliteB: { nombre: 'Elite B', titulo: 'grandSlamEliteB', de: 'de la Elite B' },
+  campeonato: { nombre: 'Campeonato', titulo: 'grandSlamCampeonato', de: 'del Campeonato' },
+  challenger: { nombre: 'Challenger', titulo: 'grandSlamChallenger', de: 'del Challenger' },
+  qually: { nombre: 'Qually', titulo: 'grandSlamQually', de: 'de la Qually' },
+  preQually: { nombre: 'Pre-Qually', titulo: 'grandSlamPreQually', de: 'de la Pre-Qually' },
+};

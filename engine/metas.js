@@ -5,6 +5,7 @@
 //
 // Frenos: metaCumplida { metas: [{ id, titulo, dificultad }] }, logroNuevo { logros: [...] }
 
+import { LLAVES_GRAN_SLAM } from '../data/grandSlam.js';
 import { DIVISIONES } from '../data/ranking.js';
 import { METAS, LOGROS } from '../data/metas.js';
 import { EVENTOS } from '../data/eventosDeVida.js';
@@ -39,7 +40,7 @@ export function fotoDeLaVida(partida, retiro = null) {
   const entrenador = resumenDeEntrenador(partida);
   const medallas = base.medallasInternacionales;
   return {
-    titulos: base.titulos,
+    titulos: { ...base.titulos, cualquierGrandSlam: Object.values(LLAVES_GRAN_SLAM).reduce((suma, l) => suma + (base.titulos[l.titulo] ?? 0), 0) },
     medallas: { oro: medallas.oro ?? 0, plata: medallas.plata ?? 0, bronce: medallas.bronce ?? 0, total: (medallas.oro ?? 0) + (medallas.plata ?? 0) + (medallas.bronce ?? 0) },
     mejores: { ...base.mejores, divisionNro: base.mejores.division ? DIVISIONES.indexOf(base.mejores.division) : null },
     entrenador: entrenador && { ...entrenador, titulosDeAlumnos: Object.values(entrenador.titulosDeAlumnos).reduce((a, b) => a + b, 0) },

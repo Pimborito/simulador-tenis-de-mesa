@@ -17,7 +17,7 @@ export const INSCRIPCIONES = {
   /** Lo que conviene saber antes de anotarse, aunque se pueda. */
   advertencias: {
     lesion: 'Estás lesionad{o}: si te anotás, vas a jugar así.',
-    suEquipo: 'El mismo fin de semana se juega la {competencia}: si jugás con tu equipo, no llegás a este torneo y no se cobra.',
+    suEquipo: 'El mismo fin de semana se juega la {competencia}: si jugás con tu equipo, no llegás a este torneo y no se cobra. Para ir, tenés que avisar que faltás.',
     otroTorneo: 'El mismo fin de semana te anotaste en {torneo}: si jugás ahí, no llegás a este torneo y no se cobra.',
   },
   /** Por qué se anotó y no lo jugó. No se cobra. La plata que no alcanza se avisa aparte (freno `sinPlata`). */

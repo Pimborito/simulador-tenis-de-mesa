@@ -40,6 +40,18 @@ export function repartirEnInstancias(inscriptos) {
 }
 
 /**
+ * En qué llave del Grand Slam jugó alguien y hasta dónde llegó en ella (1 es el campeón de esa llave), o null si no llegó a la llave de esa instancia.
+ * @param {object} torneo uno de los de `jugarGrandSlam`
+ * @returns {{ llave: string, nivel: number, wo: boolean }|null} llave: clave de LLAVES_GRAN_SLAM
+ */
+export function llaveDelJugador(torneo, id) {
+  const p = torneo.posiciones.find((x) => x.id === id);
+  if (!p) return null;
+  const enLaB = Boolean(torneo.eliteB?.has(id));
+  return { llave: torneo.instancia === 'elite' ? (enLaB ? 'eliteB' : 'eliteA') : torneo.instancia, nivel: enLaB ? p.nivel - NIVEL_CAMPEON_ELITE_B + 1 : p.nivel, wo: Boolean(p.wo) };
+}
+
+/**
  * Juega un Grand Slam completo.
  * @param {object} op
  * @param {Array} op.jugadores jugadores del mundo
@@ -51,7 +63,7 @@ export function repartirEnInstancias(inscriptos) {
  * @param {Set<string>} [op.lesionadosRecientes] ver jugarFecha
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @returns {{ torneos: Array, cortes: Array, ausencias: Map, instancias: Array<{ clave, directos, zonas }> }}
- *   torneos: una llave por instancia (sin Carrera de Campeones) y la Elite (A y B) con claveCarrera
+ *   torneos (cada uno con su `instancia`; el de la Elite, con los ids de su llave B en `eliteB`): una llave por instancia (sin Carrera de Campeones) y la Elite (A y B) con claveCarrera
  *   'honor' y granSlam true
  */
 export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscripcionUsuario = null, nombreFecha, jugarPartidoDe, lesionadosRecientes = new Set(), decidirAbandono }) {
@@ -109,7 +121,7 @@ export function jugarGrandSlam({ jugadores, azar, jugadorUsuario = null, inscrip
     });
     for (const r of eliteA.resultados) anotar(r.id, divisionIndice, r.nivel);
     torneos.push({
-      nombre, instancia: inst.clave, campeonId: eliteA.campeon?.id ?? null, partidos, claveCarrera: 'honor', granSlam: true,
+      nombre, instancia: inst.clave, campeonId: eliteA.campeon?.id ?? null, partidos, claveCarrera: 'honor', granSlam: true, eliteB: new Set(llave.resultados.map((x) => x.id)),
       posiciones: [...eliteA.resultados, ...llave.resultados].sort((a, b) => a.nivel - b.nivel),
     });
     marcarAusentes(torneos.at(-1).posiciones, ausencias);

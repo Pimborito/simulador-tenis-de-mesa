@@ -1,6 +1,7 @@
 // Cómo se escriben las categorías en las pantallas (v0.94.0): el único lugar que pasa de la clave del motor ('sub17', 'tc', 'sub17-m', 'segunda') al texto.
 
 import { CATEGORIAS, RAMAS } from '../../data/categorias.js';
+import { LLAVES_GRAN_SLAM } from '../../data/grandSlam.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { NOMBRES_DIVISION_TMT } from '../../data/tmt.js';
 import { INTERESCUELAS } from '../../data/carrera.js';
@@ -32,7 +33,7 @@ const sinElTorneo = (f) => f.categoria?.replace(`${f.nombre}, `, '') ?? null; //
 /** Cómo sale la categoría de una fila de `carrera.torneos` según su tipo; los que no están ya la guardan escrita. */
 const POR_TIPO = {
   superSerie: delNombre,
-  grandSlam: delNombre,
+  grandSlam: (f) => LLAVES_GRAN_SLAM[f.llave]?.nombre ?? delNombre(f),
   tmt: (f) => NOMBRES_DIVISION_TMT[f.categoria] ?? f.categoria,
   interescuelas: (f) => f.nombre.match(/^Interescuelas (.+) \d+\/\d+\/\d+$/)?.[1] ?? INTERESCUELAS.nombres[f.categoria] ?? f.categoria,
   wtt: (f) => { const cuadro = f.nombre.match(/, ([^,]+)$/)?.[1]; return !cuadro ? NOMBRE_DE_LISTA[f.categoria] ?? f.categoria : f.categoria === 'mayores' ? `Mayores ${cuadro}` : cuadro; }, // 'WTT Contender Lima, Sub-19 Caballeros'; el de mayores dice solo la rama

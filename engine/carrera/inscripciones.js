@@ -72,7 +72,7 @@ export function mirarInscripcion(partida, decisiones, tipo, valor) {
     ?? (lesionado && exigeEstarSano(tipo) ? llenar(I.motivos.lesion, genero) : null)
     ?? (ocupado ? llenar(I.motivos.ocupado, { conQue: ocupado }) : null)
     ?? (alcanza ? null : I.motivos.sinPlata);
-  const [competencia] = TORNEOS_ABIERTOS[tipo] ? equiposDelFinDeSemana(mundo, usuario) : [];
+  const [competencia] = TORNEOS_ABIERTOS[tipo] && !decisiones.faltaAlEquipo ? equiposDelFinDeSemana(mundo, usuario) : [];
   const antes = TORNEOS_ABIERTOS[tipo] ? loQueJuegaAntes(mundo, decisiones, tipo) : null;
   const advertencia = motivo ? null : lesionado ? llenar(I.advertencias.lesion, genero) : competencia ? llenar(I.advertencias.suEquipo, { competencia })
     : antes ? llenar(I.advertencias.otroTorneo, { torneo: nombrarTorneo(antes, {}) }) : null;

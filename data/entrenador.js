@@ -135,7 +135,10 @@ export const SCOUTING = {
 
 // Prestigio del entrenador (0 a 100): lo que ganan sus alumnos. Cada título suma según el tipo y baja de a poco.
 export const PRESTIGIO = {
-  porTitulo: { superSeries: 0.4, grandSlam: 2, tmt: 0.05, interescuelas: 0.1, ligaEquipos: 0.6, copaClubes: 0.4, nacionales: 4, abiertos: 2, europa: 3 },
+  porTitulo: {
+    superSeries: 0.4, tmt: 0.05, interescuelas: 0.1, ligaEquipos: 0.6, copaClubes: 0.4, nacionales: 4, abiertos: 2, europa: 3,
+    grandSlam: 2, grandSlamEliteB: 0.8, grandSlamCampeonato: 0.6, grandSlamChallenger: 0.4, grandSlamQually: 0.3, grandSlamPreQually: 0.2, // sus seis llaves (v0.95.0)
+  },
   porPodio: 0.15,
   porAlumnoFormado: 1,
   bajaPorSemana: 0.004, // parte que baja por semana

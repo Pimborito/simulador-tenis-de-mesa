@@ -4,6 +4,8 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | El Grand Slam tiene seis campeones y los seis cuentan como título, cada uno el suyo (v0.95.0). La meta de ganar un Grand Slam es la Elite A. | Vigente |
+| 22/12/2026 | La Liga y el play-off de la Copa tienen prioridad sobre un torneo del mismo fin de semana. Faltar es una opción que se elige a propósito y tiene un costo con el profe (v0.95.0). | Vigente |
 | 22/12/2026 | El usuario que se anota en una Súper Serie siempre tiene su lugar, aunque la categoría esté llena (v0.94.1). | Vigente |
 | 22/12/2026 | Nunca se cobra un torneo que no se jugó (v0.94.0). La excepción es faltar por decisión propia (W.O.). Con dos torneos iguales la misma semana se elige a cuál ir. | Vigente |
 | 22/12/2026 | Repetir siempre el mismo golpe no tiene que ser la mejor forma de ganar (v0.93.0): el rival se lo espera, más si lee bien. Quien vive del bloqueo lo tiene que poder seguir aprovechando. | Vigente |

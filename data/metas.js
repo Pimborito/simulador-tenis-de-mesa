@@ -6,7 +6,7 @@
 // vida (ver fotoDeLaVida en engine/metas.js) o, en los logros, de lo acumulado de todas las vidas (ver fotoDeLasVidas).
 // Un campo vacío (por ejemplo, un ranking que nunca tuvo) no cumple.
 //
-// Campos de la foto de una vida: titulos.{superSeries, grandSlam, tmt, interescuelas, ligaEquipos, copaClubes, nacionales,
+// Campos de la foto de una vida: titulos.{superSeries, grandSlam (la Elite A), cualquierGrandSlam (sus seis llaves juntas), tmt, interescuelas, ligaEquipos, copaClubes, nacionales,
 //   abiertos, europa}, medallas.{oro, plata, bronce, total}, mejores.{divisionNro (0 es Honor, 8 es 8va), puestoFetemba,
 //   puestoNacional, puestoMundial, nivel}, entrenador.{alumnosFormados, titulosDeAlumnos, prestigio, nivelDeCurso, clubPropio
 //   (1 si tuvo), }, eventos, marcas.{hijo, becadoTriunfo, pruebaEnElExterior} (1 si la vida tiene esa marca de un evento), edad, retiro.{edad, quiebra (1 si terminó por quiebra)}, puntaje (el del legado sin las metas)
@@ -24,6 +24,7 @@ export const METAS = [
   { id: 'ligaDeEquipos', titulo: 'Ganar la Liga de Equipos', dificultad: 'bronce', cuando: [{ campo: 'titulos.ligaEquipos', min: 1 }] },
   { id: 'copaDeClubes', titulo: 'Ganar la Copa de Clubes', dificultad: 'bronce', cuando: [{ campo: 'titulos.copaClubes', min: 1 }] },
   { id: 'tituloTmt', titulo: 'Ganar un torneo TMT', dificultad: 'bronce', cuando: [{ campo: 'titulos.tmt', min: 1 }] },
+  { id: 'llaveDeGrandSlam', titulo: 'Ganar una llave del Grand Slam', dificultad: 'bronce', cuando: [{ campo: 'titulos.cualquierGrandSlam', min: 1 }] },
   { id: 'grandSlam', titulo: 'Ganar un Grand Slam', dificultad: 'plata', cuando: [{ campo: 'titulos.grandSlam', min: 1 }] },
   { id: 'campeonNacional', titulo: 'Ser campeón nacional', dificultad: 'plata', cuando: [{ campo: 'titulos.nacionales', min: 1 }] },
   { id: 'tituloAbierto', titulo: 'Ganar un torneo abierto', dificultad: 'plata', cuando: [{ campo: 'titulos.abiertos', min: 1 }] },

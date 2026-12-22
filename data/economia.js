@@ -77,7 +77,8 @@ export const PRECIOS = {
 export const INGRESO_POR_FRANJA = { trabajo: 18000, darClases: 8000, manoEnElClub: 6000 };
 // El Interescuelas no da plata: entrega premios (copas), no dinero (convocatoria del 6° torneo 2026).
 export const PREMIOS = {
-  superSeries: 25000, grandSlam: 40000, tmt: 8000, ligaEquipos: 30000, copaClubes: 20000,
+  superSeries: 25000, tmt: 8000, ligaEquipos: 30000, copaClubes: 20000,
+  grandSlam: 40000, grandSlamEliteB: 28000, grandSlamCampeonato: 24000, grandSlamChallenger: 20000, grandSlamQually: 16000, grandSlamPreQually: 12000, // sus seis llaves (v0.95.0)
   nacionales: 80000, abiertos: 50000, europa: 150000,
 };
 

@@ -18,6 +18,8 @@ export const MOTIVOS_WO = {
   seleccion: { nombre: 'Con la Selección', certificable: true, justificado: true },
   // En un torneo internacional por su cuenta (un WTT): avisó antes, justificado.
   torneoInternacional: { nombre: 'En un torneo internacional', certificable: true, justificado: true },
+  // El usuario eligió ir a un torneo abierto en vez de jugar con su equipo (v0.95.0).
+  otroTorneo: { nombre: 'En otro torneo', certificable: false },
   // Se fue a vivir a Europa con el semestre empezado (sigue en la lista de su equipo de la Liga): justificado.
   viveAfuera: { nombre: 'Vive afuera', certificable: true, justificado: true },
 };

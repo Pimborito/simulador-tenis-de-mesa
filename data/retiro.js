@@ -8,7 +8,10 @@ export const TRASPASO = { edadMinimaDelAlumno: 20 };
 
 // Puntaje del legado (para comparar vidas). Cada cosa suma sus puntos; los puestos suman más cuanto mejores.
 export const LEGADO = {
-  porTitulo: { superSeries: 1, grandSlam: 4, tmt: 0.1, interescuelas: 0.5, ligaEquipos: 2, copaClubes: 1, nacionales: 8, abiertos: 4, europa: 6 },
+  porTitulo: {
+    superSeries: 1, tmt: 0.1, interescuelas: 0.5, ligaEquipos: 2, copaClubes: 1, nacionales: 8, abiertos: 4, europa: 6,
+    grandSlam: 4, grandSlamEliteB: 1.8, grandSlamCampeonato: 1.4, grandSlamChallenger: 1, grandSlamQually: 0.7, grandSlamPreQually: 0.5, // sus seis llaves (v0.95.0)
+  },
   porMedalla: { oro: 6, plata: 3, bronce: 2 },
   puestoMundial: { maximo: 40, escala: 10 }, // maximo / (1 + (puesto - 1) / escala)
   porAlumnoFormado: 3,

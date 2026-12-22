@@ -195,6 +195,7 @@ const AVISOS = {
     { respuestas: f.respuestas },
   ),
   inscripcionesSinJugar: (partida, f) => aviso(f.avisos.length === 1 ? 'No jugaste un torneo' : 'No jugaste algunos torneos', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
+  faltaAlEquipo: (partida, f) => aviso('Faltaste a tu equipo', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   torneosDeAfuera: (partida, f) => aviso('No jugaste afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   parejaDeDobles: (partida, f) => aviso(f.avisos.some((a) => a.termino) ? 'Te quedaste sin pareja de dobles' : 'Tu pareja de dobles', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   finDeTemporada: () => aviso('Terminó la temporada', 'Empieza una temporada nueva.'),

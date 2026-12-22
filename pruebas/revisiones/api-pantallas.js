@@ -119,7 +119,7 @@ verificar(compra.ok && compra.resultado.precio > 0 && comprador.enviar({ tipo: '
 
 console.log('4. El legado');
 let l = comprador.enviar({ tipo: 'ver', pantalla: 'legado' });
-verificar(l.ok && limpio(l) && l.datos.metas.total === 40 && l.datos.logros.total === 7 && l.datos.retiro?.puede === false, 'el legado se ve de entrenador: 40 metas, 7 logros y el estado del retiro');
+verificar(l.ok && limpio(l) && l.datos.metas.total === 41 && l.datos.logros.total === 7 && l.datos.retiro?.puede === false, 'el legado se ve de entrenador: 41 metas, 7 logros y el estado del retiro');
 verificar(l.datos.metas.lista.every((m) => m.progreso.length > 0 && typeof m.cumplida === 'boolean'), 'cada meta trae su progreso');
 verificar(c.enviar({ tipo: 'ver', pantalla: 'legado' }).ok, 'y también con club propio');
 pc.usuario.edad = 62;

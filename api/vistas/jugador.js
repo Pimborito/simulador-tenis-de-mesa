@@ -20,6 +20,7 @@ import { planVisto } from './planTactico.js';
 import { companeroDelUsuario } from '../../engine/carrera/parejaDeDobles.js';
 import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
+import { puedeFaltarAlEquipo, faltasRecordadas } from '../../engine/carrera/faltaAlEquipo.js';
 import { mirarInscripcion } from '../../engine/carrera/inscripciones.js';
 import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
@@ -215,6 +216,12 @@ function doblesDeEquipo({ mundo, usuario }, decisiones) {
   return { disponible: series.length > 0, motivo: series.length ? null : 'Esta semana tu equipo no tiene series con dobles', series, pedido: Boolean(decisiones.pideElDobles) };
 }
 
+/** La fecha de su equipo este fin de semana (la Liga o el play-off de la Copa), si puede faltar para ir a un torneo y si ya lo decidió (v0.95.0). null si no tiene. */
+function fechaDelEquipo(partida, decisiones) {
+  const { ok, competencias, motivo = null } = puedeFaltarAlEquipo(partida, decisiones);
+  return competencias.length ? { competencias, puedeFaltar: ok, motivo, falta: Boolean(ok && decisiones.faltaAlEquipo), faltasEnElAnio: faltasRecordadas(partida).length } : null;
+}
+
 // Los torneos del calendario a los que se anota cada uno por su cuenta (los TMT van aparte: los arman los clubes).
 const TORNEOS_CON_INSCRIPCION = new Set(['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandSlam', 'interescuelas', ...Object.keys(TORNEOS_ABIERTOS)]);
 
@@ -268,7 +275,7 @@ export function vistaDeInscripciones(partida, decisiones = {}) {
       });
     }
   }
-  return { semana: mundo.semana, federado: juegaFederacion(usuario), torneos, anotados: torneos.filter((t) => t.inscripto).length, doblesDeEquipo: doblesDeEquipo(partida, decisiones) };
+  return { semana: mundo.semana, federado: juegaFederacion(usuario), torneos, anotados: torneos.filter((t) => t.inscripto).length, doblesDeEquipo: doblesDeEquipo(partida, decisiones), fechaDelEquipo: fechaDelEquipo(partida, decisiones) };
 }
 
 /** Las categorías del Ranking Nacional (FATM) en las que figura el jugador (la de Todo Competidor y las que le sumaron resultados), con su puesto. */

@@ -1,5 +1,6 @@
 // Los torneos que jugó el usuario en su vida (v0.57): la pantalla `torneosJugados`, con sus filtros, sus partidos y los datos de cada torneo ya separados y escritos.
 
+import { LLAVES_GRAN_SLAM, INSTANCIAS_GRAN_SLAM, NIVEL_CAMPEON_ELITE_B } from '../../data/grandSlam.js';
 import { AFILIADAS } from '../../data/nacional.js';
 import { todosLosJugadores } from '../../engine/mundo.js';
 import { categoriaDelTorneoJugado } from './categorias.js';
@@ -13,13 +14,13 @@ const NOMBRES_DE_TIPO_DE_TORNEO = {
 const TEXTO_DE_NIVEL = { 1: 'Campeón', 2: 'Finalista', 3: 'Semifinal', 4: 'Cuartos de final', 5: 'Octavos de final' };
 const TEXTO_DE_LA_ZONA = { subio: 'Ganó la zona y pasó a la instancia que sigue', afuera: 'Quedó afuera en la zona' };
 
-/** Hasta dónde llegó, escrito. En el Grand Slam el campeón es el de la Elite: ganar la llave de otra instancia no es ganar el torneo. */
+/** Hasta dónde llegó, escrito. El Grand Slam tiene un campeón por llave: dice de cuál. */
 function textoDelResultado(fila) {
   if (fila.serie) return fila.serie.ganada ? 'Serie ganada' : 'Serie perdida';
   if (fila.wo) return 'W.O.';
   if (fila.zona) return TEXTO_DE_LA_ZONA[fila.zona];
   if (fila.nivel == null) return 'Sin dato';
-  if (fila.tipo === 'grandSlam' && fila.nivel === 1 && !/ - Elite$/.test(fila.nombre)) return 'Ganó la llave';
+  if (fila.tipo === 'grandSlam' && fila.nivel === 1) return `Campeón ${LLAVES_GRAN_SLAM[fila.llave].de}`;
   return TEXTO_DE_NIVEL[fila.nivel] ?? `Ronda de ${2 ** (fila.nivel - 1)}`;
 }
 
@@ -30,7 +31,14 @@ function textoDelResultado(fila) {
 function alDia(f) {
   const tipo = f.tipo === 'superSerie' && /^Grand Slam/.test(f.nombre) ? 'grandSlam' : f.tipo;
   const nombre = ['liga', 'copa'].includes(tipo) || !f.nombre ? NOMBRES_DE_TIPO_DE_TORNEO[tipo] : f.nombre;
-  return { ...f, tipo, nombre };
+  return { ...f, tipo, nombre, ...(tipo === 'grandSlam' && !f.llave && !f.zona ? llaveDeAntes(f) : {}) };
+}
+
+/** La llave de una fila del Grand Slam de antes de la v0.95.0, que no la decía: sale de la instancia y, en la Elite, del nivel (la B seguía a la A en la misma escala). */
+function llaveDeAntes({ nombre, nivel }) {
+  const instancia = INSTANCIAS_GRAN_SLAM.find((i) => nombre.endsWith(` - ${i.nombre}`))?.clave;
+  if (instancia !== 'elite') return { llave: instancia ?? null };
+  return nivel >= NIVEL_CAMPEON_ELITE_B ? { llave: 'eliteB', nivel: nivel - NIVEL_CAMPEON_ELITE_B + 1 } : { llave: 'eliteA' };
 }
 
 /** El lugar donde se jugó un abierto: su nombre lleva la sigla de la afiliada ('(sede FMTM)'). */

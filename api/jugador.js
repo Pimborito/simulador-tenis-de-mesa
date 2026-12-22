@@ -6,6 +6,7 @@ import { PEDIDOS } from '../data/carrera.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
+import { puedeFaltarAlEquipo } from '../engine/carrera/faltaAlEquipo.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
 import { anotadosAfuera, proximosTorneosDeAfuera } from '../engine/carrera/torneosDeAfuera.js';
@@ -130,7 +131,12 @@ export function inscribirse(partida, decisiones, { clave, anotado = true, catego
   if (!torneo) return { ok: false, motivo: `No hay un torneo "${clave}" esta semana` };
   const inscripciones = { ...(decisiones.inscripciones ?? {}) };
   const llave = torneo.tipo;
-  if (!anotado) { if (torneo.inscripto) delete inscripciones[llave]; decisiones.inscripciones = inscripciones; return { ok: true }; }
+  if (!anotado) {
+    if (torneo.inscripto) delete inscripciones[llave];
+    decisiones.inscripciones = inscripciones;
+    if (!puedeFaltarAlEquipo(partida, decisiones).ok) delete decisiones.faltaAlEquipo; // sin torneo, juega con su equipo
+    return { ok: true };
+  }
   // La plata se mira al final, con las categorías elegidas: de ellas depende lo que cuesta el Abierto de la República.
   if (torneo.motivo && torneo.alcanza) return { ok: false, motivo: torneo.motivo };
   if (torneo.tipo === 'tmt') {
@@ -179,6 +185,16 @@ export function pedirElDobles(partida, decisiones, { pedir = true }) {
   const { disponible, motivo } = vistaDeInscripciones(partida, decisiones).doblesDeEquipo;
   if (!disponible) return { ok: false, motivo };
   decisiones.pideElDobles = true;
+  return { ok: true };
+}
+
+/** Avisa que falta a la fecha de su equipo para ir al torneo abierto en que está anotado, o se arrepiente (`faltar: false`) (v0.95.0). */
+export function faltarAlEquipo(partida, decisiones, { faltar = true }) {
+  if (typeof faltar !== 'boolean') return { ok: false, motivo: '"faltar" tiene que ser true o false' };
+  if (!faltar) { delete decisiones.faltaAlEquipo; return { ok: true }; }
+  const { ok, motivo } = puedeFaltarAlEquipo(partida, decisiones);
+  if (!ok) return { ok, motivo };
+  decisiones.faltaAlEquipo = true;
   return { ok: true };
 }
 

@@ -21,6 +21,7 @@
 //   parejaDeDobles { avisos }         su pareja de dobles no pudo ir a un torneo o se terminó (v0.88.0; ver engine/carrera/parejaDeDobles.js)
 //   torneosDeAfuera { avisos }        se anotó a un torneo de afuera y no lo jugó, con el motivo (v0.89.0; ver engine/carrera/torneosDeAfuera.js)
 //   inscripcionesSinJugar { avisos }  se anotó a un torneo de la semana y no lo jugó, con el motivo: no se cobra (v0.94.0; ver engine/carrera/inscripciones.js)
+//   faltaAlEquipo { avisos }          faltó a la fecha de su equipo para ir a un torneo: cómo le fue al equipo (v0.95.0; ver engine/carrera/faltaAlEquipo.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -52,6 +53,8 @@ import { armarCronologia } from './cronologia.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
 import { jugarConSuPlan } from './planTactico.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
+import { conLaFalta, cerrarFalta } from './faltaAlEquipo.js';
+import { semanaAbsoluta } from '../internacional/mundoExterior.js';
 import { cerrarInscripciones } from './inscripciones.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
@@ -66,6 +69,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
  * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
  * @param {{ origen: 'familia'|'banco', monto: number }} [decisiones.prestamo] pedir un préstamo antes de jugar la semana
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
+ * @param {boolean} [decisiones.faltaAlEquipo] no juega la fecha de su equipo (Liga o play-off de la Copa) para ir al torneo abierto en que está anotado
  * @param {boolean} [decisiones.pideElDobles] le pide a su capitán jugar el dobles en las series de equipos de la semana (decide él: ver engine/equipos/capitan.js)
  * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
  * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
@@ -159,12 +163,15 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 2. El mundo avanza con el usuario adentro.
   const semanaDeJuego = mundo.semana;
+  inscripciones = conLaFalta(partida, decisiones, inscripciones);
   const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe: jugarConSuPlan(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
   const ocupado = loQueLoOcupa({ curso: modulo, campamento });
   const viajo = usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id));
   const { seCobran, avisos: sinJugar } = cerrarInscripciones({ usuario, pedidas: decisiones.inscripciones ?? {}, pagadas: inscripciones, r, semana: semanaDeJuego, ocupado, viajo });
+  const faltas = cerrarFalta(partida, { r, inscripciones, hoy: semanaAbsoluta(anio, semanaDeJuego) });
+  if (faltas.length) frenos.push({ tipo: 'faltaAlEquipo', avisos: faltas });
   if (sinJugar.length) frenos.push({ tipo: 'inscripcionesSinJugar', avisos: sinJugar });
   const noJugados = torneosQueNoJugo({
     pedidos: anotadosAfuera(decisiones), pagados: inscripciones.internacional?.torneos ?? [], internacional: r.internacional, anio, semana: semanaDeJuego,

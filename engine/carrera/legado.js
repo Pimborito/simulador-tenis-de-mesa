@@ -2,6 +2,8 @@
 // año (club, nivel, división, rankings, títulos, partidos y lesiones) y el resumen del legado al cerrar la vida
 // (Diseño > Cierre de la vida: títulos propios, alumnos formados y ranking máximo alcanzado).
 
+import { LLAVES_GRAN_SLAM } from '../../data/grandSlam.js';
+import { llaveDelJugador } from '../grandSlam.js';
 import { nivelGeneral } from '../jugador.js';
 import { DIVISIONES } from '../../data/ranking.js';
 import { puestoMundial } from '../internacional/rankingMundial.js';
@@ -17,13 +19,16 @@ import { partidosDeLaSerie } from '../nacional/sistemaFatm.js';
 
 const METAS_POR_ID = new Map(METAS.map((m) => [m.id, m]));
 
+/** Las claves de los títulos de las seis llaves del Grand Slam (la primera, `grandSlam`, es la de la Elite A). */
+const TITULOS_DEL_GRAND_SLAM = Object.values(LLAVES_GRAN_SLAM).map((l) => l.titulo);
+
 /** La parte de la partida que lleva la carrera. */
 export function crearCarrera({ arranque, anio, edad, clubId }) {
   return {
     arranque,
     inicio: { anio, edad, clubId },
     anios: [], // una foto por año (ver registrarAnio)
-    titulos: { superSeries: 0, grandSlam: 0, tmt: 0, interescuelas: 0, ligaEquipos: 0, copaClubes: 0 },
+    titulos: { superSeries: 0, ...Object.fromEntries(TITULOS_DEL_GRAND_SLAM.map((clave) => [clave, 0])), tmt: 0, interescuelas: 0, ligaEquipos: 0, copaClubes: 0 },
     podios: 0,
     torneos: [], // los torneos que jugó, uno por cuadro (ver torneosDeLaSemana)
     mejores: { puestoFetemba: null, division: null, puestoNacional: null, puestoMundial: null, nivel: 0 },
@@ -44,7 +49,13 @@ export function resultadosDeLaSemana(semanaDelMundo, id) {
     if (p && p.nivel <= 3) podio = true;
     return p;
   };
-  for (const t of r.torneos ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push(t.granSlam ? 'grandSlam' : 'superSeries');
+  for (const t of r.torneos ?? []) {
+    if (!t.instancia) { if (enCuadro(t.posiciones)?.nivel === 1) titulos.push('superSeries'); continue; }
+    const suya = llaveDelJugador(t, id);
+    if (!suya || suya.wo) continue;
+    if (suya.nivel <= 3) podio = true;
+    if (suya.nivel === 1) titulos.push(LLAVES_GRAN_SLAM[suya.llave].titulo);
+  }
   for (const t of r.tmt?.torneos ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push('tmt');
   for (const t of r.interescuelas ?? []) if (enCuadro(t.posiciones)?.nivel === 1) titulos.push('interescuelas');
   for (const c of r.liga?.campeones ?? []) if (c.podio?.[0]?.includes(id)) titulos.push('ligaEquipos');
@@ -63,7 +74,7 @@ export function resultadosDeLaSemana(semanaDelMundo, id) {
  */
 export function registrarSemana(carrera, usuario, semanaDelMundo) {
   const { titulos, podio } = resultadosDeLaSemana(semanaDelMundo, usuario.id);
-  for (const clave of titulos) carrera.titulos[clave] += 1;
+  for (const clave of titulos) carrera.titulos[clave] = (carrera.titulos[clave] ?? 0) + 1;
   if (podio) carrera.podios += 1;
   return { titulos, podio };
 }
@@ -78,7 +89,8 @@ const FASES_DE_LIGA_EUROPA = { regular: 'fase regular', semifinal: 'semifinal', 
  * Los cuadros en los que figuró el usuario en lo que devolvió la semana del mundo, uno por torneo y categoría (v0.57).
  * Cada fila: { anio, semana, tipo, nombre, categoria, nivel, wo, ganados, perdidos } con nivel 1 = campeón, 2 = final, 3 = semifinal,
  * 4 = cuartos... (null si no se sabe hasta dónde llegó) y los partidos que tiene el cuadro de él (solo los que el motor juega partido por partido).
- * En el Grand Slam hay una fila por instancia que jugó; si no llegó a la llave trae `zona`: 'subio' (ganó la zona y pasó a la que sigue) o 'afuera' (v0.94.1).
+ * En el Grand Slam hay una fila por instancia que jugó; trae su `llave` (clave de LLAVES_GRAN_SLAM, con el
+ * `nivel` contado dentro de ella; v0.95.0) o, si no llegó, `zona`: 'subio' (ganó la zona y pasó a la que sigue) o 'afuera' (v0.94.1).
  * Tipos: superSerie, grandSlam, tmt, interescuelas, abierto, nacional, wtt, continental, selectivo, ligaEuropa, ligaSerie, copaSerie, liga y copa (de estas dos, solo el podio).
  * Desde la v0.64.2 cada fila trae también `partidos`, uno por partido, con `partidoDelUsuario` (ronda, rival, sets desde su lado, si ganó
  * y cómo terminó). Cubre lo mismo que los contadores más los WTT y los continentales (los singles y los de las series por equipos) y, desde la
@@ -102,14 +114,16 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
     if (p) fila(tipo, t.nombre, categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), ...conPartidos(t.partidos) });
   };
   const delGrandSlam = (r.torneos ?? []).filter((t) => t.instancia);
-  for (const t of r.torneos ?? []) {
-    const tipo = t.instancia ? 'grandSlam' : 'superSerie';
-    const suyos = t.partidos?.filter((x) => x.aId === id || x.bId === id) ?? [];
-    if (t.posiciones?.some((p) => p.id === id) || !t.instancia || !suyos.length) { cuadro(tipo, t, t.claveCarrera); continue; }
+  for (const t of r.torneos ?? []) if (!t.instancia) cuadro('superSerie', t, t.claveCarrera);
+  for (const t of delGrandSlam) {
+    const suya = llaveDelJugador(t, id);
+    if (suya) { fila('grandSlam', t.nombre, null, suya.wo ? null : suya.nivel, { llave: suya.llave, wo: suya.wo, ...conPartidos(t.partidos) }); continue; }
     // Las posiciones de una instancia son las de su llave: el que gana la zona juega la que sigue y el que queda afuera en la zona no llega.
-    const sube = delGrandSlam.slice(delGrandSlam.indexOf(t) + 1).some((otra) => otra.partidos.some((x) => x.aId === id || x.bId === id));
-    const falto = suyos.every((x) => x.wo && x.ganadorId !== id);
-    fila(tipo, t.nombre, null, null, { wo: falto, ...(falto ? {} : { zona: sube ? 'subio' : 'afuera' }), ...conPartidos(t.partidos) });
+    const jugo = (otra) => otra.partidos.some((x) => x.aId === id || x.bId === id);
+    if (!jugo(t)) continue;
+    const falto = t.partidos.every((x) => (x.aId !== id && x.bId !== id) || (x.wo && x.ganadorId !== id));
+    const sube = delGrandSlam.slice(delGrandSlam.indexOf(t) + 1).some(jugo);
+    fila('grandSlam', t.nombre, null, null, { wo: falto, ...(falto ? {} : { zona: sube ? 'subio' : 'afuera' }), ...conPartidos(t.partidos) });
   }
   for (const t of r.tmt?.torneos ?? []) cuadro('tmt', t, t.division ?? t.categoria);
   for (const t of r.interescuelas ?? []) cuadro('interescuelas', t, t.categoria);

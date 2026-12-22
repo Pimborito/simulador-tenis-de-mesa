@@ -9,8 +9,6 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 Motor y API:
 
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
-- [ ] Ganar la llave de una instancia baja del Grand Slam (Pre-Qually, Qually, Challenger o Campeonato) cuenta como título de Súper Serie en la carrera, con su premio. Encontrado el 22/12. Falta hablarlo.
-- [ ] Cuando la Liga y un torneo abierto caen el mismo fin de semana, hoy manda la Liga. Se podría dejar elegir faltar a la Liga para ir al torneo (v0.94.0). Falta hablarlo.
 - [ ] Plata del entrenador que se acumula: en las corridas largas del 16/12 (v0.53) terminó con una cuenta de 173 a 1.447 millones de pesos de 2026. No hay quiebras; la pregunta es en qué gastarla.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
@@ -25,6 +23,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 - [ ] El plan del profe dentro del cuaderno (lo hace Claude cuando Román lo pida; explicar antes cómo quedaría).
 - [ ] Pantallas de los consejos del principal (v0.83.0), de la propuesta de la semana (v0.84.0), de la semana en el centro (v0.82.0) y de lo entregado entre la v0.67 y la v0.70.
+- [ ] Faltar a la Liga para ir a un torneo (v0.95.0): `fechaDelEquipo` y `faltarAlEquipo`; y los títulos escritos del legado, `listaDeTitulos`, en `api/LEEME.md`.
 - [ ] La casilla de dobles en la inscripción a los torneos abiertos (v0.85.0).
 - [ ] La serie de equipos en la pantalla de partido y el botón para pedirle el dobles al capitán (v0.87.0): "La serie de equipos" y `pedirDobles` de `api/LEEME.md`.
 - [ ] El plan táctico (v0.90.0): `planTactico`, `elegirPlanTactico` y `plan` de cada partido en `torneosJugados`, en `api/LEEME.md`.
@@ -36,6 +35,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (22/12) Títulos de las llaves del Grand Slam y elegir entre la Liga y un torneo: resueltos en la v0.95.0.
 - [x] (22/12) Lugar en las Súper Series, Grand Slam en el historial y `nombre` separado en `torneosJugados`: resueltos en la v0.94.1.
 - [x] (22/12) Torneos 01: costo, dos Regionales, nombres de los dobles, por qué no puede anotarse y textos: resueltos en la v0.94.0.
 - [x] (22/12) Repetir el Bloqueo o el Globo ganaba más del 70 %: resuelto en la v0.93.0.

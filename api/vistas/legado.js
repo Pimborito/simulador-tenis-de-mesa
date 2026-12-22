@@ -5,13 +5,22 @@
 
 import { METAS, LOGROS, DIFICULTAD } from '../../data/metas.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
+import { LLAVES_GRAN_SLAM } from '../../data/grandSlam.js';
 import { RETIRO } from '../../data/retiro.js';
 import { resumenDeLegado, resumenDeEntrenador, puntajeDeLegado } from '../../engine/carrera/legado.js';
 import { estadoDelRetiro, patrimonioDelUsuario } from '../../engine/carrera/retiro.js';
 import { fotoDeLaVida, fotoDeLasVidas, cumple } from '../../engine/metas.js';
 import { pesosEnPantalla } from './comun.js';
 
+const NOMBRE_DEL_TITULO = {
+  ...Object.fromEntries(Object.values(LLAVES_GRAN_SLAM).map((l) => [l.titulo, `Grand Slam, ${l.nombre}`])), superSeries: 'Súper Serie', tmt: 'TMT', interescuelas: 'Interescuelas', ligaEquipos: 'Liga de Equipos',
+  copaClubes: 'Copa de Clubes', nacionales: 'Campeonato Argentino', abiertos: 'Torneos abiertos', europa: 'Ligas de Europa',
+};
+/** Los títulos que ganó, con su nombre y cuántas veces (v0.95.0). */
+const titulosEscritos = (titulos) => Object.entries(NOMBRE_DEL_TITULO).filter(([clave]) => titulos[clave] > 0).map(([clave, texto]) => ({ clave, texto, veces: titulos[clave] }));
+
 const TEXTO_DE_CAMPO = {
+  'titulos.cualquierGrandSlam': 'Llaves del Grand Slam ganadas',
   'mejores.divisionNro': 'División (0 es Honor)', 'mejores.puestoNacional': 'Mejor puesto nacional', 'mejores.puestoMundial': 'Mejor puesto mundial', 'mejores.nivel': 'Nivel máximo',
   'entrenador.alumnosFormados': 'Alumnos formados', 'entrenador.titulosDeAlumnos': 'Títulos de tus alumnos', 'entrenador.prestigio': 'Prestigio', 'entrenador.nivelDeCurso': 'Nivel de curso',
   eventos: 'Eventos de vida vividos', edad: 'Edad', puntaje: 'Puntaje de legado', vidas: 'Vidas completas', mejorPuntaje: 'Mejor puntaje de una vida', alumnosFormados: 'Alumnos formados (todas las vidas)',
@@ -62,7 +71,7 @@ export function vistaDelLegado(partida) {
     vidaActual: {
       nombre: base.nombre, arranque: base.arranque, desde: { anio: base.desde.anio, edad: base.desde.edad, club: nombreDeClub(mundo, base.desde.clubId) }, aniosDeCarrera: base.anios,
       puntaje: puntajeDeLegado({ ...base, entrenador, metas: partida.metas.cumplidas }),
-      titulos: base.titulos, medallas: base.medallasInternacionales,
+      titulos: base.titulos, listaDeTitulos: titulosEscritos(base.titulos), medallas: base.medallasInternacionales,
       mejores: { ...base.mejores, nombreDeLaDivision: base.mejores.division ? NOMBRES_DIVISION[base.mejores.division] : null },
       partidos: { jugados: base.partidos, ganados: base.ganados }, lesiones: base.lesiones, reputacion: base.reputacion,
       clubes: base.clubes.map((id) => nombreDeClub(mundo, id)), rivales: base.rivales.map((r) => ({ id: r.id, partidos: r.partidos, ganados: r.ganados })),
