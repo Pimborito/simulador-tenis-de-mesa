@@ -1,0 +1,232 @@
+// Lo que se le muestra al usuario de su partido en vivo y lo que puede elegir (v0.86.0, antes en enVivo.js): los golpes y los puntos vistos desde su
+// lado, y cada decisión (plan, saque, recepción, tercera bola, peloteo y abandono) con sus opciones. Vale para singles, dobles y mixto. Son funciones
+// puras: no juegan nada ni gastan azar; de la semana y de las respuestas se ocupa enVivo.js.
+
+import { manoDe, ladoEnLaMesa, caraDelGolpe } from '../engine/partido/mesa.js';
+import { tendenciasDescubiertas } from '../engine/partido/ia.js';
+import { zonasDeSaqueCruzado } from '../engine/partido/punto.js';
+import { efectividadDeRecepcion, efectividadDeGolpe } from '../engine/partido/efectividad.js';
+import { descubiertoPorZona, ajusteDeRango, rangoDeGolpe } from '../engine/partido/posicion.js';
+import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
+import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
+import { ajusteDeSet } from '../engine/carrera/consejos.js';
+
+const nombreDeZona = (z) => PARTIDO_EN_VIVO.zonas[z] ?? z;
+export const planes = () => Object.entries(PLANES_TACTICOS).map(([clave, p]) => ({ clave, nombre: p.nombre }));
+
+// --- Los golpes de un punto, vistos desde el usuario (v0.59) -------------------------------------------------------------
+
+const GOLPES_POR_FASE = { saque: SAQUES, recepcion: RECEPCIONES, tercera: TERCERAS_BOLAS, peloteo: GOLPES_PELOTEO };
+const MOTIVOS_DEL_PUNTO = { ganador: 'Pelota ganadora', error: 'Error no forzado', errorSaque: 'Error de saque', resistencia: 'Punto larguísimo' };
+const redondear = (n) => Math.round(n * 100) / 100;
+
+/**
+ * Desde quién se mira el partido: `{ lado, usuario, companero }` (el lado del usuario, su jugador y, en dobles, el de su pareja o `null`).
+ * `enJuego` son los que juegan el punto en el orden en que pegan (engine/partido/partido.js): dos en singles, cuatro en dobles.
+ */
+const quienEs = (jugador, mira) => (jugador === mira.usuario ? 'usuario' : jugador === mira.companero ? 'companero' : 'rival');
+/** El que está `pasos` lugares después en el orden del punto. En dobles se le pega siempre al siguiente y se recibe siempre del anterior. */
+const enElOrden = (enJuego, jugador, pasos) => enJuego[(enJuego.findIndex((i) => i.jugador === jugador) + pasos + enJuego.length) % enJuego.length];
+
+/**
+ * Los golpes del punto en orden: quién pega (`usuario`, `rival` o, en dobles, `companero`, con su `jugadorId`), la fase, el golpe, la zona a la que va (y
+ * `ladoEnLaMesa`, `cara` y `cambioDeLado`, v0.77) y si salió bien (con su calidad) o fue error.
+ */
+export function golpesDesde(mira, golpes, enJuego) {
+  return golpes.map((g, i) => {
+    const pega = enJuego[g.pegador].jugador;
+    const recibe = enJuego[(g.pegador + 1) % enJuego.length].jugador;
+    return {
+      quien: quienEs(pega, mira), ...(mira.companero ? { jugadorId: pega.id } : {}),
+      fase: g.fase, golpe: g.golpe, nombre: GOLPES_POR_FASE[g.fase][g.golpe].nombre, familia: FAMILIA_DE_GOLPE[g.golpe],
+      ...(g.zona ? { zona: g.zona, zonaTexto: nombreDeZona(g.zona), ladoEnLaMesa: ladoEnLaMesa(g.zona, manoDe(recibe), quienEs(recibe, mira) !== 'rival') } : {}), // v0.77: dónde cae la pelota en la mesa
+      ...caraDelGolpe(golpes, i), // v0.77: la cara con la que pega (la zona de la pelota que le llegó) y si fue un cambio de lado
+      resultado: g.resultado === 'error' ? 'error' : 'bien',
+      ...(g.calidad !== undefined ? { calidad: redondear(g.calidad) } : {}),
+      ...(g.pelota ? { pelota: g.pelota } : {}), // v0.62: cómo salió la pelota (ver engine/partido/pelota.js)
+      ...(g.tipoDeError ? { tipoDeError: g.tipoDeError } : {}), // v0.62.3: cómo falló (`red`, `largo` o `ancho`; solo una etiqueta para animar)
+      ...(g.posicion ? { posicion: g.posicion, posicionRival: g.posicionRival } : {}), // v0.63.0: dónde estaba el que pega al golpear y dónde el que recibe (ver engine/partido/posicion.js)
+    };
+  });
+}
+
+/** Cómo terminó el punto: el motivo del motor y quién falló (`null` si no falló nadie: lo definió la resistencia en un punto larguísimo). */
+function cierreDelPunto(final, golpes) {
+  const ultimo = golpes.at(-1);
+  const falla = ultimo.resultado === 'error' ? ultimo.quien : null;
+  const motivo = falla ? final : 'resistencia';
+  return { motivo, motivoTexto: MOTIVOS_DEL_PUNTO[motivo], falla };
+}
+
+/** Si saca el usuario (él, no su pareja). Antes del primer punto todavía no hay orden: vale el lado. */
+const sacaElUsuario = (enJuego, sacador, mira) => (enJuego ? enJuego[0].jugador === mira.usuario : sacador === mira.lado);
+
+/** Un punto que se acaba de jugar (el paso `punto` de engine/partido/partido.js), visto desde el usuario. */
+export function puntoDesde(mira, paso, numero) {
+  const golpes = golpesDesde(mira, paso.golpes, paso.enJuego);
+  return {
+    numero, set: paso.set, marcador: [paso.marcador[mira.lado], paso.marcador[1 - mira.lado]], ganoElUsuario: paso.ganador === mira.lado,
+    sacaElUsuario: sacaElUsuario(paso.enJuego, paso.sacador, mira), ...(mira.companero ? { orden: paso.enJuego.map((i) => i.jugador.id) } : {}),
+    ...cierreDelPunto(paso.final, golpes), golpes,
+  };
+}
+
+/** Lo que ya se mostraba de cada punto antes de la v0.59 (`ultimosPuntos` no cambia de forma). */
+export const puntoSinGolpes = ({ set, marcador, ganoElUsuario, sacaElUsuario }) => ({ set, marcador, ganoElUsuario, sacaElUsuario });
+
+/** Un punto del partido con su identificador (`partido.punto`, estable dentro de la semana). */
+export const puntoPublico = (numeroDePartido, punto) => ({ id: `${numeroDePartido}.${punto.numero}`, ...punto });
+
+// --- Lo que se decide ---------------------------------------------------------------------------------------------------
+
+/** El partido visto desde el lado del usuario. */
+function situacionDelPartido(sit, mira) {
+  const { lado } = mira;
+  return {
+    set: sit.setNumero,
+    marcador: [sit.marcador[lado], sit.marcador[1 - lado]],
+    sets: [sit.setsGanados[lado], sit.setsGanados[1 - lado]],
+    puntoClave: sit.puntoClave,
+    sacaElUsuario: sacaElUsuario(sit.enJuego, sit.sacadorIndice, mira),
+  };
+}
+
+/** Lo que el usuario ya le descubrió a un rival, las más marcadas primero. */
+const tendenciasDe = (sit, integrante) => tendenciasDescubiertas(sit.propio, integrante.ctx.observaciones).slice(0, PARTIDO_EN_VIVO.tendenciasMaximas);
+
+/**
+ * Lo propio de un dobles en esta decisión (v0.86.0): los cuatro en el orden en que pegan en el punto (el primero saca y el segundo recibe), el lugar de
+ * la lista al que le toca ahora, y qué rival le pega siempre al usuario y a cuál le pega él en este set, con lo que ya le descubrió a cada uno.
+ */
+function situacionDeDobles(sit, mira) {
+  const rival = (pasos) => { const i = enElOrden(sit.enJuego, mira.usuario, pasos); return { id: i.jugador.id, nombre: i.jugador.nombre, tendencias: tendenciasDe(sit, i) }; };
+  return {
+    orden: sit.enJuego.map(({ jugador }) => ({ id: jugador.id, nombre: jugador.nombre, quien: quienEs(jugador, mira), mano: manoDe(jugador) })),
+    turno: (sit.golpesDelPunto?.length ?? 0) % sit.enJuego.length,
+    teLlegaDe: rival(-1), lePegasA: rival(1),
+  };
+}
+
+/** Qué tan bien le sale un golpe la pelota que llega: `buena`, `normal` o `mala` (los cortes están en PARTIDO_EN_VIVO.condicionDeUso). */
+function condicionDeUso(afinidad) {
+  const c = PARTIDO_EN_VIVO.condicionDeUso;
+  return afinidad >= c.buena ? 'buena' : afinidad <= c.mala ? 'mala' : 'normal';
+}
+/** La afinidad con la pelota que llega de cada golpe, o `null` si no llega ninguna (el saque). Recepción y golpes usan reglas distintas. */
+const afinidadesDe = (tipo, sit) => (!sit.pelotaQueLlega ? null : (clave) => (tipo === 'recepcion'
+  ? efectividadDeRecepcion(clave, sit.pelotaQueLlega)
+  : efectividadDeGolpe(clave, sit.pelotaQueLlega) + (sit.posicion ? ajusteDeRango(clave, sit.posicion) : 0))); // v0.63.3: fuera de su rango de distancia, el golpe cuesta
+/** Si el golpe está dentro de su rango de distancia a la mesa (v0.63.3, rango suave: igual se puede elegir). Recepción y saque no tienen rango. */
+const rangosDe = (tipo, sit) => (tipo === 'recepcion' || !sit.posicion ? null : (clave) => {
+  const r = rangoDeGolpe(clave, sit.posicion);
+  return { enRango: r.enRango, ...(r.enRango ? {} : { motivo: r.motivo }) };
+});
+
+/** Todas las combinaciones de golpe y zona, con la clave `golpe:zona` (y la condición de uso del golpe, v0.62.3). */
+const combinaciones = (golpes, { afinidad = null, zonas = ZONAS } = {}) => Object.entries(golpes).flatMap(([clave, g]) => zonas.map((zona) => ({
+  clave: `${clave}:${zona}`, texto: `${g.nombre} · ${nombreDeZona(zona)}`, ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)) } : {}),
+})));
+
+/** Lo mismo por separado, para dibujar. `posRival`: dónde está parado el que recibe; si viene, cada zona trae `descubierto` (de 0 a 1: qué tan expuesto queda si la pelota va ahí). */
+function elecciones(golpes, { afinidad = null, posRival = null, rango = null, zonas = ZONAS } = {}) {
+  const descubierto = posRival ? descubiertoPorZona(posRival) : null;
+  return {
+    golpes: Object.entries(golpes).map(([clave, g]) => ({
+      clave, nombre: g.nombre, riesgo: g.riesgo, familia: FAMILIA_DE_GOLPE[clave],
+      ...(afinidad ? { condicion: condicionDeUso(afinidad(clave)), afinidad: redondear(afinidad(clave)) } : {}),
+      ...(rango ? rango(clave) : {}),
+    })),
+    zonas: zonas.map((clave) => ({ clave, nombre: nombreDeZona(clave), ...(descubierto ? { descubierto: descubierto[clave] } : {}) })),
+  };
+}
+
+/** Lo que el profe le dice antes de salir (engine/carrera/consejos.js), con las claves de lo que sugiere; null si no hay profe. */
+function consejoDelPlan(consejo) {
+  if (!consejo) return null;
+  const nombre = (grupo, clave) => ({ clave, nombre: grupo[clave].nombre });
+  return {
+    texto: consejo.texto, seguridad: consejo.seguridad, opcionSugerida: `plan:${consejo.plan}`,
+    plan: nombre(PLANES_TACTICOS, consejo.plan), saque: nombre(SAQUES, consejo.saque), tercera: nombre(TERCERAS_BOLAS, consejo.tercera),
+  };
+}
+
+/**
+ * Entre sets el profe ajusta la recepción según el saque que más repite el rival que le saca. En singles, en el primer punto de cada set desde el
+ * segundo; en dobles, en la primera recepción del usuario en el set (el primer punto puede no ser suyo).
+ */
+function ajusteDelProfe(tipo, sit, mira) {
+  if (sit.setNumero < 2) return null;
+  const jugados = sit.marcador[0] + sit.marcador[1];
+  const esElMomento = mira.companero ? tipo === 'recepcion' && jugados < 2 * sit.enJuego.length && jugados % 2 === 0 : jugados === 0;
+  if (!esElMomento) return null;
+  const ajuste = ajusteDeSet(tendenciasDe(sit, enElOrden(sit.enJuego, mira.usuario, -1)), sit.propio);
+  return ajuste && { texto: ajuste.texto, saque: ajuste.saque, recepcion: { clave: ajuste.recepcion, nombre: RECEPCIONES[ajuste.recepcion].nombre } };
+}
+
+/** El plan del partido; en dobles es el de la pareja: el compañero lo juega con su IA. */
+function decisionDelPlan(mira, consejo) {
+  const { companero } = mira;
+  return {
+    tipo: 'plan', situacion: {}, elecciones: { planes: planes() }, opciones: planes().map((p) => ({ clave: `plan:${p.clave}`, texto: p.nombre })), consejoDelProfe: consejoDelPlan(consejo),
+    ...(companero ? { titulo: 'Plan de la pareja', texto: `Cómo quieren jugar este partido con ${companero.nombre}.` } : { titulo: 'Plan del partido', texto: 'Cómo querés jugar este partido.' }),
+  };
+}
+
+function decisionDeAbandono({ situacion, lesion }, mira) {
+  return {
+    tipo: 'abandono', titulo: 'Te lesionaste en el partido', texto: mira.companero ? 'Podés seguir jugando con la lesión o abandonar: si abandonás, pierde la pareja.' : 'Podés seguir jugando con la lesión o abandonar.',
+    situacion: { ...situacionDelPartido(situacion, mira), lesion }, elecciones: {}, opciones: [{ clave: 'seguir', texto: 'Seguir jugando' }, { clave: 'abandonar', texto: 'Abandonar' }],
+  };
+}
+
+const TITULOS_DEL_GOLPE = {
+  saque: { titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.', golpes: SAQUES },
+  recepcion: { titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.', golpes: RECEPCIONES },
+  tercera: { titulo: 'Tercera bola', texto: 'Elegí cómo jugás la tercera bola y a dónde.', golpes: TERCERAS_BOLAS },
+  peloteo: { titulo: 'Tu golpe', texto: 'Elegí cómo seguís el punto y a dónde.', golpes: GOLPES_PELOTEO },
+};
+
+/** Un golpe del usuario: el saque, la recepción, la tercera bola o uno del peloteo. */
+function decisionDeGolpe(tipo, sit, mira) {
+  const { titulo, texto, golpes } = TITULOS_DEL_GOLPE[tipo];
+  // En dobles el saque va cruzado: solo se ofrecen las zonas que valen.
+  const zonas = tipo === 'saque' && mira.companero ? zonasDeSaqueCruzado(sit.rival) : ZONAS;
+  const afinidad = tipo === 'saque' ? null : afinidadesDe(tipo, sit);
+  const rango = tipo === 'saque' ? null : rangosDe(tipo, sit);
+  const propio = {
+    saque: () => ({}),
+    recepcion: () => ({ saque: { tipo: sit.saque.tipo, nombre: SAQUES[sit.saque.tipo].nombre, zona: sit.saque.zona } }),
+    tercera: () => ({ dificultad: redondear(sit.dificultad), zonaQueLlega: sit.zonaQueLlega }),
+    peloteo: () => ({ dificultad: redondear(sit.dificultad), zonaQueLlega: sit.zonaQueLlega, golpeNumero: sit.golpeNumero, pelotaCortada: sit.pelotaCortada }),
+  }[tipo]();
+  // Al recibir importa el que saca; en el resto, el que tiene que devolver la pelota del usuario (en singles es el mismo).
+  const rivalQueImporta = enElOrden(sit.enJuego, mira.usuario, tipo === 'recepcion' ? -1 : 1);
+  return {
+    tipo, titulo, texto,
+    situacion: {
+      ...situacionDelPartido(sit, mira), manos: { usuario: manoDe(sit.propio), rival: manoDe(rivalQueImporta.jugador) }, tendenciasDelRival: tendenciasDe(sit, rivalQueImporta),
+      puntoEnCurso: golpesDesde(mira, sit.golpesDelPunto ?? [], sit.enJuego),
+      ...(sit.posicion ? { posicion: sit.posicion, posicionRival: sit.posicionRival } : {}),
+      ...(mira.companero ? { dobles: situacionDeDobles(sit, mira) } : {}), ...propio,
+    },
+    consejoDelProfe: ajusteDelProfe(tipo, sit, mira),
+    elecciones: elecciones(golpes, { afinidad, posRival: sit.posicionRival, rango, zonas }), opciones: combinaciones(golpes, { afinidad, zonas }),
+  };
+}
+
+/** Arma la decisión que se le muestra al usuario. */
+export function armarDecision(tipo, sit, mira, consejo = null) {
+  if (tipo === 'plan') return decisionDelPlan(mira, consejo);
+  if (tipo === 'abandono') return decisionDeAbandono(sit, mira);
+  return decisionDeGolpe(tipo, sit, mira);
+}
+
+/** Traduce la clave que elige la interfaz a lo que entiende el motor. */
+export function traducirRespuesta(decision, clave) {
+  if (clave === 'simular') return { simular: true };
+  if (!decision.opciones.some((o) => o.clave === clave)) return null;
+  if (decision.tipo === 'plan') return { plan: clave.split(':')[1] };
+  if (decision.tipo === 'abandono') return { abandonar: clave === 'abandonar' };
+  const [tipo, zona] = clave.split(':');
+  return { tipo, zona };
+}

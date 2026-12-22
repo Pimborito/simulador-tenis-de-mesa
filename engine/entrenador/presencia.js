@@ -107,9 +107,9 @@ export function prepararPresencia(alumnos, presentes, { azar, decidirEnVivo = nu
       if (!e) return; // terminó el calendario: los TMT que siguen no se siguen en vivo
       marcar(presentes !== null && PRESENCIA.conPartidos.includes(e.tipo) && !presentes.has(claveDeEvento(e)));
     },
-    /** Los partidos de los alumnos en los eventos importantes se siguen desde el banco; el resto (null) se juega de corrido. */
-    jugarPartidoDe(a, b, { ronda, nombre, mejorDe = 5, ajusteNervios, decidirAbandono }) {
-      if (!decidirEnVivo || !evento || !PRESENCIA.importantes.includes(evento.tipo) || siguiendo >= PRESENCIA.enVivoPorEvento) return null;
+    /** Los partidos de los alumnos en los eventos importantes se siguen desde el banco (solo los singles); el resto (null) se juega de corrido. */
+    jugarPartidoDe(a, b, { modalidad, ronda, nombre, mejorDe = 5, ajusteNervios, decidirAbandono }) {
+      if (modalidad || !decidirEnVivo || !evento || !PRESENCIA.importantes.includes(evento.tipo) || siguiendo >= PRESENCIA.enVivoPorEvento) return null;
       const lado = delBanco(a) ? 0 : delBanco(b) ? 1 : null;
       if (lado === null) return null;
       const dueno = ronda === 'Serie' ? nombre : `${a.id}|${b.id}`;

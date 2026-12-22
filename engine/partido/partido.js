@@ -80,9 +80,10 @@ export function jugarPartido({ jugadorA, jugadorB, decisorA, decisorB, planA = '
  * @returns resultado con ganadorIds y perdedorIds (los dos de cada pareja)
  */
 export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisoresB = [], planA = 'equilibrado', planB = 'equilibrado', ...op }) {
-  const equipo = (pareja, decisores, plan) => pareja.map((jugador, i) => ({ jugador, decisor: decisores[i], plan }));
-  return jugarEncuentro({ ...op, equipos: [equipo(parejaA, decisoresA, planA), equipo(parejaB, decisoresB, planB)] });
+  return jugarEncuentro({ ...op, equipos: [equipoDePareja(parejaA, decisoresA, planA), equipoDePareja(parejaB, decisoresB, planB)] });
 }
+
+const equipoDePareja = (pareja, decisores, plan) => pareja.map((jugador, i) => ({ jugador, decisor: decisores[i], plan }));
 
 function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePunto = null, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, lecturaDeLaIA = 1, seguimiento = false, entrenadoEnVivo = null }) {
   const dobles = definicion[0].length === 2;
@@ -142,7 +143,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
         integrante.ctx.puntoClave = clave;
       }
 
-      const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, setDecisivo, sacadorIndice: sacador };
+      const situacion = { marcador: [...marcador], setsGanados: [...setsGanados], setNumero: setsJugados + 1, puntoClave: clave, setDecisivo, sacadorIndice: sacador, enJuego: secuencia };
       const resultado = resolverPunto({ secuencia, azar, situacion });
       registrarBalance(secuencia, resultado, ADAPTACION.memoria);
       const ganador = resultado.ganador === 'sacador' ? sacador : restador;
@@ -151,7 +152,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
       contarEstadisticas(estadisticas, resultado, sacador, ganador, clave);
       if (seguimiento) {
         // El que sigue el partido puede responder { timeOut: planId } (solo para el lado que entrena) y el partido sigue con el plan nuevo.
-        const respuesta = yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, golpes: resultado.golpes, final: resultado.final, setsGanados: [...setsGanados], equipos, timeOutsQuedan: entrenadoEnVivo === null ? 0 : EN_VIVO.timeOutsPorPartido - timeOutsUsados[entrenadoEnVivo] };
+        const respuesta = yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, enJuego: secuencia, golpes: resultado.golpes, final: resultado.final, setsGanados: [...setsGanados], equipos, timeOutsQuedan: entrenadoEnVivo === null ? 0 : EN_VIVO.timeOutsPorPartido - timeOutsUsados[entrenadoEnVivo] };
         if (respuesta?.timeOut && entrenadoEnVivo !== null) {
           const propio = equipos[entrenadoEnVivo][0];
           const hecho = timeOutEnVivo(propio.jugador, respuesta.timeOut, timeOutsUsados[entrenadoEnVivo], azar);
@@ -248,6 +249,18 @@ export function* jugarPartidoPorPasos({ jugadorA, jugadorB, decisorA, decisorB, 
     ...op,
     seguimiento: true,
     equipos: [[{ jugador: jugadorA, decisor: decisorA, plan: planA }], [{ jugador: jugadorB, decisor: decisorB, plan: planB }]],
+  });
+}
+
+/**
+ * Partido de dobles que se sigue por pasos (v0.86.0), con las mismas pausas que `jugarPartidoPorPasos`. En cada punto, `enJuego` trae a los cuatro
+ * en el orden en que pegan (`golpes[].pegador` es el lugar en esa lista); los decisores lo reciben igual en la situación. Mismas opciones que
+ * jugarPartidoDobles; el banco del entrenador es solo de singles.
+ */
+export function* jugarPartidoDoblesPorPasos({ parejaA, parejaB, decisoresA = [], decisoresB = [], planA = 'equilibrado', planB = 'equilibrado', ...op }) {
+  return yield* encuentroPorPasos({
+    ...op, entrenadoEnVivo: null, seguimiento: true,
+    equipos: [equipoDePareja(parejaA, decisoresA, planA), equipoDePareja(parejaB, decisoresB, planB)],
   });
 }
 

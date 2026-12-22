@@ -9,9 +9,9 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 Motor y API:
 
 - [ ] Etapa E, paso 2 (nivel de detalle del partido: simple, intermedio o táctico, junto con `intervencion`) y paso 4 (configuración por tipo de partido). Alcance aprobado el 17/12 (ver Decisiones).
-- [ ] Partidos en vivo de dobles, mixtos y la serie de equipos (propuesta del 22/12, se aprueba etapa por etapa; falta desde la 2). Lo que se vio: el motor ya juega dobles por pasos (falta la puerta de la API, `jugarPartidoDe` es solo de singles); en un dobles el usuario decide la mitad que en singles (unas 50 decisiones contra 98 por partido en el nivel `clave`, medido en 300 partidos parejos al mejor de 5).
+- [ ] Partidos en vivo de dobles, mixtos y la serie de equipos (propuesta del 22/12, se aprueba etapa por etapa; falta desde la 3). Lo que se vio: en un dobles el usuario decide la mitad que en singles (unas 50 decisiones contra 98 por partido en el nivel `clave`, medido en 300 partidos parejos al mejor de 5).
   - Etapa 1: hecha en la v0.85.0 (lo de afuera cuenta como importante e inscripción a dobles).
-  - Etapa 2: dobles y mixto en vivo; el usuario decide sus golpes y el compañero juega con su IA y el plan elegido para la pareja.
+  - Etapa 2: hecha en la v0.86.0 (dobles y mixto en vivo en el motor y la API, apagados con `doblesEnVivo` hasta que esté la pantalla).
   - Etapa 3: la serie de equipos con su marcador, la formación y lo que pasó en los partidos de los compañeros.
   - Etapa 4: elegir pareja y mantenerla (el entendimiento ya existe en el motor).
 - [ ] Plan táctico previo para los partidos que no son en vivo.
@@ -31,6 +31,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] El plan del profe dentro del cuaderno (lo hace Claude cuando Román lo pida; explicar antes cómo quedaría).
 - [ ] Pantallas de los consejos del principal (v0.83.0), de la propuesta de la semana (v0.84.0), de la semana en el centro (v0.82.0) y de lo entregado entre la v0.67 y la v0.70.
 - [ ] La casilla de dobles en la inscripción a los torneos abiertos (v0.85.0).
+- [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [ ] Guardado, inscripciones, partidos, perfil, etapa entrenador, club propio, retiro y renacer.
 - [ ] Arte y sonido.
 

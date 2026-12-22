@@ -128,9 +128,12 @@ export function jugarPunto({ secuencia, azar, situacion }) {
   return { ganador: ganaSacador ? 'sacador' : 'restador', golpes, final: 'error' };
 }
 
-/** Dobles: el saque va cruzado, a la mitad derecha de quien recibe. */
+/** Las zonas a las que vale sacar en dobles: el saque va cruzado, a la mitad derecha de quien recibe. */
+export const zonasDeSaqueCruzado = (receptor) => ZONAS_SAQUE_DOBLES[receptor.mano];
+
+/** Dobles: si el saque elegido no va cruzado, sale a una de las zonas que valen. */
 export function zonaDeSaqueCruzado(zona, receptor, azar) {
-  const permitidas = ZONAS_SAQUE_DOBLES[receptor.mano];
+  const permitidas = zonasDeSaqueCruzado(receptor);
   return permitidas.includes(zona) ? zona : azar.elegir(permitidas);
 }
 

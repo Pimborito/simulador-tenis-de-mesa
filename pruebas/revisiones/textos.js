@@ -2,14 +2,14 @@
 // de la propuesta. Uso: node pruebas/revisiones/textos.js
 // Qué tiene que dar: todo "ok"; cada línea empieza con "ok" o "MAL" y al final dice "errores 0". Mira que a una jugadora se le hable en femenino y a un
 // jugador en masculino, que un rival y una rival concuerden, que no quede ninguna variable sin completar y que nada esté escrito fijo en masculino.
-import { llenar, llenarOraciones, concordancia } from '../../engine/textos.js';
-import { TEXTOS, TEXTOS_DE_PARTIDO } from '../../data/consejos.js';
+import { llenar, llenarOraciones, concordancia, concordanciaDeVarios } from '../../engine/textos.js';
+import { TEXTOS, TEXTOS_DE_PARTIDO, TEXTOS_DE_DOBLES } from '../../data/consejos.js';
 import { TEXTOS_DEL_PLAN, AVISOS_DEL_PLAN, SUGERENCIAS_DEL_PLAN } from '../../data/planDelProfe.js';
 import { TEXTOS_DEL_CENTRO } from '../../data/semanaDelCentro.js';
 import { TEXTOS_DEL_PRINCIPAL, DUDAS_DEL_PRINCIPAL } from '../../data/consejosDelPrincipal.js';
 import { TEXTOS_DE_LA_PROPUESTA, PROPUESTA_DE_LA_SEMANA, MOTIVOS_AFUERA } from '../../data/propuestaDeLaSemana.js';
 import { crearPartida } from '../../engine/carrera/partida.js';
-import { consejosDeLaSemana, consejoDePartido } from '../../engine/carrera/consejos.js';
+import { consejosDeLaSemana, consejoDePartido, consejoDeDobles } from '../../engine/carrera/consejos.js';
 import { planDelProfe, avisoDelPlan } from '../../engine/carrera/planDelProfe.js';
 import { planDelCentro } from '../../engine/carrera/semanaDelCentro.js';
 
@@ -21,7 +21,7 @@ const FEMENINO = /\b(lesionad|cansad|agotad|fundid|estresad|descansad|recuperad|
 
 console.log('1. Los datos');
 {
-  const grupos = { TEXTOS, TEXTOS_DE_PARTIDO, TEXTOS_DEL_PLAN, AVISOS_DEL_PLAN, SUGERENCIAS_DEL_PLAN, TEXTOS_DEL_CENTRO, TEXTOS_DEL_PRINCIPAL, DUDAS_DEL_PRINCIPAL, TEXTOS_DE_LA_PROPUESTA, OJO: PROPUESTA_DE_LA_SEMANA.ojo, MOTIVOS_AFUERA };
+  const grupos = { TEXTOS, TEXTOS_DE_PARTIDO, TEXTOS_DE_DOBLES, TEXTOS_DEL_PLAN, AVISOS_DEL_PLAN, SUGERENCIAS_DEL_PLAN, TEXTOS_DEL_CENTRO, TEXTOS_DEL_PRINCIPAL, DUDAS_DEL_PRINCIPAL, TEXTOS_DE_LA_PROPUESTA, OJO: PROPUESTA_DE_LA_SEMANA.ojo, MOTIVOS_AFUERA };
   // "flojo" también se dice de un atributo o de un golpe ("tu revés está flojo", "lo más flojo"): ahí no habla de la persona (ni en "eso no se arregla solo").
   const fijos = Object.entries(grupos).flatMap(([nombre, g]) => todos(g).filter((t) => MASCULINO.test(t.replace(/(lo más|está|algo|nada) flojo|eso no se arregla solo/gi, ''))).map((t) => `${nombre}: ${t}`));
   verificar(fijos.length === 0, `ningún texto quedó fijo en masculino${fijos.length ? `: ${fijos.join(' / ')}` : ''}`);
@@ -64,6 +64,15 @@ console.log('\n3. Lo que se dice del rival');
   const deTodos = (sexo) => p.mundo.jugadores.filter((j) => j.sexo === sexo && j.id !== p.usuario.id).map((j) => consejoDePartido(p, p.usuario, j).texto).join(' ');
   verificar(/\b(ella|dejala|la dejes|sacala)\b/.test(deTodos('f')) && !/\b(él|dejalo|lo dejes|sacalo|lo conozco)\b/.test(deTodos('f')), 'de una rival se habla en femenino');
   verificar(/\b(dejalo|lo dejes|sacalo)\b|él/.test(deTodos('m')) && !/\b(ella|dejala|la dejes|sacala|la conozco)\b/.test(deTodos('m')), 'y de un rival en masculino');
+  const deParejas = (...sexos) => {
+    const [companero, ...otros] = p.mundo.jugadores.filter((j) => j.id !== p.usuario.id);
+    const tomar = (sexo, k) => { const lista = otros.filter((j) => j.sexo === sexo); return lista[k % lista.length]; };
+    return Array.from({ length: 60 }, (_, k) => consejoDeDobles(p, p.usuario, companero, [tomar(sexos[0], k), tomar(sexos[1], k + 1)]).texto).join(' ');
+  };
+  const [ellas, ellos, mixta] = [deParejas('f', 'f'), deParejas('m', 'm'), deParejas('f', 'm')];
+  verificar(/\b(ellas|las conozco|las dejen|sacalas)\b/.test(ellas) && !/\b(ellos|los conozco|los dejen|sacalos)\b/.test(ellas), 'de una pareja de mujeres, en femenino');
+  verificar([ellos, mixta].every((t) => /\b(ellos|los conozco|los dejen|sacalos)\b/.test(t) && !/\b(ellas|las conozco|las dejen|sacalas)\b/.test(t)) && ![ellas, ellos, mixta].some((t) => /[{}]|undefined/.test(t)), 'y de una de varones o mixta, en masculino');
+  verificar(concordanciaDeVarios([{ sexo: 'f' }, { sexo: 'm' }]).ellos === 'ellos', 'una mixta concuerda en masculino');
 }
 
 console.log(`\nerrores ${errores}`);

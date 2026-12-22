@@ -27,7 +27,8 @@ export function siembraFederacion(jugador) {
  * sets 11-0 y suma sus puntos; el ausente resta, salvo con certificado. Sin efectos sobre el estado.
  * @param {object} op
  * @param {string|null} op.competencia clave de COEFICIENTES_COMPETENCIA, o null si no suma al ranking
- * @param {function} [op.jugarPartidoDe] (jugadorA, jugadorB, info) => resultado | null (null = simular)
+ * @param {function} [op.jugarPartidoDe] (jugadorA, jugadorB, info) => resultado | null (null = simular). En los dobles y el mixto (v0.86.0, engine/equipos/serie.js y
+ *   engine/nacional/sistemaFatm.js) recibe las dos parejas en vez de los dos jugadores y `info.modalidad` ('dobles' | 'mixto')
  * @param {Map} [op.ausencias] id => { motivo, certificado, partidos } (ver ausenciasDeLaFecha); se descuentan
  *   los partidos perdidos de quien llegó tarde
  * @param {function} [op.decidirAbandono] para el jugador del usuario, ver jugarPartido

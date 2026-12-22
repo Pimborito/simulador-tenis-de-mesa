@@ -10,3 +10,6 @@ export const minuscula = (texto) => texto.charAt(0).toLowerCase() + texto.slice(
 
 /** Las variables que concuerdan con una persona: {o} (cansado, cansada), {lo} (lo, la) y {el} (él, ella). */
 export const concordancia = ({ sexo }) => (sexo === 'f' ? { o: 'a', lo: 'la', el: 'ella' } : { o: 'o', lo: 'lo', el: 'él' });
+
+/** Las variables que concuerdan con varias personas: {los} (los, las) y {ellos} (ellos, ellas). */
+export const concordanciaDeVarios = (personas) => (personas.every((p) => p.sexo === 'f') ? { los: 'las', ellos: 'ellas' } : { los: 'los', ellos: 'ellos' });

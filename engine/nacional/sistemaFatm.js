@@ -344,7 +344,8 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
       contexto.partidosDeParejas?.push(partidoDeParejas(modalidad, ronda, ids[0], ids[1], ganador, Array.from({ length: Math.ceil(mejorDe / 2) }, () => [...set]), { wo: { motivo: 'lesion', certificado: true } }));
       return ganador === 0 ? a : b;
     }
-    const r = jugarPartidoDobles({ parejaA: a.jugadores, parejaB: b.jugadores, azar, mejorDe, decidirAbandono });
+    const r = jugarPartidoDe?.(a.jugadores, b.jugadores, { modalidad, ronda, nombre, mejorDe, decidirAbandono })
+      ?? jugarPartidoDobles({ parejaA: a.jugadores, parejaB: b.jugadores, azar, mejorDe, decidirAbandono });
     contexto.partidosDeParejas?.push(partidoDeParejas(modalidad, ronda, ids[0], ids[1], r.ganador, r.sets, { abandono: r.abandono ?? null }));
     aplicarEfectosPartidoDobles(r, a.jugadores, b.jugadores, { importante: true });
     for (const p of [a, b]) registrarPartidoDeDobles(p.jugadores);

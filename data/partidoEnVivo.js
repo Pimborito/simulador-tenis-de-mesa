@@ -10,6 +10,11 @@ export const PARTIDO_EN_VIVO = {
   modos: ['ninguno', 'importantes', 'todos'],
   modoPorDefecto: 'importantes',
   /**
+   * Si los dobles y el mixto del usuario también se juegan en vivo (v0.86.0). Arranca apagado: la interfaz lo prende con `ajustes` cuando su pantalla
+   * de partido muestra a los cuatro jugadores.
+   */
+  doblesEnVivoPorDefecto: false,
+  /**
    * Los eventos importantes: los mismos en que el entrenador sigue a sus alumnos desde el banco y, del jugador, lo que se juega fuera del
    * calendario local (v0.85.0): los torneos con la Selección, los selectivos, los WTT y mundiales, y las ligas de Europa.
    */

@@ -8,8 +8,8 @@
 // siempre los mismos consejos y la pantalla puede pedirlos las veces que quiera. Lo único que se guarda es el seguimiento
 // (`usuario.consejos`, opcional: cuántos le dio y cuántos siguió); seguir o ignorar un consejo mueve la relación.
 
-import { llenar, minuscula, concordancia } from '../textos.js';
-import { CONSEJOS, TEXTOS, TEXTOS_DE_PARTIDO, FRASES_DE_DUDA } from '../../data/consejos.js';
+import { llenar, minuscula, concordancia, concordanciaDeVarios } from '../textos.js';
+import { CONSEJOS, TEXTOS, TEXTOS_DE_PARTIDO, TEXTOS_DE_DOBLES, FRASES_DE_DUDA } from '../../data/consejos.js';
 import { PLAN_DEL_PROFE } from '../../data/planDelProfe.js';
 import { ATRIBUTOS, ESTILOS } from '../../data/atributos.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
@@ -400,25 +400,18 @@ function verRival(partida, profe, rival) {
 }
 
 /**
- * El plan del profe para un partido: qué plan táctico jugar, qué saque, qué tercera bola y cómo recibir, según lo que ve del rival
- * (con ruido) y de su alumno (sin él). Lo que sugiere está en las claves de PLANES_TACTICOS y del catálogo ampliado del motor detallado
- * (SAQUES_DETALLADOS y TERCERAS_DETALLADAS; desde la v0.80.0, los 8 saques y las 5 terceras bolas).
- * @returns {{ texto, seguridad, plan, saque, tercera, recepcion }|null} null si no hay profe
+ * Qué plan, qué saque y qué tercera bola convienen contra un rival (o contra una pareja, con el promedio de los dos).
+ * @param {object} op `mio`: los atributos del que juega; `a`: los del rival como los ve el profe; `estilo`: el del rival; `diferencia`: de nivel a favor
+ * @returns {{ plan, saque, tercera }} claves de PLANES_TACTICOS, SAQUES_DETALLADOS y TERCERAS_DETALLADAS
  */
-export function consejoDePartido(partida, usuario, rival) {
-  const profe = profeDelConsejo(partida);
-  if (!profe) return null;
+function jugadaContra({ mio, a, estilo, diferencia }) {
   const P = CONSEJOS.partido;
-  const v = verRival(partida, profe, rival);
-  const a = v.atributos;
-  const mio = usuario.atributos;
-  const diferencia = nivelGeneral(usuario) - nivelGeneral({ ...rival, atributos: a });
 
   // El plan: se le juega al lado flojo; si no hay uno claro, según quién es mejor.
   let plan = 'equilibrado';
   if (a.derecha - a.reves >= P.diferenciaDeLado) plan = 'atacarReves';
   else if (a.reves - a.derecha >= P.diferenciaDeLado) plan = 'atacarDerecha';
-  else if (diferencia >= P.diferenciaParaApretar && !(rival.estilo === 'defensor' && Math.max(mio.derecha, mio.reves) - a.defensa < P.pesoDeLaDefensaRival)) plan = 'agresivo';
+  else if (diferencia >= P.diferenciaParaApretar && !(estilo === 'defensor' && Math.max(mio.derecha, mio.reves) - a.defensa < P.pesoDeLaDefensaRival)) plan = 'agresivo';
   else if (diferencia <= -P.diferenciaParaAsegurar) plan = 'seguro';
 
   // El saque que menos le conviene a su mejor recepción: la afinidad de cada recepción con la pelota que deja el saque (las reglas del motor) más
@@ -439,14 +432,46 @@ export function consejoDePartido(partida, usuario, rival) {
     return efectividadDeGolpe(clave, pelotaDeLaRecepcion) + P.pesoDeLaEjecucion * (valorDe(mio, t.atributo) / 100) + P.pesoDeLaVentaja * ventaja * (t.riesgo - P.riesgoNeutro);
   };
   const tercera = Object.keys(TERCERAS_DETALLADAS).sort((x, y) => puntajeDeTercera(y) - puntajeDeTercera(x))[0];
+  return { plan, saque, tercera };
+}
 
-  const m = mirada(partida, profe);
-  const seguridad = seguridadDe(v.ruido);
-  const T = TEXTOS_DE_PARTIDO;
-  const frase = variante(T.plan[plan], `${m.base}|partido|${rival.id}|plan`);
-  const partes = [frase, T.saque[saque], T.tercera[tercera]];
-  const texto = llenar(`${seguridad < CONSEJOS.seguridad.umbralDeDuda ? T.dudaDelPartido + minuscula(partes[0]) : partes[0]} ${partes[1]} ${partes[2]}`, concordancia(rival));
+/** Lo que dice el profe antes de salir: el plan, el saque y la tercera bola, con una duda adelante si no está seguro. */
+function redactarElPlan({ plan, saque, tercera }, T, { base, ruido, vars }) {
+  const seguridad = seguridadDe(ruido);
+  const frase = variante(T.plan[plan], `${base}|plan`);
+  const texto = llenar(`${seguridad < CONSEJOS.seguridad.umbralDeDuda ? T.dudaDelPartido + minuscula(frase) : frase} ${TEXTOS_DE_PARTIDO.saque[saque]} ${T.tercera[tercera]}`, vars);
   return { texto, seguridad: Math.round(seguridad * 100) / 100, plan, saque, tercera };
+}
+
+/**
+ * El plan del profe para un partido: qué plan táctico jugar, qué saque y qué tercera bola, según lo que ve del rival
+ * (con ruido) y de su alumno (sin él). Lo que sugiere está en las claves de PLANES_TACTICOS y del catálogo ampliado del motor detallado
+ * (SAQUES_DETALLADOS y TERCERAS_DETALLADAS; desde la v0.80.0, los 8 saques y las 5 terceras bolas).
+ * @returns {{ texto, seguridad, plan, saque, tercera }|null} null si no hay profe
+ */
+export function consejoDePartido(partida, usuario, rival) {
+  const profe = profeDelConsejo(partida);
+  if (!profe) return null;
+  const { atributos: a, estilo, ruido } = verRival(partida, profe, rival);
+  const jugada = jugadaContra({ mio: usuario.atributos, a, estilo, diferencia: nivelGeneral(usuario) - nivelGeneral({ ...rival, atributos: a }) });
+  return redactarElPlan(jugada, TEXTOS_DE_PARTIDO, { base: `${mirada(partida, profe).base}|partido|${rival.id}`, ruido, vars: concordancia(rival) });
+}
+
+/**
+ * El plan del profe para un dobles o un mixto (v0.86.0): mira a los dos rivales (se le pega a uno y se recibe del otro, y en cada set cambian), así que
+ * decide con el promedio de los dos; el saque y la tercera bola son para el usuario y la diferencia de nivel es la de las parejas.
+ * @returns {object|null} lo mismo que `consejoDePartido`
+ */
+export function consejoDeDobles(partida, usuario, companero, rivales) {
+  const profe = profeDelConsejo(partida);
+  if (!profe) return null;
+  const vistos = rivales.map((r) => verRival(partida, profe, r));
+  const promedio = (valores) => valores.reduce((x, y) => x + y, 0) / valores.length;
+  const a = Object.fromEntries(Object.keys(vistos[0].atributos).map((clave) => [clave, promedio(vistos.map((v) => v.atributos[clave]))]));
+  const diferencia = promedio([usuario, companero].map((j) => nivelGeneral(j))) - promedio(rivales.map((r, i) => nivelGeneral({ ...r, atributos: vistos[i].atributos })));
+  const estilo = vistos.every((v) => v.estilo === vistos[0].estilo) ? vistos[0].estilo : null;
+  return redactarElPlan(jugadaContra({ mio: usuario.atributos, a, estilo, diferencia }), TEXTOS_DE_DOBLES,
+    { base: `${mirada(partida, profe).base}|dobles|${rivales.map((r) => r.id).join('|')}`, ruido: promedio(vistos.map((v) => v.ruido)), vars: concordanciaDeVarios(rivales) });
 }
 
 /**

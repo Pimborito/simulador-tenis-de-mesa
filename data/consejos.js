@@ -202,3 +202,20 @@ export const TEXTOS_DE_PARTIDO = {
   ajusteDeSet: 'Vamos {sets}: ',
   dudaDelPartido: 'No {lo} conozco bien, pero ',
 };
+
+// El mismo plan para un partido de dobles o mixto (v0.86.0): habla de los dos rivales y le habla a la pareja. {los} y {ellos} concuerdan con los rivales o
+// las rivales. Los saques y las recepciones son los de TEXTOS_DE_PARTIDO: le hablan de su propio golpe.
+export const TEXTOS_DE_DOBLES = {
+  plan: {
+    atacarReves: ['El revés es lo más flojo de esa pareja: jueguen ahí.', 'Por el revés sufren: mándenles la pelota a esa zona.'],
+    atacarDerecha: ['La derecha es lo más flojo de esa pareja: jueguen ahí.', 'Por la derecha les cuesta: insistan de ese lado.'],
+    agresivo: ['Son mejores que {ellos}: salgan a atacar y no {los} dejen pensar.', 'Hoy la pareja tiene con qué: vayan al frente.'],
+    seguro: ['Están por encima de ustedes: sin arriesgar, que se equivoquen {ellos}.', 'No regalen puntos; con orden, y que {los} apure el partido.'],
+    equilibrado: ['Es parejo: jueguen lo suyo y dejen lugar rápido.', 'Parejo: pegar, salir y dejarle la mesa a tu pareja.'],
+  },
+  tercera: {
+    atacarFuerte: 'Si te toca la tercera bola, ataque fuerte: no pueden con tu golpe.', topSeguro: 'Si te toca la tercera bola, top seguro: bloquean bien.', colocar: 'Si te toca la tercera bola, colocá: cierran bien los espacios.',
+    planoFuerte: 'Si te toca la tercera bola, plano fuerte: ahí les ganás por velocidad.', toqueCorto: 'Si te toca la tercera bola, toque corto: saca{los} de la mesa.',
+  },
+  dudaDelPartido: 'No {los} conozco bien, pero ',
+};

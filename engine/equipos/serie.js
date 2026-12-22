@@ -44,7 +44,7 @@ export function integrantesDeLasSeries(series, equipoId) {
  * @param {Array<number>} [op.perfilFormador] de cada equipo, 0 a 1: chance de foguear a un chico (0 = nunca)
  * @param {Array<boolean>} [op.ordenFijo] de cada equipo, si sus presentes ya vienen en el orden de su técnico (ver armarFormacion)
  * @param {string} op.nombre para el detalle de los partidos
- * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (solo singles)
+ * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar; en los dobles recibe las dos parejas y `modalidad: 'dobles'`
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @param {string} [op.ambito] de la reputación, para los triunfos sobre famosos ('local' en los clubes)
  * @returns {{ ids, ganador: 0|1|null, wo: 0|1|'ambos'|null, partidos: [n, n], sets: [n, n], tantos: [n, n],
@@ -114,7 +114,8 @@ function jugarPartidoDeLaSerie(lados, fuera, { azar, ajusteNervios, decidirAband
   }
   let r;
   if (dobles) {
-    r = jugarPartidoDobles({ parejaA: lados[0], parejaB: lados[1], azar, mejorDe, ajusteNervios, decidirAbandono });
+    r = jugarPartidoDe?.(lados[0], lados[1], { modalidad: 'dobles', ronda: 'Serie', nombre, mejorDe, ajusteNervios, decidirAbandono })
+      ?? jugarPartidoDobles({ parejaA: lados[0], parejaB: lados[1], azar, mejorDe, ajusteNervios, decidirAbandono });
     aplicarEfectosPartidoDobles(r, lados[0], lados[1], { importante });
     for (const pareja of lados) registrarPartidoDeDobles(pareja);
   } else {
