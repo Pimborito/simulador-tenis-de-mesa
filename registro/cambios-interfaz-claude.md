@@ -32,6 +32,8 @@ Las que hizo Claude, con su estado: `provisoria` (sirve para avanzar, la definit
 
 ## Pedidos al motor
 
+Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se necesita. El motivo y la solución los busca el chat del motor.
+
 | Fecha | Estado | Pedido |
 |---|---|---|
 | 22/12/2026 | pendiente | **Las salidas con amigos no van puestas en el plan del profe: van como sugerencia paga** (decisión de Román). Hoy `planDelProfe` pone de 1 a 3 por semana, y una más con estrés, si el saldo es mayor a 0, aunque no alcance: con $ 12.000 armó una semana de $ 24.000. Sale de `nochesDeHobby` y de `noches.domingo = 'amigos'` con estrés (`engine/carrera/planDelProfe.js`), que solo miran `saldo <= 0`; contradice la regla de que lo pago nunca entra en el plan. Pedido: esas noches con un hobby gratis y "Juntarse con amigos" en `sugerencias`, con la forma de las demás (`nombre`, `texto`, `costo` y `poner` con `{ tipo: 'hobby', hobby: 'amigos' }`); la pantalla ya la muestra así. A definir en el motor: cuántas sugerir, y si lo mismo vale para las noches que completa el centro de Mirandela (`semanaDelCentro.js` usa la misma función). |
