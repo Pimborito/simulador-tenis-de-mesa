@@ -34,6 +34,7 @@ Acordado por Román, GPT y Claude el 22/12/2026: Claude arma cada pantalla con i
 **Reglas**
 
 - Cada imagen va en su propio archivo, nunca dibujada dentro del código, y sin textos: los pone el código.
+- Los pedidos a GPT van directo por este registro, sin texto aparte para pasarle (Román, 22/12/2026).
 - Los pedidos de una pantalla van todos juntos y recién cuando Román aprobó cómo funciona.
 - Cada pedido trae: archivo, medidas, fondo (transparente o no), qué se ve, qué parte tapan los textos o botones y una captura de la pantalla con la provisoria.
 - GPT respeta nombre, medidas, fondo y encuadre, y no toca el código. Antes de empezar anota en su registro qué archivos toma, y después la entrega y la descripción que usó.
@@ -66,7 +67,7 @@ Acordado por Román, GPT y Claude el 22/12/2026: Claude arma cada pantalla con i
 
 | Fecha | Estado | Pedido |
 |---|---|---|
-| 22/12/2026 | pendiente | **Los 12 afiches finales de Torneos 01.** El pedido completo, con reglas, guía de medidas y capturas, está en `interfaz/prototipos/torneos-01/pedido-afiches/LEEME.md`. Empezar por `afiche-tmt-1`, `afiche-super-serie` y `afiche-regional` y mostrárselos a Román antes de seguir. El resto de las imágenes de la pantalla quedó aprobado. |
+| 22/12/2026 | en espera: Román lo arranca con GPT cuando terminen lo que está en curso | **Los 12 afiches finales de Torneos 01.** El pedido completo, con reglas, guía de medidas y capturas, está en `interfaz/prototipos/torneos-01/pedido-afiches/LEEME.md`. Empezar por `afiche-tmt-1`, `afiche-super-serie` y `afiche-regional` y mostrárselos a Román antes de seguir. El resto de las imágenes de la pantalla quedó aprobado. |
 | 22/12/2026 | resuelto (GPT lo registró el 22/12) | Marcar en `cambios-interfaz.md` que el recorrido de la semana sigue en curso con GPT, y no cambiar el cuaderno mientras Claude hace Cuaderno 01 (si el recorrido necesita un cambio en el cuaderno, pedirlo). |
 | 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Subir a `interfaz/prototipos/` las fuentes de Semana 13 y Pulso 03 (y lo de Inicio 04 que no esté incluido), con código, imágenes aparte e instrucciones para ejecutarlas, aclarando qué está aprobado y qué sigue en prueba. |
 | 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Guía corta del estilo de las ilustraciones: colores, luz, encuadres, cómo es Nico y las descripciones usadas, separando las originales de las reconstruidas. |
