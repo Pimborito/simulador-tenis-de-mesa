@@ -121,7 +121,7 @@ export function ejerciciosParaPedir() {
  * Se anota a un torneo (o se desanota con `anotado: false`). En la Súper Serie Todo Competidor juega siempre su división: las `categorias` (la de Damas)
  * son aparte y pueden faltar.
  * @param {{ clave: string, anotado?: boolean, categorias?: string[], subirDeDivision?: boolean, dobles?: boolean }} p `dobles` (v0.85.0): también el dobles, en los torneos abiertos que lo
- *   tienen; la pareja la arma el torneo entre los anotados
+ *   tienen; juega con su pareja elegida (v0.88.0) o, si no tiene, con la que le arma el torneo entre los anotados
  */
 export function inscribirse(partida, decisiones, { clave, anotado = true, categorias = [], subirDeDivision = false, dobles = false }) {
   const torneo = vistaDeInscripciones(partida, decisiones).torneos.find((t) => t.clave === clave);

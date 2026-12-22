@@ -21,6 +21,7 @@ import { catalogoDeArte } from './arte.js';
 import { verPantalla } from './pantallas.js';
 import * as entrenador from './entrenador.js';
 import * as jugador from './jugador.js';
+import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
 import { mensajesDeGuardado, autoguardar } from './guardar.js';
 
 export const CADA_CUANTO_AUTOGUARDA = 13;
@@ -148,6 +149,12 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     repetirPlanDelProfe: (m) => interactiva('jugador', (p, d) => jugador.repetirElPlan(p, d, m)),
     pedirEjercicio: (m) => interactiva('jugador', (p, d) => jugador.pedirEjercicio(p, d, m)),
     inscribir: (m) => interactiva('jugador', (p, d) => jugador.inscribirse(p, d, m)),
+    invitarPareja: (m) => {
+      let respuesta;
+      const r = interactiva('jugador', (p) => { respuesta = invitarPareja(p, m.id); return respuesta; });
+      return r.ok ? { ...r, respuesta: { acepto: respuesta.acepto, texto: respuesta.texto } } : r;
+    },
+    cortarPareja: () => interactiva('jugador', (p) => cortarPareja(p)),
     pedirDobles: (m) => interactiva('jugador', (p, d) => jugador.pedirElDobles(p, d, m)),
     prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),
     campamento: (m) => interactiva('jugador', (p, d) => jugador.elegirCampamento(p, d, { tipo: m.tipoDeCampamento })),

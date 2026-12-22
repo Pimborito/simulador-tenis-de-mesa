@@ -20,6 +20,9 @@ export function ventajaDePareja(jugador, companero) {
   return manos + entendimiento(jugador, companero);
 }
 
+/** El id del compañero que eligió el usuario para los torneos abiertos (ver engine/carrera/parejaDeDobles.js), o null: los jugadores del mundo no tienen. */
+export const companeroElegido = (jugador) => jugador?.dobles?.pareja?.companeroId ?? null;
+
 /** Anota un partido de dobles jugado juntos (lo llama la competencia al cerrar el partido). */
 export function registrarPartidoDeDobles([a, b]) {
   a.parejas[b.id] = partidosJuntos(a, b) + 1;

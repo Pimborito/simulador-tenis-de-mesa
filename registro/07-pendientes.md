@@ -9,11 +9,6 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 Motor y API:
 
 - [ ] Etapa E, paso 2 (nivel de detalle del partido: simple, intermedio o táctico, junto con `intervencion`) y paso 4 (configuración por tipo de partido). Alcance aprobado el 17/12 (ver Decisiones).
-- [ ] Partidos en vivo de dobles, mixtos y la serie de equipos (propuesta del 22/12, se aprueba etapa por etapa; falta la 4). Lo que se vio: en un dobles el usuario decide la mitad que en singles (unas 50 decisiones contra 98 por partido en el nivel `clave`, medido en 300 partidos parejos al mejor de 5).
-  - Etapa 1: hecha en la v0.85.0 (lo de afuera cuenta como importante e inscripción a dobles).
-  - Etapa 2: hecha en la v0.86.0 (dobles y mixto en vivo en el motor y la API, apagados con `doblesEnVivo` hasta que esté la pantalla).
-  - Etapa 3: hecha en la v0.87.0 (la serie en cada partido en vivo y el pedido del dobles al capitán).
-  - Etapa 4: elegir pareja y mantenerla (el entendimiento ya existe en el motor).
 - [ ] Plan táctico previo para los partidos que no son en vivo.
 - [ ] Anotarse en un WTT: la API no tiene pantalla ni mensaje propio (solo `decidir` con `inscripciones.internacional.torneos`), así que desde la interfaz no se puede.
 - [ ] Plata del entrenador que se acumula: en las corridas largas del 16/12 (v0.53) terminó con una cuenta de 173 a 1.447 millones de pesos de 2026. No hay quiebras; la pregunta es en qué gastarla.
@@ -32,12 +27,14 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] Pantallas de los consejos del principal (v0.83.0), de la propuesta de la semana (v0.84.0), de la semana en el centro (v0.82.0) y de lo entregado entre la v0.67 y la v0.70.
 - [ ] La casilla de dobles en la inscripción a los torneos abiertos (v0.85.0).
 - [ ] La serie de equipos en la pantalla de partido y el botón para pedirle el dobles al capitán (v0.87.0): "La serie de equipos" y `pedirDobles` de `api/LEEME.md`.
+- [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [ ] Guardado, inscripciones, partidos, perfil, etapa entrenador, club propio, retiro y renacer.
 - [ ] Arte y sonido.
 
 ## Historial
 
+- [x] (22/12) Partidos en vivo de dobles, mixtos y la serie de equipos, en 4 etapas: v0.85.0 (lo de afuera como importante e inscripción a dobles), v0.86.0 (dobles y mixto en vivo), v0.87.0 (la serie de equipos y pedirle el dobles al capitán) y v0.88.0 (elegir pareja). Falta solo la interfaz.
 - [x] (21/12) Pedido de GPT de límites de atributos hecho en la v0.76.0 (etiquetas por ejercicio y por sesión, sin techos). Queda opcional: lo mismo para los alumnos del entrenador.
 - [x] (21/12) Cara de ejecución y mano hábil, opción A, hecha en la v0.77.0. La opción B (que la mano pese en singles) el usuario la descartó (21/12).
 - [x] (21/12) Prueba larga de 3 vidas con la v0.76.1 (club comprado), errores 0: el desgaste ya no hunde el club (mesas nunca bajan de 45 %, 23 a 33 renovaciones por vida, sin ventas forzosas ni apuros, caja mínima positiva), pero el decisor del club nunca instala mejoras (mejoras hasta 0 en las 3 vidas, con la caja en cientos de millones) y la caja se acumula sin uso (de 100 millones a 19.600 millones). Pendiente, con aprobación: que el decisor instale mejoras (hoy exige `caja > reserva*3 + costo`, pero la caja alcanza de sobra: revisar por qué no entra `proximaMejora`) y que el dueño no deje la caja sin invertir. Hecho en la v0.78.1 (decisor instala mejoras; prueba corta de 10 años: 3 mejoras el primer año, 4 al cuarto, sin apuros). Confirmado con la prueba larga de la v0.78.1 (21/12): mejoras hasta 3, 4 y 4, sin apuros. La caja de miles de millones era inflación: en pesos de 2026 son 7 a 11 millones.

@@ -18,6 +18,7 @@
 //   eventoDeVida { evento }           pasó algo fuera de la cancha (v0.32): responderEvento (engine/eventos.js); si no, vale la opción por defecto
 //   metaCumplida { metas }            cumplió metas (v0.32; ver engine/metas.js)
 //   pedidoDeDobles { respuestas }     lo que le contestó el capitán en cada serie, si le pidió el dobles (v0.87.0)
+//   parejaDeDobles { avisos }         su pareja de dobles no pudo ir a un torneo o se terminó (v0.88.0; ver engine/carrera/parejaDeDobles.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -46,6 +47,7 @@ import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
 import { planDelProfe, plantillaPropia, esLaMismaSemana } from './planDelProfe.js';
 import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
+import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
 /**
@@ -152,8 +154,11 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 2. El mundo avanza con el usuario adentro.
   const semanaDeJuego = mundo.semana;
+  const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  const avisosDeLaPareja = cerrarSemanaDeLaPareja(partida, { torneosAbiertos: r.torneosAbiertos ?? [], companero });
+  if (avisosDeLaPareja.length) frenos.push({ tipo: 'parejaDeDobles', avisos: avisosDeLaPareja });
   if (pedidoDeDobles) frenos.push({ tipo: 'pedidoDeDobles', respuestas: pedidoDeDobles.respuestas });
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
 

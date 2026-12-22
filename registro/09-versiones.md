@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.88.0 | 22/12/2026 | Elegir pareja de dobles y mantenerla (`parejaDeDobles`, `invitarPareja`, `cortarPareja`): se anotan juntos en los torneos abiertos, con avisos si no puede ir o si se termina. Revisión nueva `pareja-de-dobles.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.87.0 | 22/12/2026 | La serie de equipos en cada partido en vivo (marcador, formación, partidos de los compañeros, si define) y pedirle el dobles al capitán (`pedirDobles`). Revisión nueva `series-en-vivo.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.86.0 | 22/12/2026 | Dobles y mixto en vivo en el motor y la API, apagados con `doblesEnVivo` hasta que esté la pantalla; la dificultad vale en los dobles; arreglo de los partidos de una serie guardados a medias. Revisión nueva `dobles-en-vivo.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.85.0 | 22/12/2026 | La Selección, los selectivos, los WTT y las ligas de Europa cuentan como partidos importantes en vivo; inscripción a los dobles de los torneos abiertos; arreglo de la inscripción al Todo Competidor. Revisión nueva `en-vivo-afuera.js`. Calibración IDENTICA; sin cambio de formato. |

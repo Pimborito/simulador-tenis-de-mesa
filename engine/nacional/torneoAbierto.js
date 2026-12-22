@@ -27,6 +27,7 @@ import { nivelGeneral, estaDeViaje, estaEnElPais } from '../jugador.js';
 import { juegaFederacion } from '../tmt.js';
 import { sumarCansancio } from '../carga.js';
 import { juegaTorneo } from '../cuidado.js';
+import { companeroElegido } from '../dobles.js';
 
 // Ediciones que se guardan por torneo (el resto se descarta para que la partida no crezca).
 const EDICIONES_GUARDADAS = 5;
@@ -86,7 +87,7 @@ export function validarInscripcion(jugador, semana, pedidas, tipo) {
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @returns {{ tipo, nombre, anio, sede, competencias: Array, inscriptos: number, jugaron: Array<string>, partidos: number }}
  *   competencias: como en el Campeonato Argentino (los dobles con bajas: bajas = parejas dadas de baja);
- *   jugaron: ids de los jugadores del mundo que se anotaron
+ *   jugaron: ids de los jugadores del mundo que se anotaron; parejaDelUsuario: ver inscribir
  */
 export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, ocupados = new Set(), jugarPartidoDe, decidirAbandono }) {
   const ficha = TORNEOS_ABIERTOS[tipo];
@@ -94,7 +95,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
   const sede = elegirSede(ficha, estado, mundo.anio, azar, evento);
   const nombre = ficha.sede.fija ? `${ficha.nombre} ${mundo.anio}` : `${ficha.nombre} ${mundo.anio} (sede ${AFILIADAS[sede].sigla})`;
   descansarPadrones(mundo.padrones);
-  const { individual, dobles, anotados } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados });
+  const { individual, dobles, anotados, parejaDelUsuario } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados });
   for (const j of anotados) if (afiliadaDelJugador(j) !== sede) sumarCansancio(j, I.cansancioViaje);
 
   const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], partidosDeParejas: [] };
@@ -134,7 +135,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
   if (estado.ediciones.length > EDICIONES_GUARDADAS) estado.ediciones.shift();
   return {
     tipo, nombre, anio: mundo.anio, sede, competencias, inscriptos: anotados.length,
-    jugaron: anotados.filter((j) => !j.afiliada).map((j) => j.id), partidos: contexto.partidos + contexto.singles.length, partidosDelUsuario,
+    jugaron: anotados.filter((j) => !j.afiliada).map((j) => j.id), partidos: contexto.partidos + contexto.singles.length, partidosDelUsuario, parejaDelUsuario,
   };
 }
 
@@ -197,10 +198,13 @@ function categoriasDeDobles(ficha) {
   return lista;
 }
 
-/** Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). */
 /** Sin lesión, retiro ni viaje: lo mínimo para anotarse a cualquier torneo (también lo usa la presencia del entrenador). */
 export const enCondicionesDeJugar = (j) => !j.retirado && !j.estado.lesion && !estaDeViaje(j) && estaEnElPais(j);
 
+/**
+ * Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). Si el usuario juega el dobles y tiene pareja elegida, su compañero va con él
+ * cuando puede (parejaDelUsuario: { companeroId, juntos, motivo } o null; motivo: por qué no jugaron juntos).
+ */
 function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados }) {
   const { semana } = mundo;
   // Los del mundo con cansancio o estrés se saltean los torneos menos importantes (los padrones llegan descansados).
@@ -224,9 +228,12 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
     ...Object.values(mundo.padrones).flatMap((p) => p.jugadores.filter(libre)),
   ];
   const puesto = puestosEnSuCategoria(candidatos, semana);
+  const elegido = ficha.dobles && inscripcionUsuario?.dobles && jugadorUsuario && libre(jugadorUsuario) ? companeroElegido(jugadorUsuario) : null;
+  const companero = elegido && candidatos.find((j) => j.id === elegido);
   const local = I.ganasLocal;
   const viaje = ficha.ganasViaje ?? I.ganasViaje;
   for (const j of candidatos) {
+    if (j === companero) continue; // va seguro: se anota con el usuario
     const ganas = afiliadaDelJugador(j) === sede
       ? (j.frecuenciaTorneos ?? I.frecuenciaPadron) * (local.minimo + (1 - local.minimo) * puesto.get(j))
       : viaje.maximo * puesto.get(j) ** viaje.exponente;
@@ -234,10 +241,30 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
   }
   if (jugadorUsuario && libre(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
 
-  if (!ficha.dobles) return { individual, dobles: {}, anotados };
+  if (!ficha.dobles) return { individual, dobles: {}, anotados, parejaDelUsuario: null };
   const categoriaDe = (j) => categoriaDeDobles(j, { ficha, semana, categorias: categoriasDe.get(j) });
-  const quierenDobles = anotados.filter((j) => (j === jugadorUsuario ? Boolean(inscripcionUsuario?.dobles) : azar.chance(I.chanceDobles)));
-  return { individual, dobles: armarParejas(quierenDobles, categoriaDe, azar), anotados };
+  if (companero) {
+    // Juega también el individual, sin las categorías que lo dejarían afuera del dobles; si no le queda ninguna, va solo por el dobles.
+    const categorias = elegirCategorias(companero, semana, ficha, azar, puesto.get(companero));
+    const conElDobles = categorias.filter((c) => categoriaDeDobles(companero, { ficha, semana, categorias: [c] }) !== null);
+    if (conElDobles.length) anotar(companero, conElDobles);
+    else anotados.push(companero);
+  }
+  const juntos = Boolean(companero) && anotados.includes(jugadorUsuario) && categoriaDe(jugadorUsuario) !== null && categoriaDe(jugadorUsuario) === categoriaDe(companero);
+  const quierenDobles = anotados.filter((j) => (j === jugadorUsuario ? Boolean(inscripcionUsuario?.dobles) : j === companero ? !juntos : azar.chance(I.chanceDobles)));
+  const dobles = armarParejas(juntos ? quierenDobles.filter((j) => j !== jugadorUsuario) : quierenDobles, categoriaDe, azar);
+  if (juntos) (dobles[categoriaDe(jugadorUsuario)] ??= []).push(crearPareja(`abierto-${categoriaDe(jugadorUsuario)}-elegida`, [jugadorUsuario, companero]));
+  const motivo = juntos || !elegido ? null : companero ? 'otraCategoria' : porQueNoVa(mundo, elegido, { ocupados });
+  return { individual, dobles, anotados, parejaDelUsuario: elegido ? { companeroId: elegido, juntos, motivo } : null };
+}
+
+/** Por qué no puede ir a un torneo alguien de los que se anotan: 'lesion', 'viaje', 'ocupado' o 'cansancio' ('seRetiro' si ya no está). */
+function porQueNoVa(mundo, id, { ocupados }) {
+  const j = [...mundo.jugadores, ...Object.values(mundo.padrones).flatMap((p) => p.jugadores)].find((x) => x.id === id);
+  if (!j || j.retirado) return 'seRetiro';
+  if (j.estado.lesion) return 'lesion';
+  if (estaDeViaje(j) || !estaEnElPais(j)) return 'viaje';
+  return ocupados.has(id) ? 'ocupado' : 'cansancio';
 }
 
 /** Puesto de cada jugador por rating dentro de su categoría y rama: 0 el último, 1 el primero. */
@@ -292,7 +319,7 @@ function categoriaDeDobles(j, { ficha, semana, categorias = [] }) {
 
 /**
  * La categoría de dobles que le toca a un jugador en un torneo según las categorías individuales que elija, o por qué no puede (para la
- * inscripción del usuario; en el torneo, la pareja la arma `armarParejas`).
+ * inscripción del usuario; en el torneo juega con su pareja elegida o, si no tiene, con la que le arma `armarParejas`).
  * @returns {{ clave: string|null, nombre: string|null, motivo: string|null }|null} null si el torneo no tiene dobles
  */
 export function doblesDelTorneo(jugador, semana, tipo, categorias = []) {
@@ -302,6 +329,20 @@ export function doblesDelTorneo(jugador, semana, tipo, categorias = []) {
   if (clave) return { clave, nombre: categoriasDeDobles(ficha).find((c) => c.clave === clave).nombre, motivo: null };
   const porElTc = ficha.doblesSub13SinTodoCompetidor && categoriaDeDobles(jugador, { ficha, semana });
   return { clave: null, nombre: null, motivo: porElTc ? 'Quien juega dobles de menores acá no puede jugar Sub-23 ni Todo Competidor en individual' : 'Todavía no tenés nivel para el dobles Todo Competidor' };
+}
+
+/** Si dos jugadores tienen la misma categoría de dobles en alguno de los torneos abiertos (según su edad y su nivel). */
+export function compartenDobles(a, b, semana) {
+  return Object.values(TORNEOS_ABIERTOS).some((ficha) => {
+    const clave = ficha.dobles && categoriaDeDobles(a, { ficha, semana });
+    return clave && clave === categoriaDeDobles(b, { ficha, semana });
+  });
+}
+
+/** Una pareja del torneo; si son de dos afiliadas, de ninguna. */
+function crearPareja(id, pareja) {
+  const afiliadas = new Set(pareja.map(afiliadaDelJugador));
+  return crearEntidad(id, afiliadas.size === 1 ? afiliadaDelJugador(pareja[0]) : null, pareja);
 }
 
 /** Parejas de cada categoría: cada uno con la mejor pareja disponible (rating con ruido), de cualquier afiliada. */
@@ -315,10 +356,7 @@ function armarParejas(jugadores, categoriaDe, azar) {
   for (const [clave, lista] of Object.entries(porCategoria)) {
     const orden = lista.map((j) => ({ j, valor: j.elo + azar.normal(0, I.ruidoParejas) })).sort((a, b) => b.valor - a.valor).map((x) => x.j);
     for (let i = 0; i + 1 < orden.length; i += 2) {
-      const pareja = [orden[i], orden[i + 1]];
-      const afiliadas = new Set(pareja.map(afiliadaDelJugador));
-      const afiliada = afiliadas.size === 1 ? afiliadaDelJugador(pareja[0]) : null;
-      (dobles[clave] ??= []).push(crearEntidad(`abierto-${clave}-${i / 2 + 1}`, afiliada, pareja));
+      (dobles[clave] ??= []).push(crearPareja(`abierto-${clave}-${i / 2 + 1}`, [orden[i], orden[i + 1]]));
     }
   }
   return dobles;
