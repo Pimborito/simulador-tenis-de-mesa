@@ -4,6 +4,8 @@ Registro de trabajo de GPT para `interfaz/`. Claude mantiene los demás archivos
 
 ## Estado actual
 
+22/12/2026. **Remanso (identificador `gtm`, Escobar):** Román aclaró que GTM, el club real en el que se basa, es exclusivo de tenis de mesa. Tenerlo como referencia para la identidad y el ambiente de Remanso. El carácter, el ambiente específico y su presencia visual en el juego siguen como propuesta a evaluar; no dar por aprobados detalles todavía no confirmados. La cantidad de mesas y situación deportiva pueden variar durante la partida.
+
 22/12/2026. **Remanso: identidad visual aceptada por Román.** Le gustaron el diseño de la camiseta principal petróleo con ondas y el escudo original de la garza, que considera original. Una sola camiseta principal por club; las variantes alternativas presentadas no hacen falta. La ilustración de la camiseta es referencia de diseño; el escudo generado es una interpretación y se conserva el original de Clubes 01. Adaptación a personajes y pantallas pendiente.
 
 22/12/2026. **Decisión de Román sobre identidad de clubes:** diseñar una sola camiseta principal por club. Es normal que clubes distintos tengan colores y diseños similares en torneos; no se necesitan camisetas alternativas para diferenciarlos. Priorizar que los escudos de los distintos clubes se distingan claramente entre sí. Se conserva la regla de que el blanco no sea el color principal de las camisetas de juego. La camiseta principal bordó del Deportivo Berazategui está aprobada; la alternativa naranja ya no es necesaria para el alcance actual. Para Remanso sigue pendiente la evaluación de la camiseta principal petróleo y su escudo; las variantes de camiseta alternativa dejan de ser necesarias. Aplicación en el juego pendiente.
