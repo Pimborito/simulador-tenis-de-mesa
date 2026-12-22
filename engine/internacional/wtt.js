@@ -36,11 +36,6 @@ const SIN_PUESTO = 9999;
 // Ronda de quien quedó en la clasificación previa (no suma puntos).
 const RONDA_CLASIFICACION = 99;
 
-/** Identificador de un torneo del calendario, el mismo cada año (para anotarse). */
-export function idDelTorneo(torneo) {
-  return `${torneo.tipo}-${torneo.semana}`;
-}
-
 /** Si el torneo se juega entero partido por partido aunque el usuario no esté: los WTT juveniles en Argentina. */
 export function seJuegaCompleto(torneo, tipo) {
   return torneo.juvenil && torneo.pais === ARGENTINA && !tipo.porSeleccion;
@@ -81,7 +76,16 @@ export function vistaArgentina(jugador, extra = {}) {
 export function aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juvenil, idsSeleccion, puestoMundialDe, ordenDelTecnico = null }) {
   const argentinos = anotados.filter((p) => p.pais === ARGENTINA);
   if (!argentinos.length) return anotados;
-  const cupo = CUPO_ARGENTINO[juvenil ? 'juveniles' : 'mayores'][local ? 'local' : 'afuera'];
+  const orden = ordenDeLosArgentinos(argentinos, { mundo, lista, sexo, juvenil, idsSeleccion, puestoMundialDe, ordenDelTecnico });
+  const entran = new Set(orden.slice(0, cupoArgentino({ juvenil, local })));
+  return anotados.filter((p) => p.pais !== ARGENTINA || entran.has(p));
+}
+
+/** Cuántos argentinos entran como mucho a un cuadro. */
+export const cupoArgentino = ({ juvenil, local }) => CUPO_ARGENTINO[juvenil ? 'juveniles' : 'mayores'][local ? 'local' : 'afuera'];
+
+/** Los argentinos anotados a un cuadro en el orden en que los anota la federación (ver aplicarCupoArgentino). */
+export function ordenDeLosArgentinos(argentinos, { mundo, lista, sexo, juvenil, idsSeleccion, puestoMundialDe, ordenDelTecnico = null }) {
   const categoria = juvenil ? CATEGORIAS_WTT_JUVENILES[lista].rankingNacional : RANKING_NACIONAL_MAYORES;
   const clave = (p) => [
     ordenDelTecnico ? ordenDelTecnico.get(p.id) ?? SIN_PUESTO : 0,
@@ -90,9 +94,8 @@ export function aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juve
     puestoNacional(mundo, categoria, p.jugador, sexo) ?? SIN_PUESTO,
     -p.nivel,
   ];
-  const orden = [...argentinos].sort((a, b) => compararClaves(clave(a), clave(b)));
-  const entran = new Set(orden.slice(0, cupo));
-  return anotados.filter((p) => p.pais !== ARGENTINA || entran.has(p));
+  const claves = new Map(argentinos.map((p) => [p, clave(p)]));
+  return [...argentinos].sort((a, b) => compararClaves(claves.get(a), claves.get(b)));
 }
 
 /** Compara dos listas de valores en orden: decide el primero que difiere. */

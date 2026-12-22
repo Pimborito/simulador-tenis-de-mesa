@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | Torneos de afuera (v0.89.0): se anota la semana que se juegan, uno por semana, y se pagan solo si entra. Hay que ser federado (los anota la federación). La chance de entrar se muestra en palabras. | Vigente |
 | 22/12/2026 | Pareja de dobles (v0.88.0): se invita, el otro puede decir que no, y dura hasta que alguno la corta. Vale en los torneos abiertos; en el Campeonato Argentino y la Selección las parejas las sigue armando la federación, y en los equipos, el capitán. | Vigente |
 | 22/12/2026 | Pedirle el dobles al capitán (v0.87.0): se pide por semana, decide el capitán según lo que pierde el equipo (hasta 3 niveles sumando los partidos de la serie) y sin pedirlo nada cambia. La serie se muestra en cada partido en vivo, también en los singles. | Vigente |
 | 22/12/2026 | Dobles y mixto en vivo (v0.86.0): el usuario decide solo sus golpes y el plan de la pareja; el compañero juega solo. Quedan apagados (`doblesEnVivo`) hasta que la pantalla de partido muestre a cuatro jugadores; los prende la interfaz. | Vigente |

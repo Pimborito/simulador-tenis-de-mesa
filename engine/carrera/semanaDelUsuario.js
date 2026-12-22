@@ -19,6 +19,7 @@
 //   metaCumplida { metas }            cumplió metas (v0.32; ver engine/metas.js)
 //   pedidoDeDobles { respuestas }     lo que le contestó el capitán en cada serie, si le pidió el dobles (v0.87.0)
 //   parejaDeDobles { avisos }         su pareja de dobles no pudo ir a un torneo o se terminó (v0.88.0; ver engine/carrera/parejaDeDobles.js)
+//   torneosDeAfuera { avisos }        se anotó a un torneo de afuera y no lo jugó, con el motivo (v0.89.0; ver engine/carrera/torneosDeAfuera.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -48,6 +49,7 @@ import { planDelProfe, plantillaPropia, esLaMismaSemana } from './planDelProfe.j
 import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
+import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
 /**
@@ -157,6 +159,11 @@ export function jugarSemana(partida, decisiones = {}) {
   const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe, decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  const noJugados = torneosQueNoJugo({
+    pedidos: anotadosAfuera(decisiones), pagados: inscripciones.internacional?.torneos ?? [], internacional: r.internacional, anio, semana: semanaDeJuego,
+    ocupado: loQueLoOcupa({ curso: modulo, campamento }), viajo: usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id)),
+  });
+  if (noJugados.length) frenos.push({ tipo: 'torneosDeAfuera', avisos: noJugados });
   const avisosDeLaPareja = cerrarSemanaDeLaPareja(partida, { torneosAbiertos: r.torneosAbiertos ?? [], companero });
   if (avisosDeLaPareja.length) frenos.push({ tipo: 'parejaDeDobles', avisos: avisosDeLaPareja });
   if (pedidoDeDobles) frenos.push({ tipo: 'pedidoDeDobles', respuestas: pedidoDeDobles.respuestas });

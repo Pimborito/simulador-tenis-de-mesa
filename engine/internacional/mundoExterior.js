@@ -28,7 +28,7 @@ import { registrarResultadoInternacional, registrarTriunfo, reputacionPorPuesto 
 import { nivelGeneral, estaDeViaje } from '../jugador.js';
 import { SEMANAS_POR_ANIO, semanaDeFecha } from '../../data/calendario.js';
 import {
-  idDelTorneo, seJuegaCompleto, capacidadDelCuadroCompleto, argentinosFueraDeLaSeleccion, vistaArgentina, aplicarCupoArgentino,
+  seJuegaCompleto, capacidadDelCuadroCompleto, argentinosFueraDeLaSeleccion, vistaArgentina, aplicarCupoArgentino,
   jugarSinglesCompleto, jugarMixtoCompleto, registrarSinglesCompleto, crearContextoCompleto, cerrarContextoCompleto, registrarViajes,
   nombreDeRama,
 } from './wtt.js';
@@ -41,7 +41,7 @@ const EDAD_MINIMA_MAYORES = 15;
 const ANIOS_POR_CATEGORIA = 3;
 const ARGENTINA_CLAVE = 'argentina';
 // Puesto con el que se anotan quienes todavía no están en el ranking.
-const SIN_PUESTO = 9999;
+export const SIN_PUESTO = 9999;
 
 export function crearEstadoInternacional(azar, { anio, semana = 1 }) {
   const resto = crearRestoDelMundo(azar);
@@ -73,6 +73,11 @@ const CALENDARIO = [
   ...CALENDARIO_MAYORES.map((e) => ({ ...e, juvenil: false })),
   ...CALENDARIO_JUVENILES.map((e) => ({ ...e, juvenil: true })),
 ].map((e) => ({ ...e, semana: e.semana ?? semanaDeFecha(`2026-${e.fecha}`) }));
+// Cada torneo tiene un id, el mismo todos los años (para anotarse): su tipo y su semana y, si ya hay otro del mismo tipo esa semana, también el continente.
+for (const e of CALENDARIO) {
+  const base = `${e.tipo}-${e.semana}`;
+  e.id = CALENDARIO.some((otro) => otro.id === base) ? `${base}-${e.sede}` : base;
+}
 
 /** Torneos de afuera de una semana: [{ tipo, sede, juvenil, semana, ciudad?, pais?, nombre?, edicion? }]. */
 export function torneosInternacionalesDeLaSemana(anio, semana) {
@@ -87,7 +92,7 @@ export function torneosParaAnotarse(anio) {
   return CALENDARIO
     .filter((e) => seJuegaElAnio(e, anio))
     .filter((e) => !tipoDe(e).porSeleccion && !tipoDe(e).continental)
-    .map((e) => ({ id: idDelTorneo(e), nombre: nombreDelTorneo(tipoDe(e), e, null), semana: e.semana, tipo: e.tipo, juvenil: e.juvenil, sede: e.sede, ciudad: e.ciudad ?? null, pais: e.pais ?? null }));
+    .map((e) => ({ id: e.id, nombre: nombreDelTorneo(tipoDe(e), e, null), semana: e.semana, tipo: e.tipo, juvenil: e.juvenil, sede: e.sede, ciudad: e.ciudad ?? null, pais: e.pais ?? null }));
 }
 
 /**
@@ -100,8 +105,8 @@ export function torneosDeAfueraDeLaSemana(anio, semana) {
     .map((e) => {
       const tipo = tipoDe(e);
       return {
-        id: idDelTorneo(e), nombre: nombreDelTorneo(tipo, e, null), tipo: e.tipo, juvenil: e.juvenil, porSeleccion: Boolean(tipo.porSeleccion),
-        listas: e.juvenil ? tipo.categorias ?? Object.keys(CATEGORIAS_WTT_JUVENILES) : ['mayores'],
+        id: e.id, nombre: nombreDelTorneo(tipo, e, null), tipo: e.tipo, juvenil: e.juvenil, porSeleccion: Boolean(tipo.porSeleccion),
+        listas: listasDelTorneo(e),
       };
     });
 }
@@ -110,16 +115,19 @@ function seJuegaElAnio(e, anio) {
   return !e.cadaAnios || (anio >= e.desde && (anio - e.desde) % e.cadaAnios === 0);
 }
 
-function tipoDe(torneo) {
+/** El torneo del calendario con ese id, o null. */
+export const torneoPorId = (id) => CALENDARIO.find((e) => e.id === id) ?? null;
+
+export function tipoDe(torneo) {
   return (torneo.juvenil ? TIPOS_TORNEO_JUVENILES : TIPOS_TORNEO_MAYORES)[torneo.tipo];
 }
 
 /**
  * Juega los torneos de afuera de la semana y actualiza el ranking mundial.
- * @param {object} [op.inscripcionUsuario] { torneos: [id] (idDelTorneo) donde se anotó el usuario, noViaja: true si
+ * @param {object} [op.inscripcionUsuario] { torneos: [id] (id del torneo) donde se anotó el usuario, noViaja: true si
  *   no quiere ir con la Selección esta semana }
  * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.35): { categoria, alineaciones: { clave: [ids] }, viajes:
- *   { idDelTorneo: [ids] } }; en los cuadros de su categoría, su alineación manda en el cupo y, en los torneos que no son por
+ *   { id del torneo: [ids] } }; en los cuadros de su categoría, su alineación manda en el cupo y, en los torneos que no son por
  *   selección donde mandó una lista, van solo los que puso
  * @returns {Array} el resumen de cada cuadro jugado (ver resumenDelTorneo)
  */
@@ -155,7 +163,7 @@ function jugarTorneo(torneo, s) {
   const tipo = tipoDe(torneo);
   const completo = !calentamiento && seJuegaCompleto(torneo, tipo);
   const local = torneo.pais === ARGENTINA_CLAVE;
-  const listas = torneo.juvenil ? tipo.categorias ?? Object.keys(CATEGORIAS_WTT_JUVENILES) : ['mayores'];
+  const listas = listasDelTorneo(torneo);
   // Los continentales de América se juegan aparte, partido por partido (salvo en el año de calentamiento).
   const aparte = calentamiento ? [] : tipo.aparte ?? [];
   const continentes = torneo.sede === 'todos' ? Object.keys(CONTINENTES).filter((c) => !aparte.includes(c)) : [null];
@@ -181,7 +189,7 @@ function jugarTorneo(torneo, s) {
         // Si el usuario dirige esta categoría: su alineación ordena el cupo y, donde mandó una lista de viaje, van solo los que puso.
         const delTecnico = tecnico?.categoria === categoriaDeSeleccionDeLista(lista) ? tecnico : null;
         const ordenDelTecnico = delTecnico ? new Map((delTecnico.alineaciones[claveSeleccion(delTecnico.categoria, sexo)] ?? []).map((id, i) => [id, i])) : null;
-        const viajan = delTecnico && !tipo.porSeleccion && delTecnico.viajes[idDelTorneo(torneo)] ? new Set(delTecnico.viajes[idDelTorneo(torneo)]) : null;
+        const viajan = delTecnico && !tipo.porSeleccion && delTecnico.viajes[torneo.id] ? new Set(delTecnico.viajes[torneo.id]) : null;
         const anotados = inscribir(tipo, torneo, pool, puestoDe, azar, viajan);
         const inscriptos = aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juvenil: torneo.juvenil, idsSeleccion, puestoMundialDe, ordenDelTecnico });
         const delCuadro = inscriptos.slice(0, capacidadDelCuadroCompleto(tipo, torneo.juvenil));
@@ -211,7 +219,7 @@ function jugarTorneo(torneo, s) {
         if (resumen) {
           resumen.anio = anio;
           resumen.semana = semana;
-          if (anotadoElUsuario) resumen.usuario = { entro: conUsuario, motivo: conUsuario ? null : motivoDeQuedarAfuera(tipo, anotados, inscriptos) };
+          if (anotadoElUsuario) resumen.usuario = { torneoId: torneo.id, entro: conUsuario, motivo: conUsuario ? null : motivoDeQuedarAfuera(tipo, anotados, inscriptos) };
           for (const p of delMixto[sexo] ?? []) if (p.pais === ARGENTINA_CLAVE) viajeros.add(p.jugador);
           jugados.push(resumen);
         }
@@ -220,7 +228,7 @@ function jugarTorneo(torneo, s) {
     // Mixto: en los juveniles que se jugaron partido por partido (alguna de las dos ramas).
     if (algunoCompleto && PRUEBAS_JUVENILES_COMPLETAS.mixtoEn.includes(lista) && delMixto.m && delMixto.f) {
       const nombre = `${nombreDelTorneo(tipo, torneo, null)}, Dobles mixto ${categoria.nombre}`;
-      const r = jugarMixtoCompleto({ lista, hombres: delMixto.m, mujeres: delMixto.f, nombre, contexto: contextoCompleto(), clave: idDelTorneo(torneo) });
+      const r = jugarMixtoCompleto({ lista, hombres: delMixto.m, mujeres: delMixto.f, nombre, contexto: contextoCompleto(), clave: torneo.id });
       if (r) jugados.push(resumenDelMixto({ nombre, tipo: torneo.tipo, lista, anio, semana, resultado: r }));
     }
   }
@@ -248,7 +256,7 @@ function participantesArgentinosExtra(torneo, tipo, s, completo) {
   const { mundo, jugadorUsuario, inscripcionUsuario, idsSeleccion } = s;
   const extra = [];
   if (jugadorUsuario && !jugadorUsuario.retirado) {
-    const anotado = !tipo.porSeleccion && (inscripcionUsuario?.torneos ?? []).includes(idDelTorneo(torneo));
+    const anotado = !tipo.porSeleccion && (inscripcionUsuario?.torneos ?? []).includes(torneo.id);
     const convocado = tipo.porSeleccion && idsSeleccion.has(jugadorUsuario.id) && !inscripcionUsuario?.noViaja;
     if (anotado || convocado) extra.push(vistaArgentina(jugadorUsuario, { esUsuario: true }));
   }
@@ -303,7 +311,10 @@ export function participantesDelCircuito(mundo, anio = mundo.anio) {
   return vista;
 }
 
-function entraEnLista(p, lista) {
+/** Las categorías de un torneo: 'mayores' o las juveniles que tenga. */
+export const listasDelTorneo = (torneo) => (torneo.juvenil ? tipoDe(torneo).categorias ?? Object.keys(CATEGORIAS_WTT_JUVENILES) : ['mayores']);
+
+export function entraEnLista(p, lista) {
   if (lista === 'mayores') return p.edad >= EDAD_MINIMA_MAYORES;
   const { edadMaxima } = CATEGORIAS_WTT_JUVENILES[lista];
   return p.edad <= edadMaxima && p.edad >= edadMaxima - ANIOS_POR_CATEGORIA;
@@ -331,7 +342,8 @@ function inscribir(tipo, torneo, pool, puestoDe, azar, viajan = null) {
   return anotados.sort(porPuesto);
 }
 
-function chanceDeAnotarse(tipo, torneo, p, puesto) {
+/** Con qué chance se anota a un torneo un jugador del circuito, según su puesto y dónde se juega. */
+export function chanceDeAnotarse(tipo, torneo, p, puesto) {
   if (p.fueraDeLaSeleccion) return ANOTADOS_FUERA_DE_LA_SELECCION.chance;
   const [desde, hasta, interes] = tipo.interes;
   let chance = (puesto >= desde && puesto <= hasta ? interes : tipo.fuera) * p.actividad;

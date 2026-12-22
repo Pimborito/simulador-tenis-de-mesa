@@ -5,6 +5,7 @@ import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR
 import { MOTIVOS_WO } from '../../data/wo.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
+import { idsDeLaSeleccion } from '../internacional/seleccion.js';
 import { precio } from './cuenta.js';
 
 /** La cuota semanal del club (con beca en ese club, no se paga). */
@@ -56,6 +57,23 @@ export function costoDeTorneoInternacional(cuenta, destino) {
 /** Lo que costó un viaje anotado en el historial (los torneos por destino; la vuelta de Europa trae su costo en dólares). */
 export function costoDelViaje(cuenta, viaje) {
   return COSTO_DEL_TORNEO[viaje.destino] !== undefined ? costoDeTorneoInternacional(cuenta, viaje.destino) : precio(cuenta, viaje.costo * MONEDA.dolar);
+}
+
+/** Si un viaje es el mismo que el anterior: otro torneo de la misma ciudad la semana siguiente. */
+export function seguidoEnLaMismaCiudad(anterior, viaje) {
+  return Boolean(anterior && viaje.ciudad && anterior.ciudad === viaje.ciudad && anterior.anio === viaje.anio && viaje.semana === anterior.semana + 1);
+}
+
+/**
+ * Lo que le cuesta al usuario ir a un torneo de afuera al que se anota: nada si es de la Selección del año (paga la federación) o si sigue en la ciudad
+ * donde jugó la semana anterior; si no, el viaje entero.
+ * @param {object} torneo de torneosParaAnotarse (engine/internacional/mundoExterior.js)
+ * @returns {{ monto: number, pagaLaFederacion: boolean }}
+ */
+export function costoDeIrAfuera({ economia, mundo, usuario }, torneo, anio = mundo.anio) {
+  const pagaLaFederacion = idsDeLaSeleccion(mundo, anio).has(usuario.id);
+  const gratis = pagaLaFederacion || seguidoEnLaMismaCiudad(usuario.historial.viajes.at(-1), { ...torneo, anio });
+  return { monto: gratis ? 0 : costoDeTorneoInternacional(economia, destinoDelTorneo(torneo)), pagaLaFederacion };
 }
 
 /** El destino de un torneo del calendario internacional (como lo registra registrarViajes en wtt.js). */

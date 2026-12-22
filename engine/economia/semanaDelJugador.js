@@ -12,7 +12,7 @@ import { nivelGeneral } from '../jugador.js';
 import { clubDe } from '../mundo.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
-import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeTorneoInternacional, costoDelViaje, destinoDelTorneo, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
+import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
 import { aporteSemanal, gastoDeVida } from './familia.js';
 import { calidadDeMaterial } from './material.js';
 import { cerrarLaCuenta } from './cierre.js';
@@ -53,7 +53,7 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo, camp
       const lista = torneosParaAnotarse(mundo.anio);
       for (const id of valor.torneos ?? []) {
         const torneo = lista.find((t) => t.id === id);
-        const costo = torneo ? costoDeTorneoInternacional(cuenta, destinoDelTorneo(torneo)) : 0;
+        const costo = torneo ? costoDeIrAfuera(partida, torneo).monto : 0;
         if (presupuesto.pedir(costo)) aceptados.push(id);
         else bloquear('torneoInternacional', costo, torneo?.nombre);
       }
@@ -93,11 +93,6 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo, camp
     }
   }
   return { plantilla, inscripciones: permitidas, modulo: moduloPermitido, campamento: campamentoPermitido, bloqueos, reemplazos };
-}
-
-/** Si el viaje es el mismo que el anterior: otro torneo de la misma ciudad la semana siguiente. */
-function seguidoEnLaMismaCiudad(anterior, viaje) {
-  return Boolean(anterior && viaje.ciudad && anterior.ciudad === viaje.ciudad && anterior.anio === viaje.anio && viaje.semana === anterior.semana + 1);
 }
 
 /** En una semana de ajuste, las franjas libres o de hobby pasan a dar una mano en el club (si tiene edad). Devuelve las franjas que cambió. */

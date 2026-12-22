@@ -14,7 +14,7 @@
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
-//   tecnico: { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { idDelTorneo: [ids] }, mirar: [ids], dejar: true }   quien dirige una categoría
+//   tecnico: { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { id del torneo: [ids] }, mirar: [ids], dejar: true }   quien dirige una categoría
 //     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //

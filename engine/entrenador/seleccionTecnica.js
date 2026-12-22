@@ -1,7 +1,7 @@
 // Técnico de la Selección (v0.34): el entrenador principal dirige una categoría de la Selección Argentina (las dos ramas).
 // Estado en partida.entrenador:
 //   tecnico: null | { categoria, desde: { anio, semana }, aprobacion (0 a 100), avisado, convocatorias: { clave: [ids] },
-//     alineaciones: { clave: [ids] }, viajes: { idDelTorneo: { anio, ids } }, torneos: [{ anio, clave, nombre, medallas, competencias, aprobacion }] }
+//     alineaciones: { clave: [ids] }, viajes: { id del torneo: { anio, ids } }, torneos: [{ anio, clave, nombre, medallas, competencias, aprobacion }] }
 //   cargosDeTecnico: [{ categoria, desde: { anio }, hasta: { anio } | null, motivo: null | 'renuncia' | 'despido' | 'retiro' }]
 //   medallasDeSeleccion: { oro, plata, bronce, olimpicas }   las de todas sus delegaciones (olimpicas: cuántas fueron de los Juegos)
 // Qué decide (todo opcional, ver aplicarDecisionesDelTecnico): a quiénes convoca a los selectivos (en los lugares que no son
@@ -185,7 +185,7 @@ export function contextoDelTecnico(entrenador, anio) {
  * Aplica lo que decide esta semana. Cada lista que arma (convocatoria, alineación o quiénes viajan a un torneo del circuito)
  * gasta una acción y cada jugador que va a mirar, dos más y un viaje. La convocatoria y la alineación quedan guardadas hasta
  * que las cambie; la lista de un torneo vale solo para ese torneo de este año.
- * @param {object} decision { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { idDelTorneo: [ids] },
+ * @param {object} decision { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { id del torneo: [ids] },
  *   mirar: [ids], dejar: true }
  * @param {object} op { hacer (gasta acciones de la semana; false si no alcanza), pagarViaje () => boolean, avisos }
  * @returns {{ convocatorias: Array<string>, alineaciones: Array<string>, viajes: Array<string>, mirados: Array<string>, dejo: boolean }}

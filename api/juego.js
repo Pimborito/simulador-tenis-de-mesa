@@ -155,6 +155,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
       return r.ok ? { ...r, respuesta: { acepto: respuesta.acepto, texto: respuesta.texto } } : r;
     },
     cortarPareja: () => interactiva('jugador', (p) => cortarPareja(p)),
+    anotarseAfuera: (m) => interactiva('jugador', (p, d) => jugador.anotarseAfuera(p, d, m)),
     pedirDobles: (m) => interactiva('jugador', (p, d) => jugador.pedirElDobles(p, d, m)),
     prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),
     campamento: (m) => interactiva('jugador', (p, d) => jugador.elegirCampamento(p, d, { tipo: m.tipoDeCampamento })),

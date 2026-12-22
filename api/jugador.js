@@ -7,6 +7,7 @@ import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
+import { anotadosAfuera, proximosTorneosDeAfuera } from '../engine/carrera/torneosDeAfuera.js';
 import { doblesDelTorneo } from '../engine/nacional/torneoAbierto.js';
 import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
 import { planDelProfe, plantillaDeArranque, repetirPlanDelProfe } from '../engine/carrera/planDelProfe.js';
@@ -152,6 +153,18 @@ export function inscribirse(partida, decisiones, { clave, anotado = true, catego
   }
   decisiones.inscripciones = inscripciones;
   return { ok: true };
+}
+
+/**
+ * Se anota a un torneo de afuera de esta semana (o se borra con `anotado: false`). Es uno por semana: anotarse a otro reemplaza al anterior. Se paga solo si
+ * entra (v0.89.0).
+ */
+export function anotarseAfuera(partida, decisiones, { id, anotado = true }) {
+  const anotar = (torneos) => { decisiones.inscripciones = { ...decisiones.inscripciones, internacional: { ...decisiones.inscripciones?.internacional, torneos } }; return { ok: true }; };
+  if (!anotado) return anotar(anotadosAfuera(decisiones).filter((x) => x !== id));
+  const torneo = proximosTorneosDeAfuera(partida, decisiones).find((t) => t.torneo.id === id);
+  if (!torneo) return { ok: false, motivo: `No hay un torneo "${id}" en las próximas semanas que puedas jugar por tu edad` };
+  return torneo.motivo ? { ok: false, motivo: torneo.motivo } : anotar([id]);
 }
 
 /** Le pide a su capitán jugar el dobles en las series de equipos de la semana, o deja de pedirlo (`pedir: false`). Decide él el día de la serie (v0.87.0). */
