@@ -3,6 +3,7 @@
 
 import { vistaDelMarco } from './vistas/marco.js';
 import { vistaDeConsejos } from './vistas/consejos.js';
+import { vistaDelPlanDelProfe } from './vistas/planDelProfe.js';
 import { vistaDeInicio } from './vistas/inicio.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
@@ -33,6 +34,7 @@ export const PANTALLAS = {
   ranking: { para: ['jugador'], datos: (partida) => vistaDeRanking(partida) },
   entrenamientoDeLaSemana: { para: ['jugador'], datos: (partida) => vistaDelEntrenamientoDeLaSemana(partida) },
   cronologiaDeLaSemana: { para: ['jugador'], datos: (partida) => vistaDeLaCronologia(partida) },
+  planDelProfe: { para: ['jugador'], datos: (partida, d) => vistaDelPlanDelProfe(partida, d) },
   consejos: { para: ['jugador'], datos: (partida) => vistaDeConsejos(partida) },
   // Entrenador
   inicio: { para: ['entrenador'], datos: (partida, d) => vistaDeInicio(partida, d) },

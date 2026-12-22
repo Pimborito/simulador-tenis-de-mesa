@@ -9,6 +9,7 @@
 // (`usuario.consejos`, opcional: cuántos le dio y cuántos siguió); seguir o ignorar un consejo mueve la relación.
 
 import { CONSEJOS, TEXTOS, TEXTOS_DE_PARTIDO, FRASES_DE_DUDA } from '../../data/consejos.js';
+import { PLAN_DEL_PROFE } from '../../data/planDelProfe.js';
 import { ATRIBUTOS, ESTILOS } from '../../data/atributos.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_DETALLADAS } from '../../data/golpes.js';
@@ -94,7 +95,7 @@ export function torneoImportanteCerca(partida) {
   return mejor;
 }
 
-const cuando = (semanas) => (semanas === 0 ? 'esta semana' : semanas === 1 ? 'la semana que viene' : `en ${semanas} semanas`);
+export const cuando = (semanas) => (semanas === 0 ? 'esta semana' : semanas === 1 ? 'la semana que viene' : `en ${semanas} semanas`);
 
 // --- Los consejos de la semana ---------------------------------------------------------------------------------------------
 
@@ -120,6 +121,23 @@ function debilidadDelJugador(partida, profe, m) {
     if (!mejor || brecha * peso > mejor.brecha * mejor.peso) mejor = { clave, brecha, peso, ruido };
   }
   return mejor;
+}
+
+/**
+ * Cómo ve el profe al jugador esta semana, con su ruido y su carácter: lo mismo que mira para los consejos. Lo usa el plan de la semana
+ * (engine/carrera/planDelProfe.js). null si no hay profe.
+ * @returns {{ profe, cansancio, estres, ritmo, torneo, debilidad, lesion, volviendo }|null}
+ */
+export function loQueVeElProfe(partida) {
+  const profe = profeDelConsejo(partida);
+  if (!profe) return null;
+  const { estado } = partida.usuario;
+  const m = mirada(partida, profe);
+  const ver = (variable) => m.ver(variable, estado[variable]).valor;
+  return {
+    profe, cansancio: ver('cansancio'), estres: ver('estres'), ritmo: ver('ritmo'), torneo: torneoImportanteCerca(partida),
+    debilidad: debilidadDelJugador(partida, profe, m), lesion: estado.lesion ?? null, volviendo: estado.volviendo ?? null,
+  };
 }
 
 /** Saldo de la cuenta en "sueldos" de un campamento barato: alcanza para el campamento varias veces. */
@@ -319,8 +337,8 @@ function cumplio(cumple, ctx) {
 /**
  * Cierra la semana: cuenta qué consejos siguió, mueve la relación con el profe y lleva las semanas sin ir al club.
  * @param {Array} consejos los que dio el profe al empezar la semana
- * @param {{ plantilla: object, pico: number, pedido: string|null, campamento: string|null, sesionesDeClub: number, sinPlata?: string[] }} ctx lo que
- *   hizo; `sinPlata` son los conceptos que no pudo pagar (ver engine/economia/semanaDelJugador.js): un consejo que no pudo seguir por plata
+ * @param {{ plantilla: object, pico: number, pedido: string|null, campamento: string|null, sesionesDeClub: number, sinPlata?: string[], conElPlan?: boolean }} ctx lo que
+ *   hizo; `conElPlan` (v0.81) si la semana fue la que armó el profe, tal cual (seguirlo así suma menos relación); `sinPlata` son los conceptos que no pudo pagar (ver engine/economia/semanaDelJugador.js): un consejo que no pudo seguir por plata
  *   no cuenta ni a favor ni en contra (`seguido: null`)
  * @returns {Array<{ tema, seguido }>}
  */
@@ -337,7 +355,7 @@ export function registrarSeguimiento(partida, consejos, ctx) {
     if (seguido) {
       c.seguidos += 1;
       c.rachas[consejo.tema] = 0;
-      cambiarRelacion(usuario, S.relacionSiLoSigue);
+      cambiarRelacion(usuario, S.relacionSiLoSigue * (ctx.conElPlan ? PLAN_DEL_PROFE.relacionPorConsejoSeguido : 1));
     } else {
       c.ignorados += 1;
       c.rachas[consejo.tema] = (c.rachas[consejo.tema] ?? 0) + 1;

@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.81.0 | 21/12/2026 | La semana que arma el profe: motor (`planDelProfe`), pantalla y mensajes `usarPlanDelProfe` y `repetirPlanDelProfe`; revisión nueva `plan-del-profe.js`. Calibración IDENTICA; sin cambio de formato. |
 | 0.80.2 | 21/12/2026 | El decisor del club renueva con media reserva (mesas y mejoras ya no llegan al piso con poca caja); `vidasSeguidas.js` muestra la caja en pesos de 2026. Calibración IDENTICA; sin cambio de formato ni de API. |
 | 0.80.1 | 21/12/2026 | `acumulado` en `entrenamientoDeLaSemana`: lo ganado en la semana por atributo y por tipo de sesión, sumado antes de redondear (pedido de GPT). Calibración IDENTICA; sin cambio de formato. |
 | 0.80.0 | 21/12/2026 | Consejos del profe con el catálogo ampliado: 8 saques, 5 terceras y 8 recepciones (`consejoDePartido`, `ajusteDeSet`), con textos nuevos. Calibración IDENTICA; sin cambio de formato ni de forma de la API. |

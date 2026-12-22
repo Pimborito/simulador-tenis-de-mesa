@@ -8,6 +8,7 @@ import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { maximoDePrestamo } from '../engine/economia/prestamos.js';
 import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
+import { planDelProfe, plantillaDeArranque, repetirPlanDelProfe } from '../engine/carrera/planDelProfe.js';
 import { puedeIrDeCampamento } from '../engine/carrera/campamento.js';
 
 const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
@@ -30,7 +31,7 @@ export function ejerciciosQuePide(tipo, edad = 99) {
 /** La semana toda libre: la que usa el motor cuando todavía no hay plantilla (una partida recién creada). */
 const plantillaLibre = () => Object.fromEntries(DIAS.map((dia) => [dia, Object.fromEntries(FRANJAS.map((franja) => [franja, { tipo: 'libre' }]))]));
 
-const copiaDeLaPlantilla = (partida, decisiones) => decisiones.plantilla ?? (decisiones.plantilla = structuredClone(partida.usuario.plantilla ?? plantillaLibre()));
+const copiaDeLaPlantilla = (partida, decisiones) => decisiones.plantilla ?? (decisiones.plantilla = structuredClone(plantillaDeArranque(partida) ?? plantillaLibre()));
 
 /**
  * Pone una actividad en una franja. Las obligaciones (escuela, facultad, trabajo) las pone la ocupación sola.
@@ -71,6 +72,22 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
   else if (pide) plantilla[dia][franja] = { tipo, ejercicios: elegidos, intensidad };
   else plantilla[dia][franja] = { tipo };
   return { ok: true };
+}
+
+/** Usa para esta semana la plantilla que arma el profe (v0.81): reemplaza lo que había puesto, salvo sus compromisos, y después se puede tocar con `poner`. */
+export function usarPlanDelProfe(partida, decisiones) {
+  const plan = planDelProfe(partida, decisiones.plantilla ?? partida.usuario.plantilla);
+  if (!plan) return { ok: false, motivo: 'No hay profe que te arme la semana (vivís afuera o tu club no tiene)' };
+  decisiones.plantilla = plan.plantilla;
+  return { ok: true };
+}
+
+/** Que el profe arme todas las semanas (`activar: true`) o volver a armarlas a mano (`false`): vale desde esta semana, sin lo que se haya cambiado. */
+export function repetirElPlan(partida, decisiones, { activar }) {
+  if (typeof activar !== 'boolean') return { ok: false, motivo: '"activar" tiene que ser true o false' };
+  const r = repetirPlanDelProfe(partida, activar);
+  if (r.ok) delete decisiones.plantilla;
+  return r;
 }
 
 /** Descarta lo cambiado en la plantilla de esta semana: vuelve a la que ya tenía. */

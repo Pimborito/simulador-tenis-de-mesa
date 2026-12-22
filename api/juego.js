@@ -141,6 +141,8 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
 
     poner: (m) => interactiva('jugador', (p, d) => jugador.ponerEnFranja(p, d, m)),
     descartarPlantilla: () => interactiva('jugador', (p, d) => jugador.dejarLaPlantillaComoEstaba(p, d)),
+    usarPlanDelProfe: () => interactiva('jugador', (p, d) => jugador.usarPlanDelProfe(p, d)),
+    repetirPlanDelProfe: (m) => interactiva('jugador', (p, d) => jugador.repetirElPlan(p, d, m)),
     pedirEjercicio: (m) => interactiva('jugador', (p, d) => jugador.pedirEjercicio(p, d, m)),
     inscribir: (m) => interactiva('jugador', (p, d) => jugador.inscribirse(p, d, m)),
     prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),

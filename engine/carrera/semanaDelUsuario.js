@@ -42,6 +42,7 @@ import { revisarMetas } from '../metas.js';
 import { puedeIrDeCampamento, plantillaDeCampamento, registrarCampamento } from './campamento.js';
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
+import { planDelProfe, esLaMismaSemana } from './planDelProfe.js';
 import { armarCronologia } from './cronologia.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
@@ -49,7 +50,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
  * Juega una semana del usuario.
  * @param {object} partida ver engine/carrera/partida.js
  * @param {object} [decisiones]
- * @param {object} [decisiones.plantilla] la de la semana (si falta, la última que usó)
+ * @param {object} [decisiones.plantilla] la de la semana (si falta, la última que usó o, con `usuario.semanaDelProfe`, la que arma el profe)
  * @param {string|null} [decisiones.pedido] ejercicio que le pide al profe (null deja de pedir; si falta, sigue igual)
  * @param {string} [decisiones.campamento] 'tecnico' | 'fisico' | 'competitivo': la semana es un campamento (ver engine/carrera/campamento.js)
  * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
@@ -75,10 +76,15 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // 1. Entrenamiento: en Mirandela, lo que arma el centro; si no, su plantilla con su profe.
   if (pedido !== undefined) pedirAlProfe(usuario, pedido);
-  const pedida = structuredClone(plantilla ?? usuario.plantilla ?? {});
-  const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, plantilla ?? usuario.plantilla, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
+  // Con `semanaDelProfe` la arma el profe todas las semanas y la plantilla propia no se toca (v0.81, ver engine/carrera/planDelProfe.js).
+  const plan = planDelProfe(partida, plantilla ?? usuario.plantilla);
+  const armaElProfe = Boolean(usuario.semanaDelProfe && plan);
+  const elegida = plantilla ?? (armaElProfe ? plan.plantilla : usuario.plantilla);
+  const conElPlan = Boolean(plan) && esLaMismaSemana(elegida, plan.plantilla);
+  const pedida = structuredClone(elegida ?? {});
+  const { plantilla: semana, ajustes } = ajustarPlantilla(usuario, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
   const ajustada = structuredClone(semana);
-  usuario.plantilla = plantilla ?? usuario.plantilla ?? structuredClone(semana);
+  if (!armaElProfe || !usuario.plantilla) usuario.plantilla = elegida ?? structuredClone(semana);
   // Un módulo del curso de entrenador ocupa el fin de semana: no entrena ni juega torneos de esa fecha.
   // Antes de jugar, lo que puede pagar: la plata decide qué clases, torneos y curso se hacen.
   if (decisiones.prestamo) partida.ultimoPrestamo = pedirPrestamo(partida.economia, decisiones.prestamo.origen, decisiones.prestamo.monto, usuario.edad);
@@ -128,7 +134,7 @@ export function jugarSemana(partida, decisiones = {}) {
 
   // Qué consejos siguió: según lo que armó, el pico de carga que tuvo y cuánto fue al club; mueve la relación con el profe.
   registrarSeguimiento(partida, consejosDelProfe, {
-    plantilla: semana, pico: usuario.carga?.pico ?? 1, pedido: usuario.pedidoAlProfe?.ejercicio ?? null, campamento, sesionesDeClub: entrenamiento.sesionesDeClub,
+    plantilla: semana, pico: usuario.carga?.pico ?? 1, pedido: usuario.pedidoAlProfe?.ejercicio ?? null, campamento, sesionesDeClub: entrenamiento.sesionesDeClub, conElPlan,
     sinPlata: plata.bloqueos.map((b) => b.concepto),
   });
 

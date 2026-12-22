@@ -228,7 +228,7 @@ export function plantillaTipica({ edad, dedicacion = 3, estilo = 'allround', hob
 const NOCHES_DEL_FAVORITO = ['lunes', 'miercoles', 'viernes'];
 const OTRAS_NOCHES = { martes: 'series', jueves: 'videojuegos', sabado: 'amigos', domingo: 'series' };
 
-function nochesDeHobby(favorito) {
+export function nochesDeHobby(favorito) {
   const alternativa = favorito === 'series' ? 'videojuegos' : 'series';
   return Object.fromEntries(DIAS.map((dia) => {
     if (NOCHES_DEL_FAVORITO.includes(dia)) return [dia, favorito];

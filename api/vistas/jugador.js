@@ -1,6 +1,7 @@
 // Los datos de las pantallas del jugador (v0.49): inicio, ficha, la semana con sus franjas, inscripciones, ranking, economía y
 // redes. Cada vista lee la partida y devuelve datos simples (textos y montos ya escritos), sin cambiar nada.
 
+import { plantillaDeArranque } from '../../engine/carrera/planDelProfe.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
 import { OCUPACIONES } from '../../data/carrera.js';
@@ -94,15 +95,36 @@ export function vistaDeFichaJugador(partida) {
 
 const partidaCarrera = (partida) => partida.carrera.anios.slice(-10).map((a) => ({ anio: a.anio, edad: a.edad, ...a })).map(({ anio, edad }) => ({ anio, edad }));
 
+/** La ocupación del jugador y las franjas que le ocupa. */
+function ocupacionDe(usuario) {
+  const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
+  return { ocupacion, fijas: OCUPACIONES[ocupacion]?.franjas ?? {} };
+}
+
+/** Los 7 días con sus franjas: qué actividad hay en cada una, su texto, si es fija y si es un turno del club. */
+export function vistaDeLosDias(partida, plantilla, turnos = turnosDelUsuario(partida.mundo, partida.usuario)) {
+  const { ocupacion, fijas } = ocupacionDe(partida.usuario);
+  const clavesDeTurnos = new Set((turnos ?? []).map((t) => claveDeTurno(t.dia, t.franja)));
+  return DIAS.map((dia) => ({
+    dia, nombre: DIA_ESCRITO[dia],
+    franjas: FRANJAS.map((franja) => {
+      const fija = (fijas[franja] ?? []).includes(dia);
+      // Una franja fija es siempre de la ocupación (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
+      const a = fija ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
+      const texto = fija ? OCUPACIONES[ocupacion].nombre : a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
+      return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto, fija };
+    }),
+  }));
+}
+
 /**
  * La semana: cada franja con lo que hay (la plantilla decidida o la actual) y el catálogo de lo que se puede poner en cada una.
  * `fija: true` es una franja que ocupa la ocupación (escuela, facultad, trabajo): no se cambia.
  */
 export function vistaDePlantilla(partida, decisiones = {}) {
   const { usuario } = partida;
-  const plantilla = decisiones.plantilla ?? usuario.plantilla;
-  const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
-  const fijas = OCUPACIONES[ocupacion]?.franjas ?? {};
+  const plantilla = decisiones.plantilla ?? plantillaDeArranque(partida);
+  const { ocupacion, fijas } = ocupacionDe(usuario);
   const profe = partida.profesDeClases.includes('propio');
   // Lo que cuesta cada franja de una actividad paga (v0.74.0), con los mismos precios y la misma inflación con que se asienta la semana; null si es gratis.
   const costoDe = (clave, hobby = null) => {
@@ -111,7 +133,6 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   };
   // Los turnos del club del usuario (v0.75): solo en ellos se puede poner `club`. null si no hay restricción (sin club en el mundo o en Europa).
   const turnos = turnosDelUsuario(partida.mundo, usuario);
-  const clavesDeTurnos = new Set((turnos ?? []).map((t) => claveDeTurno(t.dia, t.franja)));
   const catalogo = [
     ...Object.entries(ACTIVIDADES)
       .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento')
@@ -121,17 +142,9 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   return {
     ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion,
     cambiada: Boolean(decisiones.plantilla),
-    club: turnos ? vistaDeLosTurnos(partida, turnos, fijas) : null,
-    dias: DIAS.map((dia) => ({
-      dia, nombre: DIA_ESCRITO[dia],
-      franjas: FRANJAS.map((franja) => {
-        const fija = (fijas[franja] ?? []).includes(dia);
-        // Una franja fija es siempre de la ocupación (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
-        const a = fija ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
-        const nombre = fija ? OCUPACIONES[ocupacion].nombre : a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
-        return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto: nombre, fija };
-      }),
-    })),
+    club: turnos ? vistaDeLosTurnos(partida, turnos, fijas, plantilla) : null,
+    dias: vistaDeLosDias(partida, plantilla, turnos),
+    armaElProfe: Boolean(usuario.semanaDelProfe),
     catalogo,
     pedidoAlProfe: usuario.pedidoAlProfe ?? null,
     campamento: vistaDeCampamento(partida, decisiones),
@@ -142,10 +155,9 @@ export function vistaDePlantilla(partida, decisiones = {}) {
  * Los turnos del club del usuario (v0.75): cada uno con si lo ocupa la escuela, el trabajo o la facultad (`ocupado`), y si hoy hay una sesión del club puesta (`puesto`).
  * Los turnos de un club no se guardan: salen de su id, salvo que su dueño los haya elegido.
  */
-function vistaDeLosTurnos(partida, turnos, fijas) {
+function vistaDeLosTurnos(partida, turnos, fijas, plantilla) {
   const { usuario, mundo } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
-  const plantilla = usuario.plantilla;
   return {
     id: club.id, nombre: club.nombre, eligidosPorElDueno: Boolean(club.turnos),
     turnos: turnos.map(({ dia, franja }) => ({
