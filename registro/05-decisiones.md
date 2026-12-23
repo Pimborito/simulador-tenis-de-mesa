@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 23/12/2026 | La mesa de la pantalla principal: comedor al empezar; club cuando, ya federado, sube de división o gana su primer título (sin TMT ni Interescuelas), y el entrenador desde que empieza; gran torneo con la Selección, un título argentino o un abierto que no sea Regional, desde Sub-19, o un título en Europa; de entrenador, un alumno campeón argentino o una medalla con la Selección desde Sub-19, o dirigir la Mayor. Nunca baja (v0.106.0). | Vigente |
 | 23/12/2026 | Un club vale su local, por cómo está, más lo que deja; se puede pagar una parte en cuotas al dueño anterior y perderlo por no pagar; todas las academias se venden, también las nuevas (v0.105.0). | Vigente |
 | 23/12/2026 | La API dice el progreso de cada atributo hacia el número siguiente y todo lo que lo movió en la semana, también lo que no es entrenamiento (v0.104.0). | Vigente |
 | 23/12/2026 | El club propio se guarda el 20 % de lo que gana mientras le falte reserva o plata para renovar el local; el resto es el sueldo del dueño (v0.103.1). | Vigente |

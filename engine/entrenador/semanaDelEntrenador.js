@@ -48,6 +48,7 @@ import { accionesDelEntrenador, factorDeSusVideos, losDeMasDelVideo, planQueSuma
 import { costoDeUnViaje, cerrarSemanaDeEstres, motivoDeNoVacaciones, costoDeLasVacaciones, tomarseVacaciones } from './nivelDeVida.js';
 import { prepararBecas, cerrarBecas } from './becas.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
+import { anotarHastaDonde } from '../carrera/hastaDonde.js';
 import { ofertasDeEntrenador } from './ofertas.js';
 import {
   aplicarDecisionesDelTecnico, contextoDelTecnico, evaluarTorneos, evaluarCircuito, proximosDeLaSeleccion, ofertaDeSeleccion,
@@ -288,6 +289,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     if (salida.ok) frenos.push({ tipo: 'retiroForzado', motivo: 'quiebra' });
   }
   if (partida.etapa === 'entrenador') frenos.push(...avanzarEventos(partida));
+  anotarHastaDonde(partida);
   // Qué se hizo de lo que pidió (v0.68.0): cada acción con su estado y el tiempo que tenía; se sobreescribe cada semana. Es lo ya decidido: no gasta azar.
   partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), alumnos: { ...semanaJugada, porAlumno: observador.resumen() }, acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };
   return { acciones, avisos, mundo: r, titulos, frenos, alumnos: delMundo.length };

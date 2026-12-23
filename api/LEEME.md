@@ -133,7 +133,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 
 ### Guardado (siempre devuelven promesa; hace falta `crearJuego({ guardado })`)
 
-- `guardados` — las ranuras con su resumen (`ranuras: [{ ranura, fecha, edad, ... }]`), sin abrirlas.
+- `guardados` — las ranuras con su resumen, sin abrirlas: `ranuras: [{ ranura, fecha, nombre, edad, etapa, anio, semana, club, hastaDonde }]`. `club` (v0.106.0) es `{ id, nombre }`: donde juega o, de entrenador, el propio o donde trabaja (retirado, el último); `null` si no tiene. `hastaDonde` (v0.106.0) es hasta dónde llegó esa vida y solo sube: `comedor` (recién empieza), `club` (ya federado, sube de división o gana su primer título, sin contar los del TMT ni el Interescuelas; el entrenador, desde que empieza) o `granTorneo` (juega con la Selección, gana el Campeonato Argentino o un abierto que no sea un Regional, siempre desde Sub-19, o gana en Europa; de entrenador, un alumno campeón argentino desde Sub-19, una medalla con la Selección desde Sub-19 o dirigir la Mayor). Los dos vienen en `null` en las partidas guardadas antes de esa versión, hasta que se vuelven a guardar. `exportar` trae lo mismo en `resumen`.
 - `guardar` `{ ranura }`, `cargar` `{ ranura }`, `cargarUltima`, `borrarGuardado` `{ ranura }`.
 - `exportar` — la partida como archivo (`base64`), para una copia de seguridad; `importar` `{ base64 }`.
 - El autoguardado alterna entre dos ranuras (`autoA`, `autoB`) cada pocas semanas, cuando no queda nada por contestar. Con un partido en vivo a medias (v0.60.1) también autoguarda al llegar a la primera decisión de cada set: la respuesta de ese `responder` trae `autoguardado: 'en curso'`.

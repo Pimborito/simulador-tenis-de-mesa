@@ -29,8 +29,10 @@ Prueba larga del 23/12/2026 (v0.103.0, semilla 7, `mezcla`, corrida 51388506784)
 - [x] Los oros juveniles de Argentina: 37 a 111 cada 5 años, sin tendencia. Guardado de 9,0 a 9,8 MB y 413 a 451 ms por semana: no crecen sin freno.
 - No lo mide, porque las decisiones automáticas no lo usan: pareja de dobles, torneos de afuera del jugador, plan táctico, partidos en vivo.
 
-Pedido del chat de interfaz sin hacer:
+Pedidos del chat de interfaz sin hacer:
 
+- [ ] Que el jugador pueda contratar y despedir al community manager y romper un contrato con una marca, con el costo y el motivo si no puede.
+- [ ] Los avisos de la Selección para el jugador (convocado o afuera) y poder ver en qué está.
 - [ ] El escudo y la camiseta de los clubes que no son del catálogo (`identidad` guardada, elegirla al fundar, una al azar para los que nacen y que llegue a todas las pantallas). Explicar antes cómo se haría.
 
 Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-claude.md`):
@@ -51,6 +53,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (23/12) Pedido de interfaz para la pantalla principal, el club y hasta dónde llegó cada partida guardada: v0.106.0.
 - [x] (23/12) Comprar un club era casi imposible (visto con la corrida 51404341448): v0.105.0.
 - [x] (23/12) Pedido de interfaz del texto "seguidors": v0.105.0.
 - [x] (23/12) Pedido de interfaz del progreso de cada atributo: v0.104.0.

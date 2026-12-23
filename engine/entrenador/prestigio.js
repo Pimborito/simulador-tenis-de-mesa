@@ -6,12 +6,14 @@ import { PRESTIGIO, ALUMNOS } from '../../data/entrenador.js';
 import { nivelGeneral } from '../jugador.js';
 import { limitar } from '../util.js';
 import { resultadosDeLaSemana } from '../carrera/legado.js';
+import { esDeGrandes } from '../carrera/hastaDonde.js';
 
 // Los títulos de la semana y los de las otras claves (nacionales, abiertos, Europa) que cuentan en el prestigio.
 const CLAVES_DE_TITULO = Object.keys(PRESTIGIO.porTitulo);
 
 /**
- * Suma lo que ganaron los alumnos esta semana al prestigio y a los títulos del entrenador.
+ * Suma lo que ganaron los alumnos esta semana al prestigio y a los títulos del entrenador. Los del Campeonato Argentino desde Sub-19 se cuentan aparte (`titulosNacionalesDeAlumnos`,
+ * opcional; v0.106.0): no suman prestigio ni puntaje.
  * @returns {{ titulos: Array<{ alumnoId, titulo }>, podios: number }}
  */
 export function registrarSemanaDeAlumnos(entrenador, alumnos, semanaDelMundo) {
@@ -27,6 +29,9 @@ export function registrarSemanaDeAlumnos(entrenador, alumnos, semanaDelMundo) {
     }
     if (r.podio && !r.titulos.length) { entrenador.prestigio += PRESTIGIO.porPodio; podios += 1; }
   }
+  const campeones = (semanaDelMundo.nacional?.competencias ?? []).filter((c) => esDeGrandes(c.clave)).flatMap((c) => c.podio?.find((p) => p.puesto === 'Campeón')?.ids ?? []);
+  const nacionales = campeones.filter((id) => alumnos.some((a) => a.id === id)).length;
+  if (nacionales) entrenador.titulosNacionalesDeAlumnos = (entrenador.titulosNacionalesDeAlumnos ?? 0) + nacionales;
   entrenador.prestigio = limitar(entrenador.prestigio * (1 - PRESTIGIO.bajaPorSemana), 0, 100);
   return { titulos, podios };
 }

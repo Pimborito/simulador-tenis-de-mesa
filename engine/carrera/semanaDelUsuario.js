@@ -51,6 +51,7 @@ import { planDelProfe, plantillaPropia, esLaMismaSemana } from './planDelProfe.j
 import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
 import { cambiosDeAtributos } from './cambiosDeAtributos.js';
+import { anotarHastaDonde } from './hastaDonde.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
 import { jugarConSuPlan } from './planTactico.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
@@ -255,6 +256,7 @@ function completa(plantilla) {
 }
 
 function cerrar(partida, resumen) {
+  anotarHastaDonde(partida);
   const { atributosAntes: antes, atributosTrasEntrenar: trasEntrenar } = resumen.entrenamiento;
   const atributos = cambiosDeAtributos({ antes, trasEntrenar, despues: partida.usuario.atributos }, resumen.entrenamiento);
   partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento: resumenDelEntrenamiento(resumen), cronologia: resumen.cronologia, atributos };

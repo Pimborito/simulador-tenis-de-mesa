@@ -7,6 +7,7 @@
 
 import { restaurarAzar } from '../engine/azar.js';
 import { VERSION_PARTIDA } from '../engine/carrera/partida.js';
+import { hastaDondeLlego } from '../engine/carrera/hastaDonde.js';
 import { migrar } from './migraciones.js';
 import { separarReferencias, juntarReferencias } from './referencias.js';
 
@@ -20,7 +21,14 @@ export function integridadDe(texto) {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-/** Lo que se muestra de una ranura sin abrirla. */
+/** El club de la vida: donde juega o, de entrenador, el propio o donde trabaja; al retirarse, el último. null si no tiene. */
+function clubDeLaVida({ mundo, usuario, entrenador, club: propio, etapa }) {
+  const id = !entrenador ? usuario.clubId : propio?.clubId ?? entrenador.clubId ?? (etapa === 'retirado' ? entrenador.roles.at(-1)?.clubId : null);
+  const club = mundo.clubes.find((c) => c.id === id);
+  return club ? { id: club.id, nombre: propio?.nombre ?? club.nombre } : null;
+}
+
+/** Lo que se muestra de una ranura sin abrirla. `club` y `hastaDonde` (v0.106.0) faltan en las guardadas antes. */
 export function resumenDe(partida) {
   const { usuario, mundo } = partida;
   return {
@@ -29,6 +37,8 @@ export function resumenDe(partida) {
     etapa: partida.etapa,
     anio: mundo.anio,
     semana: mundo.semana,
+    club: clubDeLaVida(partida),
+    hastaDonde: hastaDondeLlego(partida),
   };
 }
 
