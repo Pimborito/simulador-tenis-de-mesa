@@ -10,9 +10,10 @@ Motor y API:
 
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
 - [ ] El plan táctico del entrenador pesa poco: un alumno que lo cumple siempre gana alrededor de 1 % más que uno sin plan (medido el 23/12/2026 con 9.000 partidos por caso). Ver si conviene que pese más; toca el balance de los partidos.
-- [ ] Club propio chico que se hunde (visto el 23/12/2026 con el decisor automático): el dueño retira casi toda la caja (26 millones) en 8 semanas, el club queda en rojo y él pone la plata de vuelta de a poco hasta quedarse casi sin nada. Ver si el decisor retira de más (`engine/club/decisorAutomatico.js`) o si un club de 14 socios no se sostiene nunca.
-- [ ] En una de esas carreras, un club fundado de 3 mesas perdió socios desde el año 13 y quedó con la caja en cero, con el dueño con 50 millones en su cuenta: el decisor no pone plata. Ver si es solo del decisor.
-- [ ] En una carrera de principal de 6 años (semilla 9, 23/12/2026) el grupo llegó a 59 alumnos en el año 4 y bajó solo a 22 en el 6. Ver de dónde salen tantos.
+- [ ] Club propio (investigado el 23/12/2026, 3 semillas, de 7 a 20 años, sin tocar el motor): un club de 3 mesas se sostiene con unos 18 socios aunque el dueño no haga nada, y ninguno se hundió. Falta explicar y aprobar tres arreglos:
+  - Cuando cierra un club, todos sus socios van al más cercano sin mirar cuántos entran (comprobado: 35 de golpe a uno que ya tenía 59 de 66). Al club propio le pasó de tener 18 a 55 con lugar para 18, y de 30 a 81 con lugar para 30: pagan todos la cuota. Es la explicación más probable del grupo de 59 alumnos (no se comprobó en esa partida).
+  - El decisor del club contrata profes pero nunca los despide. Con 3 mesas los gastos fijos pasan de $ 104.000 a $ 212.000 por semana con un profe: si después bajan los socios, el club no da. Es la causa más probable de los dos clubes que se habían hundido (no se reprodujeron). El jugador puede despedir, pero la pantalla no le dice si ese profe se paga.
+  - Subir la cuota casi no cuesta: al máximo (80 % más) se va cerca del 5 % de los socios por año, así que conviene siempre.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
 - [ ] Opcionales: límites de atributos para los alumnos; detalle sesión por sesión de los alumnos; historial del WTT juvenil mixto; datos reales de los turnos de cada club.
