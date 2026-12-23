@@ -32,11 +32,18 @@ def tituloTmt(g):
     m = madera(); forma = [(-.72, .98), (.72, .98), (.80, .80), (.80, -.62), (.52, -.86), (0, -1), (-.52, -.86), (-.80, -.62), (-.80, .80)]; placa(forma, .16, m, g, (0, .12, 0), bisel=.04); placa([(x * .88, z * .88) for x, z in forma], .03, liso(0x3A1B0C, .3, 1), g, (0, .02, 0), bisel=.01)
     paletas_cruzadas(g, metal('bronce'), 1.08, (0, -.03, .08), .05); bola((0, -.05, .66), .11, metal('bronce'), g); caja('chapa', metal('oro', .3), 0, -.02, -.70, .78, .04, .17, .02, padre=g)
 def llaveDeGrandSlam(g):
-    m = metal('oro'); q = G(rot=(0, .62, 0), loc=(.02, 0, .04), padre=g)
-    for r, a in ((.36, .075), (.20, .035)): tubo('ojo', [(r * math.cos(t), 0, .62 + r * math.sin(t)) for t in np.linspace(0, 2 * pi, 32, endpoint=False)], a, m, cierra=True, padre=q)
-    estrella(.19, m, q, (0, 0, .62), .07); torno([(.001, -1.13), (.06, -1.12), (.075, -1.08), (.075, .02), (.13, .04), (.15, .085), (.13, .13), (.09, .15), (.13, .19), (.10, .26)], m, q)
-    for z, w in ((-.98, .34), (-.80, .22), (-.62, .34)): caja('diente', m, w / 2 + .04, 0, z, w, .09, .11, .015, padre=q)
-    tubo('llavero', [(.36 * math.cos(t) * .55, .05 + .1 * math.sin(t), 1.1 + .22 * math.sin(t)) for t in np.linspace(0, 2 * pi, 20, endpoint=False)], .022, metal('plata'), cierra=True, padre=q)
+    """El tablero con el cuadro de ocho y el camino del campeón en dorado."""
+    caja('marco', madera(), 0, .08, 0, 1.9, .12, 1.9, .05, padre=g); caja('pano', liso(0x14615C, .8, 0), 0, .01, 0, 1.7, .04, 1.7, .02, padre=g)
+    blanco, oro = liso(BLANCO, .6, .2), metal('oro', .35); X = (-.72, -.30, .10, .46)
+    def linea(P, m, r):
+        for (x0, z0), (x1, z1) in zip(P, P[1:]): cil('linea', m, ((x0 + x1) / 2, -.05, (z0 + z1) / 2), r, abs(x0 - x1) + abs(z0 - z1) + r, 'x' if z0 == z1 else 'z', padre=g)
+    Z = [.70 - .20 * i for i in range(8)]; suyo = Z[2]
+    for n in range(3):
+        medios = [(a + b) / 2 for a, b in zip(Z[::2], Z[1::2])]
+        for i, z in enumerate(Z): linea([(X[n], z), (X[n + 1], z), (X[n + 1], medios[i // 2])], blanco, .02)
+        Z = medios
+    linea([(X[0], suyo), (X[1], suyo), (X[1], .20), (X[2], .20), (X[2], .40), (X[3], .40), (X[3], 0), (.58, 0)], oro, .036)
+    bola((X[0], -.07, suyo), .06, oro, g); estrella(.21, oro, g, (.66, -.08, 0), .07)
 def grandSlam(g):
     tapa_de_copa(g, 'plata', copa(g, 'plata', alto=1.52, ancho=.68, forma='honda'), 'estrella')
 def campeonNacional(g): medalla(g, 'plata', AR, (0, 0, -.42), .56, largo=.98)
@@ -201,7 +208,7 @@ def escuelaDeCampeones(g): q = G(loc=(0, 0, 0), padre=g); q.scale = (.92, .92, .
 TODAS = [n for n, f in list(globals().items()) if callable(f) and getattr(f, '__module__', '') == '__main__' and f.__code__.co_varnames[:f.__code__.co_argcount] == ('g',)]
 MIRADA = dict(unaVidaConHistorias=(-7.2, 3.2), diezFormados=(-7.0, 3.4), cincoFormados=(-7.3, 2.6), clubPropio=(-7.4, 1.9), escuelaDeCampeones=(-7.4, 1.9))  # desde dónde se mira: (y, z)
 DE_FRENTE = dict(prestigio50=1, prestigio90=1, tituloTmt=.22)  # mucho metal plano: cuánta luz de más para que no quede oscuro
-GIRO = dict(clubPropio=.42, escuelaDeCampeones=.36, probarSuerteAfuera=.30, vidaDeLeyenda=.38, tituloTmt=.22, legado500=.35, legado1000=.35, diezTitulosDeAlumnos=.16, topNacional=.2, numeroUno=.2, terceraDivision=.3, primeraDivision=.3)
+GIRO = dict(llaveDeGrandSlam=.22, clubPropio=.42, escuelaDeCampeones=.36, probarSuerteAfuera=.30, vidaDeLeyenda=.38, tituloTmt=.22, legado500=.35, legado1000=.35, diezTitulosDeAlumnos=.16, topNacional=.2, numeroUno=.2, terceraDivision=.3, primeraDivision=.3)
 def sacar_figurita(nombre, lado, muestras):
     limpiar(); mundo(.55, 0xFFF6E6, 0x7A6A60); area((-3, -4, 4.2), (0, 0, 0), 2.6, 520, 0xFFE9CC); area((4, -3, 1.2), (0, 0, 0), 2.2, 170, 0xDCEBFF); area((1.8, 3.4, 3.2), (0, 0, 0), 2.2, 380, 0xFFE0B8); area((-3.6, 1.4, -.2), (0, 0, 0), 1.6, 110, 0xFFC890)
     area((-1.7, -9.5, 2.9), (0, 0, 0), 4.2, 520, 0xFFF4E2)  # la que se refleja en las caras planas de metal

@@ -54,6 +54,7 @@ def pedestal(padre, z=-1, r=.42, alto=.34, m=None, chapa='oro'):
     v, f, uv = rejilla([[(q * math.sin(t), -q * math.cos(t), zz) for zz in (z + alto * .6, z + alto * .88)] for t in np.linspace(-a, a, 14)]); objeto('chapa', v, f, c, uv, padre=padre)
     return z + alto
 def asa(padre, m, s, puntos, r=.035): return tubo('asa', [(s * x, 0, z) for x, z in puntos], r, m, padre=padre, suaviza=14)
+PIE_DEL_ASA = dict(clasica=[(.66, .55), (.52, .56), (.36, .46)], honda=[(.72, .60), (.60, .61), (.42, .57)], fina=[(.66, .55), (.48, .56), (.30, .52)])  # por dónde vuelve a la copa, según su forma
 def copa(padre, cual, z0=-1, alto=2, ancho=.58, asas=True, base=True, forma='clasica'):
     m = metal(cual); z = pedestal(padre, z0, .40 * ancho / .58, .32 * alto / 2, chapa=cual) if base else z0; h = z0 + alto - z; X = lambda r, t: (r * ancho / .58, z + t * h)
     FORMAS = dict(
@@ -65,7 +66,7 @@ def copa(padre, cual, z0=-1, alto=2, ancho=.58, asas=True, base=True, forma='cla
     torno([(.001, z)] + P + interior, m, padre); tubo('labio', [((borde[0] - .016) * math.cos(a), (borde[0] - .016) * math.sin(a), borde[1]) for a in np.linspace(0, 2 * pi, 40, endpoint=False)], .024, m, cierra=True, padre=padre)
     if asas:
         k = ancho / .58
-        for s in (-1, 1): asa(padre, m, s, [(.50 * k, z + h * .92), (.72 * k, z + h * 1.0), (.90 * k, z + h * .90), (.88 * k, z + h * .70), (.66 * k, z + h * .55), (.52 * k, z + h * .56), (.36 * k, z + h * .46)])
+        for s in (-1, 1): asa(padre, m, s, [(.50 * k, z + h * .92), (.72 * k, z + h * 1.0), (.90 * k, z + h * .90), (.88 * k, z + h * .70), *[(r * k, z + h * t) for r, t in PIE_DEL_ASA[forma]]])
     return borde
 def tapa_de_copa(padre, cual, borde, remate='pelota'):
     r, z = borde; m = metal(cual); torno(curva([(r * 1.02, z), (r * .98, z + .05), (r * .72, z + .13), (r * .3, z + .2), (r * .12, z + .25), (r * .1, z + .3), (.02, z + .31)]), m, padre)

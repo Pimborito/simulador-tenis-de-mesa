@@ -2,7 +2,6 @@
 
 import { PAGINAS, primeraPaginaDe, SOLAPAS } from '../album.js';
 import { plural } from '../datos.js';
-import * as coleccion from '../coleccion.js';
 import { contenido } from './paginas.js';
 
 export const celular = matchMedia('(max-aspect-ratio: 1/1)');
@@ -18,8 +17,8 @@ const pagina = (n, d, estado) => `<section class="pagina ${n % 2 ? 'derecha' : '
 const punta = (sentido, texto, clase) => `<button class="punta ${clase}" data-a="pasar:${sentido}" aria-label="${texto}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sentido < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
 
 /** El sobre cerrado, o las figuritas sueltas que quedaron de uno abierto. */
-function sobre() {
-  const [cerradas, sueltas] = [coleccion.porAbrir().length, coleccion.porPegar().length];
+function sobre(d) {
+  const [cerradas, sueltas] = [d.porAbrir.length, d.sueltas.length];
   if (!cerradas && !sueltas) return '';
   const texto = cerradas ? '¡Un sobre!' : plural(sueltas, 'suelta', 'sueltas');
   return `<button class="sobre-en-la-mesa ${cerradas ? '' : 'abierto'}" data-a="abrir:sobre">${cerradas ? '<img src="imagenes/sobre.webp" alt="">' : '<i></i><i></i><i></i>'}<b>${texto}</b></button>`;
@@ -30,7 +29,7 @@ export function vistaDelLibro(d, estado) {
   const solapas = SOLAPAS.map(([clave, texto]) => `<button class="solapa" data-a="ir:${primeraPaginaDe(clave)}" aria-current="${clave === abierta || (!celular.matches && clave === vecina)}">${texto}</button>`).join('');
   return `<nav class="solapas-del-album" aria-label="Partes del álbum">${solapas}</nav>
     <div class="libro">${pagina(izquierda, d, estado)}${pagina(izquierda + 1, d, estado)}
-      ${paginaVecina(estado.pagina, -1) === null ? '' : punta(-1, 'Página anterior', 'atras')}${paginaVecina(estado.pagina, 1) === null ? '' : punta(1, 'Página siguiente', 'adelante')}</div>${sobre()}`;
+      ${paginaVecina(estado.pagina, -1) === null ? '' : punta(-1, 'Página anterior', 'atras')}${paginaVecina(estado.pagina, 1) === null ? '' : punta(1, 'Página siguiente', 'adelante')}</div>${sobre(d)}`;
 }
 
 const ESPERA_MAXIMA = 220;

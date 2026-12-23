@@ -9,7 +9,7 @@ import { descomprimir } from '../../../guardado/compresion.js';
 
 /**
  * @param {object} op
- * @param {Array<{ clave: string, archivo?: string, saldo?: number, mensajes?: Array<object> }>} op.casos sin `archivo`, es una carrera nueva; `mensajes` se mandan al abrirlo
+ * @param {Array<{ clave: string, archivo?: string, saldo?: number, preparar?: (partida: object) => void, mensajes?: Array<object> }>} op.casos sin `archivo`, es una carrera nueva; `preparar` acomoda la partida antes de abrirla; `mensajes` se mandan al abrirlo
  * @param {object} op.nuevo con qué se crea la carrera nueva
  * @param {URL} op.partidas la carpeta de las partidas ya jugadas
  * @param {Record<string, (partida: object, mensaje: object) => object>} [op.propios] mensajes que solo entiende este prototipo
@@ -29,6 +29,7 @@ export function atender({ casos, nuevo, partidas, propios = {} }) {
     if (!caso) return { ok: false, motivo: `No existe el caso "${clave}"` };
     partida = caso.archivo ? await leerPartida(caso.archivo) : crearPartida(nuevo);
     if (caso.saldo !== undefined) partida.economia.saldo = caso.saldo;
+    caso.preparar?.(partida);
     juego = crearJuego({ partida });
     let respuesta = await juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'ninguno' });
     for (const mensaje of caso.mensajes ?? []) respuesta = await (mensaje.tipo === 'jugarSemana' ? jugarSemana() : juego.enviar(mensaje));

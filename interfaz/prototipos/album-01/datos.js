@@ -26,17 +26,17 @@ function loQueFalta({ progreso: [primera], alAlcance }, { vida, etapa }) {
 
 function figuritaDe(meta, contexto) {
   const { numero, nombre, pagina } = FIGURITAS.get(meta.id);
-  return { id: meta.id, numero, nombre, pagina, titulo: meta.titulo, metal: meta.dificultad.clave, puntos: contexto.sonLogros ? null : meta.dificultad.puntos, ganada: meta.cumplida, cuando: meta.cuando, falta: meta.cumplida ? null : loQueFalta(meta, contexto) };
+  return { id: meta.id, numero, nombre, pagina, titulo: meta.titulo, metal: meta.dificultad.clave, puntos: contexto.sonLogros ? null : meta.dificultad.puntos, lugar: meta.figurita, cuando: meta.cuando, falta: meta.cumplida ? null : loQueFalta(meta, contexto) };
 }
 
-/** Los años seguidos en un mismo club van juntos. El club de hoy está aunque todavía no haya cerrado un año. */
+/** Los años seguidos en un mismo club van juntos (los que no tuvo club no cuentan). El club de hoy está aunque todavía no haya cerrado un año. */
 function clubesDe(anios, club) {
   const lista = [];
-  for (const a of anios) {
+  for (const a of anios.filter((x) => x.club)) {
     const ultimo = lista.at(-1);
     if (ultimo?.id === a.club.id) { ultimo.hasta = a.anio; ultimo.anios.push(a); } else lista.push({ ...a.club, desde: a.anio, hasta: a.anio, anios: [a] });
   }
-  if (lista.at(-1)?.id !== club.id) lista.push({ ...club, desde: null, hasta: null, anios: [] });
+  if (club && lista.at(-1)?.id !== club.id) lista.push({ ...club, desde: null, hasta: null, anios: [] });
   return lista.map(({ anios: suyos, ...c }) => ({ ...c, cuantos: suyos.length, partidos: sumar(suyos, 'partidos'), ganados: sumar(suyos, 'ganados'), titulos: juntarTitulos(suyos) })).reverse();
 }
 const sumar = (lista, que) => lista.reduce((total, x) => total + x[que], 0);
@@ -54,7 +54,7 @@ export function albumALaVista({ estado, legado, historia, partidosPorRival }) {
   const { vidaActual: vida, metas, logros, vidasAnteriores } = legado;
   const figuritas = [...metas.lista.map((m) => figuritaDe(m, { vida, etapa: estado.etapa })), ...logros.lista.map((l) => figuritaDe(l, { vida, etapa: estado.etapa, sonLogros: true }))];
   return {
-    fecha: estado.fechaEscrita, figuritas: new Map(figuritas.map((f) => [f.id, f])),
+    fecha: estado.fechaEscrita, saldo: `${legado.album.pegadas} de ${legado.album.total}`, figuritas: new Map(figuritas.map((f) => [f.id, f])), porAbrir: legado.album.porAbrir, sueltas: legado.album.sueltas,
     portada: { nombre: vida.nombre, club: historia.club, edad: vida.edad, desde: vida.desde, puntaje: Math.round(vida.puntaje), mejores: vida.mejores, partidos: vida.partidos, etapa: estado.etapa },
     titulos: { lista: vida.listaDeTitulos, medallas: vida.medallas },
     anios: [...historia.anios].reverse(), clubes: clubesDe(historia.anios, historia.club),

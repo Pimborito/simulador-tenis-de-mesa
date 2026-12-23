@@ -1,7 +1,6 @@
 // Album 01: qué lee de la API y qué hace cada botón propio. El manejo de lo que se mira de cerca está en `comun/objetos/pantalla.js`.
 
 import * as servicio from './servicio.js';
-import * as coleccion from './coleccion.js';
 import { FIGURITAS, PAGINAS } from './album.js';
 import { albumALaVista } from './datos.js';
 import { crearPantalla } from '../comun/objetos/pantalla.js';
@@ -15,20 +14,16 @@ const ULTIMOS_PARTIDOS = 6; const TORNEOS_QUE_SE_MIRAN = 6; const DESLIZAR = 48;
 const TIEMPO_DE_ROMPER = 620;
 const { enviar, ver } = servicio;
 const objetos = { sobre: { vista: vistaDelSobre } };
-let casoSinEmpezar = null;
 
 async function leer() {
-  const [{ estado }, legado, historia] = [await enviar('estado'), await ver('legado'), await enviar('historia')];
+  const [{ estado }, legado, historia] = [await enviar('estado'), await ver('legado'), await ver('historia')];
   const partidosPorRival = new Map();
   for (const { id } of historia.rivales) partidosPorRival.set(id, (await ver('torneosJugados', { rivalId: id, porPagina: TORNEOS_QUE_SE_MIRAN })).torneos);
   const d = albumALaVista({ estado, legado, historia, partidosPorRival });
-  const ganadas = [...d.figuritas.values()].filter((f) => f.ganada).map((f) => f.id);
-  if (casoSinEmpezar) coleccion.empezar(ganadas, casoSinEmpezar.sinPegar === 'todas' ? ganadas : casoSinEmpezar.sinPegar); else coleccion.sumar(ganadas);
-  casoSinEmpezar = null;
   const vistas = { sobre: d };
   for (const [id, f] of d.figuritas) { vistas[id] = f; objetos[id] = { vista: vistaDeLaFigurita }; }
   for (const r of d.rivales) { r.ultimos.length = Math.min(r.ultimos.length, ULTIMOS_PARTIDOS); vistas[`rival-${r.id}`] = r; objetos[`rival-${r.id}`] = { vista: vistaDelRival }; }
-  return { ...d, ...vistas, get saldo() { return `${coleccion.cuantasPegadas()} de ${FIGURITAS.size}`; } };
+  return { ...d, ...vistas };
 }
 
 /** Las figuritas de las hojas vecinas se bajan antes, para que al pasar la hoja ya estén. */
@@ -39,15 +34,11 @@ function bajarLasVecinas(pagina) {
   }
 }
 
-let actual = null;
 crearPantalla({
-  servicio: { ...servicio, enviar(tipo, datos) { if (tipo === 'caso') { casoSinEmpezar = CASOS.find((c) => c.clave === datos.clave); actual?.empezar(); } return enviar(tipo, datos); } },
-  casos: CASOS, leer, vista: vistaDelLibro, objetos,
-  acciones({ estado, dibujar }) {
+  servicio, casos: CASOS, leer, vista: vistaDelLibro, objetos,
+  alEmpezar: () => ({ pagina: 0, recien: [] }),
+  acciones({ estado, dibujar, releer }) {
     const escena = document.querySelector('#escena');
-    const empezar = () => Object.assign(estado, { pagina: 0, recien: [] });
-    actual = { empezar };
-    empezar();
 
     function irA(pagina, recien = []) {
       const antes = [...escena.querySelectorAll('.libro > .pagina:not(.tapando)')].map((p) => p.cloneNode(true)); const era = estado.pagina;
@@ -58,8 +49,9 @@ crearPantalla({
       bajarLasVecinas(pagina);
       estado.recien = [];
     }
-    function pegar(ids) {
-      coleccion.pegar(ids);
+    async function pegar(ids) {
+      await enviar('pegarFiguritas', { ids });
+      await releer();
       irA(Math.min(...ids.map((id) => FIGURITAS.get(id).pagina)), ids);
     }
     return {
@@ -67,12 +59,12 @@ crearPantalla({
       pasar(sentido) { const n = paginaVecina(estado.pagina, Number(sentido)); if (n !== null) irA(n); },
       async romper() {
         document.querySelector('.sobre-cerrado').classList.add('rompiendo');
-        await new Promise((listo) => { setTimeout(listo, TIEMPO_DE_ROMPER); });
-        coleccion.romperElSobre();
+        const roto = enviar('romperSobre').then(releer);
+        await Promise.all([roto, new Promise((listo) => { setTimeout(listo, TIEMPO_DE_ROMPER); })]);
         dibujar();
       },
       pegar: (id) => pegar([id]),
-      pegarTodas: () => pegar(coleccion.porPegar()),
+      pegarTodas: () => pegar(estado.datos.sueltas),
     };
   },
 });

@@ -23,8 +23,8 @@ Las figuritas son las 41 metas y los 7 logros. La que falta es un hueco con su s
 
 ## Lo que completa la prueba
 
-- Qué figuritas ya se pegaron se recuerda en `coleccion.js`, hasta que lo guarde el motor. Al volver a cargar la página se pierde.
-- `prueba/historia.js` arma lo de cada año (club, partidos, títulos) y los rivales con su nombre y su club, que la API no trae.
+Las figuritas pegadas y la historia de la carrera salen de la API (v0.101.0). Acá cada caso abre su partida de cero, así que al recargar vuelve a empezar: en el juego se guardan con la partida.
+
 - Los escudos de los demás clubes son provisorios: iniciales y dos colores (`escudoDe` de `../comun/escudo.js`).
 
 ## Archivos
@@ -33,7 +33,6 @@ Las figuritas son las 41 metas y los 7 logros. La que falta es un hueco con su s
 |---|---|
 | `album.js` | El plan del álbum: páginas, orden, nombre corto y lugar de cada figurita |
 | `principal.js` | Qué lee de la API y qué hace cada botón |
-| `coleccion.js` | Qué está en el sobre, suelto o pegado |
 | `datos.js` | De la API a lo que se muestra: lo que falta para cada meta, clubes y rivales |
 | `vistas/` | El libro y cómo gira la hoja, las páginas, la figurita, el sobre y el rival |
 | `estilos/` | La mesa y el libro, la figurita, lo impreso en las páginas y lo que se mira de cerca |

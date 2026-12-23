@@ -13,13 +13,14 @@ const $ = (s) => document.querySelector(s);
  * @param {(datos: object, estado: object) => string} op.vista el lugar con todos sus objetos
  * @param {Record<string, { vista: (dato: object, estado: object) => string }>} op.objetos
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
+ * @param {() => object} [op.alEmpezar] lo que vuelve a cero al abrir otra partida, como la página de un álbum
  * @param {(pantalla: object) => Record<string, Function>} op.acciones qué hace cada botón propio
  * @param {(estado: object, campo: HTMLInputElement, deCerca: HTMLElement) => void} [op.alEscribir] cuando se mueve una barra o se escribe
  * @param {(escena: HTMLElement) => void} [op.alDibujar] después de dibujar el lugar, para acomodar lo que va sobre la foto
  */
-export function crearPantalla({ servicio, casos, leer, vista, objetos, alAbrir = () => ({}), acciones, alEscribir = null, alDibujar = null }) {
+export function crearPantalla({ servicio, casos, leer, vista, objetos, alAbrir = () => ({}), alEmpezar = () => ({}), acciones, alEscribir = null, alDibujar = null }) {
   const deCerca = $('#de-cerca'); const escena = $('#escena'); const aviso = $('#aviso'); const dialogo = $('#casos');
-  const s = { datos: null, objeto: null, caso: casos[0].clave, ...alAbrir() };
+  const s = { datos: null, objeto: null, caso: casos[0].clave, ...alEmpezar(), ...alAbrir() };
   let ocupado = false; let relojDelAviso;
 
   function decir(texto, error = false) {
@@ -73,7 +74,7 @@ export function crearPantalla({ servicio, casos, leer, vista, objetos, alAbrir =
   }
 
   async function abrirCaso(clave) {
-    Object.assign(s, { caso: clave, objeto: null }, alAbrir());
+    Object.assign(s, { caso: clave, objeto: null }, alEmpezar(), alAbrir());
     dialogo.close();
     $('#cargando').hidden = false;
     await servicio.enviar('caso', { clave });
@@ -88,7 +89,7 @@ export function crearPantalla({ servicio, casos, leer, vista, objetos, alAbrir =
     casos() { $('#lista-de-casos').innerHTML = casos.map((c) => `<button class="caso" data-a="caso:${c.clave}" aria-current="${c.clave === s.caso}"><b>${limpio(c.nombre)}</b><small>${limpio(c.texto)}</small></button>`).join(''); dialogo.showModal(); },
     caso: abrirCaso,
     cerrar: () => dialogo.close(),
-    ...acciones({ estado: s, dibujar, decir, mandar }),
+    ...acciones({ estado: s, dibujar, decir, mandar, releer }),
   };
 
   /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */
