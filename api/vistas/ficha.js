@@ -29,7 +29,7 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
     esAlumna: alumno.sexo === 'f',
     club: partida.mundo.clubes.find((c) => c.id === alumno.clubId)?.nombre ?? '—',
     // La evolución: cada atributo con cuánto cambió desde que llegó (la diferencia de los valores que se ven).
-    semanas: alumno.alumnoDe?.semanas ?? 0,
+    semanas: alumno.alumnoDe?.semanas ?? 0, reclutado: Boolean(alumno.alumnoDe?.reclutado),
     grupos: GRUPOS_DE_ATRIBUTOS.map(([categoria, nombre]) => ({
       nombre,
       atributos: Object.entries(ATRIBUTOS).filter(([, a]) => a.categoria === categoria).map(([clave, a]) => {

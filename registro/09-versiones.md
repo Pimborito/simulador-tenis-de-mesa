@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.102.1 | 23/12/2026 | Lugares para reclutar aparte del grupo que da el club: 3 más 1 por nivel de curso. |
 | 0.102.0 | 23/12/2026 | La escuelita de barrio del entrenador: clases gratis con su nombre, reputación en la zona y algún chico con talento. |
 | 0.101.0 | 23/12/2026 | El álbum de figuritas se guarda con la partida, y la carrera se puede ver año por año con sus rivales. |
 | 0.100.0 | 23/12/2026 | El nivel de vida del entrenador: estrés que cuenta, casa, auto y vacaciones. |

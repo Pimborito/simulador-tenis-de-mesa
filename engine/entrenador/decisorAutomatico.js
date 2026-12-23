@@ -7,8 +7,8 @@ import { CUPO_ARGENTINO } from '../../data/internacional/circuito.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { decidirDesdeElBanco } from './presencia.js';
 import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
-import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
-import { candidatosDeLaSemana, informeDe } from './scouting.js';
+import { alumnosDelEntrenador } from './profeDelUsuario.js';
+import { candidatosDeLaSemana, informeDe, lugaresParaReclutar } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
 import { motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo, tieneEnSuEquipo, sueldoDe } from './equipoPropio.js';
@@ -67,7 +67,7 @@ export function decisionesDelEntrenador(partida) {
     const candidatos = candidatosDeLaSemana(mundo, entrenador);
     const vistos = candidatos.filter((j) => (entrenador.informes[j.id]?.observaciones ?? 0) >= 1);
     decisiones.scouting = (vistos.length ? vistos : candidatos).slice(0, 1).map((j) => j.id);
-    decisiones.reclutar = alumnos.length < cupoDeAlumnos(entrenador)
+    decisiones.reclutar = lugaresParaReclutar(mundo, entrenador).quedan
       ? Object.keys(entrenador.informes).filter((id) => {
         const j = mundo.jugadores.find((x) => x.id === id);
         const informe = j && informeDe(entrenador, j);

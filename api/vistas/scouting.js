@@ -1,11 +1,11 @@
 // La vista del scouting y de reclutar (v0.50.3), del entrenador: los chicos que se pueden ir a mirar esta semana, lo que dicen los informes que ya
 // tiene (rango de potencial que se afina con cada mirada) y a quiénes se puede reclutar, con la chance de que acepten. Solo lee.
-// Ir a mirar cuesta acciones de la semana y un viaje; reclutar solo lo hace el principal, con lugar en el grupo y, si el chico
+// Ir a mirar cuesta acciones de la semana y un viaje; reclutar solo lo hace el principal, con un lugar para reclutar y, si el chico
 // compite en la federación, con el libro de pases abierto. La decisión es una lista de ids: se manda entera y reemplaza a la anterior.
 
 import { SCOUTING, ACCIONES } from '../../data/entrenador.js';
 import { costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
-import { candidatosDeLaSemana, informeDe, chanceDeReclutar } from '../../engine/entrenador/scouting.js';
+import { candidatosDeLaSemana, informeDe, chanceDeReclutar, lugaresParaReclutar, motivoDeNoReclutar } from '../../engine/entrenador/scouting.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 import { libroDePasesAbierto } from '../../engine/carrera/pases.js';
 import { juegaFederacion } from '../../engine/tmt.js';
@@ -15,7 +15,7 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const { mundo, entrenador, economia } = partida;
   const principal = entrenador.rol === 'principal';
   const alumnos = alumnosDelEntrenador(mundo, entrenador).length;
-  const cupo = cupoDeAlumnos(entrenador);
+  const lugares = lugaresParaReclutar(mundo, entrenador);
   const libro = libroDePasesAbierto(mundo.semana);
   const yaVa = new Set(decisiones.scouting ?? []);
   const yaRecluta = new Set(decisiones.reclutar ?? []);
@@ -25,10 +25,7 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const fila = (j, enLaLista) => {
     const informe = informeDe(entrenador, j);
     const federado = juegaFederacion(j);
-    let motivoDeNo = null;
-    if (!principal) motivoDeNo = 'Solo el entrenador principal recluta';
-    else if (alumnos >= cupo) motivoDeNo = 'No hay lugar en el grupo';
-    else if (federado && !libro) motivoDeNo = 'El libro de pases está cerrado';
+    const motivoDeNo = motivoDeNoReclutar(mundo, entrenador, j);
     return {
       id: j.id, ...partirNombre(j.nombre), edad: j.edad, sexo: j.sexo, estilo: j.estilo, club: clubDe(j.clubId)?.nombre ?? null, federado, enLaLista,
       informe: informe && { observaciones: informe.observaciones, potencial: { desde: informe.potencial[0], hasta: informe.potencial[1] }, nivel: informe.nivel },
@@ -45,7 +42,7 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const costo = ACCIONES.scouting.costo;
   return {
     semana: mundo.semana, esPrincipal: principal, libroDePasesAbierto: libro,
-    grupo: { alumnos, cupo, lugares: Math.max(0, cupo - alumnos) },
+    grupo: { alumnos, cupo: cupoDeAlumnos(entrenador), lugares: lugares.quedan }, lugaresParaReclutar: lugares,
     acciones: { ...accionesDeLaSemana(partida, decisiones), costoDeMirar: costo },
     viajeDeScouting: { valor: Math.round(viaje), texto: pesosEnPantalla(viaje) },
     edadMaxima: SCOUTING.edadMaxima, observacionesUtiles: SCOUTING.observacionesMaximasUtiles,
@@ -54,7 +51,7 @@ export function vistaDeScouting(partida, decisiones = {}) {
     decisionesPuestas: { scouting: [...yaVa], reclutar: [...yaRecluta] },
     decisiones: [
       { clave: 'scouting', texto: 'Ir a ver a un chico', via: 'decidir', pide: '[idDelChico, ...]', restricciones: `Solo los \`candidatos\` de esta semana (los mismos toda la semana); ${costo} acciones y un viaje cada uno; cada mirada achica el rango de potencial (útil hasta ${SCOUTING.observacionesMaximasUtiles} miradas); la lista que mandás reemplaza a la anterior` },
-      { clave: 'reclutar', texto: 'Reclutar a un chico', via: 'decidir', pide: '[idDelChico, ...]', restricciones: 'Solo el principal; con lugar en el grupo; si el chico compite en la federación, con el libro de pases abierto; acepta con la `chanceDeAceptar` (el motor tira el azar al pasar la semana y avisa si no quiso); sirve también con los `observadosAntes`' },
+      { clave: 'reclutar', texto: 'Reclutar a un chico', via: 'decidir', pide: '[idDelChico, ...]', restricciones: 'Solo el principal; con un lugar para reclutar (`lugaresParaReclutar`); si el chico compite en la federación, con el libro de pases abierto; acepta con la `chanceDeAceptar` (el motor tira el azar al pasar la semana y avisa si no quiso); sirve también con los `observadosAntes`' },
     ],
   };
 }

@@ -208,12 +208,12 @@ Las metas y los logros no se deciden: se revisan solos al cerrar el año y al re
 
 ### Scouting y reclutar — pantalla `scouting` (entrenador, solo lectura)
 
-`candidatos` (los 8 chicos de hasta 17 años que se pueden ir a mirar esta semana, los mismos toda la semana), `observadosAntes` (chicos que ya miraste y hoy no están en la lista), `grupo` (alumnos, cupo y lugares), `acciones` y `viajeDeScouting`. Cada chico trae su `informe` (observaciones y rango de `potencial`, que se afina con cada mirada; `null` si nunca lo viste), `chanceDeAceptar`, `puedeReclutar` con `motivoDeNo`, y si ya lo anotaste para mirar o reclutar.
+`candidatos` (los 8 chicos de hasta 17 años que se pueden ir a mirar esta semana, los mismos toda la semana), `observadosAntes` (chicos que ya miraste y hoy no están en la lista), `grupo` (alumnos, cupo y lugares), `lugaresParaReclutar` `{ total, ocupados, quedan }` (v0.102.1: 3 más 1 por nivel de curso, aparte de los chicos que da el club, que pueden pasarse del `cupo`; `grupo.lugares` es lo mismo que `quedan`), `acciones` y `viajeDeScouting`. Cada chico trae su `informe` (observaciones y rango de `potencial`, que se afina con cada mirada; `null` si nunca lo viste), `chanceDeAceptar`, `puedeReclutar` con `motivoDeNo`, y si ya lo anotaste para mirar o reclutar. La `ficha` de un alumno trae `reclutado` (`true` si lo trajiste vos).
 
 | Decisión | `via` | Qué manda | Restricciones |
 | --- | --- | --- | --- |
 | `scouting` | `decidir` | lista de ids | Solo los `candidatos` de la semana; 2 acciones y un viaje por chico; la lista reemplaza a la anterior. Sin plata para el viaje o sin acciones, el motor lo saltea. |
-| `reclutar` | `decidir` | lista de ids | Solo el principal, con lugar en el grupo y, si el chico compite en la federación, con el libro de pases abierto. Acepta con `chanceDeAceptar`; el motor avisa si no quiso. |
+| `reclutar` | `decidir` | lista de ids | Solo el principal, con un lugar para reclutar (`lugaresParaReclutar`) y, si el chico compite en la federación, con el libro de pases abierto. Acepta con `chanceDeAceptar`; el motor avisa si no quiso. |
 
 ### Cursos de entrenador — pantalla `cursos` (jugador y entrenador, solo lectura)
 

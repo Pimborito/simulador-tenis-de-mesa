@@ -130,7 +130,8 @@ export const SCOUTING = {
   reducePorLectura: 0.004, // la lectura táctica achica el error
   // Reclutar a un chico: acepta según el club (más nivel que el suyo) y el prestigio; si ya compite en la federación
   // hay que esperar al libro de pases.
-  reclutar: { base: 0.25, porPrestigio: 0.005, porNivelDelClub: 0.02, maximo: 0.9, minimo: 0.05 },
+  // Los lugares para reclutar son aparte del grupo que le da el club (v0.102.1): los que ocupan los chicos que trajo él. Suben con el nivel de curso.
+  reclutar: { lugares: 3, lugaresPorNivel: 1, base: 0.25, porPrestigio: 0.005, porNivelDelClub: 0.02, maximo: 0.9, minimo: 0.05 },
 };
 
 // Prestigio del entrenador (0 a 100): lo que ganan sus alumnos. Cada título suma según el tipo y baja de a poco.

@@ -11,8 +11,8 @@ Motor y API:
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
 - [ ] El plan táctico del entrenador pesa poco: un alumno que lo cumple siempre gana alrededor de 1 % más que uno sin plan (medido el 23/12/2026 con 9.000 partidos por caso). Ver si conviene que pese más; toca el balance de los partidos.
 - [ ] Club propio chico que se hunde (visto el 23/12/2026 con el decisor automático): el dueño retira casi toda la caja (26 millones) en 8 semanas, el club queda en rojo y él pone la plata de vuelta de a poco hasta quedarse casi sin nada. Ver si el decisor retira de más (`engine/club/decisorAutomatico.js`) o si un club de 14 socios no se sostiene nunca.
-- [ ] El grupo del principal suele pasarse del cupo (19 a 22 alumnos con cupo 12, visto el 23/12/2026): los chicos del club se reparten entre los profes sin mirarlo. Como para reclutar hace falta lugar, casi nunca se puede. Ver si el cupo tiene que subir o si el reparto tiene que respetarlo.
 - [ ] En una de esas carreras, un club fundado de 3 mesas perdió socios desde el año 13 y quedó con la caja en cero, con el dueño con 50 millones en su cuenta: el decisor no pone plata. Ver si es solo del decisor.
+- [ ] En una carrera de principal de 6 años (semilla 9, 23/12/2026) el grupo llegó a 59 alumnos en el año 4 y bajó solo a 22 en el 6. Ver de dónde salen tantos.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
 - [ ] Opcionales: límites de atributos para los alumnos; detalle sesión por sesión de los alumnos; historial del WTT juvenil mixto; datos reales de los turnos de cada club.
@@ -40,6 +40,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (23/12) El principal casi nunca podía reclutar porque su grupo se pasa del cupo: tiene lugares aparte (v0.102.1).
 - [x] (23/12) Plata del entrenador, paso 2, en qué gastar: becas y giras (v0.98.0), equipo propio (v0.99.0), nivel de vida (v0.100.0) y escuelita de barrio (v0.102.0). El torneo anual quedó descartado.
 - [x] (23/12) Pedidos del chat de interfaz para el álbum (figuritas guardadas e historia de la carrera): v0.101.0.
 - [x] (23/12) Nivel de vida del entrenador: v0.100.0.

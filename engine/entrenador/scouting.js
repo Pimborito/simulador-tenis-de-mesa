@@ -9,7 +9,7 @@ import { nivelGeneral } from '../jugador.js';
 import { juegaFederacion } from '../tmt.js';
 import { limitar } from '../util.js';
 import { cambiarDeClub, libroDePasesAbierto } from '../carrera/pases.js';
-import { recibirAlumno, cupoDeAlumnos, alumnosDelEntrenador } from './profeDelUsuario.js';
+import { recibirAlumno, alumnosDelEntrenador } from './profeDelUsuario.js';
 import { aporteDeLaFormacion } from './cursos.js';
 import { nombreEnElBarrio } from './nombreEnElBarrio.js';
 import { ESCUELITA } from '../../data/escuelita.js';
@@ -88,18 +88,36 @@ export function chanceDeReclutar(mundo, entrenador, jugador) {
   return limitar(chance, r.minimo, r.maximo);
 }
 
+/** Los lugares para reclutar: aparte de los chicos que le da el club, que no miran cuántos trajo él. @returns {{ total: number, ocupados: number, quedan: number }} */
+export function lugaresParaReclutar(mundo, entrenador) {
+  const { lugares, lugaresPorNivel } = SCOUTING.reclutar;
+  const total = entrenador.rol === 'principal' ? lugares + lugaresPorNivel * entrenador.formacion.nivel : 0;
+  const ocupados = alumnosDelEntrenador(mundo, entrenador).filter((a) => a.alumnoDe?.reclutado).length;
+  return { total, ocupados, quedan: Math.max(0, total - ocupados) };
+}
+
 /**
- * Reclutar a un chico (solo el principal, con lugar en el grupo). Si el chico ya compite en la federación, el libro de
- * pases tiene que estar abierto.
+ * Por qué no puede reclutar hoy a ese chico (null si puede): solo el principal, con un lugar para reclutar y, si el chico ya compite en la federación, con el libro
+ * de pases abierto.
+ */
+export function motivoDeNoReclutar(mundo, entrenador, jugador) {
+  if (entrenador.rol !== 'principal') return 'Solo el entrenador principal recluta';
+  if (jugador.clubId === entrenador.clubId) return 'Ya está en el club';
+  if (!lugaresParaReclutar(mundo, entrenador).quedan) return 'No te quedan lugares para reclutar';
+  if (juegaFederacion(jugador) && !libroDePasesAbierto(mundo.semana)) return 'El libro de pases está cerrado';
+  return null;
+}
+
+/**
+ * Recluta a un chico, si puede (`motivoDeNoReclutar`) y él acepta (`chanceDeReclutar`). Queda marcado en `alumnoDe.reclutado`, que es lo que ocupa el lugar.
  * @returns {{ ok: boolean, motivo?: string }}
  */
 export function reclutar(mundo, azar, entrenador, jugador) {
-  if (entrenador.rol !== 'principal') return { ok: false, motivo: 'Solo el entrenador principal recluta' };
-  if (jugador.clubId === entrenador.clubId) return { ok: false, motivo: 'Ya está en el club' };
-  if (alumnosDelEntrenador(mundo, entrenador).length >= cupoDeAlumnos(entrenador)) return { ok: false, motivo: 'No hay lugar en el grupo' };
-  if (juegaFederacion(jugador) && !libroDePasesAbierto(mundo.semana)) return { ok: false, motivo: 'El libro de pases está cerrado' };
+  const motivo = motivoDeNoReclutar(mundo, entrenador, jugador);
+  if (motivo) return { ok: false, motivo };
   if (!azar.chance(chanceDeReclutar(mundo, entrenador, jugador))) return { ok: false, motivo: 'Prefirió quedarse donde está' };
   cambiarDeClub(mundo, jugador, entrenador.clubId);
   recibirAlumno(jugador, entrenador, azar);
+  jugador.alumnoDe.reclutado = true;
   return { ok: true };
 }
