@@ -1,4 +1,4 @@
-// Captura quieta de la pantalla principal, con vidas de ejemplo: todavía no guarda ni carga nada. `?vacia` muestra la primera vez que se abre el juego.
+// Captura quieta de la pantalla principal, con vidas de ejemplo: todavía no guarda ni carga nada. `?vacia` muestra la primera vez que se abre el juego y `?mesa=club` o `?mesa=torneo`, las otras dos mesas.
 import { escudoDe } from '../comun/escudo.js';
 import { limpio } from '../comun/objetos/piezas.js';
 import { LUGARES } from './medidas.js';
@@ -8,7 +8,7 @@ const VIDAS = [
   { clubId: 'nikkei', club: 'Nexo Tenis de Mesa', nombre: 'Nico Ferreyra', etapa: 'Jugador', edad: 16, anio: 2031, semana: 12, ultima: true },
   { clubId: 'astros', club: 'Horizonte', nombre: 'Sol Benítez', etapa: 'Jugadora', edad: 24, anio: 2042, semana: 3 },
 ];
-const vacia = new URLSearchParams(location.search).has('vacia');
+const pedido = new URLSearchParams(location.search), vacia = pedido.has('vacia'), mesa = pedido.get('mesa') ?? 'comedor';
 const escena = document.querySelector('#escena');
 
 const carnet = (v) => `<button class="vida${v.ultima ? ' ultima' : ''}"><span class="club">${escudoDe(v.clubId, v.club)}<span>${limpio(v.club)}</span></span><span class="quien"><b>${limpio(v.nombre)}</b><span>${v.etapa}, ${v.edad} años</span></span><span class="cuando">Semana ${v.semana} de ${v.anio}</span></button>`;
@@ -27,7 +27,7 @@ function acomodar() {
 }
 
 const ultima = VIDAS.find((v) => v.ultima);
-escena.classList.toggle('vacia', vacia);
+escena.classList.toggle('vacia', vacia); escena.dataset.mesa = mesa;
 escena.innerHTML = `<div class="titulo"><h1><span>Una Vida</span> <span>de Mesa</span></h1><p>De la mesa chica a la mesa grande</p></div>
   ${vacia ? enBlanco.repeat(3) : VIDAS.map(carnet).join('')}
   <div class="acciones"><button class="oro">${vacia ? 'Empezar' : `Continuar<small>${limpio(ultima.nombre)}</small>`}</button><button class="chico">Ajustes</button></div>`;
