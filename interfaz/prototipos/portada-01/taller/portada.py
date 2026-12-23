@@ -1,6 +1,7 @@
 # Las fotos de la pantalla principal: tres mesas (comedor, club y torneo) con la misma cámara y los mismos lugares.
 # La mesa es el plano z=0, la red cruza en y=0 y `-y` es hacia el que mira. Los carnets los pone la página: acá se guarda dónde cae cada uno.
-# Uso (con PYTHONPATH en los talleres de placard-01 y lata-01): python3 portada.py comedor|club|torneo pc|celular <ancho> <muestras> [movida]
+# Uso (con PYTHONPATH en los talleres de placard-01 y lata-01): python3 portada.py comedor|club|torneo pc|celular <ancho> <muestras> [movida|silueta]
+# `movida` es la tribuna del torneo en otro momento; `silueta`, lo del club que tapa a las pelotas perdidas.
 # Las camisetas van aparte (camisetas.py). Con 0 muestras no saca la foto: solo vuelve a calcular los lugares (`vida`, con la camiseta al lado; `blanco`, solo en el medio).
 import importlib, json, sys
 from taller import *
@@ -27,6 +28,11 @@ def matriz(cam, razon):
     V = np.array(cam.matrix_world.inverted()); ty = math.tan(cam.data.angle_y / 2); w = -V[2]; return [round(float(q), 6) for q in (*(.5 * w + V[0] / (2 * ty * razon)), *(.5 * w - V[1] / (2 * ty)), *w)]
 
 
+def silueta(mesa, vista, ancho, muestras):
+    """Solo lo que está delante de las pelotas perdidas, transparente alrededor: la página lo usa para taparlas."""
+    limpiar(); e = dict(VISTAS[vista], vista=vista); m = importlib.import_module(mesa); m.adelante(e); mundo(1); camara_de(e, .22); sacar(f'r-{mesa}-{vista}-silueta.png', ancho, round(ancho / e['razon']), muestras)
+
+
 def tomar(mesa, vista, ancho, muestras, momento=0):
     """`momento` 1, solo en el torneo: la franja de arriba con la tribuna movida."""
     limpiar(); e = VISTAS[vista]; puntos = importlib.import_module(mesa).armar(dict(e, vista=vista, momento=momento)) or {}; estado = DE_CADA_MESA[mesa]
@@ -45,4 +51,4 @@ def tomar(mesa, vista, ancho, muestras, momento=0):
 
 
 if __name__ == '__main__':
-    mesa, vista, ancho, muestras, *momento = sys.argv[1:]; tomar(mesa, vista, int(ancho), int(muestras), len(momento))
+    mesa, vista, ancho, muestras, *que = sys.argv[1:]; silueta(mesa, vista, int(ancho), int(muestras)) if que == ['silueta'] else tomar(mesa, vista, int(ancho), int(muestras), len(que))

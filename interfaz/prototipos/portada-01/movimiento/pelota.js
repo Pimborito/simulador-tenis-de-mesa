@@ -6,6 +6,8 @@ export function lienzo(canvas, escena) {
   return {
     ajustar() { const d = Math.min(2, devicePixelRatio); canvas.width = escena.clientWidth * d; canvas.height = escena.clientHeight * d; },
     limpiar() { c.clearRect(0, 0, canvas.width, canvas.height); },
+    /** Borra lo dibujado que queda detrás de `silueta`, una imagen del tamaño de la foto. */
+    tapar(silueta) { c.globalCompositeOperation = 'destination-out'; c.drawImage(silueta, 0, 0, canvas.width, canvas.height); c.globalCompositeOperation = 'source-over'; },
     /** Una pelota de radio `r` en (x, y), con el centro a `z` de la mesa. `piso`: si abajo hay mesa donde dé la sombra. */
     pelota(imagen, x, y, z, r, piso = true) {
       const W = canvas.width, H = canvas.height;

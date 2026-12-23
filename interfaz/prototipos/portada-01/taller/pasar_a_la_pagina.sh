@@ -16,6 +16,7 @@ open('medidas.js', 'w').write(t); os.makedirs('imagenes/camisetas', exist_ok=Tru
 for m in ('comedor', 'club', 'torneo'):
     for v in VISTAS: Image.open(f'{B}r-{m}-{v}.png').convert('RGB').save(f'imagenes/{m}-{v}.webp', quality=86, method=6)
 for v in VISTAS: Image.open(f'{B}r-torneo-{v}-movida.png').convert('RGB').save(f'imagenes/tribuna-{v}.webp', quality=82, method=6)
+for v in VISTAS: im = Image.open(f'{B}r-club-{v}-silueta.png').convert('RGBA'); im = im.resize((im.width // 2, im.height // 2)); n = Image.new('RGBA', im.size); n.putalpha(im.getchannel('A')); n.save(f'imagenes/silueta-club-{v}.webp', quality=80, method=6)
 for f in glob.glob(B + 'k-*-[123].png'): Image.open(f).save('imagenes/camisetas/' + os.path.basename(f)[2:-4] + '.webp', quality=88, method=6)
 for f in ('pelota-comedor', 'pelota-club', 'ventana', 'hojas'): Image.open(f'{B}s-{f}.png').save(f'imagenes/{f}.webp', quality=84, method=6)
 P
