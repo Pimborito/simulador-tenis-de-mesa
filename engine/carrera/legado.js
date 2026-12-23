@@ -265,16 +265,24 @@ export function registrarAnio(carrera, mundo, usuario, anio) {
   const titulosAntes = carrera.ultimosTitulos ?? {};
   const rankings = rankingsDeHoy(mundo, usuario);
   const nivel = Math.round(nivelGeneral(usuario) * 10) / 10;
+  const nombreDe = (id) => mundo.clubes.find((c) => c.id === id)?.nombre ?? null; // se guarda: los clubes cerrados se borran a los años
   carrera.anios.push({
-    anio, edad: usuario.edad, clubId: usuario.clubId, nivel, ...rankings, ...delAnio,
+    anio, edad: usuario.edad, clubId: usuario.clubId, club: nombreDe(usuario.clubId), nivel, ...rankings, ...delAnio,
     titulos: Object.fromEntries(Object.entries(carrera.titulos).map(([k, n]) => [k, n - (titulosAntes[k] ?? 0)])),
     relacionProfe: Math.round(usuario.relacionProfe ?? 0), ocupacion: usuario.vida?.ocupacion ?? null,
     residencia: usuario.residencia ? usuario.residencia.liga : null,
   });
+  for (const a of carrera.anios) a.club ??= nombreDe(a.clubId); // los de partidas anteriores a la v0.101.0, mientras el club exista
   carrera.ultimosContadores = ahora;
   carrera.ultimosTitulos = { ...carrera.titulos };
   actualizarMejores(carrera, { ...rankings, nivel });
 }
+
+/** Cómo se llama un club por el que pasó, aunque ya no exista. */
+export const nombreDeSuClub = ({ mundo, carrera }, id) => mundo.clubes.find((c) => c.id === id)?.nombre ?? carrera.anios.find((a) => a.clubId === id && a.club)?.club ?? 'Un club que ya cerró';
+
+/** Todos los títulos de un año de la carrera, con las mismas claves que los del legado. */
+export const titulosDelAnio = (a) => ({ ...a.titulos, nacionales: a.titulosNacionales, abiertos: a.titulosAbiertos, europa: a.titulosEuropa });
 
 /** Los mejores de la carrera (los puestos, el más bajo; la división, la más alta; el nivel, el más alto). */
 export function actualizarMejores(carrera, { puestoFetemba, division, puestoNacional, puestoMundial: mundial, nivel }) {

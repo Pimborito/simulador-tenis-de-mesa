@@ -129,7 +129,7 @@ export const PASE_A_ENTRENADOR = {
 export const HISTORIAL_DE_PARTIDOS = { aniosConDetalle: 10 };
 
 // Rivales fijos: los que más se cruzaron con el usuario y con quienes está parejo.
-export const RIVALES = { partidosMinimos: 4, ganadosEntre: [0.3, 0.7], cuantos: 5 };
+export const RIVALES = { partidosMinimos: 4, ganadosEntre: [0.3, 0.7], cuantos: 5, enLaHistoria: 7 }; // enLaHistoria: con cuántos de los que más jugó se arma la historia de la carrera (v0.101.0)
 
 // Clubes que crecen o se vienen abajo: cada año el nivel del club se mueve esta parte hacia la fuerza de sus 6 mejores
 // (con la diferencia que tenía al empezar, para que el mundo inicial quede como el real).

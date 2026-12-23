@@ -7,7 +7,8 @@ import { METAS, LOGROS, DIFICULTAD } from '../../data/metas.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { LLAVES_GRAN_SLAM } from '../../data/grandSlam.js';
 import { RETIRO } from '../../data/retiro.js';
-import { resumenDeLegado, resumenDeEntrenador, puntajeDeLegado } from '../../engine/carrera/legado.js';
+import { resumenDeLegado, resumenDeEntrenador, puntajeDeLegado, nombreDeSuClub } from '../../engine/carrera/legado.js';
+import { lugarEnElAlbum } from '../../engine/carrera/album.js';
 import { estadoDelRetiro, patrimonioDelUsuario } from '../../engine/carrera/retiro.js';
 import { fotoDeLaVida, fotoDeLasVidas, cumple } from '../../engine/metas.js';
 import { pesosEnPantalla } from './comun.js';
@@ -17,7 +18,7 @@ const NOMBRE_DEL_TITULO = {
   copaClubes: 'Copa de Clubes', nacionales: 'Campeonato Argentino', abiertos: 'Torneos abiertos', europa: 'Ligas de Europa',
 };
 /** Los títulos que ganó, con su nombre y cuántas veces (v0.95.0). */
-const titulosEscritos = (titulos) => Object.entries(NOMBRE_DEL_TITULO).filter(([clave]) => titulos[clave] > 0).map(([clave, texto]) => ({ clave, texto, veces: titulos[clave] }));
+export const titulosEscritos = (titulos) => Object.entries(NOMBRE_DEL_TITULO).filter(([clave]) => titulos[clave] > 0).map(([clave, texto]) => ({ clave, texto, veces: titulos[clave] }));
 
 const TEXTO_DE_CAMPO = {
   'titulos.cualquierGrandSlam': 'Llaves del Grand Slam ganadas',
@@ -33,13 +34,11 @@ const dificultad = (d) => ({ clave: d, puntos: DIFICULTAD[d] });
 function conProgreso(item, foto, hechos) {
   const hecho = hechos.get(item.id) ?? null;
   return {
-    id: item.id, titulo: item.titulo, dificultad: dificultad(item.dificultad), cumplida: Boolean(hecho), cuando: hecho ? { anio: hecho.anio, edad: hecho.edad ?? null } : null,
+    id: item.id, titulo: item.titulo, dificultad: dificultad(item.dificultad), cumplida: Boolean(hecho), figurita: lugarEnElAlbum(hecho), cuando: hecho ? { anio: hecho.anio, edad: hecho.edad ?? null } : null,
     progreso: item.cuando.map(({ campo, min, max }) => ({ campo, texto: textoDeCampo(campo), actual: valorEn(foto, campo), min: min ?? null, max: max ?? null })),
     alAlcance: !hecho && cumple(foto, item.cuando),
   };
 }
-
-function nombreDeClub(mundo, id) { return mundo.clubes.find((c) => c.id === id)?.nombre ?? id; }
 
 function resumenDeUnaVida(v) {
   return {
@@ -50,7 +49,7 @@ function resumenDeUnaVida(v) {
 }
 
 export function vistaDelLegado(partida) {
-  const { mundo, usuario } = partida;
+  const { usuario } = partida;
   const base = resumenDeLegado(partida);
   const entrenador = resumenDeEntrenador(partida);
   const metasHechas = new Map(partida.metas.cumplidas.map((m) => [m.id, m]));
@@ -59,6 +58,7 @@ export function vistaDelLegado(partida) {
   const fotoVidas = fotoDeLasVidas(partida);
   const metas = METAS.map((m) => conProgreso(m, fotoVida, metasHechas));
   const logros = LOGROS.map((l) => conProgreso(l, fotoVidas, logrosHechos));
+  const enElAlbum = (lugar) => [...metas, ...logros].filter((x) => x.figurita === lugar).map((x) => x.id);
   const retiro = partida.etapa === 'entrenador' ? estadoDelRetiro(partida) : null;
   const decisiones = [];
   if (partida.etapa === 'jugador') decisiones.push({ clave: 'retirarse', texto: 'Retirarme de jugador y pasar a entrenador', via: 'accion', restricciones: 'Siempre disponible; sin club ofrece las propuestas de ayudante' });
@@ -69,18 +69,19 @@ export function vistaDelLegado(partida) {
   return {
     etapa: partida.etapa,
     vidaActual: {
-      nombre: base.nombre, arranque: base.arranque, desde: { anio: base.desde.anio, edad: base.desde.edad, club: nombreDeClub(mundo, base.desde.clubId) }, aniosDeCarrera: base.anios,
+      nombre: base.nombre, arranque: base.arranque, desde: { anio: base.desde.anio, edad: base.desde.edad, club: nombreDeSuClub(partida, base.desde.clubId) }, aniosDeCarrera: base.anios,
       puntaje: puntajeDeLegado({ ...base, entrenador, metas: partida.metas.cumplidas }),
       titulos: base.titulos, listaDeTitulos: titulosEscritos(base.titulos), medallas: base.medallasInternacionales,
       mejores: { ...base.mejores, nombreDeLaDivision: base.mejores.division ? NOMBRES_DIVISION[base.mejores.division] : null },
       partidos: { jugados: base.partidos, ganados: base.ganados }, lesiones: base.lesiones, reputacion: base.reputacion,
-      clubes: base.clubes.map((id) => nombreDeClub(mundo, id)), rivales: base.rivales.map((r) => ({ id: r.id, partidos: r.partidos, ganados: r.ganados })),
+      clubes: base.clubes.map((id) => nombreDeSuClub(partida, id)), rivales: base.rivales.map((r) => ({ id: r.id, partidos: r.partidos, ganados: r.ganados })),
       redes: base.redes,
       entrenador: entrenador && { nivelDeCurso: entrenador.nivelDeCurso, prestigio: entrenador.prestigio, alumnosFormados: entrenador.alumnosFormados, titulosDeAlumnos: entrenador.titulosDeAlumnos, clubesPropios: entrenador.clubesPropios, seleccion: entrenador.seleccion },
       edad: usuario.edad,
     },
     metas: { cumplidas: metas.filter((m) => m.cumplida).length, total: metas.length, lista: metas },
     logros: { obtenidos: logros.filter((l) => l.cumplida).length, total: logros.length, lista: logros },
+    album: { porAbrir: enElAlbum('sobre'), sueltas: enElAlbum('suelta'), pegadas: enElAlbum('pegada').length, total: metas.length + logros.length },
     vidasAnteriores: partida.vidas.map(resumenDeUnaVida),
     retiro: retiro && { ...retiro, formados: retiro.formados.map((j) => ({ id: j.id, nombre: j.nombre, edad: j.edad })), patrimonio: (() => { const p = patrimonioDelUsuario(partida); return { valor: p.patrimonio, texto: pesosEnPantalla(p.patrimonio) }; })() },
     decisiones,

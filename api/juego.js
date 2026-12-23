@@ -21,6 +21,7 @@ import { catalogoDeArte } from './arte.js';
 import { verPantalla } from './pantallas.js';
 import * as entrenador from './entrenador.js';
 import * as jugador from './jugador.js';
+import { romperElSobre, pegarFiguritas } from '../engine/carrera/album.js';
 import { elegirPlanTactico } from '../engine/carrera/planTactico.js';
 import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
 import { comprarBien, venderBien } from '../engine/entrenador/nivelDeVida.js';
@@ -62,13 +63,20 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
 
   /** Las decisiones con que arranca cada semana: las del entrenador llevan su forma (presencia explícita); las del jugador, nada. */
   const decisionesDeArranque = () => (sesion.partida?.etapa === 'entrenador' ? entrenador.decisionesVacias() : {});
-  /** Pasa una decisión interactiva (de api/entrenador.js o api/jugador.js) con las reglas de "solo antes de jugar la semana". */
+  /** Pasa una decisión interactiva (de api/entrenador.js o api/jugador.js) con las reglas de "solo antes de jugar la semana". Sin etapa vale en todas. */
   function interactiva(etapa, hacer) {
     exigirPartida();
     if (sesion.frenos.length) return error('Hay algo para contestar antes de decidir la semana');
-    if (sesion.partida.etapa !== etapa) return error(`Esto es para la etapa ${etapa} y ahora estás en la etapa ${sesion.partida.etapa}`);
+    if (etapa && sesion.partida.etapa !== etapa) return error(`Esto es para la etapa ${etapa} y ahora estás en la etapa ${sesion.partida.etapa}`);
     const r = hacer(sesion.partida, sesion.decisiones);
     return r.ok ? listo() : error(r.motivo);
+  }
+
+  /** Algo del álbum, en cualquier etapa: contesta además qué figuritas se movieron. */
+  function conFiguritas(hacer) {
+    let figuritas;
+    const r = interactiva(null, (p) => { const hecho = hacer(p); figuritas = hecho.figuritas; return hecho; });
+    return r.ok ? { ...r, figuritas } : r;
   }
 
   /** Un entrenador que todavía no tiene club tiene que elegir una propuesta antes de seguir (el motor no lo avisa hasta la semana). */
@@ -170,6 +178,9 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     faltarAlEquipo: (m) => interactiva('jugador', (p, d) => jugador.faltarAlEquipo(p, d, m)),
     prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),
     campamento: (m) => interactiva('jugador', (p, d) => jugador.elegirCampamento(p, d, { tipo: m.tipoDeCampamento })),
+
+    romperSobre: () => conFiguritas(romperElSobre),
+    pegarFiguritas: (m) => conFiguritas((p) => pegarFiguritas(p, m.ids ?? null)),
 
     nuevaPartida: (m) => {
       const { tipo, ...datos } = m;

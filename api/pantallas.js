@@ -27,6 +27,7 @@ import { vistaDeEconomia, vistaDeHistorialDeEconomia } from './vistas/economia.j
 import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
 import { vistaDelMundo } from './vistas/mundo.js';
+import { vistaDeLaHistoria } from './vistas/historia.js';
 import { vistaDelLegado } from './vistas/legado.js';
 import { vistaDeScouting } from './vistas/scouting.js';
 import { vistaDeCursos } from './vistas/cursos.js';
@@ -73,6 +74,7 @@ export const PANTALLAS = {
   economia: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeEconomia(partida, d) },
   historialEconomia: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeHistorialDeEconomia(partida, p) },
   redes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeRedesJugador(partida) },
+  historia: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDeLaHistoria(partida) },
   legado: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDelLegado(partida) },
   mundo: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDelMundo(partida, p) },
   // Solo el entrenador (con o sin club propio: sin club muestra si puede tener uno y qué se vende)

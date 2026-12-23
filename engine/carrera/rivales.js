@@ -18,6 +18,8 @@ export function registrarCruce(jugadorA, jugadorB, resultado) {
   }
 }
 
+const porPartidos = (a, b) => b.partidos - a.partidos || b.ajustados - a.ajustados;
+
 /**
  * Los rivales fijos: al menos RIVALES.partidosMinimos cruces, con la parte ganada entre RIVALES.ganadosEntre; los de
  * más cruces primero.
@@ -28,6 +30,11 @@ export function rivalesFijos(jugador) {
   return Object.entries(jugador.cruces ?? {})
     .map(([id, c]) => ({ id, ...c }))
     .filter((c) => c.partidos >= RIVALES.partidosMinimos && c.ganados / c.partidos >= desde && c.ganados / c.partidos <= hasta)
-    .sort((a, b) => b.partidos - a.partidos || b.ajustados - a.ajustados)
+    .sort(porPartidos)
     .slice(0, RIVALES.cuantos);
+}
+
+/** Contra quiénes jugó más, parejos o no (la historia de la carrera). @returns {Array<{ id, nombre, partidos, ganados, ajustados }>} */
+export function losQueMasJugo(jugador) {
+  return Object.entries(jugador.cruces ?? {}).map(([id, c]) => ({ id, ...c })).sort(porPartidos).slice(0, RIVALES.enLaHistoria);
 }

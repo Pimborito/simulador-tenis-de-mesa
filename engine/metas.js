@@ -1,7 +1,8 @@
 // Metas y logros (v0.32; datos en data/metas.js). Las metas son de cada vida: se revisan al cerrar cada año y al retirarse y las
 // cumplidas suman al puntaje del legado. Los logros se juntan entre vidas: se revisan al retirarse, con todas las vidas terminadas.
 // Condiciones: listas de cláusulas { campo, min?, max? } sobre una "foto" (fotoDeLaVida para las metas, fotoDeLasVidas para los
-// logros). Lo que se cumplió queda en `partida.metas.cumplidas` ({ id, anio, edad }) y `partida.logros` ({ id, anio, vidas }).
+// logros). Lo que se cumplió queda en `partida.metas.cumplidas` ({ id, anio, edad }) y `partida.logros` ({ id, anio, vidas }),
+// cada uno con su figurita del álbum en un sobre (`album`, ver engine/carrera/album.js).
 //
 // Frenos: metaCumplida { metas: [{ id, titulo, dificultad }] }, logroNuevo { logros: [...] }
 
@@ -73,7 +74,7 @@ export function revisarMetas(partida, retiro = null) {
   const hechas = new Set(partida.metas.cumplidas.map((m) => m.id));
   const foto = fotoDeLaVida(partida, retiro);
   const nuevas = METAS.filter((m) => !hechas.has(m.id) && cumple(foto, m.cuando));
-  for (const m of nuevas) partida.metas.cumplidas.push({ id: m.id, anio: partida.mundo.anio, edad: partida.usuario.edad });
+  for (const m of nuevas) partida.metas.cumplidas.push({ id: m.id, anio: partida.mundo.anio, edad: partida.usuario.edad, album: 'sobre' });
   return nuevas.length ? [{ tipo: 'metaCumplida', metas: nuevas.map(({ id, titulo, dificultad }) => ({ id, titulo, dificultad })) }] : [];
 }
 
@@ -85,6 +86,6 @@ export function revisarLogros(partida) {
   const hechos = new Set(partida.logros.map((l) => l.id));
   const foto = fotoDeLasVidas(partida);
   const nuevos = LOGROS.filter((l) => !hechos.has(l.id) && cumple(foto, l.cuando));
-  for (const l of nuevos) partida.logros.push({ id: l.id, anio: partida.mundo.anio, vidas: partida.vidas.length });
+  for (const l of nuevos) partida.logros.push({ id: l.id, anio: partida.mundo.anio, vidas: partida.vidas.length, album: 'sobre' });
   return nuevos.length ? [{ tipo: 'logroNuevo', logros: nuevos.map(({ id, titulo, dificultad }) => ({ id, titulo, dificultad })) }] : [];
 }

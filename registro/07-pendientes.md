@@ -40,6 +40,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (23/12) Pedidos del chat de interfaz para el álbum (figuritas guardadas e historia de la carrera): v0.101.0.
 - [x] (23/12) Nivel de vida del entrenador: v0.100.0.
 - [x] (23/12) Equipo propio del entrenador: v0.99.0.
 - [x] (22/12) Pedidos del chat de interfaz sobre la plata (condiciones de los préstamos, préstamo pedido, textos) y el club propio en el pase: v0.98.2.
