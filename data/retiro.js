@@ -18,6 +18,7 @@ export const LEGADO = {
   porTituloDeAlumno: 0.2,
   porPrestigio: 0.3, // por punto de prestigio final
   porAnioDeClubPropio: 2,
+  porAnioDeEscuelita: 1.5, // por año con clases (v0.102.0)
   porMedallaDeSeleccion: { oro: 0.5, plata: 0.25, bronce: 0.1 }, // las de las delegaciones que dirigió (v0.34; bajadas en v0.37: una delegación gana muchas por torneo)
   porMedallaOlimpicaDeSeleccion: 6, // además, por cada medalla de los Juegos de sus delegaciones (v0.35)
 };

@@ -14,6 +14,8 @@ import { LEGADO } from '../../data/retiro.js';
 import { HISTORIAL_DE_PARTIDOS } from '../../data/carrera.js';
 import { DIFICULTAD, METAS } from '../../data/metas.js';
 import { resumenDeSeleccion } from '../entrenador/seleccionTecnica.js';
+import { escuelitasDeSuVida } from '../entrenador/escuelita.js';
+import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { resumenDeRedes } from '../redes/redes.js';
 import { partidosDeLaSerie } from '../nacional/sistemaFatm.js';
 
@@ -322,7 +324,7 @@ export function resumenDeLegado(partida) {
 
 /**
  * El puntaje del legado de una vida terminada (para comparar vidas): títulos como jugador, medallas, el mejor puesto
- * mundial y, como entrenador, los alumnos formados, sus títulos, el prestigio y los años de club propio.
+ * mundial y, como entrenador, los alumnos formados, sus títulos, el prestigio, los años de club propio y los de su escuelita.
  */
 export function puntajeDeLegado(legado) {
   const L = LEGADO;
@@ -338,6 +340,7 @@ export function puntajeDeLegado(legado) {
     for (const [medalla, n] of Object.entries(e.seleccion?.medallas ?? {})) puntos += (L.porMedallaDeSeleccion[medalla] ?? 0) * n;
     puntos += L.porMedallaOlimpicaDeSeleccion * (e.seleccion?.olimpicas ?? 0);
     puntos += L.porAnioDeClubPropio * e.clubesPropios.reduce((s, c) => s + Math.max(0, c.hasta.anio - c.desde.anio), 0);
+    puntos += L.porAnioDeEscuelita * (e.escuelitas ?? []).reduce((s, x) => s + x.semanas, 0) / SEMANAS_POR_ANIO;
   }
   for (const m of legado.metas ?? []) puntos += DIFICULTAD[METAS_POR_ID.get(m.id)?.dificultad] ?? 0;
   return Math.round(puntos * 10) / 10;
@@ -353,6 +356,7 @@ export function resumenDeEntrenador(partida) {
     clubesPropios: (e.clubesPropios ?? []).map((c) => ({ nombre: c.nombre, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
     clubPropio: (e.clubesPropios?.length || partida.club) ? 1 : 0,
     seleccion: resumenDeSeleccion(e),
+    escuelitas: escuelitasDeSuVida(e), // v0.102.0; la que no tiene `hasta` seguía abierta: queda con su nombre
   };
 }
 

@@ -12,6 +12,7 @@ import { candidatosDeLaSemana, informeDe } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
 import { motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo, tieneEnSuEquipo, sueldoDe } from './equipoPropio.js';
+import { motivoDeNoAbrir, abrirEscuelita, cambiarEscuelita, cerrarEscuelita, costoDeAbrir, costoSemanalDeLaEscuelita, motivoDeNoSumarlo, sumarTalento, DIAS_DE_ESCUELITA } from './escuelita.js';
 import { PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
 import { motivoDeNoBecar, motivoDeNoIrDeGira, girasPosibles, costoDeLaBeca } from './becas.js';
 import { TORNEOS_DE_AFUERA } from '../../data/torneosDeAfuera.js';
@@ -31,8 +32,8 @@ import {
 } from './seleccionTecnica.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
-// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas veces su precio compra una casa o un auto, desde qué estrés se va de vacaciones y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, vecesParaComprar: 2, vacacionesDesdeEstres: 60 };
+// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas veces su precio compra una casa o un auto, desde qué estrés se va de vacaciones, con cuántas semanas pagas abre, agranda o cierra la escuelita y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, vecesParaComprar: 2, vacacionesDesdeEstres: 60, semanasDeEscuelita: { abrir: 104, cerrar: 6 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -80,6 +81,7 @@ export function decisionesDelEntrenador(partida) {
 
   if (entrenador.rol === 'principal') ajustarSuEquipo(partida);
   mejorarSuVida(partida);
+  llevarLaEscuelita(partida);
   Object.assign(decisiones, becasDeLaSemana(partida, alumnos));
 
   // Negocios: vende material siempre y, de principal, organiza un TMT cuando el enfriamiento lo deja.
@@ -119,6 +121,22 @@ function mejorarSuVida(partida) {
   const vivienda = viviendaDe(partida.entrenador);
   const que = ['departamento', 'auto', 'casa'].filter((x) => x !== 'departamento' || vivienda === 'alquiler').find((x) => !motivoDeNoComprar(partida, x));
   if (que && plataLibre(partida) >= loQueHayQuePoner(partida, que) * PERFIL.vecesParaComprar) comprarBien(partida, que);
+}
+
+/** La escuelita (v0.102): la abre un día por semana y suma días mientras le sobre para pagarla un buen rato; la cierra antes de quedarse sin plata y suma a los chicos que aparecen. */
+function llevarLaEscuelita(partida) {
+  const { entrenador, economia } = partida;
+  const libre = plataLibre(partida);
+  const guardando = (dias, semanas) => costoSemanalDeLaEscuelita(economia, dias) * semanas;
+  const { abrir, cerrar } = PERFIL.semanasDeEscuelita;
+  if (!entrenador.escuelita) {
+    if (!motivoDeNoAbrir(partida) && libre >= costoDeAbrir(economia) + guardando(1, abrir)) abrirEscuelita(partida);
+    return;
+  }
+  const { dias } = entrenador.escuelita;
+  if (libre < guardando(dias, cerrar)) { if (dias > 1) cambiarEscuelita(partida, { dias: dias - 1 }); else cerrarEscuelita(partida); return; }
+  if (DIAS_DE_ESCUELITA.includes(dias + 1) && libre >= guardando(dias + 1, abrir)) cambiarEscuelita(partida, { dias: dias + 1 });
+  if (!motivoDeNoSumarlo(partida)) sumarTalento(partida);
 }
 
 /** A quién le paga algo (v0.98): solo con plata de sobra, a los de más nivel, y una gira solo si es probable que entre. */

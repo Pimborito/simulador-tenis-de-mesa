@@ -44,6 +44,12 @@ export function sumarLogro(jugador, ambito, bono, parteLegado = PARTE_LEGADO.tit
   r.reciente += bono * (1 - parteLegado);
 }
 
+/** Suma reputación que no se olvida a quien ya no juega y no pasa por `actualizarReputaciones` (el entrenador, v0.102.0): vale desde ya. */
+export function sumarReputacionPermanente(jugador, ambito, puntos) {
+  sumarLogro(jugador, ambito, puntos, 1);
+  jugador.reputacion.valores[ambito] = redondear(limitar(jugador.reputacion.valores[ambito] + puntos));
+}
+
 /**
  * Bono por el podio de un cuadro de Argentina, según su fuerza y la importancia del torneo.
  * @param {Array} podio [campeón, finalista, semi, semi]

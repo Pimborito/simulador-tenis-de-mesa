@@ -12,6 +12,7 @@ import { lugarEnElAlbum } from '../../engine/carrera/album.js';
 import { estadoDelRetiro, patrimonioDelUsuario } from '../../engine/carrera/retiro.js';
 import { fotoDeLaVida, fotoDeLasVidas, cumple } from '../../engine/metas.js';
 import { pesosEnPantalla } from './comun.js';
+import { escuelitaEscrita } from './escuelita.js';
 
 const NOMBRE_DEL_TITULO = {
   ...Object.fromEntries(Object.values(LLAVES_GRAN_SLAM).map((l) => [l.titulo, `Grand Slam, ${l.nombre}`])), superSeries: 'Súper Serie', tmt: 'TMT', interescuelas: 'Interescuelas', ligaEquipos: 'Liga de Equipos',
@@ -43,7 +44,7 @@ function conProgreso(item, foto, hechos) {
 function resumenDeUnaVida(v) {
   return {
     nombre: v.nombre, desde: v.desde, hasta: v.hasta, puntaje: v.puntaje, anios: v.anios, titulos: v.titulos, medallas: v.medallasInternacionales, mejores: v.mejores,
-    metasCumplidas: (v.metas ?? []).length, alumnosFormados: v.entrenador?.alumnosFormados ?? 0, retiro: v.retiro ?? null,
+    metasCumplidas: (v.metas ?? []).length, alumnosFormados: v.entrenador?.alumnosFormados ?? 0, escuelitas: (v.entrenador?.escuelitas ?? []).map(escuelitaEscrita), retiro: v.retiro ?? null,
     patrimonio: v.retiro?.patrimonio != null ? { valor: v.retiro.patrimonio, texto: pesosEnPantalla(v.retiro.patrimonio) } : null,
   };
 }
@@ -76,7 +77,7 @@ export function vistaDelLegado(partida) {
       partidos: { jugados: base.partidos, ganados: base.ganados }, lesiones: base.lesiones, reputacion: base.reputacion,
       clubes: base.clubes.map((id) => nombreDeSuClub(partida, id)), rivales: base.rivales.map((r) => ({ id: r.id, partidos: r.partidos, ganados: r.ganados })),
       redes: base.redes,
-      entrenador: entrenador && { nivelDeCurso: entrenador.nivelDeCurso, prestigio: entrenador.prestigio, alumnosFormados: entrenador.alumnosFormados, titulosDeAlumnos: entrenador.titulosDeAlumnos, clubesPropios: entrenador.clubesPropios, seleccion: entrenador.seleccion },
+      entrenador: entrenador && { nivelDeCurso: entrenador.nivelDeCurso, prestigio: entrenador.prestigio, alumnosFormados: entrenador.alumnosFormados, titulosDeAlumnos: entrenador.titulosDeAlumnos, clubesPropios: entrenador.clubesPropios, seleccion: entrenador.seleccion, escuelitas: entrenador.escuelitas.map(escuelitaEscrita) },
       edad: usuario.edad,
     },
     metas: { cumplidas: metas.filter((m) => m.cumplida).length, total: metas.length, lista: metas },

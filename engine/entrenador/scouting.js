@@ -11,6 +11,8 @@ import { limitar } from '../util.js';
 import { cambiarDeClub, libroDePasesAbierto } from '../carrera/pases.js';
 import { recibirAlumno, cupoDeAlumnos, alumnosDelEntrenador } from './profeDelUsuario.js';
 import { aporteDeLaFormacion } from './cursos.js';
+import { nombreEnElBarrio } from './nombreEnElBarrio.js';
+import { ESCUELITA } from '../../data/escuelita.js';
 
 /** Potencial real de un jugador: el techo medio de sus atributos. */
 export function potencialReal(jugador) {
@@ -76,13 +78,13 @@ export function informeDe(entrenador, jugador) {
 
 /**
  * Chance de que un chico acepte venir al club del usuario (ver SCOUTING.reclutar): más nivel del club que el suyo y más
- * prestigio, más chance.
+ * prestigio, más chance; y si vive cerca de su escuelita (v0.102.0), lo conocen.
  */
 export function chanceDeReclutar(mundo, entrenador, jugador) {
   const r = SCOUTING.reclutar;
   const propio = mundo.clubes.find((c) => c.id === entrenador.clubId);
   const actual = mundo.clubes.find((c) => c.id === jugador.clubId);
-  const chance = r.base + entrenador.prestigio * r.porPrestigio + ((propio?.nivel ?? 0) - (actual?.nivel ?? 0)) * r.porNivelDelClub;
+  const chance = r.base + entrenador.prestigio * r.porPrestigio + ((propio?.nivel ?? 0) - (actual?.nivel ?? 0)) * r.porNivelDelClub + nombreEnElBarrio(entrenador, jugador.zona) * ESCUELITA.cerca.reclutar;
   return limitar(chance, r.minimo, r.maximo);
 }
 

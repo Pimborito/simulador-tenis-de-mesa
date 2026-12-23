@@ -20,7 +20,7 @@
 //     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
-// Frenos: estresAlto y bienesVendidos (v0.100), equipoSeVa (v0.99), becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// Frenos: talentoDeLaEscuelita, escuelitaSinClases y escuelitaCierra (v0.102), estresAlto y bienesVendidos (v0.100), equipoSeVa (v0.99), becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 

@@ -4,6 +4,7 @@
 
 import { gastosDeSuVida, costoDeUnViaje, costoDeLasVacaciones, venderParaPagar } from '../entrenador/nivelDeVida.js';
 import { pagarASuEquipo } from '../entrenador/equipoPropio.js';
+import { semanaDeLaEscuelita } from '../entrenador/escuelita.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { ROLES } from '../../data/entrenador.js';
 import { asentar, precio } from './cuenta.js';
@@ -61,7 +62,9 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
   if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
   const { sueldos, frenos: delEquipo } = pagarASuEquipo(partida); // después de lo de la semana: en rojo se van
   asentar(cuenta, 'gasto', 'equipoPropio', sueldos);
+  const deLaEscuelita = semanaDeLaEscuelita(partida, { finDeAnio: partida.mundo.anio !== anioAntes }); // en rojo, no hay clases
+  asentar(cuenta, 'gasto', 'escuelita', deLaEscuelita.gasto);
   const deRedes = cerrarSemanaDeRedes(partida, { publicadas: acciones.publicadas ?? 0, titulos });
   const vendidos = venderParaPagar(partida);
-  return [...clubFrenos, ...delEquipo, ...vendidos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
+  return [...clubFrenos, ...delEquipo, ...deLaEscuelita.frenos, ...vendidos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
 }

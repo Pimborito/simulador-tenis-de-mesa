@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 23/12/2026 | El entrenador puede tener una escuelita de barrio con clases gratis: la paga él, no deja plata y le da nombre en la zona, algún chico con talento y legado (v0.102.0). El torneo anual propio no se hace. | Vigente |
 | 23/12/2026 | El entrenador tiene estrés y con el estrés alto pierde 1 acción por semana. Se maneja aflojando, con vacaciones y con una mejor vivienda (v0.100.0). Una carrera normal casi nunca pasa el límite. | Vigente |
 | 23/12/2026 | El entrenador principal puede tener su equipo (asistente, preparador físico y analista), con sueldos de su bolsillo; va con él de club en club y no reemplaza al personal del club propio (v0.99.0). | Vigente |
 | 22/12/2026 | A WTT Champions, Copa del Mundo y WTT Finals se va solo por ranking mundial: los primeros 40, 40 y 16 (v0.98.1). | Vigente |

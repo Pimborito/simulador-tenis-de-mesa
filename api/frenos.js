@@ -17,9 +17,11 @@ import { aceptarSponsor, rechazarSponsors, maximoDeSponsors } from '../engine/re
 import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios } from '../engine/redes/club.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
 import { describirOferta } from '../engine/redes/sponsors.js';
-import { minuscula } from '../engine/textos.js';
+import { minuscula, concordancia } from '../engine/textos.js';
 import { pesos, cantidad } from './formato.js';
 import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
+import { sumarTalento } from '../engine/entrenador/escuelita.js';
+import { talentoPublico } from './vistas/escuelita.js';
 
 const ENTENDIDO = [{ clave: 'entendido', texto: 'Entendido' }];
 const aviso = (titulo, texto, datos = {}) => ({ titulo, texto, datos, opciones: ENTENDIDO, porDefecto: 'entendido' });
@@ -150,6 +152,21 @@ const TIPOS = {
       return seguirConLasOfertas(partida.club.redes, lugarParaAuspicios(partida), () => rechazarAuspicios(partida));
     },
   },
+  talentoDeLaEscuelita: {
+    describir: (partida) => {
+      const chico = talentoPublico(partida);
+      if (!chico) return aviso('Tu escuelita', 'Quien había aparecido ya no está.');
+      const { lo } = concordancia(chico);
+      const promete = `${chico.nombre}, de ${chico.edad} años, aprende más rápido que el resto: le ves un potencial de ${chico.potencial.desde} a ${chico.potencial.hasta}.`;
+      const espera = { clave: 'esperar', texto: chico.puedeSumarlo ? 'Pensarlo unos días' : 'Entendido' };
+      return {
+        titulo: 'Apareció alguien en tu escuelita', datos: { chico },
+        texto: chico.puedeSumarlo ? `${promete} Podés sumar${lo} a tus alumnos.` : `${promete} Hoy no ${lo} podés sumar: ${minuscula(chico.motivo)}. Tenés ${cantidad(chico.semanasParaDecidir, 'semana')} para resolverlo.`,
+        opciones: [...(chico.puedeSumarlo ? [{ clave: 'sumar', texto: `Sumar${lo} a mis alumnos` }] : []), espera], porDefecto: 'esperar',
+      };
+    },
+    aplicar: (partida, f, clave) => (clave === 'sumar' ? sumarTalento(partida) : ok),
+  },
   retiroDisponible: {
     describir: (partida, f) => {
       const estado = estadoDelRetiro(partida);
@@ -226,6 +243,8 @@ const AVISOS = {
   pedidoDeAlumno: (p, f) => aviso('Pedidos de tus alumnos', 'Tus alumnos te pidieron cambios en el entrenamiento.', f),
   estresAlto: (p, f) => aviso('Estás pasado de vueltas', `Con tanto estrés rendís menos: tenés ${cantidad(f.accionesDeMenos, 'acción', 'acciones')} menos por semana hasta que aflojes.`, f),
   bienesVendidos: (p, f) => aviso('Tuviste que vender para pagar', `La deuda no daba para más: vendiste ${f.vendidos.map((v) => (v.que === 'auto' ? 'el auto' : v.que === 'casa' ? 'la casa' : 'el departamento')).join(' y ')}. La cuenta quedó en ${pesos(f.saldo)}.`, f),
+  escuelitaSinClases: (p, f) => aviso('Tu escuelita se quedó sin clases', `La cuenta quedó en rojo y no pudiste pagar la semana de ${f.nombre}. Los chicos van a dejar de ir si no vuelven las clases.`, f),
+  escuelitaCierra: (p, f) => aviso('Cerró tu escuelita', `${f.nombre} estuvo muchas semanas sin clases y ya no quedan chicos.`, f),
   equipoSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarles: ${f.quienes.map((q) => EQUIPO_PROPIO[q].nombre.toLowerCase()).join(', ')}.`, f),
   becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   alumnoSeVa: (p, f) => aviso('Un alumno se va', 'Alguien dejó de entrenar con vos.', f),

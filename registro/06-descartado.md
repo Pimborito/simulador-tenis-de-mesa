@@ -4,6 +4,7 @@ Lo que no va o quedó para después, con el motivo, para no volver a proponerlo 
 
 | Fecha | Opción | Estado | Motivo |
 | --- | --- | --- | --- |
+| 23/12/2026 | Un torneo anual con el nombre del entrenador (abierto propio, con sede, premios e inscripciones) | Descartado | Decisión del usuario: de los dos proyectos grandes eligió solo la escuelita de barrio |
 | 22/12/2026 | Cambiar los ajustes de un partido en vivo (intervención, detalle, dificultad) con el partido empezado (pedido al motor del chat de interfaz) | Descartado | Decisión del usuario: como se eligió jugarlo se juega hasta que termina; se cambia fuera del partido. La API ya lo hace así |
 | 21/12/2026 | Llevar los turnos de club al mundo (a los jugadores que no son el usuario) | Descartado | Decisión del usuario: se evita tocar el balance; los turnos valen solo para el usuario |
 | 21/12/2026 | Que la mano hábil (zurdo contra diestro) pese en los singles del motor detallado (opción B de la v0.77.0) | Descartada | Decisión del usuario; la mano solo se expone en la API y sigue pesando en los dobles |
