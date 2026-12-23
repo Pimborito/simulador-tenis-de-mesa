@@ -1,6 +1,6 @@
 # Placard 01: el perfil del jugador en su placard
 
-Prototipo de Claude (22/12/2026), **a la espera de que Román lo mire**. Es el primero de tres objetos de la habitación: después vienen la lata de ahorros (plata) y el álbum de figuritas (carrera). Abre con el placard ya abierto: tocarlo desde la habitación queda para cuando se implemente.
+Prototipo de Claude (22/12/2026), **aprobado por Román el 22/12 (segunda versión)**. Es el primero de tres objetos de la habitación: después vienen la lata de ahorros (plata) y el álbum de figuritas (carrera). Abre con el placard ya abierto: tocarlo desde la habitación queda para cuando se implemente.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/placard-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor.
 
