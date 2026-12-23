@@ -1,9 +1,8 @@
 /* La pantalla principal: el nombre del juego sobre la pared, un carnet por vida apoyado en la mesa y los botones abajo. */
 :root { --pie: 0px; }
-#escena { container-type: size; }
-#escena[data-mesa=comedor] { background-image: url(../imagenes/comedor-pc.webp); } #escena[data-mesa=club] { background-image: url(../imagenes/club-pc.webp); } #escena[data-mesa=torneo] { background-image: url(../imagenes/torneo-pc.webp); }
-/* En el gran torneo, la tribuna se oscurece detrás del título. */
-#escena[data-mesa=torneo]::before { content: ''; position: absolute; inset: 0 0 78%; background: linear-gradient(#08142888 60%, #08142800); }
+#escena { container-type: size; overflow: hidden; }
+.mundo, .foto, .ambiente, .mundo > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .ambiente, .mundo > canvas, .titulo { pointer-events: none; }
+.foto { background: center / 100% 100%; } [data-mesa=comedor] .foto { background-image: url(../imagenes/comedor-pc.webp); } [data-mesa=club] .foto { background-image: url(../imagenes/club-pc.webp); } [data-mesa=torneo] .foto { background-image: url(../imagenes/torneo-pc.webp); }
 
 .titulo { position: absolute; inset: 2.6cqh 0 auto; text-align: center; color: #fff1d0; text-shadow: 0 .04em 0 #5d1023, 0 .08em .25em #000b; }
 .titulo h1 { font-size: 14cqh; line-height: .86; letter-spacing: -.005em; }
@@ -24,7 +23,7 @@
 .acciones .oro { padding: 9px 30px 11px; font-size: 30px; text-align: left; } .acciones .oro small { display: block; font: 700 1rem/1.25 n; text-transform: none; }
 
 @media (max-aspect-ratio: 1/1) {
-  #escena[data-mesa=comedor] { background-image: url(../imagenes/comedor-celular.webp); } #escena[data-mesa=club] { background-image: url(../imagenes/club-celular.webp); } #escena[data-mesa=torneo] { background-image: url(../imagenes/torneo-celular.webp); }
+  [data-mesa=comedor] .foto { background-image: url(../imagenes/comedor-celular.webp); } [data-mesa=club] .foto { background-image: url(../imagenes/club-celular.webp); } [data-mesa=torneo] .foto { background-image: url(../imagenes/torneo-celular.webp); }
   .titulo { inset: max(2.4cqh, env(safe-area-inset-top)) 0 auto; } .titulo h1 { font-size: 7.6cqh; } .titulo h1 span { display: block; } .titulo p { margin-top: .7cqh; font-size: 2.35cqh; }
   .doblada { display: none; }
   .vida { width: 560px; height: 188px; grid-template: 1fr auto / 148px 1fr; }

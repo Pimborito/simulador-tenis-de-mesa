@@ -1,0 +1,20 @@
+// Lo que se mueve en la pantalla principal. Cada mesa tiene lo suyo; la profundidad es de las tres. Con "reducir movimiento" queda todo quieto.
+import * as club from './club.js';
+import * as comedor from './comedor.js';
+import { lienzo } from './pelota.js';
+import { profundidad } from './profundidad.js';
+import * as torneo from './torneo.js';
+
+const MESAS = { comedor, club, torneo };
+
+/** Pone en marcha la mesa. @returns {() => void} lo que hay que llamar cuando cambia el tamaño de la pantalla */
+export function mover(escena, mesa) {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tablero = lienzo(escena.querySelector('canvas'), escena), ambiente = escena.querySelector('.ambiente');
+  if (!quieto) profundidad(escena);
+  const acomodar = MESAS[mesa].armar({ escena, ambiente, tablero, quieto });
+  return () => { tablero.ajustar(); acomodar?.(); };
+}
+
+export const alAzar = (desde, hasta) => desde + Math.random() * (hasta - desde);
+/** Repite `hacer` cada tantos segundos, al azar entre los dos, salvo con la página tapada. */
+export function cadaTanto(desde, hasta, hacer) { setTimeout(() => { if (!document.hidden) hacer(); cadaTanto(desde, hasta, hacer); }, alAzar(desde, hasta) * 1000); }

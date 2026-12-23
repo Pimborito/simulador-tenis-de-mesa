@@ -1,0 +1,37 @@
+/* Lo que se mueve en la pantalla principal. */
+.mundo { --giro: perspective(1400px) scale(1.03); transform: var(--giro) rotateX(calc(var(--iy, 0) * -.7deg)) rotateY(calc(var(--ix, 0) * 1.1deg)) translate(calc(var(--ix, 0) * -7px), calc(var(--iy, 0) * -5px)); transition: transform .5s ease-out; }
+.titulo { transform: translate(calc(var(--ix, 0) * 6px), calc(var(--iy, 0) * 4px)); transition: transform .5s ease-out; }
+.sola .mundo { animation: mundo 19s ease-in-out infinite alternate; } .sola .titulo { animation: titulo 19s ease-in-out infinite alternate; }
+@keyframes mundo { 0% { transform: var(--giro) rotateX(.4deg) rotateY(-1.1deg) translate(4px, 3px); } 50% { transform: var(--giro) rotateX(-.5deg) rotateY(.3deg) translate(-1px, -3px); } 100% { transform: var(--giro) rotateX(.2deg) rotateY(1.1deg) translate(-4px, 2px); } }
+@keyframes titulo { 0% { transform: translate(-4px, -2px); } 50% { transform: translate(1px, 2px); } 100% { transform: translate(4px, -1px); } }
+
+.vida { transition: translate .18s ease-out, box-shadow .18s, filter .18s; } .vida:hover, .vida:focus-visible, .vida:active { z-index: 1; translate: 0 -9px; filter: brightness(1.04); box-shadow: 0 26px 26px #0007, 0 2px 3px #0006; }
+
+.ambiente > *, .flashes i { position: absolute; }
+/* Comedor */
+.luz { left: 0; top: 0; width: 900px; height: 700px; transform-origin: 0 0; overflow: hidden; mix-blend-mode: soft-light; opacity: .8; -webkit-mask: url(../imagenes/ventana.webp) center / 100% 100%; mask: url(../imagenes/ventana.webp) center / 100% 100%; }
+.luz::before { content: ''; position: absolute; inset: -14%; background: url(../imagenes/hojas.webp) center / cover; animation: hojas 7s ease-in-out infinite alternate; } .luz.pared { opacity: .55; }
+@keyframes hojas { 0% { transform: translate(-2.4%, -1%) rotate(-1.4deg); } 35% { transform: translate(.6%, .8%) rotate(.3deg); } 60% { transform: translate(-.6%, 0) rotate(-.4deg); } 100% { transform: translate(2.4%, 1.2%) rotate(1.6deg); } }
+/* Club */
+.tubo { inset: 0; background: linear-gradient(200deg, #04121c 0%, #04121c99 45%, #04121c00 85%); opacity: 0; animation: tubo 21s linear infinite; }
+@keyframes tubo { 0%, 71%, 71.7%, 72.5%, 100% { opacity: 0; } 71.3% { opacity: .2; } 72.1% { opacity: .28; } }
+/* Gran torneo */
+.tribuna { inset: 0 0 auto; aspect-ratio: 1 / calc(9 / 16 * .24); background: url(../imagenes/tribuna-pc.webp) center / 100% 100%; animation: tribuna 1.7s ease-in-out infinite alternate; }
+@keyframes tribuna { 0%, 12% { opacity: 0; } 88%, 100% { opacity: 1; } }
+.sombra { inset: 0 0 78%; background: linear-gradient(#08142888 60%, #08142800); } .flashes { inset: 0; }
+.flashes i { width: 7cqh; aspect-ratio: 1; translate: -50% -50%; scale: var(--t); background: radial-gradient(closest-side, #fff 6%, #eaf4ffcc 14%, #cfe4ff44 34%, #cfe4ff00 70%); opacity: 0; animation: flash .34s ease-out; }
+@keyframes flash { 0% { opacity: 0; } 14% { opacity: 1; } 34% { opacity: .85; } 100% { opacity: 0; } }
+.atras { inset: 0; }
+.tanteador { position: absolute; left: 0; top: 0; width: 1200px; height: 620px; transform-origin: 0 0; background: #14181f; filter: blur(4px); }
+.tanteador b { position: absolute; top: 40px; display: grid; place-items: center; transform-origin: 50% 0; font: 700 290px/1 Arial, sans-serif; letter-spacing: -.04em; } .tanteador b.gira { animation: gira .42s linear; }
+.tanteador b:nth-child(1), .tanteador b:nth-child(4) { width: 400px; height: 540px; color: #fff; } .tanteador b:nth-child(1) { left: 40px; background: #c4382a; } .tanteador b:nth-child(4) { left: 760px; background: #1b4796; }
+.tanteador b:nth-child(2), .tanteador b:nth-child(3) { width: 125px; height: 250px; background: #dcdad2; color: #14181f; font-size: 150px; } .tanteador b:nth-child(2) { left: 460px; } .tanteador b:nth-child(3) { left: 615px; }
+@keyframes gira { 0% { scale: 1 1; } 50% { scale: 1 .02; filter: brightness(.6); } 100% { scale: 1 1; } }
+
+.selector { position: fixed; z-index: 5; top: 8px; right: 10px; display: flex; gap: 4px; padding: 4px; border-radius: 9px; background: #000a; } .selector a { text-transform: none; padding: 5px 10px; border-radius: 6px; color: #fff3d8; font-size: 14px; text-decoration: none; } .selector a[aria-current] { background: #ffb938; color: #101f2b; }
+
+@media (max-aspect-ratio: 1/1) {
+  .tribuna { aspect-ratio: 1290 / calc(2400 * .24); background-image: url(../imagenes/tribuna-celular.webp); } .luz.pared { display: none; }
+  .selector { top: auto; right: 118px; bottom: max(18px, env(safe-area-inset-bottom)); } .selector a:not(.sigue) { display: none; } .selector a { padding: 7px 10px; background: #ffb938; color: #101f2b; } .selector a::before { content: 'Ver '; }
+}
+@media (prefers-reduced-motion: reduce) { .mundo, .titulo, .sola .mundo, .sola .titulo, .luz::before, .tubo, .tribuna { animation: none; transition: none; } .tribuna { display: none; } }
