@@ -29,7 +29,7 @@ def tribuna(y, ancho, z0, alto, k):
 
 
 def vallas(y, x1, z, alto, k):
-    c = [mat(f'valla{i}', q, .55) for i, q in enumerate((0x1b4fa3, 0xd8402f, 0xf0ede2, 0x12828c))]; w = 3.4 * k; n = math.ceil(x1 / w)
+    c = [mat(f'valla{i}', q, .55) for i, q in enumerate((0x1b4fa3, 0xc8382a, 0x17305f, 0x12828c))]; w = 3.4 * k; n = math.ceil(x1 / w)
     for i in range(-n, n + 1): caja('valla', c[i % len(c)], i * w, y, z + alto / 2, w - .08 * k, .12 * k, alto, .02 * k); caja('franja', c[(i + 2) % len(c)], i * w, y - .07 * k, z + alto * .2, w - .08 * k, .03 * k, alto * .14, 0)
 
 
@@ -44,8 +44,8 @@ def marcador(x, y, z, esc, giro):
 def armar(e):
     W, M, k = e['ancho'], e['mitad'], e['k']; cel = e['vista'] == 'celular'; tablero(W, M, k, 0x1450a8); red(W, k, (0x14171c, .4, .3))
     piso = -4.8 * k; caja('piso', mat('piso', 0x9c2a38, .75), 0, 10, piso - .05, 80, 80, .1, 0)
-    if cel: vallas(M + 2.1, 9, piso, 1.0, .5); tribuna(M + 2.9, 13, -1.4, 7, .5)
-    else: vallas(M + 4.2, 19, piso, 2.3, .9); tribuna(M + 5.4, 36, -3.4, 8, .85)
+    # las vallas a su altura de verdad, 70 cm: casi la del tablero, para que la mesa no parezca más alta de lo que es
+    vallas(M + (1.2 if cel else 2.6), 9 if cel else 19, piso, 4.4 * k, .7 if cel else 1.7); tribuna(*((M + 2.4, 13, -1.4, 7, .5) if cel else (M + 4.6, 36, -3.4, 8, .85)))
     caja('fondo', mat('fondo', 0x16294a, .9), 0, M + 16, 4, 80, .2, 40, 0)
     marcador(*((1.2, 1.15, 0, .55, -.15) if cel else (3.5, 1.7, 0, 1.0, -.2))); pelota((-.3, 1.1, .11) if cel else (.9, 2.6, .14), .11 if cel else .14, rot=(.4, .3, .5))
     mundo(.55, 0xf6f8ff, 0x9aa4b8); [area((x, y, 11), (x * .5, y * .5, 0), 4, 620, 0xffffff) for x in (-6, 6) for y in (-5, 6)]; area((0, M - 1, 9), (0, M + 9, 0), 8, 620 if not cel else 260, 0xffffff)

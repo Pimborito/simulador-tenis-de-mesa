@@ -1,7 +1,7 @@
 // Captura quieta de la pantalla principal, con vidas de ejemplo: todavía no guarda ni carga nada. `?vacia` muestra la primera vez que se abre el juego y `?mesa=club` o `?mesa=torneo`, las otras dos mesas.
 import { escudoDe } from '../comun/escudo.js';
 import { limpio } from '../comun/objetos/piezas.js';
-import { LUGARES } from './medidas.js';
+import { CAMISETAS, LUGARES } from './medidas.js';
 
 const VIDAS = [
   { clubId: 'river', club: 'Atlético Ribera', nombre: 'Maximiliano Echeverría', etapa: 'Entrenador', edad: 58, anio: 2069, semana: 41 },
@@ -12,6 +12,7 @@ const pedido = new URLSearchParams(location.search), vacia = pedido.has('vacia')
 const escena = document.querySelector('#escena');
 
 const carnet = (v) => `<button class="vida${v.ultima ? ' ultima' : ''}"><span class="club">${escudoDe(v.clubId, v.club)}<span>${limpio(v.club)}</span></span><span class="quien"><b>${limpio(v.nombre)}</b><span>${v.etapa}, ${v.edad} años</span></span><span class="cuando">Semana ${v.semana} de ${v.anio}</span></button>`;
+const doblada = (v, i) => { const [x, y, x2, y2] = CAMISETAS[i]; return `<img class="doblada" style="--x:${x};--y:${y};--w:${x2 - x};--h:${y2 - y}" src="imagenes/camisetas/${v.clubId}-${i + 1}.webp" alt="" loading="lazy">`; };
 const enBlanco = '<button class="vida nueva"><span class="quien"><i>+</i><b>Vida nueva</b></span></button>';
 
 /** La matriz que lleva un rectángulo de `w` × `h` a cuatro puntos: arriba a la izquierda, arriba a la derecha, abajo a la izquierda y abajo a la derecha. */
@@ -27,8 +28,8 @@ function acomodar() {
 }
 
 const ultima = VIDAS.find((v) => v.ultima);
-escena.classList.toggle('vacia', vacia); escena.dataset.mesa = mesa;
+escena.dataset.mesa = mesa;
 escena.innerHTML = `<div class="titulo"><h1><span>Una Vida</span> <span>de Mesa</span></h1><p>De la mesa chica a la mesa grande</p></div>
-  ${vacia ? enBlanco.repeat(3) : VIDAS.map(carnet).join('')}
+  ${vacia ? enBlanco.repeat(3) : VIDAS.map(doblada).join('') + VIDAS.map(carnet).join('')}
   <div class="acciones"><button class="oro">${vacia ? 'Empezar' : `Continuar<small>${limpio(ultima.nombre)}</small>`}</button><button class="chico">Ajustes</button></div>`;
 acomodar(); addEventListener('resize', acomodar);

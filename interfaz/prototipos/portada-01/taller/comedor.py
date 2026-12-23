@@ -31,6 +31,6 @@ def armar(e):
     red(-W / 2, W / 2, e['pilas'], 4)
     c = mat('cinta', 0xf3ead2, .85, bump=('ruido', 14, .4, .004)); caja('cinta', c, 0, 0, .003, .07, 2 * M - .1, .008, .002)
     for s in (-1, 1): caja('cinta', c, s * (W / 2 - .09), 0, .003, .09, 2 * M - .1, .008, .002); caja('cinta', c, 0, s * (M - .09), .006, W - .09, .09, .008, .002)
-    f = M + 4.5; caja('piso', nodo_madera('piso', (0x6d4527, 0x8f6038, 0xa97a4c), 'y', .5, .2), 0, f - 6, -4.6, 40, 24, .1, 0); caja('pared', mat('pared', 0x2f6b62, .7), 0, f, 0, 40, .2, 12, 0)
+    f = M + 4.5; piso = -4.6; caja('piso', nodo_madera('piso', (0x6d4527, 0x8f6038, 0xa97a4c), 'y', .5, .2), 0, f - 6, piso - .05, 40, 24, .1, 0); caja('pared', mat('pared', 0x2f6b62, .7), 0, f, 0, 40, .2, 12, 0)
     mundo(.5, 0xfff0d8, 0x8a6a50); area((-7, 5, 7), (0, 0, 0), 2.6, 1650, 0xffd29a); area((3.5, -7, 8), (0, 0, 0), 5, 570, 0xfff2e2); area((8, 2, 4), (0, 0, 0), 3, 176, 0xcfe0ff); area((0, 1, 7), (0, 5, 0), 5, 330, 0xffe2b8)
     if e['vista'] == 'celular': area((-3, -7, 9), (0, -3, 0), 4, 330, 0xffe9cf)

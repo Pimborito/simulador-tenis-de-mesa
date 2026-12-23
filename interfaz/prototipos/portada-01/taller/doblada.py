@@ -1,14 +1,15 @@
 # La camiseta doblada de un club, con la tela aprobada del placard: va al lado del carnet de cada vida en PC.
 from taller import *
 from clubes import CLUBES
+from vestir import tela_del_club
 
 ESC = 2.9  # del molde de la camiseta (medio ancho .2) a la mesa
 
 
 def doblada(club, x, y, giro, esc=1):
     """La camiseta doblada en rectángulo, con el pecho y el escudo a la vista: la tela del club sobre un almohadón bajo, el cuello y una vuelta de tela abajo."""
-    g = vacio('doblada', (x, y, 0), (0, 0, giro), esc); d = CLUBES.get(club, {}); remate = d.get('remate', 0xE9A43A)
-    tela = mat('tela-' + club, img=f't-{club}-frente.png', rug=.78, sheen=.25, bump=('uvmalla', (330, 308, 1), .35, .0006))
+    g = vacio('doblada', (x, y, 0), (0, 0, giro), esc); d = CLUBES.get(club, {}); frente_img, _, remate = tela_del_club(club)
+    tela = mat('tela-' + club, img=frente_img, rug=.78, sheen=.25, bump=('uvmalla', (330, 308, 1), .35, .0006))
     W, y1, y0 = .2, .0, -.41
     def capa(h, alto, crece, corre, sem):
         rs = np.random.RandomState(sem); f1, f2 = rs.uniform(0, 6, 2); n = 90; P, UV = [], []

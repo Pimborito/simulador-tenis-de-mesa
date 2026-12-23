@@ -44,10 +44,12 @@ def otra_mesa(x, y, k, giro):
 
 def armar(e):
     W, M, k = e['ancho'], e['mitad'], e['k']; cel = e['vista'] == 'celular'; tablero(W, M, k, 0x1d6446, 1); red(W, k, (0xaeb4b8, .32, 1), .09)
-    f = M + (4.9 if cel else 9.5); piso = -4.6 if cel else -4.8; caja('piso', nodo_madera('piso', (0xa9773f, 0xc4925a, 0xd9ad78), 'y', .35, .35, 1 / k * .6), 0, f - 12, piso - .05, 60, 40, .1, 0)
-    caja('pared', mat('pared', 0x1f4c66, .85), 0, f, 0, 60, .2, 30, 0); caja('zocalo', mat('zocalo', 0xc8542f, .7), 0, f - .13, piso + 1.0 * k, 60, .1, 2.0 * k, 0); caja('filete', mat('filete', 0xf0e6cc, .7), 0, f - .16, piso + 2.1 * k, 60, .1, .22 * k, 0)
-    if cel: separadores(-7.2, 7.2, M + 2.4, piso, 3.5, .5)
-    else: separadores(-6.6, 19, M + 4.5, piso, 3.4, 1); otra_mesa(-12, M + 2.6, .62, .08); cartelera(9.1, f - .2, -1.5, 3.0, 2.0); trofeos(13.0, f - .1, -2.35, 3.8); balde(6.45, 2.5, -.35, .72, piso)
+    f = M + (2.2 if cel else 9.5); piso = -4.8 * k; caja('piso', nodo_madera('piso', (0xa9773f, 0xc4925a, 0xd9ad78), 'y', .35, .35, 1 / k * .6), 0, f - 12, piso - .05, 60, 40, .1, 0)
+    caja('pared', mat('pared', 0x1f4c66, .85), 0, f, 0, 60, .2, 30, 0)
+    if not cel: caja('zocalo', mat('zocalo', 0xc8542f, .7), 0, f - .13, piso + 1.0 * k, 60, .1, 2.0 * k, 0); caja('filete', mat('filete', 0xf0e6cc, .7), 0, f - .16, piso + 2.1 * k, 60, .1, .22 * k, 0)
+    # los separadores miden 70 cm, casi como la mesa
+    if cel: separadores(-7.2, 7.2, M + 1.2, piso, 4.4 * k, .6)
+    else: separadores(-6.9, 20.5, M + 2.6, piso, 4.4, 1.4); otra_mesa(-12, M + 2.6, .62, .08); cartelera(9.75, f - .2, -1.5, 3.0, 2.0); trofeos(13.4, f - .1, -2.35, 3.5); balde(6.45, 2.5, -.35, .72, piso)
     t = vacio('t', *(((1.3, .98, 0), (0, 0, .15), .85) if cel else ((3.35, 1.55, 0), (0, 0, .2), 1.5))); toalla(t, 0, 0xf0ead8, 0xc8542f)
     for x, y in (((.35, 2.3), (-.45, 1.1)) if cel else ((.8, 2.4), (-.5, 4.4), (-3.7, 2.3))): pelota((x, y, .11 if cel else .14), .11 if cel else .14, rot=(x, y, .5))
     mundo(.75, 0xf4f6ff, 0x9a9088); [area((x, y, 9), (x, y, 0), 5, 420, 0xf6f8ff) for x in (-5, 5) for y in (-4, 6)]; area((0, -9, 7), (0, 0, 0), 4, 330, 0xfff4e4); area((0, f - 5, 6), (0, f, 0), 6, 420, 0xf4f6ff)
