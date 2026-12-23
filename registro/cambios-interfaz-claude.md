@@ -24,6 +24,42 @@ Se perdieron horas por no mirar lo que ya estaba aprobado: se usaron escudos pro
 
 Cada aprobación nueva se suma a esta tabla en el momento.
 
+## Mapa del juego en la etapa de jugador (aprobado por Román, 23/12/2026)
+
+Reemplaza la columna Pantalla de `10-mapa-del-jugador.md`, que estaba pensada para un menú de secciones. Ninguna pantalla se hace sin tener acá su entrada y su salida. Falta definir vivir en Europa (cambian el cuaderno, los torneos y quizás la habitación): se charla aparte.
+
+**La vuelta de cada semana:** entrada (crear, continuar, cargar) → habitación → cuaderno (armar y avanzar) → pasa la semana → avisos y decisiones → habitación.
+
+**Reglas**
+
+1. La flecha de volver lleva siempre a la habitación, desde cualquier pantalla y venga de donde venga.
+2. Un botón de menú, en el mismo lugar de todas las pantallas, lleva directo a la habitación, a los seis objetos y a ajustes, con una marca en los que tienen algo pendiente.
+3. La semana se avanza solo en el cuaderno. El botón de la habitación lleva al cuaderno y arranca ahí. Los "Avanzar semana" de placard, lata, álbum y laptop son de la prueba y no van en el juego.
+4. Mientras pasa la semana o hay un aviso sin contestar, el menú y la flecha quedan bloqueados.
+5. En la habitación, cada objeto con algo para hacer lleva un cartelito que lo dice.
+6. Todas las pantallas comparten una sola partida.
+
+| Lugar | Qué tiene |
+|---|---|
+| Habitación | Lo pendiente, los seis objetos, avanzar, ajustes y guardado |
+| Cuaderno | Armar la semana, plan y consejos del profe, pedirle un ejercicio, campamentos, avanzar, el recorrido, los avisos y, cuando se retome, el partido en vivo (la semana se frena, se juega y sigue) |
+| Laptop | Torneos de la semana y de afuera, faltar a la Liga, pedir el dobles, pareja, plan táctico, torneos jugados, rankings completos, Carrera de Campeones, clubes del mundo, campeones y pases de otros |
+| Placard | Perfil, estado, material, lesiones, club, profe (quién es y cómo se llevan), clases, pase, carnet, pasar a la federación, recategorización y retiro |
+| Lata | Cuenta, historial y préstamos |
+| Álbum | Metas y figuritas, títulos, años, clubes y rivales |
+| Celular | Redes, marcas, community manager y cursos |
+| Escena propia | El paso a entrenador y el final de la vida; al retiro se llega desde el carnet |
+
+| Aviso | Después de leerlo se puede ir a |
+|---|---|
+| Lesión | Placard, botiquín |
+| Libro de pases | Placard, camiseta |
+| Deuda, falta de plata, préstamos | Lata |
+| Meta cumplida, fin de año | Álbum |
+| Marcas, cursos | Celular |
+| Torneo que no se jugó, convocatoria de la Selección | Laptop |
+| Evento de vida, oferta de un club, ocupación | A ningún lado: se contestan en el momento |
+
 ## Tareas tomadas
 
 Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y se sube. Mientras figura "en curso", esos archivos son de Claude.
@@ -138,6 +174,8 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 23/12/2026 | pendiente | Que el jugador pueda contratar y despedir al community manager y romper un contrato con una marca: el motor lo tiene (`10-mapa-del-jugador.md`), pero la API no trae un mensaje para pedirlo en la etapa de jugador. Con lo que cuesta y, si no se puede, el motivo |
+| 23/12/2026 | pendiente | La Selección del lado del jugador (idea aprobada por Román): un aviso cuando lo convocan a un selectivo o a un torneo, y otro si quedó afuera, con el torneo, la fecha y la categoría; y poder ver en qué está (selectivos que vienen, si está en la lista). Hoy no hay ningún aviso y se entera recién al ver el torneo jugado |
 | 23/12/2026 | pendiente | Texto del aviso `momentoViral`: llega "Ganaste 85 seguidors", va "seguidores" |
 | 23/12/2026 | pendiente | Cuánto le falta a cada atributo para pasar al número siguiente, para mostrar en el recorrido de la semana una barra que se llena con cada entrenamiento (idea de Román, 23/12). Hoy `fichaJugador` da el número redondeado y no se sabe cuánto falta. Se necesita: (1) en `fichaJugador`, `progreso` de 0 a 1 en cada atributo, que llegue a 1 justo cuando cambia el número que se muestra; (2) en `entrenamientoDeLaSemana`, el número y el progreso de cada atributo que se movió, antes y después de la semana; (3) lo que cambió en la semana por fuera del entrenamiento, con su motivo: en 40 semanas de `placard-01/prueba/partidas/carrera.gz` lectura táctica sube 0,09 por semana sin figurar en `ganancias`, cabeza también se mueve sola algunas semanas y hubo 9 bajas |
 | 23/12/2026 | pendiente | La identidad de los clubes que no son del catálogo: su escudo y su camiseta (aprobado por Román el 23/12). Hoy al fundar un club se eligen nombre, zona y mesas, y los que nacen en la partida no tienen nada propio. Se necesita: (1) que cada club de esos guarde su `identidad`: `{ escudo: { forma, fondo, dibujo, iniciales, colores: [3] }, camiseta: { patron, colores: [3] } }`, todo claves de texto que la interfaz sabe dibujar (los colores también son claves de una paleta, no códigos); (2) que `fundarClub` la reciba, opcional, y que después se pueda cambiar siendo el dueño; (3) que llegue en todas las pantallas donde aparece ese club: el del usuario (`estado.persona`), los del libro de pases, los años y los rivales de `historia`, los rivales y donde haya un `clubId`; en `historia`, también si el club ya cerró; (4) que los clubes que nacen en la partida reciban una al azar, sin que dos queden iguales. **Claves aprobadas por Román (23/12), ya se puede hacer entero:** `forma`: `clasico`, `hombros`, `redondo`, `ovalo`, `rombo`, `hexagono`, `octogono`, `cuadrado`, `banderin`, `estandarte`. `fondo`: `liso`, `mitades`, `jefe`, `banda`, `bastones`, `cuartos`, `base`. `dibujo` (o `null` y hasta 3 `iniciales`): `pelota`, `paleta`, `paletas`, `estrella`, `rayo`, `corona`, `sol`, `montanias`, `olas`, `arbol`, `torre`, `ancla`, `zorro`, `buho`, `toro`, `aguila`. `patron`: `lisa`, `bastones`, `finas`, `aros`, `banda`, `faja`, `mitades`, `cuartos`, `uve`, `mangas`, `costados`, `rayo`. Colores: `bordo`, `rojo`, `naranja`, `ambar`, `lima`, `verde`, `pino`, `turquesa`, `petroleo`, `celeste`, `azul`, `marino`, `violeta`, `rosa`, `grafito`, `marfil`; `marfil` solo como tercero. En los tres colores, que no se confundan: están en `interfaz/prototipos/comun/identidad/colores.js` con la regla (`seConfunden`) |
