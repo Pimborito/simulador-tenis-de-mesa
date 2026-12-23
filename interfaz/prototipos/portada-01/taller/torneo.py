@@ -1,24 +1,31 @@
 # La mesa grande: la de un gran torneo, azul e impecable, con vallas de colores y la tribuna llena. La gente son manchas de color, sin caras; nada lleva marcas ni nombres.
 import cairocffi as C
+from PIL import Image, ImageDraw, ImageFilter
 from taller import *
 from paleta import guardar_s, pelota, rgb
 from reglamentaria import red, tablero
 
-ROPA = (0x8f3440, 0xa8843f, 0x9fa3b0, 0x2c6d86, 0x2c4590, 0x54377e, 0x2d6e5c, 0x9c6238, 0x1b2a4a, 0x8a4a72); PIEL = (0xb99a86, 0xa07c66, 0x7a5444, 0x553a33)
+ROPA = (0xb23a42, 0xc79a45, 0xc9ccd6, 0x3284a0, 0x3652ab, 0x633f94, 0x34836c, 0xb87340, 0x22355e, 0xa35484); PIEL = (0xd9b196, 0xbd9072, 0x8f604a, 0x614236)
 
 
-def tribuna(y, x1, z0, filas, k):
-    """Filas de gente sentada, cada una más alta y más atrás."""
-    rs = np.random.RandomState(5); me = {}
-    for clase, colores, r in (('cuerpo', ROPA, .42), ('cabeza', PIEL, .24)):
-        for c in colores: bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=r * k, location=(0, -500, 0)); o = bpy.context.object; o.data.materials.append(mat(f'{clase}{c:x}', c, .9)); me[clase, c] = o.data
-    grada = mat('grada', 0x1d3354, .8)
-    for i in range(filas):
-        yy, z = y + i * .95 * k, z0 + i * .72 * k; caja('grada', grada, 0, yy + .3 * k, z - .5 * k, 2 * x1, .95 * k, .5 * k, 0)
-        for x in np.arange(-x1, x1, .84 * k):
-            if rs.rand() < .07: continue
-            x += rs.uniform(-.1, .1) * k; dz = rs.uniform(-.05, .12) * k
-            for clase, colores, alto in (('cuerpo', ROPA, 0), ('cabeza', PIEL, .56)): o = bpy.data.objects.new(clase, me[clase, colores[rs.randint(len(colores))]]); o.location = (x, yy, z + dz + alto * k); o.scale = (1, .8, 1.15); bpy.context.scene.collection.objects.link(o)
+def _gente(ancho, alto, k):
+    """La tribuna vista de lejos y fuera de foco: ropa, caras apenas insinuadas, brazos en alto, alguna bandera y los pasillos."""
+    e = 34; W, H = int(ancho * e), int(alto * e); im = Image.new('RGB', (W, H), '#14233f'); d = ImageDraw.Draw(im); rs = np.random.RandomState(5); u = e * k; paso = .62 * u
+    col = lambda c, f: tuple(int(min(255, ((c >> s) & 255) * f)) for s in (16, 8, 0))
+    for i, y in enumerate(np.arange(-u, H + u, paso)):
+        d.rectangle((0, y + .35 * u, W, y + paso + .35 * u), fill=col(0x1b2f55, rs.uniform(.8, 1.1)))
+        for x in np.arange(-u, W + u, .72 * u):
+            if (x / u + i * .06) % 13 < 1.1: continue
+            if rs.rand() < .06: continue
+            x += rs.normal(0, .13) * u; q = y + rs.normal(0, .09) * u; f = rs.uniform(.75, 1.15); c, p = ROPA[rs.randint(len(ROPA))], PIEL[rs.randint(len(PIEL))]; a = rs.uniform(.3, .4) * u
+            d.rounded_rectangle((x - a, q - .1 * u, x + a, q + .95 * u), .28 * u, fill=col(c, f)); d.ellipse((x - .17 * u, q - .48 * u, x + .17 * u, q - .08 * u), fill=col(p, f)); d.pieslice((x - .19 * u, q - .52 * u, x + .19 * u, q - .1 * u), 180, 360, fill=col((0x2a1c14, 0x5a3a20, 0x141414, 0x8a6a3a)[rs.randint(4)], 1))
+            if rs.rand() < .16: [d.line((x + s * a * .8, q + .1 * u, x + s * a * rs.uniform(.9, 1.4), q - .75 * u), fill=col(p, f), width=int(.12 * u)) for s in ((-1, 1) if rs.rand() < .6 else (1,))]
+            if rs.rand() < .022: d.rectangle((x - .8 * u, q - 1.0 * u, x + .8 * u, q - .35 * u), fill=col(ROPA[rs.randint(len(ROPA))], 1.25))
+    im.filter(ImageFilter.GaussianBlur(.17 * u)).save('t-gente.png')
+
+
+def tribuna(y, ancho, z0, alto, k):
+    _gente(ancho, alto, k); v, f, uv = rejilla([[(x, y + (z - z0) * .5, z) for z in (z0, z0 + alto)] for x in (-ancho / 2, ancho / 2)]); objeto('tribuna', v, f, mat('gente', img=os.path.abspath('t-gente.png'), rug=1), uv)
 
 
 def vallas(y, x1, z, alto, k):
@@ -37,8 +44,8 @@ def marcador(x, y, z, esc, giro):
 def armar(e):
     W, M, k = e['ancho'], e['mitad'], e['k']; cel = e['vista'] == 'celular'; tablero(W, M, k, 0x1450a8); red(W, k, (0x14171c, .4, .3))
     piso = -4.8 * k; caja('piso', mat('piso', 0x9c2a38, .75), 0, 10, piso - .05, 80, 80, .1, 0)
-    if cel: vallas(M + 2.1, 9, piso, 1.0, .5); tribuna(M + 2.9, 7, -1.5, 15, .5)
-    else: vallas(M + 4.2, 19, piso, 2.3, .9); tribuna(M + 5.6, 17, -2.9, 9, .85)
+    if cel: vallas(M + 2.1, 9, piso, 1.0, .5); tribuna(M + 2.9, 13, -1.4, 7, .5)
+    else: vallas(M + 4.2, 19, piso, 2.3, .9); tribuna(M + 5.4, 36, -3.4, 8, .85)
     caja('fondo', mat('fondo', 0x16294a, .9), 0, M + 16, 4, 80, .2, 40, 0)
     marcador(*((1.2, 1.15, 0, .55, -.15) if cel else (3.5, 1.7, 0, 1.0, -.2))); pelota((-.3, 1.1, .11) if cel else (.9, 2.6, .14), .11 if cel else .14, rot=(.4, .3, .5))
     mundo(.55, 0xf6f8ff, 0x9aa4b8); [area((x, y, 11), (x * .5, y * .5, 0), 4, 620, 0xffffff) for x in (-6, 6) for y in (-5, 6)]; area((0, M - 1, 9), (0, M + 9, 0), 8, 620 if not cel else 260, 0xffffff)
