@@ -20,6 +20,7 @@ import { distanciaKm } from '../../data/geografia.js';
 const SOCIOS_POR_PROFE = 12;
 const CONDICION_PARA_RENOVAR = 0.5; // renueva lo que bajó de esta condición (v0.73)
 const COLCHON_PARA_RENOVAR = 0.5; // qué parte de la reserva tiene que quedar en la caja después de renovar (v0.80.2)
+const VECES_PARA_APORTAR = 3; // el dueño pone plata para renovar las mesas si tiene al menos estas veces lo que falta (v0.103.1)
 const MARGEN_PARA_CONTRATAR = 1.1; // las cuotas tienen que superar en un 10 % los gastos fijos con el profe nuevo
 // Qué mejoras instala un dueño prudente y en qué orden, con los socios que hacen falta para que rindan (la cantina cobra por socio,
 // el gimnasio y la sala de video sirven con grupo, la sala de kinesiología solo con el kinesiólogo contratado).
@@ -71,6 +72,11 @@ export function decisionesDelClub(partida) {
   let caja = propio.caja.saldo;
   const paga = (costo) => { if (caja <= reserva * COLCHON_PARA_RENOVAR + costo) return false; caja -= costo; return true; };
   if (costoDeMesas && paga(costoDeMesas)) d.renovarMesas = true;
+  else if (costoDeMesas) {
+    // La caja no llega: si al dueño le sobra, pone lo que falta (v0.103.1).
+    const falta = Math.ceil(reserva * COLCHON_PARA_RENOVAR + costoDeMesas - caja);
+    if (partida.economia.saldo >= falta * VECES_PARA_APORTAR) { d.aportar = falta; d.renovarMesas = true; caja += falta - costoDeMesas; }
+  }
   const renovables = [];
   for (const id of gastadas) {
     const costo = costoDeRenovarMejora(partida.economia, club, id);

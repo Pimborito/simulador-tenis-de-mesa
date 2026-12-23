@@ -7,7 +7,7 @@ import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { deudaTotal } from '../../engine/economia/prestamos.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, precioDeVenta } from '../../engine/club/fundar.js';
-import { cuotaDeSocio, cuentaDelClub, gastosFijosDelClub, margenDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
+import { cuotaDeSocio, cuentaDelClub, gastosFijosDelClub, loQueFaltaJuntar, margenDelClub, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
 import { sociosDelClub, cupoDeSocios, sociosQueSobranCon } from '../../engine/club/socios.js';
 import {
   mejorasDelClub, mesasDeTorneoDelClub, topeDeMejoras, mantenimientoDelLocal, atractivoDelLocal, costoDeMesaNueva, costoDeSubirAMesaDeTorneo,
@@ -63,6 +63,16 @@ function vistaSinClub(partida) {
   };
 }
 
+/** Lo que el club junta antes de pagar el sueldo entero: la reserva y lo que cuesta renovar el local. */
+function vistaDeLaReserva(partida) {
+  const falta = loQueFaltaJuntar(partida);
+  const guardado = partida.club.sueldoGuardado ?? 0;
+  return {
+    semanas: dinero(reservaDelClub(partida)), falta: dinero(falta), completa: falta === 0, sueldoGuardado: dinero(guardado),
+    texto: guardado > 0 ? `El club se guardó ${pesosEnPantalla(guardado)} de tu sueldo para armar la reserva y renovar el local` : falta > 0 ? 'Al club le falta juntar para la reserva y para renovar el local' : 'El club tiene su reserva completa',
+  };
+}
+
 const TEXTO_DE_LA_CUOTA = { barata: 'Tus socios pagarían más', justa: 'Tus socios la ven justa', cara: 'A tus socios les parece cara: se van y entran menos' };
 
 /** La cuota: cuánto sale, cuánto aceptan los socios y cuántos se irían por año con cada una (dos libros de pases). */
@@ -96,7 +106,7 @@ function vistaConClub(partida, decisiones) {
     liga: propio.inscripciones.liga, copa: propio.inscripciones.copa,
     caja: {
       saldo: dinero(caja.saldo), deuda: dinero(deuda), margenDeDeuda: dinero(margenDelClub(partida)), enApuros: Boolean(caja.enApuros), gastosFijosPorSemana: dinero(gastos),
-      retirable: dinero(retirable(partida)), maximoDePrestamo: dinero(maximoDePrestamoDelClub(partida, deuda)),
+      retirable: dinero(retirable(partida)), reserva: vistaDeLaReserva(partida), maximoDePrestamo: dinero(maximoDePrestamoDelClub(partida, deuda)),
       prestamos: caja.prestamos.map((p) => ({ origen: p.origen, restante: dinero(p.restante) })),
       semana: { ingresos: lineas(caja.semana?.ingresos), gastos: lineas(caja.semana?.gastos) }, anio: { ingresos: lineas(caja.anual?.ingresos), gastos: lineas(caja.anual?.gastos) },
       aportes: dinero(propio.aportes), retiros: dinero(propio.retiros),

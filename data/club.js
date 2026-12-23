@@ -136,6 +136,7 @@ export const SOSTEN = { semanasSinCubrirParaAvisar: 4 };
 // Deuda y caja del club.
 export const CAJA = {
   reservaDeSemanas: 8, // el dueño no retira por debajo de lo que gasta el club en estas semanas, con las cuotas de los préstamos
+  parteQueSeGuarda: 0.2, // de lo que gana en la semana, mientras le falte para la reserva y para renovar lo gastado del local (v0.103.1): el resto es el sueldo del dueño
   margenDeDeudaEnSemanas: 6, // cuántas semanas de gastos puede deber sin que el banco corte
   quiebraEnMargenes: 2,
   prestamoMaximoEnSemanasDeGasto: 40,

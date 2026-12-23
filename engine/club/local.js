@@ -102,6 +102,9 @@ export function costoDeRenovarMejora(cuenta, club, id) {
   return precio(cuenta, MEJORAS[id].costo * DESGASTE.renovacion.mejoras * (1 - condicionDeMejora(club, id)));
 }
 
+/** Lo que costaría hoy dejar todo el local como nuevo: las mesas y cada mejora, por lo gastado. */
+export const costoDeRenovarTodo = (cuenta, club) => costoDeRenovarMesas(cuenta, club) + mejorasDelClub(club).reduce((s, id) => s + costoDeRenovarMejora(cuenta, club, id), 0);
+
 /** Por qué no se puede instalar una mejora, o `null` si se puede. */
 export function motivoDeNoInstalar(club, id) {
   const mejora = MEJORAS[id];

@@ -12,7 +12,7 @@ import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
 import { cobrarCuotas, cuotaDeLaSemana, deudaTotal } from '../economia/prestamos.js';
 import { sociosDelClub } from './socios.js';
 import { sueldoDeProfe } from './personal.js';
-import { mantenimientoDelLocal, ingresoPorSocioDelLocal } from './local.js';
+import { mantenimientoDelLocal, ingresoPorSocioDelLocal, costoDeRenovarTodo } from './local.js';
 import { ventaForzosa } from './venta.js';
 import { cerrarSemanaDeRedesDelClub } from '../redes/club.js';
 
@@ -57,6 +57,12 @@ const cuotasDePrestamos = (caja) => caja.prestamos.reduce((s, p) => { const { ca
 
 /** La plata que el dueño no puede sacar de la caja: unas semanas de gastos fijos y de cuotas de los préstamos (v0.103.0: antes no contaba los préstamos). */
 export const reservaDelClub = (partida) => (gastosFijosDelClub(partida) + cuotasDePrestamos(partida.club.caja)) * CAJA.reservaDeSemanas;
+
+/** Cuánto le falta a la caja para tener la reserva y lo que hoy costaría dejar el local como nuevo (0 si ya lo tiene). */
+export function loQueFaltaJuntar(partida) {
+  const club = partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
+  return Math.max(0, reservaDelClub(partida) + costoDeRenovarTodo(partida.economia, club) - partida.club.caja.saldo);
+}
 
 /** Lo que cobra por semana de cuotas, con los socios de hoy. */
 export function cuotasDelClub(partida) {
@@ -185,10 +191,14 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   asentar(caja, 'gasto', 'inscripciones', precio(cuenta, ((propio.inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (propio.inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO));
 
   // Los préstamos se pagan primero. Después el dueño se paga su sueldo de principal, pero solo hasta lo que el club ganó en la
-  // semana: un club que recién arranca no le puede pagar lo que paga uno grande.
+  // semana: un club que recién arranca no le puede pagar lo que paga uno grande. Mientras la caja no tenga su reserva, una parte de la ganancia queda en el club
+  // (v0.103.1: si no, el sueldo se la llevaba entera, la inflación achicaba la caja y nunca alcanzaba para renovar el local).
   cobrarCuotas(caja);
   const neto = sumar(caja.semana.ingresos) - sumar(caja.semana.gastos);
-  const sueldoPagado = asentar(caja, 'gasto', 'sueldoDelDueño', Math.min(sueldo, Math.max(0, neto)));
+  const ganancia = Math.max(0, neto);
+  const seGuarda = Math.min(ganancia * CAJA.parteQueSeGuarda, loQueFaltaJuntar(partida));
+  const sueldoPagado = asentar(caja, 'gasto', 'sueldoDelDueño', Math.min(sueldo, ganancia - seGuarda));
+  propio.sueldoGuardado = Math.round(Math.min(sueldo, ganancia) - sueldoPagado); // lo que el dueño dejó de cobrar esta semana por eso
   if (caja.saldo < 0) asentar(caja, 'gasto', 'interesDelSaldo', -caja.saldo * DEUDA.interesDescubiertoAnual / SEMANAS_POR_ANIO);
 
   // El dueño retira lo que sobra de la reserva.

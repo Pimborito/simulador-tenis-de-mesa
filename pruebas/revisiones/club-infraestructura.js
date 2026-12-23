@@ -372,6 +372,7 @@ console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
   const d = decisionesDelClub(g);
   verificar(d.renovarMesas === true && d.renovarMejoras.includes('cantina'), 'el decisor renueva las mesas y las mejoras que bajaron de la mitad');
   g.club.caja.saldo = 0;
+  g.economia.saldo = 0; // sin plata propia: si al dueño le sobra, la pone él (v0.103.1, en club-sosten.js)
   const dPobre = decisionesDelClub(g);
   verificar(!dPobre.renovarMesas && !dPobre.renovarMejoras, 'pero no con la caja flaca');
   // v0.80.2: alcanza con que quede media reserva después de renovar (y, mientras junta, el dueño no retira lo que necesita).

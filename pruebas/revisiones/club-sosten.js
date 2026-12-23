@@ -1,5 +1,5 @@
 // Revisión de lo que sostiene al club propio (v0.103.0): la cuota que aceptan los socios (engine/club/cuota.js), cómo se reparten los de un club que cierra y cuántos
-// llegan solos (engine/club/socios.js), y si lo que entra paga a la gente y los préstamos (cuentaDelClub de engine/club/caja.js).
+// llegan solos (engine/club/socios.js), si lo que entra paga a la gente y los préstamos, y la reserva que junta (cuentaDelClub y loQueFaltaJuntar de engine/club/caja.js).
 // Uso: node pruebas/revisiones/club-sosten.js [semilla]
 // Qué tiene que dar: todo "ok" y al final "errores 0".
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
@@ -9,13 +9,13 @@ import { fundarClub, costoDeFundar, salirDelClub } from '../../engine/club/funda
 import { cerrarClubDelMundo } from '../../engine/vidaDeClubes.js';
 import { sociosDelClub, cupoDeSocios, repartirSocios, prepararEntrada, moverSocios } from '../../engine/club/socios.js';
 import { cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuota } from '../../engine/club/cuota.js';
-import { cuentaDelClub, retirable, reservaDelClub, gastosFijosDelClub } from '../../engine/club/caja.js';
+import { cuentaDelClub, loQueFaltaJuntar, retirable, reservaDelClub, gastosFijosDelClub } from '../../engine/club/caja.js';
 import { contratarProfe, despedirProfe } from '../../engine/club/personal.js';
 import { decisionesDelClub } from '../../engine/club/decisorAutomatico.js';
 import { cambiarDeClub } from '../../engine/carrera/pases.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
-import { INGRESOS, SOSTEN } from '../../data/club.js';
+import { CAJA, INGRESOS, SOSTEN } from '../../data/club.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { argumento } from './comun.js';
 
@@ -117,7 +117,33 @@ console.log('3. Si el club se sostiene');
   verificar(!decisionesDelClub(p).retirar, 'y el decisor no saca la plata con la que se va a pagar');
 }
 
-console.log('4. La pantalla');
+console.log('4. La reserva y el local gastado');
+{
+  const p = duenio();
+  const club = elClub(p);
+  conSocios(p, 16);
+  p.club.caja.saldo = 1000;
+  jugarSemanaEntrenador(p, {});
+  const { ingresos, gastos } = p.club.caja.semana;
+  const ganancia = Object.values(ingresos).reduce((a, b) => a + b, 0) - Object.values(gastos).reduce((a, b) => a + b, 0) + gastos.sueldoDelDueño;
+  verificar(p.club.sueldoGuardado > 0 && Math.abs(gastos.sueldoDelDueño / ganancia - (1 - CAJA.parteQueSeGuarda)) < 0.01, `sin reserva, el club se guarda una parte: de $ ${ganancia} le paga $ ${gastos.sueldoDelDueño}`);
+  p.club.caja.saldo = reservaDelClub(p) * 1.2;
+  jugarSemanaEntrenador(p, {});
+  verificar(loQueFaltaJuntar(p) === 0 && p.club.sueldoGuardado === 0, 'con la reserva completa cobra todo');
+  club.condicion.mesas = 0.4;
+  p.club.caja.saldo = reservaDelClub(p);
+  verificar(loQueFaltaJuntar(p) > 1e5, 'con las mesas gastadas también junta para renovarlas');
+  p.club.caja.saldo = 1000;
+  const d = decisionesDelClub(p);
+  jugarSemanaEntrenador(p, { club: d });
+  verificar(d.aportar > 0 && d.renovarMesas && club.condicion.mesas > 0.95 && p.club.caja.saldo > 0, `si la caja no llega y al dueño le sobra, el decisor pone $ ${d.aportar} y las renueva`);
+  club.condicion.mesas = 0.4;
+  p.club.caja.saldo = 1000;
+  p.economia.saldo = 1000;
+  verificar(!decisionesDelClub(p).aportar, 'sin plata propia no');
+}
+
+console.log('5. La pantalla');
 {
   const p = duenio();
   conSocios(p, 14);
@@ -127,6 +153,7 @@ console.log('4. La pantalla');
   verificar(v.cuota.opciones.length === 13 && v.cuota.aceptan.porSocio.texto && v.cuota.texto && v.cuota.opciones.at(-1).seIrianPorAnio > v.cuota.opciones[0].seIrianPorAnio, `la cuota: aceptan ${v.cuota.aceptan.porSocio.texto}, "${v.cuota.texto}"; con la máxima se irían ${v.cuota.opciones.at(-1).seIrianPorAnio} de 14 por año`);
   const profe = v.personal.profes.find((x) => !x.esVos);
   verificar(profe.sePaga === false && v.personal.cuenta.alcanza === false && v.personal.cuenta.semanasQueAguanta >= 0, `el profe no se paga: entran ${v.personal.cuenta.entraPorSemana.texto} y salen ${v.personal.cuenta.gastosPorSemana.texto}`);
+  verificar(v.caja.reserva.texto && v.caja.reserva.completa === (v.caja.reserva.falta.valor === 0), `la reserva: "${v.caja.reserva.texto}"`);
   const id = p.club.clubId;
   salirDelClub(p, 'vender');
   verificar(p.mundo.clubes.find((c) => c.id === id).entrada === undefined, 'al venderlo vuelve a ser un club como los demás');

@@ -15,16 +15,18 @@ Motor y API:
 - [ ] Opcionales: límites de atributos para los alumnos; detalle sesión por sesión de los alumnos; historial del WTT juvenil mixto; datos reales de los turnos de cada club.
 - [ ] Balance jugado por una persona (vigilar los oros juveniles de Argentina, que bajaron con la v0.51.0).
 
-Prueba larga de 3 vidas lanzada el 23/12/2026 (v0.103.0, semilla 7, `mezcla`: vida 1 sin club, 2 funda, 3 compra). La anterior fue con la v0.78.1. Qué mirar:
+Prueba larga del 23/12/2026 (v0.103.0, semilla 7, `mezcla`, corrida 51388506784): se cortó en el año 100, al retirarse la vida 2, por un error del script de medición (`seguimientoDeVidas.js` buscaba el club cuando el dueño ya se había retirado; arreglado y reproducido en la v0.103.1). Dio la vida 1 entera (sin club), la vida 2 sin su resumen final (club fundado) y nada de la vida 3 (club comprado). Resultado:
 
-- [ ] El club propio: que el fundado y el comprado se sostengan 30 años, la cuota contra la que aceptan, despidos, lo que saca el dueño y si renueva el local (v0.80.2 y v0.103.0). Ya se vio en la corrida corta (semilla 7, 6 años): un club fundado de 2 mesas nunca renueva; la caja queda en $ 350.000 porque el sueldo del dueño se lleva la ganancia, y las mesas llegan al 10 %. Falta explicarlo y aprobarlo.
-- [ ] La plata del entrenador (v0.96.0 a v0.102.0): cuánto junta con los años y en qué se le va, con y sin club.
-- [ ] El prestigio: que no viva al tope con los lugares para reclutar (v0.102.1).
-- [ ] El estrés alto (v0.100.0), la escuelita y sus talentos (v0.102.0), las becas y las giras (v0.98.0).
-- [ ] De qué sale el puntaje del legado (con los seis títulos del Grand Slam, v0.95.0).
-- [ ] La Selección: que la aprobación no se clave arriba y que haya despidos (v0.37.1).
-- [ ] Los clubes del mundo: que ninguno quede muy pasado de sus lugares (v0.103.0). Los oros juveniles de Argentina (v0.51.0).
-- [ ] El tamaño del guardado y la velocidad.
+- [x] El club fundado se sostuvo unos 20 años: 3 mesas, 17 a 19 socios de 18, caja de 0,6 a 1,3 millones (pesos de 2026), 2 semanas sin cubrir los gastos.
+- [ ] El club comprado durante 30 años, y el arreglo de la v0.103.1 en una vida entera: sin medir.
+- [x] La plata del entrenador: no se acumula sin freno, entre 6 y 13 millones con y sin club. Sin club entran unos 18 por año (sueldo 10, sponsors 6,5) y se van en escuelita, vida, equipo y community manager.
+- [x] El prestigio: al tope el 34 % del tiempo en la vida 1; en la 2 llegó a 100 y bajó a 73-76.
+- [ ] El estrés del entrenador: 10 % de las semanas en alto y casi todos los cierres de año entre 75 y 81, justo en el límite (75). La idea de la v0.100.0 era que una carrera normal casi nunca pase de ahí. Falta ver si es el juego o que el decisor no descansa.
+- [x] Escuelita: 10 talentos en 33 años. Giras 15, becas 0 (el decisor no las paga nunca en esa vida).
+- [x] El legado de la vida 1 (656,8): títulos de alumnos 246, alumnos formados 186, Selección 86, metas 57, escuelita 50, prestigio 30.
+- [x] La Selección: aprobación promedio 38, máximo 63, 5 despidos: no se clava arriba.
+- [ ] Los clubes del mundo: algunos pasan años muy por encima de sus lugares (Club Atlético Albor hasta 173 %, Unión del Andén 163 %). Los pases y los chicos nuevos no miran si hay lugar, y los institucionales no suman mesas; la v0.103.0 solo reparte bien a los de un club que cierra.
+- [x] Los oros juveniles de Argentina: 37 a 111 cada 5 años, sin tendencia. Guardado de 9,0 a 9,8 MB y 413 a 451 ms por semana: no crecen sin freno.
 - No lo mide, porque las decisiones automáticas no lo usan: pareja de dobles, torneos de afuera del jugador, plan táctico, partidos en vivo.
 
 Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-claude.md`):
@@ -45,6 +47,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (23/12) El club propio chico nunca juntaba para renovar las mesas: v0.103.1.
 - [x] (23/12) Club propio que se hundía, socios que llegaban de golpe, profes que no se pagan y cuota sin costo: v0.103.0. La causa del hundimiento era que se podía retirar la plata de las cuotas del préstamo.
 - [x] (23/12) El principal casi nunca podía reclutar porque su grupo se pasa del cupo: tiene lugares aparte (v0.102.1).
 - [x] (23/12) Plata del entrenador, paso 2, en qué gastar: becas y giras (v0.98.0), equipo propio (v0.99.0), nivel de vida (v0.100.0) y escuelita de barrio (v0.102.0). El torneo anual quedó descartado.

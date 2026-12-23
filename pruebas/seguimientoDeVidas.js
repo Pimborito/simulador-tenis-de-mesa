@@ -36,7 +36,7 @@ const FRENOS_QUE_IMPORTAN = ['sinPlata', 'deuda', 'semanaDeAjuste', 'quiebra', '
 
 const nuevoClub = () => ({
   semanas: 0, saldoMinimo: Infinity, saldo: 0, mesas: 0, mejoras: 0, socios: 0, sociosMaximos: 0, deMas: 0, profesMaximos: 0, despedidos: 0, contratados: 0, sinCubrir: 0, cuotas: [], aceptan: [], condicionMesas: 1,
-  condicionMejoras: 1, renovaciones: 0, retiros: 0, aportes: 0, anterior: null,
+  condicionMejoras: 1, renovaciones: 0, guardado: 0, retiros: 0, aportes: 0, anterior: null,
 });
 const nuevaVida = () => ({
   frenos: {}, principal: 0, entrenador: 0, prestigioAlTope: 0, estresAlto: 0, alumnos: [], nivelDeAlumnos: [], reclutados: 0, giras: 0, becas: 0, vacaciones: 0, semanasCon: {}, saldos: [], ingresos: {}, gastos: {}, anios: 0,
@@ -66,6 +66,7 @@ export function crearSeguimiento(partida) {
       condicionMesas: Math.min(club.condicionMesas, c.condicion?.mesas ?? 1), condicionMejoras: Math.min(club.condicionMejoras, ...mejoras),
     });
     if (!cuentaDelClub(partida).alcanza) club.sinCubrir += 1;
+    club.guardado += real(propio.sueldoGuardado ?? 0);
     club.cuotas.push(propio.cuotaFactor);
     club.aceptan.push(cuotaQueAceptan(partida));
     for (const hecho of r.acciones?.club?.hechos ?? []) if (hecho === 'despido') club.despedidos += 1; else if (hecho === 'contrato') club.contratados += 1;
@@ -82,7 +83,7 @@ export function crearSeguimiento(partida) {
     if (!club) return;
     const k = club;
     clubesDeLaVida.push(`   club propio (${motivo}): ${k.semanas} semanas | mesas ${k.mesas}, mejoras ${k.mejoras}, nivel ${Math.round(k.nivel)} | socios ${k.socios}, hasta ${k.sociosMaximos} | cuota de ${Math.min(...k.cuotas).toFixed(1)} a ${Math.max(...k.cuotas).toFixed(1)}, aceptaban en promedio ${media(k.aceptan).toFixed(2)} | profes hasta ${k.profesMaximos}, contratados ${k.contratados}, despedidos ${k.despedidos}\n`
-      + `     caja mínima ${miles(k.saldoMinimo)} y final ${miles(k.saldo)} | el dueño sacó ${millones(k.retiros)} y puso ${millones(k.aportes)} | sin cubrir los gastos ${porciento(k.sinCubrir / k.semanas)} de las semanas | condición mínima: mesas ${porciento(k.condicionMesas)}, mejoras ${porciento(k.condicionMejoras)}, renovaciones ${k.renovaciones}`);
+      + `     caja mínima ${miles(k.saldoMinimo)} y final ${miles(k.saldo)} | el dueño sacó ${millones(k.retiros)} y puso ${millones(k.aportes)}, dejó de cobrar ${millones(k.guardado)} para la reserva | sin cubrir los gastos ${porciento(k.sinCubrir / k.semanas)} de las semanas | condición mínima: mesas ${porciento(k.condicionMesas)}, mejoras ${porciento(k.condicionMejoras)}, renovaciones ${k.renovaciones}`);
     if (k.sinCubrir / k.semanas > OJO.parteSinCubrir) ojo(`el club propio no cubría sus gastos el ${porciento(k.sinCubrir / k.semanas)} de las semanas`);
     if (k.deMas > OJO.sociosDeMasEnElPropio) ojo(`el club propio llegó a tener ${k.deMas} socios más que lugares`);
     if (Math.min(k.condicionMesas, k.condicionMejoras) < OJO.condicionDelLocal) ojo(`el local del club propio se gastó sin renovarse (mesas ${porciento(k.condicionMesas)}, mejoras ${porciento(k.condicionMejoras)})`);
@@ -159,7 +160,7 @@ export function crearSeguimiento(partida) {
         const alumnos = alumnosDelEntrenador(m, e);
         console.log(`   entrenador: ${e.rol ?? 'sin club'}, prestigio ${Math.round(e.prestigio)}, ${alumnos.length} alumnos de nivel ${media(alumnos.map(nivelGeneral)).toFixed(1)} | en la cuenta ${millones(real(partida.economia.saldo))} | estrés ${Math.round(partida.usuario.estado.estres)} | equipo ${Object.keys(e.equipo ?? {}).join(', ') || 'nadie'} | vive en ${e.vida?.vivienda ?? 'alquiler'}${e.vida?.auto ? ' con auto' : ''}${e.escuelita ? ` | escuelita ${Math.round(e.escuelita.chicos)} chicos, nombre ${Math.round(e.escuelita.renombre)}` : ''}`);
       }
-      if (club) console.log(`   club propio: ${club.socios}/${cupoDeSocios(delClub())} socios, ${club.mesas} mesas, ${club.mejoras} mejoras, ${club.profes} profes, cuota ${partida.club.cuotaFactor.toFixed(1)} (aceptan ${cuotaQueAceptan(partida).toFixed(2)}), caja ${miles(club.saldo)}, sacó ${millones(club.retiros)}, sin cubrir ${club.sinCubrir} semanas`);
+      if (club && partida.club) console.log(`   club propio: ${club.socios}/${cupoDeSocios(delClub())} socios, ${club.mesas} mesas, ${club.mejoras} mejoras, ${club.profes} profes, cuota ${partida.club.cuotaFactor.toFixed(1)} (aceptan ${cuotaQueAceptan(partida).toFixed(2)}), caja ${miles(club.saldo)}, sacó ${millones(club.retiros)}, sin cubrir ${club.sinCubrir} semanas`);
     },
 
     /** Al terminar una vida. */
