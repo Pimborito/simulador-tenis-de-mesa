@@ -76,12 +76,12 @@ def luces(k=1):
     mundo(.5, 0xfff0d8, 0x8a6a50); area((-7, 5, 7), (0, 0, 0), 2.6, 1500 * k, 0xffd29a); area((3.5, -7, 8), (0, 0, 0), 5, 520 * k, 0xfff2e2); area((8, 2, 4), (0, 0, 0), 3, 160 * k, 0xcfe0ff)
 
 
-def mesa_de_juego(ancho, atras, adelante, pilas, altura):
-    """La mesa del comedor como una de tenis de mesa, vista desde una punta: la red de libros la cruza por la mitad, de borde a borde, y una cinta de papel marca la línea del medio y los bordes."""
-    comedor(ancho, -adelante, atras, atras + 4.5); red(0, -ancho / 2, ancho / 2, pilas, altura); c = mat('cinta', 0xf3ead2, .85, bump=('ruido', 14, .4, .004)); m = (atras - adelante) / 2; largo = atras + adelante
-    caja('cinta', c, 0, m, .003, .07, largo - .1, .008, .002)
-    for x in (-1, 1): caja('cinta', c, x * (ancho / 2 - .09), m, .003, .09, largo - .1, .008, .002)
-    caja('cinta', c, 0, atras - .09, .003, ancho - .09, .09, .008, .002)
+def mesa_de_juego(ancho, mitad, pilas, altura, pared):
+    """La mesa del comedor como una de tenis de mesa, vista desde una punta: la red de libros la cruza de borde a borde, con las dos mitades iguales, y una cinta de papel marca la línea del medio y los bordes."""
+    comedor(ancho, -mitad, mitad, mitad + pared); red(0, -ancho / 2, ancho / 2, pilas, altura); c = mat('cinta', 0xf3ead2, .85, bump=('ruido', 14, .4, .004)); largo = 2 * mitad
+    caja('cinta', c, 0, 0, .003, .07, largo - .1, .008, .002)
+    for x in (-1, 1): caja('cinta', c, x * (ancho / 2 - .09), 0, .003, .09, largo - .1, .008, .002)
+    for y in (-1, 1): caja('cinta', c, 0, y * (mitad - .09), .006, ancho - .09, .09, .008, .002)
 
 
 def acostada(x, y, giro, esc):
@@ -90,15 +90,15 @@ def acostada(x, y, giro, esc):
 
 # Cada lugar: la camiseta (centro, giro y tamaño), si va, y el carnet (centro, giro, ancho, alto y cuánto se levanta de atrás para leerse mejor).
 def pc():
-    mesa_de_juego(9.6, 6.2, 5.4, 7, 4); luces(1.1); area((0, 1, 7), (0, 5, 0), 5, 330, 0xffe2b8)
-    acostada(-1.7, 3.4, 2.0, 1.7); acostada(.75, -1.05, -1.35, 1.3); pelota((-1.5, -.95, .14), .14, rot=(.4, .3, .5))
-    L = [dict(camiseta=(c - .66, -2.45, g, 1.06), carnet=(c + .66, -2.5, r, 1.28, 1.66, .36)) for c, g, r in ((-2.72, .03, .03), (0, -.03, -.02), (2.72, -.03, -.04))]
-    return L, dict(desde=(0, -8.8, 4.7), hacia=(0, 0, 0), vertical=36.5, razon=16 / 9, foco=8)
+    mesa_de_juego(9.6, 6.2, 7, 4, 4.5); luces(1.1); area((0, 1, 7), (0, 5, 0), 5, 330, 0xffe2b8)
+    acostada(-1.7, 3.4, 2.0, 1.7); acostada(1.42, -1.1, -1.35, 1.25); pelota((-.72, -.95, .14), .14, rot=(.4, .3, .5))
+    L = [dict(camiseta=(c - .69, -2.5, g, 1.03), carnet=(c + .69, -2.55, r, 1.28, 1.66, .36)) for c, g, r in ((-2.76, .03, .03), (0, -.03, -.02), (2.74, -.03, -.04))]
+    return L, dict(desde=(0, -8.8, 5.1), hacia=(0, .1, 0), vertical=36.5, razon=16 / 9, foco=8)
 def celular():
-    mesa_de_juego(3.9, 3.7, 6.2, 3, 3); luces(1.1); area((0, 1, 7), (0, 4, 0), 4, 260, 0xffe2b8); area((-3, -7, 8), (0, -4, 0), 4, 300, 0xffe9cf)
-    acostada(-.3, 1.9, -2.0, 1.25); pelota((1.2, 1.5, .1), .1, rot=(.4, .3, .5))
-    L = [dict(carnet=(0, y, r, w, w * .46, .12)) for y, r, w in ((-1.5, .015, 2.85), (-3.0, -.02, 2.6), (-4.36, .02, 2.36))]
-    return L, dict(desde=(0, -8.9, 6.8), hacia=(0, -1.35, 0), vertical=42, razon=1290 / 2400, foco=10)
+    mesa_de_juego(3.9, 3.85, 3, 4, 1.6); luces(1.1); area((0, 1, 8), (0, 3, 0), 4, 300, 0xffe2b8); area((-3, -7, 9), (0, -3, 0), 4, 380, 0xffe9cf)
+    acostada(-1.6, 1.32, -1.75, .92); pelota((1.3, 1.35, .1), .1, rot=(.4, .3, .5))
+    L = [dict(carnet=(0, y, r, 3.0, .89, .06)) for y, r in ((-1.1, .008), (-2.13, -.01), (-3.14, .008))]
+    return L, dict(desde=(0, -5.6, 11.5), hacia=(0, -.6, 0), vertical=36.5, razon=1290 / 2400, foco=12)
 
 
 def tomar(cual, ancho, muestras, clubes, salida):
@@ -109,7 +109,7 @@ def tomar(cual, ancho, muestras, clubes, salida):
     P = lambda *q: (lambda k: (round(k.x, 5), round(1 - k.y, 5)))(pantalla(s, cam, Vector(q))); esq = dict(vida=[], blanco=[])
     for l in L:
         x, y, g, an, al, alza = l['carnet']; a, b = an / 2, al / 2
-        for clave, cx in (('vida', x), ('blanco', (x + l.get('camiseta', (x,))[0]) / 2)): esq[clave].append([P(cx + i * math.cos(g) - j * math.cos(alza) * math.sin(g), y + i * math.sin(g) + j * math.cos(alza) * math.cos(g), .015 + (j + b) * math.sin(alza)) for i, j in ((-a, b), (a, b), (-a, -b), (a, -b))])
+        for clave, cx, alza in (('vida', x, alza), ('blanco', (x + l.get('camiseta', (x,))[0]) / 2, .03)): esq[clave].append([P(cx + i * math.cos(g) - j * math.cos(alza) * math.sin(g), y + i * math.sin(g) + j * math.cos(alza) * math.cos(g), .015 + (j + b) * math.sin(alza)) for i, j in ((-a, b), (a, b), (-a, -b), (a, -b))])
     json.dump(esq, open(f'z-comedor-{cual}.json', 'w')); muestras and sacar(salida, w, h, muestras)
 
 
