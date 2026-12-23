@@ -1,6 +1,6 @@
 # Lata 01: la plata del jugador en su lata de ahorros
 
-Prototipo de Claude (22/12/2026), **a la espera de que Román lo mire**. Es el segundo de los tres objetos de la habitación (después del placard; sigue el álbum de figuritas). Abre con la lata ya abierta sobre el escritorio.
+Prototipo de Claude (22/12/2026), **aprobado por Román el 23/12**. Es el segundo de los tres objetos de la habitación (después del placard; sigue el álbum de figuritas). Abre con la lata ya abierta sobre el escritorio.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/lata-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor.
 
@@ -37,4 +37,4 @@ Lo que comparte con el placard está en `../comun/objetos/`: el manejo de los ob
 
 ## Imágenes
 
-Las hizo Claude en Blender. Los billetes son inventados, sin números ni letras. Si se reemplaza una foto (`escritorio-pc.webp`, 2560 × 1440; `escritorio-celular.webp`, 1290 × 2400), la lata, la libreta y los pagarés tienen que quedar en el mismo lugar, con las hojas en blanco y la lata vacía.
+Las hizo Claude en Blender. Los billetes son inventados, sin números ni letras. Lo que hay en la lata se suelta con física y se guarda dónde quedó (`taller/caida-N.json`), así nada se atraviesa. Si se reemplaza una foto (`escritorio-pc.webp`, 2560 × 1440; `escritorio-celular.webp`, 1290 × 2400), la lata, la libreta y los pagarés tienen que quedar en el mismo lugar, con las hojas en blanco y la lata vacía.

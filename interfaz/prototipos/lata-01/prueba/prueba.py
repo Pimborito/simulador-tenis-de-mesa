@@ -1,12 +1,12 @@
 """Prueba de Lata 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
-En 7 tamaños, el escritorio y sus tres objetos de cerca: sin errores de consola, sin textos cortados, encimados, fuera de su hoja ni botones chicos.
+En 8 tamaños, el escritorio y sus tres objetos de cerca: sin errores de consola, sin textos cortados, encimados, fuera de su hoja ni botones chicos.
 Una vez: los 6 casos con el nivel de la lata que les toca, y que firmar, romper y cobrar un préstamo quede igual en la API."""
 import sys
 from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8766/interfaz/prototipos/lata-01/'
-TAMANOS = [(320, 640), (390, 844), (393, 873), (844, 390), (1280, 720), (1366, 768), (1920, 1080)]
+TAMANOS = [(320, 640), (390, 844), (393, 735), (393, 873), (844, 390), (1280, 720), (1366, 768), (1920, 1080)]
 OBJETOS = ['lata', 'libreta', 'pagares']
 NIVELES = {'justo': 1, 'nueva': 0, 'prestamo': 3, 'rojo': 0, 'ahorro': 4, 'rebalsa': 5}
 capturas = sys.argv[1] if len(sys.argv) > 1 else None

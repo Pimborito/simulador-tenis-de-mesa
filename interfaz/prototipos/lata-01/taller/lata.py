@@ -87,38 +87,79 @@ def suelto(p,rot,k,padre,onda=.05,pliegue=0,w=1.02,h=.43):
     for x in np.linspace(-w/2,w/2,40):
         fila=[]
         for y in np.linspace(-h/2,h/2,12):
-            z=onda*math.sin(x*3.4+y*1.3)+.02*math.sin(y*7+x*2); X=x
+            z=onda*math.sin(x*3.4+y*1.3)+onda*.4*math.sin(y*7+x*2); X=x
             if pliegue: a=pliegue*(1 if x>0 else -1)*min(1,abs(x)/.05); X=x*math.cos(pliegue); z+=abs(x)*math.sin(pliegue)
             fila.append((X,y,z))
         P.append(fila)
     v,f,uv=rejilla(P); o=objeto('suelto',v,f,billete_m(k),uv,padre=g); mod(o,'SOLIDIFY',thickness=.004); return g
 def fajo(p,rot,k,padre,n=16,w=1.02,h=.43):
     g=vacio('fajo',p,rot,padre=padre); rs=np.random.RandomState(k+n)
-    for i in range(n): dx,dy,dr=rs.uniform(-.012,.012),rs.uniform(-.01,.01),rs.uniform(-.015,.015); q=suelto((dx,dy,i*.0095+.01),(0,0,dr),k,g,.008)
+    for i in range(n): dx,dy,dr=rs.uniform(-.006,.006),rs.uniform(-.005,.005),rs.uniform(-.004,.004); q=suelto((dx,dy,i*.0095+.01),(0,0,dr),k,g,.003)
     fa=mat('faja',0xf6efdf,.8); e=n*.0095+.02; P=[(-.0,-h/2-.012,.0),(-.0,-h/2-.012,e),(0,h/2+.012,e),(0,h/2+.012,0)]
     v,f,uv=rejilla([[(x,y,z) for _,y,z in P+[P[0]]] for x in (-.12,.12)]); o=objeto('faja',v,f,fa,uv,padre=g,suave=False); mod(o,'SOLIDIFY',thickness=.004); return g
-def contenido(n,g):
-    """Lo que hay adentro según cuánta plata: 0 vacía … 5 rebalsa."""
-    rs=np.random.RandomState(7); cm=lambda q,rad,z0=.03,alt=.02:[moneda((rad*math.sqrt(rs.rand())*math.cos(a),rad*math.sqrt(rs.rand())*math.sin(a),z0+rs.rand()*alt),(rs.uniform(-.12,.12),rs.uniform(-.12,.12),rs.rand()*6),rs.choice(3,p=[.5,.3,.2]),g) for a in rs.rand(q)*2*pi]
+# Lo que hay adentro cae de verdad: cada pieza se suelta sobre la lata y se guarda dónde quedó apoyada, así nada se atraviesa.
+def piezas(n):
+    """Qué se suelta en cada nivel y desde dónde: (tipo, variante, lugar, giro)."""
+    rs=np.random.RandomState(7+n); L=[]
+    hx=[(x*.33+(y%2)*.165,y*.29) for y in range(-3,4) for x in range(-4,5)]; hx=sorted((q for q in hx if math.hypot(*q)<.80),key=lambda q:(-q[1],q[0])); alta=[.75]
+    def monedas(c,frente=1):
+        for k in range(c):
+            while True:
+                x,y=rs.uniform(-.8,.8,2)
+                if math.hypot(x,y)<.82 and y<frente: break
+            L.append(('moneda',int(rs.choice(3,p=[.5,.3,.2])),(x,y,.08+.045*k),(rs.uniform(-.2,.2),rs.uniform(-.2,.2),rs.rand()*6)))
+        alta[0]=max(alta[0],.3+.045*c)
+    def encima(tipo,k,x,y,a,rx=0,ry=0): alta[0]+=.34; L.append((tipo,k,(x,y,alta[0]),(rx,ry,a)))
+    if n==1: monedas(34); encima('suelto',0,-.05,.12,.5)
+    if n==2: monedas(38); encima('suelto',0,-.15,.2,.5); encima('suelto',2,.15,-.2,-.35); encima('rollo',0,.2,.35,.6,pi/2)
+    if n==3:
+        for i,q in enumerate(hx[:9]): L.append(('rollo',(0,1,2,0,0,2,1,0,2)[i],(*q,.03),(0,0,i)))
+        monedas(34,-.28); encima('suelto',0,-.1,-.46,.1); encima('suelto',2,.12,-.44,-.25)
+    if n>=4:
+        for q in hx: L.append(('rollo',int(rs.randint(3)),(*q,.03),(0,0,rs.rand()*6)))
+        alta[0]=.8
+    if n==4: encima('fajo',0,-.22,.2,-.35); encima('suelto',1,.12,-.15,.4)
+    if n==5:
+        for q in (('fajo',0,-.3,.38,-.2),('fajo',2,-.15,-.42,.12),('fajo',1,.42,.05,1.3),('fajo',2,.1,.42,.1),('fajo',0,.05,-.2,.75),('fajo',1,-.4,-.05,1.5)): encima(*q)
+        for k,x,y,a in ((2,-.1,.25,.7),(1,.38,-.38,-.3),(0,-.42,-.3,1.4),(2,.35,.3,.2),(1,0,0,-.6)): encima('rollo',k,x,y,a,pi/2)
+        for q in (('suelto',1,.3,.3,.25),('suelto',0,-.3,-.15,1.1),('suelto',2,.15,-.4,-.35)): encima(*q)
+        for k in range(3): encima('moneda',k,.12*k-.1,-.1+.15*k,0)
+    return L
+FAJO=16; ALTO_FAJO=FAJO*.0095+.03
+MOLDES={'moneda':('CYLINDER',.021,.6),'rollo':('CYLINDER',.61,1.2),'fajo':('BOX',ALTO_FAJO,2.5),'suelto':('BOX',.05,.25)}  # forma, alto y peso
+def caer(n):
+    """Suelta las piezas del nivel y devuelve dónde quedó cada una (se guarda en caida-N.json)."""
+    f=f'caida-{n}.json'
+    if os.path.exists(f) and os.path.getmtime(f)>os.path.getmtime('lata.py'): return json.load(open(f))
+    limpiar(); s=bpy.context.scene; bpy.ops.rigidbody.world_add(); w=s.rigidbody_world; w.substeps_per_frame=30; w.solver_iterations=60; w.point_cache.frame_end=420; m=mat('x'); O=[]
+    def cuerpo(o,tipo,forma,masa=1,roce=.7):
+        bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.rigidbody.object_add(type=tipo); o.select_set(False); b=o.rigid_body; b.collision_shape=forma; b.friction=roce; b.restitution=.02; b.use_margin=True; b.collision_margin=.002; b.mass=masa; b.linear_damping=.12; b.angular_damping=.35
+    cuerpo(caja('piso',m,0,0,-.069,2.4,2.4,.2,0),'PASSIVE','BOX')
+    for i in range(56):  # la pared; arriba del borde se abre, para que lo que rebalsa pueda asomar
+        a=i/56*2*pi
+        for z,al,inc,r in ((H/2,H,0,R-.022),(H+.75,1.52,.16,R+.11)) : o=caja('pared',m,(r+.05)*math.cos(a),(r+.05)*math.sin(a),z,.1,.13,al,0); o.rotation_euler=Euler((0,inc,a),'XYZ'); cuerpo(o,'PASSIVE','BOX',roce=.35)
+    P=piezas(n)
+    for t,k,p,g in P:
+        forma,al,peso=MOLDES[t]; o=cil(t,m,p,.105 if t=='moneda' else .160,al,seg=32) if forma=='CYLINDER' else caja(t,m,*p,1.04,.45,al,0)
+        q=Euler(g).to_matrix(); o.rotation_euler=g; o.location=Vector(p)+q@Vector((0,0,al/2)); cuerpo(o,'ACTIVE',forma,peso); O.append((o,al))
+    s.frame_end=420
+    for c in range(1,421): s.frame_set(c)
+    e=bpy.context.evaluated_depsgraph_get(); D=[]
+    for (o,al),(t,k,_,_) in zip(O,P): M=o.evaluated_get(e).matrix_world@Matrix.Translation((0,0,-al/2)); D.append([t,k,[list(r) for r in M]])
+    json.dump(D,open(f,'w')); print('nivel',n,'más alto',max(d[2][2][3] for d in D),'afuera',sum(math.hypot(d[2][0][3],d[2][1][3])>1.2 or d[2][2][3]<-.1 for d in D)); return D
+def contenido(n,g,D=None):
+    """Lo que hay adentro según cuánta plata: 0 vacía … 5 rebalsa. `D` es lo que devolvió `caer`."""
     if n==0:
         moneda((.25,-.2,.022),(0,0,1),0,g); bo=mat('boton',0xb03a55,.35,coat=.4); q=vacio('boton',(-.35,.1,.022),(0,0,.4),padre=g); v,f,uv=rejilla([[(r*math.cos(a),r*math.sin(a),z) for r,z in ((.001,.012),(.05,.012),(.07,.024),(.09,.018),(.094,.004))] for a in np.linspace(0,2*pi,49)]); objeto('boton',v,[t[::-1] for t in f],bo,uv,padre=q)
         for a in range(4): cil('ag',mat('agb',0x2a0a12,.9),(.024*math.cos(a*pi/2+.78),.024*math.sin(a*pi/2+.78),.0122),.0095,.003,padre=q)
         tubo('gomita-s',[(.05+.2*math.cos(a)*(1+.25*math.sin(3*a)),.42+.13*math.sin(a),.032) for a in np.linspace(0,2*pi,18,endpoint=False)],.009,mat('gomi',0xc92a22,.5),cierra=True,padre=g)
         tubo('clip',[(-.05,-.5,.03),(-.05,-.28,.03),(.0,-.24,.03),(.045,-.28,.03),(.045,-.47,.03),(.01,-.505,.03),(-.022,-.47,.03),(-.022,-.31,.03)],.007,mat('clipm',0xc9d0d6,.2,1),padre=g); return
-    if n==1: cm(34,.82,.026,.07); suelto((-.1,.25,.13),(.04,-.06,.5),0,g,.03); return
-    if n==2: cm(40,.86,.026,.06); suelto((-.15,.22,.14),(.05,-.05,.5),0,g,.04); suelto((.15,-.18,.19),(-.04,.06,-.35),2,g,.05); suelto((.02,.12,.26),(.08,.03,1.35),1,g,.05); rollo((.42,.42,.24),(pi/2,0,1.0),0,g,.12,.5); return
-    lug=[(.15+.33*i,0) for i in range(0)]
-    # rollos parados, en hexágono
-    hx=[(x*.325+(y%2)*.1625,y*.285) for y in range(-3,4) for x in range(-4,5)]; hx=[q for q in hx if math.hypot(*q)<.80]; hx.sort(key=lambda q:(q[1]<-.1 and n==3, -q[1]+.35*q[0]))
-    if n==3:
-        cm(46,.84,.026,.07)
-        for i,q in enumerate(hx[:9]): rollo((q[0]*.98,q[1]*.98+.02,.05),(rs.uniform(-.05,.05),rs.uniform(-.05,.05),0),(0,1,2,0,0,2,1,0,2)[i],g,.15,.56)
-        suelto((-.12,-.40,.16),(.1,.05,.12),0,g,.04); suelto((.2,-.45,.22),(.1,-.06,-.3),2,g,.04,w=.92,h=.39); return
-    for i,q in enumerate(hx): rollo((q[0]*1.0,q[1]*1.0,.06+rs.uniform(0,.05)),(rs.uniform(-.05,.05),rs.uniform(-.05,.05),0),int(rs.randint(3)),g,.152,.6)
-    if n==4: suelto((.1,-.1,.74),(.06,.05,.35),1,g,.05); fajo((-.28,.22,.70),(.03,.02,-.35),0,g,12); return
-    fajo((-.22,.30,.72),(.03,.03,-.25),0,g,20); fajo((.30,.05,.75),(-.05,-.06,.55),1,g,18); fajo((-.18,-.32,.72),(-.08,.02,.15),2,g,18)
-    rollo((.0,.12,1.05),(pi/2,0,.7),2,g,.15,.58); rollo((-.48,.5,.93),(pi/2-.1,0,-.5),1,g,.14,.56); suelto((.52,-.42,.92),(-.35,.35,.5),0,g,.08); suelto((-.62,-.22,.98),(.1,-.4,1.2),2,g,.08); suelto((.35,.52,.95),(.35,.2,.2),1,g,.09)
-    for x,y,k in ((.18,-.1,0),(.3,-.2,0),(.1,-.34,2)): moneda((x,y,.96),(.05,-.05,k),k,g)
+    for i,(t,k,M) in enumerate(D):
+        q=vacio('pieza',padre=g); q.matrix_basis=Matrix(M)
+        if t=='moneda': moneda((0,0,0),(0,0,0),k,q)
+        elif t=='rollo': rollo((0,0,.005),(0,0,0),k,q,.15,.6)
+        elif t=='fajo': fajo((0,0,.008),(0,0,0),k,q,FAJO)
+        else: suelto((0,0,.025),(0,0,0),k,q,.013)
 def libreta(g,W=1.36,L=1.9):
     """Libreta abierta con espiral al medio; las hojas quedan casi planas para que el juego escriba encima."""
     ta=mat('tapa-l',0x8a1a3c,.6,bump=('ruido',60,.2,.002)); ho=mat('hoja-l',img='t-hoja-libreta.png',rug=.9); ca=mat('canto-l',0xf1e8d3,.9,bump=('onda',(1,1,60),.8,.004)); al=mat('alambre',0x8d959c,.25,1); ag=mat('agu',0x4a3b30,1)
@@ -147,9 +188,9 @@ def mesa(ancho,alto):
 FICHA={}
 def esquinas(g,x0,y0,x1,y1,z): return [tuple(g.matrix_world@Vector(q)) for q in ((x0,y1,z),(x1,y1,z),(x1,y0,z),(x0,y0,z))]
 def armar(cual,nivel):
-    limpiar(); pc=cual=='pc'; mesa(12,9) if pc else mesa(9,12)
+    D=caer(nivel) if nivel else None; limpiar(); pc=cual=='pc'; mesa(12,9) if pc else mesa(9,12)
     P=dict(lata=((-1.93,.1,0),-.1),tapa=((-3.0,1.86,.0),.35),lib=((1.12,.47,0),-.03,1.16),pag=((2.55,-1.35,0),.09,.86),bir=((.72,-1.3,0),.16)) if pc else dict(lata=((-.28,1.55,0),-.1),tapa=((1.32,2.90,0),.35),lib=((0,-.78,0),-.03,.93),pag=((.52,-2.32,0),.06,.86),bir=((-.88,-2.2,0),1.25))
-    g=vacio('lata',P['lata'][0],(0,0,P['lata'][1])); tarro(g); c=vacio('cont',padre=g); contenido(nivel,c); FICHA['lata']=g
+    g=vacio('lata',P['lata'][0],(0,0,P['lata'][1])); tarro(g); c=vacio('cont',padre=g); contenido(nivel,c,D); FICHA['lata']=g
     t=vacio('tapa',P['tapa'][0],(0,0,P['tapa'][1])); tapa(t); t.rotation_euler=(.0,0,P['tapa'][1]) 
     l=vacio('lib',P['lib'][0],(0,0,P['lib'][1]),P['lib'][2]); libreta(l); FICHA['lib']=l; q=vacio('pag',P['pag'][0],(0,0,P['pag'][1]),P['pag'][2]); pagares(q); FICHA['pag']=q; b=vacio('bir',P['bir'][0],(0,0,P['bir'][1]),.9); birome(b)
     for x,y,k in (((-.62,-1.2,0),(-.44,-1.36,1),(-2.75,-1.32,2),(-2.93,-1.2,0)) if pc else ((1.15,.62,0),(1.3,.44,1),(-1.35,-2.62,2))): moneda((x,y,0),(0,0,x*3),k)
@@ -168,7 +209,7 @@ def tomar(cual,ancho,m,nivel=3,recorte=False):
         x0,y0,x1,y1=Z['contenido']; s.render.use_border=True; s.render.use_crop_to_border=True; s.render.border_min_x=max(0,x0); s.render.border_max_x=min(1,x1); s.render.border_min_y=max(0,1-y1); s.render.border_max_y=min(1,1-y0)
     sacar(f'l-{cual}{"-n%d"%nivel if recorte else ""}.png',ancho,h,m)
 def heroe(nivel,l,m):
-    limpiar(); estudio(2.1,1.0); g=vacio('g',(0,0,-.42),(0,0,.12)); tarro(g); contenido(nivel,g); t=vacio('t',(1.12,.55,-.10),(1.08,.28,.5),padre=None); 
+    D=caer(nivel) if nivel else None; limpiar(); estudio(2.1,1.0); g=vacio('g',(0,0,-.42),(0,0,.12)); tarro(g); contenido(nivel,g,D); t=vacio('t',(1.12,.55,-.10),(1.08,.28,.5),padre=None); 
     camara((0,-8.8,6.0),(.16,.25,.22),20.5); bpy.data.objects.remove(t); t=vacio('t',(.5,1.42,.42),(1.25,0,-.2)); tapa(t); s=bpy.context.scene; s.render.use_simplify=True; s.render.simplify_subdivision_render=1; sacar(f'l-heroe{nivel}.png',l,l,m)
 if __name__=='__main__':
     if not os.path.exists('t-lata.png') or '--tex' in sys.argv: texturas()
