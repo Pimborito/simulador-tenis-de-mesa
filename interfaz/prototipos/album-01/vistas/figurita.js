@@ -4,7 +4,7 @@ import { DIFICULTAD, plural } from '../datos.js';
 import * as coleccion from '../coleccion.js';
 import { deCerca, limpio } from '../../comun/objetos/piezas.js';
 
-const CUELGAN = new Set(['campeonNacional', 'oroInternacional', 'medallaInternacional', 'medallaConLaSeleccion', 'orosConLaSeleccion', 'medallaOlimpicaConLaSeleccion', 'dinastiaDeCampeones']);
+const CUELGAN = new Set(['campeonNacional', 'oroInternacional', 'medallaInternacional', 'medallaConLaSeleccion', 'orosConLaSeleccion', 'medallaOlimpicaConLaSeleccion']);
 export const dibujo = (id, clase = '') => `<img class="dibujo ${clase} ${CUELGAN.has(id) ? 'cuelga' : ''}" src="imagenes/figuritas/${id}.webp" alt="" draggable="false">`;
 /** Cada una queda pegada apenas torcida, siempre igual. */
 const giro = (numero) => ((numero * 37) % 7 - 3) * .45;

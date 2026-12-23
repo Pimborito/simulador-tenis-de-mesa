@@ -19,7 +19,9 @@ body > footer { inset-inline: 0; padding-inline: 12px; background: #1c0a05; }
 /* Una hoja suelta lleva su pedazo de la foto. */
 .cara, .tapando { background: url(../imagenes/album.webp) 8% 50% / 219.05% 116% no-repeat; }
 .cara:has(.derecha), .tapando.derecha { background-position-x: 92%; }
-.hoja-que-gira { z-index: 3; transform-style: preserve-3d; pointer-events: none; }
+.hoja-que-gira { z-index: 3; transform-style: preserve-3d; will-change: transform; pointer-events: none; }
+/* Los brillos obligan a recomponer la hoja en cada cuadro: mientras gira no están, y después vuelven de a poco. */
+.girando .brillo { display: none; } .girando .hueco { animation-play-state: paused; }
 .hacia-la-izquierda { left: 50%; transform-origin: 0 50%; } .hacia-la-derecha { left: var(--hoja-x); transform-origin: 100% 50%; }
 .cara { position: absolute; inset: 0; backface-visibility: hidden; box-shadow: 0 0 26px #0006; } .cara .pagina { inset: 0; width: 100%; left: 0; }
 .dorso { transform: rotateY(180deg); }

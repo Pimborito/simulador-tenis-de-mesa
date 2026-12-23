@@ -33,6 +33,14 @@ export function vistaDelLibro(d, estado) {
       ${paginaVecina(estado.pagina, -1) === null ? '' : punta(-1, 'Página anterior', 'atras')}${paginaVecina(estado.pagina, 1) === null ? '' : punta(1, 'Página siguiente', 'adelante')}</div>${sobre()}`;
 }
 
+const ESPERA_MAXIMA = 220;
+/** Espera a que los dibujos estén listos para mostrarse y a que la hoja quieta ya se haya pintado, así el giro no se frena a mitad de camino. */
+async function pintada(hoja) {
+  const dibujos = Promise.allSettled([...hoja.querySelectorAll('img')].map((i) => i.decode()));
+  await Promise.race([dibujos, new Promise((listo) => { setTimeout(listo, ESPERA_MAXIMA); })]);
+  for (let cuadro = 0; cuadro < 2; cuadro += 1) await new Promise(requestAnimationFrame);
+}
+
 /** La hoja que se da vuelta: lleva la página que se va de un lado y la que llega del otro. `antes` son copias de las páginas de antes de dibujar. */
 export function girarLaHoja(escena, antes, sentido) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -46,8 +54,11 @@ export function girarLaHoja(escena, antes, sentido) {
   hoja.firstChild.append(una && sentido < 0 ? nueva : vieja); if (!una) hoja.lastChild.append(nueva);
   const tapando = una && sentido > 0 ? [] : [quieta];
   for (const p of tapando) p.classList.add('tapando');
+  libro.classList.add('girando');
   libro.append(...tapando, hoja);
-  const giros = una ? (sentido > 0 ? [0, -112] : [-112, 0]) : [0, sentido > 0 ? -180 : 180];
+  const giros = una ? (sentido > 0 ? [0, -92] : [-89, 0]) : [0, sentido > 0 ? -180 : 180];
   const giro = hoja.animate(giros.map((g) => ({ transform: `rotateY(${g}deg)` })), { duration: una ? 460 : 680, easing: 'cubic-bezier(.45,.05,.35,1)' });
-  giro.onfinish = () => { hoja.remove(); for (const p of tapando) p.remove(); };
+  giro.onfinish = () => { hoja.remove(); for (const p of tapando) p.remove(); libro.classList.remove('girando'); };
+  giro.pause();
+  pintada(hoja).then(() => giro.play());
 }

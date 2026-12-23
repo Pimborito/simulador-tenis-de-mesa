@@ -14,7 +14,8 @@ button.figurita:hover, button.hueco:hover { scale: 1.035; z-index: 1; }
 .numero { position: absolute; left: 1.4cqw; top: 1.4cqw; min-width: 17cqw; height: 17cqw; display: grid; place-items: center; padding: 0 .16em .09em 0; border-radius: 50%; background: #fffdf6; box-shadow: 0 .6cqw 1.4cqw #0006; font: italic clamp(10px, 10.5cqw, 44px)/1 b; color: var(--hondo, #6b5c58); }
 
 /* El brillo cruza la figurita; en las de oro es tornasolado y no para. */
-.brillo { position: absolute; inset: 3.6cqw; border-radius: 2.5cqw; overflow: hidden; pointer-events: none; }
+.brillo { position: absolute; inset: 3.6cqw; border-radius: 2.5cqw; overflow: hidden; pointer-events: none; animation: aparece .5s; }
+@keyframes aparece { from { opacity: 0; } }
 .brillo::before { content: ''; position: absolute; inset: -20%; background: linear-gradient(115deg, #fff0 38%, #ffffffb0 49%, #fff0 60%); translate: -90% 0; }
 .de-oro .brillo::before { inset: 0; translate: none; background: linear-gradient(115deg, #ff5f6d00 10%, #ffc3712e 25%, #7dffb32e 38%, #6dc8ff2e 50%, #d58bff2e 62%, #ff8fb12e 75%, #ff5f6d00 90%) 0 0 / 260% 100%; mix-blend-mode: color-dodge; animation: tornasol 7s ease-in-out infinite alternate; }
 .de-plata .brillo::before { animation: destello 6.5s calc(var(--giro) / 1deg * 1s) ease-in-out infinite; }

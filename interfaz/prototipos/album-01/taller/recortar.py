@@ -4,7 +4,7 @@ import glob, os, sys
 from PIL import Image
 
 LADO = 640; AIRE = .02
-CUELGAN = {'campeonNacional', 'oroInternacional', 'medallaInternacional', 'medallaConLaSeleccion', 'orosConLaSeleccion', 'medallaOlimpicaConLaSeleccion', 'dinastiaDeCampeones', 'medalla_oro', 'medalla_plata', 'medalla_bronce'}  # la cinta llega hasta arriba
+CUELGAN = {'campeonNacional', 'oroInternacional', 'medallaInternacional', 'medallaConLaSeleccion', 'orosConLaSeleccion', 'medallaOlimpicaConLaSeleccion', 'medalla_oro', 'medalla_plata', 'medalla_bronce'}  # la cinta llega hasta arriba
 destino = sys.argv[1]; os.makedirs(f'{destino}/figuritas', exist_ok=True)
 for archivo in glob.glob('f-*.png'):
     nombre = archivo[2:-4]; im = Image.open(archivo).convert('RGBA'); caja = im.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox(); im = im.crop(caja)

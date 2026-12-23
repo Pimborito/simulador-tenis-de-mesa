@@ -63,20 +63,20 @@ def top100Mundial(g): globo(g, .72, (0, 0, .2), pie='plata')
 def top50Mundial(g): globo(g, .62, (0, 0, .28), 0x7A1235, '#f0c45a', pie='oro'); laureles(g, metal('oro', .3), .92, (0, .12, .12), -1.3, .75, 9, .24)
 def paleta_de(g, cual):
     mini_paleta(g, (-.02, 0, .0), 1.95, (.0, .42, .18), goma=metal(cual, .3), mango=liso(NEGRO, .3, 1) if cual == 'plata' else liso(BORDO, .3, 1))
-    for x, z, r in ((-.72, .62, .17), (.80, -.30, .13), (-.52, -.68, .10)): estrella(r, metal(cual), g, (x, -.2, z), .05)
+    for x, z, r in ((-.72, .62, .17), (.80, -.30, .13), (-.80, -.62, .10)): estrella(r, metal(cual), g, (x, -.2, z), .05)
 def nivel80(g): paleta_de(g, 'plata')
 def nivel90(g): paleta_de(g, 'oro')
 
 def cono(g, p, c, k=1):
     q = G(loc=p, esc=k, padre=g); m = liso(c, .45, .3); caja('base', m, 0, 0, .03, .62, .62, .06, .03, padre=q); torno([(.24, .05), (.225, .08), (.05, .80), (.035, .82), (.001, .82)], m, q); torno([(.166, .325), (.176, .325), (.121, .555), (.111, .555)], liso(BLANCO, .5, .2), q)
 def cincoFormados(g):
-    cono(g, (-.42, .35, -1), 0xE8562A, 1.45); cono(g, (.50, .2, -1), 0xE8562A, 1.15); cono(g, (.02, -.42, -1), 0xF0A830, .95); pelota((-.62, -.5, -.82), .18, g, rot=(.3, .4, .2)); pelota((.62, -.55, -.85), .15, g, rot=(.6, .1, 1.2))
+    cono(g, (-.42, .35, -1), 0xD93A08, 1.45); cono(g, (.50, .2, -1), 0xD93A08, 1.15); cono(g, (.02, -.42, -1), 0xE88A08, .95); pelota((-.62, -.5, -.82), .18, g, rot=(.3, .4, .2)); pelota((.62, -.55, -.85), .15, g, rot=(.6, .1, 1.2))
 def diezFormados(g):
     m = liso(0x1C5F8E, .35, .5); torno([(.001, -.96), (.52, -.96), (.55, -.92), (.72, -.12), (.77, -.10), (.77, -.05), (.70, -.05), (.52, -.88), (.001, -.90)], m, g); rs = np.random.RandomState(4); c = [m_('pb', BLANCO, .4, coat=.2), m_('pn', 0xF4902C, .4, coat=.2)]
-    for h, n, r in ((-.55, 9, .40), (-.24, 11, .50), (-.10, 5, .22), (.12, 7, .34), (.38, 3, .15), (.62, 1, 0)):
+    for h, n, r in ((-.20, 7, .44), (-.14, 1, 0), (.12, 5, .325), (.41, 3, .215), (.71, 1, 0)):
         for i in range(n): a = i / n * 2 * pi + h * 7; bola((r * math.cos(a), r * math.sin(a), h + rs.uniform(-.02, .02)), .185, c[int(rs.rand() < .4)], g)
 def silbato(g, cual, p=(0, 0, 0), k=1, rot=(0, 0, 0), cordon=BORDO):
-    q = G(loc=p, esc=k, rot=rot, padre=g); m = metal(cual); B = [(.46 * math.cos(a), .46 * math.sin(a)) for a in np.linspace(.62, 2 * pi - .02, 60)] + [(.46, .02), (1.22, .16), (1.22, .43), (.40, .43)]; placa(B, .52, m, q, bisel=.05); caja('ventana', liso(0x120C08, .8, 0), .40, 0, .415, .15, .40, .07, .008, padre=q); caja('labio', m, .54, 0, .45, .08, .44, .05, .01, padre=q)
+    q = G(loc=p, esc=k, rot=rot, padre=g); m = metal(cual); B = [(.46 * math.cos(a), .46 * math.sin(a)) for a in np.linspace(.62, 2 * pi - .02, 60)] + [(.46, .02), (1.22, .16), (1.22, .43), (.40, .43)]; placa(B, .52, m, q, bisel=.05); caja('ventana', liso(0x120C08, .8, 0), .40, 0, .402, .15, .40, .07, .008, padre=q); caja('labio', m, .54, 0, .45, .08, .44, .05, .01, padre=q)
     caja('boca', liso(0x120C08, .8, 0), 1.215, 0, .30, .03, .36, .10, .008, padre=q); bola((0, -.255, 0), .20, metal(cual, .35), q, (1, .12, 1)); estrella(.13, liso(BORDO, .3, .8), q, (0, -.285, 0), .02)
     tubo('argolla', [(-.52 + .11 * math.cos(a), 0, .16 + .11 * math.sin(a)) for a in np.linspace(0, 2 * pi, 16, endpoint=False)], .025, m, cierra=True, padre=q)
     if cordon: tubo('cordon', [(-.60, 0, .20), (-.86, .05, .42), (-.70, .1, .86), (-.1, .14, 1.10), (.55, .1, 1.02), (.86, .02, .78), (.55, -.05, .70), (.0, -.02, .86), (-.52, .02, .66), (-.62, 0, .24)], .035, tela(cordon), padre=q)
@@ -88,7 +88,7 @@ def diezTitulosDeAlumnos(g):
     for z in (-1.0, .02): caja('estante', ma, 0, .1, z + .03, 1.9, .66, .08, .02, padre=g)
     for s in (-1, 1): caja('lado', ma, s * .93, .1, -.02, .07, .66, 2.0, .02, padre=g)
     caja('fondo', liso(0x4A1C10, .5, .3), 0, .42, 0, 1.86, .03, 1.98, .005, padre=g); caja('techo', ma, 0, .1, .98, 1.93, .68, .07, .02, padre=g)
-    for i, (x, z, c, f, h, w) in enumerate(((-.58, -.94, 'plata', 'clasica', .80, .27), (0, -.94, 'oro', 'honda', .86, .27), (.58, -.94, 'bronce', 'fina', .82, .28), (-.58, .09, 'bronce', 'honda', .74, .25), (0, .09, 'plata', 'fina', .82, .28), (.58, .09, 'oro', 'clasica', .78, .26))): q = G(loc=(x, 0, 0), padre=g); copa(q, c, z, h, w, f != 'fina', True, f)
+    for i, (x, z, c, f, h, w) in enumerate(((-.58, -.94, 'plata', 'clasica', .80, .19), (0, -.94, 'oro', 'honda', .86, .19), (.58, -.94, 'bronce', 'fina', .82, .24), (-.58, .09, 'bronce', 'honda', .74, .18), (0, .09, 'plata', 'fina', .82, .24), (.58, .09, 'oro', 'clasica', .78, .19))): q = G(loc=(x, 0, 0), padre=g); copa(q, c, z, h, w, f != 'fina', True, f)
 def tecnicoDeSeleccion(g):
     q = G(rot=(0, .10, 0), padre=g); caja('tabla', madera(), 0, .05, -.06, 1.36, .07, 1.84, .05, padre=q); caja('hoja', liso(0xFBF7EA, .9, 0), 0, .005, -.12, 1.18, .02, 1.56, .008, padre=q)
     for i, c in enumerate(AR): caja('franja', liso(c, .7, 0), 0, -.007, .50 - i * .085, 1.18, .01, .085, 0, padre=q)
@@ -97,12 +97,12 @@ def tecnicoDeSeleccion(g):
     caja('pinza', metal('plata'), 0, -.03, .84, .56, .12, .20, .04, padre=q); caja('pinza2', metal('plata'), 0, -.05, .94, .26, .08, .16, .04, padre=q); silbato(g, 'bronce', (.52, -.35, -.72), .34, (0, .1, .3), None)
 def medallaConLaSeleccion(g): medalla(g, 'plata', AR, (-.16, 0, -.36), .54, 'paletas', largo=.95); silbato(g, 'plata', (.42, -.32, -.72), .40, (0, .08, .25), None)
 def orosConLaSeleccion(g):
-    for x, z, y, a in ((-.46, -.22, .12, .16), (.46, -.22, .06, -.16), (0, -.52, -.14, 0)): medalla(g, 'oro', AR, (x, y, z), .42, largo=.98, abre=.20, rot=(0, a, 0))
+    for x, z, y, a in ((-.46, -.22, .12, .16), (.46, -.22, .06, -.16), (0, -.52, -.14, 0)): medalla(g, 'oro', AR, (x, y, z), .42, largo=.98 if a else 1.34, abre=.20, rot=(0, a, 0))
 def medallaOlimpicaConLaSeleccion(g):
-    q = G(rot=(0, .30, 0), loc=(.28, .28, .0), padre=g); m, o = metal('plata'), metal('oro'); torno(curva([(.05, -1.05), (.07, -1.0), (.10, -.4), (.16, .10), (.24, .34), (.26, .40)]) + [(.22, .40), (.10, .30), (.001, .30)], m, q)
+    q = G(rot=(0, .30, 0), loc=(.28, .28, -.34), esc=.86, padre=g); m, o = metal('plata'), metal('oro'); torno(curva([(.05, -1.05), (.07, -1.0), (.10, -.4), (.16, .10), (.24, .34), (.26, .40)]) + [(.22, .40), (.10, .30), (.001, .30)], m, q)
     for z, r in ((-.45, .105), (.05, .165), (.36, .262)): tubo('aro', [(r * math.cos(a), r * math.sin(a), z) for a in np.linspace(0, 2 * pi, 24, endpoint=False)], .022, o, cierra=True, padre=q)
-    for k, c, e, y in ((1, 0xE8462A, 2.2, 0), (.70, 0xF9A72B, 3.2, -.10), (.42, 0xFFE9A0, 5, -.17)): placa([(x * .42 * k, z * .52 * k) for x, z in LLAMA], .16 * k, m_(f'fuego{c:x}', c, .4, Emission_Color=lin(c), Emission_Strength=e * .35), q, (0, y, .40 + .42 * k), bisel=.05 * k)
-    medalla(g, 'oro', AR, (-.34, -.2, -.42), .48, 'llama', largo=.98, abre=.30)
+    for k, c, e, y in ((1, 0xD9280F, .5, 0), (.70, 0xF58A0A, .9, -.10), (.42, 0xFFD34A, 1.6, -.17)): placa([(x * .42 * k, z * .52 * k) for x, z in LLAMA], .16 * k, m_(f'fuego{c:x}', c, .4, Emission_Color=lin(c), Emission_Strength=e * .35), q, (0, y, .40 + .42 * k), bisel=.05 * k)
+    medalla(g, 'oro', AR, (-.34, -.2, -.42), .48, 'llama', largo=1.12, abre=.32)
 def tecnicoDeMayores(g):
     # escarapela: tres coronas de cinta plegada y dos puntas
     for r0, r1, c, y in ((.46, .78, CELESTE, .06), (.24, .52, BLANCO, -.02), (.001, .28, CELESTE, -.10)):
@@ -139,6 +139,10 @@ def medalla_oro(g): medalla(g, 'oro', [0xC4161C, AMBAR, 0xC4161C], (0, 0, -.38),
 def medalla_plata(g): medalla(g, 'plata', [0x1C5F8E, BLANCO, 0x1C5F8E], (0, 0, -.38), .56, largo=.94)
 def medalla_bronce(g): medalla(g, 'bronce', [VERDE, AMBAR, VERDE], (0, 0, -.38), .56, largo=.94)
 
+def corazon(g, k, p):
+    """Inflado: cada anillo del contorno se achica y sale hacia adelante."""
+    T = np.linspace(0, 2 * pi, 121); C = [(math.sin(t) ** 3, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in T]
+    v, f, uv = rejilla([[(k * x * math.cos(a), -k * .5 * math.sin(a), k * (z * math.cos(a) + .1 * (1 - math.cos(a)))) for a in np.linspace(-pi / 2, pi / 2, 25)] for x, z in C]); o = objeto('corazon', v, f, liso(0xC4161C, .25, 1), uv, padre=g); o.location = p; mod(o, 'WELD', merge_threshold=1e-4)
 def unaVidaConHistorias(g):
     q = G(loc=(0, 0, -.5), rot=(.72, 0, .0), padre=g); t = liso(BORDO, .5, .3); hoja = m_('hoja-c', 0xFBF3DF, .9)
     for s in (-1, 1):
@@ -146,7 +150,7 @@ def unaVidaConHistorias(g):
         for k in range(6): tubo('renglon', [(s * x, .46 - k * .17, .055 + .17 * math.sin((x - .01) / .96 * pi) ** .8 * (1 - .35 * (x - .01) / .96) + .05 * (1 - (x - .01) / .96) + .012) for x in np.linspace(.16, (.86, .80, .87, .74, .85, .5)[k], 8)], .009, liso(0x5E86A8, .8, 0), padre=q)
     v, f, uv = rejilla([[(.05 + u * .07, .66 - t * 1.62, .15 + .06 * math.sin(t * 4)) for u in (0, 1)] for t in np.linspace(0, 1, 14)]); o = objeto('senalador', v, f, tela(AMBAR), uv, padre=q); mod(o, 'SOLIDIFY', thickness=.012)
     estrella(.20, metal('bronce'), g, (-.42, -.1, .56), .06); pelota((.05, -.1, .78), .15, g, rot=(.3, .4, .2)); 
-    placa([(.0125 * 16 * math.sin(t) ** 3, .0125 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in np.linspace(.12, 2 * pi - .12, 44)], .13, liso(0xC4161C, .25, 1), g, (.50, -.1, .60), bisel=.03)
+    corazon(g, .20, (.50, -.1, .60))
 def formarUnaFamilia(g):
     for p, k, a, c in (((-.42, .12, .04), 1.62, -.20, None), ((.44, .06, .0), 1.52, .22, 0x178A83), ((.02, -.32, -.46), .98, 0, 0xF0A830)): mini_paleta(g, p, k, (0, a, 0), goma=liso(c, .4, .3) if c else None)
 def elTalentoBecado(g): birrete(g, (0, -.5, .60), .84, (.18, .05, .12)); medalla(g, 'bronce', [VERDE, AMBAR, VERDE], (0, .35, -.50), .44, largo=.60, abre=.16)
@@ -162,9 +166,9 @@ def probarSuerteAfuera(g):
 def retiroSinQuiebra(g):
     r = m_('chancho', 0xF0909C, .25, coat=1, coatr=.08); osc = liso(0x8F3F50, .4, .5); bola((0, .1, -.22), .70, r, g, (1.06, 1, .88)); q = G(loc=(-.28, -.52, -.12), padre=g); cil('hocico', r, (0, -.10, 0), .23, .22, 'y', bisel=.05, padre=q)
     for s in (-1, 1):
-        cil('nariz', osc, (s * .08, -.215, .0), .04, .02, 'y', padre=q); bola((s * .26, .0, .24), .055, liso(NEGRO, .1, 1), q); bola((s * .26 - .015, -.045, .262), .015, liso(BLANCO, .2, 1), q)
-    for s in (-1, 1): placa([(-.17, -.12), (.17, -.12), (.11, .12), (s * .07, .24), (-.11, .12)], .09, r, g, (-.24 + s * .33, -.12, .36), (-.30, s * .32, 0), .035)
-    for x, y in ((-.42, -.25), (.42, -.25), (-.42, .45), (.42, .45)): cil('pata', r, (x, y, -.84), .15, .30, bisel=.04, padre=g)
+        cil('nariz', osc, (s * .08, -.215, .0), .04, .02, 'y', padre=q); bola((s * .26, -.02, .24), .06, liso(NEGRO, .1, 1), q); bola((s * .26 - .015, -.045, .262), .015, liso(BLANCO, .2, 1), q)
+    for s in (-1, 1): placa([(-.17, -.20), (.17, -.20), (.15, .02), (s * .06, .22), (-.15, .02)], .09, r, g, (-.12 + s * .36, -.10, .33), (-.22, s * .42, 0), .035)
+    for x, y in ((-.42, -.25), (.42, -.25), (-.42, .45), (.42, .45)): cil('pata', r, (x, y, -.74), .16, .50, bisel=.05, padre=g)
     caja('ranura', osc, .02, .02, .394, .36, .06, .02, .01, padre=g); m = metal('oro'); d = torno([(.001, .03), (.21, .03), (.22, .045), (.25, .045), (.25, -.045), (.001, -.045)], m, g, (.02, .02, .60)); d.rotation_euler = (P90, 0, .12); estrella(.13, m, g, (.02, -.02, .60), .035)
     tubo('cola', [(.72, .2, -.1), (.84, .2, .02), (.80, .1, .12), (.72, .2, .10), (.80, .3, .02), (.92, .2, .12)], .03, r, padre=g)
 def vidaDeLeyenda(g):
@@ -187,20 +191,23 @@ def columna(g, cual, h):
     caja('capitel', ma, 0, 0, h + .06, .74, .62, .11, .02, padre=g)
     for s in (-1, 1): cil('voluta', ma, (s * .31, 0, h - .01), .10, .60, 'y', bisel=.02, padre=g)
     return h + .115
-def legado500(g): z = columna(g, 'plata', .10); estrella(.34, metal('plata'), g, (0, 0, z + .33), .11)
+def legado500(g): z = columna(g, 'plata', .10); estrella(.34, metal('plata'), g, (0, 0, z + .26), .11)
 def legado1000(g): z = columna(g, 'oro', -.02); q = G(loc=(0, 0, z), padre=g); corona(q, 'oro', .30, .34, (0, 0, .04), 6); laureles(g, metal('oro', .3), .60, (0, .1, z + .32), -1.1, 1.05, 10, .20)
 def dinastiaDeCampeones(g):
-    corona(g, 'plata', .34, .36, (0, .1, .48), 6)
-    for x, z, y, a in ((-.46, -.36, .1, .14), (.46, -.36, .05, -.14), (0, -.52, -.14, 0)): medalla(g, 'plata', AR, (x, y, z), .38, largo=.72, abre=.16, rot=(0, a, 0))
+    corona(g, 'plata', .44, .46, (0, -.3, .34), 6)
+    for x, z, y, a in ((-.52, -.34, .1, .30), (.52, -.34, .05, -.30), (0, -.56, -.14, 0)): medalla(g, 'plata', AR, (x, y, z), .38, largo=.40, abre=.08, rot=(0, a, 0))
 def escuelaDeCampeones(g): q = G(loc=(0, 0, 0), padre=g); q.scale = (.92, .92, .92); edificio(q, 2.0, 0x14615C, 1, True)
 
 TODAS = [n for n, f in list(globals().items()) if callable(f) and getattr(f, '__module__', '') == '__main__' and f.__code__.co_varnames[:f.__code__.co_argcount] == ('g',)]
 MIRADA = dict(unaVidaConHistorias=(-7.2, 3.2), diezFormados=(-7.0, 3.4), cincoFormados=(-7.3, 2.6), clubPropio=(-7.4, 1.9), escuelaDeCampeones=(-7.4, 1.9))  # desde dónde se mira: (y, z)
+DE_FRENTE = dict(prestigio50=1, prestigio90=1, tituloTmt=.22)  # mucho metal plano: cuánta luz de más para que no quede oscuro
 GIRO = dict(clubPropio=.42, escuelaDeCampeones=.36, probarSuerteAfuera=.30, vidaDeLeyenda=.38, tituloTmt=.22, legado500=.35, legado1000=.35, diezTitulosDeAlumnos=.16, topNacional=.2, numeroUno=.2, terceraDivision=.3, primeraDivision=.3)
 def sacar_figurita(nombre, lado, muestras):
     limpiar(); mundo(.55, 0xFFF6E6, 0x7A6A60); area((-3, -4, 4.2), (0, 0, 0), 2.6, 520, 0xFFE9CC); area((4, -3, 1.2), (0, 0, 0), 2.2, 170, 0xDCEBFF); area((1.8, 3.4, 3.2), (0, 0, 0), 2.2, 380, 0xFFE0B8); area((-3.6, 1.4, -.2), (0, 0, 0), 1.6, 110, 0xFFC890)
     area((-1.7, -9.5, 2.9), (0, 0, 0), 4.2, 520, 0xFFF4E2)  # la que se refleja en las caras planas de metal
-    g = vacio('g', rot=(0, 0, GIRO.get(nombre, 0))); globals()[nombre](g); y, z = MIRADA.get(nombre, (-7.6, 1.35)); camara((0, y, z), (0, 0, 0), 21); sacar(f'f-{nombre}.png', lado, lado, muestras)
+    g = vacio('g', rot=(0, 0, GIRO.get(nombre, 0))); globals()[nombre](g); y, z = MIRADA.get(nombre, (-7.6, 1.35)); 
+    if nombre in DE_FRENTE: area((3.4, -8, -2.6), (0, 0, 0), 5, 620 * DE_FRENTE[nombre], 0xFFF6E8); area((-5, -6, 4.5), (0, 0, 0), 4, 520 * DE_FRENTE[nombre], 0xFFFFFF)
+    bpy.context.scene.cycles.film_transparent_glass = True; camara((0, y, z), (0, 0, 0), 21); sacar(f'f-{nombre}.png', lado, lado, muestras)
 if __name__ == '__main__':
     t = time.time()
     for n in sys.argv[3:] or TODAS: sacar_figurita(n, int(sys.argv[1]), int(sys.argv[2])); print(n, round(time.time() - t), flush=True)

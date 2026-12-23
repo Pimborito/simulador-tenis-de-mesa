@@ -50,7 +50,7 @@ crearPantalla({
     empezar();
 
     function irA(pagina, recien = []) {
-      const antes = [...escena.querySelectorAll('.pagina:not(.tapando)')].map((p) => p.cloneNode(true)); const era = estado.pagina;
+      const antes = [...escena.querySelectorAll('.libro > .pagina:not(.tapando)')].map((p) => p.cloneNode(true)); const era = estado.pagina;
       Object.assign(estado, { pagina, recien, objeto: null });
       dibujar();
       const cambia = matchMedia('(max-aspect-ratio: 1/1)').matches ? pagina !== era : izquierdaDe(pagina) !== izquierdaDe(era);
