@@ -12,3 +12,17 @@ function dibujo() {
 
 export const ESCUDO = `<svg viewBox="0 0 200 200" aria-hidden="true">${dibujo()}</svg>`;
 export const NOMBRE_DEL_CLUB = { tmr: 'Deportivo Berazategui' };
+
+// Los demás clubes: un escudo provisorio con sus iniciales y dos colores que salen de su id, hasta tener el de cada uno.
+const PARES = [['#14615c', '#f0a830'], ['#1c5f8e', '#f7f5ee'], ['#a3421a', '#ffd98a'], ['#4a3a7c', '#f0b7d0'], ['#2c6b3c', '#f7f5ee'], ['#1d2433', '#e8562a'], ['#8f1d3c', '#9fd3e8'], ['#6b4a1f', '#ffe3a8']];
+const PALABRAS_SIN_INICIAL = /^(club|social|deportivo|atl[eé]tico|tenis|mesa|de|del|la|el|los|las|y|a|b)$/i;
+
+/** @param {string} id @param {string} nombre */
+export function escudoDe(id, nombre) {
+  if (id === 'tmr') return ESCUDO;
+  const [fondo, detalle] = PARES[[...id].reduce((suma, letra) => suma * 31 + letra.charCodeAt(0), 7) % PARES.length];
+  const palabras = nombre.split(/\s+/).filter((p) => !PALABRAS_SIN_INICIAL.test(p));
+  const iniciales = (palabras.length > 1 ? palabras.slice(0, 2).map((p) => p[0]).join('') : (palabras[0] ?? nombre).slice(0, 2)).toUpperCase();
+  const forma = 'M15 22L64 20L100 5L136 20L185 22V100Q185 159 100 197Q15 159 15 100Z';
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="${forma}" fill="${detalle}"/><path d="${forma}" fill="${fondo}" transform="translate(9 9) scale(.91)"/><path d="M24 128L176 84V112L24 156Z" fill="${detalle}" opacity=".28"/><circle cx="100" cy="164" r="11" fill="${detalle}"/><text x="97" y="126" text-anchor="middle" font-family="b" font-style="italic" font-size="96" fill="${detalle}">${iniciales}</text></svg>`;
+}

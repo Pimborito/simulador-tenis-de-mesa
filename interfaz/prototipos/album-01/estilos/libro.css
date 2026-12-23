@@ -1,0 +1,67 @@
+/* La mesa, el álbum abierto y lo que se toca alrededor. El álbum es una foto suelta sobre la mesa: se estira al tamaño de la pantalla y las hojas caen siempre en las mismas partes de ella. */
+:root {
+  --arriba: 62px;                                   /* donde empiezan las hojas */
+  --foto: 1.5862;                                   /* ancho sobre alto de la foto del álbum */
+  --hoja-x: 4.348%; --hoja-y: 6.897%;               /* margen de la foto hasta las hojas */
+  --libro-alto: calc((var(--alto) - var(--arriba) - 8px) / .862);
+  --libro-ancho: min(calc(100vw - 96px), calc(var(--libro-alto) * var(--foto) * 1.14));
+}
+body::before { content: ''; position: fixed; inset: -30px; background: url(../imagenes/mesa.webp) center / cover; filter: brightness(.55); }
+body > footer { inset-inline: 0; padding-inline: 12px; background: #1c0a05; }
+#escena { left: 0; top: 0; translate: none; width: 100vw; height: var(--alto); background: url(../imagenes/mesa.webp) center / cover; box-shadow: none; overflow: clip; touch-action: pan-y; }
+
+.libro { position: absolute; left: 50%; top: calc(var(--arriba) - var(--libro-alto) * .06897); width: var(--libro-ancho); height: var(--libro-alto); margin-left: calc(var(--libro-ancho) / -2); background: url(../imagenes/album.webp) center / 100% 100%; perspective: 2400px; pointer-events: none; } .libro > * { pointer-events: auto; }
+.pagina, .hoja-que-gira { position: absolute; top: var(--hoja-y); bottom: var(--hoja-y); width: calc(50% - var(--hoja-x)); }
+.pagina { display: flex; flex-direction: column; padding: 0 clamp(8px, 1.1vw, 20px); overflow: clip; }
+.izquierda { left: var(--hoja-x); } .derecha { left: 50%; }
+.izquierda { padding-right: clamp(12px, 1.7vw, 30px); } .derecha { padding-left: clamp(12px, 1.7vw, 30px); }
+
+/* Una hoja suelta lleva su pedazo de la foto. */
+.cara, .tapando { background: url(../imagenes/album.webp) 8% 50% / 219.05% 116% no-repeat; }
+.cara:has(.derecha), .tapando.derecha { background-position-x: 92%; }
+.hoja-que-gira { z-index: 3; transform-style: preserve-3d; pointer-events: none; }
+.hacia-la-izquierda { left: 50%; transform-origin: 0 50%; } .hacia-la-derecha { left: var(--hoja-x); transform-origin: 100% 50%; }
+.cara { position: absolute; inset: 0; backface-visibility: hidden; box-shadow: 0 0 26px #0006; } .cara .pagina { inset: 0; width: 100%; left: 0; }
+.dorso { transform: rotateY(180deg); }
+.tapando { z-index: 2; }
+
+.punta { position: absolute; z-index: 1; bottom: var(--hoja-y); width: 50px; height: 46px; display: grid; place-items: end; padding: 0 4px 3px; }
+.punta.atras { left: var(--hoja-x); justify-items: start; } .punta.adelante { right: var(--hoja-x); }
+.punta::before { content: ''; position: absolute; inset: 0; background: linear-gradient(315deg, #b99b68 48%, #fff8e6 50%, #e8d4a8 64%, #fbf1da 72%, #0000 73%); filter: drop-shadow(-2px -2px 3px #0004); transition: scale .18s; transform-origin: 100% 100%; }
+.punta.atras::before { background: linear-gradient(45deg, #b99b68 48%, #fff8e6 50%, #e8d4a8 64%, #fbf1da 72%, #0000 73%); filter: drop-shadow(2px -2px 3px #0004); transform-origin: 0 100%; }
+.punta:hover::before { scale: 1.18; }
+.punta svg { position: relative; width: 20px; fill: none; stroke: #4a2c10; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.folio { flex: none; height: 28px; display: grid; place-items: center; font: italic 17px/1 b; color: #6b5c58; }
+
+.solapas-del-album { position: absolute; left: 50%; top: 6px; translate: -50% 0; display: flex; gap: 5px; height: calc(var(--arriba) - 4px); }
+.solapa { width: clamp(84px, 8vw, 128px); height: 100%; padding-bottom: calc(var(--libro-alto) * .0172 + 6px); border-radius: 8px 8px 0 0; background: linear-gradient(#e2c999, #cbab72); box-shadow: 0 -2px 5px #0005, inset 0 1px #fff8; color: #3b2416; font: italic clamp(18px, 1.6vw, 24px)/1 b; translate: 0 6px; transition: translate .18s; }
+.solapa:hover { translate: 0 3px; } .solapa[aria-current=true] { background: linear-gradient(#ffd27a, #ffb938); translate: 0 0; }
+
+/* El sobre que llegó, o las figuritas que quedaron sueltas. */
+.sobre-en-la-mesa { position: absolute; z-index: 2; --lado: calc((100vw - var(--libro-ancho)) / 2 + var(--libro-ancho) * .035); right: max(14px, calc(var(--lado) - 150px)); bottom: 13%; width: clamp(76px, calc(var(--lado) - 14px), 140px); rotate: 7deg; animation: llega .5s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+.sobre-en-la-mesa img { display: block; width: 100%; filter: drop-shadow(0 8px 10px #0009); transition: translate .2s, rotate .2s; animation: llama 2.6s 1s ease-in-out infinite; }
+.sobre-en-la-mesa:hover img { translate: 0 -6px; rotate: -3deg; }
+.sobre-en-la-mesa b { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; rotate: -7deg; padding: .15em .6em; border-radius: 4px; background: #fff3c4; box-shadow: 0 2px 6px #0008; color: #7a1235; font: 700 clamp(13px, 1vw, 18px)/1.3 k; white-space: nowrap; }
+.sobre-en-la-mesa.abierto { aspect-ratio: 3 / 4; } .sobre-en-la-mesa i { position: absolute; inset: 8% 14%; border: 4px solid #fffaf0; border-radius: 7px; background: linear-gradient(150deg, #c9d3dc, #8b98a5); box-shadow: 0 3px 8px #0007; } .sobre-en-la-mesa i:nth-child(1) { rotate: -13deg; } .sobre-en-la-mesa i:nth-child(2) { rotate: 9deg; background: linear-gradient(150deg, #e3a472, #a3582a); } .sobre-en-la-mesa i:nth-child(3) { rotate: -2deg; background: linear-gradient(150deg, #ffe08a, #d9932a); }
+@keyframes llega { from { translate: 60px -120px; rotate: 40deg; opacity: 0; } }
+@keyframes llama { 0%, 80%, 100% { rotate: 0deg; } 84%, 92% { rotate: -5deg; } 88%, 96% { rotate: 5deg; } }
+
+@media (max-aspect-ratio: 1/1) {
+  :root { --arriba: 118px; --hoja-ancho: calc(100vw - 18px); --libro-ancho: calc(var(--hoja-ancho) / .45652); }
+  .libro { left: calc(12px - var(--libro-ancho) / 2); margin: 0; }
+  .pagina { display: none; left: 50%; padding: 0 10px 0 14px; } .pagina.actual { display: flex; }
+  .tapando { display: flex; } .cara, .tapando { background-position-x: 92%; }
+  .hoja-que-gira.una { left: 50%; transform-origin: 0 50%; } .una .cara { backface-visibility: visible; } .una .dorso { display: none; }
+  .punta.atras { left: 50%; } .punta::before { inset: 6px 0 0 8px; } .punta.atras::before { inset: 6px 8px 0 0; } .folio { height: 34px; }
+  .solapas-del-album { left: 8px; right: 8px; top: 58px; translate: none; height: 58px; gap: 3px; } .solapa { flex: 1; width: auto; min-width: 0; padding-inline: 0; font-size: clamp(15px, 4.4vw, 26px); }
+  /* Arriba, entre el título y la fecha, para no tapar la hoja. */
+  .sobre-en-la-mesa { right: auto; left: 47%; top: 5px; bottom: auto; translate: -50% 0; width: 40px; rotate: 5deg; } .sobre-en-la-mesa b { bottom: 5px; padding: 0 .35em; font-size: 12px; } .sobre-en-la-mesa i { border-width: 2px; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  :root { --arriba: 46px; --libro-ancho: min(calc(100vw - 170px), calc(var(--libro-alto) * var(--foto) * 1.3)); }
+  body > header { display: none; }
+  .solapas-del-album { top: 2px; height: 44px; } .solapa { width: 84px; font-size: 17px; }
+  .folio { height: 22px; font-size: 14px; } .punta::before { inset: 14px 0 0 18px; } .punta.atras::before { inset: 14px 18px 0 0; }
+  .sobre-en-la-mesa { right: 6px; bottom: 6%; width: 78px; }
+}
+@media (prefers-reduced-motion: reduce) { .sobre-en-la-mesa, .sobre-en-la-mesa img { animation: none; } }

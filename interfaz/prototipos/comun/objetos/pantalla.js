@@ -9,8 +9,8 @@ const $ = (s) => document.querySelector(s);
  * @param {object} op
  * @param {{ iniciar: Function, enviar: Function }} op.servicio la conexión con la API (ver `comun/servicio.js`)
  * @param {Array<object>} op.casos los casos de prueba
- * @param {() => Promise<object>} op.leer devuelve los datos ya listos para las vistas, con `fecha` y `saldo`
- * @param {(datos: object) => string} op.vista el lugar con todos sus objetos
+ * @param {() => Promise<object>} op.leer devuelve los datos ya listos para las vistas, con `fecha` y `saldo` (lo que va resaltado al lado de la fecha)
+ * @param {(datos: object, estado: object) => string} op.vista el lugar con todos sus objetos
  * @param {Record<string, { vista: (dato: object, estado: object) => string }>} op.objetos
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
  * @param {(pantalla: object) => Record<string, Function>} op.acciones qué hace cada botón propio
@@ -33,7 +33,7 @@ export function crearPantalla({ servicio, casos, leer, vista, objetos, alAbrir =
   function dibujar({ entra = false } = {}) {
     $('#fecha').textContent = s.datos.fecha;
     $('#saldo').textContent = s.datos.saldo;
-    escena.innerHTML = vista(s.datos);
+    escena.innerHTML = vista(s.datos, s);
     alDibujar?.(escena);
     escena.inert = Boolean(s.objeto);
     document.body.classList.toggle('mirando', Boolean(s.objeto));

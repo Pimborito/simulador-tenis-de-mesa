@@ -1,0 +1,44 @@
+/* Una figurita y su hueco. Se dibujan en proporción a su ancho (`cqw`), así son iguales en el álbum, en la mano y de cerca. */
+.lugar { container-type: size; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.figurita, .hueco { --ancho: min(100cqw, 75cqh); position: relative; display: block; width: var(--ancho); aspect-ratio: 3 / 4; flex: none; container-type: inline-size; border-radius: calc(var(--ancho) * .045); text-align: center; }
+.figurita { rotate: var(--giro); background: #fffdf6; box-shadow: 0 1px 2px #0006, 1px 4px 7px #0004; transition: scale .18s, rotate .18s; }
+button.figurita:hover, button.hueco:hover { scale: 1.035; z-index: 1; }
+
+.ventana { position: absolute; inset: 3.6cqw 3.6cqw 25cqw; display: block; overflow: hidden; border-radius: 2.5cqw; }
+.dibujo { user-select: none; } .ventana .dibujo { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; object-fit: contain; } .ventana .cuelga { top: 0; height: 95%; object-position: 50% 0; }
+.figurita .dibujo { filter: drop-shadow(0 2.4cqw 2cqw #0007); }
+.de-bronce { --claro: #ffdcb4; --medio: #d98a4e; --hondo: #7d3f1c; } .de-plata { --claro: #f5faff; --medio: #9fb2c4; --hondo: #45586b; } .de-oro { --claro: #fff3b8; --medio: #f0ae2c; --hondo: #a35a07; }
+.figurita .ventana { background: radial-gradient(circle at 50% 44%, var(--claro), #0000 62%), repeating-conic-gradient(from 4deg at 50% 46%, #fff3 0 9deg, #0000 9deg 18deg), linear-gradient(160deg, var(--medio), var(--hondo)); box-shadow: inset 0 0 0 .8cqw #fff6, inset 0 0 9cqw #0004; }
+.figurita .nombre { background: linear-gradient(100deg, var(--hondo), var(--medio) 55%, var(--hondo)); color: #fff; text-shadow: 0 1px 2px #0009; }
+.nombre { position: absolute; inset: auto 3.6cqw 3.6cqw; height: 20cqw; display: grid; place-items: center; padding: 0 2.5cqw .6cqw; border-radius: 0 0 2.5cqw 2.5cqw; font: italic clamp(10.5px, 9.4cqw, 40px)/.98 b; text-wrap: balance; }
+.numero { position: absolute; left: 1.4cqw; top: 1.4cqw; min-width: 17cqw; height: 17cqw; display: grid; place-items: center; padding: 0 .16em .09em 0; border-radius: 50%; background: #fffdf6; box-shadow: 0 .6cqw 1.4cqw #0006; font: italic clamp(10px, 10.5cqw, 44px)/1 b; color: var(--hondo, #6b5c58); }
+
+/* El brillo cruza la figurita; en las de oro es tornasolado y no para. */
+.brillo { position: absolute; inset: 3.6cqw; border-radius: 2.5cqw; overflow: hidden; pointer-events: none; }
+.brillo::before { content: ''; position: absolute; inset: -20%; background: linear-gradient(115deg, #fff0 38%, #ffffffb0 49%, #fff0 60%); translate: -90% 0; }
+.de-oro .brillo::before { inset: 0; translate: none; background: linear-gradient(115deg, #ff5f6d00 10%, #ffc3712e 25%, #7dffb32e 38%, #6dc8ff2e 50%, #d58bff2e 62%, #ff8fb12e 75%, #ff5f6d00 90%) 0 0 / 260% 100%; mix-blend-mode: color-dodge; animation: tornasol 7s ease-in-out infinite alternate; }
+.de-plata .brillo::before { animation: destello 6.5s calc(var(--giro) / 1deg * 1s) ease-in-out infinite; }
+button.de-bronce:hover .brillo::before { translate: 90% 0; transition: translate .7s; }
+@keyframes tornasol { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@keyframes destello { 0%, 62% { translate: -90% 0; } 90%, 100% { translate: 90% 0; } }
+
+.hueco { background: #d9cfba66; box-shadow: inset 0 0 0 1.5px #8a7a5c88, inset 0 1cqw 3cqw #0002; color: #54483c; transition: scale .18s; }
+.hueco .ventana { inset: 3.6cqw 3.6cqw 40cqw; } .silueta { filter: brightness(0); opacity: .21; }
+.hueco .numero { background: #efe6d0; box-shadow: none; }
+.hueco .nombre { bottom: 20cqw; height: 19cqw; padding-bottom: 0; color: #3f352b; }
+.hueco > .falta { position: absolute; inset: auto 4cqw 3.5cqw; height: 16cqw; display: grid; align-content: center; gap: 1.4cqw; font: clamp(10.5px, 7.6cqw, 30px)/1.05 n; text-wrap: balance; }
+.barra { display: flex; height: max(4px, 2.6cqw); border-radius: 9px; background: #0002; overflow: hidden; } .barra > span { background: var(--color, #14705f); }
+.hueco.lista { background: #ffe9a8; box-shadow: inset 0 0 0 2px #e09a1c; animation: espera 1.6s ease-in-out infinite alternate; } .hueco.lista > .falta { color: #7a1235; font-weight: 700; } .hueco.lista .silueta { opacity: .32; }
+@keyframes espera { to { background: #fff6d8; } }
+
+/* La que se acaba de pegar cae sobre su lugar. */
+.recien { z-index: 4; animation: pega .62s .5s cubic-bezier(.3, .7, .3, 1) backwards; }
+@keyframes pega { 0% { translate: 0 -70px; scale: 2.1; rotate: 14deg; opacity: 0; } 55% { opacity: 1; } 78% { translate: 0; scale: .95; rotate: var(--giro); } }
+
+/* La doble: la última de la página de la Selección. */
+.figurita.ancha, .hueco.ancha { --ancho: min(100cqw, 133cqh); aspect-ratio: 4 / 3; }
+.ancha .ventana { inset: 2cqw 2cqw 16cqw; } .ancha .nombre { inset: auto 2cqw 2cqw; height: 13cqw; font-size: clamp(9px, 7cqw, 34px); } .ancha .numero { min-width: 11cqw; height: 11cqw; font-size: clamp(11px, 7cqw, 30px); }
+.hueco.ancha .ventana { inset: 2cqw 2cqw 25cqw; } .hueco.ancha .nombre { bottom: 13cqw; height: 11cqw; } .hueco.ancha > .falta { height: 11cqw; bottom: 2cqw; font-size: clamp(10.5px, 5.4cqw, 24px); }
+@media (prefers-reduced-motion: reduce) { .recien, .brillo::before, .hueco.lista { animation: none !important; } }
+/* Muy chica: el nombre usa todo el pie y lo que falta se lee de cerca. */
+@container (max-width: 104px) { .hueco:not(.ancha) > .ventana { inset: 3.6cqw 3.6cqw 34cqw; } .hueco:not(.ancha) > .nombre { bottom: 3cqw; height: 30cqw; } .hueco:not(.ancha) > .falta { display: none; } }
