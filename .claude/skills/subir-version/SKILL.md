@@ -17,7 +17,13 @@ Procedimiento de cada versión. Antes de empezar, el cambio ya tiene que estar e
 3. Las revisiones de `pruebas/revisiones/` que toquen lo cambiado (cada archivo dice al principio qué mira y qué tiene que dar: líneas `ok`/`MAL` y `errores 0`). Si se toca el motor de partido: `golpes-ampliados`, `posicion`, `punto-detallado`, `partido-por-pasos`, `familias-y-errores`, `ia-lectura`, `recuerdo`. Si se toca la API: `api-contrato` (falla si `api/LEEME.md` está desactualizado), `api-pantallas`, `api-en-vivo`, `api-guardado`, `api-guardado-en-vivo`. Si se toca el guardado: `guardado`.
 4. `node pruebas/carreras.js 3 7` (~1,5 min) y, si se tocó la carrera o algo que se acumula, `node pruebas/vidas.js 3` (~3-5 min). Comparar la velocidad por semana con la versión anterior (tabla de `registro/09-versiones.md`).
 5. **Límite:** el tope de una llamada es de 10 minutos. Lo que tarde más (`vidasSeguidas`, carrera larga) va a GitHub Actions (`.github/workflows/`), nunca desde la sesión. Se necesita cuando se toca algo que se acumula con los años (economía, mundo, clubes, retiro y renacer, guardado). Si hace falta, decirle al usuario y ofrecer lanzarla; no lanzar nada por cuenta propia.
-6. Si una prueba da `MAL`: no aflojar la tolerancia; ver `afinar-balance`.
+6. **Antes de proponer una prueba larga** (no después de que el usuario lo pida; pasó dos veces, el 21/12 y el 23/12/2026):
+   - Buscar con qué versión fue la última y listar todo lo que se acumula con los años y se sumó desde entonces, más los pendientes que esperan una prueba larga.
+   - Mirar punto por punto si `pruebas/seguimientoDeVidas.js` lo imprime. Lo que falte se agrega antes de proponerla.
+   - Correrla corta (`node pruebas/vidasSeguidas.js 1 7 fundar 59`) y leer lo que sale. Si aparece un problema, contarlo y decir si conviene arreglarlo antes, con el motivo.
+   - Recién ahí proponerla, diciendo qué va a mostrar, qué no puede mostrar y qué se decide con cada dato.
+   - Una versión que suma algo que se acumula con los años agrega su medición a `seguimientoDeVidas.js` en esa misma versión.
+7. Si una prueba da `MAL`: no aflojar la tolerancia; ver `afinar-balance`.
 
 ## 3. Versión y documentación
 - Subir `version` en `package.json`. Si cambia la forma de la partida: subir `VERSION_PARTIDA` en `engine/carrera/partida.js` y sumar el paso en `guardado/migraciones.js` (con su prueba en `pruebas/revisiones/guardado.js`).
