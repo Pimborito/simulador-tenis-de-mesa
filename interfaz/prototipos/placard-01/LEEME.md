@@ -24,7 +24,11 @@ En los atributos, el mejor va en un círculo, el más flojo subrayado, y una fle
 
 ## Lo que falta decidir
 
-La camiseta y el escudo son los de Deportivo Berazategui aunque cambies de club, y la foto del carnet es siempre la de Nico.
+La foto del carnet es siempre la de Nico.
+
+## El club
+
+La camiseta colgada, la de cerca, el escudo del bolso y el del carnet cambian con el club. La foto del placard trae las cosas de Deportivo Berazategui; con otro club se le pone encima el pedazo que cambia (`imagenes/camisetas/<id>-pc.webp` y `<id>-celular.webp`). Un club que nació en la partida usa la camiseta lisa (`neutra`) con su escudo de iniciales encima.
 
 ## Archivos
 
@@ -37,7 +41,7 @@ La camiseta y el escudo son los de Deportivo Berazategui aunque cambies de club,
 | `estilos/placard.css` | La foto y dónde cae cada objeto sobre ella (medidas arriba de cada tamaño) |
 | `estilos/` (los demás) | Cada papel |
 | `../comun/objetos/` | Lo que comparte con la lata: tocar, sacar y guardar los objetos, y la base de estilos |
-| `imagenes/` | Todas provisorias, una por archivo |
+| `imagenes/` | Una por archivo; en `camisetas/`, las de cada club (de cerca, y colgada en la PC y en el celular) |
 | `taller/` | El código con el que se hacen las imágenes (ver su LEEME); el juego no lo usa |
 | `prueba/` | Casos, partidas ya jugadas (`armar.mjs` las rehace, tarda unos 6 minutos) y `prueba.py` |
 

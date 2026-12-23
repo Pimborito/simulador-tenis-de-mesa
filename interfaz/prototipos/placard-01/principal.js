@@ -10,7 +10,7 @@ const { enviar, ver } = servicio;
 
 async function leer() {
   const [ficha, inicio, ranking, consejos, entrenamiento, { estado }] = [await ver('fichaJugador'), await ver('inicioJugador'), await ver('ranking'), await ver('consejos'), await ver('entrenamientoDeLaSemana'), await enviar('estado')];
-  return placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, acciones: estado.acciones ?? [] });
+  return placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, clubId: estado.persona.clubId, acciones: estado.acciones ?? [] });
 }
 
 crearPantalla({

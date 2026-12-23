@@ -2,6 +2,14 @@
 
 export const NICO = { semilla: 3, zona: 'berazategui', estilo: 'atacante', arranque: 'deAdolescente', nombre: 'Nico', familia: 'media', sexo: 'm' };
 
+/** Pasa a Nico a otro club, sin las vueltas del libro de pases. */
+const mudarA = (clubId) => ({ usuario }) => { usuario.clubId = clubId; };
+/** Un club que no estaba al empezar el mundo: no tiene diseño propio. */
+function mudarAUnoNuevo({ mundo, usuario }) {
+  mundo.clubes.push({ ...mundo.clubes.find((c) => c.id === usuario.clubId), id: 'club-de-prueba', nombre: 'Saque y Remate' });
+  usuario.clubId = 'club-de-prueba';
+}
+
 export const CASOS = [
   { clave: 'carrera', nombre: 'Tercer año', texto: 'Una carrera en marcha, con profe y federado.', archivo: 'carrera' },
   { clave: 'nueva', nombre: 'Carrera nueva', texto: 'Recién empezás: todavía sin federarte.' },
@@ -9,4 +17,6 @@ export const CASOS = [
   { clave: 'volviendo', nombre: 'Volviendo de una lesión', texto: 'Ya entrena, pero con cuidado.', archivo: 'volviendo' },
   { clave: 'pases', nombre: 'Libro de pases abierto', texto: 'Podés pedir el pase a otro club.', archivo: 'pases' },
   { clave: 'adulto', nombre: 'A los 21', texto: 'Varios años de carrera y plata ahorrada.', archivo: 'adulto', saldo: 1200000 },
+  { clave: 'otroClub', nombre: 'En otro club', texto: 'Juega en Espiral: cambian la camiseta, el bolso y el carnet.', archivo: 'carrera', preparar: mudarA('spin') },
+  { clave: 'clubNuevo', nombre: 'En un club nuevo', texto: 'Un club que nació en la partida: camiseta lisa y escudo con iniciales.', archivo: 'carrera', preparar: mudarAUnoNuevo },
 ];

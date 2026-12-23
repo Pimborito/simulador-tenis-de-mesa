@@ -5,7 +5,7 @@ import { casillaDe, casillasDistintas, comoPlantilla, conSugerencias, diaDe, enE
 import { cuaderno, pie } from './cuaderno.js';
 import { accionDeLaPropuesta, hojaDelProfe, tarjeta } from './nota.js';
 import { actividad, catalogo, leerSeleccion, ponerAlDia } from './editor.js';
-import { NOMBRE_DEL_CLUB } from '../comun/escudo.js';
+import { NOMBRE_DEL_CLUB, escudoDe } from '../comun/escudo.js';
 import { esperarLaminas, limpio } from './dibujos.js';
 import { CASOS } from './prueba/casos.js';
 
@@ -14,7 +14,7 @@ const mesa = document.querySelector('#mesa');
 const aviso = document.querySelector('#aviso');
 const dialogo = document.querySelector('#casos');
 const s = {
-  inicio: null, plan: null, propuesta: null, saldo: 0, clubId: null, clubNombre: '', // lo que dice la API
+  inicio: null, plan: null, propuesta: null, saldo: 0, escudo: '', clubNombre: '', // lo que dice la API
   vista: 'semana', // semana, propuesta, catalogo o actividad
   elegida: 1, editando: null, siempre: false, sumadas: new Set(), caso: CASOS[0].clave,
 };
@@ -65,7 +65,7 @@ function decir(texto, { error = false, conDeshacer = null } = {}) {
 async function actualizar() {
   const [inicio, plan, propuesta, economia, { estado }] = await Promise.all([ver('inicioJugador'), ver('plantilla'), ver('planDelProfe'), ver('economia'), enviar('estado')]);
   const clubId = estado.persona.clubId;
-  Object.assign(s, { inicio, plan, propuesta, saldo: economia.saldoNumero, clubId, clubNombre: NOMBRE_DEL_CLUB[clubId] ?? inicio.club, siempre: propuesta.repite, sumadas: new Set() });
+  Object.assign(s, { inicio, plan, propuesta, saldo: economia.saldoNumero, escudo: clubId ? escudoDe(clubId, inicio.club) : '', clubNombre: NOMBRE_DEL_CLUB[clubId] ?? inicio.club, siempre: propuesta.repite, sumadas: new Set() });
 }
 
 async function irA(vista) { s.vista = vista; await actualizar(); dibujar(); }

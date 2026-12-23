@@ -1,7 +1,7 @@
 """Prueba de Placard 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
 En 7 tamaños, el placard y sus siete objetos de cerca: sin errores de consola, sin textos cortados, encimados ni botones chicos.
-Una vez: los 6 casos, y que lo que se elige (material, clases, pase, federarse) quede igual en la API."""
+Una vez: los 8 casos, y que lo que se elige (material, clases, pase, federarse) quede igual en la API."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -21,7 +21,8 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), mira
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   if (!mirando) { const c = [...document.querySelectorAll('.cartel, .alerta, .tarjeta, footer button, body > header h1, body > header p')]; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (pisa(caja(c[i]), caja(c[j]))) x.push('se pisan: ' + quien(c[i]) + ' y ' + quien(c[j])); }
   else if (pisa(caja(document.querySelector('.objeto')), caja(document.querySelector('.papel')))) x.push('el objeto pisa el papel');
-  if (mirando) { const o = caja(document.querySelector('.objeto')); if (o.top < -1 || o.bottom > innerHeight - caja(document.querySelector('body > footer')).height + 1 || o.left < -1) x.push('el objeto se sale de la ventana'); const u = document.querySelector('.objeto'); if (u.tagName === 'IMG' && !u.naturalWidth) x.push('falta la imagen'); }
+  if (mirando) { const o = caja(document.querySelector('.objeto')); if (o.top < -1 || o.bottom > innerHeight - caja(document.querySelector('body > footer')).height + 1 || o.left < -1) x.push('el objeto se sale de la ventana'); }
+  if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
   return [...new Set(x)]; }'''
 
 with sync_playwright() as p:
@@ -51,7 +52,7 @@ with sync_playwright() as p:
 
     for ancho, alto in TAMANOS:
         g = abrir(ancho, alto); recorrer(g, f'{ancho}x{alto}'); g.close()
-    for caso in ('carrera', 'nueva', 'volviendo', 'pases', 'adulto'):
+    for caso in ('carrera', 'nueva', 'volviendo', 'pases', 'adulto', 'otroClub', 'clubNuevo'):
         g = abrir(390, 844, caso); recorrer(g, caso); g.close()
 
     def esperar(que, bien):
@@ -77,6 +78,7 @@ with sync_playwright() as p:
     tocar(g, '[data-a="abrir:camiseta"]'); tocar(g, '.clubes button >> nth=0'); club = g.inner_text('.clubes button >> nth=0')
     esperar('elegir un club todavía no te cambia', g.inner_text('.club h2').lower() == 'club deportivo berazategui')
     tocar(g, '[data-a=pedirPase]'); esperar('pide el pase y cambia de club', g.inner_text('.club h2').lower() == club.lower())
+    tocar(g, '.volver'); esperar('con el club cambia la camiseta colgada', g.locator('.del-club img').count() == 1); tocar(g, '[data-a="abrir:camiseta"]')
     tocar(g, '.volver'); tocar(g, '[data-a=jugarSemana]'); esperar('avanza la semana', 'Semana 26' not in g.inner_text('#fecha')); g.close()
     navegador.close()
 

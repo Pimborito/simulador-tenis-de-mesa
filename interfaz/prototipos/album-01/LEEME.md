@@ -25,7 +25,7 @@ Las figuritas son las 41 metas y los 7 logros. La que falta es un hueco con su s
 
 Las figuritas pegadas y la historia de la carrera salen de la API (v0.101.0). Acá cada caso abre su partida de cero, así que al recargar vuelve a empezar: en el juego se guardan con la partida.
 
-- Los escudos de los demás clubes son provisorios: iniciales y dos colores (`escudoDe` de `../comun/escudo.js`).
+El escudo de cada club sale de `escudoDe` (`../comun/escudo.js`): los 21 del catálogo tienen el suyo y los que nacen en la partida, uno con sus iniciales.
 
 ## Archivos
 

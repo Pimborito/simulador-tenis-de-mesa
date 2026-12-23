@@ -2,7 +2,7 @@
 from taller import *
 import json, sys, cairosvg
 from bpy_extras.object_utils import world_to_camera_view as pantalla
-from vestir import camiseta
+from vestir import camiseta, tela_del_club
 from zapatilla import zapatilla
 from paleta import paleta, pelota, fuente, rgb
 from reloj import reloj
@@ -83,7 +83,7 @@ def bolso(g):
     for x,a,e in ((.45,1.32,.012),(-.17,.5,.034)): q=sup(x,a,e); caja('tirador',co,q[0],q[1]-.01,q[2]-.03,.016,.008,.055,.004,padre=g)
     for z in (1,-1): tubo('manija',[(-.33,-z*.09,.44),(-.31,-z*.11,.56),(-.2,-z*.1,.655),(0,-z*.09,.68),(.2,-z*.1,.655),(.31,-z*.11,.56),(.33,-z*.09,.44)],.02,co,padre=g)
     caja('agarre',t2,0,-.092,.68,.18,.055,.055,.02,padre=g)
-    cairosvg.svg2png(url='escudo.svg',write_to='t-escudo.png',output_width=600); e=mat('parche',img='t-escudo.png',rug=.7); n=e.node_tree.nodes; im=[x for x in n if x.type=='TEX_IMAGE'][0]; e.node_tree.links.new(im.outputs['Alpha'],[x for x in n if x.type=='BSDF_PRINCIPLED'][0].inputs['Alpha'])
+    cairosvg.svg2png(url=f's-{CLUB}.svg',write_to='t-escudo.png',output_width=600); e=mat('parche',img='t-escudo.png',rug=.7); n=e.node_tree.nodes; im=[x for x in n if x.type=='TEX_IMAGE'][0]; e.node_tree.links.new(im.outputs['Alpha'],[x for x in n if x.type=='BSDF_PRINCIPLED'][0].inputs['Alpha'])
     L=.105; v,f,_=rejilla([[sup(x,a,.027) for a in np.linspace(-.42,.42,16)] for x in np.linspace(-L,L,12)]); uv=np.stack(np.meshgrid(np.linspace(0,1,12),np.linspace(0,1,16),indexing='ij'),-1).reshape(-1,2); objeto('parche',v,f,e,uv,padre=g)
 def botella(g):
     a=mat('alum',0x178a83,.3,.55,coat=.6,coatr=.12); ne=mat('tapa-b',0x1a1e25,.45); am=mat('silic',0xffb83c,.6); P=[(0,0),(.095,0),(.108,.006),(.113,.02),(.113,.335),(.108,.37),(.085,.405),(.062,.425),(.058,.45)]
@@ -113,7 +113,7 @@ def ropa(x,y,z,r,esc,tela,fr,es,rem):
 def pc():
     an,al=3.3,1.86; mueble(an,al,.42,[(.45,1.65,.36),(.45,1.65,-.27)],(-1.65,.39,.8)); q=1.33
     ropa(-1.47,.8,-.5,1.22,q,'tela-c.npz','t-gris.png','t-gris.png',0x5fd0c0); ropa(-1.31,.8,-.5,1.14,q,'tela-b.npz','t-azul.png','t-azul.png',0xec8a3c); ropa(-1.14,.8,-.5,1.05,q,'tela-d.npz','t-verde.png','t-verde.png',0xffc45a)
-    lugar('camiseta',ropa(-.56,.8,-.47,.1,q,'tela-e.npz','t-b-frente.png','t-b-espalda.png',0xffb83c)); gancho(.1,.5,-.92); LUG['carnet']=(p(.1,.12,-.82),.4,.56)
+    lugar('camiseta',ropa(-.56,.8,-.47,.1,q,'tela-e.npz',*tela_del_club(CLUB))); gancho(.1,.5,-.92); LUG['carnet']=(p(.1,.12,-.82),.4,.56)
     b=vacio('b',p(-.66,-.93,-.44),(0,0,.12),.76); bolso(b); bo=vacio('bo',p(.1,-.93,-.4),(0,0,-.02),.95); botella(bo)
     t=vacio('t',p(.8,.36,-.48),(0,0,.04),.5); toalla(t,0,0x1f6d70,0xf0e4cd); toalla(t,.112,0x23344f,0xffb83c); v=vacio('v',p(.8,.478,-.44),(0,0,.1),.47); vincha(v); lugar('vincha',v)
     k=vacio('k',p(1.35,.36,-.46),(0,0,-.14),.45); botiquin(k); lugar('botiquin',k)
@@ -124,7 +124,7 @@ def pc():
 def celular():
     an,al=1.36,2.72; mueble(an,al,None,[(-.68,.68,.14),(-.68,.68,-.44),(-.68,.68,-.98)],(-.68,.68,1.2)); q=1.2
     ropa(-.55,1.2,-.55,1.25,q,'tela-b.npz','t-azul.png','t-azul.png',0xec8a3c); ropa(-.42,1.2,-.55,1.15,q,'tela-d.npz','t-verde.png','t-verde.png',0xffc45a) if False else None
-    lugar('camiseta',ropa(-.12,1.2,-.46,.1,1.16,'tela-e.npz','t-b-frente.png','t-b-espalda.png',0xffb83c)); gancho(.47,.98,-.92); LUG['carnet']=(p(.45,.55,-.6),.36,.5)
+    lugar('camiseta',ropa(-.12,1.2,-.46,.1,1.16,'tela-e.npz',*tela_del_club(CLUB))); gancho(.47,.98,-.92); LUG['carnet']=(p(.45,.55,-.6),.36,.5)
     a=vacio('pal',p(-.46,-.432,-.36),(-.24,.4,.22),.53); paleta(a); lugar('paleta',a); pelota(p(-.1,-.395,-.26),.045,rot=(.3,.2,.3)); tp=vacio('tp',p(.06,-.44,-.62)); tubo_pelotas(tp,.05)
     r=vacio('r',p(.38,-.2,-.40),(-.06,0,-.08),.2); reloj(r); soporte(r,0); lugar('reloj',r)
     t=vacio('t',p(-.32,-.98,-.48),(0,0,.04),.5); toalla(t,0,0x1f6d70,0xf0e4cd); toalla(t,.112,0x23344f,0xffb83c); v=vacio('v',p(-.32,-.862,-.44),(0,0,.1),.47); vincha(v); lugar('vincha',v)
@@ -136,13 +136,20 @@ def luces(an,al):
     if an<2: area(p(0,-1.2,4.4),p(0,-.8,-.5),1.4,70,0xffeedd)
     # tira cálida escondida arriba, como la luz del placard
     l=area(p(0,al/2-.03,-.18),p(0,-1,-.62),an*.9,30 if an>2 else 17,0xffc584); l.data.shape='RECTANGLE'; l.data.size_y=.05
-def tomar(cual,ancho,muestras):
-    limpiar(); c=globals()[cual](); w=ancho; h=round(w/c['razon']); fv=2*math.atan(c['an']/c['razon']/2/c['dist']); cam=camara(p(0,c['cy']+.12,c['dist']),p(0,c['cy'],-.4),10); cam.data.sensor_fit='VERTICAL'; cam.data.angle_y=fv
+# Lo que cambia con el club en cada foto: la camiseta y, en la PC, el escudo del bolso. Izquierda, arriba, derecha y abajo, en partes de la foto.
+REGION=dict(pc=(.235,.085,.475,.93),celular=(.20,.065,.65,.49))
+def tomar(cual,ancho,muestras,club='tmr',solo_lo_que_cambia=False):
+    global CLUB; CLUB=club; limpiar(); c=globals()[cual](); w=ancho; h=round(w/c['razon']); fv=2*math.atan(c['an']/c['razon']/2/c['dist']); cam=camara(p(0,c['cy']+.12,c['dist']),p(0,c['cy'],-.4),10); cam.data.sensor_fit='VERTICAL'; cam.data.angle_y=fv
     s=bpy.context.scene; s.render.use_simplify=True; s.render.simplify_subdivision_render=1; s.render.film_transparent=False; s.render.resolution_x=w; s.render.resolution_y=h; bpy.context.view_layer.update(); Z={}
     P=lambda q:(lambda k:(k.x,1-k.y))(pantalla(s,cam,Vector(q)))
     for n,g in LUG.items():
         if isinstance(g,tuple): (x,y,z),a,b=g; Z[n]=[*P((x-a/2,y,z+b/2)),*P((x+a/2,y,z-b/2))]; continue
         q=[P(o.matrix_world@Vector(e)) for o in hijos(g) if o.type in('MESH','CURVE') for e in o.bound_box]; Z[n]=[min(a for a,_ in q),min(b for _,b in q),max(a for a,_ in q),max(b for _,b in q)]
         if n=='reloj': q=[P(g.matrix_world@Vector((.345*math.cos(a),-.126,.345*math.sin(a)))) for a in np.linspace(0,2*pi,40)]; Z['esfera']=[min(a for a,_ in q),min(b for _,b in q),max(a for a,_ in q),max(b for _,b in q)]
-    json.dump(Z,open(f'z-{cual}.json','w')); print({k:[round(v,3) for v in z] for k,z in Z.items()}); sacar(f'r-{cual}.png',w,h,muestras)
-if __name__=='__main__': tomar(sys.argv[1],int(sys.argv[2]),int(sys.argv[3]))
+    json.dump(Z,open(f'z-{cual}.json','w')); print({k:[round(v,3) for v in z] for k,z in Z.items()})
+    if solo_lo_que_cambia: a,b,d,e=REGION[cual]; s.render.use_border=s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=a,d,1-e,1-b
+    sacar(f'r-{cual}-{club}.png' if solo_lo_que_cambia else f'r-{cual}.png',w,h,muestras)
+if __name__=='__main__':
+    # python3 escena.py pc|celular <ancho> <muestras> [club…]: sin clubes, la foto entera con la camiseta de Berazategui; con clubes, solo el pedazo que cambia
+    for club in sys.argv[4:]: tomar(sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),club,True)
+    if len(sys.argv)==4: tomar(sys.argv[1],int(sys.argv[2]),int(sys.argv[3]))

@@ -40,7 +40,7 @@ def berazategui(frente=True):
         costura(c,[(-.3,-.722),(.3,-.722)],(1,.8,.5,.45))
     im=hacer('b',f)
     if frente:
-        e=Image.open(io.BytesIO(cairosvg.svg2png(url='escudo.svg',output_width=int(.1*K)))).convert('RGBA'); p=(int((.1-.05-X0)*K),int((Y1+.175)*K))
+        e=Image.open(io.BytesIO(cairosvg.svg2png(url='s-tmr.svg',output_width=int(.1*K)))).convert('RGBA'); p=(int((.1-.05-X0)*K),int((Y1+.175)*K))
         so=Image.new('RGBA',im.size,(0,0,0,0)); so.paste((20,0,8,190),(p[0]+4,p[1]+7),e.getchannel('A')); so=so.filter(ImageFilter.GaussianBlur(5)); im=im.convert('RGBA'); im.alpha_composite(so); im.alpha_composite(e,p); im=im.convert('RGB')
     return im
 def lisa(base,oscuro,claro,estilo=0):

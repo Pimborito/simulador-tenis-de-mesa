@@ -1,6 +1,7 @@
 # De la tela ya caída a la camiseta terminada: grosor, cuello, puños y la percha.
 from taller import *
 from prenda import percha
+from clubes import CLUBES
 def bordes(F):
     e=np.sort(np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),1); u,n=np.unique(e,axis=0,return_counts=True); u=u[n==1]; vec={}
     for a,b in u: vec.setdefault(a,[]).append(b); vec.setdefault(b,[]).append(a)
@@ -37,5 +38,12 @@ def camiseta(tela,frente,espalda,remate,padre=None,giro=0,fina=True):
             j=i%n; R.append([P[j]+D[j]*(an*w-.002)+N[j]*.0016*math.sin(w*pi)*1.2 for w in np.linspace(0,1,6)])
         v,f,uvv=rejilla(R); uvv=np.c_[np.repeat(s,6),np.tile(np.linspace(0,an,6),n+1)]; b=objeto(tipo,v,f,ma,uvv,padre=padre); mod(b,'SUBSURF',levels=1,render_levels=1); mod(b,'SOLIDIFY',thickness=.0032,offset=0)
     percha(padre=padre,giro=giro); return o
+def tela_del_club(club):
+    """El estampado de adelante, el de atrás y el color de cuello y puños."""
+    return ('t-b-frente.png','t-b-espalda.png',0xffb83c) if club=='tmr' else (f't-{club}-frente.png',f't-{club}-espalda.png',CLUBES[club]['remate'])
+def de_cerca(tela,club,archivo,alto,muestras):
+    limpiar(); bpy.context.scene.render.use_simplify=True; bpy.context.scene.render.simplify_subdivision_render=1; estudio(.5,1.15); g=vacio('g',(0,0,.31),(0,0,.14)); camiseta(tela,*tela_del_club(club),g); camara((0,-3.2,.05),(0,0,-.02),17.5); sacar(archivo,alto,alto,muestras)
 if __name__=='__main__':
-    import sys; limpiar(); bpy.context.scene.render.use_simplify=True; bpy.context.scene.render.simplify_subdivision_render=1; estudio(.5,1.15); g=vacio("g",(0,0,.31),(0,0,.14)); camiseta(sys.argv[1],'t-b-frente.png','t-b-espalda.png',0xffb83c,g); camara((0,-3.2,.05),(0,0,-.02),17.5); sacar(sys.argv[2],int(sys.argv[3]),int(sys.argv[3]),int(sys.argv[4]))
+    # python3 vestir.py <tela> <alto> <muestras> <club>…
+    import sys
+    for club in sys.argv[4:]: de_cerca(sys.argv[1],club,f'r-camiseta-{club}.png',int(sys.argv[2]),int(sys.argv[3]))

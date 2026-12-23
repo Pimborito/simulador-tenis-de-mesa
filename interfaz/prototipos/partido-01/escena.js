@@ -2,7 +2,7 @@
 
 import { MESA, enElAire } from './lugar.js';
 import { CUADRO, proyectar, puntos } from './camara.js';
-import { ESCUDO } from '../comun/escudo.js';
+import { escudoDe } from '../comun/escudo.js';
 
 const M = MESA.ancho / 2;
 const L = MESA.largo / 2;
@@ -18,7 +18,7 @@ function fondo() {
     const x = (i - 6.5) * 1.42;
     const c = proyectar({ x, y: pared, z: 0.38 });
     const lado = c.escala * 0.5;
-    const dibujo = i % 2 ? `<svg x="${c.x - lado / 2}" y="${c.y - lado / 2}" width="${lado}" height="${lado}" viewBox="0 0 200 200">${ESCUDO}</svg>` : `<text x="${c.x}" y="${c.y - 1}">UNA VIDA</text><text x="${c.x}" y="${c.y + c.escala * 0.17}" fill="#66e3c3">DE MESA</text>`;
+    const dibujo = i % 2 ? `<svg x="${c.x - lado / 2}" y="${c.y - lado / 2}" width="${lado}" height="${lado}" viewBox="0 0 200 200">${escudoDe('tmr')}</svg>` : `<text x="${c.x}" y="${c.y - 1}">UNA VIDA</text><text x="${c.x}" y="${c.y + c.escala * 0.17}" fill="#66e3c3">DE MESA</text>`;
     return `<polygon points="${parado(x - 0.69, 0, x + 0.69, 0.76, pared)}" fill="${i % 2 ? '#0f3345' : '#0b2737'}" stroke="#1d5266" stroke-width="1.5"/><g style="font-size:${c.escala * 0.19}px">${dibujo}</g>`;
   }).join('');
   const ventanas = [-5.2, -3.4, -1.6, 1.6, 3.4, 5.2].map((x) => `<polygon points="${parado(x - 0.7, 1.25, x + 0.7, 4, pared + 3)}"/>`).join('');

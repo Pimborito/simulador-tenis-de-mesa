@@ -6,7 +6,7 @@ import { vistaDeLasZapatillas } from './zapatillas.js';
 import { vistaDeLaVincha } from './vincha.js';
 import { esferaDelReloj, vistaDelReloj } from './reloj.js';
 import { vistaDelBotiquin } from './botiquin.js';
-import { vistaDeLaCamiseta } from './camiseta.js';
+import { cosasDelClub, vistaDeLaCamiseta } from './camiseta.js';
 import { limpio } from '../../comun/objetos/piezas.js';
 import { plural } from '../datos.js';
 
@@ -27,7 +27,7 @@ export const OBJETOS = {
   zapatillas: { cartel: 'Físico', numero: (d) => d.promedio, vista: vistaDeLasZapatillas },
 };
 
-export const vistaDelPlacard = (datos) => Object.entries(OBJETOS).map(([clave, { cartel, nombre, numero, encima, alerta }]) => {
+export const vistaDelPlacard = (datos) => cosasDelClub(datos.camiseta) + Object.entries(OBJETOS).map(([clave, { cartel, nombre, numero, encima, alerta }]) => {
   const dato = datos[clave]; const urgente = alerta?.(dato);
   return `<button class="cosa ${clave}" data-a="abrir:${clave}" ${nombre ? `aria-label="${nombre}"` : ''}>${encima?.(dato) ?? ''}${urgente ? `<span class="alerta">${limpio(urgente)}</span>` : ''}${cartel ? `<span class="cartel">${cartel}${numero ? ` <b>${numero(dato)}</b>` : ''}</span>` : ''}</button>`;
 }).join('');

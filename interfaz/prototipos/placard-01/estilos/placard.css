@@ -6,6 +6,10 @@
 .reloj { --x: 0.820; --y: 0.378; --w: 0.091; --h: 0.272; } .zapatillas { --x: 0.649; --y: 0.782; --w: 0.232; --h: 0.193; }
 .carnet { --x: 0.475; --y: 0.300; --w: 0.100; --h: 0.268; }
 .camiseta .cartel { rotate: -2deg; }
+/* Lo que cambia con el club, encima de la foto: el mismo pedazo que REGION de `taller/escena.py`. */
+.del-club { position: absolute; left: 23.5%; top: 8.5%; width: 24%; height: 84.5%; } .del-club img { display: block; width: 100%; height: 100%; }
+.parche { position: absolute; translate: -50% -50%; filter: brightness(.86) drop-shadow(0 1px 1px #0008); } .parche svg { display: block; width: 100%; }
+.colgada { left: 39.5%; top: 33.9%; width: 2.9%; } .bolso { left: 32.9%; top: 86.1%; width: 3.6%; } .pecho { left: 73%; top: 39.7%; width: 17%; }
 
 @media (max-aspect-ratio: 1/1) {
   #escena { background-image: url(../imagenes/placard-celular.webp); }
@@ -14,5 +18,6 @@
   .botiquin { --x: 0.546; --y: 0.682; --w: 0.324; --h: 0.175; } .zapatillas { --x: 0.249; --y: 0.859; --w: 0.522; --h: 0.125; }
   .carnet { --x: 0.664; --y: 0.217; --w: 0.219; --h: 0.184; }
   .camiseta .cartel { rotate: none; }
+  .del-club { left: 20%; top: 6.5%; width: 45%; height: 42.5%; } .colgada { left: 49.3%; top: 23.6%; width: 5.6%; } .bolso { display: none; }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .alerta { top: 12%; } }

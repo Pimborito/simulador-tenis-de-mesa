@@ -38,15 +38,16 @@ function profeALaVista({ profe, consejos, sinProfe }) {
 }
 
 /** Todo lo que se ve en el placard. */
-export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, acciones }) {
+export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, clubId, acciones }) {
   const [tecnica, fisico, mental] = ficha.grupos;
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const { estado } = ficha;
   const accion = (id) => acciones.find((a) => a.id === id) ?? null;
+  const club = { clubId, club: inicio.club };
   return {
     fecha: inicio.fecha, saldo: inicio.saldo,
     carnet: {
-      nombre: inicio.persona.completo, edad: ficha.edad, club: inicio.club, nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), ocupacion: inicio.ocupacion,
+      nombre: inicio.persona.completo, edad: ficha.edad, ...club, nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), ocupacion: inicio.ocupacion,
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
       partidos: ficha.partidos, titulos: ficha.titulosNacionales,
@@ -59,6 +60,6 @@ export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamient
       estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, texto, tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], texto, tono }; }),
     },
     botiquin: { lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones },
-    camiseta: { club: inicio.club, profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
+    camiseta: { ...club, profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
   };
 }

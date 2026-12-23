@@ -29,11 +29,11 @@ export function pie({ dias, propios, elegida, plan, distintas }) {
  * @param {Set<number>} op.distintas las casillas que cambian contra la del jugador
  */
 export function cuaderno(op) {
-  const { dias, propios, elegida, plan, distintas, inicio, clubId } = op;
+  const { dias, propios, elegida, plan, distintas, inicio, escudo } = op;
   const filas = dias.map((d, i) => `<div class="fila"><strong>${d.nombre.slice(0, 3).toUpperCase()}</strong>${d.franjas.map((f, k) => {
     const c = i * FRANJAS + k;
     const nota = f.fija ? ', fijo' : propios ? (distintas.has(c) ? `, cambia: vos tenés ${franjaDe(propios, c).texto}` : ', igual que en tu semana') : f.turnoDelClub ? ', turno del club' : '';
-    return `<button class="casilla ${distintas.has(c) ? 'distinta' : ''}" data-a="casilla:${c}" aria-pressed="${c === elegida}" aria-label="${limpio(`${d.nombre} ${f.nombre}: ${f.texto}${nota}`)}">${casilla(f, clubId)}</button>`;
+    return `<button class="casilla ${distintas.has(c) ? 'distinta' : ''}" data-a="casilla:${c}" aria-pressed="${c === elegida}" aria-label="${limpio(`${d.nombre} ${f.nombre}: ${f.texto}${nota}`)}">${casilla(f, escudo)}</button>`;
   }).join('')}</div>`).join('');
   const bajada = propios ? `<span class="referencia ${distintas.size ? 'hay' : ''}">${distintas.size ? `${distintas.size} ${distintas.size === 1 ? 'cambio' : 'cambios'} contra tu semana` : 'Igual que tu semana'}</span>` : limpio(inicio.fecha);
   return `<section class="cuaderno ${propios ? 'propuesta' : ''}" aria-label="${propios ? 'Plan del profe' : 'Mi semana'}">

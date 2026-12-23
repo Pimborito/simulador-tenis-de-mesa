@@ -7,7 +7,7 @@ import { vistaDeAfuera } from './vistas/afuera.js';
 import { vistaDeMiPlan } from './vistas/plan.js';
 import { vistaDeMisTorneos } from './vistas/jugados.js';
 import { limpio } from './vistas/piezas.js';
-import { ESCUDO } from '../comun/escudo.js';
+import { escudoDe } from '../comun/escudo.js';
 import { CASOS } from './prueba/casos.js';
 
 const $ = (s) => document.querySelector(s);
@@ -33,10 +33,11 @@ let relojDelAviso; let relojDeLosResultados;
 // Leer la API ---------------------------------------------------------------------------------------------------------------------
 
 async function leerTodo() {
-  const [inscripciones, afuera, plan, pareja, inicio] = [await ver('inscripciones'), await ver('torneosDeAfuera'), await ver('planTactico'), await ver('parejaDeDobles'), await ver('inicioJugador')];
+  const [inscripciones, afuera, plan, pareja, inicio, { estado }] = [await ver('inscripciones'), await ver('torneosDeAfuera'), await ver('planTactico'), await ver('parejaDeDobles'), await ver('inicioJugador'), await enviar('estado')];
   Object.assign(s, { torneos: torneosDeLaSemana(inscripciones), afuera, plan, pareja });
   s.saldo = Number(inicio.saldo.replace(/[^\d-]/g, ''));
   s.jugador = inicio.persona.completo;
+  $('#club').innerHTML = estado.persona.clubId ? escudoDe(estado.persona.clubId, estado.persona.club) : '';
   $('#fecha').textContent = inicio.fecha;
   $('#saldo').textContent = inicio.saldo;
   await leerJugados();
@@ -217,7 +218,6 @@ document.addEventListener('change', ({ target }) => {
   dibujar();
 });
 
-$('#club').innerHTML = ESCUDO;
 hacer(async () => {
   await iniciar();
   await abrirCaso(new URLSearchParams(location.search).get('caso') ?? s.caso);

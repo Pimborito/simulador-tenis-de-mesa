@@ -1,7 +1,5 @@
 // Íconos, figuritas e ilustraciones. Las imágenes son las de Semana 13 (GPT) y se leen de su carpeta, sin copiarlas.
 
-import { ESCUDO } from '../comun/escudo.js';
-
 const TRAZOS = {
   volver: 'M15 4l-8 8 8 8', lapiz: 'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4', candado: 'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3',
   amanecer: 'M2 18h20M4 21h16M6 18a6 6 0 0112 0M12 9V2m-3 3 3-3 3 3M3 11l2 2m14 0 2-2',
@@ -19,18 +17,18 @@ export const esperarLaminas = () => Promise.allSettled(['libreta', 'figuras'].ma
 }));
 
 // Lugar de cada figurita en la lámina de 4 por 4.
-const FIGURAS = { escuela: 0, fisico: 1, porCuenta: 2, club: 2, clase: 2, descanso: 3, preparador: 4, analisisVideo: 5, amigos: 6, videojuegos: 7, series: 8, redes: 9, psicologo: 10, kinesiologia: 11, nutricionista: 12, charlaProfe: 13, publicar: 14, estudiar: 15, facultad: 15 };
+const FIGURAS = { escuela: 0, fisico: 1, porCuenta: 2, clase: 2, descanso: 3, preparador: 4, analisisVideo: 5, amigos: 6, videojuegos: 7, series: 8, redes: 9, psicologo: 10, kinesiologia: 11, nutricionista: 12, charlaProfe: 13, publicar: 14, estudiar: 15, facultad: 15 };
 
-/** La figurita de una actividad. */
-export function figurita(actividad, clubId) {
-  if (actividad.tipo === 'club' && clubId === 'tmr') return ESCUDO;
+/** La figurita de una actividad. La de entrenar en el club es su escudo. */
+export function figurita(actividad, escudo) {
+  if (actividad.tipo === 'club') return escudo;
   if (actividad.tipo === 'libre') return '<i class="libre">+</i>';
   const n = FIGURAS[actividad.hobby ?? actividad.tipo];
   return n === undefined ? `<i class="otra">${icono('calendario', 24)}</i>` : `<i class="figura" style="background-position:${(n % 4) * 100 / 3}% ${Math.floor(n / 4) * 100 / 3}%"></i>`;
 }
 
 /** Lo que va en una casilla del cuaderno: la figurita, el escudo tenue si es un turno del club al que no va, y el candado de lo fijo. */
-export const casilla = (f, clubId) => `${f.turnoDelClub && f.actividad.tipo !== 'club' && clubId === 'tmr' ? `<i class="turno">${ESCUDO}</i>` : ''}${figurita(f.actividad, clubId)}${f.fija ? `<i class="candado">${icono('candado', 11)}</i>` : ''}`;
+export const casilla = (f, escudo) => `${f.turnoDelClub && f.actividad.tipo !== 'club' ? `<i class="turno">${escudo}</i>` : ''}${figurita(f.actividad, escudo)}${f.fija ? `<i class="candado">${icono('candado', 11)}</i>` : ''}`;
 
 // Ilustración de cada actividad: lámina, cuadrante (sin cuadrante, la imagen entera) y el texto de las que no piden ejercicios.
 export const LAMINAS = {
