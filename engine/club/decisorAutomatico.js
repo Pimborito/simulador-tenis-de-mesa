@@ -11,7 +11,9 @@ import { costoDeMejora, mejorasDelClub, motivoDeNoInstalar, condicionDeMesas, co
 import { mejorasGastadas } from './desgaste.js';
 import { mesasQueSePuedenVender } from './venta.js';
 import { maximoDeProfes, sueldoDeProfe } from './personal.js';
-import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, fundarClub, comprarClub } from './fundar.js';
+import { puedeTenerClub, costoDeFundar, fundarClub, comprarClub } from './fundar.js';
+import { clubesEnVenta, condicionesDelVendedor, gananciaDelClub, valorDelClub } from './valor.js';
+import { loQueFaltaParaPonerseAlDia } from './pagoAlVendedor.js';
 import { deudaTotal } from '../economia/prestamos.js';
 import { alumnosDelEntrenador } from '../entrenador/profeDelUsuario.js';
 import { decisionesDeRedesDelClub, responderAuspicios } from '../redes/decisor.js';
@@ -77,6 +79,9 @@ export function decisionesDelClub(partida) {
     const falta = Math.ceil(reserva * COLCHON_PARA_RENOVAR + costoDeMesas - caja);
     if (partida.economia.saldo >= falta * VECES_PARA_APORTAR) { d.aportar = falta; d.renovarMesas = true; caja += falta - costoDeMesas; }
   }
+  // Antes de perder el club por las cuotas atrasadas, pone lo suyo.
+  const atrasado = loQueFaltaParaPonerseAlDia(propio.caja);
+  if (atrasado) d.aportar = Math.min(partida.economia.saldo, Math.max(d.aportar ?? 0, atrasado * 2));
   const renovables = [];
   for (const id of gastadas) {
     const costo = costoDeRenovarMejora(partida.economia, club, id);
@@ -172,16 +177,18 @@ export function abrirUnClub(partida, como) {
   if (!puedeTenerClub(partida).ok) return null;
   const { mundo, usuario, economia } = partida;
   const capitalDeTrabajo = (club) => gastosFijosDe(economia, { mesas: club.mesas, zona: club.zona, profes: club.profes.filter((p) => !p.usuario) }) * CAJA.reservaDeSemanas;
-  const dueñoMaximo = (necesidad) => {
-    const aporte = Math.max(0, Math.min(economia.saldo * 0.5, necesidad));
+  const dueñoMaximo = (necesidad, parteDeLoSuyo = 0.5) => {
+    const aporte = Math.max(0, Math.min(economia.saldo * parteDeLoSuyo, necesidad));
     const prestamo = Math.ceil((necesidad - aporte) * 1.4);
     return prestamo <= maximoDePrestamoDelClub(partida, 0) ? { aporte, prestamo } : null;
   };
   if (como === 'comprar') {
-    const baratos = clubesEnVenta(mundo).map((c) => ({ c, valor: valorDelClub(partida, c) })).sort((a, b) => distanciaKm(usuario.zona, a.c.zona) - distanciaKm(usuario.zona, b.c.zona));
-    for (const { c, valor } of baratos) {
-      const f = dueñoMaximo(valor + capitalDeTrabajo(c));
-      if (f && comprarClub(partida, { clubId: c.id, ...f }).ok) return `compra:${c.id}`;
+    // El más cercano que pueda pagar y que deje para la cuota: lo más que acepte el dueño en cuotas y el resto con lo suyo y el banco.
+    const cercanos = clubesEnVenta(mundo).filter((c) => gananciaDelClub(partida, c) > 0).sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona));
+    for (const c of cercanos) {
+      const alVendedor = condicionesDelVendedor(partida, c).maximo;
+      const f = dueñoMaximo(valorDelClub(partida, c) - alVendedor + capitalDeTrabajo(c), 0.7);
+      if (f && comprarClub(partida, { clubId: c.id, ...f, alVendedor }).ok) return `compra:${c.id}`;
     }
     return null;
   }

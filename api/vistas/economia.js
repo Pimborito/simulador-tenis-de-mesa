@@ -18,6 +18,7 @@ export const CONCEPTOS = {
   torneosDeAfuera: 'Torneos de afuera', campamento: 'Campamento', salidas: 'Salidas con amigos', psicologo: 'Psicólogo', kinesiologia: 'Kinesiología', preparador: 'Preparador físico', nutricionista: 'Nutricionista',
   curso: 'Curso de entrenador', cursos: 'Cursos', communityManager: 'Community manager', multaDeSponsor: 'Multa de una marca', eventoDeVida: 'Cosas de la vida', psicologoDeAlumnos: 'Psicólogo para alumnos',
   kinesiologiaDeAlumnos: 'Kinesiología para alumnos', viajesDeScouting: 'Viajes para ver chicos', viajesDeCompetencia: 'Viajes con tus alumnos', giras: 'Giras de alumnos', becas: 'Becas de alumnos', equipoPropio: 'Sueldos de tu equipo', escuelita: 'Tu escuelita', aperturaDeEscuelita: 'Abrir tu escuelita', compraDeBienes: 'Compra de la casa o el auto', gastosDeLaCasa: 'Gastos de la casa', gastosDelAuto: 'Gastos del auto', vacaciones: 'Vacaciones',
+  cuotaAlVendedor: 'Cuota al dueño anterior', interesAlVendedor: 'Interés al dueño anterior',
   cuotaDePrestamo: 'Cuota del préstamo', interesDePrestamo: 'Interés del préstamo', interesDelSaldo: 'Interés por estar en rojo',
   // El club propio
   cuotas: 'Cuotas de los socios', clases: 'Clases', cantina: 'Cantina', aporteDelDueño: 'Lo que pusiste vos', ventaDeMesas: 'Venta de mesas', ventaDeMejoras: 'Venta de mejoras', alquiler: 'Alquiler',
@@ -26,7 +27,7 @@ export const CONCEPTOS = {
 /** Las líneas de un lado de la cuenta: `[{ clave, texto, monto, valor }]`. */
 export const lineas = (objeto) => Object.entries(objeto ?? {}).map(([clave, valor]) => ({ clave, texto: CONCEPTOS[clave] ?? clave, monto: pesosEnPantalla(valor), valor: Math.round(valor) }));
 
-const ORIGENES = { familia: 'Tu familia', banco: 'El banco' };
+const ORIGENES = { familia: 'Tu familia', banco: 'El banco', vendedor: 'El dueño anterior de tu club' };
 const POR_QUE_NO_PRESTAN = {
   familia: { edad: () => 'A tu edad, tu familia ya no te presta plata', sinAyuda: () => 'Tu familia ya no te puede prestar más por este año' },
   banco: {

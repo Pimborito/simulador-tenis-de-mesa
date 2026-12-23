@@ -7,15 +7,14 @@ import { estaEnMirandela } from '../internacional/mirandela.js';
 import { TURNOS } from '../../data/turnos.js';
 import { CLUBES_INSTITUCIONALES } from '../../data/clubes.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
-
-const hash = (texto) => { let h = 0; for (const c of String(texto)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+import { hashDeTexto } from '../util.js';
 
 /** La clave de una franja de la semana, `lunes:tarde`. */
 export const claveDeTurno = (dia, franja) => `${dia}:${franja}`;
 
 /** Los turnos que tiene un club por su id: los primeros de uno de los órdenes, tantos como le toquen. */
 export function turnosPorDefecto(club) {
-  const h = hash(club.id);
+  const h = hashDeTexto(club.id);
   const tipo = CLUBES_INSTITUCIONALES.includes(club.id) ? TURNOS.institucionales : TURNOS.privados;
   const cantidad = tipo.base + (h >>> 3) % tipo.variacion;
   return TURNOS.ordenes[h % TURNOS.ordenes.length].slice(0, cantidad).map(([dia, franja]) => ({ dia, franja }));

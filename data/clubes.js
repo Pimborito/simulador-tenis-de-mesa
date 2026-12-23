@@ -33,7 +33,7 @@ export const CLUBES = [
 
 // Clubes institucionales (v0.30): el mundo nunca los cierra por su cuenta (con socios, estatuto y comisión directiva, o
 // el club de Berazategui). Los demás son privados: pueden perder socios y cerrar, y nacen academias nuevas
-// (engine/vidaDeClubes.js). Que sea institucional no es lo mismo que no estar en venta (ver CLUBES_EN_VENTA en data/club.js).
+// (engine/vidaDeClubes.js). Que sea institucional no es lo mismo que no estar en venta (ver SE_VENDEN_IGUAL en data/club.js).
 export const CLUBES_INSTITUCIONALES = ['river', 'san-lorenzo', 'ferro', 'banco-nacion', 'atlanta', 'jorge-newbery', 'alvear', 'yabrudense', 'versailles', 'tmr'];
 
 // Nombres de las academias que nacen: tipo + nombre, todos inventados (nunca de un club real).

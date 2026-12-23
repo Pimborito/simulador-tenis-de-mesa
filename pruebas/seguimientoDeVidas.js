@@ -31,7 +31,7 @@ const porciento = (n) => `${Math.round(n * 100)} %`;
 const media = (lista) => (lista.length ? lista.reduce((a, b) => a + b, 0) / lista.length : 0);
 const contar = (mapa, clave, n = 1) => { mapa[clave] = (mapa[clave] ?? 0) + n; };
 
-const FRENOS_QUE_IMPORTAN = ['sinPlata', 'deuda', 'semanaDeAjuste', 'quiebra', 'bienesVendidos', 'equipoSeVa', 'estresAlto', 'communityManagerSeVa', 'escuelitaSinClases', 'escuelitaCierra', 'clubNoCubre', 'clubEnApuros',
+const FRENOS_QUE_IMPORTAN = ['sinPlata', 'deuda', 'semanaDeAjuste', 'quiebra', 'bienesVendidos', 'equipoSeVa', 'estresAlto', 'communityManagerSeVa', 'escuelitaSinClases', 'escuelitaCierra', 'clubNoCubre', 'vendedorReclama', 'vendedorSeQuedaConElClub', 'clubEnApuros',
   'clubVendioActivos', 'clubEnQuiebra', 'seleccionAviso', 'seleccionDespido', 'alumnoSeVa'];
 
 const nuevoClub = () => ({

@@ -9,11 +9,12 @@ import { GASTOS, INGRESOS, CAJA, SOSTEN } from '../../data/club.js';
 import { GASTOS_FIJOS, PRESTAMOS, DEUDA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
-import { cobrarCuotas, cuotaDeLaSemana, deudaTotal } from '../economia/prestamos.js';
+import { armarPrestamo, cobrarCuotas, cuotaDeLaSemana, deudaTotal } from '../economia/prestamos.js';
 import { sociosDelClub } from './socios.js';
 import { sueldoDeProfe } from './personal.js';
 import { mantenimientoDelLocal, ingresoPorSocioDelLocal, costoDeRenovarTodo } from './local.js';
 import { ventaForzosa } from './venta.js';
+import { pagarAlVendedor } from './pagoAlVendedor.js';
 import { cerrarSemanaDeRedesDelClub } from '../redes/club.js';
 
 /** Una caja vacía. */
@@ -140,7 +141,7 @@ export function pedirPrestamoDelClub(partida, caja, monto) {
   const maximo = maximoDePrestamoDelClub(partida, deudaTotal(caja));
   if (monto <= 0) return { ok: false, motivo: 'Monto inválido' };
   if (monto > maximo) return { ok: false, motivo: maximo > 0 ? `El banco presta hasta ${maximo}` : 'El banco no le presta' };
-  caja.prestamos.push({ origen: 'banco', principal: monto, restante: monto, cuotaDeCapital: monto / CAJA.cuotasDelPrestamo, tasaAnual: PRESTAMOS.banco.tasaAnual });
+  caja.prestamos.push(armarPrestamo('banco', monto, { cuotas: CAJA.cuotasDelPrestamo, tasaAnual: PRESTAMOS.banco.tasaAnual }));
   asentar(caja, 'ingreso', 'prestamo', monto);
   return { ok: true };
 }
@@ -193,7 +194,8 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   // Los préstamos se pagan primero. Después el dueño se paga su sueldo de principal, pero solo hasta lo que el club ganó en la
   // semana: un club que recién arranca no le puede pagar lo que paga uno grande. Mientras la caja no tenga su reserva, una parte de la ganancia queda en el club
   // (v0.103.1: si no, el sueldo se la llevaba entera, la inflación achicaba la caja y nunca alcanzaba para renovar el local).
-  cobrarCuotas(caja);
+  cobrarCuotas(caja, caja.prestamos.filter((p) => p.origen === 'banco'));
+  frenos.push(...pagarAlVendedor(caja));
   const neto = sumar(caja.semana.ingresos) - sumar(caja.semana.gastos);
   const ganancia = Math.max(0, neto);
   const seGuarda = Math.min(ganancia * CAJA.parteQueSeGuarda, loQueFaltaJuntar(partida));

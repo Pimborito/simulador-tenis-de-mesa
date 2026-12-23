@@ -58,8 +58,11 @@ function dueñoConClub(s = semilla, caja = 40e6) {
   p.economia.saldo = 80e6;
   p.economia.recientes = Array(8).fill(1000000);
   abrirUnClub(p, 'comprar');
-  p.club.caja.saldo = caja;
-  return { p, club: p.mundo.clubes.find((c) => c.id === p.club.clubId) };
+  // Acá se mira el local: arranca como nuevo y sin las cuotas de la compra (esas están en comprar-club.js).
+  Object.assign(p.club.caja, { saldo: caja, prestamos: [] });
+  const club = p.mundo.clubes.find((c) => c.id === p.club.clubId);
+  club.condicion.mesas = 1;
+  return { p, club };
 }
 const clubDeLaPartida = (p) => p.mundo.clubes.find((c) => c.id === p.club.clubId);
 

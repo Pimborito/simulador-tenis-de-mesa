@@ -2,11 +2,13 @@
 // academias se venden y cuánto cuesta fundar. Con club propio muestra la caja, los socios, el personal, las mesas, las redes y lo
 // que se puede decidir esta semana. Solo lee: no cambia la partida. Cada decisión dice cómo se ejecuta (`via`) y qué restricciones tiene.
 
-import { FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, SALIDA } from '../../data/club.js';
+import { FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
-import { deudaTotal } from '../../engine/economia/prestamos.js';
-import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, precioDeVenta } from '../../engine/club/fundar.js';
+import { cuotaDeLaSemana, cuotasQueFaltan, deudaTotal } from '../../engine/economia/prestamos.js';
+import { puedeTenerClub, costoDeFundar, precioDeVenta } from '../../engine/club/fundar.js';
+import { clubesEnVenta, condicionAlComprar, condicionesDelVendedor, detalleDelValor, gananciaDelClub } from '../../engine/club/valor.js';
+import { loQueFaltaParaPonerseAlDia } from '../../engine/club/pagoAlVendedor.js';
 import { cuotaDeSocio, cuentaDelClub, gastosFijosDelClub, loQueFaltaJuntar, margenDelClub, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
 import { sociosDelClub, cupoDeSocios, sociosQueSobranCon } from '../../engine/club/socios.js';
 import {
@@ -31,6 +33,18 @@ import { lineas } from './economia.js';
 const VIA = { decidir: 'decidir', accion: 'accion', freno: 'freno', falta: 'faltaConectar' };
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });
 
+/** Una academia en venta: cómo está, cuánto deja, de qué sale el precio y cuánto acepta el dueño en cuotas. */
+function vistaDeUnaEnVenta(partida, c) {
+  const { local, ganancia, total } = detalleDelValor(partida, c);
+  const { maximo, alContado, cuotas, tasaAnual, primeraCuota } = condicionesDelVendedor(partida, c);
+  return {
+    id: c.id, nombre: c.nombre, zona: ZONAS_GEO[c.zona]?.nombre ?? c.zona, nivel: Math.round(c.nivel), mesas: c.mesas, condicionDeMesas: Math.round(condicionAlComprar(c) * 100),
+    socios: sociosDelClub(partida.mundo, c.id).length, profes: c.profes.length, dejaPorSemana: dinero(gananciaDelClub(partida, c)),
+    precio: dinero(total), precioDelLocal: dinero(local), precioDeLaGanancia: dinero(ganancia),
+    enCuotas: { maximo: dinero(maximo), alContado: dinero(alContado), cuotas, tasaAnual, primeraCuota: dinero(primeraCuota) },
+  };
+}
+
 /** Sin club propio: si puede tener uno y qué le falta, las academias en venta y el costo de fundar. */
 function vistaSinClub(partida) {
   const { entrenador, economia, mundo } = partida;
@@ -45,10 +59,7 @@ function vistaSinClub(partida) {
   return {
     tiene: false, puedeTener: puede.ok, motivoDeNo: puede.ok ? null : puede.motivo, requisitos: etapaOk ? requisitos : [],
     saldo: dinero(economia.saldo), maximoDePrestamo: dinero(etapaOk ? maximoDePrestamoDelClub(partida, 0) : 0),
-    enVenta: etapaOk ? clubesEnVenta(mundo).map((c) => ({
-      id: c.id, nombre: c.nombre, zona: ZONAS_GEO[c.zona]?.nombre ?? c.zona, nivel: Math.round(c.nivel), mesas: c.mesas,
-      socios: sociosDelClub(mundo, c.id).length, profes: c.profes.length, precio: dinero(valorDelClub(partida, c)),
-    })) : [],
+    enVenta: etapaOk ? clubesEnVenta(mundo).map((c) => vistaDeUnaEnVenta(partida, c)) : [],
     fundar: {
       mesas: { minimo: FUNDAR.mesasMinimas, maximo: FUNDAR.mesasMaximas }, alumnosQueLoSiguen: FUNDAR.alumnosQueLoSiguen,
       zonas: Object.entries(ZONAS_GEO).map(([clave, z]) => ({
@@ -58,7 +69,7 @@ function vistaSinClub(partida) {
     },
     decisiones: [
       { clave: 'fundarClub', texto: 'Fundar un club', via: VIA.accion, pide: '{ nombre, zona, mesas, aporte, prestamo }', restricciones: `Entre ${FUNDAR.mesasMinimas} y ${FUNDAR.mesasMaximas} mesas; aporte (plata propia) más préstamo del banco tienen que cubrir el costo; solo si puedeTener` },
-      { clave: 'comprarClub', texto: 'Comprar una academia en venta', via: VIA.accion, pide: '{ clubId, aporte, prestamo }', restricciones: 'Solo las de `enVenta`; aporte más préstamo tienen que cubrir el precio; solo si puedeTener' },
+      { clave: 'comprarClub', texto: 'Comprar una academia en venta', via: VIA.accion, pide: '{ clubId, aporte, prestamo, alVendedor }', restricciones: 'Solo las de `enVenta`; aporte, préstamo y lo que va en cuotas al dueño (hasta `enCuotas.maximo`) tienen que cubrir el precio, y lo que sobra queda en la caja; solo si puedeTener' },
     ],
   };
 }
@@ -89,6 +100,12 @@ function vistaDeLaCuota(partida, club, cantidadDeSocios) {
   };
 }
 
+/** Una deuda del club: con el banco o con el dueño anterior, que además cuenta las cuotas atrasadas. */
+function vistaDeUnaDeuda(p) {
+  const { capital, interes } = cuotaDeLaSemana(p);
+  return { origen: p.origen, restante: dinero(p.restante), cuota: dinero(capital + interes), faltan: cuotasQueFaltan(p), ...(p.origen === 'vendedor' ? { atrasadas: p.atrasadas, loPierdeCon: PAGO_AL_VENDEDOR.seLoQuedaCon } : {}) };
+}
+
 /** El club del usuario. */
 function vistaConClub(partida, decisiones) {
   const { mundo, economia, entrenador, club: propio } = partida;
@@ -107,7 +124,8 @@ function vistaConClub(partida, decisiones) {
     caja: {
       saldo: dinero(caja.saldo), deuda: dinero(deuda), margenDeDeuda: dinero(margenDelClub(partida)), enApuros: Boolean(caja.enApuros), gastosFijosPorSemana: dinero(gastos),
       retirable: dinero(retirable(partida)), reserva: vistaDeLaReserva(partida), maximoDePrestamo: dinero(maximoDePrestamoDelClub(partida, deuda)),
-      prestamos: caja.prestamos.map((p) => ({ origen: p.origen, restante: dinero(p.restante) })),
+      prestamos: caja.prestamos.map((p) => vistaDeUnaDeuda(p)),
+      paraPonerseAlDia: dinero(loQueFaltaParaPonerseAlDia(caja)),
       semana: { ingresos: lineas(caja.semana?.ingresos), gastos: lineas(caja.semana?.gastos) }, anio: { ingresos: lineas(caja.anual?.ingresos), gastos: lineas(caja.anual?.gastos) },
       aportes: dinero(propio.aportes), retiros: dinero(propio.retiros),
     },

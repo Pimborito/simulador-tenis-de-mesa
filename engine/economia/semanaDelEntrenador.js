@@ -12,6 +12,7 @@ import { aporteSemanal } from './familia.js';
 import { costoDelModulo } from './costos.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { liquidarClub } from '../club/caja.js';
+import { salirDelClub } from '../club/fundar.js';
 import { sueldoDeSeleccion } from '../entrenador/seleccionTecnica.js';
 import { cerrarSemanaDeRedes } from '../redes/redes.js';
 
@@ -65,6 +66,7 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
   const deLaEscuelita = semanaDeLaEscuelita(partida, { finDeAnio: partida.mundo.anio !== anioAntes }); // en rojo, no hay clases
   asentar(cuenta, 'gasto', 'escuelita', deLaEscuelita.gasto);
   const deRedes = cerrarSemanaDeRedes(partida, { publicadas: acciones.publicadas ?? 0, titulos });
+  if (clubFrenos.some((f) => f.tipo === 'vendedorSeQuedaConElClub')) salirDelClub(partida, 'devolver');
   const vendidos = venderParaPagar(partida);
   return [...clubFrenos, ...delEquipo, ...deLaEscuelita.frenos, ...vendidos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
 }

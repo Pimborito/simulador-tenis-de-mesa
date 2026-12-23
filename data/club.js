@@ -1,10 +1,9 @@
 // Club propio (v0.29): fundar uno o comprar una academia en venta. Todos los números están acá, en pesos de 2026 (se
 // multiplican por el índice de inflación de la cuenta; ver engine/economia/cuenta.js). Se ajustan sin tocar la lógica.
 
-// Clubes que se pueden comprar: todos menos los institucionales (con socios, estatuto y comisión
-// directiva) no se venden. La lista es una decisión de diseño con criterio propio; se corrige acá si algo no coincide con
-// la realidad.
-export const CLUBES_EN_VENTA = ['astros', 'spin', 'la-legion', 'tomodachi', 'nikkei', 'studio', 'bar-nte', 'gtm', 'fenix', 'tmr', 'porteno', 'aguero'];
+// Se puede comprar cualquier academia. Los institucionales (con socios, estatuto y comisión directiva) no se venden, salvo estos: es una decisión de diseño con
+// criterio propio; se corrige acá si algo no coincide con la realidad.
+export const SE_VENDEN_IGUAL = ['tmr'];
 
 // Qué hace falta para tener un club propio (ver engine/club/requisitos.js).
 export const REQUISITOS = {
@@ -28,12 +27,23 @@ export const FUNDAR = {
   reputacionInicial: 12,
 };
 
-// Comprar: el precio sale del tamaño y el nivel del club, más lo que valen sus socios.
+// Comprar (v0.105.0): el precio es lo que vale el local por cómo está más lo que el club deja en unas semanas (engine/club/valor.js). También es lo que vale el propio al venderlo.
 export const COMPRAR = {
-  porMesa: 2200000, // a nivel medio (50); sube y baja con el nivel
-  porPuntoDeNivel: 0.012, // del valor de las mesas, por punto de nivel sobre o bajo 50
-  porSocio: 400000,
-  rebajaPorDeuda: 0, // el club se compra sin deudas
+  // Semanas de lo que deja, antes de pagarle a su dueño: lo que alcanza para el sueldo de un principal vale menos que lo que sobra después, que es ganancia de verdad
+  // (con las mismas semanas para todo, los clubes grandes se pagaban en un año).
+  semanasDeGanancia: { hastaUnSueldo: 45, porEncima: 90 },
+  condicionDeLasMesas: { desde: 0.45, hasta: 0.9 }, // cómo están las de un club del mundo; cada uno tiene la suya
+  parteDeLasMejoras: 0.5, // de lo que costaron, por su condición
+};
+
+// Lo que se le paga en cuotas al dueño anterior (engine/club/pagoAlVendedor.js).
+export const PAGO_AL_VENDEDOR = {
+  parteDelPrecio: 0.6, // como mucho; el resto, al contado
+  parteDeLaGanancia: 0.4, // la cuota no se lleva más que esto de lo que deja el club
+  cuotas: 156, // semanas
+  tasaAnual: 0.12, // menos que el banco
+  seAvisaCon: [1, 4, 6], // cuotas atrasadas con que reclama
+  seLoQuedaCon: 8, // cuotas atrasadas con que recupera el club
 };
 
 // Plata de la semana de un club (por mesa, salvo lo indicado). zonas más caras o más baratas multiplican el alquiler.

@@ -9,15 +9,16 @@ import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenad
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import { alumnosDelEntrenador, recibirAlumno } from '../../engine/entrenador/profeDelUsuario.js';
-import { puedeTenerClub, fundarClub, comprarClub, clubesEnVenta, valorDelClub, costoDeFundar, salirDelClub, precioDeVenta } from '../../engine/club/fundar.js';
+import { puedeTenerClub, fundarClub, comprarClub, costoDeFundar, salirDelClub, precioDeVenta } from '../../engine/club/fundar.js';
 import { sociosDelClub, cupoDeSocios, moverSocios } from '../../engine/club/socios.js';
-import { gastosFijosDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
+import { gastosFijosDelClub, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
 import { contratarProfe, despedirProfe } from '../../engine/club/personal.js';
 import { agregarMesas, instalarMejora } from '../../engine/club/inversiones.js';
 import { abrirUnClub } from '../../engine/club/decisorAutomatico.js';
 import { pesos } from '../../engine/economia/cuenta.js';
-import { CLUBES_EN_VENTA } from '../../data/club.js';
-import { CLUBES } from '../../data/clubes.js';
+import { clubesEnVenta, valorDelClub } from '../../engine/club/valor.js';
+import { SE_VENDEN_IGUAL } from '../../data/club.js';
+import { CLUBES, CLUBES_INSTITUCIONALES } from '../../data/clubes.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -101,14 +102,14 @@ console.log(`   · frenos del club: ${JSON.stringify([...new Set(vistos.map((v) 
 console.log('4. Comprar');
 const c = entrenadorListo();
 const enVenta = clubesEnVenta(c.mundo);
-verificar(enVenta.length === CLUBES_EN_VENTA.length && enVenta.every((x) => CLUBES_EN_VENTA.includes(x.id)), `${enVenta.length} academias en venta`);
+verificar(enVenta.length > 0 && enVenta.every((x) => !CLUBES_INSTITUCIONALES.includes(x.id) || SE_VENDEN_IGUAL.includes(x.id)), `${enVenta.length} academias en venta`);
 verificar(!comprarClub(c, { clubId: 'river', aporte: 9e9 }).ok && !comprarClub(c, { clubId: 'san-lorenzo', aporte: 9e9 }).ok, 'los clubes institucionales no se venden');
 const objetivo = enVenta.sort((a, b) => a.mesas - b.mesas)[0];
 const valor = valorDelClub(c, objetivo);
 const sociosCompra = sociosDelClub(c.mundo, objetivo.id).length;
 verificar(!comprarClub(c, { clubId: objetivo.id, aporte: 1000 }).ok, `sin plata (${pesos(valor)}) no se compra`);
 c.economia.saldo = 20e6;
-const rc = comprarClub(c, { clubId: objetivo.id, aporte: valor - 4e6, prestamo: 4e6 });
+const rc = comprarClub(c, { clubId: objetivo.id, aporte: Math.ceil(valor - 4e6), prestamo: 4e6 });
 verificar(rc.ok && rc.precio === valor, `compra ${objetivo.nombre} por ${pesos(valor)} (${rc.motivo ?? 'ok'})`);
 verificar(c.club?.clubId === objetivo.id && c.mundo.clubes.find((x) => x.id === objetivo.id).propio, 'el club pasa a ser suyo');
 verificar(sociosDelClub(c.mundo, objetivo.id).length === sociosCompra, 'se queda con sus socios');
@@ -141,7 +142,7 @@ verificar(ml.ok && clubG.mejoras.length === 1 && clubG.mejoras[0] === 'vestuario
 g.club.caja.saldo = 1000;
 verificar(!agregarMesas(g, 1).ok && !instalarMejora(g, 'pisoYLuces').ok, 'sin plata en la caja no se invierte');
 g.club.caja.saldo = 8e6;
-const reserva = gastosFijosDelClub(g) * 8;
+const reserva = reservaDelClub(g);
 verificar(retirable(g) === Math.floor(8e6 - reserva) || retirable(g) === 0, `solo se retira lo que pasa de la reserva (${pesos(retirable(g))})`);
 
 // La cuota: alta saca socios del club y baja los ingresos por socio; baja atrae.

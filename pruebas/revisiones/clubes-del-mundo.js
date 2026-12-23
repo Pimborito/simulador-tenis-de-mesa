@@ -9,7 +9,7 @@ import { crearAzar } from '../../engine/azar.js';
 import { crearMundo, avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../../engine/mundo.js';
 import { cerrarAnioDeLosClubes, abrirAcademiaDelMundo, hacerLugarParaUnClub, quitarOfertasDeClubesCerrados } from '../../engine/vidaDeClubes.js';
 import { CLUBES_INSTITUCIONALES, CLUBES } from '../../data/clubes.js';
-import { CLUBES_EN_VENTA } from '../../data/club.js';
+import { seVende } from '../../engine/club/valor.js';
 import { VIDA_DE_CLUBES } from '../../data/vidaDeClubes.js';
 import { argumento } from './comun.js';
 
@@ -21,7 +21,7 @@ const semilla = argumento(1, 3);
 console.log('1. Datos');
 verificar(CLUBES_INSTITUCIONALES.every((id) => CLUBES.some((c) => c.id === id)), 'todos los institucionales existen');
 verificar(CLUBES_INSTITUCIONALES.includes('tmr'), 'el club de Berazategui es institucional (el mundo no lo cierra)');
-verificar(['river', 'san-lorenzo'].every((id) => !CLUBES_EN_VENTA.includes(id)), 'los dos clubes más grandes no se venden');
+verificar(['river', 'san-lorenzo'].every((id) => !seVende(CLUBES.find((c) => c.id === id))), 'los dos clubes más grandes no se venden');
 
 console.log(`2. ${ANIOS} años del mundo solo, 2 semillas`);
 for (const s of [semilla, semilla + 100]) {

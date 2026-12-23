@@ -11,7 +11,7 @@ import { LIBRO_DE_PASES } from '../../data/carrera.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { libroDePasesAbierto } from '../../engine/carrera/pases.js';
 import { sociosDelClub } from '../../engine/club/socios.js';
-import { CLUBES_EN_VENTA } from '../../data/club.js';
+import { seVende } from '../../engine/club/valor.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { redondear } from './comun.js';
 
@@ -26,7 +26,7 @@ function clubes(partida) {
   for (const j of mundo.jugadores) if (!j.retirado) cuenta.set(j.clubId, (cuenta.get(j.clubId) ?? 0) + 1);
   const lista = mundo.clubes.map((c) => ({
     id: c.id, nombre: c.nombre, zona: ZONAS_GEO[c.zona]?.nombre ?? c.zona, nivel: redondear(c.nivel), mesas: c.mesas, socios: cuenta.get(c.id) ?? 0, profes: c.profes.length,
-    institucional: CLUBES_INSTITUCIONALES.includes(c.id), enVenta: CLUBES_EN_VENTA.includes(c.id) && !c.propio && !c.cerrado, esDelUsuario: c.id === partida.club?.clubId || c.id === partida.usuario?.clubId,
+    institucional: CLUBES_INSTITUCIONALES.includes(c.id), enVenta: seVende(c), esDelUsuario: c.id === partida.club?.clubId || c.id === partida.usuario?.clubId,
     cerrado: Boolean(c.cerrado), cerroEn: c.cerradoEn ?? null, liga: c.liga ?? null, copa: c.copa ?? null,
   }));
   return { activos: lista.filter((c) => !c.cerrado).sort((a, b) => b.nivel - a.nivel), cerrados: lista.filter((c) => c.cerrado), tope: VIDA_DE_CLUBES.tope };

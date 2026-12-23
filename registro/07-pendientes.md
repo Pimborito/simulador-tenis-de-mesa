@@ -18,8 +18,7 @@ Motor y API:
 Prueba larga del 23/12/2026 (v0.103.0, semilla 7, `mezcla`, corrida 51388506784): se cortó en el año 100, al retirarse la vida 2, por un error del script de medición (`seguimientoDeVidas.js` buscaba el club cuando el dueño ya se había retirado; arreglado y reproducido en la v0.103.1). Dio la vida 1 entera (sin club), la vida 2 sin su resumen final (club fundado) y nada de la vida 3 (club comprado). Resultado:
 
 - [x] El club fundado se sostuvo unos 20 años: 3 mesas, 17 a 19 socios de 18, caja de 0,6 a 1,3 millones (pesos de 2026), 2 semanas sin cubrir los gastos.
-- [ ] Comprar un club es casi imposible (visto el 23/12, corrida 51404341448: una vida, `comprar`, semilla 7, no compró nunca y salió igual a la vida 1). El más barato vale unos 17 a 19 millones más 2 de trabajo; el entrenador junta de 6 a 12 y el banco le presta unos 5. Además sale unas 4 veces más por mesa que fundar (4 mesas: 17 contra 3,9 millones), y las academias que nacen en la partida nunca están en venta, así que la lista se achica con los años. Proponer el arreglo antes de volver a medir.
-- [ ] El club comprado durante años y el arreglo de la v0.103.1 en una vida entera: sin medir. Antes de lanzar, comprobar en corto que la vida de verdad compra (ahora `vidasSeguidas.js` avisa con OJO si nunca abrió el club).
+- [ ] El club comprado durante años (v0.105.0: precio, cuotas y cuánta plata junta después) y el arreglo de la v0.103.1 en una vida entera: sin medir. Antes de lanzar, comprobar en corto que la vida de verdad compra (ahora `vidasSeguidas.js` avisa con OJO si nunca abrió el club).
 - [x] La plata del entrenador: no se acumula sin freno, entre 6 y 13 millones con y sin club. Sin club entran unos 18 por año (sueldo 10, sponsors 6,5) y se van en escuelita, vida, equipo y community manager.
 - [x] El prestigio: al tope el 34 % del tiempo en la vida 1; en la 2 llegó a 100 y bajó a 73-76.
 - [ ] El estrés del entrenador: 10 % de las semanas en alto y casi todos los cierres de año entre 75 y 81, justo en el límite (75). La idea de la v0.100.0 era que una carrera normal casi nunca pase de ahí. Falta ver si es el juego o que el decisor no descansa.
@@ -52,6 +51,8 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (23/12) Comprar un club era casi imposible (visto con la corrida 51404341448): v0.105.0.
+- [x] (23/12) Pedido de interfaz del texto "seguidors": v0.105.0.
 - [x] (23/12) Pedido de interfaz del progreso de cada atributo: v0.104.0.
 - [x] (23/12) El club propio chico nunca juntaba para renovar las mesas: v0.103.1.
 - [x] (23/12) Club propio que se hundía, socios que llegaban de golpe, profes que no se pagan y cuota sin costo: v0.103.0. La causa del hundimiento era que se podía retirar la plata de las cuotas del préstamo.

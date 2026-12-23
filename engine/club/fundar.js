@@ -1,9 +1,9 @@
 // Fundar o comprar un club (v0.29) y salir de él: vender o cerrar. Hace falta ser entrenador principal con algo de
-// prestigio, el curso de nivel 1 y plata (propia o del banco) para el costo. El club tiene su caja aparte (caja.js). El
+// prestigio, el curso de nivel 1 y plata para el costo: propia, del banco y, al comprar, en cuotas al dueño anterior (v0.105.0). El club tiene su caja aparte (caja.js). El
 // estado está en partida.club: { clubId, origen: 'fundado' | 'comprado', nombre, desde, cuotaFactor, administrador, kinesiologo (v0.39), redes (v0.41),
 // inscripciones: { liga, copa }, caja, aportes, retiros, precioPagado }. Valores en data/club.js.
 
-import { FUNDAR, COMPRAR, REQUISITOS, CLUBES_EN_VENTA, SALIDA, GASTOS } from '../../data/club.js';
+import { FUNDAR, REQUISITOS, SALIDA, GASTOS } from '../../data/club.js';
 import { distanciaKm, ZONAS_GEO } from '../../data/geografia.js';
 import { SEMANAS_POR_MES } from '../../data/economia.js';
 import { TRASPASO } from '../../data/retiro.js';
@@ -16,6 +16,8 @@ import { alumnosDelEntrenador, pasarAPrincipal, quitarDelClub, sincronizarProfe 
 import { nivelGeneral } from '../jugador.js';
 import { cambiarDeClub } from '../carrera/pases.js';
 import { crearCajaDelClub, pedirPrestamoDelClub } from './caja.js';
+import { condicionAlComprar, condicionesDelVendedor, seVende, valorDelClub } from './valor.js';
+import { deberleAlVendedor, deudaConElVendedor } from './pagoAlVendedor.js';
 import { crearRedesDelClub } from '../redes/club.js';
 import { sociosDelClub, repartirSocios } from './socios.js';
 
@@ -29,17 +31,6 @@ export function puedeTenerClub(partida) {
   if (entrenador.prestigio < REQUISITOS.prestigioMinimo) return { ok: false, motivo: 'Todavía no tiene el prestigio para que lo banquen' };
   if (entrenador.formacion.nivel < REQUISITOS.cursoNivelMinimo) return { ok: false, motivo: 'Hace falta el curso de entrenador de nivel 1' };
   return { ok: true };
-}
-
-/** Las academias que se pueden comprar hoy. */
-export function clubesEnVenta(mundo) {
-  return mundo.clubes.filter((c) => CLUBES_EN_VENTA.includes(c.id) && !c.propio && !c.cerrado);
-}
-
-/** Lo que vale un club (a precios de hoy): sus mesas según el nivel y sus socios. */
-export function valorDelClub(partida, club) {
-  const mesas = club.mesas * COMPRAR.porMesa * (1 + (club.nivel - 50) * COMPRAR.porPuntoDeNivel);
-  return precio(partida.economia, mesas + sociosDelClub(partida.mundo, club.id).length * COMPRAR.porSocio);
 }
 
 /** Lo que cuesta empezar un club de `mesas` mesas en una zona, a precios de hoy. */
@@ -88,23 +79,27 @@ export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo 
 }
 
 /**
- * Compra una academia en venta: se queda con sus mesas, sus socios y sus profes (que pasan a ser empleados).
+ * Compra una academia en venta: se queda con sus mesas (como estén), sus socios y sus profes (que pasan a ser empleados). `alVendedor` es lo que le paga en cuotas al dueño
+ * anterior con lo que gana el club: si se atrasa demasiado, lo pierde.
  * @returns {{ ok: boolean, motivo?: string, club?: object, precio?: number }}
  */
-export function comprarClub(partida, { clubId, aporte = 0, prestamo = 0 }) {
+export function comprarClub(partida, { clubId, aporte = 0, prestamo = 0, alVendedor = 0 }) {
   const quien = puedeTenerClub(partida);
   if (!quien.ok) return quien;
   const { mundo } = partida;
   const club = mundo.clubes.find((c) => c.id === clubId);
-  if (!club || !clubesEnVenta(mundo).includes(club)) return { ok: false, motivo: 'Ese club no está en venta' };
+  if (!club || !seVende(club)) return { ok: false, motivo: 'Ese club no está en venta' };
   const monto = valorDelClub(partida, club);
-  const pago = pagarElCosto(partida, monto, aporte, prestamo);
+  const { maximo } = condicionesDelVendedor(partida, club);
+  if (alVendedor < 0) return { ok: false, motivo: 'Monto inválido' };
+  if (alVendedor > maximo) return { ok: false, motivo: maximo > 0 ? `El dueño acepta hasta ${maximo} en cuotas` : 'El dueño solo vende al contado' };
+  const pago = pagarElCosto(partida, monto, aporte, prestamo, alVendedor);
   if (!pago.ok) return pago;
+  club.condicion ??= { mesas: condicionAlComprar(club), mejoras: {} };
   club.propio = true;
   club.liga = true;
   club.mejoras ??= [];
   club.mesasDeTorneo ??= 0;
-  club.condicion ??= { mesas: 1, mejoras: {} }; // el local de una academia comprada arranca como nuevo (v0.73)
   empezar(partida, club, 'comprado', pago);
   partida.club.precioPagado = monto;
   return { ok: true, club, precio: monto };
@@ -130,19 +125,21 @@ function empezar(partida, club, origen, pago) {
   sincronizarProfe(mundo, entrenador);
 }
 
-/** Cobra el costo: aporte de su saldo + préstamo del banco para el club; lo que sobra queda en la caja. */
-function pagarElCosto(partida, costo, aporte, prestamo) {
+/** Cobra el costo: aporte de su saldo + préstamo del banco para el club + lo que queda debiendo al vendedor; lo que sobra queda en la caja. */
+function pagarElCosto(partida, costo, aporte, prestamo, alVendedor = 0) {
   const { economia } = partida;
   if (aporte < 0 || prestamo < 0) return { ok: false, motivo: 'Monto inválido' };
   if (aporte > Math.max(0, economia.saldo)) return { ok: false, motivo: 'No tiene esa plata propia' };
-  if (aporte + prestamo < costo) return { ok: false, motivo: 'No alcanza para el costo', faltan: Math.round(costo - aporte - prestamo) };
+  const faltan = Math.round(costo - aporte - prestamo - alVendedor);
+  if (faltan > 0) return { ok: false, motivo: 'No alcanza para el costo', faltan };
   const caja = crearCajaDelClub();
   const p = prestamo > 0 ? pedirPrestamoDelClub(partida, caja, prestamo) : { ok: true };
   if (!p.ok) return p;
   economia.saldo -= aporte;
   economia.anual.gastos.aporteAlClub = (economia.anual.gastos.aporteAlClub ?? 0) + aporte;
   asentar(caja, 'ingreso', 'aporteDelDueño', aporte);
-  asentar(caja, 'gasto', 'puestaEnMarcha', costo);
+  asentar(caja, 'gasto', 'puestaEnMarcha', costo - alVendedor);
+  if (alVendedor > 0) deberleAlVendedor(caja, alVendedor);
   return { ok: true, caja, aporte };
 }
 
@@ -159,12 +156,13 @@ export function precioDeVenta(partida) {
  * llegan propuestas de principal de los clubes de la zona).
  * Traspasar (v0.31, al retirarse): el club pasa a un alumno formado sin precio; la caja y los préstamos se arreglan como al
  * vender y el club queda en el mundo como uno más.
- * @param {'vender'|'cerrar'|'traspasar'} como
+ * Devolver (v0.105.0): el dueño anterior se queda con el club porque no le pagó las cuotas. Pierde lo que puso, ya no le debe nada a él y lo del banco pasa a su cuenta.
+ * @param {'vender'|'cerrar'|'traspasar'|'devolver'} como
  * @param {object} [op]
  * @param {string} [op.alumnoId] a quién se traspasa (un formado de `entrenador.formados`, activo y de edad suficiente)
  */
 export function salirDelClub(partida, como, { alumnoId = null } = {}) {
-  const { mundo, azar, entrenador, economia, club: propio } = partida;
+  const { mundo, entrenador, economia, club: propio } = partida;
   if (!propio) return { ok: false, motivo: 'No tiene un club propio' };
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
   const caja = propio.caja;
@@ -184,15 +182,18 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
     club.propio = false;
     if (club.id.startsWith('club-')) club.nombre = propio.nombre;
     if (como === 'traspasar') club.traspaso = { alumnoId, anio: mundo.anio };
+  } else if (como === 'devolver') {
+    economia.saldo += caja.saldo;
+    economia.prestamos.push(...caja.prestamos.filter((p) => p !== deudaConElVendedor(caja)));
+    club.propio = false;
+    quedarSinClub(partida, club);
   } else {
     economia.saldo += Math.min(0, caja.saldo);
     economia.prestamos.push(...caja.prestamos);
     repartirSocios(mundo, club, sociosDelClub(mundo, club.id));
     club.propio = false; club.cerrado = true; club.cerradoEn = mundo.anio; club.mesas = 0; club.mejoras = []; club.mesasDeTorneo = 0; delete club.condicion; club.copa = 'ninguna'; club.liga = false;
-    quitarDelClub(mundo, azar, entrenador);
+    quedarSinClub(partida, club);
     club.profes = [];
-    entrenador.rol = null;
-    partida.ofertasPendientes.entrenador = propuestasDeZona(mundo, club.zona);
   }
   (entrenador.clubesPropios ??= []).push({
     clubId: club.id, nombre: propio.nombre, origen: propio.origen, desde: propio.desde, ...resultado,
@@ -202,6 +203,14 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
   partida.club = null;
   if (como === 'vender') sincronizarProfe(mundo, entrenador);
   return { ok: true, ...resultado };
+}
+
+/** Deja de ser el principal de ese club, y le llegan propuestas de otros de la zona. */
+function quedarSinClub(partida, club) {
+  const { mundo, azar, entrenador } = partida;
+  quitarDelClub(mundo, azar, entrenador);
+  entrenador.rol = null;
+  partida.ofertasPendientes.entrenador = propuestasDeZona(mundo, club.zona);
 }
 
 function propuestasDeZona(mundo, zona) {

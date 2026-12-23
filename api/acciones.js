@@ -14,7 +14,8 @@ import {
 import { cambiarEnfoque } from '../engine/entrenador/etapa.js';
 import { renacer } from '../engine/carrera/renacer.js';
 import { FUNDAR } from '../data/club.js';
-import { puedeTenerClub, clubesEnVenta, valorDelClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
+import { puedeTenerClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
+import { clubesEnVenta, condicionesDelVendedor, valorDelClub } from '../engine/club/valor.js';
 import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
 import { pesos } from './formato.js';
 import { MATERIAL } from '../data/economia.js';
@@ -33,15 +34,15 @@ const numero = (texto, minimo, maximo) => ({ tipo: 'numero', texto, minimo, maxi
 const dispo = (id, texto, parametros = null) => ({ id, texto, disponible: true, parametros });
 const noDispo = (id, texto, motivo) => ({ id, texto, disponible: false, motivo });
 
-/** Fundar o comprar un club propio: las dos piden aporte (plata propia) y préstamo (del banco para el club); entre los dos cubren el costo. */
+/** Fundar o comprar un club propio: las dos piden aporte (plata propia) y préstamo (del banco para el club); entre los dos cubren el costo. Al comprar, una parte puede ir en cuotas al dueño. */
 function accionesParaTenerClub(partida) {
   const puede = puedeTenerClub(partida);
   if (!puede.ok) return [noDispo('fundarClub', 'Fundar un club', puede.motivo), noDispo('comprarClub', 'Comprar una academia', puede.motivo)];
   const plata = { aporte: numero('Plata propia', 0, Math.max(0, Math.floor(partida.economia.saldo))), prestamo: numero('Préstamo del banco para el club', 0, maximoDePrestamoDelClub(partida, 0)) };
-  const enVenta = clubesEnVenta(partida.mundo).map((c) => ({ clave: c.id, texto: `${c.nombre} (${pesos(valorDelClub(partida, c))})` }));
+  const enVenta = clubesEnVenta(partida.mundo).map((c) => { const { maximo, alContado } = condicionesDelVendedor(partida, c); return { clave: c.id, texto: `${c.nombre} (${pesos(valorDelClub(partida, c))}, al contado ${pesos(alContado)})`, maximoAlVendedor: maximo }; });
   return [
     dispo('fundarClub', 'Fundar un club', { nombre: { tipo: 'texto', texto: 'Nombre del club' }, zona: OPCIONES_DE_PARTIDA.zonas, mesas: numero('Mesas', FUNDAR.mesasMinimas, FUNDAR.mesasMaximas), ...plata }),
-    enVenta.length ? dispo('comprarClub', 'Comprar una academia', { clubId: enVenta, ...plata }) : noDispo('comprarClub', 'Comprar una academia', 'No hay academias en venta'),
+    enVenta.length ? dispo('comprarClub', 'Comprar una academia', { clubId: enVenta, ...plata, alVendedor: numero('En cuotas al dueño anterior', 0, Math.max(...enVenta.map((c) => c.maximoAlVendedor))) }) : noDispo('comprarClub', 'Comprar una academia', 'No hay academias en venta'),
   ];
 }
 
@@ -113,7 +114,7 @@ export function hacerAccion(partida, { id, parametros = {} }) {
       return r.ok ? { ok: true, resultado: { club: { id: r.club.id, nombre: r.club.nombre } } } : r;
     }
     case 'comprarClub': {
-      const r = comprarClub(partida, { clubId: parametros.clubId, aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0) });
+      const r = comprarClub(partida, { clubId: parametros.clubId, aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0), alVendedor: Number(parametros.alVendedor ?? 0) });
       return r.ok ? { ok: true, resultado: { club: { id: r.club.id, nombre: r.club.nombre }, precio: Math.round(r.precio) } } : r;
     }
     case 'renacer': return renacer(partida, parametros);

@@ -4,6 +4,9 @@ export const limitar = (valor, min = 0, max = 100) => Math.min(max, Math.max(min
 
 export const sigmoide = (x) => 1 / (1 + Math.exp(-x));
 
+/** Un número fijo para cada texto, para darle a algo un rasgo propio sin gastar azar ni guardarlo. */
+export const hashDeTexto = (texto) => { let h = 0; for (const c of String(texto)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
 /** Interpola linealmente en una tabla de puntos [[x, y], ...] ordenada por x. */
 export function interpolar(tabla, x) {
   if (x <= tabla[0][0]) return tabla[0][1];

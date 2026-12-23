@@ -35,8 +35,7 @@ export const ingresoQuePideElBanco = (cuenta) => precio(cuenta, PRESTAMOS.banco.
 export const maximoDePrestamo = (cuenta, origen, edad) => condicionesDePrestamo(cuenta, origen, edad).maximo;
 
 /** La deuda de un préstamo de ese monto, como queda en la cuenta al recibirlo. */
-export function armarPrestamo(origen, monto) {
-  const { cuotas, tasaAnual } = PRESTAMOS[origen];
+export function armarPrestamo(origen, monto, { cuotas, tasaAnual } = PRESTAMOS[origen]) {
   return { origen, principal: monto, restante: monto, cuotaDeCapital: monto / cuotas, tasaAnual };
 }
 
@@ -64,13 +63,21 @@ export function pedirPrestamo(cuenta, origen, monto, edad) {
   return { ok: true, prestamo: { ...prestamo } };
 }
 
-/** La cuota de la semana de cada préstamo (capital e interés); los terminados se sacan. */
-export function cobrarCuotas(cuenta) {
-  for (const p of cuenta.prestamos) {
-    const { capital, interes } = cuotaDeLaSemana(p);
+/** Paga una cuota de un préstamo (capital e interés). La deuda con el dueño anterior de un club se asienta aparte. */
+export function cobrarCuota(cuenta, p) {
+  const { capital, interes } = cuotaDeLaSemana(p);
+  if (p.origen === 'vendedor') {
+    asentar(cuenta, 'gasto', 'cuotaAlVendedor', capital);
+    asentar(cuenta, 'gasto', 'interesAlVendedor', interes);
+  } else {
     asentar(cuenta, 'gasto', 'cuotaDePrestamo', capital);
     asentar(cuenta, 'gasto', 'interesDePrestamo', interes);
-    p.restante -= capital;
   }
+  p.restante -= capital;
+}
+
+/** La cuota de la semana de cada préstamo, pase lo que pase con el saldo; los terminados se sacan. */
+export function cobrarCuotas(cuenta, prestamos = cuenta.prestamos) {
+  for (const p of prestamos) cobrarCuota(cuenta, p);
   cuenta.prestamos = cuenta.prestamos.filter((p) => p.restante > 1);
 }
