@@ -10,6 +10,7 @@ import { REDES } from '../../data/redes.js';
 import { eventosDeLaSemana } from '../mundo.js';
 import { torneosDeAfueraDeLaSemana } from '../internacional/mundoExterior.js';
 import { accionesDelEntrenador } from './equipoPropio.js';
+import { motivoDeNoVacaciones } from './nivelDeVida.js';
 import { alumnosDelEntrenador } from './profeDelUsuario.js';
 import { competenciasElegidas, seCombinan } from './presencia.js';
 import { candidatosDeLaSemana } from './scouting.js';
@@ -59,10 +60,10 @@ function vaAlCurso({ mundo, entrenador, usuario }, d) {
  */
 export function tiempoDeLaSemana(partida, d = {}) {
   const { mundo, entrenador } = partida;
-  const total = accionesDelEntrenador(entrenador);
+  const total = accionesDelEntrenador(partida);
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const cuantos = (ids, edadMinima = 0) => (ids?.length ? alumnos.filter((a) => ids.includes(a.id) && a.edad >= edadMinima).length : 0);
-  const conCurso = vaAlCurso(partida, d);
+  const conCurso = !d.vacaciones && vaAlCurso(partida, d);
 
   let usadas = 0;
   const detalle = [];
@@ -71,6 +72,7 @@ export function tiempoDeLaSemana(partida, d = {}) {
     if (acciones) detalle.push({ clave, acciones });
     for (const costo of costos) if (usadas + costo <= total) usadas += costo;
   };
+  if (d.vacaciones && !motivoDeNoVacaciones(partida)) gastar('vacaciones', [total]);
   gastar('club', delClub(partida.club, d.club));
   gastar('seleccion', deLaSeleccion(partida, d.tecnico));
   if (conCurso) gastar('curso', [total - usadas]); // se lleva todo lo que queda

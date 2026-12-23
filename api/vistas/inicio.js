@@ -6,6 +6,8 @@ import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { competenciasDeLaSemana } from './competencias.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
+import { costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
+import { estresDelEntrenador } from './nivelDeVida.js';
 import { alumnosOrdenados, accionesDeLaSemana, cupo, nombreDelEjercicio, lesionDelAlumno, redondear, pesosEnPantalla } from './comun.js';
 
 /**
@@ -44,12 +46,13 @@ const accionesTexto = (n) => `${n} ${n === 1 ? 'acción' : 'acciones'}`;
 export function vistaDeInicio(partida, decisiones = {}) {
   const { entrenador, mundo, economia } = partida;
   const club = mundo.clubes.find((c) => c.id === entrenador.clubId);
-  const precioViaje = precio(economia, ENTRENADOR.viajeDeScouting);
+  const precioViaje = costoDeUnViaje(partida);
   const costo = (clave, extra = '') => [accionesTexto(ACCIONES[clave].costo), extra].filter(Boolean).join(' · ');
   return {
     rol: entrenador.rol ? ROLES[entrenador.rol].nombre : 'Sin club', club: club?.nombre ?? '—',
     acciones: accionesDeLaSemana(partida, decisiones),
     alumnos: { tiene: alumnosOrdenados(partida, decisiones).length, cupo: cupo(partida) },
+    estres: estresDelEntrenador(partida),
     prestigio: redondear(entrenador.prestigio),
     sueldo: pesosEnPantalla(economia.semana?.ingresos?.sueldo ?? 0),
     avisos: avisosDelInicio(partida, decisiones),

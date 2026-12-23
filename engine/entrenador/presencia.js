@@ -7,14 +7,13 @@
 //   evento -> clave: `${tipo}:${fecha}`   (la misma que ve la pantalla en opcionesDePresencia)
 
 import { PRESENCIA } from '../../data/entrenador.js';
-import { ENTRENADOR } from '../../data/economia.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { eventosDeLaSemana } from '../mundo.js';
 import { jugarPartidoPorPasos } from '../partido/partido.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
-import { precio } from '../economia/cuenta.js';
+import { costoDeUnViaje } from './nivelDeVida.js';
 import { listaDeLaLiga, clubesDeLaCopa } from '../equipos/convocados.js';
 import { juegaFederacion } from '../tmt.js';
 import { juegaTorneo } from '../cuidado.js';
@@ -83,7 +82,7 @@ export function alumnosQuePuedenJugar(mundo, alumnos, opcion) {
 }
 
 /** Lo que cuesta ir a un evento: la acción y el viaje (en pesos de hoy). */
-export const costoDeViaje = (economia, opcion) => Math.round(precio(economia, ENTRENADOR.viajeDeScouting) * opcion.viajes);
+export const costoDeViaje = (partida, opcion) => Math.round(costoDeUnViaje(partida) * opcion.viajes);
 
 /**
  * Prepara la semana: a cada evento le marca a los alumnos como presentes o ausentes y arma el banco para los partidos en vivo.

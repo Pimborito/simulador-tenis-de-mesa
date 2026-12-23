@@ -10,12 +10,14 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
+import { motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo, tieneEnSuEquipo, sueldoDe } from './equipoPropio.js';
 import { PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
 import { motivoDeNoBecar, motivoDeNoIrDeGira, girasPosibles, costoDeLaBeca } from './becas.js';
 import { TORNEOS_DE_AFUERA } from '../../data/torneosDeAfuera.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { nivelGeneral } from '../jugador.js';
+import { gastosFijosDelClub } from '../club/caja.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
 import { RETIRO } from '../../data/retiro.js';
@@ -29,8 +31,8 @@ import {
 } from './seleccionTecnica.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
-// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 40, despedir: 6 } };
+// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas veces su precio compra una casa o un auto, desde qué estrés se va de vacaciones y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, vecesParaComprar: 2, vacacionesDesdeEstres: 60 };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -77,6 +79,7 @@ export function decisionesDelEntrenador(partida) {
   if (entrenador.tecnico) decisiones.tecnico = decisionesDelTecnico(partida);
 
   if (entrenador.rol === 'principal') ajustarSuEquipo(partida);
+  mejorarSuVida(partida);
   Object.assign(decisiones, becasDeLaSemana(partida, alumnos));
 
   // Negocios: vende material siempre y, de principal, organiza un TMT cuando el enfriamiento lo deja.
@@ -93,28 +96,41 @@ export function decisionesDelEntrenador(partida) {
   const eventos = eventosDeLaSemana(mundo);
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && entrenador.formacion.capacitaciones < 3) decisiones.capacitacion = true;
+  else if (usuario.estado.estres >= PERFIL.vacacionesDesdeEstres && !motivoDeNoVacaciones(partida) && partida.economia.saldo >= costoDeLasVacaciones(partida) * 2) decisiones.vacaciones = true;
   return decisiones;
 }
+
+/** La plata que puede gastar en él, en su equipo y en sus alumnos: con club propio, guarda un año de gastos del club por si lo tiene que sostener. */
+const plataLibre = (partida) => partida.economia.saldo - (partida.club ? gastosFijosDelClub(partida) * PERFIL.semanasGuardadasParaElClub : 0);
 
 /** Suma a alguien a su equipo (v0.99) si le sobra para pagar a todos un buen rato, y lo saca antes de quedarse sin plata: de a uno, en el orden de los puestos. */
 function ajustarSuEquipo(partida) {
   const { entrenador, economia } = partida;
   const tiene = PUESTOS_DEL_EQUIPO.filter((puesto) => tieneEnSuEquipo(entrenador, puesto));
   const sueldos = tiene.reduce((s, puesto) => s + sueldoDe(economia, puesto), 0);
-  if (tiene.length && economia.saldo < sueldos * PERFIL.semanasDeSueldo.despedir) { despedirDeSuEquipo(partida, tiene.at(-1)); return; }
+  const libre = plataLibre(partida);
+  if (tiene.length && libre < sueldos * PERFIL.semanasDeSueldo.despedir) { despedirDeSuEquipo(partida, tiene.at(-1)); return; }
   const falta = PUESTOS_DEL_EQUIPO.find((puesto) => !tiene.includes(puesto));
-  if (falta && economia.saldo >= (sueldos + sueldoDe(economia, falta)) * PERFIL.semanasDeSueldo.contratar) contratarEnSuEquipo(partida, falta);
+  if (falta && libre >= (sueldos + sueldoDe(economia, falta)) * PERFIL.semanasDeSueldo.contratar) contratarEnSuEquipo(partida, falta);
+}
+
+/** Compra (v0.100) lo que puede pagar sin quedarse corto: primero el departamento, después el auto y al final la casa. */
+function mejorarSuVida(partida) {
+  const vivienda = viviendaDe(partida.entrenador);
+  const que = ['departamento', 'auto', 'casa'].filter((x) => x !== 'departamento' || vivienda === 'alquiler').find((x) => !motivoDeNoComprar(partida, x));
+  if (que && plataLibre(partida) >= loQueHayQuePoner(partida, que) * PERFIL.vecesParaComprar) comprarBien(partida, que);
 }
 
 /** A quién le paga algo (v0.98): solo con plata de sobra, a los de más nivel, y una gira solo si es probable que entre. */
 function becasDeLaSemana(partida, alumnos) {
-  const { mundo, economia } = partida;
+  const { mundo } = partida;
+  const libre = plataLibre(partida);
   const mejores = alumnos.filter((a) => nivelGeneral(a) >= PERFIL.nivelParaBecar).sort((a, b) => nivelGeneral(b) - nivelGeneral(a));
-  const beca = economia.saldo >= costoDeLaBeca(partida) * PERFIL.vecesElCosto.beca ? mejores.find((a) => !motivoDeNoBecar(partida, a))?.id ?? null : null;
+  const beca = libre >= costoDeLaBeca(partida) * PERFIL.vecesElCosto.beca ? mejores.find((a) => !motivoDeNoBecar(partida, a))?.id ?? null : null;
   if (!torneosParaAnotarse(mundo.anio).some((t) => t.semana === mundo.semana)) return { beca, giras: [] };
   const probable = TORNEOS_DE_AFUERA.entrada.find((e) => e.clave === 'probable').desde;
   for (const alumno of mejores.filter((a) => a.id !== beca && !motivoDeNoIrDeGira(partida, a)).slice(0, 2)) {
-    const posible = girasPosibles(partida, alumno, { semanas: 1 }).find((t) => !t.motivo && economia.saldo >= t.costo * PERFIL.vecesElCosto.gira && t.categorias.some((c) => c.chance >= probable));
+    const posible = girasPosibles(partida, alumno, { semanas: 1 }).find((t) => !t.motivo && libre >= t.costo * PERFIL.vecesElCosto.gira && t.categorias.some((c) => c.chance >= probable));
     if (posible) return { beca, giras: [{ alumnoId: alumno.id, torneoId: posible.torneo.id }] };
   }
   return { beca, giras: [] };

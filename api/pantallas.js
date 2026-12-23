@@ -15,6 +15,7 @@ import { vistaDeAccionesDeLaSemana } from './vistas/accionesEntrenador.js';
 import { vistaDelEntrenamientoDeAlumnos } from './vistas/entrenamientoAlumnos.js';
 import { vistaDelPlanTactico } from './vistas/planTactico.js';
 import { vistaDeTorneosDeAfuera } from './vistas/torneosDeAfuera.js';
+import { vistaDelNivelDeVida } from './vistas/nivelDeVida.js';
 import { vistaDelEquipoPropio } from './vistas/equipoPropio.js';
 import { vistaDeBecas } from './vistas/becas.js';
 import { vistaDeLaPareja } from './vistas/parejaDeDobles.js';
@@ -58,6 +59,7 @@ export const PANTALLAS = {
   presencia: { para: ['entrenador'], datos: (partida, d) => vistaDePresencia(partida, d) },
   accionesDeLaSemana: { para: ['entrenador'], datos: (partida) => vistaDeAccionesDeLaSemana(partida) },
   entrenamientoDeAlumnos: { para: ['entrenador'], datos: (partida) => vistaDelEntrenamientoDeAlumnos(partida) },
+  nivelDeVida: { para: ['entrenador'], datos: (partida, d) => vistaDelNivelDeVida(partida, d) },
   equipoPropio: { para: ['entrenador'], datos: (partida, d) => vistaDelEquipoPropio(partida, d) },
   becas: { para: ['entrenador'], datos: (partida, d, p) => vistaDeBecas(partida, d, p) },
   scouting: { para: ['entrenador'], datos: (partida, d) => vistaDeScouting(partida, d) },

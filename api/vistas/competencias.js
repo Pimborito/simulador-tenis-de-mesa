@@ -24,7 +24,7 @@ const detalleCorto = (detalle) => {
  *   costoViaje: number, afiliada: string|null, provincia: string|null }>}
  */
 export function competenciasDeLaSemana(partida, decisiones = {}) {
-  const { mundo, entrenador, economia } = partida;
+  const { mundo, entrenador } = partida;
   const eventos = new Map(eventosDeLaSemana(mundo).map((e) => [claveDeEvento(e), e]));
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const elegidas = new Set(decisiones.presencia ?? []);
@@ -35,7 +35,7 @@ export function competenciasDeLaSemana(partida, decisiones = {}) {
       clave: o.clave, tipo: o.tipo, nombre: o.nombre, texto: corto ? `${o.nombre} · ${corto}` : o.nombre, dia,
       cuando: eventos.get(o.clave).entreSemana ? `${dia} a la noche` : dia,
       importante: o.importante, vas: elegidas.has(o.clave), puedenJugar: alumnosQuePuedenJugar(mundo, alumnos, o),
-      viajes: o.viajes, costoViaje: costoDeViaje(economia, o), afiliada: o.afiliada, provincia: o.provincia,
+      viajes: o.viajes, costoViaje: costoDeViaje(partida, o), afiliada: o.afiliada, provincia: o.provincia,
     };
   });
 }

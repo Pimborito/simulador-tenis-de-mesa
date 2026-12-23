@@ -79,6 +79,7 @@ export function alumnosOrdenados(partida, decisiones = {}) {
 }
 
 const EN_QUE = {
+  vacaciones: 'Las vacaciones',
   club: 'La gestión del club', seleccion: 'La Selección', curso: 'El curso', presencia: 'Acompañar a tus alumnos', charlas: 'Charlas', psicologo: 'Psicólogo', kinesiologia: 'Kinesiología',
   publicar: 'Redes', videos: 'Videos', scouting: 'Ir a ver chicos', giras: 'Giras', beca: 'Beca', reventa: 'Vender material', organizarTmt: 'Organizar un TMT',
 };

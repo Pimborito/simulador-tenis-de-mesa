@@ -14,12 +14,13 @@
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
+//   vacaciones: true   la semana entera sin trabajar, una vez por año (v0.100; ver nivelDeVida.js)
 //   giras: [{ alumnoId, torneoId }], beca: id de alumno   lo que le paga a un alumno: un torneo de afuera o una temporada en Mirandela (v0.98; ver becas.js)
 //   tecnico: { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { id del torneo: [ids] }, mirar: [ids], dejar: true }   quien dirige una categoría
 //     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
-// Frenos: equipoSeVa (v0.99), becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// Frenos: estresAlto y bienesVendidos (v0.100), equipoSeVa (v0.99), becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
@@ -44,6 +45,7 @@ import { cumpleElPlan } from './timeout.js';
 import { consejosDelPrincipal, registrarConsejosDelPrincipal } from './consejosDelPrincipal.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { accionesDelEntrenador, factorDeSusVideos, losDeMasDelVideo, planQueSumaElAnalista, cuidarALosAlumnos } from './equipoPropio.js';
+import { costoDeUnViaje, cerrarSemanaDeEstres, motivoDeNoVacaciones, costoDeLasVacaciones, tomarseVacaciones } from './nivelDeVida.js';
 import { prepararBecas, cerrarBecas } from './becas.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { ofertasDeEntrenador } from './ofertas.js';
@@ -79,20 +81,27 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const frenos = [];
   const avisos = [];
   const rol = entrenador.rol ? ROLES[entrenador.rol] : null;
-  const presupuesto = { libre: rol ? accionesDelEntrenador(entrenador) : ROLES.ayudante.accionesPorSemana, usadas: 0 };
+  const presupuesto = { libre: rol ? accionesDelEntrenador(partida) : ROLES.ayudante.accionesPorSemana, usadas: 0 };
   const hacer = (costo, motivo) => {
     if (presupuesto.usadas + costo > presupuesto.libre) { avisos.push(`Sin tiempo para ${motivo}`); return false; }
     presupuesto.usadas += costo;
     return true;
   };
 
+  const efectivas = []; // lo que pidió y qué pasó con cada acción: `hecha`, `sinTiempo`, `sinPlata`, `sinEdad` o `noDisponible` (v0.68.0)
+  const anotar = (tipo, alumnoId, estado, motivo = null) => efectivas.push({ tipo, alumnoId, estado, ...(motivo ? { motivo } : {}) });
+  const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
+
+  // Vacaciones (v0.100): toda la semana sin trabajar.
+  const vacaciones = Boolean(decisiones.vacaciones) && seVaDeVacaciones(partida, { pagable, anotar });
+  if (vacaciones) presupuesto.usadas = presupuesto.libre;
+
   const deClub = aplicarDecisionesDelClub(partida, decisiones.club, hacer);
   avisos.push(...deClub.avisos);
 
   // Técnico de la Selección: convocatorias, alineaciones y a quién va a mirar (cada viaje se paga como el del scouting).
   // Va antes que todo lo demás del tiempo de la semana: lo que le debe a la federación no se queda sin acciones (v0.41.1).
-  const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
-  const pagarViaje = () => pagable(precio(partida.economia, ENTRENADOR.viajeDeScouting), 'viajesDeScouting');
+  const pagarViaje = () => pagable(costoDeUnViaje(partida), 'viajesDeScouting');
   const deSeleccion = aplicarDecisionesDelTecnico(partida, decisiones.tecnico, { hacer, pagarViaje, avisos });
 
   const profe = profeDelEntrenador(mundo, entrenador);
@@ -101,16 +110,14 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   aplicarPlanes(entrenador, profe, alumnos, decisiones);
 
   // Curso o capacitación del fin de semana: ocupa lo que quede del tiempo.
-  const hechoDeCurso = decisiones.curso || decisiones.capacitacion ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
+  const hechoDeCurso = !vacaciones && (decisiones.curso || decisiones.capacitacion) ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
   // Presencia en las competencias de los alumnos (v0.45): sin decisión está en todas sin costo; si decide, cada una cuesta la acción y el viaje.
-  const { presentes, gasto: gastoDePresencia } = decideLaPresencia(partida, decisiones.presencia, alumnos, { hacer, pagable, avisos });
+  const { presentes, gasto: gastoDePresencia } = decideLaPresencia(partida, vacaciones ? [] : decisiones.presencia, alumnos, { hacer, pagable, avisos });
 
-  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, curso: hechoDeCurso, seleccion: deSeleccion };
-  const efectivas = []; // lo que pidió y qué pasó con cada acción: `hecha`, `sinTiempo`, `sinPlata`, `sinEdad` o `noDisponible` (v0.68.0)
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, vacaciones, curso: hechoDeCurso, seleccion: deSeleccion };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
-  const anotar = (tipo, alumnoId, estado, motivo = null) => efectivas.push({ tipo, alumnoId, estado, ...(motivo ? { motivo } : {}) });
   for (const id of decisiones.charlas ?? []) {
     const a = deAlumno(id);
     if (!a) { anotar('charla', id, 'noDisponible'); continue; }
@@ -167,7 +174,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   for (const id of decisiones.scouting ?? []) {
     const j = candidatos.get(id);
     if (!j) { anotar('scouting', id, 'noDisponible'); continue; }
-    if (!pagable(precio(partida.economia, ENTRENADOR.viajeDeScouting), 'viajesDeScouting')) { anotar('scouting', id, 'sinPlata'); continue; }
+    if (!pagable(costoDeUnViaje(partida), 'viajesDeScouting')) { anotar('scouting', id, 'sinPlata'); continue; }
     if (!hacer(ACCIONES.scouting.costo, 'ir a ver a un chico')) { anotar('scouting', id, 'sinTiempo'); continue; }
     anotar('scouting', id, 'hecha');
     observar(entrenador, j, azar);
@@ -271,6 +278,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   }
   if (partida.club) desgastarLocal(partida); // el local se gasta con la semana (v0.73)
   frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, partida.club ? sociosDelClub(mundo, partida.club.clubId) : delMundo, { propio: !!partida.club }) : 0, titulos, anioAntes: anio }));
+  frenos.push(...cerrarSemanaDeEstres(partida, { usadas: presupuesto.usadas, libre: presupuesto.libre, torneos: presentes?.size ?? 0, clubEnApuros: frenos.some((f) => f.tipo === 'clubEnApuros'), vacaciones }));
   if (bloqueos.length) frenos.push({ tipo: 'sinPlata', bloqueos });
   // La plata lo obliga a dejar (v0.31): la vida termina con el club cerrado y la deuda en el legado.
   if (frenos.some((f) => f.tipo === 'quiebra')) {
@@ -281,6 +289,16 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // Qué se hizo de lo que pidió (v0.68.0): cada acción con su estado y el tiempo que tenía; se sobreescribe cada semana. Es lo ya decidido: no gasta azar.
   partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), alumnos: { ...semanaJugada, porAlumno: observador.resumen() }, acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };
   return { acciones, avisos, mundo: r, titulos, frenos, alumnos: delMundo.length };
+}
+
+/** Se va de vacaciones si puede y le alcanza. */
+function seVaDeVacaciones(partida, { pagable, anotar }) {
+  const motivo = motivoDeNoVacaciones(partida);
+  if (motivo) { anotar('vacaciones', null, 'noDisponible', motivo); return false; }
+  if (!pagable(costoDeLasVacaciones(partida), 'vacaciones')) { anotar('vacaciones', null, 'sinPlata'); return false; }
+  anotar('vacaciones', null, 'hecha');
+  tomarseVacaciones(partida);
+  return true;
 }
 
 /** Aplica el plan de sesiones, los pedidos aceptados y el plan del time-out de cada alumno. */
@@ -309,7 +327,7 @@ function decideLaPresencia(partida, decision, alumnos, { hacer, pagable, avisos 
   for (const o of elegidas) {
     const lejos = elegidas.find((otra) => presentes.has(otra.clave) && !seCombinan(o, otra));
     if (lejos) { avisos.push(`No pudo ir a ${o.nombre}: queda en otra provincia que ${lejos.nombre}`); continue; }
-    const costo = costoDeViaje(partida.economia, o);
+    const costo = costoDeViaje(partida, o);
     if (!hacer(PRESENCIA.acciones, `ir a ${o.nombre}`) || !pagable(costo, 'viajesDeCompetencia')) { avisos.push(`No pudo ir a ${o.nombre}`); continue; }
     presentes.add(o.clave);
     gasto += costo;

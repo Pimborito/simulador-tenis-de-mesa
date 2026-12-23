@@ -6,6 +6,7 @@
 import { EQUIPO_PROPIO as E, PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
 import { ROLES } from '../../data/entrenador.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
+import { accionesQueSacaElEstres } from './nivelDeVida.js';
 import { precio } from '../economia/cuenta.js';
 import { nivelGeneral, viveAfuera } from '../jugador.js';
 
@@ -17,10 +18,10 @@ const trabaja = (entrenador, puesto) => entrenador.rol === 'principal' && tieneE
 
 export const sueldoDe = (cuenta, puesto) => precio(cuenta, E[puesto].sueldoSemanal);
 
-/** Las acciones que tiene por semana: las de su rol y las que le libera el asistente (0 si no tiene club). */
-export function accionesDelEntrenador(entrenador) {
+/** Las acciones que tiene por semana: las de su rol, más las que le libera el asistente y menos las que pierde con el estrés alto (0 si no tiene club). */
+export function accionesDelEntrenador({ entrenador, usuario }) {
   if (!entrenador.rol) return 0;
-  return ROLES[entrenador.rol].accionesPorSemana + (trabaja(entrenador, 'asistente') ? E.asistente.acciones : 0);
+  return ROLES[entrenador.rol].accionesPorSemana + (trabaja(entrenador, 'asistente') ? E.asistente.acciones : 0) - accionesQueSacaElEstres(usuario);
 }
 
 /** Cuánto se multiplica lo que rinde un video suyo. */

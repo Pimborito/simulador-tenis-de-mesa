@@ -2,11 +2,12 @@
 // propio, la vida (cuando se independizó), lo que se gastó en los alumnos (psicólogo, viajes a ver chicos), los cursos y
 // las capacitaciones, y desde la v0.41 sus redes (sponsors, community manager). Después se cierra la cuenta (préstamos, deuda; desde v0.31 el entrenador también quiebra y la vida termina).
 
+import { gastosDeSuVida, costoDeUnViaje, costoDeLasVacaciones, venderParaPagar } from '../entrenador/nivelDeVida.js';
 import { pagarASuEquipo } from '../entrenador/equipoPropio.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { ROLES } from '../../data/entrenador.js';
 import { asentar, precio } from './cuenta.js';
-import { aporteSemanal, gastoDeVida } from './familia.js';
+import { aporteSemanal } from './familia.js';
 import { costoDelModulo } from './costos.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { liquidarClub } from '../club/caja.js';
@@ -46,10 +47,14 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
     }
   }
   asentar(cuenta, 'ingreso', 'sueldoSeleccion', sueldoDeSeleccion(cuenta, entrenador));
-  asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, usuario.edad));
+  const deSuVida = gastosDeSuVida(partida);
+  asentar(cuenta, 'gasto', 'vida', deSuVida.vida);
+  asentar(cuenta, 'gasto', 'gastosDeLaCasa', deSuVida.vivienda);
+  asentar(cuenta, 'gasto', 'gastosDelAuto', deSuVida.auto);
+  if (acciones.vacaciones) asentar(cuenta, 'gasto', 'vacaciones', costoDeLasVacaciones(partida));
   asentar(cuenta, 'gasto', 'psicologoDeAlumnos', acciones.psicologo * precio(cuenta, ENTRENADOR.psicologoDeAlumno));
   asentar(cuenta, 'gasto', 'kinesiologiaDeAlumnos', acciones.kinesiologia * precio(cuenta, ENTRENADOR.kinesiologiaDeAlumno));
-  asentar(cuenta, 'gasto', 'viajesDeScouting', (acciones.scouting.length + (acciones.seleccion?.mirados.length ?? 0)) * precio(cuenta, ENTRENADOR.viajeDeScouting));
+  asentar(cuenta, 'gasto', 'viajesDeScouting', (acciones.scouting.length + (acciones.seleccion?.mirados.length ?? 0)) * costoDeUnViaje(partida));
   asentar(cuenta, 'gasto', 'viajesDeCompetencia', acciones.presencia?.gasto ?? 0);
   asentar(cuenta, 'gasto', 'giras', acciones.becas?.giras ?? 0);
   asentar(cuenta, 'gasto', 'becas', acciones.becas?.beca ?? 0);
@@ -57,5 +62,6 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
   const { sueldos, frenos: delEquipo } = pagarASuEquipo(partida); // después de lo de la semana: en rojo se van
   asentar(cuenta, 'gasto', 'equipoPropio', sueldos);
   const deRedes = cerrarSemanaDeRedes(partida, { publicadas: acciones.publicadas ?? 0, titulos });
-  return [...clubFrenos, ...delEquipo, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
+  const vendidos = venderParaPagar(partida);
+  return [...clubFrenos, ...delEquipo, ...vendidos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
 }

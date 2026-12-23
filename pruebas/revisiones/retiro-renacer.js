@@ -6,6 +6,7 @@
 // Uso: node pruebas/revisiones/retiro-renacer.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
+import { valorDeSusBienes } from '../../engine/entrenador/nivelDeVida.js';
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { decisionesDeLaSemana, responderFrenos, decidirRenacer } from '../../engine/carrera/decisorAutomatico.js';
@@ -66,13 +67,13 @@ verificar(frenos.some((f) => f.tipo === 'retiroDisponible' && f.obligatorio), 'e
 console.log('2. Retiro sin club');
 const antes = { anio: p.mundo.anio, semana: p.mundo.semana, jugadores: p.mundo.jugadores.length };
 const idViejo = p.usuario.id;
-const pat = Math.round(p.economia.saldo);
+const pat = Math.round(p.economia.saldo + valorDeSusBienes(p));
 const r = retirarseDeEntrenador(p);
 verificar(r.ok && p.etapa === 'retirado' && p.vidas.length === 1, 'se retira: etapa retirado y una vida guardada');
 verificar(p.entrenador.rol === null && p.ofertasPendientes.clubes.length === 0 && p.ofertasPendientes.entrenador.length === 0, 'sin rol ni ofertas');
 verificar(p.vidas[0].puntaje === puntajeDeLegado(p.vidas[0]) && p.vidas[0].puntaje >= 0, `el legado tiene puntaje (${p.vidas[0].puntaje})`);
 verificar(p.vidas[0].retiro.edad === RETIRO.edadObligatoria && p.vidas[0].retiro.obligatorio, 'la vida anota la edad y que fue obligatorio');
-verificar(Math.abs(p.vidas[0].retiro.patrimonio - pat) < pat * 0.2, 'el patrimonio guardado es lo que tenía (menos las deudas)');
+verificar(Math.abs(p.vidas[0].retiro.patrimonio - pat) < pat * 0.2, 'el patrimonio guardado es lo que tenía, con la casa y el auto (menos las deudas)');
 verificar(JSON.stringify(p.vidas[0]).length < 6000, `la vida guardada es chica (${JSON.stringify(p.vidas[0]).length} caracteres)`);
 let dijo = '';
 try { jugarSemana(p, {}); } catch (e) { dijo = e.message; }

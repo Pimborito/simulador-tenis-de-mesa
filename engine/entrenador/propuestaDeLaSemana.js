@@ -87,7 +87,7 @@ export function propuestaDeLaSemana(partida, decisiones = {}) {
   const profe = etapa === 'entrenador' && entrenador.rol === 'principal' ? profeDelEntrenador(mundo, entrenador) : null;
   if (!profe) return null;
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
-  const total = accionesDelEntrenador(entrenador);
+  const total = accionesDelEntrenador(partida);
   const comprometidas = Math.min(total, accionesComprometidas(partida, decisiones));
   const caja = crearPresupuesto(economia);
   const actual = decisiones.plan ?? profe.plan;
@@ -108,7 +108,7 @@ export function propuestaDeLaSemana(partida, decisiones = {}) {
     return caja.pedir(costo) ? null : MOTIVOS_AFUERA.sinPlata;
   };
   const loQueCuesta = ({ que, torneo }) => {
-    if (torneo) return { acciones: PRESENCIA.acciones, costo: costoDeViaje(economia, torneo) };
+    if (torneo) return { acciones: PRESENCIA.acciones, costo: costoDeViaje(partida, torneo) };
     const datos = POR_ALUMNO[que.tipo];
     return { acciones: datos?.acciones ?? 0, costo: datos?.precio ? precio(economia, datos.precio) : 0 };
   };

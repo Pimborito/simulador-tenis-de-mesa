@@ -4,8 +4,7 @@
 // compite en la federación, con el libro de pases abierto. La decisión es una lista de ids: se manda entera y reemplaza a la anterior.
 
 import { SCOUTING, ACCIONES } from '../../data/entrenador.js';
-import { ENTRENADOR } from '../../data/economia.js';
-import { precio } from '../../engine/economia/cuenta.js';
+import { costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
 import { candidatosDeLaSemana, informeDe, chanceDeReclutar } from '../../engine/entrenador/scouting.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 import { libroDePasesAbierto } from '../../engine/carrera/pases.js';
@@ -20,7 +19,7 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const libro = libroDePasesAbierto(mundo.semana);
   const yaVa = new Set(decisiones.scouting ?? []);
   const yaRecluta = new Set(decisiones.reclutar ?? []);
-  const viaje = precio(economia, ENTRENADOR.viajeDeScouting);
+  const viaje = costoDeUnViaje(partida);
   const clubDe = (id) => mundo.clubes.find((c) => c.id === id);
 
   const fila = (j, enLaLista) => {

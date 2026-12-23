@@ -4,6 +4,7 @@
 // torneos que ya jugó y las medallas. Solo lee. Cada lista que arma gasta una acción y cada jugador que va a mirar, dos y un viaje.
 // La decisión `tecnico` se manda entera y reemplaza a la anterior de la semana.
 
+import { costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
 import { TECNICO } from '../../data/seleccionTecnica.js';
 import { ACCIONES, CURSOS } from '../../data/entrenador.js';
 import { ENTRENADOR } from '../../data/economia.js';
@@ -61,7 +62,7 @@ export function vistaDelTecnico(partida, decisiones = {}) {
     categorias: categoriasDeLaFederacion(partida),
     medallas: { oro: medallas.oro, plata: medallas.plata, bronce: medallas.bronce, olimpicas: medallas.olimpicas ?? 0 },
     cargosAnteriores: (entrenador.cargosDeTecnico ?? []).filter((c) => c.hasta).map((c) => ({ categoria: CATEGORIAS_SELECCION[c.categoria].nombre, desde: c.desde.anio, hasta: c.hasta.anio, motivo: c.motivo })),
-    costos: { lista: ACCIONES.convocar.costo, mirar: ACCIONES.mirarSeleccionable.costo, viaje: dinero(precio(economia, ENTRENADOR.viajeDeScouting)) },
+    costos: { lista: ACCIONES.convocar.costo, mirar: ACCIONES.mirarSeleccionable.costo, viaje: dinero(costoDeUnViaje(partida)) },
   };
   if (!t) {
     const oferta = ofertasPendientes.seleccion;

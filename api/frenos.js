@@ -224,6 +224,8 @@ const AVISOS = {
   alumnoEstresado: (p, f) => aviso('Un alumno está estresado', 'Convendría una charla o el psicólogo.', f),
   alumnoLesionado: (p, f) => aviso('Un alumno se lesionó', 'Podés derivarlo a kinesiología.', f),
   pedidoDeAlumno: (p, f) => aviso('Pedidos de tus alumnos', 'Tus alumnos te pidieron cambios en el entrenamiento.', f),
+  estresAlto: (p, f) => aviso('Estás pasado de vueltas', `Con tanto estrés rendís menos: tenés ${cantidad(f.accionesDeMenos, 'acción', 'acciones')} menos por semana hasta que aflojes.`, f),
+  bienesVendidos: (p, f) => aviso('Tuviste que vender para pagar', `La deuda no daba para más: vendiste ${f.vendidos.map((v) => (v.que === 'auto' ? 'el auto' : v.que === 'casa' ? 'la casa' : 'el departamento')).join(' y ')}. La cuenta quedó en ${pesos(f.saldo)}.`, f),
   equipoSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarles: ${f.quienes.map((q) => EQUIPO_PROPIO[q].nombre.toLowerCase()).join(', ')}.`, f),
   becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   alumnoSeVa: (p, f) => aviso('Un alumno se va', 'Alguien dejó de entrenar con vos.', f),

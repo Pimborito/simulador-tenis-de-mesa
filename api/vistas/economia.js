@@ -12,12 +12,12 @@ export const CONCEPTOS = {
   // Lo que entra
   aporteFamiliar: 'Aporte de la familia', ayudaDeLaFamilia: 'Ayuda de la familia', trabajo: 'Trabajo', darClases: 'Dar clases', manoEnElClub: 'Dar una mano en el club',
   premios: 'Premios', contratoEuropeo: 'Contrato en Europa', sponsors: 'Marcas', prestamo: 'Préstamo', sueldo: 'Sueldo', sueldoSeleccion: 'Sueldo de la Selección', reventa: 'Venta de material',
-  tmtPropio: 'Tu TMT', retiroDelClub: 'Retiro del club',
+  tmtPropio: 'Tu TMT', retiroDelClub: 'Retiro del club', ventaDeBienes: 'Venta de la casa o el auto',
   // Lo que se va
   vida: 'Vida diaria', vidaAfuera: 'Vivir en Europa', cuotaDelClub: 'Cuota del club', material: 'Material', clasesParticulares: 'Clases particulares', inscripciones: 'Inscripciones', viajes: 'Viajes',
   torneosDeAfuera: 'Torneos de afuera', campamento: 'Campamento', salidas: 'Salidas con amigos', psicologo: 'Psicólogo', kinesiologia: 'Kinesiología', preparador: 'Preparador físico', nutricionista: 'Nutricionista',
   curso: 'Curso de entrenador', cursos: 'Cursos', communityManager: 'Community manager', multaDeSponsor: 'Multa de una marca', eventoDeVida: 'Cosas de la vida', psicologoDeAlumnos: 'Psicólogo para alumnos',
-  kinesiologiaDeAlumnos: 'Kinesiología para alumnos', viajesDeScouting: 'Viajes para ver chicos', viajesDeCompetencia: 'Viajes con tus alumnos', giras: 'Giras de alumnos', becas: 'Becas de alumnos', equipoPropio: 'Sueldos de tu equipo',
+  kinesiologiaDeAlumnos: 'Kinesiología para alumnos', viajesDeScouting: 'Viajes para ver chicos', viajesDeCompetencia: 'Viajes con tus alumnos', giras: 'Giras de alumnos', becas: 'Becas de alumnos', equipoPropio: 'Sueldos de tu equipo', compraDeBienes: 'Compra de la casa o el auto', gastosDeLaCasa: 'Gastos de la casa', gastosDelAuto: 'Gastos del auto', vacaciones: 'Vacaciones',
   cuotaDePrestamo: 'Cuota del préstamo', interesDePrestamo: 'Interés del préstamo', interesDelSaldo: 'Interés por estar en rojo',
   // El club propio
   cuotas: 'Cuotas de los socios', clases: 'Clases', cantina: 'Cantina', aporteDelDueño: 'Lo que pusiste vos', ventaDeMesas: 'Venta de mesas', ventaDeMejoras: 'Venta de mejoras', alquiler: 'Alquiler',

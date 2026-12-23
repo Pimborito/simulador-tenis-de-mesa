@@ -10,7 +10,7 @@ Motor y API:
 
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
 - [ ] El plan táctico del entrenador pesa poco: un alumno que lo cumple siempre gana alrededor de 1 % más que uno sin plan (medido el 23/12/2026 con 9.000 partidos por caso). Ver si conviene que pese más; toca el balance de los partidos.
-- [ ] Plata del entrenador, paso 2: en qué gastar. Hecho: becas y giras de alumnos (v0.98.0) y equipo propio (v0.99.0). Faltan, una versión cada uno: nivel de vida y un proyecto grande. El paso 1, los sponsors, quedó en la v0.96.0: a los 52 años tiene de 47 a 126 millones de pesos de 2026 en vez de 470, pero sigue gastando 7 por año haga lo que haga. Falta explicarlo y aprobarlo.
+- [ ] Plata del entrenador, paso 2: en qué gastar. Hecho: becas y giras de alumnos (v0.98.0) , equipo propio (v0.99.0) y nivel de vida (v0.100.0). Falta un proyecto grande. El paso 1, los sponsors, quedó en la v0.96.0: a los 52 años tiene de 47 a 126 millones de pesos de 2026 en vez de 470, pero sigue gastando 7 por año haga lo que haga. Falta explicarlo y aprobarlo.
 - [ ] En una de esas carreras, un club fundado de 3 mesas perdió socios desde el año 13 y quedó con la caja en cero, con el dueño con 50 millones en su cuenta: el decisor no pone plata. Ver si es solo del decisor.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
@@ -39,6 +39,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (23/12) Nivel de vida del entrenador: v0.100.0.
 - [x] (23/12) Equipo propio del entrenador: v0.99.0.
 - [x] (22/12) Pedidos del chat de interfaz sobre la plata (condiciones de los préstamos, préstamo pedido, textos) y el club propio en el pase: v0.98.2.
 - [x] (22/12) Ranking para los torneos por invitación y contador de acciones completo (pedido de GPT): v0.98.1.

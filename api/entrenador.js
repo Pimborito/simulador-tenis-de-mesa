@@ -5,6 +5,7 @@
 import { opcionesDePlan, planDelAlumno } from './vistas/comun.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
 import { vistaDePresencia } from './vistas/presencia.js';
+import { porQueNoVacaciones } from './vistas/nivelDeVida.js';
 import { vistaDeBecas } from './vistas/becas.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
 import { propuestaDeLaSemana, DECISIONES_DE_LA_PROPUESTA } from '../engine/entrenador/propuestaDeLaSemana.js';
@@ -121,6 +122,15 @@ export function pagarBeca(partida, decisiones, { alumnoId = null }) {
   if (!alumno) return { ok: false, motivo: `No es alumno tuyo: ${alumnoId}` };
   if (!alumno.beca.puede) return { ok: false, motivo: alumno.beca.motivo };
   decisiones.beca = alumnoId;
+  return { ok: true };
+}
+
+/** Se toma la semana de vacaciones (v0.100.0) o, con `ir: false`, se arrepiente. No gasta de a poco: ocupa la semana entera. */
+export function irDeVacaciones(partida, decisiones, { ir = true }) {
+  if (!ir) { delete decisiones.vacaciones; return { ok: true }; }
+  const motivo = porQueNoVacaciones(partida, decisiones);
+  if (motivo) return { ok: false, motivo };
+  decisiones.vacaciones = true;
   return { ok: true };
 }
 

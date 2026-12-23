@@ -4,6 +4,7 @@
 // patrimonio es el saldo menos las deudas), se arma el legado de toda la vida con su puntaje y se guarda en `partida.vidas`;
 // la partida queda en la etapa 'retirado' hasta que se renazca (engine/carrera/renacer.js). Los números están en data/retiro.js.
 
+import { valorDeSusBienes } from '../entrenador/nivelDeVida.js';
 import { RETIRO, TRASPASO } from '../../data/retiro.js';
 import { deudaTotal } from '../economia/prestamos.js';
 import { quitarDelClub } from '../entrenador/profeDelUsuario.js';
@@ -36,10 +37,10 @@ export function estadoDelRetiro(partida) {
   };
 }
 
-/** Lo que tiene hoy menos lo que debe, y su valor en pesos de 2026 (para comparar entre vidas). */
+/** Lo que tiene hoy (la plata, la casa y el auto) menos lo que debe, y su valor en pesos de 2026 (para comparar entre vidas). */
 export function patrimonioDelUsuario(partida) {
   const { economia } = partida;
-  const patrimonio = Math.round(economia.saldo - deudaTotal(economia));
+  const patrimonio = Math.round(economia.saldo + valorDeSusBienes(partida) - deudaTotal(economia));
   return { patrimonio, patrimonioReal: Math.round(patrimonio / economia.indice) };
 }
 
