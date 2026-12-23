@@ -95,10 +95,10 @@ def pc():
     L = [dict(camiseta=(c - .69, -2.5, g, 1.03), carnet=(c + .69, -2.55, r, 1.28, 1.66, .36)) for c, g, r in ((-2.76, .03, .03), (0, -.03, -.02), (2.74, -.03, -.04))]
     return L, dict(desde=(0, -8.8, 5.1), hacia=(0, .1, 0), vertical=36.5, razon=16 / 9, foco=8)
 def celular():
-    mesa_de_juego(3.9, 3.85, 3, 4, 1.6); luces(1.1); area((0, 1, 8), (0, 3, 0), 4, 300, 0xffe2b8); area((-3, -7, 9), (0, -3, 0), 4, 380, 0xffe9cf)
-    acostada(-1.6, 1.32, -1.75, .92); pelota((1.3, 1.35, .1), .1, rot=(.4, .3, .5))
-    L = [dict(carnet=(0, y, r, 3.0, .89, .06)) for y, r in ((-1.1, .008), (-2.13, -.01), (-3.14, .008))]
-    return L, dict(desde=(0, -5.6, 11.5), hacia=(0, -.6, 0), vertical=36.5, razon=1290 / 2400, foco=12)
+    mesa_de_juego(3.9, 4.3, 3, 4, 4.5); luces(1.1); area((0, 1, 8), (0, 4, 0), 4, 300, 0xffe2b8); area((-3, -7, 9), (0, -3, 0), 4, 330, 0xffe9cf)
+    acostada(-1.35, 2.0, -1.75, 1.05); pelota((1.15, 1.75, .11), .11, rot=(.4, .3, .5))
+    L = [dict(carnet=(0, y, r, w, w * .336, .12)) for y, r, w in ((-1.2, .008, 3.05), (-2.42, -.01, 2.83), (-3.55, .008, 2.62))]
+    return L, dict(desde=(0, -8.1, 7.8), hacia=(0, -.35, 0), vertical=45.5, razon=1290 / 2400, foco=11)
 
 
 def tomar(cual, ancho, muestras, clubes, salida):
