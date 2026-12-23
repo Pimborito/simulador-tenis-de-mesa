@@ -67,52 +67,49 @@ def comedor(ancho, y0, y1, fondo):
     for i in range(n): caja('tabla', m, 0, y0 + w * (i + .5), -.09, ancho, w - .008, .18, .02)
     piso = nodo_madera('piso', (0x6d4527, 0x8f6038, 0xa97a4c), 'y', .5, .2); caja('piso', piso, 0, fondo - 6, -4.6, 40, 24, .1, 0)
     # la pared, con zócalo de color, la ventana con la tarde afuera y un cuadro
-    caja('pared', mat('pared', 0xe2c79c, .95, bump=('ruido', 30, .15, .01)), 0, fondo, 3, 40, .2, 16, 0); caja('friso', mat('friso', 0x2f6b62, .7), 0, fondo - .12, -2.2, 40, .1, 4.6, .02); caja('liston', mat('liston', 0xf0e0bd, .6), 0, fondo - .16, .14, 40, .16, .2, .03)
+    caja('pared', mat('pared', 0xe2c79c, .95, bump=('ruido', 30, .15, .01)), 0, fondo, 3, 40, .2, 16, 0); caja('friso', mat('friso', 0x2f6b62, .7), 0, fondo - .12, -.7, 40, .1, 7.6, .02); caja('liston', mat('liston', 0xf0e0bd, .6), 0, fondo - .16, 3.14, 40, .16, .2, .03)
     bl = mat('marco', 0xf4ead3, .5)
     return bl
-
-
-def ventana(bl, x, fondo, z, w, h):
-    e = mat('afuera', 0xffd89a, 1, Emission_Strength=5); e.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = lin(0xffdca0); caja('afuera', e, x, fondo - .13, z, w, .04, h, 0)
-    for a in (-w / 2, 0, w / 2): caja('montante', bl, x + a, fondo - .2, z, .16 if a else .1, .16, h + .16, .02)
-    for a in (-h / 2, 0, h / 2): caja('travesano', bl, x, fondo - .2, z + a, w + .16, .16, .16 if a else .1, .02)
-    c = mat('cortina', 0xb5472f, .9, sheen=.4)
-    for s in (-1, 1): v, f, uv = rejilla([[(x + s * (w / 2 + .1) + a, fondo - .42 + .09 * math.sin(a * 17), z + h / 2 + .3 - b) for b in (0, h + .7)] for a in np.linspace(-.5, .5, 60)]); objeto('cortina', v, f, c, uv)
-
-
-def silla(x, y, giro=0):
-    g = vacio('silla', (x, y, 0), (0, 0, giro)); m = nodo_madera('silla', OSCURO, 'z', .35, .4)
-    for s in (-.8, .8): caja('pata', m, s, 0, -.9, .16, .16, 5.2, .05, padre=g)
-    for z in (1.45, .75): caja('respaldo', m, 0, 0, z, 1.7, .1, .36, .05, padre=g)
 
 
 def luces(k=1):
     mundo(.5, 0xfff0d8, 0x8a6a50); area((-7, 5, 7), (0, 0, 0), 2.6, 1500 * k, 0xffd29a); area((3.5, -7, 8), (0, 0, 0), 5, 520 * k, 0xfff2e2); area((8, 2, 4), (0, 0, 0), 3, 160 * k, 0xcfe0ff)
 
 
-# Cada lugar: centro de la camiseta y su giro, centro del carnet y su giro. El carnet mide CARNET.
-CARNET = (1.3, 1.56)
+def mesa_de_juego(ancho, atras, adelante, pilas, altura):
+    """La mesa del comedor como una de tenis de mesa, vista desde una punta: la red de libros la cruza por la mitad, de borde a borde, y una cinta de papel marca la línea del medio y los bordes."""
+    comedor(ancho, -adelante, atras, atras + 4.5); red(0, -ancho / 2, ancho / 2, pilas, altura); c = mat('cinta', 0xf3ead2, .85, bump=('ruido', 14, .4, .004)); m = (atras - adelante) / 2; largo = atras + adelante
+    caja('cinta', c, 0, m, .003, .07, largo - .1, .008, .002)
+    for x in (-1, 1): caja('cinta', c, x * (ancho / 2 - .09), m, .003, .09, largo - .1, .008, .002)
+    caja('cinta', c, 0, atras - .09, .003, ancho - .09, .09, .008, .002)
+
+
+def acostada(x, y, giro, esc):
+    paleta(vacio('pal', (x, y, .047 * esc), (-pi / 2, 0, giro), esc))
+
+
+# Cada lugar: la camiseta (centro, giro y tamaño), si va, y el carnet (centro, giro, ancho, alto y cuánto se levanta de atrás para leerse mejor).
 def pc():
-    bl = comedor(12, -4.2, 3.2, 8.6); ventana(bl, -3.9, 8.6, 3.4, 3.2, 3.4); silla(-5.3, 4.1, .08); silla(5.4, 4.2, -.1); luces()
-    tope = red(1.15, -4.3, 4.3, 6, 3); x, z = tope[4]; a = vacio('pal', (x - .75, .98, z + .09), (-pi / 2 + .05, 0, 0)); a.rotation_euler = Euler((-pi / 2, 0, -1.15)); a.scale = (1.9,) * 3; paleta(a); pelota((-3.4, .25, .14), .14, rot=(.4, .3, .5)); pelota((.4, 2.3, .14), .14, rot=(1, .3, .1))
-    L = [dict(camiseta=(c - .72, -1.42, g, 1.12), carnet=(c + .72, -1.54, r), esc=1.12) for c, g, r in ((-2.98, .04, .07), (0, -.04, -.03), (2.98, -.03, -.09))]
-    return L, dict(desde=(0, -8.4, 7.0), hacia=(0, .25, .1), vertical=31.5, razon=16 / 9, foco=8.6)
+    mesa_de_juego(9.6, 6.2, 5.4, 7, 4); luces(1.1); area((0, 1, 7), (0, 5, 0), 5, 330, 0xffe2b8)
+    acostada(-1.7, 3.4, 2.0, 1.7); acostada(.75, -1.05, -1.35, 1.3); pelota((-1.5, -.95, .14), .14, rot=(.4, .3, .5))
+    L = [dict(camiseta=(c - .66, -2.45, g, 1.06), carnet=(c + .66, -2.5, r, 1.28, 1.66, .36)) for c, g, r in ((-2.72, .03, .03), (0, -.03, -.02), (2.72, -.03, -.04))]
+    return L, dict(desde=(0, -8.8, 4.7), hacia=(0, 0, 0), vertical=36.5, razon=16 / 9, foco=8)
 def celular():
-    bl = comedor(6.4, -8.4, 3.2, 7.2); ventana(bl, -1.35, 7.2, 3.0, 1.9, 2.6); luces(1.2); area((-3, -7, 8), (0, -4, 0), 4, 380, 0xffe9cf)
-    tope = red(1.0, -2.25, 2.25, 3, 3); x, z = tope[2]; a = vacio('pal', (x - .75, .85, z + .09)); a.rotation_euler = Euler((-pi / 2, 0, -1.15)); a.scale = (1.7,) * 3; paleta(a); pelota((-1.7, .22, .14), .14, rot=(.4, .3, .5))
-    L = [dict(camiseta=(-.80, y, g, 1.12), carnet=(.80, y - .02, r), esc=1.1) for y, g, r in ((-.9, .06, -.05), (-2.72, -.05, .04), (-4.54, .05, -.04))]
-    return L, dict(desde=(0, -9.2, 11.2), hacia=(0, -1.72, 0), vertical=39, razon=1290 / 2400, foco=11.5)
+    mesa_de_juego(3.9, 3.7, 6.2, 3, 3); luces(1.1); area((0, 1, 7), (0, 4, 0), 4, 260, 0xffe2b8); area((-3, -7, 8), (0, -4, 0), 4, 300, 0xffe9cf)
+    acostada(-.3, 1.9, -2.0, 1.25); pelota((1.2, 1.5, .1), .1, rot=(.4, .3, .5))
+    L = [dict(carnet=(0, y, r, w, w * .46, .12)) for y, r, w in ((-1.5, .015, 2.85), (-3.0, -.02, 2.6), (-4.36, .02, 2.36))]
+    return L, dict(desde=(0, -8.9, 6.8), hacia=(0, -1.35, 0), vertical=42, razon=1290 / 2400, foco=10)
 
 
 def tomar(cual, ancho, muestras, clubes, salida):
     limpiar(); L, c = globals()[cual](); w, h = ancho, round(ancho / c['razon']); cam = camara(c['desde'], c['hacia'], 40); cam.data.sensor_fit = 'VERTICAL'; cam.data.angle_y = math.radians(c['vertical']); cam.data.dof.use_dof = True; cam.data.dof.focus_distance = c['foco']; cam.data.dof.aperture_fstop = .5
     for l, club in zip(L, clubes):
-        if club != '-': doblada(club, *l['camiseta'])
+        if club != '-' and 'camiseta' in l: doblada(club, *l['camiseta'])
     s = bpy.context.scene; s.render.film_transparent = False; s.render.use_simplify = True; s.render.simplify_subdivision_render = 1; s.render.resolution_x, s.render.resolution_y = w, h; bpy.context.view_layer.update()
-    P = lambda x, y: (lambda k: (round(k.x, 5), round(1 - k.y, 5)))(pantalla(s, cam, Vector((x, y, .015)))); esq = dict(vida=[], blanco=[])
+    P = lambda *q: (lambda k: (round(k.x, 5), round(1 - k.y, 5)))(pantalla(s, cam, Vector(q))); esq = dict(vida=[], blanco=[])
     for l in L:
-        (x, y, g), k = l['carnet'], l['esc']; a, b = CARNET[0] / 2 * k, CARNET[1] / 2 * k
-        for cual_es, cx in (('vida', x), ('blanco', (x + l['camiseta'][0]) / 2)): esq[cual_es].append([P(cx + i * math.cos(g) - j * math.sin(g), y + i * math.sin(g) + j * math.cos(g)) for i, j in ((-a, b), (a, b), (-a, -b), (a, -b))])
+        x, y, g, an, al, alza = l['carnet']; a, b = an / 2, al / 2
+        for clave, cx in (('vida', x), ('blanco', (x + l.get('camiseta', (x,))[0]) / 2)): esq[clave].append([P(cx + i * math.cos(g) - j * math.cos(alza) * math.sin(g), y + i * math.sin(g) + j * math.cos(alza) * math.cos(g), .015 + (j + b) * math.sin(alza)) for i, j in ((-a, b), (a, b), (-a, -b), (a, -b))])
     json.dump(esq, open(f'z-comedor-{cual}.json', 'w')); muestras and sacar(salida, w, h, muestras)
 
 

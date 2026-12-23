@@ -11,8 +11,8 @@ const VIDAS = [
 const vacia = new URLSearchParams(location.search).has('vacia');
 const escena = document.querySelector('#escena');
 
-const carnet = (v) => `<button class="vida${v.ultima ? ' ultima' : ''}"><span class="franja">${escudoDe(v.clubId, v.club)}<span>${limpio(v.club)}</span></span><span class="quien"><b>${limpio(v.nombre)}</b><span>${v.etapa}, ${v.edad} años</span></span><span class="cuando">Semana ${v.semana} de ${v.anio}</span></button>`;
-const enBlanco = '<button class="vida nueva"><span class="franja">Carnet</span><span class="quien"><i>+</i><b>Vida nueva</b></span></button>';
+const carnet = (v) => `<button class="vida${v.ultima ? ' ultima' : ''}"><span class="club">${escudoDe(v.clubId, v.club)}<span>${limpio(v.club)}</span></span><span class="quien"><b>${limpio(v.nombre)}</b><span>${v.etapa}, ${v.edad} años</span></span><span class="cuando">Semana ${v.semana} de ${v.anio}</span></button>`;
+const enBlanco = '<button class="vida nueva"><span class="quien"><i>+</i><b>Vida nueva</b></span></button>';
 
 /** La matriz que lleva un rectángulo de `w` × `h` a cuatro puntos: arriba a la izquierda, arriba a la derecha, abajo a la izquierda y abajo a la derecha. */
 function apoyar(w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
@@ -20,9 +20,10 @@ function apoyar(w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
   const g = (sx * dy2 - dx2 * sy) / d, k = (dx1 * sy - sx * dy1) / d;
   return `matrix3d(${[(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x2 - x0 + k * x2) / h, (y2 - y0 + k * y2) / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].join()})`;
 }
+const MEDIDAS = { pc: [260, 337], celular: [520, 239] }; // el tamaño con que se dibuja el carnet; las mismas de portada.css
 function acomodar() {
-  const { width: W, height: H } = escena.getBoundingClientRect(), lugares = LUGARES[innerWidth > innerHeight ? 'pc' : 'celular'];
-  escena.querySelectorAll('.vida').forEach((v, i) => { v.style.transform = apoyar(260, 312, lugares[v.classList.contains('nueva') ? 'blanco' : 'vida'][i].map(([x, y]) => [x * W, y * H])); });
+  const { width: W, height: H } = escena.getBoundingClientRect(), cual = innerWidth > innerHeight ? 'pc' : 'celular';
+  escena.querySelectorAll('.vida').forEach((v, i) => { v.style.transform = apoyar(...MEDIDAS[cual], LUGARES[cual][v.classList.contains('nueva') ? 'blanco' : 'vida'][i].map(([x, y]) => [x * W, y * H])); });
 }
 
 const ultima = VIDAS.find((v) => v.ultima);
