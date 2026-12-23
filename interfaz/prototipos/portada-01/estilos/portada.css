@@ -1,0 +1,26 @@
+/* La pantalla principal: el nombre del juego sobre la pared, un carnet por vida apoyado en la mesa y los botones abajo. */
+:root { --pie: 0px; }
+#escena { container-type: size; background-image: url(../imagenes/comedor-pc.webp); }
+#escena.vacia { background-image: url(../imagenes/comedor-pc-vacia.webp); }
+
+.titulo { position: absolute; inset: 3.5cqh 0 auto; text-align: center; color: #fff1d0; text-shadow: 0 .04em 0 #5d1023, 0 .08em .25em #000b; }
+.titulo h1 { font-size: 15.5cqh; line-height: .86; letter-spacing: -.005em; }
+.titulo p { margin-top: .9cqh; font: 700 3.5cqh/1.2 k; color: #ffc861; text-shadow: 0 2px 5px #000c; }
+
+/* Cada carnet se dibuja derecho, de 260 × 312, y la matriz lo apoya en su lugar de la mesa. */
+.vida { position: absolute; left: 0; top: 0; width: 260px; height: 312px; transform-origin: 0 0; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; border-radius: 16px; background: linear-gradient(130deg, #fffaf0 55%, #fdebc8); box-shadow: 0 7px 14px #0009, 0 1px 2px #0008; text-align: left; color: var(--tinta); }
+.vida .franja { display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 8px 12px; background: var(--bordo); color: #ffe6b8; font: italic 27px/1 b; text-transform: uppercase; } .vida .franja svg { flex: none; width: 42px; height: 50px; }
+.vida .quien { padding: 12px 14px 0; } .vida b { display: block; font: italic 44px/.95 b; text-wrap: balance; } .vida .quien span { display: block; margin-top: 8px; font-size: 24px; line-height: 1.2; white-space: nowrap; }
+.vida .cuando { padding: 8px 14px 10px; background: #ffb93840; font-size: 23px; line-height: 1.2; white-space: nowrap; }
+.vida.ultima { outline: 5px solid var(--oro); outline-offset: 3px; }
+.vida.nueva { background: #fffaf0e8; border: 4px dashed #b98d4e; } .vida.nueva .franja { background: #b98d4e; color: #fff8e8; }
+.vida.nueva .quien { align-self: center; padding: 0 16px; text-align: center; } .vida.nueva i { display: block; margin-bottom: 6px; font: 90px/.8 b; color: var(--bordo); }
+
+.acciones { position: absolute; inset: auto 2.2cqw 3.2cqh; display: flex; justify-content: space-between; align-items: end; }
+.acciones .oro { padding: 9px 30px 11px; font-size: 30px; text-align: left; } .acciones .oro small { display: block; font: 700 1rem/1.25 n; text-transform: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  #escena { background-image: url(../imagenes/comedor-celular.webp); } #escena.vacia { background-image: url(../imagenes/comedor-celular-vacia.webp); }
+  .titulo { inset: max(2.6cqh, env(safe-area-inset-top)) 0 auto; } .titulo h1 { font-size: 7.6cqh; } .titulo h1 span { display: block; } .titulo p { margin-top: .5cqh; font-size: 2.35cqh; }
+  .acciones { left: 50%; right: auto; width: calc(100vw - 28px); translate: -50% 0; bottom: max(1.8cqh, env(safe-area-inset-bottom)); } .acciones .oro { padding: 6px 20px 8px; font-size: 25px; }
+}
