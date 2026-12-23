@@ -1,6 +1,6 @@
 # Album 01: la carrera en un álbum de figuritas
 
-Prototipo de Claude (23/12/2026), **sin aprobar todavía**. Es el último de los tres objetos de la habitación, después del placard y la lata.
+Prototipo de Claude (23/12/2026), aprobado por Román el 23/12/2026. Es el último de los tres objetos de la habitación, después del placard y la lata.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/album-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor.
 
