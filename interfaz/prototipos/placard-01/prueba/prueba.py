@@ -21,6 +21,7 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), mira
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   if (!mirando) { const c = [...document.querySelectorAll('.cartel, .alerta, .tarjeta, footer button, body > header h1, body > header p')]; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (pisa(caja(c[i]), caja(c[j]))) x.push('se pisan: ' + quien(c[i]) + ' y ' + quien(c[j])); }
   else if (pisa(caja(document.querySelector('.objeto')), caja(document.querySelector('.papel')))) x.push('el objeto pisa el papel');
+  if (mirando) { const o = caja(document.querySelector('.objeto')); if (o.top < -1 || o.bottom > innerHeight - caja(document.querySelector('body > footer')).height + 1 || o.left < -1) x.push('el objeto se sale de la ventana'); const u = document.querySelector('.objeto'); if (u.tagName === 'IMG' && !u.naturalWidth) x.push('falta la imagen'); }
   return [...new Set(x)]; }'''
 
 with sync_playwright() as p:

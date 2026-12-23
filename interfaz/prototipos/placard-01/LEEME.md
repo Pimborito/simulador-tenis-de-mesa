@@ -37,8 +37,9 @@ La camiseta y el escudo son los de Deportivo Berazategui aunque cambies de club,
 | `estilos/placard.css` | La foto y dónde cae cada objeto sobre ella (medidas arriba de cada tamaño) |
 | `estilos/` (los demás) | El objeto de cerca y cada papel |
 | `imagenes/` | Todas provisorias, una por archivo |
+| `taller/` | El código con el que se hacen las imágenes (ver su LEEME); el juego no lo usa |
 | `prueba/` | Casos, partidas ya jugadas (`armar.mjs` las rehace, tarda unos 6 minutos) y `prueba.py` |
 
 ## Imágenes
 
-Las hizo Claude con geometría 3D y luz calculada, sin texto adentro. El placard tiene dos fotos: `placard-pc.webp` (2560 × 1440) y `placard-celular.webp` (1290 × 2400). Si se reemplazan, los objetos tienen que quedar en el mismo lugar, el gancho del carnet libre y la pantalla del reloj en negro. La foto del carnet sale del modelo de Nico de Inicio 04 (GPT).
+Las hizo Claude en Blender, sin texto del juego adentro: las camisetas son un molde cosido que cae sobre la percha con una simulación de tela. El botiquín y la vincha de cerca son los de la primera versión, que Román aprobó así. El placard tiene dos fotos: `placard-pc.webp` (2560 × 1440) y `placard-celular.webp` (1290 × 2400). Si se reemplazan, los objetos tienen que quedar en el mismo lugar, el gancho del carnet libre y el vidrio del reloj en negro. La foto del carnet sale del modelo de Nico de Inicio 04 (GPT).

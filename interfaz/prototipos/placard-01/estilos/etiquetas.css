@@ -1,4 +1,7 @@
+/* La letra itálica se dibuja corrida a la derecha y abajo de su caja: los números que van centrados en un círculo lo compensan. */
 /* Las etiquetas de los atributos (paleta, zapatillas y vincha) y las gomas. */
+/* El subrayado a mano: una onda entera que se repite sin cortarse, también por debajo de la g y la j. */
+:root { --subrayado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5' preserveAspectRatio='none'%3E%3Cpath d='M0 2.5Q2.5-.9 5 2.5T10 2.5' fill='none' stroke='%23b3261e' stroke-width='1.5'/%3E%3C/svg%3E"); }
 .atributos { list-style: none; margin-top: .5rem; }
 .atributos li { display: grid; grid-template-columns: minmax(0, 8.6em) 1fr 2.9rem; gap: .7rem; align-items: center; min-height: 2.35rem; border-bottom: 1.5px dotted #0003; line-height: 1.15; }
 .atributos b { position: relative; font: 700 1.5rem/1 k; color: var(--lapiz); text-align: center; translate: 0 .08em; }
@@ -6,10 +9,10 @@
 .subio { margin-left: .4em; font-style: normal; font-size: .8em; color: var(--verde); }
 /* La barra: un recuadro y, adentro, rayas de lápiz. */
 .barra { height: .95rem; padding: 2px; border: 1.6px solid #3b2a2a99; border-radius: 3px 5px 4px 6px / 5px 3px 6px 4px; background: #fff6; } .barra span { display: block; height: 100%; border-radius: 2px; background: repeating-linear-gradient(115deg, var(--lapiz) 0 2.4px, #29446b80 2.4px 3.6px); }
-.flojo .nombre { line-height: 1.4; text-decoration: underline wavy var(--rojo) 1.5px; text-underline-offset: 4px; }
+.flojo .nombre { line-height: 1.5; } .flojo .nombre span, .a-trabajar { padding-bottom: .28em; background: var(--subrayado) 0 100% / 10px 5px; background-repeat: round no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .referencias { display: flex; flex-wrap: wrap; gap: .2em 1.3em; margin-top: .6rem; font: 1.02rem/1.3 k; color: var(--suave); } .referencias .subio { margin: 0; }
-.lo-mejor { padding: 0 .5em; border: 1.8px solid var(--rojo); border-radius: 50%; } .a-trabajar { text-decoration: underline wavy var(--rojo) 1.5px; text-underline-offset: 4px; }
-.general { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; align-self: center; border-radius: 50%; background: var(--bordo); color: #ffe6b8; font: italic 1.9rem/1 b; }
+.lo-mejor { padding: 0 .5em; border: 1.8px solid var(--rojo); border-radius: 50%; } 
+.general { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; align-self: center; border-radius: 50%; background: var(--bordo); color: #ffe6b8; font: italic 1.9rem/1 b; padding: 0 .17em .09em 0; }
 
 /* Paleta: etiqueta de cartón con su ojal. */
 .carton { padding-top: 2.6rem; background: radial-gradient(circle at 50% 1.35rem, #1b0b06 .42rem, #c9a066 .45rem .8rem, #0000 .84rem), repeating-linear-gradient(93deg, #0000 0 5px, #8a5a2a0d 5px 6px), #ecd6ae; }
