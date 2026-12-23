@@ -2,13 +2,14 @@
 // decisiones del club en engine/club/decisiones.js y las de la Selección en seleccionTecnica.js), antes de jugarla. Es una función pura.
 // Supone que la plata alcanza: lo que se saltea por falta de plata no gasta tiempo.
 
-import { ROLES, ACCIONES, PRESENCIA } from '../../data/entrenador.js';
+import { ACCIONES, PRESENCIA } from '../../data/entrenador.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
 import { BECAS } from '../../data/becas.js';
 import { REDES } from '../../data/redes.js';
 import { eventosDeLaSemana } from '../mundo.js';
 import { torneosDeAfueraDeLaSemana } from '../internacional/mundoExterior.js';
+import { accionesDelEntrenador } from './equipoPropio.js';
 import { alumnosDelEntrenador } from './profeDelUsuario.js';
 import { competenciasElegidas, seCombinan } from './presencia.js';
 import { candidatosDeLaSemana } from './scouting.js';
@@ -58,7 +59,7 @@ function vaAlCurso({ mundo, entrenador, usuario }, d) {
  */
 export function tiempoDeLaSemana(partida, d = {}) {
   const { mundo, entrenador } = partida;
-  const total = entrenador.rol ? ROLES[entrenador.rol].accionesPorSemana : 0;
+  const total = accionesDelEntrenador(entrenador);
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const cuantos = (ids, edadMinima = 0) => (ids?.length ? alumnos.filter((a) => ids.includes(a.id) && a.edad >= edadMinima).length : 0);
   const conCurso = vaAlCurso(partida, d);

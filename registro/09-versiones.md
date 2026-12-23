@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.99.0 | 23/12/2026 | El equipo propio del entrenador: asistente, preparador físico y analista de video, con sueldos de su bolsillo. |
 | 0.98.2 | 22/12/2026 | La pantalla de la plata trae las condiciones de los préstamos, el pedido de la semana y todos los textos con su nombre; el pase ya no ofrece el club propio. |
 | 0.98.1 | 22/12/2026 | Los torneos por invitación piden el puesto del ranking mundial, y el contador de acciones del entrenador cuenta todo lo que gasta tiempo. |
 | 0.98.0 | 22/12/2026 | Becas y giras: el entrenador les paga a sus alumnos torneos de afuera (2 por año) o una temporada en Mirandela (una a la vez), con prestigio si rinden. |

@@ -10,6 +10,8 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
+import { contratarEnSuEquipo, despedirDeSuEquipo, tieneEnSuEquipo, sueldoDe } from './equipoPropio.js';
+import { PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
 import { motivoDeNoBecar, motivoDeNoIrDeGira, girasPosibles, costoDeLaBeca } from './becas.js';
 import { TORNEOS_DE_AFUERA } from '../../data/torneosDeAfuera.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
@@ -27,8 +29,8 @@ import {
 } from './seleccionTecnica.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
-// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta) y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 } };
+// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 40, despedir: 6 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -74,6 +76,7 @@ export function decisionesDelEntrenador(partida) {
   // Técnico de la Selección: la convocatoria y la alineación cuando se acercan, y de vez en cuando va a ver a alguien.
   if (entrenador.tecnico) decisiones.tecnico = decisionesDelTecnico(partida);
 
+  if (entrenador.rol === 'principal') ajustarSuEquipo(partida);
   Object.assign(decisiones, becasDeLaSemana(partida, alumnos));
 
   // Negocios: vende material siempre y, de principal, organiza un TMT cuando el enfriamiento lo deja.
@@ -91,6 +94,16 @@ export function decisionesDelEntrenador(partida) {
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && entrenador.formacion.capacitaciones < 3) decisiones.capacitacion = true;
   return decisiones;
+}
+
+/** Suma a alguien a su equipo (v0.99) si le sobra para pagar a todos un buen rato, y lo saca antes de quedarse sin plata: de a uno, en el orden de los puestos. */
+function ajustarSuEquipo(partida) {
+  const { entrenador, economia } = partida;
+  const tiene = PUESTOS_DEL_EQUIPO.filter((puesto) => tieneEnSuEquipo(entrenador, puesto));
+  const sueldos = tiene.reduce((s, puesto) => s + sueldoDe(economia, puesto), 0);
+  if (tiene.length && economia.saldo < sueldos * PERFIL.semanasDeSueldo.despedir) { despedirDeSuEquipo(partida, tiene.at(-1)); return; }
+  const falta = PUESTOS_DEL_EQUIPO.find((puesto) => !tiene.includes(puesto));
+  if (falta && economia.saldo >= (sueldos + sueldoDe(economia, falta)) * PERFIL.semanasDeSueldo.contratar) contratarEnSuEquipo(partida, falta);
 }
 
 /** A quién le paga algo (v0.98): solo con plata de sobra, a los de más nivel, y una gira solo si es probable que entre. */

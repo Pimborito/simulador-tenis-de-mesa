@@ -1,7 +1,7 @@
 // La semana del entrenador (v0.26): lo que decide (el plan del grupo y de cada alumno, qué pedidos acepta, las charlas, los videos,
 // el scouting, un módulo de curso) y después el mundo avanza sin él como jugador. Cada acción gasta del tiempo libre de la
 // El técnico de la Selección arma sus convocatorias antes que el resto de las acciones (v0.41.1).
-// semana (ROLES.accionesPorSemana). Los alumnos entrenan con su profe, que es el usuario (ver profeDelUsuario.js).
+// semana (accionesDelEntrenador de equipoPropio.js). Los alumnos entrenan con su profe, que es el usuario (ver profeDelUsuario.js).
 //
 // Decisiones (todas opcionales):
 //   plan: { grupo: [ejercicios] | null, porAlumno: { id: [ejercicios] } }   las sesiones del club (hasta 3 ejercicios)
@@ -19,7 +19,7 @@
 //     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
-// Frenos: becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// Frenos: equipoSeVa (v0.99), becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
@@ -43,6 +43,7 @@ import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarPro
 import { cumpleElPlan } from './timeout.js';
 import { consejosDelPrincipal, registrarConsejosDelPrincipal } from './consejosDelPrincipal.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
+import { accionesDelEntrenador, factorDeSusVideos, losDeMasDelVideo, planQueSumaElAnalista, cuidarALosAlumnos } from './equipoPropio.js';
 import { prepararBecas, cerrarBecas } from './becas.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { ofertasDeEntrenador } from './ofertas.js';
@@ -78,7 +79,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const frenos = [];
   const avisos = [];
   const rol = entrenador.rol ? ROLES[entrenador.rol] : null;
-  const presupuesto = { libre: rol?.accionesPorSemana ?? ROLES.ayudante.accionesPorSemana, usadas: 0 };
+  const presupuesto = { libre: rol ? accionesDelEntrenador(entrenador) : ROLES.ayudante.accionesPorSemana, usadas: 0 };
   const hacer = (costo, motivo) => {
     if (presupuesto.usadas + costo > presupuesto.libre) { avisos.push(`Sin tiempo para ${motivo}`); return false; }
     presupuesto.usadas += costo;
@@ -147,14 +148,19 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     acciones.publicadas += 1;
   }
   const clubPropio = partida.club ? mundo.clubes.find((c) => c.id === partida.club.clubId) : null;
+  // La sala de video del club propio (v0.72) y su analista (v0.99) hacen que rinda más; con el analista, además, le llega a otros.
+  const multiplicador = (clubPropio ? multiplicadorDeVideos(clubPropio) : 1) * factorDeSusVideos(entrenador);
+  const conVideo = new Set(decisiones.videos ?? []);
+  const pasarElVideo = (a) => { conVideo.add(a.id); aplicarAnalisisVideo(a, { conProfe: true, multiplicador }); };
   for (const id of decisiones.videos ?? []) {
     const a = deAlumno(id);
     if (!a) { anotar('video', id, 'noDisponible'); continue; }
     if (a.edad < 14) { anotar('video', id, 'sinEdad'); continue; }
     if (!hacer(ACCIONES.video.costo, 'analizar un video')) { anotar('video', id, 'sinTiempo'); continue; }
     anotar('video', id, 'hecha');
-    aplicarAnalisisVideo(a, { conProfe: true, multiplicador: clubPropio ? multiplicadorDeVideos(clubPropio) : 1 }); // la sala de video del club propio (v0.72)
+    pasarElVideo(a);
     cambiarRelacion(a, ALUMNOS.relacion.porVideo);
+    losDeMasDelVideo(entrenador, alumnos, conVideo).forEach(pasarElVideo);
     acciones.videos += 1;
   }
   const candidatos = new Map(candidatosDeLaSemana(mundo, entrenador).map((j) => [j.id, j]));
@@ -192,6 +198,8 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   }
 
   if (delPrincipal.principal) registrarConsejosDelPrincipal(partida, delPrincipal.principal, delPrincipal.consejos, { efectivas, presentes, profe });
+
+  cuidarALosAlumnos(entrenador, alumnos); // su preparador físico (v0.99)
 
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
@@ -284,7 +292,7 @@ function aplicarPlanes(entrenador, profe, alumnos, decisiones) {
     if (entrenador.rol === 'ayudante') profe.plan.grupo = null; // el ayudante solo arma el plan de cada alumno
   }
   const lectura = entrenador.lecturaTactica + aporteDeLaFormacion(entrenador.formacion).lecturaTactica;
-  const extra = aporteDeLaFormacion(entrenador.formacion).cumplePlan;
+  const extra = aporteDeLaFormacion(entrenador.formacion).cumplePlan + planQueSumaElAnalista(entrenador);
   for (const a of alumnos) {
     const plan = decisiones.planes?.[a.id] ?? decisiones.planGeneral ?? a.planDelEntrenador ?? PLAN_POR_DEFECTO;
     a.planDelEntrenador = { inicial: plan.inicial ?? 'auto', siPierde: plan.siPierde ?? 'auto', lectura, cumple: cumpleElPlan(a.relacionProfe ?? RELACION_PROFE.inicial, lectura, extra) };

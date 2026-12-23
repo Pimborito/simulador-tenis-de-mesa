@@ -2,6 +2,7 @@
 // propio, la vida (cuando se independizó), lo que se gastó en los alumnos (psicólogo, viajes a ver chicos), los cursos y
 // las capacitaciones, y desde la v0.41 sus redes (sponsors, community manager). Después se cierra la cuenta (préstamos, deuda; desde v0.31 el entrenador también quiebra y la vida termina).
 
+import { pagarASuEquipo } from '../entrenador/equipoPropio.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { ROLES } from '../../data/entrenador.js';
 import { asentar, precio } from './cuenta.js';
@@ -53,6 +54,8 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
   asentar(cuenta, 'gasto', 'giras', acciones.becas?.giras ?? 0);
   asentar(cuenta, 'gasto', 'becas', acciones.becas?.beca ?? 0);
   if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
+  const { sueldos, frenos: delEquipo } = pagarASuEquipo(partida); // después de lo de la semana: en rojo se van
+  asentar(cuenta, 'gasto', 'equipoPropio', sueldos);
   const deRedes = cerrarSemanaDeRedes(partida, { publicadas: acciones.publicadas ?? 0, titulos });
-  return [...clubFrenos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
+  return [...clubFrenos, ...delEquipo, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes];
 }

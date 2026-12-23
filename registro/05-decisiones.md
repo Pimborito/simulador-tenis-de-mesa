@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 23/12/2026 | El entrenador principal puede tener su equipo (asistente, preparador físico y analista), con sueldos de su bolsillo; va con él de club en club y no reemplaza al personal del club propio (v0.99.0). | Vigente |
 | 22/12/2026 | A WTT Champions, Copa del Mundo y WTT Finals se va solo por ranking mundial: los primeros 40, 40 y 16 (v0.98.1). | Vigente |
 | 22/12/2026 | El entrenador les puede pagar a sus alumnos 2 giras por año y una beca larga a la vez en Mirandela (v0.98.0). Adelantan al alumno, nunca le suben el techo; si no rinde, la plata se pierde. | Vigente |
 | 22/12/2026 | Los 21 clubes argentinos del juego tienen nombre, escudo y camiseta inventados, por si después lo comparte con amigos (v0.97.0). Los torneos, las federaciones y los clubes de afuera quedan con su nombre. | Vigente |

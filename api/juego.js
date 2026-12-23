@@ -23,6 +23,7 @@ import * as entrenador from './entrenador.js';
 import * as jugador from './jugador.js';
 import { elegirPlanTactico } from '../engine/carrera/planTactico.js';
 import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
+import { contratarEnSuEquipo, despedirDeSuEquipo } from '../engine/entrenador/equipoPropio.js';
 import { mensajesDeGuardado, autoguardar } from './guardar.js';
 
 export const CADA_CUANTO_AUTOGUARDA = 13;
@@ -140,6 +141,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     aceptarTodos: () => interactiva('entrenador', (p, d) => entrenador.aceptarTodos(p, d)),
     plan: (m) => interactiva('entrenador', (p, d) => entrenador.elegirPlan(p, d, m)),
     presencia: (m) => interactiva('entrenador', (p, d) => entrenador.alternarPresencia(p, d, m)),
+    equipoPropio: (m) => interactiva('entrenador', (p) => (m.contratar === false ? despedirDeSuEquipo(p, m.puesto) : contratarEnSuEquipo(p, m.puesto))),
     pagarGira: (m) => interactiva('entrenador', (p, d) => entrenador.pagarGira(p, d, m)),
     pagarBeca: (m) => interactiva('entrenador', (p, d) => entrenador.pagarBeca(p, d, m)),
 

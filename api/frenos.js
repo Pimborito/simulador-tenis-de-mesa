@@ -19,6 +19,7 @@ import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { minuscula } from '../engine/textos.js';
 import { pesos, cantidad } from './formato.js';
+import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
 
 const ENTENDIDO = [{ clave: 'entendido', texto: 'Entendido' }];
 const aviso = (titulo, texto, datos = {}) => ({ titulo, texto, datos, opciones: ENTENDIDO, porDefecto: 'entendido' });
@@ -223,6 +224,7 @@ const AVISOS = {
   alumnoEstresado: (p, f) => aviso('Un alumno está estresado', 'Convendría una charla o el psicólogo.', f),
   alumnoLesionado: (p, f) => aviso('Un alumno se lesionó', 'Podés derivarlo a kinesiología.', f),
   pedidoDeAlumno: (p, f) => aviso('Pedidos de tus alumnos', 'Tus alumnos te pidieron cambios en el entrenamiento.', f),
+  equipoSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarles: ${f.quienes.map((q) => EQUIPO_PROPIO[q].nombre.toLowerCase()).join(', ')}.`, f),
   becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   alumnoSeVa: (p, f) => aviso('Un alumno se va', 'Alguien dejó de entrenar con vos.', f),
 };

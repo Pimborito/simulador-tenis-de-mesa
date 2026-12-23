@@ -4,7 +4,7 @@
 
 import { PROPUESTA_DE_LA_SEMANA as P, TEXTOS_DE_LA_PROPUESTA, MOTIVOS_AFUERA } from '../../data/propuestaDeLaSemana.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
-import { ACCIONES, PRESENCIA, ROLES } from '../../data/entrenador.js';
+import { ACCIONES, PRESENCIA } from '../../data/entrenador.js';
 import { CONSEJOS } from '../../data/consejos.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
@@ -13,6 +13,7 @@ import { crearPresupuesto, precio } from '../economia/cuenta.js';
 import { interpolar } from '../util.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from './profeDelUsuario.js';
 import { costoDeViaje, seCombinan } from './presencia.js';
+import { accionesDelEntrenador } from './equipoPropio.js';
 import { tiempoDeLaSemana } from './tiempoDeLaSemana.js';
 import { llenarOraciones } from '../textos.js';
 import { loQueVeDelAlumno, competenciasParaAcompanar, variablesDelAlumno } from './miradaDeAlumnos.js';
@@ -86,7 +87,7 @@ export function propuestaDeLaSemana(partida, decisiones = {}) {
   const profe = etapa === 'entrenador' && entrenador.rol === 'principal' ? profeDelEntrenador(mundo, entrenador) : null;
   if (!profe) return null;
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
-  const total = ROLES.principal.accionesPorSemana;
+  const total = accionesDelEntrenador(entrenador);
   const comprometidas = Math.min(total, accionesComprometidas(partida, decisiones));
   const caja = crearPresupuesto(economia);
   const actual = decisiones.plan ?? profe.plan;
