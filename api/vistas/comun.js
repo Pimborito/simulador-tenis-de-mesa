@@ -21,6 +21,12 @@ export function partirNombre(completo) {
 
 export const redondear = (n) => Math.round(n);
 
+/** Un atributo como se ve en las barras: el número que se muestra y cuánto le falta para el siguiente (0 a 1; al completarse cambia el número y vuelve a 0). */
+export function conProgreso(n) {
+  const valor = redondear(n);
+  return { valor, progreso: Math.floor((n + 0.5 - valor) * 1000) / 1000 };
+}
+
 /** Pesos como se ven en las pantallas: "$ 85.000" y, los negativos, "-$ 85.000". */
 export const pesosEnPantalla = pesos;
 

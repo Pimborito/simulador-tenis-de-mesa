@@ -49,6 +49,7 @@ while (partida.vidas.length < cantidad || partida.etapa === 'retirado') {
     const v = partida.vidas.at(-1);
     console.log(`\n--- vida ${partida.vidas.length} terminada: ${v.nombre}, ${v.retiro.edad} años (${v.retiro.motivo}), puntaje ${v.puntaje}, títulos ${JSON.stringify(v.titulos)}, formados ${v.entrenador?.alumnosFormados}, patrimonio real ${Math.round(v.retiro.patrimonioReal / 1000)}k`);
     seguimiento.finDeVida(v);
+    if (clubDeLaVida(partida.vidas.length) !== 'ninguno' && !abrioClub) console.log(`   OJO nunca llegó a ${clubDeLaVida(partida.vidas.length)} un club: esta vida no mide el club propio`);
     if (v.retiro.motivo === 'quiebra') {
       const miles = (n) => `${Math.round(n / 1000)}k`;
       console.log('  economía de los últimos años:');

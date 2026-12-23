@@ -147,7 +147,8 @@ console.log('\n6. Antes del primer partido en vivo (v0.67.1)');
     e = (await a.enviar({ tipo: 'responder', freno: f.id, clave: c })).estado;
   }
   const final = (await a.enviar({ tipo: 'ver', pantalla: 'entrenamientoDeLaSemana' })).datos;
-  verificar(JSON.stringify(final) === JSON.stringify(e1), 'al cerrar la semana, la pantalla muestra exactamente lo que se vio antes del partido');
+  const { atributos, ...entrenado } = final;
+  verificar(JSON.stringify(entrenado) === JSON.stringify(e1) && atributos.length > 0, 'al cerrar la semana, la pantalla muestra exactamente lo que se vio antes del partido, más el cambio de cada atributo');
 }
 
 console.log(`\nerrores ${errores}`);

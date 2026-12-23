@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.104.0 | 23/12/2026 | El progreso de cada atributo hacia el número siguiente y qué lo movió en la semana. |
 | 0.103.1 | 23/12/2026 | El club propio junta su reserva antes de pagar el sueldo entero, y así puede renovar el local. |
 | 0.103.0 | 23/12/2026 | El club propio: la cuota que aceptan los socios, los lugares se respetan y la pantalla dice si el club se sostiene. |
 | 0.102.1 | 23/12/2026 | Lugares para reclutar aparte del grupo que da el club: 3 más 1 por nivel de curso. |

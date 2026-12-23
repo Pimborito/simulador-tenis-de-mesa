@@ -39,7 +39,7 @@ import { LIMITES } from '../../data/limites.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { consejoPublico } from './consejos.js';
 import { nombreDeCategoria, textoDeCategoriaNacional } from './categorias.js';
-import { redondear, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
+import { redondear, conProgreso, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
 
 const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
 const FRANJA_ESCRITA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
@@ -88,7 +88,7 @@ export function vistaDeFichaJugador(partida) {
       nombre,
       atributos: Object.entries(ATRIBUTOS).filter(([, a]) => a.categoria === categoria).map(([clave, a]) => {
         const { estado, estadoTexto } = vistaDeUnLimite(clave, estadoDeLimite(usuario, clave));
-        return { clave, nombre: a.nombre, valor: redondear(usuario.atributos[clave]), estado, estadoTexto };
+        return { clave, nombre: a.nombre, ...conProgreso(usuario.atributos[clave]), estado, estadoTexto };
       }),
     })),
     estado: estadoDelUsuario(usuario),
@@ -368,8 +368,17 @@ const TEXTO_DEL_MOTIVO_OMITIDO = { lesion: 'Lesionado: la franja pasó a descans
  * ninguna semana o la partida es anterior a la v0.67.0. Cada sesión trae un `id` estable (año, semana, día y franja) para no repetir escenas.
  */
 export function vistaDelEntrenamientoDeLaSemana(partida) {
-  return vistaDeUnEntrenamiento(partida.ultimaSemana?.entrenamiento);
+  return { ...vistaDeUnEntrenamiento(partida.ultimaSemana?.entrenamiento), atributos: vistaDeLosCambios(partida.ultimaSemana?.atributos) };
 }
+
+const TEXTO_DEL_CAMBIO = { entrenamiento: 'Entrenamiento', series: 'Series y videos', analisisVideo: 'Análisis de video', pocasSesiones: 'Entrenaste poco', edad: 'La edad', partidos: 'Partidos jugados' };
+const enMilesimas = (n) => Math.round(n * 1000) / 1000;
+
+/** Cada atributo que se movió en la semana entera (v0.104.0): cómo estaba, cómo quedó y qué lo movió, partidos incluidos. Lo que no llega a una milésima no se muestra. */
+const vistaDeLosCambios = (cambios = []) => cambios.map(({ atributo, antes, despues, motivos }) => ({
+  atributo, nombre: ATRIBUTOS[atributo].nombre, antes: conProgreso(antes), despues: conProgreso(despues), cambio: enMilesimas(despues - antes),
+  motivos: Object.entries(motivos).map(([clave, n]) => ({ clave, texto: TEXTO_DEL_CAMBIO[clave], cambio: enMilesimas(n) })).filter((m) => m.cambio !== 0),
+})).filter((c) => c.motivos.length);
 
 /**
  * El estado de un atributo frente a su límite (v0.76), sin el techo: `estado` (`conMargen`, `gananciaMinima`, `limiteTemporal` o `limiteDefinitivo`) y su texto.
@@ -422,13 +431,16 @@ export function vistaDeUnEntrenamiento(e) {
   if (!e) return { semana: null, sesiones: [], acumulado: vistaDelAcumulado([]), omitidas: [], ajustes: [], pedido: null };
   const texto = (tipo) => ACTIVIDADES[tipo]?.nombre ?? tipo;
   const idDe = (x) => `${e.anio}-${e.semana}-${x.dia}-${x.franja}`;
+  // Cómo estaba y cómo quedó cada atributo en la sesión, para llenar su barra (las de antes de la v0.104.0 no traen `desde`).
+  const conSuBarra = ({ ganancias, desde }) => vistaDeGanancias(ganancias).map((g) => (desde
+    ? { ...g, antes: conProgreso(desde[g.atributo]), despues: conProgreso(desde[g.atributo] + ganancias[g.atributo]) } : g));
   return {
     semana: { anio: e.anio, semana: e.semana },
     sesiones: e.sesiones.map((s) => ({
       id: idDe(s), dia: s.dia, franja: s.franja, tipo: s.tipo, tipoTexto: texto(s.tipo),
       ejercicios: s.ejercicios.map((x) => ({ id: x, nombre: nombreDelEjercicio(x) })),
       estadoDia: s.estadoDia, estadoDiaTexto: TEXTO_DEL_ESTADO_DEL_DIA[s.estadoDia] ?? s.estadoDia,
-      ganancias: vistaDeGanancias(s.ganancias),
+      ganancias: conSuBarra(s),
       limites: Object.entries(s.limites ?? {}).map(([clave, estado]) => vistaDeUnLimite(clave, estado, s.ganancias[clave] ?? 0)),
     })),
     acumulado: vistaDelAcumulado(e.sesiones),

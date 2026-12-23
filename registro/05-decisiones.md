@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 23/12/2026 | La API dice el progreso de cada atributo hacia el número siguiente y todo lo que lo movió en la semana, también lo que no es entrenamiento (v0.104.0). | Vigente |
 | 23/12/2026 | El club propio se guarda el 20 % de lo que gana mientras le falte reserva o plata para renovar el local; el resto es el sueldo del dueño (v0.103.1). | Vigente |
 | 23/12/2026 | Antes de proponer una prueba larga, Claude revisa por su cuenta qué se sumó desde la última y que la prueba mida cada cosa; y cada versión que suma algo que se acumula con los años agrega su medición en el momento. Los pasos están en la skill `subir-version`. El usuario tuvo que marcarlo dos veces. | Vigente |
 | 23/12/2026 | En el club propio la cuota cara tiene costo: cuánto se puede cobrar depende de lo bueno que es el club y de lo conocido que es el dueño. Un club lleno no recibe más socios, y los de uno que cierra van a donde haya lugar (v0.103.0). | Vigente |

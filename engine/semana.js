@@ -35,14 +35,20 @@ const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'pr
  *   profe: el de su club, que arma las sesiones; buscarProfe(id) => { profe, club } para las clases con otro profe
  * @returns {object} resumen de la semana: sesiones, omitidas (v0.67.0: las franjas de entrenamiento que no se hicieron, con su motivo:
  *   `lesion`, `sinProfe` o `edad`), cronologia (v0.69.0: solo del usuario, una fila por franja con lo que se hizo de verdad, el motivo si no
- *   fue lo que decía la plantilla y lo que consumió esa franja), ganancias, lesion, hobbies, sesionesHechas, sesionesDeClub, clases y
+ *   fue lo que decía la plantilla y lo que consumió esa franja), ganancias, lecturaFuera (la lectura táctica que sumó con las series y el análisis de video), lesion, hobbies, sesionesHechas, sesionesDeClub, clases y
  *   consumos (lo que después cobra la economía: viajeUnidades y las franjas de cada actividad que cuesta o paga)
  */
 export function simularSemana(jugador, plantilla, { azar, club = null, profe = null, nivelSparring = null, buscarProfe = null }) {
-  const resumen = { sesiones: [], omitidas: [], cronologia: [], ganancias: {}, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
+  const resumen = { sesiones: [], omitidas: [], cronologia: [], ganancias: {}, lecturaFuera: { series: 0, analisisVideo: 0 }, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
   const viaje = club && jugador.zona ? costoViaje(jugador.zona, club.zona) : null;
   const usuario = !jugador.esNpc;
   let sesionesHechas = 0;
+  /** Mirar tenis de mesa también suma lectura táctica: anota cuánto, aparte de las sesiones (v0.104.0). */
+  const mirando = (que, hacer) => {
+    const antes = jugador.atributos.lecturaTactica;
+    hacer();
+    resumen.lecturaFuera[que] += jugador.atributos.lecturaTactica - antes;
+  };
 
   for (const dia of DIAS) {
     for (const franja of FRANJAS) {
@@ -62,12 +68,12 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         aplicarActividad(jugador, actividad.tipo);
         const resultado = aplicarSesion(jugador, sesion, azar);
         sesionesHechas += 1;
-        resumen.sesiones.push({ dia, franja, tipo: actividad.tipo, ejercicios: sesion.ejercicios, estadoDia: resultado.estadoDia.tipo, ganancias: resultado.ganancias, limites: resultado.limites });
+        resumen.sesiones.push({ dia, franja, tipo: actividad.tipo, ejercicios: sesion.ejercicios, estadoDia: resultado.estadoDia.tipo, ganancias: resultado.ganancias, desde: resultado.desde, limites: resultado.limites });
         for (const [clave, g] of Object.entries(resultado.ganancias)) resumen.ganancias[clave] = (resumen.ganancias[clave] ?? 0) + g;
         if (resultado.lesion) resumen.lesion = resultado.lesion;
       } else if (actividad.tipo === 'hobby') {
         resumen.hobbies[actividad.hobby] = (resumen.hobbies[actividad.hobby] ?? 0) + 1;
-        aplicarHobby(jugador, actividad.hobby, { vecesEnSemana: resumen.hobbies[actividad.hobby], franja });
+        mirando('series', () => aplicarHobby(jugador, actividad.hobby, { vecesEnSemana: resumen.hobbies[actividad.hobby], franja }));
       } else if (actividad.tipo === 'kinesiologia') {
         if (jugador.edad < ACTIVIDADES.kinesiologia.edadMinima) { aplicarActividad(jugador, 'libre'); hecho = 'libre'; motivo = 'edad'; anotarFranja(); continue; }
         aplicarActividad(jugador, 'kinesiologia');
@@ -80,7 +86,7 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
         jugador.estado.nutri = PREPARACION.nutricionista.semanasDeProteccion;
       } else if (actividad.tipo === 'analisisVideo') {
         aplicarActividad(jugador, 'analisisVideo');
-        aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe), multiplicador: club ? multiplicadorDeVideos(club) : 1 });
+        mirando('analisisVideo', () => aplicarAnalisisVideo(jugador, { conProfe: Boolean(profe), multiplicador: club ? multiplicadorDeVideos(club) : 1 }));
       } else {
         aplicarActividad(jugador, actividad.tipo);
         resumen.consumos.franjas[actividad.tipo] = (resumen.consumos.franjas[actividad.tipo] ?? 0) + 1;
@@ -94,7 +100,7 @@ export function simularSemana(jugador, plantilla, { azar, club = null, profe = n
   }
 
   if (usuario) relacionDeLaSemana(jugador, resumen);
-  cierreSemanalAtributos(jugador, sesionesHechas);
+  resumen.perdidas = cierreSemanalAtributos(jugador, sesionesHechas);
   cierreSemanalEstado(jugador);
   resumen.sesionesHechas = sesionesHechas;
   return resumen;

@@ -73,12 +73,13 @@ export function estadoDeLimite(jugador, clave, peso = 1) {
  *   calidadExtra: multiplica la calidad del profe (en una clase particular está solo con el alumno)
  *   calidadPorCategoria: { tecnico, fisico, mental } lo que suman las mejoras del local del club (v0.72), si las hay
  * @param {object} azar
- * @returns {{ estadoDia, ganancias: object, limites: object, cansancio: number, lesion: object|null }} `limites`: el estado de cada atributo que entrena, antes de la sesión (`estadoDeLimite`)
+ * @returns {{ estadoDia, ganancias: object, desde: object, limites: object, cansancio: number, lesion: object|null }} `desde`: cuánto tenía en cada atributo que entrena; `limites`: el estado de cada atributo que entrena, antes de la sesión (`estadoDeLimite`)
  */
 export function aplicarSesion(jugador, sesion, azar) {
   const intensidad = INTENSIDADES[sesion.intensidad ?? 'normal'];
   const dia = estadoDelDia(jugador, azar);
   const ganancias = {};
+  const desde = {};
   const limites = {};
   let carga = 0;
   let lesion = null;
@@ -91,6 +92,7 @@ export function aplicarSesion(jugador, sesion, azar) {
     for (const [clave, peso] of Object.entries(ej.atributos)) {
       const actual = jugador.atributos[clave];
       const techo = techoAlcanzable(jugador, clave);
+      desde[clave] ??= actual;
       limites[clave] ??= estadoDeLimite(jugador, clave, peso);
       const ganancia =
         (MEJORA_BASE / n) * 3 * peso *
@@ -122,26 +124,35 @@ export function aplicarSesion(jugador, sesion, azar) {
 
   const cansancio = sumarCarga(jugador, carga);
   if (lesion) aplicarLesion(jugador, lesion, azar);
-  return { estadoDia: dia, ganancias, limites, cansancio, lesion };
+  return { estadoDia: dia, ganancias, desde, limites, cansancio, lesion };
 }
 
 /**
  * Cambios de fin de semana que no dependen del entrenamiento:
  * desentrenamiento si se entrenó poco y declive físico con la edad.
  * @param {number} sesionesSemana cantidad de sesiones hechas en la semana
+ * @returns {{ pocasSesiones: object, edad: object }} lo que perdió cada atributo por cada motivo (solo los que bajaron)
  */
 export function cierreSemanalAtributos(jugador, sesionesSemana) {
   const falta = Math.max(0, 2 - sesionesSemana); // con menos de 2 sesiones se pierde algo
+  const perdidas = { pocasSesiones: {}, edad: {} };
   for (const clave of CLAVES_ATRIBUTOS) {
     const categoria = ATRIBUTOS[clave].categoria;
-    let perdida = 0;
-    if (categoria !== 'mental') perdida += falta * 0.06;
-    if (categoria === 'fisico' && jugador.edad > 29) perdida += (jugador.edad - 29) * 0.012;
-    if (categoria === 'tecnico' && jugador.edad > 38) perdida += (jugador.edad - 38) * 0.006;
-    jugador.atributos[clave] = Math.max(1, jugador.atributos[clave] - perdida);
+    const porPocas = categoria === 'mental' ? 0 : falta * 0.06;
+    let porEdad = 0;
+    if (categoria === 'fisico' && jugador.edad > 29) porEdad = (jugador.edad - 29) * 0.012;
+    if (categoria === 'tecnico' && jugador.edad > 38) porEdad = (jugador.edad - 38) * 0.006;
+    const perdida = porPocas + porEdad;
+    if (perdida === 0) continue;
+    const actual = jugador.atributos[clave];
+    jugador.atributos[clave] = Math.max(1, actual - perdida);
+    const parte = (actual - jugador.atributos[clave]) / perdida; // menos de 1 si llegó al mínimo
+    if (porPocas) perdidas.pocasSesiones[clave] = porPocas * parte;
+    if (porEdad) perdidas.edad[clave] = porEdad * parte;
   }
   // Las lesiones avanzan (y, al terminar, la vuelta gradual).
   avanzarLesion(jugador);
+  return perdidas;
 }
 
 /**

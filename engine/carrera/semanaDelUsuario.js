@@ -50,6 +50,7 @@ import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
 import { planDelProfe, plantillaPropia, esLaMismaSemana } from './planDelProfe.js';
 import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
+import { cambiosDeAtributos } from './cambiosDeAtributos.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
 import { jugarConSuPlan } from './planTactico.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
@@ -130,6 +131,7 @@ export function jugarSemana(partida, decisiones = {}) {
   }
   const conCurso = structuredClone(semana);
   const lesionAntes = usuario.estado.lesion;
+  const atributosAntes = { ...usuario.atributos };
   let entrenamiento;
   let resultadoPedido = null;
   if (enMirandela) {
@@ -146,7 +148,7 @@ export function jugarSemana(partida, decisiones = {}) {
     });
   }
 
-  entrenamiento.semanaJugada = { anio, semana: mundo.semana };
+  Object.assign(entrenamiento, { semanaJugada: { anio, semana: mundo.semana }, atributosAntes, atributosTrasEntrenar: { ...usuario.atributos } });
   // Lo previsto, lo realizado y lo que costó cada franja (con los precios de antes de cerrar la cuenta): ver engine/carrera/cronologia.js.
   const cronologia = armarCronologia({
     cuenta: partida.economia, ajustes, reemplazos: plata.reemplazos, filas: entrenamiento.cronologia, semanaJugada: entrenamiento.semanaJugada, campamento, modulo,
@@ -253,7 +255,9 @@ function completa(plantilla) {
 }
 
 function cerrar(partida, resumen) {
-  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento: resumenDelEntrenamiento(resumen), cronologia: resumen.cronologia };
+  const { atributosAntes: antes, atributosTrasEntrenar: trasEntrenar } = resumen.entrenamiento;
+  const atributos = cambiosDeAtributos({ antes, trasEntrenar, despues: partida.usuario.atributos }, resumen.entrenamiento);
+  partida.ultimaSemana = { anio: partida.mundo.anio, semana: partida.mundo.semana, frenos: resumen.frenos.map((f) => f.tipo), entrenamiento: resumenDelEntrenamiento(resumen), cronologia: resumen.cronologia, atributos };
   return resumen;
 }
 
