@@ -9,11 +9,11 @@ import { OBJETOS, vistaDelEscritorio } from './vistas/escritorio.js';
 import { pagare } from './vistas/pagares.js';
 import { CASOS } from './prueba/casos.js';
 
-const { enviar, ver } = servicio;
+const { ver } = servicio;
 
 async function leer() {
-  const [economia, historial, condiciones, inicio] = [await ver('economia'), await ver('historialEconomia'), await enviar('condicionesDePrestamo'), await ver('inicioJugador')];
-  return plataALaVista({ economia, historial, condiciones, inicio, firmado: servicio.prestamoFirmado() });
+  const [economia, historial, inicio] = [await ver('economia'), await ver('historialEconomia'), await ver('inicioJugador')];
+  return plataALaVista({ economia, historial, inicio });
 }
 
 crearPantalla({

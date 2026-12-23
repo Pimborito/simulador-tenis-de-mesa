@@ -4,15 +4,13 @@
 const NIVELES = [[2500000, 5], [600000, 4], [150000, 3], [40000, 2], [1, 1], [-Infinity, 0]];
 const SEMANAS_DEL_RITMO = 8; const SEMANAS_QUE_SE_CUENTAN = 104; const SEMANAS_POR_MES = 4.3;
 const PASO_DEL_PRESTAMO = 5000;
-/** Los textos que la API manda sin tilde (pedido al motor del 22/12/2026). */
-const CONCEPTOS = { prestamo: 'Préstamo', cuotaDePrestamo: 'Cuota del préstamo', interesDePrestamo: 'Interés del préstamo', interesDelSaldo: 'Interés por estar en rojo' };
 const FAMILIAS = { apretada: 'Con lo justo', media: 'De clase media', pudiente: 'En buena situación' };
 export const ORIGENES = { familia: 'Mi familia', banco: 'El banco' };
 
 export const plata = (valor) => `${valor < 0 ? '−' : ''}$\u00a0${Math.abs(Math.round(valor)).toLocaleString('es-AR')}`;
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const total = (lineas) => lineas.reduce((suma, l) => suma + l.valor, 0);
-const ordenadas = (lineas) => lineas.map((l) => ({ texto: CONCEPTOS[l.clave] ?? l.texto, valor: l.valor })).filter((l) => l.valor).sort((a, b) => b.valor - a.valor);
+const ordenadas = (lineas) => lineas.map((l) => ({ texto: l.texto, valor: l.valor })).filter((l) => l.valor).sort((a, b) => b.valor - a.valor);
 
 function hojaDe(clave, titulo, { ingresos, gastos }, cierre) {
   const [entro, salio] = [total(ingresos), total(gastos)];
@@ -32,13 +30,16 @@ function ritmoDe(semanas, saldo) {
   return `A este ritmo perdés unos ${plata(-porMes)} por mes${saldo > 0 ? ` y te alcanza para ${cuanto}` : ''}.`;
 }
 
-export function plataALaVista({ economia, historial, condiciones, inicio, firmado }) {
+const deudaDe = ({ origen, pedido, resta, cuota, faltan }) => ({ origen, pedido: pedido.valor, resta: resta.valor, cuota: cuota.valor, semanas: faltan });
+
+export function plataALaVista({ economia, historial, inicio }) {
   const { saldoNumero: saldo } = economia;
   const { semanas } = historial;
   const ultima = semanas.findLast((x) => x.saldo.valor);
   const de2026 = Math.round(saldo * (ultima ? ultima.real.valor / ultima.saldo.valor : 1));
   const nivel = NIVELES.find(([desde]) => de2026 >= desde)[1];
-  const debe = condiciones.deudas.reduce((suma, d) => suma + d.resta, 0);
+  const deudas = economia.prestamos.map(deudaDe);
+  const debe = deudas.reduce((suma, d) => suma + d.resta, 0);
   return {
     fecha: inicio.fecha, saldo: plata(saldo),
     lata: {
@@ -52,8 +53,8 @@ export function plataALaVista({ economia, historial, condiciones, inicio, firmad
       hojas: [hojaDe('semana', 'Semana', economia.semana), hojaDe('anio', 'Año', economia.anio), ...historial.anios.slice(-3).reverse().map((a) => hojaDe(String(a.anio), String(a.anio), a, a.saldo.valor))],
     },
     pagares: {
-      debe, firmado, deudas: condiciones.deudas, nombre: inicio.persona.completo, fecha: inicio.fecha,
-      ofertas: economia.puedePedir.map(({ origen, maximo }) => ({ origen, maximo: Math.floor(maximo / PASO_DEL_PRESTAMO) * PASO_DEL_PRESTAMO, paso: PASO_DEL_PRESTAMO, ...condiciones.ofertas[origen] })),
+      debe, firmado: economia.prestamoPedido && { origen: economia.prestamoPedido.origen, monto: economia.prestamoPedido.pedido.valor }, deudas, nombre: inicio.persona.completo, fecha: inicio.fecha,
+      ofertas: economia.puedePedir.map(({ origen, maximo, cuotas, tasaAnual, motivo }) => ({ origen, maximo: Math.floor(maximo / PASO_DEL_PRESTAMO) * PASO_DEL_PRESTAMO, paso: PASO_DEL_PRESTAMO, cuotas, tasaAnual, porQueNo: motivo })),
     },
   };
 }

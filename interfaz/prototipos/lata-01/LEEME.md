@@ -16,10 +16,6 @@ El nivel de la lata sale del saldo en pesos de 2026 (`NIVELES` de `datos.js`), p
 
 "Avanzar semana" y "Casos de prueba" son de la prueba.
 
-## Lo que completa la prueba
-
-La API no dice en cuántas cuotas se devuelve un préstamo, con qué interés, por qué no te prestan ni cuál quedó firmado: lo arman `prueba/condiciones.js` y `servicio.js` hasta que lo traiga el motor. `datos.js` corrige cuatro textos que llegan sin tilde.
-
 ## Archivos
 
 | Archivo | Qué hace |
