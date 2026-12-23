@@ -231,6 +231,10 @@ const AVISOS = {
   sponsorIncumplido: (p, f) => aviso('Incumpliste un contrato', `${f.marca} te cobró una multa de ${pesos(f.multa)}.`, f),
   sponsorRescindido: (p, f) => aviso('Te rescindieron un contrato', `${f.marca} rompió el contrato por incumplimiento.`, f),
   communityManagerSeVa: () => aviso('Se fue tu community manager', 'La cuenta quedó en rojo y no pudiste pagarle.'),
+  clubNoCubre: (p, f) => aviso(
+    'Tu club no cubre lo que gasta',
+    `Lo que entra no alcanza: faltan ${pesos(f.faltan)} por semana y con lo que hay en la caja aguanta ${cantidad(f.semanasQueAguanta, 'semana')}.${f.profesSinPagar.length ? ` Con lo que entra no se paga el sueldo de ${f.profesSinPagar.join(' ni el de ')}.` : ''}`, f,
+  ),
   clubEnApuros: (p, f) => aviso('Tu club está en apuros', `La caja del club está en ${pesos(f.saldo)}.`, f),
   clubEnQuiebra: (p, f) => aviso('Tu club quebró', `La caja llegó a ${pesos(f.saldo)}.`, f),
   clubVendioActivos: (p, f) => aviso('El banco te hizo vender parte del local', `Se vendieron ${cantidad(f.mesas, 'mesa')} y ${cantidad(f.mejoras.length, 'mejora')} por ${pesos(f.recupero)}; la caja quedó en ${pesos(f.saldo)}.`, f),

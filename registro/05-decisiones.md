@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 23/12/2026 | En el club propio la cuota cara tiene costo: cuánto se puede cobrar depende de lo bueno que es el club y de lo conocido que es el dueño. Un club lleno no recibe más socios, y los de uno que cierra van a donde haya lugar (v0.103.0). | Vigente |
 | 23/12/2026 | Los chicos que recluta el principal tienen sus lugares, aparte de los que le da el club: 3 más 1 por nivel de curso (v0.102.1). El reparto del club queda como estaba. | Vigente |
 | 23/12/2026 | El entrenador puede tener una escuelita de barrio con clases gratis: la paga él, no deja plata y le da nombre en la zona, algún chico con talento y legado (v0.102.0). El torneo anual propio no se hace. | Vigente |
 | 23/12/2026 | El entrenador tiene estrés y con el estrés alto pierde 1 acción por semana. Se maneja aflojando, con vacaciones y con una mejor vivienda (v0.100.0). Una carrera normal casi nunca pasa el límite. | Vigente |

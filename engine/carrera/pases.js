@@ -114,12 +114,12 @@ function elegirDestino(mundo, j, actual, motivo, grupo, azar) {
   const objetivo = nivelGeneral(j) + d.objetivoSobreSuNivel;
   const pesos = {};
   mundo.clubes.forEach((c, i) => {
-    if (c.id === actual.id || c.cerrado) return;
+    if (c.id === actual.id || c.cerrado || c.entrada === 0) return; // `entrada`: solo el club propio del usuario (engine/club/socios.js)
     if (motivo === 'nivel' && c.nivel <= actual.nivel) return;
     const nivelClub = Math.max(c.nivel, grupo.get(c.id) ?? 0);
     const estilo = c.profes.some((p) => p.estiloQueForma === j.estilo) ? d.mismoEstilo : 1;
     if (motivo === 'estilo' && estilo === 1) return;
-    pesos[i] = Math.exp(-Math.abs(nivelClub - objetivo) / d.escalaNivel) * estilo / (1 + distanciaKm(j.zona, c.zona) / d.escalaKm);
+    pesos[i] = Math.exp(-Math.abs(nivelClub - objetivo) / d.escalaNivel) * estilo / (1 + distanciaKm(j.zona, c.zona) / d.escalaKm) * (c.entrada ?? 1);
   });
   if (!Object.keys(pesos).length) return null;
   return mundo.clubes[Number(azar.elegirPonderado(pesos))];

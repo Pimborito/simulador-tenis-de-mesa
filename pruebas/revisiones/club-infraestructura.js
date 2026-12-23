@@ -15,7 +15,7 @@ import { agregarMesas, subirMesasATorneo, instalarMejora } from '../../engine/cl
 import { venderMesas, venderMejora, ventaForzosa, mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { aplicarDecisionesDelClub } from '../../engine/club/decisiones.js';
 import { sociosDelClub, cupoDeSocios, sociosQueSobranCon, atractivoDelClub } from '../../engine/club/socios.js';
-import { gastosFijosDelClub, margenDelClub } from '../../engine/club/caja.js';
+import { gastosFijosDelClub, margenDelClub, reservaDelClub } from '../../engine/club/caja.js';
 import { atractivoDelLocal, mantenimientoDelLocal, topeDeMejoras, costoDeMejora, costoDeMesaNueva, recuperoDeMesa, recuperoDeMejora, calidadDelLocal, multiplicadorDeVideos, ajusteDeKinesiologia } from '../../engine/club/local.js';
 import { sesionesDelKinesiologo } from '../../engine/club/personal.js';
 import { desgastarLocal, factorDeUso } from '../../engine/club/desgaste.js';
@@ -24,7 +24,7 @@ import { condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenova
 import { decisionesDelClub } from '../../engine/club/decisorAutomatico.js';
 import { organizarTmt, inscriptosEsperados, maximoDeInscriptos, motivoDeNoTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { DESGASTE, TMT_EN_SEDE, CAJA } from '../../data/club.js';
+import { DESGASTE, TMT_EN_SEDE } from '../../data/club.js';
 import { aplicarSesion } from '../../engine/progresion.js';
 import { simularSemana, plantillaTipica, aplicarAnalisisVideo } from '../../engine/semana.js';
 import { sesionDeKinesiologia } from '../../engine/lesiones.js';
@@ -377,27 +377,28 @@ console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
   // v0.80.2: alcanza con que quede media reserva después de renovar (y, mientras junta, el dueño no retira lo que necesita).
   const condicionAntes = structuredClone(cg.condicion);
   cg.condicion.mesas = 0.2; cg.condicion.mejoras = {};
-  const reservaDelClub = gastosFijosDelClub(g) * CAJA.reservaDeSemanas;
+  const reserva = reservaDelClub(g);
   const costoDeLasMesas = costoDeRenovarMesas(g.economia, cg);
-  g.club.caja.saldo = Math.ceil(reservaDelClub * 0.5 + costoDeLasMesas) + 1000;
+  g.club.caja.saldo = Math.ceil(reserva * 0.5 + costoDeLasMesas) + 1000;
   verificar(decisionesDelClub(g).renovarMesas === true, 'renueva las mesas con la caja justo por encima de media reserva más el costo');
-  g.club.caja.saldo = Math.floor(reservaDelClub * 0.5 + costoDeLasMesas) - 1000;
+  g.club.caja.saldo = Math.floor(reserva * 0.5 + costoDeLasMesas) - 1000;
   verificar(!decisionesDelClub(g).renovarMesas, 'y no si la caja quedaría con menos de media reserva');
   cg.condicion.mejoras = { cantina: 0.2 };
-  g.club.caja.saldo = Math.ceil(reservaDelClub * 0.5 + costoDeLasMesas) + 1000;
+  g.club.caja.saldo = Math.ceil(reserva * 0.5 + costoDeLasMesas) + 1000;
   const dMesasPrimero = decisionesDelClub(g);
   verificar(dMesasPrimero.renovarMesas === true && !dMesasPrimero.renovarMejoras, 'con plata para una sola cosa renueva las mesas y deja la mejora para después (no gasta dos veces la misma plata)');
   cg.condicion.mejoras = {};
-  g.club.caja.saldo = Math.floor(reservaDelClub + costoDeRenovarMesas(g.economia, cg) * 0.5);
+  g.club.caja.saldo = Math.floor(reserva + costoDeRenovarMesas(g.economia, cg) * 0.5);
   verificar(!decisionesDelClub(g).retirar, 'mientras junta para renovar, el dueño no retira');
   cg.condicion = condicionAntes;
   // v0.78.1: instala una mejora con la caja justo por encima de la reserva más el costo (ya no exige tres reservas) y, si no alcanza, no retira.
   const mejorasAntes = [...cg.mejoras];
   cg.mejoras = []; cg.condicion = { mesas: 1, mejoras: {} };
   const costoVestuario = costoDeMejora(g.economia, 'vestuario');
-  g.club.caja.saldo = Math.ceil(reservaDelClub + costoVestuario) + 1000;
+  g.club.caja.semana = { ingresos: { cuotas: reserva / 4 }, gastos: {} }; // un club que se sostiene: el ingreso regular no cuenta lo que pone el dueño ni el préstamo (v0.103)
+  g.club.caja.saldo = Math.ceil(reserva + costoVestuario) + 1000;
   verificar(decisionesDelClub(g).mejorar?.[0] === 'vestuario', 'instala la próxima mejora con la caja justo por encima de la reserva más el costo');
-  g.club.caja.saldo = Math.floor(reservaDelClub + costoVestuario * 0.5);
+  g.club.caja.saldo = Math.floor(reserva + costoVestuario * 0.5);
   const dSinAlcanzar = decisionesDelClub(g);
   verificar(!dSinAlcanzar.mejorar && !dSinAlcanzar.retirar, 'si la caja no alcanza para la mejora, no la instala y el dueño no retira mientras junta');
   cg.mejoras = mejorasAntes; cg.condicion = condicionAntes;

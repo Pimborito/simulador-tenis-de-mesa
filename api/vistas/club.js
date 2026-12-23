@@ -7,7 +7,7 @@ import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { deudaTotal } from '../../engine/economia/prestamos.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, costoDeFundar, precioDeVenta } from '../../engine/club/fundar.js';
-import { cuotaDeSocio, gastosFijosDelClub, margenDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
+import { cuotaDeSocio, cuentaDelClub, gastosFijosDelClub, margenDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
 import { sociosDelClub, cupoDeSocios, sociosQueSobranCon } from '../../engine/club/socios.js';
 import {
   mejorasDelClub, mesasDeTorneoDelClub, topeDeMejoras, mantenimientoDelLocal, atractivoDelLocal, costoDeMesaNueva, costoDeSubirAMesaDeTorneo,
@@ -15,6 +15,7 @@ import {
 } from '../../engine/club/local.js';
 import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
+import { cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuota } from '../../engine/club/cuota.js';
 import { famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
@@ -62,6 +63,22 @@ function vistaSinClub(partida) {
   };
 }
 
+const TEXTO_DE_LA_CUOTA = { barata: 'Tus socios pagarían más', justa: 'Tus socios la ven justa', cara: 'A tus socios les parece cara: se van y entran menos' };
+
+/** La cuota: cuánto sale, cuánto aceptan los socios y cuántos se irían por año con cada una (dos libros de pases). */
+function vistaDeLaCuota(partida, club, cantidadDeSocios) {
+  const { economia, club: propio } = partida;
+  const aceptan = cuotaQueAceptan(partida);
+  const seIrian = (factor) => Math.round(cantidadDeSocios * (1 - (1 - chanceDeIrsePorLaCuota(partida, factor)) ** 2));
+  const pasos = Array.from({ length: Math.round((INGRESOS.cuotaMaxima - INGRESOS.cuotaMinima) * 10) + 1 }, (_, i) => Math.round((INGRESOS.cuotaMinima + i / 10) * 10) / 10);
+  const como = comoEsLaCuota(partida);
+  return {
+    factor: propio.cuotaFactor, minimo: INGRESOS.cuotaMinima, maximo: INGRESOS.cuotaMaxima, porSocio: dinero(cuotaDeSocio(economia, club, propio.cuotaFactor)), estandar: dinero(cuotaDeSocio(economia, club, 1)),
+    aceptan: { factor: Math.round(aceptan * 100) / 100, porSocio: dinero(cuotaDeSocio(economia, club, aceptan)) }, como, texto: TEXTO_DE_LA_CUOTA[como], seIrianPorAnio: seIrian(propio.cuotaFactor),
+    opciones: pasos.map((factor) => ({ factor, porSocio: dinero(cuotaDeSocio(economia, club, factor)), seIrianPorAnio: seIrian(factor) })),
+  };
+}
+
 /** El club del usuario. */
 function vistaConClub(partida, decisiones) {
   const { mundo, economia, entrenador, club: propio } = partida;
@@ -70,7 +87,7 @@ function vistaConClub(partida, decisiones) {
   const gastos = gastosFijosDelClub(partida);
   const deuda = deudaTotal(propio.caja);
   const caja = propio.caja;
-  const cuotaEstandar = cuotaDeSocio(economia, club, 1);
+  const cuenta = cuentaDelClub(partida);
   const contratados = club.profes.filter((p) => !p.usuario);
   const puestas = decisiones?.club ?? null;
   return {
@@ -84,14 +101,15 @@ function vistaConClub(partida, decisiones) {
       semana: { ingresos: lineas(caja.semana?.ingresos), gastos: lineas(caja.semana?.gastos) }, anio: { ingresos: lineas(caja.anual?.ingresos), gastos: lineas(caja.anual?.gastos) },
       aportes: dinero(propio.aportes), retiros: dinero(propio.retiros),
     },
-    cuota: { factor: propio.cuotaFactor, minimo: INGRESOS.cuotaMinima, maximo: INGRESOS.cuotaMaxima, porSocio: dinero(cuotaDeSocio(economia, club, propio.cuotaFactor)), estandar: dinero(cuotaEstandar) },
+    cuota: vistaDeLaCuota(partida, club, socios.length),
     socios: {
       cantidad: socios.length, lesionados: socios.filter((j) => j.estado.lesion).length,
       lista: socios.map((j) => ({ id: j.id, ...partirNombre(j.nombre), edad: j.edad, nivel: Math.round(nivelGeneral(j)), esAlumno: j.profeId === entrenador.profeId, lesionado: Boolean(j.estado.lesion) }))
         .sort((a, b) => b.nivel - a.nivel),
     },
     personal: {
-      profes: club.profes.map((p) => ({ id: p.id, nombre: p.nombre, nivel: Math.round(p.nivel), esVos: Boolean(p.usuario), sueldo: p.usuario ? null : dinero(sueldoDeProfe(partida, p)) })),
+      profes: club.profes.map((p) => ({ id: p.id, nombre: p.nombre, nivel: Math.round(p.nivel), esVos: Boolean(p.usuario), sueldo: p.usuario ? null : dinero(sueldoDeProfe(partida, p)), sePaga: p.usuario ? null : cuenta.sePagan.has(p.id) })),
+      cuenta: { entraPorSemana: dinero(cuenta.ingreso), gastosPorSemana: dinero(cuenta.gastos), sobra: dinero(cuenta.sobra), alcanza: cuenta.alcanza, semanasQueAguanta: cuenta.alcanza ? null : Math.max(0, Math.floor(caja.saldo / -cuenta.sobra)) },
       maximoDeProfes: maximoDeProfes(club), contratados: contratados.length,
       administrador: Boolean(propio.administrador), kinesiologo: Boolean(propio.kinesiologo), communityManager: Boolean(propio.redes.communityManager),
       sueldos: { administrador: dinero(precio(economia, GASTOS.sueldoDelAdministrador)), kinesiologo: dinero(precio(economia, GASTOS.sueldoDelKinesiologo)), communityManager: dinero(precio(economia, GASTOS.sueldoDelCommunityManager)) },
@@ -107,7 +125,7 @@ function vistaConClub(partida, decisiones) {
     gestionGastaAcciones: !propio.administrador, accionesDeGestionPorSemana: ADMINISTRACION.accionesPorSemana,
     decisionesPuestas: puestas,
     decisiones: [
-      { clave: 'cuotaFactor', texto: 'Cambiar la cuota', via: VIA.decidir, pide: 'número', restricciones: `Entre ${INGRESOS.cuotaMinima} y ${INGRESOS.cuotaMaxima} de la cuota estándar; una acción de gestión; con cuota alta algunos socios se van en el libro de pases` },
+      { clave: 'cuotaFactor', texto: 'Cambiar la cuota', via: VIA.decidir, pide: 'número', restricciones: `Entre ${INGRESOS.cuotaMinima} y ${INGRESOS.cuotaMaxima} de la cuota estándar; una acción de gestión; si pasa de \`cuota.aceptan\` se van socios en cada libro de pases y entran menos` },
       { clave: 'contratar', texto: 'Contratar profes', via: VIA.decidir, pide: '[nivel, ...]', restricciones: `Hasta ${maximoDeProfes(club)} profes contratados (uno cada tres mesas, más uno); una acción por profe; cobran sueldo semanal` },
       { clave: 'despedir', texto: 'Despedir profes', via: VIA.decidir, pide: '[idDelProfe, ...]', restricciones: 'Nunca al dueño ni dejando al club sin profes; cuesta 4 semanas de sueldo; una acción por profe' },
       { clave: 'mesas', texto: 'Sumar mesas', via: VIA.decidir, pide: 'cantidad', restricciones: `Hasta ${INVERSIONES.ampliarLocal.maximoDeMesas} mesas; sale de la caja del club (con \`financiar\`, el banco presta lo que falta); sube el alquiler; una acción` },

@@ -17,7 +17,7 @@ import { nivelGeneral } from '../jugador.js';
 import { cambiarDeClub } from '../carrera/pases.js';
 import { crearCajaDelClub, pedirPrestamoDelClub } from './caja.js';
 import { crearRedesDelClub } from '../redes/club.js';
-import { sociosDelClub, clubMasCercano } from './socios.js';
+import { sociosDelClub, repartirSocios } from './socios.js';
 
 /** Si puede tener un club propio hoy. @returns {{ ok: boolean, motivo?: string }} */
 export function puedeTenerClub(partida) {
@@ -187,10 +187,7 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
   } else {
     economia.saldo += Math.min(0, caja.saldo);
     economia.prestamos.push(...caja.prestamos);
-    for (const j of sociosDelClub(mundo, club.id)) {
-      const destino = clubMasCercano(mundo, club, j);
-      if (destino) cambiarDeClub(mundo, j, destino.id);
-    }
+    repartirSocios(mundo, club, sociosDelClub(mundo, club.id));
     club.propio = false; club.cerrado = true; club.cerradoEn = mundo.anio; club.mesas = 0; club.mejoras = []; club.mesasDeTorneo = 0; delete club.condicion; club.copa = 'ninguna'; club.liga = false;
     quitarDelClub(mundo, azar, entrenador);
     club.profes = [];
@@ -201,6 +198,7 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
     clubId: club.id, nombre: propio.nombre, origen: propio.origen, desde: propio.desde, ...resultado,
     aportes: Math.round(propio.aportes), retiros: Math.round(propio.retiros), anios: caja.anios,
   });
+  delete club.entrada;
   partida.club = null;
   if (como === 'vender') sincronizarProfe(mundo, entrenador);
   return { ok: true, ...resultado };

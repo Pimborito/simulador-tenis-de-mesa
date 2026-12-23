@@ -63,7 +63,7 @@ import { aplicarDecisionesDelClub } from '../club/decisiones.js';
 import { sesionesDelKinesiologo } from '../club/personal.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { sesionDeKinesiologia } from '../lesiones.js';
-import { moverSocios, sociosDelClub } from '../club/socios.js';
+import { moverSocios, prepararEntrada, sociosDelClub } from '../club/socios.js';
 
 const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
 
@@ -207,6 +207,8 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if (delPrincipal.principal) registrarConsejosDelPrincipal(partida, delPrincipal.principal, delPrincipal.consejos, { efectivas, presentes, profe });
 
   cuidarALosAlumnos(entrenador, alumnos); // su preparador físico (v0.99)
+
+  prepararEntrada(partida); // cuántos llegan solos a su club propio (v0.103)
 
   // El mundo avanza (el usuario ya no es jugador).
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));

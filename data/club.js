@@ -68,9 +68,16 @@ export const SOCIOS = {
     maximoPorLibro: 6,
   },
   atractivo: { // 1 es neutro: sube con el nivel y la reputación del club, baja con la cuota y la distancia
-    porNivelDelClub: 0.012, porPrestigio: 0.03, porCuotaBaja: 1.2, porVisibilidad: 0.006, // v0.41: la visibilidad en redes (0 a 100)
+    porNivelDelClub: 0.012, porPrestigio: 0.03, porVisibilidad: 0.006, // v0.41: la visibilidad en redes (0 a 100)
   },
-  bajaPorCuota: { desdeFactor: 1.25, chancePorPunto: 0.5 }, // chance de irse cada libro = (factor - desde) × chancePorPunto × 0.1
+  // La cuota que aceptan (v0.103.0; engine/club/cuota.js), en veces la estándar: un club nuevo de un dueño sin nombre, más o menos la estándar; uno muy bueno, 1,6.
+  cuota: {
+    nivelDeReferencia: 38, porNivel: 0.01, porPrestigio: 0.003, porVisibilidad: 0.002, minima: 0.85, maxima: 1.6,
+    seVanPorExceso: 0.3, maximoQueSeVa: 0.4, // por libro de pases (hay dos por año): cobrar 0,5 de más saca a un 15 % cada vez
+    atractivo: 1.2, // cuánto pesa en los que podrían venir (exponente)
+    margen: 0.05, // hasta acá de diferencia es una cuota justa
+    paso: 0.1, // de a cuánto la mueve el decisor
+  },
 };
 
 // Inversiones (v0.71): mesas, mesas de torneo y las mejoras con nombre del local. Todo se paga de la caja del club (o con un
@@ -123,9 +130,12 @@ export const MEJORAS = {
   salaDeKinesiologia: { nombre: 'Sala de kinesiología', costo: 1900000, mantenimiento: 3000, mesasMinimas: 6, efectos: { atractivo: 1, kinesiologia: { progreso: 0.5, proteccion: 1 } } },
 };
 
+// Cuándo se avisa que el club no se sostiene (v0.103.0): semanas seguidas en que lo que entra regularmente no cubre los gastos fijos y las cuotas de los préstamos.
+export const SOSTEN = { semanasSinCubrirParaAvisar: 4 };
+
 // Deuda y caja del club.
 export const CAJA = {
-  reservaDeSemanas: 8, // el dueño no retira por debajo de lo que gasta el club en estas semanas
+  reservaDeSemanas: 8, // el dueño no retira por debajo de lo que gasta el club en estas semanas, con las cuotas de los préstamos
   margenDeDeudaEnSemanas: 6, // cuántas semanas de gastos puede deber sin que el banco corte
   quiebraEnMargenes: 2,
   prestamoMaximoEnSemanasDeGasto: 40,

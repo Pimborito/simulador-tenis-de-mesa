@@ -5,12 +5,13 @@
 // margen el club entra en apuros y, mucho más allá, en quiebra (v0.71: antes de quebrar, el banco hace vender las mesas y mejoras que sobran; la cantina del local
 // también paga). Valores en data/club.js.
 
-import { GASTOS, INGRESOS, CAJA } from '../../data/club.js';
+import { GASTOS, INGRESOS, CAJA, SOSTEN } from '../../data/club.js';
 import { GASTOS_FIJOS, PRESTAMOS, DEUDA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
-import { cobrarCuotas, deudaTotal } from '../economia/prestamos.js';
+import { cobrarCuotas, cuotaDeLaSemana, deudaTotal } from '../economia/prestamos.js';
 import { sociosDelClub } from './socios.js';
+import { sueldoDeProfe } from './personal.js';
 import { mantenimientoDelLocal, ingresoPorSocioDelLocal } from './local.js';
 import { ventaForzosa } from './venta.js';
 import { cerrarSemanaDeRedesDelClub } from '../redes/club.js';
@@ -51,6 +52,64 @@ export function gastosFijosDe(cuenta, { mesas, zona, profes = [], mejoras = [], 
   return precio(cuenta, base);
 }
 
+/** Lo que paga el club esta semana por sus préstamos. */
+const cuotasDePrestamos = (caja) => caja.prestamos.reduce((s, p) => { const { capital, interes } = cuotaDeLaSemana(p); return s + capital + interes; }, 0);
+
+/** La plata que el dueño no puede sacar de la caja: unas semanas de gastos fijos y de cuotas de los préstamos (v0.103.0: antes no contaba los préstamos). */
+export const reservaDelClub = (partida) => (gastosFijosDelClub(partida) + cuotasDePrestamos(partida.club.caja)) * CAJA.reservaDeSemanas;
+
+/** Lo que cobra por semana de cuotas, con los socios de hoy. */
+export function cuotasDelClub(partida) {
+  const { economia, mundo, club: propio } = partida;
+  const club = mundo.clubes.find((c) => c.id === propio.clubId);
+  return sociosDelClub(mundo, club.id).length * cuotaDeSocio(economia, club, propio.cuotaFactor) * INGRESOS.cobranza;
+}
+
+/**
+ * Lo que el club cobra cada semana sin contar lo que viene a golpes (el TMT propio, la reventa, los préstamos y lo que pone el dueño): lo de la última semana cerrada
+ * (cuotas, clases, cantina y auspicios) o, en un club recién abierto, solo las cuotas de hoy (v0.78.1).
+ */
+export function ingresoRegularDelClub(partida) {
+  const NO_REGULARES = ['tmtPropio', 'reventa', 'prestamo', 'aporteDelDueño', 'ventaDeMesas', 'ventaDeMejoras'];
+  const regular = Object.entries(partida.club.caja.semana?.ingresos ?? {}).reduce((t, [concepto, monto]) => (NO_REGULARES.includes(concepto) ? t : t + monto), 0);
+  return Math.max(cuotasDelClub(partida), regular);
+}
+
+/**
+ * Si el club se sostiene (v0.103.0): lo que entra regularmente contra los gastos fijos y las cuotas de sus préstamos, y qué profes se pagan con lo que queda después de lo demás (en el
+ * orden en que están).
+ * @returns {{ ingreso: number, gastos: number, sobra: number, alcanza: boolean, sePagan: Set<string> }} sobra puede ser negativo
+ */
+export function cuentaDelClub(partida) {
+  const club = partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
+  const profes = club.profes.filter((p) => !p.usuario);
+  const sueldo = (p) => sueldoDeProfe(partida, p);
+  const ingreso = ingresoRegularDelClub(partida);
+  const gastos = gastosFijosDelClub(partida) + cuotasDePrestamos(partida.club.caja);
+  let queda = ingreso - gastos + profes.reduce((s, p) => s + sueldo(p), 0);
+  const sePagan = new Set();
+  for (const p of profes) {
+    if (queda < sueldo(p)) continue;
+    queda -= sueldo(p);
+    sePagan.add(p.id);
+  }
+  return { ingreso, gastos, sobra: ingreso - gastos, alcanza: ingreso >= gastos, sePagan };
+}
+
+/** Si hace varias semanas que el club no cubre lo que gasta. */
+export const noCubreHaceRato = ({ club }) => (club.semanasSinCubrir ?? 0) >= SOSTEN.semanasSinCubrirParaAvisar;
+
+/** Cuenta las semanas seguidas en que el club no cubre lo que gasta (`club.semanasSinCubrir`, opcional). @returns {Array} el freno `clubNoCubre`, una vez */
+function revisarSiCubre(partida) {
+  const { club: propio, mundo } = partida;
+  const cuenta = cuentaDelClub(partida);
+  if (cuenta.alcanza) { delete propio.semanasSinCubrir; return []; }
+  propio.semanasSinCubrir = (propio.semanasSinCubrir ?? 0) + 1;
+  if (propio.semanasSinCubrir !== SOSTEN.semanasSinCubrirParaAvisar) return [];
+  const profesSinPagar = mundo.clubes.find((c) => c.id === propio.clubId).profes.filter((p) => !p.usuario && !cuenta.sePagan.has(p.id)).map((p) => p.nombre);
+  return [{ tipo: 'clubNoCubre', faltan: Math.round(-cuenta.sobra), profesSinPagar, semanasQueAguanta: Math.max(0, Math.floor(propio.caja.saldo / -cuenta.sobra)) }];
+}
+
 /** Hasta cuánto puede deber el club antes de entrar en apuros. */
 export function margenDelClub(partida) {
   return gastosFijosDelClub(partida) * CAJA.margenDeDeudaEnSemanas;
@@ -59,7 +118,7 @@ export function margenDelClub(partida) {
 /** Cuánto se puede retirar sin dejar al club por debajo de su reserva. */
 export function retirable(partida) {
   const { caja } = partida.club;
-  return Math.max(0, Math.floor(caja.saldo - gastosFijosDelClub(partida) * CAJA.reservaDeSemanas));
+  return Math.max(0, Math.floor(caja.saldo - reservaDelClub(partida)));
 }
 
 /** El máximo que le prestan al dueño para el club (contra su ingreso medio, menos lo que ya debe el club). */
@@ -155,6 +214,7 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
     frenos.push({ tipo: 'clubEnApuros', saldo: Math.round(caja.saldo), margen: Math.round(margen) });
   } else if (caja.enApuros && caja.saldo > -margen * 0.5) caja.enApuros = false;
   if (caja.saldo < -margen * CAJA.quiebraEnMargenes) frenos.push({ tipo: 'clubEnQuiebra', saldo: Math.round(caja.saldo) });
+  frenos.push(...revisarSiCubre(partida));
   caja.picoDeDeuda = Math.min(caja.picoDeDeuda, caja.saldo);
 
   if (mundo.anio !== anioAntes) {

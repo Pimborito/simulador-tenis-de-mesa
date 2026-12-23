@@ -10,7 +10,7 @@ import { SOCIOS } from '../data/club.js';
 import { FOGUEO } from '../data/copa.js';
 import { ZONAS_GEO, distanciaKm } from '../data/geografia.js';
 import { cambiarDeClub } from './carrera/pases.js';
-import { clubMasCercano } from './club/socios.js';
+import { repartirSocios } from './club/socios.js';
 import { crearProfe } from './mundo.js';
 import { limitar } from './util.js';
 
@@ -23,12 +23,9 @@ export function zonaCopaMasCercana(mundo, zona) {
   return [...mundo.clubes].filter((c) => c.zonaCopa).sort((a, b) => distanciaKm(zona, a.zona) - distanciaKm(zona, b.zona))[0].zonaCopa;
 }
 
-/** Cierra un club: sus socios se van al club más cercano y queda en el mundo (con `cerrado`) unos años. */
+/** Cierra un club: sus socios se van a los clubes más cercanos con lugar y queda en el mundo (con `cerrado`) unos años. */
 export function cerrarClubDelMundo(mundo, club) {
-  for (const j of sociosDe(mundo, club.id)) {
-    const destino = clubMasCercano(mundo, club, j);
-    if (destino) cambiarDeClub(mundo, j, destino.id);
-  }
+  repartirSocios(mundo, club, sociosDe(mundo, club.id));
   Object.assign(club, { cerrado: true, cerradoEn: mundo.anio, mesas: 0, copa: 'ninguna', liga: false, propio: false, profes: [] });
 }
 

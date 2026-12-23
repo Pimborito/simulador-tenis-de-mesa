@@ -143,7 +143,7 @@ export function crearProfe(club, azar) {
  * @param {{ principianteAdulto?: boolean, club?: object, techoMedio?: number }} [op] con `club`, entra en ese; con `techoMedio`, su potencial no sale al azar
  */
 export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = false, club: elegido = null, techoMedio } = {}) {
-  const club = elegido ?? mundo.clubes[Number(azar.elegirPonderado(Object.fromEntries(mundo.clubes.map((c, i) => [i, c.mesas]))))];
+  const club = elegido ?? mundo.clubes[Number(azar.elegirPonderado(Object.fromEntries(mundo.clubes.map((c, i) => [i, c.mesas * (c.entrada ?? 1)]))))];
   const inicio = principianteAdulto ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45, 10), 25, 75), puedeSerFenomeno: false } : { techoMedio };
   const sexo = azar.chance(parteDamas(edad, mundo.anio - mundo.anioInicial)) ? 'f' : 'm';
   const j = crearJugador({ azar, edad, sexo, clubId: club.id, zona: club.zona, ...inicio });
