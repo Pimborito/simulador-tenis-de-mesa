@@ -1,4 +1,4 @@
-# La mesa del club: verde y gastada, con red de verdad, y atrás el salón: separadores y, en PC, el balde de pelotitas, otra mesa, la cartelera y los trofeos.
+# La mesa del club: verde y gastada, con red de verdad, y atrás el salón: separadores y, en PC, el balde de pelotitas, la cartelera y los trofeos.
 from taller import *
 from escena import nodo_madera, toalla
 from paleta import pelota
@@ -34,14 +34,6 @@ def balde(x, y, z, r, piso):
         for i in range(n): a = i / n * 2 * pi + capa; c = bpy.data.objects.new('bola', o.data); c.location = (x + q * r * math.cos(a) + rs.uniform(-.03, .03) * r, y + q * r * math.sin(a), z + h * r + rs.uniform(-.03, .03) * r); bpy.context.scene.collection.objects.link(c)
 
 
-def otra_mesa(x, y, k, giro):
-    g = vacio('otra', (x, y, 0), (0, 0, giro), k); v = mat('verde-o', 0x1f6b4a, .6); b = mat('blanco-o', 0xf0f0e6, .7); o = mat('pata-o', 0x23282d, .5); W, M = 9.6, 8.2
-    caja('t', v, 0, 0, -.1, W, 2 * M, .2, .02, padre=g); caja('l', b, 0, 0, .004, .08, 2 * M, .01, 0, padre=g); caja('red', mat('red-o', 0x2b3a3c, .9), 0, 0, .42, W + .8, .03, .84, 0, padre=g); caja('banda', b, 0, 0, .9, W + .8, .05, .13, 0, padre=g)
-    for s in (-1, 1):
-        caja('l', b, s * (W / 2 - .08), 0, .004, .14, 2 * M, .01, 0, padre=g); caja('l', b, 0, s * (M - .08), .004, W, .14, .01, 0, padre=g)
-        for q in (-1, 1): caja('pata', o, s * W * .4, q * M * .7, -2.5, .25, .25, 4.6, .03, padre=g)
-
-
 def armar(e):
     W, M, k = e['ancho'], e['mitad'], e['k']; cel = e['vista'] == 'celular'; tablero(W, M, k, 0x1d6446, 1); red(W, k, (0xaeb4b8, .32, 1), .09)
     f = M + (2.2 if cel else 9.5); piso = -4.8 * k; caja('piso', nodo_madera('piso', (0xa9773f, 0xc4925a, 0xd9ad78), 'y', .35, .35, 1 / k * .6), 0, f - 12, piso - .05, 60, 40, .1, 0)
@@ -49,7 +41,7 @@ def armar(e):
     if not cel: caja('zocalo', mat('zocalo', 0xc8542f, .7), 0, f - .13, piso + 1.0 * k, 60, .1, 2.0 * k, 0); caja('filete', mat('filete', 0xf0e6cc, .7), 0, f - .16, piso + 2.1 * k, 60, .1, .22 * k, 0)
     # los separadores miden 70 cm, casi como la mesa
     if cel: separadores(-7.2, 7.2, M + 1.2, piso, 4.4 * k, .6)
-    else: separadores(-6.9, 20.5, M + 2.6, piso, 4.4, 1.4); otra_mesa(-12, M + 2.6, .62, .08); cartelera(9.75, f - .2, -1.5, 3.0, 2.0); trofeos(13.4, f - .1, -2.35, 3.5); balde(6.45, 2.5, -.35, .72, piso)
+    else: separadores(-20.2, 20.2, M + 2.6, piso, 4.4, 1.4); cartelera(-10.9, f - .2, -1.45, 3.6, 2.0); trofeos(11.0, f - .1, -2.35, 3.9); balde(6.45, 2.5, -.35, .72, piso)
     t = vacio('t', *(((1.3, .98, 0), (0, 0, .15), .85) if cel else ((3.35, 1.55, 0), (0, 0, .2), 1.5))); toalla(t, 0, 0xf0ead8, 0xc8542f)
     for x, y in (((.35, 2.3), (-.45, 1.1)) if cel else ((.8, 2.4), (-.5, 4.4), (-3.7, 2.3))): pelota((x, y, .11 if cel else .14), .11 if cel else .14, rot=(x, y, .5))
     mundo(.75, 0xf4f6ff, 0x9a9088); [area((x, y, 9), (x, y, 0), 5, 420, 0xf6f8ff) for x in (-5, 5) for y in (-4, 6)]; area((0, -9, 7), (0, 0, 0), 4, 330, 0xfff4e4); area((0, f - 5, 6), (0, f, 0), 6, 420, 0xf4f6ff)
