@@ -2,14 +2,14 @@
 // más jugó. Solo lee. La carrera la arma engine/carrera/legado.js y los cruces, engine/carrera/rivales.js.
 
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
-import { nombreDeSuClub, titulosDelAnio } from '../../engine/carrera/legado.js';
+import { clubDeSuVida, titulosDelAnio } from '../../engine/carrera/legado.js';
 import { losQueMasJugo } from '../../engine/carrera/rivales.js';
 import { todosLosJugadores } from '../../engine/mundo.js';
 import { titulosEscritos } from './legado.js';
 
 export function vistaDeLaHistoria(partida) {
   const { mundo, usuario, carrera } = partida;
-  const club = (id) => (id ? { id, nombre: nombreDeSuClub(partida, id) } : null);
+  const club = (id) => (id ? clubDeSuVida(partida, id) : null);
   const rivales = losQueMasJugo(usuario);
   const jugadores = new Map((rivales.length ? todosLosJugadores(mundo) : []).map((j) => [j.id, j]));
   return {

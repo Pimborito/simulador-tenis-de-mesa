@@ -18,7 +18,9 @@ Motor y API:
 Prueba larga del 23/12/2026 (v0.103.0, semilla 7, `mezcla`, corrida 51388506784): se cortó en el año 100, al retirarse la vida 2, por un error del script de medición (`seguimientoDeVidas.js` buscaba el club cuando el dueño ya se había retirado; arreglado y reproducido en la v0.103.1). Dio la vida 1 entera (sin club), la vida 2 sin su resumen final (club fundado) y nada de la vida 3 (club comprado). Resultado:
 
 - [x] El club fundado se sostuvo unos 20 años: 3 mesas, 17 a 19 socios de 18, caja de 0,6 a 1,3 millones (pesos de 2026), 2 semanas sin cubrir los gastos.
-- [ ] El club comprado durante años (v0.105.0: precio, cuotas y cuánta plata junta después) y el arreglo de la v0.103.1 en una vida entera: sin medir. Antes de lanzar, comprobar en corto que la vida de verdad compra (ahora `vidasSeguidas.js` avisa con OJO si nunca abrió el club).
+- [x] El club comprado en una vida entera (corrida 51454400889, v0.106.0, una vida, `comprar`, semilla 7, 23/12): se sostuvo 31 años hasta el retiro, con 5 mesas, 28 a 35 socios, caja siempre positiva (mínimo 1,3 millones), 0 semanas sin cubrir los gastos y las mesas nunca por debajo del 50 % (confirma también la v0.103.1). Pagó todas las cuotas sin atrasarse.
+- [ ] El dueño de un club comprado junta demasiado: pasó de 8 a 52 millones (pesos de 2026) en los primeros 5 años y siguió entre 44 y 52 hasta el retiro, gastando en todo; sin club o fundando uno se mueve entre 6 y 13. Sacó 150 millones del club en 31 años, con la cuota en el máximo que aceptan (1,6). Explicar el arreglo y pedir aprobación. Mirar también por qué los sponsors le dejan el doble que sin club (12,5 contra 6,5 millones por año).
+- [ ] La aprobación de la Selección se clavó arriba en esa vida (aviso del seguimiento), y el estrés alto fue el 13 % de las semanas.
 - [x] La plata del entrenador: no se acumula sin freno, entre 6 y 13 millones con y sin club. Sin club entran unos 18 por año (sueldo 10, sponsors 6,5) y se van en escuelita, vida, equipo y community manager.
 - [x] El prestigio: al tope el 34 % del tiempo en la vida 1; en la 2 llegó a 100 y bajó a 73-76.
 - [ ] El estrés del entrenador: 10 % de las semanas en alto y casi todos los cierres de año entre 75 y 81, justo en el límite (75). La idea de la v0.100.0 era que una carrera normal casi nunca pase de ahí. Falta ver si es el juego o que el decisor no descansa.
@@ -33,7 +35,6 @@ Pedidos del chat de interfaz sin hacer:
 
 - [ ] Que el jugador pueda contratar y despedir al community manager y romper un contrato con una marca, con el costo y el motivo si no puede.
 - [ ] Los avisos de la Selección para el jugador (convocado o afuera) y poder ver en qué está.
-- [ ] El escudo y la camiseta de los clubes que no son del catálogo (`identidad` guardada, elegirla al fundar, una al azar para los que nacen y que llegue a todas las pantallas). Explicar antes cómo se haría.
 
 Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-claude.md`):
 
@@ -53,6 +54,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (23/12) Pedido de interfaz del escudo y la camiseta de los clubes nuevos: v0.107.0.
 - [x] (23/12) Pedido de interfaz para la pantalla principal, el club y hasta dónde llegó cada partida guardada: v0.106.0.
 - [x] (23/12) Comprar un club era casi imposible (visto con la corrida 51404341448): v0.105.0.
 - [x] (23/12) Pedido de interfaz del texto "seguidors": v0.105.0.

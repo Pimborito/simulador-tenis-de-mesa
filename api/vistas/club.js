@@ -16,10 +16,12 @@ import {
   costoDeMejora, recuperoDeMesa, recuperoDeMejora, motivoDeNoInstalar, condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenovarMejora,
 } from '../../engine/club/local.js';
 import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
+import { esDelCatalogo } from '../../engine/club/identidad.js';
 import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
 import { cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuota } from '../../engine/club/cuota.js';
 import { famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
 import { nivelGeneral } from '../../engine/jugador.js';
+import { clubVisto } from './clubes.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
 import { turnosDelClub } from '../../engine/club/turnos.js';
 import { TURNOS } from '../../data/turnos.js';
@@ -38,7 +40,7 @@ function vistaDeUnaEnVenta(partida, c) {
   const { local, ganancia, total } = detalleDelValor(partida, c);
   const { maximo, alContado, cuotas, tasaAnual, primeraCuota } = condicionesDelVendedor(partida, c);
   return {
-    id: c.id, nombre: c.nombre, zona: ZONAS_GEO[c.zona]?.nombre ?? c.zona, nivel: Math.round(c.nivel), mesas: c.mesas, condicionDeMesas: Math.round(condicionAlComprar(c) * 100),
+    ...clubVisto(partida, c.id), zona: ZONAS_GEO[c.zona]?.nombre ?? c.zona, nivel: Math.round(c.nivel), mesas: c.mesas, condicionDeMesas: Math.round(condicionAlComprar(c) * 100),
     socios: sociosDelClub(partida.mundo, c.id).length, profes: c.profes.length, dejaPorSemana: dinero(gananciaDelClub(partida, c)),
     precio: dinero(total), precioDelLocal: dinero(local), precioDeLaGanancia: dinero(ganancia),
     enCuotas: { maximo: dinero(maximo), alContado: dinero(alContado), cuotas, tasaAnual, primeraCuota: dinero(primeraCuota) },
@@ -68,7 +70,7 @@ function vistaSinClub(partida) {
       })),
     },
     decisiones: [
-      { clave: 'fundarClub', texto: 'Fundar un club', via: VIA.accion, pide: '{ nombre, zona, mesas, aporte, prestamo }', restricciones: `Entre ${FUNDAR.mesasMinimas} y ${FUNDAR.mesasMaximas} mesas; aporte (plata propia) más préstamo del banco tienen que cubrir el costo; solo si puedeTener` },
+      { clave: 'fundarClub', texto: 'Fundar un club', via: VIA.accion, pide: '{ nombre, zona, mesas, aporte, prestamo, identidad? }', restricciones: `Entre ${FUNDAR.mesasMinimas} y ${FUNDAR.mesasMaximas} mesas; aporte (plata propia) más préstamo del banco tienen que cubrir el costo; solo si puedeTener` },
       { clave: 'comprarClub', texto: 'Comprar una academia en venta', via: VIA.accion, pide: '{ clubId, aporte, prestamo, alVendedor }', restricciones: 'Solo las de `enVenta`; aporte, préstamo y lo que va en cuotas al dueño (hasta `enCuotas.maximo`) tienen que cubrir el precio, y lo que sobra queda en la caja; solo si puedeTener' },
     ],
   };
@@ -118,7 +120,7 @@ function vistaConClub(partida, decisiones) {
   const contratados = club.profes.filter((p) => !p.usuario);
   const puestas = decisiones?.club ?? null;
   return {
-    tiene: true, id: club.id, nombre: propio.nombre, origen: propio.origen, desde: propio.desde, zona: ZONAS_GEO[club.zona]?.nombre ?? club.zona,
+    tiene: true, id: club.id, nombre: propio.nombre, identidad: club.identidad ?? null, puedeCambiarLaIdentidad: !esDelCatalogo(club.id), origen: propio.origen, desde: propio.desde, zona: ZONAS_GEO[club.zona]?.nombre ?? club.zona,
     nivel: Math.round(club.nivel), mesas: club.mesas, cupoDeSocios: cupoDeSocios(club), reputacion: Math.round(club.reputacion ?? 0),
     liga: propio.inscripciones.liga, copa: propio.inscripciones.copa,
     caja: {
@@ -153,6 +155,7 @@ function vistaConClub(partida, decisiones) {
     gestionGastaAcciones: !propio.administrador, accionesDeGestionPorSemana: ADMINISTRACION.accionesPorSemana,
     decisionesPuestas: puestas,
     decisiones: [
+      { clave: 'cambiarIdentidad', texto: 'Cambiar el escudo y la camiseta', via: VIA.accion, pide: '{ identidad }', restricciones: 'Solo un club que no es del catálogo (`puedeCambiarLaIdentidad`); gratis y en el momento; las piezas y las reglas están en `arte.identidadDeClubes`' },
       { clave: 'cuotaFactor', texto: 'Cambiar la cuota', via: VIA.decidir, pide: 'número', restricciones: `Entre ${INGRESOS.cuotaMinima} y ${INGRESOS.cuotaMaxima} de la cuota estándar; una acción de gestión; si pasa de \`cuota.aceptan\` se van socios en cada libro de pases y entran menos` },
       { clave: 'contratar', texto: 'Contratar profes', via: VIA.decidir, pide: '[nivel, ...]', restricciones: `Hasta ${maximoDeProfes(club)} profes contratados (uno cada tres mesas, más uno); una acción por profe; cobran sueldo semanal` },
       { clave: 'despedir', texto: 'Despedir profes', via: VIA.decidir, pide: '[idDelProfe, ...]', restricciones: 'Nunca al dueño ni dejando al club sin profes; cuesta 4 semanas de sueldo; una acción por profe' },

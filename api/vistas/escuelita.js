@@ -1,6 +1,7 @@
 // La escuelita de barrio (v0.102.0): si la puede abrir, dónde y cuánto cuesta; ya abierta, cómo viene, el chico que espera una respuesta y los que pasaron. Solo
 // lee; las reglas están en engine/entrenador/escuelita.js.
 
+import { delClub } from './clubes.js';
 import { ESCUELITA as E, NOMBRE_DE_ESCUELITA } from '../../data/escuelita.js';
 import { ZONAS_GEO, distanciaKm } from '../../data/geografia.js';
 import {
@@ -24,7 +25,7 @@ export function talentoPublico(partida) {
   const motivo = motivoDeNoSumarlo(partida);
   return {
     id: chico.id, nombre: chico.nombre, edad: chico.edad, sexo: chico.sexo, estilo: chico.estilo, potencial: { desde: potencial[0], hasta: potencial[1] }, nivel,
-    club: partida.mundo.clubes.find((c) => c.id === chico.clubId)?.nombre ?? null, semanasParaDecidir: semanasQueEspera(partida), puedeSumarlo: !motivo, motivo,
+    ...delClub(partida, chico.clubId), semanasParaDecidir: semanasQueEspera(partida), puedeSumarlo: !motivo, motivo,
   };
 }
 
@@ -50,7 +51,7 @@ export function vistaDeLaEscuelita(partida) {
     talento: talentoPublico(partida),
     talentos: (e?.talentos ?? []).map((t) => {
       const j = mundo.jugadores.find((x) => x.id === t.id) ?? null;
-      return { id: t.id, nombre: t.nombre, cuando: fechaDeLaSemana(t), sumado: t.sumado, sigueJugando: Boolean(j && !j.retirado), edad: j?.edad ?? null, club: j && !j.retirado ? mundo.clubes.find((c) => c.id === j.clubId)?.nombre ?? null : null, esTuAlumno: Boolean(j && entrenador.profeId && j.profeId === entrenador.profeId) };
+      return { id: t.id, nombre: t.nombre, cuando: fechaDeLaSemana(t), sumado: t.sumado, sigueJugando: Boolean(j && !j.retirado), edad: j?.edad ?? null, ...delClub(partida, j && !j.retirado ? j.clubId : null), esTuAlumno: Boolean(j && entrenador.profeId && j.profeId === entrenador.profeId) };
     }),
     anteriores: escuelitasDeSuVida(entrenador).filter((x) => x.hasta).map(escuelitaEscrita),
   };

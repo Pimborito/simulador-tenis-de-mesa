@@ -15,6 +15,8 @@ import { cambiarEnfoque } from '../engine/entrenador/etapa.js';
 import { renacer } from '../engine/carrera/renacer.js';
 import { FUNDAR } from '../data/club.js';
 import { puedeTenerClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
+import { cambiarIdentidad, esDelCatalogo } from '../engine/club/identidad.js';
+import { clubVisto } from './vistas/clubes.js';
 import { clubesEnVenta, condicionesDelVendedor, valorDelClub } from '../engine/club/valor.js';
 import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
 import { pesos } from './formato.js';
@@ -28,23 +30,30 @@ export const OPCIONES_DE_PARTIDA = {
 };
 
 /** Los clubes a los que se puede pedir el pase: los abiertos, menos el suyo. */
-const clubesParaElPase = ({ mundo, usuario }) => mundo.clubes.filter((c) => !c.cerrado && c.id !== usuario.clubId).map((c) => ({ clave: c.id, texto: c.nombre }));
+const clubesParaElPase = ({ mundo, usuario }) => mundo.clubes.filter((c) => !c.cerrado && c.id !== usuario.clubId).map((c) => ({ clave: c.id, texto: c.nombre, identidad: c.identidad ?? null }));
 /** Un parámetro libre (no es una lista de opciones): `{ tipo: 'texto' | 'numero', minimo?, maximo?, texto }`. */
 const numero = (texto, minimo, maximo) => ({ tipo: 'numero', texto, minimo, maximo });
 const dispo = (id, texto, parametros = null) => ({ id, texto, disponible: true, parametros });
 const noDispo = (id, texto, motivo) => ({ id, texto, disponible: false, motivo });
+
+/** El escudo y la camiseta de un club propio que no es del catálogo (las piezas, en `arte.identidadDeClubes`). Si falta al fundar, le toca uno al azar. */
+const ESCUDO_Y_CAMISETA = { tipo: 'identidad', texto: 'Escudo y camiseta', opcional: true };
 
 /** Fundar o comprar un club propio: las dos piden aporte (plata propia) y préstamo (del banco para el club); entre los dos cubren el costo. Al comprar, una parte puede ir en cuotas al dueño. */
 function accionesParaTenerClub(partida) {
   const puede = puedeTenerClub(partida);
   if (!puede.ok) return [noDispo('fundarClub', 'Fundar un club', puede.motivo), noDispo('comprarClub', 'Comprar una academia', puede.motivo)];
   const plata = { aporte: numero('Plata propia', 0, Math.max(0, Math.floor(partida.economia.saldo))), prestamo: numero('Préstamo del banco para el club', 0, maximoDePrestamoDelClub(partida, 0)) };
-  const enVenta = clubesEnVenta(partida.mundo).map((c) => { const { maximo, alContado } = condicionesDelVendedor(partida, c); return { clave: c.id, texto: `${c.nombre} (${pesos(valorDelClub(partida, c))}, al contado ${pesos(alContado)})`, maximoAlVendedor: maximo }; });
+  const enVenta = clubesEnVenta(partida.mundo).map((c) => { const { maximo, alContado } = condicionesDelVendedor(partida, c); return { clave: c.id, texto: `${c.nombre} (${pesos(valorDelClub(partida, c))}, al contado ${pesos(alContado)})`, identidad: c.identidad ?? null, maximoAlVendedor: maximo }; });
   return [
-    dispo('fundarClub', 'Fundar un club', { nombre: { tipo: 'texto', texto: 'Nombre del club' }, zona: OPCIONES_DE_PARTIDA.zonas, mesas: numero('Mesas', FUNDAR.mesasMinimas, FUNDAR.mesasMaximas), ...plata }),
+    dispo('fundarClub', 'Fundar un club', { nombre: { tipo: 'texto', texto: 'Nombre del club' }, zona: OPCIONES_DE_PARTIDA.zonas, mesas: numero('Mesas', FUNDAR.mesasMinimas, FUNDAR.mesasMaximas), identidad: ESCUDO_Y_CAMISETA, ...plata }),
     enVenta.length ? dispo('comprarClub', 'Comprar una academia', { clubId: enVenta, ...plata, alVendedor: numero('En cuotas al dueño anterior', 0, Math.max(...enVenta.map((c) => c.maximoAlVendedor))) }) : noDispo('comprarClub', 'Comprar una academia', 'No hay academias en venta'),
   ];
 }
+
+/** Cambiarle el escudo y la camiseta a su club: siempre, salvo en uno del catálogo. */
+const accionDeIdentidad = ({ club }) => (esDelCatalogo(club.clubId) ? noDispo('cambiarIdentidad', 'Cambiar el escudo y la camiseta', 'Este club ya tiene su escudo y su camiseta de siempre')
+  : dispo('cambiarIdentidad', 'Cambiar el escudo y la camiseta', { identidad: { ...ESCUDO_Y_CAMISETA, opcional: false } }));
 
 /** Elegir la calidad del material (v0.53): cada opción dice cuánto cuesta por semana y qué da; las que no puede usar traen el motivo. */
 function accionDeMaterial(partida) {
@@ -72,7 +81,7 @@ export function acciones(partida) {
     return [principal
       ? dispo('cambiarEnfoque', 'Cambiar el enfoque', { estilo: OPCIONES_DE_PARTIDA.estilos })
       : noDispo('cambiarEnfoque', 'Cambiar el enfoque', 'Solo el entrenador principal elige el enfoque'),
-    ...(partida.club ? [] : accionesParaTenerClub(partida))];
+    ...(partida.club ? [accionDeIdentidad(partida)] : accionesParaTenerClub(partida))];
   }
   const resultado = [];
   resultado.push(puedeCambiarDeClub(partida) ? dispo('pedirPase', 'Pedir el pase a otro club', { clubId: clubesParaElPase(partida) }) : noDispo('pedirPase', 'Pedir el pase a otro club', 'El libro de pases está cerrado'));
@@ -110,12 +119,16 @@ export function hacerAccion(partida, { id, parametros = {} }) {
     case 'material': return cambiarDeMaterial(partida, parametros.calidad);
     case 'cambiarEnfoque': cambiarEnfoque(partida, parametros); return { ok: true };
     case 'fundarClub': {
-      const r = fundarClub(partida, { nombre: parametros.nombre, zona: parametros.zona, mesas: Number(parametros.mesas), aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0) });
-      return r.ok ? { ok: true, resultado: { club: { id: r.club.id, nombre: r.club.nombre } } } : r;
+      const r = fundarClub(partida, { nombre: parametros.nombre, zona: parametros.zona, mesas: Number(parametros.mesas), aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0), identidad: parametros.identidad ?? null });
+      return r.ok ? { ok: true, resultado: { club: clubVisto(partida, r.club.id) } } : r;
+    }
+    case 'cambiarIdentidad': {
+      const r = cambiarIdentidad(partida, parametros.identidad);
+      return r.ok ? { ok: true, resultado: { club: clubVisto(partida, partida.club.clubId) } } : r;
     }
     case 'comprarClub': {
       const r = comprarClub(partida, { clubId: parametros.clubId, aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0), alVendedor: Number(parametros.alVendedor ?? 0) });
-      return r.ok ? { ok: true, resultado: { club: { id: r.club.id, nombre: r.club.nombre }, precio: Math.round(r.precio) } } : r;
+      return r.ok ? { ok: true, resultado: { club: clubVisto(partida, r.club.id), precio: Math.round(r.precio) } } : r;
     }
     case 'renacer': return renacer(partida, parametros);
     default: return { ok: false, motivo: `La acción "${id}" todavía no está` };

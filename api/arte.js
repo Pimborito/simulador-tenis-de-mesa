@@ -16,6 +16,8 @@ import { EVENTOS } from '../data/eventosDeVida.js';
 import { METAS, LOGROS } from '../data/metas.js';
 import { OCUPACIONES } from '../data/carrera.js';
 import { CLUBES } from '../data/clubes.js';
+import { COLORES, DIBUJOS, FONDOS, FORMAS, INICIALES, PATRONES, SOLO_DE_DETALLE } from '../data/identidadDeClubes.js';
+import { seConfunden } from '../engine/club/identidad.js';
 import { CATEGORIAS } from '../data/categorias.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { TIPOS_DE_FRENO } from './frenos.js';
@@ -24,6 +26,14 @@ const deObjeto = (objeto) => Object.entries(objeto).map(([id, v]) => ({ id, nomb
 /** Un golpe del catálogo con la familia a la que pertenece (v0.62.3). */
 const deGolpes = (objeto) => deObjeto(objeto).map((g) => ({ ...g, familia: FAMILIA_DE_GOLPE[g.id] }));
 const deLista = (lista) => lista.map((x) => ({ id: x.id, nombre: x.nombre ?? x.titulo ?? x.id }));
+
+const deNombres = (objeto) => Object.entries(objeto).map(([id, nombre]) => ({ id, nombre }));
+
+/** Con qué se arman el escudo y la camiseta de un club que no es del catálogo, y qué colores no van juntos (v0.107.0). */
+const piezasDeUnClub = () => ({
+  formas: deNombres(FORMAS), fondos: deNombres(FONDOS), dibujos: deNombres(DIBUJOS), patrones: deNombres(PATRONES), maximoDeIniciales: INICIALES.maximo,
+  colores: Object.entries(COLORES).map(([id, [nombre, codigo]]) => ({ id, nombre, codigo, soloDeDetalle: SOLO_DE_DETALLE.includes(id), seConfundeCon: Object.keys(COLORES).filter((otro) => otro !== id && seConfunden(id, otro)) })),
+});
 
 /** El catálogo completo. */
 export function catalogoDeArte() {
@@ -54,5 +64,6 @@ export function catalogoDeArte() {
       clubes: deLista(CLUBES),
       frenos: TIPOS_DE_FRENO.map((id) => ({ id, nombre: id })),
     },
+    identidadDeClubes: piezasDeUnClub(),
   };
 }

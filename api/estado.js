@@ -5,9 +5,8 @@
 //           'finDeVida'         la vida terminó: se ve el legado y se puede renacer
 
 import { fechaEscrita } from './formato.js';
+import { delClub } from './vistas/clubes.js';
 import { acciones, OPCIONES_DE_PARTIDA } from './acciones.js';
-
-const nombreDelClub = (partida, id) => partida.mundo.clubes.find((c) => c.id === id)?.nombre ?? null;
 
 /** La persona del usuario, lista para dibujar. */
 function persona(partida) {
@@ -15,7 +14,7 @@ function persona(partida) {
   const clubId = partida.etapa === 'entrenador' ? entrenador?.clubId ?? null : usuario.clubId;
   return {
     nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, zona: usuario.zona,
-    clubId, club: clubId ? nombreDelClub(partida, clubId) : null,
+    ...delClub(partida, clubId),
     rol: partida.etapa === 'entrenador' ? (entrenador.rol ?? 'sinClub') : partida.etapa === 'jugador' ? 'jugador' : 'retirado',
   };
 }

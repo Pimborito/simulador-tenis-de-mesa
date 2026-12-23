@@ -3,6 +3,7 @@
 // el paso que arregla las partidas viejas.
 
 import { CLUBES } from '../data/clubes.js';
+import { ponerIdentidadAlAzar } from '../engine/club/identidad.js';
 
 export const MIGRACIONES = {
   // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.
@@ -101,6 +102,8 @@ export const MIGRACIONES = {
     }
     return datos;
   },
+  // 22 → 23 (v0.107.0): cada club que no es del catálogo tiene su `identidad` (escudo y camiseta), y también queda en los años de la carrera y en los clubes propios.
+  22: (datos) => ponerLasIdentidades(datos),
   // 21 → 22 (v0.97.0): los clubes del catálogo pasan a tener nombre inventado y se va la dirección.
   21: (datos) => ponerLosNombresDelCatalogo(datos),
   // 18 → 19 (v0.66.0): los partidos de las filas de `carrera.torneos` pueden ser de dobles o mixto (campos nuevos en cada partido, opcionales). No hay nada que cambiar.
@@ -139,6 +142,15 @@ function ponerLosNombresDelCatalogo(datos) {
       else if (valor && typeof valor === 'object') pendientes.push(valor);
     }
   }
+  return datos;
+}
+
+/** Le da una identidad a cada club que no la tiene, en el orden en que nacieron, y la anota donde se guarda el club por si después se borra del mundo. */
+function ponerLasIdentidades(datos) {
+  const clubes = datos.mundo?.clubes ?? [];
+  for (const club of clubes) ponerIdentidadAlAzar(datos.mundo, club);
+  const deCada = new Map(clubes.filter((c) => c.identidad).map((c) => [c.id, c.identidad]));
+  for (const a of [...(datos.carrera?.anios ?? []), ...(datos.entrenador?.clubesPropios ?? [])]) if (deCada.has(a.clubId)) a.identidad = deCada.get(a.clubId);
   return datos;
 }
 

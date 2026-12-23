@@ -39,6 +39,7 @@ import { LIMITES } from '../../data/limites.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { consejoPublico } from './consejos.js';
 import { nombreDeCategoria, textoDeCategoriaNacional } from './categorias.js';
+import { clubVisto, delClub } from './clubes.js';
 import { redondear, conProgreso, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
 
 const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
@@ -63,7 +64,7 @@ export function vistaDeInicioJugador(partida) {
   const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
   return {
     fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo },
-    club: club?.nombre ?? '—', ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion, nivel: redondear(nivelGeneral(usuario)),
+    ...delClub(partida, usuario.clubId, '—'), ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion, nivel: redondear(nivelGeneral(usuario)),
     estado: estadoDelUsuario(usuario),
     // Lo que el profe aconseja esta semana (el detalle está en la pantalla `consejos`).
     consejosDelProfe: consejosDeLaSemana(partida).consejos.map(consejoPublico),
@@ -170,7 +171,7 @@ function vistaDeLosTurnos(partida, turnos, fijas, plantilla) {
   const { usuario, mundo } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
   return {
-    id: club.id, nombre: club.nombre, eligidosPorElDueno: Boolean(club.turnos),
+    ...clubVisto(partida, club.id), eligidosPorElDueno: Boolean(club.turnos),
     turnos: turnos.map(({ dia, franja }) => ({
       dia, nombre: DIA_ESCRITO[dia], franja, nombreFranja: FRANJA_ESCRITA[franja],
       ocupado: (fijas[franja] ?? []).includes(dia), puesto: plantilla?.[dia]?.[franja]?.tipo === 'club',

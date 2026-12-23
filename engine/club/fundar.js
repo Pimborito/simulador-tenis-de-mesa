@@ -20,6 +20,7 @@ import { condicionAlComprar, condicionesDelVendedor, seVende, valorDelClub } fro
 import { deberleAlVendedor, deudaConElVendedor } from './pagoAlVendedor.js';
 import { crearRedesDelClub } from '../redes/club.js';
 import { sociosDelClub, repartirSocios } from './socios.js';
+import { ponerIdentidadAlAzar, revisarIdentidad } from './identidad.js';
 
 /** Si puede tener un club propio hoy. @returns {{ ok: boolean, motivo?: string }} */
 export function puedeTenerClub(partida) {
@@ -42,16 +43,19 @@ export function costoDeFundar(partida, zona, mesas) {
 
 /**
  * Funda un club: elige nombre, zona y mesas; lleva a sus alumnos. Se paga con plata propia (`aporte`, de su saldo) y un
- * préstamo del banco; lo que sobra del costo queda de capital de trabajo, y tiene que alcanzar para unas semanas.
+ * préstamo del banco; lo que sobra del costo queda de capital de trabajo, y tiene que alcanzar para unas semanas. `identidad` (v0.107.0) es su escudo y su camiseta;
+ * si no la elige, le toca una al azar.
  * @returns {{ ok: boolean, motivo?: string, club?: object }}
  */
-export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo = 0 }) {
+export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo = 0, identidad = null }) {
   const quien = puedeTenerClub(partida);
   if (!quien.ok) return quien;
   const { mundo, azar, entrenador, economia } = partida;
   if (!nombre?.trim()) return { ok: false, motivo: 'Falta el nombre' };
   if (!ZONAS_GEO[zona]) return { ok: false, motivo: `Zona desconocida: ${zona}` };
   if (mesas < FUNDAR.mesasMinimas || mesas > FUNDAR.mesasMaximas) return { ok: false, motivo: `Entre ${FUNDAR.mesasMinimas} y ${FUNDAR.mesasMaximas} mesas` };
+  const elegida = identidad && revisarIdentidad(identidad);
+  if (elegida && !elegida.ok) return elegida;
   const costo = costoDeFundar(partida, zona, mesas);
   const pago = pagarElCosto(partida, costo, aporte, prestamo);
   if (!pago.ok) return pago;
@@ -68,6 +72,7 @@ export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo 
   const cerrado = hacerLugarParaUnClub(mundo); // con el mundo en el tope, cierra el club privado más débil
   if (cerrado) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, [cerrado.id]);
   mundo.clubes.push(club);
+  if (elegida) club.identidad = elegida.identidad; else ponerIdentidadAlAzar(mundo, club);
   empezar(partida, club, 'fundado', pago);
 
   for (const a of alumnos.slice(0, FUNDAR.alumnosQueLoSiguen)) {
@@ -196,7 +201,7 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
     club.profes = [];
   }
   (entrenador.clubesPropios ??= []).push({
-    clubId: club.id, nombre: propio.nombre, origen: propio.origen, desde: propio.desde, ...resultado,
+    clubId: club.id, nombre: propio.nombre, identidad: club.identidad ?? null, origen: propio.origen, desde: propio.desde, ...resultado,
     aportes: Math.round(propio.aportes), retiros: Math.round(propio.retiros), anios: caja.anios,
   });
   delete club.entrada;

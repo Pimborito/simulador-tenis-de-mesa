@@ -11,6 +11,7 @@ import { FOGUEO } from '../data/copa.js';
 import { ZONAS_GEO, distanciaKm } from '../data/geografia.js';
 import { cambiarDeClub } from './carrera/pases.js';
 import { repartirSocios } from './club/socios.js';
+import { ponerIdentidadAlAzar } from './club/identidad.js';
 import { crearProfe } from './mundo.js';
 import { limitar } from './util.js';
 
@@ -83,6 +84,7 @@ export function abrirAcademiaDelMundo(mundo, azar) {
   club.reputacion = club.nivel;
   club.profes.push(crearProfe(club, azar));
   mundo.clubes.push(club);
+  ponerIdentidadAlAzar(mundo, club);
   const cercanos = activos(mundo).filter((c) => c.id !== club.id).sort((a, b) => distanciaKm(zona, a.zona) - distanciaKm(zona, b.zona)).slice(0, 2).map((c) => c.id);
   const candidatos = mundo.jugadores.filter((j) => !j.retirado && j.esNpc && !j.residencia && j.edad >= n.edadMinimaDeLosQueSeLleva && cercanos.includes(j.clubId));
   for (const j of azar.mezclar(candidatos).slice(0, azar.entero(...n.alumnosQueSeLleva))) cambiarDeClub(mundo, j, club.id);

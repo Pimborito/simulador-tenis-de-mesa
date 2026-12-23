@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.107.0 | 23/12/2026 | El escudo y la camiseta de los clubes que no son del catálogo. Formato de guardado 23. |
 | 0.106.0 | 23/12/2026 | Cada partida guardada dice, sin abrirla, el club de esa vida y hasta dónde llegó. |
 | 0.105.0 | 23/12/2026 | Comprar un club: precio según el local y lo que deja, una parte en cuotas al dueño anterior, y todas las academias en venta. |
 | 0.104.0 | 23/12/2026 | El progreso de cada atributo hacia el número siguiente y qué lo movió en la semana. |

@@ -267,21 +267,27 @@ export function registrarAnio(carrera, mundo, usuario, anio) {
   const titulosAntes = carrera.ultimosTitulos ?? {};
   const rankings = rankingsDeHoy(mundo, usuario);
   const nivel = Math.round(nivelGeneral(usuario) * 10) / 10;
-  const nombreDe = (id) => mundo.clubes.find((c) => c.id === id)?.nombre ?? null; // se guarda: los clubes cerrados se borran a los años
+  // Del club se guardan el nombre y la identidad: los cerrados se borran a los años.
+  const suClub = (id) => { const c = mundo.clubes.find((x) => x.id === id); return { club: c?.nombre ?? null, ...(c?.identidad ? { identidad: c.identidad } : {}) }; };
   carrera.anios.push({
-    anio, edad: usuario.edad, clubId: usuario.clubId, club: nombreDe(usuario.clubId), nivel, ...rankings, ...delAnio,
+    anio, edad: usuario.edad, clubId: usuario.clubId, ...suClub(usuario.clubId), nivel, ...rankings, ...delAnio,
     titulos: Object.fromEntries(Object.entries(carrera.titulos).map(([k, n]) => [k, n - (titulosAntes[k] ?? 0)])),
     relacionProfe: Math.round(usuario.relacionProfe ?? 0), ocupacion: usuario.vida?.ocupacion ?? null,
     residencia: usuario.residencia ? usuario.residencia.liga : null,
   });
-  for (const a of carrera.anios) a.club ??= nombreDe(a.clubId); // los de partidas anteriores a la v0.101.0, mientras el club exista
+  for (const a of carrera.anios) if (!a.club) Object.assign(a, suClub(a.clubId)); // los de partidas anteriores a la v0.101.0, mientras el club exista
   carrera.ultimosContadores = ahora;
   carrera.ultimosTitulos = { ...carrera.titulos };
   actualizarMejores(carrera, { ...rankings, nivel });
 }
 
-/** Cómo se llama un club por el que pasó, aunque ya no exista. */
-export const nombreDeSuClub = ({ mundo, carrera }, id) => mundo.clubes.find((c) => c.id === id)?.nombre ?? carrera.anios.find((a) => a.clubId === id && a.club)?.club ?? 'Un club que ya cerró';
+/** Un club por el que pasó, aunque ya no exista: `{ id, nombre, identidad }` (la identidad es null en los del catálogo). */
+export function clubDeSuVida({ mundo, carrera }, id) {
+  const club = mundo.clubes.find((c) => c.id === id);
+  if (club) return { id, nombre: club.nombre, identidad: club.identidad ?? null };
+  const anio = carrera.anios.find((a) => a.clubId === id && a.club);
+  return { id, nombre: anio?.club ?? 'Un club que ya cerró', identidad: anio?.identidad ?? null };
+}
 
 /** Todos los títulos de un año de la carrera, con las mismas claves que los del legado. */
 export const titulosDelAnio = (a) => ({ ...a.titulos, nacionales: a.titulosNacionales, abiertos: a.titulosAbiertos, europa: a.titulosEuropa });
@@ -353,7 +359,7 @@ export function resumenDeEntrenador(partida) {
   return {
     nivelDeCurso: e.formacion.nivel, prestigio: Math.round(e.prestigio * 10) / 10, alumnosFormados: e.alumnosFormados,
     titulosDeAlumnos: { ...e.titulosDeAlumnos }, roles: e.roles.map((r) => ({ rol: r.rol, clubId: r.clubId, anio: r.anio })),
-    clubesPropios: (e.clubesPropios ?? []).map((c) => ({ nombre: c.nombre, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
+    clubesPropios: (e.clubesPropios ?? []).map((c) => ({ clubId: c.clubId, nombre: c.nombre, identidad: c.identidad ?? null, origen: c.origen, motivo: c.motivo, desde: c.desde, hasta: c.hasta, alumnoId: c.alumnoId ?? null })),
     clubPropio: (e.clubesPropios?.length || partida.club) ? 1 : 0,
     seleccion: resumenDeSeleccion(e),
     escuelitas: escuelitasDeSuVida(e), // v0.102.0; la que no tiene `hasta` seguía abierta: queda con su nombre

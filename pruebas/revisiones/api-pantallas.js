@@ -102,7 +102,7 @@ verificar(fundacion.ok && fundacion.resultado.club.nombre === 'Club Nuevo' && c.
 verificar(!c.enviar({ tipo: 'estado' }).estado.acciones.some((a) => a.id === 'fundarClub'), 'con club propio ya no se ofrece fundar ni comprar');
 v = c.enviar({ tipo: 'ver', pantalla: 'club' });
 verificar(v.ok && limpio(v) && v.datos.tiene === true && v.datos.caja.saldo.valor > 0 && v.datos.cuota.factor === 1, 'con club: caja, cuota, socios, personal y local');
-verificar(v.datos.decisiones.every((d) => ['decidir', 'freno', 'faltaConectar'].includes(d.via)) && v.datos.decisiones.some((d) => d.via === 'decidir'), 'cada decisión dice su vía');
+verificar(v.datos.decisiones.every((d) => ['decidir', 'accion', 'freno', 'faltaConectar'].includes(d.via)) && v.datos.decisiones.some((d) => d.via === 'decidir'), 'cada decisión dice su vía');
 r = c.enviar({ tipo: 'decidir', decision: { club: { cuotaFactor: 1.2 } } });
 verificar(r.ok && c.enviar({ tipo: 'ver', pantalla: 'club' }).datos.decisionesPuestas.cuotaFactor === 1.2, 'una decisión del club se anota y se ve en la pantalla');
 r = c.enviar({ tipo: 'continuar' });

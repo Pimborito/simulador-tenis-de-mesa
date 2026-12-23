@@ -1,6 +1,7 @@
 // La ficha de un alumno (v0.46): cómo está, lo que pidió, sus atributos, el plan del time-out, la lesión y lo que se puede
 // hacer esta semana (cada cosa gasta una acción; el psicólogo y la kinesiología cuestan plata).
 
+import { delClub } from './clubes.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
@@ -27,7 +28,7 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
   return {
     ...resumen,
     esAlumna: alumno.sexo === 'f',
-    club: partida.mundo.clubes.find((c) => c.id === alumno.clubId)?.nombre ?? '—',
+    ...delClub(partida, alumno.clubId, '—'),
     // La evolución: cada atributo con cuánto cambió desde que llegó (la diferencia de los valores que se ven).
     semanas: alumno.alumnoDe?.semanas ?? 0, reclutado: Boolean(alumno.alumnoDe?.reclutado),
     grupos: GRUPOS_DE_ATRIBUTOS.map(([categoria, nombre]) => ({

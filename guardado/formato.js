@@ -25,7 +25,7 @@ export function integridadDe(texto) {
 function clubDeLaVida({ mundo, usuario, entrenador, club: propio, etapa }) {
   const id = !entrenador ? usuario.clubId : propio?.clubId ?? entrenador.clubId ?? (etapa === 'retirado' ? entrenador.roles.at(-1)?.clubId : null);
   const club = mundo.clubes.find((c) => c.id === id);
-  return club ? { id: club.id, nombre: propio?.nombre ?? club.nombre } : null;
+  return club ? { id: club.id, nombre: propio?.nombre ?? club.nombre, identidad: club.identidad ?? null } : null;
 }
 
 /** Lo que se muestra de una ranura sin abrirla. `club` y `hastaDonde` (v0.106.0) faltan en las guardadas antes. */

@@ -1,6 +1,7 @@
 // El inicio del entrenador (v0.46): la semana, lo que necesita atención, las competencias de los alumnos y lo que se puede
 // hacer (con lo que cuesta cada cosa).
 
+import { delClub } from './clubes.js';
 import { ROLES, ACCIONES, PRESENCIA } from '../../data/entrenador.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../../engine/economia/cuenta.js';
@@ -44,12 +45,11 @@ export function avisosDelInicio(partida, decisiones = {}) {
 const accionesTexto = (n) => `${n} ${n === 1 ? 'acción' : 'acciones'}`;
 
 export function vistaDeInicio(partida, decisiones = {}) {
-  const { entrenador, mundo, economia } = partida;
-  const club = mundo.clubes.find((c) => c.id === entrenador.clubId);
+  const { entrenador, economia } = partida;
   const precioViaje = costoDeUnViaje(partida);
   const costo = (clave, extra = '') => [accionesTexto(ACCIONES[clave].costo), extra].filter(Boolean).join(' · ');
   return {
-    rol: entrenador.rol ? ROLES[entrenador.rol].nombre : 'Sin club', club: club?.nombre ?? '—',
+    rol: entrenador.rol ? ROLES[entrenador.rol].nombre : 'Sin club', ...delClub(partida, entrenador.clubId, '—'),
     acciones: accionesDeLaSemana(partida, decisiones),
     alumnos: { tiene: alumnosOrdenados(partida, decisiones).length, cupo: cupo(partida) },
     estres: estresDelEntrenador(partida),

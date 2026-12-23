@@ -7,6 +7,7 @@
 // Cada tipo tiene `describir(partida, freno)` y, si pide decidir algo, `aplicar(partida, freno, clave, sesion)`: devuelve
 // `{ ok, motivo? , sigue? }` (con `sigue: true` el freno queda abierto, recalculado, por ejemplo con varias ofertas de marcas).
 
+import { delClub } from './vistas/clubes.js';
 import { responderEvento } from '../engine/eventos.js';
 import {
   aceptarOfertaClub, rechazarOfertasDeClub, elegirOcupacion, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador,
@@ -25,7 +26,7 @@ import { talentoPublico } from './vistas/escuelita.js';
 
 const ENTENDIDO = [{ clave: 'entendido', texto: 'Entendido' }];
 const aviso = (titulo, texto, datos = {}) => ({ titulo, texto, datos, opciones: ENTENDIDO, porDefecto: 'entendido' });
-const nombreDelClub = (partida, id) => partida.mundo.clubes.find((c) => c.id === id)?.nombre ?? id;
+const nombreDelClub = (partida, id) => delClub(partida, id, id).club;
 const ok = { ok: true };
 const NOMBRE_OCUPACION = { facultad: 'Estudiar en la facultad', trabajo: 'Trabajar', dedicacion: 'Dedicarme de lleno al tenis de mesa' };
 
@@ -68,7 +69,7 @@ const TIPOS = {
   ofertaClub: {
     describir: (partida, f) => ({
       titulo: 'Te quieren en otro club', texto: 'Llegaron ofertas de pase. Podés aceptar una o quedarte donde estás.',
-      datos: { ofertas: f.ofertas.map((o) => ({ ...o, club: nombreDelClub(partida, o.clubId) })) },
+      datos: { ofertas: f.ofertas.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId) })) },
       opciones: [...f.ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `Ir a ${nombreDelClub(partida, o.clubId)}${o.beca ? ' (con beca)' : ''}` })), { clave: 'rechazar', texto: 'Quedarme donde estoy' }],
       porDefecto: 'rechazar',
     }),
@@ -101,7 +102,7 @@ const TIPOS = {
   ofertaEntrenador: {
     describir: (partida, f) => {
       const sinRol = partida.etapa === 'entrenador' && !partida.entrenador.rol;
-      const ofertas = f.ofertas.map((o) => ({ ...o, club: nombreDelClub(partida, o.clubId) }));
+      const ofertas = f.ofertas.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId) }));
       return {
         titulo: partida.etapa === 'jugador' ? 'Te ofrecen entrenar' : 'Propuestas para entrenar',
         texto: partida.etapa === 'jugador' ? 'Un club te ofrece dejar de jugar y empezar como entrenador.' : 'Hay clubes que te quieren como entrenador.',
@@ -118,7 +119,7 @@ const TIPOS = {
   },
   sinClub: {
     describir: (partida) => {
-      const ofertas = partida.ofertasPendientes.entrenador.map((o) => ({ ...o, club: nombreDelClub(partida, o.clubId) }));
+      const ofertas = partida.ofertasPendientes.entrenador.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId) }));
       return {
         titulo: 'Todavía sin club', texto: 'Para trabajar de entrenador tenés que aceptar una propuesta.', datos: { ofertas },
         opciones: ofertas.length ? ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `Ayudante en ${o.club}` })) : ENTENDIDO,

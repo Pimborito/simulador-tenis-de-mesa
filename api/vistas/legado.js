@@ -7,7 +7,7 @@ import { METAS, LOGROS, DIFICULTAD } from '../../data/metas.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { LLAVES_GRAN_SLAM } from '../../data/grandSlam.js';
 import { RETIRO } from '../../data/retiro.js';
-import { resumenDeLegado, resumenDeEntrenador, puntajeDeLegado, nombreDeSuClub } from '../../engine/carrera/legado.js';
+import { resumenDeLegado, resumenDeEntrenador, puntajeDeLegado, clubDeSuVida } from '../../engine/carrera/legado.js';
 import { lugarEnElAlbum } from '../../engine/carrera/album.js';
 import { estadoDelRetiro, patrimonioDelUsuario } from '../../engine/carrera/retiro.js';
 import { fotoDeLaVida, fotoDeLasVidas, cumple } from '../../engine/metas.js';
@@ -57,6 +57,7 @@ export function vistaDelLegado(partida) {
   const logrosHechos = new Map(partida.logros.map((l) => [l.id, l]));
   const fotoVida = fotoDeLaVida(partida);
   const fotoVidas = fotoDeLasVidas(partida);
+  const deDonde = clubDeSuVida(partida, base.desde.clubId);
   const metas = METAS.map((m) => conProgreso(m, fotoVida, metasHechas));
   const logros = LOGROS.map((l) => conProgreso(l, fotoVidas, logrosHechos));
   const enElAlbum = (lugar) => [...metas, ...logros].filter((x) => x.figurita === lugar).map((x) => x.id);
@@ -70,12 +71,12 @@ export function vistaDelLegado(partida) {
   return {
     etapa: partida.etapa,
     vidaActual: {
-      nombre: base.nombre, arranque: base.arranque, desde: { anio: base.desde.anio, edad: base.desde.edad, club: nombreDeSuClub(partida, base.desde.clubId) }, aniosDeCarrera: base.anios,
+      nombre: base.nombre, arranque: base.arranque, desde: { anio: base.desde.anio, edad: base.desde.edad, club: deDonde.nombre, clubId: deDonde.id, identidadDelClub: deDonde.identidad }, aniosDeCarrera: base.anios,
       puntaje: puntajeDeLegado({ ...base, entrenador, metas: partida.metas.cumplidas }),
       titulos: base.titulos, listaDeTitulos: titulosEscritos(base.titulos), medallas: base.medallasInternacionales,
       mejores: { ...base.mejores, nombreDeLaDivision: base.mejores.division ? NOMBRES_DIVISION[base.mejores.division] : null },
       partidos: { jugados: base.partidos, ganados: base.ganados }, lesiones: base.lesiones, reputacion: base.reputacion,
-      clubes: base.clubes.map((id) => nombreDeSuClub(partida, id)), rivales: base.rivales.map((r) => ({ id: r.id, partidos: r.partidos, ganados: r.ganados })),
+      clubes: base.clubes.map((id) => clubDeSuVida(partida, id).nombre), susClubes: base.clubes.map((id) => clubDeSuVida(partida, id)), rivales: base.rivales.map((r) => ({ id: r.id, partidos: r.partidos, ganados: r.ganados })),
       redes: base.redes,
       entrenador: entrenador && { nivelDeCurso: entrenador.nivelDeCurso, prestigio: entrenador.prestigio, alumnosFormados: entrenador.alumnosFormados, titulosDeAlumnos: entrenador.titulosDeAlumnos, clubesPropios: entrenador.clubesPropios, seleccion: entrenador.seleccion, escuelitas: entrenador.escuelitas.map(escuelitaEscrita) },
       edad: usuario.edad,

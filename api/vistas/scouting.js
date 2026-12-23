@@ -3,6 +3,7 @@
 // Ir a mirar cuesta acciones de la semana y un viaje; reclutar solo lo hace el principal, con un lugar para reclutar y, si el chico
 // compite en la federación, con el libro de pases abierto. La decisión es una lista de ids: se manda entera y reemplaza a la anterior.
 
+import { delClub } from './clubes.js';
 import { SCOUTING, ACCIONES } from '../../data/entrenador.js';
 import { costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
 import { candidatosDeLaSemana, informeDe, chanceDeReclutar, lugaresParaReclutar, motivoDeNoReclutar } from '../../engine/entrenador/scouting.js';
@@ -20,14 +21,13 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const yaVa = new Set(decisiones.scouting ?? []);
   const yaRecluta = new Set(decisiones.reclutar ?? []);
   const viaje = costoDeUnViaje(partida);
-  const clubDe = (id) => mundo.clubes.find((c) => c.id === id);
 
   const fila = (j, enLaLista) => {
     const informe = informeDe(entrenador, j);
     const federado = juegaFederacion(j);
     const motivoDeNo = motivoDeNoReclutar(mundo, entrenador, j);
     return {
-      id: j.id, ...partirNombre(j.nombre), edad: j.edad, sexo: j.sexo, estilo: j.estilo, club: clubDe(j.clubId)?.nombre ?? null, federado, enLaLista,
+      id: j.id, ...partirNombre(j.nombre), edad: j.edad, sexo: j.sexo, estilo: j.estilo, ...delClub(partida, j.clubId), federado, enLaLista,
       informe: informe && { observaciones: informe.observaciones, potencial: { desde: informe.potencial[0], hasta: informe.potencial[1] }, nivel: informe.nivel },
       chanceDeAceptar: Math.round(chanceDeReclutar(mundo, entrenador, j) * 100) / 100,
       puedeReclutar: motivoDeNo === null, motivoDeNo,

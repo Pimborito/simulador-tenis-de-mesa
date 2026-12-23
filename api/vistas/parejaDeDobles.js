@@ -1,5 +1,6 @@
 // La pareja de dobles del jugador (v0.88.0): con quién juega, o a quiénes puede invitar. Las reglas están en engine/carrera/parejaDeDobles.js.
 
+import { delClub } from './clubes.js';
 import { AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { DOBLES } from '../../data/dobles.js';
 import { partidosJuntos, entendimiento } from '../../engine/dobles.js';
@@ -7,10 +8,11 @@ import { manoDe } from '../../engine/partido/mesa.js';
 import { companeroDelUsuario, puedeTenerPareja, candidatosAPareja } from '../../engine/carrera/parejaDeDobles.js';
 
 /** Lo que se muestra de un compañero o de un candidato. `entendimiento` va de 0 (nunca jugaron) a 1 (lo máximo). */
-function ficha({ mundo, usuario }, j) {
+function ficha(partida, j) {
+  const { usuario } = partida;
   return {
     id: j.id, nombre: j.nombre, edad: j.edad, estilo: j.estilo, nivel: Math.round(j.elo ?? 0), mano: manoDe(j), manosOpuestas: manoDe(j) !== manoDe(usuario),
-    club: mundo.clubes.find((c) => c.id === j.clubId)?.nombre ?? null, afiliada: AFILIADAS[j.afiliada ?? AFILIADA_DEL_MUNDO].sigla, esDeTuClub: Boolean(j.clubId) && j.clubId === usuario.clubId,
+    ...delClub(partida, j.clubId), afiliada: AFILIADAS[j.afiliada ?? AFILIADA_DEL_MUNDO].sigla, esDeTuClub: Boolean(j.clubId) && j.clubId === usuario.clubId,
     partidosJuntos: partidosJuntos(usuario, j), entendimiento: Math.round((entendimiento(usuario, j) / DOBLES.entendimientoMaximo) * 100) / 100,
   };
 }
