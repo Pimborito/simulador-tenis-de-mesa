@@ -15,9 +15,17 @@ Motor y API:
 - [ ] Opcionales: límites de atributos para los alumnos; detalle sesión por sesión de los alumnos; historial del WTT juvenil mixto; datos reales de los turnos de cada club.
 - [ ] Balance jugado por una persona (vigilar los oros juveniles de Argentina, que bajaron con la v0.51.0).
 
-Para la próxima prueba larga de 3 vidas (se lanza con permiso, cuando haga falta por otro cambio):
+Prueba larga de 3 vidas lanzada el 23/12/2026 (v0.103.0, semilla 7, `mezcla`: vida 1 sin club, 2 funda, 3 compra). La anterior fue con la v0.78.1. Qué mirar:
 
-- [ ] Que el decisor del club renueve bien con media reserva (v0.80.2).
+- [ ] El club propio: que el fundado y el comprado se sostengan 30 años, la cuota contra la que aceptan, despidos, lo que saca el dueño y si renueva el local (v0.80.2 y v0.103.0). Ya se vio en la corrida corta (semilla 7, 6 años): un club fundado de 2 mesas nunca renueva; la caja queda en $ 350.000 porque el sueldo del dueño se lleva la ganancia, y las mesas llegan al 10 %. Falta explicarlo y aprobarlo.
+- [ ] La plata del entrenador (v0.96.0 a v0.102.0): cuánto junta con los años y en qué se le va, con y sin club.
+- [ ] El prestigio: que no viva al tope con los lugares para reclutar (v0.102.1).
+- [ ] El estrés alto (v0.100.0), la escuelita y sus talentos (v0.102.0), las becas y las giras (v0.98.0).
+- [ ] De qué sale el puntaje del legado (con los seis títulos del Grand Slam, v0.95.0).
+- [ ] La Selección: que la aprobación no se clave arriba y que haya despidos (v0.37.1).
+- [ ] Los clubes del mundo: que ninguno quede muy pasado de sus lugares (v0.103.0). Los oros juveniles de Argentina (v0.51.0).
+- [ ] El tamaño del guardado y la velocidad.
+- No lo mide, porque las decisiones automáticas no lo usan: pareja de dobles, torneos de afuera del jugador, plan táctico, partidos en vivo.
 
 Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-claude.md`):
 

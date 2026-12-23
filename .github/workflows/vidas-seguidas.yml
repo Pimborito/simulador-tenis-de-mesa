@@ -14,7 +14,7 @@ on:
         description: Semilla
         default: '7'
       club:
-        description: Club propio del entrenador (ninguno, fundar o comprar)
+        description: Club propio del entrenador (ninguno, fundar, comprar o mezcla; mezcla es una vida de cada uno)
         default: ninguno
 
 jobs:
@@ -32,8 +32,7 @@ jobs:
           CLUB: ${{ inputs.club }}
         run: |
           set -o pipefail
-          if [ "$CLUB" = "ninguno" ]; then CLUB=""; fi
-          node pruebas/vidasSeguidas.js "${{ inputs.vidas }}" "${{ inputs.semilla }}" $CLUB 2>&1 | tee vidas-seguidas.log
+          node pruebas/vidasSeguidas.js "${{ inputs.vidas }}" "${{ inputs.semilla }}" "$CLUB" 2>&1 | tee vidas-seguidas.log
       - name: Guardar el resultado
         if: always()
         uses: actions/upload-artifact@v4
