@@ -34,7 +34,7 @@ console.log('1. Los turnos salen del club');
   const antes = JSON.stringify(p.mundo.clubes);
   clubes.forEach((c) => turnosDelClub(c));
   verificar(JSON.stringify(p.mundo.clubes) === antes, 'pedir los turnos no guarda nada en el club');
-  verificar(VERSION_PARTIDA === 21, 'el formato de guardado sigue en 21');
+  verificar(VERSION_PARTIDA === 22, 'el formato de guardado es el 22');
 }
 
 console.log('\n2. Poner `club` a mano');

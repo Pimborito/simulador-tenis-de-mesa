@@ -6,7 +6,7 @@ Simulador de vida de tenis de mesa para jugar en el celular, hecho como página 
 | --- | --- |
 | Nombre | A definir (provisorio: simulador de vida de tenis de mesa) |
 | Tipo | Simulador de vida / carrera, de jugador a entrenador |
-| Ambientación | Argentina, con nombres reales |
+| Ambientación | Argentina, con torneos, federaciones y ciudades reales y clubes argentinos inventados (v0.97.0) |
 | Plataforma | Web (HTML/JS) publicada con GitHub Pages y jugada en el navegador del celular |
 | APK | Más adelante; no está en la primera etapa |
 | Celular de prueba | Poco X6 Pro (Android) |

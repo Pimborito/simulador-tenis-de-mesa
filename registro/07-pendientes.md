@@ -22,6 +22,8 @@ Para la próxima prueba larga de 3 vidas (se lanza con permiso, cuando haga falt
 
 Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-claude.md`):
 
+- [ ] Los escudos y camisetas de los 21 clubes (v0.97.0): el motor ya manda los nombres nuevos; el arte de `prototipos/identidad-clubes/` se elige por el `id` del club. Las copias viejas del catálogo en `semana-13` e `inicio-04` siguen con los nombres reales, y `comun/escudo.js` busca "TMR Berazategui".
+- [ ] Antes de pasarle el juego a otras personas, publicarlo aparte del registro: ahí están los nombres reales y la tabla de equivalencias.
 - [ ] El plan del profe dentro del cuaderno (lo hace Claude cuando Román lo pida; explicar antes cómo quedaría).
 - [ ] Pantallas de los consejos del principal (v0.83.0), de la propuesta de la semana (v0.84.0), de la semana en el centro (v0.82.0) y de lo entregado entre la v0.67 y la v0.70.
 - [ ] Faltar a la Liga para ir a un torneo (v0.95.0): `fechaDelEquipo` y `faltarAlEquipo`; y los títulos escritos del legado, `listaDeTitulos`, en `api/LEEME.md`.

@@ -115,7 +115,7 @@ verificar(migrada.version === VERSION_PARTIDA && eu2.jugadores === undefined, 'u
 const once = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 delete once.redes; delete once.usuario.alcance;
 const migrada11 = desempaquetar(empaquetar({ ...once, version: 10 }));
-verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 21 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
+verificar(migrada11.version === VERSION_PARTIDA && VERSION_PARTIDA === 22 && migrada11.redes.contratos.length === 0 && migrada11.usuario.alcance === 1, 'una partida del formato 10 se migra al 11 con redes vacías y alcance 1');
 const doce = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const chico = doce.mundo.jugadores[0];
 chico.alumnoDe = { semanas: 7 };
@@ -228,6 +228,23 @@ const dieciocho = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, est
 dieciocho.carrera.torneos.push({ anio: 2027, semana: 5, tipo: 'nacional', nombre: 'Campeonato Argentino', categoria: 'Dobles', nivel: 3, wo: false, ganados: 1, perdidos: 1, partidos: [{ ronda: 'Cuartos', modalidad: 'dobles', companeroId: 'c1', rivalIds: ['r1', 'r2'], sets: [[11, 8], [11, 9], [7, 11], [11, 5]], gano: true }, { ronda: 'Semifinal', rivalId: 'r3', sets: [[5, 11]], gano: false }] });
 const migrada19 = desempaquetar(empaquetar({ ...dieciocho, version: 18 }));
 verificar(migrada19.version === VERSION_PARTIDA && JSON.stringify(migrada19.carrera.torneos) === JSON.stringify(dieciocho.carrera.torneos), 'una partida del formato 18 se migra al 19 y conserva sus partidos, los de singles y los de pareja, tal cual');
+// 21 → 22: los clubes del catálogo toman el nombre de hoy en toda la partida; una persona y un club del usuario que se llamen igual no cambian
+const veintiuno = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
+const [clubUno, clubDos] = veintiuno.mundo.clubes;
+const [deHoy1, deHoy2] = [clubUno.nombre, clubDos.nombre];
+Object.assign(clubUno, { nombre: 'Club Viejo (A.C.)', direccion: 'Calle 1' });
+clubDos.nombre = 'Club';
+veintiuno.mundo.jugadores[0].nombre = 'Club';
+veintiuno.mundo.jugadores[0].nota = 'Club';
+veintiuno.carrera.torneos.push({ anio: 2027, semana: 5, tipo: 'tmt', nombre: 'Torneo TMT en Club Viejo (A.C.) - 2da', categoria: 'segunda', nivel: 2 }, { anio: 2027, semana: 6, tipo: 'ligaSerie', nombre: 'Clubes', serie: { equipo: 'Club A', rival: 'Club Viejo (A.C.) B' } });
+const migrada22 = desempaquetar(empaquetar({ ...veintiuno, version: 21 }));
+const [t1, t2] = migrada22.carrera.torneos;
+verificar(migrada22.mundo.clubes[0].nombre === deHoy1 && migrada22.mundo.clubes[1].nombre === deHoy2 && migrada22.mundo.clubes.every((c) => c.direccion === undefined), 'una partida del formato 21 toma los nombres de club de hoy y pierde las direcciones');
+verificar(t1.nombre === `Torneo TMT en ${deHoy1} - 2da` && t2.serie.equipo === `${deHoy2} A` && t2.serie.rival === `${deHoy1} B` && t2.nombre === 'Clubes', 'también en los torneos y las series del historial, sin tocar palabras parecidas');
+verificar(migrada22.mundo.jugadores[0].nombre === 'Club' && migrada22.mundo.jugadores[0].nota === deHoy2, 'el nombre de una persona no se toca');
+const conPropio = structuredClone({ ...veintiuno, azar: null });
+conPropio.mundo.clubes.push({ id: 'club-99', nombre: 'Club Viejo (A.C.)', mesas: 3 });
+verificar(migrar(conPropio, 21, 22).mundo.clubes.at(-1).nombre === 'Club Viejo (A.C.)', 'un club del usuario que se llama igual que uno viejo conserva su nombre');
 const sinViral = crearPartida({ semilla: 3, arranque: 'deGrande', edad: 24, estilo: 'atacante', familia: 'media' });
 const migradaSin = desempaquetar(empaquetar({ ...sinViral, version: 14 }));
 verificar(migradaSin.redes.ultimoViral === -99 && migradaSin.eventos.ultimaSemana === -99, 'la migración 14→15 deja el "nunca" (-99) como estaba');

@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.97.0 | 22/12/2026 | Los 21 clubes argentinos con nombre inventado y sin dirección (`data/clubes.js`), con las identidades que hicieron el usuario y GPT. Formato 22, migración 21→22 |
 | 0.96.0 | 22/12/2026 | Sponsors del entrenador más bajos (`SPONSORS_DEL_ENTRENADOR`, `maximo` por escalón); `fichaJugador` sin `techo` y con `estado`; `divisionTexto` en `inicioJugador` y `ranking`. Responde dos pedidos del chat de interfaz. Formato 21 |
 | 0.95.1 | 22/12/2026 | "Súper Serie" con tilde en los tipos de `torneosJugados`. Responde el pedido del chat de interfaz. Formato 21 |
 | 0.95.0 | 22/12/2026 | Los seis campeones del Grand Slam (`LLAVES_GRAN_SLAM`, `llaveDelJugador`), cada uno con su título, premio, legado y prestigio, y una meta nueva; faltar a la Liga o al play-off de la Copa para ir a un torneo abierto (`faltaAlEquipo.js`, `faltarAlEquipo`, aviso `faltaAlEquipo`). Formato 21 |

@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | Los 21 clubes argentinos del juego tienen nombre, escudo y camiseta inventados, por si después lo comparte con amigos (v0.97.0). Los torneos, las federaciones y los clubes de afuera quedan con su nombre. | Vigente |
 | 22/12/2026 | Los sponsors del entrenador pagan menos que los del jugador, con una sola marca global a la vez y desde prestigio 80 (v0.96.0). Es el paso 1 de la plata que se acumula; el 2 es darle en qué gastar. | Vigente |
 | 22/12/2026 | El Grand Slam tiene seis campeones y los seis cuentan como título, cada uno el suyo (v0.95.0). La meta de ganar un Grand Slam es la Elite A. | Vigente |
 | 22/12/2026 | La Liga y el play-off de la Copa tienen prioridad sobre un torneo del mismo fin de semana. Faltar es una opción que se elige a propósito y tiene un costo con el profe (v0.95.0). | Vigente |
@@ -265,7 +266,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 | 10/12/2026 | Estructura del código aprobada: data/ (datos del mundo), engine/ (motor sin interfaz: reloj, jugador, partido único para los modos 1, 2 y entrenador, torneos, carrera, entrenador, economía, eventos, azar con semilla), ui/ (pantallas, arte y sonido por código), guardado/ (con versión y migraciones, más exportar a archivo), pruebas/ (simulador masivo de carreras para balance). JavaScript puro con módulos, sin frameworks. Se arma primero el motor y las pruebas, después las pantallas | Vigente |
 | 10/12/2026 | El registro tiene las pestañas Estado actual, Ficha, Diseño del juego, Mundo real, Decisiones, Descartado, Pendientes y Consultas; Versiones se suma cuando haya código | Vigente |
 | 10/12/2026 | Se arranca con versión web; el APK queda para más adelante | Vigente |
-| 10/12/2026 | Se usan nombres reales (federaciones, torneos, clubes, ciudades) | Vigente |
+| 10/12/2026 | Se usan nombres reales (federaciones, torneos, clubes, ciudades) | Reemplazada en parte el 22/12/2026: los clubes argentinos son inventados (v0.97.0) |
 | 10/12/2026 | Ambientado en Argentina | Vigente |
 | 10/12/2026 | Tono lo más real posible sin dejar de ser un juego | Vigente |
 | 10/12/2026 | Partidos chicos con modo 1 (simulado con táctica previa) y partidos importantes con modo 2 (táctico por punto) | Vigente |

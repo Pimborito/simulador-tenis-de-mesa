@@ -2,6 +2,8 @@
 // origen. Cuando cambie la forma de la partida: subir VERSION_PARTIDA (engine/carrera/partida.js) y sumar acá
 // el paso que arregla las partidas viejas.
 
+import { CLUBES } from '../data/clubes.js';
+
 export const MIGRACIONES = {
   // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.
   1: (datos) => { datos.club ??= null; return datos; },
@@ -99,6 +101,8 @@ export const MIGRACIONES = {
     }
     return datos;
   },
+  // 21 → 22 (v0.97.0): los clubes del catálogo pasan a tener nombre inventado y se va la dirección.
+  21: (datos) => ponerLosNombresDelCatalogo(datos),
   // 18 → 19 (v0.66.0): los partidos de las filas de `carrera.torneos` pueden ser de dobles o mixto (campos nuevos en cada partido, opcionales). No hay nada que cambiar.
   18: (datos) => datos,
   // 16 → 17 (v0.64.2): `carrera.torneos[].partidos` (los singles del usuario en cada torneo) es opcional: las partidas viejas no lo tienen y no se puede
@@ -107,6 +111,36 @@ export const MIGRACIONES = {
   // 15 → 16 (v0.64.0): `usuario.cruces[rival].recuerdo` es un campo opcional (sin él, el rival no recuerda nada): no hace falta tocar nada.
   15: (datos) => datos,
 };
+
+/**
+ * Cambia el nombre de cada club del catálogo por el de hoy en toda la partida: el club, sus equipos, los torneos, el historial y los avisos. El nombre de antes sale
+ * del propio club guardado; un club que ya se había borrado del mundo no lo dice, y lo que quedó de él en el historial sigue como estaba.
+ */
+function ponerLosNombresDelCatalogo(datos) {
+  const clubes = datos.mundo?.clubes ?? [];
+  const delCatalogo = new Map(CLUBES.map((c) => [c.id, c.nombre]));
+  const deOtros = new Set(clubes.filter((c) => !delCatalogo.has(c.id)).map((c) => c.nombre)); // un club del usuario puede llamarse igual que uno viejo
+  const nuevos = new Map(clubes.filter((c) => delCatalogo.has(c.id) && c.nombre !== delCatalogo.get(c.id) && !deOtros.has(c.nombre)).map((c) => [c.nombre, delCatalogo.get(c.id)]));
+  for (const club of clubes) {
+    delete club.direccion;
+    if (delCatalogo.has(club.id)) club.nombre = delCatalogo.get(club.id);
+  }
+  if (!nuevos.size) return datos;
+  const escapado = [...nuevos.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const patron = new RegExp(`(?<![\\p{L}\\d])(?:${escapado.join('|')})(?![\\p{L}\\d])`, 'gu');
+  const vistos = new Set([clubes]);
+  const pendientes = [datos];
+  while (pendientes.length) {
+    const actual = pendientes.pop();
+    if (vistos.has(actual)) continue;
+    vistos.add(actual);
+    for (const [clave, valor] of Object.entries(actual)) {
+      if (typeof valor === 'string') { if (!(clave === 'nombre' && actual.atributos)) actual[clave] = valor.replace(patron, (viejo) => nuevos.get(viejo)); } // el nombre de una persona no se toca
+      else if (valor && typeof valor === 'object') pendientes.push(valor);
+    }
+  }
+  return datos;
+}
 
 /**
  * Lleva `datos` del formato `desde` al formato `hasta`, aplicando los pasos en orden.

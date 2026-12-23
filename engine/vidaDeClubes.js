@@ -79,7 +79,7 @@ export function abrirAcademiaDelMundo(mundo, azar) {
   const n = VIDA_DE_CLUBES.nuevo;
   const zona = zonaDeLaAcademia(mundo, azar);
   const club = {
-    id: azar.nuevoId('club'), nombre: nombreNuevo(mundo, azar), zona, mesas: azar.entero(...n.mesas), direccion: '',
+    id: azar.nuevoId('club'), nombre: nombreNuevo(mundo, azar), zona, mesas: azar.entero(...n.mesas),
     nivel: Math.round(azar.entre(...n.nivel)), zonaCopa: zonaCopaMasCercana(mundo, zona), copa: n.copa, liga: true, mejoras: [], mesasDeTorneo: 0,
     reputacion: 0, perfilFormador: Math.round(azar.entre(...FOGUEO.perfilFormador) * 100) / 100, profes: [], nacioEn: mundo.anio,
   };

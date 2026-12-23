@@ -68,7 +68,7 @@ export function fundarClub(partida, { nombre, zona, mesas, aporte = 0, prestamo 
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const nivelAlumnos = alumnos.length ? alumnos.reduce((s, a) => s + nivelGeneral(a), 0) / alumnos.length : 0;
   const club = {
-    id: azar.nuevoId('club'), nombre: nombre.trim(), zona, mesas, direccion: '',
+    id: azar.nuevoId('club'), nombre: nombre.trim(), zona, mesas,
     nivel: Math.min(FUNDAR.nivelInicial.maximo, FUNDAR.nivelInicial.base + nivelAlumnos * FUNDAR.nivelInicial.porNivelDeAlumnos),
     zonaCopa: zonaCopaMasCercana(mundo, zona), copa: 'habitual', liga: true, propio: true, mejoras: [], mesasDeTorneo: 0, condicion: { mesas: 1, mejoras: {} },
     reputacion: FUNDAR.reputacionInicial, perfilFormador: 0.6, profes: [],

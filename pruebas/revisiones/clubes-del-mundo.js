@@ -1,4 +1,4 @@
-// Revisión de la vida de los clubes del mundo (v0.30): los privados cierran y nacen academias, los institucionales (TMR
+// Revisión de la vida de los clubes del mundo (v0.30): los privados cierran y nacen academias, los institucionales (el de Berazategui
 // incluido) nunca cierran, el tope de clubes activos, los clubes protegidos (del usuario, donde trabaja o juega), que no
 // queden jugadores en clubes cerrados ni inexistentes, que se purguen los cerrados viejos y que las ofertas de un club que
 // cierra se saquen. Juega años del mundo solo, con varias semillas.
@@ -20,8 +20,8 @@ const semilla = argumento(1, 3);
 
 console.log('1. Datos');
 verificar(CLUBES_INSTITUCIONALES.every((id) => CLUBES.some((c) => c.id === id)), 'todos los institucionales existen');
-verificar(CLUBES_INSTITUCIONALES.includes('tmr'), 'TMR es institucional (el mundo no la cierra)');
-verificar(['river', 'san-lorenzo'].every((id) => !CLUBES_EN_VENTA.includes(id)), 'River y San Lorenzo no se venden');
+verificar(CLUBES_INSTITUCIONALES.includes('tmr'), 'el club de Berazategui es institucional (el mundo no lo cierra)');
+verificar(['river', 'san-lorenzo'].every((id) => !CLUBES_EN_VENTA.includes(id)), 'los dos clubes más grandes no se venden');
 
 console.log(`2. ${ANIOS} años del mundo solo, 2 semillas`);
 for (const s of [semilla, semilla + 100]) {

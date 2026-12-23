@@ -225,10 +225,10 @@ verificar(cj.mejoras.length <= topeDeMejoras(cj), 'siempre dentro del tope de me
 
 console.log('8. Migración y guardado');
 const vieja = { version: 19, mundo: { clubes: [{ id: 'a', mejoras: 2 }, { id: 'b', mejoras: 0 }, { id: 'c', mejoras: 3 }, { id: 'd' }] } };
-const nueva = migrar(structuredClone(vieja), 19, 21, MIGRACIONES);
+const nueva = migrar(structuredClone(vieja), 19, VERSION_PARTIDA, MIGRACIONES);
 verificar(nueva.mundo.clubes[0].mejoras.join() === 'vestuario,pisoYLuces' && nueva.mundo.clubes[1].mejoras.length === 0 && nueva.mundo.clubes[2].mejoras.join() === 'vestuario,pisoYLuces,estacionamiento', 'las mejoras genéricas pasan a las tres primeras del catálogo');
 verificar(nueva.mundo.clubes[0].mesasDeTorneo === 0 && nueva.mundo.clubes[3].mejoras === undefined && nueva.mundo.clubes[3].mesasDeTorneo === undefined, 'los clubes con mejoras ganan mesas de torneo y los que nunca fueron de nadie no se tocan');
-verificar(VERSION_PARTIDA === 21 && nueva.version === 21, 'el formato es el 21');
+verificar(nueva.version === VERSION_PARTIDA, `llega al formato de hoy (${VERSION_PARTIDA})`);
 verificar(nueva.mundo.clubes.slice(0, 3).every((c) => c.condicion.mesas === 1 && Object.keys(c.condicion.mejoras).length === 0) && nueva.mundo.clubes[3].condicion === undefined, 'los clubes con mejoras ganan su condición al 100 % y los del mundo no la llevan (v0.73)');
 {
   const { p: g, club: cg } = dueñoConClub(semilla + 12);
