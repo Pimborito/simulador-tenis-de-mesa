@@ -2,13 +2,35 @@
 
 Lo que hace Claude en `interfaz/` desde el 21/12/2026. Lo escribe solo Claude; GPT lo lee. El de GPT es `cambios-interfaz.md`. Las reglas del reparto están en `LEEME.md`, "Interfaz entre los dos".
 
+## Control obligatorio antes de hacer una pantalla (Román, 23/12/2026)
+
+Se perdieron horas por no mirar lo que ya estaba aprobado: se usaron escudos provisorios en el álbum cuando los definitivos existían, se dio por tarea de GPT el recorrido de la semana cuando ya era de Claude, y se hizo un cuaderno nuevo cuando había uno aprobado. Los tres tienen la misma causa. Por eso, antes de escribir código o sacar un render:
+
+1. Leer la tabla de abajo y los dos registros de interfaz (este y `cambios-interfaz.md`), y buscar si cada pieza de la pantalla ya existe: pantalla, imagen, escudo, texto, dueño de la tarea.
+2. En la propuesta a Román, decir con nombre qué se reutiliza y qué se hace nuevo. Lo nuevo que reemplace o duplique algo aprobado se pregunta con esas palabras y no se empieza sin su sí.
+3. Mostrar primero una captura quieta con el caso más cargado, en PC y celular. Los renders finales, las animaciones, la prueba completa y la documentación van después de su aprobación.
+4. Si en el camino algo se aparta de lo que se le dijo, parar y preguntar.
+
+| Aprobado | Dónde está | Qué se usa de ahí |
+|---|---|---|
+| El cuaderno de la semana | `cuaderno-01/` (imagen `libreta.webp` de Semana 13) | Es el único cuaderno: armar la semana, el plan del profe y también el recorrido |
+| La laptop | `torneos-01/` | Torneos, plan táctico, pareja y medallas |
+| El placard | `placard-01/` | Perfil, estado, club, profe y carnet |
+| La lata y su libreta | `lata-01/` | La plata |
+| El álbum | `album-01/` | Metas, títulos, clubes y rivales |
+| Escudos y camisetas de los 21 clubes | `comun/escudos.js`, `placard-01/imagenes/camisetas/` | Siempre con `escudoDe`, nunca uno provisorio |
+| Piezas del club nuevo | `comun/identidad/` | Escudo y camiseta de los clubes que no son del catálogo |
+| Del recorrido: las barras de atributos y cómo pasa la semana | `recorrido-01/` | Se pasan al cuaderno aprobado; el cuaderno de esa carpeta se descarta |
+
+Cada aprobación nueva se suma a esta tabla en el momento.
+
 ## Tareas tomadas
 
 Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y se sube. Mientras figura "en curso", esos archivos son de Claude.
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 23/12/2026 | El recorrido de la semana dentro del cuaderno, con los avisos adentro (Recorrido 01): los días se tachan, cada entrenamiento llena la barra de los atributos que trabajó, fotos de actividades, planilla del torneo, balance en la página de al lado, avisos como objetos y "Avanzar hasta que pase algo". Aprobado por Román para probarlo | `interfaz/prototipos/recorrido-01/` (carpeta nueva; `cuaderno-01/` y `semana-13/` solo se leen) | Entregado el 23/12: falta que Román lo pruebe |
+| 23/12/2026 | El recorrido de la semana dentro del cuaderno, con los avisos adentro (Recorrido 01): los días se tachan, cada entrenamiento llena la barra de los atributos que trabajó, fotos de actividades, planilla del torneo, balance en la página de al lado, avisos como objetos y "Avanzar hasta que pase algo". Aprobado por Román para probarlo | `interfaz/prototipos/recorrido-01/` (carpeta nueva; `cuaderno-01/` y `semana-13/` solo se leen) | Román aprobó las barras y la forma en que pasa la semana (23/12). **El cuaderno nuevo se descarta**: tiene que pasar en el aprobado (`cuaderno-01/`). Sin tocar nada hasta cerrar con él la lista de cambios |
 | 23/12/2026 | Crear el escudo y la camiseta de un club nuevo: primero una lámina con las formas, los dibujos, los patrones y los colores para que Román elija; después, la pantalla, junto con la oficina del entrenador | `interfaz/prototipos/comun/identidad/` (carpeta nueva), `interfaz/prototipos/placard-01/taller/` | Lámina aprobada por Román (23/12), con todas las piezas (`comun/identidad/lamina.html`). Falta la pantalla para armarlos, que va con la oficina del entrenador |
 | 22/12/2026 | Inicio de entrenador: la prueba que pidió GPT (oficina con carpeta, cuaderno, cartelera y computadora) | Sin archivos tomados | Propuesta explicada a Román el 23/12 (oficina en Blender con cámara fija, 8 objetos y tres oficinas según el rol), sin aprobar. **Román decidió el 23/12 dejar listo antes todo lo del jugador** |
 | 22/12/2026 | Perfil, plata y carrera del jugador, como prototipos con objetos de la habitación (idea aprobada por Román para verla y decidir): el placard abierto (perfil), la lata de ahorros con su libreta (plata) y el álbum de figuritas (carrera). Redes y cursos quedan para después | `interfaz/prototipos/placard-01/` (carpeta nueva; `inicio-04/` y `torneos-01/` solo se miran). Las otras dos, en carpetas propias | Placard aprobado por Román (22/12, segunda versión, con sus imágenes). Lata de ahorros aprobada por Román (23/12) con una corrección, ya hecha: los billetes no se atraviesan. Entregado el álbum de figuritas (`interfaz/prototipos/album-01/`, 23/12): metas como figuritas, sobre para abrir, títulos, rivales y clubes. Román vio las 48 figuritas (23/12) y solo pidió cambiar la 13: la llave de metal pasó a ser el cuadro del torneo. Giro de las hojas confirmado en su celular y álbum aprobado (23/12). Falta poner los escudos y las camisetas de los 21 clubes que aprobó con GPT (`identidad-clubes/`) en lugar de los provisorios: hecho y aprobado por Román (23/12), aprobado por Román (23/12; Laureles con dos rayas en vez de tres). Archivos: `interfaz/prototipos/comun/`, `placard-01/`, `album-01/` |
@@ -30,7 +52,7 @@ Aprobado como prototipo: la semana con el plan del profe (Cuaderno 01), torneos 
 
 | Falta | Detalle |
 |---|---|
-| El recorrido de la semana | Recorrido 01 entregado el 23/12, por aprobar |
+| El recorrido de la semana | Recorrido 01: aprobadas las barras y la forma; se pasa al cuaderno aprobado, con la lista de cambios por cerrar |
 | Avisos y decisiones | Adentro de Recorrido 01, por aprobar |
 | Celular | Redes, marcas y cursos |
 | La habitación | Inicio 04 quedó viejo: faltan los objetos y la cámara fija por evaluar |
@@ -68,7 +90,7 @@ Acordado por Román, GPT y Claude el 22/12/2026: Claude arma cada pantalla con i
 
 | Fecha | Pantalla | Archivo | Medidas y fondo | Qué se ve y qué queda tapado | Captura | Estado |
 |---|---|---|---|---|---|---|
-| 23/12/2026 | Recorrido 01 | `interfaz/prototipos/recorrido-01/imagenes/cuaderno-pc.webp`, `cuaderno-celular.webp` | 2560 × 1440 y 1290 × 2400, sin transparencia | El cuaderno abierto sobre la mesa, visto derecho desde arriba, con las hojas en blanco: la página escribe encima, así que tienen que quedar en el mismo lugar | se ve en la página | provisoria |
+| 23/12/2026 | Recorrido 01 | `interfaz/prototipos/recorrido-01/imagenes/cuaderno-pc.webp`, `cuaderno-celular.webp` | 2560 × 1440 y 1290 × 2400, sin transparencia | El cuaderno abierto sobre la mesa, visto derecho desde arriba, con las hojas en blanco: la página escribe encima, así que tienen que quedar en el mismo lugar | se ve en la página | descartada (23/12): se usa el cuaderno aprobado |
 | 23/12/2026 | Album 01 | `interfaz/prototipos/album-01/imagenes/figuritas/<id de la meta>.webp` (48) y `medalla-oro`, `-plata`, `-bronce` | 640 × 640, transparente | Un objeto por meta o logro (copas, medallas, corona, llave, globo, valija, chancho…), sin palabras ni números. En las medallas la cinta llega hasta el borde de arriba | se ve en la página | provisoria |
 | 23/12/2026 | Album 01 | `interfaz/prototipos/album-01/imagenes/album.webp` | 2500 × 1576, transparente con su sombra | El álbum abierto justo desde arriba, tapa bordó y hojas en blanco: todo lo impreso va por código. Se estira al tamaño de la pantalla | se ve en la página | provisoria |
 | 23/12/2026 | Album 01 | `interfaz/prototipos/album-01/imagenes/mesa.webp` y `sobre.webp` | 2560 × 1440 sin transparencia, y 960 × 1360 transparente | La mesa con una pelota, una birome y papelitos en los bordes, y el sobre cerrado de frente | se ve en la página | provisoria |
