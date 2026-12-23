@@ -1,7 +1,8 @@
 // La paleta: los siete atributos técnicos en su etiqueta y las gomas para elegir el material.
 
 import { enPesos } from '../datos.js';
-import { atributosAMano, deCerca, foto, limpio } from './piezas.js';
+import { deCerca, foto, limpio } from '../../comun/objetos/piezas.js';
+import { atributosAMano } from './atributos.js';
 
 const SOBRES = { basico: 'Básico', bueno: 'Bueno', profesional: 'Profesional' };
 

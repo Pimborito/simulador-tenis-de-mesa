@@ -7,7 +7,7 @@ import { vistaDeLaVincha } from './vincha.js';
 import { esferaDelReloj, vistaDelReloj } from './reloj.js';
 import { vistaDelBotiquin } from './botiquin.js';
 import { vistaDeLaCamiseta } from './camiseta.js';
-import { limpio } from './piezas.js';
+import { limpio } from '../../comun/objetos/piezas.js';
 import { plural } from '../datos.js';
 
 /** Lo que pide atención del botiquín, en dos palabras. */

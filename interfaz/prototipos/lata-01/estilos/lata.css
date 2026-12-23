@@ -1,0 +1,31 @@
+/* El escritorio: qué foto usa, dónde cae cada objeto y qué se ve adentro de la lata. Las medidas salen de las imágenes, de 0 a 1. */
+#escena { background-image: url(../imagenes/escritorio-pc.webp); }
+.lata { --x: 0.064; --y: 0.170; --w: 0.308; --h: 0.555; } .libreta { --x: 0.414; --y: 0.145; --w: 0.488; --h: 0.527; } .pagares { --x: 0.767; --y: 0.683; --w: 0.219; --h: 0.265; }
+.contenido { left: 2.010%; top: 4.440%; width: 37.770%; height: 69.480%; }
+/* La foto tiene la lata vacía; lo que hay adentro es otra imagen encima, con los bordes esfumados. */
+.sobre-la-foto { position: absolute; inset: 0; pointer-events: none; }
+.contenido { position: absolute; background: center / 100% 100%; -webkit-mask: radial-gradient(closest-side, #000 88%, #0000); mask: radial-gradient(closest-side, #000 88%, #0000); }
+.contenido[data-nivel="1"] { background-image: url(../imagenes/pc-nivel-1.webp); } .contenido[data-nivel="2"] { background-image: url(../imagenes/pc-nivel-2.webp); } .contenido[data-nivel="3"] { background-image: url(../imagenes/pc-nivel-3.webp); } .contenido[data-nivel="4"] { background-image: url(../imagenes/pc-nivel-4.webp); } .contenido[data-nivel="5"] { background-image: url(../imagenes/pc-nivel-5.webp); }
+.cosa::before { border-radius: 30%; } .lata::before { border-radius: 50%; }
+.lata-encima .alerta { left: calc(var(--lata-medio) * 100%); top: calc(var(--lata-alerta) * 100%); }
+:root { --lata-medio: 0.218; --lata-alerta: 0.459; }
+
+/* Lo escrito sobre las hojas de la foto: se dibuja derecho a este tamaño y `hojas.js` lo inclina. */
+.hoja-pegada { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; width: 300px; height: 420px; padding: 18px 16px; font: 700 25px/1.36 k; color: var(--lapiz); mix-blend-mode: multiply; }
+.hoja-pegada strong { display: block; margin-bottom: 6px; font: italic 38px/1.1 b; text-transform: uppercase; color: var(--bordo); } .hoja-pegada em { font-weight: 400; font-style: normal; line-height: 1.25; display: block; }
+.renglon { display: flex; justify-content: space-between; gap: 8px; } .renglon i { font-style: normal; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .renglon b { white-space: nowrap; }
+.entro b { color: var(--verde); } .salio b { color: var(--rojo); } .mas { display: block; margin: 4px 0; padding: 4px 0 4px 10px; border-block: 1.5px dashed #29446b66; font-size: 20px; }
+[data-hoja=pagare] { width: 330px; height: 205px; display: grid; align-content: end; justify-items: center; padding: 0 0 22px; text-align: center; font-size: 27px; line-height: 1.2; } [data-hoja=pagare] strong { margin: 0; }
+.grafico { display: block; width: 100%; overflow: visible; }
+.cero { fill: none; stroke: #6b5c58; stroke-width: 1.6; stroke-dasharray: 5 5; } .curva { fill: none; stroke: var(--lapiz); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; } .curva.en-rojo { stroke: var(--rojo); } .grafico circle { fill: #ffb938; stroke: #3b2416; stroke-width: 2.4; }
+
+@media (max-aspect-ratio: 1/1) {
+  #escena { background-image: url(../imagenes/escritorio-celular.webp); }
+  .lata { --x: 0.106; --y: 0.076; --w: 0.619; --h: 0.340; } .libreta { --x: 0.064; --y: 0.461; --w: 0.855; --h: 0.290; } .pagares { --x: 0.442; --y: 0.753; --w: 0.455; --h: 0.173; }
+  .contenido { left: 3.380%; top: 0.000%; width: 75.770%; height: 41.960%; }
+  :root { --lata-medio: 0.415; --lata-alerta: 0.253; }
+  .contenido[data-nivel="1"] { background-image: url(../imagenes/celular-nivel-1.webp); } .contenido[data-nivel="2"] { background-image: url(../imagenes/celular-nivel-2.webp); } .contenido[data-nivel="3"] { background-image: url(../imagenes/celular-nivel-3.webp); } .contenido[data-nivel="4"] { background-image: url(../imagenes/celular-nivel-4.webp); } .contenido[data-nivel="5"] { background-image: url(../imagenes/celular-nivel-5.webp); }
+  /* Hojas más chicas: menos renglones y letra más grande. */
+  .hoja-pegada { width: 190px; height: 266px; padding: 10px 9px; font-size: 21px; } .hoja-pegada strong { font-size: 28px; } .mas { display: none; } .renglon { display: block; line-height: 1.12; margin-bottom: 7px; } .renglon i, .renglon b { display: block; }
+  [data-hoja=pagare] { width: 220px; height: 137px; font-size: 19px; padding-bottom: 14px; }
+}

@@ -18,7 +18,7 @@ Cada objeto se toca, sale de su estante y al lado muestra su papel.
 | Camiseta | El club | El profe y lo que dice esta semana, las clases particulares y el pase |
 | Carnet | Foto, nombre y división | Datos, rankings, partidos y, si toca, pasar a la federación |
 
-En los atributos, el mejor va en un círculo, el más flojo subrayado, y una flecha marca los que subieron la última semana. El techo de cada atributo, que la API manda, no se muestra.
+En los atributos, el mejor va en un círculo, el más flojo subrayado, y una flecha marca los que subieron la última semana.
 
 "Avanzar semana" y "Casos de prueba" son de la prueba.
 
@@ -30,12 +30,13 @@ La camiseta y el escudo son los de Deportivo Berazategui aunque cambies de club,
 
 | Archivo | Qué hace |
 |---|---|
-| `principal.js` | El estado y qué hace cada botón |
+| `principal.js` | Qué lee de la API y qué hace cada botón propio |
 | `datos.js` | De la API a lo que se muestra, y qué palabra le toca a cada estado |
 | `vistas/placard.js` | La lista de objetos, con su cartel |
 | `vistas/{carnet,paleta,zapatillas,vincha,reloj,botiquin,camiseta}.js` | Cada objeto de cerca |
 | `estilos/placard.css` | La foto y dónde cae cada objeto sobre ella (medidas arriba de cada tamaño) |
-| `estilos/` (los demás) | El objeto de cerca y cada papel |
+| `estilos/` (los demás) | Cada papel |
+| `../comun/objetos/` | Lo que comparte con la lata: tocar, sacar y guardar los objetos, y la base de estilos |
 | `imagenes/` | Todas provisorias, una por archivo |
 | `taller/` | El código con el que se hacen las imágenes (ver su LEEME); el juego no lo usa |
 | `prueba/` | Casos, partidas ya jugadas (`armar.mjs` las rehace, tarda unos 6 minutos) y `prueba.py` |

@@ -1,7 +1,6 @@
 // "De afuera": los WTT y los Grand Smash de las próximas 12 semanas. Cada uno es un pasaje; de cerca, al lado va el control con las chances de entrar.
 
 import { CHANCES, destinoDe, escalonDe, mejorEntrada } from '../datos.js';
-import { conAlias } from '../../comun/escudo.js';
 import { aMano, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
 const chance = (entrada) => `<span class="tinta e${escalonDe(entrada)}">${CHANCES[entrada.clave]}</span>`;
@@ -25,7 +24,7 @@ function control(t, { sePierde }) {
     <h3>Tus chances</h3>
     <ul class="chances">${t.categorias.map((c) => `<li><span><b>${limpio(c.nombre)}</b><small>${c.puestoMundial ? `Puesto mundial ${c.puestoMundial}` : 'Sin ranking mundial'}</small></span>${chance(c.entrada)}</li>`).join('')}</ul>
     ${!t.alcanza && !t.estaSemana && !t.pagaLaFederacion ? '<p class="aviso">Hoy no te alcanza la plata para este viaje.</p>' : ''}
-    ${t.estaSemana && sePierde.length ? `<p class="aviso">Si entrás, esta semana te perdés: ${limpio(sePierde.map((x) => conAlias(x.nombre ?? x)).join(', '))}.</p>` : ''}
+    ${t.estaSemana && sePierde.length ? `<p class="aviso">Si entrás, esta semana te perdés: ${limpio(sePierde.map((x) => x.nombre ?? x).join(', '))}.</p>` : ''}
     ${!t.anotado && !t.puedeAnotarse ? `<p class="aviso">${limpio(t.motivo)}.</p>` : ''}
     <div class="talon"><p><small>${t.pagaLaFederacion ? 'Lo paga la federación' : t.costo.valor ? 'El viaje, solo si entrás' : 'Seguís en la misma ciudad'}</small><b>${limpio(viaje(t))}</b></p>
       ${t.anotado ? '<button class="borde" data-a="afuera:no">Borrarme</button>' : t.puedeAnotarse ? '<button class="oro" data-a="afuera:si">Anotarme</button>' : ''}</div>`;

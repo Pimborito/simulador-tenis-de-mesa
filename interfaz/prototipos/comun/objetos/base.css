@@ -1,0 +1,60 @@
+/* La base de las pantallas que son un lugar con objetos (placard, lata): la foto, los objetos que se tocan, la barra, el pie y los avisos. */
+/* Cada pantalla pone en su hoja la foto (`background-image` de `#escena`, 16:9 y 1290 × 2400) y dónde cae cada objeto, de 0 a 1 (`--x`, `--y`, `--w`, `--h`). */
+@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); }
+@font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
+@font-face { font-family: k; src: url(../../cuaderno-01/fuentes/kalam-400.woff2); font-weight: 400; }
+@font-face { font-family: k; src: url(../../cuaderno-01/fuentes/kalam-700.woff2); font-weight: 700; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+:root { --pie: 60px; --alto: calc(100dvh - var(--pie)); --razon: 16 / 9; --escena-alto: min(var(--alto), calc(100vw / (var(--razon)))); --escena-ancho: calc(var(--escena-alto) * (var(--razon))); }
+html { -webkit-text-size-adjust: 100%; font-size: clamp(15px, 1.15vw, 21px); }
+body { --tinta: #2c2430; --suave: #6b5c58; --lapiz: #29446b; --rojo: #b3261e; --verde: #1f7a4d; --bordo: #781535; --oro: #ffb938; height: 100dvh; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #54240f, #1c0a05 85%); color: var(--tinta); font: 1rem/1.4 n, sans-serif; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; border-radius: 6px; }
+
+#escena { position: fixed; left: 50%; top: calc((var(--alto) - var(--escena-alto)) / 2); width: var(--escena-ancho); height: var(--escena-alto); translate: -50% 0; background: center / 100% 100%; box-shadow: 0 0 60px #000; transition: filter .3s, scale .3s; }
+.mirando #escena { filter: blur(6px) brightness(.42) saturate(.8); scale: 1.03; }
+.cosa { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: calc(var(--w) * 100%); height: calc(var(--h) * 100%); }
+.cosa::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, #ffe2a855, #ffe2a800); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.cosa:hover::before, .cosa:focus-visible::before { opacity: 1; }
+
+.cartel { position: absolute; z-index: 1; left: 50%; bottom: 0; translate: -50% 50%; padding: .12em .7em .16em; border: 1px solid #b98d4e; border-radius: 3px; background: linear-gradient(#fffaf0, #f1e3c6); box-shadow: 0 2px 5px #0009, inset 0 0 0 2px #fff8; font: italic clamp(15px, calc(var(--escena-alto) * .027), 27px)/1.15 b; white-space: nowrap; color: #3b2416; }
+.cartel b { margin-left: .15em; color: var(--rojo); font-weight: 400; }
+.alerta { position: absolute; z-index: 1; left: 50%; top: 58%; translate: -50% 0; rotate: -4deg; padding: .1em .6em; border-radius: 3px; background: #f4e3c3; box-shadow: 0 2px 5px #0008; color: var(--rojo); font: 700 clamp(14px, calc(var(--escena-alto) * .024), 23px)/1.35 k; white-space: nowrap; }
+.alerta::first-letter { text-transform: uppercase; }
+
+body > header { position: fixed; inset: max(8px, env(safe-area-inset-top)) 14px auto; display: flex; justify-content: space-between; align-items: center; pointer-events: none; color: #fff3d8; text-shadow: 0 1px 4px #000, 0 0 12px #000; }
+h1 { white-space: nowrap; font: italic clamp(24px, 3.6vh, 38px)/1 b; text-transform: uppercase; }
+body > header p { white-space: nowrap; display: flex; gap: .9em; align-items: center; font-size: .95rem; }
+#saldo { padding: .1em .6em; border-radius: 7px; background: #0b1e1acc; color: #9ff0c8; white-space: nowrap; }
+body > footer { position: fixed; inset: auto 12px 0; height: var(--pie); display: flex; justify-content: space-between; align-items: center; }
+.oro { min-height: 46px; padding: 0 22px; border-radius: 9px; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217; color: #101f2b; font: italic 23px/1 b; text-transform: uppercase; }
+.oro:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
+.chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0009; color: #fff3d8; font-size: .94rem; }
+.ocupado .oro { opacity: .6; }
+
+#aviso { position: fixed; z-index: 6; left: 50%; bottom: calc(var(--pie) + 10px); translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); padding: .6em 1.1em; border-radius: 9px; background: #143d2c; box-shadow: 0 6px 20px #000a; color: #e9ffef; }
+#aviso:empty { display: none; } #aviso.error { background: #7a1d17; color: #fff; }
+#cargando { position: fixed; z-index: 7; inset: 0; display: grid; place-items: center; background: #1c0a05; color: #fff3d8; font: italic 26px b; }
+dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; border: 0; border-radius: 14px; background: #f8f1e2; color: var(--tinta); }
+dialog::backdrop { background: #120502bd; } dialog h2 { font: italic 26px b; margin-bottom: 8px; }
+.caso { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 8px 12px; border: 1px solid #0002; border-radius: 9px; text-align: left; } .caso small { display: block; color: var(--suave); font-size: .9rem; } .caso[aria-current=true] { background: #ffdf9e; }
+.borde { width: 100%; min-height: 44px; margin-top: 12px; border: 1.5px solid; border-radius: 9px; }
+
+/* Pantalla parada: la foto angosta, que llena el alto y se recorta un poco a los costados. */
+@media (max-aspect-ratio: 1/1) {
+  :root { --razon: 1290 / 2400; --escena-alto: min(var(--alto), calc(100vw / (var(--razon)) * 1.17)); }
+  html { font-size: clamp(15px, 2.2vw, 20px); }
+  body > header { align-items: flex-start; } body > header p { display: grid; gap: 1px; justify-items: end; font-size: .93rem; line-height: 1.3; }
+  .cartel { font-size: clamp(15px, calc(var(--escena-alto) * .0215), 26px); } .alerta { font-size: clamp(14px, calc(var(--escena-alto) * .02), 22px); }
+}
+/* Celular acostado: la barra de arriba pasa al costado de la foto. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  :root { --pie: 50px; }
+  html { font-size: 15px; }
+  body > header { inset: 8px auto auto 10px; width: calc((100vw - var(--escena-ancho)) / 2 - 14px); display: block; } body > header p { display: block; margin-top: 6px; white-space: normal; } #fecha { display: block; margin-bottom: 6px; } #saldo { padding: 0; background: none; } h1 { font-size: 21px; }
+  .oro { min-height: 42px; font-size: 20px; } .chico { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { #escena { transition: none; } }
+@media (max-width: 380px) { .oro { padding: 0 14px; font-size: 20px; } .chico { padding: 0 10px; white-space: nowrap; } }

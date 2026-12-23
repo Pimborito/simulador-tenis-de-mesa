@@ -28,3 +28,4 @@
 /* Vincha: etiqueta de tela cosida. */
 .tela { background: repeating-linear-gradient(0deg, #0000000a 0 1px, #0000 1px 3px), repeating-linear-gradient(90deg, #0000000a 0 1px, #0000 1px 3px), #f6ecdb; outline: 2px dashed #a8324a; outline-offset: -10px; padding: 1.8rem; }
 @media (max-width: 400px) { .goma i { padding: 0 .3em; font-size: .85rem; } .goma b { font-size: 1.2rem; } .atributos li { grid-template-columns: minmax(0, 7.4em) 1fr 2.7rem; gap: .5rem; } .tela { padding: 1.5rem 1.35rem; } }
+[data-objeto=vincha] .objeto, [data-objeto=botiquin] .objeto { max-width: 84%; }

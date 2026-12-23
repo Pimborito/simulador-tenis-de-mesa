@@ -14,7 +14,7 @@ import { cartelDe } from './carteles.js';
 import { TIPOS_EVENTO } from '../../../data/calendario.js';
 const torneo = (tipo, nombre, extra) => ({ clave: tipo, tipo, nombre, dia: 'Sábado', ...extra });
 const deLaSemana = ['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandSlam', 'grandPrix', 'challenger', 'regionalAbierto', 'abiertoRepublica', 'campeonatoArgentino', 'interescuelas'].map((tipo) => torneo(tipo, TIPOS_EVENTO[tipo].nombre));
-const tmt = ['Deportivo Berazategui', 'Bar Ping Pong NTE', 'Asociación Yabrudense'].map((sede, i) => torneo('tmt', `Torneo TMT en ${sede}`, { clave: `tmt:tmt-${i + 1}`, dia: 'Fin de semana' }));
+const tmt = ['Club Deportivo Berazategui', 'Social Los Tejados', 'Nexo Tenis de Mesa'].map((sede, i) => torneo('tmt', `Torneo TMT en ${sede}`, { clave: `tmt:tmt-${i + 1}`, dia: 'Fin de semana' }));
 const equipo = torneo('equipo', 'Series con tu equipo', { dia: 'Liga de Equipos y Copa de Clubes' });
 document.querySelector('main').innerHTML = [...tmt, ...deLaSemana, equipo, torneo('wtt', 'WTT Youth Contender Buenos Aires'), torneo('continental', 'Campeonato Sudamericano')].map((t) => afiche(cartelDe(t), { pie: '$ 47.543' })).join('');
 </script>

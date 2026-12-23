@@ -1,7 +1,7 @@
 // El botiquín: la ficha médica con la lesión, la vuelta y lo que te protege.
 
 import { mayuscula, plural } from '../datos.js';
-import { aMano, datosAMano, deCerca, foto } from './piezas.js';
+import { aMano, datosAMano, deCerca, foto } from '../../comun/objetos/piezas.js';
 
 const semanas = (n) => plural(n, 'semana', 'semanas');
 

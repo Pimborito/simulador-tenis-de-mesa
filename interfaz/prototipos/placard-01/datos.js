@@ -1,9 +1,7 @@
 // De lo que contesta la API a lo que muestran las vistas. Funciones puras: no tocan la pantalla.
 
-import { conAlias } from '../comun/escudo.js';
 
 const ESTILOS = { atacante: 'Atacante', allround: 'All-round', defensor: 'Defensor' };
-const CON_TILDE = { septima: 'séptima' };
 const SUBE = 0.005; // menos que esto en la semana no se marca
 
 /** Cada estado con sus escalones, del mejor al peor: desde qué valor vale, qué se dice y de qué color. */
@@ -22,7 +20,7 @@ export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 export const enPesos = (valor) => `$ ${Math.round(valor).toLocaleString('es-AR')}`;
 const promedio = (lista) => Math.round(lista.reduce((suma, a) => suma + a.valor, 0) / lista.length);
 
-/** Un grupo de atributos con lo que subió la última semana, su mejor atributo y el que más le falta. El techo que trae la ficha no se muestra. */
+/** Un grupo de atributos con lo que subió la última semana, su mejor atributo y el que más le falta. */
 function grupoALaVista({ atributos }, ganancias) {
   const orden = [...atributos].sort((a, b) => b.valor - a.valor);
   return {
@@ -30,6 +28,9 @@ function grupoALaVista({ atributos }, ganancias) {
     atributos: atributos.map(({ clave, nombre, valor }) => ({ clave, nombre, valor, subio: (ganancias.get(clave) ?? 0) >= SUBE, mejor: clave === orden[0].clave, flojo: clave === orden.at(-1).clave })),
   };
 }
+
+/** La división en corto, para el renglón que ya dice "División", y completa. */
+const divisionALaVista = ({ division, divisionTexto }) => (division === 'honor' ? { corta: 'Honor', completa: divisionTexto } : { corta: divisionTexto, completa: `${divisionTexto} división` });
 
 function profeALaVista({ profe, consejos, sinProfe }) {
   if (!profe) return { sinProfe: sinProfe?.texto ?? 'Tu club no tiene un profe para vos.', consejo: null };
@@ -45,8 +46,8 @@ export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamient
   return {
     fecha: inicio.fecha, saldo: inicio.saldo,
     carnet: {
-      nombre: inicio.persona.completo, edad: ficha.edad, club: conAlias(inicio.club), nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), ocupacion: inicio.ocupacion,
-      division: ranking.federado ? mayuscula(CON_TILDE[ranking.division] ?? ranking.division) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
+      nombre: inicio.persona.completo, edad: ficha.edad, club: inicio.club, nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), ocupacion: inicio.ocupacion,
+      division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
       partidos: ficha.partidos, titulos: ficha.titulosNacionales,
     },
@@ -58,6 +59,6 @@ export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamient
       estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, texto, tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], texto, tono }; }),
     },
     botiquin: { lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones },
-    camiseta: { club: conAlias(inicio.club), profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
+    camiseta: { club: inicio.club, profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
   };
 }

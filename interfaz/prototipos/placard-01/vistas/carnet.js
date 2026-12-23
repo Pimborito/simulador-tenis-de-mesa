@@ -1,16 +1,16 @@
 // El carnet de jugador: el que cuelga en el placard y, de cerca, el frente con la foto y el dorso con los rankings.
 
 import { ESCUDO } from '../../comun/escudo.js';
-import { aMano, datosAMano, deCerca, limpio } from './piezas.js';
+import { aMano, datosAMano, deCerca, limpio } from '../../comun/objetos/piezas.js';
 
 const FOTO = '<span class="foto"><img src="imagenes/foto-nico.webp" alt=""></span>';
 
-export const carnetChico = (c) => `<span class="colgado"><span class="cinta"></span><span class="tarjeta"><span class="franja">${ESCUDO}<i>Carnet</i></span>${FOTO}<b>${limpio(c.nombre)}</b><small>${c.division ? `${c.division} división` : 'Sin federar'}</small></span></span>`;
+export const carnetChico = (c) => `<span class="colgado"><span class="cinta"></span><span class="tarjeta"><span class="franja">${ESCUDO}<i>Carnet</i></span>${FOTO}<b>${limpio(c.nombre)}</b><small>${c.division?.completa ?? 'Sin federar'}</small></span></span>`;
 
 function frente(c) {
   return `<div class="objeto carnet-grande"><header>${ESCUDO}<div><small>Carnet de jugador</small><b>${limpio(c.club)}</b></div></header>
     ${FOTO}<div class="quien"><h2>${limpio(c.nombre)}</h2><p>${c.edad} años</p><p>${c.estilo}</p><p>Mano ${c.mano.toLowerCase()}</p></div>
-    <footer><span><small>División</small>${c.division ?? 'Sin federar'}</span><span><small>Nivel</small>${c.nivel}</span></footer></div>`;
+    <footer><span><small>División</small>${c.division?.corta ?? 'Sin federar'}</span><span><small>Nivel</small>${c.nivel}</span></footer></div>`;
 }
 
 const puesto = (n, total) => `${n}° de ${total}`;
@@ -24,7 +24,7 @@ function federarse({ federarse: accion }) {
 export function vistaDelCarnet(c) {
   const { jugados, ganados } = c.partidos;
   const rankings = [
-    c.division && aMano(`${c.division} división`, puesto(c.posicion, c.deCuantos)), c.division && aMano('Puntos', c.puntos.toLocaleString('es-AR')),
+    c.division && aMano(c.division.completa, puesto(c.posicion, c.deCuantos)), c.division && aMano('Puntos', c.puntos.toLocaleString('es-AR')),
     ...c.nacional.map((r) => aMano(`Nacional ${limpio(r.texto)}`, puesto(r.puesto, r.deCuantos))),
     c.tmt && aMano(`TMT, ${limpio(c.tmt.divisionTexto)}`, `${c.tmt.rating.toLocaleString('es-AR')} puntos`),
   ].filter(Boolean);

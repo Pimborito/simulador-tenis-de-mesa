@@ -1,7 +1,6 @@
 // "Mi plan": la pizarra con la jugada de cada plan, y pegada al lado la ficha de tu pareja de dobles.
 
 import { plural } from '../datos.js';
-import { conAlias } from '../../comun/escudo.js';
 import { aMano, datosAMano, limpio } from './piezas.js';
 
 const balance = ({ ganados, perdidos }) => (ganados + perdidos ? `${ganados} G · ${perdidos} P` : 'Sin usar');
@@ -14,7 +13,7 @@ const comparado = (c, vos) => (Math.abs(c.nivel - vos.nivel) <= PARECIDO ? 'De t
 function fichaDeLaPareja({ disponible, motivo, vos, pareja: p, candidatos }, mostrar) {
   if (!disponible) return `<p>${limpio(motivo)}.</p>`;
   if (p) {
-    return `${datosAMano(aMano('Nombre', p.nombre), aMano('Edad', `${p.edad} años`), aMano('Juego', `${p.estilo}, ${p.mano}`), aMano('Nivel', comparado(p, vos)), aMano('Club', conAlias(p.club ?? p.afiliada ?? '')), aMano('Juntos', p.partidosJuntos ? plural(p.partidosJuntos, 'partido', 'partidos') : 'Todavía no'))}
+    return `${datosAMano(aMano('Nombre', p.nombre), aMano('Edad', `${p.edad} años`), aMano('Juego', `${p.estilo}, ${p.mano}`), aMano('Nivel', comparado(p, vos)), aMano('Club', p.club ?? p.afiliada ?? ''), aMano('Juntos', p.partidosJuntos ? plural(p.partidosJuntos, 'partido', 'partidos') : 'Todavía no'))}
       ${p.manosOpuestas ? '<p>Son zurdo y diestro: se tapan menos.</p>' : ''}${p.lesionado ? '<p class="aviso">Está con una lesión.</p>' : ''}
       <p>Se anotan juntos cada vez que marcás el dobles.</p><div class="talon"><button class="borde" data-a="cortar">Terminar la pareja</button></div>`;
   }

@@ -1,6 +1,6 @@
 // El reloj: la energía en la esfera y, de cerca, los cinco estados y los avisos.
 
-import { deCerca, foto, limpio } from './piezas.js';
+import { deCerca, foto, limpio } from '../../comun/objetos/piezas.js';
 
 const VUELTA = 2 * Math.PI * 42;
 const aro = (valor, tono) => `<svg class="aro ${tono}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="lleno" cx="50" cy="50" r="42" stroke-dasharray="${(VUELTA * valor) / 100} ${VUELTA}" transform="rotate(-90 50 50)"/></svg>`;

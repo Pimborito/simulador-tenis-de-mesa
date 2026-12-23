@@ -1,12 +1,10 @@
 // De lo que contesta la API a lo que muestran las vistas. Funciones puras: no tocan la pantalla.
 
-import { conAlias } from '../comun/escudo.js';
-
 const CLAVE_DEL_EQUIPO = 'equipo';
 
 /** Los torneos de la semana, primero los anotados y al final los que no puede jugar. */
 export function torneosDeLaSemana({ torneos, doblesDeEquipo }) {
-  const lista = torneos.map((t) => ({ ...t, nombre: conAlias(t.nombre), cerrado: !t.inscripto && !t.puedeAnotarse }));
+  const lista = torneos.map((t) => ({ ...t, cerrado: !t.inscripto && !t.puedeAnotarse }));
   if (doblesDeEquipo.disponible) {
     lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: doblesDeEquipo });
   }
@@ -40,12 +38,11 @@ export function destinoDe({ lugar }) {
   return EN_AMERICA_DEL_SUR.has(lugar.pais) ? 'america-sur' : CONTINENTES[lugar.continente] ?? 'america';
 }
 
-/** Un torneo jugado como se muestra: con el nombre corto y los clubes con su nombre de la interfaz. */
+/** Un torneo jugado como se muestra: con el nombre corto. */
 export function jugadoALaVista(t) {
-  const serie = t.serie && { ...t.serie, equipo: conAlias(t.serie.equipo), rival: conAlias(t.serie.rival) };
-  const sede = t.sede && conAlias(t.sede);
-  const nombre = serie ? `${serie.equipo} contra ${serie.rival}` : t.tipo === 'tmt' && sede ? `TMT en ${sede}` : conAlias(t.titulo);
-  return { ...t, serie, sede, nombre };
+  const { serie, sede } = t;
+  const nombre = serie ? `${serie.equipo} contra ${serie.rival}` : t.tipo === 'tmt' && sede ? `TMT en ${sede}` : t.titulo;
+  return { ...t, nombre };
 }
 export const idDe = (t) => `${t.anio}-${t.semana}-${t.fecha}-${t.tipo}-${t.nombre}-${t.categoria}`;
 export function rivalesDe(p) {

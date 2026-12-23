@@ -75,7 +75,7 @@ with sync_playwright() as p:
 
     g = abrir(1280, 720, 'pases')
     tocar(g, '[data-a="abrir:camiseta"]'); tocar(g, '.clubes button >> nth=0'); club = g.inner_text('.clubes button >> nth=0')
-    esperar('elegir un club todavía no te cambia', g.inner_text('.club h2').lower() == 'deportivo berazategui')
+    esperar('elegir un club todavía no te cambia', g.inner_text('.club h2').lower() == 'club deportivo berazategui')
     tocar(g, '[data-a=pedirPase]'); esperar('pide el pase y cambia de club', g.inner_text('.club h2').lower() == club.lower())
     tocar(g, '.volver'); tocar(g, '[data-a=jugarSemana]'); esperar('avanza la semana', 'Semana 26' not in g.inner_text('#fecha')); g.close()
     navegador.close()

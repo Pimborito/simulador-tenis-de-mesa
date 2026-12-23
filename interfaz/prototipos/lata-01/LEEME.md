@@ -1,0 +1,40 @@
+# Lata 01: la plata del jugador en su lata de ahorros
+
+Prototipo de Claude (22/12/2026), **a la espera de que Román lo mire**. Es el segundo de los tres objetos de la habitación (después del placard; sigue el álbum de figuritas). Abre con la lata ya abierta sobre el escritorio.
+
+Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/lata-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor.
+
+## Qué tiene
+
+| Objeto | De un vistazo | De cerca |
+|---|---|---|
+| La lata | Cuánta plata hay: seis niveles, de vacía a rebalsada. En rojo, cuánto debés | El saldo, a cuánto equivale en pesos de 2026, si venís juntando o perdiendo y para cuánto te alcanza, y el respaldo de la familia |
+| La libreta | Lo que entró y salió en la semana, y la curva del saldo | La curva de las últimas 104 semanas con la mejor y la peor, y las cuentas por semana, año y años cerrados |
+| Los pagarés | Lo que debés | El pagaré se completa mientras elegís quién te presta y cuánto; se firma, y se puede romper hasta avanzar la semana |
+
+El nivel de la lata sale del saldo en pesos de 2026 (`NIVELES` de `datos.js`), para que con los años la inflación no la llene sola.
+
+"Avanzar semana" y "Casos de prueba" son de la prueba.
+
+## Lo que completa la prueba
+
+La API no dice en cuántas cuotas se devuelve un préstamo, con qué interés, por qué no te prestan ni cuál quedó firmado: lo arman `prueba/condiciones.js` y `servicio.js` hasta que lo traiga el motor. `datos.js` corrige cuatro textos que llegan sin tilde.
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `principal.js` | Qué lee de la API y qué hace cada botón propio |
+| `datos.js` | De la API a lo que se muestra: niveles, ritmo, hojas y préstamos |
+| `medidas.js` | Dónde está cada hoja en las fotos, para escribirle encima |
+| `vistas/` | El escritorio y cada objeto de cerca |
+| `estilos/` | La foto y lo escrito sobre ella, la libreta y los pagarés |
+| `imagenes/` | Todas provisorias. `*-nivel-N` es lo que hay adentro de la lata, encima de la foto con la lata vacía |
+| `taller/lata.py` | El modelo en Blender; usa las piezas de `placard-01/taller/` |
+| `prueba/` | Casos y `prueba.py`; las partidas son las del placard |
+
+Lo que comparte con el placard está en `../comun/objetos/`: el manejo de los objetos, la base de estilos y cómo se pega un papel sobre la foto.
+
+## Imágenes
+
+Las hizo Claude en Blender. Los billetes son inventados, sin números ni letras. Si se reemplaza una foto (`escritorio-pc.webp`, 2560 × 1440; `escritorio-celular.webp`, 1290 × 2400), la lata, la libreta y los pagarés tienen que quedar en el mismo lugar, con las hojas en blanco y la lata vacía.

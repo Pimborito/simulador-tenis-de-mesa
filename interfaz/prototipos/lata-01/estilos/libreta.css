@@ -1,0 +1,19 @@
+/* La lata de cerca y la libreta: papel de renglones, solapas y cuentas a mano. */
+.sobre { background: linear-gradient(#f3dfb4, #ecd3a0); border-top: 1.1rem solid #14615c; }
+.monto { margin: .3rem 0 .1rem; font: 700 3.1rem/1.15 k; color: #14615c; white-space: nowrap; } .rojo { color: var(--rojo) !important; }
+.ritmo { margin-top: .5rem; font: 1.2rem/1.35 k; color: var(--lapiz); }
+.recuadro { margin-top: .7rem; padding: .6rem .8rem; border: 2px solid var(--rojo); border-radius: 6px; background: #fff6; color: #7a1d17; }
+
+.pagina { background: linear-gradient(90deg, #0000 1.9rem, #d9707066 1.9rem calc(1.9rem + 1.5px), #0000 0), repeating-linear-gradient(#0000 0 1.83rem, #5c94b83d 1.83rem 1.9rem), #fdf8ea; border-radius: 3px 10px 10px 3px; padding-left: 2.6rem; }
+.pagina.izquierda { width: 100%; padding: 1.4rem 1.6rem 1.2rem 2.6rem; box-shadow: 0 18px 40px #000b; filter: none; max-height: none; border-radius: 10px 3px 3px 10px; } .pagina.izquierda h2 { font: italic 2rem/1.1 b; text-transform: uppercase; }
+.pagina .grafico { margin: .6rem 0 .5rem; } .grafico text { font: 400 14px k; fill: var(--suave); } .grafico text.en-rojo { fill: var(--rojo); } .anio { stroke: #6b5c5840; stroke-width: 1.5; }
+.pagina .grafico .curva { stroke-width: 2.8; } .pagina .grafico circle { r: 5px; }
+.solapas { display: flex; gap: 5px; margin: -.3rem 0 .8rem -1.4rem; } .solapas button { min-height: 44px; padding: 0 .8em; white-space: nowrap; border-radius: 8px 8px 3px 3px; background: #e6d3a8; color: #5a4326; } .solapas [aria-pressed=true] { background: var(--bordo); color: #fff1d4; }
+.cuentas div { display: flex; justify-content: space-between; gap: 1em; line-height: 1.9rem; } .cuentas dt { font: 1.14rem/1.9rem k; } .cuentas dd { font: 700 1.14rem/1.9rem k; white-space: nowrap; color: var(--lapiz); } .cuentas .total { border-top: 2px solid #3b241699; } .cuentas.entro .total dd { color: var(--verde); } .cuentas.salio .total dd { color: var(--rojo); }
+.neto { margin-top: .9rem; font: 1.3rem/1.4 k; color: var(--verde); } .neto b { font-size: 1.6rem; }
+@media (min-aspect-ratio: 1/1) { [data-objeto=libreta]#de-cerca { gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: max(5vw, 50vw - 34rem); align-items: stretch; } [data-objeto=libreta] .vitrina { align-items: stretch; } [data-objeto=libreta] .objeto { height: 100%; padding-right: 2.4rem; } .pagina.derecha { padding-left: 3.4rem; background-position: 1rem 0, 0 0, 0 0; }
+  /* El espiral, entre las dos hojas. */
+  #de-cerca[data-objeto=libreta]::after { content: ''; position: absolute; left: calc(50% - 1.15rem); top: 70px; bottom: 24px; width: 2.3rem; background: radial-gradient(ellipse 1.02rem .5rem at 50% 50%, #0000 62%, #5d666e 66%, #dfe5e9 82%, #5d666e 96%, #0000 100%) 0 0 / 100% 1.75rem; pointer-events: none; } }
+@media (max-aspect-ratio: 1/1) { [data-objeto=libreta] .vitrina { height: auto; } .pagina.izquierda { max-width: 34rem; border-radius: 10px 10px 3px 3px; } .pagina.derecha { margin-top: 0; border-radius: 3px 3px 10px 10px; border-top: 2px dashed #0003; } .monto { font-size: 2.7rem; } }
+@media (max-width: 400px) { .solapas { gap: 3px; } .solapas button { flex: 1 1 auto; min-width: 44px; padding: 0 .3em; font-size: .95rem; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .pagina.izquierda { padding-top: 3.6rem; } }
