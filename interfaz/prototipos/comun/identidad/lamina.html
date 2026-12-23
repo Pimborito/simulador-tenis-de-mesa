@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Identidad de un club nuevo: para elegir</title>
+<style>
+@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); } @font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
+* { box-sizing: border-box; margin: 0; } body { max-width: 1240px; margin: auto; padding: 18px 14px 40px; background: #3d2a20; color: #fff3d8; font: 16px/1.4 n, sans-serif; }
+h1, h2 { font: italic 34px/1.1 b; text-transform: uppercase; } h2 { margin: 28px 0 10px; font-size: 27px; color: #ffcd69; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--lado, 104px), 1fr)); gap: 10px; } figure { padding: 10px 6px 7px; border-radius: 10px; background: #58402f; text-align: center; } figure svg { display: block; width: 100%; max-width: 104px; margin: 0 auto 6px; } figcaption { font-size: 14px; line-height: 1.2; }
+.camisetas { --lado: 150px; } .remera { position: relative; } .remera canvas { display: block; width: 100%; } .remera svg { position: absolute; left: 73%; top: 39.700%; width: 17%; max-width: none; margin: 0; translate: -50% -50%; filter: brightness(.9) drop-shadow(0 1px 1px #0008); }
+.color { height: 52px; border-radius: 7px; margin-bottom: 6px; }
+</style>
+<h1>El club nuevo: para elegir</h1>
+<h2>Formas</h2><div class="grilla" id="formas"></div><h2>Fondos</h2><div class="grilla" id="fondos"></div><h2>Dibujos</h2><div class="grilla" id="dibujos"></div><h2>Colores</h2><div class="grilla" id="colores"></div>
+<h2>Patrones de camiseta</h2><div class="grilla camisetas" id="patrones"></div><h2>Clubes armados con estas piezas</h2><div class="grilla camisetas" id="ejemplos"></div>
+<script type="module">
+import { COLORES } from './colores.js';
+import { DIBUJOS, FONDOS, FORMAS, escudoArmado } from './escudo.js';
+import { PATRONES, pintarCamiseta } from './camiseta.js';
+const figura = (dibujo, texto) => `<figure>${dibujo}<figcaption>${texto}</figcaption></figure>`;
+const poner = (id, lista) => { document.getElementById(id).innerHTML = lista.join(''); };
+const base = ['petroleo', 'turquesa', 'ambar'];
+poner('formas', Object.entries(FORMAS).map(([forma, [n]]) => figura(escudoArmado({ forma, fondo: 'liso', dibujo: 'pelota', colores: base }), n)));
+poner('fondos', Object.entries(FONDOS).map(([fondo, [n]]) => figura(escudoArmado({ forma: 'clasico', fondo, iniciales: 'SR', colores: ['marino', 'rojo', 'marfil'] }), n)));
+poner('dibujos', [...Object.entries(DIBUJOS).map(([dibujo, [n]]) => figura(escudoArmado({ forma: 'redondo', fondo: 'liso', dibujo, colores: ['bordo', 'rojo', 'ambar'] }), n)), ...['S', 'SR', 'CSR'].map((t) => figura(escudoArmado({ forma: 'redondo', fondo: 'liso', iniciales: t, colores: ['bordo', 'rojo', 'ambar'] }), `Iniciales (${t.length})`))]);
+poner('colores', Object.values(COLORES).map(([n, c]) => figura(`<div class="color" style="background:${c}"></div>`, n)));
+const remera = (escudo, texto) => figura(`<div class="remera"><canvas></canvas>${escudoArmado(escudo)}</div>`, texto);
+const TRIOS = [['azul', 'celeste', 'ambar'], ['turquesa', 'marino', 'marfil'], ['verde', 'ambar', 'marfil'], ['violeta', 'rosa', 'marfil'], ['bordo', 'celeste', 'marfil'], ['naranja', 'grafito', 'marfil']];
+const patrones = Object.entries(PATRONES).map(([patron, n], i) => ({ n, camiseta: { patron, colores: TRIOS[i % 6] }, escudo: { forma: 'clasico', fondo: 'liso', dibujo: 'pelota', colores: TRIOS[i % 6] } }));
+const club = (n, forma, fondo, dibujo, patron, colores, iniciales) => ({ n, camiseta: { patron, colores }, escudo: { forma, fondo, dibujo, iniciales, colores } });
+const ejemplos = [club('Zorros del Sur', 'hexagono', 'liso', 'zorro', 'uve', ['grafito', 'naranja', 'ambar']), club('Torre Norte', 'hombros', 'jefe', 'torre', 'faja', ['celeste', 'marino', 'marfil']), club('La Lechuza', 'redondo', 'liso', 'buho', 'mangas', ['pino', 'lima', 'ambar']),
+  club('Saque y Remate', 'octogono', 'mitades', null, 'mitades', ['rojo', 'marino', 'marfil'], 'SR'), club('Puerto Spin', 'estandarte', 'base', 'ancla', 'aros', ['marino', 'turquesa', 'marfil']), club('Relámpago', 'rombo', 'liso', 'rayo', 'rayo', ['violeta', 'ambar', 'ambar'])];
+for (const [id, lista] of [['patrones', patrones], ['ejemplos', ejemplos]]) {
+  poner(id, lista.map((c) => remera(c.escudo, c.n)));
+  await Promise.all([...document.querySelectorAll(`#${id} canvas`)].map((lienzo, i) => pintarCamiseta(lienzo, lista[i].camiseta)));
+}
+document.body.dataset.lista = '';
+</script></html>
