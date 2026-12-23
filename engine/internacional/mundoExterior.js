@@ -129,10 +129,11 @@ export function tipoDe(torneo) {
  * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.35): { categoria, alineaciones: { clave: [ids] }, viajes:
  *   { id del torneo: [ids] } }; en los cuadros de su categoría, su alineación manda en el cupo y, en los torneos que no son por
  *   selección donde mandó una lista, van solo los que puso
+ * @param {Array} [op.enviados] los alumnos que manda el usuario entrenador (v0.98): [{ alumnoId, torneoId }]; ver engine/entrenador/becas.js
  * @returns {Array} el resumen de cada cuadro jugado (ver resumenDelTorneo)
  */
 export function jugarSemanaInternacional(mundo, azar, {
-  anio = mundo.anio, semana = mundo.semana, calentamiento = false, jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, jugarPartidoDe, decidirAbandono,
+  anio = mundo.anio, semana = mundo.semana, calentamiento = false, jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, enviados = [], jugarPartidoDe, decidirAbandono,
 } = {}) {
   const estado = mundo.internacional;
   const torneos = torneosInternacionalesDeLaSemana(anio, semana);
@@ -141,12 +142,12 @@ export function jugarSemanaInternacional(mundo, azar, {
   if (torneos.length) {
     const usuario = calentamiento ? null : jugadorUsuario;
     const semanaDeJuego = {
-      mundo, azar, anio, semana, ahora, calentamiento, jugadorUsuario: usuario, inscripcionUsuario, tecnico: calentamiento ? null : tecnico, jugarPartidoDe, decidirAbandono,
+      mundo, azar, anio, semana, ahora, calentamiento, jugadorUsuario: usuario, inscripcionUsuario, tecnico: calentamiento ? null : tecnico, enviados, jugarPartidoDe, decidirAbandono,
       vista: participantesDelCircuito(mundo, anio),
       idsSeleccion: idsDeLaSeleccion(mundo, anio),
     };
     for (const torneo of torneos) jugados.push(...jugarTorneo(torneo, semanaDeJuego));
-    estado.torneos.push(...jugados.map(({ partidosDelUsuario, ...delMundo }) => delMundo));
+    estado.torneos.push(...jugados.map(({ partidosDelUsuario, enviados: _, ...delMundo }) => delMundo));
     if (estado.torneos.length > TORNEOS_GUARDADOS) estado.torneos.splice(0, estado.torneos.length - TORNEOS_GUARDADOS);
   }
   recalcularRankingMundial(estado.ranking, ahora, datosParaElRanking(mundo, jugadorUsuario));
@@ -194,9 +195,10 @@ function jugarTorneo(torneo, s) {
         const inscriptos = aplicarCupoArgentino(anotados, { mundo, lista, sexo, local, juvenil: torneo.juvenil, idsSeleccion, puestoMundialDe, ordenDelTecnico });
         const delCuadro = inscriptos.slice(0, capacidadDelCuadroCompleto(tipo, torneo.juvenil));
         const conUsuario = delCuadro.some((p) => p.esUsuario);
+        const conEnviado = delCuadro.some((p) => p.enviado);
         const nombre = nombreDelCuadro(tipo, torneo, continente, lista, sexo);
         let resumen = null;
-        if (completo || conUsuario) {
+        if (completo || conUsuario || conEnviado) {
           if (delCuadro.length >= 2) {
             const r = jugarSinglesCompleto({ tipo, juvenil: torneo.juvenil, inscriptos: delCuadro, puestoDe, nombre, contexto: contextoCompleto() });
             registrarSinglesCompleto({ ranking: estado.ranking, tipo, lista: listaMundial, inscriptos: delCuadro, rondas: r.rondas, semana: ahora, nombre });
@@ -219,7 +221,11 @@ function jugarTorneo(torneo, s) {
         if (resumen) {
           resumen.anio = anio;
           resumen.semana = semana;
-          if (anotadoElUsuario) resumen.usuario = { torneoId: torneo.id, entro: conUsuario, motivo: conUsuario ? null : motivoDeQuedarAfuera(tipo, anotados, inscriptos) };
+          if (anotadoElUsuario) resumen.usuario = { torneoId: torneo.id, entro: conUsuario, motivo: conUsuario ? null : motivoDeQuedarAfuera(anotados, inscriptos, (p) => p.esUsuario) };
+          resumen.enviados = pool.filter((p) => p.enviado).map(({ id }) => {
+            const entro = delCuadro.some((p) => p.id === id);
+            return { id, torneoId: torneo.id, entro, motivo: entro ? null : motivoDeQuedarAfuera(anotados, inscriptos, (p) => p.id === id), ronda: resumen.argentinos.find((a) => a.id === id)?.ronda ?? null };
+          });
           for (const p of delMixto[sexo] ?? []) if (p.pais === ARGENTINA_CLAVE) viajeros.add(p.jugador);
           jugados.push(resumen);
         }
@@ -240,27 +246,29 @@ function jugarTorneo(torneo, s) {
 }
 
 /**
- * Por qué el usuario anotado no entró: no lo eligieron (torneos por selección), el cupo de la FATM o el cuadro lleno
- * (su ranking no alcanzó).
+ * Por qué uno que se anotó (el usuario o un alumno que él manda) no entró: no lo eligieron (torneos por selección), el cupo de la FATM o el
+ * cuadro lleno (su ranking no alcanzó).
  */
-function motivoDeQuedarAfuera(tipo, anotados, inscriptos) {
-  if (!anotados.some((p) => p.esUsuario)) return 'noLoEligieron';
-  return inscriptos.some((p) => p.esUsuario) ? 'cuadroLleno' : 'cupoArgentino';
+function motivoDeQuedarAfuera(anotados, inscriptos, esEl) {
+  if (!anotados.some(esEl)) return 'noLoEligieron';
+  return inscriptos.some(esEl) ? 'cuadroLleno' : 'cupoArgentino';
 }
 
 /**
  * Los argentinos que se suman al circuito en un torneo: el jugador del usuario (si se anotó, o si la Selección lo
- * lleva a un torneo por selección) y, en los WTT juveniles en Argentina, los chicos de fuera de la Selección.
+ * lleva a un torneo por selección), los alumnos que manda el usuario entrenador y, en los WTT juveniles en Argentina, los
+ * chicos de fuera de la Selección.
  */
 function participantesArgentinosExtra(torneo, tipo, s, completo) {
-  const { mundo, jugadorUsuario, inscripcionUsuario, idsSeleccion } = s;
-  const extra = [];
+  const { mundo, jugadorUsuario, inscripcionUsuario, idsSeleccion, enviados } = s;
+  const van = new Set(enviados.filter((e) => e.torneoId === torneo.id && !idsSeleccion.has(e.alumnoId)).map((e) => e.alumnoId));
+  const extra = van.size ? mundo.jugadores.filter((j) => van.has(j.id)).map((j) => vistaArgentina(j, { enviado: true })) : [];
   if (jugadorUsuario && !jugadorUsuario.retirado) {
     const anotado = !tipo.porSeleccion && (inscripcionUsuario?.torneos ?? []).includes(torneo.id);
     const convocado = tipo.porSeleccion && idsSeleccion.has(jugadorUsuario.id) && !inscripcionUsuario?.noViaja;
     if (anotado || convocado) extra.push(vistaArgentina(jugadorUsuario, { esUsuario: true }));
   }
-  if (completo) extra.push(...argentinosFueraDeLaSeleccion(mundo, { argentinos: jugadoresArgentinos(mundo), idsSeleccion, jugadorUsuario }));
+  if (completo) extra.push(...argentinosFueraDeLaSeleccion(mundo, { argentinos: jugadoresArgentinos(mundo), idsSeleccion, jugadorUsuario }).filter((p) => !van.has(p.id)));
   return extra;
 }
 
@@ -335,7 +343,7 @@ function inscribir(tipo, torneo, pool, puestoDe, azar, viajan = null) {
   const porPuesto = (a, b) => puestoDe(a) - puestoDe(b) || b.nivel - a.nivel;
   if (tipo.porSeleccion) return inscribirPorSeleccion(tipo, [...pool].sort(porPuesto), azar);
   const anotados = pool.filter((p) => {
-    if (p.esUsuario) return true;
+    if (p.esUsuario || p.enviado) return true;
     if (viajan && p.pais === ARGENTINA_CLAVE && !p.fueraDeLaSeleccion) return viajan.has(p.id);
     return azar.chance(chanceDeAnotarse(tipo, torneo, p, puestoDe(p)));
   });

@@ -9,7 +9,9 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 Motor y API:
 
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
-- [ ] Plata del entrenador, paso 2: en qué gastar (becas y giras de alumnos, equipo propio, nivel de vida, un proyecto grande). El paso 1, los sponsors, quedó en la v0.96.0: a los 52 años tiene de 47 a 126 millones de pesos de 2026 en vez de 470, pero sigue gastando 7 por año haga lo que haga. Falta explicarlo y aprobarlo.
+- [ ] Hueco en los torneos de afuera del jugador: a WTT Finals, Champions y Copa del Mundo se anotan menos que lugares hay, así que alguien con un nivel bajo puede entrar. En la realidad van solo los primeros del ranking. A los alumnos ya se les cerró (v0.98.0); al jugador falta aprobarlo.
+- [ ] Pedido de GPT (22/12): que `accionesDeLaSemana` de `api/vistas/comun.js` cuente todo lo que gasta tiempo (scouting, redes, negocios, club, Selección, curso) y no solo lo de los alumnos y la presencia. Falta explicarlo y aprobarlo.
+- [ ] Plata del entrenador, paso 2: en qué gastar. Hecho: becas y giras de alumnos (v0.98.0). Faltan, una versión cada uno: equipo propio, nivel de vida y un proyecto grande. El paso 1, los sponsors, quedó en la v0.96.0: a los 52 años tiene de 47 a 126 millones de pesos de 2026 en vez de 470, pero sigue gastando 7 por año haga lo que haga. Falta explicarlo y aprobarlo.
 - [ ] En una de esas carreras, un club fundado de 3 mesas perdió socios desde el año 13 y quedó con la caja en cero, con el dueño con 50 millones en su cuenta: el decisor no pone plata. Ver si es solo del decisor.
 - [ ] La relación con el principal podría pesar en que el propio club ofrezca su puesto.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
@@ -38,6 +40,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (22/12) Becas y giras para los alumnos del entrenador: v0.98.0.
 - [x] (22/12) Títulos de las llaves del Grand Slam y elegir entre la Liga y un torneo: resueltos en la v0.95.0.
 - [x] (22/12) Lugar en las Súper Series, Grand Slam en el historial y `nombre` separado en `torneosJugados`: resueltos en la v0.94.1.
 - [x] (22/12) Torneos 01: costo, dos Regionales, nombres de los dobles, por qué no puede anotarse y textos: resueltos en la v0.94.0.

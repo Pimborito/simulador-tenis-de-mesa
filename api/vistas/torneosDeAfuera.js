@@ -12,14 +12,19 @@ function loQueSePierde(decisiones) {
   return Object.entries(decisiones.inscripciones ?? {}).filter(([clave, valor]) => valor && clave !== 'internacional' && (TIPOS_EVENTO[clave] || clave === 'tmt')).map(([clave]) => TIPOS_EVENTO[clave]?.nombre ?? 'TMT');
 }
 
+/** Un torneo de afuera como se ve en las pantallas (ver torneosDeSuEdad): cuál es, cuándo, dónde y la chance de entrar en cada categoría. */
+export const torneoDeAfueraPublico = ({ torneo, anio, faltan, categorias }) => ({
+  id: torneo.id, nombre: torneo.nombre, tipo: torneo.tipo, juvenil: torneo.juvenil, faltan, estaSemana: faltan === 0, cuando: fechaDeLaSemana({ anio, semana: torneo.semana }),
+  lugar: { ciudad: torneo.ciudad, pais: torneo.pais === 'argentina' ? ARGENTINA.nombre : SELECCIONES_AMERICA[torneo.pais]?.nombre ?? null, continente: CONTINENTES[torneo.sede].nombre, enArgentina: torneo.pais === 'argentina' },
+  categorias: categorias.map((c) => ({ clave: c.lista, nombre: NOMBRE_DE_LISTA[c.lista], puestoMundial: c.puesto, entrada: c.entrada })),
+});
+
 export function vistaDeTorneosDeAfuera(partida, decisiones = {}) {
   const { mundo, economia } = partida;
   const { ok, motivo = null } = puedeJugarAfuera(partida);
-  const torneos = proximosTorneosDeAfuera(partida, decisiones).map(({ torneo, anio, faltan, costo, categorias, anotado, motivo: porQueNo }) => ({
-    id: torneo.id, nombre: torneo.nombre, tipo: torneo.tipo, juvenil: torneo.juvenil, faltan, estaSemana: faltan === 0, cuando: fechaDeLaSemana({ anio, semana: torneo.semana }),
-    lugar: { ciudad: torneo.ciudad, pais: torneo.pais === 'argentina' ? ARGENTINA.nombre : SELECCIONES_AMERICA[torneo.pais]?.nombre ?? null, continente: CONTINENTES[torneo.sede].nombre, enArgentina: torneo.pais === 'argentina' },
+  const torneos = proximosTorneosDeAfuera(partida, decisiones).map(({ costo, anotado, motivo: porQueNo, ...torneo }) => ({
+    ...torneoDeAfueraPublico(torneo),
     costo: { valor: Math.round(costo.monto), texto: pesosEnPantalla(costo.monto) }, pagaLaFederacion: costo.pagaLaFederacion, alcanza: economia.saldo >= costo.monto,
-    categorias: categorias.map((c) => ({ clave: c.lista, nombre: NOMBRE_DE_LISTA[c.lista], puestoMundial: c.puesto, entrada: c.entrada })),
     anotado, puedeAnotarse: !porQueNo && !anotado, motivo: porQueNo,
   }));
   return { semana: mundo.semana, disponible: ok, motivo, anotado: torneos.find((t) => t.anotado)?.id ?? null, sePierde: loQueSePierde(decisiones), torneos };

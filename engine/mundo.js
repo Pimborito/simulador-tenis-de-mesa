@@ -231,7 +231,7 @@ export function nivelGrupoClub(mundo, clubId) {
  *   de la semana (ver jugarSemanaInternacional); europa: { mercado, concentracion, enMirandela, ligas, concentrados,
  *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, jugarPartidoDe, decidirAbandono, alAbrirEvento = null, alEntrenarUnJugador = null, pedidoDeDobles = null } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, enviados = [], jugarPartidoDe, decidirAbandono, alAbrirEvento = null, alEntrenarUnJugador = null, pedidoDeDobles = null } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
   const inscripcionEuropa = inscripcionesUsuario.europa ?? {};
   // Europa: mercado de pases y concentración de la semana; los que están en Mirandela entrenan allá.
@@ -271,7 +271,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   });
   alAbrirEvento?.({ tipo: 'internacional' });
   const internacional = jugarSemanaInternacional(mundo, azar, {
-    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, tecnico, jugarPartidoDe, decidirAbandono,
+    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.internacional ?? null, tecnico, enviados, jugarPartidoDe, decidirAbandono,
   });
   // Las ligas de Europa y los concentrados en Mirandela (quedan de viaje con la Selección para lo de acá).
   alAbrirEvento?.({ tipo: 'ligaEuropa' });

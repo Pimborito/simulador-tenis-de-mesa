@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 22/12/2026 | El entrenador les puede pagar a sus alumnos 2 giras por año y una beca larga a la vez en Mirandela (v0.98.0). Adelantan al alumno, nunca le suben el techo; si no rinde, la plata se pierde. | Vigente |
 | 22/12/2026 | Los 21 clubes argentinos del juego tienen nombre, escudo y camiseta inventados, por si después lo comparte con amigos (v0.97.0). Los torneos, las federaciones y los clubes de afuera quedan con su nombre. | Vigente |
 | 22/12/2026 | Los sponsors del entrenador pagan menos que los del jugador, con una sola marca global a la vez y desde prestigio 80 (v0.96.0). Es el paso 1 de la plata que se acumula; el 2 es darle en qué gastar. | Vigente |
 | 22/12/2026 | El Grand Slam tiene seis campeones y los seis cuentan como título, cada uno el suyo (v0.95.0). La meta de ganar un Grand Slam es la Elite A. | Vigente |

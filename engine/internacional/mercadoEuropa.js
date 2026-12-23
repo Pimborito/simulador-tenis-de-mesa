@@ -6,7 +6,8 @@
 // - En julio y en enero, el cuerpo técnico manda a Mirandela por medio año a los chicos de 16 a 19 con más futuro: juegan
 //   en el equipo B del CTM Mirandela (o en el de damas) y vuelven al terminar.
 // El que vive en Europa entrena en Mirandela, juega su liga y no juega lo de FeTeMBA; vuelve para el Campeonato
-// Argentino, los selectivos y lo de la Selección.
+// Argentino, los selectivos y lo de la Selección. Un entrenador (el usuario) también puede pagarle a un alumno una
+// temporada en el centro (v0.98, tipo 'beca'): juega en el equipo de los chicos y vuelve al terminar.
 
 import { MERCADO_EUROPA, EQUIPO_DE_LOS_CHICOS, VIAJES_EUROPA } from '../../data/internacional/europa.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
@@ -201,9 +202,20 @@ function ofrecerAlUsuario(europa, azar, j, oferta, hoy) {
   });
 }
 
-/** Sueldo por mes de la oferta (los chicos de medio año, con el club cubriendo la estadía, no cobran). */
+/**
+ * Un alumno becado por su entrenador se va al centro por esas semanas, en el equipo de los chicos.
+ * @returns {{ anio, semana }} cuándo vuelve
+ */
+export function becarEnMirandela(mundo, j, semanas) {
+  const europa = mundo.internacional.europa;
+  const { division, equipo } = equipoDeLosChicos(europa, j.sexo, EQUIPO_DE_LOS_CHICOS[j.sexo]);
+  firmar(mundo, j, { tipo: 'beca', divisionId: division.id, equipoId: equipo.id, semanas }, { anio: mundo.anio, semana: mundo.semana }, { firmaron: [] });
+  return j.residencia.hasta;
+}
+
+/** Sueldo por mes de la oferta (los chicos que van a formarse, con la estadía paga, no cobran). */
 function sueldoDe(division, tipo) {
-  return tipo === 'medioAnio' ? 0 : datosDeDivision(division).sueldo;
+  return tipo !== 'temporada' ? 0 : datosDeDivision(division).sueldo;
 }
 
 /** Firma: residencia, al plantel y al historial. El contrato vence en la próxima ventana que corresponda. */
@@ -211,16 +223,16 @@ function firmar(mundo, j, oferta, hoy, resultado) {
   const europa = mundo.internacional.europa;
   const encontrado = buscarEquipo(europa, oferta.equipoId);
   if (!encontrado) return;
-  const medioAnio = oferta.tipo === 'medioAnio';
-  const hasta = medioAnio
-    ? sumarSemanas(hoy, MERCADO_EUROPA.duracionMedioAnio)
+  const aFormarse = oferta.tipo !== 'temporada';
+  const hasta = aFormarse
+    ? sumarSemanas(hoy, oferta.semanas ?? MERCADO_EUROPA.duracionMedioAnio)
     : { anio: hoy.semana >= MERCADO_EUROPA.semanas.julio ? hoy.anio + 1 : hoy.anio, semana: MERCADO_EUROPA.semanas.julio };
   j.residencia = {
     tipo: oferta.tipo, divisionId: encontrado.division.id, equipoId: encontrado.equipo.id, desde: hoy, hasta,
     sueldo: sueldoDe(encontrado.division, oferta.tipo), semanasAfuera: 0,
   };
   sumarCansancio(j, VIAJES_EUROPA.cansancioIda);
-  sumarAlPlantel(mundo, encontrado.equipo.id, j.id, { medioAnio });
+  sumarAlPlantel(mundo, encontrado.equipo.id, j.id, { medioAnio: aFormarse });
   registrarContrato(j, j.residencia, hoy.anio, europa);
   europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => o.id !== oferta.id);
   resultado.firmaron.push({ id: j.id, tipo: oferta.tipo, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre });

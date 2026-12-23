@@ -223,6 +223,7 @@ const AVISOS = {
   alumnoEstresado: (p, f) => aviso('Un alumno está estresado', 'Convendría una charla o el psicólogo.', f),
   alumnoLesionado: (p, f) => aviso('Un alumno se lesionó', 'Podés derivarlo a kinesiología.', f),
   pedidoDeAlumno: (p, f) => aviso('Pedidos de tus alumnos', 'Tus alumnos te pidieron cambios en el entrenamiento.', f),
+  becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   alumnoSeVa: (p, f) => aviso('Un alumno se va', 'Alguien dejó de entrenar con vos.', f),
 };
 

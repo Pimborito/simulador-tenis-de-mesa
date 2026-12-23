@@ -103,7 +103,7 @@ export function crearJugador({ azar, edad, nivelBase, techoMedio, estilo, sexo, 
     parejas: {}, // partidos de dobles jugados con cada compañero (id → partidos), ver engine/dobles.js
     reputacion: crearReputacion(), // local, nacional e internacional (ver engine/reputacion.js)
     seguidores: 0, // en redes sociales (ver data/reputacion.js)
-    // Si vive en Europa (base en Mirandela) con contrato en una liga: { tipo: 'temporada' | 'medioAnio', liga, equipoId,
+    // Si vive en Europa (base en Mirandela) con contrato en una liga: { tipo: 'temporada' | 'medioAnio' | 'beca', liga, equipoId,
     // desde, hasta, sueldo } (ver engine/internacional/mercadoEuropa.js). Mientras vive afuera no juega lo de FeTeMBA.
     residencia: null,
     retirado: false,

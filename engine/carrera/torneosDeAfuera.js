@@ -24,33 +24,44 @@ export const loQueLoOcupa = (decisiones) => (decisiones.curso ? 'el curso de ent
 export const anotadosAfuera = (decisiones) => decisiones.inscripciones?.internacional?.torneos ?? [];
 
 /**
- * Los torneos de las próximas semanas que puede jugar por su edad, en orden.
- * @returns {Array<{ torneo, anio, faltan: number, costo: { monto, pagaLaFederacion }, categorias: Array<{ lista, chance, puesto, entrada: { clave, texto } }>,
- *   anotado: boolean, motivo: string|null }>} torneo: de torneosParaAnotarse; faltan: semanas (0 es esta); motivo: por qué no se puede anotar ahora
+ * Los torneos de las próximas semanas que un argentino (el usuario o un alumno suyo) puede jugar por su edad, en orden, con la chance de entrar.
+ * @returns {Array<{ torneo, anio, faltan: number, categorias: Array<{ lista, chance, puesto, entrada: { clave, texto } }> }>} torneo: de
+ *   torneosParaAnotarse; faltan: semanas (0 es esta)
  */
-export function proximosTorneosDeAfuera(partida, decisiones = {}) {
-  const { mundo, usuario } = partida;
-  const circuito = mirarElCircuito(partida);
-  const puede = puedeJugarAfuera(partida);
-  const ocupado = loQueLoOcupa(decisiones);
+export function torneosDeSuEdad(mundo, jugador, { semanas = T.semanasALaVista } = {}) {
   const lista = [];
+  let circuito = null; // armarlo cuesta: solo si hay algún torneo
   for (const anio of [mundo.anio, mundo.anio + 1]) {
     for (const torneo of torneosParaAnotarse(anio)) {
       const faltan = (anio - mundo.anio) * SEMANAS_POR_ANIO + torneo.semana - mundo.semana;
-      const deSuEdad = faltan >= 0 && faltan < T.semanasALaVista ? categoriasDelUsuario(usuario, torneo) : [];
+      const deSuEdad = faltan >= 0 && faltan < semanas ? categoriasDelUsuario(jugador, torneo) : [];
       if (!deSuEdad.length) continue;
-      const costo = costoDeIrAfuera(partida, torneo, anio);
-      const motivo = !puede.ok ? puede.motivo : faltan ? `Te podés anotar la semana que se juega: ${faltan === 1 ? 'falta 1 semana' : `faltan ${faltan} semanas`}`
-        : ocupado ? `Esta semana tenés ${ocupado}` : partida.economia.saldo < costo.monto ? 'No te alcanza la plata para el viaje' : null;
+      circuito ??= mirarElCircuito({ mundo, usuario: jugador });
       const categorias = deSuEdad.map((clave) => {
         const { chance, puesto } = chanceDeEntrar(circuito, torneoPorId(torneo.id), clave);
         const { clave: cual, texto } = T.entrada.find((e) => chance >= e.desde);
         return { lista: clave, chance, puesto, entrada: { clave: cual, texto } };
       });
-      lista.push({ torneo, anio, faltan, costo, categorias, anotado: !faltan && anotadosAfuera(decisiones).includes(torneo.id), motivo });
+      lista.push({ torneo, anio, faltan, categorias });
     }
   }
   return lista.sort((a, b) => a.faltan - b.faltan);
+}
+
+/**
+ * Los torneos de las próximas semanas a los que se puede anotar el usuario, en orden.
+ * @returns {Array<{ torneo, anio, faltan, categorias, costo: { monto, pagaLaFederacion }, anotado: boolean, motivo: string|null }>} lo de torneosDeSuEdad
+ *   y motivo: por qué no se puede anotar ahora
+ */
+export function proximosTorneosDeAfuera(partida, decisiones = {}) {
+  const puede = puedeJugarAfuera(partida);
+  const ocupado = loQueLoOcupa(decisiones);
+  return torneosDeSuEdad(partida.mundo, partida.usuario).map((t) => {
+    const costo = costoDeIrAfuera(partida, t.torneo, t.anio);
+    const motivo = !puede.ok ? puede.motivo : t.faltan ? `Te podés anotar la semana que se juega: ${t.faltan === 1 ? 'falta 1 semana' : `faltan ${t.faltan} semanas`}`
+      : ocupado ? `Esta semana tenés ${ocupado}` : partida.economia.saldo < costo.monto ? 'No te alcanza la plata para el viaje' : null;
+    return { ...t, costo, anotado: !t.faltan && anotadosAfuera(decisiones).includes(t.torneo.id), motivo };
+  });
 }
 
 /**

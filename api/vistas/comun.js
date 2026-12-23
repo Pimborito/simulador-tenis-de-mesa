@@ -7,9 +7,10 @@ import { ANIO_DEL_CALENDARIO } from '../../data/calendario.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
 import { ROLES, PRESENCIA } from '../../data/entrenador.js';
+import { BECAS } from '../../data/becas.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
-import { nivelGeneral } from '../../engine/jugador.js';
+import { nivelGeneral, viveAfuera } from '../../engine/jugador.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 
 /** "Camila Ríos" → { nombre: 'Camila', apellido: 'Ríos' } (el apellido es la última palabra). */
@@ -67,7 +68,7 @@ export function resumenDelAlumno(alumno, decisiones = {}) {
   return {
     id: alumno.id, nombre, apellido, completo: alumno.nombre, sexo: alumno.sexo, edad: alumno.edad, categoria: categoriaDelAlumno(alumno),
     nivel: redondear(nivelGeneral(alumno)), estres: redondear(alumno.estado.estres), animo: redondear(alumno.estado.animo),
-    relacion: redondear(alumno.relacionProfe ?? 0), avisos: avisosDelAlumno(alumno, aceptado),
+    relacion: redondear(alumno.relacionProfe ?? 0), viveEnEuropa: viveAfuera(alumno), avisos: avisosDelAlumno(alumno, aceptado),
   };
 }
 
@@ -83,7 +84,7 @@ export function accionesDeLaSemana(partida, decisiones = {}) {
   const rol = partida.entrenador.rol ? ROLES[partida.entrenador.rol] : null;
   const total = rol?.accionesPorSemana ?? 0;
   const usadas = ['charlas', 'psicologo', 'kinesiologia', 'videos'].reduce((s, k) => s + (decisiones[k]?.length ?? 0), 0)
-    + (decisiones.presencia?.length ?? 0) * PRESENCIA.acciones;
+    + (decisiones.presencia?.length ?? 0) * PRESENCIA.acciones + (decisiones.giras?.length ?? 0) * BECAS.acciones.gira + (decisiones.beca ? BECAS.acciones.beca : 0);
   return { total, usadas, quedan: Math.max(0, total - usadas) };
 }
 

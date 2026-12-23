@@ -10,6 +10,9 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
+import { motivoDeNoBecar, motivoDeNoIrDeGira, girasPosibles, costoDeLaBeca } from './becas.js';
+import { TORNEOS_DE_AFUERA } from '../../data/torneosDeAfuera.js';
+import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { nivelGeneral } from '../jugador.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
@@ -24,8 +27,8 @@ import {
 } from './seleccionTecnica.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
-// observaciones) y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3 };
+// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta) y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -71,6 +74,8 @@ export function decisionesDelEntrenador(partida) {
   // Técnico de la Selección: la convocatoria y la alineación cuando se acercan, y de vez en cuando va a ver a alguien.
   if (entrenador.tecnico) decisiones.tecnico = decisionesDelTecnico(partida);
 
+  Object.assign(decisiones, becasDeLaSemana(partida, alumnos));
+
   // Negocios: vende material siempre y, de principal, organiza un TMT cuando el enfriamiento lo deja.
   decisiones.reventa = true;
   if (entrenador.rol === 'principal') decisiones.organizarTmt = true;
@@ -86,6 +91,20 @@ export function decisionesDelEntrenador(partida) {
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && entrenador.formacion.capacitaciones < 3) decisiones.capacitacion = true;
   return decisiones;
+}
+
+/** A quién le paga algo (v0.98): solo con plata de sobra, a los de más nivel, y una gira solo si es probable que entre. */
+function becasDeLaSemana(partida, alumnos) {
+  const { mundo, economia } = partida;
+  const mejores = alumnos.filter((a) => nivelGeneral(a) >= PERFIL.nivelParaBecar).sort((a, b) => nivelGeneral(b) - nivelGeneral(a));
+  const beca = economia.saldo >= costoDeLaBeca(partida) * PERFIL.vecesElCosto.beca ? mejores.find((a) => !motivoDeNoBecar(partida, a))?.id ?? null : null;
+  if (!torneosParaAnotarse(mundo.anio).some((t) => t.semana === mundo.semana)) return { beca, giras: [] };
+  const probable = TORNEOS_DE_AFUERA.entrada.find((e) => e.clave === 'probable').desde;
+  for (const alumno of mejores.filter((a) => a.id !== beca && !motivoDeNoIrDeGira(partida, a)).slice(0, 2)) {
+    const posible = girasPosibles(partida, alumno, { semanas: 1 }).find((t) => !t.motivo && economia.saldo >= t.costo * PERFIL.vecesElCosto.gira && t.categorias.some((c) => c.chance >= probable));
+    if (posible) return { beca, giras: [{ alumnoId: alumno.id, torneoId: posible.torneo.id }] };
+  }
+  return { beca, giras: [] };
 }
 
 /**

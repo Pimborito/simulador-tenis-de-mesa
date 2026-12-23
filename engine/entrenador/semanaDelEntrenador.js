@@ -14,11 +14,12 @@
 //   curso: true (el módulo de esta semana), capacitacion: true
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
+//   giras: [{ alumnoId, torneoId }], beca: id de alumno   lo que le paga a un alumno: un torneo de afuera o una temporada en Mirandela (v0.98; ver becas.js)
 //   tecnico: { convocatoria: { clave: [ids] }, alineacion: { clave: [ids] }, anotar: { id del torneo: [ids] }, mirar: [ids], dejar: true }   quien dirige una categoría
 //     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
-// Frenos: seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// Frenos: becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
@@ -42,6 +43,7 @@ import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarPro
 import { cumpleElPlan } from './timeout.js';
 import { consejosDelPrincipal, registrarConsejosDelPrincipal } from './consejosDelPrincipal.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
+import { prepararBecas, cerrarBecas } from './becas.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { ofertasDeEntrenador } from './ofertas.js';
 import {
@@ -172,6 +174,9 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     if (r.ok) { acciones.reclutados.push(id); anotar('reclutar', id, 'hecha'); } else { avisos.push(`${j.nombre}: ${r.motivo}`); anotar('reclutar', id, 'noDisponible', r.motivo); }
   }
 
+  // Las giras y la beca que les paga a sus alumnos (v0.98): el becado ya entrena esta semana en Mirandela.
+  const deBecas = prepararBecas(partida, decisiones, alumnos, { hacer, pagable, anotar });
+
   // Negocios: vender material y, si es principal, un TMT propio (el fin de semana, sin curso).
   if (decisiones.reventa) {
     if (hacer(ENTRENADOR.reventa.acciones, 'vender material')) { acciones.reventa = true; anotar('reventa', null, 'hecha'); } else anotar('reventa', null, 'sinTiempo');
@@ -192,7 +197,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const idsAntes = new Set(alumnosDelEntrenador(mundo, entrenador).map((a) => a.id));
   const presencia = prepararPresencia(alumnos, presentes, { azar, decidirEnVivo: decisiones.decidirEnVivo ?? null });
   const observador = observarEntrenamientoDeAlumnos(idsAntes);
-  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador, anio), alAbrirEvento: presencia.alAbrirEvento, jugarPartidoDe: presencia.jugarPartidoDe, alEntrenarUnJugador: observador.alEntrenar });
+  const r = avanzarSemanaMundo(mundo, azar, { tecnico: contextoDelTecnico(entrenador, anio), enviados: deBecas.giras, alAbrirEvento: presencia.alAbrirEvento, jugarPartidoDe: presencia.jugarPartidoDe, alEntrenarUnJugador: observador.alEntrenar });
   presencia.cerrar();
   acciones.presencia = { eventos: [...(presentes ?? [])], gasto: gastoDePresencia, enVivo: presencia.enVivo };
   if (r.vidaDeClubes) quitarOfertasDeClubesCerrados(partida.ofertasPendientes, r.vidaDeClubes.cerraron);
@@ -200,6 +205,9 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // Lo que pasó con los alumnos y con él.
   const delMundo = alumnosDelEntrenador(mundo, entrenador);
   const { titulos } = registrarSemanaDeAlumnos(entrenador, delMundo, r);
+  const { gastoDeGiras, frenos: frenosDeBecas } = cerrarBecas(partida, deBecas, r.internacional, semanaJugada);
+  frenos.push(...frenosDeBecas);
+  acciones.becas = { giras: gastoDeGiras, beca: deBecas.gastoDeLaBeca };
   if (rol) {
     entrenador.semanasEnElRol += 1;
     entrenador.practica += rol.practicaPorSemana;

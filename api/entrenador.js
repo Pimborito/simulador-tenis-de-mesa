@@ -5,12 +5,13 @@
 import { opcionesDePlan, planDelAlumno } from './vistas/comun.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
 import { vistaDePresencia } from './vistas/presencia.js';
+import { vistaDeBecas } from './vistas/becas.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
 import { propuestaDeLaSemana, DECISIONES_DE_LA_PROPUESTA } from '../engine/entrenador/propuestaDeLaSemana.js';
 import { alumnosDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
 
 /** Las decisiones con las que arranca cada semana del entrenador. `presencia` siempre va explícita: sin elegir, no va a ninguna. */
-export const decisionesVacias = () => ({ charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [], presencia: [], planes: {}, planGeneral: null });
+export const decisionesVacias = () => ({ charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [], presencia: [], planes: {}, planGeneral: null, giras: [], beca: null });
 
 export const DECISIONES_POR_ALUMNO = ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos'];
 const CUANDO_DEL_PLAN = ['inicial', 'siPierde'];
@@ -92,6 +93,34 @@ export function alternarPresencia(partida, decisiones, { clave, importantes = fa
   if (!c) return { ok: false, motivo: `No hay una competencia "${clave}" esta semana` };
   if (c.motivoDeNo) return { ok: false, motivo: c.motivoDeNo };
   lista.push(clave);
+  return { ok: true };
+}
+
+/**
+ * Le paga (o, con `pagada: false`, deja de pagarle) a un alumno el viaje a un torneo de afuera de esta semana (v0.98.0).
+ * @returns {{ ok: boolean, motivo?: string }}
+ */
+export function pagarGira(partida, decisiones, { alumnoId, torneoId, pagada = true }) {
+  normalizar(decisiones);
+  if (!pagada) { decisiones.giras = decisiones.giras.filter((g) => g.alumnoId !== alumnoId || g.torneoId !== torneoId); return { ok: true }; }
+  const datos = alumnoId ? vistaDeBecas(partida, decisiones, { alumnoId }) : null;
+  if (!datos) return { ok: false, motivo: `No es alumno tuyo: ${alumnoId}` };
+  const torneo = datos.torneos.find((t) => t.id === torneoId);
+  if (!torneo) return { ok: false, motivo: `No hay un torneo de afuera "${torneoId}" para ese alumno en las próximas semanas` };
+  if (torneo.elegida) return { ok: true };
+  if (!torneo.puedePagarla) return { ok: false, motivo: torneo.motivo };
+  decisiones.giras = [...decisiones.giras, { alumnoId, torneoId }];
+  return { ok: true };
+}
+
+/** Le paga a un alumno la temporada en Mirandela (v0.98.0); con `alumnoId: null` la saca de la semana. */
+export function pagarBeca(partida, decisiones, { alumnoId = null }) {
+  normalizar(decisiones);
+  if (alumnoId === null) { decisiones.beca = null; return { ok: true }; }
+  const alumno = vistaDeBecas(partida, { ...decisiones, beca: null }).alumnos.find((a) => a.id === alumnoId);
+  if (!alumno) return { ok: false, motivo: `No es alumno tuyo: ${alumnoId}` };
+  if (!alumno.beca.puede) return { ok: false, motivo: alumno.beca.motivo };
+  decisiones.beca = alumnoId;
   return { ok: true };
 }
 

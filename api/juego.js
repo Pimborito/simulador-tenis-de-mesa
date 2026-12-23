@@ -30,7 +30,7 @@ export const CADA_CUANTO_AUTOGUARDA = 13;
 // Las decisiones de la semana que acepta cada etapa (el resto de las claves se rechaza).
 const DECISIONES = {
   jugador: ['plantilla', 'pedido', 'curso', 'prestamo', 'inscripciones', 'campamento', 'pideElDobles', 'faltaAlEquipo'],
-  entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar',
+  entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar', 'giras', 'beca',
     'capacitacion', 'reventa', 'organizarTmt', 'publicar', 'tecnico', 'curso', 'prestamo', 'club'],
 };
 
@@ -140,6 +140,8 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     aceptarTodos: () => interactiva('entrenador', (p, d) => entrenador.aceptarTodos(p, d)),
     plan: (m) => interactiva('entrenador', (p, d) => entrenador.elegirPlan(p, d, m)),
     presencia: (m) => interactiva('entrenador', (p, d) => entrenador.alternarPresencia(p, d, m)),
+    pagarGira: (m) => interactiva('entrenador', (p, d) => entrenador.pagarGira(p, d, m)),
+    pagarBeca: (m) => interactiva('entrenador', (p, d) => entrenador.pagarBeca(p, d, m)),
 
     usarPropuesta: () => interactiva('entrenador', (p, d) => entrenador.usarPropuesta(p, d)),
     descartarPropuesta: () => interactiva('entrenador', (p, d) => entrenador.descartarPropuesta(p, d)),
