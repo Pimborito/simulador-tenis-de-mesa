@@ -1,19 +1,11 @@
 // De lo que contesta la API a lo que muestran las vistas. Funciones puras: no tocan la pantalla.
 
+import { ESTADOS, escalon } from '../comun/estados.js';
 
 const ESTILOS = { atacante: 'Atacante', allround: 'All-round', defensor: 'Defensor' };
 const SUBE = 0.005; // menos que esto en la semana no se marca
 
-/** Cada estado con sus escalones, del mejor al peor: desde qué valor vale, qué se dice y de qué color. */
-const ESTADOS = [
-  { clave: 'energia', nombre: 'Energía', escalones: [[80, 'A tope', 'bien'], [55, 'Bien', 'bien'], [30, 'Justo', 'medio'], [0, 'Sin nafta', 'mal']] },
-  { clave: 'animo', nombre: 'Ánimo', escalones: [[75, 'Con todo', 'bien'], [50, 'Bien', 'bien'], [25, 'Medio bajón', 'medio'], [0, 'Por el piso', 'mal']] },
-  { clave: 'estres', nombre: 'Estrés', escalones: [[75, 'Al límite', 'mal'], [50, 'Mucha carga', 'medio'], [25, 'Normal', 'bien'], [0, 'Tranqui', 'bien']] },
-  { clave: 'cansancio', nombre: 'Cansancio', escalones: [[75, 'Piernas de plomo', 'mal'], [50, 'Piernas pesadas', 'medio'], [25, 'Normal', 'bien'], [0, 'Piernas frescas', 'bien']] },
-  { clave: 'ritmo', nombre: 'Ritmo', escalones: [[75, 'En ritmo', 'bien'], [40, 'Falta rodaje', 'medio'], [0, 'Falta competir', 'mal']] },
-];
 const RELACIONES = [[75, 'Confía mucho en vos'], [50, 'Se llevan bien'], [25, 'Se están conociendo'], [0, 'Están distantes']];
-const escalon = (escalones, valor) => escalones.find(([desde]) => valor >= desde);
 
 export const mayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;

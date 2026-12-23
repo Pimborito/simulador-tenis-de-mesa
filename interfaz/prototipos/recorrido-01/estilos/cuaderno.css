@@ -1,0 +1,24 @@
+/* El cuaderno: qué foto usa y dónde cae cada hoja sobre ella. Las medidas salen de `taller/cuaderno.py`, de 0 a 1. */
+#escena { background-image: url(../imagenes/cuaderno-pc.webp); }
+.hoja { --aire: 5%; position: absolute; top: 6.66%; width: 35.92%; height: 86.67%; padding: 2.2% 2.4% 1.6%; container-type: size; display: flex; flex-direction: column; color: #16293a; }
+#semana { left: 13.01%; padding-right: 3.2%; } #balance { left: 51.07%; padding-left: 3.2%; }
+.hoja h2 { font: italic clamp(20px, 6.4cqw, 40px)/1.05 b; text-transform: uppercase; }
+.corriendo #escena { cursor: pointer; }
+.mirando #escena { filter: brightness(.5) saturate(.85); scale: 1; }
+footer .largo { margin-left: auto; margin-right: 12px; } [aria-pressed=true].chico { background: #ffd27a; color: #2c1a08; }
+#aviso { z-index: 8; } .decidiendo footer { visibility: hidden; }
+
+@media (max-aspect-ratio: 1/1) {
+  #escena { background-image: url(../imagenes/cuaderno-celular.webp); }
+  .cuaderno { position: absolute; left: 6.45%; top: 12%; width: 87.1%; height: 81.4%; display: flex; flex-direction: column; }
+  .hoja { position: static; width: auto; height: auto; padding: 0 3.5%; container-type: inline-size; } #semana, #balance { padding: 0 3.5%; } #balance { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-top: 8px; }
+  .hoja h2 { font-size: clamp(19px, 5.8cqw, 32px); }
+  body > header h1 { display: none; } body > header p { width: 100%; display: flex; justify-content: space-between; font-size: 1rem; }
+  footer .largo { margin: 0; } footer .chico { white-space: nowrap; padding: 0 12px; } footer .oro { padding: 0 14px; font-size: 20px; white-space: nowrap; }
+}
+/* Celular acostado: el cuaderno ocupa todo el ancho y cada hoja se corre por dentro. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #escena { width: 127vw; } .hoja { overflow-y: auto; scrollbar-width: none; padding-block: 8px; container-type: inline-size; } .hoja > * { flex: none; }
+  body > header { inset: 1px 14px auto; width: auto; display: flex; justify-content: flex-end; } body > header h1 { display: none; } body > header p { display: flex; margin: 0; font-size: .86rem; } #fecha { margin: 0; }
+}
+@media (max-width: 380px) { footer .chico { padding: 0 9px; font-size: .86rem; } footer .oro { padding: 0 10px; font-size: 17px; } body > footer { inset-inline: 8px; } footer .largo { margin: 0; } footer .oro span { display: none; } }

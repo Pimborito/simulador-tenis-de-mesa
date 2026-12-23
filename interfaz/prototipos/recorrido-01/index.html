@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una Vida de Mesa · Recorrido 01</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../comun/objetos/base.css">
+<link rel="stylesheet" href="estilos/cuaderno.css">
+<link rel="stylesheet" href="estilos/semana.css">
+<link rel="stylesheet" href="estilos/balance.css">
+<link rel="stylesheet" href="estilos/pegados.css">
+<link rel="stylesheet" href="estilos/avisos.css">
+</head>
+<body>
+<main id="escena"><div class="cuaderno"><section id="semana" class="hoja" aria-label="La semana"></section><section id="balance" class="hoja" aria-label="Lo que cambió"></section></div></main>
+<header><h1>Mi semana</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
+<section id="sobre-la-mesa" hidden></section>
+<p id="aviso" role="status"></p>
+<p id="cargando">Abriendo el cuaderno…</p>
+<footer id="quieto">
+  <button class="chico" data-a="casos">Casos</button>
+  <button class="chico largo" data-a="hastaQuePaseAlgo">Hasta que pase algo</button>
+  <button class="oro" data-a="avanzar">Avanzar<span> semana</span></button>
+</footer>
+<footer id="corriendo" hidden>
+  <button class="chico" data-a="ritmo" aria-pressed="false">Siempre rápido</button>
+  <button class="oro" data-a="verTodo">Ver todo</button>
+</footer>
+<dialog id="casos" aria-labelledby="titulo-de-casos"><h2 id="titulo-de-casos">Casos de prueba</h2><div id="lista-de-casos"></div><button class="borde" data-a="cerrar">Cerrar</button></dialog>
+<script type="module" src="principal.js"></script>
+</body>
+</html>

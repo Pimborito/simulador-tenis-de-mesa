@@ -1,0 +1,25 @@
+/* Fotos, planillas y correcciones pegadas al pie de la semana. */
+.pegados { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 2cqh 4cqw; }
+.foto { width: 34cqw; padding: 1.4cqw 1.4cqw 0; background: #fffdf6; box-shadow: 0 2px 7px #3b1d0977; rotate: -3deg; } .foto:nth-child(even) { rotate: 4deg; }
+.foto .pista { height: auto; border: 0; border-radius: 0; } .lamina { aspect-ratio: 3 / 2; background-size: cover; } .lamina.cuarto { background-size: 200% 200%; }
+.foto figcaption { padding: .25em 0 .35em; overflow: hidden; font: 400 clamp(11px, 2.9cqw, 17px)/1.1 k; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.pegados:has(> :nth-child(4)) { gap: 1cqh 2cqw; } .pegados:has(> :nth-child(4)) .foto { width: 22cqw; } .pegados:has(> :nth-child(4)) .papelito { max-width: 46cqw; font-size: clamp(12px, 2.8cqw, 16px); }
+.volando { position: relative; z-index: 20; }
+.papelito { position: relative; display: grid; gap: 1px; min-height: 48px; max-width: 58cqw; padding: .5em .8em; border-left: 5px solid #b3261e; background: #fffdf6; box-shadow: 0 2px 7px #3b1d0977; rotate: 1.5deg; text-align: left; font-size: clamp(13px, 3.3cqw, 18px); line-height: 1.2; }
+p.papelito { align-content: center; } .papelito b { font: italic 1.15em/1.1 b; font-weight: 400; } .papelito span { font: 700 1em k; color: #29446b; } .papelito .medalla { position: absolute; right: -.7em; top: -1em; height: 3.6em; }
+.correccion { width: 100%; font: 400 clamp(13px, 3.2cqw, 18px)/1.25 k; color: #b3261e; text-align: center; }
+
+#sobre-la-mesa { position: fixed; z-index: 5; inset: 0 0 var(--pie); display: grid; place-items: center; align-content: center; gap: 12px; padding: 12px; overflow: auto; }
+.planilla { position: relative; width: min(30rem, 100%); padding: 1.3rem 1.4rem 1rem; background: repeating-linear-gradient(#0000 0 2.1em, #29446b22 2.1em calc(2.1em + 1px)), #fffdf6; box-shadow: 0 16px 50px #000a; font-size: 1.02rem; }
+.planilla h3 { font: italic 1.7rem/1.05 b; font-weight: 400; } .planilla > p { color: #5c5148; }
+.planilla ol { margin: .7rem 0; list-style: none; } .planilla li { display: grid; grid-template-columns: 1.7em 1fr auto; align-items: center; gap: 0 .5em; padding: .3em 0; } .planilla li + li { border-top: 1px solid #29446b26; }
+.planilla li i { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; color: #fff; font: 700 .85em n; } .gano i { background: #14794a; } .perdio i { background: #b3261e; }
+.planilla li span { font: 700 1em k; } .planilla li b { font: italic 1.35em/1 b; font-weight: 400; } .planilla li small { grid-column: 2 / -1; font-size: .86rem; color: #5c5148; }
+.planilla .resultado { font: italic 1.5rem/1.1 b; color: #b3261e; } .planilla > .medalla { position: absolute; right: 1rem; top: -1rem; height: 9rem; }
+.anotando li, .anotando .resultado, .anotando .medalla { opacity: 0; } .anotando .anotado { opacity: 1; transition: opacity .18s; } .cerrada :is(.resultado, .medalla) { opacity: 1; transition: opacity .2s; }
+.sacar { min-height: 46px; padding: 0 1.6em; border-radius: 9px; background: #fffaf0; font: italic 1.3rem b; }
+
+@media (max-aspect-ratio: 1/1) {
+  .pegados { flex: none; min-height: calc(17cqw + 6px); justify-content: flex-start; gap: 10px; padding-top: 6px; }  .foto { width: 21cqw; } .foto figcaption { font-size: 2.6cqw; } .foto:not(.volando) figcaption { visibility: hidden; height: .6em; padding: 0; } .papelito { max-width: 74cqw; padding: .35em .7em; } .pegados:has(.papelito) .foto { width: 16cqw; } .papelito { max-width: 48cqw; } .correccion { text-align: left; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .pegados { flex: none; padding: 8px 0; } .foto { width: 30cqw; } #sobre-la-mesa { inset: 0; padding: 6px; } .planilla { padding: .8rem 1.1rem; } }
