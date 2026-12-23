@@ -2,7 +2,7 @@
 
 Con qué se arman el escudo y la camiseta de los clubes que no son del catálogo: los que funda el jugador y los que nacen en la partida. Los 21 del catálogo siguen con los suyos (`../escudos.js`).
 
-`lamina.html` muestra todas las piezas (con un servidor en la raíz del repo, o en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/comun/identidad/lamina.html). Estado: falta que Román elija cuáles quedan.
+`lamina.html` muestra todas las piezas (con un servidor en la raíz del repo, o en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/comun/identidad/lamina.html). Aprobada por Román con todas las piezas (23/12/2026).
 
 | Archivo | Qué tiene |
 |---|---|
