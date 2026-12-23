@@ -3,19 +3,18 @@
 // Ir a mirar cuesta acciones de la semana y un viaje; reclutar solo lo hace el principal, con lugar en el grupo y, si el chico
 // compite en la federación, con el libro de pases abierto. La decisión es una lista de ids: se manda entera y reemplaza a la anterior.
 
-import { SCOUTING, ACCIONES, ROLES } from '../../data/entrenador.js';
+import { SCOUTING, ACCIONES } from '../../data/entrenador.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { candidatosDeLaSemana, informeDe, chanceDeReclutar } from '../../engine/entrenador/scouting.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 import { libroDePasesAbierto } from '../../engine/carrera/pases.js';
 import { juegaFederacion } from '../../engine/tmt.js';
-import { pesosEnPantalla, partirNombre, redondear } from './comun.js';
+import { accionesDeLaSemana, pesosEnPantalla, partirNombre, redondear } from './comun.js';
 
 export function vistaDeScouting(partida, decisiones = {}) {
   const { mundo, entrenador, economia } = partida;
   const principal = entrenador.rol === 'principal';
-  const rol = entrenador.rol ? ROLES[entrenador.rol] : null;
   const alumnos = alumnosDelEntrenador(mundo, entrenador).length;
   const cupo = cupoDeAlumnos(entrenador);
   const libro = libroDePasesAbierto(mundo.semana);
@@ -45,11 +44,10 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const observados = Object.keys(entrenador.informes ?? {}).map((id) => mundo.jugadores.find((j) => j.id === id))
     .filter((j) => j && !enLista.has(j.id) && !j.retirado && j.esNpc && j.edad <= SCOUTING.edadMaxima && j.clubId !== entrenador.clubId);
   const costo = ACCIONES.scouting.costo;
-  const usadas = ['charlas', 'psicologo', 'kinesiologia', 'videos'].reduce((s, k) => s + (decisiones[k]?.length ?? 0), 0) + yaVa.size * costo;
   return {
     semana: mundo.semana, esPrincipal: principal, libroDePasesAbierto: libro,
     grupo: { alumnos, cupo, lugares: Math.max(0, cupo - alumnos) },
-    acciones: { total: rol?.accionesPorSemana ?? 0, usadasSinContarPresencia: usadas, costoDeMirar: costo },
+    acciones: { ...accionesDeLaSemana(partida, decisiones), costoDeMirar: costo },
     viajeDeScouting: { valor: Math.round(viaje), texto: pesosEnPantalla(viaje) },
     edadMaxima: SCOUTING.edadMaxima, observacionesUtiles: SCOUTING.observacionesMaximasUtiles,
     candidatos: candidatos.map((j) => fila(j, true)),

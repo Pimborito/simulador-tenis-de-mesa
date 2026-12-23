@@ -13,6 +13,7 @@ import { crearPresupuesto, precio } from '../economia/cuenta.js';
 import { interpolar } from '../util.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from './profeDelUsuario.js';
 import { costoDeViaje, seCombinan } from './presencia.js';
+import { tiempoDeLaSemana } from './tiempoDeLaSemana.js';
 import { llenarOraciones } from '../textos.js';
 import { loQueVeDelAlumno, competenciasParaAcompanar, variablesDelAlumno } from './miradaDeAlumnos.js';
 
@@ -28,22 +29,9 @@ const POR_ALUMNO = {
 /** Las decisiones que arma la propuesta (el resto de la semana no lo toca). */
 export const DECISIONES_DE_LA_PROPUESTA = ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'plan'];
 
-const cuantas = (x) => (Array.isArray(x) ? x.length : Object.keys(x ?? {}).length);
-
-/** Las acciones que ya comprometió en lo que la propuesta no arma: scouting, redes, negocios, la Selección, la gestión del club y el curso (todas). */
-function accionesComprometidas(partida, d) {
-  if (d.curso || d.capacitacion) return Infinity;
-  const { tecnico = {}, club = {} } = d;
-  let total = cuantas(d.scouting) * ACCIONES.scouting.costo + (d.publicar ?? 0) * ACCIONES.publicar.costo
-    + (d.reventa ? ENTRENADOR.reventa.acciones : 0) + (d.organizarTmt ? ENTRENADOR.tmtPropio.acciones : 0)
-    + (cuantas(tecnico.convocatoria) + cuantas(tecnico.alineacion) + cuantas(tecnico.anotar)) * ACCIONES.convocar.costo + cuantas(tecnico.mirar) * ACCIONES.mirarSeleccionable.costo;
-  if (!partida.club) return total;
-  total += club.publicar ?? 0;
-  if (partida.club.administrador) return total;
-  for (const lista of ['contratar', 'despedir', 'venderMejoras', 'renovarMejoras', 'mejorar']) total += cuantas(club[lista]);
-  for (const una of ['cuotaFactor', 'turnos', 'venderMesas', 'mesas', 'mesasDeTorneo', 'renovarMesas']) if (club[una]) total += 1;
-  return total;
-}
+/** Las acciones que ya comprometió en lo que la propuesta no arma (scouting, redes, negocios, la Selección, la gestión del club, el curso…). */
+const accionesComprometidas = (partida, decisiones) => tiempoDeLaSemana(partida, decisiones).detalle
+  .filter((x) => !DECISIONES_DE_LA_PROPUESTA.includes(x.clave)).reduce((s, x) => s + x.acciones, 0);
 
 /** Cuánto ruido tiene su ojo con un alumno: los cursos que hizo y las semanas que lo entrena. */
 const factorDeSuOjo = (entrenador, alumno) => P.ruidoPorCurso[entrenador.formacion.nivel] * interpolar(P.ruidoPorSemanasConElAlumno, alumno.alumnoDe?.semanas ?? 0);

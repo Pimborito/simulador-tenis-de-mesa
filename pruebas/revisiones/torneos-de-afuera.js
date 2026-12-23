@@ -70,6 +70,27 @@ console.log('\n3. El costo y los motivos');
   verificar(/lesionado/.test((fin.usuario.estado.lesion = { zona: 'hombro', gravedad: 'media', semanasRestantes: 3 }, ver(fin, 'finales-50').motivo)), 'lesionado no puede');
 }
 
+console.log('\n3b. Los torneos por invitación (v0.98.1)');
+{
+  const cuales = torneosParaAnotarse(2027).filter((t) => t.rankingMaximo !== null);
+  verificar(['champions', 'copaDelMundo', 'finales'].every((x) => cuales.some((t) => t.tipo === x)) && cuales.every((t) => ['champions', 'copaDelMundo', 'finales'].includes(t.tipo)), `son WTT Champions, Copa del Mundo y Finals (${cuales.length} en el año)`);
+  for (const { id, semana, rankingMaximo } of ['champions', 'copaDelMundo', 'finales'].map((x) => cuales.find((t) => t.tipo === x))) {
+    const p = figura({ nivel: 99, semana });
+    const { puestos } = p.mundo.internacional.ranking;
+    const probar = (puesto) => {
+      if (puesto) puestos.mayores[p.usuario.id] = puesto; else delete puestos.mayores[p.usuario.id];
+      const t = proximosTorneosDeAfuera(p).find((x) => x.torneo.id === id);
+      const q = copia(p);
+      const suyo = jugarSemanaInternacional(q.mundo, crearAzar(77), { jugadorUsuario: q.usuario, inscripcionUsuario: { torneos: [id] } }).map((c) => c.usuario).find((u) => u?.torneoId === id);
+      return { t, suyo };
+    };
+    const [sin, lejos, justo] = [probar(null), probar(rankingMaximo + 1), probar(rankingMaximo)];
+    verificar(/todavía/.test(sin.t.motivo) && sin.t.categorias[0].chance === 0 && /estás/.test(lejos.t.motivo), `${id}: sin puesto o ${rankingMaximo + 1}º no se puede ("${lejos.t.motivo}")`);
+    verificar([sin, lejos].every((x) => x.suyo && !x.suyo.entro && x.suyo.motivo === 'sinRanking'), '   y el motor tampoco lo deja entrar');
+    verificar(justo.t.motivo === null && justo.t.categorias[0].chance > 0 && (justo.suyo?.entro || justo.suyo?.motivo === 'cuadroLleno'), `   ${rankingMaximo}º se puede anotar (${justo.t.motivo ?? 'sin trabas'}; chance ${justo.t.categorias[0].chance.toFixed(2)}, ${justo.suyo?.entro ? 'entró' : justo.suyo?.motivo})`);
+  }
+}
+
 console.log('\n4. Con mensajes y en vivo');
 {
   const abrir = async (p, ajustes = {}) => comun.empezar(p, { verificar, ajustes });

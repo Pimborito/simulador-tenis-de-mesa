@@ -47,6 +47,13 @@ export function opcionesDePresencia(mundo) {
     });
 }
 
+/** Las competencias de la semana que nombra una decisión de presencia: 'todas', 'importantes' o una lista de claves. */
+export function competenciasElegidas(mundo, decision) {
+  const opciones = opcionesDePresencia(mundo);
+  if (decision === 'todas') return opciones;
+  return opciones.filter((o) => (decision === 'importantes' ? o.importante : decision.includes(o.clave)));
+}
+
 /** Se puede ir a las dos en la misma semana: salvo que se sepa que quedan en provincias distintas (una sede sin definir no bloquea). */
 export const seCombinan = (a, b) => !a.afiliada || !b.afiliada || a.afiliada === b.afiliada;
 

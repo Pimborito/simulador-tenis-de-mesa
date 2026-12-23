@@ -24,7 +24,7 @@
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
 import { ROLES, ALUMNOS, ACCIONES, CURSOS, PRESENCIA } from '../../data/entrenador.js';
-import { opcionesDePresencia, costoDeViaje, prepararPresencia, seCombinan } from './presencia.js';
+import { competenciasElegidas, costoDeViaje, prepararPresencia, seCombinan } from './presencia.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
 import { observarEntrenamientoDeAlumnos } from './entrenamientoDeAlumnos.js';
@@ -294,13 +294,12 @@ function aplicarPlanes(entrenador, profe, alumnos, decisiones) {
 /** A qué eventos va: devuelve el conjunto de claves (null = a todos sin costo, cuando no decidió). Cada uno cuesta una acción y el viaje. */
 function decideLaPresencia(partida, decision, alumnos, { hacer, pagable, avisos }) {
   if (decision === undefined || decision === null) return { presentes: null, gasto: 0 };
-  const opciones = opcionesDePresencia(partida.mundo);
-  const elegidas = decision === 'todas' ? opciones : decision === 'importantes' ? opciones.filter((o) => o.importante) : opciones.filter((o) => decision.includes(o.clave));
+  const elegidas = competenciasElegidas(partida.mundo, decision);
   const presentes = new Set();
   let gasto = 0;
   if (!alumnos.length) return { presentes, gasto };
   for (const o of elegidas) {
-    const lejos = opciones.find((otra) => presentes.has(otra.clave) && !seCombinan(o, otra));
+    const lejos = elegidas.find((otra) => presentes.has(otra.clave) && !seCombinan(o, otra));
     if (lejos) { avisos.push(`No pudo ir a ${o.nombre}: queda en otra provincia que ${lejos.nombre}`); continue; }
     const costo = costoDeViaje(partida.economia, o);
     if (!hacer(PRESENCIA.acciones, `ir a ${o.nombre}`) || !pagable(costo, 'viajesDeCompetencia')) { avisos.push(`No pudo ir a ${o.nombre}`); continue; }

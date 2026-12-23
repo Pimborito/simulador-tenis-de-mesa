@@ -48,6 +48,13 @@ export function torneosDeSuEdad(mundo, jugador, { semanas = T.semanasALaVista } 
   return lista.sort((a, b) => a.faltan - b.faltan);
 }
 
+/** En los torneos por invitación, por qué no lo invitan (null si le da el ranking o el torneo no es de esos). */
+function faltaRanking({ torneo, categorias }) {
+  const puesto = categorias[0].puesto;
+  if (torneo.rankingMaximo === null || (puesto ?? Infinity) <= torneo.rankingMaximo) return null;
+  return llenar(puesto ? T.porInvitacion.conPuesto : T.porInvitacion.sinPuesto, { maximo: torneo.rankingMaximo, puesto });
+}
+
 /**
  * Los torneos de las próximas semanas a los que se puede anotar el usuario, en orden.
  * @returns {Array<{ torneo, anio, faltan, categorias, costo: { monto, pagaLaFederacion }, anotado: boolean, motivo: string|null }>} lo de torneosDeSuEdad
@@ -58,8 +65,8 @@ export function proximosTorneosDeAfuera(partida, decisiones = {}) {
   const ocupado = loQueLoOcupa(decisiones);
   return torneosDeSuEdad(partida.mundo, partida.usuario).map((t) => {
     const costo = costoDeIrAfuera(partida, t.torneo, t.anio);
-    const motivo = !puede.ok ? puede.motivo : t.faltan ? `Te podés anotar la semana que se juega: ${t.faltan === 1 ? 'falta 1 semana' : `faltan ${t.faltan} semanas`}`
-      : ocupado ? `Esta semana tenés ${ocupado}` : partida.economia.saldo < costo.monto ? 'No te alcanza la plata para el viaje' : null;
+    const motivo = !puede.ok ? puede.motivo : faltaRanking(t) ?? (t.faltan ? `Te podés anotar la semana que se juega: ${t.faltan === 1 ? 'falta 1 semana' : `faltan ${t.faltan} semanas`}`
+      : ocupado ? `Esta semana tenés ${ocupado}` : partida.economia.saldo < costo.monto ? 'No te alcanza la plata para el viaje' : null);
     return { ...t, costo, anotado: !t.faltan && anotadosAfuera(decisiones).includes(t.torneo.id), motivo };
   });
 }

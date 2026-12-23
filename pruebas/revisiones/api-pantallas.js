@@ -138,7 +138,7 @@ verificar(sv.datos.candidatos.every((x) => !x.puedeReclutar && x.motivoDeNo), 'u
 const chico = sv.datos.candidatos[0].id;
 s.enviar({ tipo: 'decidir', decision: { scouting: [chico] } });
 sv = s.enviar({ tipo: 'ver', pantalla: 'scouting' });
-verificar(sv.datos.candidatos[0].vasAMirarlo && sv.datos.acciones.usadasSinContarPresencia === sv.datos.acciones.costoDeMirar, 'la decisión de mirar se anota y cuenta las acciones');
+verificar(sv.datos.candidatos[0].vasAMirarlo && sv.datos.acciones.usadas === sv.datos.acciones.costoDeMirar, 'la decisión de mirar se anota y cuenta las acciones');
 s.enviar({ tipo: 'continuar' }); if (s.enviar({ tipo: 'estado' }).estado.estado === 'frenoPendiente') s.enviar({ tipo: 'responderTodos' });
 sv = s.enviar({ tipo: 'ver', pantalla: 'scouting' });
 const visto = [...sv.datos.candidatos, ...sv.datos.observadosAntes].find((x) => x.id === chico);

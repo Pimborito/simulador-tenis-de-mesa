@@ -11,10 +11,16 @@ export const TORNEOS_DE_AFUERA = {
     { desde: 0.15, clave: 'dificil', texto: 'Está difícil entrar' },
     { desde: 0, clave: 'casiImposible', texto: 'Con tu ranking de hoy es casi imposible' },
   ],
+  /** Por qué no puede anotarse a uno por invitación (WTT Champions, Copa del Mundo y WTT Finals). */
+  porInvitacion: {
+    conPuesto: 'Invitan solo a los primeros {maximo} del ranking mundial, y estás {puesto}º',
+    sinPuesto: 'Invitan solo a los primeros {maximo} del ranking mundial, y todavía no tenés puesto',
+  },
   /** Por qué se anotó y no lo jugó. La plata se avisa aparte (freno `sinPlata`). */
   avisos: {
     cupoArgentino: 'No entraste a {torneo}: la federación llenó el cupo argentino con jugadores mejor ubicados.',
     cuadroLleno: 'No entraste a {torneo}: se anotaron demasiados con mejor ranking que vos.',
+    sinRanking: 'No entraste a {torneo}: invitan solo a los primeros del ranking mundial.',
     ocupado: 'No fuiste a {torneo}: esa semana tenías {conQue}.',
     otroViaje: 'No fuiste a {torneo}: esa semana estabas de viaje con otra competencia.',
     sinCuadro: 'No entraste a {torneo}: no hubo lugar en tu categoría.',

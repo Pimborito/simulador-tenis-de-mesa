@@ -156,7 +156,7 @@ export function integrantesDeSuSeleccion(partida, clave) {
 /**
  * Lo que viene en la semana que se juega (para recordárselo y para que decida): el selectivo de su categoría, los torneos
  * continentales donde va su categoría y los del circuito (Mundial, Juegos, Mundial Juvenil y WTT) con cuadro de su categoría.
- * @returns {{ selectivo: boolean, torneos: Array<{ clave, nombre }>, circuito: Array<{ id, nombre, tipo, porSeleccion }> }}
+ * @returns {{ selectivo: boolean, torneos: Array<{ clave, nombre }>, circuito: Array<{ id, nombre, tipo, porSeleccion, rankingMaximo }> }}
  */
 export function proximosDeLaSeleccion(partida) {
   const { mundo, entrenador } = partida;
@@ -169,7 +169,7 @@ export function proximosDeLaSeleccion(partida) {
       .map((clave) => ({ clave, nombre: TORNEOS_CONTINENTALES[clave].nombre })),
     circuito: torneosDeAfueraDeLaSemana(mundo.anio, mundo.semana)
       .filter((x) => x.listas.some((l) => categoriaDeSeleccionDeLista(l) === t.categoria))
-      .map(({ id, nombre, tipo, porSeleccion }) => ({ id, nombre, tipo, porSeleccion })),
+      .map(({ id, nombre, tipo, porSeleccion, rankingMaximo }) => ({ id, nombre, tipo, porSeleccion, rankingMaximo })),
   };
 }
 

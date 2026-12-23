@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.98.1 | 22/12/2026 | Los torneos por invitación piden el puesto del ranking mundial, y el contador de acciones del entrenador cuenta todo lo que gasta tiempo. |
 | 0.98.0 | 22/12/2026 | Becas y giras: el entrenador les paga a sus alumnos torneos de afuera (2 por año) o una temporada en Mirandela (una a la vez), con prestigio si rinden. |
 | 0.97.0 | 22/12/2026 | Los 21 clubes argentinos con nombre inventado y sin dirección (`data/clubes.js`), con las identidades que hicieron el usuario y GPT. Formato 22, migración 21→22 |
 | 0.96.0 | 22/12/2026 | Sponsors del entrenador más bajos (`SPONSORS_DEL_ENTRENADOR`, `maximo` por escalón); `fichaJugador` sin `techo` y con `estado`; `divisionTexto` en `inicioJugador` y `ranking`. Responde dos pedidos del chat de interfaz. Formato 21 |

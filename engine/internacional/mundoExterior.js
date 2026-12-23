@@ -86,18 +86,18 @@ export function torneosInternacionalesDeLaSemana(anio, semana) {
 
 /**
  * Los torneos del año en los que se puede anotar el jugador del usuario (los que no son por selección), para la
- * pantalla: [{ id, nombre, semana, tipo, juvenil, sede, ciudad, pais }].
+ * pantalla: [{ id, nombre, semana, tipo, juvenil, sede, ciudad, pais, rankingMaximo }].
  */
 export function torneosParaAnotarse(anio) {
   return CALENDARIO
     .filter((e) => seJuegaElAnio(e, anio))
     .filter((e) => !tipoDe(e).porSeleccion && !tipoDe(e).continental)
-    .map((e) => ({ id: e.id, nombre: nombreDelTorneo(tipoDe(e), e, null), semana: e.semana, tipo: e.tipo, juvenil: e.juvenil, sede: e.sede, ciudad: e.ciudad ?? null, pais: e.pais ?? null }));
+    .map((e) => ({ id: e.id, nombre: nombreDelTorneo(tipoDe(e), e, null), semana: e.semana, tipo: e.tipo, juvenil: e.juvenil, sede: e.sede, ciudad: e.ciudad ?? null, pais: e.pais ?? null, rankingMaximo: rankingMaximoDe(tipoDe(e)) }));
 }
 
 /**
  * Los torneos de afuera de una semana que puede mirar el técnico de una categoría: los que no son continentales (esos se
- * juegan aparte). [{ id, nombre, tipo, juvenil, porSeleccion, listas }]; listas: las categorías del torneo.
+ * juegan aparte). [{ id, nombre, tipo, juvenil, porSeleccion, rankingMaximo, listas }]; listas: las categorías del torneo.
  */
 export function torneosDeAfueraDeLaSemana(anio, semana) {
   return torneosInternacionalesDeLaSemana(anio, semana)
@@ -105,11 +105,17 @@ export function torneosDeAfueraDeLaSemana(anio, semana) {
     .map((e) => {
       const tipo = tipoDe(e);
       return {
-        id: e.id, nombre: nombreDelTorneo(tipo, e, null), tipo: e.tipo, juvenil: e.juvenil, porSeleccion: Boolean(tipo.porSeleccion),
+        id: e.id, nombre: nombreDelTorneo(tipo, e, null), tipo: e.tipo, juvenil: e.juvenil, porSeleccion: Boolean(tipo.porSeleccion), rankingMaximo: rankingMaximoDe(tipo),
         listas: listasDelTorneo(e),
       };
     });
 }
+
+/**
+ * Hasta qué puesto del ranking mundial se puede jugar un torneo por invitación (WTT Champions, Copa del Mundo y WTT Finals: van solo los primeros),
+ * o null si se anota cualquiera o es por selección.
+ */
+export const rankingMaximoDe = (tipo) => (!tipo.porSeleccion && tipo.fuera === 0 ? tipo.interes[1] : null);
 
 function seJuegaElAnio(e, anio) {
   return !e.cadaAnios || (anio >= e.desde && (anio - e.desde) % e.cadaAnios === 0);
@@ -221,10 +227,10 @@ function jugarTorneo(torneo, s) {
         if (resumen) {
           resumen.anio = anio;
           resumen.semana = semana;
-          if (anotadoElUsuario) resumen.usuario = { torneoId: torneo.id, entro: conUsuario, motivo: conUsuario ? null : motivoDeQuedarAfuera(anotados, inscriptos, (p) => p.esUsuario) };
+          if (anotadoElUsuario) resumen.usuario = { torneoId: torneo.id, entro: conUsuario, motivo: conUsuario ? null : motivoDeQuedarAfuera(tipo, anotados, inscriptos, (p) => p.esUsuario) };
           resumen.enviados = pool.filter((p) => p.enviado).map(({ id }) => {
             const entro = delCuadro.some((p) => p.id === id);
-            return { id, torneoId: torneo.id, entro, motivo: entro ? null : motivoDeQuedarAfuera(anotados, inscriptos, (p) => p.id === id), ronda: resumen.argentinos.find((a) => a.id === id)?.ronda ?? null };
+            return { id, torneoId: torneo.id, entro, motivo: entro ? null : motivoDeQuedarAfuera(tipo, anotados, inscriptos, (p) => p.id === id), ronda: resumen.argentinos.find((a) => a.id === id)?.ronda ?? null };
           });
           for (const p of delMixto[sexo] ?? []) if (p.pais === ARGENTINA_CLAVE) viajeros.add(p.jugador);
           jugados.push(resumen);
@@ -246,11 +252,11 @@ function jugarTorneo(torneo, s) {
 }
 
 /**
- * Por qué uno que se anotó (el usuario o un alumno que él manda) no entró: no lo eligieron (torneos por selección), el cupo de la FATM o el
+ * Por qué uno que se anotó (el usuario o un alumno que él manda) no entró: no lo eligieron (torneos por selección), le falta ranking (torneos por invitación), el cupo de la FATM o el
  * cuadro lleno (su ranking no alcanzó).
  */
-function motivoDeQuedarAfuera(anotados, inscriptos, esEl) {
-  if (!anotados.some(esEl)) return 'noLoEligieron';
+function motivoDeQuedarAfuera(tipo, anotados, inscriptos, esEl) {
+  if (!anotados.some(esEl)) return tipo.porSeleccion ? 'noLoEligieron' : 'sinRanking';
   return inscriptos.some(esEl) ? 'cuadroLleno' : 'cupoArgentino';
 }
 
@@ -342,9 +348,10 @@ function puestosProvisionales(pool) {
 function inscribir(tipo, torneo, pool, puestoDe, azar, viajan = null) {
   const porPuesto = (a, b) => puestoDe(a) - puestoDe(b) || b.nivel - a.nivel;
   if (tipo.porSeleccion) return inscribirPorSeleccion(tipo, [...pool].sort(porPuesto), azar);
+  const leDaElRanking = (p) => puestoDe(p) <= (rankingMaximoDe(tipo) ?? Infinity);
   const anotados = pool.filter((p) => {
-    if (p.esUsuario || p.enviado) return true;
-    if (viajan && p.pais === ARGENTINA_CLAVE && !p.fueraDeLaSeleccion) return viajan.has(p.id);
+    if (p.esUsuario || p.enviado) return leDaElRanking(p);
+    if (viajan && p.pais === ARGENTINA_CLAVE && !p.fueraDeLaSeleccion) return viajan.has(p.id) && leDaElRanking(p);
     return azar.chance(chanceDeAnotarse(tipo, torneo, p, puestoDe(p)));
   });
   return anotados.sort(porPuesto);

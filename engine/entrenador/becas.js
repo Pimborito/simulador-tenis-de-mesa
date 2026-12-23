@@ -18,7 +18,7 @@ import { costoDeTorneoInternacional, destinoDelTorneo } from '../economia/costos
 import { cambiarRelacion } from '../carrera/profe.js';
 import { torneosDeSuEdad } from '../carrera/torneosDeAfuera.js';
 import { idsDeLaSeleccion } from '../internacional/seleccion.js';
-import { torneosParaAnotarse, tipoDe } from '../internacional/mundoExterior.js';
+import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { becarEnMirandela } from '../internacional/mercadoEuropa.js';
 
 const deLasBecas = (entrenador) => (entrenador.becas ??= { enCurso: null, hechas: [] });
@@ -31,7 +31,7 @@ export const becasHechas = (entrenador) => entrenador.becas?.hechas ?? [];
 export const girasQueQuedan = ({ entrenador, mundo }) => Math.max(0, B.gira.porAnio - becasHechas(entrenador).filter((h) => h.tipo === 'gira' && h.anio === mundo.anio).length);
 
 /** Los que juegan solo los primeros del mundo (WTT Champions, Copa del Mundo, Finals) no se le pueden pagar a un alumno. */
-const esPorInvitacion = (torneo) => tipoDe(torneo).fuera === 0;
+const esPorInvitacion = (torneo) => torneo.rankingMaximo !== null;
 
 export const costoDeLaGira = ({ economia }, torneo) => costoDeTorneoInternacional(economia, destinoDelTorneo(torneo));
 

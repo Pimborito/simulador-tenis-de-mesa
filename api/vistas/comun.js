@@ -6,11 +6,10 @@ import { pesos } from '../../engine/economia/cuenta.js';
 import { ANIO_DEL_CALENDARIO } from '../../data/calendario.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
-import { ROLES, PRESENCIA } from '../../data/entrenador.js';
-import { BECAS } from '../../data/becas.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { nivelGeneral, viveAfuera } from '../../engine/jugador.js';
+import { tiempoDeLaSemana } from '../../engine/entrenador/tiempoDeLaSemana.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 
 /** "Camila Ríos" → { nombre: 'Camila', apellido: 'Ríos' } (el apellido es la última palabra). */
@@ -79,13 +78,15 @@ export function alumnosOrdenados(partida, decisiones = {}) {
   return resumenes.sort((a, b) => peso(b) - peso(a) || b.nivel - a.nivel || a.completo.localeCompare(b.completo));
 }
 
-/** Las acciones de la semana: cuántas tiene el rol, cuántas gastaron las decisiones tomadas y cuántas quedan. */
+const EN_QUE = {
+  club: 'La gestión del club', seleccion: 'La Selección', curso: 'El curso', presencia: 'Acompañar a tus alumnos', charlas: 'Charlas', psicologo: 'Psicólogo', kinesiologia: 'Kinesiología',
+  publicar: 'Redes', videos: 'Videos', scouting: 'Ir a ver chicos', giras: 'Giras', beca: 'Beca', reventa: 'Vender material', organizarTmt: 'Organizar un TMT',
+};
+
+/** Las acciones de la semana: cuántas tiene el rol, cuántas gasta lo decidido (y en qué), cuántas quedan y cuántas pidió de más. */
 export function accionesDeLaSemana(partida, decisiones = {}) {
-  const rol = partida.entrenador.rol ? ROLES[partida.entrenador.rol] : null;
-  const total = rol?.accionesPorSemana ?? 0;
-  const usadas = ['charlas', 'psicologo', 'kinesiologia', 'videos'].reduce((s, k) => s + (decisiones[k]?.length ?? 0), 0)
-    + (decisiones.presencia?.length ?? 0) * PRESENCIA.acciones + (decisiones.giras?.length ?? 0) * BECAS.acciones.gira + (decisiones.beca ? BECAS.acciones.beca : 0);
-  return { total, usadas, quedan: Math.max(0, total - usadas) };
+  const tiempo = tiempoDeLaSemana(partida, decisiones);
+  return { ...tiempo, detalle: tiempo.detalle.map((x) => ({ ...x, texto: EN_QUE[x.clave] })) };
 }
 
 export const cupo = (partida) => cupoDeAlumnos(partida.entrenador);

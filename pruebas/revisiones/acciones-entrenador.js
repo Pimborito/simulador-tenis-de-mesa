@@ -3,10 +3,14 @@
 // Uso: node pruebas/revisiones/acciones-entrenador.js [semilla]
 // Qué tiene que dar: todo "ok"; cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
-import { iniciarComoAyudante } from '../../engine/entrenador/etapa.js';
+import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { candidatosDeLaSemana } from '../../engine/entrenador/scouting.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
+import { tiempoDeLaSemana } from '../../engine/entrenador/tiempoDeLaSemana.js';
+import { decisionesDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
+import { aceptarSeleccion } from '../../engine/entrenador/seleccionTecnica.js';
+import { abrirUnClub } from '../../engine/club/decisorAutomatico.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
 import { argumento } from './comun.js';
@@ -78,6 +82,48 @@ console.log('4. Pantalla, guardado y partidas viejas');
   verificar(w.ok && w.datos.semana === null && w.datos.acciones.length === 0, 'una partida anterior (sin ese dato) la muestra vacía');
   const j = crearPartida({ semilla: 5, arranque: 'deGrande', edad: 24, estilo: 'defensor' });
   verificar(!crearJuego({ partida: j, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'accionesDeLaSemana' }).ok, 'el jugador no la tiene (es del entrenador)');
+}
+
+console.log('5. El contador antes de jugar la semana coincide con lo que gasta el motor (v0.98.1)');
+{
+  const p = nueva();
+  iniciarComoPrincipal(p, p.entrenador.clubId);
+  p.entrenador.formacion.nivel = 3;
+  p.entrenador.prestigio = 60;
+  p.entrenador.semanasEnElRol = 200;
+  p.ofertasPendientes.seleccion = { categoria: 'mayores' };
+  aceptarSeleccion(p);
+  const distintas = [], vistas = new Set();
+  let demas = 0;
+  for (let i = 0; i < 40; i++) {
+    p.economia.saldo = 5e8;
+    if (i === 6) abrirUnClub(p, 'fundar');
+    if (p.club) { p.club.caja.saldo = 5e8; p.club.administrador = i % 5 === 0; }
+    const alumnos = alumnosDelEntrenador(p.mundo, p.entrenador);
+    const d = decisionesDelEntrenador(p);
+    // De todo un poco, y algunas semanas más de lo que entra.
+    if (i % 3 === 0) Object.assign(d, { charlas: alumnos.slice(0, 4).map((a) => a.id), scouting: candidatosDeLaSemana(p.mundo, p.entrenador).slice(0, 2).map((j) => j.id) });
+    if (p.club && i % 4 === 0) d.club = { ...d.club, cuotaFactor: 1 + (i % 8) / 40, publicar: 1 };
+    const t = tiempoDeLaSemana(p, d);
+    for (const x of t.detalle) vistas.add(x.clave);
+    if (t.noEntran) demas += 1;
+    jugarSemanaEntrenador(p, d);
+    const real = p.ultimaSemana.acciones.tiempo.usadas;
+    if (real !== t.usadas) distintas.push(`semana ${i}: contaba ${t.usadas}, gastó ${real} (${t.detalle.map((x) => `${x.clave} ${x.acciones}`).join(', ')})`);
+  }
+  verificar(distintas.length === 0, `40 semanas de principal con club y Selección: ${distintas.length} distintas ${distintas.slice(0, 5).join(' | ')}`);
+  verificar(['club', 'seleccion', 'presencia', 'charlas', 'scouting', 'reventa', 'organizarTmt'].every((x) => vistas.has(x)) && demas > 0, `aparecen todas las áreas (${[...vistas].join(', ')}) y en ${demas} semanas se pidió de más`);
+}
+{
+  const p = nueva();
+  const [a1] = alumnosDelEntrenador(p.mundo, p.entrenador);
+  const juego = crearJuego({ partida: p, autoguardar: false });
+  const ver = () => juego.enviar({ tipo: 'ver', pantalla: 'inicio' }).datos.acciones;
+  juego.enviar({ tipo: 'decidir', decision: { charlas: [a1.id], publicar: 2, reventa: true, scouting: candidatosDeLaSemana(p.mundo, p.entrenador).slice(0, 1).map((j) => j.id) } });
+  const v = ver();
+  verificar(v.total === 8 && v.usadas === 6 && v.quedan === 2 && v.noEntran === 0 && v.detalle.every((x) => x.texto), `el ayudante ve ${v.usadas} de ${v.total}: ${v.detalle.map((x) => `${x.texto} ${x.acciones}`).join(', ')}`);
+  juego.enviar({ tipo: 'decidir', decision: { scouting: candidatosDeLaSemana(p.mundo, p.entrenador).slice(0, 3).map((j) => j.id) } });
+  verificar(ver().quedan === 0 && ver().noEntran === 2, 'si pide de más, dice cuántas no entran');
 }
 
 console.log(`\nerrores ${errores}`);

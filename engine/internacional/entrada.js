@@ -5,7 +5,7 @@
 import { CATEGORIAS_WTT_JUVENILES } from '../../data/internacional/circuito.js';
 import { idsDeLaSeleccion, jugadoresArgentinos } from './seleccion.js';
 import { puestoMundial } from './rankingMundial.js';
-import { participantesDelCircuito, listasDelTorneo, entraEnLista, chanceDeAnotarse, tipoDe, SIN_PUESTO } from './mundoExterior.js';
+import { participantesDelCircuito, listasDelTorneo, entraEnLista, chanceDeAnotarse, tipoDe, rankingMaximoDe, SIN_PUESTO } from './mundoExterior.js';
 import { vistaArgentina, argentinosFueraDeLaSeleccion, seJuegaCompleto, capacidadDelCuadroCompleto, cupoArgentino, ordenDeLosArgentinos } from './wtt.js';
 
 /** Las categorías de un torneo que puede jugar el usuario por su edad. */
@@ -45,6 +45,7 @@ export function chanceDeEntrar({ mundo, usuario, vista, idsSeleccion, localesDeA
   const puestoDe = (p) => puestoMundialDe(p) ?? SIN_PUESTO;
   const todos = seJuegaCompleto(torneo, tipo) ? [...vista, ...localesDeAca()] : vista;
   const suyo = vistaArgentina(usuario, { esUsuario: true });
+  if (puestoDe(suyo) > (rankingMaximoDe(tipo) ?? Infinity)) return { chance: 0, puesto: puestoMundialDe(suyo) };
   const otros = todos.filter((p) => p.sexo === usuario.sexo && entraEnLista(p, lista)).map((p) => ({ ...p, chance: chanceDeAnotarse(tipo, torneo, p, puestoDe(p)) }));
 
   const orden = ordenDeLosArgentinos([suyo, ...otros.filter((p) => p.pais === suyo.pais)], { mundo, lista, sexo: usuario.sexo, juvenil: torneo.juvenil, idsSeleccion, puestoMundialDe });

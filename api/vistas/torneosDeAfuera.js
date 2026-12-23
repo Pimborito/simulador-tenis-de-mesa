@@ -14,7 +14,7 @@ function loQueSePierde(decisiones) {
 
 /** Un torneo de afuera como se ve en las pantallas (ver torneosDeSuEdad): cuál es, cuándo, dónde y la chance de entrar en cada categoría. */
 export const torneoDeAfueraPublico = ({ torneo, anio, faltan, categorias }) => ({
-  id: torneo.id, nombre: torneo.nombre, tipo: torneo.tipo, juvenil: torneo.juvenil, faltan, estaSemana: faltan === 0, cuando: fechaDeLaSemana({ anio, semana: torneo.semana }),
+  id: torneo.id, nombre: torneo.nombre, tipo: torneo.tipo, juvenil: torneo.juvenil, rankingMaximo: torneo.rankingMaximo, faltan, estaSemana: faltan === 0, cuando: fechaDeLaSemana({ anio, semana: torneo.semana }),
   lugar: { ciudad: torneo.ciudad, pais: torneo.pais === 'argentina' ? ARGENTINA.nombre : SELECCIONES_AMERICA[torneo.pais]?.nombre ?? null, continente: CONTINENTES[torneo.sede].nombre, enArgentina: torneo.pais === 'argentina' },
   categorias: categorias.map((c) => ({ clave: c.lista, nombre: NOMBRE_DE_LISTA[c.lista], puestoMundial: c.puesto, entrada: c.entrada })),
 });
