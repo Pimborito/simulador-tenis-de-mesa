@@ -8,7 +8,7 @@ import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
 import { puedeFaltarAlEquipo } from '../engine/carrera/faltaAlEquipo.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
-import { maximoDePrestamo } from '../engine/economia/prestamos.js';
+import { ofertaDePrestamo } from './vistas/economia.js';
 import { anotadosAfuera, proximosTorneosDeAfuera } from '../engine/carrera/torneosDeAfuera.js';
 import { doblesDelTorneo } from '../engine/nacional/torneoAbierto.js';
 import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
@@ -202,8 +202,9 @@ export function faltarAlEquipo(partida, decisiones, { faltar = true }) {
 export function pedirPrestamoDeLaSemana(partida, decisiones, { origen, monto }) {
   if (!monto) { delete decisiones.prestamo; return { ok: true }; }
   if (!['familia', 'banco'].includes(origen)) return { ok: false, motivo: 'El origen del préstamo es "familia" o "banco"' };
-  const maximo = maximoDePrestamo(partida.economia, origen, partida.usuario.edad);
-  if (!(monto > 0) || monto > maximo) return { ok: false, motivo: `El máximo que te dan es ${Math.round(maximo)}` };
+  const { maximo, texto, motivo } = ofertaDePrestamo(partida, origen);
+  if (motivo) return { ok: false, motivo };
+  if (!(monto > 0) || monto > maximo) return { ok: false, motivo: `Lo máximo que te prestan es ${texto}` };
   decisiones.prestamo = { origen, monto: Math.round(monto) };
   return { ok: true };
 }

@@ -96,5 +96,6 @@ export function crearPresupuesto(cuenta) {
 
 /** Pesos con puntos de miles, para los avisos y las pruebas. */
 export function pesos(monto) {
-  return `$${Math.round(monto).toLocaleString('es-AR')}`;
+  const redondo = Math.round(monto);
+  return `${redondo < 0 ? '-' : ''}$${Math.abs(redondo).toLocaleString('es-AR')}`;
 }

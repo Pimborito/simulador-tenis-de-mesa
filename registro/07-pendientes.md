@@ -38,6 +38,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (22/12) Pedidos del chat de interfaz sobre la plata (condiciones de los préstamos, préstamo pedido, textos) y el club propio en el pase: v0.98.2.
 - [x] (22/12) Ranking para los torneos por invitación y contador de acciones completo (pedido de GPT): v0.98.1.
 - [x] (22/12) Becas y giras para los alumnos del entrenador: v0.98.0.
 - [x] (22/12) Títulos de las llaves del Grand Slam y elegir entre la Liga y un torneo: resueltos en la v0.95.0.

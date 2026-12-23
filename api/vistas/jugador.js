@@ -28,10 +28,8 @@ import { rivalesFijos } from '../../engine/carrera/rivales.js';
 import { tablaOrdenada } from '../../engine/carreraCampeones.js';
 import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
 import { resumenDeRedes } from '../../engine/redes/redes.js';
-import { deudaTotal, maximoDePrestamo } from '../../engine/economia/prestamos.js';
 import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { puedeIrDeCampamento, costoDelCampamento } from '../../engine/carrera/campamento.js';
-import { margenDeDeuda } from '../../engine/economia/cuenta.js';
 import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
 import { turnosDelUsuario, claveDeTurno } from '../../engine/club/turnos.js';
 import { ejerciciosQuePide } from '../jugador.js';
@@ -346,58 +344,6 @@ export function vistaDeRanking(partida) {
     rivales: rivalesDelJugador(usuario),
     carreraDeCampeones: carreraDeCampeonesDelJugador(partida),
     titulosRecientes: titulosRecientesDelJugador(partida),
-  };
-}
-
-export const lineas = (objeto) => Object.entries(objeto ?? {}).map(([clave, monto]) => ({ clave, texto: textoDeConcepto(clave), monto: pesosEnPantalla(monto), valor: Math.round(monto) }));
-const CONCEPTOS = {
-  aporteFamiliar: 'Aporte de la familia', premios: 'Premios', sueldo: 'Sueldo', clases: 'Clases', reventa: 'Reventa de material', sponsors: 'Marcas', changas: 'Changas',
-  cuotaDelClub: 'Cuota del club', material: 'Material', viajes: 'Viajes', clasesParticulares: 'Clases particulares', inscripciones: 'Inscripciones', salidas: 'Salidas con amigos',
-  vida: 'Vida diaria', cuotasDePrestamo: 'Cuotas de préstamos', kinesiologia: 'Kinesiología', preparador: 'Preparador físico',
-  campamento: 'Campamento', nutricionista: 'Nutricionista', psicologo: 'Psicólogo',
-};
-const textoDeConcepto = (clave) => CONCEPTOS[clave] ?? clave.replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase());
-
-/** La plata del usuario: saldo, lo de la semana y del año, deudas y lo que puede pedir prestado. */
-export function vistaDeEconomia(partida) {
-  const { economia, usuario } = partida;
-  return {
-    saldo: pesosEnPantalla(economia.saldo), saldoNumero: Math.round(economia.saldo), enAjuste: Boolean(economia.enAjuste),
-    deuda: pesosEnPantalla(deudaTotal(economia)), margenDeDeuda: pesosEnPantalla(margenDeDeuda(economia)),
-    familia: { tipo: economia.familia?.tipo ?? null, ayudaDisponible: pesosEnPantalla(economia.familia?.ayudaDisponible ?? 0) },
-    semana: { ingresos: lineas(economia.semana?.ingresos), gastos: lineas(economia.semana?.gastos) },
-    anio: { ingresos: lineas(economia.anual?.ingresos), gastos: lineas(economia.anual?.gastos) },
-    prestamos: (economia.prestamos ?? []).map((p) => ({ origen: p.origen, restante: pesosEnPantalla(p.restante ?? p.saldo ?? 0) })),
-    puedePedir: ['familia', 'banco'].map((origen) => ({ origen, maximo: Math.round(maximoDePrestamo(economia, origen, usuario.edad)), texto: pesosEnPantalla(maximoDePrestamo(economia, origen, usuario.edad)) })),
-  };
-}
-
-/**
- * La evolución de la plata (v0.65.0): el saldo y lo que entró y salió en cada una de las últimas semanas (hasta 104, de la más vieja a la más nueva)
- * y, por año ya cerrado, el total por concepto. `semanas` pide cuántas de las últimas (todas por defecto). Los montos van como `{ valor, texto }`;
- * `real` es el saldo en pesos de 2026 (para comparar entre años con inflación). Las partidas de antes de la v0.65.0 arrancan sin historia semanal.
- */
-export function vistaDeHistorialDeEconomia(partida, { semanas = null } = {}) {
-  const { economia } = partida;
-  const todas = economia.historial ?? [];
-  const cuantas = semanas == null ? todas.length : Math.max(0, Math.min(todas.length, Math.round(Number(semanas) || 0)));
-  const monto = (valor) => ({ valor, texto: pesosEnPantalla(valor) });
-  const ultimas = todas.slice(todas.length - cuantas);
-  const vista = (s) => ({
-    anio: s.anio, semana: s.semana, saldo: monto(s.saldo), ingresos: monto(s.ingresos), gastos: monto(s.gastos), neto: monto(s.ingresos - s.gastos),
-    real: monto(Math.round(s.saldo / s.indice)),
-  });
-  const neto = (s) => s.ingresos - s.gastos;
-  const mejor = ultimas.reduce((m, s) => (!m || neto(s) > neto(m) ? s : m), null);
-  const peor = ultimas.reduce((m, s) => (!m || neto(s) < neto(m) ? s : m), null);
-  return {
-    semanas: ultimas.map(vista),
-    mejorSemana: mejor ? vista(mejor) : null,
-    peorSemana: peor ? vista(peor) : null,
-    anios: (economia.anios ?? []).map((a) => ({
-      anio: a.anio, saldo: monto(a.saldo), ingresos: lineas(a.ingresos), gastos: lineas(a.gastos),
-      totalIngresos: monto(Math.round(Object.values(a.ingresos).reduce((s, m) => s + m, 0))), totalGastos: monto(Math.round(Object.values(a.gastos).reduce((s, m) => s + m, 0))),
-    })),
   };
 }
 

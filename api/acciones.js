@@ -16,7 +16,7 @@ import { renacer } from '../engine/carrera/renacer.js';
 import { FUNDAR } from '../data/club.js';
 import { puedeTenerClub, clubesEnVenta, valorDelClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
 import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
-import { pesos } from '../engine/economia/cuenta.js';
+import { pesos } from './formato.js';
 import { MATERIAL } from '../data/economia.js';
 import { calidadDeMaterial, costoSemanalDeMaterial, puedeUsarMaterial, cambiarDeMaterial } from '../engine/economia/material.js';
 
@@ -26,7 +26,8 @@ export const OPCIONES_DE_PARTIDA = {
   sexos: [{ clave: 'm', texto: 'Varón' }, { clave: 'f', texto: 'Mujer' }],
 };
 
-const clubesAbiertos = (partida) => partida.mundo.clubes.filter((c) => !c.cerrado).map((c) => ({ clave: c.id, texto: c.nombre }));
+/** Los clubes a los que se puede pedir el pase: los abiertos, menos el suyo. */
+const clubesParaElPase = ({ mundo, usuario }) => mundo.clubes.filter((c) => !c.cerrado && c.id !== usuario.clubId).map((c) => ({ clave: c.id, texto: c.nombre }));
 /** Un parámetro libre (no es una lista de opciones): `{ tipo: 'texto' | 'numero', minimo?, maximo?, texto }`. */
 const numero = (texto, minimo, maximo) => ({ tipo: 'numero', texto, minimo, maximo });
 const dispo = (id, texto, parametros = null) => ({ id, texto, disponible: true, parametros });
@@ -73,7 +74,7 @@ export function acciones(partida) {
     ...(partida.club ? [] : accionesParaTenerClub(partida))];
   }
   const resultado = [];
-  resultado.push(puedeCambiarDeClub(partida) ? dispo('pedirPase', 'Pedir el pase a otro club', { clubId: clubesAbiertos(partida) }) : noDispo('pedirPase', 'Pedir el pase a otro club', 'El libro de pases está cerrado'));
+  resultado.push(puedeCambiarDeClub(partida) ? dispo('pedirPase', 'Pedir el pase a otro club', { clubId: clubesParaElPase(partida) }) : noDispo('pedirPase', 'Pedir el pase a otro club', 'El libro de pases está cerrado'));
   const conClases = partida.profesDeClases.includes('propio');
   resultado.push(conClases ? dispo('dejarClases', 'Dejar las clases particulares') : usuario.edad >= 12 && profeDelUsuario(partida)
     ? dispo('pedirClases', 'Pedirle clases particulares a tu profe') : noDispo('pedirClases', 'Pedirle clases particulares a tu profe', 'Se piden desde los 12 años y con un profe en el club'));
@@ -96,7 +97,10 @@ export function hacerAccion(partida, { id, parametros = {} }) {
   if (!disponible) return { ok: false, motivo: `No existe la acción "${id}" ahora` };
   if (!disponible.disponible) return { ok: false, motivo: disponible.motivo };
   switch (id) {
-    case 'pedirPase': pedirPase(partida, parametros.clubId); return { ok: true };
+    case 'pedirPase':
+      if (!disponible.parametros.clubId.some((c) => c.clave === parametros.clubId)) return { ok: false, motivo: 'Elegí uno de los clubes a los que podés pedir el pase' };
+      pedirPase(partida, parametros.clubId);
+      return { ok: true };
     case 'pedirClases': return pedirClases(partida, null) ? { ok: true } : { ok: false, motivo: 'Tu profe no aceptó darte clases' };
     case 'dejarClases': dejarClases(partida, null); return { ok: true };
     case 'pasarAFetemba': return { ok: true, resultado: { puntos: pasarAFetemba(partida, { sigueEnTmt: parametros.sigueEnTmt === 'si' }) } };

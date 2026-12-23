@@ -20,7 +20,7 @@ import { nivelGeneral } from '../../engine/jugador.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
 import { turnosDelClub } from '../../engine/club/turnos.js';
 import { TURNOS } from '../../data/turnos.js';
-import { lineas } from './jugador.js';
+import { lineas } from './economia.js';
 
 // Cómo se ejecuta cada decisión desde la interfaz:
 //   'decidir'      mensaje `decidir` con `decision: { club: {...} }`; se ejecuta al pasar la semana

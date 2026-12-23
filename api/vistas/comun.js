@@ -2,7 +2,7 @@
 // listas), sin tocar el DOM ni cambiar nada de la partida. Así se prueba en Node y la pantalla solo dibuja.
 
 import { MESES, AVISOS_DE_ALUMNOS, DIAS_DE_LA_SEMANA } from '../../data/interfaz.js';
-import { pesos } from '../../engine/economia/cuenta.js';
+import { pesos } from '../formato.js';
 import { ANIO_DEL_CALENDARIO } from '../../data/calendario.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
@@ -21,8 +21,8 @@ export function partirNombre(completo) {
 
 export const redondear = (n) => Math.round(n);
 
-/** Pesos como se ven en las pantallas: "$ 85.000" (con espacio, como en los bocetos). */
-export const pesosEnPantalla = (monto) => pesos(monto).replace('$', '$ ');
+/** Pesos como se ven en las pantallas: "$ 85.000" y, los negativos, "-$ 85.000". */
+export const pesosEnPantalla = pesos;
 
 /** El día de la semana de un evento del calendario (su fecha es 'MM-DD'). El juego repite todos los años el calendario real de ese año, así que el día es el de ahí. */
 export const diaDelEvento = (evento) => {

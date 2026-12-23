@@ -19,8 +19,9 @@ import { vistaDeBecas } from './vistas/becas.js';
 import { vistaDeLaPareja } from './vistas/parejaDeDobles.js';
 import { vistaDeLaCronologia } from './vistas/cronologia.js';
 import {
-  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeEconomia, vistaDeHistorialDeEconomia, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
+  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
 } from './vistas/jugador.js';
+import { vistaDeEconomia, vistaDeHistorialDeEconomia } from './vistas/economia.js';
 import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
 import { vistaDelMundo } from './vistas/mundo.js';
@@ -65,7 +66,7 @@ export const PANTALLAS = {
   torneosJugados: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida, d, p) => vistaDeTorneosJugados(partida, p) },
   cursos: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeCursos(partida, d) },
   // Las dos etapas
-  economia: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeEconomia(partida) },
+  economia: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeEconomia(partida, d) },
   historialEconomia: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeHistorialDeEconomia(partida, p) },
   redes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeRedesJugador(partida) },
   legado: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDelLegado(partida) },
