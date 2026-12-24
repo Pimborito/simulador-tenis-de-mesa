@@ -3,6 +3,7 @@
 
 export const ESTRES_DEL_ENTRENADOR = {
   alto: 75, // desde acá trabaja peor
+  aflojarDesde: 60, // desde acá conviene dejar un rato libre (v0.112.0: lo miran la propuesta de la semana y el decisor)
   accionesDeMenos: 1,
   deBase: 15, // adonde vuelve solo
   vuelta: 0.07, // la parte de lo que le sobra que se va cada semana

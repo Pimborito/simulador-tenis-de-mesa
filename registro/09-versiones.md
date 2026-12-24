@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.112.0 | 24/12/2026 | La propuesta de la semana y el decisor aflojan cuando el entrenador está cargado. |
 | 0.111.0 | 24/12/2026 | La partida guarda cómo es el personaje y el menú dice en qué club arranca cada zona. Formato de guardado 24. |
 | 0.110.0 | 24/12/2026 | Los clubes del mundo ya no se llenan de más: los pases y los jugadores nuevos miran el lugar, y los clubes llenos suman mesas. |
 | 0.109.0 | 23/12/2026 | La lista del selectivo se cierra 5 semanas antes y el jugador recibe los avisos de la Selección; el community manager y los contratos con marcas se manejan por mensajes. |

@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 24/12/2026 | Desde 60 de estrés del entrenador, la propuesta de la semana le deja una acción libre (salvo algo urgente de un alumno), no rellena el tiempo y le recuerda las vacaciones; el decisor deja dos. Los números del estrés no se tocan (v0.112.0). | Vigente |
 | 24/12/2026 | El aspecto del personaje se elige al crear la vida y solo se dibuja: no cambia el juego. El heredero saca la piel y el color de pelo del anterior si no se eligen; las canas no se heredan (v0.111.0). | Vigente |
 | 24/12/2026 | Los clubes del mundo no reciben más socios de los que les entran y, llenos, suman una mesa por año; los institucionales también, sin bajar nunca de las que tenían al empezar (v0.110.0). | Vigente |
 | 23/12/2026 | La lista de convocados a un selectivo se cierra 5 semanas antes, también para el técnico de la Selección; los que no pueden ir dejan su lugar a las reservas. Al jugador que quedó afuera se le avisa solo si estaba cerca, para no molestar (v0.109.0). | Vigente |

@@ -1,8 +1,8 @@
 // La propuesta de la semana del entrenador principal (v0.84; números y textos en data/propuestaDeLaSemana.js): qué haría con cada alumno y a qué
 // competencias iría, según su propio ojo (miradaDeAlumnos.js) y lo que le entra en el tiempo y la plata de la semana. Con pocos cursos, poca práctica o un
-// alumno nuevo se equivoca más. Es una función pura del estado (no gasta azar ni guarda nada): quien la usa decide si la toma y la cambia a gusto.
+// alumno nuevo se equivoca más. Si él está cargado, le deja un rato libre (v0.112.0). Es una función pura del estado (no gasta azar ni guarda nada): quien la usa decide si la toma y la cambia a gusto.
 
-import { PROPUESTA_DE_LA_SEMANA as P, TEXTOS_DE_LA_PROPUESTA, MOTIVOS_AFUERA } from '../../data/propuestaDeLaSemana.js';
+import { PROPUESTA_DE_LA_SEMANA as P, TEXTOS_DE_LA_PROPUESTA, TEXTOS_DEL_DESCANSO, MOTIVOS_AFUERA } from '../../data/propuestaDeLaSemana.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
 import { ACCIONES, PRESENCIA } from '../../data/entrenador.js';
 import { CONSEJOS } from '../../data/consejos.js';
@@ -14,6 +14,7 @@ import { interpolar } from '../util.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from './profeDelUsuario.js';
 import { costoDeViaje, seCombinan } from './presencia.js';
 import { accionesDelEntrenador } from './equipoPropio.js';
+import { convieneAflojar, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
 import { tiempoDeLaSemana } from './tiempoDeLaSemana.js';
 import { llenarOraciones } from '../textos.js';
 import { loQueVeDelAlumno, competenciasParaAcompanar, variablesDelAlumno } from './miradaDeAlumnos.js';
@@ -76,11 +77,18 @@ function redactar({ tema, alumnoId, que, ruido, vars, base }, { acciones, costo 
   return { tema, alumnoId, titulo: llenarOraciones(t.titulo, vars), texto: llenarOraciones(variante(t.textos, `${base}|${tema}`), vars), seguridad: Math.round(seguridad * 100) / 100, certeza: certezaDe(seguridad), acciones, costo, que };
 }
 
+/** Lo que se le dice si está cargado: { accionesLibres (las que le quedan), vacaciones (si puede irse esta semana), texto }. */
+function descansoQueLeConviene(partida, accionesLibres) {
+  const vacaciones = !motivoDeNoVacaciones(partida) && partida.economia.saldo >= costoDeLasVacaciones(partida);
+  const T = TEXTOS_DEL_DESCANSO;
+  return { accionesLibres, vacaciones, texto: [accionesLibres > 0 ? T.conTiempo : T.sinTiempo, ...(vacaciones ? [T.vacaciones] : [])].join(' ') };
+}
+
 /**
  * La semana que propone su propio ojo, o null si no es principal de un club.
  * @param {object} [decisiones] lo ya decidido esta semana: lo que la propuesta no arma (scouting, negocios, club, Selección, curso) le reserva tiempo
- * @returns {{ ojo, tiempo: { total, comprometidas, usadas }, gasto: number, cosas: Array, quedoAfuera: Array, decisiones: object }|null} `quedoAfuera`: lo
- *   que haría y no entra, con su `motivo`; `decisiones`: las de DECISIONES_DE_LA_PROPUESTA, listas para la semana
+ * @returns {{ ojo, tiempo: { total, comprometidas, usadas }, descanso: object|null, gasto: number, cosas: Array, quedoAfuera: Array, decisiones: object }|null}
+ *   `descanso`: si está cargado, lo que le conviene (ver descansoQueLeConviene); `quedoAfuera`: lo que haría y no entra, con su `motivo`; `decisiones`: las de DECISIONES_DE_LA_PROPUESTA, listas para la semana
  */
 export function propuestaDeLaSemana(partida, decisiones = {}) {
   const { mundo, entrenador, economia, etapa } = partida;
@@ -89,6 +97,7 @@ export function propuestaDeLaSemana(partida, decisiones = {}) {
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const total = accionesDelEntrenador(partida);
   const comprometidas = Math.min(total, accionesComprometidas(partida, decisiones));
+  const cargado = convieneAflojar(partida.usuario) && !decisiones.vacaciones;
   const caja = crearPresupuesto(economia);
   const actual = decisiones.plan ?? profe.plan;
   const armadas = { charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [], presencia: [], plan: { grupo: actual?.grupo ?? null, porAlumno: { ...actual?.porAlumno } } };
@@ -100,11 +109,12 @@ export function propuestaDeLaSemana(partida, decisiones = {}) {
   let gasto = 0;
 
   /** Por qué no entra (null si entra, y ya queda pagada). */
-  const noEntra = ({ alumnoId, torneo }, { acciones, costo }) => {
+  const noEntra = ({ tema, alumnoId, torneo }, { acciones, costo }) => {
     const lejos = torneo && torneos.find((otro) => !seCombinan(torneo, otro));
     if (lejos) return llenarOraciones(MOTIVOS_AFUERA.otraProvincia, { otra: lejos.nombre });
     if (acciones && alumnoId && (porAlumno[alumnoId] ?? 0) >= P.maximoPorAlumno) return MOTIVOS_AFUERA.yaTiene;
     if (comprometidas + usadas + acciones > total) return MOTIVOS_AFUERA.sinTiempo;
+    if (cargado && acciones && P.prioridad[tema] < P.descanso.urgenteDesde && comprometidas + usadas + acciones > total - P.descanso.accionesLibres) return MOTIVOS_AFUERA.descanso;
     return caja.pedir(costo) ? null : MOTIVOS_AFUERA.sinPlata;
   };
   const loQueCuesta = ({ que, torneo }) => {
@@ -131,9 +141,10 @@ export function propuestaDeLaSemana(partida, decisiones = {}) {
     // Si no le alcanza para el psicólogo, al menos una charla.
     if (intentar(candidato) === MOTIVOS_AFUERA.sinPlata && candidato.que.tipo === 'psicologo') intentar({ ...candidato, tema: 'estres', que: { ...candidato.que, tipo: 'charla' } });
   }
-  for (const candidato of videosDeMas(mundo, profe, alumnos, armadas.videos)) {
+  for (const candidato of cargado ? [] : videosDeMas(mundo, profe, alumnos, armadas.videos)) {
     const cuesta = loQueCuesta(candidato);
     if (comprometidas + usadas + cuesta.acciones <= total) intentar(candidato);
   }
-  return { ojo: comoEsSuOjo(mundo, entrenador, profe, alumnos), tiempo: { total, comprometidas, usadas }, gasto, cosas, quedoAfuera, decisiones: armadas };
+  const descanso = cargado ? descansoQueLeConviene(partida, total - comprometidas - usadas) : null;
+  return { ojo: comoEsSuOjo(mundo, entrenador, profe, alumnos), tiempo: { total, comprometidas, usadas }, descanso, gasto, cosas, quedoAfuera, decisiones: armadas };
 }

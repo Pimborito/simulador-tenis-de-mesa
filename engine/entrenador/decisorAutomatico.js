@@ -10,13 +10,14 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe, lugaresParaReclutar } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
-import { gastosDeSuVida, motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
+import { convieneAflojar, gastosDeSuVida, motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo, tieneEnSuEquipo, sueldoDe } from './equipoPropio.js';
 import { motivoDeNoAbrir, abrirEscuelita, cambiarEscuelita, cerrarEscuelita, costoDeAbrir, costoSemanalDeLaEscuelita, motivoDeNoSumarlo, sumarTalento, DIAS_DE_ESCUELITA } from './escuelita.js';
 import { PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
 import { motivoDeNoBecar, motivoDeNoIrDeGira, girasPosibles, costoDeLaBeca } from './becas.js';
 import { TORNEOS_DE_AFUERA } from '../../data/torneosDeAfuera.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
+import { tiempoDeLaSemana } from './tiempoDeLaSemana.js';
 import { nivelGeneral } from '../jugador.js';
 import { gastosFijosDelClub } from '../club/caja.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
@@ -32,8 +33,8 @@ import {
 } from './seleccionTecnica.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
-// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, con cuántas semanas pagas abre, agranda o cierra la escuelita y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, semanasDeEscuelita: { abrir: 104, cerrar: 6 } };
+// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, cuántas acciones se deja libres cuando le conviene aflojar y qué saca para eso, en orden, con cuántas semanas pagas abre, agranda o cierra la escuelita y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, accionesLibresAlAflojar: 2, loQueSacaAlAflojar: ['videos', 'scouting', 'organizarTmt', 'charlas'], semanasDeEscuelita: { abrir: 104, cerrar: 6 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -99,7 +100,19 @@ export function decisionesDelEntrenador(partida) {
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && entrenador.formacion.capacitaciones < 3) decisiones.capacitacion = true;
   else if (usuario.estado.estres >= PERFIL.vacacionesDesdeEstres && !motivoDeNoVacaciones(partida) && partida.economia.saldo >= costoDeLasVacaciones(partida) * 2) decisiones.vacaciones = true;
+  if (convieneAflojar(usuario) && !decisiones.vacaciones) dejarseTiempo(partida, decisiones);
   return decisiones;
+}
+
+/** Saca de la semana, de a una, las cosas que pueden esperar hasta quedarse con un rato libre (v0.112.0). Los torneos, la Selección, el club, las marcas y los lesionados no se tocan. */
+function dejarseTiempo(partida, decisiones) {
+  const leQueda = () => { const { quedan, noEntran } = tiempoDeLaSemana(partida, decisiones); return quedan - noEntran >= PERFIL.accionesLibresAlAflojar; };
+  for (const clave of PERFIL.loQueSacaAlAflojar) {
+    while (Array.isArray(decisiones[clave]) ? decisiones[clave].length : decisiones[clave]) {
+      if (leQueda()) return;
+      if (Array.isArray(decisiones[clave])) decisiones[clave].pop(); else delete decisiones[clave];
+    }
+  }
 }
 
 /** La plata que puede gastar en él, en su equipo y en sus alumnos: con club propio, guarda un año de gastos del club por si lo tiene que sostener. */

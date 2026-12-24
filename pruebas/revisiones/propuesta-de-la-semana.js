@@ -6,6 +6,8 @@ import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
 import { alumnosDelEntrenador, profeDelEntrenador, sincronizarProfe } from '../../engine/entrenador/profeDelUsuario.js';
 import { propuestaDeLaSemana } from '../../engine/entrenador/propuestaDeLaSemana.js';
+import { decisionesDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
+import { tiempoDeLaSemana } from '../../engine/entrenador/tiempoDeLaSemana.js';
 import { candidatosDeLaSemana } from '../../engine/entrenador/scouting.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { opcionesDePresencia, seCombinan } from '../../engine/entrenador/presencia.js';
@@ -13,7 +15,8 @@ import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
 import { ROLES } from '../../data/entrenador.js';
-import { PROPUESTA_DE_LA_SEMANA, TEXTOS_DE_LA_PROPUESTA } from '../../data/propuestaDeLaSemana.js';
+import { ESTRES_DEL_ENTRENADOR } from '../../data/nivelDeVida.js';
+import { MOTIVOS_AFUERA, PROPUESTA_DE_LA_SEMANA, TEXTOS_DE_LA_PROPUESTA } from '../../data/propuestaDeLaSemana.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -150,13 +153,43 @@ console.log('\n4. Su ojo');
   verificar(malNuevo > malMaestro * 1.5, `el nuevo se equivoca más (${Math.round(malNuevo * 100)} % contra ${Math.round(malMaestro * 100)} % en los casos dudosos)`);
 }
 
-console.log('\n5. Por la API');
+console.log('\n5. Cuando el cargado es él');
+{
+  const caso = (estres, op = {}) => {
+    const x = principal();
+    x.p.usuario.estado.estres = estres;
+    for (const a of x.alumnos) a.estado.animo = op.animo ?? 80;
+    op.cambiar?.(x);
+    return { ...x, r: propuestaDeLaSemana(x.p, op.decisiones) };
+  };
+  const total = ROLES.principal.accionesPorSemana;
+  const { aflojarDesde } = ESTRES_DEL_ENTRENADOR;
+  const tranquilo = caso(aflojarDesde - 1).r, cargado = caso(aflojarDesde).r;
+  verificar(tranquilo.descanso === null && temas(tranquilo).includes('videoDeMas') && !temas(cargado).includes('videoDeMas') && cargado.descanso.accionesLibres > 0, 'tranquilo le rellena el tiempo; cargado, no');
+  const lleno = caso(aflojarDesde, { animo: 10 }).r;
+  verificar(lleno.tiempo.usadas === total - 1 && lleno.quedoAfuera.some((c) => c.motivo === MOTIVOS_AFUERA.descanso), `con mucho para hacer deja una acción libre, y dice por qué: ${lleno.quedoAfuera.find((c) => c.motivo === MOTIVOS_AFUERA.descanso)?.motivo}`);
+  const urgente = caso(aflojarDesde, { cambiar: ({ alumnos }) => alumnos.slice(0, total).forEach((a) => lesionar(a)) }).r;
+  verificar(urgente.tiempo.usadas === Math.min(total, urgente.cosas.length) && temas(urgente).every((t) => t === 'lesionado') && urgente.descanso.accionesLibres === total - urgente.tiempo.usadas, `los lesionados van igual (${urgente.tiempo.usadas} de ${total}): ${urgente.descanso.texto}`);
+  verificar(cargado.descanso.vacaciones && /vacaciones/.test(cargado.descanso.texto), `le recuerda las vacaciones: ${cargado.descanso.texto}`);
+  const yaSeFue = caso(aflojarDesde, { cambiar: ({ p }) => { p.entrenador.vida = { vacaciones: p.mundo.anio }; } }).r;
+  const sinPlata = caso(aflojarDesde, { cambiar: ({ p }) => { p.economia.saldo = 1000; } }).r;
+  verificar([yaSeFue, sinPlata].every((r) => !r.descanso.vacaciones && !/vacaciones/.test(r.descanso.texto)), 'si ya se las tomó o no las puede pagar, no');
+  verificar(caso(aflojarDesde, { decisiones: { vacaciones: true } }).r.descanso === null, 'y si se va esta semana, nada que decirle');
+
+  // El decisor también afloja.
+  const semanaDe = (estres) => { const { p } = principal(); p.usuario.estado.estres = estres; p.entrenador.vida = { vacaciones: p.mundo.anio }; return tiempoDeLaSemana(p, decisionesDelEntrenador(p)); };
+  const [a, b] = [semanaDe(30), semanaDe(aflojarDesde)];
+  verificar(a.quedan < 2 && b.quedan >= 2, `el decisor usa ${a.usadas} de ${a.total} tranquilo y ${b.usadas} cargado`);
+}
+
+console.log('\n6. Por la API');
 {
   const { p, alumnos: [a, b, c] } = principal();
   lesionar(a); b.estado.estres = 98; c.estado.cansancio = 95;
   const juego = crearJuego({ partida: p, autoguardar: false });
   const vista = () => juego.enviar({ tipo: 'ver', pantalla: 'propuestaDeLaSemana' }).datos;
   const v = vista();
+  verificar(v.descanso === null, 'tranquilo, `descanso` viene vacío');
   verificar(v.disponible && !v.enUso && v.cosas.every((x) => !x.hecho && x.accion.texto && x.certeza.nombre) && !/undefined|NaN|"cansancio|techo/.test(JSON.stringify(v)), `trae ${v.cosas.length} cosas con su acción y sin datos ocultos`);
   juego.enviar({ tipo: 'decidir', decision: { reventa: true } });
   verificar(juego.enviar({ tipo: 'usarPropuesta' }).ok && vista().enUso, 'usarla la deja puesta entera');

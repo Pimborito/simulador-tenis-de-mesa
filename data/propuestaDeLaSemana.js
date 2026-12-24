@@ -12,6 +12,9 @@ export const PROPUESTA_DE_LA_SEMANA = {
   videosDeMas: 2,
   // Primero lo de más prioridad. `estresMucho` deriva al psicólogo (desde CONSEJOS.umbrales.estresMuyAlto y edadPsicologo).
   prioridad: { lesionado: 100, estresMucho: 95, volviendo: 88, cansado: 85, estres: 80, acompanar: 75, animo: 60, pedido: 55, debilidad: 50, video: 45, recuperado: 40, videoDeMas: 30 },
+  // Cuando él mismo está cargado (ESTRES_DEL_ENTRENADOR.aflojarDesde; v0.112.0): deja estas acciones libres, salvo para lo que tiene al menos esta prioridad, y no rellena
+  // el tiempo que sobra.
+  descanso: { accionesLibres: 1, urgenteDesde: 80 },
   // Qué tan seguro está, de menos a más: hasta esta seguridad (0 a 1).
   certezas: [
     { clave: 'corazonada', hasta: 0.35, nombre: 'Corazonada', texto: 'Es una corazonada: revisalo en su ficha.' },
@@ -32,6 +35,14 @@ export const MOTIVOS_AFUERA = {
   sinPlata: 'No te alcanza la plata',
   otraProvincia: 'Queda en otra provincia que {otra}',
   yaTiene: 'Ya le dedicás bastante esta semana',
+  descanso: 'Venís con mucho estrés: mejor dejate ese rato libre',
+};
+
+// Lo que se dice cuando está cargado: según si le queda tiempo libre o ya lo gastó, y si todavía puede irse de vacaciones.
+export const TEXTOS_DEL_DESCANSO = {
+  conTiempo: 'Venís con mucho estrés: esta semana dejate un rato libre.',
+  sinTiempo: 'Venís con mucho estrés y tenés la semana llena: si podés, sacá algo.',
+  vacaciones: 'Todavía no te tomaste las vacaciones de este año.',
 };
 
 // Lo que piensa el usuario de cada alumno, por tema: { titulo, textos: [variantes] }. {o} y {lo} concuerdan con el alumno o la alumna (o/a, lo/la).

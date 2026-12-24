@@ -19,6 +19,9 @@ export const tieneAuto = (entrenador) => Boolean(entrenador.vida?.auto);
 
 export const estaPasadoDeEstres = (usuario) => usuario.estado.estres >= E.alto;
 
+/** Si ya está cargado y le conviene dejar un rato libre, antes de pasarse. */
+export const convieneAflojar = (usuario) => usuario.estado.estres >= E.aflojarDesde;
+
 /** Las acciones que pierde esta semana por el estrés. */
 export const accionesQueSacaElEstres = (usuario) => (estaPasadoDeEstres(usuario) ? E.accionesDeMenos : 0);
 

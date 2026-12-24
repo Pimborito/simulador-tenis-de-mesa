@@ -15,9 +15,9 @@ export function vistaDeLaPropuesta(partida, decisiones = {}) {
   const propuesta = propuestaDeLaSemana(partida, decisiones);
   if (!propuesta) {
     const motivo = partida.entrenador.rol === 'ayudante' ? 'De ayudante te aconseja el principal del club.' : 'Todavía no trabajás en un club.';
-    return { disponible: false, motivo, ojo: null, tiempo: null, gasto: null, cosas: [], quedoAfuera: [], enUso: false };
+    return { disponible: false, motivo, ojo: null, tiempo: null, descanso: null, gasto: null, cosas: [], quedoAfuera: [], enUso: false };
   }
-  const { ojo, tiempo, gasto } = propuesta;
+  const { ojo, tiempo, descanso, gasto } = propuesta;
   const publica = ({ tema, alumnoId, titulo, texto, seguridad, certeza, acciones, costo, que, motivo }) => ({
     tema, alumnoId, titulo, texto, seguridad, certeza: { clave: certeza.clave, nombre: certeza.nombre, texto: certeza.texto },
     acciones, costo: costo ? dinero(costo) : null, ...(motivo ? { motivo } : {}), ...accionParaHacerlo(partida, decisiones, que),
@@ -26,7 +26,7 @@ export function vistaDeLaPropuesta(partida, decisiones = {}) {
   return {
     disponible: true, motivo: null,
     ojo: { seguridad: Math.round(ojo.seguridad * 100) / 100, certeza: ojo.certeza, texto: ojo.texto },
-    tiempo, gasto: dinero(gasto), cosas, quedoAfuera: propuesta.quedoAfuera.map(publica),
+    tiempo, descanso, gasto: dinero(gasto), cosas, quedoAfuera: propuesta.quedoAfuera.map(publica),
     enUso: cosas.length > 0 && cosas.every((c) => c.hecho),
   };
 }
