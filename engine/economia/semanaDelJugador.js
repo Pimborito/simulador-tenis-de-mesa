@@ -13,7 +13,7 @@ import { clubDe } from '../mundo.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
 import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
-import { aporteSemanal, gastoDeVida } from './familia.js';
+import { aporteSemanal, gastoDeVida, parteDelAportePorEstudio } from './familia.js';
 import { calidadDeMaterial } from './material.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { costoDelCampamento } from '../carrera/campamento.js';
@@ -168,7 +168,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
 
   // El aporte sigue lo que gasta: lo de la semana pasada, con un piso de cuota y material (ver aporteSemanal).
   const gastoFijo = cuotaDelClub(cuenta, club, usuario) + materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca), calidadDeMaterial(usuario));
-  asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, edad, Math.max(gastoDeLaSemanaPasada, gastoFijo)));
+  asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, edad, Math.max(gastoDeLaSemanaPasada, gastoFijo), parteDelAportePorEstudio(usuario)));
   if (afuera) {
     asentar(cuenta, 'ingreso', 'contratoEuropeo', sueldoEuropeoSemanal(cuenta, afuera.sueldo ?? 0));
     asentar(cuenta, 'gasto', 'vidaAfuera', precio(cuenta, GASTOS_FIJOS.vidaAfuera));

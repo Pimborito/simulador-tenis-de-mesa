@@ -12,6 +12,7 @@ import { reputacionEn } from '../reputacion.js';
 import { juegaFederacion } from '../tmt.js';
 import { profeDelJugador } from './profe.js';
 import { limitar } from '../util.js';
+import { tratoDeLaFamilia } from '../economia/familia.js';
 
 /** Semanas en que abre el libro de pases (las del calendario). */
 const SEMANAS_DE_APERTURA = EVENTOS_CALENDARIO.filter((e) => e.tipo === 'libroPases').map((e) => e.semana);
@@ -140,9 +141,10 @@ export function ofertasAlUsuario(mundo, usuario, azar, { extra = 0 } = {}) {
   const nivel = nivelGeneral(usuario);
   const chance = Math.min(o.maximo, o.chanceBase + reputacionEn(usuario, 'local') * o.porReputacionLocal + extra);
   const candidatos = mundo.clubes.filter((c) => c.id !== actual?.id && !c.cerrado && c.nivel >= (actual?.nivel ?? 0) + o.nivelSobreElClub && c.nivel <= nivel + 25);
+  const chanceDeBeca = tratoDeLaFamilia(usuario).chanceDeBeca ?? o.beca;
   const ofertas = [];
   for (const c of azar.mezclar(candidatos).slice(0, 3)) {
-    if (azar.chance(chance)) ofertas.push({ clubId: c.id, beca: azar.chance(o.beca) });
+    if (azar.chance(chance)) ofertas.push({ clubId: c.id, beca: azar.chance(chanceDeBeca) });
   }
   return ofertas;
 }

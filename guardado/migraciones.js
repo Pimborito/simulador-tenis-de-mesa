@@ -104,6 +104,8 @@ export const MIGRACIONES = {
     }
     return datos;
   },
+  // 25 → 26 (v0.116.0): `usuario.familia`, la clave de la familia que ya estaba en la cuenta.
+  25: (datos) => { if (datos.usuario) datos.usuario.familia ??= datos.economia?.familia?.tipo; return datos; },
   // 24 → 25 (v0.113.0): `mundo.internacional.resultadosArgentinos`; sale de los torneos continentales que la partida todavía guarda.
   24: (datos) => {
     const internacional = datos.mundo?.internacional;

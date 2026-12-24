@@ -37,6 +37,7 @@ import { reputacionEn } from '../reputacion.js';
 import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarRelacion } from './profe.js';
 import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
+import { ponerLosExamenes } from './examenes.js';
 import { turnosDelUsuario } from '../club/turnos.js';
 import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from './legado.js';
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
@@ -104,6 +105,7 @@ export function jugarSemana(partida, decisiones = {}) {
   const conElPlan = Boolean(plan) && esLaMismaSemana(elegida, plan.plantilla);
   const pedida = structuredClone(elegida ?? {});
   const { plantilla: semana, ajustes } = enMirandela ? { plantilla: structuredClone(plan.plantilla), ajustes: [] } : ajustarPlantilla(usuario, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
+  if (!enMirandela) ajustes.push(...ponerLosExamenes(partida, semana));
   const ajustada = structuredClone(semana);
   if (enMirandela) usuario.plantillaEnElCentro = franjasPropias(plan);
   else if (!armaElProfe || !usuario.plantilla) {

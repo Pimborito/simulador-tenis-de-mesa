@@ -6,7 +6,10 @@ import { motivoDeNoPoder } from '../../engine/carrera/semanaDelCentro.js';
 import { estaEnMirandela } from '../../engine/internacional/mirandela.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
-import { OCUPACIONES } from '../../data/carrera.js';
+import { OCUPACIONES, EXAMENES } from '../../data/carrera.js';
+import { semanasParaLosExamenes } from '../../engine/carrera/examenes.js';
+import { llenar } from '../../engine/textos.js';
+import { cantidad } from '../formato.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { GRUPOS_DE_ATRIBUTOS } from '../../data/interfaz.js';
@@ -61,6 +64,13 @@ function estadoDelUsuario(u) {
   };
 }
 
+/** Los exámenes, si su familia pone el estudio primero (v0.116.0): esta semana o dentro de pocas; si no, null. */
+function vistaDeLosExamenes(partida) {
+  const faltan = semanasParaLosExamenes(partida);
+  if (faltan === null || faltan > EXAMENES.avisaAntes) return null;
+  return { estaSemana: faltan === 0, faltan, franjas: EXAMENES.franjas, texto: llenar(EXAMENES.textos[faltan ? 'faltan' : 'esta'], { franjas: EXAMENES.franjas, semanas: cantidad(faltan, 'semana') }) };
+}
+
 export function vistaDeInicioJugador(partida) {
   const { usuario, mundo, economia } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
@@ -76,6 +86,7 @@ export function vistaDeInicioJugador(partida) {
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
     competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
+    examenes: vistaDeLosExamenes(partida),
     avisos: [
       ...(usuario.estado.lesion ? [{ urgente: true, titulo: `Lesión: ${usuario.estado.lesion.zona}`, detalle: `Quedan ${usuario.estado.lesion.semanasRestantes} semanas` }] : []),
       ...(usuario.estado.estres >= 75 ? [{ urgente: true, titulo: 'Estrés al límite', detalle: 'Conviene descansar o ver al psicólogo' }] : []),
@@ -161,6 +172,7 @@ export function vistaDePlantilla(partida, decisiones = {}) {
     dias: vistaDeLosDias(partida, plantilla, { turnos, delCentro: centro?.delCentro }),
     enElCentro: Boolean(centro),
     armaElProfe: Boolean(usuario.semanaDelProfe && !centro),
+    examenes: vistaDeLosExamenes(partida),
     catalogo,
     pedidoAlProfe: usuario.pedidoAlProfe ?? null,
     campamento: vistaDeCampamento(partida, decisiones),

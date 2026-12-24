@@ -19,6 +19,7 @@ import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios } from '../engine
 import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { precio } from '../engine/economia/cuenta.js';
+import { tratoDeLaFamilia } from '../engine/economia/familia.js';
 import { minuscula, concordancia } from '../engine/textos.js';
 import { pesos, cantidad, puntosEnPantalla } from './formato.js';
 import { CATEGORIAS_SELECCION } from '../data/internacional/seleccion.js';
@@ -102,7 +103,7 @@ const TIPOS = {
   },
   elegirOcupacion: {
     describir: (partida, f) => ({
-      titulo: '¿A qué te dedicás?', texto: 'Hay que elegir en qué va a usar el tiempo la vida de afuera del tenis de mesa.', datos: { opciones: f.opciones },
+      titulo: '¿A qué te dedicás?', texto: `Hay que elegir en qué va a usar el tiempo la vida de afuera del tenis de mesa.${f.opciones.includes('facultad') && tratoDeLaFamilia(partida.usuario).aporteSinFacultad ? ' Si no seguís la facultad, tu familia te baja el aporte a la mitad.' : ''}`, datos: { opciones: f.opciones },
       opciones: f.opciones.map((o) => ({ clave: o, texto: NOMBRE_OCUPACION[o] ?? o })),
       porDefecto: f.opciones[0],
     }),

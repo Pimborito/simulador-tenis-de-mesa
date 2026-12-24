@@ -1,13 +1,28 @@
 // La familia del jugador (v0.27): su situación decide cuánto lo sostiene mientras es chico (el aporte de cada semana) y
-// cuánto puede ayudar de más (préstamos y rescates). Con la edad el aporte baja y la vida pasa a pagarla él. Los valores
-// están en data/economia.js.
+// cuánto puede ayudar de más (préstamos y rescates). Con la edad el aporte baja y la vida pasa a pagarla él. Cada familia tiene además un
+// beneficio y una contra (v0.116.0, `trato`), que salen de `usuario.familia`: la clave de su familia, la misma de la cuenta. Los valores están
+// en data/economia.js.
 
 import { FAMILIAS, INDEPENDENCIA, GASTOS_FIJOS, APORTE_ADAPTATIVO } from '../../data/economia.js';
+import { VIDA } from '../../data/carrera.js';
 import { precio } from './cuenta.js';
 
 /** El tipo de familia, sorteado por el peso de cada una. */
 export function sortearFamilia(azar) {
   return azar.elegirPonderado(Object.fromEntries(Object.entries(FAMILIAS).map(([tipo, f]) => [tipo, f.peso])));
+}
+
+const SIN_TRATO = {};
+
+/** Lo que cambia por su familia mientras lo sostiene (vacío si ya se independizó o es un jugador del mundo). */
+export function tratoDeLaFamilia({ familia, edad }) {
+  return familia && edad < INDEPENDENCIA.hastaEdad ? FAMILIAS[familia].trato : SIN_TRATO;
+}
+
+/** Qué parte del aporte le sigue poniendo: menos si su familia esperaba que siguiera la facultad y dejó los estudios (el que empieza de grande no los dejó). */
+export function parteDelAportePorEstudio(usuario) {
+  const enEdad = usuario.edad >= VIDA.finEscuela && usuario.edad < VIDA.finFacultad;
+  return enEdad && usuario.vida?.dejoLosEstudios ? tratoDeLaFamilia(usuario).aporteSinFacultad ?? 1 : 1;
 }
 
 /** 0 hasta los 18 años y 1 a los 24: cuánto se independizó. */
@@ -24,11 +39,12 @@ export function parteDelAportePorEdad(tipo, edad) {
 
 /**
  * Lo que pone la familia esta semana. Con `gastoHabitual` (lo que gasta el jugador por semana, en pesos de hoy) el aporte
- * sigue lo que gasta: si el saldo ya pasa de la reserva, solo cubre lo que se gastó (ver APORTE_ADAPTATIVO).
+ * sigue lo que gasta: si el saldo ya pasa de la reserva, solo cubre lo que se gastó (ver APORTE_ADAPTATIVO). `parte`: ver
+ * parteDelAportePorEstudio.
  */
-export function aporteSemanal(cuenta, edad, gastoHabitual = null) {
+export function aporteSemanal(cuenta, edad, gastoHabitual = null, parte = 1) {
   const f = FAMILIAS[cuenta.familia.tipo];
-  const tope = precio(cuenta, f.aporteSemanal * parteDelAportePorEdad(cuenta.familia.tipo, edad) * (1 - independencia(edad)));
+  const tope = precio(cuenta, f.aporteSemanal * parteDelAportePorEdad(cuenta.familia.tipo, edad) * (1 - independencia(edad)) * parte);
   if (gastoHabitual === null || cuenta.saldo <= APORTE_ADAPTATIVO.reservaSemanas * gastoHabitual) return tope;
   return Math.min(tope, Math.round(gastoHabitual * APORTE_ADAPTATIVO.cubreDelGasto));
 }

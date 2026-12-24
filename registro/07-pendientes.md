@@ -12,6 +12,7 @@ Motor y API:
 - [x] El plan táctico del entrenador pesa poco: un alumno que lo cumple siempre gana alrededor de 1 % más que uno sin plan (medido el 23/12/2026 con 9.000 partidos por caso). Ver si conviene que pese más; toca el balance de los partidos. **Investigado el 24/12/2026 (motor rápido, 1.506 parejas del mundo de nivel parecido, 80 partidos cada una, 2 mundos), contra jugar equilibrado:** Agresivo −1,8 y Seguro +2,6 con todos los estilos y rivales, o sea que no hay elección; buscar el lado flojo +2,4 (+3,6 si la diferencia es de 8 o más) y el lado fuerte −0,4 (−2,7 con 8 o más); el plan automático, cumplido siempre, +1,5, y si va perdiendo pasa a Agresivo contra quien no ataca, que resta. Arreglado en la v0.114.0 (1.526 parejas, mundos de 0 y 4 años): Agresivo +2,5 al que le va y −2,8 al que no; Seguro +2,4 y −4,1; el automático, +2,0 con lectura 40 y +2,4 con 90. Para medir planes: muchas parejas con pocos partidos; con 50 parejas el promedio no sirve.
 - [x] La relación con el principal podría pesar en que el propio club ofrezca su puesto. Hecho en la v0.115.0.
 - [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
+- [ ] Que los clubes grandes cuesten más, así la familia y la beca pesan más (hablado con Román el 24/12/2026, sin decidir): hoy el más chico sale $ 8.400 por semana y el más grande $ 13.350. Toca la economía de todas las partidas.
 - [ ] Opcionales: límites de atributos para los alumnos; detalle sesión por sesión de los alumnos; historial del WTT juvenil mixto; datos reales de los turnos de cada club.
 - [ ] Balance jugado por una persona (vigilar los oros juveniles de Argentina, que bajaron con la v0.51.0).
 
@@ -58,11 +59,13 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] La pantalla de los torneos de afuera (v0.89.0): `torneosDeAfuera` y `anotarseAfuera` de `api/LEEME.md`.
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
+- [ ] Crear al jugador con la v0.116.0: la familia deja de elegirse y se muestra la que tocó (`proximaVida`), y se elige el club con su cuota y cómo queda la plata.
 - [ ] Guardado, inscripciones, partidos, perfil, etapa entrenador, club propio, retiro y renacer.
 - [ ] Arte y sonido.
 
 ## Historial
 
+- [x] Familias y club de inicio (v0.116.0). Medido con la semilla 3, seis partidas por arranque (las tres familias, empezando en el club de menos nivel y en el de más nivel de CABA Norte): 4 años desde los 10, nivel final entre 43,4 y 44,7; 5 años desde los 15, entre 56,7 y 57,5. Torneos que no pudo pagar en 5 años: con lo justo 64 y 76, clase media 53 y 56, buena situación 1 y 1.
 - [x] (24/12) Pedido de interfaz: guardar cómo es el personaje y en qué club arranca cada zona: v0.111.0.
 - [x] (23/12) Pedidos de interfaz: los avisos de la Selección para el jugador, y contratar al community manager y romper contratos: v0.109.0.
 - [x] (23/12) Pedido de interfaz del escudo y la camiseta de los clubes nuevos: v0.107.0.

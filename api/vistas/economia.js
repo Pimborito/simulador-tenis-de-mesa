@@ -1,5 +1,7 @@
 // La plata del usuario, de jugador o de entrenador: el saldo, en qué entra y se va, los préstamos y la evolución. Solo lee.
 
+import { familiaVista } from './empezar.js';
+import { tratoDeLaFamilia, parteDelAportePorEstudio } from '../../engine/economia/familia.js';
 import { PRESTAMOS } from '../../data/economia.js';
 import { deudaTotal, condicionesDePrestamo, ingresoQuePideElBanco, armarPrestamo, cuotaDeLaSemana, cuotasQueFaltan } from '../../engine/economia/prestamos.js';
 import { margenDeDeuda } from '../../engine/economia/cuenta.js';
@@ -49,6 +51,13 @@ function vistaDeUnPrestamo(p) {
   return { origen: p.origen, origenTexto: ORIGENES[p.origen], restante: pesosEnPantalla(p.restante), pedido: monto(p.principal), resta: monto(p.restante), cuota: monto(capital + interes), interes: monto(interes), faltan: cuotasQueFaltan(p), tasaAnual: p.tasaAnual };
 }
 
+/** Su familia: el nombre y, mientras lo sostiene, el beneficio y la contra (null si ya se independizó), y si le bajó el aporte por no seguir la facultad. */
+function vistaDelTrato({ economia, usuario }) {
+  const familia = familiaVista(economia.familia?.tipo);
+  const loSostiene = Object.keys(tratoDeLaFamilia(usuario)).length > 0;
+  return { nombre: familia?.nombre ?? null, beneficio: loSostiene ? familia.beneficio : null, contra: loSostiene ? familia.contra : null, aporteRecortado: parteDelAportePorEstudio(usuario) < 1 };
+}
+
 /** La plata del usuario: saldo, lo de la semana y del año, deudas, lo que puede pedir prestado y lo que ya pidió para esta semana. */
 export function vistaDeEconomia(partida, decisiones = {}) {
   const { economia } = partida;
@@ -56,7 +65,7 @@ export function vistaDeEconomia(partida, decisiones = {}) {
   return {
     saldo: pesosEnPantalla(economia.saldo), saldoNumero: Math.round(economia.saldo), enAjuste: Boolean(economia.enAjuste),
     deuda: pesosEnPantalla(deudaTotal(economia)), margenDeDeuda: pesosEnPantalla(margenDeDeuda(economia)),
-    familia: { tipo: economia.familia?.tipo ?? null, ayudaDisponible: pesosEnPantalla(economia.familia?.ayudaDisponible ?? 0) },
+    familia: { tipo: economia.familia?.tipo ?? null, ...vistaDelTrato(partida), ayudaDisponible: pesosEnPantalla(economia.familia?.ayudaDisponible ?? 0) },
     semana: { ingresos: lineas(economia.semana?.ingresos), gastos: lineas(economia.semana?.gastos) },
     anio: { ingresos: lineas(economia.anual?.ingresos), gastos: lineas(economia.anual?.gastos) },
     prestamos: economia.prestamos.map(vistaDeUnPrestamo),

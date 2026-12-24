@@ -5,6 +5,7 @@ import { ACTIVIDADES, HOBBIES } from '../data/actividades.js';
 import { ESTRES_PARTIDO, ESTRES_BASE, VUELTA_DEL_ESTRES, ALIVIO_DEL_ESTRES, QUEMARSE } from '../data/estres.js';
 import { cerrarSemanaDeCarga } from './carga.js';
 import { limitar, aplicarCambios, interpolar } from './util.js';
+import { tratoDeLaFamilia } from './economia/familia.js';
 
 const ANIMO_BASE = 60;
 
@@ -50,11 +51,13 @@ export function aplicarHobby(jugador, hobbyId, { vecesEnSemana = 1, franja = 'ta
 
 /**
  * Estrés de un partido: el que pierde suma (más si era importante), el que gana se alivia un poco y en lo importante
- * los dos suman algo. La cabeza modera lo que suma (data/estres.js).
+ * los dos suman algo. La cabeza modera lo que suma (data/estres.js) y, al usuario, una derrota le pesa según su familia.
  */
 export function estresDelPartido(jugador, { gano, importante }) {
   const p = ESTRES_PARTIDO;
-  let delta = (importante ? p.importante : 0) + (gano ? p.gana : p.pierde)[importante ? 'importante' : 'normal'];
+  const cual = importante ? 'importante' : 'normal';
+  const porElResultado = gano ? p.gana[cual] : p.pierde[cual] * (tratoDeLaFamilia(jugador).estresAlPerder?.[cual] ?? 1);
+  let delta = (importante ? p.importante : 0) + porElResultado;
   if (delta > 0) delta *= interpolar(p.porCabeza, jugador.atributos?.cabeza ?? 50);
   jugador.estado.estres = limitar(jugador.estado.estres + delta);
 }

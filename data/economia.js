@@ -18,10 +18,30 @@ export const SEMANAS_POR_MES = 4.33;
 // aportePorEdad (v0.52, 16/12/2026): qué parte del aporte pone a cada edad, como [desde la edad, parte]. De chico hay poco en qué
 // gastar (sin clases particulares, kinesiología ni redes) y el sobrante se acumulaba (clase media: $ 1 millón por año; con buena
 // situación: $ 4 millones): se recorta más cuanto más aporta la familia; a la que tiene lo justo no se le recorta nada (con el 90 % ya le faltaba plata para salidas casi todas las semanas).
+// trato (v0.116.0, idea del usuario): el beneficio y la contra de cada familia, para que ninguna sea la mejor. Vale mientras la familia lo sostiene
+// (hasta la independencia; ver tratoDeLaFamilia). La familia toca al azar, con `peso`, y no se elige.
+//   cuotaDelClub: qué parte paga hasta esa edad; chanceDeBeca: en las ofertas de otros clubes (normal: LIBRO_DE_PASES.ofertas.beca);
+//   estresAlPerder: cuánto pesa una derrota normal y una importante; examenes: el estudio primero (ver EXAMENES en data/carrera.js);
+//   aporteSinFacultad: qué parte sigue poniendo si a los 18 no sigue la facultad.
 export const FAMILIAS = {
-  apretada: { nombre: 'Familia con lo justo', peso: 0.35, aporteSemanal: 36000, ayudaAnual: 200000, margen: 40000, aportePorEdad: [[0, 1]] },
-  media: { nombre: 'Familia de clase media', peso: 0.45, aporteSemanal: 55000, ayudaAnual: 400000, margen: 120000, aportePorEdad: [[0, 0.8], [12, 0.9], [14, 1]] },
-  pudiente: { nombre: 'Familia con buena situación', peso: 0.2, aporteSemanal: 110000, ayudaAnual: 1500000, margen: 400000, aportePorEdad: [[0, 0.5], [12, 0.75], [14, 1]] },
+  apretada: {
+    nombre: 'Familia con lo justo', peso: 0.35, aporteSemanal: 36000, ayudaAnual: 200000, margen: 40000, aportePorEdad: [[0, 1]],
+    trato: { cuotaDelClub: { parte: 0.5, hastaEdad: 18 }, chanceDeBeca: 0.75 },
+    beneficio: 'El club te conoce y te banca: pagás media cuota hasta los 18, y las ofertas de otros clubes vienen con beca más seguido.',
+    contra: 'La plata no alcanza para todos los torneos, las clases y los viajes.',
+  },
+  media: {
+    nombre: 'Familia de clase media', peso: 0.45, aporteSemanal: 55000, ayudaAnual: 400000, margen: 120000, aportePorEdad: [[0, 0.8], [12, 0.9], [14, 1]],
+    trato: { estresAlPerder: { normal: 0.7, importante: 0.7 }, examenes: true },
+    beneficio: 'Te acompañan: van a tus torneos, y perder te pesa menos.',
+    contra: 'El estudio primero: en las semanas de exámenes tenés que dejar dos franjas para estudiar.',
+  },
+  pudiente: {
+    nombre: 'Familia con buena situación', peso: 0.2, aporteSemanal: 110000, ayudaAnual: 1500000, margen: 400000, aportePorEdad: [[0, 0.5], [12, 0.75], [14, 1]],
+    trato: { estresAlPerder: { normal: 1, importante: 1.4 }, aporteSinFacultad: 0.5 },
+    beneficio: 'La plata no es problema: torneos, clases y viajes sin contar los pesos.',
+    contra: 'Esperan mucho: perder un partido importante te pesa más, y si a los 18 no seguís la facultad te bajan el aporte a la mitad.',
+  },
 };
 // Aporte que sigue lo que gasta el chico (v0.52.4): la familia manda el aporte de siempre mientras el saldo no pase de una
 // reserva de `reservaSemanas` semanas de gastos habituales (lo gastado la semana anterior, con un piso de cuota y material);

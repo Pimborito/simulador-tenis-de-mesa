@@ -7,11 +7,14 @@ import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
 import { idsDeLaSeleccion } from '../internacional/seleccion.js';
 import { precio } from './cuenta.js';
+import { tratoDeLaFamilia } from './familia.js';
 
-/** La cuota semanal del club (con beca en ese club, no se paga). */
+/** La cuota semanal del club (con beca en ese club, no se paga; a algunas familias el club les cobra una parte: ver `trato` en FAMILIAS). */
 export function cuotaDelClub(cuenta, club, usuario) {
   if (!club || usuario.beca?.clubId === club.id) return 0;
-  return precio(cuenta, GASTOS_FIJOS.cuotaDelClub.base + GASTOS_FIJOS.cuotaDelClub.porNivelDelClub * club.nivel);
+  const { cuotaDelClub: ayuda } = tratoDeLaFamilia(usuario);
+  const parte = ayuda && usuario.edad < ayuda.hastaEdad ? ayuda.parte : 1;
+  return precio(cuenta, (GASTOS_FIJOS.cuotaDelClub.base + GASTOS_FIJOS.cuotaDelClub.porNivelDelClub * club.nivel) * parte);
 }
 
 /** El material de la semana (gomas, maderas, pelotas): crece con el nivel; con beca, la mitad. */

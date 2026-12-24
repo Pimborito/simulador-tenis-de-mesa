@@ -29,6 +29,15 @@ import { comprarBien, venderBien } from '../engine/entrenador/nivelDeVida.js';
 import { abrirEscuelita, cambiarEscuelita, cerrarEscuelita, sumarTalento } from '../engine/entrenador/escuelita.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo } from '../engine/entrenador/equipoPropio.js';
 import { mensajesDeGuardado, autoguardar } from './guardar.js';
+import { vistaDeLaProximaVida } from './vistas/empezar.js';
+import { familiaDeLaProximaVida } from '../engine/carrera/renacer.js';
+import { sortearFamilia } from '../engine/economia/familia.js';
+import { crearAzar } from '../engine/azar.js';
+import { ARRANQUES } from '../data/carrera.js';
+import { CLUBES } from '../data/clubes.js';
+import { FAMILIAS } from '../data/economia.js';
+
+const NOTA_DE_LA_FAMILIA = 'proximaFamilia';
 
 export const CADA_CUANTO_AUTOGUARDA = 13;
 
@@ -57,6 +66,23 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
   const listo = (datos = {}) => ({ ok: true, ...datos, estado: estado() });
   const error = (motivo) => ({ ok: false, motivo, estado: estado() });
   const exigirPartida = () => { if (!sesion.partida) throw new Error('No hay una partida: mandá primero "nuevaPartida"'); };
+
+  /** La familia que le toca a la próxima partida: se sortea una vez y queda anotada en el dispositivo, así volver a entrar no la cambia. */
+  async function laProximaFamilia() {
+    sesion.proximaFamilia ??= await guardado?.leerNota(NOTA_DE_LA_FAMILIA) ?? null;
+    if (!FAMILIAS[sesion.proximaFamilia]) {
+      sesion.proximaFamilia = sortearFamilia(crearAzar(Math.floor(Math.random() * 2 ** 32)));
+      await guardado?.anotar(NOTA_DE_LA_FAMILIA, sesion.proximaFamilia);
+    }
+    return sesion.proximaFamilia;
+  }
+
+  /** Jugada la primera semana de una partida nueva, esa familia ya se usó: a la próxima le toca otra. */
+  function gastarLaFamilia() {
+    if (!sesion.estrenaFamilia) return;
+    Object.assign(sesion, { estrenaFamilia: false, proximaFamilia: null });
+    guardado?.anotar(NOTA_DE_LA_FAMILIA, null).catch(() => null);
+  }
 
   /** Quita de la cola los frenos que ya no tienen sentido porque la etapa cambió (los avisos se quedan). */
   function purgarFrenos() {
@@ -129,6 +155,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
       const autoguardado = retomando ? null : autoguardarAlEmpezarSet(r.freno);
       return listo({ ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(autoguardado ? { autoguardado } : {}) });
     }
+    gastarLaFamilia();
     sesion.ticker = r.resultado.mundo?.eventos?.map((e) => e.detalle) ?? null;
     sesion.decisiones = decisionesDeArranque();
     sesion.frenos = r.resultado.frenos.map((f) => {
@@ -194,9 +221,17 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     romperSobre: () => conFiguritas(romperElSobre),
     pegarFiguritas: (m) => conFiguritas((p) => pegarFiguritas(p, m.ids ?? null)),
 
+    proximaVida: async ({ modo = 'nuevo', arranque = 'deChico', edad }) => {
+      if (!ARRANQUES[arranque]) return error(`Arranque desconocido: ${arranque}`);
+      const { partida } = sesion;
+      if (partida?.etapa === 'retirado') return listo(vistaDeLaProximaVida(partida.mundo, { familia: familiaDeLaProximaVida(partida, modo), arranque, edad, indice: partida.economia.indice }));
+      return listo(vistaDeLaProximaVida({ clubes: CLUBES }, { familia: await laProximaFamilia(), arranque, edad }));
+    },
+
     nuevaPartida: (m) => {
       const { tipo, ...datos } = m;
-      sesion.partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia, aspecto: datos.aspecto, mundo: datos.mundo });
+      sesion.partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, clubId: datos.clubId, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia ?? sesion.proximaFamilia ?? undefined, aspecto: datos.aspecto, mundo: datos.mundo });
+      sesion.estrenaFamilia = !datos.familia && Boolean(sesion.proximaFamilia);
       sesion.frenos = [];
       sesion.enVivo = null;
       sesion.ticker = null;
@@ -244,7 +279,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
       alCargar: (cargada) => {
         const bloque = cargada.sesionGuardada;
         delete cargada.sesionGuardada;
-        Object.assign(sesion, { partida: cargada, frenos: [], enVivo: null, ticker: null, setAutoguardado: null, decisiones: decisionesDeArranque() });
+        Object.assign(sesion, { partida: cargada, estrenaFamilia: false, frenos: [], enVivo: null, ticker: null, setAutoguardado: null, decisiones: decisionesDeArranque() });
         // Las decisiones de la semana que todavía no se jugó vuelven como estaban.
         if (bloque?.etapa === cargada.etapa && bloque.decisiones) sesion.decisiones = bloque.decisiones;
         if (!bloque?.enVivo) return;

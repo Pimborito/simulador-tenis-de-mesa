@@ -13,6 +13,24 @@ export const ARRANQUES = {
   deGrande: { nombre: 'De grande', edad: 20, techoMedio: [48, 62], talento: [0.95, 1.15], precocidad: [0.8, 1], perfilTmt: 'arranque', nivelBase: [14, 22], ofertaEntrenadorDesde: 24 },
 };
 
+// Dónde empieza (v0.116.0; ver engine/carrera/dondeEmpieza.js). CABA se elige partida como en las zonas de la Copa.
+export const ZONAS_DE_CABA = {
+  cabaNorte: { nombre: 'CABA Norte', zonaCopa: 'norte' },
+  cabaOeste: { nombre: 'CABA Oeste', zonaCopa: 'oeste' },
+  cabaSur: { nombre: 'CABA Sur', zonaCopa: 'sur' },
+};
+export const EMPEZAR = {
+  tamanos: [{ clave: 'chico', nombre: 'Chico', hasta: 55 }, { clave: 'mediano', nombre: 'Mediano', hasta: 75 }, { clave: 'grande', nombre: 'Grande', hasta: Infinity }], // por el nivel del club
+  edadDeReferencia: 14, nivelDeReferencia: 20,
+  // Cómo queda la plata, por lo que sobra cada semana (en pesos de 2026) después de la cuota, el material y la vida. {queda} es ese monto.
+  alcance: [
+    { clave: 'bien', desde: 60000, texto: 'Te alcanza bien: te quedan unos {queda} por semana para torneos, clases y viajes.' },
+    { clave: 'elegir', desde: 33000, texto: 'Vas a tener que elegir a qué torneos ir: te quedan unos {queda} por semana.' },
+    { clave: 'justo', desde: 0, texto: 'Vas a andar muy justo: te quedan unos {queda} por semana.' },
+    { clave: 'noAlcanza', desde: -Infinity, texto: 'Con lo de tu familia no te alcanza: vas a tener que trabajar.' },
+  ],
+};
+
 // El profe del club arma siempre la sesión (pedido del usuario, 11/12/2026): elige los ejercicios según el estilo que
 // forma y su especialidad. Peso de cada ejercicio en la elección (los que no figuran, 1).
 export const SESION_DEL_PROFE = {
@@ -84,6 +102,14 @@ export const OCUPACIONES = {
   dedicacion: { nombre: 'Dedicarse de lleno', franjas: {} },
 };
 export const VIDA = { finEscuela: 18, finFacultad: 23 };
+
+// Los exámenes (v0.116.0): en esas semanas, la familia que pone el estudio primero (`trato.examenes`) le pide unas franjas para estudiar mientras va a la
+// escuela o a la facultad. Si no las pone él, salen de sus tardes de lunes a viernes, primero las que tiene más libres. Ver engine/carrera/examenes.js.
+export const EXAMENES = {
+  edadMinima: 12, semanas: [26, 27, 47, 48], franjas: 2, avisaAntes: 3,
+  cede: ['libre', 'descanso', 'hobby', 'publicar', 'analisisVideo', 'charlaProfe', 'porCuenta', 'fisico'], // en este orden; lo que no está, al final
+  textos: { esta: 'Semana de exámenes: tu familia te pide {franjas} franjas para estudiar.', faltan: 'En {semanas} empiezan los exámenes: tu familia te va a pedir {franjas} franjas por semana para estudiar.' },
+};
 
 // Libro de pases: dos aperturas por año (la de enero es real; la de julio, antes de la Liga del 2° semestre, inventada)
 // de ventanaSemanas semanas. En la primera semana de cada ventana deciden los del mundo y llegan las ofertas.

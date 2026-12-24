@@ -28,39 +28,42 @@ import { crearEstadoDeMetas } from '../metas.js';
 import { crearRedes } from '../redes/redes.js';
 import { crearCuenta, margenDeDeuda } from '../economia/cuenta.js';
 import { crearAspecto, motivoDeNoAspecto } from './aspecto.js';
+import { dondeEmpieza, edadParaEmpezar } from './dondeEmpieza.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 25; // v0.113.0: `mundo.internacional.resultadosArgentinos` (lo que sacó Argentina en cada torneo continental); // v0.111.0: `usuario.aspecto` (cómo es el personaje); // v0.107.0: `club.identidad` (escudo y camiseta) en los clubes que no son del catálogo; // v0.97.0: los clubes del catálogo tienen nombre inventado y ningún club lleva `direccion`; // v0.73.0: `club.condicion` (la condición de las mesas y de cada mejora del local); v0.71.0: `club.mejoras` de cada club pasa de un número a la lista de ids de las mejoras con nombre (`MEJORAS` de data/club.js) y aparece `club.mesasDeTorneo`; // v0.66.0: `carrera.torneos[].partidos` también guarda los dobles y el mixto (`modalidad`, `companeroId` y `rivalIds` en vez de `rivalId`; opcional); // v0.65.0: `economia.historial`, la foto de cada una de las últimas 104 semanas de la cuenta; // v0.64.2: `carrera.torneos[].partidos`, los singles del usuario en cada torneo (opcional, los viejos no lo tienen);// v0.64.0: `usuario.cruces[rival].recuerdo` (la memoria del rival entre partidos, opcional);// v0.60.2: eventos.ultimaSemana y redes.ultimoViral cuentan 52 semanas por año (antes 53); v0.60.1: el archivo puede traer `sesionGuardada` (las decisiones de la semana y el partido en vivo a medias; se saca al cargar y no vive en la partida); v0.57: carrera.torneos (la lista de torneos que jugó el usuario); v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors); v0.47: alumnoDe.atributosAlLlegar de cada alumno del usuario
+export const VERSION_PARTIDA = 26; // v0.116.0: `usuario.familia` (la clave de su familia, que da un beneficio y una contra); // v0.113.0: `mundo.internacional.resultadosArgentinos` (lo que sacó Argentina en cada torneo continental); // v0.111.0: `usuario.aspecto` (cómo es el personaje); // v0.107.0: `club.identidad` (escudo y camiseta) en los clubes que no son del catálogo; // v0.97.0: los clubes del catálogo tienen nombre inventado y ningún club lleva `direccion`; // v0.73.0: `club.condicion` (la condición de las mesas y de cada mejora del local); v0.71.0: `club.mejoras` de cada club pasa de un número a la lista de ids de las mejoras con nombre (`MEJORAS` de data/club.js) y aparece `club.mesasDeTorneo`; // v0.66.0: `carrera.torneos[].partidos` también guarda los dobles y el mixto (`modalidad`, `companeroId` y `rivalIds` en vez de `rivalId`; opcional); // v0.65.0: `economia.historial`, la foto de cada una de las últimas 104 semanas de la cuenta; // v0.64.2: `carrera.torneos[].partidos`, los singles del usuario en cada torneo (opcional, los viejos no lo tienen);// v0.64.0: `usuario.cruces[rival].recuerdo` (la memoria del rival entre partidos, opcional);// v0.60.2: eventos.ultimaSemana y redes.ultimoViral cuentan 52 semanas por año (antes 53); v0.60.1: el archivo puede traer `sesionGuardada` (las decisiones de la semana y el partido en vivo a medias; se saca al cargar y no vive en la partida); v0.57: carrera.torneos (la lista de torneos que jugó el usuario); v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors); v0.47: alumnoDe.atributosAlLlegar de cada alumno del usuario
 
 /**
  * Crea una partida nueva.
  * @param {object} op
  * @param {number} op.semilla
  * @param {'deChico'|'deAdolescente'|'deGrande'} [op.arranque]
- * @param {string} [op.zona] clave de ZONAS_GEO; si falta, se sortea
+ * @param {string} [op.zona] clave de ZONAS_GEO o de ZONAS_DE_CABA; si falta, se sortea
+ * @param {string} [op.clubId] uno de los clubes de esa zona; si falta, el que le toca
  * @param {number} [op.edad] para el arranque de grande (20 o más)
  * @param {string} [op.sexo] 'm' o 'f'; si falta, al azar
  * @param {string} [op.nombre]
  * @param {string} [op.estilo] si falta, al azar
- * @param {'apretada'|'media'|'pudiente'} [op.familia] la situación de la familia (ver data/economia.js); si falta, se sortea
+ * @param {'apretada'|'media'|'pudiente'} [op.familia] la situación de la familia  (ver data/economia.js); si falta, se sortea: es lo normal, la familia no se elige
  * @param {object} [op.mundo] opciones de crearMundo (por ejemplo, cantidadJugadores)
  */
-export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, nombre, estilo, familia, aspecto, mundo: opcionesMundo = {} }) {
+export function crearPartida({ semilla, arranque = 'deChico', zona, clubId, edad, sexo, nombre, estilo, familia, aspecto, mundo: opcionesMundo = {} }) {
   if (!ARRANQUES[arranque]) throw new Error(`Arranque desconocido: ${arranque}`);
   const mal = motivoDeNoAspecto(aspecto);
   if (mal) throw new Error(mal);
   const azar = crearAzar(semilla);
   const mundo = crearMundo({ azar, ...opcionesMundo });
-  const { usuario } = crearUsuario({ azar, mundo, arranque, zona, edad, sexo, nombre, estilo });
+  const { usuario } = crearUsuario({ azar, mundo, arranque, zona, clubId, edad, sexo, nombre, estilo });
   usuario.aspecto = crearAspecto(usuario, { semilla, elegido: aspecto });
+  usuario.familia = familia ?? sortearFamilia(azar);
 
   return {
     version: VERSION_PARTIDA, semilla, azar, mundo, usuario,
     carrera: crearCarrera({ arranque, anio: mundo.anio, edad: usuario.edad, clubId: usuario.clubId }),
     etapa: 'jugador', entrenador: null,
-    economia: crearCuenta({ familia: familia ?? sortearFamilia(azar), anio: mundo.anio }),
+    economia: crearCuenta({ familia: usuario.familia, anio: mundo.anio }),
     ofertasPendientes: { clubes: [], entrenador: [], seleccion: null },
     club: null, // el club propio del entrenador (v0.29; ver engine/club/)
     eventos: crearEstadoDeEventos(), // los eventos de vida de la vida actual (v0.32; ver engine/eventos.js)
@@ -74,20 +77,18 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, edad, sexo, 
 }
 
 /**
- * El jugador del usuario de una vida nueva, en el club más cercano a su zona (la que elige o se sortea). Lo usan la partida
- * nueva y el renacer (engine/carrera/renacer.js).
+ * El jugador del usuario de una vida nueva, en el club que eligió de su zona o, si no eligió, en el que le toca (ver engine/carrera/dondeEmpieza.js). Lo
+ * usan la partida nueva y el renacer (engine/carrera/renacer.js).
  * @returns {{ usuario, club }}
  */
-export function crearUsuario({ azar, mundo, arranque, zona, edad, sexo, nombre, estilo }) {
+export function crearUsuario({ azar, mundo, arranque, zona, clubId = null, edad, sexo, nombre, estilo }) {
   const datos = ARRANQUES[arranque];
   if (!datos) throw new Error(`Arranque desconocido: ${arranque}`);
-  zona = zona ?? azar.elegir(Object.keys(ZONAS_GEO));
-  if (!ZONAS_GEO[zona]) throw new Error(`Zona desconocida: ${zona}`);
-  const club = clubMasCercano(mundo, zona);
-  const edadInicial = arranque === 'deGrande' ? Math.max(datos.edad, edad ?? datos.edad) : datos.edad;
+  const { zona: vive, club } = dondeEmpieza(mundo, zona ?? azar.elegir(Object.keys(ZONAS_GEO)), clubId);
+  const edadInicial = edadParaEmpezar(arranque, edad);
 
   const usuario = crearJugador({
-    azar, edad: edadInicial, sexo, nombre, estilo, clubId: club.id, zona,
+    azar, edad: edadInicial, sexo, nombre, estilo, clubId: club.id, zona: vive,
     techoMedio: azar.entre(...datos.techoMedio), precocidad: Math.round(azar.entre(...datos.precocidad) * 100) / 100,
     nivelBase: datos.nivelBase ? azar.entre(...datos.nivelBase) : undefined, puedeSerFenomeno: false,
   });
@@ -103,11 +104,6 @@ export function crearUsuario({ azar, mundo, arranque, zona, edad, sexo, nombre, 
   usuario.historial.clubes = [club.id];
   profeDelJugador(club, usuario);
   return { usuario, club };
-}
-
-/** El club más cercano a una zona (a igual distancia, el más grande). */
-export function clubMasCercano(mundo, zona) {
-  return [...mundo.clubes].filter((c) => !c.cerrado).sort((a, b) => distanciaKm(zona, a.zona) - distanciaKm(zona, b.zona) || b.mesas - a.mesas)[0];
 }
 
 function exigirEtapaJugador(partida) {

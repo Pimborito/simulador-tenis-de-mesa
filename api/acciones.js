@@ -11,14 +11,16 @@ import { FAMILIAS } from '../data/economia.js';
 import { juegaFederacion } from '../engine/tmt.js';
 import { puedeRecategorizarse } from '../engine/carrera/recategorizacion.js';
 import {
-  clubMasCercano, puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, retirarse, profeDelUsuario,
+  puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, retirarse, profeDelUsuario,
 } from '../engine/carrera/partida.js';
+import { clubMasCercano } from '../engine/carrera/dondeEmpieza.js';
 import { cambiarEnfoque } from '../engine/entrenador/etapa.js';
-import { renacer } from '../engine/carrera/renacer.js';
+import { renacer, familiaDeLaProximaVida } from '../engine/carrera/renacer.js';
 import { FUNDAR } from '../data/club.js';
 import { puedeTenerClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
 import { cambiarIdentidad, esDelCatalogo } from '../engine/club/identidad.js';
 import { clubVisto } from './vistas/clubes.js';
+import { familiaVista, zonasConSusClubes } from './vistas/empezar.js';
 import { clubesEnVenta, condicionesDelVendedor, valorDelClub } from '../engine/club/valor.js';
 import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
 import { pesos } from './formato.js';
@@ -34,7 +36,7 @@ const OPCIONES_DEL_ASPECTO = {
   anteojos: [{ clave: false, texto: ANTEOJOS.no }, { clave: true, texto: ANTEOJOS.si }],
 };
 export const OPCIONES_DE_PARTIDA = {
-  arranques: lista(ARRANQUES), zonas: zonasConSuClub({ clubes: CLUBES }), aspecto: OPCIONES_DEL_ASPECTO, estilos: lista(ESTILOS), familias: lista(FAMILIAS),
+  arranques: lista(ARRANQUES), zonas: zonasConSuClub({ clubes: CLUBES }), zonasParaEmpezar: zonasConSusClubes({ clubes: CLUBES }), aspecto: OPCIONES_DEL_ASPECTO, estilos: lista(ESTILOS), familias: Object.keys(FAMILIAS).map((clave) => ({ texto: FAMILIAS[clave].nombre, ...familiaVista(clave) })),
   sexos: [{ clave: 'm', texto: 'Varón' }, { clave: 'f', texto: 'Mujer' }],
 };
 
@@ -82,7 +84,9 @@ export function acciones(partida) {
   if (partida.etapa === 'retirado') {
     return [dispo('renacer', 'Empezar otra vida', {
       modo: [{ clave: 'nuevo', texto: 'Una persona nueva' }, { clave: 'heredero', texto: 'Un heredero con tu apellido' }],
-      arranque: OPCIONES_DE_PARTIDA.arranques, zona: zonasConSuClub(partida.mundo), estilo: OPCIONES_DE_PARTIDA.estilos, familia: OPCIONES_DE_PARTIDA.familias, sexo: OPCIONES_DE_PARTIDA.sexos,
+      arranque: OPCIONES_DE_PARTIDA.arranques, zona: zonasConSuClub(partida.mundo), estilo: OPCIONES_DE_PARTIDA.estilos, sexo: OPCIONES_DE_PARTIDA.sexos,
+      clubId: { tipo: 'clubDeLaZona', texto: 'En qué club empieza', opcional: true, zonas: zonasConSusClubes(partida.mundo) },
+      familia: { tipo: 'laQueToca', texto: 'La familia no se elige', nuevo: familiaVista(familiaDeLaProximaVida(partida, 'nuevo')), heredero: familiaVista(familiaDeLaProximaVida(partida, 'heredero')) },
       aspecto: { tipo: 'aspecto', texto: 'Cómo es', opcional: true, opciones: OPCIONES_DEL_ASPECTO },
     })];
   }

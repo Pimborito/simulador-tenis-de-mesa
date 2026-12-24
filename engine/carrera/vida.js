@@ -24,11 +24,15 @@ export function opcionesDeOcupacion(jugador) {
   return null;
 }
 
-/** Cambia la ocupación (escuela solo mientras tenga edad de escuela). */
+/**
+ * Cambia la ocupación (escuela solo mientras tenga edad de escuela). Si viene de estudiar y no sigue, queda anotado en `dejoLosEstudios`: a algunas familias
+ * les importa (ver parteDelAportePorEstudio en engine/economia/familia.js).
+ */
 export function elegirOcupacion(jugador, ocupacion, anio) {
   if (!OCUPACIONES[ocupacion]) throw new Error(`Ocupación desconocida: ${ocupacion}`);
   if (ocupacion === 'escuela' && jugador.edad >= VIDA.finEscuela) throw new Error('Ya terminó la escuela');
-  jugador.vida = { ocupacion, desde: anio };
+  const dejoLosEstudios = ocupacion !== 'facultad' && (jugador.vida?.dejoLosEstudios || ['escuela', 'facultad'].includes(jugador.vida?.ocupacion));
+  jugador.vida = { ocupacion, desde: anio, ...(dejoLosEstudios ? { dejoLosEstudios } : {}) };
 }
 
 /** Si una franja la ocupa la ocupación. */

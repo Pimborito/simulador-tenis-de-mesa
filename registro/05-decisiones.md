@@ -4,6 +4,8 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 24/12/2026 | La familia toca al azar y no se elige (idea de Román: si no, siempre se elige la mejor), y cada una tiene un beneficio y una contra. La misma queda hasta que la vida nueva juega su primera semana; la del heredero sale de lo que dejó la vida anterior. El extra de legado para la familia con lo justo se descartó: ya tiene su beneficio (v0.116.0). | Vigente |
+| 24/12/2026 | Se puede empezar en cualquiera de los 21 clubes, sin prohibir ninguno por la plata: se muestra la cuota y cómo queda la plata. CABA se parte en Norte, Oeste y Sur solo para elegir; los viajes la cuentan como una sola (v0.116.0). | Vigente |
 | 24/12/2026 | La relación con el principal mueve la chance de que el club le ofrezca su puesto al ayudante: del 25 al 75 %, con 50 % en una relación normal. Llega a los extremos con 15 puntos de diferencia, que es lo que se mueve de verdad en dos años (v0.115.0). | Vigente |
 | 24/12/2026 | Los planes Agresivo y Seguro del entrenador rinden según cómo juegan el alumno y el rival, y se le dice por qué. Solo vale para alumnos con entrenador: el mundo no cambia, y los partidos del usuario como jugador tampoco (v0.114.0). | Vigente |
 | 24/12/2026 | Lo que la federación le pide al técnico de la Selección no es un número fijo: parte de lo que Argentina saca en cada torneo y sigue a las últimas 6 ediciones. Cada torneo mueve la aprobación 10 puntos por cada 100 % de diferencia, no 15 (v0.113.0). | Vigente |
