@@ -21,12 +21,19 @@ function adelantar({ vidas }) {
   adelantado ??= armar(vidas); adelantado.catch(() => { adelantado = null; }); return adelantado;
 }
 async function armar(vidas) {
-  const [{ persona, opciones }] = await Promise.all([vidas.servicio.enviar('sortear'), prepararPiezas(), bajarFotos([aca(`../portada-01/imagenes/comedor-${parada.matches ? 'celular' : 'pc'}.webp`)])]);
+  const [{ persona, opciones }] = await Promise.all([vidas.servicio.enviar('sortear'), prepararPiezas(), bajarFotos([aca(`imagenes/fondo-${parada.matches ? 'celular' : 'pc'}.webp`)])]);
   const vida = { sexo: persona.sexo, aspecto: persona.aspecto, nombre: '', arranque: 'deChico', edad: EDADES.deGrande, estilo: persona.estilo };
   const proxima = await proximaVida(vidas, vida); Object.assign(vida, clubAlAzar(proxima.zonas));
   const club = proxima.zonas.find((z) => z.clave === vida.zona).clubes.find((c) => c.id === vida.clubId);
   await pintarPersona(document.createElement('canvas'), { aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club) }, { encuadre: 'busto' }).catch(() => {}); // deja sus piezas bajadas y pintadas
   return { opciones, vida, proxima };
+}
+
+/** Inventar a alguien le lleva un rato al motor: siempre hay uno ya inventado, y el que sigue se pide con la pantalla quieta. */
+function sorteador(servicio, senal, pintarAntes) {
+  const listas = new Map(); const inventar = (sexo) => servicio.enviar('sortear', { sexo }).then(({ persona }) => { pintarAntes(persona); return persona; });
+  const adelantarse = (sexo) => setTimeout(() => { if (senal.aborted || listas.has(sexo)) return; const p = inventar(sexo); listas.set(sexo, p); p.catch(() => listas.delete(sexo)); }, 700);
+  return { adelantarse, otra(sexo) { const lista = listas.get(sexo) ?? inventar(sexo); listas.delete(sexo); adelantarse(sexo); return lista; } };
 }
 
 async function preparar({ vidas, datos }) {
@@ -36,7 +43,7 @@ async function preparar({ vidas, datos }) {
 
 async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, senal }) {
   const $ = (que) => document.querySelector(que);
-  const { servicio } = vidas; const main = $('main'); let grupo = 'pelo'; let creando = false;
+  const { servicio } = vidas; const aparte = document.createElement('canvas'); const personas = sorteador(servicio, senal, async (persona) => { if (paso === 1) pintarPersona(aparte, { ...persona, ropa: await ropaDe(club()) }).catch(() => {}); }); const main = $('main'); let grupo = 'pelo'; let creando = false;
 
   const zona = () => proxima.zonas.find((z) => z.clave === vida.zona); const club = () => zona().clubes.find((c) => c.id === vida.clubId);
   const revisarLaPlata = async () => { proxima = await proximaVida(vidas, vida); };
@@ -46,7 +53,7 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
     document.body.dataset.paso = paso;
     main.innerHTML = `<h1>${paso === 1 ? '¿Cómo es?' : '¿Quién es?'}</h1><section class="carnet"></section><section class="${paso === 1 ? 'copias' : 'planilla'}"></section>
       <footer><button class="chico" data-a="volver">Volver</button><button class="chico" data-a="azar">Al azar</button><button class="oro" data-a="seguir">${paso === 1 ? 'Seguir' : 'Empezar'}</button></footer>`;
-    if (paso === 1) $('.copias').innerHTML = comoEs(opciones);
+    if (paso === 1) $('.copias').innerHTML = comoEs(opciones); personas.adelantarse(paso === 1 ? undefined : vida.sexo);
     await actualizar();
   }
 
@@ -59,14 +66,13 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
 
   async function retratar() {
     const persona = await quien(); const lienzo = $('.retrato canvas'); const encuadre = paso === 1 ? 'busto' : 'cara';
-    if (paso === 1) pintarCopias($('.copias'), persona);
-    try { await pintarPersona(lienzo, persona, { encuadre }); } catch { await pintarPersona(lienzo, persona, { encuadre, enChico: true }); avisar('No se pudo bajar una de las fotos: se ve en chico.'); }
+    const grande = pintarPersona(lienzo, persona, { encuadre }); if (paso === 1) pintarCopias($('.copias'), persona); // primero el retrato, que es lo que se está mirando
+    try { await grande; } catch { await pintarPersona(lienzo, persona, { encuadre, enChico: true }); avisar('No se pudo bajar una de las fotos: se ve en chico.'); }
   }
 
   async function sortear() {
-    const { persona } = await servicio.enviar('sortear');
-    if (paso === 1) Object.assign(vida, { sexo: persona.sexo, aspecto: persona.aspecto });
-    else { while (true) { const { persona: otra } = await servicio.enviar('sortear'); if (otra.sexo === vida.sexo) { vida.nombre = otra.nombre; break; } } Object.assign(vida, { ...clubAlAzar(proxima.zonas), estilo: persona.estilo, arranque: alAzar(opciones.arranques).clave }); await revisarLaPlata(); }
+    if (paso === 1) { const { sexo, aspecto } = await personas.otra(); Object.assign(vida, { sexo, aspecto }); }
+    else { const persona = await personas.otra(vida.sexo); Object.assign(vida, { nombre: persona.nombre, ...clubAlAzar(proxima.zonas), estilo: persona.estilo, arranque: alAzar(opciones.arranques).clave }); await revisarLaPlata(); }
   }
 
   /** Crea la vida, la guarda en el primer lugar libre de la mesa y entra a su habitación. */

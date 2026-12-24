@@ -13,4 +13,5 @@ Su carpeta exporta `pantalla` desde `pantalla.js` y se anota en `PANTALLAS`:
 - `hojas`: sus hojas de estilo. Solo valen mientras se ve, así que no se pisan con las de otra. `cuerpo`: el HTML con que arranca.
 - `preparar({ vidas, datos })`: pide los datos y baja las fotos; devuelve lo que necesita `montar`. Si tira un error, se va a la pantalla principal y se lo muestra.
 - `montar(modelo, { vidas, ir, senal })`: la dibuja. Lo que quede andando (escuchas, relojes, cuadros) termina con `senal`.
+- Con `montar` corriendo la pantalla está congelada: lo pesado va antes, en `preparar`, o en un trabajador aparte. Todo botón responde en el momento (`.tocado`, en `comun/objetos/base.css`, lo deja apretado hasta que aparece lo que abre).
 - `adelantar({ vidas })`: lo que conviene tener listo de antes, y `despues`: a cuáles se suele ir desde ella.

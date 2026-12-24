@@ -1,6 +1,6 @@
 /* Crear al jugador: el carnet en grande sobre la mesa del comedor y, al lado, las fotos para elegir (como-es.css) o la planilla (quien-es.css). */
 :root { --pie: 0px; }
-#mesa { position: fixed; inset: -12px; background: url(../../portada-01/imagenes/comedor-pc.webp) 50% 100% / 150% auto; filter: blur(3px) brightness(.72); }
+#mesa { position: fixed; inset: -12px; background: url(../imagenes/fondo-pc.webp) 50% 100% / 150% auto; } /* la mesa del comedor, ya oscurecida y fuera de foco: hacerlo acá costaba en cada cuadro */
 main { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 37fr) minmax(0, 63fr); gap: 1.6vh 2.6vw; max-width: calc(100vh * 1.9); margin: auto; padding: 2.4vh 2.6vw; }
 h1 { grid-column: 1 / -1; color: #fff1d0; text-shadow: 0 .05em 0 #5d1023, 0 .1em .25em #000b; font-size: 6.4vh; }
 h3 { font: italic 1.55rem/1 b; text-transform: uppercase; }
@@ -15,7 +15,7 @@ main > footer { grid-column: 1 / -1; display: flex; gap: 12px; align-items: cent
 #aviso { bottom: 84px; } #lista .oro { display: grid; place-items: center; margin-top: 16px; text-decoration: none; } #lista .nota { margin-top: 8px; color: var(--suave); font-size: .95rem; }
 
 @media (max-aspect-ratio: 1/1) {
-  #mesa { background: url(../../portada-01/imagenes/comedor-celular.webp) 50% 100% / 130% auto; }
+  #mesa { background: url(../imagenes/fondo-celular.webp) 50% 100% / 130% auto; }
   main { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 10px; max-width: 620px; padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); } h1 { font-size: 34px; } main > footer .oro { padding: 0 1.3em; }
   .carnet { rotate: -.8deg; } .carnet header { padding: 7px 12px; } .carnet header svg { width: 36px; height: 42px; } .carnet header small { font-size: 14px; } .carnet header b { font-size: 23px; } .retrato { margin: 9px 10px 0; } .sexo { padding: 5px; }
 }

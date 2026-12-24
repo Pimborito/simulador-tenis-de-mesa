@@ -19,6 +19,8 @@ button:disabled { cursor: default; opacity: .55; }
 .cargando { margin: auto; padding: 24px; text-align: center; font-size: 18px; }
 
 .goldbtn { flex: none; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217, 0 7px 6px #25130940; transform: skew(-7deg); border-radius: 8px; color: #101f2b; font: 6cqw/1 b; text-transform: uppercase; min-width: 28cqw; padding: 0 3cqw; height: 12cqw; }
+/* Todo lo que se aprieta responde en el momento. `tocado` lo mantiene apretado mientras se prepara lo que abre. */
+button { -webkit-tap-highlight-color: transparent; } button:is(:active, .tocado):not(:disabled) { filter: brightness(.86); }
 .goldbtn:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
 
 .mensaje { position: fixed; z-index: 9; top: 10px; left: 50%; translate: -50%; width: max-content; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 16px; padding: 0 16px; min-height: 48px; border-radius: 10px; background: #0d2f3d; color: #fff3d8; box-shadow: 0 8px 26px #0006; }

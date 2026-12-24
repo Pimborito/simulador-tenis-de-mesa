@@ -30,7 +30,9 @@ body > header p { white-space: nowrap; display: flex; gap: .9em; align-items: ce
 #saldo { padding: .1em .6em; border-radius: 7px; background: #0b1e1acc; color: #9ff0c8; white-space: nowrap; }
 body > footer { position: fixed; inset: auto 12px 0; height: var(--pie); display: flex; justify-content: space-between; align-items: center; }
 .oro { min-height: 46px; padding: 0 22px; border-radius: 9px; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217; color: #101f2b; font: italic 23px/1 b; text-transform: uppercase; }
-.oro:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
+.oro:is(:active, .tocado) { translate: 0 2px; box-shadow: 0 2px #a45217; } .cosa:is(:active, .tocado)::before { opacity: 1; }
+/* Todo lo que se aprieta responde en el momento. `tocado` lo mantiene apretado mientras se prepara lo que abre. */
+button { -webkit-tap-highlight-color: transparent; } button:is(:active, .tocado):not(:disabled) { filter: brightness(.86); }
 .chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0009; color: #fff3d8; font-size: .94rem; }
 .ocupado .oro { opacity: .6; }
 

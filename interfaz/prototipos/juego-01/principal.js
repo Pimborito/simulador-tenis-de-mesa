@@ -36,14 +36,16 @@ async function mostrar(clave, datos, aviso) {
  * @param {{ reemplaza?: boolean, aviso?: { texto: string, bien?: boolean } }} [op] `reemplaza`: volver atrás no pasa por la actual; `aviso`: lo que se dice al llegar
  */
 async function ir(clave, datos = {}, { reemplaza = false, aviso } = {}) {
-  if (yendo) return; yendo = true; document.body.classList.add('ocupado');
+  if (yendo) return; yendo = true; document.body.classList.add('ocupado'); const boton = tocado?.isConnected ? tocado : null; boton?.classList.add('tocado');
   try {
     await mostrar(clave, datos, aviso); history[reemplaza ? 'replaceState' : 'pushState'](null, '', direccion(clave, datos));
   } catch (error) {
     if (clave === 'portada') throw error;
     await mostrar('portada', {}, { texto: error.message }); history.replaceState(null, '', direccion('portada', {}));
-  } finally { yendo = false; document.body.classList.remove('ocupado'); }
+  } finally { yendo = false; tocado = null; document.body.classList.remove('ocupado'); boton?.classList.remove('tocado'); }
 }
+/** El botón que se tocó queda apretado hasta que aparece lo que abre. */
+let tocado = null; addEventListener('click', ({ target }) => { tocado = target.closest('button'); }, { capture: true });
 addEventListener('popstate', async () => { while (yendo) await new Promise((listo) => { setTimeout(listo, 60); }); const [clave, datos] = deLaDireccion(); ir(clave, datos, { reemplaza: true }); });
 
 try {
