@@ -97,6 +97,7 @@ Sin cerrar: no se edita nada hasta que Román diga que la lista está completa. 
 
 7. Al terminar la semana se da vuelta la página otra vez y aparece el balance.
 8. Los avisos como papeles y "Hasta que pase algo" quedan como están, salvo la forma de ese botón, que no le gusta.
+9. En vez de "Casi nada" y "Un poco" en cada renglón, el balance destaca lo que más mejoró.
 
 **Por definir:** si entra una foto por día (propuesta: se ve en grande y queda en chico pegada en su día) y la forma del botón.
 
