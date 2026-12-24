@@ -1,0 +1,43 @@
+/* El cuaderno abierto. Todo se mide en partes de la libreta (941 × 1672): `--x` y `--y` son una unidad de esa imagen en la pantalla. Los anillos están en x = 0. */
+.abierto { --x: calc(var(--ancho) / 941); --y: calc(var(--alto) / 1672); --hoja: calc(var(--x) * 960); position: fixed; z-index: 3; width: 0; height: var(--alto); will-change: transform; color: var(--tinta); }
+.lado, .papel, .escrito, .sombra { position: absolute; top: 0; left: 0; width: var(--hoja); height: 100%; pointer-events: none; }
+.lado.izquierda { left: calc(-1 * var(--hoja)); scale: -1 1; } .abierto img { display: block; width: 100%; height: 100%; }
+.lado.forro, .lado.izquierda.anillos { opacity: 0; } .se-ve .lado.izquierda { opacity: 1 !important; transition: opacity .22s; }
+.lado:is(.forro, .derecha:not(.anillos)) { filter: drop-shadow(0 9px 12px #1c080099); }
+.sin-tapa .lado.forro { visibility: hidden; }
+
+.escrito { left: calc(var(--x) * 105); top: calc(var(--y) * 185); width: calc(var(--x) * 770); height: calc(var(--y) * 1310); container-type: inline-size; } .escrito.izquierda { left: calc(var(--x) * 85); }
+.papel.izquierda { scale: -1 1; }
+
+/* La hoja que gira: tiras colgadas una de otra. */
+.giro { position: absolute; inset: 0 auto 0 0; perspective: calc(var(--alto) * 5.2); perspective-origin: 0 56%; /* más de cerca, la punta de abajo pasa el borde de la ventana y Chrome la corta */ }
+.hoja-que-gira { position: absolute; left: 0; top: 0; height: var(--alto); transform-style: preserve-3d; --tira: calc(var(--hoja) / var(--tiras)); }
+.tira { position: absolute; left: var(--tira); top: 0; width: var(--tira); height: var(--alto); transform-origin: 0 50%; transform-style: preserve-3d; } .hoja-que-gira > .tira { left: 0; }
+.cara { --monta: 1.6px; position: absolute; inset: 0 calc(-1 * var(--monta)) 0 0; overflow: clip; backface-visibility: hidden; } /* cada tira monta un poco sobre la que sigue: si no, se ve la raya */
+.cara.dorso { inset: 0 0 0 calc(-1 * var(--monta)); transform-origin: calc(100% - var(--tira) / 2) 50%; transform: rotateY(180deg); }
+.cara > * { position: absolute; top: 0; left: calc(var(--i) * var(--tira) * -1); width: var(--hoja); height: 100%; } .dorso > * { left: calc((var(--tiras) - 1 - var(--i)) * var(--tira) * -1 + var(--monta)); }
+.cara > i { background: #2b1405; opacity: 0; -webkit-mask: url(imagenes/hoja-suelta.webp) 0 0 / 100% 100%; mask: url(imagenes/hoja-suelta.webp) 0 0 / 100% 100%; } .dorso > i { scale: -1 1; }
+.quieta { position: absolute; left: calc(-1 * var(--hoja)); top: 0; width: var(--hoja); height: var(--alto); filter: drop-shadow(0 2px 3px #1c080080); }
+
+/* El frente de la primera: lo que se veía al armar la semana. */
+.dibujado { position: absolute; left: 0; top: 0; width: var(--ancho); height: 100%; background: url(../semana-13/interfaz/inicio/libreta.webp) 0 0 / 100% 100%; clip-path: inset(9.4% 6% 9.6% 10.4%); }
+.copia.cuaderno { position: absolute; left: 0; top: 0; width: var(--ancho); height: 100%; min-height: 0; overflow: visible; background: none; box-shadow: none; } .escudo { position: absolute; inset: 0; }
+
+/* La sombra que hace la hoja al pasar. */
+.sombra { left: calc(var(--x) * 30); width: calc(var(--x) * 880); top: 9%; height: 84%; background: linear-gradient(90deg, #2b1405c0, #2b140570 45%, #2b140500 96%); opacity: calc(var(--levantada, 0) * .75); }
+.sombra.izquierda { left: calc(var(--x) * -910); background: linear-gradient(270deg, #120802d0, #12080280 60%, #12080230); opacity: calc(var(--cae, 0) * 1.2) !important; transition: none !important; }
+
+/* La salida de la foto y de la tarjeta del profe. */
+.cuaderno.se-va { opacity: 0; transition: opacity .32s; } .tarjeta.se-va { transform: translateX(60vw) rotate(9deg); opacity: 0; transition: transform .55s cubic-bezier(.5, 0, .9, .5), opacity .5s .1s; }
+
+/* Lo escrito, apenas para esta prueba. */
+.escrito h2 { margin: 0 0 2cqw; font: italic 8.2cqw/1 b; text-transform: uppercase; }
+.dias > div { display: grid; grid-template-columns: 1.1fr repeat(3, 1fr) 1.7fr; align-items: center; height: calc(var(--y) * 160); border-top: 1px solid #65432146; } .dias b { font: italic 6.4cqw/1 b; text-transform: uppercase; } .dias span { height: 62%; display: grid; place-items: center; } .dias span > * { height: 100%; aspect-ratio: 1; }
+.dias .lugar { justify-self: end; height: 74%; aspect-ratio: 1.35; border: 2px dashed #9a80635c; border-radius: 4px; }
+.barras > div { display: grid; grid-template-columns: 40% 1fr 11%; gap: 3%; align-items: center; height: calc(var(--y) * 94); font: 700 4.5cqw/1.05 mano; } .barras i { height: 40%; border: 1.5px solid #29516055; border-radius: 9px; background: #fff9; overflow: hidden; } .barras u { display: block; height: 100%; background: #17867c; } .barras b { font: italic 6.4cqw/1 b; text-align: right; }
+.destacado { display: flex; align-items: center; justify-content: space-between; margin: 3cqw 0; padding: 3cqw 4cqw; background: #ffd84a8c; font: 700 7cqw/1 mano; } .destacado b { font: italic 11cqw/1 b; } .destacado b i { display: inline-block; margin: 0 .3em .1em; border: .2em solid #0000; border-left: .32em solid #17867c; border-right: 0; } .chica { background: none; padding: 0; }
+.renglones { height: calc(var(--y) * 640); margin-bottom: 4cqw; background: repeating-linear-gradient(#0000 0 calc(var(--y) * 78 - 1px), #65432146 0 calc(var(--y) * 78)); }
+
+#prueba { position: fixed; z-index: 6; right: 18px; bottom: 18px; display: grid; gap: 8px; justify-items: stretch; width: 178px; } #prueba.espera { opacity: .5; }
+#prueba .goldbtn { height: 50px; padding: 0 8px; font-size: 21px; min-width: 0; } #prueba button:not(.goldbtn) { min-height: 38px; border-radius: 9px; background: #0d2f3dd9; font-size: 14px; } #prueba [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--mint); }
+@media (max-width: 860px) { .mesa { visibility: hidden; } #prueba { display: none; } body::after { content: 'Esta prueba es para PC.'; position: fixed; inset: 0; display: grid; place-items: center; } }
