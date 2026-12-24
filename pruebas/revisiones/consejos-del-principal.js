@@ -1,11 +1,13 @@
 // Revisión de los consejos del principal a su ayudante (v0.83): engine/entrenador/consejosDelPrincipal.js y la pantalla `consejosDelPrincipal`.
 // Uso: node pruebas/revisiones/consejos-del-principal.js [semilla]
 // Qué tiene que dar: todo "ok"; cada línea empieza con "ok" o "MAL" y al final dice "errores 0". Mira que sean puros, que digan lo que corresponde al estado
-// de cada alumno, que cada uno se pueda hacer con el mensaje que trae, el seguimiento y la relación, y que nada cambie si no es ayudante.
+// de cada alumno, que cada uno se pueda hacer con el mensaje que trae, el seguimiento y la relación, cuánto pesa en que le deje su puesto, y que nada cambie si no es ayudante.
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { consejosDelPrincipal, principalDelAyudante, seguimientoDelPrincipal } from '../../engine/entrenador/consejosDelPrincipal.js';
+import { chanceDelPropioClub, ofertasDeEntrenador } from '../../engine/entrenador/ofertas.js';
+import { ESCALERA } from '../../data/entrenador.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
@@ -134,6 +136,30 @@ console.log('\n5. Ignorarlo');
   p.entrenador.principal.relacion = 80;
   principalDelAyudante(p).id = 'otro';
   verificar(seguimientoDelPrincipal(p.entrenador, principalDelAyudante(p)).relacion === CONSEJOS_DEL_PRINCIPAL.relacionInicial, 'con otro principal la relación arranca de nuevo');
+}
+
+console.log('\n6. Quedarse con su puesto');
+{
+  const { normal, porRelacion } = ESCALERA.oferta.propioClub;
+  const con = async (relacion, semanas = 400) => {
+    const { p } = ayudante();
+    const principal = principalDelAyudante(p);
+    p.entrenador.principal = { ...seguimientoDelPrincipal(p.entrenador, principal), relacion };
+    p.entrenador.semanasEnElRol = semanas;
+    const { puesto } = (await crearJuego({ partida: p, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'consejosDelPrincipal' })).datos;
+    const veces = 1500;
+    let ofrece = 0;
+    for (let i = 0; i < veces; i++) if (ofertasDeEntrenador(p.mundo, p.azar, p.entrenador).some((o) => o.propio)) ofrece += 1;
+    return { p, puesto, chance: chanceDelPropioClub(p.mundo, p.entrenador), ofrece: ofrece / veces };
+  };
+  const [mal, normalita, bien] = [await con(20), await con(CONSEJOS_DEL_PRINCIPAL.relacionInicial), await con(70)];
+  verificar(mal.chance === normal - porRelacion && normalita.chance === normal && bien.chance === normal + porRelacion, `la chance va de ${mal.chance} a ${bien.chance}, y con una relación normal es ${normalita.chance}`);
+  verificar([mal, normalita, bien].every((x) => Math.abs(x.ofrece - x.chance) < 0.05), `y sale así (${[mal, normalita, bien].map((x) => x.ofrece.toFixed(2)).join(', ')})`);
+  verificar(mal.puesto.clave === 'lejos' && normalita.puesto.clave === 'posible' && bien.puesto.clave === 'cerca' && bien.puesto.semanasQueFaltan === 0, `la pantalla lo anticipa: ${[mal, normalita, bien].map((x) => x.puesto.texto).join(' | ')}`);
+  const nuevo = await con(70, 0);
+  verificar(nuevo.ofrece === 0 && nuevo.puesto.semanasQueFaltan > 0 && /\d+ semanas/.test(nuevo.puesto.texto), `antes de tiempo no lo ofrece y lo dice: ${nuevo.puesto.texto}`);
+  principalDelAyudante(nuevo.p).id = 'otro';
+  verificar(chanceDelPropioClub(nuevo.p.mundo, nuevo.p.entrenador) === normal, 'con otro principal la chance vuelve a la normal');
 }
 
 console.log(`\nerrores ${errores}`);

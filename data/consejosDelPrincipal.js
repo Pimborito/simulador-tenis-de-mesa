@@ -71,3 +71,15 @@ export const TEXTOS_DEL_PRINCIPAL = {
     contenedor: ['Mirá un video con {alumno}. Le va a gustar y va a entender mejor el juego.'],
   },
 };
+
+// Cómo viene para quedarse con su puesto, según la relación (desde cuánto más o menos que la inicial se nota). La chance está en ESCALERA de
+// data/entrenador.js.
+export const PUESTO_DEL_PRINCIPAL = {
+  seNota: 5,
+  textos: {
+    cerca: 'Le hacés caso y lo valora: te tiene en cuenta para dejarte su lugar.',
+    posible: 'Podría dejarte su lugar. Si seguís lo que te aconseja, es más probable.',
+    lejos: 'Siente que no lo escuchás: hoy es difícil que te deje su lugar.',
+  },
+  faltaTiempo: 'Antes tenés que cumplir {semanas} más de ayudante.',
+};

@@ -16,10 +16,12 @@ import { loQueVeDelAlumno, competenciasParaAcompanar } from './miradaDeAlumnos.j
 
 const P = CONSEJOS_DEL_PRINCIPAL;
 
+/** El principal de un club donde también trabaja el usuario, o null si no hay otro profe. */
+export const principalDelClub = (mundo, clubId) => mundo.clubes.find((c) => c.id === clubId)?.profes.find((p) => !p.usuario) ?? null;
+
 /** El principal del club donde el usuario es ayudante, o null si no lo es (o el club no tiene otro profe). */
 export function principalDelAyudante({ etapa, mundo, entrenador }) {
-  if (etapa !== 'entrenador' || entrenador?.rol !== 'ayudante') return null;
-  return mundo.clubes.find((c) => c.id === entrenador.clubId)?.profes.find((p) => !p.usuario) ?? null;
+  return etapa === 'entrenador' && entrenador?.rol === 'ayudante' ? principalDelClub(mundo, entrenador.clubId) : null;
 }
 
 /** El seguimiento con ese principal: el guardado o, si es otro, uno nuevo. */

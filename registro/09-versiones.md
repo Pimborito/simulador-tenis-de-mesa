@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.115.0 | 24/12/2026 | La relación con el principal pesa en que le deje su puesto al ayudante. |
 | 0.114.0 | 24/12/2026 | Los planes del entrenador dependen del alumno y del rival, y dicen por qué. |
 | 0.113.0 | 24/12/2026 | Lo que pide la federación al técnico de la Selección sigue los últimos resultados de cada torneo. |
 | 0.112.0 | 24/12/2026 | La propuesta de la semana y el decisor aflojan cuando el entrenador está cargado. |

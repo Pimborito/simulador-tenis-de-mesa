@@ -47,7 +47,9 @@ export const ESCALERA = {
   reduccionPorNivel: 26, // semanas por cada nivel de curso
   franjasPorSemanaDePractica: 8, // las franjas de práctica de antes se pasan a semanas con esto
   minimaAbsoluta: 52,
-  oferta: { propioClub: 0.5, base: 0.1, porPrestigio: 0.006, maximo: 0.7, clubesAfuera: 2,
+  // propioClub: la chance de que su club le ofrezca el puesto con una relación normal con el principal; con `alcance` puntos más o menos que la
+  // relación inicial llega al máximo que suma o resta (medido v0.115.0: en dos años siguiendo todos sus consejos queda entre 55 y 67; ignorándolos, entre 22 y 40).
+  oferta: { propioClub: { normal: 0.5, porRelacion: 0.25, alcance: 15 }, base: 0.1, porPrestigio: 0.006, maximo: 0.7, clubesAfuera: 2,
     // Clubes que lo pueden querer: hasta este nivel sobre el de su club (más con el prestigio).
     alcanceDelClub: { sobreElActual: 10, porPrestigio: 0.4 } },
   // Si el club ya tiene principal que se queda, el usuario lo reemplaza (el otro se va a otro club).
