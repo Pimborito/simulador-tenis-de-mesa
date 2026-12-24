@@ -1,14 +1,15 @@
 /* Cómo es: cada opción es una copia de la foto, con esa pieza cambiada; los colores, muestras redondas. */
-.copias { display: grid; grid-template: minmax(0, 2.1fr) minmax(0, 1fr) auto / repeat(9, minmax(0, 1fr)); gap: 1.4vh 1.6vw; min-height: 0; } .copias nav { display: none; }
+.copias { display: grid; grid-template: minmax(0, 2.1fr) minmax(0, 1fr) auto / repeat(9, minmax(0, 1fr)); gap: 1.4vh 1.6vw; min-height: 0; container-type: inline-size; } .copias nav { display: none; }
 .grupo { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: .8vh; min-width: 0; min-height: 0; } .grupo h3 { color: #ffe0a3; text-shadow: 0 2px 5px #000; } .grupo > div { display: flex; gap: .7rem; min-height: 0; }
 [data-grupo=pelo] { grid-area: 1 / 1 / 2 / -1; } [data-grupo=pelo] > div { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 1.2vh .7rem; }
 [data-grupo=cuerpo] { grid-area: 2 / 1 / 3 / 5; } [data-grupo=cara] { grid-area: 2 / 5 / 3 / 8; } [data-grupo=anteojos] { grid-area: 2 / 8 / 3 / 10; } [data-grupo=piel] { grid-area: 3 / 1 / 4 / 5; } [data-grupo=colorDePelo] { grid-area: 3 / 5 / 4 / -1; }
 
 .copia { flex: 1; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; padding: 5px 5px 0; background: #fffaf0; box-shadow: 0 5px 10px #0009; } .copia:nth-child(odd) { rotate: -1.2deg; } .copia:nth-child(3n + 2) { rotate: 1deg; }
-.copia canvas { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: 50% 100%; background: radial-gradient(circle at 50% 30%, #a9cdc7, #4d8580); } .copia span { overflow: hidden; padding: .1em 0 .2em; font: 700 1rem/1.2 k; text-align: center; white-space: nowrap; }
+.copia canvas { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: 50% 100%; background: radial-gradient(circle at 50% 30%, #a9cdc7, #4d8580); } .copia span { overflow: hidden; padding: .1em 0 .2em; font: 700 min(1rem, 2.1cqw)/1.2 k; text-align: center; white-space: nowrap; }
 :is([data-grupo=cara], [data-grupo=anteojos]) canvas { object-fit: cover; object-position: 50% 60%; }
 .copia[aria-pressed=true], .tono[aria-pressed=true] { outline: 5px solid var(--oro); outline-offset: 1px; }
-.tono { flex: none; width: 3.1rem; height: 3.1rem; border: 4px solid #fffaf0; border-radius: 50%; background: var(--tono); box-shadow: 0 4px 8px #0009; }
+/* Los seis tonos tienen que entrar en las cuatro columnas de la piel (de nueve); los del pelo miden lo mismo. */
+.tono { --lado: min(3.1rem, calc(((100cqw - 8 * 1.6vw) * 4 / 9 + 3 * 1.6vw - 5 * .7rem) / 6)); flex: none; width: var(--lado); height: var(--lado); min-height: 0; border: 4px solid #fffaf0; border-radius: 50%; background: var(--tono); box-shadow: 0 4px 8px #0009; }
 
 @media (max-aspect-ratio: 1/1) {
   .copias { display: block; } .copias nav { display: flex; justify-content: space-between; margin-bottom: 9px; } .copias nav button { min-height: 44px; padding: 0 8px; color: #fff1d0; font: italic 20px/1 b; text-transform: uppercase; text-shadow: 0 2px 4px #000; } .copias nav [aria-pressed=true] { border-radius: 6px; background: var(--oro); color: #2c1408; text-shadow: none; }
@@ -21,5 +22,5 @@
 /* Celular acostado: un grupo por vez, como en el parado. */
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
   .copias { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 6px; } .copias nav { display: flex; justify-content: space-between; } .copias nav button { min-height: 40px; padding: 0 8px; color: #fff1d0; font: italic 19px/1 b; text-transform: uppercase; text-shadow: 0 2px 4px #000; } .copias nav [aria-pressed=true] { border-radius: 6px; background: var(--oro); color: #2c1408; text-shadow: none; }
-  .grupo { display: none; grid-area: 2 / 1; } .grupo.a-la-vista { display: grid; grid-template-rows: 1fr; align-items: center; } .grupo h3 { display: none; } .grupo > div { justify-content: center; align-items: center; } .copia { max-width: 130px; height: min(100%, 176px); } .copias, .grupo.a-la-vista { min-height: 0; } [data-grupo=pelo] > div { display: flex; justify-content: safe center; overflow-x: auto; scrollbar-width: none; } [data-grupo=pelo] .copia { flex: none; width: 92px; } .grupo > div:has(.tono) { align-items: center; } .copia span { font-size: 14px; }
+  .grupo { display: none; grid-area: 2 / 1; } .grupo.a-la-vista { display: grid; grid-template-rows: 1fr; align-items: center; } .grupo h3 { display: none; } .grupo > div { justify-content: center; align-items: center; } .copia { max-width: 130px; height: min(100%, 176px); } .copias, .grupo.a-la-vista { min-height: 0; } [data-grupo=pelo] > div { display: flex; justify-content: safe center; overflow-x: auto; scrollbar-width: none; } [data-grupo=pelo] .copia { flex: none; width: 92px; } .grupo > div:has(.tono) { align-items: center; } .tono { --lado: 60px; } .copia span { font-size: 14px; }
 }
