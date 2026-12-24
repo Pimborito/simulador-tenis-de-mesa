@@ -6,3 +6,4 @@ Con esto se hicieron las láminas que aprobó Román el 24/12/2026. Parte del mo
 - `pelos.py`: los 14 peinados y el color de pelo.
 - `cuerpos.py`: arma una persona y la saca; `tanda.py`: las tandas de las láminas.
 - `vueltas.py`: saca un peinado de cualquier lado, para revisar la parte de atrás.
+- `piezas.py` y `unir.py`: la prueba de sacar el personaje por piezas y volver a armarlo, comparado con la foto entera.
