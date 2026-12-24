@@ -1,6 +1,6 @@
 # Cuaderno 02: armar la semana en PC, con el cuaderno abierto
 
-Borrador quieto, a la espera de Román. En el celular sigue el cuaderno de una hoja (`cuaderno-01/`).
+Disposición aprobada por Román (24/12). En el celular sigue el cuaderno de una hoja (`cuaderno-01/`).
 
 - Izquierda, la grilla de la semana; derecha, la franja elegida, el plan del profe, la plata y avanzar. Cambiar una franja pasa en la misma página derecha. Se puede recorrer, pero todavía no guarda ni avanza.
 - `paginas.js` arma las dos páginas; la lista y el detalle de cada actividad son los de `cuaderno-01/editor.js`, con otra hoja de estilo (`estilos/derecha.css`).

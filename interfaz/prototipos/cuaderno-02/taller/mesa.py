@@ -22,8 +22,9 @@ def planta(x, y, esc=1):
         for i in range(n): hoja(g, verdes[min(2, aro)], largo * azar.uniform(.92, 1.08), ancho, 2 * pi * (i + azar.uniform(-.12, .12)) / n + aro * .5, sube, .39 + aro * .02)
 def armar():
     limpiar(); mesa(12, 9); planta(-3.02, 1.3, .95)
-    q = vacio('lapiz', (-3.12, -.75, 0), (0, 0, 1.47), .78); lapiz(q)
-    r = paleta(); r.location = (3.12, 1.0, .1); r.rotation_euler = (-pi / 2, 0, pi - .28); r.scale = (1.06,) * 3; pelota((3.2, -.12, .15), .15, rot=(.5, .3, .9))
+    # A escala entre sí: la paleta mide 25 cm, el lápiz 18 y la pelota 4.
+    q = vacio('lapiz', (-3.1, -.75, 0), (0, 0, 1.47), .47); lapiz(q)
+    r = paleta(); r.location = (3.08, 1.02, .1); r.rotation_euler = (-pi / 2, 0, pi - .2); r.scale = (1.55,) * 3; pelota((3.2, -.52, .125), .125, rot=(.5, .3, .9))
     mundo(.5, 0xfff2e2, 0x6a5444); area((-4.2, 3.4, 5.6), (0, 0, 0), 1.7, 430, 0xfff0dc); area((4.5, -2.5, 5), (0, 0, 0), 2.6, 130, 0xd8e8ff); area((0, 5.5, 2.4), (0, 0, 0), 2, 60, 0xffc890)
     d = 22; cam = camara((0, 0, d), (0, 0, 0), 10); cam.rotation_euler = (0, 0, 0); cam.data.sensor_fit = 'HORIZONTAL'; cam.data.angle_x = 2 * math.atan(ANCHO / 2 / d)
 if __name__ == '__main__':
