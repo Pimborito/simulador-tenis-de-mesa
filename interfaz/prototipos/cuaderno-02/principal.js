@@ -2,6 +2,7 @@
 import { esperarLaminas, limpio } from '../cuaderno-01/dibujos.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
 import { crearAvance } from './avance/avance.js';
+import { adelantarFotos } from './avance/fotos.js';
 import { aceptarPropuesta, actualizar, datos, editar, ponerEn, s, sumar, verPropuesta } from './modelo.js';
 import { CASOS } from './prueba/casos.js';
 import { enviar, iniciar } from './servicio.js';
@@ -66,5 +67,5 @@ enPc.addEventListener('change', async () => {
 });
 
 try {
-  await Promise.all([iniciar(), esperarLaminas()]); await abrirCaso(new URLSearchParams(location.search).get('caso') ?? caso); $('.boton-prueba').hidden = false;
+  await Promise.all([iniciar(), esperarLaminas()]); await abrirCaso(new URLSearchParams(location.search).get('caso') ?? caso); $('.boton-prueba').hidden = false; adelantarFotos();
 } catch (error) { mesa.innerHTML = `<div class="cargando"><p>${limpio(error.message)}</p><button class="goldbtn" data-a="reintentar">Reintentar</button></div>`; }

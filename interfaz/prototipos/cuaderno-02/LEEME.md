@@ -29,4 +29,6 @@ Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para m
 | `prueba/` | Los casos: los de Cuaderno 01 y los de Recorrido 01 |
 | `taller/` | La mesa y el título |
 
+Para que no se trabe: lo que se mueve va con `transform` u `opacity` (nunca `width` ni variables que cambien en cada cuadro), lo que se copia en la hoja que gira pasa por `aliviar` y las fotos se muestran recién abiertas (`avance/fotos.js`).
+
 Los avisos y la planilla son de `../comun/avisos/`; las láminas de las fotos, de Semana 13 (GPT). En las fotos todavía aparece Nico y no el personaje creado.

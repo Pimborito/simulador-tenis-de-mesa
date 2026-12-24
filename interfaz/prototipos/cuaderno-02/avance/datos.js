@@ -2,7 +2,7 @@
 
 import { enviar, ver } from '../servicio.js';
 import { ESTADOS, escalon } from '../../comun/estados.js';
-import { fotosDeLaSemana } from './fotos.js';
+import { fotosDeLaSemana, prepararFotos } from './fotos.js';
 
 const NO_SE_NOTA = 0.002; // un cambio más chico que esto no se cuenta
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
@@ -42,7 +42,7 @@ export async function jugarSemana(antes) {
   const [cronologia, entrenamiento, jugados, plata, despues] = await Promise.all([ver('cronologiaDeLaSemana'), ver('entrenamientoDeLaSemana'), ver('torneosJugados'), ver('historialEconomia'), comoEsta()]);
   const { anio, semana } = cronologia.semana; const torneos = jugados.torneos.filter((t) => t.anio === anio && t.semana === semana); const cuenta = plata.semanas.at(-1);
   return {
-    fecha: antes.fecha, dias: armarDias(diasDelPlan(dias), cronologia.franjas, entrenamiento.sesiones, torneos), torneos, antes, despues,
+    fecha: antes.fecha, dias: await prepararFotos(armarDias(diasDelPlan(dias), cronologia.franjas, entrenamiento.sesiones, torneos)), torneos, antes, despues,
     limites: entrenamiento.sesiones.flatMap((s) => s.limites ?? []).filter((l) => l.sinGananciaPorLimite), plata: { entro: cuenta.ingresos.valor, salio: cuenta.gastos.valor }, freno: estado.freno ?? null,
   };
 }

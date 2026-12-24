@@ -1,8 +1,7 @@
 /* La semana que pasa y el balance, en las dos vistas. `--u` es un centésimo del ancho de la hoja; las diferencias entre celular y PC están al final. */
 #mesa.avanza { cursor: pointer; }
 .del-avance { --u: 1cqw; color: #16293a; } .del-avance :is(h2, p, dl, dd, figure) { margin: 0; } .del-avance h2 { font: italic calc(var(--u) * 7.6)/1.04 b; text-transform: uppercase; }
-.del-avance .lamina, .foto-grande .lamina { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; } :is(.del-avance, .foto-grande) .lamina.cuarto { inset: -.55%; background-size: 200% 200%; }
-:is(.foto-chica, .foto-grande) .pista { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; }
+:is(.foto-chica, .foto-grande) img { display: block; width: 100%; aspect-ratio: 3 / 2; }
 
 /* Los días. */
 .dia { border-radius: 6px; transition: background .2s; } .dia > b { position: relative; font-style: italic; font-family: b; font-weight: 400; line-height: 1; text-transform: uppercase; }
@@ -16,7 +15,7 @@
 .hoy-pasa > header { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); min-height: calc(var(--u) * 15); padding-bottom: calc(var(--u) * 2); border-bottom: 1.5px dashed #0f5a5666; text-align: left; } .hoy-pasa header p { margin-top: calc(var(--u) * .6); font: 700 calc(var(--u) * 4.4)/1.16 mano; color: #1d3f7a; }
 .sello { flex: none; margin-right: calc(var(--u) * 2); padding: .1em .45em .16em; border: 2.5px solid; border-radius: 6px; rotate: -5deg; font: italic calc(var(--u) * 6.2)/1.1 b; text-transform: uppercase; } .sello.malo { color: #b3261e; } .sello.normal { color: #1c5f8e; } .sello.inspirado { color: #14794a; }
 .barras { margin-top: calc(var(--u) * 1.6); } .barra-de { display: grid; grid-template-columns: 36% 1fr 10%; gap: 3%; align-items: center; height: 6.35cqh; padding: 0 calc(var(--u) * 1.5); border-radius: 6px; font: 700 calc(var(--u) * 4.4)/1.02 mano; transition: background .25s; } .barra-de > b { font: italic calc(var(--u) * 6.2)/1 b; text-align: right; }
-.pista-de { position: relative; height: calc(var(--u) * 4.4); border: 1.5px solid #16293a99; border-radius: 1em; background: #fffdf4; overflow: hidden; } .pista-de i { position: absolute; inset: 0 auto 0 0; transition: width .95s cubic-bezier(.3, .7, .3, 1); } .tenia { background: linear-gradient(#2a9087, #14615c); } .suma { background: linear-gradient(#ffb13c, #f0701c); } /* lo ganado en un entrenamiento es poco: una punta mínima deja ver cuál subió */ .sumo .suma { box-sizing: content-box; padding-right: 5px; } .quieta .pista-de i { transition: none; }
+.pista-de { position: relative; height: calc(var(--u) * 4.4); border: 1.5px solid #16293a99; border-radius: 1em; background: #fffdf4; overflow: hidden; } .pista-de i { position: absolute; inset: 0; transform: translateX(calc(var(--n) - 100%)); transition: transform .95s cubic-bezier(.3, .7, .3, 1); } /* se corren, no se estiran: lo mueve la placa de video */ .tenia { background: linear-gradient(#2a9087, #14615c); } .suma { background: linear-gradient(#ffb13c, #f0701c); } /* lo ganado en un entrenamiento es poco: una punta mínima deja ver cuál subió */ .sumo .suma { transform: translateX(calc(var(--n) - 100% + 5px)); } .quieta .pista-de i { transition: none; }
 .entrena { background: #ffd84a66; } .barra-de.paso > b { color: #c8420c; animation: salta .75s cubic-bezier(.3, 1.6, .5, 1); } .barra-de.paso .pista-de { box-shadow: 0 0 0 3px #ffb13c, 0 0 14px 4px #ffb13caa; }
 @keyframes salta { 35% { scale: 2.1; rotate: -9deg; } }
 .nada { font: 700 calc(var(--u) * 4.6)/1.3 mano; color: #4d4640; }

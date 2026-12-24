@@ -1,6 +1,6 @@
 // Lo que está escrito en las hojas mientras pasa la semana y al terminar.
 
-import { figurita, lamina, limpio } from '../../cuaderno-01/dibujos.js';
+import { figurita, limpio } from '../../cuaderno-01/dibujos.js';
 import { pesos } from '../../cuaderno-01/semana.js';
 import { medalla } from '../../comun/avisos/planilla.js';
 import { jugadoALaVista } from '../../torneos-01/datos.js';
@@ -19,7 +19,7 @@ export const franjas = (d, escudo) => d.franjas.map((f) => `<span title="${limpi
 const dia = (d, escudo) => `<div class="dia" data-dia="${d.dia}"><b>${d.nombre.slice(0, 3)}</b><div class="franjas">${franjas(d, escudo)}</div><i class="lugar"></i></div>`;
 export const dias = ({ titulo, dias: lista, escudo }) => `<h2 class="titulo">${limpio(titulo)}</h2><div class="dias">${lista.map((d) => dia(d, escudo)).join('')}</div>`;
 
-const ancho = (n) => `width:${Math.round(n * 1000) / 10}%`;
+const ancho = (n) => `--n:${Math.round(n * 1000) / 10}%`;
 /** Una barra: en petróleo lo que ya tenía y en naranja lo que sumó. Si pasó de número, lo que se ve es todo nuevo. */
 export function barra({ clave, nombre, antes, despues = antes }) {
   const paso = despues.valor > antes.valor;
@@ -29,8 +29,8 @@ export const cabeza = ({ titulo, texto = '', sello = '' }) => `<div><h2>${limpio
 /** Lo que pasa hoy. En PC lleva todas las barras; en el celular, solo las del entrenamiento que toca. */
 export const hoy = ({ titulo, texto, atributos = [] }) => `<section class="hoy-pasa" aria-live="polite"><header>${cabeza({ titulo, texto })}</header><div class="barras">${atributos.map((a) => barra({ clave: a.clave, nombre: a.nombre, antes: a })).join('')}</div></section>`;
 
-export const foto = ({ lamina: cual, texto }, i) => `<button class="foto-chica" data-a="foto:${i}" aria-label="${limpio(texto)}">${lamina(cual)}</button>`;
-export const fotoGrande = ({ lamina: cual, texto }) => `<figure class="foto-grande">${lamina(cual)}<figcaption>${limpio(texto)}</figcaption></figure>`;
+export const foto = ({ urls, texto }, i) => `<button class="foto-chica" data-a="foto:${i}" aria-label="${limpio(texto)}"><img src="${urls.chica}" alt="" decoding="sync"></button>`;
+export const fotoGrande = ({ urls, texto }) => `<figure class="foto-grande"><img src="${urls.grande}" alt="" decoding="sync"><figcaption>${limpio(texto)}</figcaption></figure>`;
 
 // El balance -----------------------------------------------------------------------------------------------------------------------
 

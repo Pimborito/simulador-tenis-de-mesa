@@ -16,13 +16,13 @@ export function crearRecorrido({ mesa, papeles, ritmo, todasLasBarras }) {
   /** Lleva una barra hasta un valor. Si pasa de número, primero se llena y después vuelve a empezar. */
   async function llenar({ atributo, despues }) {
     const f = $(`.barra-de[data-clave="${atributo}"]`); if (!f) return; const [suma, tenia, numero] = ['.suma', '.tenia', 'b'].map((c) => f.querySelector(c));
-    const ir = (n) => { suma.style.width = `${n * 100}%`; }; if (enTotal(despues) > Number(numero.textContent) + parseFloat(suma.style.width) / 100) f.classList.add('sumo');
+    const ir = (n, pieza = suma) => { pieza.style.setProperty('--n', `${n * 100}%`); }; const largo = (pieza) => parseFloat(pieza.style.getPropertyValue('--n')); if (enTotal(despues) > Number(numero.textContent) + largo(suma) / 100) f.classList.add('sumo');
     if (despues.valor > Number(numero.textContent)) {
       ir(1); await ritmo.esperar(DURA.barra);
-      f.classList.add('quieta', 'paso'); tenia.style.width = '0%'; ir(0); numero.textContent = despues.valor; f.getBoundingClientRect(); // que el salto a cero se dibuje antes de volver a llenar
+      f.classList.add('quieta', 'paso'); ir(0, tenia); ir(0); numero.textContent = despues.valor; f.getBoundingClientRect(); // que el salto a cero se dibuje antes de volver a llenar
       f.classList.remove('quieta'); ir(despues.progreso); await ritmo.esperar(DURA.numero); return;
     }
-    numero.textContent = despues.valor; if (despues.progreso * 100 < parseFloat(tenia.style.width)) tenia.style.width = `${despues.progreso * 100}%`; ir(despues.progreso);
+    numero.textContent = despues.valor; if (despues.progreso * 100 < largo(tenia)) ir(despues.progreso, tenia); ir(despues.progreso);
     await ritmo.esperar(DURA.barra);
   }
 
@@ -40,7 +40,8 @@ export function crearRecorrido({ mesa, papeles, ritmo, todasLasBarras }) {
   async function sacarFoto(d, i) {
     const lugar = fila(d).querySelector('.lugar'); lugar.outerHTML = foto(d.foto, i); if (ritmo.salteado) return;
     const chica = fila(d).querySelector('.foto-chica'); chica.style.visibility = 'hidden';
-    document.body.insertAdjacentHTML('beforeend', fotoGrande(d.foto)); const grande = document.body.lastElementChild;
+    const caja = document.createElement('div'); caja.innerHTML = fotoGrande(d.foto); const grande = caja.firstElementChild;
+    await Promise.all([grande, chica].map((f) => f.querySelector('img').decode().catch(() => {}))); document.body.append(grande); // recién abierta se muestra: nunca el marco vacío
     const hoja = $('.dias').closest('section').getBoundingClientRect(); grande.style.width = `${Math.min(hoja.width * 0.94, 460)}px`;
     const { width, height } = grande.getBoundingClientRect(); Object.assign(grande.style, { left: `${hoja.x + (hoja.width - width) / 2}px`, top: `${hoja.y + (hoja.height - height) * 0.46}px` });
     animar(grande, [{ transform: 'translateY(40px) rotate(-9deg) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], 280);

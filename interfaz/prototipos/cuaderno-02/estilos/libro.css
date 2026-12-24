@@ -21,7 +21,7 @@ body { overflow: hidden; background: #3a1c0c; }
 /* El giro. La perspectiva es más suave que en la prueba porque acá el cuaderno llena el alto y Chrome corta lo que pasa el borde de la ventana. */
 .giro { position: absolute; left: 0; top: 0; width: 0; height: 100%; perspective: calc(var(--alto) * 7); perspective-origin: 0 58%; } .giro .lisa { height: 100%; } .lisa img { display: block; width: 100%; height: 100%; } .lisa.izquierda { scale: -1 1; }
 .dorso .pagina.izquierda { left: calc(var(--x) * 80); }
-.lado.hojas.derecha::after { content: ''; position: absolute; left: 3%; top: 9%; width: 92%; height: 84%; background: linear-gradient(90deg, #2b1405c0, #2b140570 45%, #2b140500 96%); opacity: calc(var(--levantada, 0) * .75); }
+.sombra { position: absolute; z-index: 1; left: calc(var(--x) * 30); top: 9%; width: calc(var(--x) * 880); height: 84%; background: linear-gradient(90deg, #2b1405c0, #2b140570 45%, #2b140500 96%); opacity: 0; pointer-events: none; } .libro > :is(.giro, .anillos) { z-index: 2; }
 
 /* El mensaje, en el costado de la mesa: arriba taparía el título y la franja. */
 .mensaje { top: 31%; left: 10px; translate: none; flex-direction: column; align-items: flex-start; gap: 2px; width: calc(50vw - var(--mitad) - 20px); min-width: 128px; padding: 10px 12px; font-size: 15px; line-height: 1.25; } .mensaje button { min-height: 34px; } body { --mitad: calc(min(100dvh, 60vw) * .000642 * 1.11 * 950); }

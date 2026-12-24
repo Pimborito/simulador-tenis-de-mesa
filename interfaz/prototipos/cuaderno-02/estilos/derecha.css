@@ -4,7 +4,7 @@
 .marcado { width: max-content; padding: .12em .35em .18em; background: linear-gradient(-3deg, #0000 5%, #83e2b0 6% 92%, #0000 93%); font: italic 6.6cqw/1 b; }
 
 .franja { display: grid; grid-template-columns: 1fr 43%; gap: 4%; height: 40%; align-items: start; } .franja h3 { margin: 3cqw 0 1.4cqw; font: italic 7.4cqw/1 b; } .franja .goldbtn { margin: 4cqw 0 0 1cqw; }
-.franja figure { margin: 2cqw 1cqw 0 0; padding: 2cqw 2cqw 5cqw; background: #fffdf6; box-shadow: 0 3px 9px #3b1d0966; rotate: 2.5deg; } .pista { position: relative; aspect-ratio: 1.18; overflow: hidden; } .lamina { position: absolute; inset: 0; background-size: cover; } .lamina.cuarto { inset: -.6%; background-size: 200% 200%; }
+.franja figure { margin: 2cqw 1cqw 0 0; padding: 2cqw 2cqw 5cqw; background: #fffdf6; box-shadow: 0 3px 9px #3b1d0966; rotate: 2.5deg; } .franja img { display: block; width: 100%; aspect-ratio: 1.18; object-fit: cover; } .pista { position: relative; aspect-ratio: 1.18; overflow: hidden; } .lamina { position: absolute; inset: 0; background-size: cover; } .lamina.cuarto { inset: -.6%; background-size: 200% 200%; }
 
 .tarjeta { position: relative; margin: 0 3cqw 0 1cqw; padding: 5cqw 6cqw 5.5cqw; background: linear-gradient(100deg, #fffdf2, #fff6dc); box-shadow: 0 3px 10px #3b1d0959; rotate: -.8deg; } .tarjeta::before { content: ''; position: absolute; left: 50%; top: -3cqw; width: 24cqw; height: 6cqw; translate: -50%; rotate: -2deg; background: #83d9b1d9; }
 .tarjeta h2 { font: italic 6.2cqw/1 b; text-transform: uppercase; color: #8a2a12; } .tarjeta p { margin: 1.6cqw 0 3.4cqw; font-size: 4.1cqw; } .tarjeta.llamado { background: #ffe27a; }

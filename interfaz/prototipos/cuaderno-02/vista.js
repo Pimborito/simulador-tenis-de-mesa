@@ -5,11 +5,11 @@ import { hojaDelProfe, partesDelProfe } from '../cuaderno-01/nota.js';
 import { comparada, propuesta, resumen, semana } from './paginas.js';
 
 export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
-export const capa = (nombre) => `<img src="../comun/libro/imagenes/${nombre}.webp" alt="">`;
+export const capa = (nombre) => `<img src="../comun/libro/imagenes/${nombre}.webp" alt="" decoding="sync">`;
 const LADOS = ['izquierda', 'derecha'];
 
 const senalador = '<button class="senalador" data-a="saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span>Hasta que pase algo</span></button>';
-const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l} hojas">${capa('hojas')}</div>`).join('')}
+const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l} hojas">${capa('hojas')}</div>`).join('')}<i class="sombra"></i>
   ${senalador}
   <section class="pagina izquierda"></section><section class="pagina derecha" aria-live="polite"></section><div class="giro"></div>${LADOS.map((l) => `<div class="lado ${l} anillos">${capa('anillos')}</div>`).join('')}</div>`;
 
