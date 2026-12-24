@@ -120,7 +120,7 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
 }
 
 export const pantalla = {
-  hojas: ['crear', 'como-es', 'quien-es', 'clubes'].map((h) => aca(`estilos/${h}.css`)),
+  hojas: ['../comun/objetos/base', 'estilos/crear', 'estilos/como-es', 'estilos/quien-es', 'estilos/clubes'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: '<div id="mesa"></div><main></main><p id="aviso" role="status"></p><dialog id="lista"></dialog>',
   despues: ['habitacion'],
   adelantar, preparar, montar,

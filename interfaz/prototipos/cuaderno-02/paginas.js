@@ -4,6 +4,7 @@ import { tarjeta } from '../cuaderno-01/nota.js';
 import { recorteListo } from './avance/fotos.js';
 import { detalleDe, diaDe, enElCatalogo, FRANJAS, franjaDe, gastoDe, pesos } from '../cuaderno-01/semana.js';
 
+const TITULO = new URL('./imagenes/mi-semana.webp', import.meta.url);
 const DEL_CLUB = ['gestos', 3]; // la charla con el profe junto a la mesa: la del turno del club
 /** El recorte, que aparece de una; mientras no está hecho, la lámina entera. */
 const foto = (dibujo) => { const listo = recorteListo(dibujo); return listo ? `<img src="${listo.grande}" alt="" decoding="sync">` : lamina(dibujo); };
@@ -17,7 +18,7 @@ function grilla({ dias, propios, elegida, distintas, escudo }) {
   }).join('')}</div>`).join('');
   return `<div class="columnas"><b></b>${[['amanecer', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']].map(([i, t]) => `<span>${icono(i, 24)}${t}</span>`).join('')}</div><div class="grilla">${filas}</div>`;
 }
-export const semana = (d) => `<header>${flecha('salir', 'Volver a la habitación')}<img src="imagenes/mi-semana.webp" alt="Mi semana"><p class="fecha">${limpio(d.inicio.fecha)}</p></header>${grilla(d)}`;
+export const semana = (d) => `<header>${flecha('salir', 'Volver a la habitación')}<img src="${TITULO}" alt="Mi semana"><p class="fecha">${limpio(d.inicio.fecha)}</p></header>${grilla(d)}`;
 export const propuesta = (d) => `<header>${flecha('volver', 'Volver a mi semana')}<h1 class="titulo-pegado">Plan del profe</h1><p class="fecha">${d.distintas.size ? `<i class="resaltador"></i>${d.distintas.size} ${d.distintas.size === 1 ? 'cambio' : 'cambios'} contra tu semana` : 'Igual que tu semana'}</p></header>${grilla(d)}`;
 
 function franja(d) {

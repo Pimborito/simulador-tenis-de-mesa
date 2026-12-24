@@ -62,7 +62,7 @@ function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
 }
 
 export const pantalla = {
-  hojas: ['portada', 'movimiento', 'carteles'].map((h) => aca(`estilos/${h}.css`)),
+  hojas: ['../comun/objetos/base', 'estilos/portada', 'estilos/movimiento', 'estilos/carteles'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: '<main id="escena"></main><p id="aviso" role="status"></p><dialog id="cartel"></dialog>',
   despues: ['crear', 'habitacion'],
   adelantar: ({ vidas }) => preparar({ vidas, datos: {} }), preparar, montar,

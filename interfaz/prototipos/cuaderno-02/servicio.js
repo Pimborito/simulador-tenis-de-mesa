@@ -1,5 +1,7 @@
-// La conexión con la API, con el trabajador que arma los casos de `prueba/casos.js`.
+// La conexión con la API. La pone quien abre el cuaderno: el juego, con la partida de verdad, o la prueba, con sus casos.
 
-import { crearServicio } from '../comun/servicio.js';
-
-export const { iniciar, enviar, ver } = crearServicio(new URL('./prueba/trabajador.js', import.meta.url));
+let servicio = null;
+/** @param {{ enviar: Function, ver: Function }} cual el de `comun/servicio.js` */
+export function conectar(cual) { servicio = cual; }
+export const enviar = (...datos) => servicio.enviar(...datos);
+export const ver = (pantalla) => servicio.ver(pantalla);

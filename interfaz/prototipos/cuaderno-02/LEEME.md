@@ -1,6 +1,6 @@
 # Cuaderno 02: armar la semana y avanzarla
 
-Una sola pantalla con dos formas de verse: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja de `cuaderno-01/`. El corte es 861 px de ancho y 540 de alto (`vista.js` y los `media` de `index.html`). Disposición y avance aprobados por Román sobre imágenes quietas (24/12/2026); reemplaza a Recorrido 01.
+Una sola pantalla con dos formas de verse: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja de `cuaderno-01/`. El corte es 861 px de ancho y 540 de alto (`vista.js` y los `media` de `pantalla.js`). Disposición y avance aprobados por Román sobre imágenes quietas (24/12/2026); reemplaza a Recorrido 01.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/cuaderno-02/ (o con un servidor en la raíz del repo). Con `?caso=clave` abre un caso de prueba.
 
@@ -16,7 +16,9 @@ Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para m
 
 | Archivo | Qué hace |
 |---|---|
-| `principal.js` | Qué hace cada botón y los mensajes |
+| `pantalla.js` | La pantalla del juego: qué hace cada botón, los mensajes, el guardado y la vuelta a la habitación |
+| `principal.js` | La misma pantalla suelta, con los casos de prueba y sin guardar |
+| `servicio.js` | La conexión con la API: la pone el juego o la prueba |
 | `modelo.js` | La semana que se arma: lo que dice la API, lo que se elige y qué se guarda |
 | `vista.js`, `paginas.js` | Cómo se ve al armarla, en PC y en celular |
 | `avance/avance.js` | El orden del avance: jugar, mostrar, balance, avisos |
@@ -28,6 +30,10 @@ Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para m
 | `estilos/` | `libro` y `derecha`, PC; `celular`, celular; `avance`, las dos |
 | `prueba/` | Los casos: los de Cuaderno 01 y los de Recorrido 01 |
 | `taller/` | La mesa y el título |
+
+## En el juego
+
+Se abre desde la habitación con la partida de verdad. Se guarda sola al cambiar la semana y al terminar de avanzarla; cerrar en el medio vuelve al momento antes de avanzar. El botón de volver del celular va de una lista o del plan a la semana, y de ahí a la habitación; mientras pasan los días no saca.
 
 Para que no se trabe: lo que se mueve va con `transform` u `opacity` (nunca `width` ni variables que cambien en cada cuadro), lo que se copia en la hoja que gira pasa por `aliviar` y las fotos se muestran recién abiertas (`avance/fotos.js`).
 
