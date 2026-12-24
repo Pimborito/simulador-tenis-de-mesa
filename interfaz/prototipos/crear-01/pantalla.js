@@ -1,15 +1,20 @@
-// Crear al jugador: primero cómo es y después quién es. Todo lo que se elige sale de `estado.opciones` del motor; con `paso: 2` abre en la planilla.
+// Crear al jugador: primero cómo es y después quién es. Lo que se elige sale de `estado.opciones` del motor, y la familia que toca y los clubes, de `proximaVida`; con `paso: 2` abre en la planilla.
 import { avisar } from '../comun/pantalla/avisar.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { pintarPersona, preparar as prepararPiezas, ropaDe } from '../comun/persona/persona.js';
 import { carnet } from './vistas/carnet.js';
+import { clubes } from './vistas/clubes.js';
 import { comoEs, marcar, pintarCopias } from './vistas/comoEs.js';
 import { EDADES, quienEs } from './vistas/quienEs.js';
-import { zonas } from './vistas/zonas.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 const parada = matchMedia('(max-aspect-ratio: 1/1)');
-const alAzar = (lista) => lista[Math.floor(Math.random() * lista.length)].clave;
+const alAzar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+const edadDe = ({ arranque, edad }) => (arranque === 'deGrande' ? edad : EDADES[arranque]);
+/** La familia que le toca a la próxima vida y las zonas con sus clubes. La plata que queda en cada uno depende de la edad con que empieza. */
+const proximaVida = ({ servicio }, vida) => servicio.enviar('proximaVida', { arranque: vida.arranque, edad: edadDe(vida) });
+/** Un club cualquiera de una zona cualquiera. */
+function clubAlAzar(zonas) { const zona = alAzar(zonas); return { zona: zona.clave, clubId: alAzar(zona.clubes).id }; }
 
 let adelantado = null; // a quién se muestra al entrar: se arma antes, desde la pantalla principal, y se usa una sola vez
 function adelantar({ vidas }) {
@@ -17,10 +22,11 @@ function adelantar({ vidas }) {
 }
 async function armar(vidas) {
   const [{ persona, opciones }] = await Promise.all([vidas.servicio.enviar('sortear'), prepararPiezas(), bajarFotos([aca(`../portada-01/imagenes/comedor-${parada.matches ? 'celular' : 'pc'}.webp`)])]);
-  const vida = { sexo: persona.sexo, aspecto: persona.aspecto, nombre: '', zona: persona.zona, arranque: 'deChico', edad: EDADES.deGrande, estilo: persona.estilo, familia: 'media' };
-  const { club } = opciones.zonas.find((z) => z.clave === vida.zona);
+  const vida = { sexo: persona.sexo, aspecto: persona.aspecto, nombre: '', arranque: 'deChico', edad: EDADES.deGrande, estilo: persona.estilo };
+  const proxima = await proximaVida(vidas, vida); Object.assign(vida, clubAlAzar(proxima.zonas));
+  const club = proxima.zonas.find((z) => z.clave === vida.zona).clubes.find((c) => c.id === vida.clubId);
   await pintarPersona(document.createElement('canvas'), { aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club) }, { encuadre: 'busto' }).catch(() => {}); // deja sus piezas bajadas y pintadas
-  return { opciones, vida };
+  return { opciones, vida, proxima };
 }
 
 async function preparar({ vidas, datos }) {
@@ -28,12 +34,12 @@ async function preparar({ vidas, datos }) {
   return { ...armado, paso: datos.paso === '2' ? 2 : 1, hayLugar: libre !== null };
 }
 
-async function montar({ opciones, vida, paso, hayLugar }, { vidas, ir, senal }) {
+async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, senal }) {
   const $ = (que) => document.querySelector(que);
   const { servicio } = vidas; const main = $('main'); let grupo = 'pelo'; let creando = false;
 
-  const club = () => opciones.zonas.find((z) => z.clave === vida.zona).club;
-  const edad = () => (vida.arranque === 'deGrande' ? vida.edad : EDADES[vida.arranque]);
+  const zona = () => proxima.zonas.find((z) => z.clave === vida.zona); const club = () => zona().clubes.find((c) => c.id === vida.clubId);
+  const revisarLaPlata = async () => { proxima = await proximaVida(vidas, vida); };
   const quien = async () => ({ aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club()) });
 
   async function dibujar() {
@@ -46,8 +52,8 @@ async function montar({ opciones, vida, paso, hayLugar }, { vidas, ir, senal }) 
 
   /** Vuelve a poner el carnet y lo elegido, sin tocar lo que se está escribiendo. */
   async function actualizar({ planilla = true } = {}) {
-    const viejo = $('.retrato canvas'); $('.carnet').innerHTML = carnet({ paso, vida, opciones, club: club(), edad: edad() }); if (viejo) $('.retrato canvas').replaceWith(viejo); // el mismo lienzo: no parpadea
-    if (paso === 1) marcar($('.copias'), vida.aspecto, grupo); else if (planilla) $('.planilla').innerHTML = quienEs({ vida, opciones, club: club() });
+    const viejo = $('.retrato canvas'); $('.carnet').innerHTML = carnet({ paso, vida, opciones, zona: zona(), club: club(), edad: edadDe(vida) }); if (viejo) $('.retrato canvas').replaceWith(viejo); // el mismo lienzo: no parpadea
+    if (paso === 1) marcar($('.copias'), vida.aspecto, grupo); else if (planilla) $('.planilla').innerHTML = quienEs({ vida, opciones, familia: proxima.familia, zona: zona(), club: club() });
     await retratar();
   }
 
@@ -60,7 +66,7 @@ async function montar({ opciones, vida, paso, hayLugar }, { vidas, ir, senal }) 
   async function sortear() {
     const { persona } = await servicio.enviar('sortear');
     if (paso === 1) Object.assign(vida, { sexo: persona.sexo, aspecto: persona.aspecto });
-    else { while (true) { const { persona: otra } = await servicio.enviar('sortear'); if (otra.sexo === vida.sexo) { vida.nombre = otra.nombre; break; } } Object.assign(vida, { zona: persona.zona, estilo: persona.estilo, arranque: alAzar(opciones.arranques), familia: alAzar(opciones.familias) }); }
+    else { while (true) { const { persona: otra } = await servicio.enviar('sortear'); if (otra.sexo === vida.sexo) { vida.nombre = otra.nombre; break; } } Object.assign(vida, { ...clubAlAzar(proxima.zonas), estilo: persona.estilo, arranque: alAzar(opciones.arranques).clave }); await revisarLaPlata(); }
   }
 
   /** Crea la vida, la guarda en el primer lugar libre de la mesa y entra a su habitación. */
@@ -70,7 +76,7 @@ async function montar({ opciones, vida, paso, hayLugar }, { vidas, ir, senal }) 
     creando = true; document.body.classList.add('ocupado');
     try {
       const lugar = await vidas.lugarLibre(); if (!lugar) { sinLugar(); return; }
-      await vidas.empezar(lugar, { ...vida, edad: edad() });
+      await vidas.empezar(lugar, { ...vida, edad: edadDe(vida) });
       await ir('habitacion', { vida: lugar }, { reemplaza: true }); // volver atrás no puede crear la misma vida otra vez
     } finally { creando = false; if (!senal.aborted) document.body.classList.remove('ocupado'); }
   }
@@ -80,21 +86,21 @@ async function montar({ opciones, vida, paso, hayLugar }, { vidas, ir, senal }) 
     $('#lista').showModal();
   }
 
-  function elegirZona() {
-    const lista = $('#lista'); lista.className = 'elegir'; lista.innerHTML = zonas(opciones, vida.zona); lista.showModal();
+  function elegirClub() {
+    const lista = $('#lista'); lista.className = 'elegir'; lista.innerHTML = clubes(proxima, vida); lista.showModal();
     lista.querySelector('[aria-current=true]').scrollIntoView({ block: 'center' });
   }
 
   const ACCIONES = {
-    zona: (cual) => { vida.zona = cual; $('#lista').close(); },
+    club: (cual, clubId) => { Object.assign(vida, { zona: cual, clubId }); $('#lista').close(); },
     sexo: (cual) => { vida.sexo = cual; }, aspecto: (parte, valor) => { vida.aspecto = { ...vida.aspecto, [parte]: parte === 'anteojos' ? valor === 'true' : valor }; }, grupo: (cual) => { grupo = cual; },
-    arranque: (cual) => { vida.arranque = cual; }, estilo: (cual) => { vida.estilo = cual; }, familia: (cual) => { vida.familia = cual; }, edad: (cuanto) => { vida.edad += Number(cuanto); }, azar: sortear,
+    arranque: (cual) => { vida.arranque = cual; return revisarLaPlata(); }, edad: (cuanto) => { vida.edad += Number(cuanto); return revisarLaPlata(); }, estilo: (cual) => { vida.estilo = cual; }, azar: sortear,
   };
   async function atender([que, ...datos]) {
     if (creando) return undefined;
     if (que === 'volver') { if (paso === 1) return ir('portada'); paso = 1; return dibujar(); }
     if (que === 'seguir') { if (paso === 2) return empezar(); paso = 2; return dibujar(); }
-    if (que === 'zonas') return elegirZona();
+    if (que === 'clubes') return elegirClub();
     if (que === 'salir') return ir('portada');
     if (que === 'cerrar') return $('#lista').close();
     const conFoco = document.activeElement?.dataset?.a; await ACCIONES[que](...datos); await actualizar(); if (conFoco) document.querySelector(`[data-a="${conFoco}"]`)?.focus({ preventScroll: true }); return undefined;
@@ -108,7 +114,7 @@ async function montar({ opciones, vida, paso, hayLugar }, { vidas, ir, senal }) 
 }
 
 export const pantalla = {
-  hojas: ['crear', 'como-es', 'quien-es', 'zonas'].map((h) => aca(`estilos/${h}.css`)),
+  hojas: ['crear', 'como-es', 'quien-es', 'clubes'].map((h) => aca(`estilos/${h}.css`)),
   cuerpo: '<div id="mesa"></div><main></main><p id="aviso" role="status"></p><dialog id="lista"></dialog>',
   despues: ['habitacion'],
   adelantar, preparar, montar,

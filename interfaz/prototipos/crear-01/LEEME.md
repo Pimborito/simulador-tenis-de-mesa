@@ -3,8 +3,8 @@
 Crear al jugador, a donde lleva "Vida nueva" de Portada 01. Dos pasos: cómo es (`vistas/comoEs.js`) y quién es (`vistas/quienEs.js`); se abre desde `juego-01/` (`?pantalla=crear&paso=2`, en el segundo). Las opciones salen de `estado.opciones` del motor y "Empezar" crea la vida (`nuevaPartida`), la guarda en el primer lugar libre de la mesa y entra directo a su habitación. Con los tres lugares ocupados avisa y no deja empezar.
 
 - "Al azar" le pide al motor una vida cualquiera en otra partida (`sortear.js`) y toma lo que inventó.
-- La zona se elige en un cartel con el club de cada una (`vistas/zonas.js`).
-- La edad sale de cómo empieza (10, 15, o 20 y más) y el club, de la zona.
+- La familia no se elige: es la que toca (`proximaVida`), con su beneficio y su contra. El club se elige en un cartel con las zonas y los suyos (`vistas/clubes.js`): tamaño y cuota, sin decir que uno sea mejor, porque en el motor casi no cambia el nivel.
+- La edad sale de cómo empieza (10, 15, o 20 y más); al cambiarla se vuelve a pedir `proximaVida`, porque cambia la plata que queda.
 - La persona se dibuja con `../comun/persona/`, que sirve para cualquier pantalla.
 
 ## taller/

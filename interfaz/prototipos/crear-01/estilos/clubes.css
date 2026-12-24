@@ -1,0 +1,12 @@
+/* El cartel para elegir el club: de papel, con las zonas de título. */
+#lista.elegir { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(860px, calc(100% - 24px)); max-height: min(820px, calc(100dvh - 24px)); padding: 0; overflow: hidden; background: linear-gradient(100deg, #fffdf6, #f6ecd6); } #lista.elegir:not([open]) { display: none; }
+.elegir header { padding: 14px 20px 12px; background: var(--bordo); color: #ffe6b8; } .elegir header h2 { margin: 0; font-size: 30px; line-height: 1.1; } .elegir header p { font-size: 1rem; }
+.elegir header p b { color: #ffd27a; }
+.zonas { overflow-y: auto; overscroll-behavior: contain; padding: 2px 14px 12px; } .zonas > div { columns: 2; column-gap: 14px; } .zonas section { break-inside: avoid; padding-top: 12px; } .zonas h3 { margin-bottom: 5px; font-size: 21px; color: var(--bordo); }
+.zonas button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; margin-bottom: 5px; padding: 5px 12px; border: 1px solid #8b7a6838; border-radius: 10px; background: #fffdf6; text-align: left; } .zonas button:hover { background: #fff4d8; } .zonas svg { flex: none; width: 38px; height: 45px; }
+.zonas b { display: block; font: italic 21px/1.05 b; } .zonas small { display: flex; align-items: center; gap: 8px; margin-top: 3px; color: var(--suave); font-size: 15px; line-height: 1.2; }
+.zonas button[aria-current=true] { border-color: #c98413; background: linear-gradient(#ffe2a0, #ffd27a); box-shadow: inset 0 0 0 1px #c98413; } .zonas [aria-current=true] small { color: #5b4320; }
+.zonas u { padding: 1px 8px 2px; border-radius: 9px; font: 700 13px/1.35 n; text-decoration: none; } .tamano-chico { background: #e7dcc3; color: #4d3f2c; } .tamano-mediano { background: #cfe0d6; color: #1f4d3a; } .tamano-grande { background: #d9d0e8; color: #44306b; }
+.elegir .borde { width: auto; margin: 10px 14px 14px; }
+@media (max-aspect-ratio: 1/1) and (max-width: 700px) { #lista.elegir { max-height: calc(100dvh - 32px); } .zonas > div { columns: 1; } }
+@media (max-height: 500px) { .elegir header { padding: 7px 16px; } .elegir header p { display: none; } .elegir header h2 { font-size: 23px; } .zonas button { min-height: 52px; padding: 4px 10px; } .zonas svg { width: 32px; height: 38px; } .elegir .borde { margin: 6px 14px 8px; } }
