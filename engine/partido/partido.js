@@ -19,13 +19,21 @@ import { sembrarRecuerdo } from './recuerdo.js';
 import { ADAPTACION } from '../../data/adaptacionIA.js';
 import { planInicialDelAlumno, planEnTimeOut, timeOutEnVivo } from '../entrenador/timeout.js';
 import { coucheoEnVivo } from '../entrenador/coucheo.js';
+import { empujeDelPlan } from '../entrenador/ajusteDelPlan.js';
+
+/** Un alumno pasa a jugar con el plan que le dio su entrenador, que le rinde según cómo juegan él y el rival (ver engine/entrenador/ajusteDelPlan.js). */
+function jugarElPlan(equipos, lado, plan) {
+  const propio = equipos[lado][0];
+  propio.decisor.cambiarPlan?.(plan);
+  propio.ctx.empujeDelPlan = empujeDelPlan(plan, propio.jugador, equipos[1 - lado][0].jugador);
+}
 
 /** Antes de empezar, el entrenador del alumno (si tiene) elige el plan según el rival (ver engine/entrenador/timeout.js). */
 function aplicarPlanDelEntrenador(equipos, azar) {
   for (const lado of [0, 1]) {
     const propio = equipos[lado][0];
     const plan = planInicialDelAlumno(propio.jugador, equipos[1 - lado][0].jugador, azar);
-    if (plan) propio.decisor.cambiarPlan?.(plan);
+    if (plan) jugarElPlan(equipos, lado, plan);
   }
 }
 
@@ -35,7 +43,7 @@ function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar, ladoEnVivo = nu
     if (lado === ladoEnVivo) continue;
     const propio = equipos[lado][0];
     const plan = planEnTimeOut(propio.jugador, equipos[1 - lado][0].jugador, setsGanados, lado, azar);
-    if (plan) propio.decisor.cambiarPlan?.(plan);
+    if (plan) jugarElPlan(equipos, lado, plan);
   }
 }
 
@@ -158,7 +166,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
           const hecho = timeOutEnVivo(propio.jugador, respuesta.timeOut, timeOutsUsados[entrenadoEnVivo], azar);
           if (hecho) {
             timeOutsUsados[entrenadoEnVivo] += 1;
-            if (hecho.cumplido) propio.decisor.cambiarPlan?.(hecho.plan);
+            if (hecho.cumplido) jugarElPlan(equipos, entrenadoEnVivo, hecho.plan);
             const registro = { lado: entrenadoEnVivo, set: setsJugados + 1, marcador: [...marcador], plan: hecho.plan, cumplido: hecho.cumplido };
             timeOuts.push(registro);
             yield { tipo: 'timeOut', ...registro };
@@ -193,7 +201,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
         if (efecto) {
           propio.ctx.ajusteNervios += efecto.ajusteNervios;
           propio.ctx.empuje = (propio.ctx.empuje ?? 0) + efecto.empuje;
-          if (efecto.plan && efecto.cumplido) propio.decisor.cambiarPlan?.(efecto.plan);
+          if (efecto.plan && efecto.cumplido) jugarElPlan(equipos, entrenadoEnVivo, efecto.plan);
           const registro = { lado: entrenadoEnVivo, despuesDelSet: sets.length, ...efecto };
           coucheos.push(registro);
           yield { tipo: 'coucheo', ...registro };
@@ -365,6 +373,7 @@ function crearCtx(jugador, azar) {
     pesoPiernas: PESO_PIERNAS_SINGLES,
     ajustePareja: 0,
     ajusteNervios: 0,
+    empujeDelPlan: 0,
     observaciones: crearObservaciones(),
     balance: crearBalance(),
     // Chance de lesionarse en un punto (antes de los sets jugados): propensión, cansancio, pico de carga de la semana

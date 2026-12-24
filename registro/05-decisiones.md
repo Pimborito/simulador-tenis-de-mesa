@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 24/12/2026 | Los planes Agresivo y Seguro del entrenador rinden según cómo juegan el alumno y el rival, y se le dice por qué. Solo vale para alumnos con entrenador: el mundo no cambia, y los partidos del usuario como jugador tampoco (v0.114.0). | Vigente |
 | 24/12/2026 | Lo que la federación le pide al técnico de la Selección no es un número fijo: parte de lo que Argentina saca en cada torneo y sigue a las últimas 6 ediciones. Cada torneo mueve la aprobación 10 puntos por cada 100 % de diferencia, no 15 (v0.113.0). | Vigente |
 | 24/12/2026 | Desde 60 de estrés del entrenador, la propuesta de la semana le deja una acción libre (salvo algo urgente de un alumno), no rellena el tiempo y le recuerda las vacaciones; el decisor deja dos. Los números del estrés no se tocan (v0.112.0). | Vigente |
 | 24/12/2026 | El aspecto del personaje se elige al crear la vida y solo se dibuja: no cambia el juego. El heredero saca la piel y el color de pelo del anterior si no se eligen; las canas no se heredan (v0.111.0). | Vigente |

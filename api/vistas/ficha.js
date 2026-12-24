@@ -8,7 +8,7 @@ import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { GRUPOS_DE_ATRIBUTOS, LECTURA_DEL_PLAN, EDAD_MINIMA_DE_VIDEO } from '../../data/interfaz.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear, pesosEnPantalla, nombreDelPlan, opcionesDePlan, planDelAlumno } from './comun.js';
+import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear, pesosEnPantalla, nombreDelPlan, planesParaElAlumno, planDelAlumno } from './comun.js';
 
 const lecturaDelPlan = (cumple) => LECTURA_DEL_PLAN.find(([hasta]) => cumple < hasta)[1];
 
@@ -41,7 +41,7 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
     })),
     pedido: pedido ? { ejercicio: nombreDelEjercicio(pedido.ejercicio), aceptado: decisiones.aceptarPedidos?.includes(id) ?? false } : null,
     // El plan que queda al jugar la semana (lo elegido o lo que ya tenía); las claves sirven para marcar el selector.
-    plan: { inicial: nombreDelPlan(plan.inicial), siPierde: nombreDelPlan(plan.siPierde), inicialClave: plan.inicial, siPierdeClave: plan.siPierde, pendiente: plan.pendiente, lectura: plan.cumple === null ? '—' : lecturaDelPlan(plan.cumple), opciones: opcionesDePlan() },
+    plan: { inicial: nombreDelPlan(plan.inicial), siPierde: nombreDelPlan(plan.siPierde), inicialClave: plan.inicial, siPierdeClave: plan.siPierde, pendiente: plan.pendiente, lectura: plan.cumple === null ? '—' : lecturaDelPlan(plan.cumple), opciones: planesParaElAlumno(alumno) },
     lesion: lesion ? { texto: `${lesion.zona} ${lesion.gravedad}, quedan unas ${lesion.semanasRestantes} semanas`, ...lesion } : null,
     volviendo: Boolean(alumno.estado.volviendo),
     acciones: acciones,

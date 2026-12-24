@@ -25,7 +25,7 @@ export function mensajesDeGuardado(guardado, sesion, gancho) {
   const sin = () => { throw new Error('Este juego no tiene dónde guardar (se creó sin guardado)'); };
   const exigirPartida = () => { if (!sesion.partida) throw new Error('No hay una partida para guardar'); };
   return {
-    guardados: async () => ({ ranuras: Object.entries(await (guardado ?? sin()).listar()).map(([r, c]) => ranuraEscrita(r, c)) }),
+    guardados: async () => ({ ok: true, ranuras: Object.entries(await (guardado ?? sin()).listar()).map(([r, c]) => ranuraEscrita(r, c)) }),
     guardar: async (m) => {
       exigirPartida();
       const motivo = gancho.puedeGuardar();

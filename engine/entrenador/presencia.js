@@ -12,8 +12,8 @@ import { AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { eventosDeLaSemana } from '../mundo.js';
 import { jugarPartidoPorPasos } from '../partido/partido.js';
-import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { costoDeUnViaje } from './nivelDeVida.js';
+import { planQueConviene } from './ajusteDelPlan.js';
 import { listaDeLaLiga, clubesDeLaCopa } from '../equipos/convocados.js';
 import { juegaFederacion } from '../tmt.js';
 import { juegaTorneo } from '../cuidado.js';
@@ -135,15 +135,14 @@ export function prepararPresencia(alumnos, presentes, { azar, decidirEnVivo = nu
 
 /**
  * El banco automático (lo usa el decisor automático): pide time-out al ir muy abajo en el set y entre sets calma al estresado
- * o motiva al desanimado (el plan del time-out cambia según el estilo del rival, como el de la pausa entre sets).
+ * o motiva al desanimado (en el time-out le da el plan que mejor le va contra ese rival).
  */
 export function decidirDesdeElBanco(paso, { alumno, rival, lado }) {
   const A = PRESENCIA.automatico;
   if (paso.tipo === 'punto') {
     const [propio, ajeno] = [paso.marcador[lado], paso.marcador[1 - lado]];
     if (paso.timeOutsQuedan > 0 && ajeno - propio >= A.puntosParaTimeOut) {
-      const plan = rival.estilo === 'atacante' ? 'seguro' : 'agresivo';
-      return PLANES_TACTICOS[plan] ? { timeOut: plan } : undefined;
+      return { timeOut: planQueConviene(alumno, rival) };
     }
   } else if (paso.tipo === 'entreSets') {
     if (alumno.estado.estres >= A.estresParaCalmar) return { coucheo: { tipo: 'calmar' } };

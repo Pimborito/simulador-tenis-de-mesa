@@ -23,6 +23,7 @@ import { partidosJuntos } from '../engine/dobles.js';
 import { restaurarAzar } from '../engine/azar.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
 import { PLANES_TACTICOS } from '../data/golpes.js';
+import { explicarPlan } from '../engine/entrenador/ajusteDelPlan.js';
 import { PRESENCIA } from '../data/entrenador.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
@@ -214,6 +215,7 @@ function pideAlBanco(paso, lado) {
 }
 
 function decisionDelBanco(paso, { alumno, rival, lado }) {
+  const elecciones = { planes: planes().map((p) => ({ ...p, ...explicarPlan(p.clave, alumno, rival) })) };
   const situacion = {
     alumno: { id: alumno.id, nombre: alumno.nombre, estres: Math.round(alumno.estado.estres), animo: Math.round(alumno.estado.animo) },
     rival: { id: rival.id, nombre: rival.nombre, estilo: rival.estilo },
@@ -223,11 +225,11 @@ function decisionDelBanco(paso, { alumno, rival, lado }) {
   if (paso.tipo === 'punto') {
     situacion.marcador = [paso.marcador[lado], paso.marcador[1 - lado]];
     situacion.timeOutsQuedan = paso.timeOutsQuedan;
-    return { tipo: 'timeOut', titulo: 'Pedir time-out', texto: `${alumno.nombre} va perdiendo. ¿Pedís time-out?`, situacion, elecciones: { planes: planes() },
+    return { tipo: 'timeOut', titulo: 'Pedir time-out', texto: `${alumno.nombre} va perdiendo. ¿Pedís time-out?`, situacion, elecciones,
       opciones: [NADA, ...planes().map((p) => ({ clave: `timeOut:${p.clave}`, texto: `Time-out: ${p.nombre}` }))] };
   }
   situacion.puntosDeLosSets = paso.sets.map(([x, y]) => (lado === 0 ? [x, y] : [y, x]));
-  return { tipo: 'coucheo', titulo: 'Entre sets', texto: `Pausa entre sets. ¿Qué le decís a ${alumno.nombre}?`, situacion, elecciones: { planes: planes() },
+  return { tipo: 'coucheo', titulo: 'Entre sets', texto: `Pausa entre sets. ¿Qué le decís a ${alumno.nombre}?`, situacion, elecciones,
     opciones: [NADA, { clave: 'coucheo:motivar', texto: 'Motivarlo' }, { clave: 'coucheo:calmar', texto: 'Calmarlo' }, ...planes().map((p) => ({ clave: `coucheo:indicacion:${p.clave}`, texto: `Indicación: ${p.nombre}` }))] };
 }
 

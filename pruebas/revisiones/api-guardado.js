@@ -29,6 +29,7 @@ await a.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', famil
 await jugar(a, 8);
 verificar((await a.enviar({ tipo: 'guardar', ranura: 'manual1' })).ok, 'guardar en una ranura');
 const lista = await a.enviar({ tipo: 'guardados' });
+verificar(lista.ok === true, 'la lista de guardados dice ok, como las demás respuestas');
 verificar(lista.ranuras.length === 1 && lista.ranuras[0].ranura === 'manual1' && lista.ranuras[0].edad > 0, `la ranura se ve sin abrirla: ${JSON.stringify(lista.ranuras[0])}`);
 await jugar(a, 6);
 const fechaA = (await a.enviar({ tipo: 'estado' })).estado.fecha;

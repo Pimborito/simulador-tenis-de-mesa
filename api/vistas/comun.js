@@ -8,6 +8,8 @@ import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
+import { TEXTOS_DEL_AJUSTE } from '../../data/planesDelEntrenador.js';
+import { explicarPlan } from '../../engine/entrenador/ajusteDelPlan.js';
 import { nivelGeneral, viveAfuera } from '../../engine/jugador.js';
 import { tiempoDeLaSemana } from '../../engine/entrenador/tiempoDeLaSemana.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
@@ -103,6 +105,8 @@ export const cupo = (partida) => cupoDeAlumnos(partida.entrenador);
 export const PLAN_A_CRITERIO = 'auto';
 /** Las opciones del selector: "A criterio del alumno" y los planes tácticos del motor. */
 export const opcionesDePlan = () => [{ clave: PLAN_A_CRITERIO, nombre: 'A criterio del alumno' }, ...Object.entries(PLANES_TACTICOS).map(([clave, p]) => ({ clave, nombre: p.nombre }))];
+/** Las mismas para un alumno, con si cada plan le va (`leVa`) y por qué (`texto`), por cómo juega él. */
+export const planesParaElAlumno = (alumno) => opcionesDePlan().map((o) => ({ ...o, ...(o.clave === PLAN_A_CRITERIO ? { leVa: 'depende', texto: TEXTOS_DEL_AJUSTE.automatico } : explicarPlan(o.clave, alumno)) }));
 export const nombreDelPlan = (clave) => PLANES_TACTICOS[clave]?.nombre ?? 'A criterio del alumno';
 
 /** El plan que va a quedar para el alumno (misma prioridad que usa la semana del entrenador) y si es una decisión sin jugar. */

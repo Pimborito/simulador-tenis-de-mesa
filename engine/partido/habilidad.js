@@ -73,7 +73,7 @@ function valorConLesion(jugador, clave, penalidades) {
 /**
  * Habilidad efectiva para un golpe.
  * @param {object} ctx contexto del jugador en el partido { forma, setsJugados, puntoClave, pesoPiernas,
- *   ajustePareja, ajusteNervios, empuje } (empuje: habilidad de más por un coucheo que motiva; ajustePareja: ventaja de la pareja en el peloteo de dobles; 0 en singles;
+ *   ajustePareja, ajusteNervios, empuje, empujeDelPlan } (empuje: habilidad de más por un coucheo que motiva; empujeDelPlan: lo que le suma o le resta el plan de su entrenador; ajustePareja: ventaja de la pareja en el peloteo de dobles; 0 en singles;
  *   ajusteNervios: nervios de más o de menos en los puntos clave por el contexto del partido)
  */
 export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento = true } = {}) {
@@ -85,7 +85,7 @@ export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento 
     const piernas = valorConLesion(jugador, 'piernas', penalidades);
     valor = valor * (1 - ctx.pesoPiernas) + piernas * ctx.pesoPiernas + ctx.ajustePareja;
   }
-  valor += ctx.forma.ajuste + (ctx.empuje ?? 0);
+  valor += ctx.forma.ajuste + (ctx.empuje ?? 0) + (ctx.empujeDelPlan ?? 0);
   if (penalidades) valor -= penalidades.general;
   // Cansancio dentro del partido: pesa más con poca resistencia.
   valor -= ctx.setsJugados * (1 - proporcionDeAtributo(a.resistencia)) * 1.4;
