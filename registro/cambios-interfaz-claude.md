@@ -108,6 +108,14 @@ Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las 
 
 **Cambio en PC (Román, 24/12, en definición):** vio por primera vez el armado de la semana en PC y queda mal, con mucha pantalla vacía. En PC se arma con el cuaderno ya abierto en dos páginas; el de una hoja queda para el celular. Reemplaza el punto 12: el cuaderno ya no se corre, solo gira la hoja. **Reparto aprobado:** izquierda, la grilla de la semana como está; derecha, arriba la franja elegida (y ahí mismo se cambia), en el medio el plan del profe como papel pegado, abajo el gasto y la plata; "Avanzar semana" al pie de la derecha y el señalador asomando; una sola mesa de madera con pocos objetos enteros en las esquinas. Primero, imagen quieta con una franja elegida y con la lista de actividades.
 
+**Celular: imágenes quietas aprobadas (Román, 24/12).** Falta programarlas; las de PC están en preparación. Reutilizan las columnas, las barras, el sello y el papelito de Recorrido 01.
+
+- **Semana:** "Plan del profe" (con la marca "!" cuando tiene algo para decir) y "Avanzar semana"; el señalador "Hasta que pase algo" asoma abajo a la izquierda del cuaderno, sobre el lápiz.
+- **Plan del profe:** abajo quedan siempre fijos "Que la arme todas las semanas", "Volver" y "Usar este plan". Arriba, la frase del profe y el botón "Por qué y N extras", que sube el papel con los motivos y las sugerencias pagas; solo esa parte se desliza si no entra.
+- **Avance:** arriba, los siete días en columnas con sus tres íconos y la foto chica abajo (el de hoy en amarillo, los pasados tachados); abajo, día y franja, el sello (malo, normal, inspirado) y las barras de ese entrenamiento, que aparecen, se llenan y desaparecen. Al pie, "Ver todo".
+- **Foto del día:** en grande, con marco blanco y texto, por encima de todo; después se pega en su columna.
+- **Balance:** lo que más mejoró destacado y el resto en un renglón, un papelito con la competencia si se jugó, cómo quedé con flechas y la plata. Al pie, "Seguir". El margen libre de abajo queda: no se agranda la letra para llenarlo.
+
 **A resolver:** en las fotos aparece Nico y no el personaje creado.
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
