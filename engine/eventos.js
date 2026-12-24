@@ -14,7 +14,7 @@ import { EVENTOS } from '../data/eventosDeVida.js';
 import { SEMANAS_POR_ANIO } from '../data/calendario.js';
 import { asentar, margenDeDeuda } from './economia/cuenta.js';
 import { cambiarRelacion, relacionActual } from './carrera/profe.js';
-import { elegirOcupacion } from './carrera/vida.js';
+import { estudiarYTrabajar, loQueHace, motivoDeNoCambiar, cambioCompleto } from './carrera/estudioYTrabajo.js';
 import { reputacionEn, sumarLogro } from './reputacion.js';
 import { GRAVEDADES_LESION } from '../data/lesiones.js';
 import { generarLesion, aplicarLesion } from './lesiones.js';
@@ -45,7 +45,7 @@ export function cumpleLasCondiciones(partida, evento) {
   if (c.estresMin != null && usuario.estado.estres < c.estresMin) return false;
   if (c.prestigioMin != null && (entrenador?.prestigio ?? 0) < c.prestigioMin) return false;
   if (c.saldoRealMax != null && economia.saldo / economia.indice > c.saldoRealMax) return false;
-  if (c.ocupacion && !c.ocupacion.includes(usuario.vida?.ocupacion)) return false;
+  if (c.ocupacion && !loQueHace(usuario).some((que) => c.ocupacion.includes(que))) return false;
   if (c.clubPropio != null && Boolean(club) !== c.clubPropio) return false;
   if (c.europa != null && Boolean(usuario.residencia) !== c.europa) return false;
   if (c.enSeleccion != null && idsDeLaSeleccion(mundo, mundo.anio).has(usuario.id) !== c.enSeleccion) return false;
@@ -68,6 +68,11 @@ export function costoDeLaOpcion(partida, opcion) {
   return Math.max(0, -(e.plata ?? 0)) * partida.economia.indice;
 }
 
+/** Si un cambio de estudio o de trabajo se puede hacer y deja algo distinto. */
+function cambiaAlgo(partida, vida) {
+  return !motivoDeNoCambiar(partida, cambioCompleto(partida.usuario, vida)) && Object.entries(vida).some(([que, ritmo]) => partida.usuario.vida[que] !== ritmo);
+}
+
 /** Las opciones que puede elegir ahora: no se ofrece lo que no puede pagar ni una capacitación de más. */
 export function opcionesDisponibles(partida, evento) {
   const { economia, entrenador } = partida;
@@ -75,7 +80,7 @@ export function opcionesDisponibles(partida, evento) {
     if (costoDeLaOpcion(partida, o) > 0 && economia.saldo + margenDeDeuda(economia) - costoDeLaOpcion(partida, o) < 0) return false;
     if (o.efectos.capacitacion && (entrenador?.formacion.capacitaciones ?? 3) >= 3) return false;
     if (o.efectos.ayudaDeLaFamilia && (partida.usuario.edad >= 24 || economia.familia.ayudaDisponible < o.efectos.ayudaDeLaFamilia * economia.indice)) return false;
-    if (o.efectos.ocupacion && partida.usuario.vida?.ocupacion === o.efectos.ocupacion) return false;
+    if (o.efectos.vida && !cambiaAlgo(partida, o.efectos.vida)) return false;
     if (o.efectos.lesion && partida.usuario.estado.lesion) return false;
     return true;
   });
@@ -147,7 +152,7 @@ export function aplicarEfectos(partida, efectos) {
   if (efectos.estres) usuario.estado.estres = Math.min(100, Math.max(0, usuario.estado.estres + efectos.estres));
   if (efectos.relacionProfe) cambiarRelacion(usuario, efectos.relacionProfe);
   if (efectos.reputacion) sumarLogro(usuario, efectos.reputacion.ambito, efectos.reputacion.bono, 1);
-  if (efectos.ocupacion) elegirOcupacion(usuario, efectos.ocupacion, mundo.anio);
+  if (efectos.vida) estudiarYTrabajar(partida, efectos.vida);
   if (efectos.prestigio && entrenador) entrenador.prestigio = Math.max(0, entrenador.prestigio + efectos.prestigio);
   if (efectos.capacitacion && entrenador) entrenador.formacion.capacitaciones += efectos.capacitacion;
   if (efectos.marca) partida.eventos.marcas[efectos.marca] = { anio: mundo.anio };
@@ -178,7 +183,7 @@ export function opcionAutomatica(partida, evento) {
     return (e.plata ?? 0) / D.plataDeReferencia * D.porPlata - (e.estres ?? 0) * (estresAlto ? D.porEstresAlto : D.porEstres) / 10
       + (e.relacionProfe ?? 0) * D.porRelacion / 5 + (e.reputacion?.bono ?? 0) * D.porReputacion + (e.prestigio ?? 0) * D.porPrestigio
       + (e.capacitacion ?? 0) * D.porCapacitacion - (e.lesion ? D.porLesion : 0) + (e.marca && !e.quitarMarca ? D.porMarca : 0) + (e.aprobacion ?? 0) * D.porAprobacion
-      + (e.relacionAlumnos ?? 0) * D.porRelacion / 5 - (e.estresAlumnos ?? 0) * D.porEstres / 20 + (o.porDefecto ? 0.01 : 0) + (e.ocupacion ? 0.5 : 0)
+      + (e.relacionAlumnos ?? 0) * D.porRelacion / 5 - (e.estresAlumnos ?? 0) * D.porEstres / 20 + (o.porDefecto ? 0.01 : 0) + (e.vida?.trabajo ? 0.5 : 0)
       + (e.seguidores ?? 0) * D.porSeguidores - (e.faltaDeSponsor ?? 0) * D.porFalta + (e.visibilidadDelClub ?? 0) * D.porVisibilidad;
   };
   return [...opcionesDisponibles(partida, DEFINICIONES.get(evento.id))].sort((a, b) => puntos(b) - puntos(a))[0].id;

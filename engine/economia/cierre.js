@@ -1,9 +1,11 @@
 // El cierre de la cuenta de cada semana (v0.27), igual para el jugador y el entrenador: se cobran los préstamos, el
 // interés del saldo negativo, se mira el margen de deuda (la familia ayuda, después hay una semana de ajuste y, si ya no
 // hay salida, la quiebra), el índice de inflación sube y, al cambiar el año, se guarda la foto del año.
-// Frenos: ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen }, quiebra.
+// Frenos: ayudaDeLaFamilia { monto }, semanaDeAjuste, deuda { saldo, margen }, salirDeLaDeuda { opciones } (v0.117.0: el jugador puede ponerse a trabajar antes de
+// quebrar), quiebra. El jugador no quiebra la misma semana en que entra en ajuste.
 
 import { DEUDA, INDEPENDENCIA } from '../../data/economia.js';
+import { formasDeTrabajarMas } from '../carrera/estudioYTrabajo.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, anotarSemana, avanzarIndice, ingresoPropioDeLaSemana, margenDeDeuda } from './cuenta.js';
 import { cobrarCuotas } from './prestamos.js';
@@ -18,6 +20,8 @@ import { edadMaximaDeAyuda, renovarAyuda } from './familia.js';
 export function cerrarLaCuenta(partida, anioAntes, { puedeQuebrar = false } = {}) {
   const { economia: cuenta, usuario, mundo } = partida;
   const frenos = [];
+  const saldoAnterior = cuenta.historial.at(-1)?.saldo ?? 0;
+  const yaEstabaEnAjuste = cuenta.enAjuste;
 
   cobrarCuotas(cuenta);
   if (cuenta.saldo < 0) asentar(cuenta, 'gasto', 'interesDelSaldo', -cuenta.saldo * DEUDA.interesDescubiertoAnual / SEMANAS_POR_ANIO);
@@ -43,7 +47,14 @@ export function cerrarLaCuenta(partida, anioAntes, { puedeQuebrar = false } = {}
   }
   if (cuenta.saldo < 0 && !cuenta.enAjuste && cuenta.saldo < -margen * 0.8) frenos.push({ tipo: 'deuda', saldo: Math.round(cuenta.saldo), margen });
   cuenta.picoDeDeuda = Math.min(cuenta.picoDeDeuda, cuenta.saldo);
-  if (puedeQuebrar && usuario.edad >= INDEPENDENCIA.desdeEdad && cuenta.saldo < -margen * DEUDA.quiebraMargenes) frenos.push({ tipo: 'quiebra' });
+  const yaSabia = partida.etapa !== 'jugador' || yaEstabaEnAjuste;
+  const quiebra = puedeQuebrar && yaSabia && usuario.edad >= INDEPENDENCIA.desdeEdad && cuenta.saldo < -margen * DEUDA.quiebraMargenes;
+  if (quiebra) frenos.push({ tipo: 'quiebra' });
+  else if (partida.etapa === 'jugador' && !usuario.residencia) {
+    const otraVez = -margen * DEUDA.ofrecerTrabajoOtraVezEnMargenes;
+    const opciones = (cuenta.enAjuste && !yaEstabaEnAjuste) || (cuenta.saldo < otraVez && saldoAnterior >= otraVez) ? formasDeTrabajarMas(partida) : [];
+    if (opciones.length) frenos.push({ tipo: 'salirDeLaDeuda', saldo: Math.round(cuenta.saldo), opciones });
+  }
 
   // La semana que se cierra: el mundo ya avanzó, así que es la anterior (la última del año si cambió el año).
   anotarSemana(cuenta, anioAntes, mundo.anio !== anioAntes ? SEMANAS_POR_ANIO : mundo.semana - 1);

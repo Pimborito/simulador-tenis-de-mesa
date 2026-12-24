@@ -10,8 +10,11 @@
 import { delClub } from './vistas/clubes.js';
 import { responderEvento } from '../engine/eventos.js';
 import {
-  aceptarOfertaClub, rechazarOfertasDeClub, elegirOcupacion, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador,
+  aceptarOfertaClub, rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador,
 } from '../engine/carrera/partida.js';
+import { estudiarYTrabajar } from '../engine/carrera/estudioYTrabajo.js';
+import { escribirElCambio, nombreDelTitulo } from './vistas/estudioYTrabajo.js';
+import { CARRERAS } from '../data/estudioYTrabajo.js';
 import { aceptarPropuesta, rechazarPropuestas } from '../engine/entrenador/etapa.js';
 import { aceptarSeleccion, rechazarSeleccion } from '../engine/entrenador/seleccionTecnica.js';
 import { aceptarSponsor, rechazarSponsors, maximoDeSponsors } from '../engine/redes/redes.js';
@@ -38,7 +41,10 @@ function textoDelTorneo({ medallas, puntos, esperados, aprobacion }) {
 }
 const nombreDelClub = (partida, id) => delClub(partida, id, id).club;
 const ok = { ok: true };
-const NOMBRE_OCUPACION = { facultad: 'Estudiar en la facultad', trabajo: 'Trabajar', dedicacion: 'Dedicarme de lleno al tenis de mesa' };
+/** Las opciones de cambiar el estudio o el trabajo (cada una trae su `cambio`), escritas. */
+const opcionesDeCambio = (partida, opciones) => opciones.map(({ clave, cambio }) => ({ clave, texto: cambio.carrera ? `Estudiar: ${CARRERAS[cambio.carrera].nombre}` : escribirElCambio(partida, cambio) }));
+const aplicarElCambio = (partida, f, clave) => { const elegida = f.opciones.find((o) => o.clave === clave); return elegida ? estudiarYTrabajar(partida, elegida.cambio) : ok; };
+const COMO_ESTAS = { clave: 'seguir', texto: 'Seguir como estás' };
 
 /** Los tipos de freno que piden una decisión (el resto son avisos que se contestan con "entendido"). */
 // Ofertas de marcas (del usuario o del club): solo se ofrece aceptar mientras haya lugar para otro contrato; sin lugar queda solo rechazar,
@@ -103,11 +109,25 @@ const TIPOS = {
   },
   elegirOcupacion: {
     describir: (partida, f) => ({
-      titulo: '¿A qué te dedicás?', texto: `Hay que elegir en qué va a usar el tiempo la vida de afuera del tenis de mesa.${f.opciones.includes('facultad') && tratoDeLaFamilia(partida.usuario).aporteSinFacultad ? ' Si no seguís la facultad, tu familia te baja el aporte a la mitad.' : ''}`, datos: { opciones: f.opciones },
-      opciones: f.opciones.map((o) => ({ clave: o, texto: NOMBRE_OCUPACION[o] ?? o })),
-      porDefecto: f.opciones[0],
+      titulo: '¿A qué te dedicás?',
+      texto: `Terminaste la escuela. Lo que elijas lo podés cambiar cuando quieras, y también empezar o retomar una carrera más adelante.${tratoDeLaFamilia(partida.usuario).aporteSinFacultad ? ' Mientras no estudies, tu familia te baja el aporte a la mitad.' : ''}`,
+      datos: { opciones: f.opciones.map((o) => o.clave) }, opciones: opcionesDeCambio(partida, f.opciones), porDefecto: f.opciones[0].clave,
     }),
-    aplicar: (partida, f, clave) => { elegirOcupacion(partida, clave); return ok; },
+    aplicar: aplicarElCambio,
+  },
+  salirDeLaDeuda: {
+    describir: (partida, f) => ({
+      titulo: 'La deuda te está ganando', texto: `Debés ${pesos(-f.saldo)}. Si sigue creciendo vas a tener que dejar de jugar. Podés ponerte a trabajar.`,
+      datos: { saldo: f.saldo }, opciones: [...opcionesDeCambio(partida, f.opciones), COMO_ESTAS], porDefecto: 'seguir',
+    }),
+    aplicar: aplicarElCambio,
+  },
+  seRecibio: {
+    describir: (partida, f) => ({
+      titulo: '¡Te recibiste!', texto: `Ya sos ${nombreDelTitulo(partida.usuario, f.carrera)}. ${CARRERAS[f.carrera][partida.etapa === 'entrenador' ? 'deEntrenador' : 'deJugador']}`,
+      datos: { carrera: f.carrera }, opciones: [...opcionesDeCambio(partida, f.opciones), COMO_ESTAS], porDefecto: 'seguir',
+    }),
+    aplicar: aplicarElCambio,
   },
   ofertaEntrenador: {
     describir: (partida, f) => {

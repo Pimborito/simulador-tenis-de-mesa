@@ -2,14 +2,16 @@
 // con "Nivel N, módulo M" en el detalle); cuatro módulos distintos completan el nivel, y cada nivel pide el anterior, una
 // edad y horas de práctica. Los puede hacer el jugador (lo normal: el nivel 1) y el entrenador (los niveles 2 y 3, que
 // abren la Selección y los torneos internacionales). La formación vive en `formacion` de quien la hace:
-//   { nivel: 0 a 3, modulos: { 1: [1, 3], ... } (módulos hechos del nivel que cursa), capacitaciones: n }
+//   { nivel: 0 a 3, modulos: { 1: [1, 3], ... } (módulos hechos del nivel que cursa), capacitaciones: n,
+//     titulos: [carreras en que se recibió] (v0.117.0; ver engine/carrera/estudioYTrabajo.js) }
 // Valores en data/entrenador.js.
 
 import { CURSOS } from '../../data/entrenador.js';
+import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 
 /** La formación de alguien que todavía no hizo nada. */
 export function crearFormacion() {
-  return { nivel: 0, modulos: {}, capacitaciones: 0 };
+  return { nivel: 0, modulos: {}, capacitaciones: 0, titulos: [] };
 }
 
 /** Nivel y módulo de un evento del calendario (null si no es un módulo). */
@@ -63,10 +65,11 @@ export function puedeSerTecnicoDe(formacion, alcance) {
   return Object.entries(CURSOS.alcances).some(([nivel, lista]) => formacion.nivel >= Number(nivel) && lista.includes(alcance));
 }
 
-/** Lo que suman los niveles hechos: lectura táctica, nivel como profe y cuánto cumplen los alumnos el plan. */
+/** Lo que suman los niveles hechos y los títulos: lectura táctica, nivel como profe y cuánto cumplen los alumnos el plan. */
 export function aporteDeLaFormacion(formacion) {
   const total = { lecturaTactica: 0, nivelDeProfe: 0, cumplePlan: 0 };
   for (let n = 1; n <= formacion.nivel; n++) for (const k of Object.keys(total)) total[k] += CURSOS.porNivel[n][k];
+  total.nivelDeProfe += efectoDelTitulo(formacion, 'nivelDeProfe', 0);
   total.lecturaTactica += formacion.capacitaciones * CURSOS.capacitacion.lecturaTactica;
   return total;
 }

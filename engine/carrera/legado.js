@@ -2,6 +2,7 @@
 // año (club, nivel, división, rankings, títulos, partidos y lesiones) y el resumen del legado al cerrar la vida
 // (Diseño > Cierre de la vida: títulos propios, alumnos formados y ranking máximo alcanzado).
 
+import { loQueHace } from './estudioYTrabajo.js';
 import { LLAVES_GRAN_SLAM } from '../../data/grandSlam.js';
 import { llaveDelJugador } from '../grandSlam.js';
 import { nivelGeneral } from '../jugador.js';
@@ -272,7 +273,7 @@ export function registrarAnio(carrera, mundo, usuario, anio) {
   carrera.anios.push({
     anio, edad: usuario.edad, clubId: usuario.clubId, ...suClub(usuario.clubId), nivel, ...rankings, ...delAnio,
     titulos: Object.fromEntries(Object.entries(carrera.titulos).map(([k, n]) => [k, n - (titulosAntes[k] ?? 0)])),
-    relacionProfe: Math.round(usuario.relacionProfe ?? 0), ocupacion: usuario.vida?.ocupacion ?? null,
+    relacionProfe: Math.round(usuario.relacionProfe ?? 0), ocupacion: loQueHace(usuario).join('+'),
     residencia: usuario.residencia ? usuario.residencia.liga : null,
   });
   for (const a of carrera.anios) if (!a.club) Object.assign(a, suClub(a.clubId)); // los de partidas anteriores a la v0.101.0, mientras el club exista

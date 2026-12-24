@@ -40,7 +40,7 @@ console.log('1. El plan es válido, puro y siempre el mismo');
 {
   for (const edad of [8, 12, 16, 20, 40]) {
     const p = nueva(edad);
-    if (edad >= 18) p.usuario.vida = { ocupacion: edad === 20 ? 'facultad' : 'trabajo', desde: 2027 };
+    if (edad >= 18) Object.assign(p.usuario.vida, edad === 20 ? { estudio: 'completo', carrera: 'otra' } : { trabajo: 'completo' });
     const foto = JSON.stringify([p.usuario, p.azar.obtenerEstado()]);
     const plan = planDelProfe(p);
     const { ajustes } = ajustarPlantilla(p.usuario, plan.plantilla, new Set(), turnosDelUsuario(p.mundo, p.usuario));
@@ -105,7 +105,7 @@ console.log('\n3. Depende del profe');
 console.log('\n4. Compromisos y seguimiento');
 {
   const p = nueva(22);
-  p.usuario.vida = { ocupacion: 'dedicacion', desde: 2027 };
+  Object.assign(p.usuario.vida, { estudio: 'nada', trabajo: 'nada' });
   p.usuario.plantilla = Object.fromEntries(DIAS.map((dia) => [dia, { manana: { tipo: 'libre' }, tarde: { tipo: 'libre' }, noche: { tipo: 'libre' } }]));
   p.usuario.plantilla.martes.noche = { tipo: 'darClases' };
   const plan = planDelProfe(p);

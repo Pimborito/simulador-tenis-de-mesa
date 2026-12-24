@@ -17,7 +17,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { PREPARACION } from '../../data/preparacion.js';
 import { PRECIOS } from '../../data/economia.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
-import { PEDIDOS, VIDA } from '../../data/carrera.js';
+import { PEDIDOS } from '../../data/carrera.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { categoriaInterescuelas } from './interescuelas.js';
 import { claseDelMundo } from './profe.js';
@@ -26,8 +26,9 @@ import { renacer } from './renacer.js';
 import { opcionAutomatica, responderEvento } from '../eventos.js';
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entrenador/decisorAutomatico.js';
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
+import { estudiarYTrabajar, formasDeTrabajarMas, vaALaEscuela } from './estudioYTrabajo.js';
 import {
-  profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, elegirOcupacion, aceptarOfertaClub,
+  profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, aceptarOfertaClub,
   rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador, retirarse,
 } from './partida.js';
 
@@ -186,9 +187,10 @@ export function responderFrenos(partida, frenos) {
       const mejor = f.ofertas.map((o) => mundo.clubes.find((c) => c.id === o.clubId)).sort((a, b) => b.nivel - a.nivel)[0];
       if (mejor && mejor.nivel >= actual.nivel + 5) { aceptarOfertaClub(partida, mejor.id); hechos.push(`club:${mejor.id}`); } else rechazarOfertasDeClub(partida);
     } else if (f.tipo === 'elegirOcupacion') {
-      const ocupacion = nivelGeneral(usuario) >= PERFIL.nivelParaDedicarse ? 'dedicacion' : f.opciones[0];
-      elegirOcupacion(partida, ocupacion);
-      hechos.push(`ocupacion:${ocupacion}`);
+      const carreras = f.opciones.filter((o) => o.cambio.carrera);
+      const elegida = nivelGeneral(usuario) >= PERFIL.nivelParaDedicarse ? f.opciones.find((o) => o.clave === 'dedicacion') : carreras[mundo.anio % carreras.length];
+      estudiarYTrabajar(partida, elegida.cambio);
+      hechos.push(`ocupacion:${elegida.clave}`);
     } else if (f.tipo === 'ofertaEntrenador') {
       if (usuario.edad >= PERFIL.aceptaEntrenarDesde) {
         aceptarOfertaEntrenador(partida, f.ofertas[0].clubId);
@@ -202,11 +204,12 @@ export function responderFrenos(partida, frenos) {
     pasarAFetemba(partida);
     hechos.push('fetemba');
   }
-  // Si la plata aprieta y es adulto, se pone a trabajar (la ocupación de trabajo ocupa franjas pero paga).
+  // Si la plata aprieta y es adulto, se pone a trabajar: primero medio día y, si no alcanza, completo; la carrera no la deja: sigue a medio ritmo.
   const cuenta = partida.economia;
-  if (usuario.edad >= VIDA.finEscuela && usuario.vida.ocupacion === 'dedicacion' && cuenta.saldo < -margenDeDeuda(cuenta) * PERFIL.trabajaDesdeLaDeuda) {
-    elegirOcupacion(partida, 'trabajo');
-    hechos.push('ocupacion:trabajo');
+  if (!vaALaEscuela(usuario) && !usuario.residencia && cuenta.saldo < -margenDeDeuda(cuenta) * PERFIL.trabajaDesdeLaDeuda) {
+    const formas = formasDeTrabajarMas(partida);
+    const forma = formas.find((o) => o.clave === 'mitadYMitad') ?? formas.find((o) => o.clave === 'deNoche') ?? formas[0];
+    if (forma) { estudiarYTrabajar(partida, forma.cambio); hechos.push(`trabaja:${forma.clave}`); }
   }
   if (puedeRecategorizarse(usuario)) { pedirRecategorizacion(partida); hechos.push('recategorizacion'); }
   if (usuario.edad >= PERFIL.retiroDesde && mundo.semana === 1) { retirarse(partida); hechos.push('retiro'); }

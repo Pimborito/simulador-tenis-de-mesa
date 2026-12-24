@@ -8,6 +8,7 @@
 import { GASTOS, INGRESOS, CAJA, SOSTEN } from '../../data/club.js';
 import { GASTOS_FIJOS, PRESTAMOS, DEUDA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
+import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
 import { armarPrestamo, cobrarCuotas, cuotaDeLaSemana, deudaTotal } from '../economia/prestamos.js';
 import { sociosDelClub } from './lugar.js';
@@ -30,24 +31,27 @@ export function cuotaDeSocio(cuenta, club, cuotaFactor) {
   return precio(cuenta, (GASTOS_FIJOS.cuotaDelClub.base + GASTOS_FIJOS.cuotaDelClub.porNivelDelClub * club.nivel) * cuotaFactor);
 }
 
+/** Cuánto gasta en el alquiler, el mantenimiento y los servicios: menos si el dueño estudió Administración (v0.117.0). */
+export const gestionDelDueño = ({ entrenador }) => efectoDelTitulo(entrenador.formacion, 'gastosDelClub');
+
 /** Lo que gasta el club por semana en lo que no se evita (sin sueldo del dueño ni cuotas de préstamos), a precios de hoy. */
 export function gastosFijosDelClub(partida) {
   const { economia: cuenta, mundo, club: propio } = partida;
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
   return gastosFijosDe(cuenta, {
     mesas: club.mesas, zona: club.zona, profes: club.profes.filter((p) => !p.usuario), mejoras: club.mejoras, mesasDeTorneo: club.mesasDeTorneo,
-    administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, communityManager: !!propio.redes?.communityManager, inscripciones: propio.inscripciones,
+    administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, communityManager: !!propio.redes?.communityManager, inscripciones: propio.inscripciones, gestion: gestionDelDueño(partida),
   });
 }
 
 /**
  * Lo mismo para un club que todavía no existe o se mira desde afuera (v0.39.1): sirve para calcular cuánta plata de
- * trabajo hace falta antes de abrirlo. `profes` son los contratados (sin el dueño).
+ * trabajo hace falta antes de abrirlo. `profes` son los contratados (sin el dueño); `gestion`, ver gestionDelDueño.
  */
-export function gastosFijosDe(cuenta, { mesas, zona, profes = [], mejoras = [], mesasDeTorneo = 0, administrador = false, kinesiologo = false, communityManager = false, inscripciones = { liga: true, copa: true } }) {
+export function gastosFijosDe(cuenta, { mesas, zona, profes = [], mejoras = [], mesasDeTorneo = 0, administrador = false, kinesiologo = false, communityManager = false, inscripciones = { liga: true, copa: true }, gestion = 1 }) {
   const alquiler = GASTOS.alquilerPorMesa * (GASTOS.zonaDelAlquiler[zona] ?? 1);
   const sueldos = profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0);
-  const base = mesas * (alquiler + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + mantenimientoDelLocal({ mesas, mejoras, mesasDeTorneo }) + sueldos
+  const base = (mesas * (alquiler + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + mantenimientoDelLocal({ mesas, mejoras, mesasDeTorneo })) * gestion + sueldos
     + (administrador ? GASTOS.sueldoDelAdministrador : 0) + (kinesiologo ? GASTOS.sueldoDelKinesiologo : 0) + (communityManager ? GASTOS.sueldoDelCommunityManager : 0)
     + ((inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO;
   return precio(cuenta, base);
@@ -183,9 +187,10 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   frenos.push(...cerrarSemanaDeRedesDelClub(partida, caja));
 
   const zona = GASTOS.zonaDelAlquiler[club.zona] ?? 1;
+  const gestion = gestionDelDueño(partida);
   const profes = club.profes.filter((p) => !p.usuario);
-  asentar(caja, 'gasto', 'alquiler', precio(cuenta, club.mesas * GASTOS.alquilerPorMesa * zona));
-  asentar(caja, 'gasto', 'mantenimiento', precio(cuenta, club.mesas * GASTOS.mantenimientoPorMesa + GASTOS.servicios + mantenimientoDelLocal(club)));
+  asentar(caja, 'gasto', 'alquiler', precio(cuenta, club.mesas * GASTOS.alquilerPorMesa * zona * gestion));
+  asentar(caja, 'gasto', 'mantenimiento', precio(cuenta, (club.mesas * GASTOS.mantenimientoPorMesa + GASTOS.servicios + mantenimientoDelLocal(club)) * gestion));
   asentar(caja, 'gasto', 'sueldosDeProfes', precio(cuenta, profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0)));
   if (propio.administrador) asentar(caja, 'gasto', 'administrador', precio(cuenta, GASTOS.sueldoDelAdministrador));
   if (propio.kinesiologo) asentar(caja, 'gasto', 'kinesiologo', precio(cuenta, GASTOS.sueldoDelKinesiologo));

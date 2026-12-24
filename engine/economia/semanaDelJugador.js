@@ -67,7 +67,7 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo, camp
 
   let moduloPermitido = modulo;
   if (modulo) {
-    const costo = costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1));
+    const costo = costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1), usuario.formacion);
     if (!presupuesto.pedir(costo)) { bloquear('curso', costo, modulo.detalle); moduloPermitido = null; }
   }
   const costoDeFranja = (actividad) => {
@@ -135,9 +135,10 @@ export function precioDeLaActividad(cuenta, clave, hobby = null) {
  * El campamento, el curso, las inscripciones y los torneos se cobran enteros y no se reparten por franja. No asienta nada.
  * @param {object} cuenta la cuenta de la partida
  * @param {{ viajeUnidades?: number, clases?: number, franjas?: object, hobby?: string }} consumo lo que consumió esa franja (`resumen.cronologia[].consumo`)
+ * @param {object} [formacion] la suya: con un título, algunas franjas pagan más
  * @returns {{ gasto: number, ingreso: number }} pesos de hoy
  */
-export function costoDeLaFranja(cuenta, consumo) {
+export function costoDeLaFranja(cuenta, consumo, formacion) {
   const franjas = consumo.franjas ?? {};
   const veces = (clave) => franjas[clave] ?? 0;
   const gasto = (consumo.viajeUnidades ?? 0) * precio(cuenta, PRECIOS.viajeUnidad)
@@ -147,7 +148,7 @@ export function costoDeLaFranja(cuenta, consumo) {
     + veces('nutricionista') * precioDeLaActividad(cuenta, 'nutricionista')
     + veces('kinesiologia') * precioDeLaActividad(cuenta, 'kinesiologia')
     + (consumo.hobby ? precioDeLaActividad(cuenta, 'hobby', consumo.hobby) ?? 0 : 0);
-  const ingreso = ['trabajo', 'darClases', 'manoEnElClub'].reduce((suma, clave) => suma + veces(clave) * ingresoDeLaFranja(cuenta, clave), 0);
+  const ingreso = ['trabajo', 'darClases', 'manoEnElClub'].reduce((suma, clave) => suma + veces(clave) * ingresoDeLaFranja(cuenta, clave, formacion), 0);
   return { gasto, ingreso };
 }
 
@@ -187,7 +188,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   asentar(cuenta, 'gasto', 'kinesiologia', (consumos.franjas.kinesiologia ?? 0) * precio(cuenta, PRECIOS.kinesiologia));
   for (const [hobby, veces] of Object.entries(entrenamiento.hobbies)) asentar(cuenta, 'gasto', 'salidas', veces * precio(cuenta, PRECIOS.hobby[hobby] ?? 0));
   for (const actividad of ['trabajo', 'darClases', 'manoEnElClub']) {
-    asentar(cuenta, 'ingreso', actividad, (consumos.franjas[actividad] ?? 0) * ingresoDeLaFranja(cuenta, actividad));
+    asentar(cuenta, 'ingreso', actividad, (consumos.franjas[actividad] ?? 0) * ingresoDeLaFranja(cuenta, actividad, usuario.formacion));
   }
 
   for (const [tipo, valor] of Object.entries(inscripciones)) {
@@ -195,7 +196,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
     // Dar W.O. no devuelve la inscripción y, sin aviso, a veces se cobra el doble.
     asentar(cuenta, 'gasto', 'inscripciones', cobranElDobleDeLaInscripcion(partida.azar, valor) ? costo * 2 : costo);
   }
-  if (modulo) asentar(cuenta, 'gasto', 'curso', costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1)));
+  if (modulo) asentar(cuenta, 'gasto', 'curso', costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1), usuario.formacion));
   const viajes = usuario.historial.viajes;
   for (let i = viajesAntes; i < viajes.length; i++) {
     // Dos torneos en la misma ciudad en semanas seguidas son un solo viaje.

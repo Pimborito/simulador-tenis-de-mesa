@@ -40,7 +40,7 @@ function sortear(partida, anios) {
 
 console.log('1. Cuántos salen y cuáles (jugador, 300 años de sorteo)');
 const j = crearPartida({ semilla, arranque: 'deGrande', edad: 22, estilo: 'defensor', familia: 'media' });
-j.usuario.vida = { ocupacion: 'facultad', desde: 2026 };
+j.usuario.vida = { ...j.usuario.vida, estudio: 'completo', carrera: 'otra' };
 j.usuario.relacionProfe = 70;
 j.usuario.reputacion.valores.local = 60;
 const { cuenta, salidas } = sortear(j, 300);

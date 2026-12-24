@@ -19,9 +19,9 @@ export function tratoDeLaFamilia({ familia, edad }) {
   return familia && edad < INDEPENDENCIA.hastaEdad ? FAMILIAS[familia].trato : SIN_TRATO;
 }
 
-/** Qué parte del aporte le sigue poniendo: menos si su familia esperaba que siguiera la facultad y dejó los estudios (el que empieza de grande no los dejó). */
+/** Qué parte del aporte le sigue poniendo: menos si su familia esperaba que estudiara y no sigue (si retoma, aunque sea a medio ritmo, vuelve entero; el que empieza de grande no los dejó). */
 export function parteDelAportePorEstudio(usuario) {
-  const enEdad = usuario.edad >= VIDA.finEscuela && usuario.edad < VIDA.finFacultad;
+  const enEdad = usuario.edad >= VIDA.finEscuela && usuario.edad < VIDA.esperanQueEstudieHasta;
   return enEdad && usuario.vida?.dejoLosEstudios ? tratoDeLaFamilia(usuario).aporteSinFacultad ?? 1 : 1;
 }
 

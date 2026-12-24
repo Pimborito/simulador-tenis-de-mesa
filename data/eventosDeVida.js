@@ -5,13 +5,13 @@
 //   id, titulo, texto
 //   etapas: ['jugador'] | ['entrenador'] | las dos
 //   cuando: condiciones (todas tienen que cumplirse): edadMin, edadMax, reputacionLocalMin, relacionProfeMin, estresMin,
-//           prestigioMin, saldoRealMax (saldo en pesos de 2026), ocupacion (una de las que dice), clubPropio (true o false),
+//           prestigioMin, saldoRealMax (saldo en pesos de 2026), ocupacion (hace alguna de las que dice: ver loQueHace), clubPropio (true o false),
 //           seguidoresMin y conSponsor (true o false: tiene algún contrato; v0.41)
 //   peso: qué tan seguido sale frente a los demás; enfriamiento: años antes de que pueda repetirse
 //   opciones: [{ id, texto, efectos, porDefecto? }]; si no contesta, vale la opción porDefecto
 // Efectos (plata en pesos de 2026; se escala con el índice de inflación):
 //   plata (+ entra, - sale; una opción que no puede pagar no se ofrece), estres, relacionProfe, reputacion { ambito, bono },
-//   ocupacion, prestigio, capacitacion (módulos de capacitación sumados), ayudaDeLaFamilia (plata que pone la familia: baja lo que
+//   vida (el cambio de estudio y de trabajo, como lo pide estudiarYTrabajar), prestigio, capacitacion (módulos de capacitación sumados), ayudaDeLaFamilia (plata que pone la familia: baja lo que
 //   le queda de ayuda; solo antes de los 24), marca (deja esa marca, memoria para otros eventos), quitarMarca,
 //   lesion ('leve': una lesión corta fuera de la cancha; no se ofrece si ya está lesionado), estresAlumnos y relacionAlumnos
 //   (a todos sus alumnos), aprobacion (la del técnico de la Selección), seguidores (cambio relativo: 0,1 es un 10 % más), faltaDeSponsor
@@ -79,7 +79,7 @@ export const EVENTOS = {
       texto: 'Un conocido te ofrece un puesto con horario fijo y buen sueldo, que te dejaría menos tiempo para entrenar.',
       etapas: ['jugador'], cuando: { edadMin: 18, edadMax: 35, ocupacion: ['dedicacion'], saldoRealMax: 1000000 }, peso: 1.5, enfriamiento: 2,
       opciones: [
-        { id: 'aceptar', texto: 'Aceptar el trabajo', efectos: { ocupacion: 'trabajo', estres: -3 } },
+        { id: 'aceptar', texto: 'Aceptar el trabajo', efectos: { vida: { trabajo: 'completo' }, estres: -3 } },
         { id: 'rechazar', texto: 'Seguir dedicándote al tenis de mesa', efectos: { estres: 4 }, porDefecto: true },
       ],
     },
@@ -219,12 +219,12 @@ export const EVENTOS = {
       ],
     },
     {
-      id: 'cambioDeCarrera', titulo: 'Pensás cambiar de carrera',
-      texto: 'Lo que estudiás ya no te convence y tenés que decidir si seguís o lo cambiás.',
+      id: 'cambioDeCarrera', titulo: 'La facultad se te hace cuesta arriba',
+      texto: 'Entre las materias y el tenis de mesa no llegás a todo, y tenés que decidir si seguís igual o aflojás.',
       etapas: ['jugador'], cuando: { edadMin: 18, edadMax: 25, ocupacion: ['facultad'] }, peso: 0.7, enfriamiento: 4,
       opciones: [
-        { id: 'cambiar', texto: 'Cambiar de carrera', efectos: { estres: 6, plata: -120000 } },
-        { id: 'seguir', texto: 'Seguir y terminar lo que empezaste', efectos: { estres: 2 }, porDefecto: true },
+        { id: 'aflojar', texto: 'Seguir a medio ritmo', efectos: { vida: { estudio: 'medio' }, estres: -4 } },
+        { id: 'seguir', texto: 'Seguir como hasta ahora', efectos: { estres: 2 }, porDefecto: true },
       ],
     },
 

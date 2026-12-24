@@ -6,7 +6,7 @@ import { motivoDeNoPoder } from '../../engine/carrera/semanaDelCentro.js';
 import { estaEnMirandela } from '../../engine/internacional/mirandela.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
-import { OCUPACIONES, EXAMENES } from '../../data/carrera.js';
+import { EXAMENES } from '../../data/carrera.js';
 import { semanasParaLosExamenes } from '../../engine/carrera/examenes.js';
 import { llenar } from '../../engine/textos.js';
 import { cantidad } from '../formato.js';
@@ -25,7 +25,7 @@ import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
 import { puedeFaltarAlEquipo, faltasRecordadas } from '../../engine/carrera/faltaAlEquipo.js';
 import { mirarInscripcion } from '../../engine/carrera/inscripciones.js';
-import { opcionesDeOcupacion } from '../../engine/carrera/vida.js';
+import { ocupacionEscrita, ocupacionFija } from '../../engine/carrera/estudioYTrabajo.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
 import { tablaOrdenada } from '../../engine/carreraCampeones.js';
@@ -75,10 +75,9 @@ export function vistaDeInicioJugador(partida) {
   const { usuario, mundo, economia } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
   const fecha = fechaDeLaSemana(mundo);
-  const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
   return {
     fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, aspecto: usuario.aspecto },
-    ...delClub(partida, usuario.clubId, '—'), ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion, nivel: redondear(nivelGeneral(usuario)),
+    ...delClub(partida, usuario.clubId, '—'), ocupacion: ocupacionEscrita(usuario), nivel: redondear(nivelGeneral(usuario)),
     estado: estadoDelUsuario(usuario),
     // Lo que el profe aconseja esta semana (el detalle está en la pantalla `consejos`).
     consejosDelProfe: consejosDeLaSemana(partida).consejos.map(consejoPublico),
@@ -90,7 +89,6 @@ export function vistaDeInicioJugador(partida) {
     avisos: [
       ...(usuario.estado.lesion ? [{ urgente: true, titulo: `Lesión: ${usuario.estado.lesion.zona}`, detalle: `Quedan ${usuario.estado.lesion.semanasRestantes} semanas` }] : []),
       ...(usuario.estado.estres >= 75 ? [{ urgente: true, titulo: 'Estrés al límite', detalle: 'Conviene descansar o ver al psicólogo' }] : []),
-      ...(opcionesDeOcupacion(usuario) ? [{ urgente: false, titulo: 'Tenés que elegir a qué dedicarte', detalle: 'Se contesta cuando aparece' }] : []),
       ...(puedeRecategorizarse(usuario) ? [{ urgente: false, titulo: 'Podés pedir la recategorización', detalle: 'Por los años sin jugar' }] : []),
     ],
   };
@@ -118,24 +116,17 @@ export function vistaDeFichaJugador(partida) {
 
 const partidaCarrera = (partida) => partida.carrera.anios.slice(-10).map((a) => ({ anio: a.anio, edad: a.edad, ...a })).map(({ anio, edad }) => ({ anio, edad }));
 
-/** La ocupación del jugador y las franjas que le ocupa. */
-function ocupacionDe(usuario) {
-  const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
-  return { ocupacion, fijas: OCUPACIONES[ocupacion]?.franjas ?? {} };
-}
-
 /** Los 7 días con sus franjas: qué actividad hay en cada una, su texto, si es fija y si es un turno del club. */
 export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(partida.mundo, partida.usuario), delCentro = null } = {}) {
-  const { ocupacion, fijas } = ocupacionDe(partida.usuario);
   const clavesDeTurnos = new Set((turnos ?? []).map((t) => claveDeTurno(t.dia, t.franja)));
   return DIAS.map((dia) => ({
     dia, nombre: DIA_ESCRITO[dia],
     franjas: FRANJAS.map((franja) => {
-      const deLaOcupacion = !delCentro && (fijas[franja] ?? []).includes(dia);
-      const fija = deLaOcupacion || Boolean(delCentro?.includes(`${dia}:${franja}`));
+      const ocupacion = delCentro ? null : ocupacionFija(partida.usuario, dia, franja);
+      const fija = Boolean(ocupacion) || Boolean(delCentro?.includes(`${dia}:${franja}`));
       // Una franja de la ocupación es siempre de ella (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
-      const a = deLaOcupacion ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
-      const texto = deLaOcupacion ? OCUPACIONES[ocupacion].nombre : a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
+      const a = ocupacion ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
+      const texto = a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
       return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto, fija };
     }),
   }));
@@ -150,7 +141,6 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   // En Mirandela (v0.82) los turnos los pone el centro: esas franjas son fijas y se arma con las propias del jugador.
   const centro = estaEnMirandela(partida.mundo, usuario) ? planDelProfe(partida, decisiones.plantilla ?? plantillaPropia(partida)) : null;
   const plantilla = centro?.plantilla ?? decisiones.plantilla ?? plantillaDeArranque(partida);
-  const { ocupacion, fijas } = ocupacionDe(usuario);
   const profe = partida.profesDeClases.includes('propio');
   // Lo que cuesta cada franja de una actividad paga (v0.74.0), con los mismos precios y la misma inflación con que se asienta la semana; null si es gratis.
   const costoDe = (clave, hobby = null) => {
@@ -166,9 +156,9 @@ export function vistaDePlantilla(partida, decisiones = {}) {
     ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby', costo: costoDe('hobby', clave) })),
   ];
   return {
-    ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion,
+    ocupacion: ocupacionEscrita(usuario),
     cambiada: Boolean(decisiones.plantilla),
-    club: turnos ? vistaDeLosTurnos(partida, turnos, fijas, plantilla) : null,
+    club: turnos ? vistaDeLosTurnos(partida, turnos, plantilla) : null,
     dias: vistaDeLosDias(partida, plantilla, { turnos, delCentro: centro?.delCentro }),
     enElCentro: Boolean(centro),
     armaElProfe: Boolean(usuario.semanaDelProfe && !centro),
@@ -183,14 +173,14 @@ export function vistaDePlantilla(partida, decisiones = {}) {
  * Los turnos del club del usuario (v0.75): cada uno con si lo ocupa la escuela, el trabajo o la facultad (`ocupado`), y si hoy hay una sesión del club puesta (`puesto`).
  * Los turnos de un club no se guardan: salen de su id, salvo que su dueño los haya elegido.
  */
-function vistaDeLosTurnos(partida, turnos, fijas, plantilla) {
+function vistaDeLosTurnos(partida, turnos, plantilla) {
   const { usuario, mundo } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
   return {
     ...clubVisto(partida, club.id), eligidosPorElDueno: Boolean(club.turnos),
     turnos: turnos.map(({ dia, franja }) => ({
       dia, nombre: DIA_ESCRITO[dia], franja, nombreFranja: FRANJA_ESCRITA[franja],
-      ocupado: (fijas[franja] ?? []).includes(dia), puesto: plantilla?.[dia]?.[franja]?.tipo === 'club',
+      ocupado: Boolean(ocupacionFija(partida.usuario, dia, franja)), puesto: plantilla?.[dia]?.[franja]?.tipo === 'club',
     })),
   };
 }

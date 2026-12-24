@@ -20,7 +20,7 @@ import { crearFichaTmt, equivalenciaFetemba, juegaFederacion } from '../tmt.js';
 import { reputacionEn } from '../reputacion.js';
 import { cambiarDeClub, libroDePasesAbierto } from './pases.js';
 import { profeDelJugador } from './profe.js';
-import { ocupacionInicial, elegirOcupacion as cambiarOcupacion, opcionesDeOcupacion } from './vida.js';
+import { crearVida, dejarElTrabajo } from './estudioYTrabajo.js';
 import { puedeRecategorizarse, recategorizar, referenciaDeDivisiones } from './recategorizacion.js';
 import { crearCarrera, registrarAnio, resumenDeLegado } from './legado.js';
 import { crearEstadoDeEventos } from '../eventos.js';
@@ -33,7 +33,7 @@ import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 26; // v0.116.0: `usuario.familia` (la clave de su familia, que da un beneficio y una contra); // v0.113.0: `mundo.internacional.resultadosArgentinos` (lo que sacó Argentina en cada torneo continental); // v0.111.0: `usuario.aspecto` (cómo es el personaje); // v0.107.0: `club.identidad` (escudo y camiseta) en los clubes que no son del catálogo; // v0.97.0: los clubes del catálogo tienen nombre inventado y ningún club lleva `direccion`; // v0.73.0: `club.condicion` (la condición de las mesas y de cada mejora del local); v0.71.0: `club.mejoras` de cada club pasa de un número a la lista de ids de las mejoras con nombre (`MEJORAS` de data/club.js) y aparece `club.mesasDeTorneo`; // v0.66.0: `carrera.torneos[].partidos` también guarda los dobles y el mixto (`modalidad`, `companeroId` y `rivalIds` en vez de `rivalId`; opcional); // v0.65.0: `economia.historial`, la foto de cada una de las últimas 104 semanas de la cuenta; // v0.64.2: `carrera.torneos[].partidos`, los singles del usuario en cada torneo (opcional, los viejos no lo tienen);// v0.64.0: `usuario.cruces[rival].recuerdo` (la memoria del rival entre partidos, opcional);// v0.60.2: eventos.ultimaSemana y redes.ultimoViral cuentan 52 semanas por año (antes 53); v0.60.1: el archivo puede traer `sesionGuardada` (las decisiones de la semana y el partido en vivo a medias; se saca al cargar y no vive en la partida); v0.57: carrera.torneos (la lista de torneos que jugó el usuario); v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors); v0.47: alumnoDe.atributosAlLlegar de cada alumno del usuario
+export const VERSION_PARTIDA = 27; // v0.116.0: `usuario.familia` (la clave de su familia, que da un beneficio y una contra); // v0.113.0: `mundo.internacional.resultadosArgentinos` (lo que sacó Argentina en cada torneo continental); // v0.111.0: `usuario.aspecto` (cómo es el personaje); // v0.107.0: `club.identidad` (escudo y camiseta) en los clubes que no son del catálogo; // v0.97.0: los clubes del catálogo tienen nombre inventado y ningún club lleva `direccion`; // v0.73.0: `club.condicion` (la condición de las mesas y de cada mejora del local); v0.71.0: `club.mejoras` de cada club pasa de un número a la lista de ids de las mejoras con nombre (`MEJORAS` de data/club.js) y aparece `club.mesasDeTorneo`; // v0.66.0: `carrera.torneos[].partidos` también guarda los dobles y el mixto (`modalidad`, `companeroId` y `rivalIds` en vez de `rivalId`; opcional); // v0.65.0: `economia.historial`, la foto de cada una de las últimas 104 semanas de la cuenta; // v0.64.2: `carrera.torneos[].partidos`, los singles del usuario en cada torneo (opcional, los viejos no lo tienen);// v0.64.0: `usuario.cruces[rival].recuerdo` (la memoria del rival entre partidos, opcional);// v0.60.2: eventos.ultimaSemana y redes.ultimoViral cuentan 52 semanas por año (antes 53); v0.60.1: el archivo puede traer `sesionGuardada` (las decisiones de la semana y el partido en vivo a medias; se saca al cargar y no vive en la partida); v0.57: carrera.torneos (la lista de torneos que jugó el usuario); v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors); v0.47: alumnoDe.atributosAlLlegar de cada alumno del usuario
 
 /**
  * Crea una partida nueva.
@@ -100,7 +100,7 @@ export function crearUsuario({ azar, mundo, arranque, zona, clubId = null, edad,
   usuario.cruces = {}; // partidos contra cada rival (ver engine/carrera/rivales.js)
   usuario.experienciaEntrenador = 0; // franjas de clases dadas
   usuario.formacion = crearFormacion(); // cursos de entrenador (ver engine/entrenador/cursos.js)
-  usuario.vida = { ocupacion: ocupacionInicial(edadInicial), desde: mundo.anio };
+  usuario.vida = crearVida(); // el estudio y el trabajo (ver engine/carrera/estudioYTrabajo.js)
   usuario.historial.clubes = [club.id];
   profeDelJugador(club, usuario);
   return { usuario, club };
@@ -196,17 +196,6 @@ export function buscarProfe(mundo, profeId) {
 // ---------------------------------------------------------------------------------------------------
 // Vida, federación y ranking
 
-/** Elige la ocupación (al terminar la escuela o la facultad, o cuando quiera cambiar). */
-export function elegirOcupacion(partida, ocupacion) {
-  exigirEtapaJugador(partida);
-  cambiarOcupacion(partida.usuario, ocupacion, partida.mundo.anio);
-}
-
-/** Si hay que elegir ocupación (ver opcionesDeOcupacion). */
-export function ocupacionPorElegir(partida) {
-  return opcionesDeOcupacion(partida.usuario);
-}
-
 /** Del TMT a FeTeMBA: entra con el puntaje de la tabla de equivalencias (necesita rating del TMT). */
 export function pasarAFetemba(partida, { sigueEnTmt = false } = {}) {
   exigirEtapaJugador(partida);
@@ -270,6 +259,7 @@ export function cerrarEtapaJugador(partida, motivo, { clubId = null } = {}) {
   usuario.retirado = true;
   usuario.historial.motivoRetiro = motivo;
   partida.etapa = 'entrenador';
+  dejarElTrabajo(usuario);
   partida.entrenador = crearEntrenador(partida);
   partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   if (clubId) iniciarComoAyudante(partida, clubId);

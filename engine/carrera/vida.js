@@ -1,47 +1,15 @@
-// La vida alrededor del jugador del usuario (v0.25): la ocupación (escuela, facultad, trabajo o dedicarse de lleno)
-// ocupa franjas fijas, y la plantilla que arma el usuario se ajusta a eso y a lo que se puede hacer: las sesiones del
+// La vida alrededor del jugador del usuario (v0.25): la escuela, la facultad y el trabajo ocupan franjas fijas (ver
+// estudioYTrabajo.js), y la plantilla que arma el usuario se ajusta a eso y a lo que se puede hacer: las sesiones del
 // club las arma el profe, las clases particulares solo con un profe que aceptó y dar clases desde cierta edad.
 // Valores en data/carrera.js y data/actividades.js.
 
-import { OCUPACIONES, VIDA } from '../../data/carrera.js';
+import { OCUPACIONES } from '../../data/estudioYTrabajo.js';
 import { ACTIVIDADES, DIAS, FRANJAS } from '../../data/actividades.js';
 import { TURNOS } from '../../data/turnos.js';
-
-/** La ocupación que corresponde por edad si nadie eligió otra: escuela hasta VIDA.finEscuela. */
-export function ocupacionInicial(edad) {
-  return edad < VIDA.finEscuela ? 'escuela' : 'dedicacion';
-}
+import { ocupacionFija } from './estudioYTrabajo.js';
 
 /**
- * Si al cumplir años hay que elegir ocupación: al terminar la escuela (facultad, trabajo o dedicarse) y al terminar la
- * facultad (trabajo o dedicarse).
- * @returns {Array<string>|null} las opciones, o null si no hay nada que elegir
- */
-export function opcionesDeOcupacion(jugador) {
-  const actual = jugador.vida?.ocupacion;
-  if (actual === 'escuela' && jugador.edad >= VIDA.finEscuela) return ['facultad', 'trabajo', 'dedicacion'];
-  if (actual === 'facultad' && jugador.edad >= VIDA.finFacultad) return ['trabajo', 'dedicacion'];
-  return null;
-}
-
-/**
- * Cambia la ocupación (escuela solo mientras tenga edad de escuela). Si viene de estudiar y no sigue, queda anotado en `dejoLosEstudios`: a algunas familias
- * les importa (ver parteDelAportePorEstudio en engine/economia/familia.js).
- */
-export function elegirOcupacion(jugador, ocupacion, anio) {
-  if (!OCUPACIONES[ocupacion]) throw new Error(`Ocupación desconocida: ${ocupacion}`);
-  if (ocupacion === 'escuela' && jugador.edad >= VIDA.finEscuela) throw new Error('Ya terminó la escuela');
-  const dejoLosEstudios = ocupacion !== 'facultad' && (jugador.vida?.dejoLosEstudios || ['escuela', 'facultad'].includes(jugador.vida?.ocupacion));
-  jugador.vida = { ocupacion, desde: anio, ...(dejoLosEstudios ? { dejoLosEstudios } : {}) };
-}
-
-/** Si una franja la ocupa la ocupación. */
-function esFranjaFija(ocupacion, dia, franja) {
-  return (OCUPACIONES[ocupacion]?.franjas[franja] ?? []).includes(dia);
-}
-
-/**
- * La plantilla de la semana, ajustada: las franjas fijas de la ocupación van sí o sí (lo que había ahí se pierde); en
+ * La plantilla de la semana, ajustada: las franjas fijas de la escuela, la facultad y el trabajo van sí o sí (lo que había ahí se pierde); en
  * las sesiones del club se sacan los ejercicios (los elige el profe); las clases particulares solo con un profe que
  * aceptó (si no, la franja queda libre) y lo que pide una edad mínima, solo con esa edad. Con los `turnos` de su club (v0.75), una sesión
  * del club fuera de turno pasa a entrenar por cuenta propia.
@@ -50,7 +18,6 @@ function esFranjaFija(ocupacion, dia, franja) {
  * @returns {{ plantilla, ajustes: Array<{ dia, franja, motivo }> }}
  */
 export function ajustarPlantilla(jugador, plantilla, profesDeClases, turnos = null) {
-  const ocupacion = jugador.vida?.ocupacion ?? ocupacionInicial(jugador.edad);
   const ajustes = [];
   const resultado = {};
   for (const dia of DIAS) {
@@ -58,7 +25,8 @@ export function ajustarPlantilla(jugador, plantilla, profesDeClases, turnos = nu
     for (const franja of FRANJAS) {
       let actividad = plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
       const ajustar = (nueva, motivo) => { actividad = nueva; ajustes.push({ dia, franja, motivo }); };
-      if (esFranjaFija(ocupacion, dia, franja)) {
+      const ocupacion = ocupacionFija(jugador, dia, franja);
+      if (ocupacion) {
         if (actividad.tipo !== ocupacion) ajustar({ tipo: ocupacion }, `franja de ${OCUPACIONES[ocupacion].nombre.toLowerCase()}`);
       } else if (['escuela', 'facultad', 'trabajo'].includes(actividad.tipo)) {
         ajustar({ tipo: 'libre' }, 'no es su ocupación');

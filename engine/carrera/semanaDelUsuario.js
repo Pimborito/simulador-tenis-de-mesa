@@ -9,7 +9,9 @@
 //   ofertaClub { ofertas }            clubes que lo quieren (libro de pases o Interescuelas): aceptarOfertaClub
 //   ofertaEuropa { ofertas }          contratos en las ligas de Europa (se contestan en inscripciones.europa.mercado)
 //   ofertaEntrenador { ofertas }      clubes que lo quieren de entrenador: aceptarOfertaEntrenador
-//   elegirOcupacion { opciones }      terminó la escuela o la facultad: elegirOcupacion
+//   elegirOcupacion { opciones }      terminó la escuela: cada opción trae su cambio para estudiarYTrabajar (engine/carrera/estudioYTrabajo.js)
+//   seRecibio { carrera, opciones }   terminó una carrera: el título ya cuenta, y puede ponerse a trabajar (v0.117.0)
+//   salirDeLaDeuda { opciones }       la deuda está por fundirlo y puede trabajar más (v0.117.0)
 //   libroDePases { hasta }            abrió el libro de pases (puede pedir el pase hasta esa semana)
 //   cursoDisponible { evento }        hay un módulo del curso de entrenador que puede hacer (decisiones.curso: true)
 //   cursoCompleto { nivel }           completó un nivel del curso de entrenador
@@ -25,7 +27,7 @@
 //   seleccion { avisos }              la lista de un selectivo que se cerró, cómo le fue en uno o un torneo que se acerca (v0.109.0; ver engine/carrera/seleccionDelJugador.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
-import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
+import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE, VIDA } from '../../data/carrera.js';
 import { CURSOS } from '../../data/entrenador.js';
 import { SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
 import { distanciaKm } from '../../data/geografia.js';
@@ -36,7 +38,8 @@ import { contextoDeEntrenamientoDelUsuario } from '../internacional/mirandela.js
 import { reputacionEn } from '../reputacion.js';
 import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarRelacion } from './profe.js';
 import { ofertasAlUsuario } from './pases.js';
-import { ajustarPlantilla, opcionesDeOcupacion } from './vida.js';
+import { ajustarPlantilla } from './vida.js';
+import { avanzarEnLaCarrera, formasDeTrabajarMas, terminarLaEscuela } from './estudioYTrabajo.js';
 import { ponerLosExamenes } from './examenes.js';
 import { turnosDelUsuario } from '../club/turnos.js';
 import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from './legado.js';
@@ -156,7 +159,7 @@ export function jugarSemana(partida, decisiones = {}) {
   Object.assign(entrenamiento, { semanaJugada: { anio, semana: mundo.semana }, atributosAntes, atributosTrasEntrenar: { ...usuario.atributos } });
   // Lo previsto, lo realizado y lo que costó cada franja (con los precios de antes de cerrar la cuenta): ver engine/carrera/cronologia.js.
   const cronologia = armarCronologia({
-    cuenta: partida.economia, ajustes, reemplazos: plata.reemplazos, filas: entrenamiento.cronologia, semanaJugada: entrenamiento.semanaJugada, campamento, modulo,
+    cuenta: partida.economia, formacion: usuario.formacion, ajustes, reemplazos: plata.reemplazos, filas: entrenamiento.cronologia, semanaJugada: entrenamiento.semanaJugada, campamento, modulo,
     etapas: { pedida: completa(pedida), ajustada, pagada, conCampamento, conCurso }, delCentro: Boolean(enMirandela),
   });
   // Quien juega la semana en vivo (api/enVivo.js) lo recibe acá, antes de cualquier partido: es lo ya calculado y no depende de ellos.
@@ -195,6 +198,8 @@ export function jugarSemana(partida, decisiones = {}) {
     const { nivel, completoNivel } = registrarModulo(usuario.formacion, modulo);
     if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });
   }
+  const recibido = avanzarEnLaCarrera(usuario, entrenamiento.consumos.franjas.facultad ?? 0);
+  if (recibido) frenos.push({ tipo: 'seRecibio', carrera: recibido, opciones: formasDeTrabajarMas(partida) });
   const { titulos, podio } = registrarSemana(carrera, usuario, r);
   carrera.torneos.push(...anotarNombres(torneosDeLaSemana(r, usuario.id, { anio, semana: semanaDeJuego }), usuario, () => todosLosJugadores(mundo)));
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
@@ -238,8 +243,7 @@ export function jugarSemana(partida, decisiones = {}) {
     registrarAnio(carrera, mundo, usuario, anio);
     frenos.push({ tipo: 'finDeAnio', anio });
     frenos.push(...revisarMetas(partida));
-    const opciones = opcionesDeOcupacion(usuario);
-    if (opciones) frenos.push({ tipo: 'elegirOcupacion', opciones });
+    if (usuario.edad === VIDA.finEscuela) frenos.push({ tipo: 'elegirOcupacion', opciones: terminarLaEscuela(usuario) });
     const ofertas = ofertasParaEntrenar(partida);
     if (ofertas.length) {
       partida.ofertasPendientes.entrenador = ofertas;

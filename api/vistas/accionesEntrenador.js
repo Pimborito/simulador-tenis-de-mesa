@@ -4,7 +4,7 @@
 
 const TEXTO_DEL_TIPO = {
   charla: 'Charla', psicologo: 'Psicólogo', kinesiologia: 'Kinesiología', video: 'Análisis de video', publicar: 'Publicación en redes',
-  scouting: 'Scouting', reclutar: 'Reclutar', reventa: 'Reventa de material', tmt: 'TMT propio', vacaciones: 'Vacaciones', gira: 'Gira de un alumno', beca: 'Beca en Mirandela',
+  scouting: 'Scouting', reclutar: 'Reclutar', reventa: 'Reventa de material', tmt: 'TMT propio', vacaciones: 'Vacaciones', estudio: 'Facultad', trabajo: 'Tu otro trabajo', gira: 'Gira de un alumno', beca: 'Beca en Mirandela',
 };
 const TEXTO_DEL_ESTADO = {
   hecha: 'Hecha', sinTiempo: 'No alcanzaron las acciones', sinPlata: 'No alcanzó la plata', sinEdad: 'El alumno es muy chico', noDisponible: 'No disponible',

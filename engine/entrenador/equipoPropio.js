@@ -7,6 +7,7 @@ import { EQUIPO_PROPIO as E, PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.
 import { ROLES } from '../../data/entrenador.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
 import { accionesQueSacaElEstres } from './nivelDeVida.js';
+import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 import { precio } from '../economia/cuenta.js';
 import { nivelGeneral, viveAfuera } from '../jugador.js';
 
@@ -38,10 +39,15 @@ export function losDeMasDelVideo(entrenador, alumnos, conVideo) {
 /** Lo que suma el analista a la chance de que un alumno cumpla el plan. */
 export const planQueSumaElAnalista = (entrenador) => (trabaja(entrenador, 'analista') ? E.analista.cumplePlan : 0);
 
-/** El preparador trabaja con los alumnos que entrenan acá: baja el riesgo de lesión y suma recuperación (engine/lesiones.js y engine/carga.js). */
+/** El preparador, y él si es kinesiólogo (v0.117), cuidan a los alumnos que entrenan acá: baja el riesgo de lesión y suma recuperación (engine/lesiones.js y engine/carga.js). */
 export function cuidarALosAlumnos(entrenador, alumnos) {
-  if (!trabaja(entrenador, 'preparador')) return;
-  for (const a of alumnos) if (!viveAfuera(a)) a.estado.preparado = E.preparador.semanasDeCuidado;
+  const conPreparador = trabaja(entrenador, 'preparador');
+  const esKinesiologo = efectoDelTitulo(entrenador.formacion, 'riesgoDeSusAlumnos') < 1;
+  for (const a of alumnos) {
+    if (viveAfuera(a)) continue;
+    if (conPreparador) a.estado.preparado = E.preparador.semanasDeCuidado;
+    if (esKinesiologo) a.estado.conProfeKinesiologo = E.preparador.semanasDeCuidado;
+  }
 }
 
 /** Por qué no puede contratar a alguien hoy (null si puede). */

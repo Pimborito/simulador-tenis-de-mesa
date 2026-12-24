@@ -7,6 +7,7 @@ import { ENTRENADOR } from '../../data/economia.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
 import { BECAS } from '../../data/becas.js';
 import { REDES } from '../../data/redes.js';
+import { accionesDeEstudioYTrabajo } from '../carrera/estudioYTrabajo.js';
 import { eventosDeLaSemana } from '../mundo.js';
 import { torneosDeAfueraDeLaSemana } from '../internacional/mundoExterior.js';
 import { accionesDelEntrenador } from './equipoPropio.js';
@@ -73,6 +74,7 @@ export function tiempoDeLaSemana(partida, d = {}) {
     for (const costo of costos) if (usadas + costo <= total) usadas += costo;
   };
   if (d.vacaciones && !motivoDeNoVacaciones(partida)) gastar('vacaciones', [total]);
+  if (!usadas) for (const [clave, acciones] of Object.entries(accionesDeEstudioYTrabajo(partida.usuario))) gastar(clave, acciones ? [acciones] : []);
   gastar('club', delClub(partida.club, d.club));
   gastar('seleccion', deLaSeleccion(partida, d.tecnico));
   if (conCurso) gastar('curso', [total - usadas]); // se lleva todo lo que queda

@@ -33,7 +33,7 @@ export function vistaDeCursos(partida, decisiones = {}) {
       modulosDelNivelQueHizo: nivel === cursa ? [...(formacion.modulos[nivel] ?? [])] : [],
       pide: { edad: datos.edadMinima, practica: datos.practicaMinima, nivelAnterior: datos.requiere },
       cumple: { edad: usuario.edad >= datos.edadMinima, practica: practica >= datos.practicaMinima, nivelAnterior: datos.requiere == null || formacion.nivel >= datos.requiere },
-      costoPorModulo: dinero(costoDelModulo(economia, nivel)),
+      costoPorModulo: dinero(costoDelModulo(economia, nivel, formacion)),
       habilita: (CURSOS.alcances[nivel] ?? []).map((a) => ({ clave: a, texto: ALCANCES[a] ?? a })),
       aporta: CURSOS.porNivel[nivel],
     };
@@ -47,7 +47,7 @@ export function vistaDeCursos(partida, decisiones = {}) {
       const modulo = esModulo ? moduloDelEvento(e) : null;
       return {
         tipo: e.tipo, texto: e.detalle, semana: e.semana, fecha: e.fecha ?? null, enSemanas: distancia, esEstaSemana: distancia === 0, nivel: modulo?.nivel ?? null, modulo: modulo?.modulo ?? null,
-        costo: dinero(esModulo ? costoDelModulo(economia, modulo.nivel) : precio(economia, PRECIOS.capacitacion)),
+        costo: dinero(esModulo ? costoDelModulo(economia, modulo.nivel, formacion) : precio(economia, PRECIOS.capacitacion)),
         puedeAnotarse: puede.ok, motivoDeNo: puede.ok ? null : puede.motivo,
         anotadoEstaSemana: distancia === 0 && (esModulo ? Boolean(decisiones.curso) : Boolean(decisiones.capacitacion)),
       };

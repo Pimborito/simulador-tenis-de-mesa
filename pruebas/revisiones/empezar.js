@@ -6,7 +6,7 @@
 
 import { crearJuego } from '../../api/juego.js';
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
-import { elegirOcupacion } from '../../engine/carrera/vida.js';
+import { estudiarYTrabajar, terminarLaEscuela } from '../../engine/carrera/estudioYTrabajo.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { ponerLosExamenes, semanasParaLosExamenes } from '../../engine/carrera/examenes.js';
 import { clubesParaEmpezar, comoLeQueda } from '../../engine/carrera/dondeEmpieza.js';
@@ -70,8 +70,9 @@ console.log('\n2. El beneficio y la contra de cada una');
   verificar(pierde('media', false) < pierde('apretada', false) && pierde('media', true) < pierde('apretada', true), 'a la clase media perder le pesa menos');
   verificar(pierde('pudiente', false) === pierde(undefined, false) && pierde('pudiente', true) > pierde(undefined, true), 'con buena situación, lo importante le pesa más');
   verificar(CLAVES.every((c) => pierde(c, true, 24) === pierde(undefined, true)), 'a los 24 ya no cambia nada');
-  const aporte = (edad, ...ocupaciones) => { const j = { familia: 'pudiente', edad, vida: { ocupacion: 'escuela' } }; for (const o of ocupaciones) elegirOcupacion(j, o, 2030); return parteDelAportePorEstudio(j); };
-  verificar(aporte(19, 'facultad') === 1 && aporte(18, 'trabajo') === 0.5 && aporte(19, 'facultad', 'dedicacion') === 0.5 && aporte(20, 'dedicacion', 'trabajo') === 0.5 && aporte(17) === 1 && aporte(23, 'trabajo') === 1, 'y si deja los estudios, de los 18 a los 22, medio aporte');
+  const aporte = (edad, ...cambios) => { const usuario = { familia: 'pudiente', edad: 18 }; terminarLaEscuela(usuario); for (const c of cambios) estudiarYTrabajar({ usuario, etapa: 'jugador' }, c); return parteDelAportePorEstudio({ ...usuario, edad }); };
+  const [estudia, medio, deja] = [{ estudio: 'completo', carrera: 'otra' }, { estudio: 'medio', trabajo: 'medio', carrera: 'otra' }, { estudio: 'nada' }];
+  verificar(aporte(19, estudia) === 1 && aporte(19, medio) === 1 && aporte(18, { trabajo: 'completo' }) === 0.5 && aporte(19, estudia, deja) === 0.5 && aporte(20, estudia, deja, medio) === 1 && aporte(17) === 1 && aporte(23, deja) === 1, 'y si no estudia, de los 18 a los 22, medio aporte (si retoma, vuelve entero)');
   verificar(parteDelAportePorEstudio(chico('pudiente', { arranque: 'deGrande' }).usuario) === 1, 'el que empieza de grande no los dejó: le ponen todo');
 }
 
@@ -85,7 +86,7 @@ console.log('\n3. Los exámenes');
   verificar(cambios.length === EXAMENES.franjas && una.jueves.tarde.tipo === 'estudiar' && una.sabado.tarde.tipo === 'club', `le piden ${EXAMENES.franjas} tardes, primero las libres (${cambios.map((c) => c.dia).join(' y ')})`);
   const suya = plantilla(); suya.lunes.noche = { tipo: 'estudiar' }; suya.sabado.manana = { tipo: 'estudiar' };
   verificar(ponerLosExamenes(p, suya).length === 0, 'si las puso él donde quiso, no le tocan nada');
-  verificar(['apretada', 'pudiente'].every((c) => semanasParaLosExamenes({ ...p, usuario: { ...p.usuario, familia: c } }) === null) && semanasParaLosExamenes({ ...p, usuario: { ...p.usuario, vida: { ocupacion: 'trabajo' } } }) === null, 'solo a la clase media, y solo si estudia');
+  verificar(['apretada', 'pudiente'].every((c) => semanasParaLosExamenes({ ...p, usuario: { ...p.usuario, familia: c } }) === null) && semanasParaLosExamenes({ ...p, usuario: { ...p.usuario, edad: 20, vida: { ...p.usuario.vida, trabajo: 'completo' } } }) === null, 'solo a la clase media, y solo si estudia');
   const ver = async (semana) => { p.mundo.semana = semana; const { datos } = await crearJuego({ partida: p, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'inicioJugador' }); return datos.examenes; };
   const [antes, esta, lejos] = [await ver(EXAMENES.semanas[0] - 2), await ver(EXAMENES.semanas[0]), await ver(10)];
   verificar(antes.faltan === 2 && esta.estaSemana && lejos === null, `lo avisa antes: ${antes.texto} | ${esta.texto}`);

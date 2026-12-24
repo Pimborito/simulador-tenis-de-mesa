@@ -95,7 +95,9 @@ const adulto = crearPartida({ semilla, arranque: 'deGrande', familia: 'apretada'
 adulto.usuario.edad = 28; // la familia ya no ayuda
 adulto.economia.saldo = -margenDeDeuda(adulto.economia) * 3;
 frenos = cerrarLaCuenta(adulto, adulto.mundo.anio, { puedeQuebrar: true });
-verificar(frenos.some((f) => f.tipo === 'quiebra'), 'un adulto de 28 que debe demasiado quiebra y tiene que dejar de jugar');
+verificar(!frenos.some((f) => f.tipo === 'quiebra') && frenos.some((f) => f.tipo === 'salirDeLaDeuda'), 'a un adulto de 28 que debe demasiado, primero se le ofrece trabajar');
+frenos = cerrarLaCuenta(adulto, adulto.mundo.anio, { puedeQuebrar: true });
+verificar(frenos.some((f) => f.tipo === 'quiebra'), 'y si a la semana siguiente sigue igual, quiebra y tiene que dejar de jugar');
 
 console.log('5. Cuota y beca');
 const club = adulto.mundo.clubes.find((x) => x.id === adulto.usuario.clubId);

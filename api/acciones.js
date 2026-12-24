@@ -14,6 +14,8 @@ import {
   puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, retirarse, profeDelUsuario,
 } from '../engine/carrera/partida.js';
 import { clubMasCercano } from '../engine/carrera/dondeEmpieza.js';
+import { CARRERAS, RITMOS, TEXTOS_DE_ESTUDIO } from '../data/estudioYTrabajo.js';
+import { estudiarYTrabajar, ocupacionEscrita, titulosDe, vaALaEscuela } from '../engine/carrera/estudioYTrabajo.js';
 import { cambiarEnfoque } from '../engine/entrenador/etapa.js';
 import { renacer, familiaDeLaProximaVida } from '../engine/carrera/renacer.js';
 import { FUNDAR } from '../data/club.js';
@@ -78,6 +80,21 @@ function accionDeMaterial(partida) {
   return dispo('material', 'Elegir el material', { calidad });
 }
 
+/** Cambiar el estudio y el trabajo (v0.117.0), en las dos etapas: los parámetros son opcionales y lo que falta queda como está (el detalle, en la pantalla `estudioYTrabajo`). */
+function accionDeEstudioYTrabajo({ usuario }) {
+  if (vaALaEscuela(usuario)) return noDispo('estudiarYTrabajar', 'Estudiar y trabajar', TEXTOS_DE_ESTUDIO.motivos.edad);
+  const ritmos = (que) => Object.keys(RITMOS).map((clave) => ({ clave, texto: RITMOS[clave][que] }));
+  const carrera = lista(CARRERAS).filter((c) => !titulosDe(usuario.formacion).includes(c.clave));
+  return dispo('estudiarYTrabajar', 'Estudiar y trabajar', { estudio: ritmos('estudio'), trabajo: ritmos('trabajo'), carrera });
+}
+
+/** Lo pide con los parámetros que traiga; un ritmo o una carrera que no existe se contesta sin tocar nada. */
+function cambiarElEstudioYElTrabajo(partida, opciones, { estudio, trabajo, carrera }) {
+  for (const [que, clave] of Object.entries({ estudio, trabajo, carrera })) if (clave !== undefined && !opciones[que].some((o) => o.clave === clave)) return { ok: false, motivo: `No se puede elegir "${clave}" en ${que}` };
+  const r = estudiarYTrabajar(partida, { estudio, trabajo, carrera });
+  return r.ok ? { ok: true, resultado: { ocupacion: ocupacionEscrita(partida.usuario) } } : { ok: false, motivo: TEXTOS_DE_ESTUDIO.motivos[r.motivo] };
+}
+
 /** Las acciones de hoy: { id, texto, disponible, motivo?, parametros? }. */
 export function acciones(partida) {
   const { usuario } = partida;
@@ -95,7 +112,7 @@ export function acciones(partida) {
     return [principal
       ? dispo('cambiarEnfoque', 'Cambiar el enfoque', { estilo: OPCIONES_DE_PARTIDA.estilos })
       : noDispo('cambiarEnfoque', 'Cambiar el enfoque', 'Solo el entrenador principal elige el enfoque'),
-    ...(partida.club ? [accionDeIdentidad(partida)] : accionesParaTenerClub(partida))];
+    accionDeEstudioYTrabajo(partida), ...(partida.club ? [accionDeIdentidad(partida)] : accionesParaTenerClub(partida))];
   }
   const resultado = [];
   resultado.push(puedeCambiarDeClub(partida) ? dispo('pedirPase', 'Pedir el pase a otro club', { clubId: clubesParaElPase(partida) }) : noDispo('pedirPase', 'Pedir el pase a otro club', 'El libro de pases está cerrado'));
@@ -106,7 +123,7 @@ export function acciones(partida) {
     resultado.push(usuario.tmt?.rating != null ? dispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', { sigueEnTmt: [{ clave: 'no', texto: 'Dejar el TMT' }, { clave: 'si', texto: 'Seguir también en el TMT' }] })
       : noDispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', 'Primero tenés que jugar un torneo TMT'));
   }
-  resultado.push(accionDeMaterial(partida));
+  resultado.push(accionDeMaterial(partida), accionDeEstudioYTrabajo(partida));
   if (puedeRecategorizarse(usuario)) resultado.push(dispo('pedirRecategorizacion', 'Pedir la recategorización'));
   resultado.push(dispo('retirarse', 'Retirarme de jugador'));
   return resultado;
@@ -131,6 +148,7 @@ export function hacerAccion(partida, { id, parametros = {} }) {
     case 'pedirRecategorizacion': return { ok: true, resultado: pedirRecategorizacion(partida) };
     case 'retirarse': retirarse(partida); return { ok: true };
     case 'material': return cambiarDeMaterial(partida, parametros.calidad);
+    case 'estudiarYTrabajar': return cambiarElEstudioYElTrabajo(partida, disponible.parametros, parametros);
     case 'cambiarEnfoque': cambiarEnfoque(partida, parametros); return { ok: true };
     case 'fundarClub': {
       const r = fundarClub(partida, { nombre: parametros.nombre, zona: parametros.zona, mesas: Number(parametros.mesas), aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0), identidad: parametros.identidad ?? null });

@@ -93,15 +93,9 @@ export const CLASES_PARTICULARES = {
   mundo: { dedicacionMinima: 4, edadMinima: 12, edadMaxima: 35, chance: 0.3 },
 };
 
-// Vida alrededor: franjas fijas según la ocupación (Diseño > Día a día). Hasta los 17, escuela. A los 18 se elige
-// facultad, trabajo o dedicarse de lleno; la facultad dura hasta los 23 y después se vuelve a elegir.
-export const OCUPACIONES = {
-  escuela: { nombre: 'Escuela', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'] } },
-  facultad: { nombre: 'Facultad', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], tarde: ['martes'] } },
-  trabajo: { nombre: 'Trabajo', franjas: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'], tarde: ['martes', 'jueves'] } }, // ingreso: INGRESO_POR_FRANJA en data/economia.js
-  dedicacion: { nombre: 'Dedicarse de lleno', franjas: {} },
-};
-export const VIDA = { finEscuela: 18, finFacultad: 23 };
+// Hasta los 17, la escuela; desde los 18 estudia y trabaja lo que quiera (ver data/estudioYTrabajo.js). `esperanQueEstudieHasta`: hasta qué edad a algunas
+// familias les importa que siga estudiando.
+export const VIDA = { finEscuela: 18, esperanQueEstudieHasta: 23 };
 
 // Los exámenes (v0.116.0): en esas semanas, la familia que pone el estudio primero (`trato.examenes`) le pide unas franjas para estudiar mientras va a la
 // escuela o a la facultad. Si no las pone él, salen de sus tardes de lunes a viernes, primero las que tiene más libres. Ver engine/carrera/examenes.js.

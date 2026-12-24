@@ -2,6 +2,8 @@
 // data/lesiones.js. Una lesión es { zona, gravedad, semanasRestantes, recaida }; la vuelta, { zona, semanasRestantes }
 // en estado.volviendo.
 
+import { CARRERAS } from '../data/estudioYTrabajo.js';
+import { efectoDelTitulo } from './carrera/estudioYTrabajo.js';
 import { ZONAS_LESION, GRAVEDADES_LESION, LESIONES, KINESIOLOGIA } from '../data/lesiones.js';
 import { CLAVES_ATRIBUTOS, ESTILOS } from '../data/atributos.js';
 import { limitar } from './util.js';
@@ -60,6 +62,8 @@ export function avanzarLesion(jugador) {
   if (e.kine > 0) e.kine -= 1;
   if (e.nutri > 0) e.nutri -= 1;
   if (e.preparado > 0) e.preparado -= 1;
+  if (e.conProfeKinesiologo > 0) e.conProfeKinesiologo -= 1;
+  acortarLaLesion(e, efectoDelTitulo(jugador.formacion, 'recuperacion', 0));
   if (e.lesion) {
     e.lesion.semanasRestantes -= 1;
     if (e.lesion.semanasRestantes <= 0) {
@@ -82,7 +86,8 @@ export function avanzarLesion(jugador) {
 export function riesgoPorEstado(jugador) {
   const protegido = jugador.estado.kine > 0;
   const cuidado = (jugador.estado.nutri > 0 ? PREPARACION.nutricionista.riesgoLesion : 1) // v0.54: el nutricionista también baja el riesgo
-    * (jugador.estado.preparado > 0 ? EQUIPO_PROPIO.preparador.riesgoLesion : 1); // v0.99: y el preparador físico de su entrenador
+    * (jugador.estado.preparado > 0 ? EQUIPO_PROPIO.preparador.riesgoLesion : 1) // v0.99: y el preparador físico de su entrenador
+    * (jugador.estado.conProfeKinesiologo > 0 ? CARRERAS.kinesiologia.efectos.riesgoDeSusAlumnos : 1) * efectoDelTitulo(jugador.formacion, 'riesgoDeLesion'); // v0.117: y su entrenador, si es kinesiólogo, o él mismo
   if (jugador.estado.volviendo) return (protegido ? KINESIOLOGIA.riesgoVolviendo : LESIONES.riesgoVolviendo) * cuidado;
   return (protegido ? KINESIOLOGIA.riesgoSana : 1) * cuidado;
 }
@@ -95,12 +100,16 @@ export function riesgoPorEstado(jugador) {
  * @returns {boolean} si esta sesión acortó una semana
  */
 export function sesionDeKinesiologia(jugador, { progreso = 1, proteccion = 0 } = {}) {
-  const e = jugador.estado;
-  e.kine = KINESIOLOGIA.semanasDeProteccion + proteccion;
+  jugador.estado.kine = KINESIOLOGIA.semanasDeProteccion + proteccion;
+  return acortarLaLesion(jugador.estado, KINESIOLOGIA.progresoPorSesion * progreso);
+}
+
+/** Suma progreso a la lesión o a la vuelta, si tiene. @returns {boolean} si con esto se acortó una semana */
+function acortarLaLesion(e, progreso) {
   const actual = e.lesion ?? e.volviendo;
-  if (!actual) return false;
+  if (!actual || !progreso) return false;
   const maximo = e.lesion ? KINESIOLOGIA.maximoAcortado[actual.gravedad] ?? 0 : KINESIOLOGIA.maximoAcortadoVuelta;
-  actual.progresoKine = (actual.progresoKine ?? 0) + KINESIOLOGIA.progresoPorSesion * progreso;
+  actual.progresoKine = (actual.progresoKine ?? 0) + progreso;
   if (actual.progresoKine < 1) return false;
   actual.progresoKine -= 1;
   if ((actual.acortadas ?? 0) >= maximo || actual.semanasRestantes <= 1) return false;

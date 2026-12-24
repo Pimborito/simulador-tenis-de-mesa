@@ -18,6 +18,7 @@ const resumida = (a) => ({ tipo: a.tipo, ...(a.tipo === 'hobby' ? { hobby: a.hob
 /**
  * @param {object} semana
  * @param {object} semana.cuenta la cuenta, con los precios de esta semana (se arma antes de liquidarla)
+ * @param {object} semana.formacion la del usuario (sus títulos cambian lo que se paga y se cobra)
  * @param {object} semana.etapas la plantilla en cada paso, antes de que se juegue: `pedida` (la que mandó), `ajustada` (con los ajustes de la plantilla), `pagada`
  *   (sin lo que no pudo pagar y con las changas), `conCampamento` y `conCurso`
  * @param {Array} semana.ajustes lo que cambió `ajustarPlantilla`: `{ dia, franja, motivo }`
@@ -29,7 +30,7 @@ const resumida = (a) => ({ tipo: a.tipo, ...(a.tipo === 'hobby' ? { hobby: a.hob
  * @param {object|null} semana.modulo el módulo del curso, si lo hizo
  * @returns {{ anio, semana, franjas: Array, totales: { gasto, ingreso }, aparte: { campamento, curso } }} JSON puro
  */
-export function armarCronologia({ cuenta, etapas, ajustes, reemplazos, filas, semanaJugada, campamento = null, modulo = null, delCentro = false }) {
+export function armarCronologia({ cuenta, formacion, etapas, ajustes, reemplazos, filas, semanaJugada, campamento = null, modulo = null, delCentro = false }) {
   const pasos = [
     { desde: etapas.pedida, hasta: etapas.ajustada, motivo: (d, f) => (delCentro ? { clave: 'centroDeEuropa' } : { clave: 'ajuste', detalle: ajustes.find((x) => x.dia === d && x.franja === f)?.motivo }) },
     { desde: etapas.ajustada, hasta: etapas.pagada, motivo: (d, f) => { const r = reemplazos.find((x) => x.dia === d && x.franja === f); return { clave: r?.motivo ?? 'sinPlata', ...(r?.concepto ? { detalle: r.concepto } : {}) }; } },
@@ -44,7 +45,7 @@ export function armarCronologia({ cuenta, etapas, ajustes, reemplazos, filas, se
       const motivos = [];
       for (const paso of pasos) if (!mismaActividad(paso.desde[dia][franja], paso.hasta[dia][franja])) motivos.push(paso.motivo(dia, franja));
       if (fila.motivo) motivos.push({ clave: fila.motivo });
-      const { gasto, ingreso } = costoDeLaFranja(cuenta, fila.consumo);
+      const { gasto, ingreso } = costoDeLaFranja(cuenta, fila.consumo, formacion);
       totales.gasto += gasto;
       totales.ingreso += ingreso;
       franjas.push({ dia, franja, previsto: resumida(etapas.pedida[dia][franja]), realizado: resumida(fila), motivos, gasto, ingreso });
@@ -54,7 +55,7 @@ export function armarCronologia({ cuenta, etapas, ajustes, reemplazos, filas, se
     ...semanaJugada, franjas, totales,
     aparte: {
       campamento: campamento ? costoDelCampamento(cuenta, campamento) : 0,
-      curso: modulo ? costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1)) : 0,
+      curso: modulo ? costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1), formacion) : 0,
     },
   };
 }

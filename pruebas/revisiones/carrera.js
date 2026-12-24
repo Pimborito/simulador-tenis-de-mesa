@@ -39,7 +39,7 @@ for (const estiloQueForma of ['defensor', 'allround', 'atacante']) {
 }
 
 console.log('3. Plantilla con facultad: franjas que se ajustan');
-usuario.vida = { ocupacion: 'facultad', desde: mundo.anio };
+usuario.vida = { estudio: 'completo', trabajo: 'nada', carrera: 'otra', avances: {} };
 const libre = plantillaTipica({ edad: 24, dedicacion: 6, estilo: 'defensor', azar });
 libre.lunes.manana = { tipo: 'club' };
 libre.martes.tarde = { tipo: 'clase', profeId: 'nadie', ejercicios: ['corteDesdeLejos'] };

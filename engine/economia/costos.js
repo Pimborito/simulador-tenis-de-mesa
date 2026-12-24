@@ -1,6 +1,7 @@
 // Lo que cuesta y lo que da cada cosa (v0.27), en pesos de hoy (ya con el índice de inflación de la cuenta). Los precios
 // de base están en data/economia.js. Acá no se toca la cuenta: solo se calculan montos.
 
+import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR_MES, BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, MATERIAL } from '../../data/economia.js';
 import { MOTIVOS_WO } from '../../data/wo.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
@@ -85,14 +86,14 @@ export function destinoDelTorneo(torneo) {
   return torneo.sede === 'america' ? 'america' : 'otroContinente';
 }
 
-/** El módulo de un curso de entrenador, según el nivel. */
-export function costoDelModulo(cuenta, nivel) {
-  return precio(cuenta, PRECIOS.cursoPorModulo[nivel] ?? 0);
+/** El módulo de un curso de entrenador, según el nivel y sus títulos (v0.117.0). */
+export function costoDelModulo(cuenta, nivel, formacion) {
+  return precio(cuenta, (PRECIOS.cursoPorModulo[nivel] ?? 0) * efectoDelTitulo(formacion, 'cursos'));
 }
 
-/** Lo que paga una franja de trabajo, clases o dar una mano en el club. */
-export function ingresoDeLaFranja(cuenta, actividad) {
-  return precio(cuenta, INGRESO_POR_FRANJA[actividad] ?? 0);
+/** Lo que paga una franja de trabajo, clases o dar una mano en el club, según sus títulos (v0.117.0). */
+export function ingresoDeLaFranja(cuenta, actividad, formacion) {
+  return precio(cuenta, (INGRESO_POR_FRANJA[actividad] ?? 0) * efectoDelTitulo(formacion, actividad));
 }
 
 /** Los premios por los títulos de la semana (lista de claves de carrera.titulos). */

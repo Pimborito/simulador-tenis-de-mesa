@@ -9,6 +9,7 @@
 //
 // Los frenos que devuelve `cerrarSemanaDeRedesDelClub` son los de los sponsors con `titular: 'club'`.
 
+import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 import { REDES_DEL_CLUB } from '../../data/redes.js';
 import { GASTOS } from '../../data/club.js';
 import { asentar, precio } from '../economia/cuenta.js';
@@ -36,11 +37,12 @@ function pagoPorMesas(club) {
   return limitar(Math.pow(club.mesas / referencia, exponente), minimo, maximo);
 }
 
-/** Las reglas de los auspicios. */
-function reglasDelClub(club) {
+/** Las reglas de los auspicios (v0.117.0: pagan más si el dueño estudió Administración). */
+function reglasDelClub(partida) {
+  const factor = pagoPorMesas(clubDeLaPartida(partida)) * efectoDelTitulo(partida.entrenador.formacion, 'auspicios');
   return {
     escalones: REDES_DEL_CLUB.escalones, contratosPorFama: REDES_DEL_CLUB.contratosPorFama, chanceSemanal: REDES_DEL_CLUB.chanceSemanal,
-    factorDePago: () => pagoPorMesas(club),
+    factorDePago: () => factor,
   };
 }
 
@@ -103,7 +105,7 @@ export function cerrarSemanaDeRedesDelClub(partida, caja) {
   redes.visibilidad = limitar(redes.visibilidad * V.olvido + V.porPublicacion * publicacionesEfectivas(publicaciones, V.repeticion), 0, V.maxima);
   return cerrarSemanaDeSponsors({
     sponsors: redes, libro: caja, indice: economia.indice, azar, ahora: ahoraDe(mundo),
-    fama: famaDelClub(partida), publicaciones, reglas: reglasDelClub(clubDeLaPartida(partida)),
+    fama: famaDelClub(partida), publicaciones, reglas: reglasDelClub(partida),
   }).map((f) => ({ ...f, titular: 'club' }));
 }
 

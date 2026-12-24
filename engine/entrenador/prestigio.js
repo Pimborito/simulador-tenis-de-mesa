@@ -2,6 +2,7 @@
 // baja de a poco y abre ofertas. Los alumnos formados son los que llevan un año con él y llegan a cierto nivel. Valores en
 // data/entrenador.js.
 
+import { titulosDe } from '../carrera/estudioYTrabajo.js';
 import { PRESTIGIO, ALUMNOS } from '../../data/entrenador.js';
 import { nivelGeneral } from '../jugador.js';
 import { limitar } from '../util.js';
@@ -61,7 +62,7 @@ export function resumenDelEntrenador(partida) {
     nombre: e.nombre,
     roles: e.roles.map((r) => ({ ...r })),
     rolActual: e.rol, clubActual: e.clubId,
-    formacion: { nivel: e.formacion.nivel, capacitaciones: e.formacion.capacitaciones },
+    formacion: { nivel: e.formacion.nivel, capacitaciones: e.formacion.capacitaciones, titulos: [...titulosDe(e.formacion)] },
     prestigio: Math.round(e.prestigio * 10) / 10,
     alumnosFormados: e.alumnosFormados,
     titulosDeAlumnos: { ...e.titulosDeAlumnos },

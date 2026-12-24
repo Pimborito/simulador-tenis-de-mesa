@@ -48,6 +48,7 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
       asentar(cuenta, 'gasto', 'tmtPropio', acciones.tmt.gasto);
     }
   }
+  asentar(cuenta, 'ingreso', 'trabajo', precio(cuenta, acciones.ganadoConSuTitulo ?? 0));
   asentar(cuenta, 'ingreso', 'sueldoSeleccion', sueldoDeSeleccion(cuenta, entrenador));
   const deSuVida = gastosDeSuVida(partida);
   asentar(cuenta, 'gasto', 'vida', deSuVida.vida);
@@ -60,7 +61,7 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
   asentar(cuenta, 'gasto', 'viajesDeCompetencia', acciones.presencia?.gasto ?? 0);
   asentar(cuenta, 'gasto', 'giras', acciones.becas?.giras ?? 0);
   asentar(cuenta, 'gasto', 'becas', acciones.becas?.beca ?? 0);
-  if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel));
+  if (curso) asentar(cuenta, 'gasto', 'cursos', curso.tipo === 'capacitacion' ? precio(cuenta, PRECIOS.capacitacion) : costoDelModulo(cuenta, curso.nivel, entrenador.formacion));
   const { sueldos, frenos: delEquipo } = pagarASuEquipo(partida); // después de lo de la semana: en rojo se van
   asentar(cuenta, 'gasto', 'equipoPropio', sueldos);
   const deLaEscuelita = semanaDeLaEscuelita(partida, { finDeAnio: partida.mundo.anio !== anioAntes }); // en rojo, no hay clases

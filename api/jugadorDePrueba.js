@@ -103,7 +103,8 @@ function elegir(estado, f) {
   const claves = f.opciones.map((o) => o.clave);
   if (f.tipo === 'partidoEnVivo') return elegirEnVivo(f, claves);
   if (f.tipo === 'ofertaSponsor' || f.tipo === 'ofertaAuspicio') return claves.find((c) => c.startsWith('aceptar:')) ?? 'rechazar';
-  if (f.tipo === 'elegirOcupacion') return claves.includes('dedicacion') && estado.persona.edad < 24 ? 'dedicacion' : f.porDefecto;
+  if (f.tipo === 'elegirOcupacion') return 'dedicacion';
+  if (f.tipo === 'salirDeLaDeuda') return claves[0];
   if (f.tipo === 'ofertaEntrenador' && estado.etapa === 'jugador') return estado.persona.edad >= EDAD.aceptaEntrenar ? claves.find((c) => c.startsWith('aceptar:')) : 'rechazar';
   if (f.tipo === 'ofertaEntrenador') {
     const principal = f.opciones.find((o) => o.texto.startsWith('Principal'));

@@ -20,7 +20,9 @@
 //     de la Selección (v0.34; ver engine/entrenador/seleccionTecnica.js)
 //   club: decisiones del dueño de un club propio (ver engine/club/decisiones.js)
 //
-// Frenos: talentoDeLaEscuelita, escuelitaSinClases y escuelitaCierra (v0.102), estresAlto y bienesVendidos (v0.100), equipoSeVa (v0.99), becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
+// Lo que no se decide cada semana pero le lleva tiempo: la facultad y su otro trabajo (v0.117.0; ver engine/carrera/estudioYTrabajo.js).
+//
+// Frenos: seRecibio (v0.117), talentoDeLaEscuelita, escuelitaSinClases y escuelitaCierra (v0.102), estresAlto y bienesVendidos (v0.100), equipoSeVa (v0.99), becas (v0.98), seleccionProxima, seleccionTorneo, seleccionAviso, seleccionDespido y ofertaSeleccion (v0.34), eventoDeVida y metaCumplida (v0.32), retiroDisponible y retiroForzado (v0.31), pedidoDeAlumno, alumnoSeVa, alumnoLesionado, alumnoEstresado, cursoDisponible, cursoCompleto, ofertaEntrenador,
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
@@ -41,6 +43,7 @@ import { desgastarLocal } from '../club/desgaste.js';
 import { cambiarRelacion } from '../carrera/profe.js';
 import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelEvento } from './cursos.js';
 import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
+import { semanaDeEstudioDelEntrenador, formasDeTrabajarMas } from '../carrera/estudioYTrabajo.js';
 import { cumpleElPlan } from './timeout.js';
 import { consejosDelPrincipal, registrarConsejosDelPrincipal } from './consejosDelPrincipal.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
@@ -98,6 +101,10 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const vacaciones = Boolean(decisiones.vacaciones) && seVaDeVacaciones(partida, { pagable, anotar });
   if (vacaciones) presupuesto.usadas = presupuesto.libre;
 
+  // La facultad y su otro trabajo (v0.117.0) van primero: son de todas las semanas.
+  const deEstudio = vacaciones ? { recibido: null, ganado: 0 } : semanaDeEstudioDelEntrenador(usuario, { hacer, anotar });
+  if (deEstudio.recibido) frenos.push({ tipo: 'seRecibio', carrera: deEstudio.recibido, opciones: formasDeTrabajarMas(partida) });
+
   const deClub = aplicarDecisionesDelClub(partida, decisiones.club, hacer);
   avisos.push(...deClub.avisos);
 
@@ -118,7 +125,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // Presencia en las competencias de los alumnos (v0.45): sin decisión está en todas sin costo; si decide, cada una cuesta la acción y el viaje.
   const { presentes, gasto: gastoDePresencia } = decideLaPresencia(partida, vacaciones ? [] : decisiones.presencia, alumnos, { hacer, pagable, avisos });
 
-  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, vacaciones, curso: hechoDeCurso, seleccion: deSeleccion };
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, vacaciones, curso: hechoDeCurso, seleccion: deSeleccion, ganadoConSuTitulo: deEstudio.ganado };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
   for (const id of decisiones.charlas ?? []) {
     const a = deAlumno(id);
@@ -355,7 +362,7 @@ function haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) {
   const puede = puedeAnotarseAlModulo(entrenador.formacion, evento, { edad: usuario.edad, practica: entrenador.practica });
   if (!puede.ok) { avisos.push(puede.motivo); return null; }
   const nivel = moduloDelEvento(evento).nivel;
-  const costo = costoDelModulo(economia, nivel);
+  const costo = costoDelModulo(economia, nivel, entrenador.formacion);
   if (!caja.pedir(costo)) { bloqueos.push({ concepto: 'curso', monto: costo, detalle: evento.detalle }); return null; }
   const { completoNivel } = registrarModulo(entrenador.formacion, evento);
   if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });

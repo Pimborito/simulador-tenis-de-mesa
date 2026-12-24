@@ -12,7 +12,7 @@ import { CONSEJOS } from '../../data/consejos.js';
 import { DIAS, FRANJAS, ACTIVIDADES } from '../../data/actividades.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { EJERCICIOS, INTENSIDADES } from '../../data/ejercicios.js';
-import { OCUPACIONES, SESION_DEL_PROFE } from '../../data/carrera.js';
+import { SESION_DEL_PROFE } from '../../data/carrera.js';
 import { CARGA } from '../../data/carga.js';
 import { cargaHabitualPorNivel } from '../carga.js';
 import { nivelGeneral } from '../jugador.js';
@@ -26,7 +26,7 @@ import { modoDeLaSemana } from './modoDeLaSemana.js';
 import { planDelCentro } from './semanaDelCentro.js';
 import { estaEnMirandela } from '../internacional/mirandela.js';
 import { llenar, minuscula, concordancia } from '../textos.js';
-import { ocupacionInicial } from './vida.js';
+import { loQueHace, ocupacionFija } from './estudioYTrabajo.js';
 
 const ENTRENAMIENTOS = new Set(['club', 'clase', 'fisico', 'preparador', 'porCuenta']);
 const FIN_DE_SEMANA = new Set(['sabado', 'domingo']);
@@ -36,12 +36,12 @@ const cargaMedia = (ejercicios) => ejercicios.reduce((s, id) => s + EJERCICIOS[i
 const CARGA_DEL_CLUB = cargaMedia(SESION_DEL_PROFE.base);
 
 /** Cuántas sesiones de cada tipo, por la edad, la ocupación y el modo de la semana. */
-function sesionesDeLaSemana(usuario, ocupacion, modo) {
+function sesionesDeLaSemana(usuario, modo) {
   const P = PLAN_DEL_PROFE;
   if (!modo.parte) return { club: 0, fisico: 0, porCuenta: 0 };
   const base = { ...P.sesiones.filter((s) => usuario.edad >= s.desde).at(-1) };
   const extra = P.extraConDedicacion;
-  if (ocupacion === 'dedicacion' && usuario.edad <= extra.hasta) for (const tipo of ['club', 'fisico', 'porCuenta']) base[tipo] += extra[tipo];
+  if (loQueHace(usuario).includes('dedicacion') && usuario.edad <= extra.hasta) for (const tipo of ['club', 'fisico', 'porCuenta']) base[tipo] += extra[tipo];
   return {
     club: Math.max(P.minimoDeClub, Math.round(base.club * modo.parte)),
     fisico: Math.floor(base.fisico * modo.parte), porCuenta: Math.floor(base.porCuenta * modo.parte),
@@ -73,7 +73,6 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   const { usuario, mundo } = partida;
   const { profe, torneo } = vista;
   const P = PLAN_DEL_PROFE;
-  const ocupacion = usuario.vida?.ocupacion ?? ocupacionInicial(usuario.edad);
   const clave = modoDeLaSemana(vista);
   const modo = P.modos[clave];
   const { intensidad } = modo;
@@ -88,7 +87,8 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
     plantilla[dia] = {};
     for (const franja of FRANJAS) {
       const suya = propia?.[dia]?.[franja];
-      if ((OCUPACIONES[ocupacion].franjas[franja] ?? []).includes(dia)) plantilla[dia][franja] = { tipo: ocupacion };
+      const ocupacion = ocupacionFija(usuario, dia, franja);
+      if (ocupacion) plantilla[dia][franja] = { tipo: ocupacion };
       else if (P.compromisos.includes(suya?.tipo) && usuario.edad >= (ACTIVIDADES[suya.tipo].edadMinima ?? 0)) { plantilla[dia][franja] = { ...suya }; decir('compromisos', TEXTOS_DEL_PLAN.compromisos); }
       else plantilla[dia][franja] = null;
     }
@@ -97,7 +97,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   const entrenaEseDia = (dia) => FRANJAS.filter((f) => ENTRENAMIENTOS.has(plantilla[dia][f]?.tipo)).length;
 
   // 2. El entrenamiento: primero cuánto (la carga no salta de golpe) y después dónde.
-  const cuantas = sesionesDeLaSemana(usuario, ocupacion, modo);
+  const cuantas = sesionesDeLaSemana(usuario, modo);
   const turnos = (turnosDelUsuario(mundo, usuario) ?? []).filter((t) => libre(t.dia, t.franja) && (modo.finDeSemana || !FIN_DE_SEMANA.has(t.dia)));
   const faltanTurnos = Math.max(0, cuantas.club - turnos.length);
   cuantas.club -= faltanTurnos;

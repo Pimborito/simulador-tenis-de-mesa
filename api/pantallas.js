@@ -24,6 +24,7 @@ import { vistaDeLaCronologia } from './vistas/cronologia.js';
 import {
   vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
 } from './vistas/jugador.js';
+import { vistaDelEstudioYElTrabajo } from './vistas/estudioYTrabajo.js';
 import { vistaDeEconomia, vistaDeHistorialDeEconomia } from './vistas/economia.js';
 import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
@@ -75,6 +76,7 @@ export const PANTALLAS = {
   torneosJugados: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida, d, p) => vistaDeTorneosJugados(partida, p) },
   cursos: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeCursos(partida, d) },
   // Las dos etapas
+  estudioYTrabajo: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDelEstudioYElTrabajo(partida) },
   economia: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeEconomia(partida, d) },
   historialEconomia: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeHistorialDeEconomia(partida, p) },
   redes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeRedesJugador(partida) },

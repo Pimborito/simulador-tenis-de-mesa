@@ -14,7 +14,7 @@ import { ZONAS_LESION, GRAVEDADES_LESION } from '../data/lesiones.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { EVENTOS } from '../data/eventosDeVida.js';
 import { METAS, LOGROS } from '../data/metas.js';
-import { OCUPACIONES } from '../data/carrera.js';
+import { OCUPACIONES, CARRERAS } from '../data/estudioYTrabajo.js';
 import { CLUBES } from '../data/clubes.js';
 import { COLORES, DIBUJOS, FONDOS, FORMAS, INICIALES, PATRONES, SOLO_DE_DETALLE } from '../data/identidadDeClubes.js';
 import { seConfunden } from '../engine/club/identidad.js';
@@ -60,6 +60,7 @@ export function catalogoDeArte() {
       metas: deLista(METAS),
       logros: deLista(LOGROS),
       ocupaciones: Object.keys(OCUPACIONES).map((id) => ({ id, nombre: OCUPACIONES[id].nombre ?? id })),
+      carreras: deObjeto(CARRERAS),
       categorias: deObjeto(CATEGORIAS),
       clubes: deLista(CLUBES),
       frenos: TIPOS_DE_FRENO.map((id) => ({ id, nombre: id })),

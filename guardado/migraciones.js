@@ -5,6 +5,8 @@
 import { CLUBES } from '../data/clubes.js';
 import { crearAspecto } from '../engine/carrera/aspecto.js';
 import { ponerIdentidadAlAzar } from '../engine/club/identidad.js';
+import { FRANJAS_DE_LA_CARRERA } from '../data/estudioYTrabajo.js';
+import { crearVida } from '../engine/carrera/estudioYTrabajo.js';
 import { anotarResultados } from '../engine/internacional/resultadosArgentinos.js';
 
 export const MIGRACIONES = {
@@ -104,6 +106,8 @@ export const MIGRACIONES = {
     }
     return datos;
   },
+  // 26 → 27 (v0.117.0): el estudio y el trabajo son dos cosas separadas, con el avance de cada carrera y los títulos.
+  26: (datos) => (datos.usuario ? separarElEstudioDelTrabajo(datos) : datos),
   // 25 → 26 (v0.116.0): `usuario.familia`, la clave de la familia que ya estaba en la cuenta.
   25: (datos) => { if (datos.usuario) datos.usuario.familia ??= datos.economia?.familia?.tipo; return datos; },
   // 24 → 25 (v0.113.0): `mundo.internacional.resultadosArgentinos`; sale de los torneos continentales que la partida todavía guarda.
@@ -156,6 +160,25 @@ function ponerLosNombresDelCatalogo(datos) {
       else if (valor && typeof valor === 'object') pendientes.push(valor);
     }
   }
+  return datos;
+}
+
+/**
+ * Pasa la ocupación de antes (escuela, facultad, trabajo o dedicarse) al estudio y el trabajo separados. Antes no se elegía la carrera: los años de facultad que
+ * hizo cuentan para Educación Física, y si la terminó (se iba de los 18 a los 23) tiene el título.
+ */
+function separarElEstudioDelTrabajo(datos) {
+  const { usuario, carrera, entrenador, etapa } = datos;
+  const { ocupacion, dejoLosEstudios } = usuario.vida ?? {};
+  const deLaVidaDeHoy = (carrera?.anios ?? []).filter((a) => a.ocupacion === 'facultad').length;
+  const franjas = Math.round(deLaVidaDeHoy * FRANJAS_DE_LA_CARRERA / 5);
+  const seRecibio = franjas >= FRANJAS_DE_LA_CARRERA;
+  const sigue = ocupacion === 'facultad' && !seRecibio && etapa === 'jugador';
+  usuario.vida = {
+    ...crearVida(), estudio: sigue ? 'completo' : 'nada', trabajo: ocupacion === 'trabajo' && etapa === 'jugador' ? 'completo' : 'nada', carrera: sigue || (franjas && !seRecibio) ? 'educacionFisica' : null,
+    avances: franjas && !seRecibio ? { educacionFisica: franjas } : {}, ...(dejoLosEstudios && !seRecibio && !sigue ? { dejoLosEstudios } : {}),
+  };
+  for (const formacion of new Set([usuario.formacion, entrenador?.formacion])) if (formacion) formacion.titulos ??= seRecibio ? ['educacionFisica'] : [];
   return datos;
 }
 
