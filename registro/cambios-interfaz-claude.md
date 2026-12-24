@@ -69,6 +69,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
+| 24/12/2026 | Prueba del giro de la hoja en PC, de una página a dos y al balance, con el cuaderno aprobado | `interfaz/prototipos/giro-01/` (carpeta nueva; `cuaderno-01/` y `semana-13/` solo se leen) | en curso |
 | 24/12/2026 | Pedido por Román (24/12): (1) la lista de zonas de crear, con un cartel propio en vez del de Android; (2) una sola página para la entrada, que arranca el motor una vez y cambia las pantallas adentro, sin "Preparando" en el medio. Por fuera las pantallas no cambian | `interfaz/prototipos/juego-01/` (carpeta nueva), `portada-01/`, `crear-01/`, `habitacion-01/` y `comun/vidas/` | hechas el 24/12, por aprobar. El juego se abre desde `juego-01/`; cómo se suma una pantalla, en su LEEME |
 | 24/12/2026 | Unir la entrada: la pantalla principal con las vidas guardadas de verdad (continuar, borrar con confirmación, ajustes y copia de seguridad), crear al jugador y, con "Empezar", directo a la habitación (Román, 24/12: no se vuelve a la mesa). La habitación es la de Inicio 04, quieta y provisoria, con los datos de la vida y los seis objetos con cartel que todavía no abren | `interfaz/prototipos/portada-01/`, `crear-01/`, `comun/vidas/` y `habitacion-01/` (carpetas nuevas las dos últimas; `inicio-04/` solo se lee) | hecha el 24/12, por aprobar. Al cuarto se le sumaron el placard, la lata y el álbum, que no estaban. Las vidas se guardan en una base aparte de la del juego publicado. Falta conectar los objetos, empezando por el cuaderno |
 | 23/12/2026 | Crear al jugador (Crear 01), a donde lleva "Vida nueva": el carnet en grande que se llena en dos pasos, cómo es (con los seis personajes de Plantel 07, de `club-17/Club-17-fuentes.zip`) y quién es (nombre, edad, zona, arranque, estilo y familia). Reutiliza la mesa del comedor y el carnet de Portada 01. Primero un borrador quieto en PC y celular; las imágenes finas, después de que Román lo apruebe | `interfaz/prototipos/crear-01/` y `interfaz/prototipos/comun/persona/` | La forma en dos pasos, aprobada por Román (23/12). Los personajes, aprobados en láminas (24/12): cuatro cuerpos, tres caras, seis pieles, 14 peinados, seis colores de pelo y anteojos; la altura va con la edad y los gestos (neutral, sonriente y concentrado) no se eligen: el sonriente va en el carnet. Revisados los 14 peinados de costado y de atrás a pedido de Román, y corregidos los que estaban mal (trenzas, rapado, degradé, corto, rulos, de costado, copete, cola, melena y largo; también la franja de la remera en la espalda), aprobados por Román (24/12; el flequillo queda con su cola atrás). Hechas el 24/12 las 108 piezas finales y la pantalla funcionando (elige, sortea y crea la vida en el motor), aprobada por Román (24/12). Falta conectarla con la portada y la habitación, y el dibujo de la camiseta de cada club en la persona (hoy van sus dos colores) |
@@ -82,9 +83,9 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 | 22/12/2026 | La pantalla de partido en vivo de singles, como prototipo (Partido 01): mesa vista desde el lado del jugador, golpe y zona en dos toques, pelota en movimiento sin jugadores animados, plan, pausa entre sets, ajustes y resultado. Series y dobles, después | `interfaz/prototipos/partido-01/` y `interfaz/prototipos/comun/` (carpetas nuevas; `cuaderno-01/servicio.js` pasa a usar lo común) | **no aprobado** (Román, 22/12): la calidad de imagen queda muy lejos de la de las ilustraciones; aparecen golpes que no se pueden hacer con esa pelota; y abría decidiendo solo hasta la tercera bola, cuando ya estaba decidido que se puede elegir todo el punto. A definir con él cómo sigue. Los personajes animados pueden volver más adelante |
 | 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | prototipo aprobado por Román el 22/12; las salidas con amigos ya salen como sugerencia (v0.91.0). Se implementa en el juego más adelante, con las demás pantallas |
 
-## Recorrido de la semana: cambios en definición (Román, 24/12/2026)
+## Recorrido de la semana: cambios acordados (Román, 24/12/2026)
 
-Sin cerrar: no se edita nada hasta que Román diga que la lista está completa. Después, primero una imagen quieta en PC y celular.
+Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las imágenes quietas en PC y celular, y recién ahí el resto.
 
 **Lo que pidió Román**
 
@@ -99,7 +100,11 @@ Sin cerrar: no se edita nada hasta que Román diga que la lista está completa. 
 8. Los avisos como papeles y "Hasta que pase algo" quedan como están, salvo la forma de ese botón, que no le gusta.
 9. En vez de "Casi nada" y "Un poco" en cada renglón, el balance destaca lo que más mejoró.
 
-**Por definir:** si entra una foto por día (propuesta: se ve en grande y queda en chico pegada en su día) y la forma del botón.
+10. Una foto por día: se ve en grande y queda en chico pegada en su día (PC, al final del renglón; celular, debajo de la columna). Al tocarla se agranda.
+11. "Hasta que pase algo" es un señalador de tela bordó que asoma del cuaderno.
+12. En PC, el cuaderno de una hoja se corre al centro mientras su hoja gira sobre los anillos: en el dorso, los días; en la de abajo, las barras. Para el balance gira la otra hoja. Se vuelve a la habitación, así que no hay que volver a una página. La pantalla de armar la semana no se toca.
+
+**A resolver:** en las fotos aparece Nico y no el personaje creado.
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
