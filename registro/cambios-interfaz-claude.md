@@ -95,7 +95,10 @@ Sin cerrar: no se edita nada hasta que Román diga que la lista está completa. 
 5. En el celular las fotos quedan tapadas por las barras: tiene que ser al revés.
 6. Más variedad de fotos: también las de entrenamientos y descanso, no solo hobbies, y más de dos por semana.
 
-**Sin respuesta todavía:** el balance en un papel propio, destacar lo que más mejoró en vez de "Casi nada" y "Un poco", los avisos como papeles y "Hasta que pase algo".
+7. Al terminar la semana se da vuelta la página otra vez y aparece el balance.
+8. Los avisos como papeles y "Hasta que pase algo" quedan como están, salvo la forma de ese botón, que no le gusta.
+
+**Por definir:** si entra una foto por día (propuesta: se ve en grande y queda en chico pegada en su día) y la forma del botón.
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
