@@ -1,7 +1,7 @@
 // Cómo se ve la semana: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja con los papeles de Cuaderno 01.
 import { cuaderno, pie as pieDelCelular } from '../cuaderno-01/cuaderno.js';
 import { actividad, catalogo } from '../cuaderno-01/editor.js';
-import { hojaDelProfe, tarjeta } from '../cuaderno-01/nota.js';
+import { hojaDelProfe } from '../cuaderno-01/nota.js';
 import { comparada, propuesta, resumen, semana } from './paginas.js';
 
 export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
@@ -12,6 +12,9 @@ const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l
   <button class="senalador" data-a="saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span>Hasta que pase algo</span></button>
   <section class="pagina izquierda"></section><section class="pagina derecha" aria-live="polite"></section><div class="giro"></div>${LADOS.map((l) => `<div class="lado ${l} anillos">${capa('anillos')}</div>`).join('')}</div>`;
 
+/** Los dos botones del celular. El del profe avisa con una marca cuando tiene algo para decir; sin profe, no está. */
+const barra = ({ plan, propuesta: p }) => `<nav class="barra">${p.disponible ? `<button class="del-profe ${plan.avisoDelPlan ? 'llamado' : ''}" data-a="plan">Plan del profe</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button></nav>`;
+
 /** Dibuja lo que toca. Devuelve dónde quedó el formulario de la actividad, si hay. */
 export function dibujar(mesa, d) {
   const derecha = { semana: () => resumen(d), propuesta: () => comparada(d) + hojaDelProfe(d), catalogo: () => catalogo(d), actividad: () => actividad(d, d.editando) };
@@ -20,7 +23,7 @@ export function dibujar(mesa, d) {
     mesa.dataset.vista = d.vista; const [izq, der] = LADOS.map((l) => mesa.querySelector(`.pagina.${l}`)); izq.innerHTML = d.vista === 'propuesta' ? propuesta(d) : semana(d); der.dataset.vista = d.vista; der.innerHTML = derecha[d.vista](); return der;
   }
   mesa.className = 'mesa'; mesa.dataset.vista = d.vista; const enLibro = d.vista === 'propuesta' ? d : { ...d, distintas: new Set() }; // en la semana propia no se pinta nada
-  mesa.innerHTML = cuaderno(enLibro) + { ...derecha, semana: () => tarjeta(d), propuesta: () => hojaDelProfe(d) }[d.vista](); return mesa;
+  mesa.innerHTML = cuaderno(enLibro) + { ...derecha, semana: () => barra(d), propuesta: () => hojaDelProfe(d) }[d.vista](); return mesa;
 }
 
 /** Elegir una casilla no rehace la grilla: mueve el círculo y cambia lo que se cuenta de ella. */
