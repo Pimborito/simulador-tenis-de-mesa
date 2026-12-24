@@ -1,24 +1,10 @@
-# Los peinados. Los seis que ya existían salen de las mallas originales; los nuevos se peinan con mechones finos sobre la cabeza.
-from mathutils import noise as ruido
-def malla(f,cual):
-    g,it=json.load(open(C+f+'.json')); L=Euler((rad(32),0,0)).to_matrix(); R0=Matrix.Rotation(rad(58),4,'Z')
-    H0=R0@(Matrix.Translation(V((0,0,.892))+L@V((0,0,.922))+V((0,-.069,.394)))@Euler((.078,.013,rad(9))).to_matrix().to_4x4()); inv=H0.inverted()
-    for j,(k,c,m,t) in enumerate(it):
-        if f=='pelo':
-            q=round(m[3]/3.5)
-            if q!=cual: continue
-            m=m[:]; m[3]-=3.5*q
-        elif j<75: continue
-        v,fa=g[k]; M=Matrix([m[i:i+4] for i in(0,4,8,12)]); bm=bmesh.new(); vs=[bm.verts.new(V(v[i:i+3])*.0001) for i in range(0,len(v),6)]
-        for i in range(0,len(fa),3):
-            try: bm.faces.new([vs[x] for x in fa[i:i+3]])
-            except ValueError: pass
-        bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0002); d=b.data.meshes.new('Pelo'); bm.to_mesh(d); bm.free(); d.materials.append(mat(c)); d.polygons.foreach_set('use_smooth',[True]*len(d.polygons))
-        if repeinar(v,fa,inv@M,c,t): continue
-        if t.startswith('Vincha'):
-            MM=inv@M; I=MM.inverted()
-            for w in d.vertices: q=MM@w.co; k=min(1,max(0,(q.y+.12)/.22)); f=V((q.x,q.y,0)).normalized(); w.co=I@(q+f*.052*k*k*(3-2*k))
-        o=obj('Accesorio' if c in('ffedce','ed9853','ed5360') or cual==4 else 'Pelo',d,(0,0,0)); o.matrix_local=inv@M; smooth(o,1)
+"""Los 14 peinados. Se peinan con mechones sobre la cabeza: cada uno sigue una curva, chato, con surcos a lo largo y la punta afinada.
+`originales.json` trae los seis que hizo GPT: el recorrido, el ancho y el grueso de cada mechón, y los accesorios. Los lugares de la cabeza van en grados: el giro (0 adelante, 180 la nuca) y la altura (90 arriba)."""
+import json
+from pathlib import Path
+from formas import *
+
+ORIGINALES=json.loads((Path(__file__).parent/'originales.json').read_text())
 az=random.Random(5); u=az.uniform
 CENTRO=V((0,.03,.06))
 def dir_(a,e): a,e=rad(a),rad(e); return V((cos(e)*sin(a),-cos(e)*cos(a),sin(e)))
@@ -36,7 +22,7 @@ def mechon(P,ancho,grueso,tono=None,punta=.06,raiz=.55,n=16,surcos=5,hondo=.08,f
         t=i/(n-1); tg=(P[min(i+1,n-1)]-P[max(i-1,0)]).normalized(); f=(V(fuera) if fuera else (p-CENTRO)); f=(f-tg*f.dot(tg)).normalized(); l=tg.cross(f)
         k=min(1,raiz+(1-raiz)*min(1,t/.28))*max(punta,min(1,((1-t)/.42))**.62); w=ancho*k; g=grueso*(.35+.65*k)*min(1,.5+k)*(min(1,.12+t/nace) if nace else 1)
         F.append([p+f*g*cos(a)*(1+hondo*2.2*cos(surcos*2*a+fase))+l*w*sin(a)*(1+hondo*.3*cos(surcos*2*a+fase)) for a in(2*pi*j/m for j in range(m))])
-    o=rings('Pelo',F,'%06x'%(0x6a3420),1); o['tono']=u(.72,1.28) if tono is None else tono; return o
+    o=aros('Pelo',F,'pelo'); o['tono']=u(.72,1.28) if tono is None else tono; return o
 def arco(a0,e0,a1,e1,alto=.05,base=.015,n=6,torcer=0,desde=None,cae=False):
     p,q=dir_(a0,e0),dir_(a1,e1); w=math.acos(max(-1,min(1,p.dot(q)))); o=[]
     for i in range(n):
@@ -48,17 +34,18 @@ def casquete(linea,degrade=None,alto=.012,copa=.012):
     PP=np.array([tuple(q) for q in curva([(q[0],q[1],q[2]) for q in Z],160)]); PO=np.array([q.x for q in curva([(q[3],0,0) for q in Z],160)]); PP=np.c_[PP,PO]; ZZ=PP[:,0]; zz=np.r_[np.linspace(-.33,.44,56),.44+.067*np.sin(np.linspace(.1,pi/2,14))]; R=[]; n=120
     for z in zz:
         x,y,o=[float(np.interp(z,ZZ,PP[:,i])) for i in(1,2,3)]
-        R.append([V(((x+alto)*sp(cos(2*pi*j/n),.88),o+(y+alto)*sp(sin(2*pi*j/n),.88),z+copa*max(0,(z-.3)/.2))) for j in range(n)])
-    o=None
-    if o is None: mats['casq']=mats.get('casq') or material_casquete(); o=rings('Casquete',R,'casq',0)
+        R.append([V(((x+alto)*potencia(cos(2*pi*j/n),.88),o+(y+alto)*potencia(sin(2*pi*j/n),.88),z+copa*max(0,(z-.3)/.2))) for j in range(n)])
+    material_del_casquete(); o=aros('Casquete',R,'casquete',0)
     d=o.data; at=d.color_attributes.new('pinta','FLOAT_COLOR','POINT')
     for i,v in enumerate(d.vertices):
         p=v.co; a=math.degrees(math.atan2(p.x,-p.y)); k=linea(abs(a),p.z); f=1 if degrade is None else degrade(abs(a),p.z); at.data[i].color=(max(0,min(1,k)),max(0,min(1,f)),0,1)
     for v in d.vertices: # fuera de la línea del pelo se mete adentro de la cabeza: no queda escalón
         k=linea(abs(math.degrees(math.atan2(v.co.x,-v.co.y))),v.co.z); h=min(1,max(0,(-.1-k)/3)); h=h*h*(3-2*h); v.co=CENTRO+(v.co-CENTRO)*(1-.12*h)
     return o
-def material_casquete():
-    m=b.data.materials.new('casq'); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; bs=N['Principled BSDF']; at=N.new('ShaderNodeAttribute'); at.attribute_name='pinta'; se=N.new('ShaderNodeSeparateColor'); L.new(at.outputs['Color'],se.inputs[0])
+def material_del_casquete():
+    m=material('casquete'); t=m.node_tree
+    if 'pinta' in t.nodes: return
+    N=t.nodes; L=t.links; bs=N['Principled BSDF']; at=N.new('ShaderNodeAttribute'); at.name='pinta'; at.attribute_name='pinta'; se=N.new('ShaderNodeSeparateColor'); L.new(at.outputs['Color'],se.inputs[0])
     no=N.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=95; no.inputs['Detail'].default_value=3
     def op(o,a,b_,c=None):
         q=N.new('ShaderNodeMath'); q.operation=o
@@ -69,7 +56,7 @@ def material_casquete():
         return q.outputs[0]
     borde=op('SMOOTH_MIN',1,op('MULTIPLY',op('MAXIMUM',op('ADD',op('MULTIPLY',se.outputs[0],1.7),op('MULTIPLY',op('SUBTRACT',no.outputs[0],.85),.9)),0),1.6),.1); fac=op('MULTIPLY',borde,se.outputs[1])
     tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(fac,mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(bs.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],N['Material Output'].inputs[0]); bs.inputs['Roughness'].default_value=.62
-    bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.35; bu.inputs['Distance'].default_value=.006; n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=150; L.new(n2.outputs[0],bu.inputs['Height']); L.new(bu.outputs[0],bs.inputs['Normal']); return m
+    bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.35; bu.inputs['Distance'].default_value=.006; n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=150; L.new(n2.outputs[0],bu.inputs['Height']); L.new(bu.outputs[0],bs.inputs['Normal'])
 def linea_de(a,frente=.245,sien=.215,oreja=-.10): return float(np.interp(a,[0,30,44,56,70,82,100,125,180],[frente,frente-.006,sien+.03,.10,.045,oreja,oreja+.05,-.20,-.27]))
 def nacimiento(a,z,frente=.245,sien=.215,oreja=-.10):
     h=linea_de(a,frente,sien,oreja); return .5+(z-h)/.05
@@ -78,7 +65,7 @@ def hebra(P,W,G,tono,surcos=5,hondo=.08,n=26,fase=0):
     for i,p in enumerate(Q):
         tg=(Q[min(i+1,n-1)]-Q[max(i-1,0)]).normalized(); f=p-CENTRO; f=(f-tg*f.dot(tg)).normalized(); l=tg.cross(f); w,g=max(.003,R[i].x),max(.003,R[i].y)
         F.append([p+f*g*cos(a)*(1+hondo*2.2*cos(surcos*2*a+fase))+l*w*sin(a)*(1+hondo*.3*cos(surcos*2*a+fase)) for a in(2*pi*q/m for q in range(m))])
-    o=rings('Pelo',F,'6a3420',1); o['tono']=tono
+    o=aros('Pelo',F,'pelo'); o['tono']=tono
 def repeinado(P,W,G,tono):
     """Un mechón original, con su mismo recorrido y grosor, abierto en hebras."""
     P=[V(p) for p in P]; hebra(P,[w*.93 for w in W],[g*.86 for g in G],tono*.92,6,.07,fase=u(0,6)); k=len(P)
@@ -87,7 +74,6 @@ def repeinado(P,W,G,tono):
         for i,p in enumerate(P):
             t=i/(k-1); tg=(P[min(i+1,k-1)]-P[max(i-1,0)]).normalized(); f=p-CENTRO; f=(f-tg*f.dot(tg)).normalized(); l=tg.cross(f); A.append(p+l*W[i]*q+f*G[i]*(1-q*q)**.5*.62); e=min(1,.35+t*3)*(1-.25*t); WW.append(W[i]*.36*e); GG.append(G[i]*.46*e)
         A[-1]+=(A[-1]-A[-2])*u(-.12,.08)+V((u(-1,1),u(-1,1),u(-1,1)))*.006; WW[-1]=GG[-1]=.004; hebra(A,WW,GG,tono*u(.88,1.2),3,.09,24,u(0,6))
-def tono_de(c): return .85+.35*((lum(col(c[:6]))*40)%1)
 def rizo_de(c,R): 
     for k in range(2): rulito(c+V((u(-1,1),u(-1,1),u(-1,1)))*R*.28,(c-CENTRO)+V((0,0,.1)),R*.70,R*.33)
 def rodete(c,R):
@@ -97,59 +83,16 @@ def rodete(c,R):
             t=q/7; a,e=rad(a0+t*150),rad(84-t*150); P.append(c+V((cos(e)*sin(a),-cos(e)*cos(a),sin(e)))*R*(.95+.05*(i%2)))
         global CENTRO
         C0=CENTRO; CENTRO=c; hebra(P,[R*x for x in(.05,.14,.21,.25,.25,.22,.16,.06)],[R*.13]*8,u(.8,1.25),4,.09,22,u(0,6)); CENTRO=C0
-def repeinar(v,fa,M,c,t):
-    N_=t.split('.')[0]
-    if N_ not in('Base de pelo','Mechon','Rulo','Detalle') or c=='ed9853' or c=='ed5360': return False
-    pts=[M@(V(v[i:i+3])*.0001) for i in range(0,len(v),6)]
-    if N_=='Base de pelo': base_peinada(pts,fa); return True
-    if N_ in('Rulo','Detalle'):
-        k=sum(pts,V((0,0,0)))/len(pts); R=sum((p-k).length for p in pts)/len(pts); (rizo_de if N_=='Rulo' else rodete)(k,R); return True
-    key={}; idx=[]; U=[]
-    for p in pts:
-        q=tuple(round(x,4) for x in p)
-        if q not in key: key[q]=len(U); U.append(p)
-        idx.append(key[q])
-    ad=[set() for _ in U]
-    for i in range(0,len(fa),3):
-        a=[idx[x] for x in fa[i:i+3]]
-        for x in a: ad[x].update(y for y in a if y!=x)
-    def capas(o):
-        d={o:0}; f=[o]
-        while f:
-            g=[]
-            for x in f:
-                for y in ad[x]:
-                    if y not in d: d[y]=d[x]+1; g.append(y)
-            f=g
-        L=[[] for _ in range(max(d.values())+1)]
-        for x,k in d.items(): L[k].append(x)
-        return L
-    L=min((capas(o) for o in sorted(range(len(U)),key=lambda x:-len(ad[x]))[:6]),key=lambda L:max(map(len,L))-len(L)*.01)
-    K=[sum((U[x] for x in l),V((0,0,0)))/len(l) for l in L]
-    P=[];W=[];G=[]
-    for i,l in enumerate(L):
-        tg=(K[min(i+1,len(K)-1)]-K[max(i-1,0)]).normalized(); f=K[i]-CENTRO; f=(f-tg*f.dot(tg)).normalized(); s_=tg.cross(f); P.append(K[i]); W.append(max(abs((U[x]-K[i]).dot(s_)) for x in l)); G.append(max(abs((U[x]-K[i]).dot(f)) for x in l))
-    if W[0]<W[-1] and W[1]<W[-2]: P,W,G=P[::-1],W[::-1],G[::-1]
-    q=list(range(0,len(P),2)); q=q if q[-1]==len(P)-1 else q+[len(P)-1]; repeinado([P[x] for x in q],[W[x] for x in q],[G[x] for x in q],tono_de(c)); return True
-def base_peinada(pts,fa):
-    bm=bmesh.new(); vs=[bm.verts.new(p) for p in pts]
+def base_peinada(malla_):
+    pts,fa=malla_
+    bm=bmesh.new(); vs=[bm.verts.new(p) for p in map(V,pts)]
     for i in range(0,len(fa),3):
         try: bm.faces.new([vs[x] for x in fa[i:i+3]])
         except ValueError: pass
     bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0002); bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=3,use_grid_fill=True,smooth=.6); bm.normal_update()
     for w in bm.verts:
         a=math.atan2(w.co.x,-w.co.y+.08); z=w.co.z; e=min(1,max(0,(.56-z)/.12)); w.co+=w.normal*.0055*e*(cos(44*a+3*sin(5*a)+2.5*z)+.5*cos(71*a-2*z))
-    d=b.data.meshes.new('Base de pelo'); bm.to_mesh(d); bm.free(); d.materials.append(mat('48201b')); d.polygons.foreach_set('use_smooth',[True]*len(d.polygons)); o=obj('Base de pelo',d,(0,0,0)); o['tono']=.8
-def puntas():
-    L=[]; ant=globals()['sweep'],globals()['lathe']; B=[]
-    globals()['sweep']=lambda n,p,ra,c,*k,**q:L.append((p,[x[1] for x in ra],[x[0] for x in ra],c)); globals()['lathe']=lambda n,q,*k,**kk:B.append((n,q))
-    try: exec(ORIG,globals()); mechones_de_puntas()
-    finally: globals()['sweep'],globals()['lathe']=ant
-    o=lathe('Base de pelo',B[0][1],'48201b',.88,2,24); finish(o); P=[v.co.copy() for v in o.data.vertices]; F=[]
-    for f in o.data.polygons: q=list(f.vertices); F+=[x for k in range(1,len(q)-1) for x in(q[0],q[k],q[k+1])]
-    b.data.objects.remove(o,do_unlink=True); base_peinada(P,F)
-    for p,w,g,c in L: repeinado(p,w,g,tono_de(c))
-_r=open(C+'rolo.py').read(); _i=_r.index(" # Volúmenes del pelo"); ORIG='def mechones_de_puntas():\n'+_r[_i:_r.index("def shoe(s):")]
+    d=bpy.data.meshes.new('Pelo'); bm.to_mesh(d); bm.free(); d.materials.append(material('pelo')); d.polygons.foreach_set('use_smooth',[True]*len(d.polygons)); o=objeto('Pelo',d,(0,0,0)); o['tono']=.8
 def nuca(base=.016,a0=112,filas=2,ancho=.085):
     for capa in range(filas):
         N=11
@@ -159,7 +102,7 @@ def con_nuca(f,**k): return lambda:(f(),nuca(**k))
 def rapado(): casquete(nacimiento,lambda a,z:np.interp(z,[-.15,.12,.3],[.72,.95,1]))
 def rulito(p,f,r,g,vueltas=1.45,tono=None):
     f=(f.normalized()+V((u(-1,1),u(-1,1),u(-.6,.6)))*.75).normalized(); x=f.orthogonal().normalized(); y=f.cross(x); a0=u(0,6.3); s=az.choice((-1,1)); k=int(11*vueltas); P=[p+f*(r*1.25*i/k)+(x*cos(a0+s*i*vueltas*2*pi/k)+y*sin(a0+s*i*vueltas*2*pi/k))*r*(1-.35*i/k)*(1+.12*sin(3*i)) for i in range(k+1)]
-    o=sweep('Pelo',P,[g*(.45 if i in(0,) else .5 if i==k else 1) for i in range(k+1)],'6a3420',n=8,steps=1); o['tono']=u(.7,1.3) if tono is None else tono
+    o=tubo('Pelo',P,[g*(.45 if i in(0,) else .5 if i==k else 1) for i in range(k+1)],'pelo',n=8,pasos=1); o['tono']=u(.7,1.3) if tono is None else tono
 def cubrir(n,sirve):
     for i in range(n):
         z=1-2*(i+.5)/n; h=sqrt(1-z*z); a=i*2.39996; d=V((h*cos(a),h*sin(a),z))
@@ -202,14 +145,10 @@ def caer(z1,meter,ancho=1.0,onda=0):
     return f
 def melena(): lados(-.36,caer(-.36,.24,1.04))
 def largo(): lados(-.86,caer(-.86,.10,1.06,.022))
-def lazo(p,f,r,c='ffb735'):
+def lazo(p,f,r,tinte='gomita'):
     f=V(f).normalized(); x=f.orthogonal().normalized(); y=f.cross(x); n=26
-    for d in(-.4,.4): sweep('Accesorio',[V(p)+f*r*d*.7+(x*cos(2*pi*i/n)+y*sin(2*pi*i/n))*r*(1+.05*(i%2)) for i in range(n+1)],[r*.36*(1+.16*(i%2)) for i in range(n+1)],c,n=10,steps=1)
-def tapar_orejas():
-    for o in list(S.objects):
-        if o.parent==parent and abs(o.location.x)>.43 and -.13<o.location.z<-.08: b.data.objects.remove(o,do_unlink=True)
+    for d in(-.4,.4): tubo('Accesorio',[V(p)+f*r*d*.7+(x*cos(2*pi*i/n)+y*sin(2*pi*i/n))*r*(1+.05*(i%2)) for i in range(n+1)],[r*.36*(1+.16*(i%2)) for i in range(n+1)],tinte,n=10,pasos=1)
 def trenzas():
-    tapar_orejas()
     casquete(lambda a,z:nacimiento(a,z,.27,.235),copa=.045)
     for s in(-1,1):
         fin=V((s*.485,.02,-.235)); baja=V((s*.12,-.42,-.90)).normalized(); la=baja.cross(V((s,0,0))).normalized(); fu=baja.cross(la)
@@ -227,7 +166,7 @@ def trenzas():
             for q in range(3):
                 th=t*2*pi*3.2+q*2*pi/3; T[q].append(c+la*.062*e*sin(th)+fr*.036*e*sin(2*th))
         for q in range(3):
-            o=sweep('Pelo',T[q],[(.040*(1.22-.6*i/39),.052*(1.22-.6*i/39)) for i in range(40)],'6a3420',n=16,steps=1,flute=.07); o['tono']=(.85,1.05,1.22)[q]
+            o=tubo('Pelo',T[q],[(.040*(1.22-.6*i/39),.052*(1.22-.6*i/39)) for i in range(40)],'pelo',n=16,pasos=1,estrias=.07); o['tono']=(.85,1.05,1.22)[q]
         k=C_[-1]; lazo(k,(0,0,1),.042); 
         for j in range(6): mechon([k,k+V((u(-.03,.03),u(-.03,.03),-.07)),k+V((u(-.045,.045),u(-.04,.04),-.17+u(-.02,.02)))],.034,.026,n=9,fuera=(cos(j),sin(j)-.5,0))
 def cola_alta():
@@ -244,7 +183,7 @@ def tirabuzon(P,r,g,vueltas):
     n=int(vueltas*11); P=curva(P,n+1); a0=u(0,6.3); s=az.choice((-1,1)); Q=[]
     for i,p in enumerate(P):
         t=i/n; tg=(P[min(i+1,n)]-P[max(i-1,0)]).normalized(); x=(V((0,-1,.01))-tg*V((0,-1,.01)).dot(tg)).normalized(); y=tg.cross(x); a=a0+s*2*pi*vueltas*t; rr=r*min(1,.3+t*3)*(1-.35*max(0,t-.6)/.4); Q.append(p+(x*cos(a)+y*sin(a))*rr)
-    o=sweep('Pelo',Q,[g*(.4+.6*min(1,i/6))*(1 if i<n-3 else .3+.23*(n-i)) for i in range(n+1)],'6a3420',n=8,steps=1); o['tono']=u(.7,1.3)
+    o=tubo('Pelo',Q,[g*(.4+.6*min(1,i/6))*(1 if i<n-3 else .3+.23*(n-i)) for i in range(n+1)],'pelo',n=8,pasos=1); o['tono']=u(.7,1.3)
 def rulos_largos():
     casquete(lambda a,z:nacimiento(a,z,.27,.235),alto=.012,copa=.045)
     for s in(-1,1):
@@ -253,19 +192,43 @@ def rulos_largos():
                 t=(i+.33*capa)/9.7; pa=8+t*160; a=s*(38+t*140); p=arco(s*3+(pa if s>0 else -pa),48+22*sin(pi*min(1,t*1.1))-9*capa,a+u(-4,4),8,.09+.04*(1-capa/2),.055,4); z=-.52+u(-.12,.08)+.08*capa; k=V(p[-1]); e=1.16-.05*capa
                 tirabuzon(p+[V((k.x*e,k.y*e,-.12)),V((k.x*e*1.03,k.y*e,(z-.12)/2)),V((k.x*e*.97,k.y*e*.96,z))],.052,.032,7.2)
     for d in cubrir(230,lambda a,e:e>38 or (e>25 and abs(a)<40)): rulito(en(d,.06),d+V((0,0,.2)),.062*u(.85,1.25),.03)
-PELOS=dict(puntas=puntas,rodete=lambda:malla('pelo',0),rulos=lambda:malla('nico',0),lacio=con_nuca(lambda:malla('pelo',1),base=.082,a0=98),copete=con_nuca(lambda:malla('pelo',2)),flequillo=con_nuca(lambda:malla('pelo',3)),rapado=rapado,corto=corto,melena=melena,largo=largo,trenzas=trenzas,cola=cola_alta,degrade=degrade,rulos_largos=rulos_largos)
+def accesorio(tinte,puntos,caras):
+    P=[V(p) for p in puntos]
+    if tinte=='vincha': # por atrás pasa por arriba del pelo
+        for p in P: k=min(1,max(0,(p.y+.12)/.22)); p+=V((p.x,p.y,0)).normalized()*.052*k*k*(3-2*k)
+    suavizar(objeto('Accesorio',malla('Accesorio',P,[caras[i:i+3] for i in range(0,len(caras),3)],tinte)))
+def original(cual):
+    d=ORIGINALES[cual]
+    if 'base' in d: base_peinada(d['base'])
+    for m in d['mechones']: repeinado(*m)
+    for *c,r in d['rulos']: rizo_de(V(c),r)
+    if 'rodete' in d: *c,r=d['rodete']; rodete(V(c),r)
+    for a in d['accesorios']: accesorio(*a)
+def anteojos():
+    for a in ORIGINALES['anteojos']['accesorios']: accesorio(*a)
+def costado(): original('costado'); nuca(base=.082,a0=98)
+def copete(): original('copete'); nuca()
+def flequillo(): original('flequillo'); nuca()
+# Con las claves del motor (data/aspecto.js).
+PELOS=dict(rapado=rapado,rulosDegrade=degrade,corto=corto,costado=costado,copete=copete,puntas=lambda:original('puntas'),flequillo=flequillo,rulos=lambda:original('rulos'),rodete=lambda:original('rodete'),colaDeCaballo=cola_alta,melena=melena,largo=largo,trenzas=trenzas,rulosLargos=rulos_largos)
+LARGOS=('melena','largo','trenzas','rulosLargos') # caen sobre los hombros: cambian con el cuerpo
 COLORES=dict(negro='2a2026',castanio='6a3420',claro='a8693a',rubio='e0a448',pelirrojo='94401f',canas='c9c6d2')
-def pelo(): az.seed(5); PELOS[PELO]()
-def lum(c): return .3*c[0]+.59*c[1]+.11*c[2]
-def tenir():
-    """El color de pelo elegido: cada mechón conserva su diferencia de tono, y las ranuras quedan más oscuras."""
-    t=col(COLORES[COLOR]); P=[o for o in S.objects if o.type=='MESH' and o.name.split('.')[0] in('Pelo','Base de pelo')]; D={o:lum(o.data.materials[0].diffuse_color) for o in P}; m=sorted(D.values())[len(D)//2] if D else 1; hechos={}
-    for o,l in D.items():
-        k=round(o.get('tono') or min(1.5,max(.6,(l/m)**.85)),1)
-        if k not in hechos:
-            q=b.data.materials.new('pelo%s'%k); q.use_nodes=True; N=q.node_tree.nodes; L=q.node_tree.links; bs=N['Principled BSDF']; ao=N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.09; ao.samples=6
-            r=N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.25; r.color_ramp.elements[0].color=tuple(min(1,c*k*.42) for c in t[:3])+(1,); r.color_ramp.elements[1].position=.85; r.color_ramp.elements[1].color=tuple(min(1,c*k) for c in t[:3])+(1,)
-            L.new(ao.outputs['AO'],r.inputs[0]); L.new(r.outputs[0],bs.inputs['Base Color']); bs.inputs['Roughness'].default_value=.54; hechos[k]=q
-        o.data=o.data.copy(); o.data.materials.clear(); o.data.materials.append(hechos[k])
-    c=mat('3b2021').node_tree.nodes['Principled BSDF'].inputs['Base Color']; c.default_value=tuple(x*(.5 if COLOR!='negro' else .8) for x in t[:3])+(1,)
-    if 'casq' in mats: mats['casq'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=tuple(q*.8 for q in t[:3])+(1,)
+
+def pelo(cual):
+    az.seed(5); PELOS[cual](); tonos()
+def tonos():
+    """Cada mechón, un poco más claro o más oscuro que el color del pelo, y más hondo entre los surcos."""
+    for o in ESCENA.objects:
+        if o.type=='MESH' and o.name.split('.')[0]=='Pelo':
+            k=f"pelo {round(o.get('tono',1),1)}"
+            if k not in bpy.data.materials: material_del_pelo(k)
+            o.data.materials.clear(); o.data.materials.append(bpy.data.materials[k])
+def material_del_pelo(k):
+    q=bpy.data.materials.new(k); q.use_nodes=True; N,L=q.node_tree.nodes,q.node_tree.links; bs=N['Principled BSDF']; ao=N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.09; ao.samples=6; r=N.new('ShaderNodeValToRGB'); r.name='tono'; e=r.color_ramp.elements; e[0].position,e[1].position=.25,.85
+    L.new(ao.outputs['AO'],r.inputs[0]); L.new(r.outputs[0],bs.inputs['Base Color']); bs.inputs['Roughness'].default_value=.54; pintar_pelo(COLORES['castanio'],[q])
+def pintar_pelo(codigo,cuales=None):
+    c=rgb(codigo)
+    for q in cuales or [m for m in bpy.data.materials if m.name.startswith('pelo ')]:
+        k=float(q.name.split()[1])
+        for e,f in zip(q.node_tree.nodes['tono'].color_ramp.elements,(.42,1)): e.color=tuple(min(1,x*k*f) for x in c)+(1,)
+    for n,f in(('ceja',.8 if codigo==COLORES['negro'] else .5),('casquete',.8)): material(n).node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=tuple(x*f for x in c)+(1,)

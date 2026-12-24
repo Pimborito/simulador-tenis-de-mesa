@@ -1,7 +1,15 @@
 # Crear 01
 
-Borrador quieto de crear al jugador, a donde lleva "Vida nueva" de Portada 01. No elige ni guarda nada: `?paso=2` muestra el segundo paso.
+Crear al jugador, a donde lleva "Vida nueva" de Portada 01. Dos pasos: cómo es (`vistas/comoEs.js`) y quién es (`vistas/quienEs.js`); `?paso=2` abre el segundo. Las opciones salen de `estado.opciones` del motor y "Empezar" manda `nuevaPartida` con todo lo elegido. Falta conectarla con la portada y la habitación (guardar la vida en su lugar).
 
-- **Reutiliza**: la mesa del comedor de `portada-01/`, el estilo del carnet, los escudos y las letras de `comun/`.
-- **Personajes**: salen tal cual del Plantel 07 (`club-17/Club-17-fuentes.zip`, `plantel/visor.js` y `clubes/biblioteca.js`): un cuerpo, seis peinados, piel, contextura, cara y anteojos. Son provisorios.
-- **Lo que pide el motor** (`nuevaPartida`): arranque, zona, sexo, nombre, estilo y familia. La edad sale del arranque (10, 15, o 20 y más) y el club, de la zona. El aspecto del personaje todavía no lo guarda.
+- "Al azar" le pide al motor una vida cualquiera en otra partida (`sortear`, en `trabajador.js`) y toma lo que inventó.
+- La edad sale de cómo empieza (10, 15, o 20 y más) y el club, de la zona.
+- La persona se dibuja con `../comun/persona/`, que sirve para cualquier pantalla.
+
+## taller/
+
+De dónde salen las piezas de la persona. Con Blender por pip (`bpy`): `formas.py` (con qué se modela), `cuerpo.py`, `cabeza.py`, `pelos.py` y `escena.py` (cámara, luz y fotos). El modelo es el de Contextura 10 y Plantel 07 (GPT); `originales.json` guarda los seis peinados que hizo, mechón por mechón.
+
+1. `python3 piezas.py <carpeta> 0 2` y `… 1 2` a la vez: las 108 fotos (una hora). Lo que ya está no se repite; `--rapida` prueba algunas en chico.
+2. `python3 curvas.py <carpeta>`: de qué color queda cada luz con cada piel, pelo y color de club (quince minutos).
+3. `python3 a_la_pagina.py <piezas> <carpeta>/curvas.json`: recorta y comprime todo en `../comun/persona/`.

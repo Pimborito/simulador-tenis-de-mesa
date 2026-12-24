@@ -1,50 +1,27 @@
-/* Crear al jugador: el carnet en grande sobre la mesa del comedor y, al lado, las fotos para elegir (paso 1) o la planilla (paso 2). */
+/* Crear al jugador: el carnet en grande sobre la mesa del comedor y, al lado, las fotos para elegir (como-es.css) o la planilla (quien-es.css). */
+:root { --pie: 0px; }
 #mesa { position: fixed; inset: -12px; background: url(../../portada-01/imagenes/comedor-pc.webp) 50% 100% / 150% auto; filter: blur(3px) brightness(.72); }
 main { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 37fr) minmax(0, 63fr); gap: 1.6vh 2.6vw; max-width: calc(100vh * 1.9); margin: auto; padding: 2.4vh 2.6vw; }
 h1 { grid-column: 1 / -1; color: #fff1d0; text-shadow: 0 .05em 0 #5d1023, 0 .1em .25em #000b; font-size: 6.4vh; }
-main > footer { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; } main > footer .oro { margin-left: auto; padding: 0 1.6em; }
 h3 { font: italic 1.55rem/1 b; text-transform: uppercase; }
+main > footer { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; } main > footer .oro { margin-left: auto; padding: 0 1.6em; }
 
-.carnet { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border-radius: 18px; background: linear-gradient(130deg, #fffaf0 55%, #fdebc8); box-shadow: 0 18px 34px #000a, 0 2px 4px #0008; rotate: -1.4deg; }
+.carnet { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow: hidden; border-radius: 18px; background: linear-gradient(130deg, #fffaf0 55%, #fdebc8); box-shadow: 0 18px 34px #000a, 0 2px 4px #0008; rotate: -1.4deg; }
 .carnet header { display: flex; align-items: center; gap: .8rem; padding: .6rem 1.1rem; background: var(--bordo); color: #ffe6b8; } .carnet header svg { flex: none; width: 3.1rem; height: 3.7rem; } .carnet header small { display: block; font-size: 1rem; } .carnet header b { font: italic 1.75rem/1 b; text-transform: uppercase; }
-.retrato { min-height: 0; margin: 1rem 1.1rem 0; overflow: hidden; border: 5px solid #fff; background: radial-gradient(circle at 50% 30%, #a9cdc7, #4d8580); box-shadow: 0 1px 6px #0006; } .retrato img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.retrato { min-height: 0; margin: 1rem 1.1rem 0; overflow: hidden; border: 5px solid #fff; background: radial-gradient(circle at 50% 30%, #a9cdc7, #4d8580); box-shadow: 0 1px 6px #0006; } .retrato canvas { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .sexo { display: flex; justify-content: center; gap: .6rem; padding: .7rem; }
-.sexo button { min-height: 44px; padding: 0 1.4rem; border-radius: 99px; font: italic 1.5rem/1 b; text-transform: uppercase; } .sexo .elegida { background: var(--bordo); color: #fff1d0; }
+.sexo button { min-height: 44px; padding: 0 1.4rem; border-radius: 99px; font: italic 1.5rem/1 b; text-transform: uppercase; } .sexo [aria-pressed=true] { background: var(--bordo); color: #fff1d0; }
 
-/* Cada opción es una copia de la foto, con esa pieza cambiada. */
-.copias { display: grid; grid-template: 1.12fr 1fr auto / minmax(0, 4fr) minmax(0, 3fr); gap: 1.4vh 2vw; min-height: 0; } .copias nav { display: none; }
-.grupo { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: .8vh; min-width: 0; min-height: 0; } .grupo h3 { color: #ffe0a3; text-shadow: 0 2px 5px #000; } .grupo > div { display: flex; gap: .7rem; min-height: 0; }
-.grupo[data-grupo=pelo] { grid-column: 1 / -1; } .grupo[data-grupo=cuerpo] { grid-row: 2 / 3; } .grupo[data-grupo=piel] { grid-area: 3 / 1; } .grupo[data-grupo=anteojos] { grid-area: 3 / 2; }
-.copia { flex: 0 1 8.6rem; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; height: 100%; padding: 5px 5px 0; background: #fffaf0; box-shadow: 0 5px 10px #0009; } .copia:nth-child(odd) { rotate: -1.3deg; } .copia:nth-child(3n + 2) { rotate: 1.1deg; }
-.copia img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 45%; background: radial-gradient(circle at 50% 30%, #a9cdc7, #4d8580); } .copia span { padding: .1em 0 .2em; font: 700 1rem/1.2 k; text-align: center; white-space: nowrap; }
-.copia.elegida { outline: 5px solid var(--oro); outline-offset: 1px; }
-.tono { width: 3.3rem; height: 3.3rem; border: 4px solid #fffaf0; border-radius: 50%; background: var(--tono); box-shadow: 0 4px 8px #0009; } .tono.elegida { outline: 5px solid var(--oro); outline-offset: 1px; }
-[data-grupo=anteojos] .copia { flex: none; height: 8.6vh; grid-template: 1fr / auto auto; align-items: center; padding: 4px; } [data-grupo=anteojos] img { width: 6.4vh; height: 7.4vh; } [data-grupo=anteojos] span { padding: 0 .8em; }
-
-/* La planilla: lo impreso va en negro y lo elegido, a mano: el nombre escrito y un redondel de lapicera. */
-[data-paso='2'] .carnet { grid-template-rows: auto minmax(0, 1fr) auto; align-self: center; max-height: 100%; } [data-paso='2'] .retrato { width: 62%; aspect-ratio: .86; margin-inline: auto; }
-.datos { padding: .7rem 1.1rem 1rem; text-align: center; } .datos h2 { font: italic 2.7rem/.95 b; text-wrap: balance; } .datos p { display: inline; font-size: 1.15rem; } .datos p + p::before { content: ' · '; }
-.planilla { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; padding: 1.5vh 1.8rem 1.8vh; background: linear-gradient(100deg, #fffdf6, #f6ecd6); box-shadow: 0 14px 28px #000a; rotate: .5deg; } .planilla h2 { padding-bottom: .5vh; border-bottom: 3px solid var(--bordo); color: var(--bordo); font: italic 1.9rem/1 b; text-transform: uppercase; }
-.renglones { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; } .renglones span { display: block; font: italic 1.3rem/1.1 b; text-transform: uppercase; } .renglones b { display: flex; justify-content: space-between; border-bottom: 2px dotted #8b7a68; color: var(--lapiz); font: 700 1.6rem/1.35 k; } .renglones i { font: 1.2rem/1.9 n; } .renglones small { color: var(--suave); font-size: .95rem; }
-.pregunta > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: .4vh; } .pregunta h3 { font-size: 1.3rem; }
-.opcion b { margin-bottom: .3rem; }
-.opcion { align-self: start; min-height: 44px; padding: .5rem .8rem; text-align: left; } .opcion b { position: relative; display: block; width: max-content; font-size: 1.12rem; line-height: 1.2; } .opcion small { display: block; color: var(--suave); font-size: .95rem; line-height: 1.25; }
-.opcion.elegida b::after { content: ''; position: absolute; inset: -.3rem -.75rem -.25rem; border: 3px solid var(--lapiz); border-radius: 48% 52% 46% 54% / 58% 46% 54% 42%; rotate: -1deg; pointer-events: none; }
+#aviso { bottom: 84px; } #lista .oro { display: grid; place-items: center; margin-top: 16px; text-decoration: none; } #lista .nota { margin-top: 8px; color: var(--suave); font-size: .95rem; }
 
 @media (max-aspect-ratio: 1/1) {
   #mesa { background: url(../../portada-01/imagenes/comedor-celular.webp) 50% 100% / 130% auto; }
-  main { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 10px; max-width: 620px; padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); } h1 { font-size: 34px; }
+  main { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 10px; max-width: 620px; padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)); } h1 { font-size: 34px; } main > footer .oro { padding: 0 1.3em; }
   .carnet { rotate: -.8deg; } .carnet header { padding: 7px 12px; } .carnet header svg { width: 36px; height: 42px; } .carnet header small { font-size: 14px; } .carnet header b { font-size: 23px; } .retrato { margin: 9px 10px 0; } .sexo { padding: 5px; }
-  .copias { display: block; } .copias nav { display: flex; justify-content: space-between; margin-bottom: 9px; } .copias nav button { min-height: 44px; padding: 0 9px; color: #fff1d0; font: italic 21px/1 b; text-transform: uppercase; text-shadow: 0 2px 4px #000; } .copias nav .elegida { border-radius: 6px; background: var(--oro); color: #2c1408; text-shadow: none; }
-  .grupo { display: none; } .grupo:first-of-type { display: block; } .grupo h3 { display: none; } .grupo > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .copia { height: auto; aspect-ratio: 1; } .copia img { object-position: 50% 62%; } .retrato img { object-fit: contain; object-position: 50% 100%; } .copia span { font-size: 16px; }
-  main > footer .oro { padding: 0 1.3em; }
-
-  [data-paso='2'] main { grid-template-rows: auto auto minmax(0, 1fr) auto; } [data-paso='2'] .carnet { grid-template: auto 1fr / 108px 1fr; } [data-paso='2'] .carnet header { grid-column: 1 / -1; }
-  [data-paso='2'] .retrato { width: 88px; height: 100px; margin: 8px 0 8px 10px; } .datos { align-self: center; padding: 6px 12px; text-align: left; } .datos h2 { font-size: 31px; } .datos p { font-size: 16px; }
-  .planilla { justify-content: start; gap: 15px; overflow-y: auto; padding: 14px 16px 20px; rotate: 0deg; } .planilla h2 { font-size: 25px; } .renglones { grid-template-columns: 1fr; gap: 12px; } .renglones span, .pregunta h3 { font-size: 21px; } .renglones b { font-size: 23px; } .renglones small, .opcion small { font-size: 15px; }
-  .pregunta > div { grid-template-columns: 1fr; gap: 6px; } .opcion b { font-size: 17px; }
 }
 /* Celular bajo: todo un poco más apretado para que el carnet no quede en nada. */
-@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
-  main { gap: 6px; } h1 { font-size: 27px; } .copias nav { margin-bottom: 5px; } .copias nav button { padding: 0 6px; font-size: 19px; } .grupo > div { gap: 7px; } .copia { aspect-ratio: 1.25; } .carnet header { padding: 4px 12px; }
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { main { gap: 6px; } h1 { font-size: 27px; } .carnet header { padding: 4px 12px; } }
+/* Celular acostado. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  main { grid-template-rows: minmax(0, 1fr) auto; gap: 6px 16px; padding: 6px max(16px, env(safe-area-inset-left)); } h1 { display: none; } main > footer .oro, main > footer .chico { min-height: 40px; } .carnet header { padding: 4px 12px; } .carnet header svg { width: 28px; height: 33px; } .carnet header small { display: none; } .carnet header b { font-size: 20px; } .retrato { margin: 6px 10px 0; } .sexo { padding: 3px; } .sexo button { min-height: 40px; }
 }
