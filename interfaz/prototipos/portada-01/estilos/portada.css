@@ -21,7 +21,7 @@
 .vida.nueva { grid-template-rows: 1fr; background: #fffaf0e8; border: 5px dashed #b98d4e; } .vida.nueva .quien { align-self: center; padding: 0 16px; text-align: center; } .vida.nueva i { display: block; margin-bottom: 8px; font: 100px/.8 b; color: var(--bordo); }
 
 .acciones { position: absolute; inset: auto 2.2cqw 3.2cqh; display: flex; justify-content: space-between; align-items: end; }
-.acciones .oro { padding: 9px 30px 11px; font-size: 30px; text-align: left; } .acciones .oro small { display: block; font: 700 1rem/1.25 n; text-transform: none; }
+.acciones .oro { padding: .28em 1em .36em; font-size: clamp(20px, 2.2cqw, 30px); text-align: left; } .acciones .oro small { display: block; font: 700 min(1rem, .62em)/1.25 n; text-transform: none; }
 
 @media (max-aspect-ratio: 1/1) {
   [data-mesa=comedor] .foto { background-image: url(../imagenes/comedor-celular.webp); } [data-mesa=club] .foto { background-image: url(../imagenes/club-celular.webp); } [data-mesa=torneo] .foto { background-image: url(../imagenes/torneo-celular.webp); }
