@@ -6,14 +6,14 @@ import { casillasDistintas } from '../cuaderno-01/semana.js';
 import { enviar, iniciar, ver } from '../cuaderno-01/servicio.js';
 import { escudoDe } from '../comun/escudo.js';
 import { barras, cierre, dias, mejoras } from './contenido.js';
-import { hojaQueGira } from './hoja.js';
+import { hojaQueGira } from '../comun/libro/hoja.js';
 
 const DURA = 1250; // milisegundos de cada giro
 const $ = (que) => document.querySelector(que);
 const mesa = $('#mesa'); const prueba = $('#prueba'); const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const s = { paso: 'semana', lento: false, madera: false }; let datos; let abierto; let girando = false;
 
-const imagen = (nombre) => `<img src="imagenes/${nombre}.webp" alt="">`;
+const imagen = (nombre) => `<img src="../comun/libro/imagenes/${nombre}.webp" alt="">`;
 const lado = (cual, dentro) => `<div class="lado ${cual}">${dentro}</div>`;
 const pagina = (cual, html) => `<div class="papel ${cual}">${imagen('hoja-suelta')}</div><div class="escrito ${cual}">${html}</div>`;
 

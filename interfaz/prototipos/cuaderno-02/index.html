@@ -7,12 +7,18 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../cuaderno-01/estilos/base.css">
 <link rel="stylesheet" href="../cuaderno-01/estilos/cuaderno.css">
-<link rel="stylesheet" href="estilos/libro.css">
-<link rel="stylesheet" href="estilos/derecha.css">
+<!-- El corte entre las dos vistas es el mismo de vista.js. -->
+<link rel="stylesheet" href="../cuaderno-01/estilos/editor.css" media="not all and (min-width: 861px) and (min-height: 540px)">
+<link rel="stylesheet" href="../cuaderno-01/estilos/nota.css" media="not all and (min-width: 861px) and (min-height: 540px)">
+<link rel="stylesheet" href="../comun/libro/hoja.css" media="(min-width: 861px) and (min-height: 540px)">
+<link rel="stylesheet" href="estilos/libro.css" media="(min-width: 861px) and (min-height: 540px)">
+<link rel="stylesheet" href="estilos/derecha.css" media="(min-width: 861px) and (min-height: 540px)">
+<script type="module" src="principal.js"></script>
 </head>
 <body>
 <main id="mesa"><p class="cargando">Preparando el cuaderno…</p></main>
+<button class="boton-prueba" data-a="casos" hidden>Casos de prueba</button>
 <div id="aviso" class="mensaje" role="status"></div>
-<script type="module" src="principal.js"></script>
+<dialog id="casos" aria-labelledby="titulo-casos"></dialog>
 </body>
 </html>

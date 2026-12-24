@@ -11,7 +11,7 @@ from PIL import Image
 
 AQUI = Path(__file__).resolve().parent
 ANCHO, ALTO = 960, 1672
-foto = np.array(Image.open(AQUI.parent.parent / 'semana-13/interfaz/inicio/libreta.webp').convert('RGB')).astype(np.float32)
+foto = np.array(Image.open(AQUI.parent.parent.parent / 'semana-13/interfaz/inicio/libreta.webp').convert('RGB')).astype(np.float32)
 foto = cv2.copyMakeBorder(foto, 0, 0, 0, ANCHO - foto.shape[1], cv2.BORDER_REPLICATE)
 azar = np.random.default_rng(7)
 

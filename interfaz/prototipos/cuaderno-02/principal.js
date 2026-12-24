@@ -1,45 +1,62 @@
-// Cuaderno 02, borrador quieto: armar la semana en PC con el cuaderno abierto. Se elige una franja y se mira la lista y cada actividad; todavía no guarda ni avanza.
-// `?vista=catalogo` y `?vista=actividad:<tipo>` abren la página derecha en ese paso; `?casilla=0..20`, con esa franja elegida.
-import { esperarLaminas } from '../cuaderno-01/dibujos.js';
-import { actividad, catalogo, ponerAlDia } from '../cuaderno-01/editor.js';
-import { casillasDistintas, enElCatalogo, franjaDe } from '../cuaderno-01/semana.js';
-import { enviar, iniciar, ver } from '../cuaderno-01/servicio.js';
-import { escudoDe, NOMBRE_DEL_CLUB } from '../comun/escudo.js';
-import { resumen, semana } from './paginas.js';
+// Cuaderno 02: armar la semana. Los botones y los avisos; los datos están en modelo.js y lo que se ve, en vista.js.
+import { esperarLaminas, limpio } from '../cuaderno-01/dibujos.js';
+import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
+import { CASOS } from '../cuaderno-01/prueba/casos.js';
+import { enviar, iniciar } from '../cuaderno-01/servicio.js';
+import { girar } from './avance.js';
+import { aceptarPropuesta, actualizar, datos, editar, ponerEn, s, sumar, verPropuesta } from './modelo.js';
+import { dibujar, enPc, marcar } from './vista.js';
 
-const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const pedido = new URLSearchParams(location.search);
-const imagen = (nombre) => `<img src="../giro-01/imagenes/${nombre}.webp" alt="">`;
-const s = { vista: 'resumen', elegida: Number(pedido.get('casilla') ?? 1), editando: null }; let datos;
+const SEGUNDOS = { corto: 4, conDeshacer: 9 };
+const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso'); const dialogo = $('#casos');
+let caso = CASOS[0].clave; let ocupado = false; let deshacer = null; let reloj; let formulario; let avanzando = false;
 
-async function traer() {
-  await enviar('caso', { clave: 'propia' });
-  const [inicio, plan, propuesta, { estado }] = await Promise.all([ver('inicioJugador'), ver('plantilla'), ver('planDelProfe'), enviar('estado')]); const { clubId } = estado.persona;
-  const cambia = propuesta.disponible ? casillasDistintas(propuesta.dias, plan.dias).length : 0;
-  datos = { inicio, plan, dias: plan.dias, escudo: escudoDe(clubId, inicio.club), clubNombre: NOMBRE_DEL_CLUB[clubId] ?? inicio.club, nota: { texto: `${propuesta.profe.nombre.split(' ')[0]} te arma la semana según cómo te ve. Hoy cambiaría ${cambia} franjas.`, boton: 'Ver el plan' } };
+function mostrar({ arriba = true } = {}) {
+  const otraVista = mesa.dataset.vista !== s.vista; if (otraVista) decir(null); // el mensaje de la pantalla anterior no tapa la nueva
+  if (avanzando) { mesa.innerHTML = ''; avanzando = false; }
+  formulario = dibujar(mesa, datos()); if (s.vista === 'actividad') ponerAlDia(formulario, s, s.editando); if (arriba) scrollTo(0, 0);
 }
+function decir(que, { error = false } = {}) {
+  clearTimeout(reloj); deshacer = que?.deshacer ?? null; aviso.className = `mensaje ${error ? 'error' : ''}`;
+  aviso.innerHTML = que ? `<span>${limpio(que.texto)}</span>${deshacer ? '<button data-a="deshacer">Deshacer</button>' : ''}` : '';
+  if (que) reloj = setTimeout(() => decir(null), (deshacer ? SEGUNDOS.conDeshacer : SEGUNDOS.corto) * 1000);
+}
+/** Guarda algo, vuelve a dibujar y dice cómo quedó. */
+async function guardar(que) { const resultado = await que; mostrar(); decir(resultado); }
+const irA = (vista) => () => { s.vista = vista; mostrar(); };
 
-function armar() {
-  mesa.innerHTML = `<div class="libro">${['izquierda', 'derecha'].map((lado) => `<div class="lado ${lado}">${imagen('hojas')}</div>`).join('')}<button class="senalador" data-a="saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span>Hasta que pase algo</span></button>
-    <section class="pagina izquierda" aria-label="Mi semana"></section><section class="pagina derecha" aria-live="polite"></section>${['izquierda', 'derecha'].map((lado) => `<div class="lado ${lado}">${imagen('anillos')}</div>`).join('')}</div>`;
+function abrirCasos() {
+  dialogo.innerHTML = `<h2 id="titulo-casos">Casos de prueba</h2><p>Esto no es parte del juego. Cada caso empieza de nuevo.</p>${CASOS.map((c) => `<button data-a="caso:${c.clave}" aria-current="${c.clave === caso}"><b>${c.nombre}</b><small>${c.texto}</small></button>`).join('')}<button class="cerrar" data-a="cerrarCasos">Cerrar</button>`; dialogo.showModal();
 }
-function dibujar() {
-  const d = { ...datos, ...s }; $('.pagina.izquierda').innerHTML = semana(d);
-  const derecha = $('.pagina.derecha'); derecha.dataset.vista = s.vista; derecha.innerHTML = { resumen: () => resumen(d), catalogo: () => catalogo(d), actividad: () => actividad(d, s.editando) }[s.vista]();
-  if (s.vista === 'actividad') ponerAlDia(derecha, d, s.editando);
-}
-const deEstaFranja = () => { const f = franjaDe(datos.dias, s.elegida); return f.actividad.tipo === 'libre' ? null : datos.plan.catalogo.indexOf(enElCatalogo(datos.plan.catalogo, f.actividad)); };
+async function abrirCaso(clave) { await enviar('caso', { clave }); caso = clave; Object.assign(s, { elegida: 1, vista: 'semana' }); dialogo.close(); await actualizar(); mostrar(); }
+
 const ACCIONES = {
-  casilla: (c) => { s.elegida = Number(c); s.vista = 'resumen'; }, cuaderno: () => { s.vista = 'resumen'; }, catalogo: () => { s.vista = 'catalogo'; },
-  editar: () => { s.editando = deEstaFranja(); s.vista = s.editando === null ? 'catalogo' : 'actividad'; }, elegir: (i) => { s.editando = Number(i); s.vista = 'actividad'; },
+  casilla(c) {
+    const n = Number(c); if (s.vista === 'semana' && n === s.elegida) { if (editar()) mostrar(); return; }
+    s.elegida = n; if (['catalogo', 'actividad'].includes(s.vista)) { s.vista = 'semana'; mostrar(); } else marcar(mesa, datos());
+  },
+  editar() { if (editar()) mostrar(); }, elegir(i) { s.vista = 'actividad'; s.editando = Number(i); mostrar(); },
+  catalogo: irA('catalogo'), cuaderno: irA('semana'), volver: async () => { await actualizar(); irA('semana')(); }, plan() { verPropuesta(); mostrar(); },
+  aceptar: () => guardar(aceptarPropuesta()), liberar: () => guardar(ponerEn([s.elegida], { tipo: 'libre' })), deshacer: () => deshacer && guardar(deshacer()),
+  guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },
+  async avanzar() { decir(null); avanzando = true; await girar(mesa, datos()); },
+  saltar: () => decir({ texto: 'Todavía no está: viene con el avance de la semana.' }), salir: () => decir({ texto: 'En el juego, acá volvés a la habitación.' }),
+  casos: abrirCasos, caso: abrirCaso, cerrarCasos: () => dialogo.close(), reintentar: () => location.reload(),
 };
-addEventListener('click', ({ target }) => {
-  const b = target.closest('[data-a]'); if (!b) return; const [que, dato] = b.dataset.a.split(':');
-  if (ACCIONES[que]) { ACCIONES[que](dato); dibujar(); } else { const a = $('#aviso'); a.textContent = 'Es un borrador: esto todavía no hace nada.'; clearTimeout(a.reloj); a.reloj = setTimeout(() => { a.textContent = ''; }, 2500); }
+document.addEventListener('click', async ({ target }) => {
+  const b = target.closest('[data-a]'); if (!b || ocupado) return; const [que, dato] = b.dataset.a.split(':'); if (avanzando && !['cuaderno', 'casos', 'caso', 'cerrarCasos'].includes(que)) return;
+  ocupado = true; document.body.classList.add('ocupado');
+  try { await ACCIONES[que](dato); } catch (error) { decir({ texto: error.message }, { error: true }); } finally { ocupado = false; document.body.classList.remove('ocupado'); }
 });
-mesa.addEventListener('change', () => { if (s.vista === 'actividad') ponerAlDia($('.pagina.derecha'), { ...datos, ...s }, s.editando); });
+mesa.addEventListener('change', ({ target }) => {
+  if (s.vista === 'actividad') { ponerAlDia(formulario, s, s.editando); return; }
+  const { name, value, checked } = target; if (name === 'siempre') s.siempre = checked; if (name === 'sugerencia') sumar(Number(value), checked);
+  const hoja = () => mesa.querySelector('.hoja-profe'); const altura = hoja()?.scrollTop; mostrar({ arriba: false }); if (hoja()) hoja().scrollTop = altura;
+  mesa.querySelector(`[name=${name}]${name === 'sugerencia' ? `[value="${value}"]` : ''}`)?.focus({ preventScroll: true });
+});
+document.addEventListener('keydown', ({ key }) => { if (key === 'Escape' && !dialogo.open && !ocupado && (s.vista !== 'semana' || avanzando)) irA('semana')(); });
+enPc.addEventListener('change', () => { if (s.plan) { mesa.innerHTML = ''; mostrar(); } });
 
 try {
-  await Promise.all([iniciar(), esperarLaminas()]); await traer(); armar();
-  const [vista, tipo] = (pedido.get('vista') ?? 'resumen').split(':'); s.vista = vista; if (vista === 'actividad') s.editando = tipo ? datos.plan.catalogo.findIndex((x) => (x.hobby ?? x.tipo) === tipo) : deEstaFranja();
-  dibujar();
-} catch (error) { mesa.innerHTML = `<p class="cargando">${error.message}</p>`; }
+  await Promise.all([iniciar(), esperarLaminas()]); await abrirCaso(new URLSearchParams(location.search).get('caso') ?? caso); $('.boton-prueba').hidden = false;
+} catch (error) { mesa.innerHTML = `<div class="cargando"><p>${limpio(error.message)}</p><button class="goldbtn" data-a="reintentar">Reintentar</button></div>`; }

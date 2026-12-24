@@ -1,9 +1,11 @@
-# Cuaderno 02: armar la semana en PC, con el cuaderno abierto
+# Cuaderno 02: armar la semana
 
-Disposición aprobada por Román (24/12). En el celular sigue el cuaderno de una hoja (`cuaderno-01/`).
+Una sola pantalla con dos formas de verse: en PC, el cuaderno abierto en dos páginas (disposición aprobada por Román el 24/12); en el celular, el de una hoja de `cuaderno-01/`, tal cual. El corte es 861 px de ancho y 540 de alto (`vista.js` y los `media` de `index.html`).
 
-- Izquierda, la grilla de la semana; derecha, la franja elegida, el plan del profe, la plata y avanzar. Cambiar una franja pasa en la misma página derecha. Se puede recorrer, pero todavía no guarda ni avanza.
-- `paginas.js` arma las dos páginas; la lista y el detalle de cada actividad son los de `cuaderno-01/editor.js`, con otra hoja de estilo (`estilos/derecha.css`).
-- El cuaderno son las capas de `giro-01/`, para que al avanzar solo gire la hoja derecha.
+- `modelo.js`: la semana, lo que se elige y lo que se manda a la API (guardar, usar el plan del profe, deshacer). No sabe cómo se ve.
+- `vista.js`: arma una u otra vista. `paginas.js`: las páginas del cuaderno abierto. La lista y el detalle de una actividad, la nota y la tarjeta del profe son los de `cuaderno-01/`, con otra hoja de estilo en PC (`estilos/derecha.css`).
+- `avance.js`: al avanzar gira la hoja derecha (`../comun/libro/hoja.js`). Lo que aparece es provisorio y la semana no se juega: es la próxima etapa.
+- `principal.js`: los botones y los avisos.
 - `taller/mesa.py` saca la mesa con la planta, el lápiz, la paleta y la pelota (Blender); `taller/titulo.py`, el título dibujado.
-- `?vista=catalogo`, `?vista=actividad:<tipo>` y `?casilla=0..20` abren cada caso.
+
+"Casos de prueba" (o `?caso=cansado`) cambia la situación.

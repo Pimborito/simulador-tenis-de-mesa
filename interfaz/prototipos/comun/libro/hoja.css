@@ -1,0 +1,8 @@
+/* La hoja que gira sobre los anillos: tiras colgadas una de otra. Quien la usa define `--hoja` (el ancho de una hoja) y `--alto` en `.giro`. */
+.giro { perspective: calc(var(--alto) * 5.2); perspective-origin: 0 56%; /* más de cerca, la punta de abajo pasa el borde de la ventana y Chrome la corta */ }
+.hoja-que-gira { position: absolute; left: 0; top: 0; height: var(--alto); transform-style: preserve-3d; --tira: calc(var(--hoja) / var(--tiras)); }
+.tira { position: absolute; left: var(--tira); top: 0; width: var(--tira); height: var(--alto); transform-origin: 0 50%; transform-style: preserve-3d; } .hoja-que-gira > .tira { left: 0; }
+.cara { --monta: 1.6px; position: absolute; inset: 0 calc(-1 * var(--monta)) 0 0; overflow: clip; backface-visibility: hidden; } /* cada tira monta un poco sobre la que sigue: si no, se ve la raya */
+.cara.dorso { inset: 0 0 0 calc(-1 * var(--monta)); transform-origin: calc(100% - var(--tira) / 2) 50%; transform: rotateY(180deg); }
+.cara > * { position: absolute; top: 0; left: calc(var(--i) * var(--tira) * -1); width: var(--hoja); height: 100%; } .dorso > * { left: calc((var(--tiras) - 1 - var(--i)) * var(--tira) * -1 + var(--monta)); }
+.cara > i { background: #2b1405; opacity: 0; -webkit-mask: url(imagenes/hoja-suelta.webp) 0 0 / 100% 100%; mask: url(imagenes/hoja-suelta.webp) 0 0 / 100% 100%; } .dorso > i { scale: -1 1; }
