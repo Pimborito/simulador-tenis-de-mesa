@@ -3,6 +3,7 @@
 // el paso que arregla las partidas viejas.
 
 import { CLUBES } from '../data/clubes.js';
+import { crearAspecto } from '../engine/carrera/aspecto.js';
 import { ponerIdentidadAlAzar } from '../engine/club/identidad.js';
 
 export const MIGRACIONES = {
@@ -102,6 +103,8 @@ export const MIGRACIONES = {
     }
     return datos;
   },
+  // 23 → 24 (v0.111.0): el personaje tiene `aspecto`; al de una partida vieja le toca uno, siempre el mismo.
+  23: (datos) => { if (datos.usuario) datos.usuario.aspecto ??= crearAspecto(datos.usuario, { semilla: datos.semilla }); return datos; },
   // 22 → 23 (v0.107.0): cada club que no es del catálogo tiene su `identidad` (escudo y camiseta), y también queda en los años de la carrera y en los clubes propios.
   22: (datos) => ponerLasIdentidades(datos),
   // 21 → 22 (v0.97.0): los clubes del catálogo pasan a tener nombre inventado y se va la dirección.

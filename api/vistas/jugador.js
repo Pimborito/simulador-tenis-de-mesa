@@ -67,7 +67,7 @@ export function vistaDeInicioJugador(partida) {
   const fecha = fechaDeLaSemana(mundo);
   const ocupacion = usuario.vida?.ocupacion ?? 'escuela';
   return {
-    fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo },
+    fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, aspecto: usuario.aspecto },
     ...delClub(partida, usuario.clubId, '—'), ocupacion: OCUPACIONES[ocupacion]?.nombre ?? ocupacion, nivel: redondear(nivelGeneral(usuario)),
     estado: estadoDelUsuario(usuario),
     // Lo que el profe aconseja esta semana (el detalle está en la pantalla `consejos`).
@@ -88,7 +88,7 @@ export function vistaDeInicioJugador(partida) {
 export function vistaDeFichaJugador(partida) {
   const { usuario } = partida;
   return {
-    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, mano: usuario.mano, nivel: redondear(nivelGeneral(usuario)),
+    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, mano: usuario.mano, aspecto: usuario.aspecto, nivel: redondear(nivelGeneral(usuario)),
     grupos: GRUPOS_DE_ATRIBUTOS.map(([categoria, nombre]) => ({
       nombre,
       atributos: Object.entries(ATRIBUTOS).filter(([, a]) => a.categoria === categoria).map(([clave, a]) => {

@@ -3,13 +3,15 @@
 // parámetros; `hacerAccion` la ejecuta. Nada de esto toca reglas: son las funciones de engine/carrera y engine/entrenador.
 
 import { ZONAS_GEO } from '../data/geografia.js';
+import { ANTEOJOS, ASPECTO } from '../data/aspecto.js';
+import { CLUBES } from '../data/clubes.js';
 import { ESTILOS } from '../data/atributos.js';
 import { ARRANQUES } from '../data/carrera.js';
 import { FAMILIAS } from '../data/economia.js';
 import { juegaFederacion } from '../engine/tmt.js';
 import { puedeRecategorizarse } from '../engine/carrera/recategorizacion.js';
 import {
-  puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, retirarse, profeDelUsuario,
+  clubMasCercano, puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, retirarse, profeDelUsuario,
 } from '../engine/carrera/partida.js';
 import { cambiarEnfoque } from '../engine/entrenador/etapa.js';
 import { renacer } from '../engine/carrera/renacer.js';
@@ -24,8 +26,15 @@ import { MATERIAL } from '../data/economia.js';
 import { calidadDeMaterial, costoSemanalDeMaterial, puedeUsarMaterial, cambiarDeMaterial } from '../engine/economia/material.js';
 
 const lista = (objeto) => Object.entries(objeto).map(([clave, v]) => ({ clave, texto: v.nombre ?? clave }));
+/** Las zonas, cada una con el club donde arranca el que vive ahí. */
+const zonasConSuClub = (mundo) => lista(ZONAS_GEO).map((z) => { const { id, nombre, identidad = null } = clubMasCercano(mundo, z.clave); return { ...z, club: { id, nombre, identidad } }; });
+/** Cómo puede ser el personaje: las opciones de cada parte (lo que no se elige sale al azar). */
+const OPCIONES_DEL_ASPECTO = {
+  ...Object.fromEntries(Object.entries(ASPECTO).map(([parte, { opciones }]) => [parte, lista(opciones)])),
+  anteojos: [{ clave: false, texto: ANTEOJOS.no }, { clave: true, texto: ANTEOJOS.si }],
+};
 export const OPCIONES_DE_PARTIDA = {
-  arranques: lista(ARRANQUES), zonas: lista(ZONAS_GEO), estilos: lista(ESTILOS), familias: lista(FAMILIAS),
+  arranques: lista(ARRANQUES), zonas: zonasConSuClub({ clubes: CLUBES }), aspecto: OPCIONES_DEL_ASPECTO, estilos: lista(ESTILOS), familias: lista(FAMILIAS),
   sexos: [{ clave: 'm', texto: 'Varón' }, { clave: 'f', texto: 'Mujer' }],
 };
 
@@ -73,7 +82,8 @@ export function acciones(partida) {
   if (partida.etapa === 'retirado') {
     return [dispo('renacer', 'Empezar otra vida', {
       modo: [{ clave: 'nuevo', texto: 'Una persona nueva' }, { clave: 'heredero', texto: 'Un heredero con tu apellido' }],
-      arranque: OPCIONES_DE_PARTIDA.arranques, zona: OPCIONES_DE_PARTIDA.zonas, estilo: OPCIONES_DE_PARTIDA.estilos, familia: OPCIONES_DE_PARTIDA.familias, sexo: OPCIONES_DE_PARTIDA.sexos,
+      arranque: OPCIONES_DE_PARTIDA.arranques, zona: zonasConSuClub(partida.mundo), estilo: OPCIONES_DE_PARTIDA.estilos, familia: OPCIONES_DE_PARTIDA.familias, sexo: OPCIONES_DE_PARTIDA.sexos,
+      aspecto: { tipo: 'aspecto', texto: 'Cómo es', opcional: true, opciones: OPCIONES_DEL_ASPECTO },
     })];
   }
   if (partida.etapa === 'entrenador') {

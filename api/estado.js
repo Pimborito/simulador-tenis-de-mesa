@@ -13,7 +13,7 @@ function persona(partida) {
   const { usuario, entrenador } = partida;
   const clubId = partida.etapa === 'entrenador' ? entrenador?.clubId ?? null : usuario.clubId;
   return {
-    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, zona: usuario.zona,
+    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, zona: usuario.zona, aspecto: usuario.aspecto,
     ...delClub(partida, clubId),
     rol: partida.etapa === 'entrenador' ? (entrenador.rol ?? 'sinClub') : partida.etapa === 'jugador' ? 'jugador' : 'retirado',
   };

@@ -196,7 +196,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
 
     nuevaPartida: (m) => {
       const { tipo, ...datos } = m;
-      sesion.partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia, mundo: datos.mundo });
+      sesion.partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia, aspecto: datos.aspecto, mundo: datos.mundo });
       sesion.frenos = [];
       sesion.enVivo = null;
       sesion.ticker = null;

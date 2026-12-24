@@ -13,7 +13,7 @@ const aBase64 = (bytes) => {
 const deBase64 = (texto) => (typeof Buffer !== 'undefined' ? new Uint8Array(Buffer.from(texto, 'base64')) : Uint8Array.from(atob(texto), (c) => c.charCodeAt(0)));
 
 /** Lo que se ve de cada ranura sin abrirla. */
-const ranuraEscrita = (ranura, cabecera) => ({ ranura, club: null, hastaDonde: null, ...(cabecera.resumen ?? {}), fecha: cabecera.fecha ?? null });
+const ranuraEscrita = (ranura, cabecera) => ({ ranura, sexo: null, aspecto: null, club: null, hastaDonde: null, ...(cabecera.resumen ?? {}), fecha: cabecera.fecha ?? null });
 
 /**
  * Los mensajes de guardado de un juego.

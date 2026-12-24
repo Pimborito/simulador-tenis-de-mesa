@@ -9,6 +9,7 @@
 import { ARRANQUES } from '../../data/carrera.js';
 import { NOMBRES } from '../../data/nombres.js';
 import { RENACER } from '../../data/retiro.js';
+import { crearAspecto, motivoDeNoAspecto } from './aspecto.js';
 import { crearCuenta } from '../economia/cuenta.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { sumarLogro, reputacionEn } from '../reputacion.js';
@@ -38,10 +39,12 @@ export function familiaDelHeredero(patrimonioReal) {
  * @param {string} [op.familia] solo en el modo 'nuevo'; si falta, se sortea
  * @returns {{ ok: boolean, motivo?: string, usuario?: object }}
  */
-export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, edad, sexo, nombre, estilo, familia } = {}) {
+export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, edad, sexo, nombre, estilo, familia, aspecto } = {}) {
   if (partida.etapa !== 'retirado') throw new Error('Solo se renace después de retirarse');
   if (!ARRANQUES[arranque]) return { ok: false, motivo: `Arranque desconocido: ${arranque}` };
   if (modo !== 'nuevo' && modo !== 'heredero') return { ok: false, motivo: `Modo desconocido: ${modo}` };
+  const mal = motivoDeNoAspecto(aspecto);
+  if (mal) return { ok: false, motivo: mal };
   const { mundo, azar, economia } = partida;
   const anterior = partida.usuario;
   const vida = partida.vidas.at(-1);
@@ -54,6 +57,7 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, e
     tipoDeFamilia = familiaDelHeredero(vida.retiro.patrimonioReal);
   }
   const { usuario } = crearUsuario({ azar, mundo, arranque, zona, edad, sexo, nombre, estilo });
+  usuario.aspecto = crearAspecto(usuario, { semilla: partida.semilla, elegido: aspecto, padre: modo === 'heredero' ? anterior.aspecto : null });
   if (modo === 'heredero') sumarLogro(usuario, 'local', reputacionEn(anterior, 'local') * RENACER.heredero.parteDeLaReputacionLocal, 1);
 
   partida.usuario = usuario;

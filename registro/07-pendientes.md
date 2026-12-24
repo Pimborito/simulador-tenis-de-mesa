@@ -60,6 +60,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (24/12) Pedido de interfaz: guardar cómo es el personaje y en qué club arranca cada zona: v0.111.0.
 - [x] (23/12) Pedidos de interfaz: los avisos de la Selección para el jugador, y contratar al community manager y romper contratos: v0.109.0.
 - [x] (23/12) Pedido de interfaz del escudo y la camiseta de los clubes nuevos: v0.107.0.
 - [x] (23/12) Pedido de interfaz para la pantalla principal, el club y hasta dónde llegó cada partida guardada: v0.106.0.
