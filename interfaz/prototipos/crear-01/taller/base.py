@@ -36,6 +36,8 @@ def armar(nombre):
     i=s.index(" pts=[(-.102,-.393,-.233)"); j=s.index("def shoe(s):"); s=s[:i]+" boca();pelo()\n"+s[j:]
     s=s.replace("(0,-s*.106,s*.29),'Mirada'","(0,-s*.106,s*(.29 if GESTO=='concentrado' else .06)),'Mirada'")
     assert 'torso(s*.295,0,.701)' in s; s=s.replace('torso(s*.295,0,.701)','torso(s*%.3f,0,.701)'%dict(delgado=.275,normal=.295,atletico=.345,robusto=.305)[nombre])
+    # la franja de la remera, solo adelante: en la espalda terminaba cortada
+    x_='if x<-.092 and z>.462 and'; assert x_ in s; s=s.replace(x_,'if y<.03 and x<-.092 and z>.462 and'); x_='elif abs(x)>.26 and'; assert x_ in s; s=s.replace(x_,'elif False and')
     return s
 CARA=1; MUJER=False; GESTO='neutral'; PELO='puntas'; COLOR=None
 CEJAS=dict(concentrado=[(.067,-.427,.036),(.103,-.422,.027),(.175,-.406,.064),(.257,-.374,.095),(.304,-.352,.063)],neutral=[(.085,-.427,.080),(.115,-.422,.087),(.18,-.405,.092),(.255,-.376,.082),(.305,-.350,.056)],sonriente=[(.085,-.427,.116),(.115,-.422,.13),(.18,-.405,.142),(.255,-.376,.122),(.305,-.350,.08)])

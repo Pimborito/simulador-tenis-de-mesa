@@ -15,6 +15,9 @@ def malla(f,cual):
             except ValueError: pass
         bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0002); d=b.data.meshes.new('Pelo'); bm.to_mesh(d); bm.free(); d.materials.append(mat(c)); d.polygons.foreach_set('use_smooth',[True]*len(d.polygons))
         if repeinar(v,fa,inv@M,c,t): continue
+        if t.startswith('Vincha'):
+            MM=inv@M; I=MM.inverted()
+            for w in d.vertices: q=MM@w.co; k=min(1,max(0,(q.y+.12)/.22)); f=V((q.x,q.y,0)).normalized(); w.co=I@(q+f*.052*k*k*(3-2*k))
         o=obj('Accesorio' if c in('ffedce','ed9853','ed5360') or cual==4 else 'Pelo',d,(0,0,0)); o.matrix_local=inv@M; smooth(o,1)
 az=random.Random(5); u=az.uniform
 CENTRO=V((0,.03,.06))
@@ -34,14 +37,14 @@ def mechon(P,ancho,grueso,tono=None,punta=.06,raiz=.55,n=16,surcos=5,hondo=.08,f
         k=min(1,raiz+(1-raiz)*min(1,t/.28))*max(punta,min(1,((1-t)/.42))**.62); w=ancho*k; g=grueso*(.35+.65*k)*min(1,.5+k)*(min(1,.12+t/nace) if nace else 1)
         F.append([p+f*g*cos(a)*(1+hondo*2.2*cos(surcos*2*a+fase))+l*w*sin(a)*(1+hondo*.3*cos(surcos*2*a+fase)) for a in(2*pi*j/m for j in range(m))])
     o=rings('Pelo',F,'%06x'%(0x6a3420),1); o['tono']=u(.72,1.28) if tono is None else tono; return o
-def arco(a0,e0,a1,e1,alto=.05,base=.015,n=6,torcer=0,desde=None):
+def arco(a0,e0,a1,e1,alto=.05,base=.015,n=6,torcer=0,desde=None,cae=False):
     p,q=dir_(a0,e0),dir_(a1,e1); w=math.acos(max(-1,min(1,p.dot(q)))); o=[]
     for i in range(n):
-        t=i/(n-1); d=(p*sin((1-t)*w)+q*sin(t*w))/sin(w) if w>.01 else p; d=(d+dir_(a1+90,0)*torcer*sin(pi*t)).normalized(); o.append(en(d,(base+((desde-base)*(1-t)**1.5 if desde else 0))+(alto*sin(pi*min(1,t*1.08))**.8 if t<.93 else 0)))
+        t=i/(n-1); d=(p*sin((1-t)*w)+q*sin(t*w))/sin(w) if w>.01 else p; d=(d+dir_(a1+90,0)*torcer*sin(pi*t)).normalized(); o.append(en(d,(base+((desde-base)*(1-t)**1.5 if desde else 0))+(alto*sin(pi/2*min(1,t*1.7)) if cae else alto*sin(pi*min(1,t*1.08))**.8 if t<.93 else 0)))
     return o
 def casquete(linea,degrade=None,alto=.012,copa=.012):
     """La base pegada a la cabeza, pintada: del pelo a la piel siguiendo la línea del nacimiento."""
-    Z=[(-.33,.30,.14,.2),(-.2,.418,.24,.17),(-.112,.452,.30,.13),(.061,.474,.40,.03),(.187,.470,.405,.02),(.308,.424,.392,.03),(.42,.333,.322,.036),(.492,.19,.2,.035),(.507,.05,.07,.035)]
+    Z=[(-.33,.335,.306,-.055),(-.2,.430,.380,-.030),(-.112,.452,.402,-.018),(.061,.474,.420,.008),(.187,.470,.405,.02),(.308,.424,.392,.03),(.42,.333,.322,.036),(.492,.19,.2,.035),(.507,.05,.07,.035)]
     PP=np.array([tuple(q) for q in curva([(q[0],q[1],q[2]) for q in Z],160)]); PO=np.array([q.x for q in curva([(q[3],0,0) for q in Z],160)]); PP=np.c_[PP,PO]; ZZ=PP[:,0]; zz=np.r_[np.linspace(-.33,.44,56),.44+.067*np.sin(np.linspace(.1,pi/2,14))]; R=[]; n=120
     for z in zz:
         x,y,o=[float(np.interp(z,ZZ,PP[:,i])) for i in(1,2,3)]
@@ -67,8 +70,9 @@ def material_casquete():
     borde=op('SMOOTH_MIN',1,op('MULTIPLY',op('MAXIMUM',op('ADD',op('MULTIPLY',se.outputs[0],1.7),op('MULTIPLY',op('SUBTRACT',no.outputs[0],.85),.9)),0),1.6),.1); fac=op('MULTIPLY',borde,se.outputs[1])
     tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(fac,mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(bs.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],N['Material Output'].inputs[0]); bs.inputs['Roughness'].default_value=.62
     bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.35; bu.inputs['Distance'].default_value=.006; n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=150; L.new(n2.outputs[0],bu.inputs['Height']); L.new(bu.outputs[0],bs.inputs['Normal']); return m
+def linea_de(a,frente=.245,sien=.215,oreja=-.10): return float(np.interp(a,[0,30,44,56,70,82,100,125,180],[frente,frente-.006,sien+.03,.10,.045,oreja,oreja+.05,-.20,-.27]))
 def nacimiento(a,z,frente=.245,sien=.215,oreja=-.10):
-    h=np.interp(a,[0,30,44,56,70,82,100,125,180],[frente,frente-.006,sien+.03,.10,.045,oreja,oreja+.05,-.20,-.27]); return .5+(z-h)/.05
+    h=linea_de(a,frente,sien,oreja); return .5+(z-h)/.05
 def hebra(P,W,G,tono,surcos=5,hondo=.08,n=26,fase=0):
     Q=curva([V(p) for p in P],n); R=curva([(w,g,0) for w,g in zip(W,G)],n); F=[]; m=30
     for i,p in enumerate(Q):
@@ -146,6 +150,12 @@ def puntas():
     b.data.objects.remove(o,do_unlink=True); base_peinada(P,F)
     for p,w,g,c in L: repeinado(p,w,g,tono_de(c))
 _r=open(C+'rolo.py').read(); _i=_r.index(" # Volúmenes del pelo"); ORIG='def mechones_de_puntas():\n'+_r[_i:_r.index("def shoe(s):")]
+def nuca(base=.016,a0=112,filas=2,ancho=.085):
+    for capa in range(filas):
+        N=11
+        for i in range(N):
+            a=a0+(360-2*a0)*(i+.5*(capa%2))/(N-.5); e=np.interp(min(a,360-a),[95,125,180],[-12,-29,-36]); mechon(arco(a*.35+180*.65+u(-4,4),66-capa*26,a+u(-3,3),e+7*(1-capa)*(filas>1)+u(-3,3),.022,base+.012*(filas-1-capa),7,desde=.012),ancho,.036,n=18,surcos=5,nace=.2)
+def con_nuca(f,**k): return lambda:(f(),nuca(**k))
 def rapado(): casquete(nacimiento,lambda a,z:np.interp(z,[-.15,.12,.3],[.72,.95,1]))
 def rulito(p,f,r,g,vueltas=1.45,tono=None):
     f=(f.normalized()+V((u(-1,1),u(-1,1),u(-.6,.6)))*.75).normalized(); x=f.orthogonal().normalized(); y=f.cross(x); a0=u(0,6.3); s=az.choice((-1,1)); k=int(11*vueltas); P=[p+f*(r*1.25*i/k)+(x*cos(a0+s*i*vueltas*2*pi/k)+y*sin(a0+s*i*vueltas*2*pi/k))*r*(1-.35*i/k)*(1+.12*sin(3*i)) for i in range(k+1)]
@@ -179,10 +189,10 @@ def lados(largo,sigue,sep=9,angosto=1,pasa=0):
         for capa in range(2):
             N=10
             for i in range(N):
-                t=(i+.5*capa)/(N-.5); a=54+t*124; p=arco(*raya(t),s*(a+u(-3,3)),4-6*t,.030+.016*(1-capa)+u(-.004,.004),.030-.010*capa,7,desde=.048-.012*capa)
+                t=(i+.5*capa)/(N-.5); a=54+t*124; p=arco(*raya(t),s*(a+u(-3,3)),4-6*t,.030+.016*(1-capa)+u(-.004,.004),.030-.010*capa,7,desde=.048-.012*capa,cae=True)
                 mechon(p+sigue(s,t,capa,V(p[-1])),.112*angosto,.046,punta=.10,raiz=.8,n=24,surcos=5,hondo=.09,nace=.16)
         for i in range(3):
-            p=arco(0,46-i*4,s*(50+i*6),-5-i*3,.034,.030,7,desde=.05); mechon(p+sigue(s,.02+i*.05,0,V(p[-1])),.07,.034,u(1,1.3),n=22)
+            p=arco(0,46-i*4,s*(50+i*6),-5-i*3,.034,.030,7,desde=.05,cae=True); mechon(p+sigue(s,.02+i*.05,0,V(p[-1])),.07,.034,u(1,1.3),n=22)
 def caer(z1,meter,ancho=1.0,onda=0):
     def f(s,t,capa,p):
         z=z1+u(-.05,.05)+(.07 if capa else 0)-.07*sin(pi*t); fa=u(0,6); o=[]
@@ -225,7 +235,7 @@ def cola_alta():
     for capa in range(2):
         N=26
         for i in range(N):
-            a=-180+(i+.5*capa)*360/N+u(-2,2); e=np.interp(abs(a),[0,32,48,62,78,95,125,180],[27,26,21,8,-2,-7,-23,-29])+(6 if capa==0 else 0)+u(-1.5,1.5); p=arco(a,e,180,66,.022+.012*capa,.004+.010*capa,7); p[0]=en(dir_(a,e-7),-.035); mechon(p[:-1]+[K-V((0,.0,.03))],.072,.026,punta=.45,raiz=.6,n=18,surcos=5,hondo=.10,nace=.30)
+            a=-180+(i+.5*capa)*360/N+u(-2,2); e=math.degrees(math.asin(max(-.95,min(.95,(linea_de(abs(a),.262,.23)-.06)/.492))))+((-4+3*(capa==0)) if abs(a)<75 else 3+6*(capa==0)+u(-1.5,1.5)); p=arco(a,e,180,66,.022+.012*capa,.004+.010*capa,7); p[0]=en(dir_(a,e-7),-.035); mechon(p[:-1]+[K-V((0,.0,.03))],.072,.026,punta=.45,raiz=.6,n=18,surcos=5,hondo=.10,nace=.30)
     lazo(K+V((0,.01,.045)),(0,.25,1),.082)
     for i in range(16):
         q=i/15-.5; b0=K+V((q*.05,.01,.06)); dx=u(-.05,.05)+q*.17; dy=u(-.06,.06); f=u(-.07,.07); mechon([b0,b0+V((.10+dx*.5,.05+dy,.17+abs(q)*-.05)),b0+V((.32+dx,.10+dy,.16)),b0+V((.50+dx*1.2,.10+dy,-.06)),b0+V((.54+dx*1.4,.06+dy,-.34+f)),b0+V((.47+dx*1.7,.02+dy,-.56+f))],.088,.055,punta=.05,raiz=.4,n=24,surcos=5,fuera=(.6,-.6,.55))
@@ -243,7 +253,7 @@ def rulos_largos():
                 t=(i+.33*capa)/9.7; pa=8+t*160; a=s*(38+t*140); p=arco(s*3+(pa if s>0 else -pa),48+22*sin(pi*min(1,t*1.1))-9*capa,a+u(-4,4),8,.09+.04*(1-capa/2),.055,4); z=-.52+u(-.12,.08)+.08*capa; k=V(p[-1]); e=1.16-.05*capa
                 tirabuzon(p+[V((k.x*e,k.y*e,-.12)),V((k.x*e*1.03,k.y*e,(z-.12)/2)),V((k.x*e*.97,k.y*e*.96,z))],.052,.032,7.2)
     for d in cubrir(230,lambda a,e:e>38 or (e>25 and abs(a)<40)): rulito(en(d,.06),d+V((0,0,.2)),.062*u(.85,1.25),.03)
-PELOS=dict(puntas=puntas,rodete=lambda:malla('pelo',0),rulos=lambda:malla('nico',0),lacio=lambda:malla('pelo',1),copete=lambda:malla('pelo',2),flequillo=lambda:malla('pelo',3),rapado=rapado,corto=corto,melena=melena,largo=largo,trenzas=trenzas,cola=cola_alta,degrade=degrade,rulos_largos=rulos_largos)
+PELOS=dict(puntas=puntas,rodete=lambda:malla('pelo',0),rulos=lambda:malla('nico',0),lacio=con_nuca(lambda:malla('pelo',1),base=.082,a0=98),copete=con_nuca(lambda:malla('pelo',2)),flequillo=con_nuca(lambda:malla('pelo',3)),rapado=rapado,corto=corto,melena=melena,largo=largo,trenzas=trenzas,cola=cola_alta,degrade=degrade,rulos_largos=rulos_largos)
 COLORES=dict(negro='2a2026',castanio='6a3420',claro='a8693a',rubio='e0a448',pelirrojo='94401f',canas='c9c6d2')
 def pelo(): az.seed(5); PELOS[PELO]()
 def lum(c): return .3*c[0]+.59*c[1]+.11*c[2]

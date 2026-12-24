@@ -5,3 +5,4 @@ Con esto se hicieron las láminas que aprobó Román el 24/12/2026. Parte del mo
 - `base.py`: el cuerpo (delgado, normal, atlético y robusto), la cara y los gestos (neutral, sonriente y concentrado).
 - `pelos.py`: los 14 peinados y el color de pelo.
 - `cuerpos.py`: arma una persona y la saca; `tanda.py`: las tandas de las láminas.
+- `vueltas.py`: saca un peinado de cualquier lado, para revisar la parte de atrás.
