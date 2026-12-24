@@ -29,6 +29,9 @@ Prueba larga del 23/12/2026 (v0.103.0, semilla 7, `mezcla`, corrida 51388506784)
 - [x] La plata del entrenador: no se acumula sin freno, entre 6 y 13 millones con y sin club. Sin club entran unos 18 por año (sueldo 10, sponsors 6,5) y se van en escuelita, vida, equipo y community manager.
 - [x] El prestigio: al tope el 34 % del tiempo en la vida 1; en la 2 llegó a 100 y bajó a 73-76.
 - [ ] El estrés del entrenador: 10 % de las semanas en alto y casi todos los cierres de año entre 75 y 81, justo en el límite (75). La idea de la v0.100.0 era que una carrera normal casi nunca pase de ahí. Falta ver si es el juego o que el decisor no descansa.
+  - Investigado el 24/12/2026 sin cambiar el juego (semillas 7 y 21, 6 años de principal). Es el decisor, no el juego: usa todo su tiempo el 97 % de las semanas. Con el tiempo lleno el estrés medio es 62 y queda alto del 5 al 9 % de las semanas; dejando una acción libre, el medio es 40 y nunca pasa de 50; aflojando (dos libres) solo desde 60, el medio es 54 y nunca pasa de 65. El año cierra más arriba que el promedio porque las vacaciones se las toma temprano.
+  - La propuesta de la semana no mira el estrés del entrenador. Usada sola no lo carga (medio 18 a 20), pero sumándole scouting, publicar y la Selección llena el 93 a 96 % de las semanas (medio 58, máximo 73 a 79): rellena con videos el tiempo que sobra.
+  - Arreglo propuesto, a aprobar: (1) que el decisor deje dos acciones libres desde 60 de estrés; (2) que la propuesta, con el entrenador cargado, no rellene el tiempo, deje una acción libre salvo lo urgente y se lo diga, con las vacaciones si todavía las tiene.
 - [x] Escuelita: 10 talentos en 33 años. Giras 15, becas 0 (el decisor no las paga nunca en esa vida).
 - [x] El legado de la vida 1 (656,8): títulos de alumnos 246, alumnos formados 186, Selección 86, metas 57, escuelita 50, prestigio 30.
 - [x] La Selección: aprobación promedio 38, máximo 63, 5 despidos: no se clava arriba.
