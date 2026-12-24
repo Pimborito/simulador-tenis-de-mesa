@@ -20,6 +20,7 @@ Se perdieron horas por no mirar lo que ya estaba aprobado: se usaron escudos pro
 | El álbum | `album-01/` | Metas, títulos, clubes y rivales |
 | Escudos y camisetas de los 21 clubes | `comun/escudos.js`, `placard-01/imagenes/camisetas/` | Siempre con `escudoDe`, nunca uno provisorio |
 | Piezas del club nuevo | `comun/identidad/` | Escudo y camiseta de los clubes que no son del catálogo |
+| La pantalla principal: las tres mesas, los carnets, las camisetas dobladas y el movimiento | `portada-01/` | Todo tal cual. Falta que funcione (continuar, empezar, borrar y ajustes) |
 | Del recorrido: las barras de atributos y cómo pasa la semana | `recorrido-01/` | Se pasan al cuaderno aprobado; el cuaderno de esa carpeta se descarta |
 
 Cada aprobación nueva se suma a esta tabla en el momento.
