@@ -18,8 +18,8 @@ import {
 import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { esDelCatalogo } from '../../engine/club/identidad.js';
 import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
-import { cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuota } from '../../engine/club/cuota.js';
-import { famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
+import { cuotaDelClubSolo, cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuota } from '../../engine/club/cuota.js';
+import { auspiciosDelClubSolo, famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { clubVisto } from './clubes.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
@@ -41,7 +41,8 @@ function vistaDeUnaEnVenta(partida, c) {
   const { maximo, alContado, cuotas, tasaAnual, primeraCuota } = condicionesDelVendedor(partida, c);
   return {
     ...clubVisto(partida, c.id), zona: ZONAS_GEO[c.zona]?.nombre ?? c.zona, nivel: Math.round(c.nivel), mesas: c.mesas, condicionDeMesas: Math.round(condicionAlComprar(c) * 100),
-    socios: sociosDelClub(partida.mundo, c.id).length, profes: c.profes.length, dejaPorSemana: dinero(gananciaDelClub(partida, c)),
+    socios: sociosDelClub(partida.mundo, c.id).length, profes: c.profes.length, cuota: cuotaDelClubSolo(c),
+    dejaPorSemana: dinero(gananciaDelClub(partida, c)), auspiciosPorSemana: dinero(auspiciosDelClubSolo(partida.economia, c)),
     precio: dinero(total), precioDelLocal: dinero(local), precioDeLaGanancia: dinero(ganancia),
     enCuotas: { maximo: dinero(maximo), alContado: dinero(alContado), cuotas, tasaAnual, primeraCuota: dinero(primeraCuota) },
   };

@@ -16,6 +16,7 @@ import { alumnosDelEntrenador, pasarAPrincipal, quitarDelClub, sincronizarProfe 
 import { nivelGeneral } from '../jugador.js';
 import { cambiarDeClub } from '../carrera/pases.js';
 import { crearCajaDelClub, pedirPrestamoDelClub } from './caja.js';
+import { cuotaDelClubSolo } from './cuota.js';
 import { condicionAlComprar, condicionesDelVendedor, seVende, valorDelClub } from './valor.js';
 import { deberleAlVendedor, deudaConElVendedor } from './pagoAlVendedor.js';
 import { crearRedesDelClub } from '../redes/club.js';
@@ -107,6 +108,7 @@ export function comprarClub(partida, { clubId, aporte = 0, prestamo = 0, alVende
   club.mesasDeTorneo ??= 0;
   empezar(partida, club, 'comprado', pago);
   partida.club.precioPagado = monto;
+  partida.club.cuotaFactor = cuotaDelClubSolo(club); // sigue la que cobraba
   return { ok: true, club, precio: monto };
 }
 

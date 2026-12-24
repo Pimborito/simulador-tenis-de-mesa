@@ -1,4 +1,4 @@
-// Revisión de comprar un club (v0.105.0): el precio (el local por su estado más lo que deja), las academias nuevas en venta, las cuotas al dueño anterior, los atrasos,
+// Revisión de comprar un club (v0.105.0): el precio (el local por su estado más lo que deja con la cuota y los auspicios de ese club, v0.108.0), las academias nuevas en venta, las cuotas al dueño anterior, los atrasos,
 // perder el club por no pagar, venderlo debiendo, la pantalla y el guardado; y clubes de cada tamaño varios años con el decisor.
 // Uso: node pruebas/revisiones/comprar-club.js [años] [semilla]
 // Qué tiene que dar: todo "ok"; cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
@@ -10,6 +10,7 @@ import { abrirAcademiaDelMundo } from '../../engine/vidaDeClubes.js';
 import { clubesEnVenta, condicionAlComprar, condicionesDelVendedor, detalleDelValor, gananciaDelClub, valorDelClub } from '../../engine/club/valor.js';
 import { comprarClub, precioDeVenta, salirDelClub } from '../../engine/club/fundar.js';
 import { deudaConElVendedor, loQueFaltaParaPonerseAlDia, pagarAlVendedor } from '../../engine/club/pagoAlVendedor.js';
+import { cuotaDelClubSolo } from '../../engine/club/cuota.js';
 import { gastosFijosDe } from '../../engine/club/caja.js';
 import { sociosDelClub } from '../../engine/club/socios.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
@@ -49,6 +50,18 @@ console.log('1. El precio');
   for (const x of todos) console.log(`      ${x.c.nombre} (${x.c.mesas} mesas al ${Math.round(condicionAlComprar(x.c) * 100)} %): ${pesos(x.total)}, al contado ${pesos(x.alContado)}, deja ${pesos(x.deja)} por semana y la cuota es ${pesos(x.primeraCuota)}`);
   verificar(todos[0].alContado + deTrabajo(p, todos[0].c) < 6e6 && todos.at(-1).alContado > todos[0].alContado * 2, 'el más chico se compra con pocos ahorros y el mejor pide bastante más');
   verificar(todos.every((x) => x.primeraCuota <= Math.max(0, x.deja) * PAGO_AL_VENDEDOR.parteDeLaGanancia + 1), 'la cuota nunca se lleva más que su parte de lo que deja');
+  {
+    const { prestigio } = p.entrenador;
+    const conNombre = todos.map((x) => x.total);
+    p.entrenador.prestigio = 0;
+    verificar(todos.every((x, i) => valorDelClub(p, x.c) === conNombre[i]), 'el precio es del club: no cambia con el nombre del que compra');
+    p.entrenador.prestigio = prestigio;
+    const x = todos[2].c;
+    const { nivel } = x;
+    x.nivel = nivel + 20;
+    verificar(cuotaDelClubSolo(x) > 1 && valorDelClub(p, x) > todos[2].total, 'uno de más nivel cobra más cuota y vale más');
+    x.nivel = nivel;
+  }
   const c = todos[2].c;
   const antes = valorDelClub(p, c);
   for (const j of sociosDelClub(p.mundo, c.id).slice(0, 10)) j.clubId = 'river';
@@ -70,7 +83,7 @@ console.log('2. Comprar en cuotas');
   const estado = condicionAlComprar(c);
   const r = comprar(p, c, 1e6);
   const deuda = deudaConElVendedor(p.club.caja);
-  verificar(r.ok && cerca(p.club.caja.saldo, 1e6) && cerca(deuda.restante, maximo) && c.condicion.mesas === estado, `compra ${c.nombre}: queda debiendo ${pesos(deuda.restante)}, con $ 1.000.000 en la caja y las mesas como estaban`);
+  verificar(r.ok && cerca(p.club.caja.saldo, 1e6) && cerca(deuda.restante, maximo) && p.club.cuotaFactor === cuotaDelClubSolo(c) && c.condicion.mesas === estado, `compra ${c.nombre}: queda debiendo ${pesos(deuda.restante)}, con $ 1.000.000 en la caja y las mesas como estaban`);
   jugarSemanaEntrenador(p, {});
   verificar(deuda.restante < maximo && deuda.atrasadas === 0 && p.club.caja.semana.gastos.cuotaAlVendedor > 0, 'cada semana baja la deuda');
   const copia = desempaquetar(empaquetar(p));

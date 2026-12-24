@@ -1,5 +1,6 @@
 // Qué cuota aceptan los socios del club propio (v0.103.0; valores en SOCIOS.cuota de data/club.js). Cuanto mejor es el club y más conocido el dueño, más cara la
-// puede cobrar. Pasarse no echa a nadie en el momento: en cada libro de pases se van más socios y entran menos. Son funciones puras.
+// puede cobrar. Pasarse no echa a nadie en el momento: en cada libro de pases se van más socios y entran menos. La de un club sin contar a su dueño (v0.108.0) es la
+// que cobra una academia que se vende (engine/club/valor.js). Son funciones puras.
 
 import { INGRESOS, SOCIOS } from '../../data/club.js';
 import { limitar } from '../util.js';
@@ -8,12 +9,17 @@ import { atractivoDelLocal } from './local.js';
 const C = SOCIOS.cuota;
 const clubDe = ({ mundo, club }) => mundo.clubes.find((c) => c.id === club.clubId);
 
+/** Lo que hace a la cuota el club solo, por su nivel y su local. */
+const porElClub = (club) => 1 + (club.nivel + atractivoDelLocal(club) - C.nivelDeReferencia) * C.porNivel;
+
 /** Hasta qué cuota (en veces la estándar) les parece justa a los socios. */
 export function cuotaQueAceptan(partida) {
-  const club = clubDe(partida);
-  const nivel = club.nivel + atractivoDelLocal(club) - C.nivelDeReferencia;
-  return limitar(1 + nivel * C.porNivel + partida.entrenador.prestigio * C.porPrestigio + (partida.club.redes?.visibilidad ?? 0) * C.porVisibilidad, C.minima, C.maxima);
+  const { club: propio, entrenador } = partida;
+  return limitar(porElClub(clubDe(partida)) + entrenador.prestigio * C.porPrestigio + (propio.redes?.visibilidad ?? 0) * C.porVisibilidad, C.minima, C.maxima);
 }
+
+/** La que cobra un club por lo que es, sin el nombre de su dueño: con esa se vende y arranca el que lo compra. */
+export const cuotaDelClubSolo = (club) => Math.round(limitar(porElClub(club), C.minima, C.maxima) * 100) / 100;
 
 /** Cuánto se pasa la cuota de hoy (0 si no se pasa). */
 export const excesoDeCuota = (partida, factor = partida.club.cuotaFactor) => Math.max(0, factor - cuotaQueAceptan(partida));

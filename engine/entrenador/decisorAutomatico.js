@@ -10,7 +10,7 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe, lugaresParaReclutar } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
-import { motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
+import { gastosDeSuVida, motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo, tieneEnSuEquipo, sueldoDe } from './equipoPropio.js';
 import { motivoDeNoAbrir, abrirEscuelita, cambiarEscuelita, cerrarEscuelita, costoDeAbrir, costoSemanalDeLaEscuelita, motivoDeNoSumarlo, sumarTalento, DIAS_DE_ESCUELITA } from './escuelita.js';
 import { PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
@@ -32,8 +32,8 @@ import {
 } from './seleccionTecnica.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
-// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas veces su precio compra una casa o un auto, desde qué estrés se va de vacaciones, con cuántas semanas pagas abre, agranda o cierra la escuelita y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, vecesParaComprar: 2, vacacionesDesdeEstres: 60, semanasDeEscuelita: { abrir: 104, cerrar: 6 } };
+// observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, con cuántas semanas pagas abre, agranda o cierra la escuelita y cuántos cursos hace (nivel 2 desde cierta práctica).
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, semanasDeEscuelita: { abrir: 104, cerrar: 6 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -116,11 +116,16 @@ function ajustarSuEquipo(partida) {
   if (falta && libre >= (sueldos + sueldoDe(economia, falta)) * PERFIL.semanasDeSueldo.contratar) contratarEnSuEquipo(partida, falta);
 }
 
-/** Compra (v0.100) lo que puede pagar sin quedarse corto: primero el departamento, después el auto y al final la casa. */
+/** Compra (v0.100) lo primero que pueda pagar dejando guardado medio año de lo que paga: el departamento, el auto o la casa. */
 function mejorarSuVida(partida) {
-  const vivienda = viviendaDe(partida.entrenador);
-  const que = ['departamento', 'auto', 'casa'].filter((x) => x !== 'departamento' || vivienda === 'alquiler').find((x) => !motivoDeNoComprar(partida, x));
-  if (que && plataLibre(partida) >= loQueHayQuePoner(partida, que) * PERFIL.vecesParaComprar) comprarBien(partida, que);
+  const { entrenador, economia } = partida;
+  const sueldos = PUESTOS_DEL_EQUIPO.filter((puesto) => tieneEnSuEquipo(entrenador, puesto)).reduce((s, puesto) => s + sueldoDe(economia, puesto), 0);
+  const escuelita = entrenador.escuelita ? costoSemanalDeLaEscuelita(economia, entrenador.escuelita.dias) : 0;
+  const { vida, vivienda, auto } = gastosDeSuVida(partida);
+  const disponible = plataLibre(partida) - (sueldos + escuelita + vida + vivienda + auto) * PERFIL.semanasDeGastosAlComprar;
+  const que = ['departamento', 'auto', 'casa'].filter((x) => x !== 'departamento' || viviendaDe(entrenador) === 'alquiler')
+    .find((x) => !motivoDeNoComprar(partida, x) && disponible >= loQueHayQuePoner(partida, x));
+  if (que) comprarBien(partida, que);
 }
 
 /** La escuelita (v0.102): la abre un día por semana y suma días mientras le sobre para pagarla un buen rato; la cierra antes de quedarse sin plata y suma a los chicos que aparecen. */

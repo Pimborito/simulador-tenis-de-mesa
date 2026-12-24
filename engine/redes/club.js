@@ -13,7 +13,7 @@ import { REDES_DEL_CLUB } from '../../data/redes.js';
 import { GASTOS } from '../../data/club.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { limitar } from '../util.js';
-import { crearSponsors, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas } from './sponsors.js';
+import { crearSponsors, escalonesQueAlcanza, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas } from './sponsors.js';
 import { publicacionesEfectivas } from './redes.js';
 
 /** Las redes de un club recién puesto en marcha. */
@@ -30,14 +30,28 @@ export function famaDelClub(partida) {
   return f.nivel * clubDeLaPartida(partida).nivel + f.prestigio * partida.entrenador.prestigio + f.visibilidad * partida.club.redes.visibilidad;
 }
 
-/** Las reglas de los auspicios: pagan más cuantas más mesas tiene el club. */
-function reglasDelClub(club) {
+/** Los auspicios pagan más cuantas más mesas tiene el club. */
+function pagoPorMesas(club) {
   const { referencia, exponente, minimo, maximo } = REDES_DEL_CLUB.pagoPorMesas;
-  const porMesas = limitar(Math.pow(club.mesas / referencia, exponente), minimo, maximo);
+  return limitar(Math.pow(club.mesas / referencia, exponente), minimo, maximo);
+}
+
+/** Las reglas de los auspicios. */
+function reglasDelClub(club) {
   return {
     escalones: REDES_DEL_CLUB.escalones, contratosPorFama: REDES_DEL_CLUB.contratosPorFama, chanceSemanal: REDES_DEL_CLUB.chanceSemanal,
-    factorDePago: () => porMesas,
+    factorDePago: () => pagoPorMesas(club),
   };
+}
+
+/** Lo que suele juntar por semana en auspicios un club por su nivel, sin el nombre de su dueño ni redes (v0.108.0; cuenta en lo que vale, engine/club/valor.js). */
+export function auspiciosDelClubSolo(cuenta, club) {
+  const { fama, contratosPorFama, escalones, parteDelTiempo } = REDES_DEL_CLUB;
+  const suFama = fama.nivel * club.nivel;
+  const pagos = escalonesQueAlcanza(escalones, suFama).map(([, e]) => e.pagoSemanal);
+  if (!pagos.length) return 0;
+  const promedio = pagos.reduce((a, b) => a + b, 0) / pagos.length;
+  return precio(cuenta, maximoDeContratos(contratosPorFama, suFama) * promedio * pagoPorMesas(club) * parteDelTiempo);
 }
 
 /** Cuántos auspicios puede tener a la vez con la fama de hoy. */

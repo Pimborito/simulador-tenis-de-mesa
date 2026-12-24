@@ -91,6 +91,7 @@ export const REDES_DEL_CLUB = {
   pagoPorMesas: { referencia: 4, exponente: 0.5, minimo: 0.6, maximo: 2.5 },
   chanceSemanal: 0.012,
   contratosPorFama: [[10, 1], [22, 2]],
+  parteDelTiempo: 0.7, // la parte del tiempo que un club tiene cubiertos los que le tocan (entre uno y otro espera ofertas): para saber cuánto vale
   escalones: {
     comercio: {
       fama: 10, pagoSemanal: 22000, semanas: 52, publicaciones: 1,

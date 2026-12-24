@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 23/12/2026 | El precio de un club sale de lo que el club es (su local, su cuota y sus auspicios por nivel), sin contar el nombre de su dueño, que no se compra ni se vende. Las cuotas, los auspicios y los sponsors no se tocan (v0.108.0). | Vigente |
 | 23/12/2026 | Los clubes que no son del catálogo tienen escudo y camiseta propios: se eligen al fundar, el dueño los cambia gratis cuando quiera y los que nacen reciben uno al azar. Los 21 del catálogo conservan los suyos, también si los compra el usuario (v0.107.0). | Vigente |
 | 23/12/2026 | La mesa de la pantalla principal: comedor al empezar; club cuando, ya federado, sube de división o gana su primer título (sin TMT ni Interescuelas), y el entrenador desde que empieza; gran torneo con la Selección, un título argentino o un abierto que no sea Regional, desde Sub-19, o un título en Europa; de entrenador, un alumno campeón argentino o una medalla con la Selección desde Sub-19, o dirigir la Mayor. Nunca baja (v0.106.0). | Vigente |
 | 23/12/2026 | Un club vale su local, por cómo está, más lo que deja; se puede pagar una parte en cuotas al dueño anterior y perderlo por no pagar; todas las academias se venden, también las nuevas (v0.105.0). | Vigente |

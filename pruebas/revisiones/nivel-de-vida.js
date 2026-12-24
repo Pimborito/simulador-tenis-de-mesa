@@ -106,7 +106,15 @@ console.log('4. Los mensajes');
   verificar(juego.enviar({ tipo: 'ver', pantalla: 'inicio' }).datos.estres.estado === 'normal', 'el inicio trae el estrés');
 }
 
-console.log('5. Dos años de principal con el tiempo siempre lleno');
+console.log('5. El decisor');
+{
+  const queCompra = (saldo) => { const p = principal(saldo); for (let i = 0; i < 6; i++) decisionesDelEntrenador(p); return { ...p.entrenador.vida, saldo: p.economia.saldo }; };
+  const poco = queCompra(AUTO.precio * 0.9), algo = queCompra(3e7), bastante = queCompra(7e7), mucho = queCompra(1.6e8);
+  verificar(!poco.auto && algo.auto && !algo.vivienda && bastante.vivienda === 'departamento' && mucho.vivienda === 'casa' && mucho.auto, 'compra el auto, el departamento y la casa a medida que le alcanza');
+  verificar([algo, bastante, mucho].every((x) => x.saldo > 4e6), 'y siempre se guarda unos meses de gastos');
+}
+
+console.log('6. Dos años de principal con el tiempo siempre lleno');
 {
   const correr = ({ vacaciones, libres = 0 }) => {
     const p = principal();
