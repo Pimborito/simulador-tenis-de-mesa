@@ -82,6 +82,21 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 | 22/12/2026 | La pantalla de partido en vivo de singles, como prototipo (Partido 01): mesa vista desde el lado del jugador, golpe y zona en dos toques, pelota en movimiento sin jugadores animados, plan, pausa entre sets, ajustes y resultado. Series y dobles, después | `interfaz/prototipos/partido-01/` y `interfaz/prototipos/comun/` (carpetas nuevas; `cuaderno-01/servicio.js` pasa a usar lo común) | **no aprobado** (Román, 22/12): la calidad de imagen queda muy lejos de la de las ilustraciones; aparecen golpes que no se pueden hacer con esa pelota; y abría decidiendo solo hasta la tercera bola, cuando ya estaba decidido que se puede elegir todo el punto. A definir con él cómo sigue. Los personajes animados pueden volver más adelante |
 | 22/12/2026 | El plan del profe dentro del cuaderno, como prototipo (Cuaderno 01): botón, propuesta sin cambiar la semana propia, franjas distintas marcadas, usar o volver, sugerencias pagas, armarla todas las semanas y el aviso de semana vieja | `interfaz/prototipos/cuaderno-01/` (carpeta nueva, copia del cuaderno de Semana 13; no se tocan `semana-13/`, `pulso-03/` ni `inicio-04/`) | prototipo aprobado por Román el 22/12; las salidas con amigos ya salen como sugerencia (v0.91.0). Se implementa en el juego más adelante, con las demás pantallas |
 
+## Recorrido de la semana: cambios en definición (Román, 24/12/2026)
+
+Sin cerrar: no se edita nada hasta que Román diga que la lista está completa. Después, primero una imagen quieta en PC y celular.
+
+**Lo que pidió Román**
+
+1. Pasa en el cuaderno aprobado (`cuaderno-01/`): al avanzar, se da vuelta la página y aparece el avance como en Recorrido 01.
+2. En PC, si se pueden usar dos páginas, todas las barras quedan a la vista.
+3. En el celular las barras no están de entrada: aparecen las que modifica ese entrenamiento, se llenan y desaparecen; con el siguiente, las suyas.
+4. Cada día dura más: hoy no se llega a ver lo que cambia.
+5. En el celular las fotos quedan tapadas por las barras: tiene que ser al revés.
+6. Más variedad de fotos: también las de entrenamientos y descanso, no solo hobbies, y más de dos por semana.
+
+**Sin respuesta todavía:** el balance en un papel propio, destacar lo que más mejoró en vez de "Casi nada" y "Un poco", los avisos como papeles y "Hasta que pase algo".
+
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
 - Primero los prototipos de las pantallas; se implementan en el juego después, cuando Román los apruebe.
