@@ -11,6 +11,7 @@ Se perdieron horas por no mirar lo que ya estaba aprobado: se usaron escudos pro
 3. Mostrar primero una captura quieta con el caso más cargado, en PC y celular. Los renders finales, las animaciones, la prueba completa y la documentación van después de su aprobación.
 4. Si en el camino algo se aparta de lo que se le dijo, parar y preguntar.
 5. **Los pedidos al motor se siguen hasta cerrarlos (Román, 24/12/2026).** En cada `git pull`, antes de empezar y antes de subir, comparar los `pendiente` de "Pedidos al motor" con `09-versiones.md` y `api/LEEME.md`; lo entregado se prueba por la API y se marca `resuelto` ese mismo día, con la versión y qué falta en la interfaz. Leer también lo entregado sin pedido, por si cambia una pantalla ya hecha. Había seis hechos y sin marcar, uno desde la v0.105.0.
+6. **En PC se prueba en dos tamaños: 1366×768 y 1920×1080 (24/12/2026).** Román usa la pantalla grande; un botón que en 1366 entraba justo, ahí se salía del papel.
 
 | Aprobado | Dónde está | Qué se usa de ahí |
 |---|---|---|
