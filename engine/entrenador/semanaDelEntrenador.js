@@ -238,7 +238,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // Lo que pasó con su categoría de la Selección y lo que viene la semana que sigue.
   frenos.push(...evaluarTorneos(partida, r.continentales), ...evaluarCircuito(partida, r.internacional));
   const proximos = proximosDeLaSeleccion(partida);
-  if (proximos.selectivo || proximos.torneos.length || proximos.circuito.length) frenos.push({ tipo: 'seleccionProxima', categoria: entrenador.tecnico.categoria, ...proximos });
+  if (proximos.convocatoria || proximos.selectivo || proximos.torneos.length || proximos.circuito.length) frenos.push({ tipo: 'seleccionProxima', categoria: entrenador.tecnico.categoria, ...proximos });
 
   // Con club propio, los socios se mueven cuando abre el libro de pases.
   const sociosQueSeMovieron = partida.club && r.libroDePases ? moverSocios(partida) : null;

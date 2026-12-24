@@ -95,6 +95,13 @@ export function torneosParaAnotarse(anio) {
     .map((e) => ({ id: e.id, nombre: nombreDelTorneo(tipoDe(e), e, null), semana: e.semana, tipo: e.tipo, juvenil: e.juvenil, sede: e.sede, ciudad: e.ciudad ?? null, pais: e.pais ?? null, rankingMaximo: rankingMaximoDe(tipoDe(e)) }));
 }
 
+/** Los torneos de afuera del año por selección (el Mundial, los Juegos y el Mundial Juvenil), sin los continentales: los del calendario, con { nombre, maximoPorPais }. */
+export function torneosPorSeleccion(anio) {
+  return CALENDARIO
+    .filter((e) => seJuegaElAnio(e, anio) && tipoDe(e).porSeleccion && !tipoDe(e).continental)
+    .map((e) => ({ ...e, nombre: nombreDelTorneo(tipoDe(e), e, null), maximoPorPais: tipoDe(e).maximoPorPais }));
+}
+
 /**
  * Los torneos de afuera de una semana que puede mirar el técnico de una categoría: los que no son continentales (esos se
  * juegan aparte). [{ id, nombre, tipo, juvenil, porSeleccion, rankingMaximo, listas }]; listas: las categorías del torneo.
@@ -299,7 +306,7 @@ export function jugadoresDeAfuera(mundo) {
  * En los torneos donde un continente manda a los clasificados en su continental (el Mundial Juvenil), de ese
  * continente entran solo ellos, si ya se jugó el continental del año.
  */
-function puedeEntrarAlTorneo(mundo, tipo, anio) {
+export function puedeEntrarAlTorneo(mundo, tipo, anio) {
   const clasificados = mundo.internacional.clasificadosMundialJuvenil;
   if (!tipo.clasificanEnElContinental || clasificados.anio !== anio) return () => true;
   const ids = new Set(clasificados.ids);

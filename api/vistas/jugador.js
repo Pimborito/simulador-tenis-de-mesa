@@ -27,7 +27,11 @@ import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
 import { tablaOrdenada } from '../../engine/carreraCampeones.js';
 import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
-import { resumenDeRedes } from '../../engine/redes/redes.js';
+import {
+  motivoDeNoContratarCommunityManager, motivoDeNoRescindir, multaPorRescindir, resumenDeRedes, sueldoDelCommunityManager,
+} from '../../engine/redes/redes.js';
+import { precio } from '../../engine/economia/cuenta.js';
+import { REDES } from '../../data/redes.js';
 import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { puedeIrDeCampamento, costoDelCampamento } from '../../engine/carrera/campamento.js';
 import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
@@ -351,10 +355,22 @@ export function vistaDeRanking(partida) {
 /** Las redes sociales y las marcas. */
 export function vistaDeRedesJugador(partida) {
   const { redes } = partida;
+  const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });
+  const deNoContratar = motivoDeNoContratarCommunityManager(partida);
   return {
     ...resumenDeRedes(partida),
-    contratosVigentes: redes.contratos.map((c) => ({ id: c.id, marca: c.marca, escalon: c.escalon, pagoSemanal: pesosEnPantalla(c.pagoSemanal), publicacionesPedidas: c.publicaciones })),
-    ofertas: redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: pesosEnPantalla(o.pagoSemanal), semanas: o.semanas, publicaciones: o.publicaciones })),
+    contratacion: {
+      tiene: Boolean(redes.communityManager), desde: redes.communityManager?.desde ?? null, sueldoSemanal: dinero(sueldoDelCommunityManager(partida)),
+      publicacionesPorSemana: REDES.communityManager.publicacionesPorSemana, puedeContratar: !deNoContratar, motivo: deNoContratar,
+    },
+    contratosVigentes: redes.contratos.map((c) => {
+      const motivo = motivoDeNoRescindir(partida, c.id);
+      return {
+        id: c.id, marca: c.marca, escalon: c.escalon, pagoSemanal: pesosEnPantalla(precio(partida.economia, c.pagoSemanal)), publicacionesPedidas: c.publicaciones, semanasRestantes: c.semanasRestantes,
+        multaPorRomperlo: dinero(multaPorRescindir(partida, c)), puedeRomperlo: !motivo, motivo,
+      };
+    }),
+    ofertas: redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: pesosEnPantalla(precio(partida.economia, o.pagoSemanal)), semanas: o.semanas, publicaciones: o.publicaciones })),
   };
 }
 

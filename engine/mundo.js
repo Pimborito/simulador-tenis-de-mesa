@@ -31,7 +31,7 @@ import {
   componentesDeRanking, actualizarRankingMundial,
 } from './internacional/mundoExterior.js';
 import {
-  armarSeleccionSinSelectivos, guardarCortesDelRanking, jugarSelectivosDeLaSemana, jugadoresArgentinos,
+  armarSeleccionSinSelectivos, cerrarConvocatoriasDeLaSemana, jugarSelectivosDeLaSemana, jugadoresArgentinos,
 } from './internacional/seleccion.js';
 import { torneosContinentalesDeLaSemana, jugarTorneoContinental } from './internacional/continental.js';
 import { prepararSemanaEuropa, entrenarEnMirandela, jugarSemanaEuropa, volverAEuropa } from './internacional/europa.js';
@@ -222,14 +222,14 @@ export function nivelGrupoClub(mundo, clubId) {
  *   alumnos, ver engine/entrenador/entrenamientoDeAlumnos.js); solo mira, no debe cambiar nada
  * @returns {{ torneos: Array, cortes: Array|null, eventos: Array, fechasJugadas: Array, liga: object|null,
  *   copa: object|null, nacional: object|null, torneosAbiertos: Array, tmt: object, pasesAFetemba: Array,
- *   internacional: Array, continentales: Array, selectivos: Array, europa: object }}
+ *   internacional: Array, continentales: Array, convocatorias: Array, selectivos: Array, europa: object }}
  *   eventos: todos los de la semana, jugados o no; fechasJugadas: lo que devolvió cada fecha, con su tipo;
  *   liga: lo que devolvió jugarFechaLiga (null si no hubo Liga); copa: lo que devolvió jugarFechaCopa (null
  *   si no hubo Copa); nacional: lo que devolvió jugarCampeonatoArgentino (null si no hubo); torneosAbiertos: lo que
  *   devolvió jugarTorneoAbierto en cada uno (Abierto, Grand Prix, Challenger o Regional; puede haber dos
  *   Regionales la misma semana); tmt: lo que
  *   devolvió jugarFinDeSemanaTmt; pasesAFetemba: ver revisarPasesAFetemba; internacional: los cuadros de afuera
- *   de la semana (ver jugarSemanaInternacional); europa: { mercado, concentracion, enMirandela, ligas, concentrados,
+ *   de la semana (ver jugarSemanaInternacional); convocatorias: los selectivos cuya lista se cerró; europa: { mercado, concentracion, enMirandela, ligas, concentrados,
  *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
 export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, enviados = [], jugarPartidoDe, decidirAbandono, alAbrirEvento = null, alEntrenarUnJugador = null, pedidoDeDobles = null } = {}) {
@@ -261,7 +261,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   }
 
   // Afuera: continentales, selectivos y circuito resumido.
-  guardarCortesDelRanking(mundo);
+  const convocatorias = cerrarConvocatoriasDeLaSemana(mundo, azar, { jugadorUsuario, tecnico });
   alAbrirEvento?.({ tipo: 'continental' });
   const continentales = torneosContinentalesDeLaSemana(mundo.anio, mundo.semana).map((clave) => jugarTorneoContinental({
     mundo, clave, azar, jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.continental ?? null, tecnico, jugarPartidoDe, decidirAbandono, pedidoDeDobles,
@@ -405,7 +405,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   mundo.semana += 1;
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) cerrarTemporada(mundo);
   const vidaDeClubes = mundo.semana > SEMANAS_POR_ANIO ? cerrarAnio(mundo, azar, jugadorUsuario) : null;
-  return { vidaDeClubes, torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, selectivos, europa, libroDePases, interescuelas };
+  return { vidaDeClubes, torneos, cortes, eventos, fechasJugadas, liga, copa, nacional, torneosAbiertos, tmt, pasesAFetemba, internacional, continentales, convocatorias, selectivos, europa, libroDePases, interescuelas };
 }
 
 /** Si un jugador del mundo toma una clase particular por semana: si quiere y le dan la edad y la dedicación. */

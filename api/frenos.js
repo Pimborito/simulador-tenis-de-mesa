@@ -18,6 +18,7 @@ import { aceptarSponsor, rechazarSponsors, maximoDeSponsors } from '../engine/re
 import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios } from '../engine/redes/club.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
 import { describirOferta } from '../engine/redes/sponsors.js';
+import { precio } from '../engine/economia/cuenta.js';
 import { minuscula, concordancia } from '../engine/textos.js';
 import { pesos, cantidad } from './formato.js';
 import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
@@ -36,8 +37,8 @@ const NOMBRE_OCUPACION = { facultad: 'Estudiar en la facultad', trabajo: 'Trabaj
 const lugarParaSponsors = (partida) => maximoDeSponsors(partida) - partida.redes.contratos.length;
 const lugarParaAuspicios = (partida) => maximoDeAuspicios(partida) - partida.club.redes.contratos.length;
 
-function describirOfertasDeMarcas(listaDeOfertas, lugar, titulo, texto, textoSinLugar, quien) {
-  const ofertas = listaDeOfertas.map(describirOferta);
+function describirOfertasDeMarcas(partida, listaDeOfertas, lugar, titulo, texto, textoSinLugar, quien) {
+  const ofertas = listaDeOfertas.map((o) => ({ ...describirOferta(o), pagoSemanal: precio(partida.economia, o.pagoSemanal) })); // a precios de hoy, como se cobra
   const hayLugar = lugar > 0;
   return {
     titulo, texto: hayLugar ? texto : textoSinLugar, datos: { ofertas, lugar: Math.max(0, lugar), quien },
@@ -136,7 +137,7 @@ const TIPOS = {
     aplicar: (partida, f, clave) => { if (clave === 'aceptar') aceptarSeleccion(partida); else rechazarSeleccion(partida); return ok; },
   },
   ofertaSponsor: {
-    describir: (partida) => describirOfertasDeMarcas(partida.redes.ofertas, lugarParaSponsors(partida), 'Ofertas de marcas', 'Hay marcas que quieren auspiciarte. Podés aceptar las que quieras mientras entren.', 'Ya tenés todos los contratos que podés atender con tu fama: no podés aceptar más por ahora.', 'sponsors'),
+    describir: (partida) => describirOfertasDeMarcas(partida, partida.redes.ofertas, lugarParaSponsors(partida), 'Ofertas de marcas', 'Hay marcas que quieren auspiciarte. Podés aceptar las que quieras mientras entren.', 'Ya tenés todos los contratos que podés atender con tu fama: no podés aceptar más por ahora.', 'sponsors'),
     aplicar: (partida, f, clave) => {
       if (clave === 'rechazar') { rechazarSponsors(partida); return ok; }
       const r = aceptarSponsor(partida, clave.split(':')[1]);
@@ -145,7 +146,7 @@ const TIPOS = {
     },
   },
   ofertaAuspicio: {
-    describir: (partida) => describirOfertasDeMarcas(partida.club.redes.ofertas, lugarParaAuspicios(partida), 'Auspicios para el club', 'Marcas quieren auspiciar a tu club.', 'Tu club ya tiene todos los auspicios que puede atender: no podés aceptar más por ahora.', 'auspicios'),
+    describir: (partida) => describirOfertasDeMarcas(partida, partida.club.redes.ofertas, lugarParaAuspicios(partida), 'Auspicios para el club', 'Marcas quieren auspiciar a tu club.', 'Tu club ya tiene todos los auspicios que puede atender: no podés aceptar más por ahora.', 'auspicios'),
     aplicar: (partida, f, clave) => {
       if (clave === 'rechazar') { rechazarAuspicios(partida); return ok; }
       const r = aceptarAuspicio(partida, clave.split(':')[1]);
@@ -217,6 +218,7 @@ const AVISOS = {
   faltaAlEquipo: (partida, f) => aviso('Faltaste a tu equipo', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   torneosDeAfuera: (partida, f) => aviso('No jugaste afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   parejaDeDobles: (partida, f) => aviso(f.avisos.some((a) => a.termino) ? 'Te quedaste sin pareja de dobles' : 'Tu pareja de dobles', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
+  seleccion: (partida, f) => aviso(f.avisos.length === 1 ? f.avisos[0].titulo : 'Novedades de la Selección', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   finDeTemporada: () => aviso('Terminó la temporada', 'Empieza una temporada nueva.'),
   finDeAnio: (p, f) => aviso(`Terminó ${f.anio}`, 'Cumpliste años y se cerró el año.', f),
   metaCumplida: (p, f) => aviso('Meta cumplida', f.metas.map((m) => m.titulo).join('. ') + '.', f),
@@ -246,7 +248,10 @@ const AVISOS = {
   seleccionTorneo: (p, f) => aviso(`Torneo de la Selección: ${f.torneo}`, `Medallas: ${f.medallas?.oro ?? 0} de oro. Aprobación: ${f.aprobacion}.`, f),
   seleccionDespido: (p, f) => aviso('Te echaron de la Selección', `Dejás la categoría ${f.categoria}.`, f),
   seleccionAviso: (p, f) => aviso('Aviso de la federación', `Tu aprobación en ${f.categoria} está en ${f.aprobacion}.`, f),
-  seleccionProxima: (p, f) => aviso('Se acerca algo de la Selección', 'Hay convocatorias o torneos próximos para tu categoría.', f),
+  seleccionProxima: (p, f) => aviso(
+    'Se acerca algo de la Selección',
+    f.convocatoria ? 'Esta semana se cierra la lista del selectivo de tu categoría: es la última para convocar.' : f.selectivo ? 'Esta semana se juega el selectivo de tu categoría.' : 'Esta semana hay torneos de tu categoría.', f,
+  ),
   alumnoEstresado: (p, f) => aviso('Un alumno está estresado', 'Convendría una charla o el psicólogo.', f),
   alumnoLesionado: (p, f) => aviso('Un alumno se lesionó', 'Podés derivarlo a kinesiología.', f),
   pedidoDeAlumno: (p, f) => aviso('Pedidos de tus alumnos', 'Tus alumnos te pidieron cambios en el entrenamiento.', f),

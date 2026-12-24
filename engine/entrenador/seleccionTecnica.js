@@ -25,7 +25,7 @@ import { precio } from '../economia/cuenta.js';
 import { puedeSerTecnicoDe } from './cursos.js';
 import { observar, potencialReal } from './scouting.js';
 import {
-  claveSeleccion, entraEnCategoria, jugadoresArgentinos, seleccionDe, semanaDelSelectivo, categoriaDeSeleccionDeLista,
+  claveSeleccion, entraEnCategoria, jugadoresArgentinos, seleccionDe, semanaDeLaConvocatoria, semanaDelSelectivo, categoriaDeSeleccionDeLista,
 } from '../internacional/seleccion.js';
 import { torneosContinentalesDeLaSemana } from '../internacional/continental.js';
 import { torneosDeAfueraDeLaSemana } from '../internacional/mundoExterior.js';
@@ -154,15 +154,17 @@ export function integrantesDeSuSeleccion(partida, clave) {
 }
 
 /**
- * Lo que viene en la semana que se juega (para recordárselo y para que decida): el selectivo de su categoría, los torneos
+ * Lo que viene en la semana que se juega (para recordárselo y para que decida): si se cierra la lista de su selectivo (la última en que
+ * puede convocar) o se juega, los torneos
  * continentales donde va su categoría y los del circuito (Mundial, Juegos, Mundial Juvenil y WTT) con cuadro de su categoría.
- * @returns {{ selectivo: boolean, torneos: Array<{ clave, nombre }>, circuito: Array<{ id, nombre, tipo, porSeleccion, rankingMaximo }> }}
+ * @returns {{ convocatoria: boolean, selectivo: boolean, torneos: Array<{ clave, nombre }>, circuito: Array<{ id, nombre, tipo, porSeleccion, rankingMaximo }> }}
  */
 export function proximosDeLaSeleccion(partida) {
   const { mundo, entrenador } = partida;
   const t = entrenador.tecnico;
-  if (!t) return { selectivo: false, torneos: [], circuito: [] };
+  if (!t) return { convocatoria: false, selectivo: false, torneos: [], circuito: [] };
   return {
+    convocatoria: semanaDeLaConvocatoria(t.categoria) === mundo.semana,
     selectivo: semanaDelSelectivo(t.categoria) === mundo.semana,
     torneos: torneosContinentalesDeLaSemana(mundo.anio, mundo.semana)
       .filter((clave) => TORNEOS_CONTINENTALES[clave].categorias.includes(t.categoria))

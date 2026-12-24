@@ -28,6 +28,7 @@ import { vistaDeEconomia, vistaDeHistorialDeEconomia } from './vistas/economia.j
 import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
 import { vistaDelMundo } from './vistas/mundo.js';
+import { vistaDeLaSeleccionDelJugador } from './vistas/seleccionDelJugador.js';
 import { vistaDeLaHistoria } from './vistas/historia.js';
 import { vistaDelLegado } from './vistas/legado.js';
 import { vistaDeScouting } from './vistas/scouting.js';
@@ -50,6 +51,7 @@ export const PANTALLAS = {
   planTactico: { para: ['jugador'], datos: (partida) => vistaDelPlanTactico(partida) },
   torneosDeAfuera: { para: ['jugador'], datos: (partida, d) => vistaDeTorneosDeAfuera(partida, d) },
   parejaDeDobles: { para: ['jugador'], datos: (partida) => vistaDeLaPareja(partida) },
+  seleccion: { para: ['jugador'], datos: (partida) => vistaDeLaSeleccionDelJugador(partida) },
   consejos: { para: ['jugador'], datos: (partida) => vistaDeConsejos(partida) },
   // Entrenador
   inicio: { para: ['entrenador'], datos: (partida, d) => ({ ...vistaDeInicio(partida, d), consejosDelPrincipal: consejosDelPrincipalPublicos(partida, d) }) },

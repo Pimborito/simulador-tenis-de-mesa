@@ -1,9 +1,9 @@
 // Selección Argentina (v0.21; registro del proyecto: Decisiones, 11/12/2026). Reglamento FATM de Selectivos 2026:
 // - Categorías Sub-11, Sub-13, Sub-15, Sub-19 y Mayores, por rama, con sus plazas (data/internacional/seleccion.js).
 // - Cada categoría juega sus selectivos en su fecha y arma la Selección del año siguiente: pases directos (oro o
-//   plata individual en el Sudamericano o el Panamericano del año), 8 convocados (los primeros del Ranking Nacional de
-//   unas semanas antes y los que elige el cuerpo técnico) y hasta 3 selectivos por eliminación simple, partido por
-//   partido. El que gana clasifica; los puntos acumulados dan la última plaza y los suplentes.
+//   plata individual en el Sudamericano o el Panamericano del año), 8 convocados (los primeros del Ranking Nacional y los
+//   que elige el cuerpo técnico; la lista se cierra unas semanas antes, con sus reservas para los que no puedan ir: v0.109.0)
+//   y hasta 3 selectivos por eliminación simple, partido por partido. El que gana clasifica; los puntos acumulados dan la última plaza y los suplentes.
 // - Un jugador puede ir a los selectivos de varias categorías y quedar en varias selecciones. Si dos categorías
 //   juegan el mismo torneo, el cuerpo técnico decide en cuál juega (el jugador del usuario elige él).
 // - La Selección es la que sale al circuito, al Mundial y a los Juegos Olímpicos (engine/internacional/mundoExterior.js)
@@ -44,7 +44,7 @@ export function crearEstadoSeleccion() {
   return {
     porAnio: {}, // año → clave (ver claveSeleccion) → { titulares: [ids], suplentes: [ids], directos: [ids] }
     pasesDirectos: {}, // año → clave → [ids]: oro o plata individual ese año (para la Selección del siguiente)
-    cortesDelRanking: {}, // clave → tabla del Ranking Nacional de unas semanas antes de su selectivo
+    convocatorias: {}, // clave → la lista de su último selectivo (ver cerrarConvocatoria)
     selectivos: [], // los últimos jugados (ver jugarSelectivo)
   };
 }
@@ -112,19 +112,66 @@ export function armarSeleccionSinSelectivos(mundo, anio, azar) {
   }
 }
 
+/** Semana en que se cierra la lista de convocados al selectivo de una categoría (la que decide el técnico). */
+export const semanaDeLaConvocatoria = (categoria) => SEMANA_DEL_SELECTIVO[categoria] - SELECTIVOS.semanasDeAnticipacion;
+
+/** La lista de convocados al selectivo de este año, o null si todavía no se cerró. */
+export function convocatoriaDe(mundo, categoria, sexo) {
+  const convocatoria = mundo.internacional.seleccion.convocatorias?.[claveSeleccion(categoria, sexo)];
+  return convocatoria?.anio === mundo.anio ? convocatoria : null;
+}
+
+/** Los que pueden jugar el selectivo de una categoría (arma la Selección del año que viene). */
+const elegiblesParaElSelectivo = (mundo, categoria, sexo, jugadorUsuario) => jugadoresArgentinos(mundo, jugadorUsuario).filter((j) => j.sexo === sexo && entraEnCategoria(j.edad + 1, categoria));
+
+/** El Ranking Nacional que convoca al selectivo de una categoría: los ids de los que pueden jugarlo, del primero al último (los que el año que viene se pasan de edad no cuentan). */
+export function rankingQueConvoca(mundo, categoria, sexo, jugadorUsuario = null) {
+  const elegibles = new Set(elegiblesParaElSelectivo(mundo, categoria, sexo, jugadorUsuario).map((j) => j.id));
+  return tablaDelRanking(mundo.rankingNacional, `${CATEGORIAS_SELECCION[categoria].rankingNacional}-${sexo}`).map((f) => f.participante).filter((id) => elegibles.has(id));
+}
+
+/** Los que ya tienen su lugar por un oro o una plata del año, entre los elegibles. */
+function pasesDirectosDe(mundo, categoria, sexo, porId) {
+  const ids = mundo.internacional.seleccion.pasesDirectos[mundo.anio]?.[claveSeleccion(categoria, sexo)] ?? [];
+  return ids.filter((id) => porId.has(id)).slice(0, SELECTIVOS.plazas[categoria]);
+}
+
 /**
- * Guarda el Ranking Nacional que convoca a cada selectivo: el de unas semanas antes (llamar cada semana, antes de
- * los torneos).
+ * Cierra las listas de los selectivos que se juegan dentro de unas semanas (llamar cada semana, antes de los torneos).
+ * @param {object} [op.tecnico] ver jugarSelectivosDeLaSemana
+ * @returns {Array<{ categoria, sexo }>} las que se cerraron
  */
-export function guardarCortesDelRanking(mundo) {
-  const estado = mundo.internacional.seleccion;
-  for (const categoria of CATEGORIAS) {
-    if (SEMANA_DEL_SELECTIVO[categoria] - SELECTIVOS.semanasAntesDelRanking !== mundo.semana) continue;
-    for (const sexo of RAMAS) {
-      const tabla = tablaDelRanking(mundo.rankingNacional, `${CATEGORIAS_SELECCION[categoria].rankingNacional}-${sexo}`);
-      estado.cortesDelRanking[claveSeleccion(categoria, sexo)] = tabla.map((f) => f.participante);
-    }
-  }
+export function cerrarConvocatoriasDeLaSemana(mundo, azar, { jugadorUsuario = null, tecnico = null } = {}) {
+  const cerradas = CATEGORIAS.filter((c) => semanaDeLaConvocatoria(c) === mundo.semana).flatMap((categoria) => RAMAS.map((sexo) => ({ categoria, sexo })));
+  for (const { categoria, sexo } of cerradas) cerrarConvocatoria({ mundo, categoria, sexo, azar, jugadorUsuario, tecnico });
+  return cerradas;
+}
+
+/**
+ * La lista de un selectivo: los primeros del Ranking Nacional y los que elige el cuerpo técnico, sin los pases directos ni los que
+ * van a seguir lesionados. Queda guardada con las reservas, en orden, para cubrir a los que al final no puedan ir.
+ * @returns {{ anio, ranking: Array<string>, directos: Array<string>, convocados: Array<string>, porRanking: number (cuántos entraron por
+ *   el ranking: son los primeros), delTecnico: Array<string> (los que puso el usuario), reservas: Array<string> }}
+ */
+function cerrarConvocatoria({ mundo, categoria, sexo, azar, jugadorUsuario, tecnico }) {
+  const clave = claveSeleccion(categoria, sexo);
+  const elegibles = elegiblesParaElSelectivo(mundo, categoria, sexo, jugadorUsuario);
+  const porId = new Map(elegibles.map((j) => [j.id, j]));
+  const directos = pasesDirectosDe(mundo, categoria, sexo, porId);
+  const ranking = rankingQueConvoca(mundo, categoria, sexo, jugadorUsuario);
+  const vaALlegar = (j) => j && !directos.includes(j.id) && !((j.estado.lesion?.semanasRestantes ?? 0) > SELECTIVOS.semanasDeAnticipacion);
+  const convocados = ranking.filter((id) => vaALlegar(porId.get(id))).slice(0, SELECTIVOS.porRanking);
+  const porRanking = convocados.length;
+  // Si el técnico es el usuario, elige primero a los suyos (los que puede convocar); lo que falte lo completa el cuerpo técnico.
+  const pedidos = tecnico?.categoria === categoria ? tecnico.convocatorias[clave] ?? [] : [];
+  const delTecnico = [...new Set(pedidos)].filter((id) => vaALlegar(porId.get(id)) && !convocados.includes(id)).slice(0, SELECTIVOS.convocados - porRanking);
+  convocados.push(...delTecnico);
+  const elCuerpoTecnico = comoLosVeElCuerpoTecnico(elegibles.filter((j) => vaALlegar(j) && !convocados.includes(j.id)), azar).map((j) => j.id);
+  const faltan = SELECTIVOS.convocados - convocados.length;
+  convocados.push(...elCuerpoTecnico.slice(0, faltan));
+  const convocatoria = { anio: mundo.anio, ranking, directos, convocados, porRanking, delTecnico, reservas: elCuerpoTecnico.slice(faltan, faltan + SELECTIVOS.reservas) };
+  (mundo.internacional.seleccion.convocatorias ??= {})[clave] = convocatoria;
+  return convocatoria;
 }
 
 /** Un oro o plata individual de un argentino en un torneo con pase directo (para la Selección del año siguiente). */
@@ -138,7 +185,7 @@ export function registrarPaseDirecto(mundo, anio, categoria, sexo, id) {
  * Juega los selectivos de la semana (todas las categorías con fecha esta semana, en las dos ramas).
  * @param {object} [op.inscripcionUsuario] { noVa: true } si el jugador del usuario no quiere ir
  * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.34): { categoria, convocatorias: { clave: [ids] } };
- *   en esa categoría elige a quiénes convoca en los lugares que no son del Ranking Nacional
+ *   en esa categoría elige a quiénes convoca en los lugares que no son del Ranking Nacional (al cerrar la lista)
  * @returns {Array} lo que devolvió cada selectivo (ver jugarSelectivo)
  */
 export function jugarSelectivosDeLaSemana(mundo, azar, { jugadorUsuario = null, inscripcionUsuario = null, tecnico = null, jugarPartidoDe, decidirAbandono } = {}) {
@@ -167,39 +214,20 @@ function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripc
   const anio = mundo.anio + 1;
   const clave = claveSeleccion(categoria, sexo);
   const nombre = `Selectivo ${CATEGORIAS_SELECCION[categoria].nombre} ${NOMBRE_RAMA[sexo]} ${mundo.anio}`;
-  const elegibles = jugadoresArgentinos(mundo, jugadorUsuario).filter((j) => j.sexo === sexo && entraEnCategoria(j.edad + 1, categoria));
+  const elegibles = elegiblesParaElSelectivo(mundo, categoria, sexo, jugadorUsuario);
   const porId = new Map(elegibles.map((j) => [j.id, j]));
-  const plazasTotales = SELECTIVOS.plazas[categoria];
-  const directos = (estado.pasesDirectos[mundo.anio]?.[clave] ?? []).filter((id) => porId.has(id)).slice(0, plazasTotales);
-  const plazas = plazasTotales - directos.length;
+  const directos = pasesDirectosDe(mundo, categoria, sexo, porId);
+  const plazas = SELECTIVOS.plazas[categoria] - directos.length;
 
-  // Convocatoria: los primeros del Ranking (sin los pases directos ni los lesionados) y los del cuerpo técnico.
-  const corte = estado.cortesDelRanking[clave]
-    ?? tablaDelRanking(mundo.rankingNacional, `${CATEGORIAS_SELECCION[categoria].rankingNacional}-${sexo}`).map((f) => f.participante);
-  const puestoEnRanking = new Map(corte.map((id, i) => [id, i + 1]));
-  const puede = (j) => !directos.includes(j.id) && !j.estado.lesion && !estaDeViaje(j) && !(j === jugadorUsuario && inscripcionUsuario?.noVa);
-  const convocados = [];
-  let delTecnico = [];
-  if (plazas > 0) {
-    for (const id of corte) {
-      if (convocados.length >= SELECTIVOS.porRanking) break;
-      const j = porId.get(id);
-      if (j && puede(j)) convocados.push(j);
-    }
-    // Si el técnico es el usuario, elige primero a los suyos (los que puede convocar); lo que falte lo completa el cuerpo técnico.
-    if (tecnico?.categoria === categoria) {
-      const elegidos = (tecnico.convocatorias[clave] ?? []).map((id) => porId.get(id)).filter((j) => j && puede(j) && !convocados.includes(j));
-      const suyos = [...new Set(elegidos)].slice(0, SELECTIVOS.convocados - convocados.length);
-      convocados.push(...suyos);
-      delTecnico = suyos.map((j) => j.id);
-    }
-    const elegidosPorElCuerpoTecnico = elegibles.filter((j) => puede(j) && !convocados.includes(j))
-      .map((j) => ({ j, valor: valorParaElCuerpoTecnico(j, azar, { conPotencial: true }) }))
-      .sort((a, b) => b.valor - a.valor)
-      .slice(0, SELECTIVOS.convocados - convocados.length)
-      .map(({ j }) => j);
-    convocados.push(...elegidosPorElCuerpoTecnico);
-  }
+  // Van los de la lista que se cerró unas semanas antes; en lugar de los que ahora no pueden (o ya tienen su pase), las reservas.
+  const convocatoria = convocatoriaDe(mundo, categoria, sexo) ?? cerrarConvocatoria({ mundo, categoria, sexo, azar, jugadorUsuario, tecnico });
+  const puestoEnRanking = new Map(convocatoria.ranking.map((id, i) => [id, i + 1]));
+  const puede = (j) => j && !directos.includes(j.id) && !j.estado.lesion && !estaDeViaje(j) && !(j === jugadorUsuario && inscripcionUsuario?.noVa);
+  const convocados = plazas > 0 ? [...convocatoria.convocados, ...convocatoria.reservas].map((id) => porId.get(id)).filter(puede).slice(0, SELECTIVOS.convocados) : [];
+  // En las categorías con pocos chicos las reservas pueden no alcanzar: el cuerpo técnico completa con los que haya.
+  const lugares = plazas > 0 ? SELECTIVOS.convocados - convocados.length : 0;
+  if (lugares > 0) convocados.push(...comoLosVeElCuerpoTecnico(elegibles.filter((j) => puede(j) && !convocados.includes(j)), azar).slice(0, lugares));
+  const delTecnico = convocatoria.delTecnico.filter((id) => convocados.some((j) => j.id === id));
 
   // Selectivos: con una plaza se juega uno; con más, uno menos que las plazas (hasta 3) y el resto por puntos.
   const cantidad = Math.min(plazas <= 1 ? plazas : plazas - 1, SELECTIVOS.maximoSelectivos);
@@ -261,6 +289,11 @@ function limpiarAniosViejos(estado, anio) {
   for (const registro of [estado.porAnio, estado.pasesDirectos]) {
     for (const a of Object.keys(registro)) if (Number(a) <= anio - ANIOS_GUARDADOS) delete registro[a];
   }
+}
+
+/** Los jugadores como los convocaría el cuerpo técnico, del mejor al peor. */
+function comoLosVeElCuerpoTecnico(jugadores, azar) {
+  return jugadores.map((j) => ({ j, valor: valorParaElCuerpoTecnico(j, azar, { conPotencial: true }) })).sort((a, b) => b.valor - a.valor).map(({ j }) => j);
 }
 
 /**

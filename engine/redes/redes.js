@@ -124,23 +124,47 @@ export function rechazarSponsors(partida, ofertaId = null) {
   rechazarOfertas(partida.redes, ofertaId);
 }
 
-/** Rescinde un contrato por decisión propia (paga una multa). */
+/** Lo que paga por romper un contrato, a precios de hoy. */
+export const multaPorRescindir = (partida, contrato) => contrato.pagoSemanal * partida.economia.indice * SPONSORS.multaPorRescindir;
+
+/** Por qué no puede romper un contrato (null si puede). */
+export function motivoDeNoRescindir(partida, contratoId) {
+  const contrato = partida.redes.contratos.find((c) => c.id === contratoId);
+  if (!contrato) return 'No tenés ese contrato';
+  return partida.economia.saldo < multaPorRescindir(partida, contrato) ? 'No te alcanza la plata para la multa' : null;
+}
+
+/** Rescinde un contrato por decisión propia (paga una multa). @returns {{ ok: boolean, motivo?: string, multa?: number }} */
 export function rescindirSponsor(partida, contratoId) {
+  const motivo = motivoDeNoRescindir(partida, contratoId);
+  if (motivo) return { ok: false, motivo };
   return rescindirContrato(partida.redes, contratoId, { libro: partida.economia, indice: partida.economia.indice, ahora: ahoraDe(partida.mundo) });
 }
 
-/** Contrata a un community manager (desde cierta edad y con plata en la cuenta). */
+/** Lo que cobra por semana el community manager, a precios de hoy. */
+export const sueldoDelCommunityManager = ({ economia }) => precio(economia, REDES.communityManager.sueldoSemanal);
+
+/** Por qué no puede contratar a un community manager (null si puede): desde cierta edad y con plata para la primera semana. */
+export function motivoDeNoContratarCommunityManager(partida) {
+  const { usuario, redes, economia } = partida;
+  if (redes.communityManager) return 'Ya tenés un community manager';
+  if (usuario.edad < REDES.communityManager.edadMinima) return `Se puede desde los ${REDES.communityManager.edadMinima} años`;
+  return economia.saldo < sueldoDelCommunityManager(partida) ? 'No te alcanza la plata para pagarle' : null;
+}
+
+/** @returns {{ ok: boolean, motivo?: string }} */
 export function contratarCommunityManager(partida) {
-  const { usuario, redes, economia, mundo } = partida;
-  if (redes.communityManager) return { ok: false, motivo: 'Ya tiene un community manager' };
-  if (usuario.edad < REDES.communityManager.edadMinima) return { ok: false, motivo: `Desde los ${REDES.communityManager.edadMinima} años` };
-  if (economia.saldo < 0) return { ok: false, motivo: 'No hay plata para pagarlo' };
-  redes.communityManager = { desde: ahoraDe(mundo) };
+  const motivo = motivoDeNoContratarCommunityManager(partida);
+  if (motivo) return { ok: false, motivo };
+  partida.redes.communityManager = { desde: ahoraDe(partida.mundo) };
   return { ok: true };
 }
 
+/** @returns {{ ok: boolean, motivo?: string }} */
 export function despedirCommunityManager(partida) {
+  if (!partida.redes.communityManager) return { ok: false, motivo: 'No tenés un community manager' };
   partida.redes.communityManager = null;
+  return { ok: true };
 }
 
 /**

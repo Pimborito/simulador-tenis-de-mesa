@@ -37,9 +37,14 @@ const SEMANA_DEL_TORNEO = Object.fromEntries(Object.entries(TORNEOS_CONTINENTALE
 
 /** Torneos continentales de una semana: [clave]. */
 export function torneosContinentalesDeLaSemana(anio, semana) {
+  return torneosContinentalesDelAnio(anio).filter((t) => t.semana === semana).map((t) => t.clave);
+}
+
+/** Los torneos continentales de un año: [{ clave, semana }]. */
+export function torneosContinentalesDelAnio(anio) {
   return Object.entries(TORNEOS_CONTINENTALES)
-    .filter(([clave, t]) => SEMANA_DEL_TORNEO[clave] === semana && (!t.cadaAnios || (anio >= t.desde && (anio - t.desde) % t.cadaAnios === 0)))
-    .map(([clave]) => clave);
+    .filter(([, t]) => !t.cadaAnios || (anio >= t.desde && (anio - t.desde) % t.cadaAnios === 0))
+    .map(([clave]) => ({ clave, semana: SEMANA_DEL_TORNEO[clave] }));
 }
 
 /**

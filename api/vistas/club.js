@@ -149,8 +149,8 @@ function vistaConClub(partida, decisiones) {
     turnos: { turnos: turnosDelClub(club), eligidosPorElDueno: Boolean(club.turnos), minimo: TURNOS.minimo, maximo: TURNOS.maximo },
     redes: {
       visibilidad: Math.round(propio.redes.visibilidad), fama: Math.round(famaDelClub(partida)), maximoDeAuspicios: maximoDeAuspicios(partida),
-      auspicios: propio.redes.contratos.map((c) => ({ id: c.id, marca: c.marca, pagoSemanal: dinero(c.pagoSemanal) })),
-      ofertas: propio.redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: dinero(o.pagoSemanal), semanas: o.semanas })),
+      auspicios: propio.redes.contratos.map((c) => ({ id: c.id, marca: c.marca, pagoSemanal: dinero(precio(partida.economia, c.pagoSemanal)) })),
+      ofertas: propio.redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: dinero(precio(partida.economia, o.pagoSemanal)), semanas: o.semanas })),
     },
     salir: { precioDeVenta: dinero(precioDeVenta(partida)), porcentajeDelValor: SALIDA.porcentajeDelValorAlVender },
     gestionGastaAcciones: !propio.administrador, accionesDeGestionPorSemana: ADMINISTRACION.accionesPorSemana,

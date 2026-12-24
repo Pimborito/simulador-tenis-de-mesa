@@ -160,7 +160,7 @@ function becasDeLaSemana(partida, alumnos) {
 }
 
 /**
- * Lo que decide el técnico de la Selección: antes del selectivo convoca a los de mayor valor que ve (el motor toma los que
+ * Lo que decide el técnico de la Selección: cuando se cierra la lista del selectivo convoca a los de mayor valor que ve (el motor toma los que
  * no entraron por el Ranking Nacional), antes de un torneo alinea a su selección de mayor a menor nivel que ve y, si no
  * hay nada cerca, va a ver a quien todavía no miró (una rama por semana, alternando). En los torneos del circuito que no son
  * por selección (los WTT) anota a los de mayor nivel que ve, tantos como el cupo argentino.
@@ -170,7 +170,7 @@ export function decisionesDelTecnico(partida) {
   const claves = clavesDelTecnico(entrenador.tecnico);
   const proximos = proximosDeLaSeleccion(partida);
   const decision = { convocatoria: {}, alineacion: {}, anotar: {}, mirar: [] };
-  if (proximos.selectivo) {
+  if (proximos.convocatoria) {
     for (const clave of claves) decision.convocatoria[clave] = candidatosDeLaSeleccion(partida, clave, { siguienteAnio: true }).slice(0, SELECTIVOS.convocados).map((f) => f.id);
   }
   const delCircuito = proximos.circuito.filter((c) => !c.porSeleccion);

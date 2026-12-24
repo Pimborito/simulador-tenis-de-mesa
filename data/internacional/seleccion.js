@@ -20,7 +20,8 @@ export const CATEGORIAS_SELECCION = {
 //   demás). Los pases directos (oro o plata individual en el Sudamericano o el Panamericano del año, si siguen en la
 //   categoría) ocupan plaza.
 // - convocados: 8 al selectivo, sin contar los pases directos: los primeros del Ranking Nacional (porRanking) y los
-//   que elige el cuerpo técnico (el resto). El ranking que cuenta es el de unas semanas antes (30 a 40 días).
+//   que elige el cuerpo técnico (el resto). La lista se cierra unas semanas antes (30 a 40 días), con
+//   el ranking de ese momento; los que después no pueden ir dejan su lugar a las reservas.
 // - Hasta 3 selectivos por eliminación simple: el que gana clasifica y no juega los siguientes. Con menos plazas se
 //   juegan menos (una plaza siempre queda para los puntos, salvo que haya una sola). Los puntos de cada selectivo
 //   (finalista, semifinalista, cuartos) definen la última plaza y los suplentes.
@@ -33,7 +34,8 @@ export const SELECTIVOS = {
   maximoSelectivos: 3,
   puntosPorRonda: { 2: 18, 3: 13, 4: 9 }, // nivel en la llave (2 final, 3 semifinal, 4 cuartos) → puntos
   suplentes: 2,
-  semanasAntesDelRanking: 5,
+  semanasDeAnticipacion: 5, // con el ranking de esa semana se cierra la lista (v0.109.0)
+  reservas: 8, // los que siguen en la lista, por si alguno no puede ir
   mejorDe: 5,
 };
 

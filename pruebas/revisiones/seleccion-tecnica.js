@@ -102,15 +102,17 @@ verificar(g.lugares.A !== undefined, 'sin orden fijo sigue armando el capitán')
 
 console.log('4. Un año con el decisor: convocatoria y torneo');
 let selectivo = null;
+let puestos = [];
 let torneos = 0;
 let aviso = null;
 let guardaDelCampeon = 0;
 for (let s = 0; s < 120 && (!selectivo || !torneos); s++) {
   const prox = proximosDeLaSeleccion(p);
-  const elegidos = prox.selectivo ? candidatosDeLaSeleccion(p, 'sub15-m', { siguienteAnio: true }).slice(-6).map((c) => c.id) : [];
-  const r = semana(p, prox.selectivo ? (d) => { d.tecnico = { convocatoria: { 'sub15-m': elegidos } }; } : null);
+  const elegidos = prox.convocatoria ? candidatosDeLaSeleccion(p, 'sub15-m', { siguienteAnio: true }).slice(-6).map((c) => c.id) : [];
+  const r = semana(p, prox.convocatoria ? (d) => { d.tecnico = { convocatoria: { 'sub15-m': elegidos } }; } : null);
+  if (prox.convocatoria) puestos = elegidos;
   const sel = r.mundo.selectivos.find((x) => x.categoria === 'sub15' && x.sexo === 'm');
-  if (sel && !selectivo) selectivo = { sel, elegidos };
+  if (sel && !selectivo) selectivo = { sel, elegidos: puestos };
   const t = r.frenos.find((x) => x.tipo === 'seleccionTorneo');
   if (t) { torneos += 1; aviso = t; }
   if (r.frenos.some((x) => x.tipo === 'seleccionProxima')) guardaDelCampeon += 1;

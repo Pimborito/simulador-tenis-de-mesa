@@ -22,6 +22,7 @@
 //   torneosDeAfuera { avisos }        se anotó a un torneo de afuera y no lo jugó, con el motivo (v0.89.0; ver engine/carrera/torneosDeAfuera.js)
 //   inscripcionesSinJugar { avisos }  se anotó a un torneo de la semana y no lo jugó, con el motivo: no se cobra (v0.94.0; ver engine/carrera/inscripciones.js)
 //   faltaAlEquipo { avisos }          faltó a la fecha de su equipo para ir a un torneo: cómo le fue al equipo (v0.95.0; ver engine/carrera/faltaAlEquipo.js)
+//   seleccion { avisos }              la lista de un selectivo que se cerró, cómo le fue en uno o un torneo que se acerca (v0.109.0; ver engine/carrera/seleccionDelJugador.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE } from '../../data/carrera.js';
@@ -58,6 +59,7 @@ import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuer
 import { conLaFalta, cerrarFalta } from './faltaAlEquipo.js';
 import { semanaAbsoluta } from '../internacional/mundoExterior.js';
 import { cerrarInscripciones } from './inscripciones.js';
+import { avisosDeLaSeleccion } from './seleccionDelJugador.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
 /**
@@ -221,6 +223,8 @@ export function jugarSemana(partida, decisiones = {}) {
     partida.ofertasEuropaVistas = ofertasEuropa.map((o) => o.id);
     frenos.push({ tipo: 'ofertaEuropa', ofertas: ofertasEuropa });
   }
+  const deLaSeleccion = avisosDeLaSeleccion(partida, r);
+  if (deLaSeleccion.length) frenos.push({ tipo: 'seleccion', avisos: deLaSeleccion });
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) frenos.push({ tipo: 'finDeTemporada' });
   if (!modulo) {
     const disponible = eventosDeLaSemana(mundo).find((e) => puedeAnotarseAlModulo(usuario.formacion, e, { edad: usuario.edad, practica: usuario.experienciaEntrenador ?? 0 }).ok);
