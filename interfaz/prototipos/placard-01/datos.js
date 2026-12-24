@@ -49,7 +49,7 @@ export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamient
     vincha: grupoALaVista(mental, ganancias),
     reloj: {
       energia: estado.energia, avisos: inicio.avisos,
-      estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, texto, tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], texto, tono }; }),
+      estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, , tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], tono }; }),
     },
     botiquin: { lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones },
     camiseta: { ...club, profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },

@@ -1,11 +1,12 @@
 /* El celular: el cuaderno de una hoja de Cuaderno 01 y, abajo, los dos botones sobre la mesa. */
-.barra { display: flex; gap: 10px; width: min(100vw, 480px); height: 76px; padding: 10px 14px 14px; position: relative; z-index: 2; background: #3b1b0d; box-shadow: 0 -10px 16px 4px #3b1b0d; } .barra button:not(.senalador) { position: relative; flex: 1 1 0; min-width: 0; height: 52px; padding: 0 6px; border-radius: 9px; font: italic clamp(17px, 5.5vw, 25px)/1 b; text-transform: uppercase; white-space: nowrap; transform: skew(-5deg); } .barra .goldbtn { flex-grow: 1.18; }
+.barra { display: flex; gap: 10px; width: min(100vw, 480px); height: 76px; padding: 10px 14px 14px; position: relative; z-index: 2; background: #3b1b0d; box-shadow: 0 -10px 16px 4px #3b1b0d; } .barra button:not(.senalador, .engranaje) { position: relative; flex: 1 1 0; min-width: 0; height: 52px; padding: 0 6px; border-radius: 9px; font: italic clamp(17px, 5.5vw, 25px)/1 b; text-transform: uppercase; white-space: nowrap; transform: skew(-5deg); } .barra .goldbtn { flex-grow: 1.18; }
 .del-profe { background: linear-gradient(#94204a, #7a1535); box-shadow: 0 4px #4d0b20, 0 7px 6px #25130940; color: #ffe6b8; } .del-profe:active { translate: 0 2px; box-shadow: 0 2px #4d0b20; }
 .del-profe.llamado::after { content: '!'; position: absolute; right: -5px; top: -9px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffd84a; box-shadow: 0 2px 4px #0007; color: #4d0b20; font: 700 18px/1 n; }
 @media (max-width: 860px) { [data-vista=semana] .cuaderno { height: max(560px, calc(100dvh - 76px)); } }
-@media (min-width: 861px) { .barra { flex-direction: column; width: 260px; height: auto; } .barra button:not(.senalador) { flex: none; } .barra .senalador { top: -51px; } }
+@media (min-width: 861px) { .barra { flex-direction: column; width: 260px; height: auto; } .barra button:not(.senalador, .engranaje) { flex: none; } .barra .senalador { top: -51px; } }
 /* El señalador de tela, que asoma por debajo del cuaderno. */
 .senalador { position: absolute; left: 26px; top: -51px; display: flex; align-items: flex-start; justify-content: flex-start; gap: 5px; width: 108px; height: 50px; padding: 7px 8px 0; background: repeating-linear-gradient(90deg, #ffffff0a 0 1px, #0000 1px 3px), repeating-linear-gradient(#00000014 0 1px, #0000 1px 3px), linear-gradient(#4d0b20, #8a1a3f 22%, #7a1535); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); color: #ffe6b8; font: italic 15.5px/1 b; text-align: left; text-transform: uppercase; } .senalador svg { flex: none; width: 14px; fill: #ffbf50; }
+.barra .engranaje { left: 141px; top: -51px; width: 46px; height: 44px; border-radius: 0 0 7px 7px; }
 
 /* La propuesta del profe: abajo queda fijo lo que se decide; `.detalle` es lo único que se desliza. */
 .papel-del-profe { display: flex; flex-direction: column; width: min(100vw, 480px); padding: 12px 16px 0; } .papel-del-profe > * { flex: none; }

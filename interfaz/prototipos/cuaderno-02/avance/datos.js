@@ -6,6 +6,12 @@ import { fotosDeLaSemana, prepararFotos } from './fotos.js';
 
 const NO_SE_NOTA = 0.002; // un cambio más chico que esto no se cuenta
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+/** Lo que quedó sin hacer por falta de plata: lo que dice el aviso del motor, con el nombre de la actividad cuando era de una franja. */
+function loSinPagar({ franjas }, freno) {
+  const deFranjas = franjas.filter((f) => f.motivos.some((m) => m.clave === 'sinPlata')).map(({ previsto }) => ({ concepto: previsto.hobby ?? previsto.tipo, nombre: previsto.texto }));
+  const yaEsta = new Set(deFranjas.map((x) => x.concepto)); const otras = freno?.tipo === 'sinPlata' ? freno.datos.bloqueos.filter((b) => !yaEsta.has(b.concepto)).map(({ concepto }) => ({ concepto, nombre: '' })) : [];
+  return [...deFranjas, ...otras];
+}
 const DEL_BALANCE = ['energia', 'animo', 'cansancio', 'estres'];
 const MENOS_ES_MEJOR = new Set(['cansancio', 'estres']);
 const LIMITES = { limiteTemporal: 'está en su límite por ahora', limiteDefinitivo: 'llegó a su límite' };
@@ -43,33 +49,30 @@ export async function jugarSemana(antes) {
   const { anio, semana } = cronologia.semana; const torneos = jugados.torneos.filter((t) => t.anio === anio && t.semana === semana); const cuenta = plata.semanas.at(-1);
   return {
     fecha: antes.fecha, dias: await prepararFotos(armarDias(diasDelPlan(dias), cronologia.franjas, entrenamiento.sesiones, torneos)), torneos, antes, despues,
-    limites: entrenamiento.sesiones.flatMap((s) => s.limites ?? []).filter((l) => l.sinGananciaPorLimite), plata: { entro: cuenta.ingresos.valor, salio: cuenta.gastos.valor }, freno: estado.freno ?? null,
+    limites: entrenamiento.sesiones.flatMap((s) => s.limites ?? []).filter((l) => l.sinGananciaPorLimite), plata: { entro: cuenta.ingresos.valor, salio: cuenta.gastos.valor }, freno: estado.freno ?? null, sinPagar: loSinPagar(cronologia, estado.freno),
   };
 }
 
-export const pasoAlgo = ({ freno, torneos }) => Boolean(freno || torneos.length);
-
 /** Lo que dejaron una o varias semanas seguidas. */
-export function balanceDe(semanas, { motivo = '' } = {}) {
+export function balanceDe(semanas, { motivos = [] } = {}) {
   const [antes, despues] = [semanas[0].antes, semanas.at(-1).despues];
   const movidos = antes.atributos.map((a, i) => ({ clave: a.clave, nombre: a.nombre, antes: a, despues: despues.atributos[i], cambio: enTotal(despues.atributos[i]) - enTotal(a) }));
   const mejoraron = new Set(movidos.filter((m) => m.cambio > NO_SE_NOTA).map((m) => m.nombre));
   const limites = new Map(semanas.flatMap((s) => s.limites).filter((l) => !mejoraron.has(l.nombre)).map((l) => [l.nombre, LIMITES[l.estado] ?? LIMITES.limiteTemporal]));
   return {
-    cuantas: semanas.length, motivo, torneos: semanas.flatMap((s) => s.torneos), saldo: despues.saldo,
+    cuantas: semanas.length, motivos, torneos: semanas.flatMap((s) => s.torneos), saldo: despues.saldo,
     // primero los que pasaron de número y después los que más sumaron
     mejoras: movidos.filter((m) => m.cambio > NO_SE_NOTA).sort((a, b) => (b.despues.valor > b.antes.valor) - (a.despues.valor > a.antes.valor) || b.cambio - a.cambio),
     bajas: movidos.filter((m) => m.cambio < -NO_SE_NOTA), limites: [...limites].map(([nombre, texto]) => ({ nombre, texto })),
     estado: DEL_BALANCE.map((clave) => {
-      const { nombre, escalones } = ESTADOS.find((e) => e.clave === clave); const [, texto, tono] = escalon(escalones, despues.estado[clave]); const cambio = Math.sign(despues.estado[clave] - antes.estado[clave]);
-      return { nombre, texto, tono, cambio, bueno: MENOS_ES_MEJOR.has(clave) ? cambio < 0 : cambio > 0 };
+      const { nombre, escalones } = ESTADOS.find((e) => e.clave === clave); const [tenia, valor] = [antes, despues].map((x) => Math.round(x.estado[clave])); const [, , tono] = escalon(escalones, valor); const cambio = valor - tenia;
+      return { nombre, valor, tenia, tono, cambio, bueno: MENOS_ES_MEJOR.has(clave) ? cambio < 0 : cambio > 0 };
     }),
     plata: semanas.reduce((t, { plata }) => ({ entro: t.entro + plata.entro, salio: t.salio + plata.salio }), { entro: 0, salio: 0 }),
   };
 }
 
-/** El primer torneo de la semana que viene al que se puede anotar. */
-export async function torneoParaAnotarse() { return (await ver('inscripciones')).torneos.find((t) => t.puedeAnotarse && !t.inscripto)?.nombre ?? null; }
+export const torneosDeLaSemana = async () => (await ver('inscripciones')).torneos;
 /** Contesta un aviso y devuelve el siguiente, si hay. */
 export async function contestar(freno, clave) { return (await enviar('responder', { freno: freno.id, clave })).estado.freno ?? null; }
 /** El año que se cerró, para la hoja de fin de año. */

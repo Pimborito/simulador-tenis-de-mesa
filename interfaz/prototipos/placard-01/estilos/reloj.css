@@ -8,7 +8,7 @@
 .reloj-grande .esfera { position: absolute; container-type: inline-size; left: 13.9%; top: 33.74%; width: 65.44%; height: 32.52%; display: grid; place-items: center; } .reloj-grande .esfera span { width: 88cqw; } .reloj-grande .esfera b { font-size: 40cqw; margin-bottom: 7cqw; } .reloj-grande .esfera small { position: absolute; top: 66%; font: 10.5cqw/1.1 n; color: #cfd8dc; }
 
 .pantalla { border: 3px solid #3c4046; border-radius: 26px; background: #07090b; color: #f3f6f7; }
-.estados { list-style: none; margin-top: .6rem; } .estados li { display: grid; grid-template-columns: 6.2em 1fr auto; gap: .1rem .6rem; align-items: baseline; padding: .5rem 0; } .estados li > span:first-child { color: #b4c0c6; } .estados b { font-weight: 700; color: var(--c); } .estados i { font: italic 1.5rem/1 b; }
-.medidor { grid-column: 1 / -1; height: .5rem; border-radius: 9px; background: #ffffff1f; } .medidor span { display: block; min-width: .5rem; height: 100%; border-radius: 9px; background: var(--c); }
+.estados { list-style: none; margin-top: .6rem; } .estados li { display: grid; grid-template-columns: 6.2em 1fr auto; gap: .1rem .6rem; align-items: center; padding: .5rem 0; } .estados li > span:first-child { color: #b4c0c6; } .estados i { min-width: 1.6em; font: italic 1.5rem/1 b; text-align: right; }
+.medidor { height: .75rem; border-radius: 9px; background: #ffffff1f; } .medidor span { display: block; min-width: .5rem; height: 100%; border-radius: 9px; background: var(--c); }
 .avisos { list-style: none; } .avisos li { margin-top: .6rem; padding: .6rem .8rem; border-radius: 12px; background: #1d2429; } .avisos b { display: block; } .avisos .urgente { background: #4b1712; }
 @media (max-aspect-ratio: 1/1) { .cosa .esfera { left: 19.8%; top: 32.5%; width: 54.7%; height: 27.8%; } .reloj-grande { height: 33vh; } }

@@ -4,7 +4,8 @@ import { pantalla } from './pantalla.js';
 import { CASOS } from './prueba/casos.js';
 
 const servicio = crearServicio(new URL('./prueba/trabajador.js', import.meta.url));
-const vidas = { servicio, abrir: async () => {}, guardar: async () => {} };
+let apuntes = {};
+const vidas = { servicio, abrir: async () => {}, guardar: async () => {}, apuntes: () => apuntes, apuntar: (_, cambios) => { apuntes = { ...apuntes, ...cambios }; } };
 let caso = new URLSearchParams(location.search).get('caso') ?? CASOS[0].clave; let puesta = null;
 
 const lista = () => `<h2>Casos de prueba</h2><p>Esto no es parte del juego. Cada caso empieza de nuevo.</p>${CASOS.map((c) => `<button data-caso="${c.clave}" aria-current="${c.clave === caso}"><b>${c.nombre}</b><small>${c.texto}</small></button>`).join('')}<button class="cerrar" data-caso="">Cerrar</button>`;

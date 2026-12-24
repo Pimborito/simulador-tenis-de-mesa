@@ -8,7 +8,9 @@ export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
 export const capa = (nombre) => `<img src="../comun/libro/imagenes/${nombre}.webp" alt="" decoding="sync">`;
 const LADOS = ['izquierda', 'derecha'];
 
-const senalador = '<button class="senalador" data-a="saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span>Hasta que pase algo</span></button>';
+// El señalador y la tuerquita con que se elige qué lo frena.
+const senalador = `<button class="senalador" data-a="saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span>Hasta que pase algo</span></button>
+  <button class="engranaje" data-a="frenos" aria-label="Qué te frena"><svg viewBox="-1 0 26 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9 2.6-1.7 2.8 2.8-1.7 2.6.9 2 3 .6v4l-3 .6-.9 2 1.7 2.6-2.8 2.8-2.6-1.7-2 .9-.6 3h-4l-.6-3-2-.9-2.6 1.7L2 18.4l1.7-2.6-.9-2-3-.6v-4l3-.6.9-2L2 5.9l2.8-2.8 2.6 1.7 2-.9zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button>`;
 const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l} hojas">${capa('hojas')}</div>`).join('')}<i class="sombra"></i>
   ${senalador}
   <section class="pagina izquierda"></section><section class="pagina derecha" aria-live="polite"></section><div class="giro"></div>${LADOS.map((l) => `<div class="lado ${l} anillos">${capa('anillos')}</div>`).join('')}</div>`;

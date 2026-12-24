@@ -3,6 +3,7 @@ import { esperarLaminas, limpio } from '../cuaderno-01/dibujos.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearAvance } from './avance/avance.js';
+import { DE_ENTRADA, marcarFrenos, papelDeFrenos } from './avance/frenos.js';
 import { adelantarFotos } from './avance/fotos.js';
 import { aceptarPropuesta, actualizar, datos, editar, ponerEn, s, sumar, verPropuesta } from './modelo.js';
 import { conectar } from './servicio.js';
@@ -18,13 +19,13 @@ async function adelantar() { await Promise.all([esperarLaminas(), bajarFotos([..
 
 async function preparar({ vidas, datos: { vida } }) {
   await Promise.all([vidas.abrir(Number(vida)), adelantar()]); conectar(vidas.servicio);
-  Object.assign(s, { elegida: 1, vista: 'semana' }); await actualizar(); return { vida: Number(vida) };
+  Object.assign(s, { elegida: 1, vista: 'semana', elegidos: { ...DE_ENTRADA, ...vidas.apuntes(vida).frenos } }); await actualizar(); return { vida: Number(vida) };
 }
 
 /** @returns {{ alVolver: () => boolean }} si el botón de volver del celular se resuelve acá adentro */
 function montar({ vida }, { vidas, volver, senal }) {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso');
-  let ocupado = false; let deshacer = null; let reloj; let formulario; let avanzando = false;
+  let ocupado = false; let apurado = false; let deshacer = null; let reloj; let formulario; let avanzando = false;
   const alaHabitacion = () => volver('habitacion', { vida });
   const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { await vidas.guardar(vida); avanzando = false; await alaHabitacion(); } });
 
@@ -50,6 +51,7 @@ function montar({ vida }, { vidas, volver, senal }) {
   }
   /** Guarda algo, vuelve a dibujar y dice cómo quedó. */
   async function guardar(que) { const resultado = await que; mostrar(); decir(resultado); guardarLaVida(); }
+  function elegirFreno(clave, valor) { s.elegidos = { ...s.elegidos, [clave]: valor }; marcarFrenos($('.papel-de-frenos'), s.elegidos); vidas.apuntar(vida, { frenos: s.elegidos }); }
   async function irA(vista, { alDia = false } = {}) { if (alDia) await actualizar(); s.vista = vista; mostrar(); }
 
   const ACCIONES = {
@@ -62,14 +64,17 @@ function montar({ vida }, { vidas, volver, senal }) {
     aceptar: () => guardar(aceptarPropuesta()), liberar: () => guardar(ponerEn([s.elegida], { tipo: 'libre' })), deshacer: () => deshacer && guardar(deshacer()),
     guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },
     avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
+    frenos: () => avance.ponerPapel(papelDeFrenos(s.elegidos)), freno: (clave) => elegirFreno(clave, !s.elegidos[clave]), maximo: (n) => elegirFreno('maximo', Number(n)),
     async salir() { await guardada; await alaHabitacion(); },
   };
   addEventListener('click', async ({ target }) => {
     const b = target.closest('[data-a]'); const [que, ...resto] = b?.dataset.a.split(':') ?? []; const dato = resto.join(':');
     if (avance.corriendo) { avance.tocar(que, dato); return; }
-    if (!b || ocupado || !ACCIONES[que]) return;
+    if (target.matches('#papeles:has(.papel-de-frenos)')) { avance.sacarPapel(); return; } // tocar afuera también lo cierra
+    if (ocupado) { apurado ||= que === 'seguir'; return; } // tocó Seguir con la hoja todavía girando: vale apenas termina
+    if (!b || !ACCIONES[que]) return;
     ocupado = true; document.body.classList.add('ocupado');
-    try { await ACCIONES[que](dato); } catch (error) { decir({ texto: error.message }, { error: true }); } finally { ocupado = false; document.body.classList.remove('ocupado'); }
+    try { await ACCIONES[que](dato); if (apurado) { apurado = false; await ACCIONES.seguir(); } } catch (error) { apurado = false; decir({ texto: error.message }, { error: true }); } finally { ocupado = false; document.body.classList.remove('ocupado'); }
   }, { signal: senal });
   mesa.addEventListener('change', ({ target }) => {
     if (s.vista === 'actividad') { ponerAlDia(formulario, s, s.editando); return; }
@@ -77,7 +82,7 @@ function montar({ vida }, { vidas, volver, senal }) {
     const hoja = () => mesa.querySelector('.detalle, .hoja-profe'); const altura = hoja()?.scrollTop; mostrar({ arriba: false }); if (hoja()) hoja().scrollTop = altura;
     mesa.querySelector(`[name=${name}]${name === 'sugerencia' ? `[value="${value}"]` : ''}`)?.focus({ preventScroll: true });
   });
-  addEventListener('keydown', ({ key }) => { if (key === 'Escape' && !document.querySelector('dialog[open]') && !ocupado && !avanzando && s.vista !== 'semana') irA('semana'); }, { signal: senal });
+  addEventListener('keydown', ({ key }) => { if (key === 'Escape' && $('.papel-de-frenos')) avance.sacarPapel(); else if (key === 'Escape' && !document.querySelector('dialog[open]') && !ocupado && !avanzando && s.vista !== 'semana') irA('semana'); }, { signal: senal });
   enPc.addEventListener('change', async () => {
     if (!s.plan) return; const enElAvance = avanzando; if (avance.corriendo) { avance.tocar('verTodo'); await terminada; }
     mesa.innerHTML = ''; mostrar(); if (enElAvance) { avanzando = true; await avance.acomodar(); }
@@ -86,6 +91,7 @@ function montar({ vida }, { vidas, volver, senal }) {
   mostrar();
   return {
     alVolver() {
+      if ($('.papel-de-frenos')) { avance.sacarPapel(); return true; }
       if (avanzando) { if (!avance.corriendo) decir({ texto: 'Primero terminá de ver la semana.' }); return true; }
       if (s.vista !== 'semana') { irA('semana', { alDia: true }); return true; }
       return false;

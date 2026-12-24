@@ -35,7 +35,7 @@ La camiseta colgada, la de cerca, el escudo del bolso y el del carnet cambian co
 | Archivo | Qué hace |
 |---|---|
 | `principal.js` | Qué lee de la API y qué hace cada botón propio |
-| `datos.js` | De la API a lo que se muestra, y qué palabra le toca a cada estado |
+| `datos.js` | De la API a lo que se muestra, y de qué color va cada estado |
 | `vistas/placard.js` | La lista de objetos, con su cartel |
 | `vistas/{carnet,paleta,zapatillas,vincha,reloj,botiquin,camiseta}.js` | Cada objeto de cerca |
 | `estilos/placard.css` | La foto y dónde cae cada objeto sobre ella (medidas arriba de cada tamaño) |

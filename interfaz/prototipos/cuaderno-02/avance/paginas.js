@@ -46,8 +46,10 @@ export function mejoras({ cuantas, mejoras: lista, bajas, limites }) {
 }
 
 const papelito = (t, i) => `<button class="papelito" data-a="torneo:${i}"><span><b>${limpio(t.serie ? `Contra ${t.serie.rival}` : jugadoALaVista(t).nombre)}</b>${limpio(t.partidos?.length ? `Gané ${t.partidos.filter((p) => p.gano).length} de ${t.partidos.length}` : t.categoria ?? '')}</span><em>${limpio(t.resultado)}</em>${medalla(t)}</button>`;
-export const competencias = ({ torneos, motivo }) => `<div class="papelitos">${torneos.map(papelito).join('')}${motivo ? `<p class="papelito"><span><b>${limpio(motivo)}</b></span></p>` : ''}</div>`;
+export const competencias = ({ torneos, motivos }) => `<div class="papelitos">${torneos.map(papelito).join('')}${motivos.length ? `<p class="papelito dicho"><span><b>${motivos.map(limpio).join('<br>')}</b></span></p>` : ''}</div>`;
 
+/** Un estado, de 0 a 100: el color dice si está bien y lo rayado, lo que cambió. */
+const medida = ({ nombre, valor, tenia, tono, ...e }) => `<div><dt>${nombre}</dt><dd class="pista-de"><i class="${tono}" style="width:${valor}%"></i><i class="cambio" style="left:${Math.min(valor, tenia)}%;width:${Math.abs(valor - tenia)}%"></i></dd><dd class="valor">${valor}${flecha(e)}</dd></div>`;
 const flecha = ({ cambio, bueno }) => (cambio ? `<i class="${cambio > 0 ? 'sube' : 'baja'} ${bueno ? 'bueno' : 'peor'}" aria-label="${cambio > 0 ? 'subió' : 'bajó'}"></i>` : '');
-export const cierre = ({ estado, plata, saldo }) => `<div class="final"><h2>Cómo quedé</h2><dl class="como-quede">${estado.map((e) => `<div><dt>${e.nombre}</dt><dd class="${e.tono}">${e.texto}${flecha(e)}</dd></div>`).join('')}</dl>
+export const cierre = ({ estado, plata, saldo }) => `<div class="final"><h2>Cómo quedé</h2><dl class="como-quede">${estado.map(medida).join('')}</dl>
   <h2>La plata</h2><div class="plata"><span>Entró<b>${pesos(plata.entro)}</b></span><span>Salió<b>${pesos(plata.salio)}</b></span><span class="queda">Me queda<b>${limpio(saldo)}</b></span></div></div>`;

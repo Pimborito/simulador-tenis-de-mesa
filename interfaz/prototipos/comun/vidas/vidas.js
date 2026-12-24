@@ -3,6 +3,7 @@ import { crearServicio } from '../servicio.js';
 
 export const LUGARES = [1, 2, 3];
 const ranura = (lugar) => `manual${lugar}`;
+const APUNTES = 'una-vida-de-mesa:apuntes:'; // lo que cada vida elige en las pantallas y al motor no le importa
 const DIFICULTAD = 'una-vida-de-mesa:dificultad';
 
 /** @param {URL} trabajador el del juego */
@@ -29,14 +30,17 @@ export function crearVidas(trabajador) {
     },
     async lugarLibre() { return LUGARES[(await this.listar()).indexOf(null)] ?? null; },
     /** Empieza una vida y la guarda en su lugar. */
-    async empezar(lugar, datos) { abierta = null; await enviar('nuevaPartida', datos); await this.guardar(lugar); },
+    async empezar(lugar, datos) { abierta = null; borrarApuntes(lugar); await enviar('nuevaPartida', datos); await this.guardar(lugar); },
     async abrir(lugar) {
       if (abierta === lugar) return enviar('estado');
       if (!(await this.listar())[lugar - 1]) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
       abierta = null; const respuesta = await enviar('cargar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta;
     },
     async guardar(lugar) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta; },
-    async borrar(lugar) { if (abierta === lugar) abierta = null; await enviar('borrarGuardado', { ranura: ranura(lugar) }); },
+    async borrar(lugar) { if (abierta === lugar) abierta = null; borrarApuntes(lugar); await enviar('borrarGuardado', { ranura: ranura(lugar) }); },
+    /** Lo que la vida de un lugar dejó elegido en las pantallas. Queda en este navegador y no viaja en la copia. */
+    apuntes(lugar) { try { return JSON.parse(localStorage.getItem(APUNTES + lugar)) ?? {}; } catch { return {}; } },
+    apuntar(lugar, cambios) { try { localStorage.setItem(APUNTES + lugar, JSON.stringify({ ...this.apuntes(lugar), ...cambios })); } catch { /* sin lugar donde guardarlo, vale hasta cerrar */ } },
     /** La copia de seguridad de una vida, como archivo. */
     async copiar(lugar) {
       await this.abrir(lugar); const { base64, resumen } = await enviar('exportar');
@@ -52,6 +56,7 @@ export function crearVidas(trabajador) {
   };
 }
 
+function borrarApuntes(lugar) { try { localStorage.removeItem(APUNTES + lugar); } catch { /* no había nada guardado */ } }
 function leerDificultad() { try { return localStorage.getItem(DIFICULTAD); } catch { return null; } }
 const nombreDeArchivo = ({ nombre, anio, semana }) => `${nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${anio}-semana-${semana}.vida`;
 

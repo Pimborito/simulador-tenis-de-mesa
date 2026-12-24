@@ -12,6 +12,7 @@ body { overflow: hidden; background: #3a1c0c; }
 
 /* El señalador de tela: sale de entre las hojas, por el costado. */
 .senalador { position: absolute; left: calc(var(--x) * 900); top: calc(var(--y) * 1190); display: flex; align-items: center; gap: .4em; width: calc(var(--x) * 238); min-height: 0; height: calc(var(--y) * 150); padding: 0 calc(var(--x) * 30) 0 calc(var(--x) * 26); background: repeating-linear-gradient(90deg, #ffffff0a 0 1px, #0000 1px 3px), repeating-linear-gradient(#00000014 0 1px, #0000 1px 3px), linear-gradient(90deg, #4d0b20, #8a1a3f 16%, #7a1535); clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%); color: #ffe6b8; font: italic calc(var(--y) * 38)/1 b; text-align: left; text-transform: uppercase; transition: left .18s; }
+.engranaje { left: calc(var(--x) * 918); top: calc(var(--y) * 1358); width: 46px; height: 42px; border-radius: 0 7px 7px 0; }
 .avanza .senalador { visibility: hidden; } .senalador:hover { left: calc(var(--x) * 910); } .senalador svg { flex: none; width: 1.15em; fill: #ffbf50; }
 
 /* La propuesta del profe: el título, en un papel pegado; lo que cambia, con resaltador (cuaderno.css). */

@@ -1,6 +1,7 @@
 // La semana que se arma: lo que dice la API y lo que se está eligiendo, y qué se manda al guardar. No sabe cómo se ve.
 import { casillaDe, casillasDistintas, comoPlantilla, conSugerencias, diaDe, enElCatalogo, franjaDe } from '../cuaderno-01/semana.js';
 import { accionDeLaPropuesta } from '../cuaderno-01/nota.js';
+import { DE_ENTRADA } from './avance/frenos.js';
 import { enviar, ver } from './servicio.js';
 import { escudoDe, NOMBRE_DEL_CLUB } from '../comun/escudo.js';
 
@@ -8,6 +9,7 @@ export const s = {
   inicio: null, plan: null, propuesta: null, saldo: 0, escudo: '', clubNombre: '', // lo que dice la API
   vista: 'semana', // semana, propuesta, catalogo o actividad
   elegida: 1, editando: null, siempre: false, sumadas: new Set(),
+  elegidos: { ...DE_ENTRADA }, // lo que frena a "Hasta que pase algo"
   porQue: false, // en el celular, si se ven los motivos y los extras de la propuesta
 };
 

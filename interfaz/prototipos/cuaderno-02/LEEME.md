@@ -10,7 +10,16 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 2. Pasan los siete días. Cada entrenamiento trae su sello y llena sus barras (en PC están todas; en el celular aparecen solo las suyas). Cada día deja una foto, que se ve en grande y queda pegada. Los torneos muestran su planilla.
 3. La hoja gira otra vez: el balance. "Seguir" trae los avisos del motor, cada uno con su papel, y después la semana nueva (en el juego, la habitación).
 
-Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para mirarla. Dura de 20 a 30 segundos, según los entrenamientos (`DURA`, en `avance/recorrido.js`). "Hasta que pase algo" saltea hasta 12 semanas tranquilas y para con un aviso, una competencia o un torneo para anotarse; el balance suma todas.
+Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para mirarla. Dura de 20 a 30 segundos, según los entrenamientos (`DURA`, en `avance/recorrido.js`). El balance muestra energía, ánimo, cansancio y estrés con barras de 0 a 100: verde, amarillo o rojo según cómo está, y rayado lo que cambió.
+
+## "Hasta que pase algo"
+
+Saltea semanas tranquilas y el balance suma todas y dice por qué paró. La tuerquita abre "¿Qué te frena?" (`avance/frenos.js`):
+
+- **Se elige, para cada vida:** un TMT en mi club (sí), un TMT en otro club (no), los torneos más grandes (sí) y cuántas semanas como máximo (12).
+- **Frena siempre:** un aviso, una competencia jugada, un estado que llega a rojo (no mientras sigue ahí) y una actividad que no se pudo pagar. Si sigue sin alcanzar para la misma, el aviso se contesta solo y no vuelve a frenar.
+
+El club de un TMT se saca del nombre del torneo hasta que la API mande su id (pedido al motor).
 
 ## Archivos
 
@@ -23,6 +32,7 @@ Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para m
 | `vista.js`, `paginas.js` | Cómo se ve al armarla, en PC y en celular |
 | `avance/avance.js` | El orden del avance: jugar, mostrar, balance, avisos |
 | `avance/datos.js` | Juega la semana y junta lo que se cuenta |
+| `avance/frenos.js` | Qué frena a "Hasta que pase algo" y el papel donde se elige |
 | `avance/fotos.js` | Qué foto queda de cada día, sin repetir mientras haya otra |
 | `avance/paginas.js` | Lo escrito en las hojas del avance y del balance |
 | `avance/recorrido.js`, `avance/ritmo.js` | La coreografía y las esperas |
