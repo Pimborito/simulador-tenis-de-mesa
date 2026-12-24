@@ -15,7 +15,8 @@ function vaiven(t) { const q = t % (2 * (IDA + PAUSA)), vuelve = q > IDA + PAUSA
 export function armar({ escena, ambiente, tablero, quieto }) {
   ambiente.innerHTML = '<i class="luz"></i><i class="luz pared"></i>';
   const imagen = imagenDe('pelota-comedor'), [mesa, pared] = ambiente.children;
-  const dibujar = (t) => { const [x, y, r] = PELOTA[vista()], largo = vista() === 'pc' ? .62 : .5; tablero.limpiar(); tablero.pelota(imagen, x + (vaiven(t) - .5) * largo, y, r, r); };
+  // Gira lo que rueda.
+  const dibujar = (t) => { const [x, y, r] = PELOTA[vista()], rodado = (vaiven(t) - .5) * (vista() === 'pc' ? .62 : .5); tablero.limpiar(); tablero.pelota(imagen, x + rodado, y, r, r, rodado / r); };
   const quieta = () => dibujar(IDA / 2);
   if (quieto) imagen.onload = quieta; else animar(dibujar);
   return () => {

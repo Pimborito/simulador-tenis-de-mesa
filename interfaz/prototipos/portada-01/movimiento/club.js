@@ -8,6 +8,7 @@ const CRUCE = {
   pc: { mesa: 4.8, desde: 8.6, lejos: [2.6, 2.95], radio: .14, velocidad: [4.4, 5.4], alto: .92, gravedad: 34 },
   celular: { mesa: 1.95, desde: 3.4, lejos: [1.45, 1.75], radio: .1, velocidad: [2.3, 2.9], alto: .72, gravedad: 20 },
 };
+const EFECTO = .45; // cuánto gira en el aire, contra lo que giraría rodando
 const REBOTE = .86; // qué parte de la velocidad conserva en cada pique
 
 function cruzar(tablero, imagen, silueta) {
@@ -24,7 +25,7 @@ function cruzar(tablero, imagen, silueta) {
       while (q > 2 * vz / c.gravedad && Math.abs(lado * (c.desde - v * (pique + 2 * vz / c.gravedad))) < c.mesa) { pique += 2 * vz / c.gravedad; q = t - pique; vz *= REBOTE; }
       z = vz * q - c.gravedad / 2 * q * q;
     }
-    const enLaMesa = Math.abs(x) < c.mesa; tablero.pelota(imagen, x, y0 + previo, z + c.radio, c.radio, enLaMesa); previo = .12 * t;
+    const enLaMesa = Math.abs(x) < c.mesa; tablero.pelota(imagen, x, y0 + previo, z + c.radio, c.radio, x / c.radio * EFECTO, enLaMesa); previo = .12 * t;
     if (!enLaMesa) tablero.tapar(silueta); // al caer por el costado, la mesa, la red y el balde quedan adelante
   });
 }

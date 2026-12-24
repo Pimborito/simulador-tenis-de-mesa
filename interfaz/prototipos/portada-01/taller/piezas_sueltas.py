@@ -1,4 +1,4 @@
-# Las piezas que mueve la página: la pelota con la luz de cada mesa y la luz de la ventana del comedor (el recuadro y las hojas).
+# Las piezas que mueve la página: la pelota rodando, con la luz de cada mesa, y la luz de la ventana del comedor (el recuadro y las hojas).
 # Uso: python3 piezas_sueltas.py. Deja s-pelota-comedor.png, s-pelota-club.png, s-ventana.png y s-hojas.png.
 import importlib
 import cairocffi as C
@@ -8,9 +8,15 @@ from paleta import pelota
 from portada import VISTAS
 
 
+CUADROS, POR_FILA, LADO = 72, 12, 128
+
+
 def suelta(mesa):
-    limpiar(); e = dict(VISTAS['pc'], vista='pc'); importlib.import_module(mesa).luces(e); pelota((0, -.95, .14), .14, rot=(.4, .3, .5)); caja('piso', mat('p', 0x9a6a40 if mesa == 'comedor' else 0x2a7a56, .7), 0, 0, -.05, 9, 9, .1, 0).visible_camera = False
-    c = camara((0, -8.8, 5.1), (0, -.95, .14), 2.1); sacar(f's-pelota-{mesa}.png', 160, 160, 48)
+    """La pelota rodando una vuelta entera hacia la derecha, en una lámina de cuadros. La luz queda quieta y lo que gira es la pelota, así el dibujo da la vuelta."""
+    limpiar(); e = dict(VISTAS['pc'], vista='pc'); importlib.import_module(mesa).luces(e); o = pelota((0, -.95, .14), .14, rot=(.4, .3, .5)); caja('piso', mat('p', 0x9a6a40 if mesa == 'comedor' else 0x2a7a56, .7), 0, 0, -.05, 9, 9, .1, 0).visible_camera = False
+    camara((0, -8.8, 5.1), (0, -.95, .14), 2.1); quieta = o.rotation_euler.to_matrix(); lamina = Image.new('RGBA', (LADO * POR_FILA, LADO * (CUADROS // POR_FILA)))
+    for i in range(CUADROS): o.rotation_euler = (Matrix.Rotation(2 * pi * i / CUADROS, 3, 'Y') @ quieta).to_euler(); sacar('s-cuadro.png', LADO, LADO, 32); lamina.paste(Image.open('s-cuadro.png').convert('RGBA'), (i % POR_FILA * LADO, i // POR_FILA * LADO))
+    lamina.save(f's-pelota-{mesa}.png')
 
 
 def lienzo(w, h): s = C.ImageSurface(C.FORMAT_ARGB32, w, h); return s, C.Context(s)
