@@ -1,11 +1,11 @@
 // El cuaderno: armar la semana y avanzarla. Acá están los botones y los mensajes; los datos están en modelo.js, lo que se ve en vista.js y el avance en avance/.
-import { esperarLaminas, limpio } from '../cuaderno-01/dibujos.js';
+import { limpio } from '../cuaderno-01/dibujos.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
 import { crearAvance } from './avance/avance.js';
 import { DE_ENTRADA, marcarFrenos, papelDeFrenos } from './avance/frenos.js';
-import { adelantarFotos } from './avance/fotos.js';
+import { adelantarFotos, archivosDeLasFotos } from './avance/fotos.js';
 import { aceptarPropuesta, actualizar, datos, editar, ponerEn, s, sumar, verPropuesta } from './modelo.js';
 import { conectar } from './servicio.js';
 import { dibujar, enPc, marcar } from './vista.js';
@@ -13,10 +13,11 @@ import { dibujar, enPc, marcar } from './vista.js';
 const SEGUNDOS = { corto: 4, conDeshacer: 9 };
 const PC = '(min-width: 861px) and (min-height: 540px)'; const CELULAR = `not all and ${PC}`; // el mismo corte de vista.js
 const aca = (ruta) => new URL(ruta, import.meta.url);
-const IMAGENES = { siempre: ['hojas', 'hoja-suelta', 'hoja-sombra', 'anillos', 'escudo'].map((n) => aca(`../comun/libro/imagenes/${n}.webp`)), pc: ['mesa', 'mi-semana'].map((n) => aca(`imagenes/${n}.webp`)) };
+const HOJAS_DEL_LIBRO = ['hojas', 'hoja-suelta', 'hoja-sombra', 'anillos', 'escudo'].map((n) => aca(`../comun/libro/imagenes/${n}.webp`));
+const TITULO = aca('imagenes/mi-semana.webp'); // solo en PC
 
-/** Baja lo que se ve al abrirlo y, de a poco, las fotos de la semana. */
-async function adelantar() { await Promise.all([esperarLaminas(), bajarFotos([...IMAGENES.siempre, ...(enPc.matches ? IMAGENES.pc : [])]), ...['1em n', 'italic 1em b', '700 1em mano'].map((f) => document.fonts.load(f))]); adelantarFotos(); }
+/** Abre lo que se ve al entrar y, de a poco, las fotos de la semana. */
+async function adelantar() { await bajarFotos([...HOJAS_DEL_LIBRO, ...(enPc.matches ? [TITULO] : [])]); adelantarFotos(); }
 
 async function preparar({ vidas, datos: { vida } }) {
   await Promise.all([vidas.abrir(Number(vida)), adelantar()]); conectar(vidas.servicio);
@@ -106,6 +107,6 @@ export const pantalla = {
     ...['estilos/libro.css', 'estilos/derecha.css'].map((h) => ({ href: aca(h), media: PC })), { href: aca('estilos/avance.css') },
   ],
   cuerpo: '<main id="mesa"></main><section id="papeles" hidden></section><div id="aviso" class="mensaje" role="status"></div>',
-  despues: ['habitacion'],
+  despues: ['habitacion'], fotos: () => [...HOJAS_DEL_LIBRO, TITULO, ...archivosDeLasFotos()],
   adelantar, preparar, montar,
 };

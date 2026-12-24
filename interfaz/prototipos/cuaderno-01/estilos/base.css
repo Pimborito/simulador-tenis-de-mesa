@@ -1,8 +1,4 @@
 /* Lo común: letras, colores y la mesa de madera donde está el cuaderno. */
-@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); }
-@font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
-@font-face { font-family: mano; font-weight: 400; src: url(../fuentes/kalam-400.woff2); }
-@font-face { font-family: mano; font-weight: 700; src: url(../fuentes/kalam-700.woff2); }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

@@ -2,8 +2,6 @@
 h2, h3, legend, .oro, .borde { font: italic 1.5rem/1.05 b; text-transform: uppercase; }
 h3, legend { font-size: 1.2rem; }
 small { display: block; font-size: .84rem; line-height: 1.3; }
-@font-face { font-family: k; src: url(../../cuaderno-01/fuentes/kalam-400.woff2); }
-@font-face { font-family: k; font-weight: 700; src: url(../../cuaderno-01/fuentes/kalam-700.woff2); }
 
 #pantalla { --hueco: #5a1226; grid-template: "barra barra" auto "iconos pagina" minmax(0, 1fr) / auto minmax(0, 1fr); background: #4a0d1f url(../imagenes/fondo-club.webp) center / cover; }
 #pantalla[data-seccion=afuera] { --hueco: #0d3a4e; background-image: url(../imagenes/fondo-mapa.webp); }

@@ -17,6 +17,13 @@ let clubes;
 /** Baja las medidas, los colores y la lámina de las piezas en chico. Devuelve los colores de la remera de cada club. */
 export function preparar() { clubes ??= pedir({ que: 'preparar' }).catch((e) => { clubes = null; throw e; }); return clubes; }
 
+/** Los archivos que hacen falta para pintar a cualquiera, con el gesto de siempre. */
+export async function archivos() {
+  const aca = (ruta) => new URL(ruta, import.meta.url).href; const { piezas, sombras } = await (await fetch(aca('medidas.json'))).json();
+  const conClases = Object.keys(piezas).filter((p) => !p.startsWith('cabeza-') || p.endsWith('-sonriente')).flatMap((p) => (p === 'anteojos' ? [p] : [p, `${p}-clases`]));
+  return ['medidas.json', 'curvas.json', 'chicas.webp', 'chicas-clases.webp', ...[...conClases, ...Object.keys(sombras).map((s) => `sombra-${s}`)].map((p) => `piezas/${p}.webp`)].map(aca);
+}
+
 /** Los dos colores de la remera de un club: la tela y el detalle. */
 export async function ropaDe(club) {
   const deClubes = await preparar(); if (!club?.identidad) return deClubes[club?.id] ?? deClubes.tmr;

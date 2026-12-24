@@ -1,7 +1,7 @@
 // Crear al jugador: primero cómo es y después quién es. Lo que se elige sale de `estado.opciones` del motor, y la familia que toca y los clubes, de `proximaVida`; con `paso: 2` abre en la planilla.
 import { avisar } from '../comun/pantalla/avisar.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
-import { pintarPersona, preparar as prepararPiezas, ropaDe } from '../comun/persona/persona.js';
+import { archivos, pintarPersona, preparar as prepararPiezas, ropaDe } from '../comun/persona/persona.js';
 import { carnet } from './vistas/carnet.js';
 import { clubes } from './vistas/clubes.js';
 import { comoEs, marcar, pintarCopias } from './vistas/comoEs.js';
@@ -25,7 +25,8 @@ async function armar(vidas) {
   const vida = { sexo: persona.sexo, aspecto: persona.aspecto, nombre: '', arranque: 'deChico', edad: EDADES.deGrande, estilo: persona.estilo };
   const proxima = await proximaVida(vidas, vida); Object.assign(vida, clubAlAzar(proxima.zonas));
   const club = proxima.zonas.find((z) => z.clave === vida.zona).clubes.find((c) => c.id === vida.clubId);
-  await pintarPersona(document.createElement('canvas'), { aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club) }, { encuadre: 'busto' }).catch(() => {}); // deja sus piezas bajadas y pintadas
+  const quien = { aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club) }; const copias = document.createElement('div'); copias.innerHTML = comoEs(opciones);
+  await Promise.all([pintarPersona(document.createElement('canvas'), quien, { encuadre: 'busto' }), pintarCopias(copias, quien, parada.matches ? 'pelo' : undefined)]).catch(() => {}); // deja las piezas pintadas
   return { opciones, vida, proxima };
 }
 
@@ -49,24 +50,29 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
   const revisarLaPlata = async () => { proxima = await proximaVida(vidas, vida); };
   const quien = async () => ({ aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club()) });
 
+  const elQueSeVe = () => (parada.matches ? grupo : undefined); // en PC se ven todos los grupos
+  /** Cambia de paso. El retrato y las copias se pintan antes, con lo anterior todavía a la vista. */
   async function dibujar() {
+    const persona = await quien(); const retrato = document.createElement('canvas'); const copias = Object.assign(document.createElement('section'), { className: 'copias', innerHTML: paso === 1 ? comoEs(opciones) : '' });
+    await Promise.all([pintarPersona(retrato, persona, { encuadre: paso === 1 ? 'busto' : 'cara' }), paso === 1 && pintarCopias(copias, persona, elQueSeVe())]).catch(() => {}); // si algo no se pudo bajar, lo dice `retratar`
     document.body.dataset.paso = paso;
     main.innerHTML = `<h1>${paso === 1 ? '¿Cómo es?' : '¿Quién es?'}</h1><section class="carnet"></section><section class="${paso === 1 ? 'copias' : 'planilla'}"></section>
       <footer><button class="chico" data-a="volver">Volver</button><button class="chico" data-a="azar">Al azar</button><button class="oro" data-a="seguir">${paso === 1 ? 'Seguir' : 'Empezar'}</button></footer>`;
-    if (paso === 1) $('.copias').innerHTML = comoEs(opciones); personas.adelantarse(paso === 1 ? undefined : vida.sexo);
-    await actualizar();
+    if (paso === 1) { $('.copias').replaceWith(copias); marcar(copias, vida.aspecto, grupo); } personas.adelantarse(paso === 1 ? undefined : vida.sexo);
+    await actualizar({ retrato });
   }
 
   /** Vuelve a poner el carnet y lo elegido, sin tocar lo que se está escribiendo. */
-  async function actualizar({ planilla = true } = {}) {
-    const viejo = $('.retrato canvas'); $('.carnet').innerHTML = carnet({ paso, vida, opciones, zona: zona(), club: club(), edad: edadDe(vida) }); if (viejo) $('.retrato canvas').replaceWith(viejo); // el mismo lienzo: no parpadea
-    if (paso === 1) marcar($('.copias'), vida.aspecto, grupo); else if (planilla) $('.planilla').innerHTML = quienEs({ vida, opciones, familia: proxima.familia, zona: zona(), club: club() });
+  async function actualizar({ retrato = $('.retrato canvas') } = {}) {
+    $('.carnet').innerHTML = carnet({ paso, vida, opciones, zona: zona(), club: club(), edad: edadDe(vida) }); $('.retrato canvas').replaceWith(retrato); // el mismo lienzo: no parpadea
+    if (paso === 2) $('.planilla').innerHTML = quienEs({ vida, opciones, familia: proxima.familia, zona: zona(), club: club() });
     await retratar();
   }
 
   async function retratar() {
     const persona = await quien(); const lienzo = $('.retrato canvas'); const encuadre = paso === 1 ? 'busto' : 'cara';
-    const grande = pintarPersona(lienzo, persona, { encuadre }); if (paso === 1) pintarCopias($('.copias'), persona); // primero el retrato, que es lo que se está mirando
+    const grande = pintarPersona(lienzo, persona, { encuadre }); grande.catch(() => {}); // primero el retrato, que es lo que se está mirando
+    if (paso === 1) { const cual = grupo; await pintarCopias($('.copias'), persona, elQueSeVe()); if (paso === 1 && cual === grupo) marcar($('.copias'), vida.aspecto, grupo); } // el grupo que se eligió aparece ya pintado
     try { await grande; } catch { await pintarPersona(lienzo, persona, { encuadre, enChico: true }); avisar('No se pudo bajar una de las fotos: se ve en chico.'); }
   }
 
@@ -122,6 +128,6 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
 export const pantalla = {
   hojas: ['../comun/objetos/base', 'estilos/crear', 'estilos/como-es', 'estilos/quien-es', 'estilos/clubes'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: '<div id="mesa"></div><main></main><p id="aviso" role="status"></p><dialog id="lista"></dialog>',
-  despues: ['habitacion'],
+  despues: ['habitacion'], fotos: archivos,
   adelantar, preparar, montar,
 };

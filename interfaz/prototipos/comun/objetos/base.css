@@ -1,9 +1,5 @@
 /* La base de las pantallas que son un lugar con objetos (placard, lata): la foto, los objetos que se tocan, la barra, el pie y los avisos. */
 /* Cada pantalla pone en su hoja la foto (`background-image` de `#escena`, 16:9 y 1290 × 2400) y dónde cae cada objeto, de 0 a 1 (`--x`, `--y`, `--w`, `--h`). */
-@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); }
-@font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
-@font-face { font-family: k; src: url(../../cuaderno-01/fuentes/kalam-400.woff2); font-weight: 400; }
-@font-face { font-family: k; src: url(../../cuaderno-01/fuentes/kalam-700.woff2); font-weight: 700; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }

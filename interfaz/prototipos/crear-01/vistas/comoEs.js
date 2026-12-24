@@ -25,11 +25,13 @@ export function marcar(raiz, aspecto, grupo) {
   if (elegida && fila.scrollWidth > fila.clientWidth) fila.scrollLeft = elegida.offsetLeft - fila.offsetLeft - (fila.clientWidth - elegida.offsetWidth) / 2;
 }
 
-/** Pinta las copias que se ven, con lo que se eligió y su pieza cambiada. */
-export function pintarCopias(raiz, quien) {
-  raiz.querySelectorAll('canvas[data-parte]').forEach((lienzo) => {
-    if (!lienzo.offsetParent) return;
+let tanda = 0;
+/** Pinta las copias de un grupo, o de todos, con lo que se eligió y su pieza cambiada. Se pintan aparte y cambian todas juntas; si mientras tanto se pide otra tanda, vale la última. */
+export async function pintarCopias(raiz, quien, grupo) {
+  const esta = ++tanda; const lienzos = [...raiz.querySelectorAll(`${grupo ? `[data-grupo="${grupo}"] ` : ''}canvas[data-parte]`)];
+  await Promise.all(lienzos.map((lienzo) => {
     const { parte, valor } = lienzo.dataset; const aspecto = { ...quien.aspecto, [parte]: parte === 'anteojos' ? valor === 'true' : valor };
-    pintarPersona(lienzo, { ...quien, aspecto, gesto: 'neutral' }, { encuadre: GRUPOS.find((g) => g.clave === parte).encuadre, enChico: true });
-  });
+    lienzo.aparte ??= document.createElement('canvas'); return pintarPersona(lienzo.aparte, { ...quien, aspecto, gesto: 'neutral' }, { encuadre: GRUPOS.find((g) => g.clave === parte).encuadre, enChico: true });
+  }));
+  if (esta === tanda) for (const lienzo of lienzos) { Object.assign(lienzo, { width: lienzo.aparte.width, height: lienzo.aparte.height }); lienzo.getContext('2d').drawImage(lienzo.aparte, 0, 0); }
 }

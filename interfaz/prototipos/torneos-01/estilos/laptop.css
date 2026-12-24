@@ -2,9 +2,6 @@
 /* Las medidas salen de las imágenes: en qué parte de cada una está la pantalla (de 0 a 1). Si cambia una imagen y no el encuadre, no hay que tocar nada. */
 :root { --x: .21; --y: .1805; --w: .58; --h: .589; --forma: calc(2560 / 1466); --imagen: url(../imagenes/laptop-pc.webp); }
 
-@font-face { font-family: n; src: url(../../semana-13/interfaz/inicio/nunito.woff); }
-@font-face { font-family: b; src: url(../../semana-13/interfaz/inicio/barlow-condensed.woff); }
-
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; font-size: clamp(15px, calc(var(--ancho) / 66), 22px); }

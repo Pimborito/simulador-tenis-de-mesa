@@ -1,0 +1,77 @@
+"""Que nada aparezca por partes: abre cada pantalla y sección por primera vez, con la red y el procesador de un celular, y graba todos los cuadros.
+
+Con "reducir movimiento" no hay fundidos, así que entre lo que había y lo que queda no puede verse nada en el medio (salvo el botón apretado).
+Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 aparece_entero.py [pc|celular] [dirección del juego] [carpeta para los cuadros que fallan]
+Sale con error si algo aparece a medias o si, después de la carga, se baja algo que no estaba en la lista."""
+import base64, io, sys, time
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+
+forma = sys.argv[1] if len(sys.argv) > 1 else 'celular'
+JUEGO = sys.argv[2] if len(sys.argv) > 2 else 'http://localhost:8766/interfaz/prototipos/juego-01/'
+capturas = sys.argv[3] if len(sys.argv) > 3 else None
+ANCHO, ALTO = {'pc': (1366, 768), 'celular': (393, 735)}[forma]
+DISTINTO = 45      # cuánto tiene que cambiar un punto para contarlo
+IGUAL = 0.012      # hasta esta parte de la pantalla distinta, dos cuadros son el mismo
+APRETADO = 0.06    # lo que cambia lo de antes con el botón apretado
+fallas = []
+
+def cambio(a, b):
+    """Qué parte de la pantalla es distinta entre dos cuadros."""
+    d = ImageChops.difference(a, b).convert('L').point(lambda v: 255 if v > DISTINTO else 0)
+    return d.histogram()[255] / (d.width * d.height)
+
+with sync_playwright() as p:
+    navegador = p.chromium.launch(executable_path='/usr/bin/google-chrome')
+    contexto = navegador.new_context(viewport={'width': ANCHO, 'height': ALTO}, reduced_motion='reduce')
+    g = contexto.new_page(); c = contexto.new_cdp_session(g)
+    g.on('pageerror', lambda e: fallas.append(f'error: {e}'))
+    c.send('Network.enable'); c.send('Network.emulateNetworkConditions', dict(offline=False, latency=80, downloadThroughput=1.2e6, uploadThroughput=4e5)); c.send('Emulation.setCPUThrottlingRate', dict(rate=3))
+    cuadros, bajadas = [], set()
+    def cuadro(e):
+        cuadros.append((time.time(), Image.open(io.BytesIO(base64.b64decode(e['data']))).convert('RGB'))); c.send('Page.screencastFrameAck', dict(sessionId=e['sessionId']))
+    c.on('Page.screencastFrame', cuadro)
+    cargada = [False]
+    def pedido(q): # las camisetas de la mesa se bajan de fondo, con cada vida nueva
+        if q.url.startswith('blob:') or q.url.startswith('data:'): return
+        if cargada[0] and q.url not in bajadas and '/camisetas/' not in q.url and q.url.split('?')[0].endswith(('.webp', '.woff', '.woff2', '.json')): fallas.append(f'no estaba en la carga: {q.url.split("/prototipos/")[-1]}')
+        bajadas.add(q.url)
+    g.on('request', pedido)
+
+    def quieta():
+        g.wait_for_function("!document.body.matches('.ocupado, .cargando')", timeout=60000, polling=60); g.wait_for_timeout(250)
+
+    def mirar(nombre, tocar, segundos=2.6):
+        cuadros.clear(); c.send('Page.startScreencast', dict(format='png', everyNthFrame=1)); g.wait_for_timeout(250); desde = time.time()
+        tocar(); g.wait_for_timeout(int(segundos * 1000)); quieta(); g.wait_for_timeout(150); c.send('Page.stopScreencast')
+        todos = [x for _, x in cuadros]; antes, final = todos[0], todos[-1]
+        medio = [(round(t - desde, 2), x) for t, x in cuadros if cambio(x, antes) > APRETADO and cambio(x, final) > IGUAL]
+        llego = next((round(t - desde, 2) for t, x in cuadros if t > desde and cambio(x, final) <= IGUAL), None)
+        print(f'{"MAL " if medio else "bien"} {nombre}: completa a los {llego} s' + (f', con {len(medio)} cuadros a medias (desde {medio[0][0]} s)' if medio else ''))
+        if medio:
+            fallas.append(f'{nombre} aparece por partes')
+            if capturas:
+                lado = [antes, medio[0][1], medio[-1][1], final]; m = Image.new('RGB', (sum(x.width + 6 for x in lado), final.height), 'white'); x0 = 0
+                for x in lado: m.paste(x, (x0, 0)); x0 += x.width + 6
+                m.save(f'{capturas}/{nombre.replace(" ", "-")}.png')
+
+    tocar = lambda que: g.locator(que).first.dispatch_event('click') # sin cursor, como con el dedo
+
+    t = time.time(); g.goto(JUEGO, wait_until='commit'); g.wait_for_selector('.vida', timeout=110000); print(f'     carga: {time.time() - t:.1f} s'); cargada[0] = True; quieta()
+    mirar('crear', lambda: tocar('.vida.nueva .papel'))
+    if forma == 'celular':
+        for grupo in ('cuerpo', 'cara', 'anteojos'): mirar(f'crear, {grupo}', lambda: tocar(f'[data-a="grupo:{grupo}"]'), 1.6)
+    mirar('crear, quién es', lambda: tocar('[data-a=seguir]'))
+    mirar('crear, los clubes', lambda: tocar('[data-a=clubes]'), 1.2); tocar('[data-a=cerrar]'); g.fill('[name=nombre]', 'Dana Prueba'); quieta()
+    mirar('habitación', lambda: tocar('[data-a=seguir]'), 3.5)
+    mirar('laptop', lambda: tocar('[data-a=laptop]'))
+    for seccion in ('juego', 'jugados', 'afuera', 'semana'): mirar(f'laptop, {seccion}', lambda: tocar(f'[data-a="pestana:{seccion}"]'), 1.2)
+    mirar('laptop, un torneo', lambda: tocar('.afiche'), 1.2)
+    mirar('volver a la habitación', lambda: tocar('[data-a=salir]'))
+    mirar('cuaderno', lambda: tocar('[data-a=cuaderno]'))
+    mirar('cuaderno, plan del profe', lambda: tocar('[data-a=plan]'), 1.2); tocar('[data-a=aceptar]'); quieta(); g.wait_for_timeout(9500)
+    tocar('.casilla >> nth=5'); quieta()
+    mirar('cuaderno, una actividad', lambda: tocar('[data-a=editar], [data-a=catalogo]' if forma == 'pc' else '.casilla >> nth=5'), 1.2)
+    navegador.close()
+
+print('\n'.join(dict.fromkeys(fallas))); print(f'{len(set(fallas))} fallas'); sys.exit(bool(fallas))

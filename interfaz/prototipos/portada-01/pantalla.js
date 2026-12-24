@@ -24,7 +24,7 @@ async function preparar({ vidas, datos: { prueba } }) {
 
 function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
   const escena = document.querySelector('#escena'); const cartel = document.querySelector('#cartel'); const ultima = laUltima(enLaMesa);
-  escena.dataset.mesa = mesa;
+  escena.dataset.mesa = mesa; if (!prueba) try { localStorage.setItem('una-vida-de-mesa:mesa', mesa); } catch { /* la carga mostrará la del comedor */ }
   escena.innerHTML = `<div class="mundo"><div class="foto"></div><div class="ambiente"></div><canvas class="pelotas"></canvas>${enLaMesa.map((v, i) => (v ? doblada(v, i) : '')).join('')}${enLaMesa.map((v) => (v ? carnet(v) : enBlanco)).join('')}</div>
     <div class="titulo"><h1><span>Una Vida</span> <span>de Mesa</span></h1><p>De la mesa chica a la mesa grande</p></div>
     <div class="acciones">${ultima ? `<button class="oro" data-a="abrir:${ultima.lugar}">Continuar<small>${limpio(ultima.nombre)}</small></button>` : '<button class="oro" data-a="nueva">Empezar</button>'}<button class="chico" data-a="ajustes">Ajustes</button></div>`;

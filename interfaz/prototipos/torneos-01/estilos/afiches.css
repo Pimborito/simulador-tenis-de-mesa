@@ -1,13 +1,4 @@
 /* Los afiches de los torneos. Todo se mide en partes del ancho del afiche (cqw): el mismo sirve en la grilla y en grande. */
-@font-face { font-family: bungee; src: url(../fuentes/bungee.woff2); }
-@font-face { font-family: anton; src: url(../fuentes/anton.woff2); }
-@font-face { font-family: limelight; src: url(../fuentes/limelight.woff2); }
-@font-face { font-family: lobster; src: url(../fuentes/lobster.woff2); }
-@font-face { font-family: bangers; src: url(../fuentes/bangers.woff2); }
-@font-face { font-family: racing; src: url(../fuentes/racing-sans-one.woff2); }
-@font-face { font-family: abril; src: url(../fuentes/abril-fatface.woff2); }
-@font-face { font-family: graduate; src: url(../fuentes/graduate.woff2); }
-@font-face { font-family: tiza; src: url(../fuentes/cabin-sketch.woff2); }
 
 .afiche { --letra: n; --color: #fff; --alto-pie: 13cqw; position: relative; display: block; container-type: inline-size; aspect-ratio: 5 / 7; text-align: center; color: var(--color); }
 .papel { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 1cqw; background: center / cover; box-shadow: 0 2px 3px #0006, 0 10px 20px #0007; }

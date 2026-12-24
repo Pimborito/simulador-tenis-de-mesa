@@ -1,5 +1,6 @@
 // Abrir una pantalla del juego suelta, con sus casos de prueba: partidas armadas y sin guardar nada.
 import { crearServicio } from '../servicio.js';
+import { bajarFotos, bajarLetras, fotosDeLasHojas } from './fotos.js';
 
 /** @param {{ pantalla: object, casos: Array<{ clave: string, nombre: string, texto: string }>, trabajador: URL }} op `pantalla`: la misma del juego */
 export async function abrirSuelta({ pantalla, casos, trabajador }) {
@@ -16,7 +17,7 @@ export async function abrirSuelta({ pantalla, casos, trabajador }) {
     dialogo.onclick = async ({ target }) => { const cual = target.closest('[data-caso]')?.dataset.caso; if (cual === undefined) return; dialogo.close(); if (cual) { caso = cual; await servicio.enviar('caso', { clave: caso }); await poner(); } };
   }
 
-  const hojas = [...pantalla.hojas, { href: new URL('./suelta.css', import.meta.url) }];
-  const bajadas = hojas.map(({ href, media = 'all' }) => new Promise((ok, mal) => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, media, onload: ok, onerror: mal })); }));
-  try { await Promise.all([servicio.iniciar(), ...bajadas]); await servicio.enviar('caso', { clave: caso }); await poner(); } catch (error) { document.querySelector('.cargando, .nota-prueba').textContent = error.message ?? 'No se pudo cargar. Probá de nuevo.'; }
+  const hojas = [new URL('../letras.css', import.meta.url), ...(pantalla.letras ?? [])].map((href) => ({ href })).concat(pantalla.hojas, { href: new URL('./suelta.css', import.meta.url) });
+  const bajadas = hojas.map(({ href, media = 'all' }) => new Promise((ok, mal) => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, media, onload: () => ok({ hoja: l.sheet, media }), onerror: mal }); document.head.append(l); }));
+  try { const [puestas] = await Promise.all([Promise.all(bajadas), servicio.iniciar()]); await Promise.all([bajarLetras(), bajarFotos(fotosDeLasHojas(puestas))]); await servicio.enviar('caso', { clave: caso }); await poner(); } catch (error) { document.querySelector('.cargando, .nota-prueba').textContent = error.message ?? 'No se pudo cargar. Probá de nuevo.'; }
 }

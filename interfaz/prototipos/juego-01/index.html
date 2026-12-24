@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Una Vida de Mesa</title>
-<link rel="stylesheet" href="../comun/objetos/base.css" id="arranque">
+<link rel="stylesheet" href="../comun/letras.css">
+<link rel="stylesheet" href="../comun/objetos/base.css" class="de-la-carga">
+<link rel="stylesheet" href="../portada-01/estilos/portada.css" class="de-la-carga">
+<link rel="stylesheet" href="../portada-01/estilos/movimiento.css" class="de-la-carga">
+<link rel="stylesheet" href="carga.css">
 <link rel="stylesheet" href="paso.css">
 <script type="module" src="principal.js"></script>
 </head>
-<body>
-<div id="cargando">Preparando la mesa…</div>
+<body class="cargando">
+<main id="escena"><div class="mundo"><div class="foto"></div></div><div class="titulo"><h1><span>Una Vida</span> <span>de Mesa</span></h1><p>De la mesa chica a la mesa grande</p></div></main>
+<div id="carga"><div><p>Preparando la mesa</p><div class="barra-de-carga" role="progressbar" aria-label="Preparando la mesa"><i></i></div></div></div>
+<script>document.querySelector('#escena').dataset.mesa = (() => { try { return localStorage.getItem('una-vida-de-mesa:mesa'); } catch { return null; } })() ?? 'comedor'; // la de la última vez, para que no cambie al entrar</script>
 </body>
 </html>

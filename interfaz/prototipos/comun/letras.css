@@ -1,0 +1,5 @@
+/* Las letras de todas las pantallas, una sola vez: el juego las deja puestas siempre, así no se vuelven a cargar al pasar de una a otra. */
+@font-face { font-family: n; src: url(../semana-13/interfaz/inicio/nunito.woff); }
+@font-face { font-family: b; src: url(../semana-13/interfaz/inicio/barlow-condensed.woff); }
+@font-face { font-family: k; font-weight: 400; src: url(../cuaderno-01/fuentes/kalam-400.woff2); } @font-face { font-family: k; font-weight: 700; src: url(../cuaderno-01/fuentes/kalam-700.woff2); }
+@font-face { font-family: mano; font-weight: 400; src: url(../cuaderno-01/fuentes/kalam-400.woff2); } @font-face { font-family: mano; font-weight: 700; src: url(../cuaderno-01/fuentes/kalam-700.woff2); }

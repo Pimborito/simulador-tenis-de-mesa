@@ -10,12 +10,12 @@ const OPCIONES = [
 const MAXIMOS = [4, 8, 12];
 export const DE_ENTRADA = { tmtPropio: true, tmtAjeno: false, torneos: true, maximo: 12 };
 
-const claseDe = ({ tipo, nombre }, club) => (tipo !== 'tmt' ? 'torneos' : nombre === `Torneo TMT en ${club}` ? 'tmtPropio' : 'tmtAjeno');
+const claseDe = ({ tipo, clubId }, miClub) => (tipo !== 'tmt' ? 'torneos' : clubId === miClub ? 'tmtPropio' : 'tmtAjeno');
 const dichoDe = { tmtPropio: () => 'Hay un TMT en tu club', tmtAjeno: ({ nombre }) => `Te podés anotar: ${nombre}`, torneos: ({ nombre }) => `Te podés anotar: ${nombre}` };
 /** El primer torneo que frena, ya dicho. Los de mi club van antes que los otros TMT, y los grandes antes que todos. */
-export function torneoQueFrena(torneos, elegidos, club) {
+export function torneoQueFrena(torneos, elegidos, miClub) {
   for (const clase of ['torneos', 'tmtPropio', 'tmtAjeno']) {
-    const t = elegidos[clase] && torneos.find((x) => x.puedeAnotarse && !x.inscripto && claseDe(x, club) === clase); if (t) return dichoDe[clase](t);
+    const t = elegidos[clase] && torneos.find((x) => x.puedeAnotarse && !x.inscripto && claseDe(x, miClub) === clase); if (t) return dichoDe[clase](t);
   }
   return null;
 }

@@ -1,10 +1,12 @@
 // El juego en una sola página: el motor arranca una vez y las pantallas se cambian adentro. Cómo se suma una pantalla está en LEEME.md.
+import { bajarFotos, bajarLetras, fotosDeLasHojas } from '../comun/pantalla/fotos.js';
 import { crearVidas } from '../comun/vidas/vidas.js';
 import { pantalla as crear } from '../crear-01/pantalla.js';
 import { pantalla as cuaderno } from '../cuaderno-02/pantalla.js';
 import { pantalla as habitacion } from '../habitacion-01/pantalla.js';
 import { pantalla as portada } from '../portada-01/pantalla.js';
 import { pantalla as laptop } from '../torneos-01/pantalla.js';
+import { cargarTodo, mostrarCarga } from './carga.js';
 
 const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop };
 const vidas = crearVidas(new URL('./trabajador.js', import.meta.url));
@@ -12,12 +14,18 @@ let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se
 let yendo = false;
 
 // Las hojas de estilo de todas quedan bajadas desde el principio y solo valen las de la que se ve.
+const hoja = (href, media) => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, media }); document.head.append(l); return l; };
+const letras = Object.values(PANTALLAS).flatMap((p) => p.letras ?? []).map((href) => hoja(href, 'all')); // siempre puestas: si no, cada pantalla las vuelve a cargar
 const hojas = new Map(); // por dirección: las que comparten varias pantallas están una sola vez
 for (const [clave, p] of Object.entries(PANTALLAS)) for (const { href, media = 'all' } of p.hojas) {
-  if (!hojas.has(href.href)) { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, media: 'not all' }); document.head.append(l); hojas.set(href.href, { l, media, de: new Set() }); }
+  if (!hojas.has(href.href)) hojas.set(href.href, { l: hoja(href, 'not all'), media, de: new Set() });
   hojas.get(href.href).de.add(clave);
 }
-const bajadas = Promise.all([...hojas.values()].map(({ l }) => new Promise((ok, mal) => { l.onload = ok; l.onerror = () => mal(new Error('No se pudo cargar el juego. Revisá la conexión y probá de nuevo.')); })));
+const bajadas = Promise.all([...letras, ...[...hojas.values()].map(({ l }) => l)].map((l) => new Promise((ok, mal) => { l.onload = ok; l.onerror = () => mal(new Error('No se pudo cargar el juego. Revisá la conexión y probá de nuevo.')); })));
+/** Las fotos que ponen las hojas de estilo de una pantalla. */
+const fotosDeEstilo = (clave) => fotosDeLasHojas([...hojas.values()].filter(({ de }) => de.has(clave)).map(({ l, media }) => ({ hoja: l.sheet, media })));
+/** Todo lo que usan las pantallas. */
+const todo = async () => (await Promise.all(Object.entries(PANTALLAS).map(async ([clave, p]) => [...fotosDeEstilo(clave), ...(await p.fotos?.() ?? [])]))).flat().map(String);
 
 const direccion = (clave, datos) => { const p = new URLSearchParams({ ...(clave !== 'portada' && { pantalla: clave }), ...datos }).toString(); return location.pathname + (p && `?${p}`); };
 function deLaDireccion() { const { pantalla: clave = 'portada', ...datos } = Object.fromEntries(new URLSearchParams(location.search)); return clave in PANTALLAS ? [clave, datos] : ['portada', {}]; }
@@ -29,11 +37,14 @@ async function poner(clave, datos, modelo) {
   puesta.alVolver = (await PANTALLAS[clave].montar(modelo, { vidas, ir, volver, senal: salida.signal }))?.alVolver;
 }
 
+/** Deja listo lo de las pantallas a las que se suele ir desde esta. */
+const adelantarLasQueSiguen = (clave) => Promise.all(PANTALLAS[clave].despues.flatMap((otra) => [PANTALLAS[otra].adelantar({ vidas }).catch(() => {}), bajarFotos(fotosDeEstilo(otra))]));
+
 /** Prepara la pantalla con la anterior todavía a la vista y recién ahí las cambia. */
 async function mostrar(clave, datos, aviso) {
-  const modelo = await PANTALLAS[clave].preparar({ vidas, datos }); if (aviso) modelo.aviso = aviso;
+  const [modelo] = await Promise.all([PANTALLAS[clave].preparar({ vidas, datos }), bajarFotos(fotosDeEstilo(clave))]); if (aviso) modelo.aviso = aviso;
   if (puesta && document.startViewTransition) { const paso = document.startViewTransition(() => poner(clave, datos, modelo)); paso.ready.catch(() => {}); paso.finished.catch(() => {}); await paso.updateCallbackDone; } else await poner(clave, datos, modelo);
-  const { signal } = puesta.salida; setTimeout(() => { if (!signal.aborted) for (const otra of PANTALLAS[clave].despues) PANTALLAS[otra].adelantar({ vidas }).catch(() => {}); }, 900);
+  const { signal } = puesta.salida; setTimeout(() => { if (!signal.aborted) adelantarLasQueSiguen(clave); }, 900);
 }
 
 /**
@@ -63,6 +74,10 @@ addEventListener('popstate', async () => {
 });
 
 try {
-  await Promise.all([vidas.iniciar(), bajadas.then(() => { document.querySelector('#arranque').remove(); }), ...['n', 'italic 1em b', '700 1em k'].map((f) => document.fonts.load(f === 'n' ? '1em n' : f))]);
-  const [clave, datos] = deLaDireccion(); await ir(clave, datos, { reemplaza: true });
-} catch (error) { document.body.innerHTML = '<div id="cargando"></div>'; document.querySelector('#cargando').textContent = error.message; }
+  const motor = vidas.iniciar(); motor.catch(() => {}); const escena = document.querySelector('#escena .foto');
+  mostrarCarga(Promise.all([bajarFotos([getComputedStyle(escena).backgroundImage.slice(5, -2)]), document.fonts.load('italic 1em b'), document.fonts.load('700 1em k')]));
+  await bajadas; await Promise.all([cargarTodo(await todo(), motor), bajarLetras()]);
+  const [clave, datos] = deLaDireccion(); await adelantarLasQueSiguen(clave);
+  for (const l of document.querySelectorAll('.de-la-carga')) l.remove();
+  await ir(clave, datos, { reemplaza: true });
+} catch (error) { document.body.className = ''; document.body.innerHTML = `<p style="margin: 40vh auto; max-width: 20em; padding: 20px; text-align: center; color: #fff3d8; font: 20px/1.4 n, sans-serif">${error.message}</p>`; }

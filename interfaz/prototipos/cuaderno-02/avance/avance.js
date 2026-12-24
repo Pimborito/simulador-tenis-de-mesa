@@ -41,8 +41,8 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
     motivos.push(...enRojo(semana)); return Boolean(semana.freno || semana.torneos.length);
   }
 
-  /** @param {{ elegidos: object, inicio: { club: string } }} d lo que el jugador eligió que lo frene */
-  async function varias(primera, { elegidos, inicio: { club } }) {
+  /** @param {{ elegidos: object, inicio: { clubId: string } }} d lo que el jugador eligió que lo frene */
+  async function varias(primera, { elegidos, inicio: { clubId } }) {
     let semana = primera;
     for (let cuantas = 1; ; cuantas++) {
       semanas.push(semana);
@@ -51,7 +51,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
         return contar(semana);
       }
       recorrido.escribirDias(semana, escudo); await recorrido.mostrarTranquila(semana, cuantas);
-      const torneo = torneoQueFrena(await torneosDeLaSemana(), elegidos, club); if (torneo) { hayTorneo = true; motivos.push(torneo); }
+      const torneo = torneoQueFrena(await torneosDeLaSemana(), elegidos, clubId); if (torneo) { hayTorneo = true; motivos.push(torneo); }
       if (motivos.length || cuantas >= elegidos.maximo) return undefined;
       semana = await jugarSemana(semana.despues);
     }

@@ -1,0 +1,10 @@
+/* Las letras de los afiches y la tiza de la pizarra. En el juego quedan puestas siempre. */
+@font-face { font-family: bungee; src: url(../fuentes/bungee.woff2); }
+@font-face { font-family: anton; src: url(../fuentes/anton.woff2); }
+@font-face { font-family: limelight; src: url(../fuentes/limelight.woff2); }
+@font-face { font-family: lobster; src: url(../fuentes/lobster.woff2); }
+@font-face { font-family: bangers; src: url(../fuentes/bangers.woff2); }
+@font-face { font-family: racing; src: url(../fuentes/racing-sans-one.woff2); }
+@font-face { font-family: abril; src: url(../fuentes/abril-fatface.woff2); }
+@font-face { font-family: graduate; src: url(../fuentes/graduate.woff2); }
+@font-face { font-family: tiza; src: url(../fuentes/cabin-sketch.woff2); }
