@@ -2,13 +2,13 @@
 import { crearServicio } from '../servicio.js';
 
 export const LUGARES = [1, 2, 3];
-export const PANTALLAS = { portada: '../portada-01/', crear: '../crear-01/', habitacion: (lugar) => `../habitacion-01/?vida=${lugar}` };
 const ranura = (lugar) => `manual${lugar}`;
 const DIFICULTAD = 'una-vida-de-mesa:dificultad';
 
-/** @param {URL} [trabajador] el de la pantalla, si entiende mensajes propios */
-export function crearVidas(trabajador = new URL('./trabajador.js', import.meta.url)) {
+/** @param {URL} trabajador el del juego */
+export function crearVidas(trabajador) {
   const servicio = crearServicio(trabajador); const { enviar } = servicio;
+  let abierta = null; // el lugar de la vida que el motor tiene abierta: volver a entrar no la lee de nuevo
 
   /** La dificultad vale para todas las vidas y el motor no la guarda: queda en el navegador y se la decimos cada vez que se abre. */
   async function ajustar(dificultad = leerDificultad()) {
@@ -28,9 +28,15 @@ export function crearVidas(trabajador = new URL('./trabajador.js', import.meta.u
       return vidas;
     },
     async lugarLibre() { return LUGARES[(await this.listar()).indexOf(null)] ?? null; },
-    abrir: (lugar) => enviar('cargar', { ranura: ranura(lugar) }),
-    guardar: (lugar) => enviar('guardar', { ranura: ranura(lugar) }),
-    borrar: (lugar) => enviar('borrarGuardado', { ranura: ranura(lugar) }),
+    /** Empieza una vida y la guarda en su lugar. */
+    async empezar(lugar, datos) { abierta = null; await enviar('nuevaPartida', datos); await this.guardar(lugar); },
+    async abrir(lugar) {
+      if (abierta === lugar) return enviar('estado');
+      if (!(await this.listar())[lugar - 1]) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
+      abierta = null; const respuesta = await enviar('cargar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta;
+    },
+    async guardar(lugar) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta; },
+    async borrar(lugar) { if (abierta === lugar) abierta = null; await enviar('borrarGuardado', { ranura: ranura(lugar) }); },
     /** La copia de seguridad de una vida, como archivo. */
     async copiar(lugar) {
       await this.abrir(lugar); const { base64, resumen } = await enviar('exportar');
@@ -40,7 +46,7 @@ export function crearVidas(trabajador = new URL('./trabajador.js', import.meta.u
     async traer(archivo) {
       const lugar = await this.lugarLibre(); if (!lugar) throw new Error('Los tres lugares están ocupados: borrá una vida para traer otra.');
       const bytes = new Uint8Array(await archivo.arrayBuffer()); let texto = ''; for (let i = 0; i < bytes.length; i += 0x8000) texto += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      try { await enviar('importar', { base64: btoa(texto) }); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
+      abierta = null; try { await enviar('importar', { base64: btoa(texto) }); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
       await this.guardar(lugar); return lugar;
     },
   };

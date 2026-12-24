@@ -19,14 +19,14 @@ function mostrar(numero, valor) {
   numero.classList.remove('gira'); void numero.offsetWidth; numero.classList.add('gira'); setTimeout(() => { numero.textContent = valor; }, 210);
 }
 
-export function armar({ escena, ambiente, quieto }) {
+export function armar({ escena, ambiente, quieto, senal }) {
   ambiente.innerHTML = '<i class="tribuna"></i><i class="flashes"></i><i class="sombra"></i><div class="atras"><div class="tanteador"><b>10</b><b>3</b><b>3</b><b>9</b></div></div>';
   const [, flashes, , atras] = ambiente.children, tanteador = atras.firstChild, [a, setsA, setsB, b] = tanteador.children; let partido = { puntos: [10, 9], sets: [3, 3] };
   if (!quieto) {
-    cadaTanto(6, 10, () => { partido = sumar(partido); mostrar(a, partido.puntos[0]); mostrar(b, partido.puntos[1]); mostrar(setsA, partido.sets[0]); mostrar(setsB, partido.sets[1]); });
+    cadaTanto(6, 10, () => { partido = sumar(partido); mostrar(a, partido.puntos[0]); mostrar(b, partido.puntos[1]); mostrar(setsA, partido.sets[0]); mostrar(setsB, partido.sets[1]); }, senal);
     cadaTanto(.35, 1.5, () => {
       const f = document.createElement('i'); f.style.cssText = `left:${alAzar(1, 99)}%;top:${alAzar(1, TRIBUNA[vista()])}%;--t:${alAzar(.7, 1.3)}`; f.addEventListener('animationend', () => f.remove()); flashes.append(f);
-    });
+    }, senal);
   }
   return () => {
     const [x, z] = RED[vista()]; atras.style.clipPath = `inset(0 0 ${(100 * (1 - proyectar(x, 0, z).y)).toFixed(2)}% 0)`; // el tanteador está detrás de la red

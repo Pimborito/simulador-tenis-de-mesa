@@ -1,0 +1,69 @@
+// La pantalla principal: la mesa con las vidas guardadas. Abrir una lleva a su habitación, un lugar en blanco lleva a crear al jugador, y desde acá se borra, se ajusta y se hacen copias.
+import { limpio } from '../comun/objetos/piezas.js';
+import { avisar } from '../comun/pantalla/avisar.js';
+import { bajarFotos } from '../comun/pantalla/fotos.js';
+import { armarDobladas, doblada, fotosDobladas } from './camisetas.js';
+import { apoyarEn, vista } from './geometria.js';
+import { LUGARES } from './medidas.js';
+import { mover } from './movimiento/movimiento.js';
+import { deAjustes, deBorrar } from './vistas/carteles.js';
+import { carnet, enBlanco } from './vistas/vida.js';
+
+const aca = (ruta) => new URL(ruta, import.meta.url);
+const MEDIDAS = { pc: [260, 337], celular: [560, 188] }; // el tamaño con que se dibuja el carnet; las mismas de portada.css
+const MESAS = { comedor: 'comedor', club: 'club', granTorneo: 'torneo' };
+const laUltima = (enLaMesa) => enLaMesa.find((v) => v?.ultima);
+
+/** Lo que hay en la mesa y cuál mesa toca: la de hasta dónde llegó la última vida. Con `prueba`, unas inventadas. */
+async function preparar({ vidas, datos: { prueba } }) {
+  const modelo = prueba ? (await import('./prueba/ejemplos.js')).ejemplo(prueba) : { enLaMesa: await vidas.listar() };
+  modelo.mesa ??= MESAS[laUltima(modelo.enLaMesa)?.hastaDonde] ?? 'comedor';
+  await bajarFotos([aca(`imagenes/${modelo.mesa}-${vista()}.webp`), ...(vista() === 'pc' ? fotosDobladas(modelo.enLaMesa) : [])]);
+  return modelo;
+}
+
+function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
+  const escena = document.querySelector('#escena'); const cartel = document.querySelector('#cartel'); const ultima = laUltima(enLaMesa);
+  escena.dataset.mesa = mesa;
+  escena.innerHTML = `<div class="mundo"><div class="foto"></div><div class="ambiente"></div><canvas class="pelotas"></canvas>${enLaMesa.map((v, i) => (v ? doblada(v, i) : '')).join('')}${enLaMesa.map((v) => (v ? carnet(v) : enBlanco)).join('')}</div>
+    <div class="titulo"><h1><span>Una Vida</span> <span>de Mesa</span></h1><p>De la mesa chica a la mesa grande</p></div>
+    <div class="acciones">${ultima ? `<button class="oro" data-a="abrir:${ultima.lugar}">Continuar<small>${limpio(ultima.nombre)}</small></button>` : '<button class="oro" data-a="nueva">Empezar</button>'}<button class="chico" data-a="ajustes">Ajustes</button></div>`;
+  const acomodarElAmbiente = mover(escena, mesa, senal);
+  const acomodar = () => {
+    escena.querySelectorAll('.vida').forEach((v, i) => apoyarEn(v, ...MEDIDAS[vista()], LUGARES[vista()][v.classList.contains('nueva') ? 'blanco' : 'vida'][i], escena));
+    armarDobladas(escena, enLaMesa); acomodarElAmbiente();
+  };
+  acomodar(); addEventListener('resize', acomodar, { signal: senal });
+  prueba?.(); if (aviso) avisar(aviso.texto, aviso);
+
+  const mostrar = (html) => { cartel.innerHTML = html; if (!cartel.open) cartel.showModal(); cartel.scrollTop = 0; };
+  const deNuevo = (texto) => ir('portada', {}, { reemplaza: true, aviso: { texto, bien: true } });
+  const ACCIONES = {
+    nueva: () => ir('crear'),
+    abrir: (lugar) => ir('habitacion', { vida: lugar }),
+    borrar: (lugar) => mostrar(deBorrar(enLaMesa[lugar - 1])),
+    async borrarYa(lugar) { await vidas.borrar(Number(lugar)); await deNuevo(`Se borró la vida de ${enLaMesa[lugar - 1].nombre}.`); },
+    ajustes: async () => mostrar(deAjustes(await vidas.ajustar(), enLaMesa)),
+    dificultad: async (cual) => { const arriba = cartel.scrollTop; mostrar(deAjustes(await vidas.ajustar(cual), enLaMesa)); cartel.scrollTop = arriba; },
+    async copiar(lugar) {
+      const { archivo, nombre } = await vidas.copiar(Number(lugar)); const a = document.createElement('a'); a.href = URL.createObjectURL(archivo); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      cartel.close(); avisar(`Copia guardada en las descargas: ${nombre}`, { bien: true });
+    },
+    cerrar: () => cartel.close(),
+  };
+  let ocupado = false;
+  /** De a una cosa por vez; lo que falla se dice y deja todo como estaba. */
+  async function hacer(que) { if (ocupado) return; ocupado = true; try { await que(); } catch (e) { cartel.close(); avisar(e.message); } finally { ocupado = false; } }
+  addEventListener('click', ({ target }) => {
+    const b = target.closest('[data-a]'); if (!b) return; const [que, dato] = b.dataset.a.split(':');
+    if (prueba && !['nueva', 'ajustes', 'cerrar'].includes(que)) avisar('Es un ejemplo para mirar la mesa: no se abre ni se borra.'); else hacer(() => ACCIONES[que](dato));
+  }, { signal: senal });
+  cartel.addEventListener('change', ({ target }) => { if (target.type === 'file' && target.files[0]) hacer(async () => { const lugar = await vidas.traer(target.files[0]); await deNuevo(`La vida ya está en la mesa, en el lugar ${lugar}.`); }); });
+}
+
+export const pantalla = {
+  hojas: ['portada', 'movimiento', 'carteles'].map((h) => aca(`estilos/${h}.css`)),
+  cuerpo: '<main id="escena"></main><p id="aviso" role="status"></p><dialog id="cartel"></dialog>',
+  despues: ['crear', 'habitacion'],
+  adelantar: ({ vidas }) => preparar({ vidas, datos: {} }), preparar, montar,
+};

@@ -1,0 +1,4 @@
+/* El paso de una pantalla a otra: un fundido corto. */
+::view-transition { pointer-events: none; } /* se puede tocar sin esperar a que termine */
+::view-transition-group(root) { animation-duration: .28s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

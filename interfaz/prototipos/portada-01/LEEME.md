@@ -1,10 +1,10 @@
 # Portada 01: la pantalla principal
 
-Elegir, empezar, continuar o borrar una vida, y los ajustes. Funciona con las vidas guardadas en el navegador (`comun/vidas/`): tocar un carnet o "Continuar" lleva a su habitación y un lugar en blanco, a `crear-01/`.
+Elegir, empezar, continuar o borrar una vida, y los ajustes. Se abre desde `juego-01/`. Funciona con las vidas guardadas en el navegador (`comun/vidas/`): tocar un carnet o "Continuar" lleva a su habitación y un lugar en blanco, a `crear-01/`.
 
 - La mesa sale de hasta dónde llegó la última vida que se guardó (`hastaDonde` de la API). `?prueba=comedor|club|torneo|vacia` muestra cada una con vidas inventadas que no se abren.
 - `vistas/`: el carnet (`vida.js`) y los carteles de borrar y de ajustes (`carteles.js`).
-- `principal.js` arma la pantalla; `camisetas.js`, las camisetas dobladas (solo en PC); `geometria.js` lleva un punto de la mesa a la pantalla; `medidas.js` lo escribe el taller.
+- `pantalla.js` arma la pantalla; `camisetas.js`, las camisetas dobladas (solo en PC); `geometria.js` lleva un punto de la mesa a la pantalla; `medidas.js` lo escribe el taller.
 - `movimiento/`: la pelota y la luz del comedor, la pelota perdida y el tubo del club, la tribuna, los flashes y el tanteador del torneo, y la profundidad de las tres. Con "reducir movimiento" queda todo quieto.
 - `prueba/`: las vidas inventadas y los botones para cambiar de mesa. No van en el juego.
 

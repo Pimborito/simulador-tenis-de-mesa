@@ -19,7 +19,7 @@ export function quienEs({ vida, opciones, club }) {
   const deChico = vida.sexo === 'f' ? 'chica' : 'chico';
   return `<h2>Planilla de inscripción</h2>
     <div class="renglones"><label><span>Nombre y apellido</span><input name="nombre" maxlength="${LARGO_DEL_NOMBRE}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${limpio(vida.nombre)}"></label>
-      <label><span>Zona</span><select name="zona">${opciones.zonas.map((z) => `<option value="${z.clave}"${z.clave === vida.zona ? ' selected' : ''}>${limpio(z.texto)}</option>`).join('')}</select><small>Su primer club: ${limpio(club.nombre)}</small></label></div>
+      <div><span id="zona">Zona</span><button class="escrito" data-a="zonas" aria-labelledby="zona elegida"><b id="elegida">${limpio(opciones.zonas.find((z) => z.clave === vida.zona).texto)}</b><i>Cambiar</i></button><small>Su primer club: ${limpio(club.nombre)}</small></div></div>
     ${pregunta('Cómo empieza', opciones.arranques.map((o) => { const [t, d] = TEXTOS.arranque[o.clave]; return opcion('arranque', o.clave, vida.arranque, [t.replace('{chico}', deChico), d]); }), vida.arranque === 'deGrande' ? edadDeGrande(vida.edad) : '')}
     ${pregunta('Estilo', opciones.estilos.map((o) => opcion('estilo', o.clave, vida.estilo, [o.texto, TEXTOS.estilo[o.clave]])))}
     ${pregunta('Familia', opciones.familias.map((o) => opcion('familia', o.clave, vida.familia, TEXTOS.familia[o.clave])))}`;

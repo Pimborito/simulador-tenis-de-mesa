@@ -7,14 +7,14 @@ import * as torneo from './torneo.js';
 
 const MESAS = { comedor, club, torneo };
 
-/** Pone en marcha la mesa. @returns {() => void} lo que hay que llamar cuando cambia el tamaño de la pantalla */
-export function mover(escena, mesa) {
+/** Pone en marcha la mesa hasta que se deja la pantalla (`senal`). @returns {() => void} lo que hay que llamar cuando cambia el tamaño de la pantalla */
+export function mover(escena, mesa, senal) {
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tablero = lienzo(escena.querySelector('.pelotas'), escena), ambiente = escena.querySelector('.ambiente');
-  if (!quieto) profundidad(escena);
-  const acomodar = MESAS[mesa].armar({ escena, ambiente, tablero, quieto });
+  if (!quieto) profundidad(escena, senal);
+  const acomodar = MESAS[mesa].armar({ escena, ambiente, tablero, quieto, senal });
   return () => { tablero.ajustar(); acomodar?.(); };
 }
 
 export const alAzar = (desde, hasta) => desde + Math.random() * (hasta - desde);
-/** Repite `hacer` cada tantos segundos, al azar entre los dos, salvo con la página tapada. */
-export function cadaTanto(desde, hasta, hacer) { setTimeout(() => { if (!document.hidden) hacer(); cadaTanto(desde, hasta, hacer); }, alAzar(desde, hasta) * 1000); }
+/** Repite `hacer` cada tantos segundos, al azar entre los dos, salvo con la página tapada, hasta que se deja la pantalla. */
+export function cadaTanto(desde, hasta, hacer, senal) { setTimeout(() => { if (senal.aborted) return; if (!document.hidden) hacer(); cadaTanto(desde, hasta, hacer, senal); }, alAzar(desde, hasta) * 1000); }

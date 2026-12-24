@@ -1,4 +1,4 @@
-// Solo para mirar las tres mesas sin tener que llegar: `?prueba=comedor|club|torneo|vacia` muestra vidas inventadas, que no se abren ni se borran. No va en el juego.
+// Solo para mirar las tres mesas sin tener que llegar: `juego-01/?prueba=comedor|club|torneo|vacia` muestra vidas inventadas, que no se abren ni se borran. No va en el juego.
 import { selector } from './selector.js';
 
 const VIDAS = [
@@ -7,4 +7,4 @@ const VIDAS = [
   { lugar: 3, club: { id: 'astros', nombre: 'Horizonte' }, nombre: 'Sol Benítez', sexo: 'f', etapa: 'jugador', edad: 24, anio: 2042, semana: 3 },
 ];
 
-export function ejemplo(cual) { selector(cual); return { mesa: cual === 'vacia' ? 'comedor' : cual, vidas: cual === 'vacia' ? [null, null, null] : VIDAS }; }
+export function ejemplo(cual) { return { mesa: cual === 'vacia' ? 'comedor' : cual, enLaMesa: cual === 'vacia' ? [null, null, null] : VIDAS, prueba: () => selector(cual) }; }

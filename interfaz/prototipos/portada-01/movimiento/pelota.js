@@ -24,11 +24,11 @@ export function lienzo(canvas, escena) {
 const CUADROS = 72, POR_FILA = 12; // la lámina de la pelota: una vuelta entera
 const LADO = 2.46; // el ancho de un cuadro, en radios de la pelota
 
-export function imagenDe(nombre) { const i = new Image(); i.src = `imagenes/${nombre}.webp`; return i; }
+export function imagenDe(nombre) { const i = new Image(); i.src = new URL(`../imagenes/${nombre}.webp`, import.meta.url); return i; }
 
-/** Llama a `dibujar(segundos)` en cada cuadro hasta que devuelva `false`. */
-export function animar(dibujar) {
+/** Llama a `dibujar(segundos)` en cada cuadro hasta que devuelva `false` o se deje la pantalla (`senal`). */
+export function animar(dibujar, senal) {
   let inicio;
-  const cuadro = (t) => { inicio ??= t; if (dibujar((t - inicio) / 1000) !== false) requestAnimationFrame(cuadro); };
+  const cuadro = (t) => { if (senal.aborted) return; inicio ??= t; if (dibujar((t - inicio) / 1000) !== false) requestAnimationFrame(cuadro); };
   requestAnimationFrame(cuadro);
 }

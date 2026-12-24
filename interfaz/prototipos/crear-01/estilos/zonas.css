@@ -1,0 +1,10 @@
+/* El cartel para elegir la zona: de papel, con un renglón por zona. */
+#lista.elegir { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(860px, calc(100% - 24px)); max-height: min(820px, calc(100dvh - 24px)); padding: 0; overflow: hidden; background: linear-gradient(100deg, #fffdf6, #f6ecd6); } #lista.elegir:not([open]) { display: none; }
+.elegir header { padding: 14px 20px 12px; background: var(--bordo); color: #ffe6b8; } .elegir header h2 { margin: 0; font-size: 30px; line-height: 1.1; } .elegir header p { font-size: 1rem; }
+.zonas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 5px 10px; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px; }
+.zonas button { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px 12px; border: 1px solid #8b7a6838; border-radius: 10px; background: #fffdf6; text-align: left; } .zonas button:hover { background: #fff4d8; } .zonas svg { flex: none; width: 44px; height: 52px; }
+.zonas b { display: block; font: italic 25px/1.05 b; } .zonas small { display: block; margin-top: 2px; color: var(--suave); font-size: 15px; line-height: 1.2; }
+.zonas button[aria-current=true] { border-color: #c98413; background: linear-gradient(#ffe2a0, #ffd27a); box-shadow: inset 0 0 0 1px #c98413; } .zonas [aria-current=true] small { color: #5b4320; }
+.elegir .borde { width: auto; margin: 10px 14px 14px; }
+@media (max-aspect-ratio: 1/1) and (max-width: 700px) { #lista.elegir { max-height: calc(100dvh - 32px); } .zonas { grid-template-columns: 1fr; } }
+@media (max-height: 500px) { .escrito i { padding: .2em .4em; font-size: 12px; } .elegir header { padding: 7px 16px; } .elegir header p { display: none; } .elegir header h2 { font-size: 23px; } .zonas button { min-height: 54px; padding: 4px 10px; } .zonas svg { width: 34px; height: 40px; } .elegir .borde { margin: 6px 14px 8px; } }
