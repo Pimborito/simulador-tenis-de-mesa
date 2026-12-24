@@ -43,6 +43,10 @@ export function aplicarLesion(jugador, lesion, azar) {
   const gravesAntes = h.lesionesGraves ?? 0;
   h.lesionesGraves = gravesAntes + 1;
   if (azar && azar.chance(chanceRetiroForzado(jugador, gravesAntes))) {
+    if (jugador.edad < LESIONES.retiroForzado.edadMinima) {
+      lesion.semanasRestantes = Math.round(lesion.semanasRestantes * LESIONES.retiroForzado.vueltaDelChico);
+      return;
+    }
     lesion.terminaCarrera = true;
     if (jugador.esNpc !== false) {
       jugador.retirado = true;

@@ -48,7 +48,8 @@ export const LESIONES = {
   recaida: { leve: 55, media: 35, grave: 10 },
   // Retiro forzado (solo jugadores del mundo; el del usuario queda para la etapa de carrera): al tener una lesión
   // grave, chance base más por año arriba de la edad y por cada lesión grave anterior.
-  retiroForzado: { base: 0.02, desdeEdad: 27, porAnio: 0.012, porGraveAnterior: 0.06, maximo: 0.6 },
+  // A un chico (antes de `edadMinima`) no le termina la carrera: la vuelta le lleva `vueltaDelChico` veces más (v0.118.0).
+  retiroForzado: { edadMinima: 18, vueltaDelChico: 1.5, base: 0.02, desdeEdad: 27, porAnio: 0.012, porGraveAnterior: 0.06, maximo: 0.6 },
   // Ánimo y estrés que mueve una lesión.
   animo: { leve: -8, media: -8, grave: -25 },
   estres: { leve: 4, media: 4, grave: 15 },

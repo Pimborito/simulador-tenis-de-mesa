@@ -1,0 +1,49 @@
+# Publica el juego en GitHub Pages con el motor junto en un archivo (ver publicacion/LEEME.md). Corre solo con cada cambio en main; también a mano, desde la
+# pestaña Actions → "Publicar" → Run workflow.
+# Solo publica si en Settings → Pages → Source está elegido "GitHub Actions". Mientras diga "Deploy from a branch", arma el sitio, avisa y termina bien.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+    paths: ['api/**', 'data/**', 'engine/**', 'guardado/**', 'interfaz/**', 'interfazCruda/**', 'publicacion/**', '.github/workflows/publicar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Armar el sitio
+        run: |
+          npm install --no-save --silent esbuild@0.28.2
+          node publicacion/armar.mjs "${GITHUB_SHA::10}"
+      - name: Ver cómo se publica hoy
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          origen=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type || echo desconocido)
+          echo "origen=$origen" >> "$GITHUB_OUTPUT"
+          [ "$origen" = workflow ] || echo "::notice::No se publicó: en Settings → Pages → Source hay que elegir GitHub Actions (hoy: $origen)."
+      - if: steps.pages.outputs.origen == 'workflow'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+      - if: steps.pages.outputs.origen == 'workflow'
+        uses: actions/deploy-pages@v4

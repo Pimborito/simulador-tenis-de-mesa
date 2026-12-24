@@ -15,7 +15,7 @@ import { fundarClub } from '../../engine/club/fundar.js';
 import { gastosFijosDelClub } from '../../engine/club/caja.js';
 import { decisionesDelClub } from '../../engine/club/decisorAutomatico.js';
 import { ponerKinesiologo, sesionesDelKinesiologo } from '../../engine/club/personal.js';
-import { sesionDeKinesiologia, riesgoPorEstado } from '../../engine/lesiones.js';
+import { aplicarLesion, sesionDeKinesiologia, riesgoPorEstado } from '../../engine/lesiones.js';
 import { DIAS } from '../../data/actividades.js';
 import { KINESIOLOGIA, LESIONES } from '../../data/lesiones.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
@@ -192,6 +192,20 @@ for (const j of clubP.mundo.jugadores) delete j.estado.kine;
 delete clubP.usuario.estado.kine;
 const migradaClub = desempaquetar(empaquetar({ ...clubP, version: 8 }));
 verificar(migradaClub.club.kinesiologo === false, 'el club propio de una partida del formato 8 queda sin kinesiólogo');
+
+console.log('\nUna lesión grave no le termina la carrera a un chico (v0.118.0)');
+{
+  const siempre = { chance: () => true };
+  const lesionar = (edad, esNpc) => {
+    const j = { edad, esNpc, estado: { animo: 50, estres: 30 }, historial: { lesiones: 0 } };
+    aplicarLesion(j, { zona: 'hombro', gravedad: 'grave', semanasRestantes: 20 }, siempre);
+    return j;
+  };
+  const [chico, grande, delMundo] = [lesionar(17, false), lesionar(18, false), lesionar(12, true)];
+  verificar(!chico.estado.lesion.terminaCarrera && chico.estado.lesion.semanasRestantes === 30, 'a los 17 la vuelta le lleva la mitad más de tiempo y sigue jugando');
+  verificar(!delMundo.retirado && lesionar(30, true).retirado, 'lo mismo para los del mundo');
+  verificar(grande.estado.lesion.terminaCarrera && grande.estado.lesion.semanasRestantes === 20, 'desde los 18, como antes');
+}
 
 console.log(`\nerrores ${errores}`);
 process.exit(errores ? 1 : 0);

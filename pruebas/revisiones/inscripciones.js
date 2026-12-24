@@ -205,5 +205,13 @@ console.log('\n5. Después de terminar una pareja de dobles');
   if (dijoQueNo) verificar(/dijo que no/.test(dice(dijoQueNo)), 'al que le dijo que no, sí');
 }
 
+console.log('\nDe qué club es cada TMT (v0.118.0)');
+{
+  const { p, ver } = partidaEn(10);
+  const { torneos } = ver('inscripciones');
+  const tmt = torneos.filter((t) => t.tipo === 'tmt');
+  verificar(tmt.length > 0 && tmt.every((t) => t.nombre.includes(p.mundo.clubes.find((c) => c.id === t.clubId)?.nombre)), `cada TMT trae su clubId (${tmt.map((t) => t.clubId).join(', ')})`);
+}
+
 console.log(`\nerrores ${errores}`);
 process.exit(errores ? 1 : 0);

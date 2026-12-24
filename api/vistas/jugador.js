@@ -278,7 +278,7 @@ export function vistaDeInscripciones(partida, decisiones = {}) {
     for (const t of mundo.tmt.proximos) {
       const suya = puestas.tmt?.torneoId === t.id ? puestas.tmt : null;
       torneos.push({
-        clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', sede: null,
+        clave: `tmt:${t.id}`, tipo: 'tmt', nombre: t.nombre, dia: 'Fin de semana', detalle: t.divisionAltaAlMejorDe5 ? 'La división alta se juega al mejor de 5' : '', sede: null, clubId: t.clubId,
         inscripto: Boolean(suya), eleccion: suya, categorias, ...condicionesDeInscripcion(partida, decisiones, 'tmt', suya ?? true), torneoId: t.id,
       });
     }
