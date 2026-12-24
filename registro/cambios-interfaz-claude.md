@@ -104,6 +104,8 @@ Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las 
 11. "Hasta que pase algo" es un señalador de tela bordó que asoma del cuaderno.
 12. En PC, el cuaderno de una hoja se corre al centro mientras su hoja gira sobre los anillos: en el dorso, los días; en la de abajo, las barras. Para el balance gira la otra hoja. Se vuelve a la habitación, así que no hay que volver a una página. La pantalla de armar la semana no se toca.
 
+**Cambio en PC (Román, 24/12, en definición):** vio por primera vez el armado de la semana en PC y queda mal, con mucha pantalla vacía. En PC se arma con el cuaderno ya abierto en dos páginas; el de una hoja queda para el celular. Reemplaza el punto 12: el cuaderno ya no se corre, solo gira la hoja. Falta cerrar con él qué va en la página derecha y la mesa de fondo.
+
 **A resolver:** en las fotos aparece Nico y no el personaje creado.
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
