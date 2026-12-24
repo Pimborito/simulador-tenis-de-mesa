@@ -1,0 +1,16 @@
+/* El cuaderno abierto sobre la mesa. Una unidad de la libreta (941 × 1672) mide `--x` a lo ancho y `--y` a lo alto; los anillos están en el medio. */
+body { overflow: hidden; background: #3a1c0c; }
+#mesa { position: fixed; inset: 0; background: url(../imagenes/mesa.webp) center / cover; } .cargando { position: absolute; inset: 0; display: grid; place-items: center; }
+.libro { --y: calc(min(100dvh, 60vw) * .000642); --x: calc(var(--y) * 1.11); position: absolute; left: 50%; top: 50%; height: calc(var(--y) * 1672); translate: 0 -51.4%; color: var(--tinta); }
+.lado, .pagina { position: absolute; top: 0; } .lado { left: 0; width: calc(var(--x) * 960); height: 100%; pointer-events: none; } .lado.izquierda { left: calc(var(--x) * -960); scale: -1 1; } .lado img { display: block; width: 100%; height: 100%; } .lado:not(:has([src*=anillos])) { filter: drop-shadow(0 10px 14px #1c0800a6); }
+.pagina { container-type: size; left: calc(var(--x) * 104); top: calc(var(--y) * 176); width: calc(var(--x) * 776); height: calc(var(--y) * 1336); } .pagina.izquierda { left: calc(var(--x) * -880); }
+
+/* La página de la izquierda. */
+.pagina.izquierda { display: grid; grid-template-rows: 15% 9% minmax(0, 1fr); } .pagina .grilla { grid-template-rows: repeat(7, minmax(0, 1fr)); } .pagina header { position: relative; text-align: center; } .pagina header img { width: 62%; margin-top: -.6%; } .pagina .fecha { margin: 0; font: italic 5cqw/1 b; }
+.volver { position: absolute; left: 0; top: 0; width: 12%; height: 48%; } .volver svg { width: 100%; fill: none; stroke: #13263a; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.pagina .casilla > :is(.figura, .otra, .libre, svg) { height: 74%; } .pagina .fila { font-size: 5.6cqw; } .pagina .columnas { font-size: 4.8cqw; } .pagina .turno { right: 4%; height: 40%; }
+
+/* El señalador de tela: sale de entre las hojas, por el costado. */
+.senalador { position: absolute; left: calc(var(--x) * 900); top: calc(var(--y) * 1190); display: flex; align-items: center; gap: .4em; width: calc(var(--x) * 238); min-height: 0; height: calc(var(--y) * 150); padding: 0 calc(var(--x) * 30) 0 calc(var(--x) * 26); background: repeating-linear-gradient(90deg, #ffffff0a 0 1px, #0000 1px 3px), repeating-linear-gradient(#00000014 0 1px, #0000 1px 3px), linear-gradient(90deg, #4d0b20, #8a1a3f 16%, #7a1535); clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%); color: #ffe6b8; font: italic calc(var(--y) * 38)/1 b; text-align: left; text-transform: uppercase; transition: left .18s; }
+.senalador:hover { left: calc(var(--x) * 910); } .senalador svg { flex: none; width: 1.15em; fill: #ffbf50; }
+@media (max-width: 860px) { #mesa { visibility: hidden; } body::after { content: 'Este borrador es para PC. En el celular, la semana se arma en el cuaderno de una hoja.'; position: fixed; inset: 0; display: grid; place-items: center; padding: 30px; text-align: center; } }
