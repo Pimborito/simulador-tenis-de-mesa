@@ -12,14 +12,14 @@ body { overflow: hidden; background: #3a1c0c; }
 
 /* El señalador de tela: sale de entre las hojas, por el costado. */
 .senalador { position: absolute; left: calc(var(--x) * 900); top: calc(var(--y) * 1190); display: flex; align-items: center; gap: .4em; width: calc(var(--x) * 238); min-height: 0; height: calc(var(--y) * 150); padding: 0 calc(var(--x) * 30) 0 calc(var(--x) * 26); background: repeating-linear-gradient(90deg, #ffffff0a 0 1px, #0000 1px 3px), repeating-linear-gradient(#00000014 0 1px, #0000 1px 3px), linear-gradient(90deg, #4d0b20, #8a1a3f 16%, #7a1535); clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%); color: #ffe6b8; font: italic calc(var(--y) * 38)/1 b; text-align: left; text-transform: uppercase; transition: left .18s; }
-.senalador:hover { left: calc(var(--x) * 910); } .senalador svg { flex: none; width: 1.15em; fill: #ffbf50; }
+.avanza .senalador { visibility: hidden; } .senalador:hover { left: calc(var(--x) * 910); } .senalador svg { flex: none; width: 1.15em; fill: #ffbf50; }
 
 /* La propuesta del profe: el título, en un papel pegado; lo que cambia, con resaltador (cuaderno.css). */
 .titulo-pegado { position: relative; width: 66%; margin: 0 auto; padding: .12em 0 .16em; rotate: -1.6deg; background: #fffdf2; box-shadow: 0 3px 8px #6b3d1566; font: italic 9.6cqw/1 b; text-transform: uppercase; color: #8a2a12; } .titulo-pegado::before, .titulo-pegado::after { content: ''; position: absolute; top: -10%; width: 13%; height: 30%; background: #83d9b1d9; } .titulo-pegado::before { left: -6%; rotate: -24deg; } .titulo-pegado::after { right: -6%; rotate: 22deg; }
 .titulo-pegado + .fecha { margin-top: 2.6cqw; } .resaltador { display: inline-block; width: 1.5em; height: .8em; margin-right: .4em; border-radius: 3px; background: #ffd84a; } .pagina .distinta::after { inset: 7% 8%; }
 
 /* El giro. La perspectiva es más suave que en la prueba porque acá el cuaderno llena el alto y Chrome corta lo que pasa el borde de la ventana. */
-.giro { position: absolute; left: 0; top: 0; width: 0; height: 100%; perspective: calc(var(--alto) * 7); perspective-origin: 0 58%; } .giro .papel { height: 100%; } .papel img { display: block; width: 100%; height: 100%; } .papel.izquierda { scale: -1 1; }
+.giro { position: absolute; left: 0; top: 0; width: 0; height: 100%; perspective: calc(var(--alto) * 7); perspective-origin: 0 58%; } .giro .lisa { height: 100%; } .lisa img { display: block; width: 100%; height: 100%; } .lisa.izquierda { scale: -1 1; }
 .dorso .pagina.izquierda { left: calc(var(--x) * 80); }
 .lado.hojas.derecha::after { content: ''; position: absolute; left: 3%; top: 9%; width: 92%; height: 84%; background: linear-gradient(90deg, #2b1405c0, #2b140570 45%, #2b140500 96%); opacity: calc(var(--levantada, 0) * .75); }
 

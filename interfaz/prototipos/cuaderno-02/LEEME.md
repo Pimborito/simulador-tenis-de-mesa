@@ -1,11 +1,32 @@
-# Cuaderno 02: armar la semana
+# Cuaderno 02: armar la semana y avanzarla
 
-Una sola pantalla con dos formas de verse: en PC, el cuaderno abierto en dos páginas (disposición aprobada por Román el 24/12); en el celular, el de una hoja de `cuaderno-01/` con dos botones abajo, "Plan del profe" y "Avanzar semana" (`barra` de `vista.js`, `estilos/celular.css`). En las dos la hoja gira al avanzar (`avance.js`). El corte es 861 px de ancho y 540 de alto (`vista.js` y los `media` de `index.html`).
+Una sola pantalla con dos formas de verse: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja de `cuaderno-01/`. El corte es 861 px de ancho y 540 de alto (`vista.js` y los `media` de `index.html`). Disposición y avance aprobados por Román sobre imágenes quietas (24/12/2026); reemplaza a Recorrido 01.
 
-- `modelo.js`: la semana, lo que se elige y lo que se manda a la API (guardar, usar el plan del profe, deshacer). No sabe cómo se ve.
-- `vista.js`: arma una u otra vista. `paginas.js`: las páginas del cuaderno abierto. La lista y el detalle de una actividad, la nota y la tarjeta del profe son los de `cuaderno-01/`, con otra hoja de estilo en PC (`estilos/derecha.css`).
-- `avance.js`: al avanzar gira la hoja derecha (`../comun/libro/hoja.js`). Lo que aparece es provisorio y la semana no se juega: es la próxima etapa.
-- `principal.js`: los botones y los avisos.
-- `taller/mesa.py` saca la mesa con la planta, el lápiz, la paleta y la pelota (Blender); `taller/titulo.py`, el título dibujado.
+Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/cuaderno-02/ (o con un servidor en la raíz del repo). Con `?caso=clave` abre un caso de prueba.
 
-"Casos de prueba" (o `?caso=cansado`) cambia la situación.
+## Qué pasa al avanzar
+
+1. La hoja gira y aparecen los días; el motor juega la semana mientras tanto.
+2. Pasan los siete días. Cada entrenamiento trae su sello y llena sus barras (en PC están todas; en el celular aparecen solo las suyas). Cada día deja una foto, que se ve en grande y queda pegada. Los torneos muestran su planilla.
+3. La hoja gira otra vez: el balance. "Seguir" trae los avisos del motor, cada uno con su papel, y después la semana nueva (en el juego, la habitación).
+
+Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para mirarla. Dura de 20 a 30 segundos, según los entrenamientos (`DURA`, en `avance/recorrido.js`). "Hasta que pase algo" saltea hasta 12 semanas tranquilas y para con un aviso, una competencia o un torneo para anotarse; el balance suma todas.
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `principal.js` | Qué hace cada botón y los mensajes |
+| `modelo.js` | La semana que se arma: lo que dice la API, lo que se elige y qué se guarda |
+| `vista.js`, `paginas.js` | Cómo se ve al armarla, en PC y en celular |
+| `avance/avance.js` | El orden del avance: jugar, mostrar, balance, avisos |
+| `avance/datos.js` | Juega la semana y junta lo que se cuenta |
+| `avance/fotos.js` | Qué foto queda de cada día, sin repetir mientras haya otra |
+| `avance/paginas.js` | Lo escrito en las hojas del avance y del balance |
+| `avance/recorrido.js`, `avance/ritmo.js` | La coreografía y las esperas |
+| `avance/giro.js` | El cambio de hoja (usa `../comun/libro/`) |
+| `estilos/` | `libro` y `derecha`, PC; `celular`, celular; `avance`, las dos |
+| `prueba/` | Los casos: los de Cuaderno 01 y los de Recorrido 01 |
+| `taller/` | La mesa y el título |
+
+Los avisos y la planilla son de `../comun/avisos/`; las láminas de las fotos, de Semana 13 (GPT). En las fotos todavía aparece Nico y no el personaje creado.

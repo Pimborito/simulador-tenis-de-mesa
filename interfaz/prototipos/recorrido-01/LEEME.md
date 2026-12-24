@@ -28,7 +28,7 @@ El valor con decimales de cada atributo lo da el trabajador de la prueba (`valor
 | `datos.js` | Juega la semana y junta lo que se cuenta |
 | `recorrido.js` | La coreografía: qué se mueve, en qué orden y cuánto dura (`DURA`) |
 | `ritmo.js` | Las esperas que se adelantan, se saltean o se acortan |
-| `vistas/` | La semana, el balance, lo que se pega y los avisos (`PAPELES`: qué papel lleva cada tipo) |
+| `vistas/` | La semana, el balance y lo que se pega (los avisos y la planilla están en `../comun/avisos/`) |
 | `estilos/` | Una hoja por parte |
 | `taller/cuaderno.py` | El cuaderno en Blender; usa las piezas de `placard-01/taller/` y `lata-01/taller/` |
 | `prueba/` | Casos, partidas (`armar.mjs` las rehace) y `prueba.py` |

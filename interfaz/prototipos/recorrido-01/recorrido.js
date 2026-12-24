@@ -3,7 +3,8 @@
 import { enNumeros } from './datos.js';
 import { correcciones, hojaDeLaSemana, dia as contenidoDelDia, sello } from './vistas/semana.js';
 import { cierre, cuantoSubio, hojaDelBalance, barra } from './vistas/balance.js';
-import { foto, nota, papelito, planilla } from './vistas/pegados.js';
+import { foto, nota, papelito } from './vistas/pegados.js';
+import { planilla } from '../comun/avisos/planilla.js';
 import { limpio } from '../cuaderno-01/dibujos.js';
 
 const DURA = { dia: 300, sesion: 380, barra: 850, numero: 750, foto: 950, partido: 330, planilla: 900, cierre: 350, semanaRapida: 420, vuelo: 420 };

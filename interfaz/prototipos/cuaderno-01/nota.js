@@ -45,13 +45,20 @@ function sugerencia(s, i, { propuesta, sumadas, saldo }) {
     ${s.costo && s.costo.valor > saldo ? '<small class="falta">Hoy no te alcanza la plata.</small>' : ''}</span></label>`;
 }
 
-export function hojaDelProfe(datos) {
+/** Las partes de la propuesta, para que cada pantalla las acomode. */
+export function partesDelProfe(datos) {
   const { propuesta, siempre, inicio } = datos;
   const accion = accionDeLaPropuesta(datos);
-  return `<aside class="nota hoja-profe">
-    <div class="carta"><p class="saludo">${limpio(propuesta.texto)}</p><ul>${propuesta.motivos.map((m) => `<li>${limpio(m.texto)}</li>`).join('')}</ul><p class="firma">${limpio(nombreDePila(propuesta.profe))}</p></div>
-    ${propuesta.sugerencias.length ? `<fieldset><legend>Aparte, si querés pagarlo</legend>${propuesta.sugerencias.map((s, i) => sugerencia(s, i, datos)).join('')}<p class="saldo">Tenés ${limpio(inicio.saldo)}</p></fieldset>` : ''}
-    <label class="siempre"><input type="checkbox" name="siempre" role="switch" ${siempre ? 'checked' : ''}><span class="llave"></span><span><b>Que la arme todas las semanas</b><small>${ayudaDeSiempre(datos)}</small></span></label>
-    <div class="acciones"><button class="volver" data-a="volver">Volver</button><button class="goldbtn" data-a="aceptar" ${accion.clave ? '' : 'disabled'}>${accion.texto}</button></div>
-  </aside>`;
+  return {
+    saludo: `<p class="saludo">${limpio(propuesta.texto)}</p>`,
+    motivos: `<ul>${propuesta.motivos.map((m) => `<li>${limpio(m.texto)}</li>`).join('')}</ul><p class="firma">${limpio(nombreDePila(propuesta.profe))}</p>`,
+    sugerencias: propuesta.sugerencias.length ? `<fieldset><legend>Aparte, si querés pagarlo</legend>${propuesta.sugerencias.map((s, i) => sugerencia(s, i, datos)).join('')}<p class="saldo">Tenés ${limpio(inicio.saldo)}</p></fieldset>` : '',
+    repetir: `<label class="siempre"><input type="checkbox" name="siempre" role="switch" ${siempre ? 'checked' : ''}><span class="llave"></span><span><b>Que la arme todas las semanas</b><small>${ayudaDeSiempre(datos)}</small></span></label>`,
+    acciones: `<div class="acciones"><button class="volver" data-a="volver">Volver</button><button class="goldbtn" data-a="aceptar" ${accion.clave ? '' : 'disabled'}>${accion.texto}</button></div>`,
+  };
+}
+
+export function hojaDelProfe(datos) {
+  const p = partesDelProfe(datos);
+  return `<aside class="nota hoja-profe"><div class="carta">${p.saludo}${p.motivos}</div>${p.sugerencias}${p.repetir}${p.acciones}</aside>`;
 }

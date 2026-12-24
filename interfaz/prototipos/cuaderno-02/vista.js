@@ -1,19 +1,26 @@
 // Cómo se ve la semana: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja con los papeles de Cuaderno 01.
 import { cuaderno, pie as pieDelCelular } from '../cuaderno-01/cuaderno.js';
 import { actividad, catalogo } from '../cuaderno-01/editor.js';
-import { hojaDelProfe } from '../cuaderno-01/nota.js';
+import { hojaDelProfe, partesDelProfe } from '../cuaderno-01/nota.js';
 import { comparada, propuesta, resumen, semana } from './paginas.js';
 
 export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
 export const capa = (nombre) => `<img src="../comun/libro/imagenes/${nombre}.webp" alt="">`;
 const LADOS = ['izquierda', 'derecha'];
 
+const senalador = '<button class="senalador" data-a="saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span>Hasta que pase algo</span></button>';
 const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l} hojas">${capa('hojas')}</div>`).join('')}
-  <button class="senalador" data-a="saltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span>Hasta que pase algo</span></button>
+  ${senalador}
   <section class="pagina izquierda"></section><section class="pagina derecha" aria-live="polite"></section><div class="giro"></div>${LADOS.map((l) => `<div class="lado ${l} anillos">${capa('anillos')}</div>`).join('')}</div>`;
 
 /** Los dos botones del celular. El del profe avisa con una marca cuando tiene algo para decir; sin profe, no está. */
-const barra = ({ plan, propuesta: p }) => `<nav class="barra">${p.disponible ? `<button class="del-profe ${plan.avisoDelPlan ? 'llamado' : ''}" data-a="plan">Plan del profe</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button></nav>`;
+const barra = ({ plan, propuesta: p }) => `<nav class="barra">${p.disponible ? `<button class="del-profe ${plan.avisoDelPlan ? 'llamado' : ''}" data-a="plan">Plan del profe</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}</nav>`;
+
+/** La propuesta en el celular: lo que se decide queda siempre a la vista; los motivos y los extras se abren con un botón. */
+function papelDelProfe(d) {
+  const p = partesDelProfe(d); const n = d.propuesta.sugerencias.length; const que = d.porQue ? 'Cerrar' : `Por qué${n ? ` y ${n} ${n === 1 ? 'extra' : 'extras'}` : ''}`;
+  return `<aside class="nota papel-del-profe"><div class="arriba">${p.saludo}<button class="por-que" data-a="porQue" aria-expanded="${d.porQue}">${que}<svg viewBox="0 0 20 14" aria-hidden="true"><path d="M3 11l7-7 7 7"/></svg></button></div>${d.porQue ? `<div class="detalle"><div class="carta">${p.motivos}</div>${p.sugerencias}</div>` : ''}${p.repetir}${p.acciones}</aside>`;
+}
 
 /** Dibuja lo que toca. Devuelve dónde quedó el formulario de la actividad, si hay. */
 export function dibujar(mesa, d) {
@@ -23,7 +30,7 @@ export function dibujar(mesa, d) {
     mesa.dataset.vista = d.vista; const [izq, der] = LADOS.map((l) => mesa.querySelector(`.pagina.${l}`)); izq.innerHTML = d.vista === 'propuesta' ? propuesta(d) : semana(d); der.dataset.vista = d.vista; der.innerHTML = derecha[d.vista](); return der;
   }
   mesa.className = 'mesa'; mesa.dataset.vista = d.vista; const enLibro = d.vista === 'propuesta' ? d : { ...d, distintas: new Set() }; // en la semana propia no se pinta nada
-  mesa.innerHTML = cuaderno(enLibro) + { ...derecha, semana: () => barra(d), propuesta: () => hojaDelProfe(d) }[d.vista](); return mesa;
+  mesa.innerHTML = cuaderno(enLibro) + { ...derecha, semana: () => barra(d), propuesta: () => papelDelProfe(d) }[d.vista](); return mesa;
 }
 
 /** Elegir una casilla no rehace la grilla: mueve el círculo y cambia lo que se cuenta de ella. */

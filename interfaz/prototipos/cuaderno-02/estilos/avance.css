@@ -1,4 +1,55 @@
-/* El avance, todavía provisorio y en las dos vistas: lo mismo que en la prueba del giro. `--y` es una unidad de la libreta en la pantalla. */
-.del-avance { display: block !important; } .del-avance h2 { margin: 0 0 2cqw; font: italic 8.2cqw/1 b; text-transform: uppercase; } .del-avance .goldbtn { position: absolute; right: 2%; bottom: 0; }
-.dias > div { display: grid; grid-template-columns: 1.1fr repeat(3, 1fr) 1.7fr; align-items: center; height: calc(var(--y) * 166); border-top: 1px solid #65432146; } .dias b { font: italic 6.2cqw/1 b; text-transform: uppercase; } .dias span { display: grid; place-items: center; height: 62%; } .dias span > * { height: 100%; aspect-ratio: 1; } .dias .lugar { justify-self: end; height: 74%; aspect-ratio: 1.35; border: 2px dashed #9a80635c; border-radius: 4px; }
-.barras > div { display: grid; grid-template-columns: 40% 1fr 11%; gap: 3%; align-items: center; height: calc(var(--y) * 90); font: 700 4.4cqw/1.05 mano; } .barras i { height: 40%; border: 1.5px solid #29516055; border-radius: 9px; background: #fff9; overflow: hidden; } .barras u { display: block; height: 100%; background: #17867c; } .barras b { font: italic 6.2cqw/1 b; text-align: right; }
+/* La semana que pasa y el balance, en las dos vistas. `--u` es un centésimo del ancho de la hoja; las diferencias entre celular y PC están al final. */
+#mesa.avanza { cursor: pointer; }
+.del-avance { --u: 1cqw; color: #16293a; } .del-avance :is(h2, p, dl, dd, figure) { margin: 0; } .del-avance h2 { font: italic calc(var(--u) * 7.6)/1.04 b; text-transform: uppercase; }
+.del-avance .lamina, .foto-grande .lamina { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; } :is(.del-avance, .foto-grande) .lamina.cuarto { inset: -.55%; background-size: 200% 200%; }
+:is(.foto-chica, .foto-grande) .pista { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; }
+
+/* Los días. */
+.dia { border-radius: 6px; transition: background .2s; } .dia > b { position: relative; font-style: italic; font-family: b; font-weight: 400; line-height: 1; text-transform: uppercase; }
+.dia > b::after { content: ''; position: absolute; inset: 42% -5px auto; height: 3px; border-radius: 3px; background: #1f4fa8; rotate: -9deg; scale: 0 1; transform-origin: left; } .paso > b::after { scale: 1; transition: scale .28s ease-out; }
+.franjas { display: grid; } .franjas span { display: grid; place-items: center; min-width: 0; opacity: .5; transition: opacity .25s; } :is(.hoy, .paso) .franjas span { opacity: 1; } .franjas span > * { width: 100%; height: 100%; } .dia.hoy { background: #ffd84a9c; }
+.lugar { display: block; border: 1.5px dashed #9a80635c; border-radius: 4px; }
+.foto-chica { display: block; min-height: 0; background: #fffdf6; box-shadow: 0 2px 6px #3b1d0977; rotate: -3deg; } .dia:nth-child(even) .foto-chica { rotate: 2.5deg; }
+.foto-grande { position: fixed; z-index: 20; margin: 0; padding: 12px 12px 0; background: #fffdf6; box-shadow: 0 18px 50px #1a0800b0; rotate: -2.5deg; pointer-events: none; } .foto-grande figcaption { padding: 9px 0 12px; font: 700 20px/1.1 mano; text-align: center; color: #16293a; }
+
+/* Lo que pasa hoy: el día, el sello y las barras. */
+.hoy-pasa > header { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); min-height: calc(var(--u) * 15); padding-bottom: calc(var(--u) * 2); border-bottom: 1.5px dashed #0f5a5666; text-align: left; } .hoy-pasa header p { margin-top: calc(var(--u) * .6); font: 700 calc(var(--u) * 4.4)/1.16 mano; color: #1d3f7a; }
+.sello { flex: none; margin-right: calc(var(--u) * 2); padding: .1em .45em .16em; border: 2.5px solid; border-radius: 6px; rotate: -5deg; font: italic calc(var(--u) * 6.2)/1.1 b; text-transform: uppercase; } .sello.malo { color: #b3261e; } .sello.normal { color: #1c5f8e; } .sello.inspirado { color: #14794a; }
+.barras { margin-top: calc(var(--u) * 1.6); } .barra-de { display: grid; grid-template-columns: 36% 1fr 10%; gap: 3%; align-items: center; height: 6.35cqh; padding: 0 calc(var(--u) * 1.5); border-radius: 6px; font: 700 calc(var(--u) * 4.4)/1.02 mano; transition: background .25s; } .barra-de > b { font: italic calc(var(--u) * 6.2)/1 b; text-align: right; }
+.pista-de { position: relative; height: calc(var(--u) * 4.4); border: 1.5px solid #16293a99; border-radius: 1em; background: #fffdf4; overflow: hidden; } .pista-de i { position: absolute; inset: 0 auto 0 0; transition: width .95s cubic-bezier(.3, .7, .3, 1); } .tenia { background: linear-gradient(#2a9087, #14615c); } .suma { background: linear-gradient(#ffb13c, #f0701c); } /* lo ganado en un entrenamiento es poco: una punta mínima deja ver cuál subió */ .sumo .suma { box-sizing: content-box; padding-right: 5px; } .quieta .pista-de i { transition: none; }
+.entrena { background: #ffd84a66; } .barra-de.paso > b { color: #c8420c; animation: salta .75s cubic-bezier(.3, 1.6, .5, 1); } .barra-de.paso .pista-de { box-shadow: 0 0 0 3px #ffb13c, 0 0 14px 4px #ffb13caa; }
+@keyframes salta { 35% { scale: 2.1; rotate: -9deg; } }
+.nada { font: 700 calc(var(--u) * 4.6)/1.3 mano; color: #4d4640; }
+.ver-todo { border: 2px solid; border-radius: 9px; }
+
+/* El balance. */
+.pasaron { font: 700 calc(var(--u) * 4.8)/1.2 mano; color: #1d3f7a; }
+.destacada { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 2); padding: calc(var(--u) * 3.2) calc(var(--u) * 4) calc(var(--u) * 3.8); border-radius: 9px; background: #ffd84a80; } .destacada strong { font: italic calc(var(--u) * 9.6)/1 b; text-transform: uppercase; } .destacada em { font: italic calc(var(--u) * 11)/1 b; color: #c8420c; } .destacada s { font-size: .7em; text-decoration: none; color: #16293a99; } .destacada s i { display: inline-block; margin: 0 .2em .12em .1em; border: .24em solid #0000; border-left: .36em solid; border-right: 0; } .destacada .pista-de { grid-column: 1 / -1; height: calc(var(--u) * 5.2); }
+.tambien, .notas { margin-top: calc(var(--u) * 2.4) !important; font: 700 calc(var(--u) * 4.4)/1.35 mano; } .tambien b { color: #c8420c; } .notas { color: #8a4b12; }
+.papelitos { display: grid; gap: calc(var(--u) * 2.4); } .papelito { position: relative; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); width: 100%; min-height: 0; padding: calc(var(--u) * 2.4) calc(var(--u) * 3.6); border-left: 6px solid #b3261e; background: #fffdf6; box-shadow: 0 2px 7px #3b1d0966; rotate: -.7deg; font: 700 calc(var(--u) * 4.3)/1.2 mano; text-align: left; color: #29446b; } .papelito b { display: block; font: italic calc(var(--u) * 5.8)/1.08 b; color: #16293a; } .papelito em { flex: 0 1 auto; font: italic calc(var(--u) * 6.4)/1.02 b; text-align: right; color: #b3261e; } .papelito .medalla { height: calc(var(--u) * 13); margin: calc(var(--u) * -3) 0; }
+.como-quede > div { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #65432130; font: 700 calc(var(--u) * 4.7)/1.2 mano; } .como-quede dt { color: #4d4640; } .como-quede dd { text-align: right; } .bien { color: #14613f; } .medio { color: #8a4b12; } .mal { color: #b3261e; }
+.sube, .baja { display: inline-block; margin-left: .35em; border: .34em solid #0000; } .sube { border-bottom: .52em solid; border-top: 0; } .baja { border-top: .52em solid; border-bottom: 0; } .bueno { color: #14794a; } .peor { color: #b3261e; }
+.plata { display: flex; justify-content: space-between; gap: 2%; } .plata span { font: 700 calc(var(--u) * 4.2)/1.3 mano; color: #4d4640; } .plata b { display: block; font: italic calc(var(--u) * 6.4)/1.1 b; color: #16293a; } .plata .queda b { font-size: calc(var(--u) * 7.8); color: #14613f; }
+
+/* Los papeles que llegan: avisos, planillas y la foto que se mira. */
+@font-face { font-family: k; font-weight: 400; src: url(../../cuaderno-01/fuentes/kalam-400.woff2); } @font-face { font-family: k; font-weight: 700; src: url(../../cuaderno-01/fuentes/kalam-700.woff2); }
+#papeles { position: fixed; z-index: 25; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; padding: 14px; overflow: auto; background: #170a03a8; color: #16293a; } #papeles :is(h2, h3, p, dl, dd, ol) { margin-block-start: 0; margin-block-end: 0; } #papeles dd { margin: 0; } #papeles ol { padding: 0; } #papeles .planilla ol { margin: .7rem 0; } #papeles .aviso-del-motor > p { margin-top: .5rem; } #papeles .aviso-del-motor dl { margin-top: .8rem; } #papeles .aviso-opciones button { display: block; } #papeles .foto-grande { position: relative; width: min(100%, 460px); }
+
+/* Celular: los días en columnas arriba y lo de hoy abajo. En el balance, la competencia va en el medio. */
+@media not all and (min-width: 861px) and (min-height: 540px) {
+  .del-avance { --u: 1.1cqw; } .del-avance .titulo { display: none; } .en-la-hoja.del-avance { display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; margin: 0 -8px; padding: 0 8px; box-sizing: content-box; } .en-la-hoja > * { flex: none; }
+  .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; } .dia { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 4px 0 7px; border-left: 1px solid #0f5a5622; } .dia:first-child { border-left: 0; } .dia > b { font-size: 5.6cqw; }
+  .franjas { gap: 2px; width: 9.6cqw; } .franjas span { height: 9.6cqw; } .lugar { width: 12cqw; height: 9.6cqw; margin-top: 4px; } .foto-chica { width: 13.4cqw; margin-top: 4px; padding: 2px 2px 5px; }
+  .hoy-pasa { margin-top: 10px; } .otras { display: none; } .papelitos { order: 1; } .final { order: 2; } .papelitos:not(:empty) { margin-top: calc(var(--u) * 3); } .final { margin-top: calc(var(--u) * 4); } .plata { margin-top: 1cqw; }
+  .como-quede { display: grid; grid-template-columns: 1.28fr 1fr; gap: 0 4cqw; margin-bottom: calc(var(--u) * 3) !important; } .como-quede > div { padding: 1.3cqw 0; font-size: 4.1cqw; white-space: nowrap; }
+  .papelitos:has(> :nth-child(2)) { gap: 1.6cqw; } .papelitos:has(> :nth-child(2)) .papelito { padding-block: 1cqw 1.3cqw; font-size: 4cqw; } .papelitos:has(> :nth-child(2)) :is(.papelito b, .papelito em) { font-size: 5.2cqw; }
+  .barra .ver-todo { background: #fffbea22; color: #ffe6b8; border-color: #ffe6b888; }
+}
+/* PC: un renglón por día a la izquierda; a la derecha, todas las barras. */
+@media (min-width: 861px) and (min-height: 540px) {
+  .pagina.del-avance { display: block; } .pagina.derecha.del-avance { display: flex; flex-direction: column; } .del-avance .titulo { height: 7.4cqh; }
+  .dias { height: 87cqh; display: grid; grid-auto-rows: 1fr; } .dia { display: grid; grid-template-columns: 1.1fr 3fr 1.75fr; align-items: center; border-top: 1px solid #65432146; } .dia > b { justify-self: start; margin-left: 5px; font-size: 6.2cqw; }
+  .franjas { grid-template-columns: repeat(3, 1fr); } .franjas span { height: 7.6cqh; } .franjas span > * { width: 7.6cqh; } .lugar { justify-self: end; width: 19cqw; height: 9.2cqh; margin-right: 1cqw; } .foto-chica { justify-self: end; width: 21cqw; padding: 1cqw 1cqw 2cqw; }
+  .del-avance :is(.ver-todo, .seguir) { width: 100%; height: 8.8cqh; min-height: 0; margin-top: auto; font: italic 7cqw/1 b; text-transform: uppercase; } .ver-todo { border-color: #16293a66; } .derecha.del-avance p { font-size: calc(var(--u) * 4.4); } .derecha.del-avance .nada { font-size: calc(var(--u) * 4.6); }
+  .tambien { display: none; } .otras { margin-top: 5cqw; } .otras h2 { margin-bottom: 1.6cqw; font-size: 6.6cqw; } .papelitos { margin-top: 9cqw; } .derecha.del-avance dl { display: block; margin-bottom: 8cqw; } .derecha .como-quede > div { height: auto; padding: 2.3cqw 0; border-top: 0; font: 700 5cqw/1.2 mano; } .derecha .como-quede dd { font-size: 5cqw; } .plata { margin-top: 2cqw; }
+}

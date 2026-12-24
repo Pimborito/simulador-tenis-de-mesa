@@ -1,13 +1,14 @@
 // La semana que se arma: lo que dice la API y lo que se está eligiendo, y qué se manda al guardar. No sabe cómo se ve.
 import { casillaDe, casillasDistintas, comoPlantilla, conSugerencias, diaDe, enElCatalogo, franjaDe } from '../cuaderno-01/semana.js';
 import { accionDeLaPropuesta } from '../cuaderno-01/nota.js';
-import { enviar, ver } from '../cuaderno-01/servicio.js';
+import { enviar, ver } from './servicio.js';
 import { escudoDe, NOMBRE_DEL_CLUB } from '../comun/escudo.js';
 
 export const s = {
   inicio: null, plan: null, propuesta: null, saldo: 0, escudo: '', clubNombre: '', // lo que dice la API
   vista: 'semana', // semana, propuesta, catalogo o actividad
   elegida: 1, editando: null, siempre: false, sumadas: new Set(),
+  porQue: false, // en el celular, si se ven los motivos y los extras de la propuesta
 };
 
 /** Lo que necesitan las vistas. En la propuesta, `dias` es la del profe y `propios`, la del jugador. */
@@ -30,7 +31,7 @@ export function editar() {
   const puesta = f.actividad.tipo === 'libre' && f.turnoDelClub ? { tipo: 'club' } : f.actividad; const i = puesta.tipo === 'libre' ? -1 : s.plan.catalogo.indexOf(enElCatalogo(s.plan.catalogo, puesta));
   s.vista = i < 0 ? 'catalogo' : 'actividad'; s.editando = i; return true;
 }
-export function verPropuesta() { s.vista = 'propuesta'; const [primera] = casillasDistintas(s.propuesta.dias, s.plan.dias); if (primera !== undefined) s.elegida = primera; }
+export function verPropuesta() { s.vista = 'propuesta'; s.porQue = false; const [primera] = casillasDistintas(s.propuesta.dias, s.plan.dias); if (primera !== undefined) s.elegida = primera; }
 export function sumar(i, si) { if (si) s.sumadas.add(i); else s.sumadas.delete(i); s.elegida = casillaDe(s.propuesta.dias, s.propuesta.sugerencias[i].poner); }
 
 /** Guarda cómo está la semana y devuelve lo que la deja igual. */

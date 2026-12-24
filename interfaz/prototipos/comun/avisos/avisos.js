@@ -1,7 +1,7 @@
 // Los avisos y las decisiones del motor, cada uno como el papel que le toca. Los textos y las opciones llegan escritos de la API.
 
 import { limpio } from '../../cuaderno-01/dibujos.js';
-import { escudoDe } from '../../comun/escudo.js';
+import { escudoDe } from '../escudo.js';
 
 /** Qué papel lleva cada tipo de aviso. Los que no están van en una circular del club. */
 const PAPELES = {
@@ -20,7 +20,7 @@ const pesos = (n) => `$ ${Math.round(Math.abs(n)).toLocaleString('es-AR')}`;
 const opcion = (o, porDefecto) => `<button data-a="contestar:${limpio(o.clave)}" class="${o.clave === porDefecto ? 'tranquila' : ''}">${limpio(o.texto)}${o.costo ? `<small>${o.costo > 0 ? 'Cuesta' : 'Te da'} ${pesos(o.costo)}</small>` : ''}</button>`;
 
 /** Los clubes que ofrecen algo, con su escudo. */
-const escudos = ({ tipo, datos }) => (['ofertaClub', 'ofertaEntrenador'].includes(tipo) ? `<div class="escudos">${datos.ofertas.map((o) => escudoDe(o.clubId, o.club)).join('')}</div>` : '');
+const escudos = ({ tipo, datos }) => (['ofertaClub', 'ofertaEntrenador'].includes(tipo) ? `<div class="aviso-escudos">${datos.ofertas.map((o) => escudoDe(o.clubId, o.club)).join('')}</div>` : '');
 
 const dato = (que, valor) => `<div><dt>${que}</dt><dd>${limpio(valor)}</dd></div>`;
 /** El resumen del año que se cerró. */
@@ -34,8 +34,8 @@ function resumenDelAnio(anio) {
 export function avisoDelMotor(freno, { escudo, anio = null }) {
   const papel = PAPELES[freno.tipo] ?? 'circular';
   const membrete = MEMBRETES[papel]; const varias = freno.opciones.length > 1;
-  return `<article class="papel ${papel}" role="dialog" aria-labelledby="titulo-del-aviso">
+  return `<article class="aviso-del-motor aviso-${papel}" role="dialog" aria-labelledby="titulo-del-aviso">
     ${membrete ? `<header>${papel === 'circular' ? escudo : ''}<span>${membrete}</span></header>` : ''}${escudos(freno)}
     <h2 id="titulo-del-aviso">${limpio(freno.titulo)}</h2><p>${limpio(freno.texto)}</p>${resumenDelAnio(anio)}
-    <div class="opciones ${varias ? 'varias' : ''}">${freno.opciones.map((o) => opcion(o, varias ? freno.porDefecto : null)).join('')}</div></article>`;
+    <div class="aviso-opciones ${varias ? 'varias' : ''}">${freno.opciones.map((o) => opcion(o, varias ? freno.porDefecto : null)).join('')}</div></article>`;
 }
