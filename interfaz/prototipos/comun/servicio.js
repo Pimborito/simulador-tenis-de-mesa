@@ -11,7 +11,7 @@ export function crearServicio(trabajador) {
   /** Manda un mensaje. Un `ok: false` sale como error con su motivo, que ya viene escrito para mostrar. */
   async function enviar(tipo, datos = {}) {
     const respuesta = await cliente.enviar({ tipo, ...datos });
-    if (!respuesta.ok) throw new Error(respuesta.motivo);
+    if (respuesta.ok === false) throw new Error(respuesta.motivo);
     return respuesta;
   }
 

@@ -1,0 +1,53 @@
+// Las vidas guardadas: tres lugares, uno por carnet de la mesa. Cada vida se guarda siempre en el suyo.
+import { crearServicio } from '../servicio.js';
+
+export const LUGARES = [1, 2, 3];
+export const PANTALLAS = { portada: '../portada-01/', crear: '../crear-01/', habitacion: (lugar) => `../habitacion-01/?vida=${lugar}` };
+const ranura = (lugar) => `manual${lugar}`;
+const DIFICULTAD = 'una-vida-de-mesa:dificultad';
+
+/** @param {URL} [trabajador] el de la pantalla, si entiende mensajes propios */
+export function crearVidas(trabajador = new URL('./trabajador.js', import.meta.url)) {
+  const servicio = crearServicio(trabajador); const { enviar } = servicio;
+
+  /** La dificultad vale para todas las vidas y el motor no la guarda: queda en el navegador y se la decimos cada vez que se abre. */
+  async function ajustar(dificultad = leerDificultad()) {
+    const { ajustes } = await enviar('ajustes', { partidosEnVivo: 'ninguno', ...(dificultad && { dificultad }) });
+    try { localStorage.setItem(DIFICULTAD, ajustes.dificultad); } catch { /* sin lugar donde guardarla, vale hasta cerrar */ }
+    return ajustes;
+  }
+
+  return {
+    servicio, ajustar,
+    async iniciar() { await servicio.iniciar(); await ajustar().catch(() => ajustar('normal')); },
+    /** Lo que hay en cada lugar: la vida (con `lugar` y, la que se guardó última, `ultima`) o `null`. */
+    async listar() {
+      const { ranuras } = await enviar('guardados');
+      const vidas = LUGARES.map((lugar) => { const v = ranuras.find((r) => r.ranura === ranura(lugar)); return v ? { ...v, lugar } : null; });
+      const ultima = vidas.filter(Boolean).sort((a, b) => new Date(b.fecha) - new Date(a.fecha))[0]; if (ultima) ultima.ultima = true;
+      return vidas;
+    },
+    async lugarLibre() { return LUGARES[(await this.listar()).indexOf(null)] ?? null; },
+    abrir: (lugar) => enviar('cargar', { ranura: ranura(lugar) }),
+    guardar: (lugar) => enviar('guardar', { ranura: ranura(lugar) }),
+    borrar: (lugar) => enviar('borrarGuardado', { ranura: ranura(lugar) }),
+    /** La copia de seguridad de una vida, como archivo. */
+    async copiar(lugar) {
+      await this.abrir(lugar); const { base64, resumen } = await enviar('exportar');
+      return { archivo: new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type: 'application/octet-stream' }), nombre: nombreDeArchivo(resumen) };
+    },
+    /** Trae una copia al primer lugar libre. */
+    async traer(archivo) {
+      const lugar = await this.lugarLibre(); if (!lugar) throw new Error('Los tres lugares están ocupados: borrá una vida para traer otra.');
+      const bytes = new Uint8Array(await archivo.arrayBuffer()); let texto = ''; for (let i = 0; i < bytes.length; i += 0x8000) texto += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      try { await enviar('importar', { base64: btoa(texto) }); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
+      await this.guardar(lugar); return lugar;
+    },
+  };
+}
+
+function leerDificultad() { try { return localStorage.getItem(DIFICULTAD); } catch { return null; } }
+const nombreDeArchivo = ({ nombre, anio, semana }) => `${nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${anio}-semana-${semana}.vida`;
+
+/** Cómo se nombra la etapa de una vida. */
+export const etapaDe = ({ etapa, sexo }) => ({ jugador: ['Jugador', 'Jugadora'], entrenador: ['Entrenador', 'Entrenadora'], retirado: ['Retirado', 'Retirada'] })[etapa][sexo === 'f' ? 1 : 0];

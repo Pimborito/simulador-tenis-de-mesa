@@ -1,6 +1,6 @@
 # Crear 01
 
-Crear al jugador, a donde lleva "Vida nueva" de Portada 01. Dos pasos: cómo es (`vistas/comoEs.js`) y quién es (`vistas/quienEs.js`); `?paso=2` abre el segundo. Las opciones salen de `estado.opciones` del motor y "Empezar" manda `nuevaPartida` con todo lo elegido. Falta conectarla con la portada y la habitación (guardar la vida en su lugar).
+Crear al jugador, a donde lleva "Vida nueva" de Portada 01. Dos pasos: cómo es (`vistas/comoEs.js`) y quién es (`vistas/quienEs.js`); `?paso=2` abre el segundo. Las opciones salen de `estado.opciones` del motor y "Empezar" crea la vida (`nuevaPartida`), la guarda en el primer lugar libre de la mesa y entra directo a su habitación. Con los tres lugares ocupados avisa y no deja empezar.
 
 - "Al azar" le pide al motor una vida cualquiera en otra partida (`sortear`, en `trabajador.js`) y toma lo que inventó.
 - La edad sale de cómo empieza (10, 15, o 20 y más) y el club, de la zona.

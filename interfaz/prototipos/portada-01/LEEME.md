@@ -1,11 +1,12 @@
 # Portada 01: la pantalla principal
 
-Elegir, empezar o continuar una vida. Es un prototipo: las vidas son de ejemplo y los botones todavía no hacen nada.
+Elegir, empezar, continuar o borrar una vida, y los ajustes. Funciona con las vidas guardadas en el navegador (`comun/vidas/`): tocar un carnet o "Continuar" lleva a su habitación y un lugar en blanco, a `crear-01/`.
 
-- `index.html` · `?mesa=comedor|club|torneo` cambia la mesa, `?vacia` es la primera vez que se abre el juego y `?nuevo` pone una vida en un club que no es del catálogo.
+- La mesa sale de hasta dónde llegó la última vida que se guardó (`hastaDonde` de la API). `?prueba=comedor|club|torneo|vacia` muestra cada una con vidas inventadas que no se abren.
+- `vistas/`: el carnet (`vida.js`) y los carteles de borrar y de ajustes (`carteles.js`).
 - `principal.js` arma la pantalla; `camisetas.js`, las camisetas dobladas (solo en PC); `geometria.js` lleva un punto de la mesa a la pantalla; `medidas.js` lo escribe el taller.
 - `movimiento/`: la pelota y la luz del comedor, la pelota perdida y el tubo del club, la tribuna, los flashes y el tanteador del torneo, y la profundidad de las tres. Con "reducir movimiento" queda todo quieto.
-- `prueba/selector.js`: los botones para cambiar de mesa. No van en el juego.
+- `prueba/`: las vidas inventadas y los botones para cambiar de mesa. No van en el juego.
 
 ## Taller (Blender)
 

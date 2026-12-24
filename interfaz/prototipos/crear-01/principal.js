@@ -1,15 +1,13 @@
 // Crear al jugador: primero cómo es y después quién es. Todo lo que se elige sale de `estado.opciones` del motor; `?paso=2` abre la planilla.
 
-import { crearServicio } from '../comun/servicio.js';
-import { limpio } from '../comun/objetos/piezas.js';
 import { pintarPersona, preparar, ropaDe } from '../comun/persona/persona.js';
-import { carnet, deJugar } from './vistas/carnet.js';
+import { crearVidas, PANTALLAS } from '../comun/vidas/vidas.js';
+import { carnet } from './vistas/carnet.js';
 import { comoEs, marcar, pintarCopias } from './vistas/comoEs.js';
 import { EDADES, quienEs } from './vistas/quienEs.js';
 
-const PORTADA = '../portada-01/';
 const $ = (que) => document.querySelector(que);
-const servicio = crearServicio(new URL('./trabajador.js', import.meta.url));
+const vidas = crearVidas(new URL('./trabajador.js', import.meta.url)); const { servicio } = vidas;
 const main = $('main'); let opciones; let vida; let grupo = 'pelo'; let paso = new URLSearchParams(location.search).get('paso') === '2' ? 2 : 1;
 
 const club = () => opciones.zonas.find((z) => z.clave === vida.zona).club;
@@ -46,12 +44,20 @@ async function sortear() {
   else { while (true) { const { persona: otra } = await servicio.enviar('sortear'); if (otra.sexo === vida.sexo) { vida.nombre = otra.nombre; break; } } Object.assign(vida, { zona: persona.zona, estilo: persona.estilo, arranque: alAzar(opciones.arranques), familia: alAzar(opciones.familias) }); }
 }
 
+/** Crea la vida, la guarda en el primer lugar libre de la mesa y entra a su habitación. */
 async function empezar() {
   vida.nombre = vida.nombre.trim().replace(/\s+/g, ' ');
   if (!vida.nombre) { avisar('Falta el nombre.'); $('[name=nombre]').focus(); return; }
-  const { estado } = await servicio.enviar('nuevaPartida', { ...vida, edad: edad() }); const p = estado.persona; const dialogo = $('#lista');
-  dialogo.innerHTML = `<h2>${limpio(p.nombre)} ya tiene su carnet</h2><p>${p.edad} años, ${deJugar(p.sexo)} de ${limpio(p.club)}.</p><p class="nota">Es un prototipo: la vida se creó de verdad en el motor, pero la habitación todavía no está conectada.</p><a class="oro" href="${PORTADA}">Ir a la pantalla principal</a><button class="borde" data-a="cerrar">Seguir probando</button>`;
-  dialogo.showModal();
+  const boton = $('[data-a=seguir]'); if (boton.disabled) return; boton.disabled = true;
+  try {
+    const lugar = await vidas.lugarLibre(); if (!lugar) { sinLugar(); return; }
+    await servicio.enviar('nuevaPartida', { ...vida, edad: edad() }); await vidas.guardar(lugar);
+    location.replace(PANTALLAS.habitacion(lugar)); // reemplaza a esta pantalla: volver atrás no puede crear la misma vida otra vez
+  } finally { boton.disabled = false; }
+}
+function sinLugar() {
+  $('#lista').innerHTML = `<h2>No queda lugar en la mesa</h2><p>Ya hay tres vidas guardadas. Para empezar otra, borrá una desde la pantalla principal.</p><a class="oro" href="${PANTALLAS.portada}">Ir a la pantalla principal</a>`;
+  $('#lista').showModal();
 }
 
 const ACCIONES = {
@@ -59,8 +65,7 @@ const ACCIONES = {
   arranque: (cual) => { vida.arranque = cual; }, estilo: (cual) => { vida.estilo = cual; }, familia: (cual) => { vida.familia = cual; }, edad: (cuanto) => { vida.edad += Number(cuanto); }, azar: sortear,
 };
 async function atender([que, ...datos]) {
-  if (que === 'cerrar') return $('#lista').close();
-  if (que === 'volver') { if (paso === 1) { location.href = PORTADA; return undefined; } paso = 1; return dibujar(); }
+  if (que === 'volver') { if (paso === 1) { location.href = PANTALLAS.portada; return undefined; } paso = 1; return dibujar(); }
   if (que === 'seguir') { if (paso === 2) return empezar(); paso = 2; return dibujar(); }
   const conFoco = document.activeElement?.dataset?.a; await ACCIONES[que](...datos); await actualizar(); if (conFoco) document.querySelector(`[data-a="${conFoco}"]`)?.focus({ preventScroll: true }); return undefined;
 }
@@ -71,7 +76,7 @@ main.addEventListener('keydown', ({ key, target }) => { if (key === 'Enter' && t
 matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change', () => retratar());
 
 try {
-  await Promise.all([servicio.iniciar(), preparar()]); ({ estado: { opciones } } = await servicio.enviar('estado'));
+  await Promise.all([vidas.iniciar(), preparar()]); ({ estado: { opciones } } = await servicio.enviar('estado'));
   const { persona } = await servicio.enviar('sortear'); vida = { sexo: persona.sexo, aspecto: persona.aspecto, nombre: '', zona: persona.zona, arranque: 'deChico', edad: EDADES.deGrande, estilo: persona.estilo, familia: 'media' };
-  main.hidden = false; await dibujar(); $('#cargando').hidden = true;
+  main.hidden = false; await dibujar(); $('#cargando').hidden = true; if (!await vidas.lugarLibre()) sinLugar();
 } catch (error) { $('#cargando').textContent = error.message; }

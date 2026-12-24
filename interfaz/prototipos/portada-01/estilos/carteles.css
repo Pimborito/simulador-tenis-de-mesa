@@ -1,0 +1,5 @@
+/* Los carteles de confirmar y de ajustes. */
+dialog { overflow-y: auto; } dialog h3 { margin-top: 16px; font: italic 21px/1.2 b; text-transform: uppercase; color: var(--bordo); } dialog p { font-size: .95rem; }
+dialog .oro { width: 100%; margin-top: 16px; } .rojo { color: var(--rojo); font-weight: 700; }
+label.caso { cursor: pointer; } label.caso:has(:disabled) { opacity: .55; cursor: default; } label.caso:focus-within { outline: 3px solid var(--oro); } label.caso input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#aviso { bottom: 90px; }
