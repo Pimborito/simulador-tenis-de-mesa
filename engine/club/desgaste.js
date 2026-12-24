@@ -5,7 +5,7 @@
 import { DESGASTE, MEJORAS, SOCIOS } from '../../data/club.js';
 import { limitar } from '../util.js';
 import { mejorasDelClub, condicionDeMesas, condicionDeMejora } from './local.js';
-import { sociosDelClub } from './socios.js';
+import { sociosDelClub } from './lugar.js';
 
 /** Deja el registro de condición del club listo para escribir. */
 export function condicionDelClub(club) {

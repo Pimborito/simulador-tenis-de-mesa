@@ -6,6 +6,7 @@
 import { LIBRO_DE_PASES, RELACION_PROFE, CLUBES_VIVOS } from '../../data/carrera.js';
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
 import { distanciaKm } from '../../data/geografia.js';
+import { contarElLugar } from '../club/lugar.js';
 import { nivelGeneral } from '../jugador.js';
 import { reputacionEn } from '../reputacion.js';
 import { juegaFederacion } from '../tmt.js';
@@ -66,6 +67,7 @@ function fuerzaDeLosClubes(mundo) {
 export function abrirLibroDePases(mundo, azar, { jugadorUsuario = null } = {}) {
   const m = LIBRO_DE_PASES.mundo;
   const grupo = grupoDeCadaClub(mundo);
+  const lugar = contarElLugar(mundo);
   const pases = [];
   for (const j of mundo.jugadores) {
     if (j.retirado || !j.esNpc || j.residencia || j.edad < m.edadMinima || !juegaFederacion(j)) continue;
@@ -73,10 +75,12 @@ export function abrirLibroDePases(mundo, azar, { jugadorUsuario = null } = {}) {
     if (!club) continue;
     const motivo = motivoParaIrse(j, club, grupo.get(club.id), azar);
     if (!motivo) continue;
-    const destino = elegirDestino(mundo, j, club, motivo, grupo, azar);
+    const destino = elegirDestino(mundo, j, club, motivo, { grupo, lugar }, azar);
     if (!destino) continue;
     pases.push({ id: j.id, desde: club.id, hacia: destino.id, motivo });
     cambiarDeClub(mundo, j, destino.id);
+    lugar.sale(club.id);
+    lugar.entra(destino.id);
   }
   return { pases, ofertas: jugadorUsuario ? ofertasAlUsuario(mundo, jugadorUsuario, azar) : [] };
 }
@@ -108,8 +112,8 @@ function motivoParaIrse(j, club, nivelDelGrupo, azar) {
   return azar.elegirPonderado(motivos);
 }
 
-/** El club al que va: de su nivel (o algo más), cerca, y con un profe de su estilo si se va por eso. */
-function elegirDestino(mundo, j, actual, motivo, grupo, azar) {
+/** El club al que va: de su nivel (o algo más), cerca, con lugar y con un profe de su estilo si se va por eso. */
+function elegirDestino(mundo, j, actual, motivo, { grupo, lugar }, azar) {
   const d = LIBRO_DE_PASES.destino;
   const objetivo = nivelGeneral(j) + d.objetivoSobreSuNivel;
   const pesos = {};
@@ -119,7 +123,7 @@ function elegirDestino(mundo, j, actual, motivo, grupo, azar) {
     const nivelClub = Math.max(c.nivel, grupo.get(c.id) ?? 0);
     const estilo = c.profes.some((p) => p.estiloQueForma === j.estilo) ? d.mismoEstilo : 1;
     if (motivo === 'estilo' && estilo === 1) return;
-    pesos[i] = Math.exp(-Math.abs(nivelClub - objetivo) / d.escalaNivel) * estilo / (1 + distanciaKm(j.zona, c.zona) / d.escalaKm) * (c.entrada ?? 1);
+    pesos[i] = Math.exp(-Math.abs(nivelClub - objetivo) / d.escalaNivel) * estilo / (1 + distanciaKm(j.zona, c.zona) / d.escalaKm) * (c.entrada ?? 1) * lugar.atrae(c);
   });
   if (!Object.keys(pesos).length) return null;
   return mundo.clubes[Number(azar.elegirPonderado(pesos))];

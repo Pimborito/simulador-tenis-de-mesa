@@ -14,7 +14,7 @@ import { hashDeTexto } from '../util.js';
 import { cuotaDeSocio, gastosFijosDe } from './caja.js';
 import { cuotaDelClubSolo } from './cuota.js';
 import { condicionDeMejora, ingresoPorSocioDelLocal, mejorasDelClub, mesasDeTorneoDelClub } from './local.js';
-import { cupoDeSocios, sociosDelClub } from './socios.js';
+import { cupoDeSocios, sociosDelClub } from './lugar.js';
 
 /** Si se puede comprar: cualquier academia, también las que nacieron en la partida; los institucionales no se venden. */
 export const seVende = (club) => !club.propio && !club.cerrado && (!CLUBES_INSTITUCIONALES.includes(club.id) || SE_VENDEN_IGUAL.includes(club.id));

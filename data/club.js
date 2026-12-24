@@ -90,6 +90,9 @@ export const SOCIOS = {
   },
 };
 
+// Cuánto atrae un club del mundo a los que eligen uno (los pases y los jugadores nuevos), según qué parte de sus lugares está ocupada (v0.110.0; engine/club/lugar.js): se interpola.
+export const LUGAR = { atraePorOcupacion: [[0.8, 1], [1.1, 0.01]] };
+
 // Inversiones (v0.71): mesas, mesas de torneo y las mejoras con nombre del local. Todo se paga de la caja del club (o con un
 // préstamo del banco si el dueño pide financiar). Se puede vender: la caja recupera una parte de lo que costó.
 export const INVERSIONES = {

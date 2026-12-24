@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 24/12/2026 | Los clubes del mundo no reciben más socios de los que les entran y, llenos, suman una mesa por año; los institucionales también, sin bajar nunca de las que tenían al empezar (v0.110.0). | Vigente |
 | 23/12/2026 | La lista de convocados a un selectivo se cierra 5 semanas antes, también para el técnico de la Selección; los que no pueden ir dejan su lugar a las reservas. Al jugador que quedó afuera se le avisa solo si estaba cerca, para no molestar (v0.109.0). | Vigente |
 | 23/12/2026 | El precio de un club sale de lo que el club es (su local, su cuota y sus auspicios por nivel), sin contar el nombre de su dueño, que no se compra ni se vende. Las cuotas, los auspicios y los sponsors no se tocan (v0.108.0). | Vigente |
 | 23/12/2026 | Los clubes que no son del catálogo tienen escudo y camiseta propios: se eligen al fundar, el dueño los cambia gratis cuando quiera y los que nacen reciben uno al azar. Los 21 del catálogo conservan los suyos, también si los compra el usuario (v0.107.0). | Vigente |

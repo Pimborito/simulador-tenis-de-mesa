@@ -1,4 +1,4 @@
-// Los socios del club propio (v0.29): los jugadores del mundo que tienen al club como suyo. El cupo sale de las mesas. En
+// Los socios del club propio (v0.29): los jugadores del mundo que tienen al club como suyo. El cupo sale de las mesas (lugar.js). En
 // cada apertura del libro de pases algunos jugadores de otros clubes se pasan al club (más cuanto más atractivo: nivel,
 // prestigio del dueño, mejoras, visibilidad en redes, el nombre que le hizo su escuelita y cuota baja, y cuanto más cerca) y, si la cuota es alta, algunos socios se van. Los
 // que llegan solos (los chicos nuevos, en proporción a las mesas, y los pases del mundo) miran `club.entrada` (v0.103.0): nadie con el club lleno y menos con la cuota cara. Valores en data/club.js (SOCIOS).
@@ -10,19 +10,10 @@ import { juegaFederacion } from '../tmt.js';
 import { cambiarDeClub } from '../carrera/pases.js';
 import { limitar } from '../util.js';
 import { atractivoDelLocal } from './local.js';
+import { cupoDeSocios, sociosDelClub } from './lugar.js';
 import { atractivoDeLaCuota, chanceDeIrsePorLaCuota } from './cuota.js';
 import { nombreEnElBarrio } from '../entrenador/nombreEnElBarrio.js';
 import { ESCUELITA } from '../../data/escuelita.js';
-
-/** Los jugadores de un club (sin los retirados). */
-export function sociosDelClub(mundo, clubId) {
-  return mundo.jugadores.filter((j) => j.clubId === clubId && !j.retirado);
-}
-
-/** Cuántos socios entran en el club. */
-export function cupoDeSocios(club) {
-  return club.mesas * SOCIOS.porMesa;
-}
 
 /** Qué tan atractivo es el club para un jugador (1 es neutro). */
 export function atractivoDelClub(partida, club, jugador) {

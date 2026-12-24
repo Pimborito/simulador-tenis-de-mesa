@@ -10,7 +10,7 @@ import { VIDA_DE_CLUBES } from '../../data/vidaDeClubes.js';
 import { LIBRO_DE_PASES } from '../../data/carrera.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { libroDePasesAbierto } from '../../engine/carrera/pases.js';
-import { sociosDelClub } from '../../engine/club/socios.js';
+import { sociosDelClub } from '../../engine/club/lugar.js';
 import { delClub } from './clubes.js';
 import { seVende } from '../../engine/club/valor.js';
 import { nivelGeneral } from '../../engine/jugador.js';

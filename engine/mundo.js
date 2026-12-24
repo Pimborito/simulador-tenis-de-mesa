@@ -45,6 +45,7 @@ import { limitar } from './util.js';
 import { cerrarAnioDeLosClubes } from './vidaDeClubes.js';
 import { profeDelJugador, pedidoDelMundo, resolverPedido, puestoEnElClub, relacionInicialDelMundo } from './carrera/profe.js';
 import { abrirLibroDePases, actualizarNivelDeLosClubes, anotarDiferenciaInicialDeLosClubes } from './carrera/pases.js';
+import { contarElLugar } from './club/lugar.js';
 import { jugarInterescuelas } from './carrera/interescuelas.js';
 import { recategorizacionesDelMundo } from './carrera/recategorizacion.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
@@ -137,13 +138,13 @@ export function crearProfe(club, azar) {
 }
 
 /**
- * Agrega un jugador generado al mundo, en un club elegido (más chances en clubes grandes).
+ * Agrega un jugador generado al mundo, en un club elegido (más chances en clubes grandes y, con `lugar`, en los que no están llenos).
  * Un principiante adulto arranca de cero y con menos techo que un chico.
  * El sexo sale de la parte de damas de su edad, que entre los chicos crece con los años de juego.
- * @param {{ principianteAdulto?: boolean, club?: object, techoMedio?: number }} [op] con `club`, entra en ese; con `techoMedio`, su potencial no sale al azar
+ * @param {{ principianteAdulto?: boolean, club?: object, lugar?: object, techoMedio?: number }} [op] con `club`, entra en ese; `lugar`: de contarElLugar (lo deja al día); con `techoMedio`, su potencial no sale al azar
  */
-export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = false, club: elegido = null, techoMedio } = {}) {
-  const club = elegido ?? mundo.clubes[Number(azar.elegirPonderado(Object.fromEntries(mundo.clubes.map((c, i) => [i, c.mesas * (c.entrada ?? 1)]))))];
+export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = false, club: elegido = null, lugar = null, techoMedio } = {}) {
+  const club = elegido ?? mundo.clubes[Number(azar.elegirPonderado(Object.fromEntries(mundo.clubes.map((c, i) => [i, c.cerrado ? 0 : c.mesas * (c.entrada ?? 1) * (lugar?.atrae(c) ?? 1)]))))];
   const inicio = principianteAdulto ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45, 10), 25, 75), puedeSerFenomeno: false } : { techoMedio };
   const sexo = azar.chance(parteDamas(edad, mundo.anio - mundo.anioInicial)) ? 'f' : 'm';
   const j = crearJugador({ azar, edad, sexo, clubId: club.id, zona: club.zona, ...inicio });
@@ -154,6 +155,7 @@ export function agregarJugadorNuevo(mundo, azar, edad, { principianteAdulto = fa
   j.tomaClases = azar.chance(CLASES_PARTICULARES.mundo.chance); // una clase particular por semana, si le da la dedicación
   j.esNpc = true;
   mundo.jugadores.push(j);
+  lugar?.entra(club.id);
   return j;
 }
 
@@ -525,11 +527,12 @@ function cerrarAnio(mundo, azar, jugadorUsuario) {
 
   // Reposición: entran chicos nuevos y algunos adultos para mantener la población.
   const activos = mundo.jugadores.filter((j) => !j.retirado).length;
+  const lugar = contarElLugar(mundo);
   for (let i = activos; i < mundo.poblacionObjetivo; i++) {
     const adulto = azar.chance(CHANCE_ENTRA_ADULTO);
     const j = adulto
-      ? agregarJugadorNuevo(mundo, azar, azar.entero(...EDADES_ADULTO_QUE_EMPIEZA), { principianteAdulto: true })
-      : agregarJugadorNuevo(mundo, azar, azar.entero(8, 11));
+      ? agregarJugadorNuevo(mundo, azar, azar.entero(...EDADES_ADULTO_QUE_EMPIEZA), { principianteAdulto: true, lugar })
+      : agregarJugadorNuevo(mundo, azar, azar.entero(8, 11), { lugar });
     asignarPerfilNuevo(j, { adulto }, azar);
   }
 

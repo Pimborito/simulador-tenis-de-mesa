@@ -6,7 +6,7 @@
 import { CAJA, FUNDAR, SOCIOS } from '../../data/club.js';
 import { gastosFijosDe, cuotasDelClub, ingresoRegularDelClub, cuentaDelClub, noCubreHaceRato, reservaDelClub, retirable, maximoDePrestamoDelClub } from './caja.js';
 import { cuotaPrudente } from './cuota.js';
-import { sociosDelClub, cupoDeSocios } from './socios.js';
+import { sociosDelClub, cupoDeSocios } from './lugar.js';
 import { costoDeMejora, mejorasDelClub, motivoDeNoInstalar, condicionDeMesas, costoDeRenovarMesas, costoDeRenovarMejora } from './local.js';
 import { mejorasGastadas } from './desgaste.js';
 import { mesasQueSePuedenVender } from './venta.js';

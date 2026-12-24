@@ -5,7 +5,7 @@ import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { ventasDeMaterial, estadoDelTmt, inscriptosEsperados, motivoDeNoTmt as motivoDeNoOrganizar, maximoDeInscriptos, costoFijoDelTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
-import { sociosDelClub } from '../../engine/club/socios.js';
+import { sociosDelClub } from '../../engine/club/lugar.js';
 import { pesosEnPantalla } from './comun.js';
 
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });

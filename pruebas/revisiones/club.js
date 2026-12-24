@@ -10,7 +10,8 @@ import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenad
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import { alumnosDelEntrenador, recibirAlumno } from '../../engine/entrenador/profeDelUsuario.js';
 import { puedeTenerClub, fundarClub, comprarClub, costoDeFundar, salirDelClub, precioDeVenta } from '../../engine/club/fundar.js';
-import { sociosDelClub, cupoDeSocios, moverSocios } from '../../engine/club/socios.js';
+import { sociosDelClub, cupoDeSocios } from '../../engine/club/lugar.js';
+import { moverSocios } from '../../engine/club/socios.js';
 import { gastosFijosDelClub, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
 import { contratarProfe, despedirProfe } from '../../engine/club/personal.js';
 import { agregarMesas, instalarMejora } from '../../engine/club/inversiones.js';

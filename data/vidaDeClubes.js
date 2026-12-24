@@ -1,5 +1,5 @@
 // Vida de los clubes del mundo (v0.30): los clubes privados pierden socios y cierran, y nacen academias nuevas. Todo se
-// resuelve al cerrar el año (engine/vidaDeClubes.js). Los institucionales (CLUBES_INSTITUCIONALES) nunca cierran. Los
+// resuelve al cerrar el año (engine/vidaDeClubes.js). Los institucionales (CLUBES_INSTITUCIONALES) nunca cierran, pero también suman mesas. Los
 // valores se ajustan acá sin tocar la lógica.
 
 export const VIDA_DE_CLUBES = {
@@ -23,7 +23,7 @@ export const VIDA_DE_CLUBES = {
     edadMinimaDeLosQueSeLleva: 12,
     copa: 'ocasional',
   },
-  // El tamaño de un club privado sigue a sus socios: sube una mesa si le sobran, baja una si le faltan.
-  mesas: { sube: { sociosPorMesaArriba: 7, maximo: 12 }, baja: { sociosPorMesaAbajo: 4, minimo: 2 } },
+  // El tamaño de un club sigue a sus socios: por año sube una mesa si está lleno (6 por mesa) y baja una si le faltan. Los institucionales no bajan de las del catálogo.
+  mesas: { sube: { maximo: 12, maximoInstitucional: 14 }, baja: { sociosPorMesaAbajo: 4, minimo: 2 } },
   purgaEnAnios: 5, // un club cerrado se borra del mundo pasados estos años
 };

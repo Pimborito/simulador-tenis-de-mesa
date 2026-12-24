@@ -32,10 +32,10 @@ Prueba larga del 23/12/2026 (v0.103.0, semilla 7, `mezcla`, corrida 51388506784)
 - [x] Escuelita: 10 talentos en 33 años. Giras 15, becas 0 (el decisor no las paga nunca en esa vida).
 - [x] El legado de la vida 1 (656,8): títulos de alumnos 246, alumnos formados 186, Selección 86, metas 57, escuelita 50, prestigio 30.
 - [x] La Selección: aprobación promedio 38, máximo 63, 5 despidos: no se clava arriba.
-- [ ] Los clubes del mundo: algunos pasan años muy por encima de sus lugares (Club Atlético Albor hasta 173 %, Unión del Andén 163 %). Los pases y los chicos nuevos no miran si hay lugar, y los institucionales no suman mesas; la v0.103.0 solo reparte bien a los de un club que cierra.
+- [x] Los clubes del mundo: algunos pasan años muy por encima de sus lugares (Club Atlético Albor hasta 173 %, Unión del Andén 163 %). Los pases y los chicos nuevos no miran si hay lugar, y los institucionales no suman mesas; la v0.103.0 solo reparte bien a los de un club que cierra.
   - Investigado el 23/12/2026 sin cambiar el juego (semillas 7 y 3, 30 años). Dos causas: (1) ni los pases ni los jugadores nuevos miran si hay lugar, y los pases tampoco miran el tamaño (un club de 5 o 6 mesas atrae como uno de 12): en la semilla 3 un club de 6 mesas llegó al 242 %; (2) los lugares del mundo se achican: de 882 bajan a cerca de 750 para 800 jugadores, porque los que cierran se reemplazan por academias de 2 o 3 mesas, los privados suman mesa recién al 117 % y los institucionales nunca.
   - Probado en una copia aparte: solo con (1) el máximo baja a 117 %, pero desde el año 25 casi todos quedan llenos (20 de 22). Con (1) y dejando sumar una mesa por año al club lleno, institucionales incluidos, ninguno cierra el año por encima del 100 % desde los primeros años y el mundo queda entre 80 y 90 % ocupado.
-  - Arreglo propuesto, a aprobar: las dos cosas; los institucionales pueden perder después las mesas sumadas, sin bajar de las que tenían al empezar.
+  - Arreglado en la v0.110.0: las dos cosas; los institucionales pueden perder después las mesas sumadas, sin bajar de las que tenían al empezar.
 - [x] Los oros juveniles de Argentina: 37 a 111 cada 5 años, sin tendencia. Guardado de 9,0 a 9,8 MB y 413 a 451 ms por semana: no crecen sin freno.
 - No lo mide, porque las decisiones automáticas no lo usan: pareja de dobles, torneos de afuera del jugador, plan táctico, partidos en vivo.
 

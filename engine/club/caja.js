@@ -10,7 +10,7 @@ import { GASTOS_FIJOS, PRESTAMOS, DEUDA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
 import { armarPrestamo, cobrarCuotas, cuotaDeLaSemana, deudaTotal } from '../economia/prestamos.js';
-import { sociosDelClub } from './socios.js';
+import { sociosDelClub } from './lugar.js';
 import { sueldoDeProfe } from './personal.js';
 import { mantenimientoDelLocal, ingresoPorSocioDelLocal, costoDeRenovarTodo } from './local.js';
 import { ventaForzosa } from './venta.js';

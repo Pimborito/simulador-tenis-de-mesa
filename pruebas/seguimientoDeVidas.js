@@ -4,7 +4,7 @@
 // Imprime un renglón de cada cosa cada tantos años y un resumen al terminar cada vida y al final. Lo que se sale de lo esperado va en una línea "OJO": no es un
 // error de la prueba, es algo para mirar. Todos los montos van en pesos de 2026.
 
-import { sociosDelClub, cupoDeSocios } from '../engine/club/socios.js';
+import { sociosDelClub, cupoDeSocios } from '../engine/club/lugar.js';
 import { cuotaQueAceptan } from '../engine/club/cuota.js';
 import { cuentaDelClub } from '../engine/club/caja.js';
 import { alumnosDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';

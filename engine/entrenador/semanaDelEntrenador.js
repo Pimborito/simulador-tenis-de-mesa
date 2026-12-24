@@ -64,7 +64,8 @@ import { aplicarDecisionesDelClub } from '../club/decisiones.js';
 import { sesionesDelKinesiologo } from '../club/personal.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { sesionDeKinesiologia } from '../lesiones.js';
-import { moverSocios, prepararEntrada, sociosDelClub } from '../club/socios.js';
+import { sociosDelClub } from '../club/lugar.js';
+import { moverSocios, prepararEntrada } from '../club/socios.js';
 
 const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
 

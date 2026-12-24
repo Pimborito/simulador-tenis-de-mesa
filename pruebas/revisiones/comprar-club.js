@@ -12,7 +12,7 @@ import { comprarClub, precioDeVenta, salirDelClub } from '../../engine/club/fund
 import { deudaConElVendedor, loQueFaltaParaPonerseAlDia, pagarAlVendedor } from '../../engine/club/pagoAlVendedor.js';
 import { cuotaDelClubSolo } from '../../engine/club/cuota.js';
 import { gastosFijosDe } from '../../engine/club/caja.js';
-import { sociosDelClub } from '../../engine/club/socios.js';
+import { sociosDelClub } from '../../engine/club/lugar.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
 import { CAJA, PAGO_AL_VENDEDOR } from '../../data/club.js';

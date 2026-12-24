@@ -10,7 +10,8 @@ import { puedeTenerClub, costoDeFundar, precioDeVenta } from '../../engine/club/
 import { clubesEnVenta, condicionAlComprar, condicionesDelVendedor, detalleDelValor, gananciaDelClub } from '../../engine/club/valor.js';
 import { loQueFaltaParaPonerseAlDia } from '../../engine/club/pagoAlVendedor.js';
 import { cuotaDeSocio, cuentaDelClub, gastosFijosDelClub, loQueFaltaJuntar, margenDelClub, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
-import { sociosDelClub, cupoDeSocios, sociosQueSobranCon } from '../../engine/club/socios.js';
+import { sociosDelClub, cupoDeSocios } from '../../engine/club/lugar.js';
+import { sociosQueSobranCon } from '../../engine/club/socios.js';
 import {
   mejorasDelClub, mesasDeTorneoDelClub, topeDeMejoras, mantenimientoDelLocal, atractivoDelLocal, costoDeMesaNueva, costoDeSubirAMesaDeTorneo,
   costoDeMejora, recuperoDeMesa, recuperoDeMejora, motivoDeNoInstalar, condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenovarMejora,

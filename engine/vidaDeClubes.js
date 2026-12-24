@@ -1,15 +1,16 @@
-// Vida de los clubes del mundo (v0.30): al cerrar el año los clubes privados crecen o se achican según sus socios, algunos
+// Vida de los clubes del mundo (v0.30): al cerrar el año los clubes crecen o se achican según sus socios (los institucionales, desde la
+// v0.110.0, sin bajar nunca de las mesas con que empezaron), algunos privados
 // cierran (sus socios se reparten entre los más cercanos), nace alguna academia nueva y se borran los cerrados de hace
 // años. Los institucionales nunca cierran, ni los del usuario, ni donde trabaja o juega. Los números están en
 // data/vidaDeClubes.js. Todo usa el azar de la partida y deja la huella en los clubes (ids, `cerradoEn`, `nacioEn`): no hay
 // variables fuera de lo que se guarda.
 
-import { CLUBES_INSTITUCIONALES, NOMBRES_DE_CLUBES_NUEVOS } from '../data/clubes.js';
+import { CLUBES, CLUBES_INSTITUCIONALES, NOMBRES_DE_CLUBES_NUEVOS } from '../data/clubes.js';
 import { VIDA_DE_CLUBES } from '../data/vidaDeClubes.js';
-import { SOCIOS } from '../data/club.js';
 import { FOGUEO } from '../data/copa.js';
 import { ZONAS_GEO, distanciaKm } from '../data/geografia.js';
 import { cambiarDeClub } from './carrera/pases.js';
+import { cupoDeSocios, sociosDelClub } from './club/lugar.js';
 import { repartirSocios } from './club/socios.js';
 import { ponerIdentidadAlAzar } from './club/identidad.js';
 import { crearProfe } from './mundo.js';
@@ -17,7 +18,6 @@ import { limitar } from './util.js';
 
 const activos = (mundo) => mundo.clubes.filter((c) => !c.cerrado);
 const privados = (mundo) => activos(mundo).filter((c) => !CLUBES_INSTITUCIONALES.includes(c.id));
-const sociosDe = (mundo, clubId) => mundo.jugadores.filter((j) => j.clubId === clubId && !j.retirado);
 
 /** Zona de la Copa del club más cercano a una zona (la de las academias que nacen y de los clubes que funda el usuario). */
 export function zonaCopaMasCercana(mundo, zona) {
@@ -26,7 +26,7 @@ export function zonaCopaMasCercana(mundo, zona) {
 
 /** Cierra un club: sus socios se van a los clubes más cercanos con lugar y queda en el mundo (con `cerrado`) unos años. */
 export function cerrarClubDelMundo(mundo, club) {
-  repartirSocios(mundo, club, sociosDe(mundo, club.id));
+  repartirSocios(mundo, club, sociosDelClub(mundo, club.id));
   Object.assign(club, { cerrado: true, cerradoEn: mundo.anio, mesas: 0, copa: 'ninguna', liga: false, propio: false, profes: [] });
 }
 
@@ -40,16 +40,18 @@ function probabilidadDeCerrar(mundo, club) {
   let p = c.base;
   if (club.mesas <= c.chico.mesasHasta) p += c.chico.suma;
   if (club.nivel < c.nivelBajo.debajoDe) p += c.nivelBajo.suma;
-  if (sociosDe(mundo, club.id).length < club.mesas * SOCIOS.porMesa * c.vacio.socioPorMesaDebajoDe) p += c.vacio.suma;
+  if (sociosDelClub(mundo, club.id).length < cupoDeSocios(club) * c.vacio.socioPorMesaDebajoDe) p += c.vacio.suma;
   return Math.min(c.maximo, p);
 }
 
-/** Una mesa más si le sobran socios, una menos si le faltan. */
+/** Una mesa más si está lleno, una menos si le sobran. Un institucional no baja de las que tenía al empezar el mundo. */
 function ajustarMesas(mundo, club) {
-  const m = VIDA_DE_CLUBES.mesas;
-  const socios = sociosDe(mundo, club.id).length;
-  if (socios > club.mesas * m.sube.sociosPorMesaArriba && club.mesas < m.sube.maximo) club.mesas += 1;
-  else if (socios < club.mesas * m.baja.sociosPorMesaAbajo && club.mesas > m.baja.minimo) club.mesas -= 1;
+  const { sube, baja } = VIDA_DE_CLUBES.mesas;
+  const institucional = CLUBES_INSTITUCIONALES.includes(club.id);
+  const minimo = institucional ? CLUBES.find((c) => c.id === club.id).mesas : baja.minimo;
+  const socios = sociosDelClub(mundo, club.id).length;
+  if (socios >= cupoDeSocios(club) && club.mesas < (institucional ? sube.maximoInstitucional : sube.maximo)) club.mesas += 1;
+  else if (socios < club.mesas * baja.sociosPorMesaAbajo && club.mesas > minimo) club.mesas -= 1;
 }
 
 function nombreNuevo(mundo, azar) {
@@ -108,9 +110,9 @@ export function cerrarAnioDeLosClubes(mundo, azar, { jugadorUsuario = null } = {
   const v = VIDA_DE_CLUBES;
   const resultado = { cerraron: [], abrieron: [], purgados: [] };
   const protegido = protegidos(mundo, jugadorUsuario);
+  for (const club of activos(mundo)) if (!club.propio) ajustarMesas(mundo, club);
   for (const club of privados(mundo)) {
     if (protegido.has(club.id)) continue;
-    ajustarMesas(mundo, club);
     if (mundo.anio - (club.nacioEn ?? -Infinity) < v.cierre.aniosMinimos) continue;
     if (azar.chance(probabilidadDeCerrar(mundo, club))) {
       cerrarClubDelMundo(mundo, club);

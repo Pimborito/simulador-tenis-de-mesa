@@ -6,7 +6,8 @@
 import { FUNDAR, INVERSIONES, MEJORAS, SOCIOS } from '../../data/club.js';
 import { asentar } from '../economia/cuenta.js';
 import { mejorasDelClub, mesasDeTorneoDelClub, recuperoDeMesa, recuperoDeMejora, condicionDeMesas, condicionDeMejora } from './local.js';
-import { ajustarSociosAlCupo, sociosDelClub } from './socios.js';
+import { sociosDelClub } from './lugar.js';
+import { ajustarSociosAlCupo } from './socios.js';
 
 const clubDe = (partida) => partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
 

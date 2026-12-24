@@ -7,7 +7,7 @@ import { precio } from '../economia/cuenta.js';
 import { limitar } from '../util.js';
 import { aplicarActividad } from '../estado.js';
 import { sesionDeKinesiologia } from '../lesiones.js';
-import { sociosDelClub } from './socios.js';
+import { sociosDelClub } from './lugar.js';
 import { ajusteDeKinesiologia } from './local.js';
 
 /** Cuántos profes (sin el dueño) puede sostener el club: uno cada tres mesas, más uno. */

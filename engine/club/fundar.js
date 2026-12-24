@@ -20,7 +20,8 @@ import { cuotaDelClubSolo } from './cuota.js';
 import { condicionAlComprar, condicionesDelVendedor, seVende, valorDelClub } from './valor.js';
 import { deberleAlVendedor, deudaConElVendedor } from './pagoAlVendedor.js';
 import { crearRedesDelClub } from '../redes/club.js';
-import { sociosDelClub, repartirSocios } from './socios.js';
+import { sociosDelClub } from './lugar.js';
+import { repartirSocios } from './socios.js';
 import { ponerIdentidadAlAzar, revisarIdentidad } from './identidad.js';
 
 /** Si puede tener un club propio hoy. @returns {{ ok: boolean, motivo?: string }} */

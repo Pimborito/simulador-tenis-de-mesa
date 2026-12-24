@@ -21,7 +21,7 @@ import { alumnosDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
 import { resumenDelEntrenador } from '../engine/entrenador/prestigio.js';
 import { nivelGeneral } from '../engine/jugador.js';
 import { abrirUnClub } from '../engine/club/decisorAutomatico.js';
-import { sociosDelClub } from '../engine/club/socios.js';
+import { sociosDelClub } from '../engine/club/lugar.js';
 import { SEMANAS_POR_ANIO } from '../engine/mundo.js';
 
 const anios = Number(process.argv[2] ?? 3);
