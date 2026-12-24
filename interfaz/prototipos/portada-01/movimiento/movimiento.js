@@ -9,7 +9,7 @@ const MESAS = { comedor, club, torneo };
 
 /** Pone en marcha la mesa. @returns {() => void} lo que hay que llamar cuando cambia el tamaño de la pantalla */
 export function mover(escena, mesa) {
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tablero = lienzo(escena.querySelector('canvas'), escena), ambiente = escena.querySelector('.ambiente');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tablero = lienzo(escena.querySelector('.pelotas'), escena), ambiente = escena.querySelector('.ambiente');
   if (!quieto) profundidad(escena);
   const acomodar = MESAS[mesa].armar({ escena, ambiente, tablero, quieto });
   return () => { tablero.ajustar(); acomodar?.(); };

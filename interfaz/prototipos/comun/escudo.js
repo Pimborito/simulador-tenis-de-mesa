@@ -1,6 +1,7 @@
 // Qué escudo lleva cada club. Todas las pantallas lo piden acá, con `escudoDe`.
 
 import { ESCUDOS } from './escudos.js';
+import { escudoArmado } from './identidad/escudo.js';
 
 export const NOMBRE_DEL_CLUB = { tmr: 'Deportivo Berazategui' };
 
@@ -11,9 +12,10 @@ export const tieneDisenio = (id) => id in ESCUDOS;
 const PARES = [['#14615c', '#f0a830'], ['#1c5f8e', '#f7f5ee'], ['#a3421a', '#ffd98a'], ['#4a3a7c', '#f0b7d0'], ['#2c6b3c', '#f7f5ee'], ['#1d2433', '#e8562a'], ['#8f1d3c', '#9fd3e8'], ['#6b4a1f', '#ffe3a8']];
 const PALABRAS_SIN_INICIAL = /^(club|social|deportivo|atl[eé]tico|tenis|mesa|de|del|la|el|los|las|y|a|b)$/i;
 
-/** @param {string} id @param {string} nombre */
-export function escudoDe(id, nombre) {
+/** @param {string} id @param {string} nombre @param {{ escudo: object } | null} [identidad] la de los clubes que no son del catálogo (v0.107.0 del motor) */
+export function escudoDe(id, nombre, identidad) {
   if (tieneDisenio(id)) return ESCUDOS[id];
+  if (identidad) return escudoArmado(identidad.escudo);
   const [fondo, detalle] = PARES[[...id].reduce((suma, letra) => suma * 31 + letra.charCodeAt(0), 7) % PARES.length];
   const palabras = nombre.split(/\s+/).filter((p) => !PALABRAS_SIN_INICIAL.test(p));
   const iniciales = (palabras.length > 1 ? palabras.slice(0, 2).map((p) => p[0]).join('') : (palabras[0] ?? nombre).slice(0, 2)).toUpperCase();

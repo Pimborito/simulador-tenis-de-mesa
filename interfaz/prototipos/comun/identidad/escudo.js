@@ -53,6 +53,7 @@ export const DIBUJOS = {
 const iniciales = (texto, c) => `<text x="-3" y="${[0, 34, 27, 22][texto.length]}" text-anchor="middle" font-family="b" font-style="italic" font-size="${[0, 104, 86, 66][texto.length]}" fill="${c}">${texto}</text>`;
 const color = (clave) => COLORES[clave][1];
 
+let dibujados = 0; // cada escudo recorta con su propio id: si dos lo comparten y el primero está oculto, el otro sale sin recortar
 /**
  * @param {{ forma: string, fondo: string, dibujo?: string, iniciales?: string, colores: [string, string, string] }} escudo
  *   `colores`: el principal, el segundo (el del fondo) y el de los detalles (borde y dibujo). Sin `dibujo`, van las `iniciales` (hasta 3 letras).
@@ -60,7 +61,7 @@ const color = (clave) => COLORES[clave][1];
 export function escudoArmado({ forma, fondo, dibujo, iniciales: letras = '', colores }) {
   const [principal, segundo, detalle] = colores.map(color);
   const [, borde, [dx, dy, escala]] = FORMAS[forma];
-  const recorte = `escudo-${forma}`;
+  dibujados += 1; const recorte = `escudo-${forma}-${dibujados}`;
   const figura = dibujo ? DIBUJOS[dibujo][1](detalle, principal) : iniciales(letras.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase(), detalle);
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><clipPath id="${recorte}"><path d="${borde}"/></clipPath><path d="${borde}" fill="${principal}"/><path d="${FONDOS[fondo][1]}" fill="${segundo}" clip-path="url(#${recorte})"/>
     <path d="${borde}" fill="none" stroke="${principal}" stroke-width="22" clip-path="url(#${recorte})"/><path d="${borde}" fill="none" stroke="${detalle}" stroke-width="8" stroke-linejoin="round"/><g transform="translate(${100 + dx} ${100 + dy}) scale(${escala})">${figura}</g></svg>`;

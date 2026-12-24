@@ -6,10 +6,10 @@ from vestir import tela_del_club
 ESC = 2.9  # del molde de la camiseta (medio ancho .2) a la mesa
 
 
-def doblada(club, x, y, giro, esc=1):
+def doblada(club, x, y, giro, esc=1, tela=None):
     """La camiseta doblada en rectángulo, con el pecho y el escudo a la vista: la tela del club sobre un almohadón bajo, el cuello y una vuelta de tela abajo."""
-    g = vacio('doblada', (x, y, 0), (0, 0, giro), esc); d = CLUBES.get(club, {}); frente_img, _, remate = tela_del_club(club)
-    tela = mat('tela-' + club, img=frente_img, rug=.78, sheen=.25, bump=('uvmalla', (330, 308, 1), .35, .0006))
+    g = vacio('doblada', (x, y, 0), (0, 0, giro), esc); d = CLUBES.get(club, {}); frente_img, remate = tela or tela_del_club(club)[::2]
+    pano = mat('tela-' + club, img=frente_img, rug=.78, sheen=.25, bump=('uvmalla', (330, 308, 1), .35, .0006))
     W, y1, y0 = .2, .0, -.41
     def capa(h, alto, crece, corre, sem):
         rs = np.random.RandomState(sem); f1, f2 = rs.uniform(0, 6, 2); n = 90; P, UV = [], []
@@ -22,12 +22,13 @@ def doblada(club, x, y, giro, esc=1):
                 esq = 1 - .035 * (abs(a) * abs(b)) ** 6
                 fila.append((px * ESC * esq, (py - (y0 + y1) / 2) * ESC * esq, h + alto * borde + arruga)); UV.append(((px + .44) / .88, (py + .8) / .82))
             P.append(fila)
-        v, f, _ = rejilla(P); objeto('capa', v, f, tela, np.array(UV), padre=g)
+        v, f, _ = rejilla(P); objeto('capa', v, f, pano, np.array(UV), padre=g)
     capa(0, .07, .025, .012, 3); capa(.06, .085, 0, 0, 5)
     # el cuello: por dentro se ve la espalda en sombra; el ribete da toda la vuelta
     zc = .158; q = lambda a, b, z=zc: (a * ESC, (b - (y0 + y1) / 2) * ESC, z)
     frente = [(-.088, -.004), (-.078, -.045), (-.052, -.082), (0, -.118), (.052, -.082), (.078, -.045), (.088, -.004)]; atras = [(.05, .012), (0, .016), (-.05, .012)]
-    dentro = mat('dentro-' + club, d.get('oscuro', '#4d0d22'), .9, sheen=.2); vuelta = frente + atras
+    dentro = mat('dentro-' + club, '#6a6a6a' if tela else d.get('oscuro', '#4d0d22'), .9, sheen=.2); vuelta = frente + atras
     objeto('dentro', [q(0, -.03, zc - .001)] + [q(a, b, zc) for a, b in vuelta], [(0, 1 + (i + 1) % len(vuelta), 1 + i) for i in range(len(vuelta))], dentro, padre=g)
-    rib = mat('ribete-' + club, remate, .8, sheen=.3); tubo('ribete', [q(a, b, zc + .006) for a, b in frente], .021, rib, padre=g); tubo('ribete', [q(a, b, zc + .004) for a, b in [frente[-1]] + atras + [frente[0]]], .024, rib, padre=g)
+    rib = mat('remate-' + club, remate, .8, sheen=.3); tubo('ribete', [q(a, b, zc + .006) for a, b in frente], .021, rib, padre=g); tubo('ribete', [q(a, b, zc + .004) for a, b in [frente[-1]] + atras + [frente[0]]], .024, rib, padre=g)
+    g['escudo'] = [c for a, b in ((.064, -.084), (.174, -.084), (.064, -.202), (.174, -.202)) for c in q(a, b, .152)]  # dónde va el escudo de un club nuevo, que lo pone la página
     return g

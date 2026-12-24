@@ -8,7 +8,8 @@ B, lee = '/tmp/bl/', lambda f: json.load(open('/tmp/bl/' + f)); VISTAS = ('pc', 
 por_vista = lambda clave: '{\n' + ''.join(f'  {v}: {json.dumps(Z[v][clave] if isinstance(clave, str) else {c: Z[v][c] for c in clave})},\n' for v in VISTAS) + '};\n'
 t = '// Las medidas de las fotos, de 0 a 1. Las escribe el taller. Los rectángulos apoyados en la mesa van por sus puntas: arriba a la izquierda, arriba a la derecha, abajo a la izquierda y abajo a la derecha.\n\n'
 t += '// Dónde cae cada carnet: `vida`, con la camiseta al lado; `blanco`, solo en el medio.\nexport const LUGARES = ' + por_vista(('vida', 'blanco'))
-t += '\n// El recuadro de la camiseta de cada lugar en la foto de PC: izquierda, arriba, derecha y abajo.\nexport const CAMISETAS = ' + json.dumps(lee('z-camisetas.json')) + ';\n'
+t += '\n// El recuadro de la camiseta de cada lugar en la foto de PC: izquierda, arriba, derecha y abajo.\nexport const CAMISETAS = ' + json.dumps(lee('z-camisetas.json')['recuadros']) + ';\n'
+t += '\n// Dónde va, en esas camisetas, el escudo de un club nuevo.\nexport const ESCUDOS = ' + json.dumps(lee('z-camisetas.json')['escudos']) + ';\n'
 t += '\n// La cámara: lleva un punto de la mesa (la red cruza en y = 0, `-y` es hacia el que mira) a la foto. (a, b, c) = matriz · (x, y, z, 1) y cae en (a / c, b / c).\nexport const CAMARA = ' + por_vista('camara')
 t += '\n// La pelota del comedor: lugar y radio.\nexport const PELOTA = ' + por_vista('pelota')
 t += '\n// La cara del tanteador del gran torneo.\nexport const TANTEADOR = {\n' + ''.join(f"  {v}: {json.dumps(lee(f'z-puntos-torneo-{v}.json')['marcador'])},\n" for v in VISTAS) + '};\n'
