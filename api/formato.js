@@ -7,6 +7,9 @@ export function pesos(n) {
   return `${x < 0 ? '-' : ''}$ ${Math.abs(x).toLocaleString('es-AR')}`;
 }
 
+/** Puntos de medalla que se esperan: 9,45 → 9 (enteros y al menos 1, porque la federación siempre espera algo). */
+export const puntosEnPantalla = (n) => Math.max(1, Math.round(n));
+
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 /** La fecha del juego: { anio, semana } → "semana 12 de 2027". */

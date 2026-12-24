@@ -22,6 +22,7 @@ import { registrarResultadoInternacional } from '../reputacion.js';
 import { registrarResultadoMundial, puestoMundial } from './rankingMundial.js';
 import { delegacionParaElTorneo, claveSeleccion, entraEnCategoria, registrarPaseDirecto } from './seleccion.js';
 import { semanaAbsoluta } from './mundoExterior.js';
+import { anotarResultados } from './resultadosArgentinos.js';
 
 const ARGENTINA = 'argentina';
 const RAMAS = ['m', 'f'];
@@ -126,6 +127,7 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
   const historial = mundo.internacional.continentales;
   historial.push({ clave, nombre: nombreTorneo, anio, medallero: resumen.medallero, competencias });
   if (historial.length > TORNEOS_GUARDADOS) historial.splice(0, historial.length - TORNEOS_GUARDADOS);
+  anotarResultados(mundo.internacional.resultadosArgentinos, resumen);
   return resumen;
 }
 

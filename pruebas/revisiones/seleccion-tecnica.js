@@ -12,9 +12,10 @@ import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenad
 import { decisionesDelEntrenador, decisionesDelTecnico, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import {
   categoriasQuePuedeDirigir, ofertaDeSeleccion, aceptarSeleccion, rechazarSeleccion, dejarSeleccion, fichaDelJugador,
-  candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion, evaluarTorneos, evaluarCircuito, contextoDelTecnico, sueldoDeSeleccion, resumenDeSeleccion,
+  candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion, loQueEspera, evaluarTorneos, evaluarCircuito, contextoDelTecnico, sueldoDeSeleccion, resumenDeSeleccion,
 } from '../../engine/entrenador/seleccionTecnica.js';
 import { torneosDeAfueraDeLaSemana, jugarSemanaInternacional } from '../../engine/internacional/mundoExterior.js';
+import { anotarResultados } from '../../engine/internacional/resultadosArgentinos.js';
 import { observar } from '../../engine/entrenador/scouting.js';
 import { delegacionParaElTorneo, jugadoresArgentinos } from '../../engine/internacional/seleccion.js';
 import { armarFormacion } from '../../engine/equipos/capitan.js';
@@ -22,8 +23,12 @@ import { nivelGeneral } from '../../engine/jugador.js';
 import { retirarseDeEntrenador } from '../../engine/carrera/retiro.js';
 import { revisarMetas } from '../../engine/metas.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
+import { migrar } from '../../guardado/migraciones.js';
+import { describirFreno } from '../../api/frenos.js';
+import { vistaDelTecnico } from '../../api/vistas/tecnico.js';
 import { VERSION_PARTIDA } from '../../engine/carrera/partida.js';
 import { TECNICO } from '../../data/seleccionTecnica.js';
+import { TORNEOS_CONTINENTALES } from '../../data/internacional/continentales.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -133,10 +138,10 @@ const q = principalListo();
 q.ofertasPendientes.seleccion = { categoria: 'sub19' };
 aceptarSeleccion(q);
 const prestigioAntes = q.entrenador.prestigio;
-const torneo = (llaves) => ({ clave: 'x', nombre: 'Torneo de prueba', competencias: llaves.map((l, i) => ({ prueba: 'individual', categoria: 'sub19', sexo: 'm', nombre: `c${i}`, argentinos: l })) });
+const torneo = (llaves) => ({ clave: 'sudamericanoJuvenil', anio: 2030, nombre: 'Torneo de prueba', competencias: llaves.map((l, i) => ({ prueba: 'individual', categoria: 'sub19', sexo: 'm', nombre: `c${i}`, argentinos: l })) });
 const sinMedallas = torneo([[{ ids: ['a'], nivel: 9, llave: 'A' }], [{ ids: ['b'], nivel: 5, llave: 'A' }]]);
 const conMedallas = torneo([[{ ids: ['a'], nivel: 1, llave: 'A' }], [{ ids: ['b'], nivel: 2, llave: 'A' }], [{ ids: ['c'], nivel: 3, llave: 'B' }, { ids: ['d'], nivel: 3, llave: 'A' }]]);
-const ajena = { clave: 'y', nombre: 'Otra', competencias: [{ prueba: 'individual', categoria: 'mayores', sexo: 'm', nombre: 'm', argentinos: [{ ids: ['z'], nivel: 1, llave: 'A' }] }] };
+const ajena = { clave: 'sudamericanoMayores', anio: 2030, nombre: 'Otra', competencias: [{ prueba: 'individual', categoria: 'mayores', sexo: 'm', nombre: 'm', argentinos: [{ ids: ['z'], nivel: 1, llave: 'A' }] }] };
 verificar(evaluarTorneos(q, [ajena]).length === 0 && q.entrenador.tecnico.torneos.length === 0, 'un torneo de otra categoría no lo evalúa');
 const f1 = evaluarTorneos(q, [conMedallas]);
 verificar(f1[0]?.medallas.oro === 1 && f1[0].medallas.plata === 1 && f1[0].medallas.bronce === 1 && q.entrenador.medallasDeSeleccion.oro === 1, 'cuenta las medallas de la llave A (no las de la B)');
@@ -149,11 +154,40 @@ const cargo = q.entrenador.cargosDeTecnico.at(-1);
 verificar(cargo.motivo === 'despido' && cargo.hasta.anio === q.mundo.anio, 'el cargo queda en el historial con el motivo');
 verificar(sueldoDeSeleccion(q.economia, q.entrenador) === 0, 'sin cargo no cobra de la federación');
 
+{
+  const w = principalListo();
+  const { mundo } = w;
+  const cfg = TECNICO.aprobacion;
+  const clave = 'panamericanoMayores';
+  const base = cfg.esperado.mayores[clave];
+  mundo.internacional.resultadosArgentinos = {};
+  const jugado = (anio, nivel) => ({ clave, anio, nombre: `Panamericano ${anio}`, competencias: [1, 2].map((i) => ({ prueba: 'individual', categoria: 'mayores', sexo: 'm', nombre: `c${i}`, argentinos: [{ ids: ['a'], nivel, llave: 'A' }] })) });
+  const jugar = (anio, nivel) => anotarResultados(mundo.internacional.resultadosArgentinos, jugado(anio, nivel));
+  verificar(Object.entries(TECNICO.categorias).every(([c]) => Object.entries(TORNEOS_CONTINENTALES).every(([k, t]) => t.categorias.includes(c) === (cfg.esperado[c][k] > 0))), 'cada categoría tiene su punto de partida en cada torneo que juega, y en ninguno más');
+  verificar(Math.abs(loQueEspera(mundo, clave, 'mayores') - base) < 1e-9, 'sin ediciones jugadas, espera el punto de partida');
+  jugar(2030, 1);
+  verificar(Math.abs(loQueEspera(mundo, clave, 'mayores', 2030) - base) < 1e-9 && loQueEspera(mundo, clave, 'mayores', 2031) > base, 'un buen torneo no se cuenta para evaluarse a sí mismo, pero sube lo que se espera en el próximo');
+  for (let a = 2031; a < 2045; a++) jugar(a, 1);
+  const alto = loQueEspera(mundo, clave, 'mayores');
+  verificar(alto < 3 && alto > 2 && mundo.internacional.resultadosArgentinos[clave].mayores.length === cfg.ediciones + 1, `con todo oro espera ${alto.toFixed(2)} de 3 y guarda solo las últimas ${cfg.ediciones + 1} ediciones`);
+  verificar(Math.abs(loQueEspera(mundo, 'sudamericanoMayores', 'mayores') - cfg.esperado.mayores.sudamericanoMayores) < 1e-9, 'lo de un torneo no cambia lo que se espera en otro');
+  for (let a = 2045; a < 2055; a++) jugar(a, 9);
+  verificar(loQueEspera(mundo, clave, 'mayores') < base, 'con una camada floja, espera menos que al principio');
+  const migrada = migrar({ mundo: { internacional: { continentales: [jugado(2027, 2)] } } }, 24, 25);
+  verificar(migrada.mundo.internacional.resultadosArgentinos[clave].mayores[0].puntos === 2, 'una partida del formato 24 saca los resultados de los torneos que tiene guardados');
+  const v = vistaDelTecnico(w);
+  const espera = v.categorias.find((c) => c.clave === 'mayores').espera;
+  verificar(espera.length === 4 && espera.every((e) => e.nombre && e.puntos >= 0 && e.competencias >= 5 && !/NaN|undefined/.test(e.texto)), `la pantalla dice qué se espera en cada torneo: ${espera.map((e) => `${e.nombre}, ${e.texto}`).join(' | ')}`);
+  const [f] = evaluarTorneos((() => { w.ofertasPendientes.seleccion = { categoria: 'mayores' }; aceptarSeleccion(w); return w; })(), [jugado(2055, 1)]);
+  const texto = describirFreno(w, f).publico;
+  verificar(/2 de oro\. Son 6 puntos y la federación esperaba \d+\. Aprobación: \d+\./.test(texto.texto) && w.entrenador.tecnico.aprobacion <= 50 + (cfg.inicial + cfg.maximaDiferencia * cfg.pesoDeLaDiferencia - 50) * (1 - cfg.vueltaAlPromedioPorTorneo) + 1e-9, `el aviso lo cuenta: ${texto.texto}`);
+}
+
 console.log('6. Legado y metas');
 const r2 = principalListo();
 r2.ofertasPendientes.seleccion = { categoria: 'mayores' };
 aceptarSeleccion(r2);
-evaluarTorneos(r2, [{ clave: 'x', nombre: 'Panamericano', competencias: [1, 2, 3].map((i) => ({ prueba: 'individual', categoria: 'mayores', sexo: 'm', nombre: `c${i}`, argentinos: [{ ids: [`a${i}`], nivel: 1, llave: 'A' }] })) }]);
+evaluarTorneos(r2, [{ clave: 'panamericanoMayores', anio: 2030, nombre: 'Panamericano', competencias: [1, 2, 3].map((i) => ({ prueba: 'individual', categoria: 'mayores', sexo: 'm', nombre: `c${i}`, argentinos: [{ ids: [`a${i}`], nivel: 1, llave: 'A' }] })) }]);
 const metas = revisarMetas(r2).flatMap((f) => f.metas.map((m) => m.id));
 verificar(['tecnicoDeSeleccion', 'medallaConLaSeleccion', 'orosConLaSeleccion', 'tecnicoDeMayores'].every((id) => metas.includes(id)), `las metas de la Selección se cumplen (${metas.filter((id) => /Seleccion|Mayores/.test(id)).join(', ')})`);
 r2.usuario.edad = 66;

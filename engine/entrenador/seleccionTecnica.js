@@ -1,14 +1,16 @@
 // Técnico de la Selección (v0.34): el entrenador principal dirige una categoría de la Selección Argentina (las dos ramas).
 // Estado en partida.entrenador:
 //   tecnico: null | { categoria, desde: { anio, semana }, aprobacion (0 a 100), avisado, convocatorias: { clave: [ids] },
-//     alineaciones: { clave: [ids] }, viajes: { id del torneo: { anio, ids } }, torneos: [{ anio, clave, nombre, medallas, competencias, aprobacion }] }
+//     alineaciones: { clave: [ids] }, viajes: { id del torneo: { anio, ids } }, torneos: [{ anio, clave, nombre, medallas, competencias, puntos, esperados,
+//     aprobacion }] } (esperados: los puntos que pedía la federación; null en el circuito, donde no se espera nada)
 //   cargosDeTecnico: [{ categoria, desde: { anio }, hasta: { anio } | null, motivo: null | 'renuncia' | 'despido' | 'retiro' }]
 //   medallasDeSeleccion: { oro, plata, bronce, olimpicas }   las de todas sus delegaciones (olimpicas: cuántas fueron de los Juegos)
 // Qué decide (todo opcional, ver aplicarDecisionesDelTecnico): a quiénes convoca a los selectivos (en los lugares que no son
 // del Ranking Nacional), cómo alinea a la delegación en cada torneo continental (el orden define quién es A, las parejas
 // de dobles y los mixtos), a quiénes manda a cada torneo del circuito (el Mundial, los Juegos, el Mundial Juvenil y los WTT;
 // v0.35) y a quién va a mirar. Lo que ve de cada jugador sale de su Rating FATM y de lo que lo miró
-// (las mismas observaciones del scouting). La federación lo evalúa después de cada torneo de su categoría por las medallas
+// (las mismas observaciones del scouting). La federación lo evalúa después de cada torneo de su categoría por las medallas,
+// contra lo que Argentina viene sacando en ese torneo (loQueEspera, v0.113.0),
 // y lo echa si la aprobación cae; los puestos de sus convocados en el Mundial, los Juegos y el Mundial Juvenil también cuentan.
 // El mundo lo ejecuta (engine/internacional/seleccion.js, continental.js y mundoExterior.js). Valores en
 // data/seleccionTecnica.js.
@@ -29,10 +31,10 @@ import {
 } from '../internacional/seleccion.js';
 import { torneosContinentalesDeLaSemana } from '../internacional/continental.js';
 import { torneosDeAfueraDeLaSemana } from '../internacional/mundoExterior.js';
+import { MEDALLAS, puntosDeMedallas, resultadoArgentino } from '../internacional/resultadosArgentinos.js';
 
 const RAMAS = ['m', 'f'];
 const ARGENTINA = 'argentina';
-const MEDALLAS = ['oro', 'plata', 'bronce'];
 
 export function crearMedallasDeSeleccion() {
   return { oro: 0, plata: 0, bronce: 0, olimpicas: 0 };
@@ -237,6 +239,16 @@ export function sueldoDeSeleccion(cuenta, entrenador) {
 }
 
 /**
+ * Lo que la federación espera de una categoría en un torneo continental, en puntos de medalla por competencia: el punto de partida y las últimas
+ * ediciones, sin contar la del año `anio` (la que se está evaluando).
+ */
+export function loQueEspera(mundo, clave, categoria, anio = Infinity) {
+  const { esperado, ediciones, pesoDelPuntoDePartida } = TECNICO.aprobacion;
+  const anteriores = (mundo.internacional.resultadosArgentinos[clave]?.[categoria] ?? []).filter((e) => e.anio < anio).slice(-ediciones);
+  return (esperado[categoria][clave] * pesoDelPuntoDePartida + anteriores.reduce((s, e) => s + e.puntos, 0)) / (pesoDelPuntoDePartida + anteriores.length);
+}
+
+/**
  * Después de la semana del mundo: evalúa cada torneo continental jugado de su categoría. Las medallas de su delegación
  * suman prestigio y mueven la aprobación; si cae del piso, lo echan.
  * @param {Array} continentales lo que devolvió avanzarSemanaMundo
@@ -244,29 +256,24 @@ export function sueldoDeSeleccion(cuenta, entrenador) {
  */
 export function evaluarTorneos(partida, continentales) {
   const { entrenador, mundo } = partida;
+  const cfg = TECNICO.aprobacion;
   const frenos = [];
   for (const torneo of continentales) {
     const t = entrenador.tecnico;
     if (!t) break;
-    const propias = torneo.competencias.filter((c) => c.categoria === t.categoria && c.argentinos.length > 0);
-    if (!propias.length) continue;
-    const medallas = crearMedallasDeSeleccion();
-    for (const c of propias) {
-      for (const a of c.argentinos) if (a.llave === 'A' && a.nivel <= MEDALLAS.length) medallas[MEDALLAS[a.nivel - 1]] += 1;
-    }
-    const cfg = TECNICO.aprobacion;
-    const puntos = MEDALLAS.reduce((s, m) => s + cfg.puntosPorMedalla[m] * medallas[m], 0);
-    const esperado = cfg.esperado[t.categoria];
-    const diferencia = (puntos / propias.length - esperado) / esperado;
-    t.aprobacion = limitar(t.aprobacion + diferencia * cfg.pesoDeLaDiferencia, 0, 100);
+    const resultado = resultadoArgentino(torneo, t.categoria);
+    if (!resultado) continue;
+    const { medallas, competencias, puntos } = resultado;
+    const esperados = loQueEspera(mundo, torneo.clave, t.categoria, torneo.anio) * competencias;
+    t.aprobacion = limitar(t.aprobacion + Math.min(cfg.maximaDiferencia, (puntos - esperados) / esperados) * cfg.pesoDeLaDiferencia, 0, 100);
     t.aprobacion += (50 - t.aprobacion) * cfg.vueltaAlPromedioPorTorneo;
     for (const m of MEDALLAS) {
       entrenador.medallasDeSeleccion[m] += medallas[m];
       entrenador.prestigio = limitar(entrenador.prestigio + medallas[m] * TECNICO.prestigio.porMedalla[m] * TECNICO.prestigio.porCategoria[t.categoria], 0, 100);
     }
-    t.torneos.push({ anio: mundo.anio, clave: torneo.clave, nombre: torneo.nombre, medallas, competencias: propias.length, aprobacion: Math.round(t.aprobacion) });
+    t.torneos.push({ anio: mundo.anio, clave: torneo.clave, nombre: torneo.nombre, medallas, competencias, puntos, esperados, aprobacion: Math.round(t.aprobacion) });
     if (t.torneos.length > TECNICO.historialDeTorneos) t.torneos.splice(0, t.torneos.length - TECNICO.historialDeTorneos);
-    frenos.push({ tipo: 'seleccionTorneo', categoria: t.categoria, torneo: torneo.nombre, medallas, aprobacion: Math.round(t.aprobacion) });
+    frenos.push({ tipo: 'seleccionTorneo', categoria: t.categoria, torneo: torneo.nombre, medallas, puntos, esperados, aprobacion: Math.round(t.aprobacion) });
     if (t.aprobacion <= cfg.despideDebajoDe) {
       dejarSeleccion(partida, 'despido');
       frenos.push({ tipo: 'seleccionDespido', categoria: t.categoria });
@@ -299,7 +306,7 @@ export function evaluarCircuito(partida, cuadros) {
     }
     const total = MEDALLAS.reduce((s, m) => s + medallas[m], 0);
     if (!total) continue;
-    const puntos = MEDALLAS.reduce((s, m) => s + TECNICO.aprobacion.puntosPorMedalla[m] * medallas[m], 0);
+    const puntos = puntosDeMedallas(medallas);
     t.aprobacion = limitar(t.aprobacion + puntos * cfg.sube, 0, 100);
     t.avisado = t.aprobacion < TECNICO.aprobacion.avisaDebajoDe && t.avisado;
     for (const m of MEDALLAS) {
@@ -308,9 +315,9 @@ export function evaluarCircuito(partida, cuadros) {
     }
     if (tipo === 'juegosOlimpicos') entrenador.medallasDeSeleccion.olimpicas += total;
     const nombre = propios[0].nombre.split(',')[0];
-    t.torneos.push({ anio: mundo.anio, clave: tipo, nombre, medallas, competencias: propios.length, aprobacion: Math.round(t.aprobacion) });
+    t.torneos.push({ anio: mundo.anio, clave: tipo, nombre, medallas, competencias: propios.length, puntos, esperados: null, aprobacion: Math.round(t.aprobacion) });
     if (t.torneos.length > TECNICO.historialDeTorneos) t.torneos.splice(0, t.torneos.length - TECNICO.historialDeTorneos);
-    frenos.push({ tipo: 'seleccionTorneo', categoria: t.categoria, torneo: nombre, medallas, aprobacion: Math.round(t.aprobacion) });
+    frenos.push({ tipo: 'seleccionTorneo', categoria: t.categoria, torneo: nombre, medallas, puntos, esperados: null, aprobacion: Math.round(t.aprobacion) });
   }
   return frenos;
 }

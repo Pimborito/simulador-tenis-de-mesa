@@ -20,13 +20,21 @@ import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { precio } from '../engine/economia/cuenta.js';
 import { minuscula, concordancia } from '../engine/textos.js';
-import { pesos, cantidad } from './formato.js';
+import { pesos, cantidad, puntosEnPantalla } from './formato.js';
+import { CATEGORIAS_SELECCION } from '../data/internacional/seleccion.js';
+import { TECNICO } from '../data/seleccionTecnica.js';
 import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
 import { sumarTalento } from '../engine/entrenador/escuelita.js';
 import { talentoPublico } from './vistas/escuelita.js';
 
 const ENTENDIDO = [{ clave: 'entendido', texto: 'Entendido' }];
 const aviso = (titulo, texto, datos = {}) => ({ titulo, texto, datos, opciones: ENTENDIDO, porDefecto: 'entendido' });
+/** Las medallas de la delegación, lo que pedía la federación (si pedía algo) y cómo quedó la aprobación. */
+function textoDelTorneo({ medallas, puntos, esperados, aprobacion }) {
+  const ganadas = ['oro', 'plata', 'bronce'].filter((m) => medallas[m]).map((m) => `${medallas[m]} de ${m}`);
+  const cuenta = esperados == null ? '' : ` Son ${cantidad(puntos, 'punto', 'puntos')} y la federación esperaba ${puntosEnPantalla(esperados)}.`;
+  return `${ganadas.length ? `Medallas: ${ganadas.join(', ')}.` : 'Sin medallas.'}${cuenta} Aprobación: ${aprobacion}.`;
+}
 const nombreDelClub = (partida, id) => delClub(partida, id, id).club;
 const ok = { ok: true };
 const NOMBRE_OCUPACION = { facultad: 'Estudiar en la facultad', trabajo: 'Trabajar', dedicacion: 'Dedicarme de lleno al tenis de mesa' };
@@ -245,9 +253,9 @@ const AVISOS = {
   clubEnApuros: (p, f) => aviso('Tu club está en apuros', `La caja del club está en ${pesos(f.saldo)}.`, f),
   clubEnQuiebra: (p, f) => aviso('Tu club quebró', `La caja llegó a ${pesos(f.saldo)}.`, f),
   clubVendioActivos: (p, f) => aviso('El banco te hizo vender parte del local', `Se vendieron ${cantidad(f.mesas, 'mesa')} y ${cantidad(f.mejoras.length, 'mejora')} por ${pesos(f.recupero)}; la caja quedó en ${pesos(f.saldo)}.`, f),
-  seleccionTorneo: (p, f) => aviso(`Torneo de la Selección: ${f.torneo}`, `Medallas: ${f.medallas?.oro ?? 0} de oro. Aprobación: ${f.aprobacion}.`, f),
-  seleccionDespido: (p, f) => aviso('Te echaron de la Selección', `Dejás la categoría ${f.categoria}.`, f),
-  seleccionAviso: (p, f) => aviso('Aviso de la federación', `Tu aprobación en ${f.categoria} está en ${f.aprobacion}.`, f),
+  seleccionTorneo: (p, f) => aviso(`Torneo de la Selección: ${f.torneo}`, textoDelTorneo(f), { ...f, esperados: f.esperados == null ? null : puntosEnPantalla(f.esperados) }),
+  seleccionDespido: (p, f) => aviso('Te echaron de la Selección', `Dejás la categoría ${CATEGORIAS_SELECCION[f.categoria].nombre}.`, f),
+  seleccionAviso: (p, f) => aviso('Aviso de la federación', `Tu aprobación en ${CATEGORIAS_SELECCION[f.categoria].nombre} está en ${f.aprobacion}: si baja a ${TECNICO.aprobacion.despideDebajoDe}, te echan.`, f),
   seleccionProxima: (p, f) => aviso(
     'Se acerca algo de la Selección',
     f.convocatoria ? 'Esta semana se cierra la lista del selectivo de tu categoría: es la última para convocar.' : f.selectivo ? 'Esta semana se juega el selectivo de tu categoría.' : 'Esta semana hay torneos de tu categoría.', f,

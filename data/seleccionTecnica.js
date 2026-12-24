@@ -19,15 +19,24 @@ export const TECNICO = {
   sueldo: { sub11: 0.15, sub13: 0.2, sub15: 0.25, sub19: 0.35, mayores: 0.6 },
   // Aprobación de la federación (0 a 100). Después de cada torneo continental de su categoría se mueve según lo que
   // sacó la delegación por competencia (los puntos de cada medalla, divididos por las competencias) contra lo que la
-  // federación espera de esa categoría: sin medallas pierde `pesoDeLaDiferencia`, con el doble de lo esperado gana otro tanto.
+  // federación espera de esa categoría en ese torneo: sin medallas pierde `pesoDeLaDiferencia`, con el doble de lo esperado gana otro tanto.
   aprobacion: {
     inicial: 60, despideDebajoDe: 20, avisaDebajoDe: 35,
     puntosPorMedalla: { oro: 3, plata: 2, bronce: 1 },
-    // Lo que se espera (puntos por competencia): cerca del 85 % de lo que saca la delegación automática en 6 años de juego
-    // (medido v0.37.1: sub11 2,0, sub13 2,8, sub15 2,1, sub19 1,7, mayores 0,3). Argentina lidera las menores y es una más
-    // entre las fuertes en Mayores. Con los valores de la v0.34 la aprobación se clavaba en 95 en Sub-11, Sub-15 y Sub-19.
-    esperado: { sub11: 1.8, sub13: 2.4, sub15: 1.9, sub19: 1.4, mayores: 0.3 },
-    pesoDeLaDiferencia: 15, // puntos de aprobación por cada 100 % de diferencia con lo esperado
+    // De dónde parte lo que se espera (puntos por competencia): lo que saca la delegación automática (medido v0.112.0, 2 mundos de
+    // 24 años). Desde ahí sigue a las últimas `ediciones` de cada torneo (v0.113.0): el que viene ganando tiene que seguir ganando,
+    // y a una camada floja se le pide menos. Un número fijo se quedaba viejo: en Mayores se pasaba solo y en menores no se alcanzaba.
+    esperado: {
+      sub11: { sudamericanoMenores: 1.45, panamericanoMenores: 1.6 },
+      sub13: { sudamericanoMenores: 1.35, panamericanoMenores: 1.5 },
+      sub15: { sudamericanoJuvenil: 0.95, panamericanoJuvenil: 0.8 },
+      sub19: { sudamericanoJuvenil: 0.75, panamericanoJuvenil: 0.7, juegosJuventud: 0.7 },
+      mayores: { sudamericanoMayores: 0.7, panamericanoMayores: 0.35, juegosSuramericanos: 0.7, juegosPanamericanos: 0.25 },
+    },
+    ediciones: 6, // cuántas ediciones de cada torneo mira
+    pesoDelPuntoDePartida: 3, // cuántas ediciones vale el punto de partida, que no se va nunca
+    pesoDeLaDiferencia: 10, // puntos de aprobación por cada 100 % de diferencia con lo esperado
+    maximaDiferencia: 1.5, // lo más que cuenta un torneo muy bueno (en veces lo esperado por encima)
     vueltaAlPromedioPorTorneo: 0.1, // parte de la distancia a 50 que se recupera
   },
   // Torneos del circuito con cuadro de su categoría (v0.35): ahí no se espera nada de Argentina, así que las medallas solo

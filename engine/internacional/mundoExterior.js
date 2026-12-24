@@ -52,6 +52,7 @@ export function crearEstadoInternacional(azar, { anio, semana = 1 }) {
     torneos: [], // los últimos torneos resumidos (ver resumenDelTorneo)
     seleccion: crearEstadoSeleccion(), // la Selección Argentina (engine/internacional/seleccion.js)
     continentales: [], // los últimos torneos continentales de América (engine/internacional/continental.js)
+    resultadosArgentinos: {}, // lo que sacó Argentina en cada torneo continental (engine/internacional/resultadosArgentinos.js)
     clasificadosMundialJuvenil: { anio: null, ids: [] }, // los de América, del Panamericano Juvenil del año
     europa: crearEstadoEuropa(azar, { anio, semana, resto }), // Mirandela y las ligas de Portugal y Francia; sus planteles son jugadores de `resto` (engine/internacional/ligasEuropa.js)
   };

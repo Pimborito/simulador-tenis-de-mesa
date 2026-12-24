@@ -9,17 +9,29 @@ import { TECNICO } from '../../data/seleccionTecnica.js';
 import { ACCIONES, CURSOS } from '../../data/entrenador.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { CATEGORIAS_SELECCION } from '../../data/internacional/seleccion.js';
+import { TORNEOS_CONTINENTALES } from '../../data/internacional/continentales.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { puedeSerTecnicoDe } from '../../engine/entrenador/cursos.js';
 import {
-  categoriasQuePuedeDirigir, clavesDelTecnico, candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion,
+  categoriasQuePuedeDirigir, clavesDelTecnico, loQueEspera, candidatosDeLaSeleccion, integrantesDeSuSeleccion, proximosDeLaSeleccion,
 } from '../../engine/entrenador/seleccionTecnica.js';
+import { cantidad, puntosEnPantalla } from '../formato.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
 
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });
 const VIA = { decidir: 'decidir', freno: 'freno' };
 const CANDIDATOS_POR_RAMA = 40;
 const nivelDelCurso = (alcance) => Number(Object.entries(CURSOS.alcances).find(([, a]) => a.includes(alcance))?.[0] ?? 0);
+
+/** Lo que la federación espera en cada torneo continental de la categoría: los puntos de medalla de la próxima edición. */
+function loQueEsperanDeLaCategoria(mundo, categoria) {
+  return Object.keys(TECNICO.aprobacion.esperado[categoria]).map((clave) => {
+    const torneo = TORNEOS_CONTINENTALES[clave];
+    const competencias = torneo.pruebas.reduce((s, prueba) => s + (prueba === 'mixto' ? 1 : 2), 0);
+    const puntos = puntosEnPantalla(loQueEspera(mundo, clave, categoria) * competencias);
+    return { torneo: clave, nombre: torneo.nombre, competencias, puntos, texto: `${cantidad(puntos, 'punto', 'puntos')} de medallas en ${competencias} competencias` };
+  });
+}
 
 function categoriasDeLaFederacion(partida) {
   const { entrenador, economia } = partida;
@@ -30,7 +42,7 @@ function categoriasDeLaFederacion(partida) {
     cumple: { rol: entrenador.rol === 'principal', curso: puedeSerTecnicoDe(entrenador.formacion, c.alcance), prestigio: entrenador.prestigio >= c.prestigioMinimo },
     puedeDirigirla: puede.has(clave),
     sueldoSemanal: dinero(precio(economia, ENTRENADOR.sueldoSemanalBase * TECNICO.sueldo[clave])),
-    medallasEsperadas: TECNICO.aprobacion.esperado[clave],
+    espera: loQueEsperanDeLaCategoria(partida.mundo, clave),
   }));
 }
 
@@ -90,7 +102,7 @@ export function vistaDelTecnico(partida, decisiones = {}) {
     ramas: claves.map((clave) => ramaDelCargo(partida, clave, puestas)),
     proximos: proximosDeLaSeleccion(partida),
     viajesDeEsteAnio: Object.entries(t.viajes).filter(([, v]) => v.anio === partida.mundo.anio).map(([id, v]) => ({ torneo: id, ids: [...v.ids] })),
-    torneos: [...t.torneos].reverse().map((x) => ({ anio: x.anio, nombre: x.nombre, medallas: x.medallas, competencias: x.competencias, aprobacion: x.aprobacion })),
+    torneos: [...t.torneos].reverse().map((x) => ({ anio: x.anio, nombre: x.nombre, medallas: x.medallas, competencias: x.competencias, puntos: x.puntos ?? null, esperados: x.esperados == null ? null : puntosEnPantalla(x.esperados), aprobacion: x.aprobacion })),
     accionesUsadasEnLaSeleccion: usadas * ACCIONES.convocar.costo + mirar * ACCIONES.mirarSeleccionable.costo,
     decisionesPuestas: { listas: usadas, mirar },
     decisiones: [

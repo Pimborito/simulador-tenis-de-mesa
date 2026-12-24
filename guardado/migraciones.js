@@ -5,6 +5,7 @@
 import { CLUBES } from '../data/clubes.js';
 import { crearAspecto } from '../engine/carrera/aspecto.js';
 import { ponerIdentidadAlAzar } from '../engine/club/identidad.js';
+import { anotarResultados } from '../engine/internacional/resultadosArgentinos.js';
 
 export const MIGRACIONES = {
   // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.
@@ -101,6 +102,14 @@ export const MIGRACIONES = {
       if (typeof club.mejoras === 'number') club.mejoras = ['vestuario', 'pisoYLuces', 'estacionamiento'].slice(0, club.mejoras);
       club.mesasDeTorneo ??= 0;
     }
+    return datos;
+  },
+  // 24 → 25 (v0.113.0): `mundo.internacional.resultadosArgentinos`; sale de los torneos continentales que la partida todavía guarda.
+  24: (datos) => {
+    const internacional = datos.mundo?.internacional;
+    if (!internacional) return datos;
+    internacional.resultadosArgentinos = {};
+    for (const torneo of internacional.continentales ?? []) anotarResultados(internacional.resultadosArgentinos, torneo);
     return datos;
   },
   // 23 → 24 (v0.111.0): el personaje tiene `aspecto`; al de una partida vieja le toca uno, siempre el mismo.
