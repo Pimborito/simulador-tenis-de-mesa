@@ -1,6 +1,7 @@
 // "De afuera": los WTT y los Grand Smash de las próximas 12 semanas. Cada uno es un pasaje; de cerca, al lado va el control con las chances de entrar.
 
 import { CHANCES, destinoDe, escalonDe, mejorEntrada } from '../datos.js';
+import { imagen } from '../imagenes.js';
 import { aMano, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
 const chance = (entrada) => `<span class="tinta e${escalonDe(entrada)}">${CHANCES[entrada.clave]}</span>`;
@@ -12,7 +13,7 @@ function pasaje(t, { etiqueta = 'div', atributos = '', clase = '', encima = '' }
   const entrada = mejorEntrada(t);
   const [semana, mes] = t.cuando.corto.split(' · ');
   return `<${etiqueta} class="pasaje ${clase} ${t.estaSemana ? 'hoy' : ''}" ${atributos}>
-    <span class="mapa" style="background-image:url(imagenes/destino-${destinoDe(t)}.webp)"></span>
+    <span class="mapa" style="background-image:url(${imagen(`destino-${destinoDe(t)}`)})"></span>
     <span class="cuerpo"><small>${limpio(nombreSinDestino(t))}</small><b>${limpio(t.lugar.ciudad ?? t.lugar.continente)}</b><small>${limpio(t.lugar.ciudad ? t.lugar.pais : 'Sede a confirmar')}</small>
       <span class="campo"><small>Viaje</small>${limpio(viaje(t))}</span></span>
     <span class="colilla"><b>${limpio(semana)}</b><small>${t.estaSemana ? 'Esta semana' : limpio(mes)}</small>${entrada ? chance(entrada) : ''}</span>${encima}</${etiqueta}>`;

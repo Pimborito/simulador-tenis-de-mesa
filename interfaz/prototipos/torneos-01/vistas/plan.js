@@ -1,11 +1,12 @@
 // "Mi plan": la pizarra con la jugada de cada plan, y pegada al lado la ficha de tu pareja de dobles.
 
+import { imagen } from '../imagenes.js';
 import { plural } from '../datos.js';
 import { aMano, datosAMano, limpio } from './piezas.js';
 
 const balance = ({ ganados, perdidos }) => (ganados + perdidos ? `${ganados} G · ${perdidos} P` : 'Sin usar');
 
-const jugada = (p, abajo) => `<button class="jugada" data-a="plan:${p.clave}" aria-pressed="${p.elegido}"><b>${limpio(p.nombre)}</b><img src="imagenes/jugada-${p.clave}.webp" alt=""><small>${limpio(p.texto)}</small><i>${limpio(abajo)}</i></button>`;
+const jugada = (p, abajo) => `<button class="jugada" data-a="plan:${p.clave}" aria-pressed="${p.elegido}"><b>${limpio(p.nombre)}</b><img src="${imagen(`jugada-${p.clave}`)}" alt=""><small>${limpio(p.texto)}</small><i>${limpio(abajo)}</i></button>`;
 
 const PARECIDO = 60; // de diferencia, en la escala en que la API da el nivel de cada uno
 const comparado = (c, vos) => (Math.abs(c.nivel - vos.nivel) <= PARECIDO ? 'De tu nivel' : c.nivel > vos.nivel ? 'Juega mejor que vos' : 'Juega menos que vos');

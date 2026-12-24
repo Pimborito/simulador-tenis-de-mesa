@@ -12,18 +12,19 @@ import { crearRitmo } from './ritmo.js';
 
 const VER_TODO = '<button class="ver-todo" data-a="verTodo">Ver todo</button>';
 const SEGUIR = '<button class="goldbtn seguir" data-a="seguir">Seguir</button>';
+const CON_TORNEOS = `<div class="dos-botones"><button class="ver-torneos" data-a="verTorneos">Ver torneos</button>${SEGUIR}</div>`; // cuando frenó por un torneo para anotarse
 
 /** @param {{ mesa: HTMLElement, papeles: HTMLElement, alTerminar: () => Promise<void> }} op `alTerminar`: con todo contestado, el jugador queda en la semana nueva */
 export function crearAvance({ mesa, papeles, alTerminar }) {
   const ritmo = crearRitmo(); const recorrido = crearRecorrido({ mesa, papeles, ritmo, todasLasBarras: () => enPc.matches });
-  let semanas = []; let escudo = ''; let freno = null; let corriendo = false; let mirando = false; let motivos = []; const sinPlata = crearSinPlata();
+  let semanas = []; let escudo = ''; let freno = null; let corriendo = false; let mirando = false; let motivos = []; let hayTorneo = false; const sinPlata = crearSinPlata();
 
   const hojasDeLaSemana = (titulo, lista, { atributos }) => ({ izquierda: dias({ titulo, dias: lista, escudo }), derecha: hoy({ titulo: 'Empieza la semana', texto: '', atributos: enPc.matches ? atributos : [] }), boton: VER_TODO });
-  function hojasDelBalance() { const b = balanceDe(semanas, { motivos }); return { izquierda: mejoras(b), derecha: cierre(b) + competencias(b), boton: SEGUIR }; }
+  function hojasDelBalance() { const b = balanceDe(semanas, { motivos }); return { izquierda: mejoras(b), derecha: cierre(b) + competencias(b), boton: hayTorneo ? CON_TORNEOS : SEGUIR }; }
 
   /** Lo que tienen en común avanzar una semana y varias. `d`: lo que se ve en el cuaderno al tocar el botón. */
   async function andar(d, tarea) {
-    semanas = []; motivos = []; escudo = d.escudo; corriendo = true; ritmo.empezar();
+    semanas = []; motivos = []; hayTorneo = false; escudo = d.escudo; corriendo = true; ritmo.empezar();
     try {
       const antes = await comoEsta(); const primera = jugarSemana(antes); // el motor juega mientras la hoja gira
       await Promise.all([primera, pasarA(mesa, hojasDeLaSemana(antes.fecha, diasDelPlan(d.plan.dias), antes))]);
@@ -50,7 +51,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
         return contar(semana);
       }
       recorrido.escribirDias(semana, escudo); await recorrido.mostrarTranquila(semana, cuantas);
-      const torneo = torneoQueFrena(await torneosDeLaSemana(), elegidos, club); if (torneo) motivos.push(torneo);
+      const torneo = torneoQueFrena(await torneosDeLaSemana(), elegidos, club); if (torneo) { hayTorneo = true; motivos.push(torneo); }
       if (motivos.length || cuantas >= elegidos.maximo) return undefined;
       semana = await jugarSemana(semana.despues);
     }

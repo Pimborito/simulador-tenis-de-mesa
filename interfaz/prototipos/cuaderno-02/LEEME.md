@@ -17,6 +17,7 @@ Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para m
 Saltea semanas tranquilas y el balance suma todas y dice por qué paró. La tuerquita abre "¿Qué te frena?" (`avance/frenos.js`):
 
 - **Se elige, para cada vida:** un TMT en mi club (sí), un TMT en otro club (no), los torneos más grandes (sí) y cuántas semanas como máximo (12).
+- Si frena por un torneo para anotarse, al lado de "Seguir" aparece "Ver torneos", que va a la laptop (antes salen los avisos pendientes).
 - **Frena siempre:** un aviso, una competencia jugada, un estado que llega a rojo (no mientras sigue ahí) y una actividad que no se pudo pagar. Si sigue sin alcanzar para la misma, el aviso se contesta solo y no vuelve a frenar.
 
 El club de un TMT se saca del nombre del torneo hasta que la API mande su id (pedido al motor).

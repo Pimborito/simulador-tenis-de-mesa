@@ -36,6 +36,7 @@
 @font-face { font-family: k; font-weight: 400; src: url(../../cuaderno-01/fuentes/kalam-400.woff2); } @font-face { font-family: k; font-weight: 700; src: url(../../cuaderno-01/fuentes/kalam-700.woff2); }
 #papeles { position: fixed; z-index: 25; inset: 0; display: grid; place-items: center; align-content: center; gap: 14px; padding: 14px; overflow: auto; background: #170a03a8; color: #16293a; } #papeles :is(h2, h3, p, dl, dd, ol) { margin-block-start: 0; margin-block-end: 0; } #papeles dd { margin: 0; } #papeles ol { padding: 0; } #papeles .planilla ol { margin: .7rem 0; } #papeles .aviso-del-motor > p { margin-top: .5rem; } #papeles .aviso-del-motor dl { margin-top: .8rem; } #papeles .aviso-opciones button { display: block; } #papeles .foto-grande { position: relative; width: min(100%, 460px); }
 
+.ver-torneos { transform: skew(-7deg); border-radius: 8px; background: linear-gradient(#94204a, #7a1535); box-shadow: 0 4px #4d0b20, 0 7px 6px #25130940; color: #ffe6b8; } .ver-torneos:active { translate: 0 2px; box-shadow: 0 2px #4d0b20; }
 /* "¿Qué te frena?": el papel de la tuerquita. */
 .papel-de-frenos { width: min(27rem, 100%); padding: 1.35rem 1.4rem 1.4rem; background: #fffdf6; color: #1d2a33; box-shadow: 0 18px 60px #000b; rotate: -.4deg; } .papel-de-frenos::before { content: ''; position: absolute; top: -13px; left: 50%; width: 120px; height: 27px; translate: -50%; rotate: -1.5deg; background: #8fd8b4d9; }
 .papel-de-frenos h2 { font: italic 2rem/1 b; text-transform: uppercase; color: #781535; } #papeles .papel-de-frenos h3 { margin: 1.15rem 0 .2rem; font: italic 1.2rem/1 b; text-transform: uppercase; color: #0f5a56; } #papeles .papel-de-frenos p { margin: .45rem 0 0; font: .95rem/1.42 n; color: #3d3a35; }
@@ -57,6 +58,7 @@
   .papelito.dicho { padding-block: 1.6cqw; } .papelito.dicho b { font-size: 5.2cqw; }
   .final h2:last-of-type { margin-top: calc(var(--u) * 2.4); }
   .papelitos:has(> :nth-child(2)) { gap: 1.6cqw; } .papelitos:has(> :nth-child(2)) .papelito { padding-block: 1cqw 1.3cqw; font-size: 4cqw; } .papelitos:has(> :nth-child(2)) :is(.papelito b, .papelito em) { font-size: 5.2cqw; }
+  .dos-botones { display: contents; }
   .barra .ver-todo { background: #fffbea22; color: #ffe6b8; border-color: #ffe6b888; }
 }
 /* PC: un renglón por día a la izquierda; a la derecha, todas las barras. */
@@ -65,5 +67,6 @@
   .dias { height: 87cqh; display: grid; grid-auto-rows: 1fr; } .dia { display: grid; grid-template-columns: 1.1fr 3fr 1.75fr; align-items: center; border-top: 1px solid #65432146; } .dia > b { justify-self: start; margin-left: 5px; font-size: 6.2cqw; }
   .franjas { grid-template-columns: repeat(3, 1fr); } .franjas span { height: 7.6cqh; } .franjas span > * { width: 7.6cqh; } .lugar { justify-self: end; width: 19cqw; height: 9.2cqh; margin-right: 1cqw; } .foto-chica { justify-self: end; width: 21cqw; padding: 1cqw 1cqw 2cqw; }
   .del-avance :is(.ver-todo, .seguir) { width: 100%; height: 8.8cqh; min-height: 0; margin-top: auto; font: italic 7cqw/1 b; text-transform: uppercase; } .ver-todo { border-color: #16293a66; } .derecha.del-avance p { font-size: calc(var(--u) * 4.4); } .derecha.del-avance .nada { font-size: calc(var(--u) * 4.6); }
+  .dos-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; margin-top: auto; } .dos-botones > button.goldbtn { margin: 0; } .ver-torneos { height: 8.8cqh; min-height: 0; padding: 0; font: italic 7cqw/1 b; text-transform: uppercase; }
   .tambien { display: none; } .otras { margin-top: 5cqw; } .otras h2 { margin-bottom: 1.6cqw; font-size: 6.6cqw; } .papelitos { margin-top: 9cqw; } .derecha.del-avance dl { display: block; margin-bottom: 8cqw; } .derecha .como-quede > div { display: grid; grid-template-columns: 27% 1fr 17%; gap: 3%; align-items: center; height: auto; padding: 2.6cqw 0; border-top: 0; font: 700 5cqw/1.2 mano; } .plata { margin-top: 2cqw; }
 }

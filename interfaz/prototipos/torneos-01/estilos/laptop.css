@@ -12,7 +12,8 @@ html { -webkit-text-size-adjust: 100%; font-size: clamp(15px, calc(var(--ancho) 
 :root { --ancho: min(90vw, calc((100dvh - 98px) / 1.11 * 1.7196)); --alto: calc(var(--ancho) / 1.7196); --arriba: max(calc(var(--alto) * .11 + 8px), calc((100dvh - var(--alto) - 62px) / 2 + 6px)); --izquierda: calc((100vw - var(--ancho)) / 2); --fondo-ancho: calc(var(--ancho) / var(--w)); }
 body { --tinta: #12303f; --suave: #4d6873; --papel: #f6f3ea; --blanco: #fffdf7; --linea: #12303f24; --petroleo: #0d3142; --verde: #0b7a63; --menta: #66e3c3; --oro: #ffb938; --mal: #a8322b; height: 100dvh; overflow: hidden; background: #1a0f0a; color: var(--tinta); font: 1rem/1.4 n, sans-serif; overscroll-behavior: none; }
 button, select { font: inherit; color: inherit; }
-button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:is(:active, .tocado):not(:disabled) { filter: brightness(.86); } /* `tocado` lo mantiene apretado mientras se prepara lo que abre */
+button { -webkit-tap-highlight-color: transparent; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid #e58a00; outline-offset: 2px; }
 
 #laptop { position: fixed; width: var(--fondo-ancho); aspect-ratio: var(--forma); left: calc(var(--izquierda) - var(--x) * var(--fondo-ancho)); top: calc(var(--arriba) - var(--y) * var(--fondo-ancho) / var(--forma)); background: var(--imagen) center / 100% 100%; }
@@ -24,10 +25,6 @@ footer { position: fixed; left: var(--izquierda); right: var(--izquierda); botto
 .oro:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
 .chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0a1e2ccc; color: #fff3d8; font-size: .94rem; }
 .ocupado .oro { opacity: .6; }
-
-dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; border: 0; border-radius: 14px; background: var(--papel); color: var(--tinta); }
-dialog::backdrop { background: #03131ebd; }
-dialog .borde { width: 100%; margin-top: 12px; }
 
 /* Pantalla parada: la laptop de cerca, con los costados afuera. */
 @media (max-aspect-ratio: 11/10) {

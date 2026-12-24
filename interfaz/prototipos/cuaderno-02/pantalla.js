@@ -2,6 +2,7 @@
 import { esperarLaminas, limpio } from '../cuaderno-01/dibujos.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
+import { crearGuardador } from '../comun/pantalla/guardar.js';
 import { crearAvance } from './avance/avance.js';
 import { DE_ENTRADA, marcarFrenos, papelDeFrenos } from './avance/frenos.js';
 import { adelantarFotos } from './avance/fotos.js';
@@ -23,15 +24,13 @@ async function preparar({ vidas, datos: { vida } }) {
 }
 
 /** @returns {{ alVolver: () => boolean }} si el botón de volver del celular se resuelve acá adentro */
-function montar({ vida }, { vidas, volver, senal }) {
+function montar({ vida }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso');
-  let ocupado = false; let apurado = false; let deshacer = null; let reloj; let formulario; let avanzando = false;
+  let ocupado = false; let apurado = null; let aLosTorneos = false; let deshacer = null; let reloj; let formulario; let avanzando = false;
   const alaHabitacion = () => volver('habitacion', { vida });
-  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { await vidas.guardar(vida); avanzando = false; await alaHabitacion(); } });
+  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { await vidas.guardar(vida); avanzando = false; await (aLosTorneos ? ir('laptop', { vida }, { reemplaza: true }) : alaHabitacion()); } });
 
-  /** Guarda sin hacer esperar; si ya se está guardando, lo hace al terminar. */
-  let guardada = Promise.resolve();
-  function guardarLaVida() { guardada = guardada.then(() => vidas.guardar(vida)).catch((error) => decir({ texto: `No se pudo guardar: ${error.message}` }, { error: true })); }
+  const guardado = crearGuardador(vidas, vida, (texto) => decir({ texto }, { error: true }));
 
   function mostrar({ arriba = true } = {}) {
     const otraVista = mesa.dataset.vista !== s.vista; if (otraVista) decir(null); // el mensaje de la pantalla anterior no tapa la nueva
@@ -46,11 +45,11 @@ function montar({ vida }, { vidas, volver, senal }) {
   let terminada = Promise.resolve(); // cuando el avance que está andando llega al balance
   async function andar(como) {
     decir(null); avanzando = true; const d = datos();
-    await guardada; // lo último que se cambió queda guardado antes de jugar: cerrar en el medio vuelve acá
+    await guardado.listo; // lo último que se cambió queda guardado antes de jugar: cerrar en el medio vuelve acá
     terminada = como(d).catch((error) => { mostrar(); throw error; }); return terminada;
   }
   /** Guarda algo, vuelve a dibujar y dice cómo quedó. */
-  async function guardar(que) { const resultado = await que; mostrar(); decir(resultado); guardarLaVida(); }
+  async function guardar(que) { const resultado = await que; mostrar(); decir(resultado); guardado.pedir(); }
   function elegirFreno(clave, valor) { s.elegidos = { ...s.elegidos, [clave]: valor }; marcarFrenos($('.papel-de-frenos'), s.elegidos); vidas.apuntar(vida, { frenos: s.elegidos }); }
   async function irA(vista, { alDia = false } = {}) { if (alDia) await actualizar(); s.vista = vista; mostrar(); }
 
@@ -63,18 +62,18 @@ function montar({ vida }, { vidas, volver, senal }) {
     catalogo: () => irA('catalogo'), cuaderno: () => irA('semana'), volver: () => irA('semana', { alDia: true }), porQue() { s.porQue = !s.porQue; mostrar({ arriba: false }); }, plan() { verPropuesta(); mostrar(); },
     aceptar: () => guardar(aceptarPropuesta()), liberar: () => guardar(ponerEn([s.elegida], { tipo: 'libre' })), deshacer: () => deshacer && guardar(deshacer()),
     guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },
-    avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
+    avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), verTorneos() { aLosTorneos = true; return avance.seguir(); }, contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
     frenos: () => avance.ponerPapel(papelDeFrenos(s.elegidos)), freno: (clave) => elegirFreno(clave, !s.elegidos[clave]), maximo: (n) => elegirFreno('maximo', Number(n)),
-    async salir() { await guardada; await alaHabitacion(); },
+    async salir() { await guardado.listo; await alaHabitacion(); },
   };
   addEventListener('click', async ({ target }) => {
     const b = target.closest('[data-a]'); const [que, ...resto] = b?.dataset.a.split(':') ?? []; const dato = resto.join(':');
     if (avance.corriendo) { avance.tocar(que, dato); return; }
     if (target.matches('#papeles:has(.papel-de-frenos)')) { avance.sacarPapel(); return; } // tocar afuera también lo cierra
-    if (ocupado) { apurado ||= que === 'seguir'; return; } // tocó Seguir con la hoja todavía girando: vale apenas termina
+    if (ocupado) { if (que === 'seguir' || que === 'verTorneos') apurado ??= que; return; } // lo tocó con la hoja todavía girando: vale apenas termina
     if (!b || !ACCIONES[que]) return;
     ocupado = true; document.body.classList.add('ocupado');
-    try { await ACCIONES[que](dato); if (apurado) { apurado = false; await ACCIONES.seguir(); } } catch (error) { apurado = false; decir({ texto: error.message }, { error: true }); } finally { ocupado = false; document.body.classList.remove('ocupado'); }
+    try { await ACCIONES[que](dato); if (apurado) { const pedido = apurado; apurado = null; await ACCIONES[pedido](); } } catch (error) { apurado = null; decir({ texto: error.message }, { error: true }); } finally { ocupado = false; document.body.classList.remove('ocupado'); }
   }, { signal: senal });
   mesa.addEventListener('change', ({ target }) => {
     if (s.vista === 'actividad') { ponerAlDia(formulario, s, s.editando); return; }

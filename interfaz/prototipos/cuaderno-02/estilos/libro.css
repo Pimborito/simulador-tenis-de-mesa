@@ -1,6 +1,6 @@
 /* El cuaderno abierto sobre la mesa. Una unidad de la libreta (941 × 1672) mide `--x` a lo ancho y `--y` a lo alto; los anillos están en el medio. */
 body { overflow: hidden; background: #3a1c0c; }
-.boton-prueba { top: auto; bottom: 8px; } #mesa { position: fixed; inset: 0; background: url(../imagenes/mesa.webp) center / cover; } .cargando { position: absolute; inset: 0; display: grid; place-items: center; }
+#mesa { position: fixed; inset: 0; background: url(../imagenes/mesa.webp) center / cover; } .cargando { position: absolute; inset: 0; display: grid; place-items: center; }
 .libro { --y: calc(min(100dvh, 60vw) * .000642); --x: calc(var(--y) * 1.11); --hoja: calc(var(--x) * 960); --alto: calc(var(--y) * 1672); position: absolute; left: 50%; top: 50%; height: calc(var(--y) * 1672); translate: 0 -51.4%; color: var(--tinta); }
 .lado, .pagina { position: absolute; top: 0; } .lado { left: 0; width: calc(var(--x) * 960); height: 100%; pointer-events: none; } .lado.izquierda { left: calc(var(--x) * -960); scale: -1 1; } .lado img { display: block; width: 100%; height: 100%; } .lado.hojas { filter: drop-shadow(0 10px 14px #1c0800a6); }
 .pagina { container-type: size; left: calc(var(--x) * 104); top: calc(var(--y) * 176); width: calc(var(--x) * 776); height: calc(var(--y) * 1336); } .pagina.izquierda { left: calc(var(--x) * -880); }

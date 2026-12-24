@@ -1,5 +1,7 @@
 // Qué afiche lleva cada torneo: su imagen, su letra (la clase, en estilos/afiches.css) y cómo se reparte el nombre. Funciones puras.
 
+import { imagen } from './imagenes.js';
+
 /** `nombre` reconoce a los que la API da con otro tipo, como los ya jugados, que llegan todos como "abierto". */
 const CARTELES = [
   { clase: 'tmt', tipos: ['tmt'], nombre: /^Torneo TMT/, antes: 'Torneo', titulo: 'TMT', variantes: 3 },
@@ -22,8 +24,8 @@ const cartelDeTipo = ({ tipo, nombre = '' }) => CARTELES.find((c) => c.tipos.inc
 /** Los TMT de una misma semana salen con colores distintos: sus claves son números seguidos. */
 function imagenDe({ clase: clases, variantes }, clave = '') {
   const [clase] = clases.split(' ');
-  if (!variantes) return `imagenes/afiche-${clase}.webp`;
-  return `imagenes/afiche-${clase}-${Number(clave.replace(/\D/g, '')) % variantes + 1}.webp`;
+  if (!variantes) return imagen(`afiche-${clase}`);
+  return imagen(`afiche-${clase}-${Number(clave.replace(/\D/g, '')) % variantes + 1}`);
 }
 
 /** Lo que va debajo del título: la sede, o para quiénes es. En los de la semana la sede de un TMT viene en el nombre. */

@@ -2,35 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Una Vida de Mesa · Torneos 01</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="estilos/laptop.css">
-<link rel="stylesheet" href="estilos/escritorio.css">
-<link rel="stylesheet" href="estilos/afiches.css">
-<link rel="stylesheet" href="estilos/pasajes.css">
-<link rel="stylesheet" href="estilos/pizarra.css">
-<link rel="stylesheet" href="estilos/medallas.css">
-</head>
-<body>
-<div id="laptop" aria-hidden="true"></div>
-<main id="pantalla">
-  <header><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
-  <nav role="tablist">
-    <button role="tab" data-a="pestana:semana"><img src="imagenes/icono-semana.webp" alt="">Esta semana</button>
-    <button role="tab" data-a="pestana:afuera"><img src="imagenes/icono-afuera.webp" alt="">De afuera</button>
-    <button role="tab" data-a="pestana:juego"><img src="imagenes/icono-plan.webp" alt="">Mi plan</button>
-    <button role="tab" data-a="pestana:jugados"><img src="imagenes/icono-medallas.webp" alt="">Mis torneos</button>
-  </nav>
-  <section id="pagina"></section>
-  <p id="aviso" role="status"></p>
-  <p id="cargando">Abriendo la laptop…</p>
-</main>
-<footer>
-  <button class="chico" data-a="casos">Casos de prueba</button>
-  <button class="oro" data-a="jugarSemana">Avanzar semana</button>
-</footer>
-<dialog id="casos" aria-labelledby="titulo-de-casos"><h2 id="titulo-de-casos">Casos de prueba</h2><div id="lista-de-casos"></div><button class="borde" data-a="cerrar">Cerrar</button></dialog>
 <script type="module" src="principal.js"></script>
-</body>
+</head>
+<body><p class="cargando">Abriendo la laptop…</p></body>
 </html>

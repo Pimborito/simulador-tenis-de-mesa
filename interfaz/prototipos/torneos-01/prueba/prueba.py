@@ -1,6 +1,6 @@
 """Prueba de Torneos 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
-En 7 tamaños, las cuatro secciones con su detalle y los resultados: sin errores de consola, sin textos cortados, fuera de su lugar ni botones chicos.
+En 7 tamaños, las cuatro secciones con su detalle: sin errores de consola, sin textos cortados, fuera de su lugar ni botones chicos.
 Una vez: los 6 casos y que lo que se elige quede igual en la API (inscribir, categorías, dobles, plan, pareja, de afuera, planilla completa)."""
 import sys
 from playwright.sync_api import sync_playwright
@@ -28,7 +28,7 @@ with sync_playwright() as p:
         g.on('console', lambda m: fallas.append(f'{ancho}x{alto} consola: {m.text[:200]}') if m.type == 'error' else None)
         g.on('pageerror', lambda e: fallas.append(f'{ancho}x{alto} error: {e}'))
         g.goto(f'{URL}?caso={caso}')
-        g.wait_for_selector('#cargando', state='hidden', timeout=60000)
+        g.wait_for_selector('#pagina > *', timeout=60000)
         g.wait_for_timeout(600)
         return g
 
@@ -54,12 +54,6 @@ with sync_playwright() as p:
         tocar(g, '[data-a="pestana:juego"]'); g.wait_for_timeout(400); mirar('juego')
         tocar(g, '[data-a="pestana:jugados"]'); mirar('jugados')
         tocar(g, '.barral button >> nth=3'); mirar('jugados-detalle')
-        tocar(g, '[data-a=jugarSemana]'); g.wait_for_selector('.planilla .gano, .planilla .perdio', timeout=30000); mirar('resultados')
-        while g.locator('[data-a=verTodo]').count():
-            g.locator('[data-a=verTodo]').click(); g.wait_for_timeout(1900)
-        mirar('resultados-fin')
-        tocar(g, '[data-a=casos]'); g.wait_for_timeout(100)
-        if capturas: g.screenshot(path=f'{capturas}/{aqui}-casos.png')
         g.close()
 
     def esperar(que, bien):
@@ -84,7 +78,6 @@ with sync_playwright() as p:
     g = abrir(1280, 720, 'afuera')
     tocar(g, '[data-a="pestana:afuera"]'); tocar(g, '.pasaje:has-text("Buenos Aires")'); tocar(g, '[data-a="afuera:si"]')
     esperar('se anota al de afuera', g.locator('.sello').count() == 1)
-    tocar(g, '[data-a=jugarSemana]'); g.wait_for_timeout(800); print('      después de la semana:', g.inner_text('#pagina')[:160].replace('\n', ' | '))
     g.close()
 
     g = abrir(1280, 720, 'temporada')
@@ -92,14 +85,7 @@ with sync_playwright() as p:
     esperar('avisa que el TMT es uno por fin de semana', 'uno por fin de semana' in g.inner_text('.detalle'))
     tocar(g, '[data-a=volver]'); tocar(g, '.afiche.regional >> nth=1'); tocar(g, '.cruz >> nth=1'); tocar(g, '[data-a=anotar]'); esperar('se anota a la segunda sede del Regional', g.locator('.sello').count() == 1)
     tocar(g, '[data-a=volver]'); tocar(g, '.afiche.equipos'); tocar(g, '[data-a="pedirDobles:si"]'); tocar(g, '[data-a=volver]'); esperar('pide el dobles del equipo', 'pediste' in g.inner_text('.lista').lower())
-    tocar(g, '[data-a=jugarSemana]')
-    for _ in range(60): # entre un torneo y el otro hay una pausa sin el botón
-        g.wait_for_timeout(1500)
-        if not g.locator('[data-a=verTodo]').count():
-            g.wait_for_timeout(1500)
-            if not g.locator('[data-a=verTodo]').count(): break
-    esperar('los resultados terminan solos', g.locator('.jugando').count() == 0 and g.locator('.planilla tr').count() > 0)
-    tocar(g, '[data-a=volver]')
+    tocar(g, '[data-a="pestana:jugados"]')
     antes = g.locator('.hoja').count(); tocar(g, '[data-a=masTorneos]'); esperar('carga más torneos', g.locator('.hoja').count() > antes)
     tocar(g, '[data-a="tipo:abierto"]'); esperar('filtra por tipo', 0 < g.locator('.hoja').count() < antes)
     g.close()

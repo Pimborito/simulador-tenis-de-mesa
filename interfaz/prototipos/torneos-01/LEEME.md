@@ -1,6 +1,6 @@
 # Torneos 01: los torneos del jugador en la laptop
 
-Prototipo de Claude (22/12/2026), **aprobado entero por Román el 22/12**; faltan los 12 afiches finales, que hace GPT (ver `pedido-afiches/`). El jugador se anota a los torneos desde la laptop de su habitación. Abre con la laptop ya en primer plano: tocarla desde la habitación (Inicio, de GPT) queda para cuando se implemente. La cartelera del club es para la etapa de entrenador.
+Prototipo de Claude (22/12/2026), **aprobado entero por Román el 22/12**; faltan los 12 afiches finales, que hace GPT (ver `pedido-afiches/`). El jugador se anota a los torneos desde la laptop de su habitación. En el juego se abre tocándola en la habitación, con la partida de verdad, o con "Ver torneos" cuando el cuaderno frena por uno. La cartelera del club es para la etapa de entrenador.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/torneos-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor. Los partidos solo se simulan.
 
@@ -11,19 +11,20 @@ La laptop es la del jugador: calcomanías en el marco y sus cosas alrededor. Al 
 - **Esta semana:** los torneos son afiches sobre el escritorio, cada uno con su letra y su color. Al tocar uno se ve en grande con su ficha de inscripción (categorías y dobles se marcan con una cruz) y, al anotarse, le cae el sello. Abajo, un recibo con lo que gastás y lo que te queda.
 - **De afuera:** los WTT y Grand Smash de las próximas 12 semanas son pasajes, con el mapa del destino, el costo del viaje y las chances de entrar como un sello. De cerca, el pasaje y su control de entrada.
 - **Mi plan:** una pizarra con la jugada de cada plan en tiza y cuánto ganaste y perdiste con él; el elegido queda en un círculo. Pegada con un imán, la ficha de la pareja de dobles.
-- **Mis torneos:** la pared con las medallas (final y semifinales) y, abajo, una carpeta con una hoja por torneo, separadas por año; las solapas eligen el tipo. Al tocar una hoja o una medalla se ve la planilla. Al avanzar la semana, los partidos se anotan set por set y, si hay medalla, se cuelga del afiche; "Ver todo" lo saltea.
+- **Mis torneos:** la pared con las medallas (final y semifinales) y, abajo, una carpeta con una hoja por torneo, separadas por año; las solapas eligen el tipo. Al tocar una hoja o una medalla se ve la planilla.
 
 `prueba/afiches.html` muestra todos los afiches juntos.
 
-"Avanzar semana" y "Casos de prueba" son de la prueba: en el juego, la semana se avanza desde la habitación y los avisos se contestan ahí.
-
-## Lo que completa la prueba
+Cada cambio se guarda solo. La semana se avanza en el cuaderno, que es donde se ven los resultados recién jugados. El botón de volver del celular va del torneo a la lista y de la lista a la habitación.
 
 ## Archivos
 
 | Archivo | Qué hace |
 |---|---|
-| `principal.js` | El estado y qué hace cada botón |
+| `pantalla.js` | La pantalla del juego: qué hace cada botón, los mensajes y el guardado |
+| `modelo.js` | Lo que se está mirando y lo que dice la API |
+| `principal.js` | La misma pantalla suelta, con los casos de prueba y sin guardar |
+| `servicio.js`, `imagenes.js` | La conexión con la API, que pone quien la abre, y dónde están las imágenes |
 | `datos.js` | De la API a lo que se muestra: nombres, imagen de cada torneo, orden |
 | `carteles.js` | Qué afiche, título y bajada lleva cada torneo |
 | `vistas/` | Las cuatro secciones |

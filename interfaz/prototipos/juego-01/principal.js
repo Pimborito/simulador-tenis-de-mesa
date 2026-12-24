@@ -4,8 +4,9 @@ import { pantalla as crear } from '../crear-01/pantalla.js';
 import { pantalla as cuaderno } from '../cuaderno-02/pantalla.js';
 import { pantalla as habitacion } from '../habitacion-01/pantalla.js';
 import { pantalla as portada } from '../portada-01/pantalla.js';
+import { pantalla as laptop } from '../torneos-01/pantalla.js';
 
-const PANTALLAS = { portada, crear, habitacion, cuaderno };
+const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop };
 const vidas = crearVidas(new URL('./trabajador.js', import.meta.url));
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;

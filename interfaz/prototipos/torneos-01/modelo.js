@@ -1,0 +1,43 @@
+// Lo que se está mirando en la laptop y lo que dice la API. No sabe cómo se ve.
+
+import { escudoDe } from '../comun/escudo.js';
+import { eleccionDe, jugadoALaVista, medallaDe, torneosDeLaSemana } from './datos.js';
+import { enviar, ver } from './servicio.js';
+
+const TORNEOS_POR_PAGINA = 20;
+const TODOS_LOS_QUE_DA_LA_API = 200;
+const CANDIDATOS_DE_ENTRADA = 5;
+
+export const s = {
+  pestana: 'semana', enDetalle: false, elegido: {}, // qué se mira en cada sección
+  borrador: null, // la ficha de inscripción que se está completando
+  recien: false, // el sello cae solo la primera vez que se dibuja
+  candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
+  torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
+};
+/** La laptop recién abierta. */
+export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA }); }
+
+export async function leerTodo() {
+  const [inscripciones, afuera, plan, pareja, inicio, { datos: todos }] = await Promise.all([ver('inscripciones'), ver('torneosDeAfuera'), ver('planTactico'), ver('parejaDeDobles'), ver('inicioJugador'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API }), leerJugados()]);
+  Object.assign(s, {
+    torneos: torneosDeLaSemana(inscripciones), afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
+    saldo: Number(inicio.saldo.replace(/[^\d-]/g, '')), saldoTexto: inicio.saldo, fecha: inicio.fecha, jugador: inicio.persona.completo, escudo: inicio.clubId ? escudoDe(inicio.clubId, inicio.club, inicio.identidadDelClub) : '',
+  });
+  copiarEleccion();
+}
+/** Las planillas de la carpeta. Con `tipo` cambia de solapa (`''`: todas). */
+export async function leerJugados(tipo) {
+  if (tipo !== undefined) Object.assign(s, { filtroDeTipo: tipo, cuantosJugados: TORNEOS_POR_PAGINA });
+  const { datos } = await enviar('ver', { pantalla: 'torneosJugados', porPagina: s.cuantosJugados, ...(s.filtroDeTipo && { tipoDeTorneo: s.filtroDeTipo }) });
+  s.jugados = { ...datos, torneos: datos.torneos.map(jugadoALaVista) }; if (!s.filtroDeTipo) s.tiposJugados = datos.resumen.porTipo.map((x) => x.tipo);
+}
+export function masJugados() { s.cuantosJugados += TORNEOS_POR_PAGINA; return leerJugados(); }
+
+export const torneoElegido = () => s.torneos.find((t) => t.clave === s.elegido.semana) ?? s.torneos[0];
+export function copiarEleccion() { const t = torneoElegido(); s.borrador = t && !t.equipo ? eleccionDe(t) : null; }
+/** Si lo marcado en la ficha de un torneo ya anotado es distinto de lo guardado. */
+export function hayCambios() {
+  const t = torneoElegido(); if (!s.borrador || !t.inscripto) return false; const antes = eleccionDe(t);
+  return antes.dobles !== s.borrador.dobles || antes.categorias.length !== s.borrador.categorias.length || antes.categorias.some((c) => !s.borrador.categorias.includes(c));
+}
