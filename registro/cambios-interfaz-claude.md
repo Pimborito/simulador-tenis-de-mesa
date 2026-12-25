@@ -161,7 +161,10 @@ Aprobado como prototipo: la semana con el plan del profe (Cuaderno 01), torneos 
 | El recorrido de la semana | Recorrido 01: aprobadas las barras y la forma; se pasa al cuaderno aprobado, con la lista de cambios por cerrar |
 | Avisos y decisiones | Adentro de Recorrido 01, por aprobar |
 | Celular | Redes, marcas y cursos |
-| La habitación | Hecha (25/12): faltan las piezas de chico y de adulto |
+| Orden de lo que falta | Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve después |
+| La habitación | Hecha (25/12): faltan las piezas de chico y de adulto, para después (no impiden jugar) |
+| Pasar a entrenador | Lo único que corta una vida (probado el 25/12): se llega por la oferta de un club, una lesión grave o la quiebra, y al no haber pantallas la vida vuelve a la pantalla principal y no se puede seguir. Desde el carnet ya está bloqueado |
+| Vivir en Europa | No corta (probado el 25/12: las siete pantallas abren). Detalles: se ve el club argentino y no el equipo de afuera, y en el cuaderno el nombre del cuerpo técnico sale cortado ("te armó Cuerpo") |
 | Entrada | Crear jugador, continuar, guardar y cargar. La cara es siempre la de Nico, también si la jugadora es mujer |
 | Cierre | Retirarse y pasar a entrenador |
 | Unir todo | Una sola partida para todas las pantallas |
