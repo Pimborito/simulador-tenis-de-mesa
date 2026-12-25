@@ -1,7 +1,7 @@
 """Prueba de Celular 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
 En 8 tamaños, el inicio y cada app: sin errores de consola, sin textos cortados, que se salgan o muy chicos, y sin botones chicos.
-Una vez: los 4 casos, y que contratar, despedir, romper un contrato y anotarse a un curso queden en la API."""
+Una vez: los 5 casos, y que contratar, despedir, romper un contrato y anotarse a un curso queden en la API."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -35,12 +35,13 @@ with sync_playwright() as p:
             if capturas: g.screenshot(path=f'{capturas}/{aqui}-{paso}.png')
         mirar('inicio')
         for app in ('redes', 'marcas', 'cursos'):
+            if app == 'redes' and g.locator('.bloqueada').count(): continue
             tocar(g, f'[data-a="abrir:{app}"]'); mirar(app)
             if app == 'marcas' and g.locator('[data-a^="marca:"]').count(): tocar(g, '[data-a^="marca:"]'); mirar('una marca'); tocar(g, '[data-a=atras]')
             tocar(g, '[data-a=atras]')
 
     for ancho, alto in TAMANOS: g = abrir(ancho, alto, 'fama'); recorrer(g, f'{ancho}x{alto}'); g.close()
-    for caso in ('nueva', 'comun', 'curso'): g = abrir(393, 735, caso); recorrer(g, caso); g.close()
+    for caso in ('nueva', 'chico', 'comun', 'curso'): g = abrir(393, 735, caso); recorrer(g, caso); g.close()
 
     def esperar(que, bien):
         print('bien ' if bien else 'MAL  ', que)
@@ -51,6 +52,8 @@ with sync_playwright() as p:
     tocar(g, '[data-a=atras]'); tocar(g, '[data-a="abrir:marcas"]'); tocar(g, '[data-a="marca:c3"]')
     tocar(g, '[data-a="confirmar:romper"]'); tocar(g, '[data-a="romper:c3"]'); esperar('rompe el contrato y vuelve a la lista', g.locator('.chat').count() == 2)
     g.close()
+    g = abrir(393, 735, 'chico'); tocar(g, '[data-a="abrir:redes"]'); esperar('antes de los 13 no abre las redes y dice por qué', g.locator('.en-inicio').count() == 1 and '13' in g.inner_text('#aviso'))
+    tocar(g, '[data-a="abrir:marcas"]'); esperar('ni ofrece publicar', g.locator('[data-a=publicar]').count() == 0); g.close()
     g = abrir(393, 735, 'curso'); esperar('avisa que hay curso', g.locator('.cuantos').inner_text() == '1'); tocar(g, '[data-a="abrir:cursos"]'); tocar(g, '[data-a="curso:si"]'); esperar('se anota', g.locator('[data-a="curso:no"]').count() == 1)
     tocar(g, '[data-a=atras]'); esperar('anotado, ya no avisa', g.locator('.cuantos').count() == 0); tocar(g, '[data-a="abrir:cursos"]'); tocar(g, '[data-a="curso:no"]'); esperar('se borra', g.locator('[data-a="curso:si"]').count() == 1); g.close()
     navegador.close()

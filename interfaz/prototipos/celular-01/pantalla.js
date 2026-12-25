@@ -5,7 +5,7 @@ import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
 import { celularALaVista } from './datos.js';
-import { horaDeAhora, NOMBRES, telefono } from './vistas/telefono.js';
+import { horaDeAhora, MOTIVO_SIN_REDES, NOMBRES, telefono } from './vistas/telefono.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 const TORNEOS_QUE_SE_MIRAN = 60; const SEGUNDOS_DEL_AVISO = 4.5;
@@ -18,7 +18,10 @@ async function leer({ enviar, ver }) {
 }
 
 /** `app`: la que se abre al llegar, cuando un aviso manda a verla. */
-async function preparar({ vidas, datos: { vida, app } }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), app: app in NOMBRES ? app : null, datos: await leer(vidas.servicio) }; }
+async function preparar({ vidas, datos: { vida, app } }) {
+  await vidas.abrir(Number(vida)); const datos = await leer(vidas.servicio);
+  return { vida: Number(vida), app: app in NOMBRES && !(app === 'redes' && datos.sinRedes) ? app : null, datos };
+}
 
 function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso'); const { enviar } = vidas.servicio;
@@ -34,7 +37,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
   function atras() { if (!s.app) return false; irA(s.marca ? {} : { app: null }); return true; }
 
   const ACCIONES = {
-    abrir: (cual) => irA({ app: cual }), marca: (id) => irA({ marca: id }), atras, confirmar(que) { s.confirma = que || null; dibujar(); },
+    abrir: (cual) => (cual === 'redes' && d.sinRedes ? decir(MOTIVO_SIN_REDES) : irA({ app: cual })), marca: (id) => irA({ marca: id }), atras, confirmar(que) { s.confirma = que || null; dibujar(); },
     contratar: () => hacer('communityManager', { contratar: true }, 'Listo: desde esta semana publica por vos.'),
     despedir: () => hacer('communityManager', { contratar: false }, 'Ya no te lleva las redes.'),
     async romper(id) { s.marca = null; await hacer('romperContrato', { id }, 'Rompiste el contrato y pagaste la multa.'); },

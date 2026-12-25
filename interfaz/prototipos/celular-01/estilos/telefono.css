@@ -9,6 +9,7 @@ body { --u: 1px; --tinta-c: #17262c; --gris: #62747b; --papel: #f3f5f4; --menta:
 .estado::after { content: ''; position: absolute; left: 50%; top: 11px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0b1012; }
 .barra-de-app { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 16px 0 4px; border-bottom: 1px solid #0001; } .barra-de-app button { width: 46px; height: 46px; } .barra-de-app svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .barra-de-app h1 { overflow: hidden; text-overflow: ellipsis; font: 700 21px/1.2 n, sans-serif; text-transform: none; }
 .contenido { position: relative; flex: 1; min-height: 0; overflow: hidden auto; padding: 14px 14px 22px; scrollbar-width: thin; scrollbar-color: #0003 #0000; overscroll-behavior: contain; }
+#aviso { bottom: calc(var(--pie) + 150px); max-width: min(320px, 100vw - 40px); text-align: center; } /* por encima de las apps del inicio */
 /* Lo que comparten las apps. */
 .contenido h2 { font: 700 18px/1.25 n, sans-serif; } .titulo-de-lista { margin: 20px 4px 8px; }
 .tarjeta-del-celular { margin-top: 12px; padding: 14px 15px 15px; border-radius: 18px; background: #fff; box-shadow: 0 1px 4px #0c1c2318; } .tarjeta-del-celular:first-child { margin-top: 0; } .tarjeta-del-celular p { margin-top: 5px; font-size: 15px; line-height: 1.4; color: #35474e; }
