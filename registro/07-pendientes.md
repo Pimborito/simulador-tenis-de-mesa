@@ -57,7 +57,12 @@ Prueba larga del 25/12/2026 (código de la v0.120.0, semilla 7, `mezcla`, corrid
   - El nivel al final queda parecido: entre 1,3 menos y 1,3 más. Guardando sigue tomando clases y saliendo, salvo una de las dos de familia con lo justo, que tomó 37 clases en vez de 154.
   - De grande pasa en rojo del 10 al 14 % de las semanas con las tres formas.
   - Hecho en la v0.125.0: el decisor guarda para los torneos y el jugador los ve venir con lo que cuestan.
-- [ ] El club fundado se sostuvo 23 años, pero el dueño sacó 0,3 millones y puso 3,9; el comprado se sostuvo 28 y el dueño sacó 194 y puso 5. Ver por qué el fundado no crece (nivel 20, 1 mejora) y si es el decisor.
+- [ ] El club fundado se sostuvo 23 años, pero el dueño sacó 0,3 millones y puso 3,9; el comprado se sostuvo 28 y el dueño sacó 194 y puso 5. **Investigado el 25/12/2026 sin cambiar el juego** (principal de 35 años con 15 millones, prestigio 15, 10 años, semillas 7 y 21; millones de 2026).
+  - La comparación de la prueba larga estaba mal armada: no contaba el sueldo que el club le paga al dueño (de 76 a 92 millones en 10 años).
+  - Por año, contando sueldo y retiros menos lo que puso (semillas 7 y 21): de empleado 10,3 y 10,2; fundado como hoy 10,5 y 7,2; fundado sumando mesas con plata propia cuando se llena 11,9 y 16,7; comprado como hoy 9,0 y 13,1; comprado sumando mesas 21,3 y 22,3.
+  - No crece por el decisor: el sueldo del dueño se lleva casi toda la ganancia, la caja nunca junta el doble de la reserva que pide para sumar una mesa y nunca pone plata propia. El club queda lleno con 4 o 5 mesas durante años. Sumándolas llega a 12 mesas y 72 socios en 6 años. Una persona ya lo puede hacer con `mesas` y `aportar`, pero el juego no le avisa que conviene.
+  - Hallazgo aparte: `diferenciaInicial` de un club fundado se fija el primer año (24 y 27 puntos por debajo de la fuerza de sus mejores; en los del mundo va de 23 por debajo a 12 por encima) y no cambia nunca. A los 10 años tiene nivel 43 a 49 con mejores de 78 a 85. Probado en una copia achicándola un 15 % por año: llega a 58 a 63, y el dueño no gana más (10,1 y 14,8), porque el decisor contrata más profes.
+  - Propuesto a Román: aviso de cuándo conviene una mesa, elegir cuánto sueldo saca el dueño, que el decisor invierta y que la diferencia se achique con los años.
 - [ ] El prestigio estuvo al tope el 44, 25 y 11 % del tiempo (34 % en la prueba anterior).
 - [x] Estrés alto del entrenador: 0 % en las tres (era el 10 %; confirma la v0.112.0). Aprobación de la Selección: promedio 58, 48 y 61, nunca al tope (confirma la v0.113.0).
 
