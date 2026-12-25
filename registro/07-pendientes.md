@@ -56,7 +56,7 @@ Prueba larga del 25/12/2026 (código de la v0.120.0, semilla 7, `mezcla`, corrid
   - Inscripciones que pudo pagar, de hoy a guardando: familia con lo justo 56 a 98 % (dos personas), media 75 a 99 %, buena situación 99 y 99 %, de grande (24 a 28 años) 41 a 85 % y 49 a 85 %. Sin clases ni salidas da casi lo mismo que guardando.
   - El nivel al final queda parecido: entre 1,3 menos y 1,3 más. Guardando sigue tomando clases y saliendo, salvo una de las dos de familia con lo justo, que tomó 37 clases en vez de 154.
   - De grande pasa en rojo del 10 al 14 % de las semanas con las tres formas.
-  - [ ] Propuesto: que el decisor guarde para los torneos.
+  - Hecho en la v0.125.0: el decisor guarda para los torneos y el jugador los ve venir con lo que cuestan.
 - [ ] El club fundado se sostuvo 23 años, pero el dueño sacó 0,3 millones y puso 3,9; el comprado se sostuvo 28 y el dueño sacó 194 y puso 5. Ver por qué el fundado no crece (nivel 20, 1 mejora) y si es el decisor.
 - [ ] El prestigio estuvo al tope el 44, 25 y 11 % del tiempo (34 % en la prueba anterior).
 - [x] Estrés alto del entrenador: 0 % en las tres (era el 10 %; confirma la v0.112.0). Aprobación de la Selección: promedio 58, 48 y 61, nunca al tope (confirma la v0.113.0).
@@ -77,6 +77,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] La pantalla de los torneos de afuera (v0.89.0): `torneosDeAfuera` y `anotarseAfuera` de `api/LEEME.md`.
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
+- [ ] Los torneos que vienen (v0.125.0): mostrar la pantalla `torneosQueVienen`; el consejo `guardarPlata` la abre con su `accion`.
 - [ ] Los auspicios del club (v0.123.0): mostrar `redes.auspicios[].cumplimiento` de la pantalla `club`.
 - [ ] La escuela (v0.121.0): mostrar `escuela` en el inicio y la semana (vacaciones, ponerse al día) y `campamento.faltaALaEscuela` antes de confirmar un campamento.
 - [ ] El grupo de competencia (v0.120.0): mostrar `grupoDeCompetencia` en el perfil o la habitación, y en el pase el tamaño, la cuota y si entraría.

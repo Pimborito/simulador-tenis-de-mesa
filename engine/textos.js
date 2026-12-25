@@ -7,6 +7,7 @@ export const llenar = (texto, vars) => texto.replace(/\{(\w+)\}/g, (_, k) => var
 export const llenarOraciones = (texto, vars) => llenar(texto, vars).replace(/^./, (l) => l.toUpperCase()).replace(/\. ([a-záéíóú])/g, (_, l) => `. ${l.toUpperCase()}`);
 
 export const minuscula = (texto) => texto.charAt(0).toLowerCase() + texto.slice(1);
+export const mayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 /** Las variables que concuerdan con una persona: {o} (cansado, cansada), {lo} (lo, la) y {el} (él, ella). */
 export const concordancia = ({ sexo }) => (sexo === 'f' ? { o: 'a', lo: 'la', el: 'ella' } : { o: 'o', lo: 'lo', el: 'él' });

@@ -17,7 +17,9 @@ import { aporteSemanal, gastoDeVida, parteDelAportePorEstudio } from './familia.
 import { calidadDeMaterial } from './material.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { costoDelCampamento } from '../carrera/campamento.js';
-import { cerrarSemanaDeRedes } from '../redes/redes.js';
+import { cerrarSemanaDeRedes, sueldoDelCommunityManager } from '../redes/redes.js';
+import { ocupacionDeLaSemana } from '../carrera/escuela.js';
+import { cuotaDeLaSemana } from './prestamos.js';
 
 const NO_SE_ANOTA = new Set(['ligaEquipos', 'copaClubes', 'continental', 'selectivo', 'europa', 'internacional']);
 
@@ -129,6 +131,40 @@ export function precioDeLaActividad(cuenta, clave, hobby = null) {
   return pesos ? precio(cuenta, pesos) : null;
 }
 
+/** Lo que cuestan las franjas pagas de una semana, a precios de hoy. `sinSalud`: sin contar la kinesiología ni el psicólogo, que no son un gusto. */
+export function gastoEnFranjas(cuenta, plantilla, { sinSalud = false } = {}) {
+  const loQueSale = ({ tipo, hobby }) => (sinSalud && ['kinesiologia', 'psicologo'].includes(tipo) ? 0 : precioDeLaActividad(cuenta, tipo, hobby) ?? 0);
+  return DIAS.reduce((suma, dia) => suma + FRANJAS.reduce((s, franja) => s + (plantilla?.[dia]?.[franja] ? loQueSale(plantilla[dia][franja]) : 0), 0), 0);
+}
+
+const TRABAJOS = ['trabajo', 'darClases', 'manoEnElClub'];
+const loQueGasto = (cuenta) => Object.values(cuenta.semana.gastos).reduce((suma, monto) => suma + monto, 0);
+const suCuota = ({ economia, mundo, usuario }) => cuotaDelClub(economia, clubDe(mundo, usuario), usuario);
+const suMaterial = ({ economia, usuario }) => materialDeLaSemana(economia, nivelGeneral(usuario), Boolean(usuario.beca), calidadDeMaterial(usuario));
+
+/** El aporte de la familia sigue lo que gasta: lo de la semana pasada, con un piso de cuota y material (ver aporteSemanal). */
+function aporteDeEstaSemana(partida, gastoDeLaSemanaPasada) {
+  const { economia, usuario } = partida;
+  return aporteSemanal(economia, usuario.edad, Math.max(gastoDeLaSemanaPasada, suCuota(partida) + suMaterial(partida)), parteDelAportePorEstudio(usuario));
+}
+
+/**
+ * Lo que le queda por semana viviendo en el país, antes de pagar torneos y las franjas pagas de su semana: el aporte, el trabajo y las marcas, menos la cuota, el material,
+ * la vida, los viajes al club, el community manager y las cuotas de los préstamos. Es una cuenta con lo de hoy: no sortea nada ni toca la cuenta.
+ * @param {object} plantilla la semana: de ahí sale lo que trabaja
+ */
+export function loQueLeQueda(partida, plantilla) {
+  const { economia: cuenta, usuario, redes } = partida;
+  const trabaja = DIAS.reduce((suma, dia) => suma + FRANJAS.reduce((s, franja) => {
+    const tipo = ocupacionDeLaSemana(partida, dia, franja) ?? plantilla?.[dia]?.[franja]?.tipo;
+    return s + (TRABAJOS.includes(tipo) ? ingresoDeLaFranja(cuenta, tipo, usuario.formacion) : 0);
+  }, 0), 0);
+  const marcas = (redes?.contratos ?? []).reduce((suma, c) => suma + precio(cuenta, c.pagoSemanal), 0);
+  const cuotas = cuenta.prestamos.reduce((suma, p) => { const { capital, interes } = cuotaDeLaSemana(p); return suma + capital + interes; }, 0);
+  return aporteDeEstaSemana(partida, loQueGasto(cuenta)) + trabaja + marcas - suCuota(partida) - suMaterial(partida) - gastoDeVida(cuenta, usuario.edad)
+    - (cuenta.semana.gastos.viajes ?? 0) - (redes?.communityManager ? sueldoDelCommunityManager(partida) : 0) - cuotas;
+}
+
 /**
  * Lo que cuesta y lo que paga una franja ya jugada (v0.69.0), con los mismos precios con que `liquidarSemana` asienta la semana: el viaje, la clase,
  * el psicólogo, el preparador, el nutricionista, la kinesiología, la salida y lo que se cobra por trabajar, dar clases o dar una mano en el club.
@@ -160,24 +196,21 @@ export function costoDeLaFranja(cuenta, consumo, formacion) {
  */
 export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento = null, titulos, viajesAntes, anioAntes, bloqueos }) {
   const { economia: cuenta, usuario, mundo } = partida;
-  const gastoDeLaSemanaPasada = Object.values(cuenta.semana.gastos).reduce((suma, monto) => suma + monto, 0);
+  const gastoDeLaSemanaPasada = loQueGasto(cuenta);
   cuenta.semana = { ingresos: {}, gastos: {} };
   const edad = usuario.edad;
-  const club = clubDe(mundo, usuario);
   const afuera = usuario.residencia;
   const { consumos } = entrenamiento;
 
-  // El aporte sigue lo que gasta: lo de la semana pasada, con un piso de cuota y material (ver aporteSemanal).
-  const gastoFijo = cuotaDelClub(cuenta, club, usuario) + materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca), calidadDeMaterial(usuario));
-  asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteSemanal(cuenta, edad, Math.max(gastoDeLaSemanaPasada, gastoFijo), parteDelAportePorEstudio(usuario)));
+  asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteDeEstaSemana(partida, gastoDeLaSemanaPasada));
   if (afuera) {
     asentar(cuenta, 'ingreso', 'contratoEuropeo', sueldoEuropeoSemanal(cuenta, afuera.sueldo ?? 0));
     asentar(cuenta, 'gasto', 'vidaAfuera', precio(cuenta, GASTOS_FIJOS.vidaAfuera));
   } else {
-    asentar(cuenta, 'gasto', 'cuotaDelClub', cuotaDelClub(cuenta, club, usuario));
+    asentar(cuenta, 'gasto', 'cuotaDelClub', suCuota(partida));
     asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, edad));
   }
-  asentar(cuenta, 'gasto', 'material', materialDeLaSemana(cuenta, nivelGeneral(usuario), Boolean(usuario.beca), calidadDeMaterial(usuario)));
+  asentar(cuenta, 'gasto', 'material', suMaterial(partida));
 
   asentar(cuenta, 'gasto', 'viajes', consumos.viajeUnidades * precio(cuenta, PRECIOS.viajeUnidad));
   asentar(cuenta, 'gasto', 'clasesParticulares', entrenamiento.clases * precio(cuenta, PRECIOS.clasePrivada));
@@ -187,7 +220,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   asentar(cuenta, 'gasto', 'nutricionista', (consumos.franjas.nutricionista ?? 0) * precio(cuenta, PRECIOS.nutricionista));
   asentar(cuenta, 'gasto', 'kinesiologia', (consumos.franjas.kinesiologia ?? 0) * precio(cuenta, PRECIOS.kinesiologia));
   for (const [hobby, veces] of Object.entries(entrenamiento.hobbies)) asentar(cuenta, 'gasto', 'salidas', veces * precio(cuenta, PRECIOS.hobby[hobby] ?? 0));
-  for (const actividad of ['trabajo', 'darClases', 'manoEnElClub']) {
+  for (const actividad of TRABAJOS) {
     asentar(cuenta, 'ingreso', actividad, (consumos.franjas[actividad] ?? 0) * ingresoDeLaFranja(cuenta, actividad, usuario.formacion));
   }
 

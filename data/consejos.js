@@ -56,7 +56,7 @@ export const CONSEJOS = {
   // Prioridad de cada tema (el profe dice los dos más altos). La especialidad y el carácter suman.
   prioridad: {
     lesionado: 100, volviendo: 90, descansarMucho: 85, llegarFresco: 80, estres: 70, afinar: 65, ritmo: 60,
-    faltasAlClub: 55, debilidad: 50, campamento: 40, campamentoEnVacaciones: 52,
+    guardarPlata: 58, faltasAlClub: 55, debilidad: 50, campamento: 40, campamentoEnVacaciones: 52,
   },
   prioridadExtra: {
     especialidad: 15, // el tema es de lo suyo
@@ -167,6 +167,13 @@ export const TEXTOS = {
     exigente: ['Se te cae el {atributo} en los puntos clave. Hay que trabajarlo, no es negociable.', 'El {atributo} te está costando partidos.'],
     equilibrado: ['Tu {atributo} es lo que más te limita; conviene trabajarlo con ayuda.', 'Hay que mejorar el {atributo}: te puede ayudar un espacio para eso.'],
     contenedor: ['El {atributo} es algo que se va construyendo; podés apoyarte en alguien para trabajarlo.', 'Con paciencia vamos a mejorar tu {atributo}.'],
+  },
+  guardarPlata: {
+    // {torneo} y {Torneo} traen su artículo: 'el Regional Abierto', 'la Súper Serie Menores'.
+    titulo: 'Guardá para el torneo',
+    exigente: ['{Torneo} es {cuando} y sale {costo}. Si querés estar, {tope}.', '{Cuando} se juega {torneo}: son {costo}. No te lo pierdas por no guardar: {tope}.'],
+    equilibrado: ['{Cuando} se juega {torneo} y sale {costo}. Para llegar, {tope}.', 'Ojo con la plata: {torneo} es {cuando} y cuesta {costo}. Hasta ahí, {tope}.'],
+    contenedor: ['Me gustaría que juegues {torneo}, que es {cuando} y sale {costo}. Si podés, {tope}.', '{Torneo} es {cuando} y sale {costo}. Para que no te quedes afuera, {tope}.'],
   },
   campamento: {
     titulo: 'Un campamento te haría bien',

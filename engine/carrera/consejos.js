@@ -8,7 +8,7 @@
 // siempre los mismos consejos y la pantalla puede pedirlos las veces que quiera. Lo único que se guarda es el seguimiento
 // (`usuario.consejos`, opcional: cuántos le dio y cuántos siguió); seguir o ignorar un consejo mueve la relación.
 
-import { llenar, minuscula, concordancia, concordanciaDeVarios } from '../textos.js';
+import { llenar, minuscula, mayuscula, concordancia, concordanciaDeVarios } from '../textos.js';
 import { CONSEJOS, TEXTOS, TEXTOS_DE_PARTIDO, TEXTOS_DE_DOBLES, FRASES_DE_DUDA } from '../../data/consejos.js';
 import { PLAN_DEL_PROFE } from '../../data/planDelProfe.js';
 import { ATRIBUTOS, ESTILOS } from '../../data/atributos.js';
@@ -26,7 +26,12 @@ import { categoriasPosibles } from '../circuito.js';
 import { nombreDeZona } from '../lesiones.js';
 import { limitar, interpolar } from '../util.js';
 import { puedeIrDeCampamento, costoDelCampamento } from './campamento.js';
-import { estaDeVacaciones, tieneClases } from './escuela.js';
+import { estaDeVacaciones, suSemana, tieneClases } from './escuela.js';
+import { nombrarTorneo } from './inscripciones.js';
+import { escribirElTope, torneosQueVienen } from './torneosQueVienen.js';
+import { TORNEOS_QUE_VIENEN } from '../../data/torneosQueVienen.js';
+import { pesos } from '../economia/cuenta.js';
+import { gastoEnFranjas } from '../economia/semanaDelJugador.js';
 import { cambiarRelacion, relacionActual } from './profe.js';
 import { estaEnMirandela, torneoDeSuConcentracion, PROFE_MIRANDELA } from '../internacional/mirandela.js';
 import { playoffDeSuEquipo } from '../internacional/ligasEuropa.js';
@@ -159,13 +164,20 @@ export function loQueVeElProfe(partida) {
   };
 }
 
+/** El torneo importante más cercano para el que tiene que guardar plata, o null: puede llegar, pero gastando menos en clases y salidas que en su semana de siempre. */
+function torneoParaElQueGuardar(partida) {
+  const gustos = gastoEnFranjas(partida.economia, suSemana(partida), { sinSalud: true });
+  if (!gustos) return null;
+  return torneosQueVienen(partida).torneos.find(({ tipo, semanas, llega }) => (CONSEJOS.torneos[tipo] ?? 0) >= 2 && semanas <= TORNEOS_QUE_VIENEN.avisaElProfe && llega.clave === 'guardando' && gustos > llega.tope) ?? null;
+}
+
 /** Saldo de la cuenta en "sueldos" de un campamento barato: alcanza para el campamento varias veces. */
 const alcanzaParaCampamento = (partida, tipo) => partida.economia.saldo >= costoDelCampamento(partida.economia, tipo) * CONSEJOS.umbrales.saldoEnCampamentos;
 
 /**
  * Los consejos del profe para esta semana (como mucho CONSEJOS.maximoPorSemana, los de más prioridad). Función pura.
  * Cada uno: { tema, titulo, texto, motivo, seguridad, prioridad, accion, cumple, real }; `cumple` dice qué hay que haber hecho en la
- * semana para decir que lo siguió, y `real` qué tenía que ser cierto del estado para que el profe tenga razón (para las pruebas).
+ * semana para decir que lo siguió (null si solo informa y no se cuenta), y `real` qué tenía que ser cierto del estado para que el profe tenga razón (para las pruebas).
  * @returns {{ profe: object|null, consejos: Array }}
  */
 export function consejosDeLaSemana(partida) {
@@ -281,6 +293,18 @@ export function consejosDeLaSemana(partida) {
     }
   }
 
+  // Guardar para un torneo importante, si puede llegar pero no como viene gastando.
+  const paraGuardar = enElCentro ? null : torneoParaElQueGuardar(partida);
+  if (paraGuardar) {
+    const { tipo, nombre, semanas, costo, llega } = paraGuardar;
+    const torneoConArticulo = nombrarTorneo(tipo);
+    const fecha = cuando(semanas);
+    poner('guardarPlata', {
+      prioridad: CONSEJOS.prioridad.guardarPlata, grupo: 'plata', accion: { mensaje: 'ver', pantalla: 'torneosQueVienen', texto: 'Mirá los torneos que vienen' },
+      cumple: null, motivo: `${nombre} ${fecha}: ${pesos(costo)}`, real: {},
+    }, { torneo: torneoConArticulo, Torneo: mayuscula(torneoConArticulo), cuando: fecha, Cuando: mayuscula(fecha), costo: pesos(costo), tope: escribirElTope(llega.tope) });
+  }
+
   // Un campamento cuando no hay torneos cerca, le sirve y no tiene que faltar a la escuela.
   if (!tieneClases(partida) && !lesionado && !volviendo && (!torneo || torneo.semanas > 2) && usuario.edad >= CAMPAMENTOS.edadMinima) {
     const ritmo = m.ver('ritmo', usuario.estado.ritmo);
@@ -367,6 +391,7 @@ export function registrarSeguimiento(partida, consejos, ctx) {
   const S = CONSEJOS.seguimiento;
   const resultado = [];
   for (const consejo of consejos) {
+    if (!consejo.cumple) continue; // solo informa: hacerle caso o no, no cuenta
     const seguido = cumplio(consejo.cumple, ctx);
     const concepto = consejo.accion?.mensaje === 'campamento' ? 'campamento' : consejo.accion?.actividad;
     if (!seguido && ctx.sinPlata?.includes(concepto)) { resultado.push({ tema: consejo.tema, seguido: null }); continue; }

@@ -22,13 +22,15 @@ import { costoDelCampamento } from './campamento.js';
 import { torneosDeLaSemana } from './legado.js';
 import { loQueLoOcupa } from './torneosDeAfuera.js';
 
-const sePaga = (tipo) => PRECIOS.inscripcion[tipo] !== undefined && tipo !== 'campeonatoArgentino'; // al Argentino lo lleva la afiliada
+/** Si anotarse a ese torneo cuesta plata. */
+export const sePaga = (tipo) => PRECIOS.inscripcion[tipo] !== undefined && tipo !== 'campeonatoArgentino'; // al Argentino lo lleva la afiliada
 
 /** Con la lesión de hoy, si va a seguir lesionado el fin de semana (la última semana de recuperación se cumple antes de los torneos). */
 const llegaLesionado = (usuario) => (usuario.estado.lesion?.semanasRestantes ?? 0) > 1;
 const exigeEstarSano = (tipo) => Boolean(TORNEOS_ABIERTOS[tipo]) || tipo === 'interescuelas';
 
-function motivoPorQuienEs({ usuario, mundo }, tipo) {
+/** Por qué no puede jugar un torneo por su edad, la federación o dónde vive, en la semana del mundo; null si puede. */
+export function motivoPorQuienEs({ usuario, mundo }, tipo) {
   if (!estaEnElPais(usuario)) return I.motivos.europa;
   if (tipo === 'tmt') return null;
   if (tipo === 'interescuelas') {
@@ -40,8 +42,8 @@ function motivoPorQuienEs({ usuario, mundo }, tipo) {
   return null;
 }
 
-/** La plata que le queda para un torneo, sin lo que ya decidió gastar antes que en él: el campamento y las otras inscripciones. */
-function disponiblePara(partida, decisiones, tipo) {
+/** La plata que tiene para un torneo de la semana (`tipo`) o para los que vienen, sin lo que ya decidió gastar antes: el campamento y las otras inscripciones. */
+export function loQueTieneParaTorneos(partida, decisiones, tipo = null) {
   const presupuesto = crearPresupuesto({ saldo: partida.economia.saldo + (decisiones.prestamo?.monto ?? 0) });
   if (decisiones.campamento && !decisiones.curso) presupuesto.pedir(costoDelCampamento(partida.economia, decisiones.campamento));
   for (const [otro, valor] of Object.entries(decisiones.inscripciones ?? {})) if (valor && otro !== tipo && sePaga(otro)) presupuesto.pedir(costoDeInscripcionDelUsuario(partida, otro, valor));
@@ -64,7 +66,7 @@ function loQueJuegaAntes(mundo, decisiones, tipo) {
 export function mirarInscripcion(partida, decisiones, tipo, valor) {
   const { usuario, mundo } = partida;
   const costo = costoDeInscripcionDelUsuario(partida, tipo, valor);
-  const alcanza = disponiblePara(partida, decisiones, tipo) >= costo;
+  const alcanza = loQueTieneParaTorneos(partida, decisiones, tipo) >= costo;
   const ocupado = loQueLoOcupa(decisiones);
   const lesionado = llegaLesionado(usuario);
   const genero = concordancia(usuario);
@@ -79,8 +81,8 @@ export function mirarInscripcion(partida, decisiones, tipo, valor) {
   return { costo, alcanza, motivo, advertencia };
 }
 
-/** Cómo se nombra en un aviso el torneo de una inscripción: 'el Regional Abierto de Salta', 'la Súper Serie Menores'. */
-function nombrarTorneo(tipo, valor, semana) {
+/** Cómo se nombra en un aviso un torneo o el de una inscripción (con su `valor` y su semana, también el lugar): 'el Regional Abierto de Salta', 'la Súper Serie Menores'. */
+export function nombrarTorneo(tipo, valor = {}, semana = null) {
   if (tipo === 'tmt') return 'el TMT';
   const nombre = TIPOS_EVENTO[tipo].nombre.replace(/ \(.*\)$/, '');
   const lugar = valor.sede ? ` de ${EVENTOS_CALENDARIO.find((e) => e.tipo === tipo && e.semana === semana && e.sede === valor.sede)?.detalle ?? 'otra provincia'}` : '';

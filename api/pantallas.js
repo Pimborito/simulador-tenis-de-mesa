@@ -28,6 +28,7 @@ import { vistaDelEstudioYElTrabajo } from './vistas/estudioYTrabajo.js';
 import { vistaDeEconomia, vistaDeHistorialDeEconomia } from './vistas/economia.js';
 import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
+import { vistaDeLosTorneosQueVienen } from './vistas/torneosQueVienen.js';
 import { vistaDeRedes } from './vistas/redes.js';
 import { vistaDelMundo } from './vistas/mundo.js';
 import { vistaDeLaSeleccionDelJugador } from './vistas/seleccionDelJugador.js';
@@ -51,6 +52,7 @@ export const PANTALLAS = {
   cronologiaDeLaSemana: { para: ['jugador'], datos: (partida) => vistaDeLaCronologia(partida) },
   planDelProfe: { para: ['jugador'], datos: (partida, d) => vistaDelPlanDelProfe(partida, d) },
   planTactico: { para: ['jugador'], datos: (partida) => vistaDelPlanTactico(partida) },
+  torneosQueVienen: { para: ['jugador'], datos: (partida, d) => vistaDeLosTorneosQueVienen(partida, d) },
   torneosDeAfuera: { para: ['jugador'], datos: (partida, d) => vistaDeTorneosDeAfuera(partida, d) },
   parejaDeDobles: { para: ['jugador'], datos: (partida) => vistaDeLaPareja(partida) },
   seleccion: { para: ['jugador'], datos: (partida) => vistaDeLaSeleccionDelJugador(partida) },

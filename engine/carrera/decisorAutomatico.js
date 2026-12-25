@@ -28,6 +28,8 @@ import { opcionAutomatica, responderEvento } from '../eventos.js';
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entrenador/decisorAutomatico.js';
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
 import { estaDeVacaciones, tieneClases } from './escuela.js';
+import { torneosQueVienen } from './torneosQueVienen.js';
+import { gastoEnFranjas, precioDeLaActividad } from '../economia/semanaDelJugador.js';
 import { estudiarYTrabajar, formasDeTrabajarMas, vaALaEscuela } from './estudioYTrabajo.js';
 import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, aceptarOfertaClub,
@@ -68,7 +70,25 @@ export function decisionesDeLaSemana(partida) {
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
   const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
-  return { plantilla, pedido, inscripciones: inscripcionesDeLaSemana(partida), curso, prestamo: prestamoDeLaSemana(partida), campamento: campamentoDeLaSemana(partida, curso) };
+  const inscripciones = inscripcionesDeLaSemana(partida);
+  guardarParaLosTorneos(partida, plantilla, inscripciones);
+  return { plantilla, pedido, inscripciones, curso, prestamo: prestamoDeLaSemana(partida), campamento: campamentoDeLaSemana(partida, curso) };
+}
+
+/** Guarda para los torneos que vienen (v0.125.0): saca las clases y las salidas que pasen de lo que puede gastar por semana para ir a todos los que pueda. */
+function guardarParaLosTorneos(partida, plantilla, inscripciones) {
+  const { tope } = torneosQueVienen(partida, { decisiones: { inscripciones }, plantilla }).paraIrATodos;
+  if (tope === null) return;
+  const { economia: cuenta } = partida;
+  const recortables = ['clase', 'hobby'].flatMap((tipo) => DIAS.flatMap((dia) => FRANJAS.filter((f) => plantilla[dia][f].tipo === tipo).map((franja) => {
+    const { hobby } = plantilla[dia][franja];
+    return { dia, franja, costo: precioDeLaActividad(cuenta, tipo, hobby) ?? 0, gratis: tipo === 'hobby' ? { tipo, hobby: 'series' } : { tipo: 'libre' } };
+  }))).filter((x) => x.costo);
+  let quedan = tope - gastoEnFranjas(cuenta, plantilla) + recortables.reduce((s, x) => s + x.costo, 0);
+  for (const { dia, franja, costo, gratis } of recortables) {
+    if (costo <= quedan) quedan -= costo;
+    else plantilla[dia][franja] = gratis;
+  }
 }
 
 // Cuánta plata de sobra pide el decisor automático para ir de campamento (semanas de lo que cuesta) y cada cuántas semanas va como máximo.
