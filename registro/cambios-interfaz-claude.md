@@ -154,14 +154,15 @@ Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las 
 
 ## Qué falta para jugar de punta a punta como jugador (revisión del 25/12/2026)
 
-Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve después. Las nueve pantallas del jugador ya comparten una sola partida (`juego-01/`): portada, crear, habitación, cuaderno, laptop, placard, lata, álbum y celular.
+Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve después. **Aclarado el mismo día:** lo que puede esperar es lo visual (que algo no se vea como debería); lo que falta mostrar o no se puede hacer cuenta como que impide jugar. Las nueve pantallas del jugador ya comparten una sola partida (`juego-01/`): portada, crear, habitación, cuaderno, laptop, placard, lata, álbum y celular.
 
 | Falta | ¿Impide jugar? | Detalle |
 |---|---|---|
-| Pasar a entrenador | **Sí, es lo único** | Se llega por la oferta de un club, una lesión grave o la quiebra. No hay pantallas de esa etapa: la vida vuelve a la pantalla principal y no se puede seguir (probado el 25/12). Desde el carnet ya está bloqueado |
+| El balance con varias competencias en una semana | **Sí, en PC** | Probado el 25/12 con el Sudamericano: llegan cuatro papelitos (equipos, individual, dobles y mixto), empujan "Seguir" afuera de la pantalla (a 1366 × 768 y 1920 × 1080) y no se puede deslizar: la semana no sigue. En el celular "Seguir" queda bien, pero las medallas salen aplastadas y los textos se cortan. Sin arreglar: falta la aprobación de Román |
+| Pasar a entrenador | **Sí** | Se llega por la oferta de un club, una lesión grave o la quiebra. No hay pantallas de esa etapa: la vida vuelve a la pantalla principal y no se puede seguir (probado el 25/12). Desde el carnet ya está bloqueado |
 | Campamentos y pedirle un ejercicio al profe | No | Están en el mapa del cuaderno, aprobado, y no se hicieron |
 | Consejos de la semana del profe | No | El placard muestra quién es y cómo se llevan; los consejos no se ven en ningún lado |
-| La Selección del lado del jugador | No | Los avisos salen; falta la pantalla `seleccion` |
+| La Selección del lado del jugador | Falta mostrarla | Probado el 25/12 con una jugadora convocada. Los avisos salen, pero en una "Circular del club" con el escudo del club. La semana del selectivo la laptop no lo nombra y ofrece otros torneos; no se puede decir que no va. El balance pone "Campeón" y una medalla por ganar el selectivo, que solo clasifica. En el Sudamericano la laptop muestra "Jugás con tu equipo", con el escudo de Berazategui aunque juegue en otro club, y el balance repite cuatro veces el mismo nombre sin decir cuál es de equipos, individual, dobles o mixto. Falta la pantalla `seleccion` (v0.109.0) |
 | Escuela, grupo de competencia y cómo viene entrenando | No | Ver "Pedidos del motor a la interfaz" |
 | Vivir en Europa | No | Las pantallas abren (probado el 25/12). Se ve el club argentino y no el equipo de afuera, y en el cuaderno el nombre del cuerpo técnico sale cortado ("te armó Cuerpo") |
 | La habitación de chico y de adulto | No | Hoy todos usan la de adolescente |
