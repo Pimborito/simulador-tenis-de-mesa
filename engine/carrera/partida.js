@@ -11,7 +11,7 @@
 // En la etapa entrenador la semana se juega con jugarSemanaEntrenador (engine/entrenador/semanaDelEntrenador.js).
 // El azar es el generador vivo (también reparte los ids); para guardar se usa azar.obtenerEstado() (ver guardado/).
 
-import { ARRANQUES, CLASES_PARTICULARES, RELACION_PROFE } from '../../data/carrera.js';
+import { ARRANQUES, CLASES_PARTICULARES, PASE_A_ENTRENADOR, RELACION_PROFE } from '../../data/carrera.js';
 import { ZONAS_GEO, distanciaKm } from '../../data/geografia.js';
 import { crearAzar } from '../azar.js';
 import { crearMundo, clubDe } from '../mundo.js';
@@ -220,9 +220,14 @@ export function pedirRecategorizacion(partida) {
 // ---------------------------------------------------------------------------------------------------
 // Fin de la etapa de jugador
 
+/** Por qué todavía no puede dejar de jugar por decisión propia, o null si puede. */
+export const motivoDeNoRetirarse = ({ usuario }) => (usuario.edad < PASE_A_ENTRENADOR.retiroDesdeEdad ? `Se puede dejar de jugar desde los ${PASE_A_ENTRENADOR.retiroDesdeEdad} años` : null);
+
 /** Retirarse por decisión propia: termina la etapa de jugador. */
 export function retirarse(partida) {
   exigirEtapaJugador(partida);
+  const motivo = motivoDeNoRetirarse(partida);
+  if (motivo) throw new Error(motivo);
   cerrarEtapaJugador(partida, 'retiro');
 }
 

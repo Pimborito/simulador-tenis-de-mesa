@@ -6,12 +6,13 @@ import { ZONAS_GEO } from '../data/geografia.js';
 import { ANTEOJOS, ASPECTO } from '../data/aspecto.js';
 import { CLUBES } from '../data/clubes.js';
 import { ESTILOS } from '../data/atributos.js';
-import { ARRANQUES } from '../data/carrera.js';
+import { ARRANQUES, PASE_A_ENTRENADOR, RECATEGORIZACION } from '../data/carrera.js';
 import { FAMILIAS } from '../data/economia.js';
+import { NOMBRES_DIVISION } from '../data/ranking.js';
 import { juegaFederacion } from '../engine/tmt.js';
-import { puedeRecategorizarse } from '../engine/carrera/recategorizacion.js';
+import { aniosInactivo, dondeQuedaria, puedeRecategorizarse, referenciaDeDivisiones } from '../engine/carrera/recategorizacion.js';
 import {
-  puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, retirarse, profeDelUsuario,
+  puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, motivoDeNoRetirarse, retirarse, profeDelUsuario,
 } from '../engine/carrera/partida.js';
 import { clubMasCercano } from '../engine/carrera/dondeEmpieza.js';
 import { CARRERAS, RITMOS, TEXTOS_DE_ESTUDIO } from '../data/estudioYTrabajo.js';
@@ -26,7 +27,7 @@ import { clubDeDestino } from './vistas/grupoDeCompetencia.js';
 import { familiaVista, zonasConSusClubes } from './vistas/empezar.js';
 import { clubesEnVenta, condicionesDelVendedor, valorDelClub } from '../engine/club/valor.js';
 import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
-import { pesos } from './formato.js';
+import { cantidad, pesos } from './formato.js';
 import { MATERIAL } from '../data/economia.js';
 import { calidadDeMaterial, costoSemanalDeMaterial, puedeUsarMaterial, cambiarDeMaterial } from '../engine/economia/material.js';
 
@@ -50,6 +51,25 @@ const clubesParaElPase = (partida) => partida.mundo.clubes.filter((c) => !c.cerr
 const numero = (texto, minimo, maximo) => ({ tipo: 'numero', texto, minimo, maximo });
 const dispo = (id, texto, parametros = null) => ({ id, texto, disponible: true, parametros });
 const noDispo = (id, texto, motivo) => ({ id, texto, disponible: false, motivo });
+
+/** Pedir la recategorización, para el que está inactivo: cuántos años lleva sin jugar y cuántos hacen falta; si ya puede, también dónde quedaría según su nivel de hoy. */
+function accionDeRecategorizarse({ mundo, usuario }) {
+  const [id, texto] = ['pedirRecategorizacion', 'Pedir la recategorización'];
+  const anios = Math.floor(aniosInactivo(usuario));
+  const hacenFalta = RECATEGORIZACION.aniosInactivo;
+  if (!puedeRecategorizarse(usuario)) {
+    return { ...noDispo(id, texto, `Hacen falta ${hacenFalta} años sin jugar la federación y llevás ${anios ? cantidad(anios, 'año') : 'menos de uno'}`), anios, hacenFalta };
+  }
+  const quedaria = dondeQuedaria(usuario, referenciaDeDivisiones(mundo.jugadores))
+    .map(({ division, puntos, chance }) => ({ division, divisionTexto: NOMBRES_DIVISION[division], puntos, chance: Math.round(chance * 100) }));
+  return { ...dispo(id, texto), anios, hacenFalta, quedaria };
+}
+
+/** Dejar de jugar por decisión propia, con la edad desde la que se puede. */
+function accionDeRetirarse(partida) {
+  const [id, texto, motivo] = ['retirarse', 'Retirarme de jugador', motivoDeNoRetirarse(partida)];
+  return { ...(motivo ? noDispo(id, texto, motivo) : dispo(id, texto)), desdeEdad: PASE_A_ENTRENADOR.retiroDesdeEdad };
+}
 
 /** El escudo y la camiseta de un club propio que no es del catálogo (las piezas, en `arte.identidadDeClubes`). Si falta al fundar, le toca uno al azar. */
 const ESCUDO_Y_CAMISETA = { tipo: 'identidad', texto: 'Escudo y camiseta', opcional: true };
@@ -126,8 +146,8 @@ export function acciones(partida) {
       : noDispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', 'Primero tenés que jugar un torneo TMT'));
   }
   resultado.push(accionDeMaterial(partida), accionDeEstudioYTrabajo(partida));
-  if (puedeRecategorizarse(usuario)) resultado.push(dispo('pedirRecategorizacion', 'Pedir la recategorización'));
-  resultado.push(dispo('retirarse', 'Retirarme de jugador'));
+  if (usuario.federacion?.inactivo) resultado.push(accionDeRecategorizarse(partida));
+  resultado.push(accionDeRetirarse(partida));
   return resultado;
 }
 

@@ -42,6 +42,9 @@ export function referenciaDeDivisiones(jugadores) {
   });
 }
 
+/** El puntaje con el que se entra a una división: el del medio. */
+const puntosDeEntrada = ({ minimo, maximo }) => Math.round((minimo + maximo) / 2);
+
 /** La división que le toca a un nivel: la de nivel mediano más cercano. */
 function divisionParaNivel(referencia, nivel) {
   return referencia.reduce((mejor, r) => (Math.abs(r.nivel - nivel) < Math.abs(mejor.nivel - nivel) ? r : mejor));
@@ -57,12 +60,32 @@ export function recategorizar(jugador, referencia, azar) {
   const r = divisionParaNivel(referencia, estimado);
   const f = jugador.federacion;
   const antes = f.puntos;
-  f.puntos = Math.round((r.minimo + r.maximo) / 2);
+  f.puntos = puntosDeEntrada(r);
   f.puntosPublicados = f.puntos;
   f.division = r.division;
   f.fechasSinJugar = 0; // vuelve a contar los años de inactividad: no se puede pedir de nuevo enseguida
   jugador.historial.recategorizaciones = [...(jugador.historial.recategorizaciones ?? []), { antes, despues: f.puntos, division: r.division }];
   return { antes, despues: f.puntos, division: r.division };
+}
+
+/**
+ * Dónde quedaría si la pidiera hoy, sin sortear nada: cada división posible con su chance, por el error del juez alrededor de su nivel.
+ * @returns {Array<{ division, puntos, chance }>} de la más probable a la menos, sin las de menos de RECATEGORIZACION.chanceQueSeMuestra; vacío si no hay referencia
+ */
+export function dondeQuedaria(jugador, referencia) {
+  if (!referencia.length) return [];
+  const nivel = nivelGeneral(jugador);
+  const peso = new Map();
+  let total = 0;
+  for (let paso = -80; paso <= 80; paso++) { // de -4 a 4 desvíos
+    const z = paso / 20;
+    const r = divisionParaNivel(referencia, nivel + z * RECATEGORIZACION.desvioNivel);
+    const densidad = Math.exp((-z * z) / 2);
+    peso.set(r, (peso.get(r) ?? 0) + densidad);
+    total += densidad;
+  }
+  return [...peso].map(([r, p]) => ({ division: r.division, puntos: puntosDeEntrada(r), chance: p / total }))
+    .filter((x) => x.chance >= RECATEGORIZACION.chanceQueSeMuestra).sort((a, b) => b.chance - a.chance);
 }
 
 /**

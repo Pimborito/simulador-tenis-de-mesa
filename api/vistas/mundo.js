@@ -8,6 +8,7 @@ import { DIVISIONES, NOMBRES_DIVISION } from '../../data/ranking.js';
 import { CLUBES_INSTITUCIONALES } from '../../data/clubes.js';
 import { VIDA_DE_CLUBES } from '../../data/vidaDeClubes.js';
 import { LIBRO_DE_PASES } from '../../data/carrera.js';
+import { nombreDelPais } from '../../data/internacional/paises.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { libroDePasesAbierto } from '../../engine/carrera/pases.js';
 import { sociosDelClub } from '../../engine/club/lugar.js';
@@ -52,7 +53,8 @@ function rankingMundial(partida, { sexo, categoria, cuantos }) {
   const posicionDelUsuario = tabla.findIndex((f) => f.id === usuario?.id);
   const fila = (f, i) => {
     const j = nombres.get(f.id);
-    return { posicion: i + 1, id: f.id, nombre: j?.nombre ?? (f.id === usuario?.id ? usuario.nombre : f.id), pais: j?.pais ?? 'argentina', puntos: redondear(f.puntos), esVos: f.id === usuario?.id, esArgentino: !j?.pais || j.pais === 'argentina' };
+    const pais = j?.pais ?? 'argentina';
+    return { posicion: i + 1, id: f.id, nombre: j?.nombre ?? (f.id === usuario?.id ? usuario.nombre : f.id), pais, paisTexto: nombreDelPais(pais), puntos: redondear(f.puntos), esVos: f.id === usuario?.id, esArgentino: pais === 'argentina' };
   };
   return {
     sexo, categoria, rankeados: tabla.length, posicionDelUsuario: posicionDelUsuario >= 0 ? posicionDelUsuario + 1 : null,
@@ -66,7 +68,7 @@ function europa(partida) {
   return {
     viveEnEuropa: Boolean(usuario?.residencia && usuario.residencia !== 'argentina'),
     ofertasAlUsuario: limpiar(e.ofertasUsuario), concentracion: limpiar(e.concentracion), historial: limpiar(e.historial).slice(-10),
-    divisiones: e.divisiones.map((d) => ({ id: d.id, pais: d.pais, sexo: d.sexo, nombre: d.nombre, equipos: d.equipos.map((q) => ({ id: q.id, nombre: q.nombre, jugadores: q.plantel.length })) })),
+    divisiones: e.divisiones.map((d) => ({ id: d.id, pais: d.pais, paisTexto: nombreDelPais(d.pais), sexo: d.sexo, nombre: d.nombre, equipos: d.equipos.map((q) => ({ id: q.id, nombre: q.nombre, jugadores: q.plantel.length })) })),
   };
 }
 

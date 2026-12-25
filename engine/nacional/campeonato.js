@@ -28,6 +28,9 @@ export function crearEstadoNacional() {
   return { sedeAnterior: null, podiosAnteriores: {}, ediciones: [] };
 }
 
+/** Los lugares extra de una afiliada en una categoría: por su campeón y su subcampeón de la edición anterior. */
+export const lugaresExtra = (estado, afiliada, clave) => (estado.podiosAnteriores[clave] ?? []).filter((a) => a === afiliada).length * CA.cupoExtraPorPodio;
+
 /**
  * Juega el Campeonato Argentino del año.
  * @param {object} op
@@ -48,13 +51,12 @@ export function jugarCampeonatoArgentino({ mundo, azar, jugadorUsuario = null, i
   const edicion = mundo.anio - CA.primeraEdicion;
   const sede = sortearSede(estado.sedeAnterior, azar);
   descansarPadrones(mundo.padrones);
-  const cupoExtra = (afiliada) => (clave) => (estado.podiosAnteriores[clave] ?? []).filter((a) => a === afiliada).length * CA.cupoExtraPorPodio;
 
   const delegaciones = Object.keys(AFILIADAS).map((afiliada) => armarDelegacion({
     afiliada,
     disponibles: disponiblesDe(afiliada, mundo, jugadorUsuario, inscripcionUsuario),
     esSede: afiliada === sede,
-    cupoExtra: cupoExtra(afiliada),
+    cupoExtra: (clave) => lugaresExtra(estado, afiliada, clave),
     ordenCarrera: afiliada === AFILIADA_DEL_MUNDO ? mundo.carrerasCerradas.at(-1)?.categorias ?? {} : null,
     azar,
   }));

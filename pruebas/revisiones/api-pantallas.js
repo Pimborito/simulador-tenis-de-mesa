@@ -225,6 +225,7 @@ qj.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deChico', sexo: 'm' });
 let pr = qj.enviar({ tipo: 'ver', pantalla: 'pruebas' });
 verificar(pr.ok && limpio(pr) && pr.datos.techoFinal > pr.datos.techoDeHoy && pr.datos.techoDeHoy > pr.datos.nivel && pr.datos.atributos.length === 12 && pr.datos.curvaDelTecho.length > 5, 'jugador: tope final, tope de hoy y nivel en orden, 12 atributos y la curva');
 verificar(pr.datos.mundo && pr.datos.mundo.cuantos > 5 && pr.datos.esProdigio === false, 'compara con los chicos del mundo de su edad y dice si es prodigio');
+qj._partida().usuario.edad = 18; // antes no se puede dejar de jugar
 qj.enviar({ tipo: 'accion', id: 'retirarse' }); qj.enviar({ tipo: 'responderTodos' });
 pr = qj.enviar({ tipo: 'ver', pantalla: 'pruebas' });
 verificar(pr.ok && limpio(pr) && pr.datos.etapa === 'entrenador' && pr.datos.alumnos.length > 0 && pr.datos.alumnos.every((a) => a.avance > 0 && a.avance <= 100), 'entrenador: la ficha oculta de cada alumno');

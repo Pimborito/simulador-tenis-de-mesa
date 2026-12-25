@@ -6,6 +6,7 @@
 import { METAS, LOGROS, DIFICULTAD } from '../../data/metas.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { LLAVES_GRAN_SLAM } from '../../data/grandSlam.js';
+import { PASE_A_ENTRENADOR } from '../../data/carrera.js';
 import { RETIRO } from '../../data/retiro.js';
 import { resumenDeLegado, resumenDeEntrenador, puntajeDeLegado, clubDeSuVida } from '../../engine/carrera/legado.js';
 import { lugarEnElAlbum } from '../../engine/carrera/album.js';
@@ -63,7 +64,7 @@ export function vistaDelLegado(partida) {
   const enElAlbum = (lugar) => [...metas, ...logros].filter((x) => x.figurita === lugar).map((x) => x.id);
   const retiro = partida.etapa === 'entrenador' ? estadoDelRetiro(partida) : null;
   const decisiones = [];
-  if (partida.etapa === 'jugador') decisiones.push({ clave: 'retirarse', texto: 'Retirarme de jugador y pasar a entrenador', via: 'accion', restricciones: 'Siempre disponible; sin club ofrece las propuestas de ayudante' });
+  if (partida.etapa === 'jugador') decisiones.push({ clave: 'retirarse', texto: 'Retirarme de jugador y pasar a entrenador', via: 'accion', restricciones: `Desde los ${PASE_A_ENTRENADOR.retiroDesdeEdad} años; sin club ofrece las propuestas de ayudante` });
   if (partida.etapa === 'entrenador') {
     decisiones.push({ clave: 'retiroDeEntrenador', texto: 'Retirarme del todo', via: 'freno', restricciones: `Desde los ${RETIRO.edadVoluntaria} años aparece el freno \`retiroDisponible\`; a los ${RETIRO.edadObligatoria} es obligatorio; con club propio hay que vender, cerrar o traspasar a un alumno formado` });
   }

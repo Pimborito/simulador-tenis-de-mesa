@@ -53,6 +53,9 @@ export function cupoIndividual(categoria, { esSede, extra }) {
   return base * (esSede ? 2 : 1) + extra;
 }
 
+/** Cuántos lugares de FeTeMBA salen de la Carrera en cada categoría: los de siempre, el doble si es sede, más el extra por el podio anterior. */
+export const lugaresPorLaCarrera = ({ esSede, extra }) => CA.porCarrera * (esSede ? 2 : 1) + extra;
+
 /**
  * Arma la delegación de una afiliada.
  * @param {object} op
@@ -96,8 +99,7 @@ export function armarDelegacion({ afiliada, disponibles, esSede, cupoExtra, orde
  * del cuerpo técnico. Si la Carrera no alcanza para sus lugares, el cuerpo técnico completa.
  */
 function eleccionFetemba({ libres, cupo, esSede, extra, orden, porId, disponibles, azar }) {
-  const porCarrera = CA.porCarrera * (esSede ? 2 : 1) + extra;
-  const deCarrera = orden.map((id) => porId.get(id)).filter((j) => j && libres(j)).slice(0, porCarrera);
+  const deCarrera = orden.map((id) => porId.get(id)).filter((j) => j && libres(j)).slice(0, lugaresPorLaCarrera({ esSede, extra }));
   const yaEstan = new Set(deCarrera);
   const elegidosPorElCuerpo = disponibles
     .filter((j) => !yaEstan.has(j) && libres(j))

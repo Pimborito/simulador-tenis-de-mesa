@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.126.0 | 25/12/2026 | Los rankings completos (Carrera de Campeones entera y países escritos), dejar de jugar desde los 18 y qué se sabe antes de recategorizarse. |
 | 0.125.0 | 25/12/2026 | Los torneos que vienen con lo que cuestan, el consejo de guardar plata y el decisor automático que guarda. |
 | 0.124.0 | 25/12/2026 | Las redes, también como pasatiempo, desde los 13 años. |
 | 0.123.0 | 25/12/2026 | Cómo viene cada contrato con las marcas y los seguidores de cada semana. |

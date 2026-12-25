@@ -30,6 +30,7 @@ import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
 import { vistaDeLosTorneosQueVienen } from './vistas/torneosQueVienen.js';
 import { vistaDeRedes } from './vistas/redes.js';
+import { vistaDeLaCarreraDeCampeones } from './vistas/carreraDeCampeones.js';
 import { vistaDelMundo } from './vistas/mundo.js';
 import { vistaDeLaSeleccionDelJugador } from './vistas/seleccionDelJugador.js';
 import { vistaDeLaHistoria } from './vistas/historia.js';
@@ -85,6 +86,7 @@ export const PANTALLAS = {
   redes: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeRedes(partida, d) },
   historia: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDeLaHistoria(partida) },
   legado: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDelLegado(partida) },
+  carreraDeCampeones: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeLaCarreraDeCampeones(partida, p) },
   mundo: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDelMundo(partida, p) },
   // Solo el entrenador (con o sin club propio: sin club muestra si puede tener uno y qué se vende)
   club: { para: ['entrenador'], datos: (partida, d) => vistaDelClub(partida, d) },

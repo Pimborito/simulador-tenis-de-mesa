@@ -126,12 +126,14 @@ export const INTERESCUELAS = {
 // Recategorización de inactivos (aprobada por el usuario el 10/12/2026): se pide con estos años o más de inactivo; la
 // nueva división sale del nivel de hoy con un error (como el juez del TMT) y el puntaje queda en el medio de esa
 // división. Los del mundo la piden si su división por puntaje está al menos divisionesDeDiferencia arriba de la de su
-// nivel (chance por año).
-export const RECATEGORIZACION = { aniosInactivo: 5, divisionesDeDiferencia: 2, desvioNivel: 2, chanceMundoPorAnio: 0.5 };
+// nivel (chance por año). chanceQueSeMuestra: desde cuánta chance se le nombra al usuario una división antes de pedirla.
+export const RECATEGORIZACION = { aniosInactivo: 5, divisionesDeDiferencia: 2, desvioNivel: 2, chanceMundoPorAnio: 0.5, chanceQueSeMuestra: 0.05 };
 
 // Fin de la etapa de jugador. Ofertas para entrenar: al cerrar el año, desde ofertaDesdeEdad (o la del arranque), con
 // la experiencia de dar clases y la reputación local.
+// Por decisión propia, el jugador puede dejar desde retiroDesdeEdad (v0.126.0, decisión del usuario).
 export const PASE_A_ENTRENADOR = {
+  retiroDesdeEdad: 18,
   ofertaDesdeEdad: 27, experienciaMinima: 40, // franjas de clases dadas
   chance: { base: 0.04, porExperiencia: 0.0015, porReputacionLocal: 0.004, maximo: 0.5 },
 };

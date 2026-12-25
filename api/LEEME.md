@@ -175,7 +175,7 @@ Tipos que piden decidir: `eventoDeVida`, `ofertaClub`, `ofertaEuropa`, `elegirOc
 `estado.acciones` es la lista de lo que se puede hacer hoy: `{ id, texto, disponible, motivo?, parametros? }`. Si `disponible` es `false`, `motivo` dice por qué (para mostrarlo en gris). `parametros` dice qué hay que mandar y las opciones de cada uno (`[{ clave, texto }]`). Se hacen con `{ tipo: 'accion', id, parametros }`.
 
 - Jugador y entrenador: `estudiarYTrabajar` `{ estudio?, trabajo?, carrera? }` (v0.117.0; ver "Estudiar y trabajar").
-- Jugador: `pedirPase` `{ clubId }`, `pedirClases` / `dejarClases`, `pasarAFetemba` `{ sigueEnTmt }`, `pedirRecategorizacion`, `retirarse`, `material` `{ calidad }` (v0.53: elige la calidad del material, desde los 12 años; `parametros.calidad` trae cada una con `costoPorSemana`, `actual`, `puede` y el `motivo` si no puede: para pasar a una más cara hay que tener ahorradas 10 semanas de su costo, y en la semana de ajuste vuelve al básico; da un plus chico en el partido y en la recuperación).
+- Jugador: `pedirPase` `{ clubId }`, `pedirClases` / `dejarClases`, `pasarAFetemba` `{ sigueEnTmt }`, `pedirRecategorizacion` (v0.126.0: solo figura si está inactivo; trae `anios`, los que lleva sin jugar, y `hacenFalta`; si todavía no llega, `disponible: false` con el `motivo`; si ya puede, `quedaria` `[{ division, divisionTexto, puntos, chance }]`, de la más probable a la menos, con `chance` en porcentaje), `retirarse` (v0.126.0: desde los 18; antes, `disponible: false` con el `motivo`; siempre trae `desdeEdad`), `material` `{ calidad }` (v0.53: elige la calidad del material, desde los 12 años; `parametros.calidad` trae cada una con `costoPorSemana`, `actual`, `puede` y el `motivo` si no puede: para pasar a una más cara hay que tener ahorradas 10 semanas de su costo, y en la semana de ajuste vuelve al básico; da un plus chico en el partido y en la recuperación).
 - Entrenador: `cambiarEnfoque` `{ estilo }`; sin club propio, `fundarClub` `{ nombre, zona, mesas, aporte, prestamo, identidad? }` y `comprarClub` `{ clubId, aporte, prestamo, alVendedor }` (`aporte` es plata propia, `prestamo` el crédito del banco para el club y, desde la v0.105.0, `alVendedor` lo que se le paga en cuotas al dueño anterior, hasta `maximoAlVendedor` de esa academia en las opciones de `clubId`; entre todos cubren el costo y lo que sobra queda en la caja del club). Devuelven `resultado.club`. Los parámetros que no son listas de opciones vienen como `{ tipo: 'texto' | 'numero', texto, minimo?, maximo? }`.
 - Retirado: `renacer` `{ modo: 'nuevo'|'heredero', arranque, zona, clubId?, estilo, sexo, aspecto? }`. `clubId` es uno de los de su zona (`parametros.clubId.zonas`); la familia no se elige: `parametros.familia` dice la que le toca a la persona nueva (`nuevo`) y al heredero (`heredero`).
 
@@ -227,7 +227,11 @@ Con club (`tiene: true`): `caja` (saldo, deuda, margen, retirable, préstamos, s
 
 ### Mundo — pantalla `mundo` (las dos etapas, solo lectura)
 
-`clubes` (activos con nivel, mesas, socios, si es institucional o está en venta; los cerrados y el tope), `rankingDeLaFederacion` (por sexo y división), `rankingMundial` (por sexo y categoría, con tu posición y los argentinos del top), `mercadoDePases` (si el libro está abierto, ventana en semanas y Europa: ofertas al usuario, concentración, historial y divisiones con sus equipos) y `campeones` de la Liga y la Copa. No tiene decisiones propias: el pase se pide con la acción `pedirPase` y las ofertas llegan como frenos.
+`clubes` (activos con nivel, mesas, socios, si es institucional o está en venta; los cerrados y el tope), `rankingDeLaFederacion` (por sexo y división), `rankingMundial` (por sexo y categoría, con tu posición y los argentinos del top; cada fila trae `pais`, la clave, y `paisTexto`, el nombre escrito, v0.126.0), `mercadoDePases` (si el libro está abierto, ventana en semanas y Europa: ofertas al usuario, concentración, historial y divisiones con sus equipos) y `campeones` de la Liga y la Copa. No tiene decisiones propias: el pase se pide con la acción `pedirPase` y las ofertas llegan como frenos.
+
+### La Carrera de Campeones entera — pantalla `carreraDeCampeones` `{ tabla? }` (v0.126.0, jugador y entrenador, solo lectura)
+
+`tablas` son todas las que hay, haya jugado alguien o no: `[{ clave, texto, rama: { clave, texto }, jugadores, tuPuesto }]`, con `tuPuesto` en `null` si no sumó ahí. `tabla` es la que se pide con su `clave` (sin pedir ninguna, la mejor del jugador; si no está en ninguna, la de Honor o la de Mayores damas): `{ clave, texto, torneos, deCuantos, clasifican, filas, vos }`. `filas`, hasta 100: `[{ puesto, id, nombre, club, clubId, identidadDelClub, puntos, clasifica, esVos }]`; `clasifica` marca a los que hoy entrarían al Campeonato Argentino. `vos` es la fila del jugador aunque quede más abajo del puesto 100, o `null`. `clasifican` es `{ lugares, siEsSede, texto }`: los lugares ya cuentan los que ganó FeTeMBA con el podio del año anterior, y son más si le toca ser sede, que se sortea al empezar el torneo. `anterior` es su puesto en cada tabla de la temporada que cerró. Lo que ya traía `ranking.carreraDeCampeones` sigue igual.
 
 ### El álbum y la historia de la carrera (v0.101.0, jugador, entrenador y retirado)
 
@@ -241,7 +245,7 @@ La pantalla `historia` es la carrera de jugador contada: `{ club, anios, rivales
 
 | Decisión | `via` | Restricciones |
 | --- | --- | --- |
-| `retirarse` (jugador) | `accion` | Siempre disponible; pasa a entrenador. |
+| `retirarse` (jugador) | `accion` | Desde los 18 años; pasa a entrenador. |
 | `retiroDeEntrenador` | `freno` | El freno `retiroDisponible` aparece desde los 60 años y es obligatorio a los 75; con club propio hay que vender, cerrar o traspasar. |
 | `renacer` (retirado) | `accion` | Persona nueva o heredero; los parámetros están en `estado.acciones`. |
 

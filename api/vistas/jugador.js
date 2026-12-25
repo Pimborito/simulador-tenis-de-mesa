@@ -31,7 +31,6 @@ import { vistaDelGrupo } from './grupoDeCompetencia.js';
 import { ocupacionEscrita, vaALaEscuela } from '../../engine/carrera/estudioYTrabajo.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
-import { tablaOrdenada } from '../../engine/carreraCampeones.js';
 import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { CAMPAMENTOS } from '../../data/campamentos.js';
@@ -43,6 +42,7 @@ import { estadoDeLimite } from '../../engine/progresion.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { LIMITES } from '../../data/limites.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
+import { carreraDeCampeonesDelJugador } from './carreraDeCampeones.js';
 import { consejoPublico } from './consejos.js';
 import { nombreDeCategoria, textoDeCategoriaNacional } from './categorias.js';
 import { clubVisto, delClub } from './clubes.js';
@@ -309,30 +309,6 @@ function rankingNacionalDelJugador(partida) {
     const lugar = puestoEnElRanking(estado, categoria, usuario.id, op);
     return lugar ? { categoria, texto: textoDeCategoriaNacional(categoria), puesto: lugar.puesto, total: lugar.total, deCuantos: (estado.tablas[categoria] ?? []).length } : null;
   }).filter(Boolean).sort((a, b) => a.puesto - b.puesto);
-}
-
-/**
- * La Carrera de Campeones de la temporada (FeTeMBA): las tablas en las que ya sumó puntos, con su puesto y los primeros (los de las categorías
- * por edad y los de Honor clasifican al Campeonato Argentino). `cerrada` es la de la temporada anterior, con su puesto final.
- */
-function carreraDeCampeonesDelJugador(partida) {
-  const { usuario, mundo } = partida;
-  const nombres = new Map(mundo.jugadores.map((j) => [j.id, j.nombre]));
-  nombres.set(usuario.id, usuario.nombre);
-  const textoDeLaTabla = (clave) => (clave === 'honor' ? 'División de Honor' : textoDeCategoriaNacional(clave));
-  const tablas = Object.keys(mundo.carreraCampeones.tablas).map((clave) => {
-    const orden = tablaOrdenada(mundo.carreraCampeones, clave);
-    const puesto = orden.findIndex((f) => f.id === usuario.id) + 1;
-    if (!puesto) return null;
-    const fila = (f, i) => ({ puesto: i + 1, nombre: nombres.get(f.id) ?? '—', puntos: f.puntos, esVos: f.id === usuario.id });
-    return { clave, texto: textoDeLaTabla(clave), torneos: mundo.carreraCampeones.tablas[clave].torneos, puesto, deCuantos: orden.length, puntos: orden[puesto - 1].puntos, primeros: orden.slice(0, 5).map(fila) };
-  }).filter(Boolean).sort((a, b) => a.puesto - b.puesto);
-  const anterior = mundo.carrerasCerradas.at(-1);
-  const cerrada = anterior ? Object.entries(anterior.categorias).map(([clave, ids]) => {
-    const puesto = ids.indexOf(usuario.id) + 1;
-    return puesto ? { clave, texto: textoDeLaTabla(clave), puesto } : null;
-  }).filter(Boolean) : [];
-  return { temporada: mundo.carreraCampeones.temporada, tablas, anterior: anterior ? { temporada: anterior.temporada, puestos: cerrada } : null };
 }
 
 /** Los torneos que ganó el usuario entre los últimos que guarda el mundo (los 600 más recientes de todo el mundo, no su lista completa). */

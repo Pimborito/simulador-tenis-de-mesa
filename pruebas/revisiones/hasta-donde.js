@@ -40,6 +40,7 @@ verificar(jugo({ tipo: 'wtt', nivel: 6, categoria: 'mayores' }) === 'comedor' &&
 console.log('2. El entrenador');
 {
   const p = nueva();
+  p.usuario.edad = 18; // antes no se puede dejar de jugar
   retirarse(p);
   verificar(hastaDondeLlego(p) === 'club', 'arranca en el club, aunque de jugador no haya salido del comedor');
   iniciarComoAyudante(p, p.ofertasPendientes.entrenador[0].clubId);

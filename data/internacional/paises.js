@@ -175,6 +175,9 @@ export const SELECCIONES_AMERICA = {
 // actividad. Sus jugadores son los del mundo del juego y los padrones de las otras afiliadas.
 export const ARGENTINA = { nombre: 'Argentina', region: 'sudamerica', actividad: 1 };
 
+/** El nombre escrito de cualquier país del juego ('japon' → 'Japón'), o null si no existe. */
+export const nombreDelPais = (clave) => (clave === 'argentina' ? ARGENTINA : SELECCIONES_AMERICA[clave] ?? PAISES_RESTO[clave])?.nombre ?? null;
+
 // Edades de los chicos que siguen las federaciones de América (de los Sub-11 a los Sub-19).
 export const EDADES_CHICOS_SELECCION = [9, 18];
 // Los chicos de las selecciones crecen por la curva CRECIMIENTO_POR_EDAD hasta los 25 (no por la progresión de los
