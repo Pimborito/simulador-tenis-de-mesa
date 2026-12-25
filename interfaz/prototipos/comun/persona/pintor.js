@@ -6,7 +6,7 @@ const json = async (ruta) => { const r = await fetch(aca(ruta)); if (!r.ok) thro
 const LARGOS = ['melena', 'largo', 'trenzas', 'rulosLargos']; // caen sobre los hombros: la pieza de adelante cambia con el cuerpo
 const GUARDADAS = 90; // cuántas piezas ya pintadas se recuerdan
 
-let datos; let chicas;
+let datos; let chicas; const sentados = new Map(); // las piezas de la persona sentada en su cama, por forma de pantalla (`celular` o `pc`): otra carpeta con lo mismo adentro
 const bajadas = new Map(); const pintadas = new Map();
 
 async function pixeles(ruta) {
@@ -20,9 +20,16 @@ function preparar() {
   datos ??= (async () => {
     const [medidas, curvas, color, clases] = await Promise.all([json('medidas.json'), json('curvas.json'), pixeles('chicas.webp'), pixeles('chicas-clases.webp')]);
     chicas = { color: lienzoDe(color.width, color.height), clases: lienzoDe(color.width, color.height) }; chicas.color.putImageData(color, 0, 0); chicas.clases.putImageData(clases, 0, 0);
-    return { medidas, curvas, tablas: new Map() };
+    return { carpeta: '', medidas, curvas, tablas: new Map() };
   })();
   return datos;
+}
+function prepararSentado(vista) {
+  if (!sentados.has(vista)) {
+    const carpeta = `sentado/${vista}/`; const pedido = Promise.all([json(`${carpeta}medidas.json`), json('sentado/curvas.json')]).then(([medidas, curvas]) => ({ carpeta, medidas, curvas, tablas: new Map() }));
+    pedido.catch(() => sentados.delete(vista)); sentados.set(vista, pedido);
+  }
+  return sentados.get(vista);
 }
 
 /** De los 33 puntos de una curva a los 256 niveles de luz. */
@@ -60,16 +67,17 @@ function colorear(color, clases, tintes) {
 /** La foto de una pieza y sus clases: de su archivo o de la lámina chica, con el lugar donde va. */
 function traer(d, nombre, enChico) {
   if (enChico) { const [x, y, w, h, a, b] = d.medidas.chicas[nombre]; return { color: chicas.color.getImageData(x, y, w, h), clases: chicas.clases.getImageData(x, y, w, h), lugar: [a, b, w, h] }; }
-  if (!bajadas.has(nombre)) {
+  const cual = d.carpeta + nombre;
+  if (!bajadas.has(cual)) {
     const sombra = nombre.startsWith('sombra-'); const lugar = sombra ? d.medidas.sombras[nombre.slice(7)] : d.medidas.piezas[nombre];
-    const pedido = Promise.all([pixeles(`piezas/${nombre}.webp`), sombra || nombre === 'anteojos' ? null : pixeles(`piezas/${nombre}-clases.webp`)]).then(([color, clases]) => ({ color, clases, lugar }));
-    pedido.catch(() => bajadas.delete(nombre)); bajadas.set(nombre, pedido);
+    const pedido = Promise.all([pixeles(`${d.carpeta}piezas/${nombre}.webp`), sombra || nombre === 'anteojos' ? null : pixeles(`${d.carpeta}piezas/${nombre}-clases.webp`)]).then(([color, clases]) => ({ color, clases, lugar }));
+    pedido.catch(() => bajadas.delete(cual)); bajadas.set(cual, pedido);
   }
-  return bajadas.get(nombre);
+  return bajadas.get(cual);
 }
 
 async function pintada(d, nombre, tintes, sombra, enChico) {
-  const clave = [enChico ? 'chica' : 'grande', nombre, ...tintes.flat(), sombra].join('|');
+  const clave = [d.carpeta, enChico ? 'chica' : 'grande', nombre, ...tintes.flat(), sombra].join('|');
   if (!pintadas.has(clave)) {
     const hacer = (async () => {
       const { color, clases, lugar } = await traer(d, nombre, enChico); const c = lienzoDe(lugar[2], lugar[3]);
@@ -86,26 +94,42 @@ async function pintada(d, nombre, tintes, sombra, enChico) {
   return pintadas.get(clave);
 }
 
+/** Las piezas de una persona ya pintadas, de atrás para adelante. */
+function piezasDe(d, { aspecto, sexo, ropa, gesto }, enChico) {
+  const { cuerpo, cara, piel, pelo, colorDePelo, anteojos } = aspecto;
+  const fin = LARGOS.includes(pelo) ? `-${enChico ? 'normal' : cuerpo}` : ''; const delPelo = [['pelo', colorDePelo]]; const deLaCara = [['piel', piel], ['ceja', colorDePelo]]; const cabeza = (nombre) => pintada(d, nombre, deLaCara, `sombra-cabeza-${pelo}`, enChico);
+  return {
+    atras: pintada(d, `pelo-${pelo}-atras`, delPelo, '', enChico),
+    cuerpo: pintada(d, `cuerpo-${cuerpo}`, [['piel', piel], ['tela', ropa[0]], ['tela', ropa[1]]], `sombra-cuerpo-${pelo}${fin}`, enChico),
+    ...(d.carpeta ? { cabeza: cabeza(`cabeza-${sexo}-${cara}`), cerrados: cabeza(`cerrados-${sexo}-${cara}`) } : { cabeza: cabeza(`cabeza-${sexo}-${cara}-${gesto}`) }),
+    anteojos: anteojos ? pintada(d, 'anteojos', [], '', enChico) : null,
+    adelante: pintada(d, `pelo-${pelo}-adelante${fin}`, delPelo, '', enChico),
+  };
+}
+
 /** La persona armada y pintada, lista para mostrar. */
-async function pintar({ aspecto, sexo, ropa, gesto }, { encuadre, enChico }) {
-  const d = await preparar(); const { cuerpo, cara, piel, pelo, colorDePelo, anteojos } = aspecto;
-  const fin = LARGOS.includes(pelo) ? `-${enChico ? 'normal' : cuerpo}` : ''; const delPelo = [['pelo', colorDePelo]];
-  const pilas = await Promise.all([
-    pintada(d, `pelo-${pelo}-atras`, delPelo, '', enChico),
-    pintada(d, `cuerpo-${cuerpo}`, [['piel', piel], ['tela', ropa[0]], ['tela', ropa[1]]], `sombra-cuerpo-${pelo}${fin}`, enChico),
-    pintada(d, `cabeza-${sexo}-${cara}-${gesto}`, [['piel', piel], ['ceja', colorDePelo]], `sombra-cabeza-${pelo}`, enChico),
-    anteojos ? pintada(d, 'anteojos', [], '', enChico) : null,
-    pintada(d, `pelo-${pelo}-adelante${fin}`, delPelo, '', enChico),
-  ]);
+async function pintar(quien, { encuadre, enChico }) {
+  const pilas = await Promise.all(Object.values(piezasDe(await preparar(), quien, enChico)));
   const k = enChico ? 0.25 : 1; const [x, y, ancho, alto] = ENCUADRES[encuadre].map((v) => v * k); const c = new OffscreenCanvas(Math.round(ancho), Math.round(alto)).getContext('2d');
   for (const p of pilas) if (p) c.drawImage(p.foto, p.lugar[0] - x, p.lugar[1] - y);
   return c.canvas.transferToImageBitmap();
+}
+
+/** La persona sentada en su cama, en tres partes que se mueven por separado: el pelo de atrás, el cuerpo y la cabeza (con los ojos abiertos y cerrados). Cada una con su lugar en la foto de la pieza, de 0 a 1. */
+async function pintarSentada(quien, vista) {
+  const d = await prepararSentado(vista); const p = Object.fromEntries(await Promise.all(Object.entries(piezasDe(d, quien, false)).map(async ([n, x]) => [n, await x]))); const [W, H] = d.medidas.foto;
+  const juntar = (...pilas) => {
+    const van = pilas.filter(Boolean); const x = Math.min(...van.map((q) => q.lugar[0])); const y = Math.min(...van.map((q) => q.lugar[1])); const ancho = Math.max(...van.map((q) => q.lugar[0] + q.lugar[2])) - x; const alto = Math.max(...van.map((q) => q.lugar[1] + q.lugar[3])) - y;
+    const c = new OffscreenCanvas(ancho, alto).getContext('2d'); for (const q of van) c.drawImage(q.foto, q.lugar[0] - x, q.lugar[1] - y); return { foto: c.canvas.transferToImageBitmap(), lugar: [x / W, y / H, ancho / W, alto / H] };
+  };
+  return { atras: juntar(p.atras), cuerpo: juntar(p.cuerpo), cabeza: juntar(p.cabeza, p.anteojos, p.adelante), cerrados: juntar(p.cerrados, p.anteojos, p.adelante) };
 }
 
 // Los pedidos van en orden, en dos filas: las copias en chico no esperan a que bajen las piezas del retrato. El que quedó viejo, porque para el mismo lugar ya se pidió otra persona, no se pinta.
 const ultimos = new Map(); const filas = { grande: Promise.resolve(), chico: Promise.resolve() };
 async function atender({ id, lugar, quien, como, que }) {
   try {
+    if (que === 'sentada') { const partes = await pintarSentada(quien, como.vista); postMessage({ id, dato: partes }, Object.values(partes).map((p) => p.foto)); return; }
     if (que === 'preparar') { const { curvas } = await preparar(); postMessage({ id, dato: curvas.clubes }); return; }
     if (ultimos.get(lugar) !== id) { postMessage({ id, dato: null }); return; }
     const foto = await pintar(quien, como); postMessage({ id, dato: foto }, [foto]);

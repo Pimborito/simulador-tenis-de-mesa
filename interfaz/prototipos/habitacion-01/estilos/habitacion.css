@@ -1,21 +1,23 @@
-/* La habitación provisoria: la foto, la tarjeta de quién es arriba a la izquierda y la fecha con la plata arriba a la derecha. */
-:root { --pie: 0px; }
+/* La pieza a pantalla completa, la tarjeta de quién es arriba a la izquierda y la fecha con la plata arriba a la derecha. */
+/* `--p` es lo que mide un punto de la foto. Lo que se compone (`--cw` × `--ch`) entra entero; el aire que la foto trae alrededor llena las pantallas más altas o más anchas. Las medidas las pone `pieza.js`. */
 body { background: #1c0a05; }
-#escena { background-image: url(../imagenes/cuarto-pc.webp); box-shadow: none; -webkit-mask: linear-gradient(90deg, #0000, #000 6% 94%, #0000); mask: linear-gradient(90deg, #0000, #000 6% 94%, #0000); }
-/* Dónde cuelga cada cartel: en el medio de la puerta del placard, y los del escritorio repartidos para que no se pisen. */
-.placard .cartel { bottom: 62%; } .celular .cartel { bottom: -70%; } .album .cartel { bottom: -8%; } .lata .cartel { bottom: -30%; } .laptop .cartel { bottom: auto; top: 0; translate: -50% -50%; } .cuaderno .cartel { bottom: -34%; }
+#habitacion { position: fixed; inset: 0; overflow: hidden; background: url(../imagenes/de-fondo.webp) center / cover; } /* en una tableta parada se ve a los costados */
+.pieza { --p: max(min(100vw / var(--cw), 100dvh / (var(--ch) * var(--hace-falta))), 100dvh / var(--fh)); --sobra: calc(100dvh - var(--p) * var(--ch)); --hace-falta: 1; position: absolute; width: calc(var(--p) * var(--fw)); height: calc(var(--p) * var(--fh)); left: calc(50% - var(--p) * (var(--cx) + var(--cw) / 2)); top: calc(min(var(--sobra), var(--sobra) * .62) - var(--p) * var(--cy)); }
+.pieza.de-celular { --hace-falta: .82; font-size: calc(var(--p) * 3.28); } .pieza.de-pc { font-size: calc(var(--p) * 1.41); } /* 1em: un punto de la pantalla en el tamaño para el que se dibujó */
+.pieza canvas, .pieza svg, .objeto, .cabeza, .cuerpo, .cielo, .sol, .polvo { position: absolute; pointer-events: none; } .objeto, .cabeza, .cuerpo, .polvo, .pieza svg { inset: 0; width: 100%; height: 100%; }
+.pieza .cosa { position: absolute; } .pieza .cosa::before { display: none; } .pieza .cosa:focus-visible { outline: none; }
 
 body > header { align-items: flex-start; }
 .persona { display: flex; align-items: center; gap: .8rem; padding: .6rem 1.2rem .6rem .7rem; border-radius: 12px; background: var(--bordo); box-shadow: 0 6px 16px #0008; color: #ffe6b8; text-shadow: none; } .persona svg { flex: none; width: 3.6rem; height: 4.2rem; } .persona h1 { font-size: 1.9rem; text-transform: none; } body > header .persona p { display: block; font-size: 1rem; line-height: 1.25; white-space: normal; }
-.hoy { padding: .35rem .4rem .35rem .9rem; border-radius: 9px; background: #0009; font-size: 1rem; } .hoy b { margin-left: .7em; font-weight: 700; }
-body > footer { height: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
-#aviso { bottom: 70px; }
+.hoy { padding: .35rem .4rem .35rem .9rem; border-radius: 9px; background: #000a; font-size: 1rem; } .hoy b { margin-left: .7em; font-weight: 700; }
+/* En la PC el botón va arriba, al lado de la fecha: abajo pisa los pies del jugador. */
+body > footer { inset: max(8px, env(safe-area-inset-top)) 14px auto auto; height: auto; translate: calc(-1 * var(--al-lado-de, 0px)) 0; }
+#aviso { bottom: 20px; }
 
 @media (max-aspect-ratio: 1/1) {
-  :root { --escena-alto: max(100dvh, calc(100vw / (var(--razon)))); }
-  #escena { background-image: url(../imagenes/cuarto-celular.webp); -webkit-mask: none; mask: none; }
   body > header { display: grid; grid-template-columns: 1fr; gap: 10px; inset: max(14px, env(safe-area-inset-top)) 14px auto; } .persona h1 { font-size: 27px; white-space: normal; }
-  .placard .cartel { bottom: 8%; left: 46%; } .celular .cartel { translate: -18% 50%; } .album .cartel { bottom: auto; top: 0; translate: -34% -125%; } .lata .cartel { translate: -40% 62%; }
   .hoy { display: flex !important; justify-content: space-between !important; align-items: center; font-size: 17px !important; padding: 7px 8px 7px 13px; }
+  body > footer { inset: auto auto max(12px, env(safe-area-inset-bottom)) 12px; translate: none; } #aviso { bottom: 70px; }
 }
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) { :root { --pie: 0px; } body > header { width: auto; right: 10px; display: flex; } .persona { padding: 6px 12px 6px 8px; } .persona h1 { font-size: 20px; } .persona svg { width: 38px; height: 44px; } body > header .persona p { margin: 0; font-size: 14px; } .album .cartel { bottom: auto; top: 0; translate: -30% -50%; } .hoy { margin: 0 !important; } #fecha { margin: 0; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 770px) { body > footer { scale: .84; transform-origin: 0 100%; } } /* que no tape el pie del jugador */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { body > header { inset: 8px 10px auto; width: auto; display: flex; } .persona { padding: 5px 10px 5px 7px; } .persona h1 { font-size: 18px; } .persona svg { width: 32px; height: 38px; } body > header .persona p { margin: 0; font-size: 13px; } .hoy { margin: 0 !important; } #saldo { padding: .1em .6em; background: #0b1e1acc; } }

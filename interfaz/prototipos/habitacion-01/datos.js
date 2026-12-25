@@ -1,0 +1,36 @@
+// De lo que contesta la API a lo que se ve en la pieza. Funciones puras: no tocan la pantalla.
+import { hayAlgoEnElCelular } from '../celular-01/datos.js';
+import { nivelDeLaLata } from '../lata-01/datos.js';
+import { medallaDe } from '../torneos-01/datos.js';
+
+export const TORNEOS_QUE_SE_MIRAN = 200;
+const TITULOS_SIN_COPA = ['tmt', 'interescuelas']; // dan medalla; la copa es para los torneos de la federación, los de afuera y el equipo
+const tiene = (lista) => lista.length > 0;
+
+/** Lo que ganó: qué medallas cuelgan y si hay una copa en el estante. */
+function loGanado(jugados, titulos) {
+  const medallas = new Set(jugados.torneos.map(medallaDe)); if (tiene(titulos)) medallas.add('oro');
+  return [...['oro', 'plata', 'bronce'].filter((m) => medallas.has(m)).map((m) => `medalla-${m}`), ...(titulos.some((t) => !TITULOS_SIN_COPA.includes(t.clave)) ? ['copa'] : [])];
+}
+
+/** Qué objetos tienen algo para hacer: llevan el borde dorado. */
+function conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, cursos, economia, legado }) {
+  const { torneos } = inscripciones; const semanaVacia = plantilla.dias.every((d) => d.franjas.every((f) => f.fija || f.actividad.tipo === 'libre'));
+  return Object.entries({
+    cuaderno: semanaVacia || plantilla.avisoDelPlan,
+    laptop: torneos.some((t) => t.puedeAnotarse) && !torneos.some((t) => t.inscripto),
+    celular: hayAlgoEnElCelular({ redes, cursos, edad: inicio.persona.edad }),
+    placard: inicio.estado.lesion || inicio.competenciasDeLaSemana.some((c) => c.tipo === 'libroPases'),
+    lata: economia.enAjuste || economia.saldoNumero < 0,
+    album: tiene(legado.album.porAbrir) || tiene(legado.album.sueltas),
+  }).filter(([, si]) => si).map(([cual]) => cual);
+}
+
+export function piezaALaVista({ inicio, plantilla, inscripciones, redes, cursos, economia, historial, legado, jugados }) {
+  const { persona, club, clubId, identidadDelClub, fecha, saldo } = inicio;
+  return {
+    persona, fecha, saldo, club: clubId ? { id: clubId, nombre: club, identidad: identidadDelClub } : null,
+    ganado: loGanado(jugados, legado.vidaActual.listaDeTitulos), lata: nivelDeLaLata(economia, historial).nivel,
+    pendientes: conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, cursos, economia, legado }),
+  };
+}
