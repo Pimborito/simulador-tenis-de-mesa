@@ -8,6 +8,11 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 
 Motor y API:
 
+- [ ] **La plata del jugador, de punta a punta** (medida el 25/12/2026 con el decisor, sin tocar el juego; una persona por caso, de 2 a 5 años, millones de 2026 por año). Falta decidir con Román.
+  - Chico y adolescente, las tres familias: entra de 1,8 a 4 y sale casi lo mismo; ninguna semana en rojo y pocas cosas sin pagar. Bien.
+  - De grande (25 años): el primer año pasa de 21 a 23 semanas en rojo. Empieza con $ 0 y sin trabajo, la vida sale 80.000 por semana, y con medio trabajo (72.000) pierde unos 30.000. Con trabajo completo (130.000) sale adelante y el segundo año ya no está en rojo.
+  - Muy bueno (nivel 80 a 85): entra 12,8 y sale 11,7 cuando ya tiene marcas. Bien.
+  - El mejor del país (nivel 90 y más): las marcas pagan 16 a los 23 años y 48 a los 25, y gasta 13. A los 25 tenía 53 en la cuenta y nada grande en qué gastarla: la casa y el auto son solo del entrenador. En la v0.41 se había medido un máximo de 11 a 16 por año.
 - [x] **Centro de alto rendimiento en el club propio** (v0.129.0, aprobado por Román). Medido antes el 25/12/2026 en una copia. 23 alumnos de 12 a 16 años, los mismos con y sin centro, 5 años, 4 clubes propios.
   - Solo entrenar más (todas las tardes, mejor sparring y profe de 85): +0,6 puntos de nivel el primer año y casi nada a los 5, porque el techo es el mismo.
   - Si además corre su techo un 3 % en dos años: alrededor de +1 entre los que siguen jugando. Con un 5 %: +2,7, y el mejor de un grupo pasó del puesto 12 al 6 del país. Se propone el 5 %.
