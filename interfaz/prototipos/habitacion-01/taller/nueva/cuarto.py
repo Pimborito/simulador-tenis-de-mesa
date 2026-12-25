@@ -232,9 +232,9 @@ def la_lata(x, y, z, radio, nivel, giro=0):
     g = grupo('lata', x, y, z, giro, radio); Lt.tarro(g); Lt.contenido(nivel, vacio('cont', padre=g), json.load(open(f'caida-{nivel}.json')) if nivel else None); return g
 
 
-def ropero(x, z, an=1.10, al=1.92, pr=.60):
-    """El placard, contra la pared de la izquierda y mirando a la derecha."""
-    g = grupo('placard', x, 0, z, pi / 2); me = nodo_madera('ropero', NOGAL, 'z', .4, .3); cl = nodo_madera('ropero-p', MEDIO, 'z', .4, .3); mh = nodo_madera('ropero-h', NOGAL, 'x', .4, .3); la = mat('laton', 0xe0a43c, .28, 1); B = lambda m, x, y, z, w, h, d, r=.012: caja('r', m, x, y, z, w, d, h, r, 3, g)
+def ropero(x, z, giro, an=1.10, al=1.92, pr=.60):
+    """El placard. `giro`: 0 mira de frente; pi / 2, a la derecha."""
+    g = grupo('placard', x, 0, z, giro); me = nodo_madera('ropero', NOGAL, 'z', .4, .3); cl = nodo_madera('ropero-p', MEDIO, 'z', .4, .3); mh = nodo_madera('ropero-h', NOGAL, 'x', .4, .3); la = mat('laton', 0xe0a43c, .28, 1); B = lambda m, x, y, z, w, h, d, r=.012: caja('r', m, x, y, z, w, d, h, r, 3, g)
     # en su lugar: x a lo ancho, -y hacia el frente, z hacia arriba
     B(me, 0, 0, al / 2 + .05, an, al - .10, pr); B(mh, 0, -.01, .05, an - .06, .10, pr - .06); B(mh, 0, -.012, al + .03, an + .09, .075, pr + .09, .025); B(mh, 0, -.006, al - .03, an + .045, .05, pr + .045, .015)
     for s in (-1, 1):
@@ -315,19 +315,17 @@ def persona(x, z, asiento, giro):
 def armar(vista):
     v = VISTAS[vista]; W, D, H = v['W'], v['D'], v['H']; pc = vista == 'pc'
     if not os.path.exists('t-parque.png') or '--dibujos' in sys.argv: dibujos()
-    e = dict(D=D, **(dict(bandera=(-1.62, 2.10), banderin=(-.66, 1.98), medallas=(-.02, 2.18), estante=(1.36, 2.08, 1.92), corcho=(1.56, 1.64)) if pc else dict(bandera=(-1.12, 2.35), banderin=(-.30, 2.22), medallas=(-1.12, 1.88), estante=(.90, 2.40, 1.50), corcho=(.98, 1.86))))
+    e = dict(D=D, **(dict(bandera=(-1.87, 2.14), banderin=(-1.03, 2.20), medallas=(.44, 2.20), estante=(1.64, 2.08, 1.42), corcho=(1.64, 1.64)) if pc else dict(bandera=(-1.12, 2.35), banderin=(-.30, 2.22), medallas=(-1.12, 1.88), estante=(.90, 2.40, 1.50), corcho=(.98, 1.86))))
     paredes(W, D, H, (-.10, 1.72, 1.55, 1.16) if pc else (-.55, 1.86, 1.45, 1.22)); adornos_de_pared(e)
     xe = 1.26 if pc else .80; ze = -D / 2 + .48; an = 2.2 if pc else 1.72; Y = escritorio(xe, ze, an, None)
     c = cama(-W / 2 + (.86 if pc else .76), -D / 2 + 1.24, 1.42 if pc else 1.30, 2.36)
-    r, techo = ropero(-W / 2 + .392, D / 2 - (.66 if pc else .72)); FICHA['placard'] = r
-    FICHA['laptop'] = laptop(xe - (.24 if pc else .11), Y, ze - .01, .06, 1.0)
-    FICHA['cuaderno'] = cuaderno(xe + (.64 if pc else .57), Y, ze + .06, -.16)
+    # en la PC va entre la cama y el escritorio: adelante, a la izquierda, tapaba al personaje
+    r, techo = ropero(-.365, -D / 2 + .385, 0, .99) if pc else ropero(-W / 2 + .392, D / 2 - .72, pi / 2); FICHA['placard'] = r
+    FICHA['laptop'] = laptop(xe - (.15 if pc else .11), Y, ze - .01, .06, 1.0)
+    FICHA['cuaderno'] = cuaderno(xe + (.68 if pc else .57), Y, ze + .06, -.16)
     FICHA['album'] = album(c['x'] + .26, c['techo'] + .012, c['pies'] - .95, -.32)
-    if pc:
-        xn = -.24; m1, m2 = nodo_madera('luz', MEDIO, 'z'), nodo_madera('luz-c', CLARO, 'x'); zn = -D / 2 + .36; c3(m1, xn, .33, zn, .54, .62, .58, .015); c3(m2, xn, .665, zn, .60, .05, .64, .015)
-        for y in (.20, .49): c3(m2, xn, y, zn + .295, .49, .25, .03, .012); cil('p', mat('laton', 0xe0a43c, .28, 1), p(xn, y, zn + .325), .022, .03, 'y', bisel=.006)
-        FICHA['lata'] = la_lata(xn + .02, .69, zn + .06, .21, 3); planta(xe + an / 2 - .16, Y, ze - .24, .72, 3); velador(xe - an / 2 + .15, Y, ze - .24)
-    else: FICHA['lata'] = la_lata(xe - an / 2 + .19, Y, ze + .19, .185, 3, .3); velador(xe - an / 2 + .15, Y, ze - .24)
+    if pc: planta(xe + an / 2 - .16, Y, ze - .24, .72, 3)
+    FICHA['lata'] = la_lata(xe - an / 2 + (.25 if pc else .19), Y, ze + (.23 if pc else .19), .20 if pc else .185, 3, .3); velador(xe - an / 2 + (.20 if pc else .15), Y, ze - .24)
     x, z = (1.05, -.36) if pc else (.42, -.72); silla(x, z, .35 if pc else -.35)
     # alfombra, bolso, botella y paleta
     x, z, an, la = (.55, .92, 2.25, 1.46) if pc else (.42, .98, 2.05, 1.40); al = lamina(mat('alfombra', img='t-alfombra.png', rug=1, sheen=.5, bump=('ruido', 120, .8, .01)), an, la, frente=False, onda=.0); al.location = p(x, .022, z); mod(al, 'SOLIDIFY', thickness=.02, offset=1)
@@ -337,7 +335,7 @@ def armar(vista):
     b = vacio('bolso', p(*((1.78, 0, .62) if pc else (1.12, 0, .62))), (0, 0, -.42 if pc else -.30), .74 if pc else .70); bolso(b); q = vacio('bot', p(*((1.05, 0, .50) if pc else (.42, 0, .52))), (0, 0, .4), .84); botella(q)
     a = vacio('paleta', p(*((.35, .062, 1.12) if pc else (.10, .062, 1.28))), (pi / 2, 0, .9), .62); paleta(a); a.rotation_euler = (-pi / 2, 0, 2.2); a.location.z = .055
     for x, z in (((.95, 1.32), (1.12, 1.10)) if pc else ((.75, 1.42), (.92, 1.16))): pelota(p(x, .075, z), .050, rot=(x * 3, .3, z))
-    g = vacio('caja', (.05, 0, techo), (0, 0, .12 - pi / 2), padre=r); caja('caja', mat('caja', 0xc8372d, .6), 0, 0, .09, .40, .60, .18, .01, padre=g); caja('caja', mat('caja-t', 0xf7ead0, .6), 0, 0, .185, .42, .62, .06, .01, padre=g)
+    g = vacio('caja', (.17 if pc else .05, 0, techo), (0, 0, .12 - (0 if pc else pi / 2)), padre=r); caja('caja', mat('caja', 0xc8372d, .6), 0, 0, .09, .40, .60, .18, .01, padre=g); caja('caja', mat('caja-t', 0xf7ead0, .6), 0, 0, .185, .42, .62, .06, .01, padre=g)
     persona(c['x'] + (-.02 if pc else -.02), c['pies'] - .17, c['techo'], .16)
     luces(v); return camara_de(v)
 
