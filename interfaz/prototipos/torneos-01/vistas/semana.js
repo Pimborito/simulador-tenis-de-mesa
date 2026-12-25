@@ -42,7 +42,22 @@ function fichaDelEquipo({ equipo }) {
 const lugarDe = (t) => t.sede?.texto ?? t.nombre.replace('Torneo TMT en ', '');
 const elQueDeja = (t, torneos) => (t.inscripto || !(t.tipo === 'tmt' || t.sede) ? null : torneos.find((x) => x.tipo === t.tipo && x.inscripto));
 
-function fichaDeInscripcion(t, { borrador, cambio, jugador, torneos }) {
+/** Los torneos a los que se puede ir faltando a la fecha del equipo. */
+const ABIERTOS = new Set(['abiertoRepublica', 'grandPrix', 'challenger', 'regionalAbierto']);
+const chocaCon = (t, falta) => falta && ABIERTOS.has(t.tipo) && !t.cerrado;
+const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);
+const nota = (falta) => `<span class="nota-pegada">${falta.falta ? 'Faltás a tu equipo' : 'Este finde juega tu equipo'}</span>`;
+
+/** Elegir entre el torneo y el equipo, viendo antes lo que cuesta. */
+function conElEquipo(t, falta, confirma) {
+  const que = enLista(falta.competencias);
+  if (falta.falta && t.inscripto) return `<div class="nota-de-papel"><h3>Faltás a tu equipo</h3><p>Ya avisaste: vas al torneo y ellos juegan sin vos.</p><button class="borde" data-a="faltar:no">Mejor juego con mi equipo</button></div>`;
+  if (!t.inscripto) return `<div class="nota-de-papel"><h3>Este finde juega tu equipo</h3><p>Es la ${limpio(que)}, y tu equipo tiene prioridad. Si te anotás acá, después podés avisar que faltás.</p></div>`;
+  if (!confirma) return `<div class="nota-de-papel"><h3>Este finde juega tu equipo</h3><p>${limpio(t.advertencia ?? `Es la ${que}, y tu equipo tiene prioridad.`)}</p><button class="borde" data-a="confirmarFalta:si">Faltar e ir al torneo</button></div>`;
+  return `<div class="nota-de-papel"><h3>¿Faltás a tu equipo?</h3><p>Juegan sin vos y baja la relación con tu profe${falta.faltasEnElAnio ? `. Ya faltaste ${falta.faltasEnElAnio === 1 ? 'una vez' : `${falta.faltasEnElAnio} veces`} en el último año: esta le va a molestar más` : ''}.</p><div class="dos"><button class="borde" data-a="confirmarFalta:no">No, juego con ellos</button><button class="borde lleno" data-a="faltar:si">Sí, falto</button></div></div>`;
+}
+
+function fichaDeInscripcion(t, { borrador, cambio, jugador, torneos, falta, confirmaFalta }) {
   const deja = elQueDeja(t, torneos);
   const accion = t.inscripto
     ? `${cambio ? '<button class="oro" data-a="anotar">Guardar cambios</button>' : ''}<button class="borde" data-a="borrar">Borrarme</button>`
@@ -51,8 +66,9 @@ function fichaDeInscripcion(t, { borrador, cambio, jugador, torneos }) {
     ${datosAMano(aMano('Torneo', t.nombre), aMano('Jugador', jugador), aMano('Día', t.dia), aMano('Sede', t.sede?.texto), aMano('División', t.division?.texto))}
     ${t.detalle && !t.sede && t.detalle !== t.dia ? `<p>${limpio(t.detalle)}.</p>` : ''}
     ${t.cerrado ? `<p class="aviso">${limpio(t.motivo)}.</p>` : `${categorias(t, borrador)}${dobles(t, borrador)}`}
-    ${t.advertencia ? `<p class="aviso">${limpio(t.advertencia)}</p>` : ''}
+    ${t.advertencia && !chocaCon(t, falta) ? `<p class="aviso">${limpio(t.advertencia)}</p>` : ''}
     ${deja ? `<p class="aviso">Se juega uno por fin de semana: si te anotás acá, dejás el de ${limpio(lugarDe(deja))}.</p>` : ''}
+    ${chocaCon(t, falta) ? conElEquipo(t, falta, confirmaFalta) : ''}
     <div class="talon"><p><small>Inscripción</small><b>${limpio(t.costo.texto)}</b></p>${accion}</div>`;
 }
 
@@ -61,7 +77,7 @@ export function vistaDeLaSemana(d) {
   if (!d.enDetalle) {
     const afiches = d.torneos.map((t) => afiche(cartelDe(t), {
       etiqueta: 'button', atributos: `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`,
-      clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: t.inscripto ? sello() : '',
+      clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: `${t.inscripto ? sello() : ''}${chocaCon(t, d.falta) ? nota(d.falta) : ''}`,
     }));
     return `<div class="lista escritorio"><div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${recibo(d.torneos, d.saldo)}</div>`;
   }

@@ -68,6 +68,7 @@ with sync_playwright() as p:
     mirar('laptop', lambda: tocar('[data-a=laptop]'))
     for seccion in ('juego', 'jugados', 'afuera', 'semana'): mirar(f'laptop, {seccion}', lambda: tocar(f'[data-a="pestana:{seccion}"]'), 1.2)
     mirar('laptop, un torneo', lambda: tocar('.afiche'), 1.2)
+    mirar('laptop, rankings', lambda: tocar('[data-a="pestana:rankings"]'), 1.2); mirar('laptop, clubes', lambda: tocar('[data-a="pestana:clubes"]'), 1.2); mirar('laptop, un club', lambda: tocar('.banderin >> nth=3'), 1.2)
     mirar('volver a la habitación', lambda: tocar('[data-a=salir]'))
     mirar('placard', lambda: tocar('[data-a=placard]'))
     for objeto in ('camiseta', 'carnet', 'paleta', 'reloj', 'botiquin', 'zapatillas', 'vincha'): mirar(f'placard, {objeto}', lambda: tocar(f'[data-a="abrir:{objeto}"]'), 1); tocar('[data-a=volver]'); quieta()

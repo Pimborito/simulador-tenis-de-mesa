@@ -41,3 +41,8 @@
 .afiche:has(.sello.cae), .pasaje:has(.sello.cae) { animation: golpe .3s .36s ease-out; }
 @keyframes golpe { 30% { transform: translateY(3px) rotate(.6deg); } }
 @media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.sello.cae) { animation: none; } }
+
+/* La nota del equipo: pegada al afiche con cinta y, en la ficha, el papel para decidir. */
+.nota-pegada { position: absolute; z-index: 3; right: -4cqw; top: 84cqw; width: 45cqw; padding: 7cqw 4cqw 5cqw; background: linear-gradient(170deg, #ffe97a, #ffd84a); color: #2b2622; font: 8.6cqw/1.12 k; rotate: 5deg; box-shadow: 0 2cqw 4cqw #0007; }
+.nota-pegada::before { content: ''; position: absolute; left: 28%; top: -3.5cqw; width: 44%; height: 7cqw; background: #fff9; box-shadow: 0 1px 1px #0003; rotate: -3deg; }
+.nota-de-papel { padding: .8rem 1rem .9rem; border-radius: 2px; background: linear-gradient(170deg, #ffee9c, #ffe069); box-shadow: 0 2px 5px #0004; } .nota-de-papel > * + * { margin-top: .45rem; } .nota-de-papel .dos { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; } .nota-de-papel .borde { padding: 0 .8rem; font-size: 1.15rem; } .borde.lleno { background: #2b2622; color: #ffe9a0; }

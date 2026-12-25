@@ -6,12 +6,18 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 
 ## Qué tiene
 
-La laptop es la del jugador: calcomanías en el marco y sus cosas alrededor. Al abrirla está su escritorio, con el fondo del club y cuatro íconos.
+La laptop es la del jugador: calcomanías en el marco y sus cosas alrededor. Al abrirla está su escritorio, con el fondo del club y seis íconos.
 
 - **Esta semana:** los torneos son afiches sobre el escritorio, cada uno con su letra y su color. Al tocar uno se ve en grande con su ficha de inscripción (categorías y dobles se marcan con una cruz) y, al anotarse, le cae el sello. Abajo, un recibo con lo que gastás y lo que te queda.
 - **De afuera:** los WTT y Grand Smash de las próximas 12 semanas son pasajes, con el mapa del destino, el costo del viaje y las chances de entrar como un sello. De cerca, el pasaje y su control de entrada.
 - **Mi plan:** una pizarra con la jugada de cada plan en tiza y cuánto ganaste y perdiste con él; el elegido queda en un círculo. Pegada con un imán, la ficha de la pareja de dobles.
 - **Mis torneos:** la pared con las medallas (final y semifinales) y, abajo, una carpeta con una hoja por torneo, separadas por año; las solapas eligen el tipo. Al tocar una hoja o una medalla se ve la planilla.
+- **Rankings:** la planilla de la federación con tres solapas: Federación (cualquier división, Damas o Caballeros, hasta 100 puestos), Campeones (la Carrera de Campeones) y Mundial. La fila propia va en amarillo y queda siempre a la vista.
+- **Clubes:** un banderín por club, con sus colores (`coloresDe`, de `comun/escudo.js`), su escudo y su nivel; de cerca, su ficha. Abajo, la repisa con los últimos campeones, con las copas del álbum.
+
+Si un torneo abierto coincide con la fecha del equipo, lleva una nota pegada y en su ficha se elige si se falta (`faltarAlEquipo`).
+
+Aprobado por Román el 25/12/2026. Falta del motor: la Carrera de Campeones completa (hoy solo las tablas donde ya se sumó, con los 5 primeros) y el nombre escrito de los países (`PAISES`, en `vistas/rankings.js`).
 
 `prueba/afiches.html` muestra todos los afiches juntos.
 
@@ -27,13 +33,14 @@ Cada cambio se guarda solo. La semana se avanza en el cuaderno, que es donde se 
 | `servicio.js`, `imagenes.js` | La conexión con la API, que pone quien la abre, y dónde están las imágenes |
 | `datos.js` | De la API a lo que se muestra: nombres, imagen de cada torneo, orden |
 | `carteles.js` | Qué afiche, título y bajada lleva cada torneo |
-| `vistas/` | Las cuatro secciones |
+| `vistas/` | Las seis secciones |
 | `estilos/laptop.css` | La foto y dónde cae la página sobre su pantalla |
 | `estilos/escritorio.css` | El escritorio, los íconos, la ficha de papel y el recibo |
 | `estilos/afiches.css` | La letra y el color de cada afiche, y el sello |
-| `estilos/{pasajes,pizarra,medallas}.css` | Lo propio de cada sección |
+| `estilos/{pasajes,pizarra,medallas,rankings,clubes}.css` | Lo propio de cada sección |
 | `fuentes/` | Las letras de los afiches, todas de licencia libre (OFL) |
 | `imagenes/` | Todas provisorias, una por archivo |
+| `taller/iconos.py` | El código de Blender de los íconos de Rankings y Clubes |
 | `prueba/` | Casos, partidas ya jugadas (`armar.mjs` las rehace) y `prueba.py` |
 
 ## Imágenes

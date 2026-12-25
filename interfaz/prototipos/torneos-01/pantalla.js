@@ -1,25 +1,29 @@
-// La laptop: el escritorio con las cuatro secciones y qué hace cada botón. Los datos están en modelo.js y lo que se ve lo arman las vistas.
+// La laptop: el escritorio con las seis secciones y qué hace cada botón. Los datos están en modelo.js y lo que se ve lo arman las vistas.
 
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
 import { cartelDe } from './carteles.js';
 import { destinoDe, maximoDeCategorias, medallaDe, pideCategoria } from './datos.js';
-import { imagen, TODAS } from './imagenes.js';
-import { copiarEleccion, empezar, hayCambios, leerJugados, leerTodo, masJugados, s, torneoElegido } from './modelo.js';
+import { COPAS, imagen, TODAS } from './imagenes.js';
+import { copiarEleccion, empezar, hayCambios, leerClubes, leerJugados, leerRanking, leerTodo, masJugados, s, torneoElegido } from './modelo.js';
 import { conectar, enviar } from './servicio.js';
 import { vistaDeLaSemana } from './vistas/semana.js';
 import { vistaDeAfuera } from './vistas/afuera.js';
 import { vistaDeMiPlan } from './vistas/plan.js';
 import { vistaDeMisTorneos } from './vistas/jugados.js';
+import { vistaDeRankings } from './vistas/rankings.js';
+import { vistaDeClubes } from './vistas/clubes.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
-const PESTANAS = { semana: ['Esta semana', 'semana'], afuera: ['De afuera', 'afuera'], juego: ['Mi plan', 'plan'], jugados: ['Mis torneos', 'medallas'] };
-const VISTAS = { semana: vistaDeLaSemana, afuera: vistaDeAfuera, juego: vistaDeMiPlan, jugados: vistaDeMisTorneos };
+const PESTANAS = { semana: ['Esta semana', 'semana'], afuera: ['De afuera', 'afuera'], juego: ['Mi plan', 'plan'], jugados: ['Mis torneos', 'medallas'], rankings: ['Rankings', 'rankings'], clubes: ['Clubes', 'clubes'] };
+const VISTAS = { semana: vistaDeLaSemana, afuera: vistaDeAfuera, juego: vistaDeMiPlan, jugados: vistaDeMisTorneos, rankings: vistaDeRankings, clubes: vistaDeClubes };
 /** Las fotos de cada sección: se abren antes de mostrarla. */
 const FOTOS = {
   semana: () => s.torneos.map((t) => cartelDe(t).imagen), afuera: () => s.afuera.torneos.map((t) => imagen(`destino-${destinoDe(t)}`)), juego: () => TODAS.filter((f) => f.includes('/jugada-')),
-  jugados: () => [...s.conMedalla.map((t) => imagen(`medalla-${medallaDe(t)}`)), ...[...s.jugados.torneos, ...s.conMedalla].map((t) => cartelDe(t).imagen)],
+  jugados: () => [...s.conMedalla.map((t) => imagen(`medalla-${medallaDe(t)}`)), ...[...s.jugados.torneos, ...s.conMedalla].map((t) => cartelDe(t).imagen)], rankings: () => [], clubes: () => Object.values(COPAS),
 };
+/** Lo que se lee recién al entrar a la sección. */
+const LEER = { rankings: leerRanking, clubes: leerClubes };
 
 const adelantar = () => bajarFotos([...Object.values(PESTANAS).map(([, icono]) => imagen(`icono-${icono}`))]);
 
@@ -64,8 +68,11 @@ function montar({ vida }, { vidas, volver, senal }) {
   }
 
   const ACCIONES = {
-    async pestana(cual) { decir(''); await bajarFotos(FOTOS[cual]()); Object.assign(s, { pestana: cual, enDetalle: false }); dibujar({ arriba: true }); },
-    elegir(cual) { s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); pagina.querySelector('.detalle').scrollTop = 0; },
+    async pestana(cual) { decir(''); await Promise.all([LEER[cual]?.(), bajarFotos(FOTOS[cual]())]); Object.assign(s, { pestana: cual, enDetalle: false }); dibujar({ arriba: true }); },
+    elegir(cual) { s.confirmaFalta = false; s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); pagina.querySelector('.detalle').scrollTop = 0; },
+    async ranking(que) { const [cosa, valor] = que.split(':'); s.ranking[cosa === 'carrera' ? 'deCarrera' : cosa] = valor; if (cosa !== 'cual') await leerRanking(); dibujar({ arriba: true }); },
+    confirmarFalta(si) { s.confirmaFalta = si === 'si'; dibujar(); },
+    async faltar(si) { await enviar('faltarAlEquipo', { faltar: si === 'si' }); s.confirmaFalta = false; await cambio(); dibujar(); decir(si === 'si' ? 'Le avisaste al capitán que no vas.' : 'Jugás con tu equipo.'); },
     volver: alaLista,
     anotar: () => anotar(true),
     borrar: () => anotar(false),
@@ -85,13 +92,15 @@ function montar({ vida }, { vidas, volver, senal }) {
   };
 
   /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */
-  addEventListener('click', async ({ target }) => {
-    const [accion, ...resto] = target.closest('[data-a]')?.dataset.a.split(':') ?? []; if (!ACCIONES[accion] || ocupado) return;
+  async function hacer(que = '') {
+    const [accion, ...resto] = que.split(':'); if (!ACCIONES[accion] || ocupado) return;
     ocupado = true; document.body.classList.add('ocupado');
     try { await ACCIONES[accion](resto.join(':')); } catch (error) { decir(error.message, true); } finally { ocupado = false; document.body.classList.remove('ocupado'); }
-  }, { signal: senal });
+  }
+  addEventListener('click', ({ target }) => hacer(target.closest('[data-a]')?.dataset.a), { signal: senal });
 
   pagina.addEventListener('change', ({ target }) => {
+    if (target.dataset.elige) { hacer(`ranking:${target.dataset.elige}:${target.value}`); return; }
     if (!s.borrador) return;
     if (target.name === 'dobles') s.borrador.dobles = target.checked;
     if (target.name === 'categoria') {
@@ -108,7 +117,7 @@ function montar({ vida }, { vidas, volver, senal }) {
 
 export const pantalla = {
   letras: [aca('estilos/letras.css')],
-  hojas: ['laptop', 'escritorio', 'afiches', 'pasajes', 'pizarra', 'medallas'].map((h) => ({ href: aca(`estilos/${h}.css`) })),
+  hojas: ['laptop', 'escritorio', 'afiches', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => ({ href: aca(`estilos/${h}.css`) })),
   cuerpo: `<div id="laptop" aria-hidden="true"></div>
     <main id="pantalla"><header><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
       <nav role="tablist">${Object.entries(PESTANAS).map(([clave, [nombre, icono]]) => `<button role="tab" data-a="pestana:${clave}"><img src="${imagen(`icono-${icono}`)}" alt="">${nombre}</button>`).join('')}</nav>

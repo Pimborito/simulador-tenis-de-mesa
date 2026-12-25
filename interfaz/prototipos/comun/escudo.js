@@ -8,6 +8,13 @@ export const NOMBRE_DEL_CLUB = { tmr: 'Deportivo Berazategui' };
 /** Si el club es de los que tienen su diseño (escudo y camiseta), o uno que nació en la partida. */
 export const tieneDisenio = (id) => id in ESCUDOS;
 
+const brillo = (c) => { const n = parseInt(c.slice(1), 16); return (n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11; };
+/** El color principal de un escudo ya dibujado, nunca blanco, y otro suyo que se lea encima. */
+export function coloresDe(escudo) {
+  const suyos = [...new Set([...escudo.matchAll(/"(#[0-9a-f]{6})"/gi)].map((m) => m[1]))]; const principal = suyos.find((c) => brillo(c) < 205) ?? '#7a1532';
+  return [principal, suyos.find((c) => c !== principal && Math.abs(brillo(c) - brillo(principal)) > 70) ?? (brillo(principal) > 120 ? '#1d2026' : '#ffe3a8')];
+}
+
 // Los clubes que nacen en la partida o que funda el jugador: un escudo con sus iniciales y dos colores que salen de su id.
 const PARES = [['#14615c', '#f0a830'], ['#1c5f8e', '#f7f5ee'], ['#a3421a', '#ffd98a'], ['#4a3a7c', '#f0b7d0'], ['#2c6b3c', '#f7f5ee'], ['#1d2433', '#e8562a'], ['#8f1d3c', '#9fd3e8'], ['#6b4a1f', '#ffe3a8']];
 const PALABRAS_SIN_INICIAL = /^(club|social|deportivo|atl[eé]tico|tenis|mesa|de|del|la|el|los|las|y|a|b)$/i;

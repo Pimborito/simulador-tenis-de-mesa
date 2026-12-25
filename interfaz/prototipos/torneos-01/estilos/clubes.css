@@ -1,0 +1,16 @@
+/* Clubes: los banderines colgados en la pared, el de cerca y la repisa de los campeones. */
+#pantalla[data-seccion=clubes] { --hueco: #d9b17e; background-image: url(../imagenes/fondo-pared.webp); } [data-seccion=clubes] nav { background: #1b0610a8; } [data-seccion=clubes] :is(.lista, .detalle) { --barra: #6b3516b0; }
+.club-pared { padding: 1rem 1.4rem 1.3rem .9rem; color: #2b2622; }
+.banderines { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: 1.1rem .7rem; }
+.banderin { display: grid; justify-items: center; align-content: start; gap: .35rem; text-align: center; } button.banderin:hover .tela { rotate: 2deg; }
+.tela { position: relative; display: block; width: 5.9rem; aspect-ratio: 10 / 13; transform-origin: 50% 0; transition: rotate .2s; filter: drop-shadow(2px 5px 4px #3b1c0880); }
+.tela::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, #fff2, transparent 30%, #0002 60%, transparent), linear-gradient(var(--detalle), var(--detalle)) 0 .5rem / 100% .22rem no-repeat, var(--fondo); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+.tela::after { content: ''; position: absolute; left: -5%; top: -.22rem; width: 110%; height: .5rem; border-radius: .25rem; background: linear-gradient(#d99a56, #7c4a1e); }
+.tela svg { position: absolute; left: 50%; top: 13%; width: 62%; translate: -50%; filter: drop-shadow(0 0 1px #fffc) drop-shadow(0 1px 2px #0007); }
+.tela b { position: absolute; left: 0; right: 0; top: 62%; font: italic 1.5rem/1 b; color: var(--detalle); text-shadow: 0 1px 2px #0009; }
+.banderin small { font-size: .82rem; font-weight: 700; line-height: 1.15; } .tuyo small { padding: .15rem .5rem; border-radius: .3rem; background: #ffe169; box-shadow: 0 1px 3px #0005; }
+.banderin.pieza { rotate: 0deg; } .banderin.pieza .tela { width: min(100%, 17rem); } .banderin.pieza .tela b { font-size: 3.4rem; } .banderin.pieza .tela::before { background-size: auto, 100% .5rem, auto; background-position: 0 0, 0 1.2rem, 0 0; } .banderin.pieza .tela::after { height: 1rem; border-radius: .5rem; }
+.repisa { margin-top: 1.5rem; } .repisa h2 { margin-bottom: .3rem; }
+.estante { display: flex; gap: .6rem; overflow: auto hidden; padding: .4rem .6rem 0; background: url(../imagenes/madera.webp) left 7.6rem / 34rem 1.1rem repeat-x local; } .estante figure { flex: none; width: 9.6rem; text-align: center; } .estante img { height: 7.4rem; width: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(3px 4px 4px #3b1c0880); }
+.estante figcaption { margin-top: 1.45rem; padding-bottom: .5rem; font-size: .82rem; line-height: 1.2; } .estante figcaption b { display: block; font-size: .92rem; }
+@media (max-aspect-ratio: 11/10) { .club-pared { padding: .9rem .7rem 1rem; } .banderines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem .4rem; } .banderin.pieza .tela { width: 100%; } .banderin.pieza .tela b { font-size: 2.2rem; } .estante { margin-inline: -.7rem; } }

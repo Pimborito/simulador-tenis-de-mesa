@@ -9,4 +9,5 @@ export const CASOS = [
   { clave: 'afuera', nombre: 'Un torneo de afuera', texto: 'Esta semana hay un WTT en Buenos Aires.', archivo: 'afuera' },
   { clave: 'dobles', nombre: 'Con pareja de dobles', texto: 'Un Challenger con dobles.', archivo: 'dobles' },
   { clave: 'libre', nombre: 'Semana sin torneos', texto: 'No hay nada para anotarse.', archivo: 'libre' },
+  { clave: 'adulto', nombre: 'Seis años de carrera', texto: 'Para ver los rankings, los clubes y los campeones.', archivo: '../../../placard-01/prueba/partidas/adulto' },
 ];

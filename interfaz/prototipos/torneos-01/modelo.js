@@ -13,15 +13,24 @@ export const s = {
   borrador: null, // la ficha de inscripción que se está completando
   recien: false, // el sello cae solo la primera vez que se dibuja
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
+  ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null, mundo: null, carrera: null }, clubes: null, falta: null, confirmaFalta: false,
   torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
 };
 /** La laptop recién abierta. */
-export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA }); }
+export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null } }); }
+
+/** El ranking que se está mirando, con hasta 100 puestos. Sin elegir, el de la división y la rama del jugador. */
+export async function leerRanking() {
+  const { sexo, division, categoria } = s.ranking;
+  const [{ datos: mundo }, propio] = await Promise.all([enviar('ver', { pantalla: 'mundo', cuantos: 100, categoria, ...(sexo && { sexo }), ...(division && { division }) }), ver('ranking')]);
+  Object.assign(s.ranking, { mundo, carrera: propio.carreraDeCampeones, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division });
+}
+export async function leerClubes() { const { clubes, campeones } = await ver('mundo'); s.clubes = { activos: clubes.activos, campeones }; }
 
 export async function leerTodo() {
   const [inscripciones, afuera, plan, pareja, inicio, { datos: todos }] = await Promise.all([ver('inscripciones'), ver('torneosDeAfuera'), ver('planTactico'), ver('parejaDeDobles'), ver('inicioJugador'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API }), leerJugados()]);
   Object.assign(s, {
-    torneos: torneosDeLaSemana(inscripciones), afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
+    torneos: torneosDeLaSemana(inscripciones), falta: inscripciones.fechaDelEquipo, afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
     saldo: Number(inicio.saldo.replace(/[^\d-]/g, '')), saldoTexto: inicio.saldo, fecha: inicio.fecha, jugador: inicio.persona.completo, escudo: inicio.clubId ? escudoDe(inicio.clubId, inicio.club, inicio.identidadDelClub) : '',
   });
   copiarEleccion();
