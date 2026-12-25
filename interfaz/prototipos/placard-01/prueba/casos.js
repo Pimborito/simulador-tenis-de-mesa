@@ -11,7 +11,7 @@ function mudarAUnoNuevo({ mundo, usuario }) {
 }
 
 /** Le pone un estudio, un trabajo y, si hace falta, un título. */
-const conVida = (vida, titulos = []) => ({ usuario }) => { usuario.vida = vida; usuario.formacion = { ...usuario.formacion, titulos }; };
+const conVida = (vida, titulos = [], familia = null) => ({ usuario }) => { usuario.vida = vida; if (familia) usuario.familia = familia; usuario.formacion = { ...usuario.formacion, titulos }; };
 
 export const CASOS = [
   { clave: 'carrera', nombre: 'Tercer año', texto: 'Una carrera en marcha, con profe y federado.', archivo: 'carrera' },
@@ -20,7 +20,7 @@ export const CASOS = [
   { clave: 'volviendo', nombre: 'Volviendo de una lesión', texto: 'Ya entrena, pero con cuidado.', archivo: 'volviendo' },
   { clave: 'pases', nombre: 'Libro de pases abierto', texto: 'Podés pedir el pase a otro club.', archivo: 'pases' },
   { clave: 'adulto', nombre: 'A los 21', texto: 'Varios años de carrera y plata ahorrada.', archivo: 'adulto', saldo: 1200000 },
-  { clave: 'estudia', nombre: 'Estudiando', texto: 'A los 21, a mitad de Kinesiología y sin trabajar.', archivo: 'adulto', preparar: conVida({ estudio: 'completo', trabajo: 'nada', carrera: 'kinesiologia', avances: { kinesiologia: 640, administracion: 120 } }) },
+  { clave: 'estudia', nombre: 'Estudiando', texto: 'A los 21, a mitad de Kinesiología y sin trabajar. Su familia le baja el aporte si deja la carrera.', archivo: 'adulto', preparar: conVida({ estudio: 'completo', trabajo: 'nada', carrera: 'kinesiologia', avances: { kinesiologia: 640, administracion: 120 } }, [], 'pudiente') },
   { clave: 'recibido', nombre: 'Recibido y trabajando', texto: 'Con el título de Educación Física y trabajo completo.', archivo: 'adulto', preparar: conVida({ estudio: 'nada', trabajo: 'completo', carrera: null, avances: { educacionFisica: 1500 } }, ['educacionFisica']) },
   { clave: 'otroClub', nombre: 'En otro club', texto: 'Juega en Espiral: cambian la camiseta, el bolso y el carnet.', archivo: 'carrera', preparar: mudarA('spin') },
   { clave: 'clubNuevo', nombre: 'En un club nuevo', texto: 'Un club que nació en la partida: camiseta lisa y escudo con iniciales.', archivo: 'carrera', preparar: mudarAUnoNuevo },

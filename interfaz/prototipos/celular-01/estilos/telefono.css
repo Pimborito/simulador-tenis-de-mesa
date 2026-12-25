@@ -1,0 +1,22 @@
+/* El aparato: en el celular de verdad ocupa todo; en PC va grande en el centro, con el cuarto desenfocado atrás. */
+body { --u: 1px; --tinta-c: #17262c; --gris: #62747b; --papel: #f3f5f4; --menta: #14705f; }
+#cuarto { position: fixed; inset: -40px; background: url(../../habitacion-01/imagenes/cuarto-pc.webp) center / cover; filter: blur(16px) brightness(.5); }
+#mesa { position: fixed; inset: 0 0 var(--pie); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+.celular { position: relative; height: min(calc(100% - 16px), 940px); aspect-ratio: 9 / 17.6; padding: 11px; border-radius: 46px; background: linear-gradient(135deg, #3a4246, #11171a 40%, #0a0e10 70%, #2c3438); box-shadow: 0 0 0 2px #596469 inset, 0 30px 70px #000c, 0 4px 10px #000a; }
+.celular::before { content: ''; position: absolute; right: -4px; top: 24%; width: 4px; height: 9%; border-radius: 0 3px 3px 0; background: #2a3236; }
+.vidrio { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 36px; background: var(--papel); color: var(--tinta-c); font: 16px/1.4 n, sans-serif; container-type: size; }
+.estado { flex: none; display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 4px 22px 0; font-size: 14px; font-weight: 700; } .senal { width: 46px; fill: currentColor; }
+.estado::after { content: ''; position: absolute; left: 50%; top: 11px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0b1012; }
+.barra-de-app { flex: none; display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 16px 0 4px; border-bottom: 1px solid #0001; } .barra-de-app button { width: 46px; height: 46px; } .barra-de-app svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .barra-de-app h1 { overflow: hidden; text-overflow: ellipsis; font: 700 21px/1.2 n, sans-serif; text-transform: none; }
+.contenido { position: relative; flex: 1; min-height: 0; overflow: hidden auto; padding: 14px 14px 22px; scrollbar-width: thin; scrollbar-color: #0003 #0000; overscroll-behavior: contain; }
+/* Lo que comparten las apps. */
+.contenido h2 { font: 700 18px/1.25 n, sans-serif; } .titulo-de-lista { margin: 20px 4px 8px; }
+.tarjeta-del-celular { margin-top: 12px; padding: 14px 15px 15px; border-radius: 18px; background: #fff; box-shadow: 0 1px 4px #0c1c2318; } .tarjeta-del-celular:first-child { margin-top: 0; } .tarjeta-del-celular p { margin-top: 5px; font-size: 15px; line-height: 1.4; color: #35474e; }
+.fuerte, .suave { width: 100%; min-height: 46px; margin-top: 11px; padding: 4px 14px; border-radius: 13px; font-weight: 700; } .fuerte { background: var(--menta); color: #fff; } .suave { background: #14705f1c; color: #0f5a4d; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .contenido .por-que-no { padding: 8px 11px; border-radius: 10px; background: #0000000d; color: var(--gris); }
+.al-pie { margin: 12px 6px 0; font-size: 14px; color: var(--gris); }
+@media (max-aspect-ratio: 1/1) {
+  #cuarto { display: none; } /* el celular tapa todo: desenfocar una foto que no se ve solo gasta */
+  .celular { width: calc(100% - 10px); height: calc(100% - 8px); max-height: none; aspect-ratio: auto; padding: 7px; border-radius: 34px; } .vidrio { border-radius: 27px; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .celular { height: calc(100% - 6px); aspect-ratio: 13 / 9; padding: 7px; border-radius: 26px; } .vidrio { border-radius: 19px; } }

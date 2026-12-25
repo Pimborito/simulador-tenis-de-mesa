@@ -26,11 +26,18 @@ const ritmos = (vida, que, texto, queda) => `<div class="ritmos"><span id="ritmo
 const carrera = (c, elegida) => `<button data-a="elegirVida:carrera:${c.clave}" aria-pressed="${c.clave === elegida}" ${c.recibido ? 'disabled' : ''}><b>${limpio(c.nombre)}</b><small>${c.recibido ? 'Ya tenés el título.' : limpio(c.deJugador)}</small>${c.avance && !c.recibido ? `<small class="hecho">Llevás ${c.avance} %</small>` : ''}</button>`;
 
 const cambio = (que, antes, despues) => `<div><dt>${que}</dt><dd>${antes === despues ? `<b>${limpio(despues)}</b>` : `<s>${limpio(antes)}</s><b>${limpio(despues)}</b>`}</dd></div>`;
+const DIAS = [['lunes', 'L'], ['martes', 'M'], ['miercoles', 'M'], ['jueves', 'J'], ['viernes', 'V'], ['sabado', 'S'], ['domingo', 'D']]; const FRANJAS = [['manana', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']];
+/** La semana en chiquito, con las franjas que se llevan la facultad y el trabajo. */
+function semanaChica({ ocupa }) {
+  const que = new Map(ocupa.map((o) => [`${o.dia}-${o.franja}`, o.que])); const hay = (cual) => ocupa.some((o) => o.que === cual);
+  const cuenta = [['facultad', 'Facultad'], ['trabajo', 'Trabajo']].filter(([cual]) => hay(cual)); if (!cuenta.length) return '';
+  return `<div class="semana-chica" role="img" aria-label="${cuenta.map(([cual, texto]) => `${texto}: ${ocupa.filter((o) => o.que === cual).length} franjas`).join('. ')}"><i></i>${DIAS.map(([, letra]) => `<b>${letra}</b>`).join('')}${FRANJAS.map(([franja, texto]) => `<em>${texto}</em>${DIAS.map(([dia]) => `<span class="${que.get(`${dia}-${franja}`) ?? ''}"></span>`).join('')}`).join('')}</div><p class="que-es-cada-color">${cuenta.map(([cual, texto]) => `<span class="${cual}"></span>${texto}`).join(' ')}</p>`;
+}
 /** Lo que cambia en la semana y en la plata, antes de decidir. */
 function asiQuedaria(vida, queda) {
   const era = combinacion(vida, vida.hoy); const sera = combinacion(vida, queda); const c = vida.carreras.find((x) => x.clave === queda.carrera); const faltaElegir = queda.estudio !== 'nada' && !c;
   const libres = ({ franjas }) => `${FRANJAS_DE_LA_SEMANA - franjas} de ${FRANJAS_DE_LA_SEMANA}`; const gana = ({ paga }) => (paga.valor ? paga.texto : '$ 0');
-  return `<div class="asi-quedaria"><h3>Así quedaría</h3><dl>${cambio('Franjas libres', libres(era), libres(sera))}${cambio('Ganás por semana', gana(era), gana(sera))}${queda.estudio !== 'nada' && c ? cambio('Te recibís en', vida.hoy.estudio !== 'nada' && vida.hoy.carrera === c.clave ? cuantoFalta(c, vida.hoy.estudio) : cuantoFalta(c, queda.estudio), cuantoFalta(c, queda.estudio)) : ''}</dl>
+  return `<div class="asi-quedaria"><h3>Así quedaría</h3><dl>${cambio('Franjas libres', libres(era), libres(sera))}${cambio('Ganás por semana', gana(era), gana(sera))}${queda.estudio !== 'nada' && c ? cambio('Te recibís en', vida.hoy.estudio !== 'nada' && vida.hoy.carrera === c.clave ? cuantoFalta(c, vida.hoy.estudio) : cuantoFalta(c, queda.estudio), cuantoFalta(c, queda.estudio)) : ''}</dl>${semanaChica(sera)}${sera.aporte?.aviso ? `<p class="${sera.aporte.cambia === 'baja' ? 'ojo' : ''}"><b>${limpio(sera.aporte.aviso)}</b></p>` : ''}
     ${c && queda.estudio !== 'nada' ? `<p><b>Con el título, de entrenador:</b> ${limpio(c.deEntrenador)}</p>` : ''}${queda.estudio === 'nada' && vida.hoy.estudio !== 'nada' ? '<p>La carrera queda en pausa: lo que hiciste no se pierde.</p>' : ''}
     <button class="tinta" data-a="cambiarVida" ${faltaElegir ? 'disabled' : ''}>${faltaElegir ? 'Elegí una carrera acá abajo' : 'Hacer el cambio'}</button></div>`;
 }

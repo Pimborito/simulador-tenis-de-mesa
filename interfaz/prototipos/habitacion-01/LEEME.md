@@ -1,6 +1,6 @@
 # Habitación 01: provisoria
 
-A donde se entra al empezar o continuar una vida desde `juego-01/`. Muestra los datos de la vida y los seis objetos con su cartel. Todos abren menos el celular, que todavía no está hecho (`CONECTADOS`, en `pantalla.js`).
+A donde se entra al empezar o continuar una vida desde `juego-01/`. Muestra los datos de la vida y los seis objetos con su cartel. Los seis abren su pantalla.
 
 La foto es el cuarto 3D de Inicio 04, quieto, con los tres objetos que le faltaban (placard, lata y álbum). Se ve a Nico y no al personaje creado: se reemplaza por la habitación nueva.
 
