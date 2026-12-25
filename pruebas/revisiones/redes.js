@@ -1,11 +1,12 @@
 // Revisión de las redes sociales y los sponsors (v0.41): los datos, publicar y el alcance, el community manager, los momentos
 // virales, los contratos de la persona (ofertas, cobro con inflación, ciclos de publicaciones, multas, rescisión, vencimiento
 // y renovación), el club propio (visibilidad, community manager, auspicios en su caja, atractivo), los eventos nuevos, los
-// decisores automáticos, el renacer y que se guarda, se carga y se migra del formato 10 al 11.
+// decisores automáticos, lo que muestra la pantalla (cómo viene cada contrato y los seguidores de cada semana), el renacer y que se guarda, se carga y se migra del formato 10 al 11.
 // Uso: node pruebas/revisiones/redes.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
 import { crearPartida, retirarse, VERSION_PARTIDA } from '../../engine/carrera/partida.js';
+import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { renacer } from '../../engine/carrera/renacer.js';
 import { decisionesDeLaSemana } from '../../engine/carrera/decisorAutomatico.js';
 import { ajustarPlantilla } from '../../engine/carrera/vida.js';
@@ -34,6 +35,7 @@ import { REDES, SPONSORS, REDES_DEL_CLUB } from '../../data/redes.js';
 import { GASTOS } from '../../data/club.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
+import { crearJuego } from '../../api/juego.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -354,6 +356,66 @@ console.log('\n=== Los sponsors del entrenador (v0.96.0)');
   const viejo = (n) => ({ id: `viejo${n}`, marca: `Marca vieja ${n}`, escalon: 'marcaGlobal', pagoSemanal: 270000, semanas: 104, publicaciones: 1, famaAlFirmar: 40, desde: { anio: 2029, semana: 1 }, semanasRestantes: 10, hechas: 0, semanaDelCiclo: 0, faltas: 0, cobradoReal: 0 });
   const siguen = firmar(50, { semanas: 5, contratos: [viejo(1), viejo(2)] }), vencidos = firmar(50, { semanas: 60, contratos: [viejo(1), viejo(2)] });
   verificar(siguen.contratos.filter((c) => c.pagoSemanal === 270000).length === 2 && !vencidos.contratos.some((c) => c.escalon === 'marcaGlobal'), 'los contratos ya firmados siguen hasta que vencen, y sin el prestigio que piden no se renuevan');
+}
+
+console.log('\nCómo viene cada contrato y los seguidores (v0.123.0)');
+{
+  const p = crearPartida({ semilla: 12, arranque: 'deGrande', familia: 'media', mundo: { cantidadJugadores: 200 } });
+  const firmado = (id, marca, publicaciones, pagoSemanal, mas = {}) => ({ id, marca, escalon: 'comercio', pagoSemanal, semanas: 52, publicaciones, famaAlFirmar: 10, desde: { anio: 2027, semana: 1 }, semanasRestantes: 40, hechas: 0, semanaDelCiclo: 0, faltas: 0, cobradoReal: 0, ...mas });
+  const libre = () => Object.fromEntries(DIAS.map((d) => [d, Object.fromEntries(FRANJAS.map((f) => [f, { tipo: 'libre' }]))]));
+  p.usuario.plantilla = libre(); p.economia.saldo = 1e7;
+  const juego = crearJuego({ partida: p, autoguardar: false });
+  const ver = () => juego.enviar({ tipo: 'ver', pantalla: 'redes' }).datos;
+  const [a, b] = [firmado('a', 'Marca A', 2, 50000, { hechas: 1, semanaDelCiclo: 3, faltas: 1 }), firmado('b', 'Marca B', 1, 20000, { semanaDelCiclo: 1 })];
+  p.redes.contratos = [b, a];
+  const de = (id) => ver().contratosVigentes.find((c) => c.id === id).cumplimiento;
+  verificar(de('a').hechas === 1 && de('a').faltan === 1 && de('a').semanas === 1 && de('a').faltas === 1 && /rompe el contrato/.test(de('a').aviso), `en la última semana avisa: "${de('a').aviso}"`);
+  verificar(de('b').semanas === 3 && de('b').sinCubrir === 1 && de('b').aviso === null, 'con tiempo por delante dice cuánto falta y no alarma');
+  juego.enviar({ tipo: 'poner', dia: 'lunes', franja: 'noche', actividad: { tipo: 'publicar' } });
+  verificar(de('a').aviso === null && de('a').faltan === 1 && de('a').sinCubrir === 0 && de('b').sinCubrir === 1, 'si ya la puso en la semana no avisa, y va primero a la que más paga');
+  juego.enviar({ tipo: 'descartarPlantilla' });
+  p.redes.communityManager = { desde: { anio: 2027, semana: 1 } };
+  verificar(de('a').aviso === null && de('b').sinCubrir === 1, 'la del community manager también cuenta, y como es una por semana se la lleva la que más paga');
+  p.redes.contratos = [b];
+  verificar(de('b').faltan === 1 && de('b').sinCubrir === 0, 'con una sola marca, la cubre él');
+  p.redes.communityManager = null;
+  p.redes.contratos = [firmado('c', 'Marca C', 1, 20000, { semanaDelCiclo: 0, semanasRestantes: 2 })];
+  verificar(de('c').semanas === null && de('c').aviso === null, 'si el contrato termina antes de que vuelvan a contar, no hay nada que cumplir');
+  // Lo que dice la pantalla tiene que ser lo que después hace el motor.
+  let iguales = 0, avisados = 0, total = 0;
+  p.redes.contratos = [firmado('d', 'Marca D', 3, 60000), firmado('e', 'Marca E', 1, 20000, { semanaDelCiclo: 2 })];
+  p.azar.chance = () => false;
+  for (let s = 0; s < 60 && p.redes.contratos.length; s++) {
+    const avisa = ver().contratosVigentes.filter((c) => c.cumplimiento.aviso).map((c) => c.marca).sort();
+    const multa = ver().contratosVigentes.map((c) => [c.marca, c.cumplimiento.multa.valor]);
+    const incumplidos = cerrarSemanaDeRedes(p, { publicadas: 0 }).filter((f) => f.tipo === 'sponsorIncumplido');
+    total += 1; avisados += avisa.length;
+    if (JSON.stringify(avisa) === JSON.stringify(incumplidos.map((f) => f.marca).sort()) && incumplidos.every((f) => Math.abs(f.multa - Object.fromEntries(multa)[f.marca]) <= 1)) iguales += 1;
+  }
+  verificar(avisados >= 3 && iguales === total, `sin publicar, cada multa llega justo cuando la pantalla la avisó, y por ese monto (${avisados} avisos en ${total} semanas)`);
+}
+{
+  const p = crearPartida({ semilla: 13, arranque: 'deAdolescente', familia: 'media', mundo: { cantidadJugadores: 200 } });
+  const evolucion = (q) => crearJuego({ partida: q, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'redes' }).datos.evolucion;
+  verificar(evolucion(p).enLaSemana === null && evolucion(p).enElAnio === null, 'recién empezada todavía no hay con qué comparar');
+  const primera = { anio: p.mundo.anio, semana: p.mundo.semana };
+  const cierres = [];
+  for (let i = 0; i < 4; i++) { jugarSemana(p, decisionesDeLaSemana(p)); cierres.push(p.redes.historialDeSeguidores.at(-1).seguidores); }
+  const e = evolucion(p);
+  verificar(e.semanas.length === 4 && e.semanas[0].anio === primera.anio && e.semanas[0].semana === primera.semana && e.semanas[3].semana === primera.semana + 3, 'cada semana jugada queda anotada con su fecha');
+  verificar(e.enLaSemana.valor === p.usuario.seguidores - cierres[2] && e.enElAnio.valor === p.usuario.seguidores - cierres[0] && e.enElAnio.semanas === 3, `y dice cuánto cambió: ${e.enLaSemana.texto} en la semana y ${e.enElAnio.texto} en ${e.enElAnio.semanas} semanas`);
+  p.redes.historialDeSeguidores = Array.from({ length: 104 }, (_, i) => ({ anio: 2027 + Math.floor(i / 52), semana: (i % 52) + 1, seguidores: i * 10 }));
+  p.usuario.seguidores = 1500;
+  const larga = evolucion(p);
+  verificar(larga.enElAnio.semanas === 52 && larga.enElAnio.valor === 1500 - 510 && larga.enLaSemana.texto === '+480', 'el año son 52 semanas, y un salto de esta semana se ve enseguida');
+  p.mundo.semana = 1; p.mundo.anio = 2030;
+  cerrarSemanaDeRedes(p);
+  const ultimo = p.redes.historialDeSeguidores.at(-1);
+  verificar(p.redes.historialDeSeguidores.length === REDES.semanasDelHistorial && ultimo.anio === 2029 && ultimo.semana === 52, 'guarda las últimas 104 y la semana 52 queda en su año');
+  const v = desempaquetar(empaquetar(p));
+  verificar(JSON.stringify(v.redes.historialDeSeguidores) === JSON.stringify(p.redes.historialDeSeguidores), 'se guarda y se carga');
+  delete v.redes.historialDeSeguidores;
+  verificar(evolucion(v).semanas.length === 0 && !cerrarSemanaDeRedes(v).some((f) => !f) && v.redes.historialDeSeguidores.length === 1, 'una partida vieja empieza a anotar desde ahora');
 }
 
 console.log(`\nerrores ${errores}`);

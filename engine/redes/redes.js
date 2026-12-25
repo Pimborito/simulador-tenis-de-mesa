@@ -3,7 +3,8 @@
 // ofrecen contratos que pagan por semana (engine/redes/sponsors.js). Los números están en data/redes.js.
 //
 //   partida.redes = { contratos, ofertas, historial, firmados, cobradoReal (sponsors), communityManager: { desde } | null,
-//                     ultimoViral, seguidoresMaximos }      una vida (renacer.js lo empieza de cero)
+//                     ultimoViral, seguidoresMaximos,
+//                     historialDeSeguidores (v0.123.0, opcional: [{ anio, semana, seguidores }]) }      una vida (renacer.js lo empieza de cero)
 //   usuario.alcance   multiplica los seguidores a los que tiende su fama (1 sin publicar; sube con lo que publica)
 //
 // Publicar: la actividad `publicar` de una franja del jugador (data/actividades.js) o la acción `publicar` del entrenador. Cada
@@ -22,7 +23,7 @@ import {
 
 /** El estado de redes de una vida nueva. */
 export function crearRedes() {
-  return { ...crearSponsors(), communityManager: null, ultimoViral: -99, seguidoresMaximos: 0 };
+  return { ...crearSponsors(), communityManager: null, ultimoViral: -99, seguidoresMaximos: 0, historialDeSeguidores: [] };
 }
 
 const semanaAbsoluta = (mundo) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
@@ -66,7 +67,7 @@ export function publicacionesNecesarias(partida) {
  */
 export function cerrarSemanaDeRedes(partida, { publicadas = 0, titulos = [] } = {}) {
   const { usuario, economia: cuenta, azar, mundo, redes } = partida;
-  if (usuario.edad < REDES.edadMinima) return [];
+  if (usuario.edad < REDES.edadMinima) { anotarLosSeguidores(partida); return []; }
   const frenos = [];
   const propias = Math.min(publicadas, REDES.publicar.maximoPorSemana);
 
@@ -98,12 +99,32 @@ export function cerrarSemanaDeRedes(partida, { publicadas = 0, titulos = [] } = 
     frenos.push({ tipo: 'momentoViral', seguidores: ganados });
   }
   redes.seguidoresMaximos = Math.max(redes.seguidoresMaximos, usuario.seguidores ?? 0);
+  anotarLosSeguidores(partida);
 
   frenos.push(...cerrarSemanaDeSponsors({
     sponsors: redes, libro: cuenta, indice: cuenta.indice, azar, ahora: ahoraDe(mundo),
     fama: famaDeLaPersona(partida), publicaciones, reglas: reglasDeLaPersona(partida),
   }));
   return frenos;
+}
+
+/** Anota con cuántos seguidores cerró la semana que se acaba de jugar (el mundo ya pasó a la siguiente). Guarda las últimas `REDES.semanasDelHistorial`. */
+function anotarLosSeguidores({ usuario, redes, mundo }) {
+  const jugada = mundo.semana > 1 ? { anio: mundo.anio, semana: mundo.semana - 1 } : { anio: mundo.anio - 1, semana: SEMANAS_POR_ANIO };
+  redes.historialDeSeguidores = [...(redes.historialDeSeguidores ?? []), { ...jugada, seguidores: usuario.seguidores ?? 0 }].slice(-REDES.semanasDelHistorial);
+}
+
+/**
+ * Cómo vienen los seguidores contra los de hoy (que ya traen lo que cambió un evento después de cerrar la semana).
+ * @returns {{ semanas: Array<{ anio, semana, seguidores }>, enLaSemana: number|null, enElAnio: { cambio: number, semanas: number }|null }} null con menos de dos semanas
+ *   anotadas; `enElAnio.semanas`: cuántas cuenta, menos de 52 si todavía no se anotó un año
+ */
+export function comoVienenLosSeguidores({ usuario, redes }) {
+  const semanas = redes.historialDeSeguidores ?? [];
+  if (semanas.length < 2) return { semanas, enLaSemana: null, enElAnio: null };
+  const cuantas = Math.min(SEMANAS_POR_ANIO, semanas.length - 1);
+  const desde = (n) => (usuario.seguidores ?? 0) - semanas.at(-1 - n).seguidores;
+  return { semanas, enLaSemana: desde(1), enElAnio: { cambio: desde(cuantas), semanas: cuantas } };
 }
 
 // ---------------------------------------------------------------------------------------------------

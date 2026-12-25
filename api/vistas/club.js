@@ -20,6 +20,8 @@ import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { esDelCatalogo } from '../../engine/club/identidad.js';
 import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
 import { cuotaDelClubSolo, cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuota } from '../../engine/club/cuota.js';
+import { cumplimientoDeLosContratos } from './redes.js';
+import { REDES_DEL_CLUB } from '../../data/redes.js';
 import { auspiciosDelClubSolo, famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { clubVisto } from './clubes.js';
@@ -121,6 +123,9 @@ function vistaConClub(partida, decisiones) {
   const cuenta = cuentaDelClub(partida);
   const contratados = club.profes.filter((p) => !p.usuario);
   const puestas = decisiones?.club ?? null;
+  const cumplimiento = cumplimientoDeLosContratos(partida, propio.redes, {
+    puestas: Math.min(puestas?.publicar ?? 0, REDES_DEL_CLUB.visibilidad.maximoPorSemana), delCm: (puestas?.communityManager ?? propio.redes.communityManager) ? REDES_DEL_CLUB.communityManager.publicacionesPorSemana : 0,
+  });
   return {
     tiene: true, id: club.id, nombre: propio.nombre, identidad: club.identidad ?? null, puedeCambiarLaIdentidad: !esDelCatalogo(club.id), origen: propio.origen, desde: propio.desde, zona: ZONAS_GEO[club.zona]?.nombre ?? club.zona,
     nivel: Math.round(club.nivel), mesas: club.mesas, cupoDeSocios: cupoDeSocios(club), reputacion: Math.round(club.reputacion ?? 0),
@@ -150,7 +155,7 @@ function vistaConClub(partida, decisiones) {
     turnos: { turnos: turnosDelClub(club), eligidosPorElDueno: Boolean(club.turnos), minimo: TURNOS.minimo, maximo: TURNOS.maximo },
     redes: {
       visibilidad: Math.round(propio.redes.visibilidad), fama: Math.round(famaDelClub(partida)), maximoDeAuspicios: maximoDeAuspicios(partida),
-      auspicios: propio.redes.contratos.map((c) => ({ id: c.id, marca: c.marca, pagoSemanal: dinero(precio(partida.economia, c.pagoSemanal)) })),
+      auspicios: propio.redes.contratos.map((c) => ({ id: c.id, marca: c.marca, pagoSemanal: dinero(precio(partida.economia, c.pagoSemanal)), publicacionesPedidas: c.publicaciones, semanasRestantes: c.semanasRestantes, cumplimiento: cumplimiento[c.id] })),
       ofertas: propio.redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: dinero(precio(partida.economia, o.pagoSemanal)), semanas: o.semanas })),
     },
     salir: { precioDeVenta: dinero(precioDeVenta(partida)), porcentajeDelValor: SALIDA.porcentajeDelValorAlVender },

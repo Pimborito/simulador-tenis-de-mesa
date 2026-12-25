@@ -178,6 +178,33 @@ export function sumarFaltas(sponsors, n, ahora) {
   return rescindidos;
 }
 
+/**
+ * Cómo llega cada contrato al cierre de su ciclo si solo se publica lo que ya se sabe, repartido como al cerrar cada semana (primero el que más paga).
+ * @param {{ puestas?: number, porSemana?: number }} publicaciones `puestas`: las de esta semana; `porSemana`: las que salen solas todas las semanas, esta incluida
+ * @returns {Map<string, { semanas: number|null, sinCubrir: number }>} por id: cuántas semanas le quedan para cumplir, contando esta, y cuántas le faltarían ese día. Un
+ *   contrato que termina antes no vuelve a contar: `{ semanas: null, sinCubrir: 0 }`
+ */
+export function comoVanLosContratos(sponsors, { puestas = 0, porSemana = 0 } = {}) {
+  const van = new Map();
+  const contratos = [...sponsors.contratos].sort((a, b) => b.pagoSemanal - a.pagoSemanal).map((c) => ({ ...c }));
+  for (let semana = 1; semana <= SPONSORS.semanasDeCiclo; semana++) {
+    let disponibles = porSemana + (semana === 1 ? puestas : 0);
+    for (const c of contratos) {
+      if (c.semanasRestantes <= 0) continue;
+      const usa = Math.min(disponibles, Math.max(0, c.publicaciones - c.hechas));
+      c.hechas += usa;
+      disponibles -= usa;
+      c.semanaDelCiclo += 1;
+      c.semanasRestantes -= 1;
+      if (c.semanaDelCiclo < SPONSORS.semanasDeCiclo) continue;
+      if (!van.has(c.id)) van.set(c.id, { semanas: semana, sinCubrir: c.publicaciones - c.hechas });
+      Object.assign(c, { hechas: 0, semanaDelCiclo: 0 });
+    }
+  }
+  for (const c of contratos) if (!van.has(c.id)) van.set(c.id, { semanas: null, sinCubrir: 0 });
+  return van;
+}
+
 /** Las publicaciones por ciclo que piden todos los contratos juntos. */
 export function publicacionesPedidas(sponsors) {
   return sponsors.contratos.reduce((s, c) => s + c.publicaciones, 0);

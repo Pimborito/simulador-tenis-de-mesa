@@ -70,6 +70,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] La pantalla de los torneos de afuera (v0.89.0): `torneosDeAfuera` y `anotarseAfuera` de `api/LEEME.md`.
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
+- [ ] Los auspicios del club (v0.123.0): mostrar `redes.auspicios[].cumplimiento` de la pantalla `club`.
 - [ ] La escuela (v0.121.0): mostrar `escuela` en el inicio y la semana (vacaciones, ponerse al día) y `campamento.faltaALaEscuela` antes de confirmar un campamento.
 - [ ] El grupo de competencia (v0.120.0): mostrar `grupoDeCompetencia` en el perfil o la habitación, y en el pase el tamaño, la cuota y si entraría.
 - [ ] Cómo viene entrenando (v0.119.0): mostrar `fichaJugador.entrenamiento` en el perfil.

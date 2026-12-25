@@ -22,12 +22,13 @@ import { vistaDeBecas } from './vistas/becas.js';
 import { vistaDeLaPareja } from './vistas/parejaDeDobles.js';
 import { vistaDeLaCronologia } from './vistas/cronologia.js';
 import {
-  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDeRedesJugador, vistaDelEntrenamientoDeLaSemana,
+  vistaDeInicioJugador, vistaDeFichaJugador, vistaDePlantilla, vistaDeInscripciones, vistaDeRanking, vistaDelEntrenamientoDeLaSemana,
 } from './vistas/jugador.js';
 import { vistaDelEstudioYElTrabajo } from './vistas/estudioYTrabajo.js';
 import { vistaDeEconomia, vistaDeHistorialDeEconomia } from './vistas/economia.js';
 import { vistaDeTorneosJugados } from './vistas/torneosJugados.js';
 import { vistaDelClub } from './vistas/club.js';
+import { vistaDeRedes } from './vistas/redes.js';
 import { vistaDelMundo } from './vistas/mundo.js';
 import { vistaDeLaSeleccionDelJugador } from './vistas/seleccionDelJugador.js';
 import { vistaDeLaHistoria } from './vistas/historia.js';
@@ -79,7 +80,7 @@ export const PANTALLAS = {
   estudioYTrabajo: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDelEstudioYElTrabajo(partida) },
   economia: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeEconomia(partida, d) },
   historialEconomia: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeHistorialDeEconomia(partida, p) },
-  redes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeRedesJugador(partida) },
+  redes: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeRedes(partida, d) },
   historia: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDeLaHistoria(partida) },
   legado: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDelLegado(partida) },
   mundo: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDelMundo(partida, p) },

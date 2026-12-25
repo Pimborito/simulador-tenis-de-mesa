@@ -12,6 +12,7 @@
 // La persona
 
 export const REDES = {
+  semanasDelHistorial: 104, // de cuántas semanas guarda los seguidores
   edadMinima: 13, // desde cuándo publica, tiene sponsors y puede tener un community manager
   // Publicar (una franja del jugador o una acción del entrenador): amplía el alcance, que multiplica los seguidores a los que
   // tiende su fama. Cada publicación de más en la semana rinde menos, y el alcance se va olvidando (queda siempre arriba de 1
