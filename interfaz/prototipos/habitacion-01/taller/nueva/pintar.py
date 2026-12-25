@@ -17,7 +17,7 @@ escudo = lambda n: np.asarray(Image.open(io.BytesIO(cairosvg.svg2png(url=f's-{cl
 # --- lo del club
 B, H_ = 900, 1200; forma = lambda m: np.int32([[m, 0], [B - m, 0], [B - m, H_ * .68], [B / 2, H_ - m * 1.5], [m, H_ * .68]]); ba = np.zeros((H_, B, 4), np.float32); cv2.fillPoly(ba, [forma(0)], (*hexa(vivo).tolist(), 255)); cv2.fillPoly(ba, [forma(38)], (*hexa(tela).tolist(), 255)); e = escudo(520); y, x = 150, (B - e.shape[1]) // 2; z = ba[y:y + e.shape[0], x:x + e.shape[1]]; al = e[..., 3:] / 255; z[..., :3] = z[..., :3] * (1 - al) + e[..., :3] * al
 a = multiplicar(a, en_su_lugar(premul(ba), lug['banderin']))
-bo = A(D + v + '-bolsillo.png'); m = bo[..., 0] / 255 * (bo[..., 3] / 255); a = poner(a, a * hexa(tela) / 214, m); a = multiplicar(a, en_su_lugar(premul(escudo(400)), lug['parche']))
+bo = A(D + v + '-bolsillo.png'); m = bo[..., 0] / 255 * (bo[..., 3] / 255); e = en_su_lugar(premul(escudo(400)), lug['parche']); arte = hexa(tela) * (1 - e[..., 3:] / 255) + e[..., :3]; a = poner(a, a * arte / 214, m)
 pa = np.asarray(Image.open('t-pantalla.png').convert('RGB')).astype(np.float32)
 if club != 'tmr':   # el fondo de la laptop, con los colores del club (provisorio: en el juego lo dibuja la página)
     hs = cv2.cvtColor(pa.astype(np.uint8), cv2.COLOR_RGB2HSV).astype(np.float32); es = ((hs[..., 0] > 158) & (hs[..., 1] > 110) & (hs[..., 2] < 150)).astype(np.float32); am = ((hs[..., 0] > 15) & (hs[..., 0] < 26) & (np.abs(np.arange(pa.shape[0])[:, None] / pa.shape[0] - .5) < .5) & (hs[..., 1] > 120)).astype(np.float32); es = cv2.GaussianBlur(cv2.morphologyEx(es, cv2.MORPH_CLOSE, np.ones((5, 5))), (0, 0), 1); pa = poner(pa, np.clip(hexa(tela) * (hs[..., 2:] / 105), 0, 255), es)
@@ -29,7 +29,7 @@ def mascara(n):
 def borde(a, m, p, tapa=None):
     E = 3; g = cv2.GaussianBlur(cv2.resize(m, (w * E, h * E), interpolation=cv2.INTER_CUBIC), (0, 0), E * .55); d = cv2.resize(cv2.distanceTransform((g < 128).astype(np.uint8), cv2.DIST_L2, 5) / E, (w, h), interpolation=cv2.INTER_AREA); fuera = np.clip(1 - m.astype(np.float32) / 255, 0, 1); r = (2.6 if p else 1.9) * u
     a = poner(a, np.array((255, 170, 40) if p else (30, 10, 4), np.float32), np.exp(-(d / ((9 if p else 3.6) * u)) ** 2) * (.75 if p else .45) * fuera); return poner(a, np.array((255, 190, 50) if p else (255, 246, 224), np.float32), np.clip(r + .5 - d, 0, 1) * fuera)
-co, so = (A(D + v + n)[..., :3] for n in ('-cuarto.png', '-sombra.png')); s = A(D + v + '-sombra.png'); razon = np.where(s[..., 3:] > 200, np.clip((so + 2) / (co + 2), 0, 1.02), 1); razon = cv2.GaussianBlur(razon.astype(np.float32), (0, 0), .8 * u / 3); a = a * razon
+co, so = (A(D + v + n)[..., :3] for n in ('-cuarto.png', '-sombra.png')); s = A(D + v + '-sombra.png'); razon = np.where(s[..., 3:] > 200, np.clip((so + 2) / (co + 2), 0, 1.02), 1); razon = cv2.GaussianBlur(razon.astype(np.float32), (0, 0), .8 * u / 3); llega = cv2.GaussianBlur(cv2.erode((s[..., 3] > 200).astype(np.float32), np.ones((3, 3)), iterations=int(17 * u)), (0, 0), 6 * u)[..., None]; a = a * (1 + (razon - 1) * llega)   # la sombra se apaga antes del borde de su recuadro
 for n in ('placard', 'album', 'laptop', 'cuaderno', 'lata'): a = borde(a, mascara(n), n in pend)
 # --- la persona
 T = dict(cuerpo=[('piel', piel), ('tela', tela), ('tela', vivo)], cabeza=[('piel', piel), ('ceja', pelo)]); T['pelo-atras'] = T['pelo-adelante'] = [('pelo', pelo)]; ps = np.zeros((h, w, 4), np.float32); import os
