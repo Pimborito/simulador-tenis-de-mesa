@@ -137,6 +137,8 @@ Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las 
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
+**El link del juego en cada entrega (Román, 25/12/2026).** Cada vez que se publica algo, la respuesta termina con el link: https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/juego-01/
+
 - Primero los prototipos de las pantallas; se implementan en el juego después, cuando Román los apruebe.
 - **El recorrido de la semana es de GPT** (Semana 13 en adelante, con Pulso 03). **El cuaderno, con el plan del profe, es de Claude.** Si uno necesita cambiar lo del otro, lo pide en su registro.
 
