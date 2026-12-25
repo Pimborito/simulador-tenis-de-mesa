@@ -57,6 +57,11 @@ if __name__ == '__main__':
     for i, nombre in enumerate(sys.argv[5:] if que in ('persona', 'cerrados') else ['base']):
         if i: raise SystemExit('de a una persona por corrida')
         Z.armar(vista, {**(PERSONAS[nombre] if que in ('persona', 'cerrados') else BASE)}, GRIS); s.render.film_transparent = True; todos = [o for o in s.objects if o.type in ('MESH', 'CURVE')]; suyos = [o for q in Q.PARTES.values() for o in q]; resto = [o for o in todos if o not in suyos and o.name.split('.')[0] != 'tapasol']; celu = familia(FICHA.pop('celular'))
+        if que == 'ventana':   # dónde se ve el afuera, ya sin el marco, la persiana ni lo que tape, y las cuatro puntas de esa imagen
+            n = bpy.data.materials['cielo'].node_tree; e = next(x for x in n.nodes if x.type == 'EMISSION'); [n.links.remove(l) for l in list(e.inputs[0].links)]; e.inputs[0].default_value = (1, 1, 1, 1); e.inputs[1].default_value = 1; bpy.context.view_layer.update()
+            c = next(o for o in resto if o.name.split('.')[0] == 'cielo'); P = lambda q: (lambda k: [round(k.x * w, 2), round((1 - k.y) * h, 2)])(pantalla(s, s.camera, q)); lug = json.loads((C_ / f'{vista}-lugares.json').read_text()); lug['afuera'] = [P(c.matrix_world @ c.data.vertices[k].co) for k in (3, 2, 1, 0)]; (C_ / f'{vista}-lugares.json').write_text(json.dumps(lug)); print(lug['afuera'])
+            for o in suyos: o.hide_render = True
+            ver([c], [o for o in resto if o is not c]); recuadro([c]); revelado(True); sacar(str(C_ / f'{vista}-ventana.png'), w, h, 24); revelado(False)
         if que == 'cerrados':   # la misma cabeza con los ojos cerrados, para el parpadeo
             for o in Q.PARTES['cabeza']:
                 n = o.name.split('.')[0]

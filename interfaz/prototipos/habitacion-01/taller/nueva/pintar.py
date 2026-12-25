@@ -14,6 +14,9 @@ def en_su_lugar(im, esquinas): H, W = im.shape[:2]; M = cv2.getPerspectiveTransf
 def premul(i): i = i.copy(); i[..., :3] *= i[..., 3:] / 255; return i
 def multiplicar(a, p): al = p[..., 3] / 255; arte = np.divide(p[..., :3], np.maximum(al, 1e-3)[..., None]); return poner(a, a * arte / 214, np.clip(al, 0, 1))   # el gris de la pieza se toma como el blanco
 escudo = lambda n: np.asarray(Image.open(io.BytesIO(cairosvg.svg2png(url=f's-{club}.svg', output_width=n))).convert('RGBA')).astype(np.float32)
+# --- el afuera: el cielo y la cuadra, por donde deja ver la ventana
+af = A('afuera.png'); H_, W_ = af.shape[:2]; t = np.linspace(0, 1, H_)[:, None, None]; cie = np.where(t < .45, np.array((104, 178, 226)) * (1 - t / .45) + np.array((190, 224, 236)) * (t / .45), np.array((190, 224, 236)) * (1 - (t - .45) / .55) + np.array((255, 232, 200)) * ((t - .45) / .55)).astype(np.float32) * np.ones((1, W_, 1), np.float32)
+barrio = en_su_lugar(premul(af), lug['afuera'])[..., 3] / 255; vis = poner(cie, af[..., :3] * .94 + np.array((255, 236, 205), np.float32) * .06, af[..., 3] / 255); ve = A(D + v + '-ventana.png'); ve = ve[..., 3] / 255 * (ve[..., 0] / 255); a = poner(a, en_su_lugar(vis, lug['afuera']), ve)
 # --- lo del club
 B, H_ = 900, 1200; forma = lambda m: np.int32([[m, 0], [B - m, 0], [B - m, H_ * .68], [B / 2, H_ - m * 1.5], [m, H_ * .68]]); ba = np.zeros((H_, B, 4), np.float32); cv2.fillPoly(ba, [forma(0)], (*hexa(vivo).tolist(), 255)); cv2.fillPoly(ba, [forma(38)], (*hexa(tela).tolist(), 255)); e = escudo(520); y, x = 150, (B - e.shape[1]) // 2; z = ba[y:y + e.shape[0], x:x + e.shape[1]]; al = e[..., 3:] / 255; z[..., :3] = z[..., :3] * (1 - al) + e[..., :3] * al
 a = multiplicar(a, en_su_lugar(premul(ba), lug['banderin']))

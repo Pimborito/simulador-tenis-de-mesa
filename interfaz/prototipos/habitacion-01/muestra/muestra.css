@@ -2,34 +2,16 @@
 * { box-sizing: border-box; margin: 0; } html, body { height: 100%; overflow: hidden; background: #1c0a05; } button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #pieza { --alto: max(100dvh, calc(100vw * 2400 / 1290)); position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: var(--alto); aspect-ratio: 1290 / 2400; overflow: hidden; }
 @media (min-aspect-ratio: 1/1) { #pieza { --alto: 100dvh; } }
-#pieza img, .objeto, .cabeza, .cuerpo, .borde, .zona, .cielo, .sol, .polvo { position: absolute; } .objeto, .cabeza, .cuerpo, .borde, .cielo, .polvo { inset: 0; } #pieza > img { inset: 0; width: 100%; height: 100%; } .objeto, .cabeza, .cuerpo, .borde, .cielo, .sol, .polvo { pointer-events: none; }
+#pieza img, .objeto, .cabeza, .cuerpo, .zona, .cielo, .sol, .polvo { position: absolute; } .objeto, .cabeza, .cuerpo, .cielo, .polvo { inset: 0; } #pieza > img { inset: 0; width: 100%; height: 100%; } .objeto, .cabeza, .cuerpo, .cielo, .sol, .polvo { pointer-events: none; }
 
-/* --- el borde --- */
-.borde { width: 100%; height: 100%; --tono: #fff6e0; --luz: #fff; --grosor: 6.5; } .borde.pendiente { --tono: #ffbe32; --luz: #fffbe8; --grosor: 8.5; }
-.borde path { fill: none; stroke-linejoin: round; stroke-linecap: round; } .linea { stroke: var(--tono); stroke-width: var(--grosor); } .halo { stroke: #ffaa28; stroke-width: 26; opacity: 0; } .halo.ancho { stroke-width: 48; } .luz { stroke: var(--luz); stroke-width: calc(var(--grosor) + 2); stroke-dasharray: .07 .93; opacity: 0; } .luz.cola { stroke-dasharray: .2 .8; }
-.pendiente .halo { opacity: .3; } .pendiente .halo.ancho { opacity: .16; }
-
-/* 1. una luz que recorre */
-[data-forma=recorrido] .borde:not(.pendiente) .linea { opacity: .72; }
-[data-forma=recorrido] .borde:not(.pendiente) .luz { animation: pasa 9s calc(var(--i) * 1.1s) linear infinite; } [data-forma=recorrido] .borde:not(.pendiente) .cola { --llega: .45; }
-[data-forma=recorrido] .pendiente .luz { opacity: 1; animation: gira 2.6s linear infinite; } [data-forma=recorrido] .pendiente .cola { opacity: .5; } [data-forma=recorrido] .pendiente .halo { animation: respira 2.6s ease-in-out infinite; }
-@keyframes gira { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes pasa { 0% { stroke-dashoffset: 1; opacity: 0; } 2% { opacity: var(--llega, 1); } 14% { opacity: var(--llega, 1); } 17%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes respira { 50% { opacity: .1; } }
-
-/* 2. un latido */
-[data-forma=latido] .borde:not(.pendiente) .linea { animation: sube 3.6s calc(var(--i) * -.5s) ease-in-out infinite; } @keyframes sube { 0%, 100% { opacity: .38; } 50% { opacity: 1; } }
-[data-forma=latido] .pendiente .linea { animation: engorda 1.7s ease-in-out infinite; } [data-forma=latido] .pendiente .halo { animation: late 1.7s ease-in-out infinite; } [data-forma=latido] .pendiente .ancho { animation-delay: .12s; }
-@keyframes engorda { 50% { stroke-width: 12.5; stroke: #ffd669; } } @keyframes late { 0%, 100% { opacity: .1; } 50% { opacity: .5; } }
-
-/* 3. se dibujan y se van */
-[data-forma=aparecen] .borde:not(.pendiente) .linea { stroke-dasharray: 1; animation: dibuja 8s calc(var(--i) * .45s) ease-in-out infinite both; }
-@keyframes dibuja { 0% { stroke-dashoffset: 1; opacity: 0; } 2% { opacity: 1; } 15% { stroke-dashoffset: 0; } 48% { stroke-dashoffset: 0; opacity: 1; } 58%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-[data-forma=aparecen] .pendiente .halo { animation: late 2.2s ease-in-out infinite; } [data-forma=aparecen] .pendiente .luz:not(.cola) { opacity: 1; animation: gira 3.4s linear infinite; }
+/* --- el borde: late despacio y se apaga del todo --- */
+.linea, .halo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff6e0; stroke-width: 6; stroke-linejoin: round; opacity: 0; will-change: opacity; animation: late 4.8s calc(var(--i) * -.8s) ease-in-out infinite; --hasta: .72; }
+.pendiente { stroke: #ffc64a; animation-duration: 3.4s; animation-delay: calc(var(--i) * -.34s); --hasta: .95; } .linea.pendiente { stroke-width: 7; } .halo { stroke: #ffb63e; stroke-width: 20; filter: blur(.75vh); --hasta: .42; }
+@keyframes late { 0%, 8%, 100% { opacity: 0; } 50%, 58% { opacity: var(--hasta); } }
 
 /* --- al tocar: el objeto salta y su borde se enciende --- */
-.recorte { visibility: hidden; } .tocado .recorte { visibility: visible; } .tocado { animation: salto .5s cubic-bezier(.3, 1.6, .5, 1); } .tocado .linea { animation: enciende .5s !important; } .tocado .halo { animation: resplandece .5s !important; }
-@keyframes salto { 35% { transform: scale(1.06) translateY(-.35%); } } @keyframes enciende { 0%, 60% { stroke: #fff; opacity: 1; stroke-dashoffset: 0; } } @keyframes resplandece { 0%, 60% { stroke: #ffe9b0; opacity: .38; } }
+.recorte { visibility: hidden; } .tocado .recorte { visibility: visible; } .tocado { animation: salto .5s cubic-bezier(.3, 1.6, .5, 1); } .tocado .linea { animation: enciende .5s; }
+@keyframes salto { 35% { transform: scale(1.06) translateY(-.35%); } } @keyframes enciende { 0%, 60% { stroke: #fff; opacity: 1; } }
 
 /* --- el jugador: respira, cabecea y parpadea --- */
 .cuerpo:not(.objeto) { transform-origin: 58% 90%; animation: respiraCuerpo 3.8s ease-in-out infinite; } @keyframes respiraCuerpo { 50% { transform: scale(1.004, 1.007); } }
@@ -38,12 +20,10 @@
 .cerrados { animation: parpadea 4.7s infinite; } @keyframes parpadea { 0%, 91% { opacity: 0; } 91.5%, 93.5% { opacity: 1; } 94%, 96% { opacity: 0; } 96.5%, 98% { opacity: 1; } 98.5%, 100% { opacity: 0; } }
 
 /* --- la ventana: nubes, el sol que varía y el polvo en la luz --- */
-.cielo { left: 55.19%; top: 32.87%; right: auto; bottom: auto; width: 33.41%; height: 6.67%; overflow: hidden; -webkit-mask: url(cielo.webp) 0 0 / 100% 100%; mask: url(cielo.webp) 0 0 / 100% 100%; }
-.cielo i { position: absolute; left: -45%; top: 43%; width: 30%; height: 11%; border-radius: 99px; background: #fff; box-shadow: .9vh -.5vh 0 .12vh #fff, 2vh -.3vh 0 .04vh #fff; opacity: .95; animation: nube 34s linear infinite; } .cielo i:nth-child(2) { top: 54%; width: 24%; animation-delay: -12s; animation-duration: 46s; opacity: .8; } .cielo i:nth-child(3) { top: 49%; width: 20%; animation-delay: -25s; animation-duration: 40s; } @keyframes nube { to { transform: translateX(600%); } }
+.cielo { left: 55.35%; top: 28.96%; right: auto; bottom: auto; width: 33.49%; height: 11.71%; overflow: hidden; -webkit-mask: url(cielo.webp) 0 0 / 100% 100%; mask: url(cielo.webp) 0 0 / 100% 100%; }
+.cielo i { position: absolute; left: -46%; top: 30%; width: 44%; aspect-ratio: 520 / 200; background: url(nube-1.webp) 0 0 / 100% 100%; animation: nube 58s linear infinite; --hasta-donde: 340%; } .cielo i:nth-child(2) { top: 40%; width: 30%; aspect-ratio: 420 / 150; background-image: url(nube-2.webp); animation-delay: -31s; animation-duration: 76s; --hasta-donde: 490%; } .cielo i:nth-child(3) { top: 33%; width: 24%; aspect-ratio: 340 / 130; background-image: url(nube-3.webp); animation-delay: -14s; animation-duration: 67s; --hasta-donde: 610%; } @keyframes nube { to { transform: translateX(var(--hasta-donde)); } }
 .sol { left: 22%; top: 38%; width: 78%; height: 46%; background: radial-gradient(closest-side, #ffd48a55, #ffd48a00); animation: sol 7s ease-in-out infinite; } @keyframes sol { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
 .polvo i { position: absolute; width: .7vh; height: .7vh; background: radial-gradient(closest-side, #ffeebf, #ffeebf00); opacity: 0; animation: polvo calc(8s + var(--i) * .7s) calc(var(--i) * -1.9s) linear infinite; } @keyframes polvo { 20%, 70% { opacity: .55; } 100% { transform: translate(-7vh, 13vh); opacity: 0; } }
 
 /* --- lo que es de la muestra --- */
 header { position: fixed; left: 14px; right: 14px; top: max(14px, env(safe-area-inset-top)); max-width: 420px; padding: 10px 16px; border-radius: 12px; background: #781535; color: #ffe6b8; box-shadow: 0 6px 16px #0008; } header b { display: block; font: italic 27px/1.1 b; } header span { font: 600 15px/1.3 n, sans-serif; }
-nav { position: fixed; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 8px; } nav button { min-height: 44px; padding: 0 12px 1px; border-radius: 2px; background: linear-gradient(#fffdf3, #f3e5c6); color: #2c2430; font: italic 18px/1 b; box-shadow: 0 3px 7px #0009; } nav [aria-pressed=true] { background: linear-gradient(#ffcf5c, #ffb02e); }
-#nota { position: fixed; left: 14px; right: 14px; top: calc(max(14px, env(safe-area-inset-top)) + 78px); max-width: 420px; padding: 6px 12px; border-radius: 9px; background: #1c0a05d9; color: #ffe9c6; font: 600 14px/1.35 n, sans-serif; }

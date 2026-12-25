@@ -18,5 +18,5 @@ for n in ('placard', 'album', 'laptop', 'cuaderno', 'lata', 'celular'):
     datos['contornos'][n] = contorno(m, 3.2)
     if n != 'celular': capa('obj-' + n, np.dstack([a, m.astype(np.float32)]))
 # el cielo que se ve por la ventana, para que pasen nubes por atrás de las casas
-hs = cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV); x0, y0, x1, y1 = (int(t) for t in (.555 * w, .33 * h, .89 * w, .41 * h)); m = np.zeros((h, w), np.uint8); z = hs[y0:y1, x0:x1]; m[y0:y1, x0:x1] = ((z[..., 2] > 205) & (z[..., 1] < 75) & (z[..., 0] > 20)).astype(np.uint8) * 255; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7))); capa('cielo', np.dstack([np.full((h, w, 3), 255, np.float32), cv2.GaussianBlur(m, (0, 0), 1.2).astype(np.float32)]))
+m = ve * (1 - barrio) * 255; capa('cielo', np.dstack([np.full((h, w, 3), 255, np.float32), m.astype(np.float32)]))
 json.dump(datos, open(S + 'datos.json', 'w')); print({k: v for k, v in datos['capas'].items()}, {k: [len(x) for x in v] for k, v in datos['contornos'].items()})
