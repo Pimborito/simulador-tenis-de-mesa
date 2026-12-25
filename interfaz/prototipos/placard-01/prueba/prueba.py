@@ -1,7 +1,7 @@
 """Prueba de Placard 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
 En 7 tamaños, el placard y sus siete objetos de cerca: sin errores de consola, sin textos cortados, encimados ni botones chicos.
-Una vez: los 8 casos, y que lo que se elige (material, clases, pase, federarse) quede igual en la API."""
+Una vez: los 10 casos, y que lo que se elige (material, clases, pase, federarse, estudio y trabajo) quede igual en la API."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -52,7 +52,7 @@ with sync_playwright() as p:
 
     for ancho, alto in TAMANOS:
         g = abrir(ancho, alto); recorrer(g, f'{ancho}x{alto}'); g.close()
-    for caso in ('carrera', 'nueva', 'volviendo', 'pases', 'adulto', 'otroClub', 'clubNuevo'):
+    for caso in ('carrera', 'nueva', 'volviendo', 'pases', 'adulto', 'estudia', 'recibido', 'otroClub', 'clubNuevo'):
         g = abrir(390, 844, caso); recorrer(g, caso); g.close()
 
     def esperar(que, bien):
@@ -68,6 +68,16 @@ with sync_playwright() as p:
     else: print('      (no le alcanza para otro material)')
     esperar('no muestra el techo', 'techo' not in g.inner_text('body').lower())
     g.close()
+
+    for ancho, alto in ((320, 640), (393, 735), (1366, 768)):
+        g = abrir(ancho, alto, 'estudia'); tocar(g, '[data-a="abrir:carnet"]'); elegir = lambda *que: [tocar(g, f'[data-a="elegirVida:{q}"]') for q in que]; aqui = f'{ancho}x{alto}'
+        esperar(f'{aqui}: las dos completas no se pueden', g.locator('[data-a="elegirVida:trabajo:completo"]').is_disabled())
+        elegir('estudio:medio', 'trabajo:medio'); fallas.extend(f'{aqui} así quedaría: {x}' for x in g.evaluate(REVISAR) if 'el objeto' not in x); esperar(f'{aqui}: muestra el cambio antes de hacerlo', g.locator('.asi-quedaria s').count() == 3 and 'medio' not in g.inner_text('.dorso .datos >> nth=1').lower())
+        tocar(g, '[data-a=cambiarVida]'); esperar(f'{aqui}: cambia y queda', 'medio ritmo y medio trabajo' in g.inner_text('.dorso').lower() and g.locator('.asi-quedaria').count() == 0)
+        elegir('estudio:nada'); tocar(g, '[data-a=cambiarVida]'); elegir('estudio:completo'); esperar(f'{aqui}: retoma la carrera donde la dejó', g.locator('[data-a="elegirVida:carrera:kinesiologia"]').get_attribute('aria-pressed') == 'true'); g.close()
+    g = abrir(1280, 720, 'recibido'); tocar(g, '[data-a="abrir:carnet"]'); tocar(g, '[data-a="elegirVida:trabajo:nada"]'); tocar(g, '[data-a="elegirVida:estudio:completo"]')
+    esperar('sin carrera no deja confirmar, y la que ya tiene no se elige', g.locator('[data-a=cambiarVida]').is_disabled() and g.locator('[data-a="elegirVida:carrera:educacionFisica"]').is_disabled())
+    tocar(g, '[data-a="elegirVida:carrera:otra"]'); tocar(g, '[data-a=cambiarVida]'); esperar('empieza otra carrera', '0 %' in g.inner_text('.mi-carrera')); g.close()
 
     g = abrir(1280, 720, 'nueva')
     tocar(g, '[data-a="abrir:camiseta"]'); tocar(g, '[data-a=pedirClases]')

@@ -24,7 +24,7 @@ Cada cambio se guarda solo. El botón de volver del celular guarda el objeto abi
 
 ## Lo que falta
 
-Estudiar y trabajar, recategorizarse y retirarse van en el carnet y todavía no tienen pantalla.
+Estudiar y trabajar se cambia en el carnet (`vistas/estudio.js`), viendo antes cómo queda la semana y la plata. Recategorizarse y retirarse van también ahí y todavía no tienen pantalla.
 
 ## El club
 

@@ -31,7 +31,7 @@ function profeALaVista({ profe, consejos, sinProfe }) {
 }
 
 /** Todo lo que se ve en el placard. */
-export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, retrato, acciones }) {
+export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, vida, retrato, acciones }) {
   const [tecnica, fisico, mental] = ficha.grupos;
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const { estado } = ficha;
@@ -40,7 +40,7 @@ export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamient
   return {
     fecha: inicio.fecha, saldo: inicio.saldo,
     carnet: {
-      nombre: inicio.persona.completo, retrato, quien: inicio.persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, ...club, nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), ocupacion: inicio.ocupacion,
+      nombre: inicio.persona.completo, retrato, quien: inicio.persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, ...club, nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), vida: { ...vida, escuela: accion('estudiarYTrabajar')?.disponible ? null : accion('estudiarYTrabajar')?.motivo ?? 'Hoy no se puede cambiar' },
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
       partidos: ficha.partidos, titulos: ficha.titulosNacionales,

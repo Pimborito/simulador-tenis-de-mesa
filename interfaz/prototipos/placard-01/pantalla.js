@@ -6,24 +6,25 @@ import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { placardALaVista } from './datos.js';
 import { DE_LOS_OBJETOS } from './imagenes.js';
 import { fotosDelClub } from './vistas/camiseta.js';
+import { comoQueda } from './vistas/estudio.js';
 import { OBJETOS, vistaDelPlacard } from './vistas/placard.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 
 async function leer({ enviar, ver }) {
-  const [ficha, inicio, ranking, consejos, entrenamiento, { estado }] = await Promise.all([ver('fichaJugador'), ver('inicioJugador'), ver('ranking'), ver('consejos'), ver('entrenamientoDeLaSemana'), enviar('estado')]);
+  const [ficha, inicio, ranking, consejos, entrenamiento, vida, { estado }] = await Promise.all([ver('fichaJugador'), ver('inicioJugador'), ver('ranking'), ver('consejos'), ver('entrenamientoDeLaSemana'), ver('estudioYTrabajo'), enviar('estado')]);
   const { persona: { aspecto, sexo }, clubId, identidadDelClub } = inicio;
   const retrato = await retratoDe({ aspecto, sexo, ropa: await ropaDe({ id: clubId, identidad: identidadDelClub }) }, { encuadre: 'cara' });
-  return placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, retrato, acciones: estado.acciones ?? [] });
+  return placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, vida, retrato, acciones: estado.acciones ?? [] });
 }
 
 export const pantalla = crearPantalla({
   lugar: { titulo: 'Mi placard', nombre: 'Tu placard' },
-  hojas: ['placard', 'carnet', 'etiquetas', 'reloj', 'fichas'].map((h) => aca(`estilos/${h}.css`)),
+  hojas: ['placard', 'carnet', 'etiquetas', 'reloj', 'fichas', 'estudio'].map((h) => aca(`estilos/${h}.css`)),
   leer, vista: vistaDelPlacard, objetos: OBJETOS,
   fotos: () => DE_LOS_OBJETOS, fotosDe: ({ carnet, camiseta }) => [...DE_LOS_OBJETOS, ...fotosDelClub(camiseta.clubId), carnet.retrato],
   async adelantar({ vidas }) { await bajarFotos(DE_LOS_OBJETOS); await bajarFotos(fotosDelClub((await vidas.servicio.ver('inicioJugador')).clubId)); },
-  alAbrir: () => ({ clubElegido: null }),
+  alAbrir: () => ({ clubElegido: null, vidaElegida: {} }),
   acciones({ estado, dibujar, mandar }) {
     const accion = (id, parametros, texto, como) => mandar('accion', { id, parametros }, texto, como);
     return {
@@ -31,6 +32,8 @@ export const pantalla = crearPantalla({
       pedirClases: () => accion('pedirClases', {}, 'Tu profe aceptó darte clases particulares.'),
       dejarClases: () => accion('dejarClases', {}, 'Dejaste las clases particulares.'),
       federarse: (sigueEnTmt) => accion('pasarAFetemba', { sigueEnTmt }, 'Ya sos jugador federado.'),
+      elegirVida(cual) { const [que, clave] = cual.split(':'); estado.vidaElegida = { ...estado.vidaElegida, [que]: clave }; dibujar(); },
+      cambiarVida() { const { estudio, trabajo, carrera } = comoQueda(estado.datos.carnet.vida, estado.vidaElegida); return accion('estudiarYTrabajar', { estudio, trabajo, ...(estudio !== 'nada' && { carrera }) }, 'Listo: ya cuenta para esta semana. Mirá tu cuaderno.'); },
       club(id) { estado.clubElegido = estado.clubElegido === id ? null : id; dibujar(); },
       pedirPase: () => accion('pedirPase', { clubId: estado.clubElegido }, 'Cambiaste de club.', { arriba: true }),
     };
