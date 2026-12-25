@@ -23,6 +23,8 @@ footer { position: fixed; left: var(--izquierda); right: var(--izquierda); botto
 .chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0a1e2ccc; color: #fff3d8; font-size: .94rem; }
 .ocupado .oro { opacity: .6; }
 
+footer .puerta { --puerta: 56px; } footer .puerta b { font-size: 16px; } /* más grande taparía los íconos */
+
 /* Pantalla parada: la laptop de cerca, con los costados afuera. */
 @media (max-aspect-ratio: 11/10) {
   :root { --x: -.35; --y: .09367; --w: 1.7; --h: .71267; --forma: calc(1730 / 2400); --imagen: url(../imagenes/laptop-celular.webp); --alto: calc(100dvh - max(5.5dvh, 34px) - 92px); --arriba: max(5.5dvh, 34px); --ancho: 100vw; --izquierda: 0px; --fondo-ancho: calc(var(--alto) / var(--h) * var(--forma)); }
@@ -35,7 +37,7 @@ footer { position: fixed; left: var(--izquierda); right: var(--izquierda); botto
   :root { --ancho: 96vw; --arriba: 14px; }
   html { font-size: 15px; }
   #pantalla { height: calc(100dvh - 14px - 56px); }
-  footer { bottom: 5px; }
+  footer { bottom: 5px; } footer .puerta { --puerta: 34px; margin-bottom: -4px; padding: 2px 18px 5px 14px; } footer .puerta b { font-size: 14px; }
   .oro { min-height: 44px; font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { #pantalla { animation: none; } }

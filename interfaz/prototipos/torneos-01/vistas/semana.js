@@ -2,6 +2,7 @@
 
 import { cartelDe } from '../carteles.js';
 import { enPesos, maximoDeCategorias } from '../datos.js';
+import { irALoQueViene, loQueViene } from './viene.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
 /** Lo que dice el pie del afiche: cuánto cuesta. Con el equipo no se paga. */
@@ -73,13 +74,13 @@ function fichaDeInscripcion(t, { borrador, cambio, jugador, torneos, falta, conf
 }
 
 export function vistaDeLaSemana(d) {
-  if (!d.torneos.length) return `<div class="lista escritorio">${vacio('Esta semana no hay torneos', 'Buen momento para entrenar o descansar. En "De afuera" está lo que se viene de los WTT.')}</div>`;
+  if (!d.torneos.length) return `<div class="lista escritorio">${vacio('Esta semana no hay torneos', 'Buen momento para entrenar o descansar. En "De afuera" está lo que se viene de los WTT.')}${loQueViene(d.viene)}</div>`;
   if (!d.enDetalle) {
     const afiches = d.torneos.map((t) => afiche(cartelDe(t), {
       etiqueta: 'button', atributos: `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`,
       clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: `${t.inscripto ? sello() : ''}${chocaCon(t, d.falta) ? nota(d.falta) : ''}`,
     }));
-    return `<div class="lista escritorio"><div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${recibo(d.torneos, d.saldo)}</div>`;
+    return `<div class="lista escritorio">${irALoQueViene(d.viene)}<div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${recibo(d.torneos, d.saldo)}${loQueViene(d.viene)}</div>`;
   }
   const t = d.torneos.find((x) => x.clave === d.elegido) ?? d.torneos[0];
   const pieza = afiche(cartelDe(t), { clase: `pieza ${t.cerrado ? 'apagado' : ''}`, pie: pieDe(t), encima: t.inscripto ? sello(d.recien) : '' });

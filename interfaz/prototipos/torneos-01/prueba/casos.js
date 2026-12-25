@@ -4,6 +4,7 @@ export const NICO = { semilla: 3, zona: 'berazategui', estilo: 'atacante', arran
 
 export const CASOS = [
   { clave: 'temporada', nombre: 'Semana cargada', texto: 'Súper Serie, Regional, TMT y series con tu equipo.', archivo: 'temporada' },
+  { clave: 'justo', nombre: 'Con la plata justa', texto: 'A unos torneos llegás, a otros guardando y a uno no.', archivo: 'temporada', saldo: 8000, preparar: ({ usuario }) => { usuario.plantilla.martes.tarde = { tipo: 'clase' }; } },
   { clave: 'nueva', nombre: 'Carrera nueva', texto: 'Todavía jugás solo el TMT.', saldo: 60000 },
   { clave: 'sinPlata', nombre: 'Sin plata', texto: 'No te alcanza para la inscripción.', saldo: 1500 },
   { clave: 'afuera', nombre: 'Un torneo de afuera', texto: 'Esta semana hay un WTT en Buenos Aires.', archivo: 'afuera' },

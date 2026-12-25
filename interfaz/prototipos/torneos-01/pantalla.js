@@ -2,6 +2,7 @@
 
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
+import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../comun/volver/volver.js';
 import { cartelDe } from './carteles.js';
 import { destinoDe, maximoDeCategorias, medallaDe, pideCategoria } from './datos.js';
 import { COPAS, imagen, TODAS } from './imagenes.js';
@@ -73,6 +74,7 @@ function montar({ vida }, { vidas, volver, senal }) {
     async ranking(que) { const [cosa, valor] = que.split(':'); s.ranking[cosa === 'carrera' ? 'deCarrera' : cosa] = valor; if (cosa !== 'cual') await leerRanking(); dibujar({ arriba: true }); },
     confirmarFalta(si) { s.confirmaFalta = si === 'si'; dibujar(); },
     async faltar(si) { await enviar('faltarAlEquipo', { faltar: si === 'si' }); s.confirmaFalta = false; await cambio(); dibujar(); decir(si === 'si' ? 'Le avisaste al capitán que no vas.' : 'Jugás con tu equipo.'); },
+    loQueViene() { pagina.querySelector('.viene').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
     volver: alaLista,
     anotar: () => anotar(true),
     borrar: () => anotar(false),
@@ -117,12 +119,12 @@ function montar({ vida }, { vidas, volver, senal }) {
 
 export const pantalla = {
   letras: [aca('estilos/letras.css')],
-  hojas: ['laptop', 'escritorio', 'afiches', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => ({ href: aca(`estilos/${h}.css`) })),
+  hojas: ['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => ({ href: aca(`estilos/${h}.css`) })).concat({ href: HOJA_DE_VOLVER }),
   cuerpo: `<div id="laptop" aria-hidden="true"></div>
     <main id="pantalla"><header><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
       <nav role="tablist">${Object.entries(PESTANAS).map(([clave, [nombre, icono]]) => `<button role="tab" data-a="pestana:${clave}"><img src="${imagen(`icono-${icono}`)}" alt="">${nombre}</button>`).join('')}</nav>
       <section id="pagina"></section><p id="aviso" role="status"></p></main>
-    <footer><button class="chico" data-a="salir">Volver a la habitación</button></footer>`,
+    <footer>${BOTON_DE_VOLVER}</footer>`,
   despues: ['habitacion', 'cuaderno'], fotos: () => TODAS,
   adelantar, preparar, montar,
 };

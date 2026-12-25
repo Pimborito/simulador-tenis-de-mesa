@@ -1,7 +1,7 @@
 """Prueba de Torneos 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
 En 7 tamaños, las seis secciones con su detalle: sin errores de consola, sin textos cortados, fuera de su lugar ni botones chicos.
-Una vez: los 7 casos y que lo que se elige quede igual en la API (inscribir, categorías, dobles, plan, pareja, de afuera, planilla completa, faltar al equipo) y los rankings."""
+Una vez: los 8 casos y que lo que se elige quede igual en la API (inscribir, categorías, dobles, plan, pareja, de afuera, planilla completa, faltar al equipo), los rankings y lo que viene."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -14,7 +14,7 @@ REVISAR = '''() => { const x = [], p = document.querySelector('#pantalla').getBo
   for (const e of document.querySelectorAll('#pantalla *, footer *')) { const c = e.getBoundingClientRect(); if (!c.width || e.closest('svg') || e.matches('.cruz input') || e.closest('h1') || e.closest('.barral, .solapas') && !e.matches('.barral, .solapas')) continue;
     const quien = e.tagName + '.' + e.className + ' "' + e.textContent.trim().slice(0, 28) + '"', enPie = e.closest('footer');
     if (c.left < (enPie ? 0 : p.left) - 1 || c.right > (enPie ? innerWidth : p.right) + 1) x.push('se sale a los costados: ' + quien);
-    if (!e.matches('.barral, .barral *, .solapas, .afiches, .afiche, .pasaje, .tela, .banderin.pieza, .elegir span, .quien small') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien);
+    if (!e.matches('.barral, .barral *, .solapas, .afiches, .afiche, .pasaje, .tela, .banderin.pieza, .elegir span, .quien small, .abanico') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien);
     if (e.matches('button, select, .cruz') && c.height < 41) x.push('boton chico (' + Math.round(c.height) + '): ' + quien); }
   const f = document.querySelector('footer').getBoundingClientRect(); if (f.top < p.bottom - 1 || f.bottom > innerHeight) x.push('el pie pisa la pantalla o se sale');
   const l = document.querySelector('#laptop').getBoundingClientRect(); if (l.left > 0 || l.right < innerWidth || l.top > 0 || l.bottom < innerHeight) x.push('la foto no cubre la ventana');
@@ -45,8 +45,8 @@ with sync_playwright() as p:
             fallas.extend(f'{aqui} {paso}: {x}' for x in g.evaluate(REVISAR))
             if capturas: g.screenshot(path=f'{capturas}/{aqui}-{paso}.png')
 
-        mirar('semana')
-        tocar(g, '.afiche >> nth=1'); mirar('semana-detalle')
+        mirar('semana'); g.evaluate('document.querySelector(".lista").scrollTop = 99999'); mirar('semana-lo-que-viene'); g.evaluate('document.querySelector(".lista").scrollTop = 0')
+        tocar(g, '.afiches .afiche >> nth=1'); mirar('semana-detalle')
         tocar(g, '.cruz >> nth=1'); tocar(g, '[data-a=anotar]'); g.wait_for_timeout(500); mirar('semana-anotado')
         tocar(g, '[data-a=volver]'); mirar('semana-con-sello')
         tocar(g, '[data-a="pestana:afuera"]'); mirar('afuera')
@@ -63,10 +63,10 @@ with sync_playwright() as p:
         if not bien: fallas.append(que)
 
     g = abrir(1280, 720, 'dobles')
-    tocar(g, '.afiche')
+    tocar(g, '.afiches .afiche')
     tocar(g, '.cruz:has-text("Todo Competidor")'); tocar(g, '[data-a=anotar]')
     tocar(g, '.cruz:has([name=dobles])'); tocar(g, '[data-a=anotar]')
-    tocar(g, '[data-a="pestana:afuera"]'); tocar(g, '[data-a="pestana:semana"]'); tocar(g, '.afiche')
+    tocar(g, '[data-a="pestana:afuera"]'); tocar(g, '[data-a="pestana:semana"]'); tocar(g, '.afiches .afiche')
     esperar('queda anotado, con la categoría y el dobles', g.locator('.sello').count() == 1 and g.locator('[name=categoria]:checked').count() == 1 and g.locator('[name=dobles]').is_checked())
     tocar(g, '[data-a=borrar]'); esperar('se borra', g.locator('.sello').count() == 0)
     tocar(g, '[data-a=anotar]'); esperar('sin categoría no se anota y lo dice', 'categoría' in g.inner_text('#aviso') and g.locator('.sello').count() == 0)
@@ -83,10 +83,10 @@ with sync_playwright() as p:
     g.close()
 
     g = abrir(1280, 720, 'temporada')
-    tocar(g, '.afiche.tmt >> nth=0'); tocar(g, '[data-a=anotar]'); tocar(g, '[data-a=volver]'); tocar(g, '.afiche.tmt >> nth=1')
+    tocar(g, '.afiches .afiche.tmt >> nth=0'); tocar(g, '[data-a=anotar]'); tocar(g, '[data-a=volver]'); tocar(g, '.afiches .afiche.tmt >> nth=1')
     esperar('avisa que el TMT es uno por fin de semana', 'uno por fin de semana' in g.inner_text('.detalle'))
-    tocar(g, '[data-a=volver]'); tocar(g, '.afiche.regional >> nth=1'); tocar(g, '.cruz >> nth=1'); tocar(g, '[data-a=anotar]'); esperar('se anota a la segunda sede del Regional', g.locator('.sello').count() == 1)
-    tocar(g, '[data-a=volver]'); tocar(g, '.afiche.equipos'); tocar(g, '[data-a="pedirDobles:si"]'); tocar(g, '[data-a=volver]'); esperar('pide el dobles del equipo', 'pediste' in g.inner_text('.lista').lower())
+    tocar(g, '[data-a=volver]'); tocar(g, '.afiches .afiche.regional >> nth=1'); tocar(g, '.cruz >> nth=1'); tocar(g, '[data-a=anotar]'); esperar('se anota a la segunda sede del Regional', g.locator('.sello').count() == 1)
+    tocar(g, '[data-a=volver]'); tocar(g, '.afiches .afiche.equipos'); tocar(g, '[data-a="pedirDobles:si"]'); tocar(g, '[data-a=volver]'); esperar('pide el dobles del equipo', 'pediste' in g.inner_text('.lista').lower())
     tocar(g, '[data-a="pestana:jugados"]')
     antes = g.locator('.hoja').count(); tocar(g, '[data-a=masTorneos]'); esperar('carga más torneos', g.locator('.hoja').count() > antes)
     tocar(g, '[data-a="tipo:abierto"]'); esperar('filtra por tipo', 0 < g.locator('.hoja').count() < antes)
@@ -94,9 +94,9 @@ with sync_playwright() as p:
 
     g = abrir(390, 844, 'temporada')
     esperar('la nota del equipo está en los dos Regionales', g.locator('.nota-pegada').count() == 2)
-    tocar(g, '.afiche.regional >> nth=0'); esperar('sin anotarse no ofrece faltar', g.locator('.nota-de-papel').count() == 1 and g.locator('[data-a="confirmarFalta:si"]').count() == 0)
+    tocar(g, '.afiches .afiche.regional >> nth=0'); esperar('sin anotarse no ofrece faltar', g.locator('.nota-de-papel').count() == 1 and g.locator('[data-a="confirmarFalta:si"]').count() == 0)
     tocar(g, '.cruz >> nth=1'); tocar(g, '[data-a=anotar]'); tocar(g, '[data-a="confirmarFalta:si"]'); fallas.extend(f'faltar: {x}' for x in g.evaluate(REVISAR)); tocar(g, '[data-a="faltar:si"]'); tocar(g, '[data-a=volver]')
-    esperar('falta y queda', 'Faltás a tu equipo' in g.inner_text('.nota-pegada >> nth=0')); tocar(g, '.afiche.regional >> nth=0'); tocar(g, '[data-a="faltar:no"]'); esperar('se arrepiente', g.locator('[data-a="confirmarFalta:si"]').count() == 1); g.close()
+    esperar('falta y queda', 'Faltás a tu equipo' in g.inner_text('.nota-pegada >> nth=0')); tocar(g, '.afiches .afiche.regional >> nth=0'); tocar(g, '[data-a="faltar:no"]'); esperar('se arrepiente', g.locator('[data-a="confirmarFalta:si"]').count() == 1); g.close()
 
     def elegir(g, que, valor): g.select_option(f'[data-elige={que}]', valor); g.wait_for_function('!document.body.classList.contains("ocupado")')
     g = abrir(1366, 768, 'adulto'); tocar(g, '[data-a="pestana:rankings"]'); esperar('empieza en su división, con su fila', g.locator('.tabla .vos').count() == 1)
@@ -106,9 +106,12 @@ with sync_playwright() as p:
     tocar(g, '[data-a="pestana:clubes"]'); esperar('un banderín por club, uno es el suyo, y las copas', g.locator('.banderin').count() > 15 and g.locator('.tuyo').count() == 1 and g.locator('.estante figure').count() == 10); g.close()
     g = abrir(393, 735, 'nueva'); tocar(g, '[data-a="pestana:rankings"]'); tocar(g, '[data-a="ranking:cual:carrera"]'); esperar('sin puntos en la Carrera, lo explica', 'todavía no sumaste' in g.inner_text('.planilla-oficial').lower()); g.close()
 
+    g = abrir(393, 735, 'justo'); esperar('lo que viene: a unos llega, a otros guardando y a uno no', all(g.locator(f'.viene .{c}').count() for c in ('alcanza', 'guardando', 'noLlega')) and g.locator('.viene .consejo').count() == 1)
+    g.click('.tira'); g.wait_for_timeout(1200); esperar('la tira lleva a la hoja', g.evaluate('(() => { const a = document.querySelector(".viene").getBoundingClientRect().top, b = document.querySelector(".lista").getBoundingClientRect().top; return a - b >= 0 && a - b < 40; })()')); g.close()
+
     for caso, texto in (('nueva', 'TMT'), ('sinPlata', 'no te alcanza'), ('libre', 'no hay torneos')):
         g = abrir(390, 844, caso)
-        if caso == 'sinPlata': tocar(g, '.afiche >> nth=0')
+        if caso == 'sinPlata': tocar(g, '.afiches .afiche >> nth=0')
         esperar(f'caso {caso}', texto.lower() in g.inner_text('#pagina').lower())
         fallas.extend(f'{caso}: {x}' for x in g.evaluate(REVISAR)); g.close()
     g = navegador.new_page(viewport={'width': 1440, 'height': 900})

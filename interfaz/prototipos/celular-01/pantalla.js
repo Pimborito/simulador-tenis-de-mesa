@@ -4,6 +4,7 @@ import { figuritaDe } from '../album-01/imagenes.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
+import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../comun/volver/volver.js';
 import { celularALaVista } from './datos.js';
 import { horaDeAhora, NOMBRES, telefono } from './vistas/telefono.js';
 
@@ -58,7 +59,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
 }
 
 export const pantalla = {
-  hojas: ['../comun/objetos/base', ...['telefono', 'inicio', 'redes', 'marcas', 'cursos'].map((h) => `estilos/${h}`)].map((h) => ({ href: aca(`${h}.css`) })),
-  cuerpo: '<div id="cuarto" aria-hidden="true"></div><div id="mesa"></div><p id="aviso" role="status"></p><footer><button class="chico" data-a="salir">Volver a la habitación</button></footer>',
+  hojas: ['../comun/objetos/base', ...['telefono', 'inicio', 'redes', 'marcas', 'cursos'].map((h) => `estilos/${h}`)].map((h) => ({ href: aca(`${h}.css`) })).concat({ href: HOJA_DE_VOLVER }),
+  cuerpo: `<div id="cuarto" aria-hidden="true"></div><div id="mesa"></div><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
   despues: ['habitacion', 'cuaderno'], fotos: () => [], adelantar: async () => {}, preparar, montar,
 };

@@ -1,6 +1,7 @@
 // Arma una pantalla del juego que es un lugar con objetos (el placard, la lata, el álbum): se toca uno, sale de su lugar y al lado se ve su papel.
 // Cada lugar trae sus vistas, cómo lee la API y sus acciones; acá no hay nada propio de ninguno.
 
+import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../volver/volver.js';
 import { bajarFotos } from '../pantalla/fotos.js';
 import { crearGuardador } from '../pantalla/guardar.js';
 
@@ -111,9 +112,9 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, alAbrir = ()
   }
 
   return {
-    hojas: [aca('base.css'), aca('de-cerca.css'), ...hojas].map((href) => ({ href })),
+    hojas: [aca('base.css'), aca('de-cerca.css'), HOJA_DE_VOLVER, ...hojas].map((href) => ({ href })),
     cuerpo: `<main id="escena" aria-label="${lugar.nombre}"></main><header><h1>${lugar.titulo}</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
-      <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer><button class="chico" data-a="salir">Volver a la habitación</button></footer>`,
+      <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
     despues: ['habitacion', 'cuaderno'], fotos, adelantar, preparar, montar,
   };
 }

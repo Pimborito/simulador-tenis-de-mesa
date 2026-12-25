@@ -15,6 +15,8 @@ La laptop es la del jugador: calcomanías en el marco y sus cosas alrededor. Al 
 - **Rankings:** la planilla de la federación con tres solapas: Federación (cualquier división, Damas o Caballeros, hasta 100 puestos), Campeones (la Carrera de Campeones) y Mundial. La fila propia va en amarillo y queda siempre a la vista.
 - **Clubes:** un banderín por club, con sus colores (`coloresDe`, de `comun/escudo.js`), su escudo y su nivel; de cerca, su ficha. Abajo, la repisa con los últimos campeones, con las copas del álbum.
 
+Debajo de los afiches de "Esta semana" está **Lo que viene** (`vistas/viene.js`, pantalla `torneosQueVienen` de la API): los torneos de las próximas 8 semanas, lo que cuestan y si alcanza la plata. En el celular se llega con la tira de papel de arriba. Aprobado por Román el 25/12/2026.
+
 Si un torneo abierto coincide con la fecha del equipo, lleva una nota pegada y en su ficha se elige si se falta (`faltarAlEquipo`).
 
 Aprobado por Román el 25/12/2026. Falta del motor: la Carrera de Campeones completa (hoy solo las tablas donde ya se sumó, con los 5 primeros) y el nombre escrito de los países (`PAISES`, en `vistas/rankings.js`).
@@ -37,7 +39,7 @@ Cada cambio se guarda solo. La semana se avanza en el cuaderno, que es donde se 
 | `estilos/laptop.css` | La foto y dónde cae la página sobre su pantalla |
 | `estilos/escritorio.css` | El escritorio, los íconos, la ficha de papel y el recibo |
 | `estilos/afiches.css` | La letra y el color de cada afiche, y el sello |
-| `estilos/{pasajes,pizarra,medallas,rankings,clubes}.css` | Lo propio de cada sección |
+| `estilos/{pasajes,pizarra,medallas,rankings,clubes,viene}.css` | Lo propio de cada sección |
 | `fuentes/` | Las letras de los afiches, todas de licencia libre (OFL) |
 | `imagenes/` | Todas provisorias, una por archivo |
 | `taller/iconos.py` | El código de Blender de los íconos de Rankings y Clubes |
