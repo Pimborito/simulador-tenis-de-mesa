@@ -12,7 +12,7 @@ export function mover(escena, mesa, senal) {
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, tablero = lienzo(escena.querySelector('.pelotas'), escena), ambiente = escena.querySelector('.ambiente');
   if (!quieto) profundidad(escena, senal);
   const acomodar = MESAS[mesa].armar({ escena, ambiente, tablero, quieto, senal });
-  return () => { tablero.ajustar(); acomodar?.(); };
+  return () => { tablero.ajustar(MESAS[mesa].zona?.()); acomodar?.(); };
 }
 
 export const alAzar = (desde, hasta) => desde + Math.random() * (hasta - desde);

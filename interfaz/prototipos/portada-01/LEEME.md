@@ -6,7 +6,7 @@ Elegir, empezar, continuar o borrar una vida, y los ajustes. Se abre desde `jueg
 - `vistas/`: el carnet (`vida.js`) y los carteles de borrar y de ajustes (`carteles.js`).
 - `pantalla.js` arma la pantalla; `camisetas.js`, las camisetas dobladas (solo en PC); `geometria.js` lleva un punto de la mesa a la pantalla; `medidas.js` lo escribe el taller.
 - `movimiento/`: la pelota y la luz del comedor, la pelota perdida y el tubo del club, la tribuna, los flashes y el tanteador del torneo, y la profundidad de las tres. Con "reducir movimiento" queda todo quieto.
-- `prueba/`: las vidas inventadas y los botones para cambiar de mesa. No van en el juego.
+- `prueba/`: las vidas inventadas y los botones para cambiar de mesa, que no van en el juego, y `acomodo.py`, que controla que los carnets queden en su lugar aunque los estilos o el tamaño lleguen tarde.
 
 ## Taller (Blender)
 

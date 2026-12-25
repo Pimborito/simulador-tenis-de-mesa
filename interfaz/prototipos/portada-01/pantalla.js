@@ -33,7 +33,7 @@ function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
     escena.querySelectorAll('.vida').forEach((v, i) => apoyarEn(v, ...MEDIDAS[vista()], LUGARES[vista()][v.classList.contains('nueva') ? 'blanco' : 'vida'][i], escena));
     armarDobladas(escena, enLaMesa); acomodarElAmbiente();
   };
-  acomodar(); addEventListener('resize', acomodar, { signal: senal });
+  acomodar(); const vigia = new ResizeObserver(acomodar); vigia.observe(escena); senal.addEventListener('abort', () => vigia.disconnect()); // con cualquier cambio de tamaño de la mesa, no solo de la ventana
   prueba?.(); if (aviso) avisar(aviso.texto, aviso);
 
   const mostrar = (html) => { cartel.innerHTML = html; if (!cartel.open) cartel.showModal(); cartel.scrollTop = 0; };

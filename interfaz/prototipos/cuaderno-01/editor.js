@@ -43,7 +43,8 @@ function club(datos, x) {
     <div class="tools"><button data-a="catalogo">Otra actividad</button>${va ? '<button data-a="liberar">No asistir</button>' : ''}${oro('guardar', va ? 'Confirmar' : 'Asistir')}</div></section></section>`;
 }
 
-export function actividad(datos, i) {
+/** `foto`: cómo se pone el dibujo de la actividad. */
+export function actividad(datos, i, foto = lamina) {
   const { plan, elegida } = datos;
   const x = plan.catalogo[i];
   if (x.tipo === 'club') return club(datos, x);
@@ -53,7 +54,7 @@ export function actividad(datos, i) {
   const dibujo = LAMINAS[x.hobby ?? x.tipo];
   const consigna = pide && (pide.maximo === 1 ? 'Elegí un ejercicio' : pide.maximo === 2 ? 'Elegí uno o dos ejercicios' : `Elegí entre ${pide.minimo} y ${pide.maximo} ejercicios`);
   const ejercicios = pide && `<h3>${consigna}</h3><div class="ejercicios ${pide.opciones.length > 2 ? 'varios' : ''}">${pide.opciones.map((o) => `<label><input type="${pide.maximo === 1 ? 'radio' : 'checkbox'}" name="ej" value="${o.clave}" ${previa.ejercicios?.includes(o.clave) ? 'checked' : ''}><b>${limpio(mayuscula(o.nombre.replace(/^Físico: /, '')))}</b></label>`).join('')}</div><div class="consejo-ejercicio" role="status"></div>`;
-  return `<section class="inkpad venue gym ${pide ? 'rutina' : 'simple'}">${dibujo ? lamina(dibujo) : ''}<div class="brush"><h2>${limpio(x.nombre)}</h2></div>
+  return `<section class="inkpad venue gym ${pide ? 'rutina' : 'simple'}">${dibujo ? foto(dibujo) : ''}<div class="brush"><h2>${limpio(x.nombre)}</h2></div>
     <section><div class="gline"><button data-a="cuaderno">${icono('volver', 18)} Mi semana</button><strong>${lugar(datos)}</strong></div>
     ${intensidades(x, previa)}${ejercicios ?? `<p class="relato">${dibujo?.[2] ?? ''}</p>`}<h3>Repetir en horarios libres</h3>${repetir(datos, false)}
     <p class="costo"></p><p class="gasto-semanal" aria-live="polite"></p>${x.costo ? '<p class="aviso">Si al simular la semana no alcanza la plata, el horario queda libre.</p>' : ''}

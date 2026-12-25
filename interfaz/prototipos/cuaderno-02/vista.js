@@ -2,7 +2,7 @@
 import { cuaderno, pie as pieDelCelular } from '../cuaderno-01/cuaderno.js';
 import { actividad, catalogo } from '../cuaderno-01/editor.js';
 import { hojaDelProfe, partesDelProfe } from '../cuaderno-01/nota.js';
-import { comparada, propuesta, resumen, semana } from './paginas.js';
+import { comparada, fotoDelEditor, propuesta, resumen, semana } from './paginas.js';
 
 export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
 export const capa = (nombre) => `<img src="../comun/libro/imagenes/${nombre}.webp" alt="" decoding="sync">`;
@@ -26,7 +26,7 @@ function papelDelProfe(d) {
 
 /** Dibuja lo que toca. Devuelve dónde quedó el formulario de la actividad, si hay. */
 export function dibujar(mesa, d) {
-  const derecha = { semana: () => resumen(d), propuesta: () => comparada(d) + hojaDelProfe(d), catalogo: () => catalogo(d), actividad: () => actividad(d, d.editando) };
+  const derecha = { semana: () => resumen(d), propuesta: () => comparada(d) + hojaDelProfe(d), catalogo: () => catalogo(d), actividad: () => actividad(d, d.editando, fotoDelEditor) };
   if (enPc.matches) {
     if (!mesa.querySelector('.libro')) { mesa.className = ''; mesa.innerHTML = libro(); }
     mesa.dataset.vista = d.vista; const [izq, der] = LADOS.map((l) => mesa.querySelector(`.pagina.${l}`)); izq.innerHTML = d.vista === 'propuesta' ? propuesta(d) : semana(d); der.dataset.vista = d.vista; der.innerHTML = derecha[d.vista](); return der;

@@ -8,6 +8,8 @@ const TITULO = new URL('./imagenes/mi-semana.webp', import.meta.url);
 const DEL_CLUB = ['gestos', 3]; // la charla con el profe junto a la mesa: la del turno del club
 /** El recorte, que aparece de una; mientras no está hecho, la lámina entera. */
 const foto = (dibujo) => { const listo = recorteListo(dibujo); return listo ? `<img src="${listo.grande}" alt="" decoding="sync">` : lamina(dibujo); };
+/** La misma, para el papel donde se elige la actividad. */
+export const fotoDelEditor = (dibujo) => (recorteListo(dibujo) ? `<div class="pista">${foto(dibujo)}</div>` : lamina(dibujo));
 const lugar = ({ dias, elegida }) => `${diaDe(dias, elegida).nombre} · ${franjaDe(dias, elegida).nombre}`;
 const flecha = (accion, texto) => `<button class="flecha" data-a="${accion}" aria-label="${texto}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>`;
 

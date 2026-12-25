@@ -33,7 +33,8 @@ function deLaDireccion() { const { pantalla: clave = 'portada', ...datos } = Obj
 
 async function poner(clave, datos, modelo) {
   puesta?.salida.abort(); const salida = new AbortController(); puesta = { clave, datos, salida };
-  for (const { l, media, de } of hojas.values()) l.media = de.has(clave) ? media : 'not all';
+  for (const { l, media, de } of hojas.values()) l.sheet.media.mediaText = de.has(clave) ? media : 'not all'; // en la hoja y no en el `<link>`: tocar el `<link>` puede volver a pedirla y dejar la pantalla un momento sin estilos
+  for (const l of document.querySelectorAll('.de-la-carga')) l.remove();
   document.body.className = ''; delete document.body.dataset.paso; document.body.innerHTML = PANTALLAS[clave].cuerpo;
   puesta.alVolver = (await PANTALLAS[clave].montar(modelo, { vidas, ir, volver, senal: salida.signal }))?.alVolver;
 }
@@ -79,6 +80,5 @@ try {
   mostrarCarga(Promise.all([bajarFotos([getComputedStyle(escena).backgroundImage.slice(5, -2)]), document.fonts.load('italic 1em b'), document.fonts.load('700 1em k')]));
   await bajadas; await Promise.all([cargarTodo(await todo(), motor), bajarLetras()]);
   const [clave, datos] = deLaDireccion(); await adelantarLasQueSiguen(clave);
-  for (const l of document.querySelectorAll('.de-la-carga')) l.remove();
   await ir(clave, datos, { reemplaza: true });
 } catch (error) { document.body.className = ''; document.body.innerHTML = `<p style="margin: 40vh auto; max-width: 20em; padding: 20px; text-align: center; color: #fff3d8; font: 20px/1.4 n, sans-serif">${error.message}</p>`; }
