@@ -22,9 +22,12 @@ export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: fal
 /** El ranking que se está mirando, con hasta 100 puestos. Sin elegir, el de la división y la rama del jugador. */
 export async function leerRanking() {
   const { sexo, division, categoria } = s.ranking;
-  const [{ datos: mundo }, propio] = await Promise.all([enviar('ver', { pantalla: 'mundo', cuantos: 100, categoria, ...(sexo && { sexo }), ...(division && { division }) }), ver('ranking')]);
-  Object.assign(s.ranking, { mundo, carrera: propio.carreraDeCampeones, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division });
+  const { deCarrera } = s.ranking;
+  const [{ datos: mundo }, { datos: carrera }] = await Promise.all([enviar('ver', { pantalla: 'mundo', cuantos: 100, categoria, ...(sexo && { sexo }), ...(division && { division }) }), enviar('ver', { pantalla: 'carreraDeCampeones', ...(deCarrera && { tabla: deCarrera }) })]);
+  Object.assign(s.ranking, { mundo, carrera, deCarrera: carrera.tabla.clave, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division });
 }
+/** La misma categoría de la Carrera en la otra rama; la que no tiene par (Honor, Mayores damas) va a la primera. */
+export function cambiarDeRama(rama) { const { carrera: { tablas }, deCarrera } = s.ranking; const suyas = tablas.filter((t) => t.rama.clave === rama); s.ranking.deCarrera = (suyas.find((t) => t.clave.split('-')[0] === deCarrera.split('-')[0]) ?? suyas[0]).clave; }
 export async function leerClubes() { const { clubes, campeones } = await ver('mundo'); s.clubes = { activos: clubes.activos, campeones }; }
 
 export async function leerTodo() {

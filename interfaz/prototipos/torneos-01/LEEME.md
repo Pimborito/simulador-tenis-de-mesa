@@ -12,14 +12,14 @@ La laptop es la del jugador: calcomanías en el marco y sus cosas alrededor. Al 
 - **De afuera:** los WTT y Grand Smash de las próximas 12 semanas son pasajes, con el mapa del destino, el costo del viaje y las chances de entrar como un sello. De cerca, el pasaje y su control de entrada.
 - **Mi plan:** una pizarra con la jugada de cada plan en tiza y cuánto ganaste y perdiste con él; el elegido queda en un círculo. Pegada con un imán, la ficha de la pareja de dobles.
 - **Mis torneos:** la pared con las medallas (final y semifinales) y, abajo, una carpeta con una hoja por torneo, separadas por año; las solapas eligen el tipo. Al tocar una hoja o una medalla se ve la planilla.
-- **Rankings:** la planilla de la federación con tres solapas: Federación (cualquier división, Damas o Caballeros, hasta 100 puestos), Campeones (la Carrera de Campeones) y Mundial. La fila propia va en amarillo y queda siempre a la vista.
+- **Rankings:** la planilla de la federación con tres solapas: Federación (cualquier división, Damas o Caballeros, hasta 100 puestos), Campeones (la Carrera de Campeones: todas las categorías, con quiénes van al Nacional) y Mundial. La fila propia va en amarillo y queda siempre a la vista.
 - **Clubes:** un banderín por club, con sus colores (`coloresDe`, de `comun/escudo.js`), su escudo y su nivel; de cerca, su ficha. Abajo, la repisa con los últimos campeones, con las copas del álbum.
 
 Debajo de los afiches de "Esta semana" está **Lo que viene** (`vistas/viene.js`, pantalla `torneosQueVienen` de la API): los torneos de las próximas 8 semanas, lo que cuestan y si alcanza la plata. En el celular se llega con la tira de papel de arriba. Aprobado por Román el 25/12/2026.
 
 Si un torneo abierto coincide con la fecha del equipo, lleva una nota pegada y en su ficha se elige si se falta (`faltarAlEquipo`).
 
-Aprobado por Román el 25/12/2026. Falta del motor: la Carrera de Campeones completa (hoy solo las tablas donde ya se sumó, con los 5 primeros) y el nombre escrito de los países (`PAISES`, en `vistas/rankings.js`).
+Aprobado por Román el 25/12/2026.
 
 `prueba/afiches.html` muestra todos los afiches juntos.
 

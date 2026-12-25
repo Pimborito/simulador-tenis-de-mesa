@@ -1,7 +1,7 @@
 """Prueba de Placard 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
 En 7 tamaños, el placard y sus siete objetos de cerca: sin errores de consola, sin textos cortados, encimados ni botones chicos.
-Una vez: los 11 casos, y que lo que se elige (material, clases, pase, federarse, estudio y trabajo, recategorización) quede igual en la API."""
+Una vez: los 12 casos, y que lo que se elige (material, clases, pase, federarse, estudio y trabajo, recategorización) quede igual en la API."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -52,7 +52,7 @@ with sync_playwright() as p:
 
     for ancho, alto in TAMANOS:
         g = abrir(ancho, alto); recorrer(g, f'{ancho}x{alto}'); g.close()
-    for caso in ('carrera', 'nueva', 'volviendo', 'pases', 'adulto', 'estudia', 'recibido', 'inactivo', 'otroClub', 'clubNuevo'):
+    for caso in ('carrera', 'nueva', 'volviendo', 'pases', 'adulto', 'estudia', 'recibido', 'inactivo', 'pocoInactivo', 'otroClub', 'clubNuevo'):
         g = abrir(390, 844, caso); recorrer(g, caso); g.close()
 
     def esperar(que, bien):
@@ -83,6 +83,7 @@ with sync_playwright() as p:
         g = abrir(ancho, alto, 'inactivo'); tocar(g, '[data-a="abrir:carnet"]'); aqui = f'{ancho}x{alto}'
         esperar(f'{aqui}: retirarse está bloqueado y dice por qué', g.locator('[data-a="confirmar:retirarse"]').is_disabled() and 'Todavía no está lista' in g.inner_text('.dorso'))
         tocar(g, '[data-a="confirmar:recategorizar"]'); fallas.extend(f'{aqui} recategorizarse: {x}' for x in g.evaluate(REVISAR) if 'el objeto' not in x)
+        esperar(f'{aqui}: dice dónde quedaría', g.locator('.chances li').count() > 1)
         tocar(g, '.dos-caminos .linea'); esperar(f'{aqui}: se puede arrepentir', g.locator('.dos-caminos').count() == 0); tocar(g, '[data-a="confirmar:recategorizar"]'); tocar(g, '[data-a=recategorizar]')
         esperar(f'{aqui}: la pide, dice dónde quedó y no se puede pedir otra vez', 'quedaste en' in g.inner_text('#aviso') and g.locator('[data-a="confirmar:recategorizar"]').count() == 0); print('      ', g.inner_text('#aviso')); g.close()
     g = abrir(393, 735, 'nueva'); tocar(g, '[data-a="abrir:carnet"]'); esperar('antes de los 18 no ofrece retirarse', g.locator('[data-a="confirmar:retirarse"]').count() == 0 and 'Desde los 18' in g.inner_text('.dorso')); g.close()

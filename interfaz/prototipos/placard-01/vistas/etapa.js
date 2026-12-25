@@ -8,13 +8,18 @@ const dosBotones = (no, si, accion) => `<div class="dos-caminos"><button class="
 const FALTA_EL_ENTRENADOR = 'Todavía no está lista la etapa de entrenador'; // sin sus pantallas, la partida no se podría seguir: al hacerlas, va en null
 const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);
 
-/** Solo aparece cuando se puede pedir: con años sin jugar los torneos de la federación. */
-export function recategorizarse({ recategorizacion, division, puntos }, confirma) {
-  if (!recategorizacion) return '';
+const anios = (n) => (n === 1 ? '1 año' : `${n} años`);
+const enPuntos = (n) => `${n.toLocaleString('es-AR')} puntos`;
+
+/** Solo aparece si dejó de jugar los torneos de la federación: cuánto le falta para pedirla o dónde quedaría. */
+export function recategorizarse({ recategorizacion: r, division, puntos }, confirma) {
+  if (!r) return '';
+  const hace = r.anios ? `Hace ${anios(r.anios)} que no jugás los torneos de la federación.` : 'Hace menos de un año que no jugás los torneos de la federación.';
+  if (!r.disponible) return `<h3>Recategorización</h3><p class="nota">${hace} A los ${r.hacenFalta} podés pedir que te ubiquen por tu nivel de ese momento.</p>`;
   const pedido = confirma === 'recategorizar'
-    ? `<div class="asi-quedaria"><h3>¿La pedís?</h3><dl>${renglon('Hoy estás en', division.completa)}${renglon('Con', `${puntos.toLocaleString('es-AR')} puntos`)}</dl><p>Te cambian la división y los puntos según tu nivel de hoy: podés bajar o subir.</p><p>Para pedirla de nuevo tienen que pasar otros 5 años sin jugar.</p>${dosBotones('No, sigo así', 'Sí, pedirla', 'recategorizar')}</div>`
+    ? `<div class="asi-quedaria"><h3>¿La pedís?</h3><dl>${renglon('Hoy estás en', `${division.completa}, ${enPuntos(puntos)}`)}</dl><h3>Por tu nivel, quedarías en</h3><ol class="chances">${r.quedaria.map((q) => `<li style="--chance:${q.chance}%"><b>${limpio(q.divisionTexto)}</b><span>${enPuntos(q.puntos)}</span><em>${q.chance} %</em></li>`).join('')}</ol><p>Para pedirla de nuevo tienen que pasar otros ${r.hacenFalta} años sin jugar.</p>${dosBotones('No, sigo así', 'Sí, pedirla', 'recategorizar')}</div>`
     : '<div class="botones"><button class="tinta" data-a="confirmar:recategorizar">Pedir la recategorización</button></div>';
-  return `<h3>Recategorización</h3><p class="nota">Hace 5 años o más que no jugás los torneos de la federación. Podés pedir que te ubiquen por tu nivel de hoy.</p>${pedido}`;
+  return `<h3>Recategorización</h3><p class="nota">${hace} Podés pedir que te ubiquen por tu nivel de hoy.</p>${pedido}`;
 }
 
 /** Dejar de jugar y seguir de entrenador: no tiene vuelta atrás. */

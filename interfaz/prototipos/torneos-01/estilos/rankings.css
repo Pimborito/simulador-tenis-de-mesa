@@ -13,5 +13,6 @@
 .tabla .vos { position: sticky; z-index: 1; top: -.5rem; bottom: -1rem; background: #ffe169; border-radius: .3rem; box-shadow: 0 2px 7px #0004; } .tabla .vos small { color: #4e4327; }
 .tabla .argentino:not(.vos) { background: linear-gradient(90deg, #9fd4ee88, #9fd4ee22); border-radius: .3rem; }
 .corte { display: flex; align-items: center; gap: .7rem; padding: .35rem 0; font-size: .86rem; font-weight: 700; color: #0b7350; } .corte::before, .corte::after { content: ''; flex: 1; border-top: 2px dashed #0b7350; } .salto { text-align: center; color: #6b6058; line-height: 1.6; }
+.al-margen { margin-top: .7rem; font-size: .92rem; color: #6b6058; }
 @media (max-width: 360px) { .filtros > * { flex: 1 0 100% !important; } .elegir select { width: 100%; } .rankings .solapa { padding-inline: .75rem; } }
 @media (max-aspect-ratio: 11/10) { .rankings { padding: .5rem .6rem 1rem; } .rankings .solapas { padding-inline: .3rem; } .planilla-oficial { padding: .8rem .7rem 1rem; } .de-par { flex: 1; } .de-par button { flex: 1; padding: 0 .5rem; } .tabla li:not(.corte, .salto) { gap: .55rem; padding-inline: .3rem; } }

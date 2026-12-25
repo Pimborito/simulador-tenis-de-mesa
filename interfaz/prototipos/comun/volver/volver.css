@@ -3,5 +3,6 @@
 .puerta::before { content: ''; width: calc(var(--puerta) * .7); height: var(--puerta); background: url(puerta.webp) center / contain no-repeat; filter: drop-shadow(0 4px 5px #0009); }
 .puerta b { z-index: 1; margin-top: -11px; padding: 2px 9px 3px; background: linear-gradient(#fffdf3, #f6ead0); color: #2c2430; font: italic 16px/1.1 b; box-shadow: 0 2px 5px #0009; rotate: -2deg; }
 .puerta:hover { transform: translateY(-2px) rotate(-1.5deg); } .puerta:active { transform: scale(.95); }
+@media (max-aspect-ratio: 1/1) { .mirando .puerta { --puerta: 42px; } } /* mirando algo de cerca, entra entera debajo del papel */
 @media (min-aspect-ratio: 11/10) and (min-height: 700px) { .puerta { --puerta: 72px; } .puerta b { font-size: 18px; } }
 @media (max-height: 500px) { .puerta { --puerta: 44px; padding-bottom: 7px; } .puerta b { font-size: 15px; } }

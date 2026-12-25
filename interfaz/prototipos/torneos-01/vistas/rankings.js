@@ -4,9 +4,7 @@ import { escudoDe } from '../../comun/escudo.js';
 import { limpio } from './piezas.js';
 
 const CUALES = [['federacion', 'Federación', 'rojo'], ['carrera', 'Campeones', 'azul'], ['mundial', 'Mundial', 'verde']];
-const CLASIFICAN = 4; // van al Nacional
 const CATEGORIAS = { mayores: 'Mayores', sub15: 'Sub-15', sub17: 'Sub-17', sub19: 'Sub-19' };
-const PAISES = { japon: 'Japón', belgica: 'Bélgica', taipei: 'China Taipéi', corea: 'Corea del Sur', checa: 'República Checa', canada: 'Canadá', republicaDominicana: 'República Dominicana', mexico: 'México', peru: 'Perú' }; // hasta que la API mande el nombre escrito
 const enMiles = (n) => Math.round(n).toLocaleString('es-AR');
 
 const elegir = (que, opciones, elegida, texto) => `<label class="elegir"><span>${texto}</span><select data-elige="${que}">${opciones.map(([clave, nombre]) => `<option value="${clave}" ${clave === elegida ? 'selected' : ''}>${limpio(nombre)}</option>`).join('')}</select></label>`;
@@ -23,23 +21,29 @@ function federacion({ sexo, mundo }) {
     ${titulo(nombre, `${r.cantidad} ${r.sexo === 'f' ? 'jugadoras' : 'jugadores'}`)}${tabla(r.filas.map((f) => fila({ ...f, puesto: f.posicion, abajo: `${f.edad} años · ${f.club}`, escudo: escudoDe(f.clubId, f.club, f.identidadDelClub) })))}`;
 }
 
-function carrera({ carrera: { temporada, tablas }, deCarrera, jugador }) {
-  if (!tablas.length) return `${titulo('Carrera de Campeones', `Temporada ${temporada}`)}<p>Todavía no sumaste puntos. Los dan las Súper Series y el Grand Slam.</p>`;
-  const t = tablas.find((x) => x.clave === deCarrera) ?? tablas[0]; const estas = t.primeros.some((f) => f.esVos);
-  const filas = t.primeros.map((f) => `${fila(f)}${f.puesto === CLASIFICAN ? `<li class="corte"><span>Los ${CLASIFICAN} primeros van al Nacional</span></li>` : ''}`);
-  return `<div class="filtros">${dePar('carrera', tablas.map((x) => [x.clave, x.texto]), t.clave)}</div>${titulo(`Carrera de Campeones, ${t.texto}`, `Temporada ${temporada} · ${t.torneos} ${t.torneos === 1 ? 'torneo' : 'torneos'} · ${t.deCuantos} con puntos`)}
-    ${tabla([...filas, ...(estas ? [] : [`${t.puesto > t.primeros.length + 1 ? '<li class="salto">···</li>' : ''}${fila({ puesto: t.puesto, nombre: jugador, puntos: t.puntos, esVos: true })}`])])}`;
+/** Una tabla con su puesto, si ya sumó: "Sub-15, vas 1°". La rama se elige al lado. */
+const nombreDeTabla = ({ texto, tuPuesto }) => `${texto.replace(' (damas)', '')}${tuPuesto ? `, vas ${tuPuesto}°` : ''}`;
+const verPuesto = (f) => fila({ ...f, abajo: f.club, escudo: escudoDe(f.clubId, f.club, f.identidadDelClub) });
+
+function carrera({ carrera: { temporada, tablas, tabla: t }, ramas }) {
+  const rama = tablas.find((x) => x.clave === t.clave).rama.clave; const cuantos = t.filas.filter((f) => f.clasifica).length;
+  const filas = t.filas.map((f) => `${verPuesto(f)}${f.puesto === cuantos ? `<li class="corte"><span>${cuantos === 1 ? 'El primero va' : `Los ${cuantos} primeros van`} al Nacional</span></li>` : ''}`);
+  if (t.vos && !t.filas.some((f) => f.esVos)) filas.push(`<li class="salto">···</li>${verPuesto(t.vos)}`);
+  return `<div class="filtros">${elegir('carrera', tablas.filter((x) => x.rama.clave === rama).map((x) => [x.clave, nombreDeTabla(x)]), t.clave, 'Categoría')}${dePar('rama', ramas, rama)}</div>
+    ${titulo(`Carrera de Campeones, ${t.texto.replace(' (damas)', '')}`, `Temporada ${temporada} · ${t.torneos} ${t.torneos === 1 ? 'torneo' : 'torneos'} · ${t.deCuantos} con puntos`)}
+    ${tablas.some((x) => x.tuPuesto) ? '' : '<p class="al-margen">Todavía no sumaste puntos. Los dan las Súper Series y el Grand Slam.</p>'}
+    ${filas.length ? `${tabla(filas)}<p class="al-margen">${limpio(t.clasifican.texto)}</p>` : '<p class="al-margen">En esta categoría todavía no sumó nadie.</p>'}`;
 }
 
 function mundial({ sexo, categoria, mundo }) {
   const { rankingMundial: r, opciones } = mundo; const { posicionDelUsuario: puesto } = r;
   return `<div class="filtros">${elegir('categoria', opciones.categoriasMundiales.map((c) => [c, CATEGORIAS[c]]), categoria, 'Categoría')}${dePar('sexo', opciones.sexos.map((x) => [x.clave, x.texto]), sexo)}</div>
     ${titulo(`Mundial, ${CATEGORIAS[categoria].toLowerCase()}`, `${r.rankeados} rankeados · ${puesto ? `Vos: ${puesto}°` : 'Todavía no figurás'}`)}
-    ${tabla(r.filas.map((f) => fila({ ...f, puesto: f.posicion, abajo: PAISES[f.pais] ?? f.pais.replace(/([A-Z])/g, ' $1').replace(/^./, (l) => l.toUpperCase()) })))}`;
+    ${tabla(r.filas.map((f) => fila({ ...f, puesto: f.posicion, abajo: f.paisTexto })))}`;
 }
 
 const VISTAS = { federacion, carrera, mundial };
-export function vistaDeRankings({ ranking, jugador }) {
+export function vistaDeRankings({ ranking }) {
   return `<div class="lista rankings"><div class="solapas">${CUALES.map(([clave, texto, color]) => `<button class="solapa ${color}" data-a="ranking:cual:${clave}" aria-pressed="${clave === ranking.cual}">${texto}</button>`).join('')}</div>
-    <section class="planilla-oficial de-${ranking.cual}">${VISTAS[ranking.cual]({ ...ranking, jugador })}</section></div>`;
+    <section class="planilla-oficial de-${ranking.cual}">${VISTAS[ranking.cual]({ ...ranking, ramas: ranking.mundo.opciones.sexos.map((x) => [x.clave, x.texto]) })}</section></div>`;
 }

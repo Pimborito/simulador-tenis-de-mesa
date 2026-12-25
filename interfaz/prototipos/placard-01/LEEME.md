@@ -24,7 +24,7 @@ Cada cambio se guarda solo. El botón de volver del celular guarda el objeto abi
 
 ## Lo que falta
 
-Estudiar y trabajar se cambia en el carnet (`vistas/estudio.js`), viendo antes cómo queda la semana y la plata. Recategorizarse y dejar de jugar también están ahí (`vistas/etapa.js`). Retirarse se ofrece desde los 18 y **está bloqueado hasta que esté la etapa de entrenador** (`FALTA_EL_ENTRENADOR`): el cartel para confirmar ya está hecho y aprobado (Román, 25/12/2026); falta la acción `retirarse`, que va con la escena del paso a entrenador. La API todavía no dice a qué división iría ni cuántos años lleva sin jugar (pedido al motor).
+Estudiar y trabajar se cambia en el carnet (`vistas/estudio.js`), viendo antes cómo queda la semana y la plata. Recategorizarse y dejar de jugar también están ahí (`vistas/etapa.js`). Retirarse se ofrece desde los 18 y **está bloqueado hasta que esté la etapa de entrenador** (`FALTA_EL_ENTRENADOR`): el cartel para confirmar ya está hecho y aprobado (Román, 25/12/2026); falta la acción `retirarse`, que va con la escena del paso a entrenador.
 
 ## El club
 

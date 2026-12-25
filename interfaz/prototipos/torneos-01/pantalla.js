@@ -6,7 +6,7 @@ import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../comun/volver/volver.js';
 import { cartelDe } from './carteles.js';
 import { destinoDe, maximoDeCategorias, medallaDe, pideCategoria } from './datos.js';
 import { COPAS, imagen, TODAS } from './imagenes.js';
-import { copiarEleccion, empezar, hayCambios, leerClubes, leerJugados, leerRanking, leerTodo, masJugados, s, torneoElegido } from './modelo.js';
+import { cambiarDeRama, copiarEleccion, empezar, hayCambios, leerClubes, leerJugados, leerRanking, leerTodo, masJugados, s, torneoElegido } from './modelo.js';
 import { conectar, enviar } from './servicio.js';
 import { vistaDeLaSemana } from './vistas/semana.js';
 import { vistaDeAfuera } from './vistas/afuera.js';
@@ -71,7 +71,7 @@ function montar({ vida }, { vidas, volver, senal }) {
   const ACCIONES = {
     async pestana(cual) { decir(''); await Promise.all([LEER[cual]?.(), bajarFotos(FOTOS[cual]())]); Object.assign(s, { pestana: cual, enDetalle: false }); dibujar({ arriba: true }); },
     elegir(cual) { s.confirmaFalta = false; s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); pagina.querySelector('.detalle').scrollTop = 0; },
-    async ranking(que) { const [cosa, valor] = que.split(':'); s.ranking[cosa === 'carrera' ? 'deCarrera' : cosa] = valor; if (cosa !== 'cual') await leerRanking(); dibujar({ arriba: true }); },
+    async ranking(que) { const [cosa, valor] = que.split(':'); if (cosa === 'rama') cambiarDeRama(valor); else s.ranking[cosa === 'carrera' ? 'deCarrera' : cosa] = valor; if (cosa !== 'cual') await leerRanking(); dibujar({ arriba: true }); },
     confirmarFalta(si) { s.confirmaFalta = si === 'si'; dibujar(); },
     async faltar(si) { await enviar('faltarAlEquipo', { faltar: si === 'si' }); s.confirmaFalta = false; await cambio(); dibujar(); decir(si === 'si' ? 'Le avisaste al capitán que no vas.' : 'Jugás con tu equipo.'); },
     loQueViene() { pagina.querySelector('.viene').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
