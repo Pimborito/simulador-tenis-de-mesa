@@ -24,7 +24,7 @@ Cada cambio se guarda solo. El botón de volver del celular guarda el objeto abi
 
 ## Lo que falta
 
-Estudiar y trabajar se cambia en el carnet (`vistas/estudio.js`), viendo antes cómo queda la semana y la plata. Recategorizarse y retirarse van también ahí y todavía no tienen pantalla.
+Estudiar y trabajar se cambia en el carnet (`vistas/estudio.js`), viendo antes cómo queda la semana y la plata. Recategorizarse y dejar de jugar también están ahí (`vistas/etapa.js`). Retirarse se ofrece desde los 18 y **está bloqueado hasta que esté la etapa de entrenador** (`FALTA_EL_ENTRENADOR`): el cartel para confirmar ya está hecho y aprobado (Román, 25/12/2026); falta la acción `retirarse`, que va con la escena del paso a entrenador. La API todavía no dice a qué división iría ni cuántos años lleva sin jugar (pedido al motor).
 
 ## El club
 
@@ -39,7 +39,7 @@ La camiseta colgada, la de cerca, el escudo del bolso y el del carnet cambian co
 | `imagenes.js` | Dónde están las imágenes |
 | `datos.js` | De la API a lo que se muestra, y de qué color va cada estado |
 | `vistas/placard.js` | La lista de objetos, con su cartel |
-| `vistas/{carnet,paleta,zapatillas,vincha,reloj,botiquin,camiseta}.js` | Cada objeto de cerca |
+| `vistas/{carnet,estudio,etapa,paleta,zapatillas,vincha,reloj,botiquin,camiseta}.js` | Cada objeto de cerca |
 | `estilos/placard.css` | La foto y dónde cae cada objeto sobre ella (medidas arriba de cada tamaño) |
 | `estilos/` (los demás) | Cada papel |
 | `../comun/objetos/` | Lo que comparte con la lata: tocar, sacar y guardar los objetos, y la base de estilos |

@@ -22,6 +22,7 @@ export const CASOS = [
   { clave: 'adulto', nombre: 'A los 21', texto: 'Varios años de carrera y plata ahorrada.', archivo: 'adulto', saldo: 1200000 },
   { clave: 'estudia', nombre: 'Estudiando', texto: 'A los 21, a mitad de Kinesiología y sin trabajar. Su familia le baja el aporte si deja la carrera.', archivo: 'adulto', preparar: conVida({ estudio: 'completo', trabajo: 'nada', carrera: 'kinesiologia', avances: { kinesiologia: 640, administracion: 120 } }, [], 'pudiente') },
   { clave: 'recibido', nombre: 'Recibido y trabajando', texto: 'Con el título de Educación Física y trabajo completo.', archivo: 'adulto', preparar: conVida({ estudio: 'nada', trabajo: 'completo', carrera: null, avances: { educacionFisica: 1500 } }, ['educacionFisica']) },
+  { clave: 'inactivo', nombre: 'Años sin jugar', texto: 'Puede pedir la recategorización.', archivo: 'adulto', preparar: ({ usuario }) => { usuario.federacion.inactivo = true; usuario.federacion.fechasSinJugar = 200; } },
   { clave: 'otroClub', nombre: 'En otro club', texto: 'Juega en Espiral: cambian la camiseta, el bolso y el carnet.', archivo: 'carrera', preparar: mudarA('spin') },
   { clave: 'clubNuevo', nombre: 'En un club nuevo', texto: 'Un club que nació en la partida: camiseta lisa y escudo con iniciales.', archivo: 'carrera', preparar: mudarAUnoNuevo },
 ];

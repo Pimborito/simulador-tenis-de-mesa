@@ -1,0 +1,4 @@
+/* Las decisiones grandes de la carrera, en el dorso del carnet. */
+.dos-caminos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: .8rem; } .asi-quedaria .dos-caminos .tinta { margin-top: 0; } .dos-caminos .linea { background: #fff9; }
+.asi-quedaria ul { margin: .2rem 0 0; padding-left: 1.1em; } .asi-quedaria li { padding: .12em 0; } .papel .asi-quedaria dl + h3 { margin-top: .8rem; } .asi-quedaria p { margin-top: .5rem; }
+.botones .linea:disabled { border-color: #0003; background: #0001; color: #0008; }
