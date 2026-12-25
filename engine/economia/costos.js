@@ -15,7 +15,8 @@ export function cuotaDelClub(cuenta, club, usuario) {
   if (!club || usuario.beca?.clubId === club.id) return 0;
   const { cuotaDelClub: ayuda } = tratoDeLaFamilia(usuario);
   const parte = ayuda && usuario.edad < ayuda.hastaEdad ? ayuda.parte : 1;
-  return precio(cuenta, (GASTOS_FIJOS.cuotaDelClub.base + GASTOS_FIJOS.cuotaDelClub.porNivelDelClub * club.nivel) * parte);
+  const { base, porNivel, desdeNivel, potencia } = GASTOS_FIJOS.cuotaDelClub;
+  return precio(cuenta, (base + porNivel * Math.max(0, club.nivel - desdeNivel) ** potencia) * parte);
 }
 
 /** El material de la semana (gomas, maderas, pelotas): crece con el nivel; con beca, la mitad. */

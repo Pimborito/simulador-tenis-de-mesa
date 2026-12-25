@@ -25,7 +25,7 @@ export const EMPEZAR = {
   // Cómo queda la plata, por lo que sobra cada semana (en pesos de 2026) después de la cuota, el material y la vida. {queda} es ese monto.
   alcance: [
     { clave: 'bien', desde: 60000, texto: 'Te alcanza bien: te quedan unos {queda} por semana para torneos, clases y viajes.' },
-    { clave: 'elegir', desde: 33000, texto: 'Vas a tener que elegir a qué torneos ir: te quedan unos {queda} por semana.' },
+    { clave: 'elegir', desde: 30000, texto: 'Vas a tener que elegir a qué torneos ir: te quedan unos {queda} por semana.' },
     { clave: 'justo', desde: 0, texto: 'Vas a andar muy justo: te quedan unos {queda} por semana.' },
     { clave: 'noAlcanza', desde: -Infinity, texto: 'Con lo de tu familia no te alcanza: vas a tener que trabajar.' },
   ],

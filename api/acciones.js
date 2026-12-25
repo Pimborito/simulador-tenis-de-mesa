@@ -22,6 +22,7 @@ import { FUNDAR } from '../data/club.js';
 import { puedeTenerClub, fundarClub, comprarClub } from '../engine/club/fundar.js';
 import { cambiarIdentidad, esDelCatalogo } from '../engine/club/identidad.js';
 import { clubVisto } from './vistas/clubes.js';
+import { clubDeDestino } from './vistas/grupoDeCompetencia.js';
 import { familiaVista, zonasConSusClubes } from './vistas/empezar.js';
 import { clubesEnVenta, condicionesDelVendedor, valorDelClub } from '../engine/club/valor.js';
 import { maximoDePrestamoDelClub } from '../engine/club/caja.js';
@@ -43,7 +44,8 @@ export const OPCIONES_DE_PARTIDA = {
 };
 
 /** Los clubes a los que se puede pedir el pase: los abiertos, menos el suyo. */
-const clubesParaElPase = ({ mundo, usuario }) => mundo.clubes.filter((c) => !c.cerrado && c.id !== usuario.clubId).map((c) => ({ clave: c.id, texto: c.nombre, identidad: c.identidad ?? null }));
+const clubesParaElPase = (partida) => partida.mundo.clubes.filter((c) => !c.cerrado && c.id !== partida.usuario.clubId)
+  .map((c) => ({ clave: c.id, texto: c.nombre, identidad: c.identidad ?? null, ...clubDeDestino(partida, c) }));
 /** Un parámetro libre (no es una lista de opciones): `{ tipo: 'texto' | 'numero', minimo?, maximo?, texto }`. */
 const numero = (texto, minimo, maximo) => ({ tipo: 'numero', texto, minimo, maximo });
 const dispo = (id, texto, parametros = null) => ({ id, texto, disponible: true, parametros });

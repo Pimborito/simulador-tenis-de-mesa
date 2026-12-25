@@ -54,7 +54,9 @@ export const INDEPENDENCIA = { desdeEdad: 18, hastaEdad: 24 };
 // Gastos que no se pueden evitar: la cuota del club (no se paga con beca ni con contrato), el material (gomas, maderas,
 // pelotas) y, desde la independencia, la vida (alquiler compartido, comida, transporte).
 export const GASTOS_FIJOS = {
-  cuotaDelClub: { base: 4000, porNivelDelClub: 110 }, // por semana
+  // por semana: base + porNivel × (nivel del club − desdeNivel) ^ potencia. Un club grande cobra bastante más (v0.120.0): $ 5.900 uno de nivel 40, $ 11.700 uno de 65 y
+  // $ 20.100 uno de 85. Lo que cobra el club propio va aparte (INGRESOS.cuotaEstandar de data/club.js).
+  cuotaDelClub: { base: 4500, porNivel: 3, desdeNivel: 20, potencia: 2.05 },
   material: { base: 2500, porNivelDelJugador: 70 }, // por semana
   vidaSemanal: 80000, // a pleno desde los 24 (antes, la familia)
   vidaAfuera: 95000, // viviendo en Europa con el alojamiento del club

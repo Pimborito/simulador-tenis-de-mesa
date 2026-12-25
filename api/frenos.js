@@ -8,6 +8,8 @@
 // `{ ok, motivo? , sigue? }` (con `sigue: true` el freno queda abierto, recalculado, por ejemplo con varias ofertas de marcas).
 
 import { delClub } from './vistas/clubes.js';
+import { clubDeDestino } from './vistas/grupoDeCompetencia.js';
+import { GRUPO_DE_COMPETENCIA } from '../data/grupoDeCompetencia.js';
 import { responderEvento } from '../engine/eventos.js';
 import {
   aceptarOfertaClub, rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador,
@@ -23,7 +25,7 @@ import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { precio } from '../engine/economia/cuenta.js';
 import { tratoDeLaFamilia } from '../engine/economia/familia.js';
-import { minuscula, concordancia } from '../engine/textos.js';
+import { minuscula, concordancia, llenar } from '../engine/textos.js';
 import { pesos, cantidad, puntosEnPantalla } from './formato.js';
 import { CATEGORIAS_SELECCION } from '../data/internacional/seleccion.js';
 import { TECNICO } from '../data/seleccionTecnica.js';
@@ -85,7 +87,7 @@ const TIPOS = {
   ofertaClub: {
     describir: (partida, f) => ({
       titulo: 'Te quieren en otro club', texto: 'Llegaron ofertas de pase. Podés aceptar una o quedarte donde estás.',
-      datos: { ofertas: f.ofertas.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId) })) },
+      datos: { ofertas: f.ofertas.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId), ...clubDeDestino(partida, partida.mundo.clubes.find((c) => c.id === o.clubId), { beca: o.beca }) })) },
       opciones: [...f.ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `Ir a ${nombreDelClub(partida, o.clubId)}${o.beca ? ' (con beca)' : ''}` })), { clave: 'rechazar', texto: 'Quedarme donde estoy' }],
       porDefecto: 'rechazar',
     }),
@@ -248,6 +250,10 @@ const AVISOS = {
   torneosDeAfuera: (partida, f) => aviso('No jugaste afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   parejaDeDobles: (partida, f) => aviso(f.avisos.some((a) => a.termino) ? 'Te quedaste sin pareja de dobles' : 'Tu pareja de dobles', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   seleccion: (partida, f) => aviso(f.avisos.length === 1 ? f.avisos[0].titulo : 'Novedades de la Selección', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
+  grupoDeCompetencia: (partida, f) => aviso(
+    f.entra ? 'Entraste al grupo de competencia' : 'Saliste del grupo de competencia',
+    llenar(GRUPO_DE_COMPETENCIA.textos[f.entra ? 'entraste' : 'saliste'], { integrantes: GRUPO_DE_COMPETENCIA.integrantes, club: nombreDelClub(partida, f.clubId) }), f,
+  ),
   finDeTemporada: () => aviso('Terminó la temporada', 'Empieza una temporada nueva.'),
   finDeAnio: (p, f) => aviso(`Terminó ${f.anio}`, 'Cumpliste años y se cerró el año.', f),
   metaCumplida: (p, f) => aviso('Meta cumplida', f.metas.map((m) => m.titulo).join('. ') + '.', f),

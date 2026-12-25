@@ -60,7 +60,7 @@ console.log('\n2. El beneficio y la contra de cada una');
   const [apretada, media, pudiente] = CLAVES.map((c) => chico(c));
   const club = apretada.mundo.clubes.find((c) => c.id === apretada.usuario.clubId);
   const cuota = (p, edad = 15) => cuotaDelClub(p.economia, club, { ...p.usuario, edad });
-  verificar(cuota(apretada) * 2 === cuota(media) && cuota(media) === cuota(pudiente) && cuota(apretada, 18) === cuota(media, 18), `con lo justo paga media cuota hasta los 18 (${cuota(apretada)} y ${cuota(media)})`);
+  verificar(Math.abs(cuota(apretada) * 2 - cuota(media)) <= 1 && cuota(media) === cuota(pudiente) && cuota(apretada, 18) === cuota(media, 18), `con lo justo paga media cuota hasta los 18 (${cuota(apretada)} y ${cuota(media)})`);
   const becas = (p) => { p.usuario.reputacion = p.usuario.reputacion ?? {}; const azar = crearAzar(1); let n = 0, con = 0; for (let i = 0; i < 6000; i++) for (const o of ofertasAlUsuario(p.mundo, p.usuario, azar, { extra: 0.5 })) { n += 1; con += o.beca ? 1 : 0; } return n ? con / n : 0; };
   for (const p of [apretada, media]) for (const c of Object.keys(p.usuario.atributos)) p.usuario.atributos[c] = 70;
   for (const p of [apretada, media]) p.usuario.clubId = p.mundo.clubes.reduce((m, c) => (c.nivel < m.nivel ? c : m)).id;

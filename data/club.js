@@ -60,10 +60,10 @@ export const GASTOS = {
   zonaDelAlquiler: { caba: 1.3, vicenteLopez: 1.15, sanIsidro: 1.15, laPlata: 0.85, escobar: 0.85, florencioVarela: 0.8, laMatanza: 0.85 },
 };
 
-// Cuánto cobra el club. La cuota estándar es la de la economía del jugador (GASTOS_FIJOS.cuotaDelClub); el dueño la
-// multiplica entre `minimo` y `maximo`. Los socios no pagan todas las semanas (faltan, se atrasan).
+// Cuánto cobra el club propio. La cuota estándar sube con el nivel del club (por semana, en pesos de 2026); el dueño la multiplica entre
+// `cuotaMinima` y `cuotaMaxima`. Los socios no pagan todas las semanas (faltan, se atrasan).
 export const INGRESOS = {
-  cuotaMinima: 0.6, cuotaMaxima: 1.8,
+  cuotaEstandar: { base: 4000, porNivelDelClub: 110 }, cuotaMinima: 0.6, cuotaMaxima: 1.8,
   cobranza: 0.85,
   comisionDeClases: 0.35, // del precio de la clase privada, por cada socio que toma clases
   clasePrivada: 28000,

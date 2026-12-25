@@ -26,6 +26,7 @@ import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/to
 import { puedeFaltarAlEquipo, faltasRecordadas } from '../../engine/carrera/faltaAlEquipo.js';
 import { mirarInscripcion } from '../../engine/carrera/inscripciones.js';
 import { comoVieneEntrenando } from '../../engine/calidadDeEntrenamiento.js';
+import { vistaDelGrupo } from './grupoDeCompetencia.js';
 import { ocupacionEscrita, ocupacionFija } from '../../engine/carrera/estudioYTrabajo.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
@@ -79,6 +80,7 @@ export function vistaDeInicioJugador(partida) {
   return {
     fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, aspecto: usuario.aspecto },
     ...delClub(partida, usuario.clubId, '—'), ocupacion: ocupacionEscrita(usuario), nivel: redondear(nivelGeneral(usuario)),
+    grupoDeCompetencia: vistaDelGrupo(partida),
     estado: estadoDelUsuario(usuario),
     // Lo que el profe aconseja esta semana (el detalle está en la pantalla `consejos`).
     consejosDelProfe: consejosDeLaSemana(partida).consejos.map(consejoPublico),
@@ -106,7 +108,7 @@ export function vistaDeFichaJugador(partida) {
         return { clave, nombre: a.nombre, ...conProgreso(usuario.atributos[clave]), estado, estadoTexto };
       }),
     })),
-    entrenamiento: comoVieneEntrenando(usuario),
+    entrenamiento: comoVieneEntrenando(usuario), grupoDeCompetencia: vistaDelGrupo(partida),
     estado: estadoDelUsuario(usuario),
     partidos: { jugados: usuario.historial.partidosJugados, ganados: usuario.historial.partidosGanados },
     lesiones: usuario.historial.lesiones, titulosNacionales: usuario.historial.titulosNacionales,

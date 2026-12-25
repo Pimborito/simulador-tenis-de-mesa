@@ -25,13 +25,14 @@
 //   inscripcionesSinJugar { avisos }  se anotó a un torneo de la semana y no lo jugó, con el motivo: no se cobra (v0.94.0; ver engine/carrera/inscripciones.js)
 //   faltaAlEquipo { avisos }          faltó a la fecha de su equipo para ir a un torneo: cómo le fue al equipo (v0.95.0; ver engine/carrera/faltaAlEquipo.js)
 //   seleccion { avisos }              la lista de un selectivo que se cerró, cómo le fue en uno o un torneo que se acerca (v0.109.0; ver engine/carrera/seleccionDelJugador.js)
+//   grupoDeCompetencia { entra, clubId } se ganó o perdió el lugar entre los mejores de su club (v0.120.0; ver engine/carrera/grupoDeCompetencia.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE, VIDA } from '../../data/carrera.js';
 import { CURSOS } from '../../data/entrenador.js';
 import { SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
 import { distanciaKm } from '../../data/geografia.js';
-import { avanzarSemanaMundo, clubDe, nivelGrupoClub, eventosDeLaSemana, todosLosJugadores } from '../mundo.js';
+import { avanzarSemanaMundo, clubDe, eventosDeLaSemana, todosLosJugadores } from '../mundo.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { simularSemana } from '../semana.js';
 import { contextoDeEntrenamientoDelUsuario } from '../internacional/mirandela.js';
@@ -41,6 +42,7 @@ import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla } from './vida.js';
 import { avanzarEnLaCarrera, formasDeTrabajarMas, terminarLaEscuela } from './estudioYTrabajo.js';
 import { ponerLosExamenes } from './examenes.js';
+import { entrenarConElGrupo } from './grupoDeCompetencia.js';
 import { turnosDelUsuario } from '../club/turnos.js';
 import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from './legado.js';
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
@@ -151,8 +153,10 @@ export function jugarSemana(partida, decisiones = {}) {
     const profe = profeDelJugador(club, usuario);
     const delClub = mundo.jugadores.filter((j) => j.clubId === usuario.clubId && !j.retirado);
     resultadoPedido = resolverPedido(usuario, profe, puestoEnElClub(usuario, delClub), azar);
+    const { nivelSparring, freno } = entrenarConElGrupo(partida);
+    if (freno) frenos.push(freno);
     entrenamiento = simularSemana(usuario, semana, {
-      azar, club, profe, nivelSparring: nivelGrupoClub(mundo, usuario.clubId), buscarProfe: (id) => buscarProfe(mundo, id),
+      azar, club, profe, nivelSparring, buscarProfe: (id) => buscarProfe(mundo, id),
     });
   }
 

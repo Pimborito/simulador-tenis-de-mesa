@@ -6,7 +6,7 @@
 // también paga). Valores en data/club.js.
 
 import { GASTOS, INGRESOS, CAJA, SOSTEN } from '../../data/club.js';
-import { GASTOS_FIJOS, PRESTAMOS, DEUDA } from '../../data/economia.js';
+import { PRESTAMOS, DEUDA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 import { asentar, ingresoMedio, precio } from '../economia/cuenta.js';
@@ -26,9 +26,9 @@ export function crearCajaDelClub() {
   };
 }
 
-/** La cuota semanal de un socio con la cuota que puso el dueño (la estándar de la economía por el factor). */
+/** La cuota semanal de un socio con la cuota que puso el dueño (la estándar por el factor). */
 export function cuotaDeSocio(cuenta, club, cuotaFactor) {
-  return precio(cuenta, (GASTOS_FIJOS.cuotaDelClub.base + GASTOS_FIJOS.cuotaDelClub.porNivelDelClub * club.nivel) * cuotaFactor);
+  return precio(cuenta, (INGRESOS.cuotaEstandar.base + INGRESOS.cuotaEstandar.porNivelDelClub * club.nivel) * cuotaFactor);
 }
 
 /** Cuánto gasta en el alquiler, el mantenimiento y los servicios: menos si el dueño estudió Administración (v0.117.0). */
