@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 24/12/2026 | Entrenar mejor o peor durante años mueve el techo del usuario, comparado con lo normal a su edad en un club mediano, que da lo mismo que antes. Subir de club de a poco rinde igual que empezar en el grande. Solo el usuario, y lo ganado no se pierde (v0.119.0). | Vigente |
 | 24/12/2026 | Una lesión grave no le termina la carrera a nadie antes de los 18, tampoco a los del mundo: la vuelta le lleva la mitad más de tiempo (v0.118.0). | Vigente |
 | 24/12/2026 | Se publica una copia armada, no el repo tal cual: el motor junto en un archivo, guardado en el equipo, sin el registro ni las pruebas. En el repo se sigue trabajando con los archivos sueltos (v0.118.0). | Vigente |
 | 24/12/2026 | Estudiar y trabajar se eligen por separado y se cambian cuando uno quiera, a cualquier edad (ideas de Román: medio trabajo mientras se estudia, dejar la carrera y solo trabajar, y empezar a estudiar más adelante, también después de los 30). Se elige la carrera y cada título sirve de jugador y de entrenador. Dejarla es una pausa. Las dos completas no entran en la semana. De entrenador, el medio trabajo aparte es solo del que tiene un título de otra carrera (v0.117.0). | Vigente |

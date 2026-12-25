@@ -10,6 +10,7 @@ import { ESPECIALIDADES_PROFE, CARACTERES_PROFE } from '../data/clubes.js';
 import { estadoDelDia, nivelGeneral, techoAlcanzable } from './jugador.js';
 import { aceleracionPorPrecocidad, parteDeMadurez } from '../data/madurez.js';
 import { LIMITES } from '../data/limites.js';
+import { anotarCalidad } from './calidadDeEntrenamiento.js';
 import { sumarCarga, riesgoPorPico } from './carga.js';
 import { generarLesion, aplicarLesion, avanzarLesion, riesgoPorEstado } from './lesiones.js';
 import { limitar, interpolar } from './util.js';
@@ -84,6 +85,7 @@ export function aplicarSesion(jugador, sesion, azar) {
   let carga = 0;
   let lesion = null;
   const n = sesion.ejercicios.length;
+  const calidades = []; // la calidad de cada ejercicio en cada atributo, sin contar cómo es el jugador ni su día
 
   for (const id of sesion.ejercicios) {
     const ej = EJERCICIOS[id];
@@ -94,14 +96,15 @@ export function aplicarSesion(jugador, sesion, azar) {
       const techo = techoAlcanzable(jugador, clave);
       desde[clave] ??= actual;
       limites[clave] ??= estadoDeLimite(jugador, clave, peso);
+      const calidad = calidadProfe(sesion.profe, clave) * (sesion.calidadExtra ?? 1) * (sesion.calidadPorCategoria?.[ATRIBUTOS[clave].categoria] ?? 1) * sparring;
+      calidades.push(calidad);
       const ganancia =
         (MEJORA_BASE / n) * 3 * peso *
         jugador.talento *
         aceleracionPorPrecocidad(clave, jugador.precocidad) *
         factorTecho(actual, techo) *
         factorEdad(ATRIBUTOS[clave].categoria, jugador.edad) *
-        calidadProfe(sesion.profe, clave) * (sesion.calidadExtra ?? 1) * (sesion.calidadPorCategoria?.[ATRIBUTOS[clave].categoria] ?? 1) *
-        sparring *
+        calidad *
         intensidad.mejora *
         dia.multiplicador;
       const nuevo = Math.max(actual, Math.min(techo, actual + ganancia));
@@ -122,6 +125,7 @@ export function aplicarSesion(jugador, sesion, azar) {
     if (!lesion && azar.chance(pLesion)) lesion = generarLesion(jugador, azar);
   }
 
+  if (sesion.profe || sesion.nivelSparring != null) anotarCalidad(jugador, calidades.reduce((a, b) => a + b, 0) / calidades.length);
   const cansancio = sumarCarga(jugador, carga);
   if (lesion) aplicarLesion(jugador, lesion, azar);
   return { estadoDia: dia, ganancias, desde, limites, cansancio, lesion };

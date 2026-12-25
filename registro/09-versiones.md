@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.119.0 | 24/12/2026 | Entrenar mejor durante años mueve hasta dónde puede llegar el jugador. |
 | 0.118.0 | 24/12/2026 | El juego publicado con el motor en un archivo y guardado en el equipo, el club de cada TMT y las lesiones de los chicos. |
 | 0.117.0 | 24/12/2026 | Estudiar y trabajar por separado y a cualquier edad, cuatro carreras con títulos que sirven y una salida antes de quebrar. |
 | 0.116.0 | 24/12/2026 | La familia al azar con su beneficio y su contra, y elegir el club donde se empieza. |

@@ -25,6 +25,7 @@ import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
 import { puedeFaltarAlEquipo, faltasRecordadas } from '../../engine/carrera/faltaAlEquipo.js';
 import { mirarInscripcion } from '../../engine/carrera/inscripciones.js';
+import { comoVieneEntrenando } from '../../engine/calidadDeEntrenamiento.js';
 import { ocupacionEscrita, ocupacionFija } from '../../engine/carrera/estudioYTrabajo.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
@@ -105,6 +106,7 @@ export function vistaDeFichaJugador(partida) {
         return { clave, nombre: a.nombre, ...conProgreso(usuario.atributos[clave]), estado, estadoTexto };
       }),
     })),
+    entrenamiento: comoVieneEntrenando(usuario),
     estado: estadoDelUsuario(usuario),
     partidos: { jugados: usuario.historial.partidosJugados, ganados: usuario.historial.partidosGanados },
     lesiones: usuario.historial.lesiones, titulosNacionales: usuario.historial.titulosNacionales,

@@ -9,6 +9,6 @@ export const LIMITES = {
     conMargen: 'Todavía puede subir',
     gananciaMinima: 'Casi sin margen: sube muy poco',
     limiteTemporal: 'En su límite de hoy: sube de nuevo cuando madure',
-    limiteDefinitivo: 'En su límite',
+    limiteDefinitivo: 'En su límite con el entrenamiento de hoy',
   },
 };

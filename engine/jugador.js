@@ -1,6 +1,7 @@
 // Jugador: creación, nivel general y estado del día.
 // Un jugador es un objeto plano (se guarda tal cual en la partida).
 
+import { factorDeEntrenamiento } from './calidadDeEntrenamiento.js';
 import { CLAVES_ATRIBUTOS, ESTILOS, ATRIBUTOS, ESCALA } from '../data/atributos.js';
 import { HOBBIES } from '../data/actividades.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
@@ -135,9 +136,9 @@ function precocidadAlAzar(talento, azar) {
   return round2(limitar(azar.normal(p.media, p.desvio), 0, 0.6));
 }
 
-/** Techo que el jugador puede alcanzar hoy en un atributo, según su edad y su precocidad. */
+/** Techo que el jugador puede alcanzar hoy en un atributo, según su edad, su precocidad y, el usuario, cómo viene entrenando (engine/calidadDeEntrenamiento.js). */
 export function techoAlcanzable(jugador, clave) {
-  return jugador.techos[clave] * parteDeMadurez(clave, jugador.edad, jugador.precocidad ?? 0);
+  return Math.min(100, jugador.techos[clave] * factorDeEntrenamiento(jugador)) * parteDeMadurez(clave, jugador.edad, jugador.precocidad ?? 0);
 }
 
 /**
