@@ -6,7 +6,6 @@
 // también paga). Valores en data/club.js.
 
 import { GASTOS, INGRESOS, CAJA, SOSTEN } from '../../data/club.js';
-import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
 import { PRESTAMOS, DEUDA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
@@ -18,7 +17,7 @@ import { mantenimientoDelLocal, ingresoPorSocioDelLocal, costoDeRenovarTodo } fr
 import { ventaForzosa } from './venta.js';
 import { pagarAlVendedor } from './pagoAlVendedor.js';
 import { cerrarSemanaDeRedesDelClub } from '../redes/club.js';
-import { semanaDelCentroPropio } from './altoRendimiento.js';
+import { gastoDelCentro, semanaDelCentroPropio } from './altoRendimiento.js';
 
 /** Una caja vacía. */
 export function crearCajaDelClub() {
@@ -43,7 +42,7 @@ export function gastosFijosDelClub(partida) {
   return gastosFijosDe(cuenta, {
     mesas: club.mesas, zona: club.zona, profes: club.profes.filter((p) => !p.usuario), mejoras: club.mejoras, mesasDeTorneo: club.mesasDeTorneo,
     administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, communityManager: !!propio.redes?.communityManager, inscripciones: propio.inscripciones, gestion: gestionDelDueño(partida),
-    altoRendimiento: !!club.altoRendimiento,
+    centro: club.altoRendimiento,
   });
 }
 
@@ -51,12 +50,12 @@ export function gastosFijosDelClub(partida) {
  * Lo mismo para un club que todavía no existe o se mira desde afuera (v0.39.1): sirve para calcular cuánta plata de
  * trabajo hace falta antes de abrirlo. `profes` son los contratados (sin el dueño); `gestion`, ver gestionDelDueño.
  */
-export function gastosFijosDe(cuenta, { mesas, zona, profes = [], mejoras = [], mesasDeTorneo = 0, administrador = false, kinesiologo = false, communityManager = false, inscripciones = { liga: true, copa: true }, gestion = 1, altoRendimiento = false }) {
+export function gastosFijosDe(cuenta, { mesas, zona, profes = [], mejoras = [], mesasDeTorneo = 0, administrador = false, kinesiologo = false, communityManager = false, inscripciones = { liga: true, copa: true }, gestion = 1, centro = null }) {
   const alquiler = GASTOS.alquilerPorMesa * (GASTOS.zonaDelAlquiler[zona] ?? 1);
   const sueldos = profes.reduce((s, p) => s + GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * p.nivel, 0);
   const base = (mesas * (alquiler + GASTOS.mantenimientoPorMesa) + GASTOS.servicios + mantenimientoDelLocal({ mesas, mejoras, mesasDeTorneo })) * gestion + sueldos
     + (administrador ? GASTOS.sueldoDelAdministrador : 0) + (kinesiologo ? GASTOS.sueldoDelKinesiologo : 0) + (communityManager ? GASTOS.sueldoDelCommunityManager : 0)
-    + (altoRendimiento ? ALTO_RENDIMIENTO.costoSemanal : 0)
+    + (centro ? gastoDelCentro(centro.entrenador.tipo) : 0)
     + ((inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO;
   return precio(cuenta, base);
 }

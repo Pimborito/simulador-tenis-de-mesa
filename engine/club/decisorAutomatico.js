@@ -156,7 +156,7 @@ function alcanza(partida, club, ingreso, { profes = club.profes.filter((p) => !p
   const gastos = gastosFijosDe(economia, {
     mesas: club.mesas, zona: club.zona, profes,
     administrador: !!propio.administrador, kinesiologo: !!propio.kinesiologo, inscripciones: propio.inscripciones,
-    mejoras, mesasDeTorneo: club.mesasDeTorneo, altoRendimiento: !!club.altoRendimiento,
+    mejoras, mesasDeTorneo: club.mesasDeTorneo, centro: club.altoRendimiento,
   });
   return ingreso > gastos * MARGEN_PARA_CONTRATAR;
 }

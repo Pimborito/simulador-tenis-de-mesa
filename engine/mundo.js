@@ -46,7 +46,7 @@ import { cerrarAnioDeLosClubes } from './vidaDeClubes.js';
 import { profeDelJugador, pedidoDelMundo, resolverPedido, puestoEnElClub, relacionInicialDelMundo } from './carrera/profe.js';
 import { abrirLibroDePases, actualizarNivelDeLosClubes, anotarDiferenciaInicialDeLosClubes } from './carrera/pases.js';
 import { contarElLugar } from './club/lugar.js';
-import { entrenaEnAltoRendimiento, entrenarEnAltoRendimiento } from './club/entrenarEnAltoRendimiento.js';
+import { abrirLaSemanaDelCentro, entrenarEnAltoRendimiento } from './club/entrenarEnAltoRendimiento.js';
 import { jugarInterescuelas } from './carrera/interescuelas.js';
 import { recategorizacionesDelMundo } from './carrera/recategorizacion.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
@@ -247,6 +247,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     jugadorUsuario, lesionadosRecientes, chanceLesionTrasInscripcion: CHANCES_WO.lesionTrasInscripcion,
   });
   const grupos = gruposDeLosClubes(mundo);
+  const centro = abrirLaSemanaDelCentro(mundo);
   for (const j of mundo.jugadores) {
     if (j.retirado || !j.esNpc || entrenaronAfuera.has(j.id)) continue;
     if (!j.plantilla || mundo.semana % 6 === 1) {
@@ -257,9 +258,9 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     const profe = profeDelJugador(club, j, grupos.alumnosPorProfe);
     j.pedidoAlProfe = pedidoDelMundo(j, profe);
     if (j.pedidoAlProfe) resolverPedido(j, profe, puestoEnElClub(j, grupos.porClub.get(j.clubId) ?? []), azar);
-    // Su semana de siempre, o la del centro de alto rendimiento de su club (v0.129.0), cambiada según cómo está (estrés, cansancio, vuelta de una lesión, parate).
+    // Su semana de siempre, o la del centro de alto rendimiento si le toca (v0.129.0), cambiada según cómo está (estrés, cansancio, vuelta de una lesión, parate).
     const contexto = { azar, club, profe, nivelSparring: sparringPorClub.get(j.clubId) };
-    const resumen = entrenaEnAltoRendimiento(club, j) ? entrenarEnAltoRendimiento(j, contexto) : simularSemana(j, semanaDelJugador(j, j.plantilla), contexto);
+    const resumen = centro?.ids.has(j.id) ? entrenarEnAltoRendimiento(j, centro.club, contexto) : simularSemana(j, semanaDelJugador(j, j.plantilla), contexto);
     alEntrenarUnJugador?.(j, resumen);
     if (resumen.lesion && azar.chance(CHANCES_WO.lesionTrasInscripcion)) lesionadosRecientes.add(j.id);
   }

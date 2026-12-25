@@ -23,7 +23,7 @@ export const CONCEPTOS = {
   cuotaAlVendedor: 'Cuota al dueño anterior', interesAlVendedor: 'Interés al dueño anterior',
   cuotaDePrestamo: 'Cuota del préstamo', interesDePrestamo: 'Interés del préstamo', interesDelSaldo: 'Interés por estar en rojo',
   // El club propio
-  cuotas: 'Cuotas de los socios', clases: 'Clases', cantina: 'Cantina', aporteDelDueño: 'Lo que pusiste vos', ventaDeMesas: 'Venta de mesas', ventaDeMejoras: 'Venta de mejoras', ventaDelCentro: 'Venta del centro de alto rendimiento', altoRendimiento: 'Centro de alto rendimiento', alquiler: 'Alquiler',
+  cuotas: 'Cuotas de los socios', clases: 'Clases', cantina: 'Cantina', aporteDelDueño: 'Lo que pusiste vos', ventaDeMesas: 'Venta de mesas', ventaDeMejoras: 'Venta de mejoras', ventaDelCentro: 'Venta del centro de alto rendimiento', altoRendimiento: 'Centro de alto rendimiento', entrenadorDelCentro: 'Entrenador del centro', indemnizaciones: 'Indemnizaciones', alquiler: 'Alquiler',
   mantenimiento: 'Mantenimiento', sueldosDeProfes: 'Sueldos de los profes', administrador: 'Administrador', kinesiologo: 'Kinesiólogo', sueldoDelDueño: 'Tu sueldo', inversion: 'Inversiones en el local', puestaEnMarcha: 'Puesta en marcha',
 };
 /** Las líneas de un lado de la cuenta: `[{ clave, texto, monto, valor }]`. */

@@ -21,7 +21,8 @@ import { tiempoDeLaSemana } from './tiempoDeLaSemana.js';
 import { nivelGeneral } from '../jugador.js';
 import { cuentaDelClub, gastosFijosDelClub, noCubreHaceRato } from '../club/caja.js';
 import {
-  abrirElCentro, centroDe, cerrarElCentro, costoSemanalDelCentro, motivoDeNoAbrirElCentro, motivoDeNoEntrar, quienPagaElCentro, sacarDelCentro, sumarAlCentro,
+  TIPOS_DE_ENTRENADOR, abrirElCentro, anotarEnLaClinica, cambiarEntrenador, centroDe, cerrarElCentro, costoSemanalDelCentro, interesadosEnLaClinica, motivoDeNoAbrirElCentro,
+  motivoDeNoEntrar, quienPagaElCentro, sacarDelCentro, sueldoDelEntrenador, sumarAlCentro,
 } from '../club/altoRendimiento.js';
 import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
@@ -30,6 +31,8 @@ import { RETIRO } from '../../data/retiro.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../carrera/retiro.js';
 import { precioDeVenta } from '../club/fundar.js';
+import { sociosDelClub } from '../club/lugar.js';
+import { precio } from '../economia/cuenta.js';
 import { SELECTIVOS } from '../../data/internacional/seleccion.js';
 import {
   aceptarSeleccion, rechazarSeleccion, categoriasQuePuedeDirigir, candidatosDeLaSeleccion, integrantesDeSuSeleccion,
@@ -38,7 +41,7 @@ import {
 
 // Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, cuántas acciones se deja libres cuando le conviene aflojar y qué saca para eso, en orden, con cuántas semanas pagas abre, agranda o cierra la escuelita, cuándo abre el centro de alto rendimiento y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, accionesLibresAlAflojar: 2, loQueSacaAlAflojar: ['videos', 'scouting', 'organizarTmt', 'charlas'], semanasDeEscuelita: { abrir: 104, cerrar: 6 }, centro: { semanasGuardadas: 13, margen: 1.5, porAnioQueLeFalta: 3 } };
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, accionesLibresAlAflojar: 2, loQueSacaAlAflojar: ['videos', 'scouting', 'organizarTmt', 'charlas'], semanasDeEscuelita: { abrir: 104, cerrar: 6 }, centro: { semanasGuardadas: 13, margen: 1.15, semanasParaRevisar: 26, porAnioQueLeFalta: 3 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -95,7 +98,7 @@ export function decisionesDelEntrenador(partida) {
 
   // Club propio: lo maneja con las reglas del decisor del club (y aplica lo que decidió en un freno).
   if (partida.club) {
-    llevarElCentro(partida, alumnos);
+    llevarElCentro(partida);
     decisiones.club = { ...decisionesDelClub(partida), ...(partida.club.decisionPendiente ?? {}) };
     partida.club.decisionPendiente = null;
   }
@@ -162,29 +165,45 @@ function llevarLaEscuelita(partida) {
   if (!motivoDeNoSumarlo(partida)) sumarTalento(partida);
 }
 
+/** El mejor entrenador para el centro que el club puede pagar con margen, con `sobra` por semana sin contar a ninguno (null si no puede con ninguno). */
+const mejorEntrenador = (economia, sobra) => [...TIPOS_DE_ENTRENADOR].reverse().find((tipo) => sobra >= sueldoDelEntrenador(economia, tipo) * PERFIL.centro.margen) ?? null;
+
 /**
- * El centro de alto rendimiento (v0.129.0): lo abre si le sobra para pagarlo y el club lo puede mantener, y lo cierra si el club no cubre lo que gasta. Los lugares son para los
- * que más prometen; el que ya aprovechó todo lo deja cuando hay otro.
+ * El centro de alto rendimiento (v0.129.0): lo abre si le sobra para pagarlo y el club lo puede mantener, y si el club no cubre lo que gasta baja de entrenador o lo cierra. Dos veces por año mira si le
+ * conviene otro entrenador. Los lugares y la clínica son para los que más prometen; el que ya aprovechó todo lo deja cuando hay otro.
  */
-function llevarElCentro(partida, alumnos) {
-  const { economia, entrenador } = partida;
+function llevarElCentro(partida) {
+  const { mundo, economia, entrenador, club: propio } = partida;
   const { sobra } = cuentaDelClub(partida);
-  if (!centroDe(partida)) {
-    const { dueño } = quienPagaElCentro(partida);
-    const guardado = (gastosFijosDelClub(partida) + costoSemanalDelCentro(economia)) * PERFIL.centro.semanasGuardadas; // el club se paga solo: alcanza con menos que en plataLibre
-    if (motivoDeNoAbrirElCentro(partida) || sobra < costoSemanalDelCentro(economia) * PERFIL.centro.margen || economia.saldo < dueño + guardado) return;
-    abrirElCentro(partida);
-  } else if (noCubreHaceRato(partida)) { cerrarElCentro(partida); return; }
+  const centro = centroDe(partida);
+  if (!centro) {
+    if (motivoDeNoAbrirElCentro(partida)) return;
+    const tipo = mejorEntrenador(economia, sobra - precio(economia, ALTO_RENDIMIENTO.costoSemanal));
+    if (!tipo) return;
+    const guardado = (gastosFijosDelClub(partida) + costoSemanalDelCentro(economia, tipo)) * PERFIL.centro.semanasGuardadas; // el club se paga solo: alcanza con menos que en plataLibre
+    if (economia.saldo < quienPagaElCentro(partida).dueño + guardado) return;
+    abrirElCentro(partida, tipo);
+  } else if (noCubreHaceRato(partida)) {
+    // Primero prueba con un entrenador más barato; con el más barato, lo cierra.
+    const masBarato = TIPOS_DE_ENTRENADOR[TIPOS_DE_ENTRENADOR.indexOf(centro.entrenador.tipo) - 1];
+    if (!masBarato || !cambiarEntrenador(partida, masBarato).ok) { cerrarElCentro(partida); return; }
+  } else if (mundo.semana % PERFIL.centro.semanasParaRevisar === 0) {
+    const tipo = mejorEntrenador(economia, sobra + sueldoDelEntrenador(economia, centro.entrenador.tipo)) ?? TIPOS_DE_ENTRENADOR[0];
+    if (tipo !== centro.entrenador.tipo) cambiarEntrenador(partida, tipo);
+  }
   const promete = (a) => { const informe = informeDe(entrenador, a); return informe ? (informe.potencial[0] + informe.potencial[1]) / 2 : nivelGeneral(a) + PERFIL.centro.porAnioQueLeFalta * (18 - a.edad); };
-  const esperan = alumnos.filter((a) => !motivoDeNoEntrar(partida, a, { mirarLugares: false })).sort((a, b) => promete(b) - promete(a));
-  for (const a of esperan) {
+  const losQueMasPrometen = (chicos) => chicos.sort((a, b) => promete(b) - promete(a));
+  for (const a of losQueMasPrometen(sociosDelClub(mundo, propio.clubId).filter((j) => !motivoDeNoEntrar(partida, j, { mirarLugares: false })))) {
     const { alumnos: adentro } = centroDe(partida);
     if (adentro.length >= ALTO_RENDIMIENTO.lugares) {
       const completo = adentro.find((x) => x.completo);
-      if (!completo) return;
+      if (!completo) break;
       sacarDelCentro(partida, completo.id);
     }
     sumarAlCentro(partida, a.id);
+  }
+  if (centroDe(partida).clinica.length < ALTO_RENDIMIENTO.clinica.anotados) {
+    for (const j of losQueMasPrometen(interesadosEnLaClinica(partida))) if (!anotarEnLaClinica(partida, j.id).ok) break;
   }
 }
 

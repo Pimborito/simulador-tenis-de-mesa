@@ -303,8 +303,9 @@ const AVISOS = {
   centroSinPagar: (p, f) => aviso('Tu centro de alto rendimiento paró', `La caja del club está en rojo y no pudo pagarlo: por ahora sus alumnos entrenan con el resto. Si sigue así ${cantidad(f.semanas, 'semana')} más, cierra. Podés poner plata tuya en la caja.`, f),
   centroCierra: (p, f) => aviso('Cerró tu centro de alto rendimiento', `El club estuvo ${ALTO_RENDIMIENTO.semanasSinPagarParaCerrar} semanas sin poder pagarlo. Se vendieron los equipos por ${pesos(f.recupero)} y los chicos volvieron al grupo de siempre. Lo que ganaron no lo pierden.`, f),
   centroConLugares: (p, f) => aviso('Novedades del centro de alto rendimiento', [
-    f.completaron.length && `${nombrar(f.completaron)} ya ${f.completaron.length > 1 ? 'aprovecharon' : 'aprovechó'} todo lo que el centro ${f.completaron.length > 1 ? 'les' : 'le'} podía dar: podés darle el lugar a alguien más.`,
-    f.seFueron.length && `${nombrar(f.seFueron)} ya no ${f.seFueron.length > 1 ? 'son alumnos tuyos y dejaron' : 'es alumno tuyo y dejó'} ${cantidad(f.seFueron.length, 'lugar', 'lugares')}.`,
+    f.completaron.length && `${nombrar(f.completaron)} ya ${f.completaron.length > 1 ? 'aprovecharon' : 'aprovechó'} todo lo que el centro ${f.completaron.length > 1 ? 'les' : 'le'} puede dar con este entrenador: podés darle el lugar a alguien más.`,
+    f.seFueron.length && `${nombrar(f.seFueron)} ya no ${f.seFueron.length > 1 ? 'están en el club y dejaron' : 'está en el club y dejó'} ${cantidad(f.seFueron.length, 'lugar', 'lugares')}.`,
+    f.dejaronLaClinica.length && `En la clínica ${f.dejaronLaClinica.length > 1 ? 'dejaron' : 'dejó'} de venir ${nombrar(f.dejaronLaClinica)}: podés anotar a ${f.dejaronLaClinica.length > 1 ? 'otros' : 'alguien más'}.`,
   ].filter(Boolean).join(' '), f),
   equipoSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarles: ${f.quienes.map((q) => EQUIPO_PROPIO[q].nombre.toLowerCase()).join(', ')}.`, f),
   becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
