@@ -1,4 +1,5 @@
 // La pantalla principal: la mesa con las vidas guardadas. Abrir una lleva a su habitación, un lugar en blanco lleva a crear al jugador, y desde acá se borra, se ajusta y se hacen copias.
+import { cartelito } from '../comun/objetos/cartelito.js';
 import { limpio } from '../comun/objetos/piezas.js';
 import { avisar } from '../comun/pantalla/avisar.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
@@ -28,7 +29,7 @@ function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
   escena.dataset.mesa = mesa; if (!prueba) try { localStorage.setItem('una-vida-de-mesa:mesa', mesa); } catch { /* la carga mostrará la del comedor */ }
   escena.innerHTML = `<div class="mundo"><div class="foto"></div><div class="ambiente"></div><canvas class="pelotas"></canvas>${enLaMesa.map((v, i) => (v ? doblada(v, i) : '')).join('')}${enLaMesa.map((v) => (v ? carnet(v) : enBlanco)).join('')}</div>
     <div class="titulo"><h1><span>Una Vida</span> <span>de Mesa</span></h1><p>De la mesa chica a la mesa grande</p></div>
-    <div class="acciones">${ultima ? `<button class="oro" data-a="abrir:${ultima.lugar}">Continuar<small>${limpio(ultima.nombre)}</small></button>` : '<button class="oro" data-a="nueva">Empezar</button>'}<button class="chico" data-a="ajustes">Ajustes</button></div>`;
+    <div class="acciones">${ultima ? `<button class="oro" data-a="abrir:${ultima.lugar}">Continuar<small>${limpio(ultima.nombre)}</small></button>` : '<button class="oro" data-a="nueva">Empezar</button>'}${cartelito({ dibujo: 'ajustes', texto: 'Ajustes', accion: 'ajustes' })}</div>`;
   const acomodarElAmbiente = mover(escena, mesa, senal);
   const acomodar = () => {
     escena.querySelectorAll('.vida').forEach((v, i) => apoyarEn(v, ...MEDIDAS[vista()], LUGARES[vista()][v.classList.contains('nueva') ? 'blanco' : 'vida'][i], escena));

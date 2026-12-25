@@ -5,6 +5,7 @@
 .hoja h2 { font: italic clamp(20px, 6.4cqw, 40px)/1.05 b; text-transform: uppercase; }
 .corriendo #escena { cursor: pointer; }
 .mirando #escena { filter: brightness(.5) saturate(.85); scale: 1; }
+.chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0009; color: #fff3d8; font-size: .94rem; }
 footer .largo { margin-left: auto; margin-right: 12px; } [aria-pressed=true].chico { background: #ffd27a; color: #2c1a08; }
 #aviso { z-index: 8; } .decidiendo footer { visibility: hidden; }
 

@@ -29,7 +29,8 @@ body > footer { position: fixed; inset: auto 12px 0; height: var(--pie); display
 .oro:is(:active, .tocado) { translate: 0 2px; box-shadow: 0 2px #a45217; } .cosa:is(:active, .tocado)::before { opacity: 1; }
 /* Todo lo que se aprieta responde en el momento. `tocado` lo mantiene apretado mientras se prepara lo que abre. */
 button { -webkit-tap-highlight-color: transparent; } button:is(:active, .tocado):not(:disabled) { filter: brightness(.86); }
-.chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0009; color: #fff3d8; font-size: .94rem; }
+.cartelito { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px 1px 11px; border-radius: 2px; background: linear-gradient(#fffdf3, #f3e5c6); color: #2c2430; font: italic 20px/1 b; white-space: nowrap; box-shadow: 0 1px #fff inset, 0 3px 7px #0009; rotate: -1.6deg; } .cartelito + .cartelito { rotate: 1.2deg; } .cartelito:active { translate: 0 2px; }
+.cartelito svg { flex: none; width: 21px; fill: none; stroke: #781535; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; } .cartelito .puntos { stroke-width: 3.4; }
 .ocupado .oro { opacity: .6; }
 
 #aviso { position: fixed; z-index: 6; left: 50%; bottom: calc(var(--pie) + 10px); translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); padding: .6em 1.1em; border-radius: 9px; background: #143d2c; box-shadow: 0 6px 20px #000a; color: #e9ffef; }
@@ -51,7 +52,7 @@ dialog::backdrop { background: #120502bd; } dialog h2 { font: italic 26px b; mar
   :root { --pie: 50px; }
   html { font-size: 15px; }
   body > header { inset: 8px auto auto 10px; width: calc((100vw - var(--escena-ancho)) / 2 - 14px); display: block; } body > header p { display: block; margin-top: 6px; white-space: normal; } #fecha { display: block; margin-bottom: 6px; } #saldo { padding: 0; background: none; } h1 { font-size: 21px; }
-  .oro { min-height: 42px; font-size: 20px; } .chico { min-height: 42px; }
+  .oro { min-height: 42px; font-size: 20px; } .cartelito { min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { #escena { transition: none; } }
-@media (max-width: 380px) { .oro { padding: 0 14px; font-size: 20px; } .chico { padding: 0 10px; white-space: nowrap; } }
+@media (max-width: 380px) { .oro { padding: 0 14px; font-size: 20px; } .cartelito { padding: 0 10px 1px 8px; gap: 6px; font-size: 18px; } }

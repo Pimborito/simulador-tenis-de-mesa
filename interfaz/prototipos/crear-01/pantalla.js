@@ -1,4 +1,5 @@
 // Crear al jugador: primero cómo es y después quién es. Lo que se elige sale de `estado.opciones` del motor, y la familia que toca y los clubes, de `proximaVida`; con `paso: 2` abre en la planilla.
+import { cartelito } from '../comun/objetos/cartelito.js';
 import { avisar } from '../comun/pantalla/avisar.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { archivos, pintarPersona, preparar as prepararPiezas, ropaDe } from '../comun/persona/persona.js';
@@ -57,7 +58,7 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
     await Promise.all([pintarPersona(retrato, persona, { encuadre: paso === 1 ? 'busto' : 'cara' }), paso === 1 && pintarCopias(copias, persona, elQueSeVe())]).catch(() => {}); // si algo no se pudo bajar, lo dice `retratar`
     document.body.dataset.paso = paso;
     main.innerHTML = `<h1>${paso === 1 ? '¿Cómo es?' : '¿Quién es?'}</h1><section class="carnet"></section><section class="${paso === 1 ? 'copias' : 'planilla'}"></section>
-      <footer><button class="chico" data-a="volver">Volver</button><button class="chico" data-a="azar">Al azar</button><button class="oro" data-a="seguir">${paso === 1 ? 'Seguir' : 'Empezar'}</button></footer>`;
+      <footer>${cartelito({ dibujo: 'atras', texto: 'Volver', accion: 'volver' })}${cartelito({ dibujo: 'dado', texto: 'Al azar', accion: 'azar' })}<button class="oro" data-a="seguir">${paso === 1 ? 'Seguir' : 'Empezar'}</button></footer>`;
     if (paso === 1) { $('.copias').replaceWith(copias); marcar(copias, vida.aspecto, grupo); } personas.adelantarse(paso === 1 ? undefined : vida.sexo);
     await actualizar({ retrato });
   }

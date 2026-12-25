@@ -20,7 +20,6 @@ button { -webkit-tap-highlight-color: transparent; background: none; border: 0; 
 footer { position: fixed; left: var(--izquierda); right: var(--izquierda); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; }
 .oro { min-height: 48px; padding: 0 24px; border-radius: 9px; background: linear-gradient(#ffcd69, #ffad25); box-shadow: 0 4px #a45217; color: #101f2b; font: italic 23px/1 b; text-transform: uppercase; }
 .oro:active { translate: 0 2px; box-shadow: 0 2px #a45217; }
-.chico { min-height: 44px; padding: 0 16px; border-radius: 9px; background: #0a1e2ccc; color: #fff3d8; font-size: .94rem; }
 .ocupado .oro { opacity: .6; }
 
 footer .puerta { --puerta: 56px; } footer .puerta b { font-size: 16px; } /* más grande taparía los íconos */

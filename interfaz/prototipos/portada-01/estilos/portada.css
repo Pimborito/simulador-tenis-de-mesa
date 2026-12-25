@@ -39,5 +39,5 @@
 }
 /* Celular acostado: los botones, más bajos, entran debajo de las vidas. */
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
-  .acciones { bottom: 1.2cqh; } .acciones .oro { min-height: 40px; padding: 4px 20px 6px; font-size: 21px; } .acciones .oro small { display: none; } .acciones .chico { min-height: 40px; }
+  .acciones { bottom: 1.2cqh; } .acciones .oro { min-height: 40px; padding: 4px 20px 6px; font-size: 21px; } .acciones .oro small { display: none; } .acciones .cartelito { min-height: 40px; }
 }

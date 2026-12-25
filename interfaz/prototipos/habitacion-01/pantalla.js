@@ -1,4 +1,5 @@
 // La habitación del jugador, provisoria: el cuarto de Inicio 04 en una foto quieta, los datos de la vida que se abrió (`vida`: 1, 2 o 3) y los seis objetos, cada uno con su pantalla.
+import { cartelito } from '../comun/objetos/cartelito.js';
 import { escudoDe } from '../comun/escudo.js';
 import { limpio } from '../comun/objetos/piezas.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
@@ -32,7 +33,7 @@ function montar({ vida, inicio }, { ir, senal }) {
 
 export const pantalla = {
   hojas: ['../comun/objetos/base', 'estilos/habitacion'].map((h) => ({ href: aca(`${h}.css`) })),
-  cuerpo: '<main id="escena"></main><header></header><footer><button class="chico" data-a="salir">Salir a la pantalla principal</button></footer><p id="aviso" role="status"></p>',
+  cuerpo: `<main id="escena"></main><header></header><footer>${cartelito({ dibujo: 'atras', texto: 'Pantalla principal', accion: 'salir' })}</footer><p id="aviso" role="status"></p>`,
   despues: ['cuaderno', 'laptop', 'placard', 'lata', 'album', 'celular', 'portada'],
   adelantar, preparar, montar,
 };
