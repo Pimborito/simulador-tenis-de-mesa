@@ -44,7 +44,7 @@ const nuevoClub = () => ({
   semanas: 0, saldoMinimo: Infinity, saldo: 0, mesas: 0, mejoras: 0, socios: 0, sociosMaximos: 0, deMas: 0, profesMaximos: 0, despedidos: 0, contratados: 0, sinCubrir: 0, cuotas: [], aceptan: [], condicionMesas: 1,
   condicionMejoras: 1, renovaciones: 0, guardado: 0, sueldo: 0, retiros: 0, aportes: 0, anterior: null,
 });
-const nuevoJugador = () => ({ semanas: 0, desde: null, niveles: {}, clubes: {}, hizo: {}, cuota: 0, enRojo: 0, enAjuste: 0, enElGrupo: 0, factores: [], sinPagar: {}, quiebra: null });
+const nuevoJugador = () => ({ semanas: 0, desde: null, niveles: {}, clubes: {}, hizo: {}, cuota: 0, enRojo: 0, enAjuste: 0, enElGrupo: 0, factores: [], sinPagar: {}, quiebra: null, lesiones: { antes: { semanas: 0, lesiones: 0, lesionado: 0 }, conTitulo: { semanas: 0, lesiones: 0, lesionado: 0 } }, lesionado: false });
 const nuevaVida = () => ({
   jugador: nuevoJugador(), titulos: {}, rindio: {}, alumnosPorSemana: 0, lesionesDeAlumnos: 0,
   frenos: {}, principal: 0, entrenador: 0, prestigioAlTope: 0, estresAlto: 0, alumnos: [], nivelDeAlumnos: [], reclutados: 0, giras: 0, becas: 0, vacaciones: 0, semanasCon: {}, saldos: [], ingresos: {}, gastos: {}, anios: 0,
@@ -124,6 +124,10 @@ export function crearSeguimiento(partida) {
     contar(j.hizo, ocupacionEscrita(u));
     j.cuota += real(economia.semana.gastos.cuotaDelClub ?? 0);
     if (economia.saldo < 0) j.enRojo += 1;
+    const tramo = j.lesiones[titulosDe(u.formacion).length ? 'conTitulo' : 'antes'];
+    tramo.semanas += 1;
+    if (u.estado.lesion) { tramo.lesionado += 1; if (!j.lesionado) tramo.lesiones += 1; }
+    j.lesionado = Boolean(u.estado.lesion);
     if (economia.enAjuste) j.enAjuste += 1;
     if (estaAdentro(u)) j.enElGrupo += 1;
     j.factores.push(factorDeEntrenamiento(u));
@@ -224,6 +228,8 @@ export function crearSeguimiento(partida) {
         console.log(`   sus clubes: ${lista(j.clubes, parte)} | cuota ${miles(j.cuota / j.semanas)} por semana | en el grupo de competencia ${parte(j.enElGrupo)} del tiempo | su techo por entrenar: de ${Math.min(...j.factores).toFixed(3)} a ${Math.max(...j.factores).toFixed(3)}, promedio ${media(j.factores).toFixed(3)}`);
         console.log(`   nivel por edad: ${lista(j.niveles, (n) => n.toFixed(1))}`);
         console.log(`   qué hizo de jugador: ${lista(j.hizo, parte)} | en rojo ${parte(j.enRojo)} de las semanas, en ajuste ${parte(j.enAjuste)}, ${j.quiebra ? `quebró a los ${j.quiebra}` : 'no quebró'} | lo que no pudo pagar: ${lista(j.sinPagar, (n) => n)}`);
+        const deUnTramo = ({ semanas, lesiones, lesionado }) => (semanas ? `${(lesiones * 52 / semanas).toFixed(2)} por año y ${porciento(lesionado / semanas)} de las semanas lesionado` : 'nada');
+        console.log(`   sus lesiones: antes del título, ${deUnTramo(j.lesiones.antes)}; con título, ${deUnTramo(j.lesiones.conTitulo)}`);
         if (j.quiebra) ojo(`quebró de jugador a los ${j.quiebra}`);
         if (j.enRojo / j.semanas > OJO.parteDelJugadorEnRojo) ojo(`pasó en rojo el ${parte(j.enRojo)} de sus semanas de jugador`);
       }
