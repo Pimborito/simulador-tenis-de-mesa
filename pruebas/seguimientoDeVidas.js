@@ -48,7 +48,7 @@ const nuevoClub = () => ({
 });
 const nuevoJugador = () => ({ semanas: 0, desde: null, niveles: {}, clubes: {}, hizo: {}, cuota: 0, enRojo: 0, enAjuste: 0, enElGrupo: 0, factores: [], sinPagar: {}, quiebra: null, lesiones: { antes: { semanas: 0, lesiones: 0, lesionado: 0 }, conTitulo: { semanas: 0, lesiones: 0, lesionado: 0 } }, lesionado: false });
 const nuevaVida = () => ({
-  centro: { adentro: 0, anotados: 0, semanas: 0, pasaron: 0, porLaClinica: 0 },
+  centro: { semanas: 0, sinPagar: 0, adentro: 0, anotados: 0, abierto: false, aperturas: [], fijos: new Set(), clinica: new Set() },
   jugador: nuevoJugador(), titulos: {}, rindio: {}, alumnosPorSemana: 0, lesionesDeAlumnos: 0,
   frenos: {}, principal: 0, entrenador: 0, prestigioAlTope: 0, estresAlto: 0, alumnos: [], nivelDeAlumnos: [], reclutados: 0, giras: 0, becas: 0, vacaciones: 0, semanasCon: {}, saldos: [], ingresos: {}, gastos: {}, anios: 0,
   aprobaciones: [], cargos: 0, talentos: 0, sumados: 0, clubes: 0,
@@ -63,6 +63,19 @@ export function crearSeguimiento(partida) {
   const ojo = (texto) => { avisos.push(texto); console.log(`   OJO ${texto}`); };
   const real = (monto) => monto / partida.economia.indice;
   const delClub = () => partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
+
+  /** Cuánto lo tuvo, cuándo lo abrió, quiénes pasaron y hasta dónde llegaron los fijos que siguen jugando de grandes, contra los de su edad. */
+  function loDelCentro(anios) {
+    const { semanas, sinPagar, adentro, anotados, aperturas, fijos, clinica } = vida.centro;
+    const { jugadores } = partida.mundo;
+    const grandes = jugadores.filter((j) => !j.retirado && j.edad >= 19);
+    const susGrandes = grandes.filter((j) => fijos.has(j.id));
+    const edades = susGrandes.map((j) => j.edad);
+    const deSuEdad = grandes.filter((j) => !fijos.has(j.id) && j.edad <= Math.max(...edades));
+    const los40 = new Set(grandes.sort((a, b) => nivelGeneral(b) - nivelGeneral(a)).slice(0, 40).map((j) => j.id));
+    return `${anios(semanas)} años abierto (lo abrió a los ${aperturas.join(', ')}; ${sinPagar} semanas sin pagar) | pasaron ${fijos.size} fijos (${(adentro / semanas).toFixed(1)} a la vez) y ${clinica.size} de la clínica (${(anotados / semanas).toFixed(1)} anotados)`
+      + (susGrandes.length ? ` | ${susGrandes.length} fijos siguen jugando de grandes, de nivel ${media(susGrandes.map(nivelGeneral)).toFixed(1)} (los demás de hasta esa edad, ${media(deSuEdad.map(nivelGeneral)).toFixed(1)}), ${susGrandes.filter((j) => los40.has(j.id)).length} entre los 40 mejores` : '');
+  }
 
   function semanaDelClub(r) {
     const propio = partida.club;
@@ -157,7 +170,17 @@ export function crearSeguimiento(partida) {
     if (e.escuelita) contar(vida.semanasCon, `escuelita de ${e.escuelita.dias} por semana`);
     const centro = centroDe(partida);
     if (centro) contar(vida.semanasCon, `centro con entrenador ${ALTO_RENDIMIENTO.entrenadores[centro.entrenador.tipo].nombre.toLowerCase()}`);
-    if (centro) Object.assign(vida.centro, { adentro: vida.centro.adentro + centro.alumnos.length, anotados: vida.centro.anotados + centro.clinica.length, semanas: vida.centro.semanas + 1, pasaron: centro.alumnos.length + centro.pasaron.filter((a) => !a.clinica).length, porLaClinica: centro.clinica.length + centro.pasaron.filter((a) => a.clinica).length });
+    if (centro) {
+      const c = vida.centro;
+      c.semanas += 1;
+      if (centro.sinPagar) c.sinPagar += 1;
+      c.adentro += centro.alumnos.length;
+      c.anotados += centro.clinica.length;
+      if (!c.abierto) c.aperturas.push(usuario.edad);
+      for (const a of centro.alumnos) c.fijos.add(a.id);
+      for (const id of centro.vinieron) c.clinica.add(id);
+    }
+    vida.centro.abierto = Boolean(centro);
     if (e.tecnico) contar(vida.semanasCon, `Selección ${e.tecnico.categoria}`);
     if (e.rol === 'principal') {
       const alumnos = alumnosDelEntrenador(partida.mundo, e);
@@ -217,7 +240,7 @@ export function crearSeguimiento(partida) {
       if (partida.etapa === 'entrenador') {
         const e = partida.entrenador;
         const alumnos = alumnosDelEntrenador(m, e);
-        console.log(`   entrenador: ${e.rol ?? 'sin club'}, prestigio ${Math.round(e.prestigio)}, ${alumnos.length} alumnos de nivel ${media(alumnos.map(nivelGeneral)).toFixed(1)} | en la cuenta ${millones(real(partida.economia.saldo))} | estrés ${Math.round(partida.usuario.estado.estres)} | equipo ${Object.keys(e.equipo ?? {}).join(', ') || 'nadie'} | vive en ${e.vida?.vivienda ?? 'alquiler'}${e.vida?.auto ? ' con auto' : ''}${e.escuelita ? ` | escuelita ${Math.round(e.escuelita.chicos)} chicos, nombre ${Math.round(e.escuelita.renombre)}` : ''}`);
+        console.log(`   entrenador: ${e.rol ?? 'sin club'}, prestigio ${Math.round(e.prestigio)}, ${alumnos.length} alumnos de nivel ${media(alumnos.map(nivelGeneral)).toFixed(1)} | en la cuenta ${millones(real(partida.economia.saldo))} | estrés ${Math.round(partida.usuario.estado.estres)} | equipo ${Object.keys(e.equipo ?? {}).join(', ') || 'nadie'}${centroDe(partida) ? ` | centro con entrenador ${ALTO_RENDIMIENTO.entrenadores[centroDe(partida).entrenador.tipo].nombre.toLowerCase()}` : ''} | vive en ${e.vida?.vivienda ?? 'alquiler'}${e.vida?.auto ? ' con auto' : ''}${e.escuelita ? ` | escuelita ${Math.round(e.escuelita.chicos)} chicos, nombre ${Math.round(e.escuelita.renombre)}` : ''}`);
       }
       if (club && partida.club) console.log(`   club propio: ${club.socios}/${cupoDeSocios(delClub())} socios, ${club.mesas} mesas, ${club.mejoras} mejoras, ${club.profes} profes, cuota ${partida.club.cuotaFactor.toFixed(1)} (aceptan ${cuotaQueAceptan(partida).toFixed(2)}), caja ${miles(club.saldo)}, sacó ${millones(club.retiros)}, sin cubrir ${club.sinCubrir} semanas`);
     },
@@ -257,7 +280,8 @@ export function crearSeguimiento(partida) {
         const anios = (semanas) => (semanas / 52).toFixed(1);
         console.log(`   entrenador: ${anios(vida.entrenador)} años, ${anios(vida.principal)} de principal | alumnos ${media(vida.alumnos).toFixed(1)} en promedio, hasta ${Math.max(0, ...vida.alumnos)}, de nivel ${media(vida.nivelDeAlumnos).toFixed(1)} | reclutó ${vida.reclutados} | prestigio al tope ${porciento(vida.prestigioAlTope / Math.max(1, vida.principal))} del tiempo | estrés alto ${porciento(vida.estresAlto / vida.entrenador)}, vacaciones ${vida.vacaciones}`);
         console.log(`   lesiones de sus alumnos: ${(vida.lesionesDeAlumnos / Math.max(1, vida.alumnosPorSemana / 52)).toFixed(2)} por alumno y por año`);
-        console.log(`   en qué gastó (años con cada cosa): ${Object.entries(vida.semanasCon).map(([k, n]) => `${k} ${anios(n)}`).join(', ') || 'nada'} | giras ${vida.giras}, becas ${vida.becas}, talentos de la escuelita ${vida.talentos}${vida.centro.semanas ? `, por el centro pasaron ${vida.centro.pasaron} fijos (${(vida.centro.adentro / vida.centro.semanas).toFixed(1)} a la vez) y ${vida.centro.porLaClinica} de la clínica (${(vida.centro.anotados / vida.centro.semanas).toFixed(1)} anotados)` : ''}`);
+        console.log(`   en qué gastó (años con cada cosa): ${Object.entries(vida.semanasCon).map(([k, n]) => `${k} ${anios(n)}`).join(', ') || 'nada'} | giras ${vida.giras}, becas ${vida.becas}, talentos de la escuelita ${vida.talentos}`);
+        if (vida.centro.semanas) console.log(`   centro de alto rendimiento: ${loDelCentro(anios)}`);
         console.log(`   entra por año: ${porAnio(vida.ingresos)}\n   sale por año: ${porAnio(vida.gastos)}`);
         console.log(`   en la cuenta al cerrar cada año: mínimo ${millones(Math.min(...vida.saldos))}, promedio ${millones(media(vida.saldos))}, máximo ${millones(Math.max(...vida.saldos))}, último ${millones(vida.saldos.at(-1) ?? 0)}`);
         if (vida.aprobaciones.length) console.log(`   Selección: ${vida.aprobaciones.length} torneos, aprobación de ${Math.min(...vida.aprobaciones)} a ${Math.max(...vida.aprobaciones)}, promedio ${Math.round(media(vida.aprobaciones))}, al tope en ${porciento(vida.aprobaciones.filter((a) => a >= 94).length / vida.aprobaciones.length)}`);
