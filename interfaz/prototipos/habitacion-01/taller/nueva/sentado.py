@@ -23,7 +23,7 @@ def piernas(c):
 entre_ = K.entre
 
 
-def torso_y_brazos(c):
+def torso_y_brazos(c, recostado):
     L = Euler((INCLINA, 0, 0)).to_matrix(); en = lambda x, y, z: V((0, 0, CADERA)) + L @ V((x, y, z)); medio = (c['cintura'] + c['pecho']) / 2; f = K.entre
     r = f(.128, .163, c['pecho'] * .4); cilindro(en(0, 0, .705), en(0, 0, .995), r, f(.121, .154, c['pecho'] * .4), 'piel')
     def pliegues(p, a):
@@ -34,9 +34,9 @@ def torso_y_brazos(c):
             tubo('Solapa', [(s * .159, -.022, .865), (s * .145, -.129, .846), (s * .12, -.187, .791), (s * .094, f(-.233, -.272, c['pecho']), .693)], [(.014, .042), (.023, .077), (.018, .073), (.009, .01)], 'vivo', (0, -.8, .6), 10)
         linea([(0, f(-.224, -.239, c['pecho']), .744), (0, f(-.251, -.29, medio), .652), (0, f(-.244, -.32, medio), .564)], .02, 'vivo')
         for z in (.671, .606): bola((0, f(-.261, -.312, medio), z), .012, 'marfil')
-    k = c['brazos']; tel = V((0, -.545, CADERA + .43)); g = Euler((rad(-38), 0, 0)).to_matrix()  # el celular mira a la cara
+    k = c['brazos']; tel = V((0, -.53, CADERA + .35)); g = Euler((rad(recostado), 0, 0)).to_matrix()  # con la punta de arriba lejos del cuerpo, así la pantalla mira a la cara
     for s in (-1, 1):
-        hombro = en(s * c['hombro'], 0, .701); codo = V((s * (c['hombro'] + .165), -.10, CADERA + .27)); punio = tel + g @ V((s * .175, .02, -.03)); arriba = lambda t: hombro.lerp(codo, t); abajo = lambda t: codo.lerp(punio, t)
+        hombro = en(s * c['hombro'], 0, .701); codo = V((s * (c['hombro'] + .165), -.09, CADERA + .20)); punio = tel + g @ V((s * .175, .02, -.03)); arriba = lambda t: hombro.lerp(codo, t); abajo = lambda t: codo.lerp(punio, t)
         mano = [tubo('Brazo', [arriba(t) for t in (.233, .48, .685, .824, .97)] + [abajo(t) for t in (.079, .27, .426, .68, .863, .97)], entre_((.113, .117, .119, .105, .099, .102, .109, .105, .086, .078, .074), (.162, .175, .168, .159, .149, .147, .156, .154, .12, .098, .09), k), 'piel', n=16), bola(punio, (.078, .085, .108), 'piel', g.to_euler()[:], n=20)]
         for j in range(4):  # los dedos abrazan la espalda del celular
             z = .055 - .05 * j; mano.append(tubo('Dedo', [tel + g @ V((s * x, y, z)) for x, y in ((.20, -.01), (.175, -.055), (.13, -.068), (.085 + .008 * j, -.062))], [.034, .033, .030, .022], 'piel', n=12))
@@ -47,12 +47,13 @@ def torso_y_brazos(c):
     return tel, g
 
 
-def sentado(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='costado', anteojos=False, giro=rad(16)):
-    """@returns la raíz, y dónde va el celular (lugar y giro)."""
+def sentado(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='costado', anteojos=False, giro=rad(16), recostado=46, mirada=6):
+    """`recostado`: cuánto se acuesta el celular, en grados. `mirada`: cuánto baja la cabeza."""
+    # devuelve la raíz, y dónde va el celular (lugar y giro)
     raiz = objeto('Persona', None); c = K.CUERPOS[cuerpo]
     with dentro_de(raiz):
-        piernas(c); tel = torso_y_brazos(c); L = Euler((INCLINA, 0, 0)).to_matrix()
-        with dentro_de(Cb.cabeza(V((0, 0, CADERA)) + L @ V((0, 0, .922)) + V((0, -.045, .37)), (rad(-3), .02, giro), cara, gesto, sexo)):
+        piernas(c); tel = torso_y_brazos(c, recostado); L = Euler((INCLINA, 0, 0)).to_matrix()
+        with dentro_de(Cb.cabeza(V((0, 0, CADERA)) + L @ V((0, 0, .922)) + V((0, -.045, .37)), (rad(mirada), .02, giro), cara, gesto, sexo)):
             pelos.pelo(pelo)
             if anteojos: pelos.anteojos()
     return raiz, tel

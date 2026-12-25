@@ -304,10 +304,11 @@ def adornos_de_pared(e):
     for s in (-1, 1): tubo('asa', [(s * .085, 0, .27), (s * .135, 0, .265), (s * .13, 0, .21), (s * .07, 0, .185)], .008, o, padre=t)
 
 
-def persona(x, z, asiento, giro):
-    F.TINTES.update(remera='8a1a3c', vivo='ffb83c', pelo='4a2818', ceja='2e1a10', casquete='4a2818', piel='eaa878', oreja='c98256', short='1b2f52'); raiz, (lugar, g) = S.sentado('normal', 'media', 'sonriente', 'm', 'copete'); k = .69
+def persona(x, z, asiento, giro, **pose):
+    F.TINTES.update(remera='8a1a3c', vivo='ffb83c', pelo='4a2818', ceja='2e1a10', casquete='4a2818', piel='eaa878', oreja='c98256', short='1b2f52'); raiz, (lugar, g) = S.sentado('normal', 'media', 'sonriente', 'm', 'copete', **pose); k = .69
     ne = mat('tel', 0x15181f, .22, .3, coat=.8); bo = mat('tel-b', 0x9aa3ab, .25, 1); t = vacio('telefono', lugar, g.to_euler(), padre=raiz)
     caja('borde', bo, 0, 0, .0, .285, .044, .50, .030, 6, padre=t); caja('lomo', ne, 0, -.006, .0, .272, .044, .487, .028, 6, padre=t); caja('cam', bo, -.07, -.032, .165, .10, .014, .10, .02, 5, padre=t)
+    pa = mat('tel-p', 0x0d1f24, .2, coat=.6); b = pa.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = lin(0x8fe3dc); b.inputs['Emission Strength'].default_value = 1.6; caja('pantalla', pa, 0, .0235, 0, .252, .004, .466, .002, 3, padre=t)
     for dx, dz in ((-.092, .187), (-.048, .143)): cil('l', ne, (dx, -.041, dz), .018, .012, 'y', padre=t)
     raiz.location = p(x, asiento - k * (S.CADERA - .150), z); raiz.scale = (k,) * 3; raiz.rotation_euler = (0, 0, giro); FICHA['celular'] = t; return raiz
 

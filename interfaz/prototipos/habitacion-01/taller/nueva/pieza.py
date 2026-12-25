@@ -62,7 +62,7 @@ def armar(vista):
         FICHA['album'] = album(c['x'] + .40, c['techo'] + .012, c['pies'] - .72, -.22, 1.05); per = (c['x'] - .02, c['pies'] - .17, c['techo'], .10)
     else:
         c = cama(0, 0, 1.30, 2.36); g = c['g']; g.rotation_euler = (0, 0, pi / 2); g.location = p(-.42, 0, 1.24); FICHA['album'] = album(-.52, c['techo'] + .012, 1.40, .22, 1.15); per = (.36, 1.24 + .65 - .13, c['techo'], .04)
-    persona(*per)
+    persona(*per, **(dict(recostado=24, mirada=7) if pc else dict(recostado=20, mirada=3)))
     x, z, a, la = (.85, .24, 2.5, 1.3) if pc else (.2, .0, 2.3, 1.2); al = lamina(mat('alfombra', img='t-alfombra.png', rug=1, sheen=.5, bump=('ruido', 120, .8, .01)), a, la, frente=False); al.location = p(x, .022, z); mod(al, 'SOLIDIFY', thickness=.02, offset=1)
     fl = mat('fleco', 0xfbe6c4, 1)
     for s in (-1, 1):
@@ -75,5 +75,8 @@ def armar(vista):
 
 
 if __name__ == '__main__':
-    vista, ancho, m = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); preparar(); bpy.context.scene.render.film_transparent = False; armar(vista); h = round(ancho / VISTAS[vista]['razon']); sacar(f'c-{vista}.png', ancho, h, m)
+    vista, ancho, m = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); preparar(); bpy.context.scene.render.film_transparent = False; armar(vista); h = round(ancho / VISTAS[vista]['razon']); s = bpy.context.scene
+    if 'jugador' in sys.argv:   # solo el pedazo donde está él, para probar la pose
+        x0, y0, x1, y1 = (.0, .30, .30, 1) if vista == 'pc' else (.38, .62, .80, 1); s.render.use_border = s.render.use_crop_to_border = True; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0, x1, 1 - y1, 1 - y0
+    sacar(f'{"j" if s.render.use_border else "c"}-{vista}.png', ancho, h, m)
     if 'bordes' in sys.argv: bpy.context.scene.render.film_transparent = True; bordes(vista, ancho, h)
