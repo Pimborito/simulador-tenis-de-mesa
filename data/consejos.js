@@ -197,6 +197,7 @@ export const TEXTOS_DE_PARTIDO = {
     cortoAbajo: 'Sacale corto cortado.', cortoSinEfecto: 'Sacale corto sin efecto.', largoRapido: 'Sacale largo y rápido.', lateral: 'Sacale lateral.',
     penduloCortoCortado: 'Sacale péndulo corto cortado.', penduloInverso: 'Sacale péndulo inverso: no lo lee.', tomahawk: 'Sacale tomahawk, largo y con velocidad.', largoCortado: 'Sacale largo cortado.',
   },
+  mezclaElSaque: 'Mezclalo con otros: si lo repetís siempre, se lo va a esperar.',
   tercera: {
     atacarFuerte: 'En la tercera bola, ataque fuerte: no puede con tu golpe.', topSeguro: 'En la tercera bola, top seguro: su bloqueo es bueno.', colocar: 'En la tercera bola, colocá: {el} cierra bien los espacios.',
     salidaConEfecto: 'En la tercera bola, salida con efecto: levantá la pelota cortada con mucho giro.', toqueCorto: 'En la tercera bola, toque corto: saca{lo} de la mesa.',

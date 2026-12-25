@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.128.0 | 25/12/2026 | Repetir siempre el mismo saque, la misma recepción o vivir de dos golpes deja de ganar de más: `anticipacion.js` en las cuatro fases, `previsible` en todas y el consejo del profe de mezclar el saque. |
 | 0.127.0 | 25/12/2026 | El club propio crece: el aviso de cuándo conviene otra mesa, cuánto sueldo saca el dueño, el nivel que se recupera con los años y el dueño automático que invierte. |
 | 0.126.0 | 25/12/2026 | Los rankings completos (Carrera de Campeones entera y países escritos), dejar de jugar desde los 18 y qué se sabe antes de recategorizarse. |
 | 0.125.0 | 25/12/2026 | Los torneos que vienen con lo que cuestan, el consejo de guardar plata y el decisor automático que guarda. |

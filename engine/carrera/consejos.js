@@ -466,7 +466,7 @@ function jugadaContra({ mio, a, estilo, diferencia }) {
 function redactarElPlan({ plan, saque, tercera }, T, { base, ruido, vars }) {
   const seguridad = seguridadDe(ruido);
   const frase = variante(T.plan[plan], `${base}|plan`);
-  const texto = llenar(`${seguridad < CONSEJOS.seguridad.umbralDeDuda ? T.dudaDelPartido + minuscula(frase) : frase} ${TEXTOS_DE_PARTIDO.saque[saque]} ${T.tercera[tercera]}`, vars);
+  const texto = llenar(`${seguridad < CONSEJOS.seguridad.umbralDeDuda ? T.dudaDelPartido + minuscula(frase) : frase} ${TEXTOS_DE_PARTIDO.saque[saque]} ${TEXTOS_DE_PARTIDO.mezclaElSaque} ${T.tercera[tercera]}`, vars);
   return { texto, seguridad: Math.round(seguridad * 100) / 100, plan, saque, tercera };
 }
 

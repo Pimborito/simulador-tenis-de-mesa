@@ -60,13 +60,16 @@ export const PRESION = {
 };
 
 /**
- * Cuánto se la espera el que recibe cuando el otro repite siempre el mismo golpe del peloteo (v0.93.0, engine/partido/anticipacion.js). Se suma al ajuste de su
- * golpe, como la afinidad con la pelota: 0,1 es una pelota que le queda bastante mejor.
+ * Cuánto se la espera el que recibe cuando el otro repite siempre lo mismo (engine/partido/anticipacion.js). Se suma al ajuste de su golpe, como la afinidad con la
+ * pelota: 0,1 es una pelota que le queda bastante mejor. En el peloteo desde la v0.93.0; en el saque, la recepción y la tercera bola, y de a dos, desde la v0.128.0.
  */
 export const ANTICIPACION = {
-  porSeguida: 0.01,     // por cada vez seguida que lo repite en el mismo punto, desde la segunda
+  porSeguida: 0.01,     // en el peloteo, por cada vez seguida que lo repite en el mismo punto, desde la segunda
   topeDeSeguidas: 0.04,
-  costumbreMinima: 0.4, // desde qué parte de sus golpes del peloteo en el partido es una costumbre
-  porCostumbre: 0.06,   // si pega siempre el mismo
+  costumbreMinima: 0.4, // desde qué parte de sus golpes de esa fase en el partido es una costumbre
+  porCostumbre: { saque: 0.1, recepcion: 0.12, tercera: 0.06, peloteo: 0.06 }, // si pega siempre el mismo
+  // El que vive de dos golpes: `desde` qué parte de los de esa fase son esos dos y cuánto suma si nunca usa otro. Cada uno tiene que ser al menos `minimoDeCadaUno`.
+  minimoDeCadaUno: 0.2,
+  deADos: { saque: { desde: 0.75, suma: 0.06 }, peloteo: { desde: 0.65, suma: 0.05 } },
   sinLectura: 0.6,      // qué parte aprovecha quien no lee nada el juego (el resto depende de lecturaTactica y cabeza)
 };

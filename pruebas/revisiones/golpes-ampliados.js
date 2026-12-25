@@ -50,9 +50,9 @@ for (const dif of [0, 5, 10, 15]) {
     let gana = 0, golpes = 0, puntos = 0, erroresDeSaque = 0, ganadores = 0;
     for (let i = 0; i < N; i++) {
       const a = jugador(az, nivel + dif), b = jugador(az, nivel);
-      const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, motorDePunto: motor, registrarPuntos: i < 600 });
+      const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, motorDePunto: motor, registrarPuntos: true });
       if (r.ganadorId === a.id || r.ganador === 'A' || r.ganadorIndice === 0) gana += 1;
-      if (i < 600) for (const p of r.puntos) { puntos += 1; golpes += p.golpes.length; if (p.final === 'errorSaque') erroresDeSaque += 1; if (p.final === 'ganador') ganadores += 1; }
+      for (const p of r.puntos) { puntos += 1; golpes += p.golpes.length; if (p.final === 'errorSaque') erroresDeSaque += 1; if (p.final === 'ganador') ganadores += 1; }
     }
     return { gana: gana / N, golpes: golpes / puntos, erroresDeSaque: erroresDeSaque / puntos, ganadores: ganadores / puntos };
   };
@@ -82,12 +82,13 @@ const forzar = (fase, tipo, semilla) => {
 const forzados = {};
 for (const [fase, catalogo, viejos] of [['saque', SAQUES_DETALLADOS, SAQUES], ['recepcion', RECEPCIONES_DETALLADAS, RECEPCIONES]]) {
   for (const tipo in catalogo) forzados[`${fase}:${tipo}`] = forzar(fase, tipo, 500 + Object.keys(forzados).length);
-  const mejorViejo = Math.max(...Object.keys(viejos).map((t) => forzados[`${fase}:${t}`]));
+  // Desde la v0.128.0 repetir también castiga a los de siempre: la vara no baja de un partido parejo (50 %).
+  const mejorViejo = Math.max(0.5, ...Object.keys(viejos).map((t) => forzados[`${fase}:${t}`]));
   for (const tipo in catalogo) {
     const w = forzados[`${fase}:${tipo}`];
     const nuevo = !(tipo in viejos);
     console.log(`      ${fase.padEnd(9)} ${tipo.padEnd(20)} ${nuevo ? 'nuevo' : '     '} gana ${pct(w)} %`);
-    if (nuevo) verificar(w <= mejorViejo + 0.05, `${tipo} forzado no domina (${pct(w)} % contra ${pct(mejorViejo)} % del mejor de siempre)`);
+    if (nuevo) verificar(w <= mejorViejo + 0.05, `${tipo} forzado no domina (${pct(w)} % contra ${pct(mejorViejo)} % del mejor de siempre o de un partido parejo)`);
   }
 }
 

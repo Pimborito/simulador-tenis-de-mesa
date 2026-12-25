@@ -8,12 +8,14 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 
 Motor y API:
 
-- [ ] Cuánto pesa decidir bien en los partidos en vivo. **Investigado el 25/12/2026 sin cambiar el juego** (jugador contra un allround de su mismo nivel; 1.200 a 1.500 partidos por caso, margen de unos 3 puntos; allround, atacante y defensor).
+- [x] Cuánto pesa decidir bien en los partidos en vivo (v0.128.0). **Investigado el 25/12/2026 sin cambiar el juego** (jugador contra un allround de su mismo nivel; 1.200 a 1.500 partidos por caso, margen de unos 3 puntos; allround, atacante y defensor).
   - Jugando la IA por él: 49, 59 y 48 %. Decidiendo todo con las ayudas del detalle táctico: 70, 71 y 71 %; en `clave` (saque, recepción y tercera): 57, 64 y 56 %. Eligiendo al azar: 34, 34 y 33 %. Con las ayudas se le gana de igual a igual a un rival con 6 puntos más en todos los atributos (52 %). Dificultad fácil, normal y difícil, con ayudas: 75, 69 y 67 %.
   - **Hallazgo principal: una receta fija gana más que todas las ayudas.** Sacar siempre Lateral y recibir siempre con Bloqueo de recepción (o Tocar corto si no se puede) gana 73, 79 y 68 %, sin mirar nada y en la intervención por defecto (`clave`). Solo sacar siempre Lateral: 64, 70 y 61 %; siempre Péndulo inverso, casi igual. La causa: la anticipación de la v0.93.0 mira solo el peloteo; nadie castiga repetir el saque, la recepción o la tercera.
   - Alternar dos golpes esquiva la anticipación, que mira un golpe por vez: Bloqueo y Globo gana 57, 41 y 62 % (con un defensor de más bloqueo; en la prueba de la v0.93.0, 57 a 59).
-  - Probado en una copia aparte: anticipación también en saque, recepción y tercera (0,10 a 0,12 por costumbre) y para los dos golpes más usados del peloteo juntos (desde el 65 %, 0,05). La receta baja a 56, 63 y 55 %, sacar siempre Lateral a 51, 57 y 47, y Bloqueo y Globo a 47, 41 y 50. La IA (50, 60, 50) y las ayudas (69, 72, 71) quedan igual. Alternar Lateral y Péndulo inverso todavía da 62, 67 y 56.
-  - Las ayudas de la tercera bola no suman: seguirlas solo ahí da 47, 57 y 47 % contra 49, 59 y 48 de la IA. `condicion` mira si la pelota le queda bien al golpe, no si el golpe conviene.
+  - Hecho en la v0.128.0, aprobado por Román. La receta quedó en 55, 61 y 52 %; alternar los dos saques fuertes, en 54, 63 y 51; Bloqueo y Globo, en 47, 40 y 51; las ayudas, en 70, 69 y 71.
+  - Probado antes en una copia aparte: anticipación también en saque, recepción y tercera (0,10 a 0,12 por costumbre) y para los dos golpes más usados del peloteo juntos (desde el 65 %, 0,05). La receta baja a 56, 63 y 55 %, sacar siempre Lateral a 51, 57 y 47, y Bloqueo y Globo a 47, 41 y 50. La IA (50, 60, 50) y las ayudas (69, 72, 71) quedan igual. Alternar Lateral y Péndulo inverso todavía da 62, 67 y 56.
+  - Queda así: turnar tres saques buenos (Lateral, Péndulo inverso y Péndulo corto) y recibir siempre con Bloqueo de recepción gana 66, 70 y 66 %. Con tres saques ya no es repetir, y bajar esos golpes o castigar más la recepción movió 2 puntos como mucho. El Bloqueo de recepción quedó algo más flojo contra una pelota a media mesa (de 0,07 a 0,02). Con un defensor, turnar Bloqueo, Globo y Corte agresivo da 57.
+  - Las ayudas de la tercera bola no suman (sin tocar): seguirlas solo ahí da 47, 57 y 47 % contra 49, 59 y 48 de la IA. `condicion` mira si la pelota le queda bien al golpe, no si el golpe conviene.
   - Alguien que hiciera de cabeza las cuentas del motor en cada golpe ganaría 86 a 94 %. No sale una regla simple de ahí: las que se probaron para el peloteo ganan 50 % o menos.
 - [x] El plan táctico del entrenador pesa poco: un alumno que lo cumple siempre gana alrededor de 1 % más que uno sin plan (medido el 23/12/2026 con 9.000 partidos por caso). Ver si conviene que pese más; toca el balance de los partidos. **Investigado el 24/12/2026 (motor rápido, 1.506 parejas del mundo de nivel parecido, 80 partidos cada una, 2 mundos), contra jugar equilibrado:** Agresivo −1,8 y Seguro +2,6 con todos los estilos y rivales, o sea que no hay elección; buscar el lado flojo +2,4 (+3,6 si la diferencia es de 8 o más) y el lado fuerte −0,4 (−2,7 con 8 o más); el plan automático, cumplido siempre, +1,5, y si va perdiendo pasa a Agresivo contra quien no ataca, que resta. Arreglado en la v0.114.0 (1.526 parejas, mundos de 0 y 4 años): Agresivo +2,5 al que le va y −2,8 al que no; Seguro +2,4 y −4,1; el automático, +2,0 con lectura 40 y +2,4 con 90. Para medir planes: muchas parejas con pocos partidos; con 50 parejas el promedio no sirve.
 - [x] La relación con el principal podría pesar en que el propio club ofrezca su puesto. Hecho en la v0.115.0.
@@ -52,7 +54,7 @@ Prueba larga del 25/12/2026 (código de la v0.120.0, semilla 7, `mezcla`, corrid
 
 - [x] Ninguna quiebra ni semana de ajuste. En rojo, el 16, 5 y 2 % de las semanas de jugador.
 - [x] Títulos: a los 29, 25 y 27 años. Plata que rindieron, de jugador y de entrenador (millones de 2026): una carrera fuera del deporte 14,4 y 97,9; Administración 13,1 y 29,7 con el club fundado, 9,2 y 54,4 con el comprado. Son unos 1 a 3 por año sobre 16 a 21 que entran.
-- [ ] Kinesiología no se midió: el decisor eligió Administración a los 18 antes que el script y la vida 3 la repitió. Script corregido el mismo día, sin volver a correrla. Educación Física tampoco se midió.
+- [x] Kinesiología no se midió (medida en la prueba larga siguiente): el decisor eligió Administración a los 18 antes que el script y la vida 3 la repitió. Script corregido el mismo día, sin volver a correrla. Educación Física tampoco se midió.
 - [x] Las tres vidas llegaron al tope de lo que suma entrenar bien (1,030; promedio 1,020 a 1,029). **Investigado el 25/12/2026 sin cambiar el juego** (la misma persona de los 10 a los 28 en un club chico, uno mediano y uno grande, con 0, 1 y 2 clases por semana; 10 personas por caso, con techo medio y alto). No es un error: las tres vidas jugaron casi siempre en clubes grandes, que solos ya dan de 1,016 a 1,022.
   - Nivel a los 28, techo medio: chico 66,0, mediano 66,7, grande 68,1; con una clase 66,6, 67,3 y 68,4; con dos 66,9, 67,7 y 68,5. Techo alto: 74,2, 74,7 y 76,4; con una 75,0, 75,6 y 76,8; con dos 75,3, 76,1 y 77,1.
   - Las clases no tapan al club: con dos por semana, del chico al grande quedan 1,6 a 1,8 puntos (2,1 a 2,2 sin clases). Por el tope, en el grande suman la mitad que en el chico.
@@ -69,9 +71,17 @@ Prueba larga del 25/12/2026 (código de la v0.120.0, semilla 7, `mezcla`, corrid
   - No crece por el decisor: el sueldo del dueño se lleva casi toda la ganancia, la caja nunca junta el doble de la reserva que pide para sumar una mesa y nunca pone plata propia. El club queda lleno con 4 o 5 mesas durante años. Sumándolas llega a 12 mesas y 72 socios en 6 años. Una persona ya lo puede hacer con `mesas` y `aportar`, pero el juego no le avisa que conviene.
   - Hallazgo aparte: `diferenciaInicial` de un club fundado se fija el primer año (24 y 27 puntos por debajo de la fuerza de sus mejores; en los del mundo va de 23 por debajo a 12 por encima) y no cambia nunca. A los 10 años tiene nivel 43 a 49 con mejores de 78 a 85. Probado en una copia achicándola un 15 % por año: llega a 58 a 63, y el dueño no gana más (10,1 y 14,8), porque el decisor contrata más profes.
   - Hecho en la v0.127.0, aprobado por Román: el aviso de cuándo conviene una mesa, elegir cuánto sueldo saca el dueño, el decisor que invierte y la diferencia que se achica con los años. Con el decisor nuevo, por año: fundado 11,6 y 15,4; comprado 17,9 y 20,0. Los dos llegan a 12 mesas y 72 socios.
-- [ ] Un club grande bien manejado deja mucha plata (el comprado, 87 y 107 millones retirados en 10 años, además del sueldo). Ver si es demasiado y en qué se puede gastar.
-- [ ] El prestigio estuvo al tope el 44, 25 y 11 % del tiempo (34 % en la prueba anterior).
+- [x] El prestigio estuvo al tope el 44, 25 y 11 % del tiempo (34 % en la prueba anterior).
 - [x] Estrés alto del entrenador: 0 % en las tres (era el 10 %; confirma la v0.112.0). Aprobación de la Selección: promedio 58, 48 y 61, nunca al tope (confirma la v0.113.0).
+
+Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrida 51820854907, 3 vidas y 150 años): errores 0, 390 ms por semana al principio y 363 al final, guardado de 9,7 MB, ninguna quiebra. Resultado (millones de 2026):
+
+- [x] El club fundado (vida 2, 28 años y medio): terminó con 12 mesas, 70 socios, nivel 82 y 5 profes; cubrió sus gastos todas las semanas. El dueño cobró 304 de sueldo, retiró 547 y puso 4,7: unos 30 por año.
+- [x] El club comprado (vida 3, 24 años): 12 mesas, 70 socios, nivel 82; también cubrió siempre. Cobró 264, retiró 420 y puso 9,7: unos 28 por año. En una vida entera, fundar y comprar terminan igual.
+- [ ] La plata del dueño: sin club el entrenador cierra los años con 11 en promedio (máximo 15); con club, con 64 y 65, y llega a 109 y 116. Gana cerca de 3 veces más que un empleado y no tiene en qué gastarla, aunque tiene el equipo completo, la escuelita al máximo, giras, becas y auto.
+- [x] Kinesiología (vida 3, a los 25): las lesiones del jugador pasan de 0,69 a 0,57 por año y de 3 a 2 % de las semanas; las de sus alumnos, 0,23 por alumno y por año, casi igual que la vida 2 (0,24), las dos con preparador físico. Una sola vida no alcanza para decir cuánto es del título. No da plata, como se esperaba. Educación Física sigue sin medirse.
+- [ ] El prestigio estuvo al tope el 60, 21 y 53 % del tiempo.
+- [x] Estrés alto 0 % en las tres. Aprobación de la Selección: promedio 57, 46 y 58, nunca al tope.
 
 Pedidos del chat de interfaz sin hacer:
 
@@ -90,6 +100,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
+- [ ] El aviso de golpe previsible (v0.128.0): `previsible` ahora viene también en el saque, la recepción y la tercera bola del detalle táctico: mostrarlo igual que en el peloteo.
 - [ ] El club propio que crece (v0.127.0): mostrar `local.otraMesa` y `caja.sueldo` en la pantalla del club, con las decisiones `mesas` y `parteDelSueldo`. El aviso `clubLleno` ya sale como cualquier otro.
 - [x] Los rankings (v0.126.0; hecho por el chat de interfaz el 25/12): mostrar la pantalla `carreraDeCampeones` en la planilla de la laptop y `paisTexto` en el ranking mundial; `retirarse` ya trae `disponible`, `motivo` y `desdeEdad`.
 - [ ] Los torneos que vienen (v0.125.0): mostrar la pantalla `torneosQueVienen`; el consejo `guardarPlata` la abre con su `accion`.
@@ -104,6 +115,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 ## Historial
 
+- [x] (25/12) La receta fija de saque y recepción que ganaba de más: v0.128.0.
 - [x] (25/12) Por qué el club fundado no crecía: v0.127.0. El detalle, en la prueba larga del 25/12.
 - [x] (25/12) Los cuatro pedidos del chat de interfaz: la Carrera de Campeones completa, el país escrito, retirarse desde los 18 y qué pasaría al recategorizarse: v0.126.0. La chance de cada división se comparó con 4.000 recategorizaciones de verdad en 5 niveles distintos y no se aparta más de 3 puntos.
 - 24/12/2026: `pruebas/seguimientoDeVidas.js` mide también al jugador (qué estudia y trabaja, a qué edad se recibe y cuánta plata le rinde el título, semanas en rojo y en ajuste, avisos para salir de la deuda, quiebra, cuota, grupo de competencia, factor de entrenamiento y nivel por edad) y las lesiones de los alumnos del entrenador. En `vidasSeguidas.js` cada vida estudia una carrera distinta, para que los títulos se midan. Comprobado con dos corridas cortas (un jugador de 16 a 21 años y un entrenador que se retira); se lanzó la prueba larga de 3 vidas (semilla 7, `mezcla`) en Actions. Falta leer el resultado.

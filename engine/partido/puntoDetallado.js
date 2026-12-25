@@ -33,6 +33,8 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   const pos = secuencia.map((s) => posicionInicial(s.jugador));
   /** La posición del que pega (`i`) y la del rival (`j`) en este momento, como se publica. */
   const posiciones = (i, j) => ({ posicion: posicionPublica(pos[i]), posicionRival: posicionPublica(pos[j]) });
+  /** Cuánto se esperaba `recibe` el último golpe, que pegó `pega`. */
+  const seLoEspera = (pega, recibe) => { const { golpe, fase } = golpes.at(-1); return anticipacion(golpe, { fase, golpes, turno: golpes.length - 1, enJuego: secuencia.length, pega, recibe }); };
 
   // --- Saque ---
   const eleccionSaque = sacador.decisor.elegirSaque({ ...situacionPara(situacion, sacador, restador), golpesDelPunto: golpes, detallado: true, ...posiciones(0, 1) });
@@ -55,7 +57,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   pos[iRestador] = alRecibir(pos[iRestador], restador.jugador, pelota, calidad);
   const eleccionRec = restador.decisor.elegirRecepcion({ ...situacionPara(situacion, restador, secuencia[2 % secuencia.length]), saque: eleccionSaque, golpesDelPunto: golpes, pelotaQueLlega: pelota, detallado: true, ...posiciones(iRestador, iSiguiente) });
   const rec = RECEPCIONES[eleccionRec.tipo];
-  const efect = efectividadDeRecepcion(eleccionRec.tipo, pelota) + ajusteDePosicion(pos[iRestador], pelota);
+  const efect = efectividadDeRecepcion(eleccionRec.tipo, pelota) + ajusteDePosicion(pos[iRestador], pelota) + seLoEspera(sacador, restador);
   registrarObservacion(restador.ctx, 'recepciones', eleccionRec.tipo, eleccionRec.zona);
   const habRec = habilidadEfectiva(restador.jugador, rec.atributo, eleccionSaque.zona, restador.ctx, { conMovimiento: false });
   if (azar.chance(probabilidadError(habRec, calidad, rec.riesgo, efect))) {
@@ -91,9 +93,8 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
       registrarObservacion(actual.ctx, 'peloteos', eleccion.tipo, eleccion.zona);
     }
 
-    // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, etc.), cómo llegó parado y, desde el segundo golpe del peloteo, si se la esperaba.
-    let ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota);
-    if (n > 4) ajuste += anticipacion(golpes.at(-1).golpe, { golpes, turno: golpes.length - 1, enJuego: secuencia.length, pega: secuencia[(pegador - 1 + secuencia.length) % secuencia.length], recibe: actual });
+    // Cuánto le conviene a este golpe la pelota que llega (atacar una pelota cortada cuesta más, etc.), cómo llegó parado y si se la esperaba.
+    const ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota) + seLoEspera(secuencia[(pegador - 1 + secuencia.length) % secuencia.length], actual);
 
     const hab = habilidadEfectiva(actual.jugador, golpe.atributo, zona, actual.ctx);
     if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste))) {

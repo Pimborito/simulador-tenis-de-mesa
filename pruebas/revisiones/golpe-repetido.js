@@ -96,7 +96,7 @@ console.log('\n3. En los partidos del usuario');
 // (`fuerzaContraElGolpe`) y esperárselo (`ANTICIPACION`, v0.93.0), que es lo que más pesa.
 function ganaLaIA(lecturaDelRival, conCastigo, n) {
   const guardado = [ADAPTACION.fuerzaContraElGolpe, { ...ANTICIPACION }];
-  if (!conCastigo) { ADAPTACION.fuerzaContraElGolpe = 0; Object.assign(ANTICIPACION, { porSeguida: 0, porCostumbre: 0 }); }
+  if (!conCastigo) { ADAPTACION.fuerzaContraElGolpe = 0; Object.assign(ANTICIPACION, { porSeguida: 0, porCostumbre: { saque: 0, recepcion: 0, tercera: 0, peloteo: 0 }, deADos: {} }); }
   const a = crearAzar(23);
   let gana = 0;
   for (let i = 0; i < n; i++) {

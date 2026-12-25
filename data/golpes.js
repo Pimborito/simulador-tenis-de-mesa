@@ -66,7 +66,7 @@ export const AFINIDAD_DE_RECEPCION = {
   top: { corta: -0.23, media: 0, larga: 0.08, velocidad: 0.06, cortado: -0.07, lateral: -0.13, topeado: 0 },
   banana: { corta: 0.08, media: -0.08, larga: -0.3, velocidad: -0.2, cortado: 0.05, lateral: -0.1, topeado: -0.1 },
   cortePesado: { corta: -0.25, media: 0, larga: 0.12, velocidad: -0.2, cortado: -0.05, lateral: -0.05, topeado: 0.1 },
-  bloqueoRecepcion: { corta: -0.4, media: 0.07, larga: 0.07, velocidad: 0.08, cortado: -0.15, lateral: -0.02, topeado: 0.05 },
+  bloqueoRecepcion: { corta: -0.4, media: 0.02, larga: 0.06, velocidad: 0.08, cortado: -0.15, lateral: -0.02, topeado: 0.05 },
   contraataque: { corta: -0.45, media: 0.02, larga: 0.1, velocidad: 0.05, cortado: -0.2, lateral: -0.1, topeado: 0.05 },
 };
 

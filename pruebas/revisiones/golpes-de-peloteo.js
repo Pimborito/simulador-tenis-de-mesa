@@ -63,11 +63,12 @@ let semilla = 300;
 for (const [fase, catalogo, viejos] of [['tercera', TERCERAS_DETALLADAS, TERCERAS_BOLAS], ['peloteo', PELOTEO_DETALLADO, GOLPES_PELOTEO]]) {
   const forzados = {};
   for (const tipo in catalogo) forzados[tipo] = forzar(fase, tipo, semilla++);
-  const mejorViejo = Math.max(...Object.keys(viejos).map((t) => forzados[t]));
+  // Desde la v0.128.0 repetir también castiga a los de siempre: la vara no baja de un partido parejo (50 %).
+  const mejorViejo = Math.max(0.5, ...Object.keys(viejos).map((t) => forzados[t]));
   for (const tipo in catalogo) {
     const nuevo = !(tipo in viejos);
     console.log(`      ${fase.padEnd(8)} ${tipo.padEnd(18)} ${nuevo ? 'nuevo' : '     '} gana ${pct(forzados[tipo])} %`);
-    if (nuevo) verificar(forzados[tipo] <= mejorViejo + 0.05, `${tipo} forzado no domina (${pct(forzados[tipo])} % contra ${pct(mejorViejo)} % del mejor de siempre)`);
+    if (nuevo) verificar(forzados[tipo] <= mejorViejo + 0.05, `${tipo} forzado no domina (${pct(forzados[tipo])} % contra ${pct(mejorViejo)} % del mejor de siempre o de un partido parejo)`);
   }
 }
 
