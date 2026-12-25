@@ -54,9 +54,15 @@ if __name__ == '__main__':
     que, vista, w, m = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); h = round(w / Z.VISTAS[vista]['razon']); preparar(); s.render.resolution_x, s.render.resolution_y = w, h
     from PIL import Image
     a = Image.open('t-banderin.png').convert('RGBA'); g = Image.new('RGBA', a.size, (231, 231, 231, 255)); g.putalpha(a.getchannel('A')); g.save('t-banderin-gris.png')
-    for i, nombre in enumerate(sys.argv[5:] if que == 'persona' else ['base']):
+    for i, nombre in enumerate(sys.argv[5:] if que in ('persona', 'cerrados') else ['base']):
         if i: raise SystemExit('de a una persona por corrida')
-        Z.armar(vista, {**(PERSONAS[nombre] if que == 'persona' else BASE)}, GRIS); s.render.film_transparent = True; todos = [o for o in s.objects if o.type in ('MESH', 'CURVE')]; suyos = [o for q in Q.PARTES.values() for o in q]; resto = [o for o in todos if o not in suyos and o.name.split('.')[0] != 'tapasol']; celu = familia(FICHA.pop('celular'))
+        Z.armar(vista, {**(PERSONAS[nombre] if que in ('persona', 'cerrados') else BASE)}, GRIS); s.render.film_transparent = True; todos = [o for o in s.objects if o.type in ('MESH', 'CURVE')]; suyos = [o for q in Q.PARTES.values() for o in q]; resto = [o for o in todos if o not in suyos and o.name.split('.')[0] != 'tapasol']; celu = familia(FICHA.pop('celular'))
+        if que == 'cerrados':   # la misma cabeza con los ojos cerrados, para el parpadeo
+            for o in Q.PARTES['cabeza']:
+                n = o.name.split('.')[0]
+                if n == 'Ojo': o.scale = (.056, .017, .0105); o.location.z -= .022
+                if n in ('Párpado', 'Pestaña') or (o.active_material and o.active_material.name == 'brillo'): o.hide_render = True
+            ver(Q.PARTES['cabeza']); recuadro(Q.PARTES['cabeza']); ruta = str(C_ / f'{vista}-{nombre}-cerrados'); sacar(f'{ruta}.png', w, h, m); clases(f'{ruta}-clases.png', Q.PARTES['cabeza'], w, h)
         if que == 'persona':
             sacar_persona(nombre, vista, w, h, m); ver(celu, [o for o in suyos if o not in celu]); recuadro(celu); sacar(str(C_ / f'{vista}-{nombre}-celular.png'), w, h, 16)
         if que == 'cuarto':
