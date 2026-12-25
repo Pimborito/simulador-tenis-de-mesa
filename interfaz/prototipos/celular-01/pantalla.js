@@ -5,7 +5,7 @@ import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
 import { celularALaVista } from './datos.js';
-import { horaDeAhora, MOTIVO_SIN_REDES, NOMBRES, telefono } from './vistas/telefono.js';
+import { horaDeAhora, NOMBRES, telefono } from './vistas/telefono.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 const TORNEOS_QUE_SE_MIRAN = 60; const SEGUNDOS_DEL_AVISO = 4.5;
@@ -37,7 +37,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
   function atras() { if (!s.app) return false; irA(s.marca ? {} : { app: null }); return true; }
 
   const ACCIONES = {
-    abrir: (cual) => (cual === 'redes' && d.sinRedes ? decir(MOTIVO_SIN_REDES) : irA({ app: cual })), marca: (id) => irA({ marca: id }), atras, confirmar(que) { s.confirma = que || null; dibujar(); },
+    abrir: (cual) => (cual === 'redes' && d.sinRedes ? decir(d.sinRedes.motivo) : irA({ app: cual })), marca: (id) => irA({ marca: id }), atras, confirmar(que) { s.confirma = que || null; dibujar(); },
     contratar: () => hacer('communityManager', { contratar: true }, 'Listo: desde esta semana publica por vos.'),
     despedir: () => hacer('communityManager', { contratar: false }, 'Ya no te lleva las redes.'),
     async romper(id) { s.marca = null; await hacer('romperContrato', { id }, 'Rompiste el contrato y pagaste la multa.'); },

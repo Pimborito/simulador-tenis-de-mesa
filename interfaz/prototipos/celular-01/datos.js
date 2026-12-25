@@ -2,7 +2,6 @@
 
 import { medallaDe, jugadoALaVista } from '../torneos-01/datos.js';
 
-export const EDAD_DE_LAS_REDES = 13; // la del motor (`REDES.edadMinima`): la API todavía no la manda
 const PUBLICACIONES = 10; // cuántas se ven en el perfil
 const DIBUJOS = { superSerie: 'tituloDeSuperSerie', grandSlam: 'grandSlam', tmt: 'tituloTmt', interescuelas: 'interescuelas', abierto: 'tituloAbierto', nacional: 'campeonNacional', liga: 'ligaDeEquipos', copa: 'copaDeClubes', ligaEuropa: 'tituloEuropeo', continental: 'medallaInternacional', wtt: 'medallaInternacional' };
 const PUESTOS = { plata: 'Finalista', bronce: 'Semifinales' };
@@ -67,7 +66,7 @@ function cursosDe({ niveles, proximos, cursando, practica, decisionesPuestas }, 
 export function celularALaVista({ inicio, redes, cursos, jugados, historia, titulos, retrato }) {
   const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad);
   return {
-    semana, mes, sinRedes: inicio.persona.edad < EDAD_DE_LAS_REDES, retrato, nombre: inicio.persona.completo, club: historia.club,
+    semana, mes, sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` }, retrato, nombre: inicio.persona.completo, club: historia.club,
     redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: Number(mes.split(' ').at(-1)) } }) },
     marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama }, cursos: c,
     /** Lo que hay para mirar en cada app. */

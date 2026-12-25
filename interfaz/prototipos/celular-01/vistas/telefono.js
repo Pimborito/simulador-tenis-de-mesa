@@ -2,7 +2,7 @@
 
 import { escudoDe } from '../../comun/escudo.js';
 import { limpio } from '../../comun/objetos/piezas.js';
-import { EDAD_DE_LAS_REDES, enCorto, plural } from '../datos.js';
+import { enCorto, plural } from '../datos.js';
 import { cursos } from './cursos.js';
 import { APPS, candado, senal, volver } from './iconos.js';
 import { marcas } from './marcas.js';
@@ -15,8 +15,7 @@ const VISTAS = { redes, marcas, cursos };
 const escudo = (club) => (club ? escudoDe(club.id, club.nombre, club.identidad) : '');
 
 /** Lo que se dice al tocar una app que todavía no puede usar. */
-export const MOTIVO_SIN_REDES = `Vas a poder tener redes a los ${EDAD_DE_LAS_REDES} años.`;
-const app = (clave, cuantos, bloqueada) => `<button class="app ${bloqueada ? 'bloqueada' : ''}" data-a="abrir:${clave}" aria-label="${NOMBRES[clave]}${bloqueada ? `, desde los ${EDAD_DE_LAS_REDES} años` : ''}${cuantos ? `, ${plural(cuantos, 'novedad', 'novedades')}` : ''}"><span class="icono de-${clave}">${APPS[clave]}${cuantos ? `<b class="cuantos">${cuantos}</b>` : ''}${bloqueada ? `<i class="candado">${candado}</i>` : ''}</span>${NOMBRES[clave]}</button>`;
+const app = (clave, cuantos, bloqueada) => `<button class="app ${bloqueada ? 'bloqueada' : ''}" data-a="abrir:${clave}" aria-label="${NOMBRES[clave]}${bloqueada ? `, desde los ${bloqueada.desde} años` : ''}${cuantos ? `, ${plural(cuantos, 'novedad', 'novedades')}` : ''}"><span class="icono de-${clave}">${APPS[clave]}${cuantos ? `<b class="cuantos">${cuantos}</b>` : ''}${bloqueada ? `<i class="candado">${candado}</i>` : ''}</span>${NOMBRES[clave]}</button>`;
 const aviso = (clave, titulo, texto) => `<button class="notificacion" data-a="abrir:${clave}"><span class="icono de-${clave}">${APPS[clave]}</span><span><b>${titulo}</b>${limpio(texto)}</span></button>`;
 
 function inicio(d) {

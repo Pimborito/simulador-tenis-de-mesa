@@ -10,7 +10,7 @@ Hecho por Claude y aprobado por Román (25/12/2026). Se abre desde la habitació
 | Cursos | El próximo módulo del nivel que cursa, con su precio, y los tres niveles |
 
 - Las publicaciones salen de lo que le pasó: títulos, finales, semifinales y clubes. Los "me gusta" son solo para mostrar (`ME_GUSTA` de `datos.js`): salen de los seguidores de hoy, el resultado y el tiempo que pasó.
-- Antes de los 13 años (`EDAD_DE_LAS_REDES`), Redes está bloqueada (Román, 25/12/2026).
+- Antes de los 13 años (`redes.porLaEdad` de la API), Redes está bloqueada (Román, 25/12/2026).
 - Publicar ocupa una franja, así que el botón lleva al cuaderno. Las ofertas de marcas y los módulos del curso también llegan como aviso al avanzar la semana.
 - Un aviso puede abrirlo en una app: `ir('celular', { vida, app: 'marcas' })` (ver `DESTINOS` de `comun/avisos/avisos.js`).
 

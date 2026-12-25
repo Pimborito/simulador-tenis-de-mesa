@@ -1,7 +1,7 @@
 // Las marcas que le pagan: cada contrato es una conversación.
 
 import { limpio } from '../../comun/objetos/piezas.js';
-import { EDAD_DE_LAS_REDES, plural } from '../datos.js';
+import { plural } from '../datos.js';
 
 const ESCALONES = { comercio: 'Comercio del barrio', marcaNacional: 'Marca nacional', marcaGlobal: 'Marca global' };
 const COLORES = ['#b8590f', '#1c5f8e', '#8f1636', '#14705f', '#4a3a7c', '#c23b5a'];
@@ -34,7 +34,7 @@ function conversacion(c, { confirma }) {
 export function marcas({ sinRedes, marcas: { contratos, ofertas, fama } }, estado) {
   colores = coloresDe([...contratos, ...ofertas].map((x) => x.marca));
   const abierta = contratos.find((c) => c.id === estado.marca); if (abierta) return conversacion(abierta, estado);
-  if (!contratos.length && !ofertas.length) return `<div class="sin-nada"><span class="icono-grande">$</span><h2>Todavía no te escribió nadie</h2><p>Las marcas miran tu fama: hoy tenés <b>${Math.round(fama)}</b> de 100. Sube ganando torneos.</p>${sinRedes ? `<p>Te pueden escribir desde los ${EDAD_DE_LAS_REDES} años, cuando tengas tus redes.</p>` : '<p>Con más seguidores, además, pagan mejor. Publicar ayuda.</p><button class="fuerte" data-a="publicar">Publicar esta semana</button>'}</div>`;
+  if (!contratos.length && !ofertas.length) return `<div class="sin-nada"><span class="icono-grande">$</span><h2>Todavía no te escribió nadie</h2><p>Las marcas miran tu fama: hoy tenés <b>${Math.round(fama)}</b> de 100. Sube ganando torneos.</p>${sinRedes ? `<p>Te pueden escribir desde los ${sinRedes.desde} años, cuando tengas tus redes.</p>` : '<p>Con más seguidores, además, pagan mejor. Publicar ayuda.</p><button class="fuerte" data-a="publicar">Publicar esta semana</button>'}</div>`;
   return `${ofertas.length ? `<h2 class="titulo-de-lista">Quieren trabajar con vos</h2>${ofertas.map((o) => `<div class="chat">${logo(o.marca)}<span><b>${limpio(o.marca)}</b><small>${o.pagoSemanal} por semana · ${plural(o.semanas, 'semana', 'semanas')}</small></span></div>`).join('')}<p class="al-pie">Se contestan en el aviso que llega al avanzar la semana.</p>` : ''}
     <h2 class="titulo-de-lista">Tus contratos</h2>${contratos.map(fila).join('')}<p class="al-pie">Lo que pagan entra solo a tus ahorros cada semana.</p>`;
 }
