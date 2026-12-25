@@ -43,7 +43,7 @@ usuario.vida = { estudio: 'completo', trabajo: 'nada', carrera: 'otra', avances:
 const libre = plantillaTipica({ edad: 24, dedicacion: 6, estilo: 'defensor', azar });
 libre.lunes.manana = { tipo: 'club' };
 libre.martes.tarde = { tipo: 'clase', profeId: 'nadie', ejercicios: ['corteDesdeLejos'] };
-const { ajustes } = ajustarPlantilla(usuario, libre, new Set());
+const { ajustes } = ajustarPlantilla({ usuario, mundo }, libre, new Set());
 console.log('  ', ajustes.map((a) => `${a.dia} ${a.franja}: ${a.motivo}`).join('; '));
 
 console.log('4. Clases particulares');

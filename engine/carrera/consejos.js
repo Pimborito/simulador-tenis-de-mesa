@@ -26,6 +26,7 @@ import { categoriasPosibles } from '../circuito.js';
 import { nombreDeZona } from '../lesiones.js';
 import { limitar, interpolar } from '../util.js';
 import { puedeIrDeCampamento, costoDelCampamento } from './campamento.js';
+import { estaDeVacaciones, tieneClases } from './escuela.js';
 import { cambiarRelacion, relacionActual } from './profe.js';
 import { estaEnMirandela, torneoDeSuConcentracion, PROFE_MIRANDELA } from '../internacional/mirandela.js';
 import { playoffDeSuEquipo } from '../internacional/ligasEuropa.js';
@@ -280,13 +281,13 @@ export function consejosDeLaSemana(partida) {
     }
   }
 
-  // Un campamento cuando no hay torneos cerca y le sirve.
-  if (!lesionado && !volviendo && (!torneo || torneo.semanas > 2) && usuario.edad >= CAMPAMENTOS.edadMinima) {
+  // Un campamento cuando no hay torneos cerca, le sirve y no tiene que faltar a la escuela.
+  if (!tieneClases(partida) && !lesionado && !volviendo && (!torneo || torneo.semanas > 2) && usuario.edad >= CAMPAMENTOS.edadMinima) {
     const ritmo = m.ver('ritmo', usuario.estado.ritmo);
     const tipo = debilidad?.categoria === 'tecnico' ? 'tecnico' : debilidad?.categoria === 'fisico' ? 'fisico' : ritmo.valor < 50 ? 'competitivo' : null;
     if (tipo && puedeIrDeCampamento(partida, tipo).ok && alcanzaParaCampamento(partida, tipo)) {
       poner('campamento', {
-        prioridad: CONSEJOS.prioridad.campamento, grupo: 'campamento', accion: { mensaje: 'campamento', tipoDeCampamento: tipo, texto: `Ir a un campamento ${tipo}` },
+        prioridad: CONSEJOS.prioridad[estaDeVacaciones(partida) ? 'campamentoEnVacaciones' : 'campamento'], grupo: 'campamento', accion: { mensaje: 'campamento', tipoDeCampamento: tipo, texto: `Ir a un campamento ${tipo}` },
         cumple: { campamento: tipo }, motivo: 'Sin torneos a la vista y con tiempo para mejorar', real: {},
       }, { tipo }, ritmo.ruido);
     }

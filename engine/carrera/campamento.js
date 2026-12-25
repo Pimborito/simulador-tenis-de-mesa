@@ -5,6 +5,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { PRECIOS } from '../../data/economia.js';
 import { precio } from '../economia/cuenta.js';
+import { anotarLaFalta, motivoDeNoFaltar, tieneClases } from './escuela.js';
 
 const semanaAbsoluta = (mundo) => mundo.anio * 52 + mundo.semana;
 
@@ -24,7 +25,8 @@ export function puedeIrDeCampamento(partida, tipo) {
   if (estaEnMirandela(mundo, usuario)) return { ok: false, motivo: usuario.residencia ? 'Viviendo en Europa no hay campamentos' : 'Está concentrado con la Selección' };
   const desde = semanasDesdeElCampamento({ usuario, mundo });
   if (desde < CAMPAMENTOS.semanasEntreCampamentos) return { ok: false, motivo: `Pasaron ${desde} semanas del último: hacen falta ${CAMPAMENTOS.semanasEntreCampamentos}` };
-  return { ok: true };
+  const noPuedeFaltar = tieneClases(partida) ? motivoDeNoFaltar(partida) : null;
+  return noPuedeFaltar ? { ok: false, motivo: noPuedeFaltar } : { ok: true };
 }
 
 /** Lo que cuesta el campamento (con la inflación de la cuenta). */
@@ -43,7 +45,8 @@ export function plantillaDeCampamento(tipo) {
   return plantilla;
 }
 
-/** Anota que fue (para esperar las semanas entre uno y otro). */
+/** Anota que fue (para esperar las semanas entre uno y otro) y, si había clases, que faltó a la escuela. */
 export function registrarCampamento(partida, tipo) {
+  if (tieneClases(partida)) anotarLaFalta(partida);
   partida.usuario.ultimoCampamento = { tipo, anio: partida.mundo.anio, semana: partida.mundo.semana, semanaAbsoluta: semanaAbsoluta(partida.mundo) };
 }

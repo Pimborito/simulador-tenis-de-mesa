@@ -26,6 +26,7 @@ import { renacer } from './renacer.js';
 import { opcionAutomatica, responderEvento } from '../eventos.js';
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entrenador/decisorAutomatico.js';
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
+import { estaDeVacaciones, tieneClases } from './escuela.js';
 import { estudiarYTrabajar, formasDeTrabajarMas, vaALaEscuela } from './estudioYTrabajo.js';
 import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, aceptarOfertaClub,
@@ -59,6 +60,7 @@ export function decisionesDeLaSemana(partida) {
     const dia = DIAS.find((d) => plantilla[d].noche.tipo === 'hobby' && d !== 'sabado');
     if (dia) plantilla[dia].noche = { tipo: 'darClases' };
   }
+  if (estaDeVacaciones(partida)) for (const dia of DIAS) if (plantilla[dia].manana.tipo === 'escuela') plantilla[dia].manana = { ...(MANANAS_DE_VACACIONES[dia] ?? { tipo: 'libre' }) };
   kinesiologiaDeLaSemana(partida, plantilla);
   preparacionDeLaSemana(partida, plantilla);
   publicarEnLaSemana(partida, plantilla);
@@ -71,10 +73,13 @@ export function decisionesDeLaSemana(partida) {
 // Cuánta plata de sobra pide el decisor automático para ir de campamento (semanas de lo que cuesta) y cada cuántas semanas va como máximo.
 export const CAMPAMENTO_AUTOMATICO = { semanasDeReserva: 8, cada: 16 };
 
+// Lo que hace en las mañanas de las vacaciones de la escuela, dos de las cinco.
+const MANANAS_DE_VACACIONES = { martes: { tipo: 'fisico', ejercicios: ['fisicoFondo'], intensidad: 'normal' }, jueves: { tipo: 'porCuenta', ejercicios: ['canastoSaques'], intensidad: 'normal' } };
+
 /** Con mucha plata de sobra y tiempo desde el último, va a un campamento técnico y, la vez siguiente, a uno físico (null si no va). */
 function campamentoDeLaSemana(partida, curso) {
   const { usuario, economia: cuenta } = partida;
-  if (curso || cuenta.enAjuste || semanasDesdeElCampamento(partida) < CAMPAMENTO_AUTOMATICO.cada) return null;
+  if (curso || cuenta.enAjuste || tieneClases(partida) || semanasDesdeElCampamento(partida) < CAMPAMENTO_AUTOMATICO.cada) return null;
   const tipo = usuario.ultimoCampamento?.tipo === 'tecnico' ? 'fisico' : 'tecnico';
   if (cuenta.saldo < CAMPAMENTO_AUTOMATICO.semanasDeReserva * costoDelCampamento(cuenta, tipo) || !puedeIrDeCampamento(partida, tipo).ok) return null;
   return tipo;

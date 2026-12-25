@@ -48,7 +48,7 @@ console.log('1. Las combinaciones');
   for (const clave of Object.keys(FRANJAS_FIJAS)) {
     const [estudio, trabajo] = clave.split('+');
     estudiarYTrabajar(p, { estudio, trabajo, carrera: 'otra' });
-    const { plantilla } = ajustarPlantilla(p.usuario, libre(), new Set());
+    const { plantilla } = ajustarPlantilla(p, libre(), new Set());
     const cuantas = (tipo) => DIAS.flatMap((d) => FRANJAS.map((f) => plantilla[d][f].tipo)).filter((t) => t === tipo).length;
     const pide = franjasDeLaCombinacion(estudio, trabajo);
     if (cuantas('facultad') !== { nada: 0, medio: 3, completo: 6 }[estudio] || cuantas('trabajo') !== { nada: 0, medio: 4, completo: 7 }[trabajo] || cuantas('facultad') !== pide.facultad || cuantas('trabajo') !== pide.trabajo) bien = false;

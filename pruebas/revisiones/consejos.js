@@ -51,7 +51,7 @@ function frecuencia(partida, tema, estado) {
 
 console.log('1. Los datos');
 const temas = Object.keys(TEXTOS);
-verificar(Object.keys(CONSEJOS.prioridad).every((t) => temas.includes(t) || ['descansarMucho', 'campamento'].includes(t)), 'cada tema con prioridad tiene textos');
+verificar(Object.keys(CONSEJOS.prioridad).every((t) => temas.includes(t) || ['descansarMucho', 'campamento', 'campamentoEnVacaciones'].includes(t)), 'cada tema con prioridad tiene textos');
 verificar(temas.every((t) => Object.keys(CARACTERES_PROFE).every((c) => TEXTOS[t][c]?.length >= 2)), `${temas.length} temas, cada uno con 2 o más frases por carácter`);
 verificar(Object.keys(PLANES_TACTICOS).every((p) => TEXTOS_DE_PARTIDO.plan[p]?.length >= 1) && Object.keys(SAQUES).every((s) => TEXTOS_DE_PARTIDO.saque[s]) && Object.keys(TERCERAS_BOLAS).every((t) => TEXTOS_DE_PARTIDO.tercera[t]), 'cada plan, saque y tercera tiene su frase de partido');
 

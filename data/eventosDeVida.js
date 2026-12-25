@@ -5,7 +5,7 @@
 //   id, titulo, texto
 //   etapas: ['jugador'] | ['entrenador'] | las dos
 //   cuando: condiciones (todas tienen que cumplirse): edadMin, edadMax, reputacionLocalMin, relacionProfeMin, estresMin,
-//           prestigioMin, saldoRealMax (saldo en pesos de 2026), ocupacion (hace alguna de las que dice: ver loQueHace), clubPropio (true o false),
+//           prestigioMin, saldoRealMax (saldo en pesos de 2026), ocupacion (hace alguna de las que dice: ver loQueHace), sinVacaciones (no está de vacaciones de la escuela), clubPropio (true o false),
 //           seguidoresMin y conSponsor (true o false: tiene algún contrato; v0.41)
 //   peso: qué tan seguido sale frente a los demás; enfriamiento: años antes de que pueda repetirse
 //   opciones: [{ id, texto, efectos, porDefecto? }]; si no contesta, vale la opción porDefecto
@@ -32,7 +32,7 @@ export const EVENTOS = {
     {
       id: 'epocaDeExamenes', titulo: 'Época de exámenes',
       texto: 'Se juntan las pruebas del colegio o de la facultad con las semanas de entrenamiento.',
-      etapas: ['jugador'], cuando: { edadMin: 12, edadMax: 26, ocupacion: ['escuela', 'facultad'] }, peso: 1.2, enfriamiento: 1,
+      etapas: ['jugador'], cuando: { edadMin: 12, edadMax: 26, ocupacion: ['escuela', 'facultad'], sinVacaciones: true }, peso: 1.2, enfriamiento: 1,
       opciones: [
         { id: 'estudiar', texto: 'Estudiar a full', efectos: { estres: 8 }, porDefecto: true },
         { id: 'faltarAlEntrenamiento', texto: 'Faltar a un entrenamiento para estudiar', efectos: { estres: 2, relacionProfe: -4 } },

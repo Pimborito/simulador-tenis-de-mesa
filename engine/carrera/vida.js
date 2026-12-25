@@ -6,18 +6,20 @@
 import { OCUPACIONES } from '../../data/estudioYTrabajo.js';
 import { ACTIVIDADES, DIAS, FRANJAS } from '../../data/actividades.js';
 import { TURNOS } from '../../data/turnos.js';
-import { ocupacionFija } from './estudioYTrabajo.js';
+import { estaDeVacaciones, ocupacionDeLaSemana } from './escuela.js';
 
 /**
- * La plantilla de la semana, ajustada: las franjas fijas de la escuela, la facultad y el trabajo van sí o sí (lo que había ahí se pierde); en
+ * La plantilla de la semana, ajustada: las franjas fijas de la escuela (menos en vacaciones), la facultad y el trabajo van sí o sí (lo que había ahí se pierde); en
  * las sesiones del club se sacan los ejercicios (los elige el profe); las clases particulares solo con un profe que
  * aceptó (si no, la franja queda libre) y lo que pide una edad mínima, solo con esa edad. Con los `turnos` de su club (v0.75), una sesión
  * del club fuera de turno pasa a entrenar por cuenta propia.
+ * @param {{ usuario, mundo }} partida
  * @param {Set<string>} profesDeClases ids de los profes que aceptaron darle clases ('propio' para el de su club)
  * @param {Array<{ dia, franja }>|null} turnos los turnos del club del usuario, o null si no hay restricción
  * @returns {{ plantilla, ajustes: Array<{ dia, franja, motivo }> }}
  */
-export function ajustarPlantilla(jugador, plantilla, profesDeClases, turnos = null) {
+export function ajustarPlantilla(partida, plantilla, profesDeClases, turnos = null) {
+  const { usuario: jugador } = partida;
   const ajustes = [];
   const resultado = {};
   for (const dia of DIAS) {
@@ -25,11 +27,11 @@ export function ajustarPlantilla(jugador, plantilla, profesDeClases, turnos = nu
     for (const franja of FRANJAS) {
       let actividad = plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
       const ajustar = (nueva, motivo) => { actividad = nueva; ajustes.push({ dia, franja, motivo }); };
-      const ocupacion = ocupacionFija(jugador, dia, franja);
+      const ocupacion = ocupacionDeLaSemana(partida, dia, franja);
       if (ocupacion) {
         if (actividad.tipo !== ocupacion) ajustar({ tipo: ocupacion }, `franja de ${OCUPACIONES[ocupacion].nombre.toLowerCase()}`);
       } else if (['escuela', 'facultad', 'trabajo'].includes(actividad.tipo)) {
-        ajustar({ tipo: 'libre' }, 'no es su ocupación');
+        ajustar({ tipo: 'libre' }, actividad.tipo === 'escuela' && estaDeVacaciones(partida) ? 'vacaciones de la escuela' : 'no es su ocupación');
       } else if (!ACTIVIDADES[actividad.tipo] && actividad.tipo !== 'hobby') {
         throw new Error(`Actividad desconocida: ${actividad.tipo}`);
       } else if (jugador.edad < (ACTIVIDADES[actividad.tipo]?.edadMinima ?? 0)) {

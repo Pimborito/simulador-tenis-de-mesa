@@ -6,8 +6,8 @@ import { motivoDeNoPoder } from '../../engine/carrera/semanaDelCentro.js';
 import { estaEnMirandela } from '../../engine/internacional/mirandela.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
-import { EXAMENES } from '../../data/carrera.js';
-import { semanasParaLosExamenes } from '../../engine/carrera/examenes.js';
+import { EXAMENES, FALTAR_A_LA_ESCUELA, TEXTOS_DE_VACACIONES } from '../../data/escuela.js';
+import { ocupacionDeLaSemana, semanasDeVacaciones, semanasParaLosExamenes, sePoneAlDia, tieneClases } from '../../engine/carrera/escuela.js';
 import { llenar } from '../../engine/textos.js';
 import { cantidad } from '../formato.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
@@ -27,7 +27,7 @@ import { puedeFaltarAlEquipo, faltasRecordadas } from '../../engine/carrera/falt
 import { mirarInscripcion } from '../../engine/carrera/inscripciones.js';
 import { comoVieneEntrenando } from '../../engine/calidadDeEntrenamiento.js';
 import { vistaDelGrupo } from './grupoDeCompetencia.js';
-import { ocupacionEscrita, ocupacionFija } from '../../engine/carrera/estudioYTrabajo.js';
+import { ocupacionEscrita, vaALaEscuela } from '../../engine/carrera/estudioYTrabajo.js';
 import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
 import { tablaOrdenada } from '../../engine/carreraCampeones.js';
@@ -73,6 +73,16 @@ function vistaDeLosExamenes(partida) {
   return { estaSemana: faltan === 0, faltan, franjas: EXAMENES.franjas, texto: llenar(EXAMENES.textos[faltan ? 'faltan' : 'esta'], { franjas: EXAMENES.franjas, semanas: cantidad(faltan, 'semana') }) };
 }
 
+/** La escuela esta semana (v0.121.0): si está de vacaciones y cuántas semanas le quedan, y si tiene que ponerse al día por haber faltado; null si no va o está en Mirandela. */
+function vistaDeLaEscuela(partida) {
+  if (!vaALaEscuela(partida.usuario) || estaEnMirandela(partida.mundo, partida.usuario)) return null;
+  const quedan = semanasDeVacaciones(partida);
+  const alDia = sePoneAlDia(partida);
+  const { franjas, alVolver } = FALTAR_A_LA_ESCUELA;
+  const texto = quedan ? llenar(TEXTOS_DE_VACACIONES[quedan > 1 ? 'quedan' : 'ultima'], { semanas: cantidad(quedan, 'semana') }) : alDia ? llenar(alVolver, { franjas }) : null;
+  return { deVacaciones: quedan > 0, semanasDeVacaciones: quedan, sePoneAlDia: alDia ? { franjas } : null, texto };
+}
+
 export function vistaDeInicioJugador(partida) {
   const { usuario, mundo, economia } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
@@ -88,7 +98,7 @@ export function vistaDeInicioJugador(partida) {
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
     competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
-    examenes: vistaDeLosExamenes(partida),
+    escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida),
     avisos: [
       ...(usuario.estado.lesion ? [{ urgente: true, titulo: `Lesión: ${usuario.estado.lesion.zona}`, detalle: `Quedan ${usuario.estado.lesion.semanasRestantes} semanas` }] : []),
       ...(usuario.estado.estres >= 75 ? [{ urgente: true, titulo: 'Estrés al límite', detalle: 'Conviene descansar o ver al psicólogo' }] : []),
@@ -126,7 +136,7 @@ export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(p
   return DIAS.map((dia) => ({
     dia, nombre: DIA_ESCRITO[dia],
     franjas: FRANJAS.map((franja) => {
-      const ocupacion = delCentro ? null : ocupacionFija(partida.usuario, dia, franja);
+      const ocupacion = delCentro ? null : ocupacionDeLaSemana(partida, dia, franja);
       const fija = Boolean(ocupacion) || Boolean(delCentro?.includes(`${dia}:${franja}`));
       // Una franja de la ocupación es siempre de ella (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
       const a = ocupacion ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
@@ -166,7 +176,7 @@ export function vistaDePlantilla(partida, decisiones = {}) {
     dias: vistaDeLosDias(partida, plantilla, { turnos, delCentro: centro?.delCentro }),
     enElCentro: Boolean(centro),
     armaElProfe: Boolean(usuario.semanaDelProfe && !centro),
-    examenes: vistaDeLosExamenes(partida),
+    escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida),
     catalogo,
     pedidoAlProfe: usuario.pedidoAlProfe ?? null,
     campamento: vistaDeCampamento(partida, decisiones),
@@ -184,7 +194,7 @@ function vistaDeLosTurnos(partida, turnos, plantilla) {
     ...clubVisto(partida, club.id), eligidosPorElDueno: Boolean(club.turnos),
     turnos: turnos.map(({ dia, franja }) => ({
       dia, nombre: DIA_ESCRITO[dia], franja, nombreFranja: FRANJA_ESCRITA[franja],
-      ocupado: Boolean(ocupacionFija(partida.usuario, dia, franja)), puesto: plantilla?.[dia]?.[franja]?.tipo === 'club',
+      ocupado: Boolean(ocupacionDeLaSemana(partida, dia, franja)), puesto: plantilla?.[dia]?.[franja]?.tipo === 'club',
     })),
   };
 }
@@ -200,6 +210,7 @@ export function vistaDeCampamento(partida, decisiones = {}) {
     elegido,
     ultimo: usuario.ultimoCampamento ? { tipo: usuario.ultimoCampamento.tipo, anio: usuario.ultimoCampamento.anio, semana: usuario.ultimoCampamento.semana } : null,
     semanasEntreCampamentos: CAMPAMENTOS.semanasEntreCampamentos,
+    faltaALaEscuela: tieneClases(partida) ? llenar(FALTAR_A_LA_ESCUELA.siVa, FALTAR_A_LA_ESCUELA) : null,
     tipos: Object.entries(CAMPAMENTOS.tipos).map(([clave, t]) => {
       const r = puedeIrDeCampamento(partida, clave);
       const costo = costoDelCampamento(economia, clave);

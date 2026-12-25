@@ -212,6 +212,9 @@ verificar(!fo.publico.opciones.some((o) => o.clave.startsWith('aceptar:')) && fo
 console.log('10. Las franjas fijas de la plantilla');
 const fj = crearJuego();
 fj.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deAdolescente', edad: 15 });
+const enVacaciones = fj.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos;
+verificar(enVacaciones.escuela.deVacaciones && !enVacaciones.dias.some((d) => d.franjas.some((f) => f.fija || f.actividad.tipo === 'escuela')), 'en enero está de vacaciones: ninguna franja fija');
+fj._partida().mundo.semana = 20;
 const pl = fj.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos;
 const fijas = pl.dias.flatMap((d) => d.franjas).filter((f) => f.fija);
 verificar(fijas.length === 5 && fijas.every((f) => f.actividad.tipo === 'escuela' && f.texto === 'Escuela'), 'de adolescente, las 5 mañanas fijas muestran la escuela y no "Libre"');

@@ -10,6 +10,7 @@
 // eventos piden tenerla (`conMarca`), no tenerla (`sinMarca`) o que haya pasado cierto tiempo (`marcaDesde`). Así lo que se
 // contesta en un evento llega años después como otro (una pareja, una beca a un alumno). Valen para una sola vida.
 
+import { estaDeVacaciones } from './carrera/escuela.js';
 import { EVENTOS } from '../data/eventosDeVida.js';
 import { SEMANAS_POR_ANIO } from '../data/calendario.js';
 import { asentar, margenDeDeuda } from './economia/cuenta.js';
@@ -52,6 +53,7 @@ export function cumpleLasCondiciones(partida, evento) {
   if (c.tecnico != null && Boolean(entrenador?.tecnico) !== c.tecnico) return false;
   if (c.alumnosMin != null && (!entrenador || alumnosDelEntrenador(mundo, entrenador).length < c.alumnosMin)) return false;
   if (c.sinLesion && usuario.estado.lesion) return false;
+  if (c.sinVacaciones && estaDeVacaciones(partida)) return false;
   if (c.seguidoresMin != null && (usuario.seguidores ?? 0) < c.seguidoresMin) return false;
   if (c.conSponsor != null && Boolean(partida.redes?.contratos.length) !== c.conSponsor) return false;
   const marcas = partida.eventos.marcas;

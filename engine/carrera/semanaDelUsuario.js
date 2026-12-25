@@ -41,7 +41,7 @@ import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarR
 import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla } from './vida.js';
 import { avanzarEnLaCarrera, formasDeTrabajarMas, terminarLaEscuela } from './estudioYTrabajo.js';
-import { ponerLosExamenes } from './examenes.js';
+import { guardarSuSemana, ponerElEstudio, suSemana } from './escuela.js';
 import { entrenarConElGrupo } from './grupoDeCompetencia.js';
 import { turnosDelUsuario } from '../club/turnos.js';
 import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from './legado.js';
@@ -106,15 +106,15 @@ export function jugarSemana(partida, decisiones = {}) {
   const enMirandela = contextoDeEntrenamientoDelUsuario(mundo, usuario);
   const plan = planDelProfe(partida, plantilla ?? plantillaPropia(partida));
   const armaElProfe = Boolean(usuario.semanaDelProfe && plan && !enMirandela);
-  const elegida = plantilla ?? (armaElProfe || enMirandela ? plan.plantilla : usuario.plantilla);
+  const elegida = plantilla ?? (armaElProfe || enMirandela ? plan.plantilla : suSemana(partida));
   const conElPlan = Boolean(plan) && esLaMismaSemana(elegida, plan.plantilla);
   const pedida = structuredClone(elegida ?? {});
-  const { plantilla: semana, ajustes } = enMirandela ? { plantilla: structuredClone(plan.plantilla), ajustes: [] } : ajustarPlantilla(usuario, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
-  if (!enMirandela) ajustes.push(...ponerLosExamenes(partida, semana));
+  const { plantilla: semana, ajustes } = enMirandela ? { plantilla: structuredClone(plan.plantilla), ajustes: [] } : ajustarPlantilla(partida, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
+  if (!enMirandela) ajustes.push(...ponerElEstudio(partida, semana));
   const ajustada = structuredClone(semana);
   if (enMirandela) usuario.plantillaEnElCentro = franjasPropias(plan);
   else if (!armaElProfe || !usuario.plantilla) {
-    usuario.plantilla = elegida ?? structuredClone(semana);
+    guardarSuSemana(partida, elegida ?? structuredClone(semana));
     if (decisiones.modoDelPlan) usuario.modoDelPlan = decisiones.modoDelPlan;
     else if (decisiones.modoDelPlan === null) delete usuario.modoDelPlan;
   }

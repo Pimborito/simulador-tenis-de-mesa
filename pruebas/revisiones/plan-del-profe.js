@@ -43,7 +43,7 @@ console.log('1. El plan es válido, puro y siempre el mismo');
     if (edad >= 18) Object.assign(p.usuario.vida, edad === 20 ? { estudio: 'completo', carrera: 'otra' } : { trabajo: 'completo' });
     const foto = JSON.stringify([p.usuario, p.azar.obtenerEstado()]);
     const plan = planDelProfe(p);
-    const { ajustes } = ajustarPlantilla(p.usuario, plan.plantilla, new Set(), turnosDelUsuario(p.mundo, p.usuario));
+    const { ajustes } = ajustarPlantilla(p, plan.plantilla, new Set(), turnosDelUsuario(p.mundo, p.usuario));
     verificar(ajustes.length === 0, `con ${edad} años el motor no le tiene que corregir nada (${entrena(plan.plantilla)} entrenamientos)`);
     verificar(foto === JSON.stringify([p.usuario, p.azar.obtenerEstado()]) && esLaMismaSemana(plan.plantilla, planDelProfe(p).plantilla) && esLaMismaSemana(plan.plantilla, planDelProfe(p, plan.plantilla).plantilla), '   no cambia nada ni gasta azar, y pedirlo de nuevo (también sobre sí mismo) da lo mismo');
     verificar(pagas(plan.plantilla) === 0 && plan.motivos.length > 0 && plan.motivos.every((m) => m.texto && !/[{}]|undefined/.test(m.texto)), '   no mete nada pago y explica por qué');

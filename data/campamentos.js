@@ -1,6 +1,6 @@
 // Campamentos del jugador del usuario (v0.55): una semana entera de entrenamiento intensivo fuera de la rutina.
 // Ocupa las mañanas y las tardes de lunes a viernes (10 sesiones; la escuela o el trabajo de esa semana se dejan), las noches son de
-// descanso y el fin de semana libre. Las sesiones rinden `calidadExtra` veces más, cansan de más y cuestan viaje y estadía (el precio
+// descanso y el fin de semana libre. Con clases se puede faltar una sola vez por año y después hay que ponerse al día (v0.121.0, ver data/escuela.js). Las sesiones rinden `calidadExtra` veces más, cansan de más y cuestan viaje y estadía (el precio
 // de cada tipo está en `PRECIOS.campamento` de data/economia.js). No se puede lesionado, en Europa ni dos seguidos: pasan
 // `semanasEntreCampamentos` semanas entre uno y otro. Los jugadores del mundo no van. Los números son inventados y se calibran midiendo.
 

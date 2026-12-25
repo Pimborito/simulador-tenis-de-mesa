@@ -56,7 +56,7 @@ export const CONSEJOS = {
   // Prioridad de cada tema (el profe dice los dos más altos). La especialidad y el carácter suman.
   prioridad: {
     lesionado: 100, volviendo: 90, descansarMucho: 85, llegarFresco: 80, estres: 70, afinar: 65, ritmo: 60,
-    faltasAlClub: 55, debilidad: 50, campamento: 40,
+    faltasAlClub: 55, debilidad: 50, campamento: 40, campamentoEnVacaciones: 52,
   },
   prioridadExtra: {
     especialidad: 15, // el tema es de lo suyo

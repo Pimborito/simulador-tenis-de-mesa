@@ -303,3 +303,7 @@ Ciudades y recorridos de tren y colectivo del conurbano para los viajes a torneo
 - 7.1.1.3 (Menores): las damas pueden jugar su categoría de edad inmediata superior en Damas o en Caballeros.
 - 7.2.3.1 (Senior): las damas pueden jugar su categoría de edad inmediata inferior en Damas o en Caballeros.
 - La bonificación del Abierto a los 4 primeros del Ranking Nacional es un descuento en la inscripción.
+
+## Calendario escolar (provincia de Buenos Aires, 2026)
+
+Clases del 2 de marzo al 22 de diciembre, con receso de invierno del 20 al 31 de julio. En CABA empiezan el 25 de febrero y terminan el 18 de diciembre, con el mismo receso. Buscado el 25/12/2026 en notas de La Nación, BAE Negocios y El Economista. El juego usa el de la provincia para todos (`data/escuela.js`).

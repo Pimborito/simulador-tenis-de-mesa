@@ -1,6 +1,6 @@
 // Revisión de cómo empieza una vida (v0.116.0): la familia que toca con su beneficio y su contra, las zonas con sus clubes, cómo queda la plata, elegir el
 // club, los exámenes, el renacer y las partidas viejas.
-// Mira engine/carrera/dondeEmpieza.js, engine/carrera/examenes.js, engine/economia/familia.js y api/vistas/empezar.js.
+// Mira engine/carrera/dondeEmpieza.js, engine/carrera/escuela.js, engine/economia/familia.js y api/vistas/empezar.js.
 // Uso: node pruebas/revisiones/empezar.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
@@ -8,7 +8,7 @@ import { crearJuego } from '../../api/juego.js';
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { estudiarYTrabajar, terminarLaEscuela } from '../../engine/carrera/estudioYTrabajo.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
-import { ponerLosExamenes, semanasParaLosExamenes } from '../../engine/carrera/examenes.js';
+import { ponerElEstudio, semanasParaLosExamenes } from '../../engine/carrera/escuela.js';
 import { clubesParaEmpezar, comoLeQueda } from '../../engine/carrera/dondeEmpieza.js';
 import { ofertasAlUsuario } from '../../engine/carrera/pases.js';
 import { retirarseDeEntrenador } from '../../engine/carrera/retiro.js';
@@ -22,7 +22,7 @@ import { crearAlmacenEnMemoria } from '../../guardado/almacen.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { migrar } from '../../guardado/migraciones.js';
 import { CLUBES } from '../../data/clubes.js';
-import { EXAMENES } from '../../data/carrera.js';
+import { EXAMENES } from '../../data/escuela.js';
 import { FAMILIAS } from '../../data/economia.js';
 import { argumento } from './comun.js';
 
@@ -82,10 +82,10 @@ console.log('\n3. Los exámenes');
   p.mundo.semana = EXAMENES.semanas[0];
   const plantilla = () => Object.fromEntries(['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].map((d) => [d, { manana: { tipo: 'libre' }, tarde: { tipo: 'club' }, noche: { tipo: 'libre' } }]));
   const una = plantilla(); una.jueves.tarde = { tipo: 'libre' };
-  const cambios = ponerLosExamenes(p, una);
+  const cambios = ponerElEstudio(p, una);
   verificar(cambios.length === EXAMENES.franjas && una.jueves.tarde.tipo === 'estudiar' && una.sabado.tarde.tipo === 'club', `le piden ${EXAMENES.franjas} tardes, primero las libres (${cambios.map((c) => c.dia).join(' y ')})`);
   const suya = plantilla(); suya.lunes.noche = { tipo: 'estudiar' }; suya.sabado.manana = { tipo: 'estudiar' };
-  verificar(ponerLosExamenes(p, suya).length === 0, 'si las puso él donde quiso, no le tocan nada');
+  verificar(ponerElEstudio(p, suya).length === 0, 'si las puso él donde quiso, no le tocan nada');
   verificar(['apretada', 'pudiente'].every((c) => semanasParaLosExamenes({ ...p, usuario: { ...p.usuario, familia: c } }) === null) && semanasParaLosExamenes({ ...p, usuario: { ...p.usuario, edad: 20, vida: { ...p.usuario.vida, trabajo: 'completo' } } }) === null, 'solo a la clase media, y solo si estudia');
   const ver = async (semana) => { p.mundo.semana = semana; const { datos } = await crearJuego({ partida: p, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'inicioJugador' }); return datos.examenes; };
   const [antes, esta, lejos] = [await ver(EXAMENES.semanas[0] - 2), await ver(EXAMENES.semanas[0]), await ver(10)];

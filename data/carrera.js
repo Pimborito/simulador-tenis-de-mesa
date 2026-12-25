@@ -97,14 +97,6 @@ export const CLASES_PARTICULARES = {
 // familias les importa que siga estudiando.
 export const VIDA = { finEscuela: 18, esperanQueEstudieHasta: 23 };
 
-// Los exámenes (v0.116.0): en esas semanas, la familia que pone el estudio primero (`trato.examenes`) le pide unas franjas para estudiar mientras va a la
-// escuela o a la facultad. Si no las pone él, salen de sus tardes de lunes a viernes, primero las que tiene más libres. Ver engine/carrera/examenes.js.
-export const EXAMENES = {
-  edadMinima: 12, semanas: [26, 27, 47, 48], franjas: 2, avisaAntes: 3,
-  cede: ['libre', 'descanso', 'hobby', 'publicar', 'analisisVideo', 'charlaProfe', 'porCuenta', 'fisico'], // en este orden; lo que no está, al final
-  textos: { esta: 'Semana de exámenes: tu familia te pide {franjas} franjas para estudiar.', faltan: 'En {semanas} empiezan los exámenes: tu familia te va a pedir {franjas} franjas por semana para estudiar.' },
-};
-
 // Libro de pases: dos aperturas por año (la de enero es real; la de julio, antes de la Liga del 2° semestre, inventada)
 // de ventanaSemanas semanas. En la primera semana de cada ventana deciden los del mundo y llegan las ofertas.
 export const LIBRO_DE_PASES = {

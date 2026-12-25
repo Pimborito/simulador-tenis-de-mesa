@@ -12,6 +12,8 @@ export const PLAN_DEL_PROFE = {
   ],
   // Lo que se suma a quien se dedica de lleno y todavía no es veterano (tiene las mañanas libres).
   extraConDedicacion: { hasta: 34, club: 1, fisico: 1, porCuenta: 1 },
+  // Lo que se suma en las vacaciones de la escuela, que dejan las mañanas libres (v0.121.0).
+  extraEnVacaciones: { desde: 13, fisico: 1, porCuenta: 1 },
   minimoDeClub: 2, // sin lesión, menos que esto en el club no baja (con menos de 2 sesiones se pierde nivel)
   // Cada modo de semana. `parte`: cuántas de las sesiones de una semana normal; `pico`: hasta dónde puede llegar la carga contra la
   // habitual (para no saltar de golpe); `descansos`: franjas de descanso; `finDeSemana`: si entrena sábado y domingo.
@@ -58,6 +60,7 @@ export const TEXTOS_DEL_PLAN = {
   estres: 'Te veo cargad{o}: puse una charla conmigo y tiempo para despejarte.',
   fueraDeTurno: 'El club no tiene más turnos que te sirvan: completé por tu cuenta.',
   cargaDeAPoco: 'Venís con poca carga: subimos de a poco para no lesionarte.',
+  vacaciones: 'Estás de vacaciones de la escuela: sumé algo de trabajo a la mañana.',
   compromisos: 'Dejé en su lugar lo que ya tenías comprometido.',
   publicar: 'Te guardé lugar para las publicaciones que pide tu marca.',
 };

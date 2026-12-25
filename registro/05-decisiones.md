@@ -4,6 +4,8 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 25/12/2026 | La escuela sigue el calendario real de la provincia de Buenos Aires para todos los chicos. La facultad sigue todo el año, para no alargar las carreras, y los jugadores del mundo no tienen vacaciones (v0.121.0). | Vigente |
+| 25/12/2026 | Faltar a la escuela por un campamento: una vez por año, con dos semanas para ponerse al día. No se puede en exámenes ni con la familia que pone el estudio primero (v0.121.0). | Vigente |
 | 25/12/2026 | El grupo de competencia es solo un premio: el que no entra queda igual que antes. Se probó bajar la curva para que el promedio no subiera y se descartó, porque castigaba al que no entra (v0.120.0). | Vigente |
 | 25/12/2026 | Los clubes grandes cuestan bastante más y los chicos menos. El chico no iguala al grande en nivel: su ventaja es la plata y entrar antes al grupo de competencia (v0.120.0). | Vigente |
 | 24/12/2026 | Entrenar mejor o peor durante años mueve el techo del usuario, comparado con lo normal a su edad en un club mediano, que da lo mismo que antes. Subir de club de a poco rinde igual que empezar en el grande. Solo el usuario, y lo ganado no se pierde (v0.119.0). | Vigente |

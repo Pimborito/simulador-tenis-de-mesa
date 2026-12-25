@@ -26,7 +26,8 @@ import { modoDeLaSemana } from './modoDeLaSemana.js';
 import { planDelCentro } from './semanaDelCentro.js';
 import { estaEnMirandela } from '../internacional/mirandela.js';
 import { llenar, minuscula, concordancia } from '../textos.js';
-import { loQueHace, ocupacionFija } from './estudioYTrabajo.js';
+import { loQueHace } from './estudioYTrabajo.js';
+import { estaDeVacaciones, ocupacionDeLaSemana, suSemana } from './escuela.js';
 
 const ENTRENAMIENTOS = new Set(['club', 'clase', 'fisico', 'preparador', 'porCuenta']);
 const FIN_DE_SEMANA = new Set(['sabado', 'domingo']);
@@ -35,13 +36,15 @@ const FACTOR_DE_CARGA = 1.3; // lo que carga una sesión por punto de carga de s
 const cargaMedia = (ejercicios) => ejercicios.reduce((s, id) => s + EJERCICIOS[id].carga, 0) / ejercicios.length * FACTOR_DE_CARGA;
 const CARGA_DEL_CLUB = cargaMedia(SESION_DEL_PROFE.base);
 
-/** Cuántas sesiones de cada tipo, por la edad, la ocupación y el modo de la semana. */
-function sesionesDeLaSemana(usuario, modo) {
+/** Cuántas sesiones de cada tipo, por la edad, la ocupación, las vacaciones de la escuela y el modo de la semana. */
+function sesionesDeLaSemana(partida, modo) {
+  const { usuario } = partida;
   const P = PLAN_DEL_PROFE;
   if (!modo.parte) return { club: 0, fisico: 0, porCuenta: 0 };
   const base = { ...P.sesiones.filter((s) => usuario.edad >= s.desde).at(-1) };
   const extra = P.extraConDedicacion;
   if (loQueHace(usuario).includes('dedicacion') && usuario.edad <= extra.hasta) for (const tipo of ['club', 'fisico', 'porCuenta']) base[tipo] += extra[tipo];
+  if (estaDeVacaciones(partida) && usuario.edad >= P.extraEnVacaciones.desde) for (const tipo of ['fisico', 'porCuenta']) base[tipo] += P.extraEnVacaciones[tipo];
   return {
     club: Math.max(P.minimoDeClub, Math.round(base.club * modo.parte)),
     fisico: Math.floor(base.fisico * modo.parte), porCuenta: Math.floor(base.porCuenta * modo.parte),
@@ -87,7 +90,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
     plantilla[dia] = {};
     for (const franja of FRANJAS) {
       const suya = propia?.[dia]?.[franja];
-      const ocupacion = ocupacionFija(usuario, dia, franja);
+      const ocupacion = ocupacionDeLaSemana(partida, dia, franja);
       if (ocupacion) plantilla[dia][franja] = { tipo: ocupacion };
       else if (P.compromisos.includes(suya?.tipo) && usuario.edad >= (ACTIVIDADES[suya.tipo].edadMinima ?? 0)) { plantilla[dia][franja] = { ...suya }; decir('compromisos', TEXTOS_DEL_PLAN.compromisos); }
       else plantilla[dia][franja] = null;
@@ -97,7 +100,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   const entrenaEseDia = (dia) => FRANJAS.filter((f) => ENTRENAMIENTOS.has(plantilla[dia][f]?.tipo)).length;
 
   // 2. El entrenamiento: primero cuánto (la carga no salta de golpe) y después dónde.
-  const cuantas = sesionesDeLaSemana(usuario, modo);
+  const cuantas = sesionesDeLaSemana(partida, modo);
   const turnos = (turnosDelUsuario(mundo, usuario) ?? []).filter((t) => libre(t.dia, t.franja) && (modo.finDeSemana || !FIN_DE_SEMANA.has(t.dia)));
   const faltanTurnos = Math.max(0, cuantas.club - turnos.length);
   cuantas.club -= faltanTurnos;
@@ -124,6 +127,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   };
   for (let i = 0; i < cuantas.fisico; i++) ponerPropio('fisico');
   for (let i = 0; i < cuantas.porCuenta; i++) ponerPropio('porCuenta');
+  if (estaDeVacaciones(partida) && DIAS.some((dia) => !FIN_DE_SEMANA.has(dia) && ENTRENAMIENTOS.has(plantilla[dia].manana?.tipo))) decir('vacaciones', TEXTOS_DEL_PLAN.vacaciones);
 
   // 3. La cabeza: el video, y con estrés la charla.
   const enLaPrimeraLibre = (lugares, actividad) => {
@@ -193,15 +197,16 @@ function sugerenciasDelProfe(partida, plantilla, vista, debilidad) {
 }
 
 /** La semana que armó el jugador: en Mirandela, la de allá (la primera vez, la que traía). */
-export function plantillaPropia({ mundo, usuario }) {
-  return (estaEnMirandela(mundo, usuario) ? usuario.plantillaEnElCentro : null) ?? usuario.plantilla;
+export function plantillaPropia(partida) {
+  const { mundo, usuario } = partida;
+  return (estaEnMirandela(mundo, usuario) ? usuario.plantillaEnElCentro : null) ?? suSemana(partida);
 }
 
 /** La plantilla con la que arranca la semana si el jugador no toca nada: la del centro, la del profe si le pidió que la arme siempre o la suya. */
 export function plantillaDeArranque(partida) {
   const { mundo, usuario } = partida;
   const laArmaOtro = usuario.semanaDelProfe || estaEnMirandela(mundo, usuario);
-  return (laArmaOtro ? planDelProfe(partida)?.plantilla : null) ?? usuario.plantilla;
+  return (laArmaOtro ? planDelProfe(partida)?.plantilla : null) ?? suSemana(partida);
 }
 
 const SEMANAS_DE_ENTRENAR = new Set(['normal', 'ritmo']); // entre estas dos el aviso no vale la pena

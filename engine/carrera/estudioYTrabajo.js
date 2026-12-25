@@ -33,7 +33,7 @@ export function ocupacionEscrita(usuario) {
 const ESCUELA = { escuela: { manana: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'] } };
 const franjasDe = (usuario) => (vaALaEscuela(usuario) ? ESCUELA : FRANJAS_FIJAS[`${suVida(usuario).estudio}+${suVida(usuario).trabajo}`]);
 
-/** Lo que ocupa esa franja sí o sí (`escuela`, `facultad` o `trabajo`), o null si es suya. */
+/** Lo que ocupa esa franja sí o sí (`escuela`, `facultad` o `trabajo`), o null si es suya. Sin mirar las vacaciones: ver `ocupacionDeLaSemana` de escuela.js. */
 export function ocupacionFija(usuario, dia, franja) {
   return Object.entries(franjasDe(usuario)).find(([, franjas]) => franjas[franja]?.includes(dia))?.[0] ?? null;
 }

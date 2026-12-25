@@ -62,14 +62,14 @@ console.log('\n3. La plantilla se ajusta');
   const pl = libre();
   const club = p.mundo.clubes.find((c) => c.id === p.usuario.clubId);
   for (const d of DIAS) for (const f of FRANJAS) pl[d][f] = { tipo: 'club', intensidad: 'fuerte' };
-  const { plantilla, ajustes } = ajustarPlantilla(p.usuario, pl, new Set(), turnos);
+  const { plantilla, ajustes } = ajustarPlantilla(p, pl, new Set(), turnos);
   const motivos = ajustes.filter((a) => a.motivo === 'fuera del turno del club');
   verificar(motivos.length > 0, `con todo en club, las franjas fuera de turno se cambian (${motivos.length})`);
   verificar(DIAS.every((d) => FRANJAS.every((f) => (plantilla[d][f].tipo === 'club') === (esTurnoDelClub(club, d, f) && plantilla[d][f].tipo !== 'escuela'))
     || plantilla[d][f].tipo !== 'club' || esTurnoDelClub(club, d, f)), 'solo queda `club` en los turnos');
   const porCuenta = DIAS.flatMap((d) => FRANJAS.map((f) => plantilla[d][f])).filter((a) => a.tipo === 'porCuenta');
   verificar(porCuenta.length > 0 && porCuenta.every((a) => a.ejercicios?.length >= 1 && a.intensidad === 'fuerte'), 'lo cambiado entrena por cuenta con ejercicios y la misma intensidad');
-  const sin = ajustarPlantilla(p.usuario, pl, new Set(), null);
+  const sin = ajustarPlantilla(p, pl, new Set(), null);
   verificar(!sin.ajustes.some((a) => a.motivo === 'fuera del turno del club'), 'sin turnos (null) no se restringe nada');
   // Jugar una semana con una plantilla vieja llena de club no tira
   const q = nueva();

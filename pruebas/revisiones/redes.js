@@ -75,7 +75,7 @@ console.log('2. Publicar y el alcance');
 const pub = conFama(0);
 verificar(pub.redes.contratos.length === 0 && pub.usuario.alcance === 1, 'una partida nueva empieza sin sponsors y con alcance 1');
 const chico = crearPartida({ semilla, arranque: 'deChico', familia: 'media' });
-const sinRedes = ajustarPlantilla(chico.usuario, { sabado: { manana: { tipo: 'libre' }, tarde: { tipo: 'libre' }, noche: { tipo: 'publicar' } } }, new Set());
+const sinRedes = ajustarPlantilla(chico, { sabado: { manana: { tipo: 'libre' }, tarde: { tipo: 'libre' }, noche: { tipo: 'publicar' } } }, new Set());
 verificar(chico.usuario.edad < REDES.edadMinima && sinRedes.plantilla.sabado.noche.tipo === 'libre', 'antes de los 13 años la franja de publicar queda libre');
 verificar(semana(chico, 3).length === 0 && chico.usuario.alcance === 1, 'un chico no tiene redes ni alcance');
 const a = conFama(0), b = conFama(0), c4 = conFama(0);

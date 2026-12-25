@@ -86,7 +86,7 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
 
 /** Usa para esta semana la plantilla que arma el profe (v0.81): reemplaza lo que había puesto, salvo sus compromisos, y después se puede tocar con `poner`. */
 export function usarPlanDelProfe(partida, decisiones) {
-  const plan = planDelProfe(partida, decisiones.plantilla ?? partida.usuario.plantilla);
+  const plan = planDelProfe(partida, decisiones.plantilla);
   if (!plan) return { ok: false, motivo: 'No hay profe que te arme la semana: tu club no tiene' };
   if (plan.delCentro) return { ok: false, motivo: 'En el centro la semana ya la arma el cuerpo técnico' };
   Object.assign(decisiones, { plantilla: plan.plantilla, modoDelPlan: plan.modo });

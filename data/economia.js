@@ -21,7 +21,7 @@ export const SEMANAS_POR_MES = 4.33;
 // trato (v0.116.0, idea del usuario): el beneficio y la contra de cada familia, para que ninguna sea la mejor. Vale mientras la familia lo sostiene
 // (hasta la independencia; ver tratoDeLaFamilia). La familia toca al azar, con `peso`, y no se elige.
 //   cuotaDelClub: qué parte paga hasta esa edad; chanceDeBeca: en las ofertas de otros clubes (normal: LIBRO_DE_PASES.ofertas.beca);
-//   estresAlPerder: cuánto pesa una derrota normal y una importante; examenes: el estudio primero (ver EXAMENES en data/carrera.js);
+//   estresAlPerder: cuánto pesa una derrota normal y una importante; examenes: el estudio primero (ver EXAMENES en data/escuela.js);
 //   aporteSinFacultad: qué parte sigue poniendo si a los 18 no sigue la facultad.
 export const FAMILIAS = {
   apretada: {

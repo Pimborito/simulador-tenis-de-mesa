@@ -11,7 +11,7 @@ Motor y API:
 - [ ] Cuánto pesa decidir bien en los partidos en vivo (v0.93.0): decidir todo con las ayudas gana cerca del 70 % contra un rival parejo. Alternar Bloqueo y Globo con un defensor todavía gana 59 % contra 46 % de su IA jugando variado. Ver con el usuario si se quiere más parejo.
 - [x] El plan táctico del entrenador pesa poco: un alumno que lo cumple siempre gana alrededor de 1 % más que uno sin plan (medido el 23/12/2026 con 9.000 partidos por caso). Ver si conviene que pese más; toca el balance de los partidos. **Investigado el 24/12/2026 (motor rápido, 1.506 parejas del mundo de nivel parecido, 80 partidos cada una, 2 mundos), contra jugar equilibrado:** Agresivo −1,8 y Seguro +2,6 con todos los estilos y rivales, o sea que no hay elección; buscar el lado flojo +2,4 (+3,6 si la diferencia es de 8 o más) y el lado fuerte −0,4 (−2,7 con 8 o más); el plan automático, cumplido siempre, +1,5, y si va perdiendo pasa a Agresivo contra quien no ataca, que resta. Arreglado en la v0.114.0 (1.526 parejas, mundos de 0 y 4 años): Agresivo +2,5 al que le va y −2,8 al que no; Seguro +2,4 y −4,1; el automático, +2,0 con lectura 40 y +2,4 con 90. Para medir planes: muchas parejas con pocos partidos; con 50 parejas el promedio no sirve.
 - [x] La relación con el principal podría pesar en que el propio club ofrezca su puesto. Hecho en la v0.115.0.
-- [ ] Los campamentos no tienen calendario de vacaciones: los chicos dejan la escuela esa semana sin consecuencia.
+- [x] Los campamentos no tenían calendario de vacaciones: los chicos dejaban la escuela esa semana sin consecuencia. Hecho en la v0.121.0, con las vacaciones de la escuela.
 - [ ] Opcionales: límites de atributos para los alumnos; detalle sesión por sesión de los alumnos; historial del WTT juvenil mixto; datos reales de los turnos de cada club.
 - [ ] Balance jugado por una persona (vigilar los oros juveniles de Argentina, que bajaron con la v0.51.0).
 
@@ -58,6 +58,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] La pantalla de los torneos de afuera (v0.89.0): `torneosDeAfuera` y `anotarseAfuera` de `api/LEEME.md`.
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
+- [ ] La escuela (v0.121.0): mostrar `escuela` en el inicio y la semana (vacaciones, ponerse al día) y `campamento.faltaALaEscuela` antes de confirmar un campamento.
 - [ ] El grupo de competencia (v0.120.0): mostrar `grupoDeCompetencia` en el perfil o la habitación, y en el pase el tamaño, la cuota y si entraría.
 - [ ] Cómo viene entrenando (v0.119.0): mostrar `fichaJugador.entrenamiento` en el perfil.
 - [ ] El estudio y el trabajo (v0.117.0): la pantalla para elegir y cambiar, con `estudioYTrabajo` y la acción `estudiarYTrabajar` de `api/LEEME.md`. Mientras no esté, salen los frenos de los 18, de la deuda y al recibirse.
