@@ -240,6 +240,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 25/12/2026 | pendiente | **El pasatiempo "Redes sociales", desde los 13 años (Román, 25/12).** En el cuaderno se puede elegir a los 10, y a esa edad la app de Redes está bloqueada. |
 | 25/12/2026 | pendiente | **Desde qué edad se tienen redes.** La pantalla `redes` no dice que antes de los 13 no se puede publicar ni recibir marcas; el celular lo bloquea con la edad escrita a mano (`EDAD_DE_LAS_REDES`). Se necesita que lo mande ella, con el motivo escrito. |
 | 25/12/2026 | entregado (v0.123.0: `cumplimiento` y `evolucion`); falta usarlo en el celular | **Cómo viene cada marca y cómo crecieron los seguidores.** En la pantalla `redes`, cada contrato vigente trae cuántas publicaciones pide, pero no cuántas van hechas, cuántas semanas quedan para cumplir ni si ya tiene una falta; se necesita para avisar antes de la multa. Y de los seguidores llega solo el número de hoy: se necesita la evolución (como `historialEconomia`), para mostrar cuánto subieron en la semana y en el año. |
 | 25/12/2026 | resuelto (v0.122.0, comprobado el 25/12: `ocupa`; el carnet muestra la semana chiquita) | **Qué días y franjas ocupa cada combinación de estudio y trabajo.** En la pantalla `estudioYTrabajo`, cada combinación trae cuántas `franjas` lleva, pero no cuáles. Se necesita, para el jugador, la lista de las que ocupa (día, franja y si es facultad o trabajo), así el carnet muestra una semana chiquita antes de confirmar el cambio. |
