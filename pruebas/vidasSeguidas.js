@@ -7,7 +7,7 @@
 //   mezcla: la primera vida sin club propio, la segunda funda uno, la tercera compra uno, y así.
 //   edad: para comprobar en pocos minutos lo que imprime: la primera vida juega un año, está por recibirse y a esa edad pasa a entrenador principal, con plata (con 63 se retira a
 //     los dos años).
-// Cada vida estudia una carrera distinta (CARRERA_DE_LA_VIDA), para ver qué da cada título: la segunda, que en `mezcla` funda un club, Administración. Lo demás lo decide el
+// Cada vida estudia una carrera distinta (CARRERA_DE_LA_VIDA), para ver qué da cada título, aunque a los 18 el decisor haya elegido otra: la segunda, que en `mezcla` funda un club, Administración. Lo demás lo decide el
 // decisor automático, que si le falta plata estudia a medio ritmo y trabaja.
 // Qué tiene que dar: ninguna excepción; cada vida cierra con retiro; el guardado no crece sin freno (partida.vidas son resúmenes);
 // la velocidad por semana no se degrada; al final "vidas N" y "errores 0". Cada 5 años y al terminar cada vida imprime lo que mira pruebas/seguimientoDeVidas.js
@@ -37,7 +37,7 @@ function queEstudie(partida) {
   if (partida.etapa === 'entrenador') { if (partida.usuario.vida.trabajo === 'nada') estudiarYTrabajar(partida, { trabajo: 'medio' }); return; }
   const carrera = CARRERA_DE_LA_VIDA[partida.vidas.length % CARRERA_DE_LA_VIDA.length];
   const { usuario } = partida;
-  if (vaALaEscuela(usuario) || usuario.vida.carrera || titulosDe(usuario.formacion).length) return;
+  if (vaALaEscuela(usuario) || usuario.vida.carrera === carrera || titulosDe(usuario.formacion).length) return;
   estudiarYTrabajar(partida, { estudio: usuario.vida.trabajo === 'completo' ? 'medio' : 'completo', carrera });
 }
 let errores = 0;

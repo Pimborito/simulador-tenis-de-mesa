@@ -6,7 +6,8 @@
 
 import { crearJuego } from '../../api/juego.js';
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
-import { avanzarEnLaCarrera, efectoDelTitulo, estudiarYTrabajar, formasDeTrabajarMas, franjasDeLaCombinacion, loQueHace, ocupacionEscrita, terminarLaEscuela } from '../../engine/carrera/estudioYTrabajo.js';
+import { avanzarEnLaCarrera, efectoDelTitulo, estudiarYTrabajar, formasDeTrabajarMas, franjasDeLaCombinacion, loQueHace, ocupacionEscrita, ocupacionFija, terminarLaEscuela } from '../../engine/carrera/estudioYTrabajo.js';
+import { vistaDelEstudioYElTrabajo } from '../../api/vistas/estudioYTrabajo.js';
 import { ajustarPlantilla } from '../../engine/carrera/vida.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
@@ -147,6 +148,24 @@ console.log('\n6. Los mensajes');
   const r = await pedir({ estudio: 'medio', trabajo: 'medio', carrera: 'kinesiologia' });
   const plantilla = (await juego.enviar({ tipo: 'ver', pantalla: 'plantilla' })).datos;
   verificar(r.ok && plantilla.ocupacion === 'Facultad a medio ritmo y medio trabajo' && plantilla.dias.flatMap((d) => d.franjas).filter((f) => f.fija).length === 7, 'se cambia cuando uno quiere y la semana lo muestra');
+  const conFamilia = (familia, edad, vida, etapa = 'jugador') => { const q = chico(); q.usuario.familia = familia; q.economia.familia.tipo = familia; Object.assign(q.usuario, { edad, vida: { avances: {}, carrera: 'otra', ...vida } }); q.etapa = etapa; return q; };
+  const verlas = (q) => vistaDelEstudioYElTrabajo(q).combinaciones;
+  const ocupan = verlas(conFamilia('media', 19, { estudio: 'completo', trabajo: 'nada' }));
+  verificar(ocupan.every((x) => x.ocupa.length === x.franjas && new Set(x.ocupa.map((o) => `${o.dia}:${o.franja}`)).size === x.franjas), 'cada combinación dice qué franjas ocupa, sin repetir ninguna');
+  verificar(ocupan.every((x) => {
+    const q = conFamilia('media', 19, { estudio: x.estudio, trabajo: x.trabajo });
+    const fijas = DIAS.flatMap((dia) => FRANJAS.map((franja) => ({ dia, franja, que: ocupacionFija(q.usuario, dia, franja) }))).filter((f) => f.que);
+    return JSON.stringify(fijas) === JSON.stringify(x.ocupa);
+  }), 'y son las mismas que después le ocupa la semana');
+  const avisa = (q) => verlas(q).map((x) => x.aporte?.cambia ?? null);
+  const estudia = conFamilia('pudiente', 19, { estudio: 'completo', trabajo: 'nada' });
+  verificar(verlas(estudia).every((x) => x.aporte.cambia === (x.estudio === 'nada' ? 'baja' : null)), `si dejar la facultad le baja el aporte, lo avisa antes: "${verlas(estudia).find((x) => x.aporte.aviso).aporte.aviso}"`);
+  const dejo = conFamilia('pudiente', 19, { estudio: 'nada', trabajo: 'completo', dejoLosEstudios: true });
+  verificar(verlas(dejo).every((x) => x.aporte.cambia === (x.estudio === 'nada' ? null : 'devuelve')), `y si retoma se lo devuelven: "${verlas(dejo).find((x) => x.aporte.aviso).aporte.aviso}"`);
+  verificar([conFamilia('media', 19, { estudio: 'completo', trabajo: 'nada' }), conFamilia('pudiente', 23, { estudio: 'completo', trabajo: 'nada' })].every((q) => avisa(q).every((x) => x === null)), 'con otra familia, o desde los 23, no cambia nada');
+  verificar(verlas(conFamilia('pudiente', 26, { estudio: 'completo', trabajo: 'nada' })).every((x) => x.aporte === null), 'cuando ya no lo mantienen no hay aporte');
+  const cobra = (cambio) => { const q = conFamilia('pudiente', 19, { estudio: 'completo', trabajo: 'nada' }); q.economia.saldo = 0; const dice = verlas(q).find((x) => x.clave === cambio).aporte.valor; const [estudio, trabajo] = cambio.split('+'); estudiarYTrabajar(q, { estudio, trabajo }); jugarSemana(q, {}); return Math.abs(q.economia.semana.ingresos.aporteFamiliar - dice) <= 1; };
+  verificar(cobra('nada+nada') && cobra('completo+nada'), 'y lo que dice es lo que después entra a la cuenta');
   const c = chico();
   const suyo = crearJuego({ partida: c, autoguardar: false });
   c.usuario.edad = 17; c.mundo.semana = 52;

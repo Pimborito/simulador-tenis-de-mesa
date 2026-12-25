@@ -42,6 +42,18 @@ Prueba larga del 23/12/2026 (v0.103.0, semilla 7, `mezcla`, corrida 51388506784)
 - [x] Los oros juveniles de Argentina: 37 a 111 cada 5 años, sin tendencia. Guardado de 9,0 a 9,8 MB y 413 a 451 ms por semana: no crecen sin freno.
 - No lo mide, porque las decisiones automáticas no lo usan: pareja de dobles, torneos de afuera del jugador, plan táctico, partidos en vivo.
 
+Prueba larga del 25/12/2026 (código de la v0.120.0, semilla 7, `mezcla`, corrida 51713384351, 3 vidas y 150 años): errores 0, 508 ms por semana al principio y 461 al final, guardado de 9,6 MB. Resultado:
+
+- [x] Ninguna quiebra ni semana de ajuste. En rojo, el 16, 5 y 2 % de las semanas de jugador.
+- [x] Títulos: a los 29, 25 y 27 años. Plata que rindieron, de jugador y de entrenador (millones de 2026): una carrera fuera del deporte 14,4 y 97,9; Administración 13,1 y 29,7 con el club fundado, 9,2 y 54,4 con el comprado. Son unos 1 a 3 por año sobre 16 a 21 que entran.
+- [ ] Kinesiología no se midió: el decisor eligió Administración a los 18 antes que el script y la vida 3 la repitió. Script corregido el mismo día, sin volver a correrla. Educación Física tampoco se midió.
+- [ ] Las tres vidas llegaron al tope de lo que suma entrenar bien (1,030; promedio 1,020 a 1,029), también la que jugó siempre en el mismo club sin entrar nunca al grupo de competencia. La v0.119.0 se calibró sin clases particulares y el decisor las toma siempre que puede: ver si las clases solas llevan al tope y le sacan peso al club.
+- [x] Grupo de competencia: 0, 54 y 67 % del tiempo, con 0, 4 y 3 avisos de entrar o salir. Cuota promedio: 16.000, 16.000 y 19.000 por semana.
+- [ ] La plata del jugador queda siempre en cero: sin pagar quedaron 121, 68 y 86 inscripciones en 14, 24 y 19 años, más clases y salidas. Es en parte el decisor, que pide todas las semanas lo que no puede pagar. Falta separar cuánto es él y cuánto el juego.
+- [ ] El club fundado se sostuvo 23 años, pero el dueño sacó 0,3 millones y puso 3,9; el comprado se sostuvo 28 y el dueño sacó 194 y puso 5. Ver por qué el fundado no crece (nivel 20, 1 mejora) y si es el decisor.
+- [ ] El prestigio estuvo al tope el 44, 25 y 11 % del tiempo (34 % en la prueba anterior).
+- [x] Estrés alto del entrenador: 0 % en las tres (era el 10 %; confirma la v0.112.0). Aprobación de la Selección: promedio 58, 48 y 61, nunca al tope (confirma la v0.113.0).
+
 Pedidos del chat de interfaz sin hacer:
 
 

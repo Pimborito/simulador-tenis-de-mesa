@@ -68,5 +68,9 @@ export const TEXTOS_DE_ESTUDIO = {
     edad: 'Todavía vas a la escuela', dosCompletos: 'Las dos cosas completas no entran en la semana', faltaCarrera: 'Elegí qué carrera estudiar',
     yaRecibido: 'Ya tenés ese título', deEntrenador: 'De entrenador solo podés tener medio trabajo, y con un título de una carrera fuera del deporte',
   },
+  aporte: {
+    baja: 'Si dejás de estudiar, tu familia te baja el aporte de {hoy} a {monto} por semana.',
+    devuelve: 'Si volvés a estudiar, tu familia te vuelve a poner el aporte entero: de {hoy} a {monto} por semana.',
+  },
   enPausa: 'Viviendo afuera, la facultad y el trabajo quedan en pausa.',
 };

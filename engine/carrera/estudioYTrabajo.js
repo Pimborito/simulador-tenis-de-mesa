@@ -7,6 +7,7 @@
 
 import { CARRERAS, RITMOS, FRANJAS_FIJAS, FRANJAS_DE_LA_CARRERA, OCUPACIONES } from '../../data/estudioYTrabajo.js';
 import { VIDA } from '../../data/carrera.js';
+import { DIAS, FRANJAS } from '../../data/actividades.js';
 
 export const crearVida = () => ({ estudio: 'nada', trabajo: 'nada', carrera: null, avances: {} });
 
@@ -44,6 +45,12 @@ export function franjasDeLaCombinacion(estudio, trabajo) {
   return { facultad: contar('facultad'), trabajo: contar('trabajo') };
 }
 
+/** Qué franjas le ocupa una combinación, en el orden de la semana: [{ dia, franja, que }], con `que` en `facultad` o `trabajo`. */
+export function franjasQueOcupa(estudio, trabajo) {
+  const fijas = Object.entries(FRANJAS_FIJAS[`${estudio}+${trabajo}`]);
+  return DIAS.flatMap((dia) => FRANJAS.flatMap((franja) => fijas.filter(([, porFranja]) => porFranja[franja]?.includes(dia)).map(([que]) => ({ dia, franja, que }))));
+}
+
 /** El medio trabajo del entrenador: el que tiene un título que se lo permite. */
 const pagaDeEntrenador = (usuario) => efectoDelTitulo(usuario.formacion, 'trabajoDeEntrenador', 0);
 export const titulosDe = (formacion) => formacion?.titulos ?? [];
@@ -70,6 +77,13 @@ export function cambioCompleto(usuario, { estudio, trabajo, carrera }) {
   return { estudio: estudio ?? vida.estudio, trabajo: trabajo ?? vida.trabajo, carrera: carrera ?? vida.carrera };
 }
 
+/** Cómo le queda la vida con ese cambio (completo). Si deja de estudiar, o ya había dejado y no retoma, queda anotado. */
+export function vidaConElCambio(usuario, cambio) {
+  const { dejoLosEstudios, ...queda } = suVida(usuario);
+  const dejo = cambio.estudio === 'nada' && (dejoLosEstudios || queda.estudio !== 'nada');
+  return { ...queda, ...cambio, ...(dejo ? { dejoLosEstudios: true } : {}) };
+}
+
 /**
  * Cambia el estudio y/o el trabajo. Dejar la carrera es una pausa: su avance queda.
  * @param {{ estudio?: string, trabajo?: string, carrera?: string }} pedido
@@ -81,10 +95,7 @@ export function estudiarYTrabajar(partida, pedido) {
   if (!RITMOS[cambio.estudio] || !RITMOS[cambio.trabajo]) throw new Error(`Ritmo desconocido: ${cambio.estudio} y ${cambio.trabajo}`);
   const motivo = motivoDeNoCambiar(partida, cambio);
   if (motivo) return { ok: false, motivo };
-  const vida = suVida(usuario);
-  const { dejoLosEstudios, ...queda } = vida;
-  const dejo = cambio.estudio === 'nada' && (dejoLosEstudios || vida.estudio !== 'nada');
-  usuario.vida = { ...queda, ...cambio, ...(dejo ? { dejoLosEstudios: true } : {}) };
+  usuario.vida = vidaConElCambio(usuario, cambio);
   return { ok: true };
 }
 
