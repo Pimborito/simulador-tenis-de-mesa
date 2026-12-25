@@ -52,7 +52,11 @@ Prueba larga del 25/12/2026 (código de la v0.120.0, semilla 7, `mezcla`, corrid
   - Las clases no tapan al club: con dos por semana, del chico al grande quedan 1,6 a 1,8 puntos (2,1 a 2,2 sin clases). Por el tope, en el grande suman la mitad que en el chico.
   - Una clase cuesta 28.000 por semana y suma 0,3 a 0,9 puntos; pasar del club chico al grande cuesta unos 12.600 más por semana y suma 2,1 a 2,2. Lo medido usó siempre los mismos ejercicios: no se probó una clase apuntada a lo que más le falta.
 - [x] Grupo de competencia: 0, 54 y 67 % del tiempo, con 0, 4 y 3 avisos de entrar o salir. Cuota promedio: 16.000, 16.000 y 19.000 por semana.
-- [ ] La plata del jugador queda siempre en cero: sin pagar quedaron 121, 68 y 86 inscripciones en 14, 24 y 19 años, más clases y salidas. Es en parte el decisor, que pide todas las semanas lo que no puede pagar. Falta separar cuánto es él y cuánto el juego.
+- [x] La plata del jugador queda siempre en cero: sin pagar quedaron 121, 68 y 86 inscripciones en 14, 24 y 19 años. **Investigado el 25/12/2026 sin cambiar el juego** (6 personas, 4 años cada una, tres formas de gastar: como hoy, guardando siempre 150.000 antes de pagar clases o salidas, y sin clases ni salidas). Es el decisor, no el juego: gasta todo cada semana y no llega a los torneos caros (Regional Abierto, Challenger y Grand Prix).
+  - Inscripciones que pudo pagar, de hoy a guardando: familia con lo justo 56 a 98 % (dos personas), media 75 a 99 %, buena situación 99 y 99 %, de grande (24 a 28 años) 41 a 85 % y 49 a 85 %. Sin clases ni salidas da casi lo mismo que guardando.
+  - El nivel al final queda parecido: entre 1,3 menos y 1,3 más. Guardando sigue tomando clases y saliendo, salvo una de las dos de familia con lo justo, que tomó 37 clases en vez de 154.
+  - De grande pasa en rojo del 10 al 14 % de las semanas con las tres formas.
+  - [ ] Propuesto: que el decisor guarde para los torneos.
 - [ ] El club fundado se sostuvo 23 años, pero el dueño sacó 0,3 millones y puso 3,9; el comprado se sostuvo 28 y el dueño sacó 194 y puso 5. Ver por qué el fundado no crece (nivel 20, 1 mejora) y si es el decisor.
 - [ ] El prestigio estuvo al tope el 44, 25 y 11 % del tiempo (34 % en la prueba anterior).
 - [x] Estrés alto del entrenador: 0 % en las tres (era el 10 %; confirma la v0.112.0). Aprobación de la Selección: promedio 58, 48 y 61, nunca al tope (confirma la v0.113.0).
