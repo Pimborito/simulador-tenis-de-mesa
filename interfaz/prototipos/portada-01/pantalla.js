@@ -12,13 +12,14 @@ import { carnet, enBlanco } from './vistas/vida.js';
 const aca = (ruta) => new URL(ruta, import.meta.url);
 const MEDIDAS = { pc: [260, 337], celular: [560, 188] }; // el tamaño con que se dibuja el carnet; las mismas de portada.css
 const MESAS = { comedor: 'comedor', club: 'club', granTorneo: 'torneo' };
+const DE_LA_LUZ = ['ventana', 'hojas'].map((n) => aca(`imagenes/${n}.webp`)); const DE_LAS_PELOTAS = ['pelota-comedor', 'pelota-club', 'silueta-club-pc', 'silueta-club-celular'].map((n) => aca(`imagenes/${n}.webp`));
 const laUltima = (enLaMesa) => enLaMesa.find((v) => v?.ultima);
 
 /** Lo que hay en la mesa y cuál mesa toca: la de hasta dónde llegó la última vida. Con `prueba`, unas inventadas. */
 async function preparar({ vidas, datos: { prueba } }) {
   const modelo = prueba ? (await import('./prueba/ejemplos.js')).ejemplo(prueba) : { enLaMesa: await vidas.listar() };
   modelo.mesa ??= MESAS[laUltima(modelo.enLaMesa)?.hastaDonde] ?? 'comedor';
-  await bajarFotos([aca(`imagenes/${modelo.mesa}-${vista()}.webp`), ...(vista() === 'pc' ? fotosDobladas(modelo.enLaMesa) : [])]);
+  await bajarFotos([aca(`imagenes/${modelo.mesa}-${vista()}.webp`), ...(modelo.mesa === 'comedor' ? DE_LA_LUZ : []), ...(vista() === 'pc' ? fotosDobladas(modelo.enLaMesa) : [])]);
   return modelo;
 }
 
@@ -64,6 +65,7 @@ function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
 export const pantalla = {
   hojas: ['../comun/objetos/base', 'estilos/portada', 'estilos/movimiento', 'estilos/carteles'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: '<main id="escena"></main><p id="aviso" role="status"></p><dialog id="cartel"></dialog>',
+  fotos: () => [...DE_LA_LUZ, ...DE_LAS_PELOTAS], deEstilo: (selector) => !selector.includes('[data-mesa='), // la foto de la mesa la abre `preparar`: solo la que toca
   despues: ['crear', 'habitacion'],
   adelantar: ({ vidas }) => preparar({ vidas, datos: {} }), preparar, montar,
 };

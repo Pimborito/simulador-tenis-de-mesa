@@ -1,5 +1,5 @@
 // El juego en una sola página: el motor arranca una vez y las pantallas se cambian adentro. Cómo se suma una pantalla está en LEEME.md.
-import { bajarFotos, bajarLetras, fotosDeLasHojas } from '../comun/pantalla/fotos.js';
+import { adelantarFotos, bajarFotos, bajarLetras, fotosDeLasHojas } from '../comun/pantalla/fotos.js';
 import { crearVidas } from '../comun/vidas/vidas.js';
 import { pantalla as crear } from '../crear-01/pantalla.js';
 import { pantalla as cuaderno } from '../cuaderno-02/pantalla.js';
@@ -23,10 +23,10 @@ for (const [clave, p] of Object.entries(PANTALLAS)) for (const { href, media = '
   hojas.get(href.href).de.add(clave);
 }
 const bajadas = Promise.all([...letras, ...[...hojas.values()].map(({ l }) => l)].map((l) => new Promise((ok, mal) => { l.onload = ok; l.onerror = () => mal(new Error('No se pudo cargar el juego. Revisá la conexión y probá de nuevo.')); })));
-/** Las fotos que ponen las hojas de estilo de una pantalla. */
-const fotosDeEstilo = (clave) => fotosDeLasHojas([...hojas.values()].filter(({ de }) => de.has(clave)).map(({ l, media }) => ({ hoja: l.sheet, media })));
+/** Las fotos que ponen las hojas de estilo de una pantalla. `sirve`: ver `fotosDeLasHojas`. */
+const fotosDeEstilo = (clave, sirve = PANTALLAS[clave].deEstilo) => fotosDeLasHojas([...hojas.values()].filter(({ de }) => de.has(clave)).map(({ l, media }) => ({ hoja: l.sheet, media })), sirve);
 /** Todo lo que usan las pantallas. */
-const todo = async () => (await Promise.all(Object.entries(PANTALLAS).map(async ([clave, p]) => [...fotosDeEstilo(clave), ...(await p.fotos?.() ?? [])]))).flat().map(String);
+const todo = async () => (await Promise.all(Object.entries(PANTALLAS).map(async ([clave, p]) => [...fotosDeEstilo(clave, () => true), ...(await p.fotos?.() ?? [])]))).flat().map(String);
 
 const direccion = (clave, datos) => { const p = new URLSearchParams({ ...(clave !== 'portada' && { pantalla: clave }), ...datos }).toString(); return location.pathname + (p && `?${p}`); };
 function deLaDireccion() { const { pantalla: clave = 'portada', ...datos } = Object.fromEntries(new URLSearchParams(location.search)); return clave in PANTALLAS ? [clave, datos] : ['portada', {}]; }
@@ -39,14 +39,14 @@ async function poner(clave, datos, modelo) {
   puesta.alVolver = (await PANTALLAS[clave].montar(modelo, { vidas, ir, volver, senal: salida.signal }))?.alVolver;
 }
 
-/** Deja listo lo de las pantallas a las que se suele ir desde esta. */
-const adelantarLasQueSiguen = (clave) => Promise.all(PANTALLAS[clave].despues.flatMap((otra) => [PANTALLAS[otra].adelantar({ vidas }).catch(() => {}), bajarFotos(fotosDeEstilo(otra))]));
+/** Deja listo lo de las pantallas a las que se suele ir desde esta: de a una, para que no se trabe la que se está usando. */
+async function adelantarLasQueSiguen(clave, senal) { for (const otra of PANTALLAS[clave].despues) { if (senal?.aborted) return; await PANTALLAS[otra].adelantar({ vidas }).catch(() => {}); await adelantarFotos(fotosDeEstilo(otra), senal); } }
 
 /** Prepara la pantalla con la anterior todavía a la vista y recién ahí las cambia. */
 async function mostrar(clave, datos, aviso) {
   const [modelo] = await Promise.all([PANTALLAS[clave].preparar({ vidas, datos }), bajarFotos(fotosDeEstilo(clave))]); if (aviso) modelo.aviso = aviso;
   if (puesta && document.startViewTransition) { const paso = document.startViewTransition(() => poner(clave, datos, modelo)); paso.ready.catch(() => {}); paso.finished.catch(() => {}); await paso.updateCallbackDone; } else await poner(clave, datos, modelo);
-  const { signal } = puesta.salida; setTimeout(() => { if (!signal.aborted) adelantarLasQueSiguen(clave); }, 900);
+  const { signal } = puesta.salida; setTimeout(() => { if (!signal.aborted) adelantarLasQueSiguen(clave, signal); }, 900);
 }
 
 /**

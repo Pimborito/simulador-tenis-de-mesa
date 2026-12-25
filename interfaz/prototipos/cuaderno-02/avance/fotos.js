@@ -1,6 +1,6 @@
 // Las fotos de la semana: cuál queda de cada día y su recorte, listo antes de que se vea. Una por día, sin repetir mientras haya otra, y primero lo que menos veces hizo en la semana.
 
-import { bajarFotos } from '../../comun/pantalla/fotos.js';
+import { bajarFotos, unRatoLibre } from '../../comun/pantalla/fotos.js';
 import { LAMINAS } from '../../cuaderno-01/dibujos.js';
 
 const [DERECHA, SAQUE, REVES, TACTICA] = [0, 1, 2, 3].map((n) => ['golpes', n]);
@@ -36,7 +36,6 @@ export function fotosDeLaSemana(dias) {
 
 const ANCHOS = { grande: 768, chica: 240 };
 const RECORTE = 0.004; // el borde de cada cuadrante, que en la lámina toca al de al lado
-const abiertas = []; // retenidas: si no, el navegador las suelta y vuelven a aparecer en blanco
 const laminas = new Map(); const recortes = new Map(); const listos = new Map();
 const rutaDe = (archivo) => new URL(`../../semana-13/interfaz/inicio/${archivo}.webp`, import.meta.url).href;
 const TODAS = new Map([...Object.values(LAMINAS).map((l) => l.slice(0, 2)), ...Object.values(TAMBIEN).flat(), ...Object.values(DEL_ATRIBUTO)].map((l) => [mismo(l), l]));
@@ -53,21 +52,21 @@ async function recortar([archivo, cuadrante]) {
   return Object.fromEntries(await Promise.all(Object.entries(ANCHOS).map(async ([cual, ancho]) => {
     const alto = Math.round(ancho * 2 / 3); const chico = await createImageBitmap(i, Math.round(x + bx), Math.round(y + by), Math.round(w - 2 * bx), Math.round(h - 2 * by), { resizeWidth: ancho, resizeHeight: alto, resizeQuality: 'high' });
     const lienzo = Object.assign(document.createElement('canvas'), { width: ancho, height: alto }); lienzo.getContext('bitmaprenderer').transferFromImageBitmap(chico);
-    const url = URL.createObjectURL(await new Promise((listo) => { lienzo.toBlob(listo, 'image/jpeg', 0.88); })); const abierta = new Image(); abierta.src = url; await abierta.decode(); abiertas.push(abierta); return [cual, url];
+    const url = URL.createObjectURL(await new Promise((listo) => { lienzo.toBlob(listo, 'image/jpeg', 0.88); })); return [cual, url];
   })));
 }
 const recorteDe = (cual) => { const clave = mismo(cual); if (!recortes.has(clave)) { const r = recortar(cual); recortes.set(clave, r); r.then((urls) => listos.set(clave, urls), () => recortes.delete(clave)); } return recortes.get(clave); };
 /** Las direcciones de un recorte, si ya está hecho. */
 export const recorteListo = (cual) => listos.get(mismo(cual.slice(0, 2)));
-const unRatoLibre = () => new Promise((listo) => { (globalThis.requestIdleCallback ?? setTimeout)(listo); });
-/** Baja y recorta todas, de a una y en los ratos libres, mientras se arma la semana. Las láminas enteras también quedan abiertas: las usa el editor de cada franja. */
+/** Baja y recorta todas, de a una y en los ratos libres, mientras se arma la semana. Cada lámina se suelta al terminar con ella: abierta ocupa mucho. */
 export async function adelantarFotos() {
-  if (listos.size === TODAS.size) return; const enteras = bajarFotos(archivosDeLasFotos());
-  for (const cual of TODAS.values()) { await unRatoLibre(); await recorteDe(cual).catch(() => {}); }
-  for (const l of laminas.values()) l.then((foto) => foto.close(), () => {}); laminas.clear(); await enteras; // recortadas ya no hacen falta y ocupan mucha memoria
+  for (const [archivo, cuales] of Map.groupBy(TODAS.values(), ([a]) => a)) {
+    for (const cual of cuales) { await unRatoLibre(); await recorteDe(cual).catch(() => {}); }
+    const entera = laminas.get(archivo); laminas.delete(archivo); entera?.then((l) => l.close(), () => {});
+  }
 }
 /** Deja listas las fotos de una semana. La que no se pudo bajar no se muestra. */
 export const prepararFotos = (dias) => Promise.all(dias.map(async (d) => {
   if (!d.foto) return d;
-  try { return { ...d, foto: { ...d.foto, urls: await recorteDe(d.foto.lamina) } }; } catch { return { ...d, foto: null }; }
+  try { const urls = await recorteDe(d.foto.lamina); await bajarFotos(Object.values(urls)); return { ...d, foto: { ...d.foto, urls } }; } catch { return { ...d, foto: null }; }
 }));
