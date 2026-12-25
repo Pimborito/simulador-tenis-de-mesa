@@ -1,15 +1,14 @@
 // El carnet de jugador: el que cuelga en el placard y, de cerca, el frente con la foto y el dorso con los rankings.
 
-import { escudoDe } from '../../comun/escudo.js';
 import { aMano, datosAMano, deCerca, limpio } from '../../comun/objetos/piezas.js';
 
-const FOTO = '<span class="foto"><img src="imagenes/foto-nico.webp" alt=""></span>';
+const foto = (c) => `<span class="foto"><img src="${c.retrato}" alt="" decoding="sync"></span>`;
 
-export const carnetChico = (c) => `<span class="colgado"><span class="cinta"></span><span class="tarjeta"><span class="franja">${escudoDe(c.clubId, c.club)}<i>Carnet</i></span>${FOTO}<b>${limpio(c.nombre)}</b><small>${c.division?.completa ?? 'Sin federar'}</small></span></span>`;
+export const carnetChico = (c) => `<span class="colgado"><span class="cinta"></span><span class="tarjeta"><span class="franja">${c.escudo}<i>Carnet</i></span>${foto(c)}<b>${limpio(c.nombre)}</b><small>${c.division?.completa ?? 'Sin federar'}</small></span></span>`;
 
 function frente(c) {
-  return `<div class="objeto carnet-grande"><header>${escudoDe(c.clubId, c.club)}<div><small>Carnet de jugador</small><b>${limpio(c.club)}</b></div></header>
-    ${FOTO}<div class="quien"><h2>${limpio(c.nombre)}</h2><p>${c.edad} años</p><p>${c.estilo}</p><p>Mano ${c.mano.toLowerCase()}</p></div>
+  return `<div class="objeto carnet-grande"><header>${c.escudo}<div><small>Carnet de ${c.quien}</small><b>${limpio(c.club)}</b></div></header>
+    ${foto(c)}<div class="quien"><h2>${limpio(c.nombre)}</h2><p>${c.edad} años</p><p>${c.estilo}</p><p>Mano ${c.mano.toLowerCase()}</p></div>
     <footer><span><small>División</small>${c.division?.corta ?? 'Sin federar'}</span><span><small>Nivel</small>${c.nivel}</span></footer></div>`;
 }
 

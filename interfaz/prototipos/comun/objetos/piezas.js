@@ -3,7 +3,8 @@
 const ENTIDADES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const limpio = (texto) => String(texto ?? '').replace(/[&<>"]/g, (c) => ENTIDADES[c]);
 
-export const foto = (nombre) => `<img class="objeto" src="imagenes/${nombre}.webp" alt="">`;
+/** @param {string} ruta la dirección de la foto */
+export const foto = (ruta) => `<img class="objeto" src="${ruta}" alt="">`;
 /** Un renglón impreso con el dato escrito a mano. */
 export const aMano = (que, valor) => (valor || valor === 0 ? `<div><dt>${que}</dt><dd>${limpio(valor)}</dd></div>` : '');
 export const datosAMano = (...renglones) => `<dl class="datos">${renglones.join('')}</dl>`;

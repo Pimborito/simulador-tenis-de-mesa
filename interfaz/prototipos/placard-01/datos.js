@@ -1,5 +1,6 @@
 // De lo que contesta la API a lo que muestran las vistas. Funciones puras: no tocan la pantalla.
 
+import { escudoDe } from '../comun/escudo.js';
 import { ESTADOS, escalon } from '../comun/estados.js';
 
 const ESTILOS = { atacante: 'Atacante', allround: 'All-round', defensor: 'Defensor' };
@@ -30,16 +31,16 @@ function profeALaVista({ profe, consejos, sinProfe }) {
 }
 
 /** Todo lo que se ve en el placard. */
-export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, clubId, acciones }) {
+export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, retrato, acciones }) {
   const [tecnica, fisico, mental] = ficha.grupos;
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const { estado } = ficha;
   const accion = (id) => acciones.find((a) => a.id === id) ?? null;
-  const club = { clubId, club: inicio.club };
+  const { clubId, identidadDelClub } = inicio; const club = { clubId, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, identidadDelClub) : '' };
   return {
     fecha: inicio.fecha, saldo: inicio.saldo,
     carnet: {
-      nombre: inicio.persona.completo, edad: ficha.edad, ...club, nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), ocupacion: inicio.ocupacion,
+      nombre: inicio.persona.completo, retrato, quien: inicio.persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, ...club, nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), ocupacion: inicio.ocupacion,
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
       partidos: ficha.partidos, titulos: ficha.titulosNacionales,

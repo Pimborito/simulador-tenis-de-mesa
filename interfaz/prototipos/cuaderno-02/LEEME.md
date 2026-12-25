@@ -8,7 +8,7 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 
 1. La hoja gira y aparecen los días; el motor juega la semana mientras tanto.
 2. Pasan los siete días. Cada entrenamiento trae su sello y llena sus barras (en PC están todas; en el celular aparecen solo las suyas). Cada día deja una foto, que se ve en grande y queda pegada. Los torneos muestran su planilla.
-3. La hoja gira otra vez: el balance. "Seguir" trae los avisos del motor, cada uno con su papel, y después la semana nueva (en el juego, la habitación).
+3. La hoja gira otra vez: el balance. "Seguir" trae los avisos del motor, cada uno con su papel (algunos llevan a otra pantalla: `DESTINOS`, en `comun/avisos/`), y después la semana nueva (en el juego, la habitación).
 
 Un toque adelanta, "Ver todo" va al balance y tocar una foto pegada frena para mirarla. Dura de 20 a 30 segundos, según los entrenamientos (`DURA`, en `avance/recorrido.js`). El balance muestra energía, ánimo, cansancio y estrés con barras de 0 a 100: verde, amarillo o rojo según cómo está, y rayado lo que cambió.
 

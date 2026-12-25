@@ -37,7 +37,7 @@ with sync_playwright() as p:
         g.on('console', lambda m: fallas.append(f'{ancho}x{alto} consola: {m.text[:200]}') if m.type == 'error' else None)
         g.on('pageerror', lambda e: fallas.append(f'{ancho}x{alto} error: {e}'))
         g.goto(f'{URL}?caso={caso}')
-        g.wait_for_selector('#cargando', state='hidden', timeout=90000)
+        g.wait_for_selector('.boton-prueba', timeout=90000)
         g.wait_for_timeout(300)
         return g
 
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     tocar(g, '[data-a="ir:0"]'); g.wait_for_timeout(800); esperar('las solapas llevan a su parte y no queda ninguna hoja a medio girar', pagina(g) == 0 and g.locator('.hoja-que-gira, .tapando').count() == 0); g.close()
 
     g = abrir(1280, 720, 'cumple'); antes = pegadas(g); esperar('antes de cerrar el año no hay sobre', g.locator('.sobre-en-la-mesa').count() == 0)
-    tocar(g, '[data-a=jugarSemana]'); esperar('al cerrar el año llega el sobre y todavía no cuenta', g.locator('.sobre-en-la-mesa img').count() == 1 and pegadas(g) == antes)
+    tocar(g, '.semana-prueba'); esperar('al cerrar el año llega el sobre y todavía no cuenta', g.locator('.sobre-en-la-mesa img').count() == 1 and pegadas(g) == antes)
     tocar(g, '[data-a="abrir:sobre"]'); tocar(g, '.papel [data-a=romper]'); esperar('trae la que cumplió', g.locator('[data-a="pegar:copaDeClubes"]').count() >= 1); g.close()
 
     g = abrir(390, 844, 'estrella', dedo=True)

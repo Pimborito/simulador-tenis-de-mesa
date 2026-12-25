@@ -1,4 +1,4 @@
-/* La base de las pantallas que son un lugar con objetos (placard, lata): la foto, los objetos que se tocan, la barra, el pie y los avisos. */
+/* La base de las pantallas que son un lugar con objetos (placard, lata, álbum): la foto, los objetos que se tocan, la barra, el pie y los avisos. */
 /* Cada pantalla pone en su hoja la foto (`background-image` de `#escena`, 16:9 y 1290 × 2400) y dónde cae cada objeto, de 0 a 1 (`--x`, `--y`, `--w`, `--h`). */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,7 +34,6 @@ button { -webkit-tap-highlight-color: transparent; } button:is(:active, .tocado)
 
 #aviso { position: fixed; z-index: 6; left: 50%; bottom: calc(var(--pie) + 10px); translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); padding: .6em 1.1em; border-radius: 9px; background: #143d2c; box-shadow: 0 6px 20px #000a; color: #e9ffef; }
 #aviso:empty { display: none; } #aviso.error { background: #7a1d17; color: #fff; }
-#cargando { position: fixed; z-index: 7; inset: 0; display: grid; place-items: center; background: #1c0a05; color: #fff3d8; font: italic 26px b; }
 dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; border: 0; border-radius: 14px; background: #f8f1e2; color: var(--tinta); }
 dialog::backdrop { background: #120502bd; } dialog h2 { font: italic 26px b; margin-bottom: 8px; }
 .caso { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 8px 12px; border: 1px solid #0002; border-radius: 9px; text-align: left; } .caso small { display: block; color: var(--suave); font-size: .9rem; } .caso[aria-current=true] { background: #ffdf9e; }

@@ -1,6 +1,7 @@
 // El cuaderno: armar la semana y avanzarla. Acá están los botones y los mensajes; los datos están en modelo.js, lo que se ve en vista.js y el avance en avance/.
 import { limpio } from '../cuaderno-01/dibujos.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
+import { DESTINOS } from '../comun/avisos/avisos.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
 import { crearAvance } from './avance/avance.js';
@@ -27,9 +28,10 @@ async function preparar({ vidas, datos: { vida } }) {
 /** @returns {{ alVolver: () => boolean }} si el botón de volver del celular se resuelve acá adentro */
 function montar({ vida }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso');
-  let ocupado = false; let apurado = null; let aLosTorneos = false; let deshacer = null; let reloj; let formulario; let avanzando = false;
+  let ocupado = false; let apurado = null; let destino = null; // a dónde se va al terminar los avisos: `[pantalla, datos]`; si no, a la habitación
+  let deshacer = null; let reloj; let formulario; let avanzando = false;
   const alaHabitacion = () => volver('habitacion', { vida });
-  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { await vidas.guardar(vida); avanzando = false; await (aLosTorneos ? ir('laptop', { vida }, { reemplaza: true }) : alaHabitacion()); } });
+  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { await vidas.guardar(vida); avanzando = false; await (destino ? ir(destino[0], { vida, ...destino[1] }, { reemplaza: true }) : alaHabitacion()); } });
 
   const guardado = crearGuardador(vidas, vida, (texto) => decir({ texto }, { error: true }));
 
@@ -63,7 +65,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     catalogo: () => irA('catalogo'), cuaderno: () => irA('semana'), volver: () => irA('semana', { alDia: true }), porQue() { s.porQue = !s.porQue; mostrar({ arriba: false }); }, plan() { verPropuesta(); mostrar(); },
     aceptar: () => guardar(aceptarPropuesta()), liberar: () => guardar(ponerEn([s.elegida], { tipo: 'libre' })), deshacer: () => deshacer && guardar(deshacer()),
     guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },
-    avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), verTorneos() { aLosTorneos = true; return avance.seguir(); }, contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
+    avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), verTorneos() { destino = ['laptop']; return avance.seguir(); }, irDesde(cual) { const [tipo, clave] = cual.split(':'); destino = DESTINOS[tipo].a; return avance.contestar(clave); }, contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
     frenos: () => avance.ponerPapel(papelDeFrenos(s.elegidos)), freno: (clave) => elegirFreno(clave, !s.elegidos[clave]), maximo: (n) => elegirFreno('maximo', Number(n)),
     async salir() { await guardado.listo; await alaHabitacion(); },
   };

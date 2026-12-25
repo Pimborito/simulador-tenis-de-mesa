@@ -19,7 +19,7 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), mira
     if (!e.matches('.papel, .cosa') && !e.querySelector('.circulo') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien(e));
     if (e.matches('button') && (c.height < 41 || c.width < 41)) x.push('boton chico (' + Math.round(c.width) + ' x ' + Math.round(c.height) + '): ' + quien(e)); }
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-  if (!mirando) { const c = [...document.querySelectorAll('.cartel, .alerta, .tarjeta, footer button, body > header h1, body > header p')]; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (pisa(caja(c[i]), caja(c[j]))) x.push('se pisan: ' + quien(c[i]) + ' y ' + quien(c[j])); }
+  if (!mirando) { const c = [...document.querySelectorAll('.cartel, .alerta, .tarjeta, body > footer button, body > header h1, body > header p')]; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (pisa(caja(c[i]), caja(c[j]))) x.push('se pisan: ' + quien(c[i]) + ' y ' + quien(c[j])); }
   else if (pisa(caja(document.querySelector('.objeto')), caja(document.querySelector('.papel')))) x.push('el objeto pisa el papel');
   if (mirando) { const o = caja(document.querySelector('.objeto')); if (o.top < -1 || o.bottom > innerHeight - caja(document.querySelector('body > footer')).height + 1 || o.left < -1) x.push('el objeto se sale de la ventana'); }
   if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
@@ -33,7 +33,7 @@ with sync_playwright() as p:
         g.on('console', lambda m: fallas.append(f'{ancho}x{alto} consola: {m.text[:200]}') if m.type == 'error' else None)
         g.on('pageerror', lambda e: fallas.append(f'{ancho}x{alto} error: {e}'))
         g.goto(f'{URL}?caso={caso}')
-        g.wait_for_selector('#cargando', state='hidden', timeout=60000)
+        g.wait_for_selector('.boton-prueba', timeout=60000)
         g.wait_for_timeout(400)
         return g
 
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     esperar('elegir un club todavía no te cambia', g.inner_text('.club h2').lower() == 'club deportivo berazategui')
     tocar(g, '[data-a=pedirPase]'); esperar('pide el pase y cambia de club', g.inner_text('.club h2').lower() == club.lower())
     tocar(g, '.volver'); esperar('con el club cambia la camiseta colgada', g.locator('.del-club img').count() == 1); tocar(g, '[data-a="abrir:camiseta"]')
-    tocar(g, '.volver'); tocar(g, '[data-a=jugarSemana]'); esperar('avanza la semana', 'Semana 26' not in g.inner_text('#fecha')); g.close()
+    tocar(g, '.volver'); tocar(g, '.semana-prueba'); esperar('avanza la semana', 'Semana 26' not in g.inner_text('#fecha')); g.close()
     navegador.close()
 
 print('\n'.join(fallas))

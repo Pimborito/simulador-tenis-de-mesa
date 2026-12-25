@@ -21,7 +21,7 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), mira
     if (e.matches('button') && (c.height < 41 || c.width < 41)) x.push('boton chico (' + Math.round(c.width) + ' x ' + Math.round(c.height) + '): ' + quien(e)); }
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   if (!mirando) for (const h of document.querySelectorAll('.hoja-pegada')) if (h.scrollHeight > h.clientHeight + 2 || h.scrollWidth > h.clientWidth + 2) x.push('no entra en la hoja: ' + quien(h));
-  if (!mirando) { const c = [...document.querySelectorAll('.cartel, .alerta, footer button, body > header h1, body > header p')]; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (pisa(caja(c[i]), caja(c[j]))) x.push('se pisan: ' + quien(c[i]) + ' y ' + quien(c[j])); }
+  if (!mirando) { const c = [...document.querySelectorAll('.cartel, .alerta, body > footer button, body > header h1, body > header p')]; for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (pisa(caja(c[i]), caja(c[j]))) x.push('se pisan: ' + quien(c[i]) + ' y ' + quien(c[j])); }
   else if (pisa(caja(document.querySelector('.objeto')), caja(document.querySelector('.papel')))) x.push('el objeto pisa el papel');
   if (mirando) { const o = caja(document.querySelector('.objeto')); if (innerWidth > innerHeight && (o.top < -1 || o.bottom > innerHeight - caja(document.querySelector('body > footer')).height + 1) || o.left < -1) x.push('el objeto se sale de la ventana'); const u = document.querySelector('.objeto'); if (u.tagName === 'IMG' && !u.naturalWidth) x.push('falta la imagen'); }
   return [...new Set(x)]; }'''
@@ -34,7 +34,7 @@ with sync_playwright() as p:
         g.on('console', lambda m: fallas.append(f'{ancho}x{alto} consola: {m.text[:200]}') if m.type == 'error' else None)
         g.on('pageerror', lambda e: fallas.append(f'{ancho}x{alto} error: {e}'))
         g.goto(f'{URL}?caso={caso}')
-        g.wait_for_selector('#cargando', state='hidden', timeout=60000)
+        g.wait_for_selector('.boton-prueba', timeout=60000)
         g.wait_for_timeout(400)
         return g
 
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     g.locator('#monto').fill('200000'); esperar('la barra cambia el pagaré', '200.000' in g.inner_text('.suma') and '3.846' in g.inner_text('.pagare') and '200.000' in g.inner_text('.cuanto'))
     tocar(g, '[data-a=firmar]'); esperar('queda firmado y la plata todavía no entra', g.inner_text('.firma') == 'Nico' and g.inner_text('#saldo') == antes)
     tocar(g, '[data-a=romper]'); esperar('se rompe', g.locator('[data-a=romper]').count() == 0 and g.inner_text('.firma') == '')
-    tocar(g, '[data-a="origen:familia"]'); g.locator('#monto').fill('100000'); tocar(g, '[data-a=firmar]'); tocar(g, '.volver'); tocar(g, '[data-a=jugarSemana]')
+    tocar(g, '[data-a="origen:familia"]'); g.locator('#monto').fill('100000'); tocar(g, '[data-a=firmar]'); tocar(g, '.volver'); tocar(g, '.semana-prueba')
     tocar(g, '[data-a="abrir:pagares"]'); esperar('al avanzar la semana entra y aparece la deuda', '98.077' in g.inner_text('.deudas'))
     g.keyboard.press('Escape'); esperar('Escape lo guarda', g.locator('#de-cerca').is_hidden()); g.close()
     navegador.close()

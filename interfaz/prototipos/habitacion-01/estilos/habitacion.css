@@ -9,7 +9,7 @@ body > header { align-items: flex-start; }
 .persona { display: flex; align-items: center; gap: .8rem; padding: .6rem 1.2rem .6rem .7rem; border-radius: 12px; background: var(--bordo); box-shadow: 0 6px 16px #0008; color: #ffe6b8; text-shadow: none; } .persona svg { flex: none; width: 3.6rem; height: 4.2rem; } .persona h1 { font-size: 1.9rem; text-transform: none; } body > header .persona p { display: block; font-size: 1rem; line-height: 1.25; white-space: normal; }
 .hoy { padding: .35rem .4rem .35rem .9rem; border-radius: 9px; background: #0009; font-size: 1rem; } .hoy b { margin-left: .7em; font-weight: 700; }
 body > footer { height: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
-#aviso { bottom: 70px; } #cargando { padding: 20px; text-align: center; } #cargando .oro { margin-top: 18px; }
+#aviso { bottom: 70px; }
 
 @media (max-aspect-ratio: 1/1) {
   :root { --escena-alto: max(100dvh, calc(100vw / (var(--razon)))); }

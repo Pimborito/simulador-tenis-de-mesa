@@ -67,7 +67,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
   /** El aviso que sigue o, si no queda ninguno, el final. */
   async function avisar() {
     if (!freno) { sacarPapel(); return alTerminar(); }
-    return ponerPapel(avisoDelMotor(freno, { escudo, anio: freno.tipo === 'finDeAnio' ? await anioCerrado(freno.datos.anio) : null }));
+    return ponerPapel(avisoDelMotor(freno, { escudo, conDestino: true, anio: freno.tipo === 'finDeAnio' ? await anioCerrado(freno.datos.anio) : null }));
   }
 
   return {

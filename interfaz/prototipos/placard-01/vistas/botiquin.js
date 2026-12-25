@@ -1,5 +1,6 @@
 // El botiquín: la ficha médica con la lesión, la vuelta y lo que te protege.
 
+import { imagen } from '../imagenes.js';
 import { mayuscula, plural } from '../datos.js';
 import { aMano, datosAMano, deCerca, foto } from '../../comun/objetos/piezas.js';
 
@@ -12,4 +13,4 @@ function comoEsta({ lesion, volviendo }) {
 }
 const proteccion = (n) => (n ? `Te cuida ${semanas(n)} más` : 'No fuiste hace poco');
 
-export const vistaDelBotiquin = (d) => deCerca(foto('botiquin'), `<h2>Ficha médica</h2>${comoEsta(d)}<h3>Lo que me cuida</h3>${datosAMano(aMano('Kinesiología', proteccion(d.proteccion.kine)), aMano('Nutrición', proteccion(d.proteccion.nutri)))}<h3>Historia</h3>${datosAMano(aMano('Lesiones en la carrera', d.lesiones || 'Ninguna'))}`, 'receta');
+export const vistaDelBotiquin = (d) => deCerca(foto(imagen('botiquin')), `<h2>Ficha médica</h2>${comoEsta(d)}<h3>Lo que me cuida</h3>${datosAMano(aMano('Kinesiología', proteccion(d.proteccion.kine)), aMano('Nutrición', proteccion(d.proteccion.nutri)))}<h3>Historia</h3>${datosAMano(aMano('Lesiones en la carrera', d.lesiones || 'Ninguna'))}`, 'receta');

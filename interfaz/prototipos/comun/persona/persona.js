@@ -17,6 +17,18 @@ let clubes;
 /** Baja las medidas, los colores y la lámina de las piezas en chico. Devuelve los colores de la remera de cada club. */
 export function preparar() { clubes ??= pedir({ que: 'preparar' }).catch((e) => { clubes = null; throw e; }); return clubes; }
 
+const retratos = new Map(); const RETRATOS_GUARDADOS = 6;
+/** La foto de una persona ya pintada, como dirección de imagen: para ponerla en un `<img>` las veces que haga falta. Lo mismo que pide `pintarPersona`. */
+export async function retratoDe(quien, como) {
+  const cual = JSON.stringify([quien, como]);
+  if (!retratos.has(cual)) {
+    const pintado = (async () => { const lienzo = document.createElement('canvas'); await pintarPersona(lienzo, quien, como); return URL.createObjectURL(await new Promise((listo) => { lienzo.toBlob(listo, 'image/webp', 0.92); })); })();
+    pintado.catch(() => retratos.delete(cual)); retratos.set(cual, pintado);
+    if (retratos.size > RETRATOS_GUARDADOS) { const [viejo, direccion] = retratos.entries().next().value; retratos.delete(viejo); direccion.then(URL.revokeObjectURL, () => {}); }
+  }
+  return retratos.get(cual);
+}
+
 /** Los archivos que hacen falta para pintar a cualquiera, con el gesto de siempre. */
 export async function archivos() {
   const aca = (ruta) => new URL(ruta, import.meta.url).href; const { piezas, sombras } = await (await fetch(aca('medidas.json'))).json();

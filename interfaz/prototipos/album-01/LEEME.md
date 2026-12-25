@@ -32,7 +32,8 @@ El escudo de cada club sale de `escudoDe` (`../comun/escudo.js`): los 21 del cat
 | Archivo | Qué hace |
 |---|---|
 | `album.js` | El plan del álbum: páginas, orden, nombre corto y lugar de cada figurita |
-| `principal.js` | Qué lee de la API y qué hace cada botón |
+| `pantalla.js` | Qué lee de la API y qué hace cada botón |
+| `principal.js` | La misma pantalla suelta, con los casos de prueba y sin guardar |
 | `datos.js` | De la API a lo que se muestra: lo que falta para cada meta, clubes y rivales |
 | `vistas/` | El libro y cómo gira la hoja, las páginas, la figurita, el sobre y el rival |
 | `estilos/` | La mesa y el libro, la figurita, lo impreso en las páginas y lo que se mira de cerca |

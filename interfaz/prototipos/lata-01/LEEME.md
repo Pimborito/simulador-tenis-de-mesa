@@ -20,7 +20,8 @@ El nivel de la lata sale del saldo en pesos de 2026 (`NIVELES` de `datos.js`), p
 
 | Archivo | Qué hace |
 |---|---|
-| `principal.js` | Qué lee de la API y qué hace cada botón propio |
+| `pantalla.js` | Qué lee de la API y qué hace cada botón propio |
+| `principal.js` | La misma pantalla suelta, con los casos de prueba y sin guardar |
 | `datos.js` | De la API a lo que se muestra: niveles, ritmo, hojas y préstamos |
 | `medidas.js` | Dónde está cada hoja en las fotos, para escribirle encima |
 | `vistas/` | El escritorio y cada objeto de cerca |

@@ -22,7 +22,7 @@ async function preparar({ vidas, datos: { vida } }) {
   return { vida: Number(vida), inicio: await vidas.servicio.ver('inicioJugador') };
 }
 
-const CONECTADOS = new Set(['cuaderno', 'laptop']);
+const CONECTADOS = new Set(['cuaderno', 'laptop', 'placard']);
 
 function montar({ vida, inicio }, { ir, senal }) {
   const poner = () => { document.querySelector('#escena').innerHTML = objetos(); };
@@ -36,6 +36,6 @@ function montar({ vida, inicio }, { ir, senal }) {
 export const pantalla = {
   hojas: ['../comun/objetos/base', 'estilos/habitacion'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: '<main id="escena"></main><header></header><footer><button class="chico" data-a="salir">Salir a la pantalla principal</button></footer><p id="aviso" role="status"></p>',
-  despues: ['cuaderno', 'laptop', 'portada'],
+  despues: ['cuaderno', 'laptop', 'placard', 'portada'],
   adelantar, preparar, montar,
 };

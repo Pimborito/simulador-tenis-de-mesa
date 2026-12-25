@@ -1,5 +1,6 @@
 // La paleta: los siete atributos técnicos en su etiqueta y las gomas para elegir el material.
 
+import { imagen } from '../imagenes.js';
 import { enPesos } from '../datos.js';
 import { deCerca, foto, limpio } from '../../comun/objetos/piezas.js';
 import { atributosAMano } from './atributos.js';
@@ -14,4 +15,4 @@ function material(accion) {
     ${motivos.map((m) => `<p class="nota">${limpio(m)}.</p>`).join('')}`;
 }
 
-export const vistaDeLaPaleta = (d) => deCerca(foto('paleta'), `<h2>Técnica<b class="general">${d.promedio}</b></h2>${atributosAMano(d.atributos)}<h3>Gomas y madera</h3>${material(d.material)}`, 'carton');
+export const vistaDeLaPaleta = (d) => deCerca(foto(imagen('paleta')), `<h2>Técnica<b class="general">${d.promedio}</b></h2>${atributosAMano(d.atributos)}<h3>Gomas y madera</h3>${material(d.material)}`, 'carton');

@@ -15,6 +15,8 @@ const PAPELES = {
 };
 /** Lo que va impreso arriba de cada papel. */
 const MEMBRETES = { certificado: 'Certificado médico', carta: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso' };
+/** A dónde se puede ir desde un aviso que no pide elegir nada. */
+export const DESTINOS = { libroDePases: { texto: 'Ver los clubes', a: ['placard', { objeto: 'camiseta', parte: 'pase' }] }, lesion: { texto: 'Ver el botiquín', a: ['placard', { objeto: 'botiquin' }] } };
 const pesos = (n) => `$ ${Math.round(Math.abs(n)).toLocaleString('es-AR')}`;
 
 const opcion = (o, porDefecto) => `<button data-a="contestar:${limpio(o.clave)}" class="${o.clave === porDefecto ? 'tranquila' : ''}">${limpio(o.texto)}${o.costo ? `<small>${o.costo > 0 ? 'Cuesta' : 'Te da'} ${pesos(o.costo)}</small>` : ''}</button>`;
@@ -30,12 +32,12 @@ function resumenDelAnio(anio) {
   return `<dl>${dato('Club', anio.club?.nombre ?? 'Sin club')}${anio.division ? dato('División', anio.division) : ''}${dato('Partidos ganados', `${anio.ganados} de ${anio.partidos}`)}${dato('Títulos', titulos || 'Ninguno')}</dl>`;
 }
 
-/** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen */
-export function avisoDelMotor(freno, { escudo, anio = null }) {
+/** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla */
+export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false }) {
   const papel = PAPELES[freno.tipo] ?? 'circular';
-  const membrete = MEMBRETES[papel]; const varias = freno.opciones.length > 1;
+  const membrete = MEMBRETES[papel]; const destino = conDestino && freno.opciones.length === 1 && DESTINOS[freno.tipo]; const varias = freno.opciones.length > 1 || destino;
   return `<article class="aviso-del-motor aviso-${papel}" role="dialog" aria-labelledby="titulo-del-aviso">
     ${membrete ? `<header>${papel === 'circular' ? escudo : ''}<span>${membrete}</span></header>` : ''}${escudos(freno)}
     <h2 id="titulo-del-aviso">${limpio(freno.titulo)}</h2><p>${limpio(freno.texto)}</p>${resumenDelAnio(anio)}
-    <div class="aviso-opciones ${varias ? 'varias' : ''}">${freno.opciones.map((o) => opcion(o, varias ? freno.porDefecto : null)).join('')}</div></article>`;
+    <div class="aviso-opciones ${varias ? 'varias' : ''}">${destino ? `<button data-a="irDesde:${freno.tipo}:${limpio(freno.opciones[0].clave)}">${destino.texto}</button>` : ''}${freno.opciones.map((o) => opcion(o, varias ? freno.porDefecto ?? freno.opciones[0].clave : null)).join('')}</div></article>`;
 }

@@ -29,7 +29,7 @@ with sync_playwright() as p:
     c.send('Network.enable'); c.send('Network.emulateNetworkConditions', dict(offline=False, latency=80, downloadThroughput=1.2e6, uploadThroughput=4e5)); c.send('Emulation.setCPUThrottlingRate', dict(rate=3))
     cuadros, bajadas = [], set()
     def cuadro(e):
-        cuadros.append((time.time(), Image.open(io.BytesIO(base64.b64decode(e['data']))).convert('RGB'))); c.send('Page.screencastFrameAck', dict(sessionId=e['sessionId']))
+        cuadros.append((e['metadata']['timestamp'], Image.open(io.BytesIO(base64.b64decode(e['data']))).convert('RGB'))); c.send('Page.screencastFrameAck', dict(sessionId=e['sessionId']))
     c.on('Page.screencastFrame', cuadro)
     cargada = [False]
     def pedido(q): # las camisetas de la mesa se bajan de fondo, con cada vida nueva
@@ -44,6 +44,7 @@ with sync_playwright() as p:
     def mirar(nombre, tocar, segundos=2.6):
         cuadros.clear(); c.send('Page.startScreencast', dict(format='png', everyNthFrame=1)); g.wait_for_timeout(250); desde = time.time()
         tocar(); g.wait_for_timeout(int(segundos * 1000)); quieta(); g.wait_for_timeout(150); c.send('Page.stopScreencast')
+        cuadros.sort(key=lambda c: c[0]) # pueden llegar desordenados
         todos = [x for _, x in cuadros]; antes, final = todos[0], todos[-1]
         medio = [(round(t - desde, 2), x) for t, x in cuadros if cambio(x, antes) > APRETADO and cambio(x, final) > IGUAL]
         llego = next((round(t - desde, 2) for t, x in cuadros if t > desde and cambio(x, final) <= IGUAL), None)
@@ -68,6 +69,9 @@ with sync_playwright() as p:
     for seccion in ('juego', 'jugados', 'afuera', 'semana'): mirar(f'laptop, {seccion}', lambda: tocar(f'[data-a="pestana:{seccion}"]'), 1.2)
     mirar('laptop, un torneo', lambda: tocar('.afiche'), 1.2)
     mirar('volver a la habitación', lambda: tocar('[data-a=salir]'))
+    mirar('placard', lambda: tocar('[data-a=placard]'))
+    for objeto in ('camiseta', 'carnet', 'paleta', 'reloj', 'botiquin', 'zapatillas', 'vincha'): mirar(f'placard, {objeto}', lambda: tocar(f'[data-a="abrir:{objeto}"]'), 1); tocar('[data-a=volver]'); quieta()
+    tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('cuaderno', lambda: tocar('[data-a=cuaderno]'))
     mirar('cuaderno, plan del profe', lambda: tocar('[data-a=plan]'), 1.2); tocar('[data-a=aceptar]'); quieta(); g.wait_for_timeout(9500)
     tocar('.casilla >> nth=5'); quieta()

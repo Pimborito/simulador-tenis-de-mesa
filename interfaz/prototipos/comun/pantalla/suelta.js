@@ -2,8 +2,8 @@
 import { crearServicio } from '../servicio.js';
 import { bajarFotos, bajarLetras, fotosDeLasHojas } from './fotos.js';
 
-/** @param {{ pantalla: object, casos: Array<{ clave: string, nombre: string, texto: string }>, trabajador: URL }} op `pantalla`: la misma del juego */
-export async function abrirSuelta({ pantalla, casos, trabajador }) {
+/** @param {{ pantalla: object, casos: Array<{ clave: string, nombre: string, texto: string }>, trabajador: URL, conSemana?: boolean }} op `pantalla`: la misma del juego; `conSemana`: con un botón para avanzar la semana y ver qué cambia */
+export async function abrirSuelta({ pantalla, casos, trabajador, conSemana = false }) {
   const servicio = crearServicio(trabajador); let apuntes = {};
   const vidas = { servicio, abrir: async () => {}, guardar: async () => {}, apuntes: () => apuntes, apuntar: (_, cambios) => { apuntes = { ...apuntes, ...cambios }; } };
   let caso = new URLSearchParams(location.search).get('caso') ?? casos[0].clave; let puesta = null;
@@ -11,8 +11,9 @@ export async function abrirSuelta({ pantalla, casos, trabajador }) {
 
   async function poner(nota = '') {
     const modelo = await pantalla.preparar({ vidas, datos: {} }); puesta?.abort(); puesta = new AbortController(); document.body.className = '';
-    document.body.innerHTML = `${pantalla.cuerpo}<button class="boton-prueba">Casos de prueba</button><p class="nota-prueba" role="status">${nota}</p><dialog class="casos-prueba"></dialog>`; setTimeout(() => document.querySelector('.nota-prueba')?.replaceChildren(), 4000);
+    document.body.innerHTML = `${pantalla.cuerpo}<div class="botones-prueba"><button class="boton-prueba">Casos de prueba</button>${conSemana ? '<button class="semana-prueba">Avanzar semana</button>' : ''}</div><p class="nota-prueba" role="status">${nota}</p><dialog class="casos-prueba"></dialog>`; setTimeout(() => document.querySelector('.nota-prueba')?.replaceChildren(), 4000);
     const irA = (clave) => poner(`En el juego, acá se abre: ${clave}.`); pantalla.montar(modelo, { vidas, senal: puesta.signal, volver: irA, ir: irA });
+    if (conSemana) document.querySelector('.semana-prueba').onclick = async () => { document.body.classList.add('ocupado'); await servicio.enviar('jugarSemana'); await poner('Pasó una semana.'); };
     const dialogo = document.querySelector('.casos-prueba'); document.querySelector('.boton-prueba').onclick = () => { dialogo.innerHTML = lista(); dialogo.showModal(); };
     dialogo.onclick = async ({ target }) => { const cual = target.closest('[data-caso]')?.dataset.caso; if (cual === undefined) return; dialogo.close(); if (cual) { caso = cual; await servicio.enviar('caso', { clave: caso }); await poner(); } };
   }
