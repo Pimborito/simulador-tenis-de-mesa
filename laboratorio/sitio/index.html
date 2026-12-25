@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Laboratorio de animaciones</title>
+<meta name="claude:search" content="Laboratorio 3D de animaciones de tenis de mesa. Muestra cuatro topspin de derecha seguidos, con desplazamiento, capturados de video, tela simulada y física de pelota. Permite cambiar cámara, velocidad y estilo (realista, anime, pixel art), y comparar dos estilos lado a lado.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<main>
+  <canvas id="escena" aria-label="Escena 3D del peloteo"></canvas><div id="toque"></div><i id="corte"></i>
+  <header><h1>Topspin de derecha</h1><p>Prueba 1, versión 4</p></header>
+  <dl><div><dt>Paleta</dt><dd><b id="vp">0</b> km/h</dd></div><div><dt>Pelota</dt><dd><b id="vb">0</b> km/h</dd></div></dl>
+  <div id="carga"><p id="estado">Cargando el jugador y la tela</p><div><i id="barra"></i></div></div>
+</main>
+<section id="panel">
+  <div id="linea"><button id="jugar">Pausa</button><button id="atras" aria-label="Un cuadro atrás">◀</button>
+    <div id="pista"><input id="tiempo" type="range" min="0" max="1" step="0.001" value="0" aria-label="Momento del golpe"><div id="marcas"></div></div>
+    <button id="adelante" aria-label="Un cuadro adelante">▶</button><button id="irImpacto">Impacto</button></div>
+  <div class="fila"><span>Estilo</span><div class="g" id="estiloA"><button data-v="realista">Realista</button><button data-v="anime">Anime</button><button data-v="pixel">Pixel art</button></div>
+    <button id="comparar">Comparar</button><div class="g" id="estiloB" aria-label="Estilo del lado derecho"><button data-v="realista">Realista</button><button data-v="anime">Anime</button><button data-v="pixel">Pixel art</button></div></div>
+  <div class="fila"><span>Cámara</span><div class="g" id="camaras"><button data-v="tv">TV</button><button data-v="lateral">Lateral</button><button data-v="frente">De frente</button><button data-v="espalda">De atrás</button><button data-v="impacto">Impacto</button><button data-v="agarre">Agarre</button><button data-v="video">La del video</button></div></div>
+  <div class="fila"><span>Velocidad</span><div class="g" id="velocidad"><button data-v="1">Real</button><button data-v="0.5">1/2</button><button data-v="0.25">1/4</button><button data-v="0.1">1/10</button></div><button id="rampa">Frenar en el impacto</button></div>
+  <div class="fila"><span>Mostrar</span><button id="esqueleto">Esqueleto</button><button id="recorrido">Recorrido</button><button id="estelas">Estelas</button><button id="rival">Rival</button></div>
+  <details><summary>Qué es medido y qué es calculado</summary><p>El cuerpo sale de una toma continua de cuatro golpes seguidos, sin promediar, con sus pasos. El brazo del golpe y la paleta salen de otro video en cámara lenta, donde se ven completos, puestos al ritmo del cuerpo. El agarre sigue un video de referencia. La pelota es calculada: sale a entre <b id="datoSalida">0</b> km/h y pasa <b id="datoRed">0</b> cm por encima de la red. Los dedos, la mirada, la ropa y el rebote de los músculos son simulados. El rival hace los mismos golpes, corridos en el tiempo.</p>
+  <p>Personaje, remera, zapatillas y pelo: MakeHuman (CC0). Short: Mindfront (CC BY 4.0), recoloreado.</p></details>
+</section>
+<script type="module" src="js/principal.js"></script>
+</body></html>

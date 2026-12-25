@@ -1,0 +1,275 @@
+:root {
+  color-scheme: dark;
+  --fondo: #0b1f4d;
+  --panel: #0b2a6b;
+  --linea: #3d63b3;
+  --tinta: #fff;
+  --suave: #c6d4f2;
+  --rojo: #e3263a;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font:
+    500 15px/1.4 Archivo,
+    Arial,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+  background: #05070d;
+  overflow: hidden;
+}
+#escena,
+#toque {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#toque {
+  touch-action: none;
+  cursor: grab;
+}
+#toque:active {
+  cursor: grabbing;
+}
+#corte {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  pointer-events: none;
+}
+.dos #corte {
+  display: block;
+}
+header {
+  position: absolute;
+  left: 20px;
+  top: 16px;
+  pointer-events: none;
+  text-shadow: 0 1px 10px #000a;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(22px, 3.4vw, 36px);
+  line-height: 1.05;
+  font-weight: 800;
+}
+header p {
+  margin: 4px 0 0;
+  color: #e6ecfa;
+}
+dl {
+  position: absolute;
+  right: 20px;
+  top: 16px;
+  margin: 0;
+  display: flex;
+  gap: 22px;
+  text-align: right;
+  pointer-events: none;
+  text-shadow: 0 1px 10px #000a;
+}
+dt {
+  font-size: 14px;
+}
+dd {
+  margin: 0;
+}
+dd b {
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#carga {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  background: #05070d;
+  text-align: center;
+  padding: 20px;
+  transition: opacity 0.5s;
+}
+#carga p {
+  margin: 0;
+}
+#carga div {
+  width: min(300px, 70vw);
+  height: 6px;
+  background: #22325c;
+  margin: auto;
+}
+#barra {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--rojo);
+}
+.listo #carga {
+  opacity: 0;
+  pointer-events: none;
+}
+#panel {
+  flex: none;
+  background: var(--panel);
+  padding: 12px 20px 14px;
+  display: grid;
+  gap: 8px;
+}
+#linea {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+#pista {
+  flex: 1;
+}
+#marcas {
+  position: relative;
+  height: 20px;
+  margin: 0 8px;
+  font-size: 13px;
+  color: var(--suave);
+}
+#marcas i {
+  position: absolute;
+  font-style: normal;
+  border-left: 2px solid var(--rojo);
+  padding-left: 5px;
+  white-space: nowrap;
+}
+input[type='range'] {
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--rojo);
+}
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+}
+.fila > span {
+  width: 74px;
+  color: var(--suave);
+}
+.g {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+button {
+  font:
+    600 15px Archivo,
+    Arial,
+    sans-serif;
+  color: var(--tinta);
+  background: transparent;
+  border: 1.5px solid var(--linea);
+  border-radius: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+button:hover {
+  border-color: #fff;
+}
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #ffd21f;
+  outline-offset: 2px;
+}
+button[aria-pressed='true'] {
+  background: #fff;
+  color: #0b2a6b;
+  border-color: #fff;
+}
+#jugar {
+  background: var(--rojo);
+  border-color: var(--rojo);
+  width: 88px;
+}
+#estiloB {
+  display: none;
+}
+.dos #estiloB {
+  display: flex;
+}
+details {
+  color: var(--suave);
+  font-size: 14px;
+  max-width: 90ch;
+}
+summary {
+  cursor: pointer;
+}
+details p {
+  margin: 6px 0;
+}
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+  }
+}
+@media (min-width: 1000px) {
+  #panel {
+    grid-template-columns: 1fr 1fr;
+  }
+  #linea,
+  details {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 640px) {
+  main {
+    flex: none;
+    height: 56vh;
+  }
+  #panel {
+    padding: 12px 14px;
+  }
+  .fila > span {
+    width: 100%;
+  }
+  #irImpacto {
+    display: none;
+  }
+  #marcas i {
+    font-size: 0;
+    height: 12px;
+  }
+  #jugar {
+    width: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
