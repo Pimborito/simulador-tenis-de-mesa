@@ -30,6 +30,7 @@ import { pesos, cantidad, puntosEnPantalla } from './formato.js';
 import { CATEGORIAS_SELECCION } from '../data/internacional/seleccion.js';
 import { TECNICO } from '../data/seleccionTecnica.js';
 import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
+import { ALTO_RENDIMIENTO } from '../data/altoRendimiento.js';
 import { sumarTalento } from '../engine/entrenador/escuelita.js';
 import { talentoPublico } from './vistas/escuelita.js';
 
@@ -41,6 +42,8 @@ function textoDelTorneo({ medallas, puntos, esperados, aprobacion }) {
   const cuenta = esperados == null ? '' : ` Son ${cantidad(puntos, 'punto', 'puntos')} y la federación esperaba ${puntosEnPantalla(esperados)}.`;
   return `${ganadas.length ? `Medallas: ${ganadas.join(', ')}.` : 'Sin medallas.'}${cuenta} Aprobación: ${aprobacion}.`;
 }
+/** Varias personas en una frase: "Ana, Juan y Luz". */
+const nombrar = (personas) => personas.map((x) => x.nombre).join(', ').replace(/, ([^,]*)$/, ' y $1');
 const nombreDelClub = (partida, id) => delClub(partida, id, id).club;
 const ok = { ok: true };
 /** Las opciones de cambiar el estudio o el trabajo (cada una trae su `cambio`), escritas. */
@@ -282,7 +285,7 @@ const AVISOS = {
   vendedorSeQuedaConElClub: (p, f) => aviso('Perdiste el club', `No pudiste pagar ${cantidad(f.atrasadas, 'cuota')} y el dueño anterior se lo quedó. Ya no le debés nada, pero lo que pagaste se pierde.`, f),
   clubEnApuros: (p, f) => aviso('Tu club está en apuros', `La caja del club está en ${pesos(f.saldo)}.`, f),
   clubEnQuiebra: (p, f) => aviso('Tu club quebró', `La caja llegó a ${pesos(f.saldo)}.`, f),
-  clubVendioActivos: (p, f) => aviso('El banco te hizo vender parte del local', `Se vendieron ${cantidad(f.mesas, 'mesa')} y ${cantidad(f.mejoras.length, 'mejora')} por ${pesos(f.recupero)}; la caja quedó en ${pesos(f.saldo)}.`, f),
+  clubVendioActivos: (p, f) => aviso('El banco te hizo vender parte del local', `Se vendieron ${f.centro ? 'el centro de alto rendimiento, ' : ''}${cantidad(f.mesas, 'mesa')} y ${cantidad(f.mejoras.length, 'mejora')} por ${pesos(f.recupero)}; la caja quedó en ${pesos(f.saldo)}.`, f),
   seleccionTorneo: (p, f) => aviso(`Torneo de la Selección: ${f.torneo}`, textoDelTorneo(f), { ...f, esperados: f.esperados == null ? null : puntosEnPantalla(f.esperados) }),
   seleccionDespido: (p, f) => aviso('Te echaron de la Selección', `Dejás la categoría ${CATEGORIAS_SELECCION[f.categoria].nombre}.`, f),
   seleccionAviso: (p, f) => aviso('Aviso de la federación', `Tu aprobación en ${CATEGORIAS_SELECCION[f.categoria].nombre} está en ${f.aprobacion}: si baja a ${TECNICO.aprobacion.despideDebajoDe}, te echan.`, f),
@@ -297,6 +300,12 @@ const AVISOS = {
   bienesVendidos: (p, f) => aviso('Tuviste que vender para pagar', `La deuda no daba para más: vendiste ${f.vendidos.map((v) => (v.que === 'auto' ? 'el auto' : v.que === 'casa' ? 'la casa' : 'el departamento')).join(' y ')}. La cuenta quedó en ${pesos(f.saldo)}.`, f),
   escuelitaSinClases: (p, f) => aviso('Tu escuelita se quedó sin clases', `La cuenta quedó en rojo y no pudiste pagar la semana de ${f.nombre}. Los chicos van a dejar de ir si no vuelven las clases.`, f),
   escuelitaCierra: (p, f) => aviso('Cerró tu escuelita', `${f.nombre} estuvo muchas semanas sin clases y ya no quedan chicos.`, f),
+  centroSinPagar: (p, f) => aviso('Tu centro de alto rendimiento paró', `La caja del club está en rojo y no pudo pagarlo: por ahora sus alumnos entrenan con el resto. Si sigue así ${cantidad(f.semanas, 'semana')} más, cierra. Podés poner plata tuya en la caja.`, f),
+  centroCierra: (p, f) => aviso('Cerró tu centro de alto rendimiento', `El club estuvo ${ALTO_RENDIMIENTO.semanasSinPagarParaCerrar} semanas sin poder pagarlo. Se vendieron los equipos por ${pesos(f.recupero)} y los chicos volvieron al grupo de siempre. Lo que ganaron no lo pierden.`, f),
+  centroConLugares: (p, f) => aviso('Novedades del centro de alto rendimiento', [
+    f.completaron.length && `${nombrar(f.completaron)} ya ${f.completaron.length > 1 ? 'aprovecharon' : 'aprovechó'} todo lo que el centro ${f.completaron.length > 1 ? 'les' : 'le'} podía dar: podés darle el lugar a alguien más.`,
+    f.seFueron.length && `${nombrar(f.seFueron)} ya no ${f.seFueron.length > 1 ? 'son alumnos tuyos y dejaron' : 'es alumno tuyo y dejó'} ${cantidad(f.seFueron.length, 'lugar', 'lugares')}.`,
+  ].filter(Boolean).join(' '), f),
   equipoSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarles: ${f.quienes.map((q) => EQUIPO_PROPIO[q].nombre.toLowerCase()).join(', ')}.`, f),
   becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   alumnoSeVa: (p, f) => aviso('Un alumno se va', 'Alguien dejó de entrenar con vos.', f),

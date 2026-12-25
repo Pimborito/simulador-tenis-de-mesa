@@ -8,6 +8,7 @@
 import { sociosDelClub, cupoDeSocios } from '../engine/club/lugar.js';
 import { cuotaQueAceptan } from '../engine/club/cuota.js';
 import { cuentaDelClub } from '../engine/club/caja.js';
+import { centroDe } from '../engine/club/altoRendimiento.js';
 import { alumnosDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
 import { puntajeDeLegado } from '../engine/carrera/legado.js';
 import { nivelGeneral } from '../engine/jugador.js';
@@ -37,7 +38,7 @@ const porciento = (n) => `${Math.round(n * 100)} %`;
 const media = (lista) => (lista.length ? lista.reduce((a, b) => a + b, 0) / lista.length : 0);
 const contar = (mapa, clave, n = 1) => { mapa[clave] = (mapa[clave] ?? 0) + n; };
 
-const FRENOS_QUE_IMPORTAN = ['salirDeLaDeuda', 'grupoDeCompetencia', 'sinPlata', 'deuda', 'semanaDeAjuste', 'quiebra', 'bienesVendidos', 'equipoSeVa', 'estresAlto', 'communityManagerSeVa', 'escuelitaSinClases', 'escuelitaCierra', 'clubNoCubre', 'vendedorReclama', 'vendedorSeQuedaConElClub', 'clubEnApuros',
+const FRENOS_QUE_IMPORTAN = ['salirDeLaDeuda', 'grupoDeCompetencia', 'sinPlata', 'deuda', 'semanaDeAjuste', 'quiebra', 'bienesVendidos', 'equipoSeVa', 'estresAlto', 'communityManagerSeVa', 'escuelitaSinClases', 'escuelitaCierra', 'centroSinPagar', 'centroCierra', 'clubNoCubre', 'vendedorReclama', 'vendedorSeQuedaConElClub', 'clubEnApuros',
   'clubVendioActivos', 'clubEnQuiebra', 'seleccionAviso', 'seleccionDespido', 'alumnoSeVa'];
 
 const nuevoClub = () => ({
@@ -46,6 +47,7 @@ const nuevoClub = () => ({
 });
 const nuevoJugador = () => ({ semanas: 0, desde: null, niveles: {}, clubes: {}, hizo: {}, cuota: 0, enRojo: 0, enAjuste: 0, enElGrupo: 0, factores: [], sinPagar: {}, quiebra: null, lesiones: { antes: { semanas: 0, lesiones: 0, lesionado: 0 }, conTitulo: { semanas: 0, lesiones: 0, lesionado: 0 } }, lesionado: false });
 const nuevaVida = () => ({
+  centro: { adentro: 0, semanas: 0, pasaron: 0 },
   jugador: nuevoJugador(), titulos: {}, rindio: {}, alumnosPorSemana: 0, lesionesDeAlumnos: 0,
   frenos: {}, principal: 0, entrenador: 0, prestigioAlTope: 0, estresAlto: 0, alumnos: [], nivelDeAlumnos: [], reclutados: 0, giras: 0, becas: 0, vacaciones: 0, semanasCon: {}, saldos: [], ingresos: {}, gastos: {}, anios: 0,
   aprobaciones: [], cargos: 0, talentos: 0, sumados: 0, clubes: 0,
@@ -152,6 +154,9 @@ export function crearSeguimiento(partida) {
     if (e.vida?.vivienda) contar(vida.semanasCon, e.vida.vivienda);
     if (e.vida?.auto) contar(vida.semanasCon, 'auto');
     if (e.escuelita) contar(vida.semanasCon, `escuelita de ${e.escuelita.dias} por semana`);
+    const centro = centroDe(partida);
+    if (centro) contar(vida.semanasCon, 'centro de alto rendimiento');
+    if (centro) Object.assign(vida.centro, { adentro: vida.centro.adentro + centro.alumnos.length, semanas: vida.centro.semanas + 1, pasaron: centro.alumnos.length + centro.pasaron.length });
     if (e.tecnico) contar(vida.semanasCon, `Selección ${e.tecnico.categoria}`);
     if (e.rol === 'principal') {
       const alumnos = alumnosDelEntrenador(partida.mundo, e);
@@ -251,7 +256,7 @@ export function crearSeguimiento(partida) {
         const anios = (semanas) => (semanas / 52).toFixed(1);
         console.log(`   entrenador: ${anios(vida.entrenador)} años, ${anios(vida.principal)} de principal | alumnos ${media(vida.alumnos).toFixed(1)} en promedio, hasta ${Math.max(0, ...vida.alumnos)}, de nivel ${media(vida.nivelDeAlumnos).toFixed(1)} | reclutó ${vida.reclutados} | prestigio al tope ${porciento(vida.prestigioAlTope / Math.max(1, vida.principal))} del tiempo | estrés alto ${porciento(vida.estresAlto / vida.entrenador)}, vacaciones ${vida.vacaciones}`);
         console.log(`   lesiones de sus alumnos: ${(vida.lesionesDeAlumnos / Math.max(1, vida.alumnosPorSemana / 52)).toFixed(2)} por alumno y por año`);
-        console.log(`   en qué gastó (años con cada cosa): ${Object.entries(vida.semanasCon).map(([k, n]) => `${k} ${anios(n)}`).join(', ') || 'nada'} | giras ${vida.giras}, becas ${vida.becas}, talentos de la escuelita ${vida.talentos}`);
+        console.log(`   en qué gastó (años con cada cosa): ${Object.entries(vida.semanasCon).map(([k, n]) => `${k} ${anios(n)}`).join(', ') || 'nada'} | giras ${vida.giras}, becas ${vida.becas}, talentos de la escuelita ${vida.talentos}${vida.centro.semanas ? `, por el centro pasaron ${vida.centro.pasaron} alumnos (${(vida.centro.adentro / vida.centro.semanas).toFixed(1)} a la vez)` : ''}`);
         console.log(`   entra por año: ${porAnio(vida.ingresos)}\n   sale por año: ${porAnio(vida.gastos)}`);
         console.log(`   en la cuenta al cerrar cada año: mínimo ${millones(Math.min(...vida.saldos))}, promedio ${millones(media(vida.saldos))}, máximo ${millones(Math.max(...vida.saldos))}, último ${millones(vida.saldos.at(-1) ?? 0)}`);
         if (vida.aprobaciones.length) console.log(`   Selección: ${vida.aprobaciones.length} torneos, aprobación de ${Math.min(...vida.aprobaciones)} a ${Math.max(...vida.aprobaciones)}, promedio ${Math.round(media(vida.aprobaciones))}, al tope en ${porciento(vida.aprobaciones.filter((a) => a >= 94).length / vida.aprobaciones.length)}`);

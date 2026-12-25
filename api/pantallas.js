@@ -18,6 +18,7 @@ import { vistaDeTorneosDeAfuera } from './vistas/torneosDeAfuera.js';
 import { vistaDelNivelDeVida } from './vistas/nivelDeVida.js';
 import { vistaDelEquipoPropio } from './vistas/equipoPropio.js';
 import { vistaDeLaEscuelita } from './vistas/escuelita.js';
+import { vistaDeAltoRendimiento } from './vistas/altoRendimiento.js';
 import { vistaDeBecas } from './vistas/becas.js';
 import { vistaDeLaPareja } from './vistas/parejaDeDobles.js';
 import { vistaDeLaCronologia } from './vistas/cronologia.js';
@@ -90,6 +91,7 @@ export const PANTALLAS = {
   mundo: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDelMundo(partida, p) },
   // Solo el entrenador (con o sin club propio: sin club muestra si puede tener uno y qué se vende)
   club: { para: ['entrenador'], datos: (partida, d) => vistaDelClub(partida, d) },
+  altoRendimiento: { para: ['entrenador'], datos: (partida) => vistaDeAltoRendimiento(partida) },
 };
 
 /**

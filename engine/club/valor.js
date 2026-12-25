@@ -15,6 +15,7 @@ import { cuotaDeSocio, gastosFijosDe } from './caja.js';
 import { cuotaDelClubSolo } from './cuota.js';
 import { condicionDeMejora, ingresoPorSocioDelLocal, mejorasDelClub, mesasDeTorneoDelClub } from './local.js';
 import { cupoDeSocios, sociosDelClub } from './lugar.js';
+import { recuperoDelCentro } from './altoRendimiento.js';
 
 /** Si se puede comprar: cualquier academia, también las que nacieron en la partida; los institucionales no se venden. */
 export const seVende = (club) => !club.propio && !club.cerrado && (!CLUBES_INSTITUCIONALES.includes(club.id) || SE_VENDEN_IGUAL.includes(club.id));
@@ -28,12 +29,12 @@ export function condicionAlComprar(club) {
   return club.condicion?.mesas ?? desde + (hashDeTexto(club.id) % 100) / 100 * (hasta - desde);
 }
 
-/** Lo que vale el local a precios de hoy: las mesas por su estado y una parte de las mejoras. */
+/** Lo que vale el local a precios de hoy: las mesas por su estado, una parte de las mejoras y lo que se recupera del centro de alto rendimiento. */
 function valorDelLocal(cuenta, club) {
   const deTorneo = mesasDeTorneoDelClub(club);
   const mesas = (club.mesas - deTorneo) * INVERSIONES.mesa.comun + deTorneo * INVERSIONES.mesa.deTorneo + club.mesas * INVERSIONES.ampliarLocal.porMesa;
   const mejoras = mejorasDelClub(club).reduce((s, id) => s + MEJORAS[id].costo * condicionDeMejora(club, id), 0) * COMPRAR.parteDeLasMejoras;
-  return precio(cuenta, mesas * condicionAlComprar(club) + mejoras);
+  return precio(cuenta, mesas * condicionAlComprar(club) + mejoras) + recuperoDelCentro(cuenta, club);
 }
 
 /**

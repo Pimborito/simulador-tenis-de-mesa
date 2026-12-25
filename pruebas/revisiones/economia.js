@@ -147,7 +147,8 @@ for (const familia of ['apretada', 'media', 'pudiente']) {
   }
   console.log(`   ${familia}: saldo ${pesos(resumen[familia].saldo)}, ${resumen[familia].bloqueos} cosas bloqueadas en 3 medios años`);
 }
-verificar(resumen.pudiente.saldo > resumen.media.saldo && resumen.media.saldo >= resumen.apretada.saldo, 'más plata de la familia, más saldo');
+// Entre la apretada y la media el saldo no ordena: la media gasta lo que a la otra se le bloquea. La diferencia entre ellas está en los bloqueos.
+verificar(resumen.pudiente.saldo > Math.max(resumen.media.saldo, resumen.apretada.saldo), 'con la familia pudiente queda más saldo que con las otras');
 verificar(resumen.apretada.bloqueos >= resumen.media.bloqueos && resumen.media.bloqueos >= resumen.pudiente.bloqueos, 'más plata de la familia, menos bloqueos');
 
 console.log('8. Inscripciones y viajes (v0.36)');

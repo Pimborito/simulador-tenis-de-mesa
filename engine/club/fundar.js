@@ -208,6 +208,7 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
     aportes: Math.round(propio.aportes), retiros: Math.round(propio.retiros), anios: caja.anios,
   });
   delete club.entrada;
+  delete club.altoRendimiento; // el centro se va con él: al vender, su recupero ya está en el precio
   partida.club = null;
   if (como === 'vender') sincronizarProfe(mundo, entrenador);
   return { ok: true, ...resultado };

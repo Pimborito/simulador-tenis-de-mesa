@@ -11,6 +11,7 @@ import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { TEXTOS_DEL_AJUSTE } from '../../data/planesDelEntrenador.js';
 import { explicarPlan } from '../../engine/entrenador/ajusteDelPlan.js';
 import { nivelGeneral, viveAfuera } from '../../engine/jugador.js';
+import { centroDe } from '../../engine/club/altoRendimiento.js';
 import { tiempoDeLaSemana } from '../../engine/entrenador/tiempoDeLaSemana.js';
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 
@@ -81,7 +82,8 @@ export function resumenDelAlumno(alumno, decisiones = {}) {
 
 /** Los alumnos con su resumen, primero los que necesitan algo (más urgentes antes) y después por nivel. */
 export function alumnosOrdenados(partida, decisiones = {}) {
-  const resumenes = alumnosDelEntrenador(partida.mundo, partida.entrenador).map((a) => resumenDelAlumno(a, decisiones));
+  const enElCentro = new Set(centroDe(partida)?.alumnos.map((a) => a.id));
+  const resumenes = alumnosDelEntrenador(partida.mundo, partida.entrenador).map((a) => ({ ...resumenDelAlumno(a, decisiones), enAltoRendimiento: enElCentro.has(a.id) }));
   const peso = (r) => (r.avisos.some((a) => a.urgente) ? 2 : r.avisos.length ? 1 : 0);
   return resumenes.sort((a, b) => peso(b) - peso(a) || b.nivel - a.nivel || a.completo.localeCompare(b.completo));
 }

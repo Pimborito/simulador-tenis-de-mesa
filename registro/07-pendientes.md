@@ -8,11 +8,13 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 
 Motor y API:
 
-- [ ] **Centro de alto rendimiento en el club propio** (idea para la plata que sobra con club; medido el 25/12/2026 en una copia, sin tocar el juego; falta que Román apruebe el diseño). 23 alumnos de 12 a 16 años, los mismos con y sin centro, 5 años, 4 clubes propios.
+- [x] **Centro de alto rendimiento en el club propio** (v0.129.0, aprobado por Román). Medido antes el 25/12/2026 en una copia. 23 alumnos de 12 a 16 años, los mismos con y sin centro, 5 años, 4 clubes propios.
   - Solo entrenar más (todas las tardes, mejor sparring y profe de 85): +0,6 puntos de nivel el primer año y casi nada a los 5, porque el techo es el mismo.
   - Si además corre su techo un 3 % en dos años: alrededor de +1 entre los que siguen jugando. Con un 5 %: +2,7, y el mejor de un grupo pasó del puesto 12 al 6 del país. Se propone el 5 %.
   - Cansancio promedio de 20 a 50 y más semanas lesionados (de 1 a 2,5 % de las semanas). Títulos de alumnos, prestigio y formados: sin cambio que se note, así que no desbalancea al entrenador.
   - La beca en Mirandela, con la misma vara (2 años): +0,85 el año de la beca y +0,1 un año después de volver. Ver aparte si debería dejar algo.
+  - En un club flojo (nivel 40) y con los chicos que más prometen del mundo rinde más: de +2,7 a +5,3 a los dos años y +5,7 a los cinco, porque ahí el sparring y el cuerpo técnico del centro son una mejora mayor.
+  - El dueño automático, 14 años en dos clubes: lo abre al tercer y al quinto año y en tres años vuelve a tener la misma plata. Tiene entre 1 y 4 lugares ocupados de 6, porque pocos de sus alumnos tienen de 12 a 16 años. Para decidir con Román: que pueda entrar cualquier chico del club y pase a ser alumno suyo.
   - Otras ideas para esa plata: comprar el local (110 millones, ahorra el alquiler; puede venir después) y una segunda sede (deja poco; descartable). Un torneo propio ya está descartado.
 - [x] Cuánto pesa decidir bien en los partidos en vivo (v0.128.0). **Investigado el 25/12/2026 sin cambiar el juego** (jugador contra un allround de su mismo nivel; 1.200 a 1.500 partidos por caso, margen de unos 3 puntos; allround, atacante y defensor).
   - Jugando la IA por él: 49, 59 y 48 %. Decidiendo todo con las ayudas del detalle táctico: 70, 71 y 71 %; en `clave` (saque, recepción y tercera): 57, 64 y 56 %. Eligiendo al azar: 34, 34 y 33 %. Con las ayudas se le gana de igual a igual a un rival con 6 puntos más en todos los atributos (52 %). Dificultad fácil, normal y difícil, con ayudas: 75, 69 y 67 %.
@@ -106,6 +108,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
+- [ ] El centro de alto rendimiento (v0.129.0): mostrar la pantalla `altoRendimiento` y `enAltoRendimiento` en el plantel. Los avisos ya salen como cualquier otro.
 - [ ] El aviso de golpe previsible (v0.128.0): `previsible` ahora viene también en el saque, la recepción y la tercera bola del detalle táctico: mostrarlo igual que en el peloteo.
 - [ ] El club propio que crece (v0.127.0): mostrar `local.otraMesa` y `caja.sueldo` en la pantalla del club, con las decisiones `mesas` y `parteDelSueldo`. El aviso `clubLleno` ya sale como cualquier otro.
 - [x] Los rankings (v0.126.0; hecho por el chat de interfaz el 25/12): mostrar la pantalla `carreraDeCampeones` en la planilla de la laptop y `paisTexto` en el ranking mundial; `retirarse` ya trae `disponible`, `motivo` y `desdeEdad`.

@@ -26,6 +26,7 @@ import { contratarCommunityManager, despedirCommunityManager, rescindirSponsor }
 import { elegirPlanTactico } from '../engine/carrera/planTactico.js';
 import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
 import { comprarBien, venderBien } from '../engine/entrenador/nivelDeVida.js';
+import { abrirElCentro, cerrarElCentro, sacarDelCentro, sumarAlCentro } from '../engine/club/altoRendimiento.js';
 import { abrirEscuelita, cambiarEscuelita, cerrarEscuelita, sumarTalento } from '../engine/entrenador/escuelita.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo } from '../engine/entrenador/equipoPropio.js';
 import { mensajesDeGuardado, autoguardar } from './guardar.js';
@@ -190,6 +191,9 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     cambiarEscuelita: ({ dias, nombre }) => interactiva('entrenador', (p) => cambiarEscuelita(p, { dias, nombre })),
     cerrarEscuelita: () => interactiva('entrenador', (p) => cerrarEscuelita(p)),
     sumarTalento: () => interactiva('entrenador', (p) => sumarTalento(p)),
+    abrirAltoRendimiento: () => interactiva('entrenador', (p) => abrirElCentro(p)),
+    cerrarAltoRendimiento: () => interactiva('entrenador', (p) => cerrarElCentro(p)),
+    alumnoDeAltoRendimiento: ({ id, entra = true }) => interactiva('entrenador', (p) => (entra ? sumarAlCentro(p, id) : sacarDelCentro(p, id))),
     pagarGira: (m) => interactiva('entrenador', (p, d) => entrenador.pagarGira(p, d, m)),
     pagarBeca: (m) => interactiva('entrenador', (p, d) => entrenador.pagarBeca(p, d, m)),
 
