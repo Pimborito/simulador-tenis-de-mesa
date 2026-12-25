@@ -25,14 +25,19 @@ const FRASES = {
 };
 /** La frase sale de la fecha: la misma publicación dice siempre lo mismo. */
 const fraseDe = (cual, { anio, semana }) => FRASES[cual][(anio * 7 + semana) % FRASES[cual].length];
-// Los "me gusta" son solo para mostrar: salen de los seguidores, de cómo le fue y de cuánto hace (antes lo seguía menos gente). No cambian nada del juego.
+// Los "me gusta" son solo para mostrar: salen de los seguidores de ese momento y de cómo le fue. No cambian nada del juego.
 const ME_GUSTA = { parte: [0.03, 0.08], porMedalla: { oro: 1.6, plata: 1, bronce: 0.8, club: 0.7 }, porAnio: 0.65, deLosSuyos: [6, 24] };
 /** Un número de 0 a 1 que para la misma publicación es siempre el mismo. */
 const suerteDe = ({ anio, semana, titulo }) => { let n = (anio ?? 1) * 53 + semana * 17; for (const letra of titulo) n = (n * 31 + letra.charCodeAt(0)) % 9973; return n / 9973; };
 const entre = ([desde, hasta], parte) => desde + (hasta - desde) * parte;
-function meGustaDe(p, { seguidores, anio }) {
-  const suerte = suerteDe(p); const hace = p.anio === null ? 0 : Math.max(0, anio - p.anio);
-  return Math.round(entre(ME_GUSTA.deLosSuyos, suerte) + seguidores * entre(ME_GUSTA.parte, suerte) * ME_GUSTA.porMedalla[p.medalla ?? 'club'] * ME_GUSTA.porAnio ** hace);
+/** Los que tenía cuando lo publicó. De antes de lo que hay anotado se calcula para atrás, con menos cada año. */
+function seguidoresEntonces({ anio, semana }, { semanas, seguidores, hoy }) {
+  const anotada = semanas.findLast((s) => s.anio < anio || (s.anio === anio && s.semana <= semana)); if (anio === null || anotada) return anotada?.seguidores ?? seguidores;
+  const primera = semanas[0] ?? { anio: hoy, seguidores }; return primera.seguidores * ME_GUSTA.porAnio ** Math.max(0, primera.anio - anio);
+}
+function meGustaDe(p, cuenta) {
+  const suerte = suerteDe(p);
+  return Math.round(entre(ME_GUSTA.deLosSuyos, suerte) + seguidoresEntonces(p, cuenta) * entre(ME_GUSTA.parte, suerte) * ME_GUSTA.porMedalla[p.medalla ?? 'club']);
 }
 
 /** Lo que publicó de un torneo, o `null` si no fue para contarlo. */
@@ -44,12 +49,12 @@ function publicacionDe(jugado) {
 }
 
 /** Las publicaciones del perfil, de la más nueva a la más vieja: los torneos que valió la pena contar, los clubes a los que llegó y el comienzo. */
-function publicacionesDe({ torneos, historia, club, seguidores, anio }) {
+function publicacionesDe({ torneos, historia, club, cuenta }) {
   const llegadas = historia.anios.filter((a, i, todos) => a.club && a.club.id !== todos[i - 1]?.club?.id).map((a) => ({ anio: a.anio, semana: 0, club: a.club, titulo: a.club.nombre, texto: 'Nuevo club. ¡Vamos con todo!' }));
   if (llegadas[0]) llegadas[0].texto = 'Acá empieza todo.';
   if (!llegadas.length && club) llegadas.push({ anio: null, semana: 0, club, titulo: club.nombre, texto: 'Acá empieza todo.' });
   return [...torneos.map(publicacionDe).filter(Boolean), ...llegadas].sort((a, b) => b.anio - a.anio || b.semana - a.semana).slice(0, PUBLICACIONES)
-    .map((p) => ({ ...p, meGusta: meGustaDe(p, { seguidores, anio }) }));
+    .map((p) => ({ ...p, meGusta: meGustaDe(p, cuenta) }));
 }
 
 /** Los cursos: el próximo fin de semana del nivel que cursa y los tres niveles. */
@@ -63,9 +68,9 @@ export function celularALaVista({ inicio, redes, cursos, jugados, historia, titu
   const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad);
   return {
     semana, mes, sinRedes: inicio.persona.edad < EDAD_DE_LAS_REDES, retrato, nombre: inicio.persona.completo, club: historia.club,
-    redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, seguidores: redes.seguidores, anio: Number(mes.split(' ').at(-1)) }) },
+    redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: Number(mes.split(' ').at(-1)) } }) },
     marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama }, cursos: c,
     /** Lo que hay para mirar en cada app. */
-    pendientes: { redes: 0, marcas: redes.ofertas.length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 },
+    pendientes: { redes: 0, marcas: redes.ofertas.length + redes.contratosVigentes.filter((c) => c.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 },
   };
 }

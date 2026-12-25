@@ -10,6 +10,16 @@ const dato = (valor, que) => `<div><dt>${que}</dt><dd>${valor}</dd></div>`;
 const medidor = (que, valor, parte, nota) => `<div class="medidor"><p>${que}<b>${valor}</b></p><span><i style="width:${Math.round(parte * 100)}%"></i></span><small>${nota}</small></div>`;
 const ALCANCE_MAXIMO = 6; const FAMA_MAXIMA = 100;
 
+const SEMANAS_PARA_LA_CURVA = 4; const ANCHO = 300; const ALTO = 70;
+/** Cómo vienen los seguidores: la curva de lo anotado y cuánto cambiaron. */
+function seguidores({ evolucion: { semanas, enLaSemana, enElAnio } }) {
+  if (!enLaSemana) return '';
+  const valores = semanas.map((s) => s.seguidores); const [min, max] = [Math.min(...valores), Math.max(...valores)]; const punto = (v, i) => `${((i / (valores.length - 1)) * ANCHO).toFixed(1)} ${(ALTO - 5 - ((v - min) / (max - min || 1)) * (ALTO - 10)).toFixed(1)}`; const linea = valores.map(punto).join('L');
+  const cuanto = ({ valor }) => `<b class="${valor > 0 ? 'sube' : valor < 0 ? 'baja' : ''}">${valor > 0 ? '+' : valor < 0 ? '-' : ''}${enCorto(Math.abs(valor))}</b>`;
+  return `<section class="tarjeta-del-celular seguidores"><p>${cuanto(enLaSemana)}esta semana</p><p>${cuanto(enElAnio)}${enElAnio.semanas < 52 ? `en ${enElAnio.semanas} ${enElAnio.semanas === 1 ? 'semana' : 'semanas'}` : 'en el último año'}</p>
+    ${valores.length >= SEMANAS_PARA_LA_CURVA ? `<svg viewBox="0 0 ${ANCHO} ${ALTO}" preserveAspectRatio="none" role="img" aria-label="Tus seguidores en las últimas ${valores.length} semanas"><path class="relleno" d="M0 ${ALTO}L${linea}L${ANCHO} ${ALTO}Z"/><path class="linea" d="M${linea}"/></svg>` : ''}</section>`;
+}
+
 function quienPublica({ contratacion: c }, { confirma }) {
   const cuanto = `Publica por vos ${c.publicacionesPorSemana} vez por semana, sin gastar tus franjas. ${c.sueldoSemanal.texto} por semana.`;
   const boton = c.tiene ? (confirma === 'despedir' ? '' : '<button class="suave" data-a="confirmar:despedir">Despedir</button>') : c.puedeContratar ? '<button class="fuerte" data-a="contratar">Contratar</button>' : '';
@@ -25,6 +35,6 @@ export function redes(d, estado) {
   return `<section class="perfil"><span class="foto-de-perfil"><img src="${d.retrato}" alt=""></span><div><h2>${limpio(d.nombre)}</h2><p>${limpio(r.usuario)}</p><p>${limpio(d.club?.nombre ?? 'Sin club')}</p></div>
       <dl>${dato(enCorto(r.seguidores), r.seguidores === 1 ? 'seguidor' : 'seguidores')}${dato(r.titulos, r.titulos === 1 ? 'título' : 'títulos')}${dato(r.contratosVigentes.length, r.contratosVigentes.length === 1 ? 'marca' : 'marcas')}</dl>
       <button class="fuerte" data-a="publicar">Publicar esta semana</button></section>
-    <section class="tarjeta-del-celular medidores">${medidor('Alcance', `×${r.alcance.toLocaleString('es-AR')}`, (r.alcance - 1) / (ALCANCE_MAXIMO - 1), 'Sube si publicás y baja si dejás.')}${medidor('Fama', Math.round(r.fama), r.fama / FAMA_MAXIMA, 'Sube ganando. La miran las marcas.')}</section>
+    ${seguidores(r)}<section class="tarjeta-del-celular medidores">${medidor('Alcance', `×${r.alcance.toLocaleString('es-AR')}`, (r.alcance - 1) / (ALCANCE_MAXIMO - 1), 'Sube si publicás y baja si dejás.')}${medidor('Fama', Math.round(r.fama), r.fama / FAMA_MAXIMA, 'Sube ganando. La miran las marcas.')}</section>
     ${quienPublica(r, estado)}<h2 class="titulo-de-lista">Publicaciones</h2>${r.publicaciones.map((p) => publicacion(p, d)).join('')}`;
 }

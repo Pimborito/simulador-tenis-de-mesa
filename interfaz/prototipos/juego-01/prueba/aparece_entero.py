@@ -63,7 +63,7 @@ with sync_playwright() as p:
     if forma == 'celular':
         for grupo in ('cuerpo', 'cara', 'anteojos'): mirar(f'crear, {grupo}', lambda: tocar(f'[data-a="grupo:{grupo}"]'), 1.6)
     mirar('crear, quién es', lambda: tocar('[data-a=seguir]'))
-    mirar('crear, los clubes', lambda: tocar('[data-a=clubes]'), 1.2); tocar('[data-a=cerrar]'); g.fill('[name=nombre]', 'Dana Prueba'); quieta()
+    mirar('crear, los clubes', lambda: tocar('[data-a=clubes]'), 1.2); tocar('[data-a=cerrar]'); g.fill('[name=nombre]', 'Dana Prueba'); tocar('[data-a="arranque:deAdolescente"]'); quieta() # antes de los 13 no hay redes
     mirar('habitación', lambda: tocar('[data-a=seguir]'), 3.5)
     mirar('laptop', lambda: tocar('[data-a=laptop]'))
     for seccion in ('juego', 'jugados', 'afuera', 'semana'): mirar(f'laptop, {seccion}', lambda: tocar(f'[data-a="pestana:{seccion}"]'), 1.2)

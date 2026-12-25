@@ -20,11 +20,11 @@ const app = (clave, cuantos, bloqueada) => `<button class="app ${bloqueada ? 'bl
 const aviso = (clave, titulo, texto) => `<button class="notificacion" data-a="abrir:${clave}"><span class="icono de-${clave}">${APPS[clave]}</span><span><b>${titulo}</b>${limpio(texto)}</span></button>`;
 
 function inicio(d) {
-  const { proximo, anotado } = d.cursos; const { ofertas, contratos } = d.marcas; const porVencer = [...contratos].sort((a, b) => a.semanasRestantes - b.semanasRestantes)[0];
+  const { proximo, anotado } = d.cursos; const { ofertas, contratos } = d.marcas; const apurada = contratos.find((c) => c.cumplimiento.aviso); const porVencer = [...contratos].sort((a, b) => a.semanasRestantes - b.semanasRestantes)[0];
   const curso = !proximo ? 'Ya hiciste todos los niveles.' : anotado ? 'Este fin de semana tenés curso.' : proximo.esEstaSemana ? `Hay un módulo del nivel ${proximo.nivel} este fin de semana.` : `Próximo módulo del nivel ${proximo.nivel}: en ${plural(proximo.enSemanas, 'semana', 'semanas')}.`;
   return `<div class="fondo">${escudo(d.club)}</div><div class="reloj-del-celular"><b data-hora>${horaDeAhora()}</b><span>${d.semana} · ${d.mes}</span></div>
     <div class="notificaciones">${d.sinRedes ? '' : aviso('redes', d.redes.usuario, d.redes.seguidores ? `${enCorto(d.redes.seguidores)} ${d.redes.seguidores === 1 ? 'seguidor' : 'seguidores'}` : 'Todavía no te sigue nadie. ¡Ya van a llegar!')}
-      ${aviso('marcas', ofertas.length ? plural(ofertas.length, 'oferta', 'ofertas') : contratos.length ? plural(contratos.length, 'marca con vos', 'marcas con vos') : 'Marcas', ofertas.length ? 'Te esperan una respuesta.' : porVencer ? `La primera que vence: ${porVencer.marca}, en ${plural(porVencer.semanasRestantes, 'semana', 'semanas')}.` : 'Sin mensajes por ahora.')}
+      ${aviso('marcas', ofertas.length ? plural(ofertas.length, 'oferta', 'ofertas') : contratos.length ? plural(contratos.length, 'marca con vos', 'marcas con vos') : 'Marcas', ofertas.length ? 'Te esperan una respuesta.' : apurada ? `Última semana para cumplirle a ${apurada.marca}.` : porVencer ? `La primera que vence: ${porVencer.marca}, en ${plural(porVencer.semanasRestantes, 'semana', 'semanas')}.` : 'Sin mensajes por ahora.')}
       ${aviso('cursos', 'Curso de entrenador', curso)}</div>
     <nav class="apps">${Object.keys(NOMBRES).map((clave) => app(clave, d.pendientes[clave], clave === 'redes' && d.sinRedes)).join('')}</nav>`;
 }

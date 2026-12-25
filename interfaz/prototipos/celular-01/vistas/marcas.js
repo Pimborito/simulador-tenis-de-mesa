@@ -12,12 +12,22 @@ const logo = (marca) => `<span class="logo" style="background:${colores.get(marc
 const pide = (n) => plural(n, 'publicación', 'publicaciones');
 const POR_VENCER = 8;
 
-const fila = (c) => `<button class="chat" data-a="marca:${c.id}">${logo(c.marca)}<span><b>${limpio(c.marca)}</b><small>${c.pagoSemanal} por semana</small><small>Pide ${pide(c.publicacionesPedidas)} por mes</small></span><em class="${c.semanasRestantes <= POR_VENCER ? 'por-vencer' : ''}">${c.semanasRestantes} sem.</em></button>`;
+/** Lo publicado y lo que falta en este mes, y cuánto queda para llegar. */
+const cuantasLleva = ({ publicacionesPedidas: pedidas, cumplimiento: v }) => (v.hechas >= pedidas ? 'Este mes ya cumpliste' : `Llevás ${v.hechas} de ${pide(pedidas)}`);
+const cuantoQueda = ({ semanas }) => (semanas === null ? '' : semanas === 1 ? 'Es la última semana' : `Quedan ${semanas} semanas`);
+const puntos = ({ publicacionesPedidas: pedidas, cumplimiento: v }) => `<span class="puntos" aria-hidden="true">${Array.from({ length: pedidas }, (_, i) => `<i class="${i < v.hechas ? 'hecho' : ''}"></i>`).join('')}</span>`;
+const fila = (c) => `<button class="chat" data-a="marca:${c.id}">${logo(c.marca)}<span><b>${limpio(c.marca)}</b><small>${c.pagoSemanal} por semana</small><small class="${c.cumplimiento.aviso ? 'apurado' : ''}">${c.cumplimiento.aviso ? 'Última semana: ' : ''}${c.cumplimiento.aviso ? cuantasLleva(c).toLowerCase() : cuantasLleva(c)}</small>${puntos(c)}</span><em class="${c.semanasRestantes <= POR_VENCER ? 'por-vencer' : ''}">${c.semanasRestantes} sem.</em></button>`;
 const globo = (texto, mio = false) => `<p class="globo ${mio ? 'mio' : ''}">${texto}</p>`;
 
+/** Cómo viene este mes, dicho por la marca. */
+function estado(c) {
+  const v = c.cumplimiento; if (v.semanas === null) return ''; if (v.aviso) return `${v.faltan > v.sinCubrir ? globo(`${cuantasLleva(c)}, y ya tenés ${v.faltan - v.sinCubrir} más en la semana.`) : ''}<p class="globo apurado">${limpio(v.aviso).replaceAll('$ ', '$\u00a0')}</p><button class="fuerte" data-a="publicar">Publicar esta semana</button>`;
+  const cubierto = v.hechas < c.publicacionesPedidas && !v.sinCubrir ? ' Con lo que ya está planeado, llegás.' : '';
+  return globo(`${cuantasLleva(c)}. ${v.hechas >= c.publicacionesPedidas ? '¡Gracias!' : `${cuantoQueda(v)}.${cubierto}`}${v.faltas ? ' Ojo: el mes pasado no cumpliste, y con otra falta se corta.' : ''}${puntos(c)}`);
+}
 function conversacion(c, { confirma }) {
   return `<section class="charla"><div class="quien-es">${logo(c.marca)}<b>${limpio(c.marca)}</b><small>${ESCALONES[c.escalon] ?? 'Marca'}</small></div>
-    ${globo('¡Hola! Te dejamos por escrito lo que arreglamos.')}${globo(`Te pagamos <b>${c.pagoSemanal}</b> por semana.`)}${globo(`Vos nos hacés <b>${pide(c.publicacionesPedidas)}</b> por mes. Si no llegás hay multa, y a la segunda seguida se corta.`)}${globo(`Nos quedan <b>${plural(c.semanasRestantes, 'semana', 'semanas')}</b> juntos. Si seguís con la misma fama, renovamos.`)}${globo('Dale, cuenten conmigo.', true)}</section>
+    ${globo('¡Hola! Te dejamos por escrito lo que arreglamos.')}${globo(`Te pagamos <b>${c.pagoSemanal}</b> por semana.`)}${globo(`Vos nos hacés <b>${pide(c.publicacionesPedidas)}</b> por mes. Si no llegás hay multa, y a la segunda seguida se corta.`)}${globo(`Nos quedan <b>${plural(c.semanasRestantes, 'semana', 'semanas')}</b> juntos. Si seguís con la misma fama, renovamos.`)}${globo('Dale, cuenten conmigo.', true)}${estado(c)}</section>
     <section class="tarjeta-del-celular"><h2>Romper el contrato</h2><p>Te cobran una multa de <b>${c.multaPorRomperlo.texto}</b> y dejan de pagarte.</p>${!c.puedeRomperlo ? `<p class="por-que-no">${limpio(c.motivo)}.</p>` : confirma === 'romper' ? `<div class="dos"><button class="suave" data-a="confirmar">No, sigo</button><button class="fuerte" data-a="romper:${c.id}">Sí, romperlo</button></div>` : '<button class="suave" data-a="confirmar:romper">Romper el contrato</button>'}</section>`;
 }
 
