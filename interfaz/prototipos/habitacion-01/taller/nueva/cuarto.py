@@ -40,7 +40,7 @@ def preparar():
 def lienzo(w, h, fondo): s = C.ImageSurface(C.FORMAT_RGB24, w, h); c = C.Context(s); c.set_source_rgb(*rgb(fondo)); c.paint(); return s, c
 def parque(n='t-parque.png'):
     """Parqué en espiga: 1 metro son 520 px."""
-    N = 2600; s, c = lienzo(N, N, '#6b3a1e'); rs = np.random.RandomState(4); a, l = 62, 310; c.translate(N / 2, N / 2); c.rotate(pi / 4); tonos = ('#c98a50', '#bd7c44', '#d39a60', '#b8743d', '#cf9257', '#c4844b')
+    N = 3700; s, c = lienzo(N, N, '#6b3a1e'); rs = np.random.RandomState(4); a, l = 62, 310; c.translate(N / 2, N / 2); c.rotate(pi / 4); tonos = ('#c98a50', '#bd7c44', '#d39a60', '#b8743d', '#cf9257', '#c4844b')
     def tabla(x, y, w, h):
         t = rgb(tonos[rs.randint(6)]); c.rectangle(x + 1.6, y + 1.6, w - 3.2, h - 3.2); c.set_source_rgb(*t); c.fill_preserve(); c.save(); c.clip()
         for _ in range(11):
@@ -49,8 +49,8 @@ def parque(n='t-parque.png'):
             else: c.move_to(x + u * w, y); c.curve_to(x + u * w + d, y + h * .3, x + u * w - d, y + h * .6, x + u * w + d, y + h)
             c.stroke()
         c.restore()
-    for i in range(-46, 46):
-        for j in range(-8, 9): x, y = i * a + j * l, i * a - j * l; tabla(x, y, l, a); tabla(x, y + a, a, l) if True else None
+    for i in range(-70, 70):
+        for j in range(-12, 13): x, y = i * a + j * l, i * a - j * l; tabla(x, y, l, a); tabla(x, y + a, a, l) if True else None
     guardar_s(s, n)
 def cielo(n='t-cielo.png'):
     """Lo que se ve por la ventana: casas bajas, tanques de agua y árboles."""
@@ -158,8 +158,8 @@ def cama(x, z, an=1.36, la=2.36):
     # el acolchado: cae a los costados y a los pies, con pliegues
     az = mat('acolchado', 0x1d5470, .92, sheen=.45, bump=('malla', 60, .25, .004)); ce = mat('acolchado2', 0x7cc4c4, .92, sheen=.4, bump=('malla', 60, .25, .004)); ma = mat('acolchado3', 0xfff0d2, .92, sheen=.3)
     a2 = an / 2 + .035; z0, z1 = zc + .62, zp + .035; y0 = .475
-    def tela(z0, z1, alza, m, pie=False):
-        P = []
+    def tela(z0, z1, alza, m, mas=0):
+        P = []; a2 = an / 2 + .035 + mas
         for v in np.linspace(0, 1, 70):
             zz = z0 + (z1 - z0) * v; fila = []
             for u in np.linspace(-1, 1, 70):
@@ -168,19 +168,19 @@ def cama(x, z, an=1.36, la=2.36):
                 on = .010 * math.sin(xx * 6 + zz * 4) + .007 * math.sin(xx * 11 - zz * 7 + 1); xx += math.copysign(.014 * math.sin(zz * 9), s) * min(1, -yy * 6); fila.append(p(x + xx, y0 + alza + yy + on * (1 if yy > -.03 else .3), zz))
             P.append(fila)
         v, f, uv = rejilla(P); o = objeto('tela', v, f, m, uv); mod(o, 'SOLIDIFY', thickness=.03); return o
-    tela(z0, z1, .02, az); tela(z0 - .02, z0 + .30, .05, ce)
-    for d in (.34, .40): tela(z0 + d, z0 + d + .03, .026, ma)
-    for d in (.12, .18): tela(z1 - d - .03, z1 - d, .024, ma)
+    tela(z0, z1, .02, az); tela(z0 - .02, z0 + .30, .05, ce, .022)
+    for d in (.34, .40): tela(z0 + d, z0 + d + .03, .026, ma, .006)
+    for d in (.12, .18): tela(z1 - d - .03, z1 - d, .024, ma, .006)
     # el acolchado que cae adelante
     P = [[p(x + (a2) * u + .01 * math.sin(v * 5), y0 + .02 - .30 * v, z1 - .01 + .035 * math.sin(min(1, v * 6) * pi / 2) + .012 * math.sin(u * 14) * v) for v in np.linspace(0, 1, 30)] for u in np.linspace(-1, 1, 70)]; v, f, uv = rejilla(P); mod(objeto('falda', v, f, az, uv), 'SOLIDIFY', thickness=.025)
     def almohada(cx, cy, cz, w, h, d, giro, m):
         P = []
         for u in np.linspace(-1, 1, 40):
             P.append([]); 
-            for t in np.linspace(0, 2 * pi, 40, endpoint=False): b = math.cos(t); q = (1 - abs(u) ** 5) ** .5 * (1 - abs(b) ** 5) ** .35; P[-1].append((u * w / 2 * (1 - .05 * abs(b)), b * d / 2 * (1 - .06 * abs(u)), math.copysign(abs(math.sin(t)) ** .8, math.sin(t)) * h / 2 * (.18 + .82 * (1 - abs(u) ** 4) ** .6)))
+            for t in np.linspace(0, 2 * pi, 40, endpoint=False): b = math.cos(t); q = (1 - abs(u) ** 5) ** .5 * (1 - abs(b) ** 5) ** .35; P[-1].append((u * w / 2 * (1 - .05 * abs(b)), b * d / 2 * (1 - .06 * abs(u)), math.copysign(abs(math.sin(t)) ** .8, math.sin(t)) * h / 2 * (1 - abs(u) ** 5) ** .5))
         v, f, uv = rejilla(P, cierra_v=True); o = objeto('almohada', v, f, m, uv); o.location = p(cx, cy, cz); o.rotation_euler = giro; mod(o, 'SUBSURF', levels=1, render_levels=1); return o
     almohada(x, .58, zc + .34, an * .82, .26, .52, (.32, 0, 0), sa); almohada(x - an * .16, .76, zc + .40, .56, .22, .50, (1.02, .1, .18), mat('almohadon', 0xf0a22e, .9, sheen=.5, bump=('malla', 70, .4, .005)))
-    dentro(g, antes); return dict(techo=y0 + .035, x=x, pies=zp, cabecera=zc)
+    dentro(g, antes); return dict(g=g, techo=y0 + .035, x=x, pies=zp, cabecera=zc)
 
 
 def escritorio(x, z, an, objetos):
@@ -221,7 +221,7 @@ def cuaderno(x, y, z, giro, k=1):
 
 def album(x, y, z, giro, k=1):
     g = grupo('album', x, y, z, giro, k); w, h = .50, .64; b = mat('tapa-a', 0x7a1235, .45, coat=.35); ho = mat('hojas-a', 0xefe4cc, .9, bump=('onda', (1, 1, 160), .5, .003))
-    caja('abajo', b, 0, 0, .008, w, h, .014, .005, padre=g); caja('hojas', ho, .008, 0, .038, w - .03, h - .03, .05, .003, padre=g); caja('lomo', b, -w / 2 + .008, 0, .038, .02, h, .07, .008, padre=g); caja('arriba', b, 0, 0, .069, w, h, .014, .005, padre=g); q = lamina(mat('tapa-ai', img='t-album.png', rug=.42, coat=.35), w - .012, h - .012, padre=g, frente=False, n=2); q.location = (0, 0, .0768)
+    caja('abajo', b, 0, 0, .008, w, h, .014, .005, padre=g); caja('hojas', ho, .008, 0, .038, w - .03, h - .03, .05, .003, padre=g); caja('lomo', b, -w / 2 + .008, 0, .038, .02, h, .07, .008, padre=g); caja('arriba', b, 0, 0, .069, w, h, .014, .005, padre=g); q = lamina(mat('tapa-ai', img='t-album.png', rug=.62, coat=.08), w - .012, h - .012, padre=g, frente=False, n=2); q.location = (0, 0, .0768)
     for i, (a, c, d) in enumerate(((.05, 0x4095c6, .3), (-.10, 0x1f7a6c, -.2))): o = caja('figu', mat('borde-f', 0xfff6e2, .5), w / 2 + .07 + .03 * i, -h / 2 + .12 + .13 * i, .004 + .003 * i, .11, .145, .003, .001, padre=g); o.rotation_euler = (0, 0, d); o = caja('figu', mat(f'figu{i}', c, .4), w / 2 + .07 + .03 * i, -h / 2 + .12 + .13 * i, .0065 + .003 * i, .088, .115, .002, .001, padre=g); o.rotation_euler = (0, 0, d)
     return g
 

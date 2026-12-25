@@ -4,7 +4,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 def fondo(w,h):
     c=Image.new('RGB',(w//8,h//8),'#1c0a05'); ImageDraw.Draw(c).ellipse([-w//40,h//8*.12,w//8+w//40,h//8*.92],fill='#6a3218'); return c.filter(ImageFilter.GaussianBlur(w//60)).resize((w,h),Image.BICUBIC)
 v, pend = sys.argv[1], sys.argv[2].split(',')
-c = Image.open(f'c-{v}.png').convert('RGBA'); w, h = c.size; baja = round(h * .028) if v == 'celular' else 0; c = ImageChops.offset(c, 0, baja); f = fondo(w, h); f.paste(c, (0, 0), c); a = np.asarray(f).astype(np.float32)
+c = Image.open(f'c-{v}.png').convert('RGBA'); w, h = c.size; baja = 0; c = ImageChops.offset(c, 0, baja); f = fondo(w, h); f.paste(c, (0, 0), c); a = np.asarray(f).astype(np.float32)
+Y, X = np.mgrid[0:h, 0:w]; o = np.clip(np.hypot((X / w - .5) * 1.25, (Y / h - .52) * 1.15) - .42, 0, 1) * .85; a = a * (1 - o[..., None]) + np.array((28, 10, 5), np.float32) * o[..., None]   # las esquinas, apenas más oscuras
 u = (w / 1366 if v == 'pc' else w / 393)   # un píxel de pantalla
 def la_parte_grande(m):
     """Lo que asoma suelto del placard por debajo del escritorio no lleva borde."""
