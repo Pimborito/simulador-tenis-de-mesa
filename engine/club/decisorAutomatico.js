@@ -1,5 +1,5 @@
 // Decisor automático del club propio (v0.29): maneja el club como lo haría un dueño prudente (la cuota que aceptan los socios,
-// contrata cuando hay demasiados socios por profe y despide cuando el club ya no los paga (v0.103), suma mesas con la caja llena, instala mejoras del local (v0.71) y vende mesas ociosas con la caja flaca, publica y acepta auspicios (v0.41), retira lo que sobra) y, cuando se puede, funda
+// contrata cuando hay demasiados socios por profe y despide cuando el club ya no los paga (v0.103), suma mesas con el club lleno (v0.127.0: también con plata suya), instala mejoras del local (v0.71) y vende mesas ociosas con la caja flaca, publica y acepta auspicios (v0.41), retira lo que sobra) y, cuando se puede, funda
 // o compra. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia para las pantallas. Las reglas no dependen
 // de él: cualquier decisión se puede tomar a mano.
 
@@ -10,6 +10,7 @@ import { sociosDelClub, cupoDeSocios } from './lugar.js';
 import { costoDeMejora, mejorasDelClub, motivoDeNoInstalar, condicionDeMesas, costoDeRenovarMesas, costoDeRenovarMejora } from './local.js';
 import { mejorasGastadas } from './desgaste.js';
 import { mesasQueSePuedenVender } from './venta.js';
+import { otraMesa } from './otraMesa.js';
 import { maximoDeProfes, sueldoDeProfe } from './personal.js';
 import { puedeTenerClub, costoDeFundar, fundarClub, comprarClub } from './fundar.js';
 import { clubesEnVenta, condicionesDelVendedor, gananciaDelClub, valorDelClub } from './valor.js';
@@ -23,6 +24,8 @@ const SOCIOS_POR_PROFE = 12;
 const CONDICION_PARA_RENOVAR = 0.5; // renueva lo que bajó de esta condición (v0.73)
 const COLCHON_PARA_RENOVAR = 0.5; // qué parte de la reserva tiene que quedar en la caja después de renovar (v0.80.2)
 const VECES_PARA_APORTAR = 3; // el dueño pone plata para renovar las mesas si tiene al menos estas veces lo que falta (v0.103.1)
+const VECES_PARA_INVERTIR = 2; // y para sumar una mesa con el club lleno, estas (v0.127.0)
+const MESAS_QUE_ATIENDE = 12; // no agranda el local más que esto
 const MARGEN_PARA_CONTRATAR = 1.1; // las cuotas tienen que superar en un 10 % los gastos fijos con el profe nuevo
 // Qué mejoras instala un dueño prudente y en qué orden, con los socios que hacen falta para que rindan (la cantina cobra por socio,
 // el gimnasio y la sala de video sirven con grupo, la sala de kinesiología solo con el kinesiólogo contratado).
@@ -89,8 +92,16 @@ export function decisionesDelClub(partida) {
     if (renovables.length < 2 && paga(costo)) renovables.push(id);
   }
   if (renovables.length) d.renovarMejoras = renovables;
-  if (ocupacion > 0.95 && caja > reserva * 2) d.mesas = 1;
-  else {
+  // Con el club lleno suma una mesa si conviene: con la caja o, si no llega, con lo suyo; mientras no pueda, no retira lo que la acerca (v0.127.0).
+  const mesa = otraMesa(partida);
+  const agranda = mesa.conviene && club.mesas < MESAS_QUE_ATIENDE;
+  const faltaParaLaMesa = agranda ? Math.max(0, Math.ceil(reserva * COLCHON_PARA_RENOVAR + mesa.costo - caja)) : 0;
+  const aporta = (d.aportar ?? 0) + faltaParaLaMesa;
+  if (agranda && (!faltaParaLaMesa || partida.economia.saldo >= aporta * VECES_PARA_INVERTIR)) {
+    d.mesas = 1;
+    if (aporta) d.aportar = aporta;
+  } else {
+    if (agranda) costoPendiente += mesa.costo;
     // Instala la próxima mejora con lo que queda en la caja después de renovar; si todavía no alcanza, el dueño no retira lo que la acerca (v0.78.1).
     const mejora = proximaMejora(partida, club, socios);
     if (mejora && caja > reserva + mejora.costo) d.mejorar = [mejora.id];

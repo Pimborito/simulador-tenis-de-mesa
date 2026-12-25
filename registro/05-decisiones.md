@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 25/12/2026 | El club propio crece por decisión del dueño (v0.127.0): el juego avisa cuándo conviene otra mesa y no la suma solo; el dueño elige sacar su sueldo entero, la mitad o nada; y el nivel del club se acerca al de sus mejores un 15 % por año, solo en el club propio. | Vigente |
 | 25/12/2026 | Se puede dejar de jugar por decisión propia desde los 18 años (lo eligió el usuario, v0.126.0). Una lesión grave tampoco le termina la carrera a nadie antes de esa edad. | Vigente |
 | 25/12/2026 | El juego avisa con tiempo lo que cuestan los torneos (8 semanas en la pantalla, 4 el profe) y no cambia precios ni ingresos: la plata del jugador alcanza si la administra (v0.125.0). | Vigente |
 | 25/12/2026 | El pasatiempo "Redes sociales" es desde los 13 años, igual que publicar y tener marcas (pedido del usuario, v0.124.0). | Vigente |

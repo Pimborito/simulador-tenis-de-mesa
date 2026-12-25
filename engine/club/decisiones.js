@@ -2,16 +2,16 @@
 //   cuotaFactor (0,6 a 1,8 de la cuota estándar), contratar: [nivel de cada profe], despedir: [ids], mesas: n,
 //   mesasDeTorneo: n (pasa n mesas comunes a de torneo), renovarMesas: true y renovarMejoras: [ids] (v0.73: vuelven a condición 1), mejorar: [ids de MEJORAS], venderMesas: n, venderMejoras: [ids], financiar: true (v0.71: el banco presta lo que falta para estas inversiones),
 //   turnos: [{ dia, franja }] (v0.75: de 3 a 7 turnos de entrenamiento que ofrece el club), administrador: true | false, kinesiologo: true | false, communityManager: true | false (v0.41), inscripciones: { liga, copa }, retirar: monto | 'todo',
-//   aportar: monto, prestamo: monto, publicar: cuántas veces publica por el club (v0.41; una acción cada vez), salir: 'vender' | 'cerrar'
+//   parteDelSueldo: 1 | 0.5 | 0 (v0.127.0: cuánto de su sueldo saca el dueño), aportar: monto, prestamo: monto, publicar: cuántas veces publica por el club (v0.41; una acción cada vez), salir: 'vender' | 'cerrar'
 // Cada decisión de gestión gasta una acción de la semana (ADMINISTRACION.accionesPorSemana si hay administrador: ninguna).
-// Retirar y aportar plata no gastan tiempo. Devuelve lo que pasó, para los avisos.
+// Retirar y aportar plata o elegir cuánto sueldo saca no gastan tiempo. Devuelve lo que pasó, para los avisos.
 
 import { INGRESOS } from '../../data/club.js';
 import { limitar } from '../util.js';
 import { contratarProfe, despedirProfe, ponerAdministrador, ponerKinesiologo } from './personal.js';
 import { agregarMesas, subirMesasATorneo, instalarMejora, renovarMesas, renovarMejora } from './inversiones.js';
 import { venderMesas, venderMejora } from './venta.js';
-import { aportarAlClub, pedirPrestamoDelClub } from './caja.js';
+import { aportarAlClub, elegirParteDelSueldo, parteDelSueldo, pedirPrestamoDelClub } from './caja.js';
 import { salirDelClub } from './fundar.js';
 import { elegirTurnos } from './turnos.js';
 import { ponerCommunityManagerDelClub, anotarPublicacionesDelClub } from '../redes/club.js';
@@ -50,6 +50,7 @@ export function aplicarDecisionesDelClub(partida, d, hacer) {
     propio.cuotaFactor = limitar(d.cuotaFactor, INGRESOS.cuotaMinima, INGRESOS.cuotaMaxima);
     resultado.hechos.push('cuota');
   }
+  if (d.parteDelSueldo !== undefined && d.parteDelSueldo !== parteDelSueldo(partida)) intentar(elegirParteDelSueldo(partida, d.parteDelSueldo), 'sueldo');
   if (d.turnos && gestion('cambiar los turnos')) intentar(elegirTurnos(partida, d.turnos), 'turnos');
   if (d.prestamo) intentar(pedirPrestamoDelClub(partida, propio.caja, d.prestamo), 'prestamo');
   if (d.aportar) { const m = aportarAlClub(partida, d.aportar); if (m > 0) resultado.hechos.push('aporte'); }

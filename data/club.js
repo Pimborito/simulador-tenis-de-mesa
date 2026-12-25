@@ -103,6 +103,9 @@ export const INVERSIONES = {
   venta: { mesas: 0.45, mejoras: 0.3 }, // qué parte del precio de hoy recupera la caja al vender
 };
 
+// Cuándo conviene una mesa más (v0.127.0; engine/club/otraMesa.js): desde qué parte de sus lugares ocupados un club está lleno.
+export const CRECER = { llenoDesde: 0.95 };
+
 // El desgaste del local (v0.73): las mesas y cada mejora tienen una condición de 0 a 1 (`club.condicion`) que baja cada semana, más con el
 // local lleno, y de la que depende cuánto rinden (el efecto se multiplica por la condición), cuánto recupera la caja al venderlas y, en
 // las mesas, el atractivo del club. Renovar cuesta una fracción del costo por lo gastado y deja todo al 100 %.
@@ -150,6 +153,7 @@ export const SOSTEN = { semanasSinCubrirParaAvisar: 4 };
 export const CAJA = {
   reservaDeSemanas: 8, // el dueño no retira por debajo de lo que gasta el club en estas semanas, con las cuotas de los préstamos
   parteQueSeGuarda: 0.2, // de lo que gana en la semana, mientras le falte para la reserva y para renovar lo gastado del local (v0.103.1): el resto es el sueldo del dueño
+  partesDelSueldo: [1, 0.5, 0], // cuánto de su sueldo saca el dueño, a elección (v0.127.0): lo demás queda en la caja
   margenDeDeudaEnSemanas: 6, // cuántas semanas de gastos puede deber sin que el banco corte
   quiebraEnMargenes: 2,
   prestamoMaximoEnSemanasDeGasto: 40,

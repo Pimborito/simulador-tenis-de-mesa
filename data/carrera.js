@@ -146,5 +146,6 @@ export const HISTORIAL_DE_PARTIDOS = { aniosConDetalle: 10 };
 export const RIVALES = { partidosMinimos: 4, ganadosEntre: [0.3, 0.7], cuantos: 5, enLaHistoria: 7 }; // enLaHistoria: con cuántos de los que más jugó se arma la historia de la carrera (v0.101.0)
 
 // Clubes que crecen o se vienen abajo: cada año el nivel del club se mueve esta parte hacia la fuerza de sus 6 mejores
-// (con la diferencia que tenía al empezar, para que el mundo inicial quede como el real).
-export const CLUBES_VIVOS = { mejores: 6, parteHaciaLaFuerza: 0.25 };
+// (con la diferencia que tenía al empezar, para que el mundo inicial quede como el real). En el propio, si está por debajo de sus mejores, esa diferencia se achica cada año (v0.127.0): un club
+// nuevo arranca sin nombre y se lo va ganando.
+export const CLUBES_VIVOS = { mejores: 6, parteHaciaLaFuerza: 0.25, seAchicaEnElPropio: 0.15 };

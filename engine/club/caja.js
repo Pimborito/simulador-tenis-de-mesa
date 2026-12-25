@@ -162,6 +162,16 @@ export function aportarAlClub(partida, monto) {
   return m;
 }
 
+/** Qué parte de su sueldo saca el dueño (v0.127.0; `club.parteDelSueldo`, opcional: sin elegir, entero). Lo que no saca queda en la caja. */
+export const parteDelSueldo = ({ club }) => club.parteDelSueldo ?? 1;
+
+/** Elige qué parte de su sueldo saca desde esta semana: una de CAJA.partesDelSueldo. @returns {{ ok: boolean, motivo?: string }} */
+export function elegirParteDelSueldo({ club }, parte) {
+  if (!CAJA.partesDelSueldo.includes(parte)) return { ok: false, motivo: 'El sueldo se saca entero, la mitad o nada' };
+  if (parte === 1) delete club.parteDelSueldo; else club.parteDelSueldo = parte;
+  return { ok: true };
+}
+
 /**
  * Asienta la semana del club y cierra su caja.
  * @param {object} hecho { ventas (reventa de material), tmt ({ ingreso, gasto } o null), sueldo (lo que le correspondería de principal), retirar (monto o 'todo') }
@@ -197,15 +207,16 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   asentar(caja, 'gasto', 'inscripciones', precio(cuenta, ((propio.inscripciones.liga ? GASTOS.inscripcionLiga : 0) + (propio.inscripciones.copa ? GASTOS.inscripcionCopa : 0)) / SEMANAS_POR_ANIO));
 
   // Los préstamos se pagan primero. Después el dueño se paga su sueldo de principal, pero solo hasta lo que el club ganó en la
-  // semana: un club que recién arranca no le puede pagar lo que paga uno grande. Mientras la caja no tenga su reserva, una parte de la ganancia queda en el club
+  // semana y la parte que eligió: un club que recién arranca no le puede pagar lo que paga uno grande. Mientras la caja no tenga su reserva, una parte de la ganancia queda en el club
   // (v0.103.1: si no, el sueldo se la llevaba entera, la inflación achicaba la caja y nunca alcanzaba para renovar el local).
   cobrarCuotas(caja, caja.prestamos.filter((p) => p.origen === 'banco'));
   frenos.push(...pagarAlVendedor(caja));
   const neto = sumar(caja.semana.ingresos) - sumar(caja.semana.gastos);
   const ganancia = Math.max(0, neto);
   const seGuarda = Math.min(ganancia * CAJA.parteQueSeGuarda, loQueFaltaJuntar(partida));
-  const sueldoPagado = asentar(caja, 'gasto', 'sueldoDelDueño', Math.min(sueldo, ganancia - seGuarda));
-  propio.sueldoGuardado = Math.round(Math.min(sueldo, ganancia) - sueldoPagado); // lo que el dueño dejó de cobrar esta semana por eso
+  const elegido = Math.min(sueldo, ganancia) * parteDelSueldo(partida);
+  const sueldoPagado = asentar(caja, 'gasto', 'sueldoDelDueño', Math.min(elegido, ganancia - seGuarda));
+  propio.sueldoGuardado = Math.round(elegido - sueldoPagado); // lo que el dueño dejó de cobrar esta semana por eso
   if (caja.saldo < 0) asentar(caja, 'gasto', 'interesDelSaldo', -caja.saldo * DEUDA.interesDescubiertoAnual / SEMANAS_POR_ANIO);
 
   // El dueño retira lo que sobra de la reserva.

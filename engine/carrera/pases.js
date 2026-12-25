@@ -151,7 +151,7 @@ export function ofertasAlUsuario(mundo, usuario, azar, { extra = 0 } = {}) {
 
 /**
  * Al cerrar el año, el nivel de cada club se mueve hacia la fuerza de sus mejores, guardando la diferencia que tenía al
- * crearse el mundo (club.diferenciaInicial).
+ * crearse el mundo o al fundarse (club.diferenciaInicial). La del club propio, si le juega en contra, se achica con los años.
  */
 export function actualizarNivelDeLosClubes(mundo) {
   const fuerza = fuerzaDeLosClubes(mundo);
@@ -159,6 +159,7 @@ export function actualizarNivelDeLosClubes(mundo) {
     const f = fuerza.get(club.id);
     if (f === null) continue;
     club.diferenciaInicial ??= club.nivel - f;
+    if (club.propio && club.diferenciaInicial < 0) club.diferenciaInicial *= 1 - CLUBES_VIVOS.seAchicaEnElPropio;
     const objetivo = limitar(f + club.diferenciaInicial, 20, 95);
     club.nivel = Math.round((club.nivel + (objetivo - club.nivel) * CLUBES_VIVOS.parteHaciaLaFuerza) * 10) / 10;
   }

@@ -12,6 +12,7 @@ import { aporteSemanal } from './familia.js';
 import { costoDelModulo } from './costos.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { liquidarClub } from '../club/caja.js';
+import { avisarSiConvieneOtraMesa } from '../club/otraMesa.js';
 import { salirDelClub } from '../club/fundar.js';
 import { sueldoDeSeleccion } from '../entrenador/seleccionTecnica.js';
 import { cerrarSemanaDeRedes } from '../redes/redes.js';
@@ -39,7 +40,7 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
     const { frenos, retiro, sueldoPagado } = liquidarClub(partida, { ventas, tmt: acciones.tmt, sueldo, retirar: acciones.club?.retirar, anioAntes });
     asentar(cuenta, 'ingreso', 'sueldo', sueldoPagado);
     asentar(cuenta, 'ingreso', 'retiroDelClub', retiro);
-    clubFrenos = frenos;
+    clubFrenos = [...frenos, ...avisarSiConvieneOtraMesa(partida)];
   } else {
     asentar(cuenta, 'ingreso', 'sueldo', sueldo);
     asentar(cuenta, 'ingreso', 'reventa', ventas);

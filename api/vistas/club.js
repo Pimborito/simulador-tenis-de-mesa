@@ -2,20 +2,21 @@
 // academias se venden y cuánto cuesta fundar. Con club propio muestra la caja, los socios, el personal, las mesas, las redes y lo
 // que se puede decidir esta semana. Solo lee: no cambia la partida. Cada decisión dice cómo se ejecuta (`via`) y qué restricciones tiene.
 
-import { FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
+import { CAJA, FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { cuotaDeLaSemana, cuotasQueFaltan, deudaTotal } from '../../engine/economia/prestamos.js';
 import { puedeTenerClub, costoDeFundar, precioDeVenta } from '../../engine/club/fundar.js';
 import { clubesEnVenta, condicionAlComprar, condicionesDelVendedor, detalleDelValor, gananciaDelClub } from '../../engine/club/valor.js';
 import { loQueFaltaParaPonerseAlDia } from '../../engine/club/pagoAlVendedor.js';
-import { cuotaDeSocio, cuentaDelClub, gastosFijosDelClub, loQueFaltaJuntar, margenDelClub, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
+import { cuotaDeSocio, cuentaDelClub, gastosFijosDelClub, loQueFaltaJuntar, margenDelClub, parteDelSueldo, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
 import { sociosDelClub, cupoDeSocios } from '../../engine/club/lugar.js';
 import { sociosQueSobranCon } from '../../engine/club/socios.js';
 import {
   mejorasDelClub, mesasDeTorneoDelClub, topeDeMejoras, mantenimientoDelLocal, atractivoDelLocal, costoDeMesaNueva, costoDeSubirAMesaDeTorneo,
   costoDeMejora, recuperoDeMesa, recuperoDeMejora, motivoDeNoInstalar, condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenovarMejora,
 } from '../../engine/club/local.js';
+import { otraMesa } from '../../engine/club/otraMesa.js';
 import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { esDelCatalogo } from '../../engine/club/identidad.js';
 import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
@@ -23,9 +24,11 @@ import { cuotaDelClubSolo, cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuot
 import { cumplimientoDeLosContratos } from './redes.js';
 import { REDES_DEL_CLUB } from '../../data/redes.js';
 import { auspiciosDelClubSolo, famaDelClub, maximoDeAuspicios } from '../../engine/redes/club.js';
+import { sueldoSemanal } from '../../engine/economia/semanaDelEntrenador.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { clubVisto } from './clubes.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
+import { cantidad } from '../formato.js';
 import { turnosDelClub } from '../../engine/club/turnos.js';
 import { TURNOS } from '../../data/turnos.js';
 import { lineas } from './economia.js';
@@ -90,6 +93,29 @@ function vistaDeLaReserva(partida) {
   };
 }
 
+const TEXTO_DEL_SUELDO = { 1: 'Entero', 0.5: 'La mitad', 0: 'Nada: todo queda en el club' };
+
+/** El sueldo del dueño (v0.127.0): lo que le toca por semana, qué parte eligió sacar y lo que cobró en la última. */
+function vistaDelSueldo(partida) {
+  const { economia, entrenador, club: propio } = partida;
+  const completo = sueldoSemanal(economia, entrenador.rol, entrenador.prestigio);
+  return {
+    parte: parteDelSueldo(partida), completo: dinero(completo), ultimo: dinero(propio.caja.semana?.gastos?.sueldoDelDueño ?? 0),
+    opciones: CAJA.partesDelSueldo.map((parte) => ({ parte, texto: TEXTO_DEL_SUELDO[parte], hasta: dinero(completo * parte) })),
+    aclaracion: 'El club te paga hasta donde alcanza lo que ganó en la semana',
+  };
+}
+
+/** Si conviene una mesa más (v0.127.0): cuánto cuesta, cuánto deja llena y en cuánto se paga. */
+function vistaDeOtraMesa(partida) {
+  const { lleno, entra, costo, deja, semanas, conviene } = otraMesa(partida);
+  const texto = !entra ? 'El local no da para más mesas'
+    : deja <= 0 ? 'Con esta cuota, otra mesa no deja plata'
+      : !lleno ? 'Todavía te quedan lugares: otra mesa rinde recién con el club lleno'
+        : conviene ? `El club está lleno: otra mesa se paga en ${cantidad(semanas, 'semana')}` : 'El club está lleno, pero primero tiene que cubrir lo que gasta';
+  return { lleno, conviene, costo: dinero(costo), dejaPorSemana: dinero(deja), seRecuperaEnSemanas: semanas, texto };
+}
+
 const TEXTO_DE_LA_CUOTA = { barata: 'Tus socios pagarían más', justa: 'Tus socios la ven justa', cara: 'A tus socios les parece cara: se van y entran menos' };
 
 /** La cuota: cuánto sale, cuánto aceptan los socios y cuántos se irían por año con cada una (dos libros de pases). */
@@ -132,7 +158,7 @@ function vistaConClub(partida, decisiones) {
     liga: propio.inscripciones.liga, copa: propio.inscripciones.copa,
     caja: {
       saldo: dinero(caja.saldo), deuda: dinero(deuda), margenDeDeuda: dinero(margenDelClub(partida)), enApuros: Boolean(caja.enApuros), gastosFijosPorSemana: dinero(gastos),
-      retirable: dinero(retirable(partida)), reserva: vistaDeLaReserva(partida), maximoDePrestamo: dinero(maximoDePrestamoDelClub(partida, deuda)),
+      retirable: dinero(retirable(partida)), reserva: vistaDeLaReserva(partida), sueldo: vistaDelSueldo(partida), maximoDePrestamo: dinero(maximoDePrestamoDelClub(partida, deuda)),
       prestamos: caja.prestamos.map((p) => vistaDeUnaDeuda(p)),
       paraPonerseAlDia: dinero(loQueFaltaParaPonerseAlDia(caja)),
       semana: { ingresos: lineas(caja.semana?.ingresos), gastos: lineas(caja.semana?.gastos) }, anio: { ingresos: lineas(caja.anual?.ingresos), gastos: lineas(caja.anual?.gastos) },
@@ -180,6 +206,7 @@ function vistaConClub(partida, decisiones) {
       { clave: 'communityManager', texto: 'Contratar o despedir al community manager', via: VIA.decidir, pide: 'true | false', restricciones: 'Publica por el club y sube la visibilidad; cobra sueldo; se va si la caja queda en rojo' },
       { clave: 'publicar', texto: 'Publicar por el club', via: VIA.decidir, pide: 'cuántas veces', restricciones: 'Una acción por publicación' },
       { clave: 'inscripciones', texto: 'Inscribir al club en la Liga y la Copa', via: VIA.decidir, pide: '{ liga?: boolean, copa?: boolean }', restricciones: 'Se paga por año' },
+      { clave: 'parteDelSueldo', texto: 'Elegir cuánto de tu sueldo sacás', via: VIA.decidir, pide: '1 | 0.5 | 0', restricciones: 'Una de `caja.sueldo.opciones`; vale desde esta semana y hasta que la cambies; lo que no sacás queda en la caja; no gasta acciones' },
       { clave: 'aportar', texto: 'Poner plata propia en la caja', via: VIA.decidir, pide: 'monto', restricciones: 'Hasta lo que tiene en su saldo; no gasta acciones' },
       { clave: 'retirar', texto: 'Retirar ganancias', via: VIA.decidir, pide: 'monto | "todo"', restricciones: 'No deja a la caja por debajo de la reserva (campo `retirable`); no gasta acciones' },
       { clave: 'prestamo', texto: 'Pedir un préstamo del banco para el club', via: VIA.decidir, pide: 'monto', restricciones: 'Hasta `caja.maximoDePrestamo`; se devuelve en 104 semanas' },
@@ -208,7 +235,7 @@ function vistaDelLocal(partida, club) {
   const vendibles = mesasQueSePuedenVender(club);
   return {
     mesas: club.mesas, mesasDeTorneo: deTorneo, mesasComunes: club.mesas - deTorneo, maximoDeMesas: INVERSIONES.ampliarLocal.maximoDeMesas,
-    costoPorMesa: dinero(costoDeMesaNueva(economia)), costoDeSubirATorneo: dinero(costoDeSubirAMesaDeTorneo(economia)),
+    costoPorMesa: dinero(costoDeMesaNueva(economia)), otraMesa: vistaDeOtraMesa(partida), costoDeSubirATorneo: dinero(costoDeSubirAMesaDeTorneo(economia)),
     atractivo: Math.round(atractivoDelLocal(club) * 10) / 10, mantenimientoPorSemana: dinero(precio(economia, mantenimientoDelLocal(club))),
     topeDeMejoras: tope,
     // La condición (v0.73) es un porcentaje de 0 a 100: los efectos y el atractivo valen en esa proporción; renovar cuesta por lo gastado.
