@@ -156,16 +156,25 @@ Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las 
 
 Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve después. **Aclarado el mismo día:** lo que puede esperar es lo visual (que algo no se vea como debería); lo que falta mostrar o no se puede hacer cuenta como que impide jugar. Las nueve pantallas del jugador ya comparten una sola partida (`juego-01/`): portada, crear, habitación, cuaderno, laptop, placard, lata, álbum y celular.
 
-| Falta | ¿Impide jugar? | Detalle |
+**Prueba de la vida entera (25/12/2026, v0.129.0 y v0.130.0; cómo se hace, en `juego-01/prueba/vida/LEEME.md`).** Cinco vidas de jugador con la API (chico, bueno, crack, élite y de grande; 1.677 semanas) y, en las pantallas de verdad, 61 semanas que cubren las 81 situaciones que salieron, en PC y en celular. Nada está arreglado todavía: falta la aprobación de Román.
+
+| Orden | Qué pasa | Detalle |
 |---|---|---|
-| El balance con varias competencias en una semana | **Sí, en PC** | Probado el 25/12 con el Sudamericano: llegan cuatro papelitos (equipos, individual, dobles y mixto), empujan "Seguir" afuera de la pantalla (a 1366 × 768 y 1920 × 1080) y no se puede deslizar: la semana no sigue. En el celular "Seguir" queda bien, pero las medallas salen aplastadas y los textos se cortan. Sin arreglar: falta la aprobación de Román |
-| Pasar a entrenador | **Sí** | Se llega por la oferta de un club, una lesión grave o la quiebra. No hay pantallas de esa etapa: la vida vuelve a la pantalla principal y no se puede seguir (probado el 25/12). Desde el carnet ya está bloqueado |
-| Campamentos y pedirle un ejercicio al profe | No | Están en el mapa del cuaderno, aprobado, y no se hicieron |
-| Consejos de la semana del profe | No | El placard muestra quién es y cómo se llevan; los consejos no se ven en ningún lado |
-| La Selección del lado del jugador | Falta mostrarla | Probado el 25/12 con una jugadora convocada. Los avisos salen, pero en una "Circular del club" con el escudo del club. La semana del selectivo la laptop no lo nombra y ofrece otros torneos; no se puede decir que no va. El balance pone "Campeón" y una medalla por ganar el selectivo, que solo clasifica. En el Sudamericano la laptop muestra "Jugás con tu equipo", con el escudo de Berazategui aunque juegue en otro club, y el balance repite cuatro veces el mismo nombre sin decir cuál es de equipos, individual, dobles o mixto. Falta la pantalla `seleccion` (v0.109.0) |
-| Escuela, grupo de competencia y cómo viene entrenando | No | Ver "Pedidos del motor a la interfaz" |
-| Vivir en Europa | No | Las pantallas abren (probado el 25/12). Se ve el club argentino y no el equipo de afuera, y en el cuaderno el nombre del cuerpo técnico sale cortado ("te armó Cuerpo") |
-| La habitación de chico y de adulto | No | Hoy todos usan la de adolescente |
+| 1. Se traba | "Seguir" queda afuera de la pantalla en PC | Con tres o más resultados en la semana. Pasa entre el 9 y el 15 % de las semanas de un jugador que compite (Liga más Súper Serie, WTT, Campeonato Argentino, Sudamericano) |
+| 1. Se traba | La quiebra, la lesión que termina la carrera y aceptar entrenar | La etapa de entrenador no tiene pantallas. En la quiebra el cuaderno no avanza y sale un error escrito para programadores ("La pantalla cronologiaDeLaSemana es para jugador…") |
+| 2. No se muestra | La Selección | Sin pantalla `seleccion`; el selectivo no figura en la laptop y no se puede decir que no va; el aviso sale como circular del club; el balance dice "Campeón" en vez de que clasificó |
+| 2. No se muestra | A qué va cuando ya está anotado a un WTT | "Esta semana" dice que no hay torneos aunque viaje a uno |
+| 2. No se muestra | Vivir en Europa | Nada dice que vive en Mirandela, en qué equipo está ni cuándo juega: se ve el club argentino y afiches de torneos de acá que no puede jugar. La oferta no dice el sueldo, cuánto dura ni hasta cuándo se contesta |
+| 2. No se muestra | De qué es cada resultado | En el Campeonato Argentino, el Sudamericano, las Súper Series y los WTT se repite el mismo nombre sin decir la categoría |
+| 2. No se muestra | Escuela, exámenes, grupo de competencia, consejos de la semana del profe y si está en una semana de campamento | La API los manda y nadie los usa (`escuela`, `examenes`, `grupoDeCompetencia`, `consejosDelProfe`, `campamento`) |
+| 3. No se puede hacer | Ir de campamento, pedirle un ejercicio al profe y no ir a un selectivo o a un viaje | Son los únicos mensajes del jugador que ninguna pantalla manda: `campamento`, `pedirEjercicio`, `noVa` y `noViaja` |
+| 3. No se puede saber | El tamaño, la cuota y el grupo de cada club antes de pasarse | En el pase y en la oferta de un club (v0.120.0) |
+| 4. Se ve mal | Las medallas del balance en el celular, siempre | Salen enormes y aplastadas, y cortan el texto |
+| 4. Se ve mal | Los límites en el balance | Con varios atributos en su límite repite once veces "está en su límite por ahora" y tapa lo demás: va en una sola frase |
+| 4. Se ve mal | "ANOTADO" en el celular | El afiche de al lado le tapa la mitad |
+| 4. Se ve mal | El afiche "Jugás con tu equipo" | Lleva siempre el escudo de Berazategui; y en el Sudamericano y el Campeonato Argentino no es el equipo del club |
+| 4. Se ve mal | Vivir en Europa | "te armó Cuerpo", el nombre cortado |
+| Después | La habitación de chico y de adulto | Solo visual |
 
 En pausa: el partido en vivo (se simula). Con GPT: los 9 afiches que faltan de Torneos 01.
 
@@ -247,6 +256,12 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 25/12/2026 | pendiente | **De qué es cada resultado del Campeonato Argentino.** En `torneosJugados`, las filas de tipo `nacional` llegan tres veces con la categoría "Sub-15 Damas", sin decir si es equipos, individual, dobles o mixto. Se necesita la modalidad escrita en todas las filas (también en los continentales y los WTT) |
+| 25/12/2026 | pendiente | **Un torneo que no se jugó por estar de viaje figura con W.O. y partidos perdidos.** El aviso dice "No jugaste el Grand Slam porque estabas de viaje… No se te cobró", pero en `torneosJugados` queda "W.O.", ganados 0 de 3. Partidas de cuatro años con WTT o Sudamericano. Se necesita que no figure como jugado |
+| 25/12/2026 | pendiente | **El resultado del selectivo.** Llega "Campeón" o "Finalista"; se necesita si clasificó (titular o suplente) o quedó afuera |
+| 25/12/2026 | pendiente | **Vivir en Europa, en `inicioJugador`.** No dice que vive afuera, con qué equipo y división, hasta cuándo ni su próxima fecha; y `competenciasDeLaSemana` trae la Copa de Clubes de acá |
+| 25/12/2026 | pendiente | **La oferta de Europa, escrita.** En `ofertaEuropa`, `sueldo` llega como número suelto (0 en una de Mirandela por medio año) y `tipo` como clave (`medioAnio`). Se necesita el sueldo escrito y cuánto dura |
+| 25/12/2026 | pendiente | **Textos.** `ayudaDeLaFamilia`: "Tu familia te dio $ 1."; `lesion`: "Lesión media en otra: 3 semanas"; en un WTT juvenil, el dobles mixto llega con resultado "Sin dato" |
 | 25/12/2026 | resuelto (v0.126.0, comprobado el 25/12; ya se usa en la laptop y el carnet) | **El país escrito en el ranking mundial.** En la pantalla `mundo`, `rankingMundial.filas[].pais` viene como clave (`japon`, `republicaDominicana`). Se necesita también el nombre para mostrar ("Japón", "República Dominicana"). |
 | 25/12/2026 | resuelto (v0.126.0, comprobado el 25/12; ya se usa en la laptop y el carnet) | **Carrera de Campeones completa (Román, 25/12).** `ranking.carreraDeCampeones` trae solo las tablas donde el jugador ya sumó puntos, y de cada una los 5 primeros. Para la planilla de rankings de la laptop se necesita: qué tablas hay (categoría y rama, con su nombre escrito), y cualquiera de ellas con hasta 100 puestos (puesto, nombre, club con `clubId` e `identidadDelClub`, puntos, `esVos`), cuántos clasifican al Nacional en esa tabla y el puesto del jugador aunque quede más abajo. |
 | 25/12/2026 | resuelto (v0.126.0, comprobado el 25/12; ya se usa en la laptop y el carnet) | **Retirarse de jugador, desde los 18 años (Román, 25/12).** La acción `retirarse` está disponible a cualquier edad, también a los 10. Se necesita que antes de los 18 venga sin disponibilidad, con el motivo escrito y la edad (hoy el carnet la tiene a mano, `EDAD_DEL_RETIRO`). |
