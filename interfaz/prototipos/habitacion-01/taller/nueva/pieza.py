@@ -26,7 +26,7 @@ def caras(W, H, FR, ventana):
     for s in (-1, 1):
         for i in range(n): c3(fr, s * (W / 2 - .015), F0 / 2, ATRAS + L / n * (i + .5), .03, F0, L / n - .008, .008)
     for y, h, d in ((.065, .13, .06), (F0 + .02, .06, .075)):
-        c3(mo, 0, y, ATRAS + d / 2, W, h, d, .012)
+        c3(mo, 0, y, ATRAS + d / 2, W - .002, h, d - .003, .006)
         for s in (-1, 1): c3(my, s * (W / 2 - d / 2), y, zm, d, h, L, .012)
     # la ventana
     bl = nodo_madera('marco', CLARO, 'z'); bx = nodo_madera('marco-x', CLARO, 'x'); z = ATRAS
@@ -44,7 +44,7 @@ def luces(v, ventana):
     area(p(-1.4, 6.8, 5.2), p(0, .7, -.6), 3.4, 430, 0xffe6c6); area(p(2.6, 5.0, 6.0), p(0, .8, -.6), 3.0, 130, 0xe4ecff)
 
 
-def armar(vista):
+def armar(vista, quien=None, colores=None):
     v = VISTAS[vista]; W, pc = v['W'], vista == 'pc'; Y0 = ATRAS
     if not os.path.exists('t-parque.png'): dibujos()
     ventana = (-2.18, 1.76, 1.45, 1.08) if pc else (.80, 2.06, 1.30, 1.04); caras(W, v['H'], 5.0, ventana)
@@ -54,23 +54,24 @@ def armar(vista):
         xe, an = 1.55, 2.45
     else: xe, an = .80, 1.86; ropero_x = -1.12
     ze = Y0 + .48; Y = escritorio(xe, ze, an, None); r, techo = ropero(ropero_x, Y0 + .385, 0, .99 if pc else 1.02); FICHA['placard'] = r
-    k = 1.12
-    FICHA['laptop'] = laptop(xe - (.12 if pc else .02), Y, ze - .01, .04, k); FICHA['cuaderno'] = cuaderno(xe + (.72 if pc else .60), Y, ze + .10, -.14, k); FICHA['lata'] = la_lata(xe - an / 2 + (.27 if pc else .24), Y, ze + .20, .22, 3, .3)
+    k = 1.12; xl, xc = (xe - .12, xe + .72) if pc else (xe - .36, xe + .64)   # en el celular, uno en cada punta: que el dedo no toque el de al lado
+    FICHA['laptop'] = laptop(xl, Y, ze - .01, .04, k); FICHA['cuaderno'] = cuaderno(xc, Y, ze + .10, -.14, k); FICHA['lata'] = la_lata(xe - an / 2 + .27, Y, ze + .20, .22, 3, .3) if pc else la_lata(ropero_x, techo, Y0 + .40, .29, 3, .3)   # en el celular, arriba del placard
     if pc: velador(xe - an / 2 + .22, Y, ze - .24); planta(xe + an / 2 - .16, Y, ze - .24, .72, 3)
     silla(*((1.30, -.62, .25) if pc else (.62, -.72, -.25)))
     if pc:
         FICHA['album'] = album(c['x'] + .40, c['techo'] + .012, c['pies'] - .72, -.22, 1.05); per = (c['x'] - .02, c['pies'] - .17, c['techo'], .10)
     else:
         c = cama(0, 0, 1.30, 2.36); g = c['g']; g.rotation_euler = (0, 0, pi / 2); g.location = p(-.42, 0, 1.24); FICHA['album'] = album(-.52, c['techo'] + .012, 1.40, .22, 1.15); per = (.36, 1.24 + .65 - .13, c['techo'], .04)
-    persona(*per, **(dict(recostado=24, mirada=7) if pc else dict(recostado=20, mirada=3)))
+    extra = {} if quien is None else dict(quien=quien, colores=colores)
+    persona(*per, **extra, **(dict(recostado=24, mirada=7) if pc else dict(recostado=20, mirada=3)))
     x, z, a, la = (.85, .24, 2.5, 1.3) if pc else (.2, .0, 2.3, 1.2); al = lamina(mat('alfombra', img='t-alfombra.png', rug=1, sheen=.5, bump=('ruido', 120, .8, .01)), a, la, frente=False); al.location = p(x, .022, z); mod(al, 'SOLIDIFY', thickness=.02, offset=1)
     fl = mat('fleco', 0xfbe6c4, 1)
     for s in (-1, 1):
         for j in range(34): q = -la / 2 + la * (j + .5) / 34; caja('fleco', fl, x + s * (a / 2 + .035), -z + q, .010, .07, .017, .010, .004, 2)
-    b = vacio('bolso', p(*((2.35, 0, -.05) if pc else (1.38, 0, .55))), (0, 0, -.30), .80 if pc else .62); bolso(b); q = vacio('bot', p(*((1.78, 0, .02) if pc else (1.42, 0, .02))), (0, 0, .4), .84); botella(q)
+    b = vacio('bolso', p(*((2.35, 0, -.05) if pc else (1.38, 0, .55))), (0, 0, -.30), .80 if pc else .62); bolso(b); FICHA_CLUB['bolso'] = b; q = vacio('bot', p(*((1.78, 0, .02) if pc else (1.42, 0, .02))), (0, 0, .4), .84); botella(q)
     a = vacio('paleta', p(*((.30, .055, .20) if pc else (-.62, .055, .02))), (-pi / 2, 0, 2.2), .62); paleta(a)
     for x, z in (((.95, .36), (1.14, .16)) if pc else ((-.1, .12), (.12, .02))): pelota(p(x, .075, z), .050, rot=(x * 3, .3, z))
-    g = vacio('caja', (.17, 0, techo), (0, 0, .12), padre=r); caja('caja', mat('caja', 0xc8372d, .6), 0, 0, .09, .40, .50, .18, .01, padre=g); caja('caja', mat('caja-t', 0xf7ead0, .6), 0, 0, .185, .42, .52, .06, .01, padre=g)
+    if pc: g = vacio('caja', (.17, 0, techo), (0, 0, .12), padre=r); caja('caja', mat('caja', 0xc8372d, .6), 0, 0, .09, .40, .50, .18, .01, padre=g); caja('caja', mat('caja-t', 0xf7ead0, .6), 0, 0, .185, .42, .52, .06, .01, padre=g)
     luces(v, ventana); o, m = Vector(p(*v['ojo'])), Vector(p(*v['mira'])); k = camara(tuple(o), tuple(m), 10); k.data.sensor_fit = 'HORIZONTAL'; k.data.angle_x = 2 * math.atan(v['ancho'] / 2 / (o - m).length); return k
 
 

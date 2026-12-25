@@ -49,11 +49,12 @@ def torso_y_brazos(c, recostado):
 
 def sentado(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='costado', anteojos=False, giro=rad(16), recostado=46, mirada=6):
     """`recostado`: cuánto se acuesta el celular, en grados. `mirada`: cuánto baja la cabeza."""
-    # devuelve la raíz, y dónde va el celular (lugar y giro)
-    raiz = objeto('Persona', None); c = K.CUERPOS[cuerpo]
+    # devuelve la raíz, dónde va el celular (lugar y giro) y sus partes: cuerpo, cabeza, pelo y anteojos
+    raiz = objeto('Persona', None); c = K.CUERPOS[cuerpo]; partes = {}; vistos = set(ESCENA.objects)
+    def anotar(nombre): nuevos = [o for o in ESCENA.objects if o.type == 'MESH' and o not in vistos]; vistos.update(ESCENA.objects); partes[nombre] = nuevos
     with dentro_de(raiz):
-        piernas(c); tel = torso_y_brazos(c, recostado); L = Euler((INCLINA, 0, 0)).to_matrix()
+        piernas(c); tel = torso_y_brazos(c, recostado); anotar('cuerpo'); L = Euler((INCLINA, 0, 0)).to_matrix()
         with dentro_de(Cb.cabeza(V((0, 0, CADERA)) + L @ V((0, 0, .922)) + V((0, -.045, .37)), (rad(mirada), .02, giro), cara, gesto, sexo)):
-            pelos.pelo(pelo)
-            if anteojos: pelos.anteojos()
-    return raiz, tel
+            anotar('cabeza'); pelos.pelo(pelo); anotar('pelo')
+            if anteojos: pelos.anteojos(); anotar('anteojos')
+    return raiz, tel, partes

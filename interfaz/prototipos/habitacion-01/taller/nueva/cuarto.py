@@ -18,6 +18,9 @@ from bpy_extras.object_utils import world_to_camera_view as pantalla
 escena.CLUB = CLUB = 'tmr'
 CLARO, MEDIO, NOGAL = (0xa8683a, 0xc98a52, 0xdca56c), (0x7d3f22, 0x9c5730, 0xb56c3f), (0x5a2c18, 0x78401f, 0x8f5229)
 FICHA = {}
+NEUTRO = False
+FICHA_CLUB = {}   # lo que cambia con el club
+PARTES = {}   # las mallas del personaje: cuerpo (con el celular), cabeza, pelo y anteojos
 VISTAS = dict(
     pc=dict(W=5.0, D=4.0, H=2.62, razon=16 / 9, giro=.50, altura=.43, alto=5.56, centro=(0, 1.11, 0)),
     celular=dict(W=3.4, D=4.75, H=2.95, razon=1290 / 2400, giro=.38, altura=.74, alto=9.0, centro=(.0, 1.32, .05)),
@@ -172,7 +175,7 @@ def cama(x, z, an=1.36, la=2.36):
     for d in (.34, .40): tela(z0 + d, z0 + d + .03, .026, ma, .006)
     for d in (.12, .18): tela(z1 - d - .03, z1 - d, .024, ma, .006)
     # el acolchado que cae adelante
-    P = [[p(x + (a2) * u + .01 * math.sin(v * 5), y0 + .02 - .30 * v, z1 - .01 + .035 * math.sin(min(1, v * 6) * pi / 2) + .012 * math.sin(u * 14) * v) for v in np.linspace(0, 1, 30)] for u in np.linspace(-1, 1, 70)]; v, f, uv = rejilla(P); mod(objeto('falda', v, f, az, uv), 'SOLIDIFY', thickness=.025)
+    P = [[p(x + (a2 + .006) * u + .006 * math.sin(v * 5), y0 + .02 - .30 * v, z1 - .022 + .030 * math.sin(min(1, v * 6) * pi / 2) + .010 * math.sin(u * 14) * v) for v in np.linspace(0, 1, 30)] for u in np.linspace(-1, 1, 70)]; v, f, uv = rejilla(P); mod(objeto('falda', v, f, az, uv), 'SOLIDIFY', thickness=.025)
     def almohada(cx, cy, cz, w, h, d, giro, m):
         P = []
         for u in np.linspace(-1, 1, 40):
@@ -294,7 +297,7 @@ def medallas(x, y, z, cuantas=3):
 def adornos_de_pared(e):
     ma = nodo_madera('varilla', NOGAL, 'x'); D = e['D']
     x, y = e['bandera']; b = lamina(mat('tela-b', img='t-bandera.png', rug=.9, sheen=.3), .92, .58, onda=.012); b.location = p(x, y, -D / 2 + .03); cil('v', ma, p(x, y + .30, -D / 2 + .035), .018, 1.04, 'x')
-    x, y = e['banderin']; b = lamina(con_alfa(mat('tela-c', img='t-banderin.png', rug=.8, sheen=.3)), .42, .56, onda=.004); b.location = p(x, y, -D / 2 + .03); cil('v', ma, p(x, y + .285, -D / 2 + .035), .014, .50, 'x'); tubo('h', [p(x - .22, y + .29, -D / 2 + .035), p(x, y + .42, -D / 2 + .02), p(x + .22, y + .29, -D / 2 + .035)], .004, mat('hilo-b', 0xf0c070, .6), n=4)
+    x, y = e['banderin']; b = lamina(con_alfa(mat('tela-c', img='t-banderin.png' if not NEUTRO else 't-banderin-gris.png', rug=.8, sheen=.3)), .42, .56, onda=.004); b.location = p(x, y, -D / 2 + .03); FICHA_CLUB['banderin'] = b; cil('v', ma, p(x, y + .285, -D / 2 + .035), .014, .50, 'x'); tubo('h', [p(x - .22, y + .29, -D / 2 + .035), p(x, y + .42, -D / 2 + .02), p(x + .22, y + .29, -D / 2 + .035)], .004, mat('hilo-b', 0xf0c070, .6), n=4)
     medallas(*e['medallas'], -D / 2 + .05); corcho(e['corcho'][0], e['corcho'][1], -D / 2 + .03)
     x, y, an = e['estante']; c3(nodo_madera('estante', CLARO, 'x'), x, y, -D / 2 + .16, an, .055, .32, .014)
     for s in (-1, 1): c3(nodo_madera('mens', MEDIO, 'z'), x + s * an * .38, y - .08, -D / 2 + .09, .04, .13, .16, .012)
@@ -304,13 +307,14 @@ def adornos_de_pared(e):
     for s in (-1, 1): tubo('asa', [(s * .085, 0, .27), (s * .135, 0, .265), (s * .13, 0, .21), (s * .07, 0, .185)], .008, o, padre=t)
 
 
-def persona(x, z, asiento, giro, **pose):
-    F.TINTES.update(remera='8a1a3c', vivo='ffb83c', pelo='4a2818', ceja='2e1a10', casquete='4a2818', piel='eaa878', oreja='c98256', short='1b2f52'); raiz, (lugar, g) = S.sentado('normal', 'media', 'sonriente', 'm', 'copete', **pose); k = .69
+COLORES_DE_MUESTRA = dict(remera='8a1a3c', vivo='ffb83c', pelo='4a2818', ceja='2e1a10', casquete='4a2818', piel='eaa878', oreja='c98256', short='1b2f52')
+def persona(x, z, asiento, giro, quien=dict(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='copete'), colores=COLORES_DE_MUESTRA, **pose):
+    F.TINTES.update(colores); raiz, (lugar, g), partes = S.sentado(**quien, **pose); antes = set(bpy.context.scene.objects); k = .69
     ne = mat('tel', 0x15181f, .22, .3, coat=.8); bo = mat('tel-b', 0x9aa3ab, .25, 1); t = vacio('telefono', lugar, g.to_euler(), padre=raiz)
     caja('borde', bo, 0, 0, .0, .285, .044, .50, .030, 6, padre=t); caja('lomo', ne, 0, -.006, .0, .272, .044, .487, .028, 6, padre=t); caja('cam', bo, -.07, -.032, .165, .10, .014, .10, .02, 5, padre=t)
     pa = mat('tel-p', 0x0d1f24, .2, coat=.6); b = pa.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = lin(0x8fe3dc); b.inputs['Emission Strength'].default_value = 1.6; caja('pantalla', pa, 0, .0235, 0, .252, .004, .466, .002, 3, padre=t)
     for dx, dz in ((-.092, .187), (-.048, .143)): cil('l', ne, (dx, -.041, dz), .018, .012, 'y', padre=t)
-    raiz.location = p(x, asiento - k * (S.CADERA - .150), z); raiz.scale = (k,) * 3; raiz.rotation_euler = (0, 0, giro); FICHA['celular'] = t; return raiz
+    raiz.location = p(x, asiento - k * (S.CADERA - .150), z); raiz.scale = (k,) * 3; raiz.rotation_euler = (0, 0, giro); FICHA['celular'] = t; partes['cuerpo'] += [o for o in bpy.context.scene.objects if o not in antes and o.type == 'MESH']; PARTES.clear(); PARTES.update(partes); return raiz
 
 
 def armar(vista):
