@@ -144,7 +144,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
   if (estresado && enLaPrimeraLibre([...deTarde(ENTRE_SEMANA), ...ENTRE_SEMANA.map((dia) => [dia, 'noche'])], { tipo: 'charlaProfe' })) decir('estres', TEXTOS_DEL_PLAN.estres);
 
   // 4. Las noches son para despejarse (con lo que no cuesta: las salidas se sugieren), y las publicaciones que pide un contrato salen de ahí.
-  const noches = nochesGratis(usuario.hobbyFavorito);
+  const noches = nochesGratis(usuario);
   for (const dia of DIAS) if (libre(dia, 'noche')) plantilla[dia].noche = { tipo: 'hobby', hobby: noches[dia] };
   const publicadas = DIAS.reduce((n, dia) => n + FRANJAS.filter((f) => plantilla[dia][f]?.tipo === 'publicar').length, 0);
   let faltanPublicar = usuario.edad >= REDES.edadMinima ? publicacionesNecesarias(partida) - publicadas : 0;

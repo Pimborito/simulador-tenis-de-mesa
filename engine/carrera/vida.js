@@ -4,9 +4,18 @@
 // Valores en data/carrera.js y data/actividades.js.
 
 import { OCUPACIONES } from '../../data/estudioYTrabajo.js';
-import { ACTIVIDADES, DIAS, FRANJAS } from '../../data/actividades.js';
+import { ACTIVIDADES, DIAS, FRANJAS, HOBBIES } from '../../data/actividades.js';
 import { TURNOS } from '../../data/turnos.js';
 import { estaDeVacaciones, ocupacionDeLaSemana } from './escuela.js';
+
+/** Por qué no puede hacer una actividad o un hobby por su edad ("Redes sociales: desde los 13 años"), o null si puede. */
+export function motivoPorLaEdad({ edad }, { tipo, hobby }) {
+  const cual = tipo === 'hobby' ? HOBBIES[hobby] : ACTIVIDADES[tipo];
+  return edad < (cual?.edadMinima ?? 0) ? `${cual.nombre}: desde los ${cual.edadMinima} años` : null;
+}
+
+/** El hobby de sus noches: el favorito o, si todavía no tiene la edad, las series. */
+export const hobbyDeSiempre = (usuario) => (motivoPorLaEdad(usuario, { tipo: 'hobby', hobby: usuario.hobbyFavorito }) ? 'series' : usuario.hobbyFavorito);
 
 /**
  * La plantilla de la semana, ajustada: las franjas fijas de la escuela (menos en vacaciones), la facultad y el trabajo van sí o sí (lo que había ahí se pierde); en
@@ -34,8 +43,8 @@ export function ajustarPlantilla(partida, plantilla, profesDeClases, turnos = nu
         ajustar({ tipo: 'libre' }, actividad.tipo === 'escuela' && estaDeVacaciones(partida) ? 'vacaciones de la escuela' : 'no es su ocupación');
       } else if (!ACTIVIDADES[actividad.tipo] && actividad.tipo !== 'hobby') {
         throw new Error(`Actividad desconocida: ${actividad.tipo}`);
-      } else if (jugador.edad < (ACTIVIDADES[actividad.tipo]?.edadMinima ?? 0)) {
-        ajustar({ tipo: 'libre' }, `${ACTIVIDADES[actividad.tipo].nombre}: desde los ${ACTIVIDADES[actividad.tipo].edadMinima} años`);
+      } else if (motivoPorLaEdad(jugador, actividad)) {
+        ajustar({ tipo: 'libre' }, motivoPorLaEdad(jugador, actividad));
       } else if (actividad.tipo === 'club' && turnos && !turnos.some((t) => t.dia === dia && t.franja === franja)) {
         ajustar({ tipo: 'porCuenta', intensidad: actividad.intensidad ?? 'normal', ejercicios: [...TURNOS.ejerciciosFueraDeTurno] }, 'fuera del turno del club');
       } else if (actividad.tipo === 'club' && actividad.ejercicios) {

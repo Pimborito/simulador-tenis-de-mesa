@@ -2,6 +2,8 @@
 // efectos: cambio en el estado por franja (energía, ánimo, estrés, cansancio; escala 0 a 100).
 // Los entrenamientos de club usan ejercicios (data/ejercicios.js) y se resuelven en engine/progresion.js.
 
+import { REDES } from './redes.js';
+
 export const ACTIVIDADES = {
   club: { nombre: 'Entrenar en el club', tipo: 'entrenamiento', efectos: { energia: -12 } },
   clase: { nombre: 'Clase particular', tipo: 'entrenamiento', efectos: { energia: -12 } },
@@ -21,7 +23,7 @@ export const ACTIVIDADES = {
   psicologo: { nombre: 'Psicólogo deportivo', tipo: 'mental', efectos: { estres: -14, animo: 4 } },
   kinesiologia: { nombre: 'Kinesiología', tipo: 'salud', edadMinima: 12, efectos: { energia: -1, cansancio: -2, estres: -1 } }, // lo que hace con las lesiones: engine/lesiones.js (sesionDeKinesiologia)
   nutricionista: { nombre: 'Nutricionista', tipo: 'salud', edadMinima: 12, efectos: { energia: 2, cansancio: -2, estres: -1 } }, // v0.54: ver data/preparacion.js
-  publicar: { nombre: 'Publicar en redes', tipo: 'redes', edadMinima: 13, efectos: { energia: -2, estres: 1 } }, // v0.41: amplía el alcance y cumple lo que piden los sponsors (engine/redes/)
+  publicar: { nombre: 'Publicar en redes', tipo: 'redes', edadMinima: REDES.edadMinima, efectos: { energia: -2, estres: 1 } }, // v0.41: amplía el alcance y cumple lo que piden los sponsors (engine/redes/)
   charlaProfe: { nombre: 'Charla con el profe', tipo: 'mental', efectos: { estres: -6, animo: 3 } },
   viaje: { nombre: 'Viaje', tipo: 'viaje', efectos: { energia: -5 } },
   libre: { nombre: 'Libre', tipo: 'descanso', efectos: { energia: 8, cansancio: -4 } },
@@ -48,6 +50,7 @@ export const HOBBIES = {
   },
   redes: {
     nombre: 'Redes sociales',
+    edadMinima: REDES.edadMinima, // solo para el usuario (v0.124.0): los chicos del mundo siguen con su semana de siempre
     efectos: { estres: -3, animo: 1 },
     // En exceso puede subir el estrés por comparación.
     excesoEstres: 5,

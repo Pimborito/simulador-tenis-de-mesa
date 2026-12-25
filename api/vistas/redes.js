@@ -1,4 +1,4 @@
-// Las redes sociales y las marcas (v0.41), de jugador y de entrenador: los seguidores y cómo vienen, el community manager, los contratos con lo que le falta
+// Las redes sociales y las marcas (v0.41), de jugador y de entrenador: desde qué edad se tienen, los seguidores y cómo vienen, el community manager, los contratos con lo que le falta
 // publicar en cada uno (v0.123.0) y las ofertas. Solo lee. Las reglas están en engine/redes/.
 
 import { pesosEnPantalla } from './comun.js';
@@ -7,6 +7,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { REDES, SPONSORS } from '../../data/redes.js';
 import { plantillaDeArranque } from '../../engine/carrera/planDelProfe.js';
 import { precio } from '../../engine/economia/cuenta.js';
+import { llenar } from '../../engine/textos.js';
 import { comoVanLosContratos } from '../../engine/redes/sponsors.js';
 import { comoVienenLosSeguidores, motivoDeNoContratarCommunityManager, motivoDeNoRescindir, multaPorRescindir, resumenDeRedes, sueldoDelCommunityManager } from '../../engine/redes/redes.js';
 
@@ -57,7 +58,9 @@ export function vistaDeRedes(partida, decisiones = {}) {
   const cumplimiento = cumplimientoDeLosContratos(partida, redes, {
     puestas: puestasParaLaSemana(partida, decisiones), delCm: redes.communityManager && economia.saldo >= 0 ? REDES.communityManager.publicacionesPorSemana : 0,
   });
+  const puede = partida.usuario.edad >= REDES.edadMinima;
   return {
+    porLaEdad: { puede, desde: REDES.edadMinima, motivo: puede ? null : llenar(REDES.motivoPorLaEdad, { edad: REDES.edadMinima }) },
     ...resumenDeRedes(partida), evolucion: vistaDeLosSeguidores(partida),
     contratacion: {
       tiene: Boolean(redes.communityManager), desde: redes.communityManager?.desde ?? null, sueldoSemanal: dinero(sueldoDelCommunityManager(partida)),

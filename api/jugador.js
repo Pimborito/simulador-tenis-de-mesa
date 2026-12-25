@@ -14,6 +14,7 @@ import { doblesDelTorneo } from '../engine/nacional/torneoAbierto.js';
 import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
 import { planDelProfe, plantillaDeArranque, repetirPlanDelProfe } from '../engine/carrera/planDelProfe.js';
 import { motivoDeNoPoder } from '../engine/carrera/semanaDelCentro.js';
+import { motivoPorLaEdad } from '../engine/carrera/vida.js';
 import { puedeIrDeCampamento } from '../engine/carrera/campamento.js';
 
 const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
@@ -50,18 +51,18 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
   // En Mirandela los turnos los pone el centro: solo se cambian las franjas propias (v0.82).
   const delCentro = planDelProfe(partida, decisiones.plantilla)?.delCentro;
   if (delCentro?.includes(`${dia}:${franja}`)) return { ok: false, motivo: 'Esa franja la arma el cuerpo técnico del centro. Las tuyas son las noches, el sábado a la tarde y el domingo' };
-  const noSePuede = delCentro && tipo ? motivoDeNoPoder(partida.usuario, tipo) : null;
+  const noSePuede = delCentro && tipo ? motivoDeNoPoder(partida.usuario, actividad) : null;
   if (noSePuede) return { ok: false, motivo: noSePuede };
   if (tipo === 'campamento') return { ok: false, motivo: 'El campamento ocupa la semana entera: se pide con el mensaje `campamento`' };
   if (tipo === 'hobby') {
     if (!HOBBIES[actividad.hobby]) return { ok: false, motivo: `Hobby desconocido: "${actividad.hobby}". Los que hay: ${Object.keys(HOBBIES).join(', ')}` };
   } else if (!ACTIVIDADES[tipo] || ACTIVIDADES[tipo].tipo === 'obligacion') {
     return { ok: false, motivo: `Esa actividad no se puede poner a mano: "${tipo}"` };
-  } else if (partida.usuario.edad < (ACTIVIDADES[tipo].edadMinima ?? 0)) {
-    return { ok: false, motivo: `${ACTIVIDADES[tipo].nombre}: desde los ${ACTIVIDADES[tipo].edadMinima} años` };
   } else if (tipo === 'clase' && !partida.profesDeClases.includes('propio')) {
     return { ok: false, motivo: 'Primero tenés que pedirle clases a tu profe' };
   }
+  const porLaEdad = motivoPorLaEdad(partida.usuario, actividad);
+  if (porLaEdad) return { ok: false, motivo: porLaEdad };
   if (actividad.intensidad && !NOMBRES_DE_INTENSIDAD.includes(actividad.intensidad)) return { ok: false, motivo: `Intensidad desconocida: "${actividad.intensidad}". Las que hay: ${NOMBRES_DE_INTENSIDAD.join(', ')}` };
   const pide = ejerciciosQuePide(tipo, partida.usuario.edad);
   let elegidos = null;

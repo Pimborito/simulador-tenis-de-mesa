@@ -14,6 +14,7 @@ import { PEDIDOS } from '../../data/carrera.js';
 import { nombreDeZona } from '../lesiones.js';
 import { elegirEjercicios } from '../semana.js';
 import { nochesGratis, sugerirSalidas } from './nochesDelPlan.js';
+import { motivoPorLaEdad } from './vida.js';
 import { loQueVeElProfe, cuando } from './consejos.js';
 import { modoDeLaSemana } from './modoDeLaSemana.js';
 import { llenar, concordancia } from '../textos.js';
@@ -52,12 +53,12 @@ export function planDelCentro(partida, propia) {
   if (M.fisico) poner('sabado', 'manana', { tipo: 'fisico', ejercicios: [ejercicioFisico(vista.debilidad?.clave, mundo.semana)], intensidad: 'normal' });
 
   // Lo del jugador: lo que tenía en esas franjas, si allá se puede (si no, un hobby a la noche); lo que deja libre el domingo lo completa el centro.
-  const noches = nochesGratis(usuario.hobbyFavorito);
+  const noches = nochesGratis(usuario);
   for (const dia of DIAS) {
     for (const franja of FRANJAS) {
       if (plantilla[dia][franja]) continue;
       const suya = propia?.[dia]?.[franja];
-      const puesta = suya && motivoDeNoPoder(usuario, suya.tipo) === null ? { ...suya } : franja === 'noche' ? { tipo: 'hobby', hobby: noches[dia] } : { tipo: 'libre' };
+      const puesta = suya && motivoDeNoPoder(usuario, suya) === null ? { ...suya } : franja === 'noche' ? { tipo: 'hobby', hobby: noches[dia] } : { tipo: 'libre' };
       const completa = puesta.tipo === 'libre' && SEMANA_DEL_CENTRO.siQuedaLibre.find((x) => x.dia === dia && x.franja === franja)?.actividad;
       plantilla[dia][franja] = completa && usuario.edad >= (ACTIVIDADES[completa.tipo].edadMinima ?? 0) ? { ...completa } : puesta;
     }
@@ -81,11 +82,11 @@ function ejercicioFisico(debilidad, semana) {
 }
 
 /** Por qué una actividad no se puede poner en una franja propia mientras está en el centro, o null si se puede. */
-export function motivoDeNoPoder(usuario, tipo) {
+export function motivoDeNoPoder(usuario, actividad) {
+  const { tipo } = actividad;
   if (SEMANA_DEL_CENTRO.noDisponibles.includes(tipo)) return `En el centro no se puede poner "${ACTIVIDADES[tipo].nombre}": los turnos los arma el cuerpo técnico`;
   if (ACTIVIDADES[tipo]?.tipo === 'obligacion') return 'Esa obligación es de su vida en Argentina';
-  if (usuario.edad < (ACTIVIDADES[tipo]?.edadMinima ?? 0)) return `${ACTIVIDADES[tipo].nombre}: desde los ${ACTIVIDADES[tipo].edadMinima} años`;
-  return null;
+  return motivoPorLaEdad(usuario, actividad);
 }
 
 /** Solo las franjas del jugador de un plan del centro (lo que se guarda para la semana que viene). */

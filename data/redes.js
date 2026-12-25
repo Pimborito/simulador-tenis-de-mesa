@@ -13,7 +13,9 @@
 
 export const REDES = {
   semanasDelHistorial: 104, // de cuántas semanas guarda los seguidores
-  edadMinima: 13, // desde cuándo publica, tiene sponsors y puede tener un community manager
+  // Desde cuándo tiene redes: publica, le ofrecen contratos y puede elegirlas como pasatiempo. (El community manager tiene su propia edad.)
+  edadMinima: 13,
+  motivoPorLaEdad: 'Las redes sociales son desde los {edad} años.',
   // Publicar (una franja del jugador o una acción del entrenador): amplía el alcance, que multiplica los seguidores a los que
   // tiende su fama. Cada publicación de más en la semana rinde menos, y el alcance se va olvidando (queda siempre arriba de 1
   // mientras siga publicando: con una por semana ronda 2, con cuatro ronda 3,6).

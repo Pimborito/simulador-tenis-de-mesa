@@ -21,6 +21,7 @@ import { PEDIDOS } from '../../data/carrera.js';
 import { eventosDeLaSemana, clubDe } from '../mundo.js';
 import { categoriaInterescuelas } from './interescuelas.js';
 import { claseDelMundo } from './profe.js';
+import { hobbyDeSiempre } from './vida.js';
 import { puedeRecategorizarse } from './recategorizacion.js';
 import { renacer } from './renacer.js';
 import { opcionAutomatica, responderEvento } from '../eventos.js';
@@ -54,7 +55,7 @@ export function decisionesDeLaSemana(partida) {
   usuario.dedicacion = PERFIL.dedicacion;
   usuario.frecuenciaTorneos = PERFIL.frecuenciaTorneos;
   const conClase = usuario.edad >= 12 && pedirClases(partida, null);
-  const plantilla = plantillaTipica({ edad: usuario.edad, dedicacion: PERFIL.dedicacion, estilo: usuario.estilo, hobby: usuario.hobbyFavorito, clase: conClase, turnos: turnosDelUsuario(mundo, usuario), azar });
+  const plantilla = plantillaTipica({ edad: usuario.edad, dedicacion: PERFIL.dedicacion, estilo: usuario.estilo, hobby: hobbyDeSiempre(usuario), clase: conClase, turnos: turnosDelUsuario(mundo, usuario), azar });
   for (const dia of DIAS) if (plantilla[dia].tarde.tipo === 'clase') plantilla[dia].tarde = { tipo: 'clase', profeId: null, ejercicios: claseDelMundo(usuario, azar) };
   if (usuario.edad >= PERFIL.darClasesDesde) {
     const dia = DIAS.find((d) => plantilla[d].noche.tipo === 'hobby' && d !== 'sabado');

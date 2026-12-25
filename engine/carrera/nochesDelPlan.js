@@ -6,15 +6,17 @@ import { PRECIOS } from '../../data/economia.js';
 import { CONSEJOS } from '../../data/consejos.js';
 import { PLAN_DEL_PROFE, SUGERENCIAS_DEL_PLAN } from '../../data/planDelProfe.js';
 import { nochesDeHobby } from '../semana.js';
+import { hobbyDeSiempre, motivoPorLaEdad } from './vida.js';
 import { crearPresupuesto, precio } from '../economia/cuenta.js';
 
 const GRATIS = Object.keys(HOBBIES).filter((hobby) => !PRECIOS.hobby[hobby]);
 
-/** Las noches de siempre (ver `nochesDeHobby`), con las pagas cambiadas por el hobby gratis que menos se repite en la semana. */
-export function nochesGratis(favorito) {
-  const noches = nochesDeHobby(favorito);
+/** Las noches de siempre del usuario (ver `nochesDeHobby`), con las pagas cambiadas por el hobby gratis que menos se repite en la semana. */
+export function nochesGratis(usuario) {
+  const noches = nochesDeHobby(hobbyDeSiempre(usuario));
+  const gratis = GRATIS.filter((hobby) => !motivoPorLaEdad(usuario, { tipo: 'hobby', hobby }));
   const veces = (hobby) => DIAS.filter((dia) => noches[dia] === hobby).length;
-  for (const dia of DIAS) if (PRECIOS.hobby[noches[dia]]) noches[dia] = GRATIS.reduce((menos, hobby) => (veces(hobby) < veces(menos) ? hobby : menos));
+  for (const dia of DIAS) if (PRECIOS.hobby[noches[dia]]) noches[dia] = gratis.reduce((menos, hobby) => (veces(hobby) < veces(menos) ? hobby : menos));
   return noches;
 }
 

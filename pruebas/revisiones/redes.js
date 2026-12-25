@@ -6,6 +6,7 @@
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
 import { crearPartida, retirarse, VERSION_PARTIDA } from '../../engine/carrera/partida.js';
+import { planDelProfe } from '../../engine/carrera/planDelProfe.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { renacer } from '../../engine/carrera/renacer.js';
 import { decisionesDeLaSemana } from '../../engine/carrera/decisorAutomatico.js';
@@ -416,6 +417,24 @@ console.log('\nCómo viene cada contrato y los seguidores (v0.123.0)');
   verificar(JSON.stringify(v.redes.historialDeSeguidores) === JSON.stringify(p.redes.historialDeSeguidores), 'se guarda y se carga');
   delete v.redes.historialDeSeguidores;
   verificar(evolucion(v).semanas.length === 0 && !cerrarSemanaDeRedes(v).some((f) => !f) && v.redes.historialDeSeguidores.length === 1, 'una partida vieja empieza a anotar desde ahora');
+}
+
+console.log('\nDesde qué edad (v0.124.0)');
+{
+  const de = (edad) => { const p = crearPartida({ semilla: 14, arranque: 'deChico', familia: 'media', mundo: { cantidadJugadores: 200 } }); Object.assign(p.usuario, { edad, hobbyFavorito: 'redes' }); return p; };
+  const abrir = (p) => crearJuego({ partida: p, autoguardar: false });
+  const pantalla = (p, cual) => abrir(p).enviar({ tipo: 'ver', pantalla: cual }).datos;
+  const [chico, grande] = [de(12), de(13)];
+  const suEdad = pantalla(chico, 'redes').porLaEdad;
+  verificar(!suEdad.puede && suEdad.desde === 13 && suEdad.motivo && pantalla(grande, 'redes').porLaEdad.puede && pantalla(grande, 'redes').porLaEdad.motivo === null, `la pantalla lo dice: "${suEdad.motivo}"`);
+  const ofrece = (p) => pantalla(p, 'plantilla').catalogo.some((c) => c.hobby === 'redes');
+  const poner = (p) => abrir(p).enviar({ tipo: 'poner', dia: 'lunes', franja: 'noche', actividad: { tipo: 'hobby', hobby: 'redes' } });
+  verificar(!ofrece(chico) && ofrece(grande) && !poner(chico).ok && poner(grande).ok, `a los 12 no se ofrece como pasatiempo ni se puede poner ("${poner(chico).motivo}"); a los 13, sí`);
+  const noches = (p) => DIAS.map((d) => planDelProfe(p).plantilla[d].noche.hobby);
+  verificar(!noches(chico).includes('redes') && noches(grande).includes('redes'), 'el plan del profe tampoco las pone antes, aunque sean su pasatiempo favorito');
+  chico.usuario.plantilla = Object.fromEntries(DIAS.map((d) => [d, { manana: { tipo: 'libre' }, tarde: { tipo: 'libre' }, noche: { tipo: 'hobby', hobby: 'redes' } }]));
+  jugarSemana(chico, {});
+  verificar(!chico.ultimaSemana.cronologia.franjas.some((f) => f.realizado.hobby === 'redes'), 'y al que ya las tenía puestas le quedan libres esas noches');
 }
 
 console.log(`\nerrores ${errores}`);

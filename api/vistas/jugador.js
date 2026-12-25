@@ -3,6 +3,7 @@
 
 import { planDelProfe, plantillaDeArranque, plantillaPropia } from '../../engine/carrera/planDelProfe.js';
 import { motivoDeNoPoder } from '../../engine/carrera/semanaDelCentro.js';
+import { motivoPorLaEdad } from '../../engine/carrera/vida.js';
 import { estaEnMirandela } from '../../engine/internacional/mirandela.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
@@ -161,9 +162,9 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   const turnos = turnosDelUsuario(partida.mundo, usuario);
   const catalogo = [
     ...Object.entries(ACTIVIDADES)
-      .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && (a.edadMinima ?? 0) <= usuario.edad && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento' && !(centro && motivoDeNoPoder(usuario, clave)))
+      .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && !motivoPorLaEdad(usuario, { tipo: clave }) && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento' && !(centro && motivoDeNoPoder(usuario, { tipo: clave })))
       .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: conLimites(ejerciciosQuePide(clave, usuario.edad), usuario) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}), ...(clave === 'club' && turnos ? { soloEnTurnos: true } : {}) })),
-    ...Object.entries(HOBBIES).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby', costo: costoDe('hobby', clave) })),
+    ...Object.entries(HOBBIES).filter(([clave]) => !motivoPorLaEdad(usuario, { tipo: 'hobby', hobby: clave })).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby', costo: costoDe('hobby', clave) })),
   ];
   return {
     ocupacion: ocupacionEscrita(usuario),

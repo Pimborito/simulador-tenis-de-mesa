@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.124.0 | 25/12/2026 | Las redes, también como pasatiempo, desde los 13 años. |
 | 0.123.0 | 25/12/2026 | Cómo viene cada contrato con las marcas y los seguidores de cada semana. |
 | 0.122.0 | 25/12/2026 | Qué franjas ocupa cada combinación de estudio y trabajo, y si la familia baja el aporte. |
 | 0.121.0 | 25/12/2026 | Las vacaciones de la escuela y los campamentos en época de clases. |
