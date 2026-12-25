@@ -15,8 +15,9 @@ const PAPELES = {
 };
 /** Lo que va impreso arriba de cada papel. */
 const MEMBRETES = { certificado: 'Certificado médico', carta: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso' };
+const A_LOS_AHORROS = { texto: 'Ver mis ahorros', a: ['lata', { objeto: 'lata' }] };
 /** A dónde se puede ir desde un aviso que no pide elegir nada. */
-export const DESTINOS = { libroDePases: { texto: 'Ver los clubes', a: ['placard', { objeto: 'camiseta', parte: 'pase' }] }, lesion: { texto: 'Ver el botiquín', a: ['placard', { objeto: 'botiquin' }] } };
+export const DESTINOS = { deuda: A_LOS_AHORROS, sinPlata: A_LOS_AHORROS, semanaDeAjuste: A_LOS_AHORROS, libroDePases: { texto: 'Ver los clubes', a: ['placard', { objeto: 'camiseta', parte: 'pase' }] }, lesion: { texto: 'Ver el botiquín', a: ['placard', { objeto: 'botiquin' }] } };
 const pesos = (n) => `$ ${Math.round(Math.abs(n)).toLocaleString('es-AR')}`;
 
 const opcion = (o, porDefecto) => `<button data-a="contestar:${limpio(o.clave)}" class="${o.clave === porDefecto ? 'tranquila' : ''}">${limpio(o.texto)}${o.costo ? `<small>${o.costo > 0 ? 'Cuesta' : 'Te da'} ${pesos(o.costo)}</small>` : ''}</button>`;

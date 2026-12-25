@@ -18,9 +18,10 @@
 
 /* La primera hoja, con el nombre del dueño. */
 .tapa { display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; padding: 0 3%; }
-.emblema { align-self: center; flex: 0 1 34%; min-height: 0; max-width: 70%; object-fit: contain; filter: drop-shadow(0 6px 6px #0006); }
+/* El dueño, en una foto pegada como las figuritas. */
+.retrato { align-self: center; flex: 0 1 40%; min-height: 0; aspect-ratio: .82; overflow: hidden; border: clamp(5px, .9vh, 9px) solid #fffdf6; border-radius: 8px; background: radial-gradient(circle at 50% 35%, #ffe3a1, #f0a63a); box-shadow: 0 4px 9px #0006; rotate: 1.6deg; } .retrato img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; translate: 0 3%; }
 .duenio { display: flex; align-items: center; gap: 14px; padding: .55rem .9rem; border-radius: 6px; background: #fffdf6; box-shadow: 0 2px 5px #0004; rotate: -1deg; } .duenio .escudo { width: clamp(44px, 8vh, 80px); } .duenio p { flex: 1; color: #6b5c58; } .duenio b { display: block; border-bottom: 1.5px dotted #0005; font: 700 clamp(26px, 4.6vh, 44px)/1.1 k; color: var(--lapiz); }
-.avance { font-size: 1.05rem; } .avance b { font: italic 1.9rem/1 b; color: var(--bordo); } .tapa > .barra { height: 12px; margin-top: .3rem; } .tapa .barra .de-bronce { background: #c06f35; } .tapa .barra .de-plata { background: #97a8b8; } .tapa .barra .de-oro { background: #efac28; }
+.sin-marcas { font: 400 1.35rem/1.2 k; color: var(--lapiz); } .avance { font-size: 1.05rem; } .avance b { font: italic 1.9rem/1 b; color: var(--bordo); } .tapa > .barra { height: 12px; margin-top: .3rem; } .tapa .barra .de-bronce { background: #c06f35; } .tapa .barra .de-plata { background: #97a8b8; } .tapa .barra .de-oro { background: #efac28; }
 .pagina h3 { font: italic clamp(19px, 3vh, 28px)/1.1 b; text-transform: uppercase; color: var(--color); }
 .marcas { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr)); gap: 0 1.4rem; } .marcas div { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; border-bottom: 1.5px dotted #0005; } .marcas dd { font: 700 1.08rem/1.5 k; color: var(--lapiz); text-align: right; white-space: nowrap; } .marcas div:nth-child(2) { grid-row: 1; grid-column: 1 / -1; }
 
@@ -45,6 +46,7 @@
 .con-rivales .otros-rivales { flex: 1 0 auto; max-height: 44vh; } .otros-rivales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2vh 8px; list-style: none; padding-bottom: 4px; } .rival { width: 100%; height: 100%; display: grid; justify-items: center; align-content: space-between; gap: .5vh; padding: .9vh 4px; border-radius: 7px; background: #fffdf6; box-shadow: 0 2px 5px #0004; } .rival .escudo { width: clamp(38px, 8.5vh, 84px); } .rival .nombre { position: static; height: auto; padding: 0; font: italic clamp(15px, 2.4vh, 22px)/1 b; } .rival .cuenta { font-size: clamp(20px, 3.4vh, 32px); }
 
 @media (max-aspect-ratio: 1/1) {
+  .duenio b { font-size: clamp(26px, 4.6vh, 38px); }
   .izquierda::after { transform: none; } .palmares.pocos img { width: min(100%, 18vh); }
   .pagina h2 { height: 46px; font-size: clamp(25px, 7.6vw, 44px); margin-bottom: 8px; padding-inline: 50px 46px; }
   .siete { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); } .siete .lugar:last-of-type { grid-column: 2; } .siete:has(.vidas-anteriores) .lugar:last-of-type { grid-column: 1; } .vidas-anteriores { grid-column: 2 / 4; }
@@ -52,6 +54,6 @@
   .palmares img { width: min(100%, 11vh); } .anios li { grid-template-columns: auto 2.2rem minmax(0, 1fr) fit-content(84px); gap: 0 7px; } .anios .escudo { width: 2.2rem; } .anios .trofeos { gap: 0 4px; } .anios .trofeos img { width: 21px; height: 21px; } .anios .trofeos b { font-size: .95rem; }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
-  .pagina h2 { height: 32px; margin-bottom: 4px; } .tapa { display: block; overflow: auto; } .emblema { display: none; } .duenio { margin: 4px 0; padding: 4px 10px; } .marcas { font-size: 13px; } .marcas dd { font-size: 14px; }
+  .pagina h2 { height: 32px; margin-bottom: 4px; } .tapa { display: block; overflow: auto; } .retrato { display: none; } .duenio { margin: 4px 0; padding: 4px 10px; } .marcas { font-size: 13px; } .marcas dd { font-size: 14px; }
   .palmares img { width: 58px; } .anios li { grid-template-columns: auto 30px minmax(0, 1fr); } .anios .trofeos { grid-column: 1 / -1; justify-content: flex-start; } .clubes li { padding: 8px; } .lado, .medio small { font-size: 14px; } .clasico { padding: 6px; }
 }

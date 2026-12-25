@@ -2,12 +2,13 @@
 
 import { plural } from '../datos.js';
 import { deCerca, limpio } from '../../comun/objetos/piezas.js';
+import { SOBRE } from '../imagenes.js';
 import { figurita } from './figurita.js';
 
 export function vistaDelSobre(d) {
   const cerradas = d.porAbrir;
   if (cerradas.length) {
-    return deCerca('<button class="objeto sobre-cerrado" data-a="romper" aria-label="Romper el sobre"><img src="imagenes/sobre.webp" alt=""><img class="tira" src="imagenes/sobre.webp" alt=""></button>',
+    return deCerca(`<button class="objeto sobre-cerrado" data-a="romper" aria-label="Romper el sobre"><img src="${SOBRE}" alt=""><img class="tira" src="${SOBRE}" alt=""></button>`,
       `<h2>Llegó un sobre</h2><p class="consigna">Trae ${plural(cerradas.length, 'figurita', 'figuritas')} de lo que ganaste.</p><div class="botones"><button class="tinta" data-a="romper">Romper el sobre</button></div>`, 'ficha');
   }
   const sueltas = d.sueltas.map((id) => d.figuritas.get(id)).sort((a, b) => a.numero - b.numero);

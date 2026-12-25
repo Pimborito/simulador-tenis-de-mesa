@@ -3,6 +3,7 @@
 import { pegarHojas } from '../comun/objetos/hojas.js';
 import { crearPantalla } from '../comun/objetos/pantalla.js';
 import { montoInicial, plata, plataALaVista } from './datos.js';
+import { lataDe, TODAS } from './imagenes.js';
 import { MEDIDAS } from './medidas.js';
 import { OBJETOS, vistaDelEscritorio } from './vistas/escritorio.js';
 import { pagare } from './vistas/pagares.js';
@@ -18,6 +19,7 @@ export const pantalla = crearPantalla({
   lugar: { titulo: 'Mis ahorros', nombre: 'Tu plata, sobre el escritorio' },
   hojas: ['lata', 'libreta', 'pagares'].map((h) => aca(`estilos/${h}.css`)),
   leer, vista: vistaDelEscritorio, objetos: OBJETOS,
+  fotos: () => TODAS, fotosDe: ({ lata }) => [lataDe(lata.nivel)],
   alAbrir: () => ({ hoja: 'semana', origen: null, monto: 0 }),
   alDibujar: (escena) => pegarHojas(escena, MEDIDAS),
   acciones: ({ estado, dibujar, mandar }) => ({

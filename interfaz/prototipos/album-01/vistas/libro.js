@@ -2,6 +2,7 @@
 
 import { PAGINAS, primeraPaginaDe, SOLAPAS } from '../album.js';
 import { plural } from '../datos.js';
+import { SOBRE } from '../imagenes.js';
 import { contenido } from './paginas.js';
 
 export const celular = matchMedia('(max-aspect-ratio: 1/1)');
@@ -21,7 +22,7 @@ function sobre(d) {
   const [cerradas, sueltas] = [d.porAbrir.length, d.sueltas.length];
   if (!cerradas && !sueltas) return '';
   const texto = cerradas ? '¡Un sobre!' : plural(sueltas, 'suelta', 'sueltas');
-  return `<button class="sobre-en-la-mesa ${cerradas ? '' : 'abierto'}" data-a="abrir:sobre">${cerradas ? '<img src="imagenes/sobre.webp" alt="">' : '<i></i><i></i><i></i>'}<b>${texto}</b></button>`;
+  return `<button class="sobre-en-la-mesa ${cerradas ? '' : 'abierto'}" data-a="abrir:sobre">${cerradas ? `<img src="${SOBRE}" alt="">` : '<i></i><i></i><i></i>'}<b>${texto}</b></button>`;
 }
 
 export function vistaDelLibro(d, estado) {

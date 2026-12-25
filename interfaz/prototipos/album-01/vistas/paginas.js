@@ -7,7 +7,7 @@ import { limpio } from '../../comun/objetos/piezas.js';
 import { dibujo, lugar } from './figurita.js';
 
 const vacio = (texto, id) => `<div class="pagina-vacia">${dibujo(id, 'silueta')}<p>${texto}</p></div>`;
-const escudo = (club) => `<span class="escudo">${club ? escudoDe(club.id, club.nombre) : dibujo('ligaDeEquipos', 'silueta')}</span>`;
+const escudo = (club) => `<span class="escudo">${club ? escudoDe(club.id, club.nombre, club.identidad) : dibujo('ligaDeEquipos', 'silueta')}</span>`;
 const trofeos = (titulos) => `<span class="trofeos">${titulos.map(({ clave, veces }) => `<span>${dibujo(dibujoDelTitulo(clave))}${veces > 1 ? `<b>×${veces}</b>` : ''}</span>`).join('')}</span>`;
 const puesto = (n) => (n ? `${n}°` : null);
 
@@ -20,10 +20,10 @@ function figuritas({ grilla, figuritas: suyas }, d, recien) {
 function portada({ portada: p, figuritas: todas }) {
   const pegadas = [...todas.values()].filter((f) => f.lugar === 'pegada');
   const marcas = [['Nivel', Math.floor(p.mejores.nivel)], ['División', p.mejores.nombreDeLaDivision], ['FeTeMBA', puesto(p.mejores.puestoFetemba)], ['Nacional', puesto(p.mejores.puestoNacional)], ['Mundial', puesto(p.mejores.puestoMundial)], ['Partidos', p.partidos.jugados ? `${p.partidos.ganados} de ${p.partidos.jugados}` : null], ['Legado', p.puntaje ? plural(p.puntaje, 'punto', 'puntos') : null]].filter(([, valor]) => valor);
-  return `<div class="tapa">${dibujo('ligaDeEquipos', 'emblema')}
+  return `<div class="tapa"><span class="retrato"><img src="${p.retrato}" alt="" decoding="sync"></span>
     <div class="duenio">${escudo(p.club)}<p>Este álbum es de<b>${limpio(p.nombre)}</b></p></div>
     <p class="avance"><b>${pegadas.length}</b> de ${todas.size} figuritas pegadas</p><span class="barra">${['bronce', 'plata', 'oro'].map((m) => `<span class="de-${m}" style="width:${(pegadas.filter((f) => f.metal === m).length / todas.size) * 100}%"></span>`).join('')}</span>
-    <h3>Mis mejores marcas</h3><dl class="marcas">${marcas.map(([que, valor]) => `<div><dt>${que}</dt><dd>${limpio(valor)}</dd></div>`).join('')}</dl></div>`;
+    <h3>Mis mejores marcas</h3>${marcas.length ? `<dl class="marcas">${marcas.map(([que, valor]) => `<div><dt>${que}</dt><dd>${limpio(valor)}</dd></div>`).join('')}</dl>` : '<p class="sin-marcas">Se anotan cuando compitas.</p>'}</div>`;
 }
 
 function titulos({ titulos: { lista, medallas } }) {

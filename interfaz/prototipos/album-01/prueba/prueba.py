@@ -48,10 +48,15 @@ with sync_playwright() as p:
     pagina = lambda g: int(g.get_attribute('.pagina.actual:not(.tapando)', 'data-pagina'))
     pegadas = lambda g: int(g.inner_text('#saldo').split()[0])
 
+    def en_reposo(g):
+        """Terminó de girar la hoja y de caer el sobre."""
+        g.wait_for_timeout(400); g.wait_for_selector('.hoja-que-gira', state='detached')
+        g.wait_for_function("document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)"); g.wait_for_timeout(60)
+
     def recorrer(g, aqui, de_cerca=True):
         una = g.evaluate('matchMedia("(max-aspect-ratio: 1/1)").matches')
         def mirar(paso):
-            g.wait_for_timeout(500); g.wait_for_selector('.hoja-que-gira', state='detached')
+            en_reposo(g)
             fallas.extend(f'{aqui} {paso}: {x}'.replace('\n', ' ') for x in g.evaluate(REVISAR))
             if capturas: g.screenshot(path=f'{capturas}/{aqui}-{paso}.png')
         def cerca(que, paso): 
@@ -80,8 +85,8 @@ with sync_playwright() as p:
     tocar(g, '[data-a="pegar:campeonNacional"]'); esperar('pegar una abre su página y la deja pegada', pagina(g) == 3 and g.locator('.figurita.recien').count() == 1 and pegadas(g) == 4)
     esperar('la otra queda suelta en la mesa', '1 suelta' in g.inner_text('.sobre-en-la-mesa'))
     tocar(g, '[data-a="abrir:sobre"]'); tocar(g, '.papel [data-a^="pegar:"]'); esperar('pegada la última, no queda nada en la mesa', pagina(g) == 8 and pegadas(g) == 5 and g.locator('.sobre-en-la-mesa').count() == 0)
-    g.wait_for_timeout(900); g.keyboard.press('ArrowRight'); g.wait_for_timeout(800); esperar('las flechas pasan la hoja', pagina(g) == 10)
-    tocar(g, '[data-a="ir:0"]'); g.wait_for_timeout(800); esperar('las solapas llevan a su parte y no queda ninguna hoja a medio girar', pagina(g) == 0 and g.locator('.hoja-que-gira, .tapando').count() == 0); g.close()
+    en_reposo(g); g.keyboard.press('ArrowRight'); en_reposo(g); esperar('las flechas pasan la hoja', pagina(g) == 10)
+    tocar(g, '[data-a="ir:0"]'); en_reposo(g); esperar('las solapas llevan a su parte y no queda ninguna hoja a medio girar', pagina(g) == 0 and g.locator('.hoja-que-gira, .tapando').count() == 0); g.close()
 
     g = abrir(1280, 720, 'cumple'); antes = pegadas(g); esperar('antes de cerrar el año no hay sobre', g.locator('.sobre-en-la-mesa').count() == 0)
     tocar(g, '.semana-prueba'); esperar('al cerrar el año llega el sobre y todavía no cuenta', g.locator('.sobre-en-la-mesa img').count() == 1 and pegadas(g) == antes)
@@ -90,7 +95,7 @@ with sync_playwright() as p:
     g = abrir(390, 844, 'estrella', dedo=True)
     tocar(g, '[data-a="abrir:sobre"]'); tocar(g, '.papel [data-a=romper]'); n = g.locator('.suelta').count(); tocar(g, '[data-a=pegarTodas]'); esperar('pegar todas', n > 10 and pegadas(g) == n)
     era = pagina(g); g.evaluate('''() => { const t = (tipo, x) => { const d = new Touch({ identifier: 1, target: document.querySelector('#escena'), clientX: x, clientY: 400 }); document.querySelector('#escena').dispatchEvent(new TouchEvent(tipo, { bubbles: true, touches: tipo === 'touchend' ? [] : [d], changedTouches: [d] })); }; t('touchstart', 300); t('touchend', 90); }''')
-    g.wait_for_timeout(700); esperar('deslizar el dedo pasa la hoja', pagina(g) == era + 1); g.close()
+    en_reposo(g); esperar('deslizar el dedo pasa la hoja', pagina(g) == era + 1); g.close()
     navegador.close()
 
 print('\n'.join(fallas))

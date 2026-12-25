@@ -58,6 +58,8 @@ async function recortar([archivo, cuadrante]) {
 const recorteDe = (cual) => { const clave = mismo(cual); if (!recortes.has(clave)) { const r = recortar(cual); recortes.set(clave, r); r.then((urls) => listos.set(clave, urls), () => recortes.delete(clave)); } return recortes.get(clave); };
 /** Las direcciones de un recorte, si ya está hecho. */
 export const recorteListo = (cual) => listos.get(mismo(cual.slice(0, 2)));
+/** Abre la foto grande de un dibujo antes de mostrarla. */
+export const abrirRecorte = (cual) => bajarFotos(cual && recorteListo(cual) ? [recorteListo(cual).grande] : []);
 /** Baja y recorta todas, de a una y en los ratos libres, mientras se arma la semana. Cada lámina se suelta al terminar con ella: abierta ocupa mucho. */
 export async function adelantarFotos() {
   for (const [archivo, cuales] of Map.groupBy(TODAS.values(), ([a]) => a)) {

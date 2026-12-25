@@ -1,12 +1,12 @@
 // El cuaderno: armar la semana y avanzarla. Acá están los botones y los mensajes; los datos están en modelo.js, lo que se ve en vista.js y el avance en avance/.
-import { limpio } from '../cuaderno-01/dibujos.js';
+import { LAMINAS, limpio } from '../cuaderno-01/dibujos.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
 import { DESTINOS } from '../comun/avisos/avisos.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
 import { crearAvance } from './avance/avance.js';
 import { DE_ENTRADA, marcarFrenos, papelDeFrenos } from './avance/frenos.js';
-import { adelantarFotos, archivosDeLasFotos } from './avance/fotos.js';
+import { abrirRecorte, adelantarFotos, archivosDeLasFotos } from './avance/fotos.js';
 import { aceptarPropuesta, actualizar, datos, editar, ponerEn, s, sumar, verPropuesta } from './modelo.js';
 import { conectar } from './servicio.js';
 import { dibujar, enPc, marcar } from './vista.js';
@@ -56,12 +56,15 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   function elegirFreno(clave, valor) { s.elegidos = { ...s.elegidos, [clave]: valor }; marcarFrenos($('.papel-de-frenos'), s.elegidos); vidas.apuntar(vida, { frenos: s.elegidos }); }
   async function irA(vista, { alDia = false } = {}) { if (alDia) await actualizar(); s.vista = vista; mostrar(); }
 
+  /** El papel de una actividad aparece con su foto ya abierta. */
+  async function mostrarElegida() { if (s.vista === 'actividad') { const { hobby, tipo } = s.plan.catalogo[s.editando]; await abrirRecorte(LAMINAS[hobby ?? tipo]); } mostrar(); }
+
   const ACCIONES = {
-    casilla(c) {
-      const n = Number(c); if (s.vista === 'semana' && n === s.elegida) { if (editar()) mostrar(); return; }
+    async casilla(c) {
+      const n = Number(c); if (s.vista === 'semana' && n === s.elegida) { if (editar()) await mostrarElegida(); return; }
       s.elegida = n; if (['catalogo', 'actividad'].includes(s.vista)) { s.vista = 'semana'; mostrar(); } else marcar(mesa, datos());
     },
-    editar() { if (editar()) mostrar(); }, elegir(i) { s.vista = 'actividad'; s.editando = Number(i); mostrar(); },
+    async editar() { if (editar()) await mostrarElegida(); }, elegir(i) { s.vista = 'actividad'; s.editando = Number(i); return mostrarElegida(); },
     catalogo: () => irA('catalogo'), cuaderno: () => irA('semana'), volver: () => irA('semana', { alDia: true }), porQue() { s.porQue = !s.porQue; mostrar({ arriba: false }); }, plan() { verPropuesta(); mostrar(); },
     aceptar: () => guardar(aceptarPropuesta()), liberar: () => guardar(ponerEn([s.elegida], { tipo: 'libre' })), deshacer: () => deshacer && guardar(deshacer()),
     guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },

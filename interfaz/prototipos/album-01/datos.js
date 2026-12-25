@@ -50,12 +50,12 @@ function rivalDe(r, partidos) {
   return { ...r, perdidos: r.partidos - r.ganados, ultimos: partidos.flatMap((t) => t.partidos.filter((p) => p.rival?.id === r.id).map((p) => ({ anio: t.anio, torneo: t.titulo, ronda: p.ronda, gano: p.gano, marcador: p.marcador }))) };
 }
 
-export function albumALaVista({ estado, legado, historia, partidosPorRival }) {
+export function albumALaVista({ estado, legado, historia, partidosPorRival, retrato, fecha }) {
   const { vidaActual: vida, metas, logros, vidasAnteriores } = legado;
   const figuritas = [...metas.lista.map((m) => figuritaDe(m, { vida, etapa: estado.etapa })), ...logros.lista.map((l) => figuritaDe(l, { vida, etapa: estado.etapa, sonLogros: true }))];
   return {
-    fecha: estado.fechaEscrita, saldo: `${legado.album.pegadas} de ${legado.album.total}`, figuritas: new Map(figuritas.map((f) => [f.id, f])), porAbrir: legado.album.porAbrir, sueltas: legado.album.sueltas,
-    portada: { nombre: vida.nombre, club: historia.club, edad: vida.edad, desde: vida.desde, puntaje: Math.round(vida.puntaje), mejores: vida.mejores, partidos: vida.partidos, etapa: estado.etapa },
+    fecha, saldo: `${legado.album.pegadas} de ${legado.album.total}`, figuritas: new Map(figuritas.map((f) => [f.id, f])), porAbrir: legado.album.porAbrir, sueltas: legado.album.sueltas,
+    portada: { retrato, nombre: vida.nombre, club: historia.club, edad: vida.edad, desde: vida.desde, puntaje: Math.round(vida.puntaje), mejores: vida.mejores, partidos: vida.partidos, etapa: estado.etapa },
     titulos: { lista: vida.listaDeTitulos, medallas: vida.medallas },
     anios: [...historia.anios].reverse(), clubes: clubesDe(historia.anios, historia.club),
     rivales: historia.rivales.map((r) => rivalDe(r, partidosPorRival.get(r.id))), vidasAnteriores,
