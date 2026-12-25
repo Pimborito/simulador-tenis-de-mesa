@@ -5,7 +5,10 @@
 //
 // Uso: node pruebas/vidasSeguidas.js [vidas] [semilla] [ninguno|fundar|comprar|mezcla] [edad]
 //   mezcla: la primera vida sin club propio, la segunda funda uno, la tercera compra uno, y así.
-//   edad: para comprobar en pocos minutos lo que imprime: la primera vida arranca ya de entrenador principal a esa edad, con plata (con 63 se retira a los dos años).
+//   edad: para comprobar en pocos minutos lo que imprime: la primera vida juega un año, está por recibirse y a esa edad pasa a entrenador principal, con plata (con 63 se retira a
+//     los dos años).
+// Cada vida estudia una carrera distinta (CARRERA_DE_LA_VIDA), para ver qué da cada título: la segunda, que en `mezcla` funda un club, Administración. Lo demás lo decide el
+// decisor automático, que si le falta plata estudia a medio ritmo y trabaja.
 // Qué tiene que dar: ninguna excepción; cada vida cierra con retiro; el guardado no crece sin freno (partida.vidas son resúmenes);
 // la velocidad por semana no se degrada; al final "vidas N" y "errores 0". Cada 5 años y al terminar cada vida imprime lo que mira pruebas/seguimientoDeVidas.js
 // (la plata, el entrenador y todo lo que tiene, su club, los clubes del mundo, la Selección y de qué sale el puntaje); las líneas "OJO" son para mirar, no errores.
@@ -15,6 +18,8 @@ import { iniciarComoPrincipal } from '../engine/entrenador/etapa.js';
 import { jugarSemana } from '../engine/carrera/semanaDelUsuario.js';
 import { decisionesDeLaSemana, responderFrenos, decidirRenacer } from '../engine/carrera/decisorAutomatico.js';
 import { abrirUnClub } from '../engine/club/decisorAutomatico.js';
+import { estudiarYTrabajar, titulosDe, vaALaEscuela } from '../engine/carrera/estudioYTrabajo.js';
+import { FRANJAS_DE_LA_CARRERA } from '../data/estudioYTrabajo.js';
 import { empaquetar, desempaquetar } from '../guardado/formato.js';
 import { SEMANAS_POR_ANIO } from '../engine/mundo.js';
 import { crearSeguimiento } from './seguimientoDeVidas.js';
@@ -25,12 +30,30 @@ const modo = process.argv[4] ?? 'ninguno';
 const edadDeArranque = process.argv[5] ? Number(process.argv[5]) : null;
 /** Qué hace con el club propio la vida de ese número (desde 1). */
 const clubDeLaVida = (numero) => (modo === 'mezcla' ? ['ninguno', 'fundar', 'comprar'][(numero - 1) % 3] : modo);
+/** Qué estudia la vida de ese número: primero la que rinde sin club, después la del dueño de un club y después la que cuida a los alumnos. */
+const CARRERA_DE_LA_VIDA = ['otra', 'administracion', 'kinesiologia', 'educacionFisica'];
+function queEstudie(partida) {
+  // De entrenador, con el título que se lo permite, tiene su medio trabajo.
+  if (partida.etapa === 'entrenador') { if (partida.usuario.vida.trabajo === 'nada') estudiarYTrabajar(partida, { trabajo: 'medio' }); return; }
+  const carrera = CARRERA_DE_LA_VIDA[partida.vidas.length % CARRERA_DE_LA_VIDA.length];
+  const { usuario } = partida;
+  if (vaALaEscuela(usuario) || usuario.vida.carrera || titulosDe(usuario.formacion).length) return;
+  estudiarYTrabajar(partida, { estudio: usuario.vida.trabajo === 'completo' ? 'medio' : 'completo', carrera });
+}
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
 
 const partida = crearPartida({ semilla, arranque: 'deGrande', familia: 'media', ...(edadDeArranque ? { edad: edadDeArranque } : {}) });
 if (edadDeArranque) {
-  retirarse(partida);
+  partida.usuario.edad = edadDeArranque - 1;
+  queEstudie(partida);
+  partida.usuario.vida.avances[partida.usuario.vida.carrera] = FRANJAS_DE_LA_CARRERA - 90;
+}
+/** Con `edad`: después de un año de jugador pasa a entrenador principal, con cursos y plata. */
+let faltaPasar = Boolean(edadDeArranque);
+function pasarAPrincipal() {
+  faltaPasar = false;
+  if (partida.etapa === 'jugador') retirarse(partida);
   iniciarComoPrincipal(partida, partida.ofertasPendientes.entrenador[0].clubId);
   Object.assign(partida.entrenador, { semanasEnElRol: 200, prestigio: 40 });
   partida.entrenador.formacion.nivel = 3;
@@ -70,6 +93,8 @@ while (partida.vidas.length < cantidad || partida.etapa === 'retirado') {
   const r = jugarSemana(partida, decisionesDeLaSemana(partida));
   seguimiento.semana(r, { cerroElAnio: partida.mundo.anio !== anio });
   responderFrenos(partida, r.frenos);
+  queEstudie(partida);
+  if (faltaPasar && partida.usuario.edad >= edadDeArranque) pasarAPrincipal();
   semanasDesde += 1;
   if (partida.mundo.anio !== anio) {
     aniosDeJuego += 1;
