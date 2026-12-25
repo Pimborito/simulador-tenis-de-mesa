@@ -1,6 +1,6 @@
 /* El aparato: en el celular de verdad ocupa todo; en PC va grande en el centro, con el cuarto desenfocado atrás. */
 body { --u: 1px; --tinta-c: #17262c; --gris: #62747b; --papel: #f3f5f4; --menta: #14705f; }
-#cuarto { position: fixed; inset: -40px; background: url(../../habitacion-01/imagenes/cuarto-pc.webp) center / cover; filter: blur(16px) brightness(.5); }
+#cuarto { position: fixed; inset: -40px; background: url(../../habitacion-01/imagenes/de-fondo.webp) center / cover; filter: blur(16px) brightness(.5); }
 #mesa { position: fixed; inset: 0 0 var(--pie); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .celular { position: relative; height: min(calc(100% - 16px), 940px); aspect-ratio: 9 / 17.6; padding: 11px; border-radius: 46px; background: linear-gradient(135deg, #3a4246, #11171a 40%, #0a0e10 70%, #2c3438); box-shadow: 0 0 0 2px #596469 inset, 0 30px 70px #000c, 0 4px 10px #000a; }
 .celular::before { content: ''; position: absolute; right: -4px; top: 24%; width: 4px; height: 9%; border-radius: 0 3px 3px 0; background: #2a3236; }

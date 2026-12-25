@@ -63,13 +63,17 @@ function cursosDe({ niveles, proximos, cursando, practica, decisionesPuestas }, 
   return { niveles, proximo, practica, edad, anotado: decisionesPuestas.curso };
 }
 
+/** Cuántas cosas hay para mirar en cada app. */
+const pendientesDe = (redes, c) => ({ redes: 0, marcas: redes.ofertas.length + redes.contratosVigentes.filter((x) => x.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 });
+/** Si el celular tiene algo para mirar: lo pregunta la habitación. */
+export const hayAlgoEnElCelular = ({ redes, cursos, edad }) => Object.values(pendientesDe(redes, cursosDe(cursos, edad))).some(Boolean);
+
 export function celularALaVista({ inicio, redes, cursos, jugados, historia, titulos, retrato }) {
   const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad);
   return {
     semana, mes, sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` }, retrato, nombre: inicio.persona.completo, club: historia.club,
     redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: Number(mes.split(' ').at(-1)) } }) },
     marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama }, cursos: c,
-    /** Lo que hay para mirar en cada app. */
-    pendientes: { redes: 0, marcas: redes.ofertas.length + redes.contratosVigentes.filter((c) => c.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 },
+    pendientes: pendientesDe(redes, c),
   };
 }

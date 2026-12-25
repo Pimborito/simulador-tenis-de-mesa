@@ -1,0 +1,28 @@
+/* Lo que se mueve en la pieza: los bordes que laten, el jugador, las nubes y la luz. Solo cambian posiciones y transparencias, para que no le pese al celular. */
+
+/* --- el borde: late despacio y se apaga del todo; lo pendiente, dorado y con resplandor --- */
+.pieza :is(.linea, .halo) { fill: none; stroke: #fff6e0; stroke-width: 1.85em; stroke-linejoin: round; opacity: 0; will-change: opacity; animation: late 7.2s calc(var(--i) * -1.2s) ease-in-out infinite; --hasta: .72; }
+.pieza .pendiente :is(.linea, .halo) { stroke: #ffc64a; stroke-width: 2.15em; animation-duration: 5.4s; animation-delay: calc(var(--i) * -.54s); --hasta: .78; } .pieza .pendiente .halo { stroke: #ffb63e; stroke-width: 6em; filter: blur(1.7em); --hasta: .3; }
+@keyframes late { 0%, 8%, 100% { opacity: 0; } 50%, 58% { opacity: var(--hasta); } }
+
+/* --- con el mouse encima se enciende; al tocarlo, salta --- */
+.pieza .encendido .linea { animation: none; opacity: .95; } .recorte { visibility: hidden; } .salta .recorte { visibility: visible; } .salta { animation: salto .5s cubic-bezier(.3, 1.6, .5, 1); } .pieza .salta .linea { animation: none; stroke: #fff; opacity: 1; }
+@keyframes salto { 35% { transform: scale(1.06) translateY(-.35%); } }
+
+/* --- el jugador: respira, cabecea y parpadea --- */
+.pieza { --cuello: 58.5% 77.8%; --asiento: 58% 88%; } .pieza.de-pc { --cuello: 19.4% 60%; --asiento: 19.4% 86%; }
+.cuerpo, .objeto.celular { transform-origin: var(--asiento) !important; } .cuerpo { animation: respira 3.8s ease-in-out infinite; } @keyframes respira { 50% { transform: scale(1.003, 1.006); } }
+.cabeza { transform-origin: var(--cuello); animation: cabecea 15.2s ease-in-out infinite; }
+@keyframes cabecea { 0%, 25%, 50%, 100% { transform: none; } 12.5%, 37.5% { transform: translateY(-.11%); } 58% { transform: translateY(-.11%) rotate(-2.6deg); } 72% { transform: translateY(-.04%) rotate(-2.4deg); } 80% { transform: rotate(1.2deg); } 90% { transform: translateY(-.11%) rotate(.8deg); } }
+.cerrados { opacity: 0; animation: parpadea 4.7s infinite; } @keyframes parpadea { 0%, 91% { opacity: 0; } 91.5%, 93.5% { opacity: 1; } 94%, 96% { opacity: 0; } 96.5%, 98% { opacity: 1; } 98.5%, 100% { opacity: 0; } }
+
+/* --- la ventana: las nubes pasan por atrás de las casas --- */
+.cielo { overflow: hidden; -webkit-mask: var(--por-donde) 0 0 / 100% 100%; mask: var(--por-donde) 0 0 / 100% 100%; }
+.cielo i { position: absolute; left: -46%; top: 30%; width: 44%; aspect-ratio: 520 / 200; background: 0 0 / 100% 100%; animation: nube 58s linear infinite; --hasta-donde: 340%; } .cielo i:nth-child(2) { top: 40%; width: 30%; aspect-ratio: 420 / 150; animation-delay: -31s; animation-duration: 76s; --hasta-donde: 490%; } .cielo i:nth-child(3) { top: 33%; width: 24%; aspect-ratio: 340 / 130; animation-delay: -14s; animation-duration: 67s; --hasta-donde: 610%; }
+@keyframes nube { to { transform: translateX(var(--hasta-donde)); } }
+
+/* --- la luz de la ventana, que varía, y el polvo que flota --- */
+.sol { left: 22%; top: 40%; width: 78%; height: 40%; background: radial-gradient(closest-side, #ffd48a55, #ffd48a00); animation: sol 7s ease-in-out infinite; } .de-pc .sol { left: 8%; top: 20%; width: 60%; height: 80%; } @keyframes sol { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+.polvo i { position: absolute; left: calc(50% + var(--x) * 1%); top: calc(40% + var(--y) * 1%); width: 5em; height: 5em; background: radial-gradient(closest-side, #ffeebf, #ffeebf00); opacity: 0; animation: polvo calc(8s + var(--i) * .7s) calc(var(--i) * -1.9s) linear infinite; } .de-pc .polvo i { left: calc(24% + var(--x) * 1%); top: calc(28% + var(--y) * 1.7%); } @keyframes polvo { 20%, 70% { opacity: .55; } 100% { transform: translate(-50em, 95em); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .pieza *, .pieza { animation: none !important; } .pieza .linea { opacity: .6; } }

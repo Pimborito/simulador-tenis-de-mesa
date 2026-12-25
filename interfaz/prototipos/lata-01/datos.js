@@ -32,12 +32,17 @@ function ritmoDe(semanas, saldo) {
 
 const deudaDe = ({ origen, pedido, resta, cuota, faltan }) => ({ origen, pedido: pedido.valor, resta: resta.valor, cuota: cuota.valor, semanas: faltan });
 
+/** Cuánta plata se ve en la lata, y lo que vale hoy el saldo en pesos de 2026. */
+export function nivelDeLaLata({ saldoNumero: saldo }, { semanas }) {
+  const ultima = semanas.findLast((x) => x.saldo.valor);
+  const de2026 = Math.round(saldo * (ultima ? ultima.real.valor / ultima.saldo.valor : 1));
+  return { de2026, nivel: NIVELES.find(([desde]) => de2026 >= desde)[1] };
+}
+
 export function plataALaVista({ economia, historial, inicio }) {
   const { saldoNumero: saldo } = economia;
   const { semanas } = historial;
-  const ultima = semanas.findLast((x) => x.saldo.valor);
-  const de2026 = Math.round(saldo * (ultima ? ultima.real.valor / ultima.saldo.valor : 1));
-  const nivel = NIVELES.find(([desde]) => de2026 >= desde)[1];
+  const { de2026, nivel } = nivelDeLaLata(economia, historial);
   const deudas = economia.prestamos.map(deudaDe);
   const debe = deudas.reduce((suma, d) => suma + d.resta, 0);
   return {
