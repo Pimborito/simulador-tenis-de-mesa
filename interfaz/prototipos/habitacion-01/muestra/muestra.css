@@ -5,8 +5,8 @@
 #pieza img, .objeto, .cabeza, .cuerpo, .zona, .cielo, .sol, .polvo { position: absolute; } .objeto, .cabeza, .cuerpo, .cielo, .polvo { inset: 0; } #pieza > img { inset: 0; width: 100%; height: 100%; } .objeto, .cabeza, .cuerpo, .cielo, .sol, .polvo { pointer-events: none; }
 
 /* --- el borde: late despacio y se apaga del todo --- */
-.linea, .halo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff6e0; stroke-width: 6; stroke-linejoin: round; opacity: 0; will-change: opacity; animation: late 4.8s calc(var(--i) * -.8s) ease-in-out infinite; --hasta: .72; }
-.pendiente { stroke: #ffc64a; animation-duration: 3.4s; animation-delay: calc(var(--i) * -.34s); --hasta: .95; } .linea.pendiente { stroke-width: 7; } .halo { stroke: #ffb63e; stroke-width: 20; filter: blur(.75vh); --hasta: .42; }
+.linea, .halo { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff6e0; stroke-width: 6; stroke-linejoin: round; opacity: 0; will-change: opacity; animation: late 7.2s calc(var(--i) * -1.2s) ease-in-out infinite; --hasta: .72; }
+.pendiente { stroke: #ffc64a; animation-duration: 5.4s; animation-delay: calc(var(--i) * -.54s); --hasta: .78; } .linea.pendiente { stroke-width: 7; } .halo { stroke: #ffb63e; stroke-width: 20; filter: blur(.75vh); --hasta: .3; }
 @keyframes late { 0%, 8%, 100% { opacity: 0; } 50%, 58% { opacity: var(--hasta); } }
 
 /* --- al tocar: el objeto salta y su borde se enciende --- */
