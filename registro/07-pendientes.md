@@ -8,6 +8,12 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 
 Motor y API:
 
+- [ ] **Centro de alto rendimiento en el club propio** (idea para la plata que sobra con club; medido el 25/12/2026 en una copia, sin tocar el juego; falta que Román apruebe el diseño). 23 alumnos de 12 a 16 años, los mismos con y sin centro, 5 años, 4 clubes propios.
+  - Solo entrenar más (todas las tardes, mejor sparring y profe de 85): +0,6 puntos de nivel el primer año y casi nada a los 5, porque el techo es el mismo.
+  - Si además corre su techo un 3 % en dos años: alrededor de +1 entre los que siguen jugando. Con un 5 %: +2,7, y el mejor de un grupo pasó del puesto 12 al 6 del país. Se propone el 5 %.
+  - Cansancio promedio de 20 a 50 y más semanas lesionados (de 1 a 2,5 % de las semanas). Títulos de alumnos, prestigio y formados: sin cambio que se note, así que no desbalancea al entrenador.
+  - La beca en Mirandela, con la misma vara (2 años): +0,85 el año de la beca y +0,1 un año después de volver. Ver aparte si debería dejar algo.
+  - Otras ideas para esa plata: comprar el local (110 millones, ahorra el alquiler; puede venir después) y una segunda sede (deja poco; descartable). Un torneo propio ya está descartado.
 - [x] Cuánto pesa decidir bien en los partidos en vivo (v0.128.0). **Investigado el 25/12/2026 sin cambiar el juego** (jugador contra un allround de su mismo nivel; 1.200 a 1.500 partidos por caso, margen de unos 3 puntos; allround, atacante y defensor).
   - Jugando la IA por él: 49, 59 y 48 %. Decidiendo todo con las ayudas del detalle táctico: 70, 71 y 71 %; en `clave` (saque, recepción y tercera): 57, 64 y 56 %. Eligiendo al azar: 34, 34 y 33 %. Con las ayudas se le gana de igual a igual a un rival con 6 puntos más en todos los atributos (52 %). Dificultad fácil, normal y difícil, con ayudas: 75, 69 y 67 %.
   - **Hallazgo principal: una receta fija gana más que todas las ayudas.** Sacar siempre Lateral y recibir siempre con Bloqueo de recepción (o Tocar corto si no se puede) gana 73, 79 y 68 %, sin mirar nada y en la intervención por defecto (`clave`). Solo sacar siempre Lateral: 64, 70 y 61 %; siempre Péndulo inverso, casi igual. La causa: la anticipación de la v0.93.0 mira solo el peloteo; nadie castiga repetir el saque, la recepción o la tercera.
