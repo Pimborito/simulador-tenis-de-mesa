@@ -1,9 +1,9 @@
 /* La planilla de un torneo jugado: se anota partido por partido. Usa las letras `n`, `b` y `k` de la pantalla. */
 .planilla { position: relative; width: min(30rem, 100%); padding: 1.3rem 1.4rem 1rem; background: repeating-linear-gradient(#0000 0 2.1em, #29446b22 2.1em calc(2.1em + 1px)), #fffdf6; box-shadow: 0 16px 50px #000a; font-size: 1.02rem; }
-.planilla h3 { font: italic 1.7rem/1.05 b; font-weight: 400; } .planilla > p { color: #5c5148; }
+.planilla h3 { font: italic 1.7rem/1.05 b; font-weight: 400; } .planilla header p { color: #5c5148; } .planilla header:has(.medalla) { min-height: 5.2rem; padding-right: 6.2rem; }
 .planilla ol { margin: .7rem 0; list-style: none; } .planilla li { display: grid; grid-template-columns: 1.7em 1fr auto; align-items: center; gap: 0 .5em; padding: .3em 0; } .planilla li + li { border-top: 1px solid #29446b26; }
 .planilla li i { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; color: #fff; font: 700 .85em n; } .gano i { background: #14794a; } .perdio i { background: #b3261e; }
 .planilla li span { font: 700 1em k; } .planilla li b { font: italic 1.35em/1 b; font-weight: 400; } .planilla li small { grid-column: 2 / -1; font-size: .86rem; color: #5c5148; }
-.planilla .resultado { font: italic 1.5rem/1.1 b; color: #b3261e; } .planilla > .medalla { position: absolute; right: 1rem; top: -1rem; height: 9rem; }
+.planilla .resultado { font: italic 1.5rem/1.1 b; color: #b3261e; } .planilla .medalla { position: absolute; right: 1.1rem; top: -1.4rem; height: 7.6rem; }
 .anotando li, .anotando .resultado, .anotando .medalla { opacity: 0; } .anotando .anotado { opacity: 1; transition: opacity .18s; } .cerrada :is(.resultado, .medalla) { opacity: 1; transition: opacity .2s; }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .planilla { padding: .8rem 1.1rem; } }

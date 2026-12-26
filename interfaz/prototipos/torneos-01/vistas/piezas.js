@@ -7,7 +7,7 @@ export const vacio = (titulo, texto) => `<div class="vacio"><h2>${titulo}</h2><p
 /** Un renglón escrito a mano en una ficha. */
 export const aMano = (que, valor) => (valor ? `<div><dt>${que}</dt><dd>${limpio(valor)}</dd></div>` : '');
 export const datosAMano = (...renglones) => `<dl class="datos-a-mano">${renglones.join('')}</dl>`;
-export const sello = (cae) => `<b class="sello ${cae ? 'cae' : ''}">Anotado</b>`;
+export const sello = (cae, dice = 'Anotado') => `<b class="sello ${cae ? 'cae' : ''} ${dice.length > 7 ? 'largo' : ''}">${dice}</b>`;
 
 /** @param {object} cartel lo que devuelve `cartelDe` @param {{ etiqueta?: string, atributos?: string, clase?: string, pie?: string, encima?: string }} como */
 export function afiche(cartel, { etiqueta = 'div', atributos = '', clase = '', pie = '', encima = '' } = {}) {

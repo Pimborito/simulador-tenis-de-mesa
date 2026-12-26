@@ -35,7 +35,7 @@ async function preparar({ vidas, datos: { vida } }) {
 }
 
 /** @returns {{ alVolver: () => boolean }} si el botón de volver del celular se resuelve acá adentro */
-function montar({ vida }, { vidas, volver, senal }) {
+function montar({ vida }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const pagina = $('#pagina'); const aviso = $('#aviso');
   const corridas = { lista: 0, detalle: 0 }; // hasta dónde se corrió cada parte, para no perderlo al volver a dibujar
   let ocupado = false; let reloj; const guardado = crearGuardador(vidas, vida, (texto) => decir(texto, true));
@@ -75,6 +75,7 @@ function montar({ vida }, { vidas, volver, senal }) {
     confirmarFalta(si) { s.confirmaFalta = si === 'si'; dibujar(); },
     async faltar(si) { await enviar('faltarAlEquipo', { faltar: si === 'si' }); s.confirmaFalta = false; await cambio(); dibujar(); decir(si === 'si' ? 'Le avisaste al capitán que no vas.' : 'Jugás con tu equipo.'); },
     loQueViene() { pagina.querySelector('.viene').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
+    async aLaSeleccion() { await guardado.listo; await ir('celular', { vida, app: 'seleccion' }); },
     volver: alaLista,
     anotar: () => anotar(true),
     borrar: () => anotar(false),
@@ -125,6 +126,6 @@ export const pantalla = {
       <nav role="tablist">${Object.entries(PESTANAS).map(([clave, [nombre, icono]]) => `<button role="tab" data-a="pestana:${clave}"><img src="${imagen(`icono-${icono}`)}" alt="">${nombre}</button>`).join('')}</nav>
       <section id="pagina"></section><p id="aviso" role="status"></p></main>
     <footer>${BOTON_DE_VOLVER}</footer>`,
-  despues: ['habitacion', 'cuaderno'], fotos: () => TODAS,
+  despues: ['habitacion', 'cuaderno', 'celular'], fotos: () => TODAS,
   adelantar, preparar, montar,
 };

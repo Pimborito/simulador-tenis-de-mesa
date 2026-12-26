@@ -2,10 +2,18 @@
 
 const CLAVE_DEL_EQUIPO = 'equipo';
 
-/** Los torneos de la semana, primero los anotados y al final los que no puede jugar. */
-export function torneosDeLaSemana({ torneos, doblesDeEquipo }) {
-  const lista = torneos.map((t) => ({ ...t, cerrado: !t.inscripto && !t.puedeAnotarse }));
-  if (doblesDeEquipo.disponible) {
+/** Lo que juega con la Selección esta semana: no se anota ni se paga, y se ve en el celular. `null` si no hay nada. */
+function conLaSeleccion({ torneos, selectivos }, sexo) {
+  const viaje = torneos.find((t) => t.faltan === 0 && t.estado === 'va'); const selectivo = selectivos.find((s) => s.faltan === 0 && ['porRanking', 'elegido'].includes(s.estado)); const suyo = viaje ?? selectivo;
+  if (!suyo || suyo.noVa) return null;
+  return { clave: 'seleccion', tipo: viaje ? 'continental' : 'selectivo', nombre: viaje?.nombre ?? `Selectivo ${selectivo.categoria.nombre}`, dia: 'Esta semana', categorias: [], inscripto: true, cerrado: false, seleccion: true, viaja: Boolean(viaje), sello: viaje ? 'Viajás' : sexo === 'f' ? 'Convocada' : 'Convocado' };
+}
+
+/** Los torneos de la semana, primero los anotados y al final los que no puede jugar. Si viaja con la Selección, su equipo juega sin él. */
+export function torneosDeLaSemana({ torneos, doblesDeEquipo }, seleccion, sexo) {
+  const suya = conLaSeleccion(seleccion, sexo); const lista = torneos.map((t) => ({ ...t, cerrado: !t.inscripto && !t.puedeAnotarse, advertencia: t.advertencia ?? (suya ? `Esta semana ${suya.viaja ? 'viajás con la Selección' : 'jugás el selectivo de la Selección'}: este no lo vas a jugar.` : t.advertencia) }));
+  if (suya) lista.unshift(suya);
+  if (doblesDeEquipo.disponible && !suya?.viaja) {
     lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: doblesDeEquipo });
   }
   const orden = (t) => (t.inscripto ? 0 : t.cerrado ? 2 : 1);
@@ -43,6 +51,14 @@ export function jugadoALaVista(t) {
   const { serie, sede } = t;
   const nombre = serie ? `${serie.equipo} contra ${serie.rival}` : t.tipo === 'tmt' && sede ? `TMT en ${sede}` : t.titulo;
   return { ...t, nombre };
+}
+/** Los torneos con la Selección ya dicen cómo se jugó en la categoría: "Dobles Sub-19 Damas". */
+export const MODALIDAD_EN_LA_CATEGORIA = /^(Individual|Dobles mixto|Dobles|Equipos) /;
+/** Cómo se jugó, por sus partidos: una competencia de equipos tiene individuales y dobles. `null` si ya lo dice o no se sabe. */
+export function modalidadDe({ categoria, serie, partidos }) {
+  const cuales = new Set((partidos ?? []).map((p) => p.modalidad)); if (serie || MODALIDAD_EN_LA_CATEGORIA.test(categoria) || !cuales.size) return null;
+  if (cuales.size > 1) return 'Equipos';
+  return cuales.has('mixto') ? 'Dobles mixto' : cuales.has('dobles') ? 'Dobles' : 'Individual';
 }
 export const idDe = (t) => `${t.anio}-${t.semana}-${t.fecha}-${t.tipo}-${t.nombre}-${t.categoria}`;
 export function rivalesDe(p) {

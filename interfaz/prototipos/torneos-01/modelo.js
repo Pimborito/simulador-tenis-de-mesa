@@ -31,9 +31,9 @@ export function cambiarDeRama(rama) { const { carrera: { tablas }, deCarrera } =
 export async function leerClubes() { const { clubes, campeones } = await ver('mundo'); s.clubes = { activos: clubes.activos, campeones }; }
 
 export async function leerTodo() {
-  const [inscripciones, viene, afuera, plan, pareja, inicio, { datos: todos }] = await Promise.all([ver('inscripciones'), ver('torneosQueVienen'), ver('torneosDeAfuera'), ver('planTactico'), ver('parejaDeDobles'), ver('inicioJugador'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API }), leerJugados()]);
+  const [inscripciones, seleccion, viene, afuera, plan, pareja, inicio, { datos: todos }] = await Promise.all([ver('inscripciones'), ver('seleccion'), ver('torneosQueVienen'), ver('torneosDeAfuera'), ver('planTactico'), ver('parejaDeDobles'), ver('inicioJugador'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API }), leerJugados()]);
   Object.assign(s, {
-    torneos: torneosDeLaSemana(inscripciones), falta: inscripciones.fechaDelEquipo, viene, afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
+    torneos: torneosDeLaSemana(inscripciones, seleccion, inicio.persona.sexo), falta: inscripciones.fechaDelEquipo, viene, afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
     saldo: Number(inicio.saldo.replace(/[^\d-]/g, '')), saldoTexto: inicio.saldo, fecha: inicio.fecha, jugador: inicio.persona.completo, escudo: inicio.clubId ? escudoDe(inicio.clubId, inicio.club, inicio.identidadDelClub) : '',
   });
   copiarEleccion();

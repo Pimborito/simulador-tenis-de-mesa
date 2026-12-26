@@ -76,7 +76,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
     hastaQuePaseAlgo: (d) => andar(d, (semana) => varias(semana, d)),
     seguir: avisar,
     async contestar(clave) { freno = await contestar(freno, clave); await avisar(); },
-    verTorneo(i) { ponerPapel(`${planilla(semanas.flatMap((s) => s.torneos)[i])}<button class="goldbtn" data-a="sacarPapel">Guardar</button>`); },
+    verTorneo(i) { ponerPapel(`${planilla(semanas.flatMap((s) => s.torneos)[i])}<button class="goldbtn" data-a="sacarPapel">Cerrar</button>`); },
     ponerPapel, sacarPapel,
     /** Cambió la forma de la pantalla: el balance se vuelve a escribir; si estaba andando, va directo al final. */
     acomodar: () => pasarA(mesa, hojasDelBalance(), { gira: false }),

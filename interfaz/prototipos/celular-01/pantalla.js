@@ -1,4 +1,4 @@
-// El celular del jugador: redes, marcas y cursos. Qué lee de la API y qué hace cada botón; lo que se ve lo arman las vistas.
+// El celular del jugador: redes, marcas, cursos y la Selección. Qué lee de la API y qué hace cada botón; lo que se ve lo arman las vistas.
 
 import { figuritaDe } from '../album-01/imagenes.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
@@ -12,9 +12,9 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
 const TORNEOS_QUE_SE_MIRAN = 60; const SEGUNDOS_DEL_AVISO = 4.5;
 
 async function leer({ enviar, ver }) {
-  const [inicio, redes, cursos, historia, legado, { datos: jugados }] = await Promise.all([ver('inicioJugador'), ver('redes'), ver('cursos'), ver('historia'), ver('legado'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TORNEOS_QUE_SE_MIRAN })]);
+  const [inicio, redes, cursos, seleccion, historia, legado, { datos: jugados }] = await Promise.all([ver('inicioJugador'), ver('redes'), ver('cursos'), ver('seleccion'), ver('historia'), ver('legado'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TORNEOS_QUE_SE_MIRAN })]);
   const { aspecto, sexo } = inicio.persona; const retrato = await retratoDe({ aspecto, sexo, ropa: await ropaDe(historia.club) }, { encuadre: 'cara' });
-  const d = celularALaVista({ inicio, redes, cursos, historia, jugados, retrato, titulos: legado.vidaActual.listaDeTitulos.reduce((n, t) => n + t.veces, 0) });
+  const d = celularALaVista({ inicio, redes, cursos, seleccion, historia, jugados, retrato, titulos: legado.vidaActual.listaDeTitulos.reduce((n, t) => n + t.veces, 0) });
   await bajarFotos([retrato, ...d.redes.publicaciones.filter((p) => p.dibujo).map((p) => figuritaDe(p.dibujo))]); return d;
 }
 
@@ -43,6 +43,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
     despedir: () => hacer('communityManager', { contratar: false }, 'Ya no te lleva las redes.'),
     async romper(id) { s.marca = null; await hacer('romperContrato', { id }, 'Rompiste el contrato y pagaste la multa.'); },
     curso: (si) => hacer('decidir', { decision: { curso: si === 'si' } }, si === 'si' ? 'Anotado para este fin de semana.' : 'Te borraste del curso.'),
+    async noVoy(cual) { const [clave, si] = cual.split(':'); await hacer('noIrConLaSeleccion', { clave, noVa: si === 'si' }, si === 'si' ? 'Avisaste que no vas.' : 'Avisaste que vas.'); },
     async publicar() { await guardado.listo; await ir('cuaderno', { vida }, { reemplaza: true }); },
     async salir() { await guardado.listo; await volver('habitacion', { vida }); },
   };
@@ -59,7 +60,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
 }
 
 export const pantalla = {
-  hojas: ['../comun/objetos/base', ...['telefono', 'inicio', 'redes', 'marcas', 'cursos'].map((h) => `estilos/${h}`)].map((h) => ({ href: aca(`${h}.css`) })).concat({ href: HOJA_DE_VOLVER }),
+  hojas: ['../comun/objetos/base', ...['telefono', 'inicio', 'redes', 'marcas', 'cursos', 'seleccion'].map((h) => `estilos/${h}`)].map((h) => ({ href: aca(`${h}.css`) })).concat({ href: HOJA_DE_VOLVER }),
   cuerpo: `<div id="cuarto" aria-hidden="true"></div><div id="mesa"></div><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
   despues: ['habitacion', 'cuaderno'], fotos: () => [], adelantar: async () => {}, preparar, montar,
 };

@@ -1,20 +1,12 @@
 // Los resultados de la semana, juntos por torneo: cada categoría es un renglón de su torneo y las series del equipo, de su liga o copa. No sabe cómo se ve.
 
-import { jugadoALaVista } from '../../torneos-01/datos.js';
+import { jugadoALaVista, MODALIDAD_EN_LA_CATEGORIA, modalidadDe } from '../../torneos-01/datos.js';
 
 const DE_EQUIPO = { liga: ['liga', 'Liga de equipos'], ligaSerie: ['liga', 'Liga de equipos'], copa: ['copa', 'Copa de clubes'], copaSerie: ['copa', 'Copa de clubes'], ligaEuropa: ['europa', 'Liga de Europa'] };
 const PODIO_DEL_EQUIPO = new Set(['liga', 'copa']);
-const YA_LO_DICE = /^(Individual|Dobles mixto|Dobles|Equipos) /;
-
-/** Cómo se jugó, por sus partidos: una competencia de equipos tiene individuales y dobles. */
-function modalidadDe({ categoria, serie, partidos }) {
-  const cuales = new Set((partidos ?? []).map((p) => p.modalidad)); if (serie || YA_LO_DICE.test(categoria) || !cuales.size) return null;
-  if (cuales.size > 1) return 'Equipos';
-  return cuales.has('mixto') ? 'Dobles mixto' : cuales.has('dobles') ? 'Dobles' : 'Individual';
-}
 
 /** La categoría sin la rama, que es siempre la suya: "Equipos Sub-19 Damas" queda "Equipos · Sub-19". */
-const corta = (categoria) => (categoria ?? '').replace(/ (Damas|Varones)$/, '').replace(YA_LO_DICE, '$1 · ');
+const corta = (categoria) => (categoria ?? '').replace(/ (Damas|Varones)$/, '').replace(MODALIDAD_EN_LA_CATEGORIA, '$1 · ');
 const TODO_COMPETIDOR = 'Todo Competidor'; // si ya está en el nombre del torneo, de la categoría alcanza con la división
 const sinPartir = (texto) => texto.replace(/Sub-/g, 'Sub-\u2060'); // que "Sub-19" no quede en dos líneas
 
