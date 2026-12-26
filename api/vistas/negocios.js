@@ -4,7 +4,8 @@
 import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { ventasDeMaterial, estadoDelTmt, inscriptosEsperados, motivoDeNoTmt as motivoDeNoOrganizar, maximoDeInscriptos, costoFijoDelTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
+import { ventasDeMaterial, estadoDelTmt, inscriptosEsperados, motivoDeNoTmt as motivoDeNoOrganizar, maximoDeInscriptos, costoFijoDelTmt, prestigioDelTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
+import { loQueSube } from '../../engine/entrenador/prestigio.js';
 import { sociosDelClub } from '../../engine/club/lugar.js';
 import { pesosEnPantalla } from './comun.js';
 
@@ -43,7 +44,7 @@ export function vistaDeNegocios(partida, decisiones = {}) {
         const r = resultadoDelTmt(partida, inscriptos);
         return { ingreso: dinero(r.ingreso), gasto: dinero(r.gasto), neto: dinero(r.ingreso - r.gasto) };
       })(),
-      prestigioPorTorneo: t.prestigio, enfriamientoSemanas: t.enfriamientoSemanas, organizadosRecientemente: recientes.length, ventanaSemanas: t.inscriptos.ventanaSemanas,
+      prestigioPorTorneo: Math.round(loQueSube(entrenador.prestigio, prestigioDelTmt(partida)) * 100) / 100, enfriamientoSemanas: t.enfriamientoSemanas, organizadosRecientemente: recientes.length, ventanaSemanas: t.inscriptos.ventanaSemanas,
       anotado: Boolean(decisiones.organizarTmt),
     },
     decisiones: [

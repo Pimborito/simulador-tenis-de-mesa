@@ -26,6 +26,7 @@ import { limitar } from '../util.js';
 import { precio } from '../economia/cuenta.js';
 import { puedeSerTecnicoDe } from './cursos.js';
 import { observar, potencialReal } from './scouting.js';
+import { sumarPrestigio } from './prestigio.js';
 import {
   claveSeleccion, entraEnCategoria, jugadoresArgentinos, seleccionDe, semanaDeLaConvocatoria, semanaDelSelectivo, categoriaDeSeleccionDeLista,
 } from '../internacional/seleccion.js';
@@ -269,7 +270,7 @@ export function evaluarTorneos(partida, continentales) {
     t.aprobacion += (50 - t.aprobacion) * cfg.vueltaAlPromedioPorTorneo;
     for (const m of MEDALLAS) {
       entrenador.medallasDeSeleccion[m] += medallas[m];
-      entrenador.prestigio = limitar(entrenador.prestigio + medallas[m] * TECNICO.prestigio.porMedalla[m] * TECNICO.prestigio.porCategoria[t.categoria], 0, 100);
+      sumarPrestigio(entrenador, medallas[m] * TECNICO.prestigio.porMedalla[m] * TECNICO.prestigio.porCategoria[t.categoria]);
     }
     t.torneos.push({ anio: mundo.anio, clave: torneo.clave, nombre: torneo.nombre, medallas, competencias, puntos, esperados, aprobacion: Math.round(t.aprobacion) });
     if (t.torneos.length > TECNICO.historialDeTorneos) t.torneos.splice(0, t.torneos.length - TECNICO.historialDeTorneos);
@@ -311,7 +312,7 @@ export function evaluarCircuito(partida, cuadros) {
     t.avisado = t.aprobacion < TECNICO.aprobacion.avisaDebajoDe && t.avisado;
     for (const m of MEDALLAS) {
       entrenador.medallasDeSeleccion[m] += medallas[m];
-      entrenador.prestigio = limitar(entrenador.prestigio + medallas[m] * TECNICO.prestigio.porMedalla[m] * TECNICO.prestigio.porCategoria[t.categoria] * cfg.prestigio, 0, 100);
+      sumarPrestigio(entrenador, medallas[m] * TECNICO.prestigio.porMedalla[m] * TECNICO.prestigio.porCategoria[t.categoria] * cfg.prestigio);
     }
     if (tipo === 'juegosOlimpicos') entrenador.medallasDeSeleccion.olimpicas += total;
     const nombre = propios[0].nombre.split(',')[0];

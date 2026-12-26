@@ -71,12 +71,12 @@ export const SPONSORS = {
 };
 
 // Los sponsors del entrenador (v0.96.0): las mismas marcas y los mismos contratos, con menos vidriera que un jugador. Pagan menos y las globales solo buscan a uno muy
-// reconocido (fama 64 es prestigio 80), de a una por vez. En la cima juntan más o menos otro sueldo. Lo que no figura acá es igual que en SPONSORS.
+// reconocido (fama 56 es prestigio 70; v0.136.0), de a una por vez. En la cima juntan más o menos otro sueldo. Lo que no figura acá es igual que en SPONSORS.
 export const SPONSORS_DEL_ENTRENADOR = {
   escalones: {
     comercio: { pagoSemanal: 12000 },
     marcaNacional: { pagoSemanal: 30000 },
-    marcaGlobal: { pagoSemanal: 100000, fama: 64 },
+    marcaGlobal: { pagoSemanal: 100000, fama: 56 },
   },
 };
 

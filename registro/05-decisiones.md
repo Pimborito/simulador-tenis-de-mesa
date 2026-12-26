@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | El prestigio del entrenador suma entero hasta 50 y de ahí para arriba cada vez menos (en 75, la mitad), y la marca global pide 70 (v0.136.0). Estaba al tope hasta el 60 % del tiempo y ahí los títulos no sumaban. El que ya tiene más de 50 en una partida guardada sigue desde donde está y baja de a poco. | Vigente |
 | 26/12/2026 | El equipo de Europa ofrece renovar 4 semanas antes de que termine el contrato y se puede contestar hasta el último día (v0.135.0): si renueva no viaja ni deja el plantel. Si tiene nivel y edad se lo ofrecen siempre; los jugadores del mundo siguen renovando el 60 % de las veces. | Vigente |
 | 25/12/2026 | Lo que cuesta un torneo de afuera sale desde donde vive el jugador (v0.134.0): viviendo en Europa, 1.500 dólares los de allá, 3.500 los de otro continente y 1.950 los de la Argentina, que es el pasaje de siempre más la inscripción. Volverse antes de que termine el contrato se paga; al que fue a formarse se lo paga el centro. | Vigente |
 | 25/12/2026 | GPT no está en el proyecto por ahora; podría volver solo para alguna imagen. La interfaz y sus imágenes son del chat de interfaz de Claude, y el motor, del otro. Las decisiones que se aprobaron con él siguen valiendo. | Vigente |
