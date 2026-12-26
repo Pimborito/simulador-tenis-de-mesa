@@ -1,0 +1,20 @@
+"""Lo que va pintado en la oficina: la pizarra con los alumnos y la bandera del club. En el juego lo pinta la página con la partida; acá es una muestra."""
+from playwright.sync_api import sync_playwright
+import cairosvg
+HTML='''<!doctype html><meta charset=utf-8><link rel=stylesheet href="/interfaz/prototipos/comun/letras.css"><style>*{margin:0;box-sizing:border-box}
+#p{position:relative;width:1750px;height:1000px;background:linear-gradient(120deg,#fbfaf4,#eef0ec);font-family:k;color:#1d3a5a}
+h1{position:absolute;left:70px;top:34px;font:700 92px/1 k;color:#8a1a3c} h1::after{content:'';position:absolute;left:-8px;right:-20px;bottom:-14px;height:9px;border-radius:9px;background:#8a1a3ccc;rotate:-1deg}
+.a{position:absolute;top:190px;width:430px;height:600px;padding:22px 22px 0;background:#fffdf6;box-shadow:0 10px 22px #0004}.a img{display:block;width:386px;height:390px;object-fit:cover;object-position:50% 20%;background:linear-gradient(#cfe6ec,#8fbccb)}
+.a b{display:block;font:700 74px/1.2 k;text-align:center;color:#17262c}.a small{display:block;font:700 46px/1 k;text-align:center;color:#2f7a63}.a::before{content:'';position:absolute;left:50%;top:-24px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a6a,#d8382e 60%,#9b1f1a);box-shadow:0 6px 8px #0005}.a+.a::before{background:radial-gradient(circle at 35% 30%,#ffe08a,#f0a52a 60%,#b06f0c)}
+.n{position:absolute;top:812px;font:400 56px/1.2 k;white-space:nowrap} svg{position:absolute;left:1090px;top:80px}</style>
+<div id=p><h1>MIS ALUMNOS</h1><div class=a style="left:70px;rotate:-2.5deg"><img id=i0><b>Tobías</b><small>Nivel 34 ▲</small></div><div class=a style="left:560px;rotate:2deg"><img id=i1><b>Mora</b><small>Nivel 41 ▲</small></div>
+<p class=n style="left:130px;rotate:-1deg">Saque corto</p><p class=n style="left:670px">Bloqueo</p>
+<svg width=600 height=860 viewBox="0 0 600 860" fill=none stroke-linecap=round stroke-linejoin=round><g stroke=#1d3a5a stroke-width=11><path d="M70 60 530 54 536 640 64 646Z"/><path d="M300 58 302 642" stroke-width=6 /><path d="M30 352 570 348" stroke-width=13 /></g><g stroke=#d8382e stroke-width=12><path d="M190 590C260 520 390 380 470 200"/><path d="M422 224 474 192 486 246"/></g><g stroke=#2f7a63 stroke-width=12 stroke-dasharray="26 24"><path d="M430 118C330 140 180 330 150 470"/></g><path d="M182 446 146 486 128 434" stroke=#2f7a63 stroke-width=12 /><circle cx=470 cy=112 r=26 stroke=#2f7a63 stroke-width=12 /><text x=120 y=760 font-family=k font-weight=700 font-size=58 fill=#1d3a5a>Sábado: torneo</text></svg></div>'''
+B='http://localhost:8766'
+with sync_playwright() as p:
+    n=p.chromium.launch(executable_path='/usr/bin/google-chrome'); g=n.new_page(viewport={'width':1750,'height':1000}); g.route('**/pizarra.html',lambda r:r.fulfill(body=HTML,content_type='text/html')); g.goto(B+'/pizarra.html')
+    g.evaluate("""async()=>{const {retratoDe}=await import('/interfaz/prototipos/comun/persona/persona.js'); const q=[[{cuerpo:'delgado',cara:'fina',piel:'tono2',pelo:'rulos',colorDePelo:'castanio',anteojos:false},'m'],[{cuerpo:'normal',cara:'media',piel:'tono4',pelo:'colaDeCaballo',colorDePelo:'negro',anteojos:true},'f']];
+      for(let i=0;i<2;i++){const im=document.querySelector('#i'+i); im.src=await retratoDe({aspecto:q[i][0],sexo:q[i][1],ropa:['7a1532','d9a441']},{encuadre:'cara'}); await im.decode();} await document.fonts.ready;}""")
+    g.wait_for_timeout(500); g.screenshot(path='t-pizarra.png')
+    from pathlib import Path
+    svg=Path('s-tmr.svg').read_text(); g.set_content('<style>*{margin:0}body{width:600px;height:860px;background:#7a1532;position:relative}i{position:absolute;left:0;width:600px;background:#d9a441}svg{position:absolute;left:95px;top:184px;width:410px;height:492px}</style><i style="top:56px;height:40px"></i><i style="top:112px;height:12px"></i><i style="top:764px;height:40px"></i><i style="top:736px;height:12px"></i>'+svg); g.screenshot(path='t-tela-club.png',clip=dict(x=0,y=0,width=600,height=860)); n.close()
