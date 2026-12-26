@@ -2,6 +2,7 @@
 
 import { escudoDe } from '../comun/escudo.js';
 import { equipoDe } from '../comun/europa/equipos.js';
+import { lugarDeAfuera } from './datos.js';
 import { imagen } from './imagenes.js';
 
 /** `nombre` reconoce a los que la API da con otro tipo, como los ya jugados, que llegan todos como "abierto". */
@@ -31,8 +32,9 @@ function imagenDe({ clase: clases, variantes }, clave = '', conEscudo = false) {
 }
 
 /** Lo que va debajo del título: la sede, o para quiénes es. En los de la semana la sede de un TMT viene en el nombre. */
-function bajadaDe({ tipo, nombre, dia, serie, sede, fecha }, cartel) {
+function bajadaDe({ tipo, nombre, dia, serie, sede, fecha, afuera }, cartel) {
   const lugar = sede?.texto ?? sede;
+  if (afuera) return `${nombre.replace(/^WTT /, '').replace(/ \(.*\)$/, '').replace(` ${afuera.lugar.ciudad}`, '')} en ${lugarDeAfuera(afuera)}`;
   if (serie) return `contra ${serie.rival}`;
   if (fecha) return fecha.rival ? `contra ${fecha.rival}` : fecha.fase;
   if (tipo === 'equipo') return dia;

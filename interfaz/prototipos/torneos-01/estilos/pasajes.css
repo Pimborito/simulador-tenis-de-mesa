@@ -24,3 +24,4 @@ button.pasaje { transition: transform .16s; } button.pasaje:hover { transform: t
   .pasajes { grid-template-columns: minmax(0, 1fr); } .pasaje { grid-template-columns: 5.8rem minmax(0, 1fr) 6.600rem; } .pasaje.pieza { grid-template-columns: minmax(0, 1fr); width: min(76%, 18rem); min-height: auto; aspect-ratio: auto; grid-template-rows: 9rem auto auto; }
 }
 @media (max-width: 360px) { .pasaje:not(.pieza) { grid-template-columns: 3.6rem minmax(0, 1fr) 6.200rem; } .tinta { font-size: .88rem; } }
+@media (max-height: 480px) { .pieza .colilla { padding-inline: .7rem; } .pieza .colilla small { margin-left: .4rem; } .pieza .tinta { font-size: .84rem; padding-inline: .35rem; } }

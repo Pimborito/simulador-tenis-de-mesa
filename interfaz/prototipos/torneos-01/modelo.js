@@ -35,7 +35,7 @@ export async function leerTodo() {
   const [inscripciones, seleccion, viene, afuera, plan, pareja, inicio, { datos: todos }] = await Promise.all([ver('inscripciones'), ver('seleccion'), ver('torneosQueVienen'), ver('torneosDeAfuera'), ver('planTactico'), ver('parejaDeDobles'), ver('inicioJugador'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API }), leerJugados()]);
   const club = clubDeHoy(inicio); const escudo = club ? escudoDe(club.id, club.nombre, club.identidad) : '';
   Object.assign(s, {
-    torneos: torneosDeLaSemana({ ...inscripciones, europa: inicio.europa, escudo }, seleccion, inicio.persona.sexo), europa: inicio.europa, falta: inscripciones.fechaDelEquipo, viene, afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
+    torneos: torneosDeLaSemana({ ...inscripciones, afuera, europa: inicio.europa, escudo }, seleccion, inicio.persona.sexo), europa: inicio.europa, falta: inscripciones.fechaDelEquipo, viene, afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
     saldo: Number(inicio.saldo.replace(/[^\d-]/g, '')), saldoTexto: inicio.saldo, fecha: inicio.fecha, jugador: inicio.persona.completo, escudo,
   });
   copiarEleccion();

@@ -2,19 +2,25 @@
 
 import { fechaEscrita } from '../../comun/europa/equipos.js';
 import { cartelDe } from '../carteles.js';
-import { enPesos, maximoDeCategorias } from '../datos.js';
+import { enPesos, lugarDeAfuera, maximoDeCategorias, viajeDe } from '../datos.js';
+import { deAfueraDeCerca } from './afuera.js';
 import { irALoQueViene, loQueViene } from './viene.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
 /** Lo que dice el pie del afiche: cuánto cuesta. Con el equipo y con la Selección no se paga. */
-const pieDe = (t) => (t.seleccion ? '' : t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : t.fecha?.rival && t.fecha.deLocal !== null ? (t.fecha.deLocal ? 'De local' : 'De visitante') : '') : t.costo.texto);
+const pieDe = (t) => (t.seleccion ? '' : t.afuera ? viajeDe(t.afuera) : t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : t.fecha?.rival && t.fecha.deLocal !== null ? (t.fecha.deLocal ? 'De local' : 'De visitante') : '') : t.costo.texto);
+
+/** El viaje se paga solo si entra, y ahí no juega ni paga lo demás: va aparte, abajo del recibo. */
+const sinCortar = (plata) => limpio(plata).replaceAll(' ', '\u00a0');
+const siEntra = (viaje, saldo) => `<p class="si-entras">Si entrás al de ${limpio(lugarDeAfuera(viaje.afuera))}, jugás solo ese: ${viaje.costo.valor ? `pagás ${sinCortar(viaje.costo.texto)} de viaje y te quedan ${sinCortar(enPesos(saldo - viaje.costo.valor))}` : 'no pagás nada'}.</p>`;
 
 /** Lo que vas a gastar, como un recibo. */
 function recibo(torneos, saldo) {
-  const anotados = torneos.filter((t) => t.inscripto && !t.seleccion);
+  const anotados = torneos.filter((t) => t.inscripto && !t.seleccion && !t.afuera); const viaje = torneos.find((t) => t.inscripto && t.afuera);
   const total = (que, cuanto) => `<div class="total"><dt>${que}</dt><dd>${enPesos(cuanto)}</dd></div>`;
+  if (!anotados.length && viaje) return `<aside class="recibo"><dl>${total('Tenés', saldo)}</dl>${siEntra(viaje, saldo)}</aside>`;
   if (!anotados.length) return `<aside class="recibo"><p>Todavía no te anotaste a nada.</p><dl>${total('Tenés', saldo)}</dl></aside>`;
-  return `<aside class="recibo"><dl>${anotados.map((t) => `<div><dt>${limpio(`${t.nombre.replace('Torneo TMT en', 'TMT')}${t.sede ? `, ${t.sede.texto}` : ''}`)}</dt><dd>${limpio(t.costo.texto)}</dd></div>`).join('')}${total('Te quedan', saldo - anotados.reduce((n, t) => n + t.costo.valor, 0))}</dl></aside>`;
+  return `<aside class="recibo"><dl>${anotados.map((t) => `<div><dt>${limpio(`${t.nombre.replace('Torneo TMT en', 'TMT')}${t.sede ? `, ${t.sede.texto}` : ''}`)}</dt><dd>${limpio(t.costo.texto)}</dd></div>`).join('')}${total('Te quedan', saldo - anotados.reduce((n, t) => n + t.costo.valor, 0))}</dl>${viaje ? siEntra(viaje, saldo) : ''}</aside>`;
 }
 
 const cruz = (nombre, marcado, texto, valor = '') => `<label class="cruz"><input type="checkbox" name="${nombre}" ${valor ? `value="${limpio(valor)}"` : ''} ${marcado ? 'checked' : ''}><u aria-hidden="true"></u><span>${texto}</span></label>`;
@@ -42,9 +48,12 @@ const enLaTabla = ({ tabla }) => { const suyo = tabla?.equipos.find((e) => e.esE
 const fichaDeEuropa = ({ europa, fecha, equipo }) => `<h2>${limpio(europa.equipo)}</h2>${datosAMano(aMano('Liga', europa.division), aMano('Fecha', fecha.fase), aMano('Contra', fecha.rival ?? 'A confirmar'), fecha.deLocal === null ? '' : aMano('Dónde', fecha.deLocal ? 'De local' : 'De visitante'))}
     <p>Te convoca el capitán: no hay que anotarse ni pagar.</p>${doblesDelEquipo(equipo)}${enLaTabla(europa)}`;
 
-function fichaDelEquipo({ equipo }) {
+/** Anotado a uno de afuera, lo de acá lo juega solo si no entra. */
+function siViaja(torneos) { const viaje = torneos.find((t) => t.afuera && t.inscripto); return viaje ? `<p class="aviso">Si entrás al de ${limpio(lugarDeAfuera(viaje.afuera))}, esta semana viajás y este no lo jugás.</p>` : ''; }
+
+function fichaDelEquipo({ equipo }, torneos) {
   return `<h2>Series con tu equipo</h2>${datosAMano(...equipo.series.map((x) => aMano('Juegan', x.nombre)))}
-    <p>A los singles te convoca el capitán: no hay que anotarse ni pagar.</p>${doblesDelEquipo(equipo)}`;
+    <p>A los singles te convoca el capitán: no hay que anotarse ni pagar.</p>${siViaja(torneos)}${doblesDelEquipo(equipo)}`;
 }
 
 /** De los TMT y de los Regionales se juega uno por fin de semana: anotarse en otro cambia al anterior. */
@@ -77,6 +86,7 @@ function fichaDeInscripcion(t, { borrador, cambio, jugador, torneos, falta, conf
     ${t.cerrado ? `<p class="aviso">${limpio(t.motivo)}.</p>` : `${categorias(t, borrador)}${dobles(t, borrador)}`}
     ${t.advertencia && !chocaCon(t, falta) ? `<p class="aviso">${limpio(t.advertencia)}</p>` : ''}
     ${deja ? `<p class="aviso">Se juega uno por fin de semana: si te anotás acá, dejás el de ${limpio(lugarDe(deja))}.</p>` : ''}
+    ${t.cerrado ? '' : siViaja(torneos)}
     ${chocaCon(t, falta) ? conElEquipo(t, falta, confirmaFalta) : ''}
     <div class="talon"><p><small>Inscripción</small><b>${limpio(t.costo.texto)}</b></p>${accion}</div>`;
 }
@@ -95,6 +105,7 @@ export function vistaDeLaSemana(d) {
     return `<div class="lista escritorio">${irALoQueViene(d.viene)}<div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${d.europa && !d.torneos.some((t) => t.costo) ? '' : recibo(d.torneos, d.saldo)}${loQueViene(d.viene)}</div>`;
   }
   const t = d.torneos.find((x) => x.clave === d.elegido) ?? d.torneos[0];
+  if (t.afuera) return deAfueraDeCerca('Todos los afiches', t.afuera, d);
   const pieza = afiche(cartelDe(t), { clase: `pieza ${t.cerrado ? 'apagado' : ''}`, pie: pieDe(t), encima: t.inscripto ? sello(d.recien) : '' });
-  return deCerca('Todos los afiches', pieza, t.europa ? fichaDeEuropa(t) : t.equipo ? fichaDelEquipo(t) : fichaDeInscripcion(t, d));
+  return deCerca('Todos los afiches', pieza, t.europa ? fichaDeEuropa(t) : t.equipo ? fichaDelEquipo(t, d.torneos) : fichaDeInscripcion(t, d));
 }

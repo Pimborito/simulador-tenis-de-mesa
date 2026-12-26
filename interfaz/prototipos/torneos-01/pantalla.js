@@ -20,7 +20,7 @@ const PESTANAS = { semana: ['Esta semana', 'semana'], afuera: ['De afuera', 'afu
 const VISTAS = { semana: vistaDeLaSemana, afuera: vistaDeAfuera, juego: vistaDeMiPlan, jugados: vistaDeMisTorneos, rankings: vistaDeRankings, clubes: vistaDeClubes };
 /** Las fotos de cada sección: se abren antes de mostrarla. */
 const FOTOS = {
-  semana: () => s.torneos.map((t) => cartelDe(t).imagen), afuera: () => s.afuera.torneos.map((t) => imagen(`destino-${destinoDe(t)}`)), juego: () => TODAS.filter((f) => f.includes('/jugada-')),
+  semana: () => s.torneos.flatMap((t) => [cartelDe(t).imagen, ...(t.afuera ? [imagen(`destino-${destinoDe(t.afuera)}`)] : [])]), afuera: () => s.afuera.torneos.map((t) => imagen(`destino-${destinoDe(t)}`)), juego: () => TODAS.filter((f) => f.includes('/jugada-')),
   jugados: () => [...s.conMedalla.map((t) => imagen(`medalla-${medallaDe(t)}`)), ...[...s.jugados.torneos, ...s.conMedalla].map((t) => cartelDe(t).imagen)], rankings: () => [], clubes: () => Object.values(COPAS),
 };
 /** Lo que se lee recién al entrar a la sección. */
@@ -82,9 +82,9 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     borrar: () => anotar(false),
     async pedirDobles(si) { await enviar('pedirDobles', { pedir: si === 'si' }); await cambio(); dibujar(); decir(si === 'si' ? 'Se lo pediste al capitán.' : 'Dejaste de pedirlo.'); },
     async afuera(si) {
-      const id = s.elegido.afuera ?? s.afuera.torneos[0].id;
+      const id = s.pestana === 'semana' ? torneoElegido().afuera.id : s.elegido.afuera ?? s.afuera.torneos[0].id;
       await enviar('anotarseAfuera', { id, anotado: si === 'si' });
-      s.elegido.afuera = id; await cambio(); s.recien = si === 'si'; dibujar(); decir(si === 'si' ? 'El viaje se paga solo si entrás.' : 'Te borraste del torneo.');
+      if (s.pestana === 'afuera') s.elegido.afuera = id; await cambio(); s.recien = si === 'si'; dibujar(); decir(si === 'si' ? 'El viaje se paga solo si entrás.' : 'Te borraste del torneo.');
     },
     async plan(cual) { const { elegido } = s.plan; await enviar('elegirPlanTactico', { plan: cual === elegido ? null : cual }); await cambio(); dibujar(); },
     async invitar(id) { const { respuesta } = await enviar('invitarPareja', { id }); await cambio(); dibujar(); decir(respuesta.texto, !respuesta.acepto); },

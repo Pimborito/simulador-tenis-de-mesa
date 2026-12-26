@@ -9,8 +9,20 @@ function conLaSeleccion({ torneos, selectivos }, sexo) {
   return { clave: 'seleccion', tipo: viaje ? 'continental' : 'selectivo', nombre: viaje?.nombre ?? `Selectivo ${selectivo.categoria.nombre}`, dia: 'Esta semana', categorias: [], inscripto: true, cerrado: false, seleccion: true, viaja: Boolean(viaje), sello: viaje ? 'Viajás' : sexo === 'f' ? 'Convocada' : 'Convocado' };
 }
 
+/** Lo que se paga por ir a un torneo de afuera, en pocas palabras. */
+export const viajeDe = (t) => (t.pagaLaFederacion ? 'Pago' : t.costo.valor ? t.costo.texto : 'Sin viaje');
+
+/** Dónde se juega uno de afuera: la ciudad o, si no se sabe, el continente. */
+export const lugarDeAfuera = ({ lugar }) => lugar.ciudad ?? lugar.continente;
+
+/** Los de afuera de esta semana: los que ya eligió y, si no lo lleva la Selección, los que puede jugar. */
+function losDeAfuera(torneos, conSeleccion) {
+  return torneos.filter((t) => t.estaSemana && (t.anotado || (t.puedeAnotarse && !conSeleccion)))
+    .map((t) => ({ clave: `afuera:${t.id}`, tipo: 'wtt', nombre: t.nombre, dia: 'Esta semana', categorias: [], inscripto: t.anotado, cerrado: false, costo: t.costo, afuera: t }));
+}
+
 /** Los torneos de la semana, primero los anotados y al final los que no puede jugar. Si viaja con la Selección, su equipo juega sin él. */
-export function torneosDeLaSemana({ torneos, doblesDeEquipo, europa, escudo }, seleccion, sexo) {
+export function torneosDeLaSemana({ torneos, doblesDeEquipo, afuera, europa, escudo }, seleccion, sexo) {
   const suya = conLaSeleccion(seleccion, sexo); const deAca = europa ? torneos.filter((t) => t.puedeAnotarse || t.inscripto) : torneos; // viviendo allá, los de acá no se juegan
   const lista = deAca.map((t) => ({ ...t, cerrado: !t.inscripto && !t.puedeAnotarse, advertencia: t.advertencia ?? (suya ? `Esta semana ${suya.viaja ? 'viajás con la Selección' : 'jugás el selectivo de la Selección'}: este no lo vas a jugar.` : t.advertencia) }));
   if (suya) lista.unshift(suya);
@@ -19,6 +31,7 @@ export function torneosDeLaSemana({ torneos, doblesDeEquipo, europa, escudo }, s
   else if (dobles && !suya?.viaja) {
     lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: doblesDeEquipo, escudo });
   }
+  lista.push(...losDeAfuera(afuera.torneos, Boolean(suya)));
   const orden = (t) => (t.inscripto ? 0 : t.cerrado ? 2 : 1);
   return lista.sort((a, b) => orden(a) - orden(b));
 }
