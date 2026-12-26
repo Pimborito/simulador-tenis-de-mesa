@@ -7,7 +7,7 @@ description: Usar al sumar o corregir la animación 3D de un golpe del simulador
 
 Lleva un golpe filmado a la miniatura 3D del juego. Los programas están en el repo del simulador, en `laboratorio/`: este skill dice en qué orden usarlos, qué cambia en cada golpe y qué comprobar. Antes de empezar, `git pull --rebase` y leer `laboratorio/LEEME.md` entero: manda sobre este skill si algo cambió.
 
-**Antes de capturar, ver si hace falta.** Si el gesto es el mismo y cambia la fuerza, la altura, la dirección o el efecto, probar primero una variante (`VARIANTES` en `laboratorio/miniatura/proceso/golpes.py`). Si cambia lo que hacen la muñeca y el brazo, hace falta video.
+**Antes de capturar, ver si hace falta.** Sin video se puede cambiar poco: la postura, la altura del toque, el lugar y el enganche con otro golpe. Un golpe con otra intención (con efecto, de potencia) se captura: se probó fabricarlo variando el top normal (`VARIANTES` en `laboratorio/miniatura/proceso/golpes.py`) y al usuario se le notó la diferencia de calidad.
 
 **Hasta dónde está probado:** el proceso de `laboratorio/golpes/` se usó con un solo golpe, el topspin de revés. El de derecha salió con otro anterior. Lo que cambie en un golpe distinto (corte, saque) no está probado: avisarlo y no prometer tiempos.
 

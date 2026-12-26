@@ -120,9 +120,9 @@ La pregunta era si hay que capturar cada golpe o si alcanza con variar unos poco
 | Revés con efecto | 12 m/s | 34° | 11° | 109 cm | 10 m/s |
 | Revés de potencia | 15 m/s | 36° | 34° | 70 cm | 13 m/s |
 
-Primera versión (26/12/2026): Román notó raro el armado del revés cuando venía del drive y no distinguía los golpes con efecto de los de potencia. **Falta que mire la segunda.**
+Primera versión (26/12/2026): Román notó raro el armado del revés cuando venía del drive y no distinguía los golpes con efecto de los de potencia. Segunda versión: el pase del drive al revés está mejor, pero los golpes con efecto y de potencia no quedan bien y se nota la diferencia de calidad con los capturados. **Resultado: los golpes con otra intención se capturan, no se fabrican variando otro.**
 
-Límites conocidos: el revés de potencia no llega a salir más plano que el de efecto; al forzarlo, la paleta da un tirón. Si no convence, se captura. El rival hace la misma secuencia, así que a la salida con efecto le llega una pelota de un rival que no cortó, porque el corte todavía no está capturado.
+Límites conocidos: el revés de potencia no llega a salir más plano que el de efecto; al forzarlo, la paleta da un tirón. El rival hace la misma secuencia, así que a la salida con efecto le llega una pelota de un rival que no cortó, porque el corte todavía no está capturado.
 
 ## Licencias
 
@@ -144,6 +144,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | 25/12/2026 | Román aprueba la animación y descarta los tres estilos de dibujo para el juego |
 | 25/12/2026 | Se guarda en esta carpeta, sin tocar el juego y sin los videos |
 | 26/12/2026 | Los golpes de cerca de la mesa salen de la misma base: pies a unos 55 cm y alineados (Román). El revés del video tenía una postura menos usada hoy, y el drive venía de un jugador que abre mucho las piernas. Así cualquier golpe engancha con cualquiera |
+| 26/12/2026 | Cada golpe con otra intención (con efecto, de potencia) se captura de un video. Variar uno ya hecho queda solo para ajustes chicos: postura, altura del toque, lugar y enganche (Román, después de ver dos versiones) |
 | 26/12/2026 | Antes de capturar más golpes se prueba variar y encadenar los que ya están (Román propuso intercalarlos) |
 | 25/12/2026 | Variedad de golpes: topspin de revés, después el corte común (el de empujar, no el de defensor) y al final el saque péndulo. De videos públicos, porque Román vuelve al club en un mes. Si uno se complica, se frena y se espera a filmarlo |
 | 25/12/2026 | Se prueba el golpe con el estilo del juego (aprobado por Román). Según el registro, ese estilo es la miniatura 3D, así que se usa el personaje ya aprobado y no uno nuevo |
@@ -185,6 +186,6 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 Nada de esto está aprobado todavía:
 
 - El corte común y el saque péndulo, con videos que elija él.
-- Que Román mire las piernas alineadas y las dos secuencias. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
+- Capturar drive y revés con efecto y de potencia, con videos que elija Román. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
 - Medir la fluidez en una placa de video real y en un celular.
