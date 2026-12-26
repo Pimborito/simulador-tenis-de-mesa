@@ -1,9 +1,11 @@
-// La camiseta: el club, el profe con lo que dice esta semana, las clases particulares y el pase.
+// La camiseta: el club, el profe con lo que dice esta semana, las clases particulares, cómo entrena y el pase.
 
-import { escudoDe, tieneDisenio } from '../../comun/escudo.js';
+import { tieneDisenio } from '../../comun/escudo.js';
 import { CENTRO } from '../../comun/europa/equipos.js';
 import { imagen } from '../imagenes.js';
+import { comoEntreno } from './entreno.js';
 import { clubDeAca, miContrato } from './europa.js';
+import { pase, paseAbierto } from './pase.js';
 import { aMano, datosAMano, deCerca, limpio } from '../../comun/objetos/piezas.js';
 
 const modelo = (id) => (tieneDisenio(id) ? id : 'neutra'); const deLaRopa = (id, forma = '') => imagen(`camisetas/${modelo(id)}${forma}`);
@@ -28,14 +30,11 @@ function clases({ pedirClases, dejarClases }) {
   return pedirClases?.disponible ? '<div class="botones"><button class="tinta" data-a="pedirClases">Pedirle clases particulares</button></div>' : `<p class="nota">${limpio(pedirClases?.motivo)}.</p>`;
 }
 
-function pase(accion, elegido) {
-  if (!accion?.disponible) return `<p class="nota">${limpio(accion?.motivo ?? 'Hoy no podés cambiar de club')}.</p>`;
-  const clubes = accion.parametros.clubId;
-  return `<p class="nota">El libro de pases está abierto. Elegí un club:</p><div class="clubes">${clubes.map((c) => `<button data-a="club:${c.clave}" aria-pressed="${c.clave === elegido}">${escudoDe(c.clave, c.texto, c.identidad)}${limpio(c.texto)}</button>${c.clave === elegido ? `<button class="tinta irme" data-a="pedirPase">Irme a ${limpio(c.texto)}</button>` : ''}`).join('')}</div>`; // el botón va pegado al elegido: la lista es larga
+/** Viviendo en Europa: el contrato con el equipo de allá, el cuerpo técnico y el club que lo espera acá. */
+const enEuropa = (d, confirma) => `${miContrato(d.europa, confirma)}<h3>Cuerpo técnico</h3>${profe({ ...d.profe, nombre: CENTRO })}${comoEntreno(d)}${clubDeAca(d.deAca)}`;
+function enSuClub(d, estado) {
+  const partes = [`<h3>Mi profe</h3>${profe(d.profe)}<h3>Clases particulares</h3>${clases(d)}`, comoEntreno(d)]; const elPase = pase(d, estado);
+  return (paseAbierto(d) ? [elPase, ...partes] : [...partes, elPase]).join('');
 }
 
-/** Viviendo en Europa: el contrato con el equipo de allá, el cuerpo técnico y el club que lo espera acá. */
-const enEuropa = ({ europa, deAca, profe: p }, confirma) => `${miContrato(europa, confirma)}<h3>Cuerpo técnico</h3>${profe({ ...p, nombre: CENTRO })}${clubDeAca(deAca)}`;
-const enSuClub = (d, clubElegido) => `<h3>Mi profe</h3>${profe(d.profe)}<h3>Clases particulares</h3>${clases(d)}<h3 data-parte="pase">Pase</h3>${pase(d.pase, clubElegido)}`;
-
-export const vistaDeLaCamiseta = (d, { clubElegido, confirma }) => deCerca(camiseta(d), `<header>${d.escudo}<h2>${limpio(d.club)}</h2></header>${d.europa ? enEuropa(d, confirma) : enSuClub(d, clubElegido)}`, 'club');
+export const vistaDeLaCamiseta = (d, estado) => deCerca(camiseta(d), `<header>${d.escudo}<h2>${limpio(d.club)}</h2></header>${d.europa ? enEuropa(d, estado.confirma) : enSuClub(d, estado)}`, 'club');

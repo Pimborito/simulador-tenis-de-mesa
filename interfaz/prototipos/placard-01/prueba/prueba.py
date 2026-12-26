@@ -94,7 +94,7 @@ with sync_playwright() as p:
     g.keyboard.press('Escape'); esperar('Escape lo guarda', g.locator('#de-cerca').is_hidden()); g.close()
 
     g = abrir(1280, 720, 'pases')
-    tocar(g, '[data-a="abrir:camiseta"]'); tocar(g, '.clubes button >> nth=0'); club = g.inner_text('.clubes button >> nth=0')
+    tocar(g, '[data-a="abrir:camiseta"]'); tocar(g, '.clubes button >> nth=0'); club = g.inner_text('.club-del-pase b >> nth=0')
     esperar('elegir un club todavía no te cambia', g.inner_text('.club h2').lower() == 'club deportivo berazategui')
     tocar(g, '[data-a=pedirPase]'); esperar('pide el pase y cambia de club', g.inner_text('.club h2').lower() == club.lower())
     tocar(g, '.volver'); esperar('con el club cambia la camiseta colgada', g.locator('.del-club img').count() == 1); tocar(g, '[data-a="abrir:camiseta"]')

@@ -153,7 +153,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 - [x] (25/12) La receta fija de saque y recepción que ganaba de más: v0.128.0.
 - [x] (25/12) Por qué el club fundado no crecía: v0.127.0. El detalle, en la prueba larga del 25/12.
 - [x] (26/12) Dos pedidos del chat de interfaz sobre pedirle un ejercicio al profe: v0.137.0. La chance que se muestra es la misma cuenta que usa la semana (dice 37 % y en 60 semanas lo escuchó el 35 %).
-- [ ] (26/12) Pedido del chat de interfaz: elegir cuándo estudiar en exámenes o al ponerse al día. El motor ya cuenta las franjas de `estudiar` que haya, pero `poner` no las acepta. Falta decidirlo con Román: además de aceptarlas, tienen que valer solo esa semana y no quedar en la plantilla.
+- [x] (26/12) Pedido del chat de interfaz: elegir cuándo estudiar en exámenes o al ponerse al día: v0.138.0.
 - [x] (26/12) Dos pedidos del chat de interfaz: renovar con el equipo de Europa sin volver y el nombre de los turnos en Mirandela: v0.135.0. Probado en dos ligas con cada final: renovando enseguida, el último día y sin renovar, y dos temporadas seguidas.
 - [x] (25/12) Tres pedidos del chat de interfaz sobre Europa: la tabla de la liga, volver antes y el costo de los viajes desde allá: v0.134.0. Medido un año con el mismo jugador antes y después, yendo a todo lo que podía: en la 1ª de Portugal gasta 18,7 millones contra 19,5 y en la Pro B 24,7 contra 24,5. Gasta parecido, pero ahora le conviene lo de Europa (5 y 3 torneos allá) y antes lo de América. Sin ir a ninguno, todo igual.
 - [x] (25/12) Dos pedidos del chat de interfaz: avisar que no va con la Selección (v0.133.0; el botón ya está del lado de la interfaz y aparece solo) y poner a GPT en pausa en el registro.
