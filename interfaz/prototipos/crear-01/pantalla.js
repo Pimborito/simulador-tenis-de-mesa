@@ -66,7 +66,7 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
   /** Vuelve a poner el carnet y lo elegido, sin tocar lo que se está escribiendo. */
   async function actualizar({ retrato = $('.retrato canvas') } = {}) {
     $('.carnet').innerHTML = carnet({ paso, vida, opciones, zona: zona(), club: club(), edad: edadDe(vida) }); $('.retrato canvas').replaceWith(retrato); // el mismo lienzo: no parpadea
-    if (paso === 2) $('.planilla').innerHTML = quienEs({ vida, opciones, familia: proxima.familia, zona: zona(), club: club() });
+    if (paso === 2) $('.planilla').innerHTML = quienEs({ vida, opciones, familia: proxima.familia, arranca: proxima, zona: zona(), club: club() });
     await retratar();
   }
 

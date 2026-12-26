@@ -1,5 +1,7 @@
 // De lo que contesta la API a lo que muestran las vistas. Funciones puras: no tocan la pantalla.
 
+import { faltaEdad } from '../comun/objetos/piezas.js';
+
 /** Cuánto se ve en la lata: desde qué saldo, en pesos de 2026, vale cada nivel (0 vacía … 5 rebalsa). */
 const NIVELES = [[2500000, 5], [600000, 4], [150000, 3], [40000, 2], [1, 1], [-Infinity, 0]];
 const SEMANAS_DEL_RITMO = 8; const SEMANAS_QUE_SE_CUENTAN = 104; const SEMANAS_POR_MES = 4.3;
@@ -39,7 +41,12 @@ export function nivelDeLaLata({ saldoNumero: saldo }, { semanas }) {
   return { de2026, nivel: NIVELES.find(([desde]) => de2026 >= desde)[1] };
 }
 
-export function plataALaVista({ economia, historial, inicio }) {
+/** El departamento, la casa y el auto, con lo que falta para cada uno. */
+function bienesALaVista({ vivienda, auto }, saldo) {
+  return [...vivienda.opciones, auto].map((b) => { const pone = b.hayQuePoner?.valor ?? null; return { ...b, gastoSemanal: b.gastoSemanal.valor, precio: b.precio.valor, hayQuePoner: pone, seVendeEn: b.seVendeEn.valor, falta: Math.max(0, pone - saldo) }; });
+}
+
+export function plataALaVista({ economia, historial, inicio, bienes }) {
   const { saldoNumero: saldo } = economia;
   const { semanas } = historial;
   const { de2026, nivel } = nivelDeLaLata(economia, historial);
@@ -48,7 +55,7 @@ export function plataALaVista({ economia, historial, inicio }) {
   return {
     fecha: inicio.fecha, saldo: plata(saldo),
     lata: {
-      saldo, nivel, de2026: semanas.length && Math.abs(de2026) >= 1000 ? de2026 : null, ritmo: ritmoDe(semanas, saldo), enAjuste: economia.enAjuste, debe,
+      bienes: bienesALaVista(bienes, saldo), faltaEdad: faltaEdad(bienes.auto), saldo, nivel, de2026: semanas.length && Math.abs(de2026) >= 1000 ? de2026 : null, ritmo: ritmoDe(semanas, saldo), enAjuste: economia.enAjuste, debe,
       margen: Number(economia.margenDeDeuda.replace(/\D/g, '')), familia: FAMILIAS[economia.familia.tipo] ?? '', aporte: economia.semana.ingresos.find((i) => i.clave === 'aporteFamiliar')?.valor ?? null,
     },
     libreta: {

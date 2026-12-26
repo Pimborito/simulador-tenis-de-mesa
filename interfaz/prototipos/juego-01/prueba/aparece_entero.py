@@ -111,6 +111,11 @@ with sync_playwright() as p:
     contexto.route('**/examenes-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/pases.gz'))); g.evaluate(cargar_partida, [raiz, 'examenes-de-prueba.gz', 'manual2'])
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('exámenes, cuaderno', lambda: tocar('[data-a=cuaderno]')); mirar('exámenes, elegir horario', lambda: tocar('button.de-la-escuela'), 1.2); mirar('exámenes, uno elegido', lambda: tocar('[data-a="casilla:2"]'), 1.5)
+    # con 21 años: la casa y el auto en la lata, y el equipo personal en la camiseta
+    contexto.route('**/adulto-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/adulto.gz'))); g.evaluate(cargar_partida, [raiz, 'adulto-de-prueba.gz', 'manual3'])
+    cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=3'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
+    mirar('adulto, lata', lambda: tocar('[data-a=lata]')); mirar('adulto, lo que tengo', lambda: tocar('[data-a="abrir:lata"]'), 1); mirar('adulto, el auto', lambda: tocar('[data-a="bien:auto"]'), 1); mirar('adulto, la casa', lambda: tocar('[data-a="bien:casa"]'), 1); tocar('[data-a=volver]'); quieta(); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
+    mirar('adulto, placard', lambda: tocar('[data-a=placard]')); mirar('adulto, camiseta', lambda: tocar('[data-a="abrir:camiseta"]'), 1); mirar('adulto, un equipo', lambda: tocar('[data-a="equipo:elite"]'), 1)
     navegador.close()
 
 print('\n'.join(dict.fromkeys(fallas))); print(f'{len(set(fallas))} fallas'); sys.exit(bool(fallas))

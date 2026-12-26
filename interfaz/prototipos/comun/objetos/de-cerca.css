@@ -16,6 +16,17 @@
 .datos div { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; padding: .3em 0 .1em; border-bottom: 1.5px dotted #0004; }
 .datos dt { color: var(--suave); } .datos dd { font: 700 1.2rem/1.25 k; color: var(--lapiz); text-align: right; }
 
+/* Una lista para elegir: el cambio se abre pegado al elegido. */
+.para-elegir { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: .7rem; } .ficha-para-elegir { display: grid; align-items: center; gap: .7rem; min-height: 60px; padding: .35em .7em; border: 1.5px solid #0003; border-radius: 9px; background: #fff8; text-align: left; font-size: .95rem; line-height: 1.25; }
+.ficha-para-elegir b { display: block; font-size: 1.05rem; } .ficha-para-elegir em { font-style: normal; } .ficha-para-elegir[aria-pressed=true] { border-color: var(--bordo); background: #fff; box-shadow: inset 0 0 0 1.5px var(--bordo); } .para-elegir .asi-quedaria { margin: 0 0 .4rem; } .para-elegir .asi-quedaria dt { white-space: nowrap; }
+@media (max-width: 400px) { .ficha-para-elegir { gap: .5rem; padding-inline: .5em; } .para-elegir .asi-quedaria { padding-inline: .7rem; font-size: .92rem; } .para-elegir .asi-quedaria dl div { gap: .4em; } .para-elegir .asi-quedaria s { margin-right: .3em; } }
+
+/* Un cambio, antes de hacerlo. */
+.asi-quedaria { margin-top: .9rem; padding: .7rem .9rem .9rem; border-radius: 10px; background: #ffd84a55; } .papel .asi-quedaria h3 { margin-top: 0; color: var(--bordo); } .asi-quedaria dl div { display: flex; justify-content: space-between; gap: 1em; padding: .2em 0; } .asi-quedaria dd { white-space: nowrap; } .asi-quedaria s { margin-right: .55em; color: var(--suave); } .asi-quedaria p { margin-top: .4rem; font-size: .98rem; line-height: 1.35; }
+.asi-quedaria .tinta { width: 100%; margin-top: .7rem; } .asi-quedaria :disabled { background: #0003; color: #0009; }
+.asi-quedaria .ojo { color: var(--rojo); }
+.dos-caminos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: .8rem; } .asi-quedaria .dos-caminos .tinta { margin-top: 0; } .dos-caminos .linea { background: #fff9; }
+
 @media (max-aspect-ratio: 1/1) {
   #de-cerca { display: block; overflow: auto; padding: 60px 12px 16px; scrollbar-width: none; }
   .vitrina { height: 34vh; } .objeto { max-height: 33vh; max-width: 74vw; }

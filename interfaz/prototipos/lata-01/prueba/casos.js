@@ -9,4 +9,6 @@ export const CASOS = [
   { clave: 'rojo', nombre: 'En rojo', texto: 'A los 21, con el saldo en contra.', archivo: 'adulto' },
   { clave: 'ahorro', nombre: 'Buenos ahorros', texto: 'Una lata bien cargada.', archivo: 'pases', saldo: 1100000 },
   { clave: 'rebalsa', nombre: 'La lata rebalsa', texto: 'Más plata de la que entra.', archivo: 'adulto', saldo: 6400000 },
+  { clave: 'comprar', nombre: 'Para comprarse el auto', texto: 'Le alcanza para el auto, pero no para la casa.', archivo: 'adulto', saldo: 41000000 },
+  { clave: 'conDepartamento', nombre: 'Con departamento propio', texto: 'Lo puede entregar para comprarse la casa.', archivo: 'adulto', saldo: 98000000, preparar: ({ usuario }) => { usuario.bienes = { vivienda: 'departamento' }; } },
 ];

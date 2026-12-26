@@ -14,3 +14,11 @@ export const datosAMano = (...renglones) => `<dl class="datos">${renglones.join(
 /** El objeto en grande y, al lado, su papel. En el celular, uno abajo del otro. */
 export const deCerca = (objeto, papel, clase) => `${cartelito({ dibujo: 'cerrar', texto: 'Cerrar', accion: 'volver', clase: 'volver' })}
   <div class="vitrina">${objeto}</div><article class="papel ${clase}">${papel}</article>`;
+
+// Un cambio, antes de hacerlo (`.asi-quedaria`).
+/** Lo que cambia: lo de hoy tachado y al lado lo que sería. */
+export const cambio = (que, antes, despues) => `<div><dt>${que}</dt><dd>${antes === despues ? `<b>${limpio(despues)}</b>` : `<s>${limpio(antes)}</s><b>${limpio(despues)}</b>`}</dd></div>`;
+export const renglon = (que, valor) => `<div><dt>${que}</dt><dd><b>${limpio(valor)}</b></dd></div>`;
+export const dosBotones = (no, si, accion) => `<div class="dos-caminos"><button class="linea" data-a="confirmar">${no}</button><button class="tinta" data-a="${accion}">${si}</button></div>`;
+/** Si algo todavía no se puede por la edad, desde cuándo. */
+export const faltaEdad = ({ motivo }) => (motivo?.startsWith('Se puede desde los') ? motivo : null);
