@@ -24,7 +24,7 @@ async function adelantar() { await bajarFotos([...HOJAS_DEL_LIBRO, ...(enPc.matc
 
 async function preparar({ vidas, datos: { vida } }) {
   await Promise.all([vidas.abrir(Number(vida)), adelantar()]); conectar(vidas.servicio);
-  Object.assign(s, { elegida: 1, vista: 'semana', poniendo: null, elegidos: { ...DE_ENTRADA, ...vidas.apuntes(vida).frenos } }); await actualizar(); s.pedido = s.plan.pedidoAlProfe?.ejercicio ?? null; return { vida: Number(vida) };
+  Object.assign(s, { elegida: 1, vista: 'semana', poniendo: null, elegidos: { ...DE_ENTRADA, ...vidas.apuntes(vida).frenos } }); await actualizar(); return { vida: Number(vida) };
 }
 
 /** @returns {{ alVolver: () => boolean }} si el botón de volver del celular se resuelve acá adentro */

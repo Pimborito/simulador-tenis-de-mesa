@@ -13,7 +13,6 @@ export const s = {
   elegida: 1, editando: null, siempre: false, sumadas: new Set(),
   poniendo: null, // la actividad ya elegida a la que le falta el horario
   mirando: null, // el campamento marcado en el folleto
-  pedido: null, // el ejercicio que le pidió al profe
   elegidos: { ...DE_ENTRADA }, // lo que frena a "Hasta que pase algo"
   porQue: false, // en el celular, si se ven los motivos y los extras de la propuesta
 };
@@ -90,7 +89,7 @@ export async function ponerEn(casillas, nueva) {
 
 /** El ejercicio que le pide al profe; sin ninguno, deja de pedir. */
 export async function pedirEjercicio(clave) {
-  const antes = s.pedido; await enviar('pedirEjercicio', { ejercicio: clave || null }); s.pedido = clave || null;
+  const antes = s.plan.pedidoAlProfe?.ejercicio; await enviar('pedirEjercicio', { ejercicio: clave || null }); await actualizar();
   return { texto: clave ? 'Se lo pediste. Te contesta al empezar la semana.' : 'No le pedís nada.', deshacer: () => pedirEjercicio(antes) };
 }
 /** Se anota a un campamento o, sin tipo, se borra. */

@@ -12,8 +12,8 @@ const cuantas = ({ dias }, tipo) => dias.flatMap((d) => d.franjas).filter((f) =>
 // Los consejos ---------------------------------------------------------------------------------------------------------------------
 
 /** Lo que hace el botón de un consejo o, si ya está hecho, lo que se lee en su lugar. */
-function accionDe({ accion: { mensaje, actividad, ejercicio, tipoDeCampamento } }, { plan, pedido }) {
-  if (mensaje === 'pedirEjercicio') return pedido === ejercicio ? { hecho: 'Ya se lo pediste' } : { a: `pedir:${ejercicio}`, texto: 'Pedírselo' };
+function accionDe({ accion: { mensaje, actividad, ejercicio, tipoDeCampamento } }, { plan }) {
+  if (mensaje === 'pedirEjercicio') return plan.pedidoAlProfe?.ejercicio === ejercicio ? { hecho: 'Ya se lo pediste' } : { a: `pedir:${ejercicio}`, texto: 'Pedírselo' };
   if (mensaje === 'campamento') return { a: `campamento:${tipoDeCampamento}`, texto: 'Ver el campamento' };
   if (mensaje === 'ver') return { a: 'verLoQueViene', texto: 'Ver los torneos' };
   if (actividad !== 'descanso' && cuantas(plan, actividad) >= (actividad === 'club' ? SESIONES_DE_CLUB : 1)) return { hecho: 'Ya está en tu semana' };
@@ -28,27 +28,30 @@ const consejosDe = (d) => (d.consejos.length ? `<div class="consejos">${d.consej
 
 // El profe -------------------------------------------------------------------------------------------------------------------------
 
-const loPedido = ({ pedido, plan }) => (pedido ? `Le pediste ${nombreDelEjercicio(plan, pedido).toLowerCase()}` : '');
+const loPedido = ({ plan: { pedidoAlProfe: p } }) => (p ? `Le pediste ${p.nombre.toLowerCase()}` : '');
 /** En PC: la tarjeta con el plan y el pedido y, debajo, los consejos. Con consejos, la tarjeta se achica. */
 export function profeEnLaHoja(d) {
   const { texto, llamado } = mensajeDeLaTarjeta(d); const { disponible } = d.propuesta; const dice = d.consejos.length && disponible && !llamado ? '' : texto;
-  return `<aside class="tarjeta ${llamado ? 'llamado' : ''} ${d.consejos.length ? 'con-consejos' : ''}"><h2>${nombreDelProfe(d.propuesta)}</h2>${dice ? `<p>${limpio(dice)}</p>` : ''}${disponible ? `<div><button class="goldbtn" data-a="plan">Ver el plan</button><button class="pedir" data-a="ejercicios">${limpio(d.pedido ? loPedido(d) : 'Pedirle un ejercicio')}</button></div>` : ''}</aside>${consejosDe(d)}`;
+  return `<aside class="tarjeta ${llamado ? 'llamado' : ''} ${d.consejos.length ? 'con-consejos' : ''}"><h2>${nombreDelProfe(d.propuesta)}</h2>${dice ? `<p>${limpio(dice)}</p>` : ''}${disponible ? `<div><button class="goldbtn" data-a="plan">Ver el plan</button><button class="pedir" data-a="ejercicios">${limpio(loPedido(d) || 'Pedirle un ejercicio')}</button></div>` : ''}</aside>${consejosDe(d)}`;
 }
 /** En el celular: todo junto, en un papel. */
 export function papelDelProfe(d) {
   const { texto } = mensajeDeLaTarjeta(d);
   return `<section class="papel-suelto papel-del-que-habla" role="dialog" aria-label="${nombreDelProfe(d.propuesta)}"><h2>${nombreDelProfe(d.propuesta)}</h2>${d.propuesta.delCentro ? '' : `<p class="nombre">${limpio(d.propuesta.profe.nombre)}</p>`}${consejosDe(d)}
     <h3>La semana</h3><p>${limpio(texto)}</p><button class="goldbtn" data-a="plan">Ver el plan</button>
-    <h3>Entrenar algo</h3>${d.pedido ? `<p>${limpio(loPedido(d))}.</p>` : ''}<button class="linea" data-a="ejercicios">${d.pedido ? 'Cambiar el pedido' : 'Pedirle un ejercicio'}</button><button class="cerrar-papel" data-a="sacarPapel">Cerrar</button></section>`;
+    <h3>Entrenar algo</h3>${loPedido(d) ? `<p>${limpio([`${loPedido(d)}.`, d.plan.pedidoAlProfe.laSemanaPasada].filter(Boolean).join(' '))}</p>` : ''}<button class="linea" data-a="ejercicios">${loPedido(d) ? 'Cambiar el pedido' : 'Pedirle un ejercicio'}</button><button class="cerrar-papel" data-a="sacarPapel">Cerrar</button></section>`;
 }
 
 // El pedido ------------------------------------------------------------------------------------------------------------------------
 
-const nombreDelEjercicio = ({ ejerciciosParaPedir }, clave) => ejerciciosParaPedir.find((e) => e.clave === clave)?.nombre ?? '';
-const ejercicio = ({ clave, nombre, atributos = [] }, pedido) => `<button data-a="pedir:${clave}" aria-pressed="${clave === pedido}"><b>${limpio(nombre)}</b>${atributos.length ? `<small>${limpio(atributos.map((a) => a.nombre).join(', '))}</small>` : ''}</button>`;
-/** La lista para pedirle uno. Contesta al jugar la semana. */
-export const papelDeEjercicios = ({ plan, pedido, propuesta }) => `<section class="papel-suelto papel-de-ejercicios" role="dialog" aria-label="Pedirle un ejercicio"><h2>Pedirle un ejercicio</h2><p>Decide ${limpio(quien(propuesta))} al empezar la semana. Si te hace caso, lo trabajan en cada turno del club.</p>
-  <div class="lista-de-ejercicios">${plan.ejerciciosParaPedir.map((e) => ejercicio(e, pedido)).join('')}</div>${pedido ? '<button class="linea" data-a="pedir">No pedirle nada</button>' : ''}<button class="cerrar-papel" data-a="sacarPapel">Cerrar</button></section>`;
+const ejercicio = ({ clave, nombre, atributos, conMargen, pedido }) => `<button data-a="pedir:${clave}" aria-pressed="${pedido}"><b>${limpio(nombre)}</b><small>${limpio(atributos.map((a) => a.nombre).join(', '))}</small>${conMargen ? '' : '<small class="sin-margen">Hoy casi no te suma</small>'}</button>`;
+/** Qué tan probable es que lo escuche, como una barra, y lo que más le juega en contra. */
+const chance = ({ porcentaje, texto, porQue }) => `<div class="chance"><b>${limpio(texto)}</b><span role="img" aria-label="${porcentaje} %"><i style="width:${porcentaje}%"></i></span>${porQue ? `<p>${limpio(porQue)}</p>` : ''}</div>`;
+/** La lista para pedirle uno. Contesta al jugar la semana y el pedido sigue en pie hasta que lo cambie. */
+export function papelDeEjercicios({ plan: { ejerciciosParaPedir, chanceDelPedido, pedidoAlProfe: p }, propuesta }) {
+  return `<section class="papel-suelto papel-de-ejercicios" role="dialog" aria-label="Pedirle un ejercicio"><h2>Pedirle un ejercicio</h2><p>Decide ${limpio(quien(propuesta))} al empezar la semana. Si te hace caso, lo trabajan en cada turno.</p>${chanceDelPedido ? chance(chanceDelPedido) : ''}${p?.aviso ? `<p class="ojo">${limpio(p.aviso)}</p>` : ''}
+  <div class="lista-de-ejercicios">${ejerciciosParaPedir.map(ejercicio).join('')}</div>${p ? '<button class="linea" data-a="pedir">No pedirle nada</button>' : ''}<button class="cerrar-papel" data-a="sacarPapel">Cerrar</button></section>`;
+}
 
 /** Lo que contestó, para el balance. @param {{ ejercicio: { nombre: string }, aceptado: boolean } | null} pedido */
 export const loQueContesto = (pedido) => (!pedido ? '' : pedido.aceptado ? `Tu profe te hizo caso: trabajaron ${pedido.ejercicio.nombre.toLowerCase()}.` : `Le pediste ${pedido.ejercicio.nombre.toLowerCase()}, pero esta semana tu profe no te hizo caso.`);
