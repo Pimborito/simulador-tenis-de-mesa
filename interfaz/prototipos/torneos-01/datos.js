@@ -35,8 +35,8 @@ export const escalonDe = (entrada) => ESCALONES[entrada.clave];
 export const CHANCES = { segura: 'Casi seguro', probable: 'Probable', dificil: 'Difícil', casiImposible: 'Casi imposible' };
 
 const MEDALLAS = { Campeón: 'oro', Campeona: 'oro', Finalista: 'plata', Semifinal: 'bronce' };
-/** Qué medalla dejó un torneo jugado: oro, plata, bronce o `null`. Las series con el equipo no dan. */
-export const medallaDe = ({ resultado, serie }) => (serie ? null : MEDALLAS[resultado?.split(' ')[0]] ?? null);
+/** Qué medalla dejó un torneo jugado: oro, plata, bronce o `null`. No dan las series con el equipo ni la llave B, que no es el título. */
+export const medallaDe = ({ resultado, serie }) => (serie || resultado?.endsWith('de la llave B') ? null : MEDALLAS[resultado?.split(' ')[0]] ?? null);
 
 const EN_AMERICA_DEL_SUR = new Set(['Brasil', 'Paraguay', 'Venezuela', 'Chile', 'Uruguay', 'Perú', 'Colombia', 'Ecuador', 'Bolivia']);
 const CONTINENTES = { América: 'america', Europa: 'europa', Asia: 'asia', África: 'africa', Oceanía: 'oceania' };
@@ -54,12 +54,8 @@ export function jugadoALaVista(t) {
 }
 /** Los torneos con la Selección ya dicen cómo se jugó en la categoría: "Dobles Sub-19 Damas". */
 export const MODALIDAD_EN_LA_CATEGORIA = /^(Individual|Dobles mixto|Dobles|Equipos) /;
-/** Cómo se jugó, por sus partidos: una competencia de equipos tiene individuales y dobles. `null` si ya lo dice o no se sabe. */
-export function modalidadDe({ categoria, serie, partidos }) {
-  const cuales = new Set((partidos ?? []).map((p) => p.modalidad)); if (serie || MODALIDAD_EN_LA_CATEGORIA.test(categoria) || !cuales.size) return null;
-  if (cuales.size > 1) return 'Equipos';
-  return cuales.has('mixto') ? 'Dobles mixto' : cuales.has('dobles') ? 'Dobles' : 'Individual';
-}
+/** Cómo se jugó: individual, dobles, mixto o equipos. `null` si ya lo dice la categoría, si es una serie del equipo o si no se sabe. */
+export const modalidadDe = ({ categoria, serie, modalidadTexto }) => (serie || MODALIDAD_EN_LA_CATEGORIA.test(categoria) ? null : modalidadTexto ?? null);
 export const idDe = (t) => `${t.anio}-${t.semana}-${t.fecha}-${t.tipo}-${t.nombre}-${t.categoria}`;
 export function rivalesDe(p) {
   const rivales = p.rivales ? p.rivales.map((r) => r.nombre || 'Sin datos').join(' y ') : p.rival?.nombre ?? 'Rival';

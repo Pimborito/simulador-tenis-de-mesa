@@ -10,9 +10,12 @@ const corta = (categoria) => (categoria ?? '').replace(/ (Damas|Varones)$/, '').
 const TODO_COMPETIDOR = 'Todo Competidor'; // si ya está en el nombre del torneo, de la categoría alcanza con la división
 const sinPartir = (texto) => texto.replace(/Sub-/g, 'Sub-\u2060'); // que "Sub-19" no quede en dos líneas
 
+/** El resultado, para que entre en su renglón al lado de la categoría. */
+const enCorto = (resultado) => resultado.replace('Quedó afuera antes del cuadro principal', 'En la previa').replace(/^Quedó afuera en/, 'En').replace(' de la llave B', ', llave B');
+
 function renglon(t, i) {
   const partidos = t.wo ? [] : t.partidos ?? [];
-  return { i, torneo: t, modalidad: modalidadDe(t), categoria: t.serie ? `Contra ${t.serie.rival}` : corta(t.categoria), ganados: partidos.length ? `${partidos.filter((p) => p.gano).length} de ${partidos.length}` : '', resultado: t.wo ? 'No jugado' : t.resultado };
+  return { i, torneo: t, modalidad: modalidadDe(t), categoria: t.serie ? `Contra ${t.serie.rival}` : corta(t.categoria), ganados: partidos.length ? `${partidos.filter((p) => p.gano).length} de ${partidos.length}` : '', resultado: t.wo ? 'No jugado' : enCorto(t.resultado) };
 }
 
 /** @returns {{ nombre: string, detalle: string, general: object|null, renglones: object[] }[]} `general`: cómo terminó el equipo en su liga o copa; `i` de cada renglón es el lugar del torneo en `torneos` */
