@@ -6,6 +6,12 @@ Lo que falta definir o hacer.
 
 Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa se explica y se aprueba antes de hacerla.
 
+Cómo se juegan los partidos (en prueba, 26/12/2026): Román los deja simulados porque no encontró una buena manera de jugarlos y por ahora no quiere personajes animados.
+
+- [ ] Elegir entre dos pruebas jugables, sueltas del juego, en `pruebas/partido-jugable/` (https://claude.ai/artifact/L4U4BfQGWQG1bSiry9SSHB, página privada): **en la mesa** de la portada, con la pelota, las dos paletas y leer el saque, y **en el cuaderno**, con cada golpe dibujado. El juego no cambia hasta que Román decida.
+- Lo que hay que mirar: si las paletas solas quedan raras en movimiento, si el cuaderno tiene tensión, si leer el saque divierte y si cansa la cantidad de decisiones. Medido en un partido parejo al mejor de 5: 77 puntos, 104 decisiones con saque, recepción y tercera, 182 con el peloteo y 25 si solo juega los importantes.
+- Si se pasa al juego: la lectura del saque hoy no existe en el motor (en la prueba, equivocarse cambia los consejos de cada golpe pero no el resultado directo), y la pantalla la haría el chat de interfaz.
+
 Motor y API:
 
 - [x] **La plata del jugador, de punta a punta** (v0.132.0, aprobada por Román). Medida antes, el 25/12/2026, con el decisor; una persona por caso, de 2 a 5 años, millones de 2026 por año.

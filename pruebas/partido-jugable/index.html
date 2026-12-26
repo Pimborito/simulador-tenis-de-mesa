@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba: jugar el partido</title>
+<meta name="claude:search" content="Prueba de un partido de tenis de mesa para jugar de dos maneras: sobre una mesa en perspectiva, leyendo el efecto del saque y eligiendo golpe y lado, o en un cuaderno donde cada golpe se dibuja con lápiz. Se elige desde dónde arranca y cuántos puntos se juegan.">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<section class="menu">
+  <h1>¿Dónde lo jugás?</h1>
+  <p>Es el mismo partido en los dos lados: la final contra Medina.</p>
+  <div class="juegos">
+    <button data-juego="mesa"><i style="background-image:url(imagenes/torneo-pc.webp)"></i><b>En la mesa</b><span>Se ve la pelota y hay que leer el saque</span></button>
+    <button data-juego="cuaderno"><i style="background-image:url(imagenes/cuaderno-pc.webp)"></i><b>En el cuaderno</b><span>Cada golpe se dibuja con lápiz</span></button>
+  </div>
+  <dl>
+    <div><dt>Arranca</dt><dd><button data-que="desde" data-valor="final">8 a 8 en el quinto</button><button data-que="desde" data-valor="principio">Desde el principio</button></dd></div>
+    <div><dt>Jugás</dt><dd><button data-que="cuanto" data-valor="todo">Todos los puntos</button><button data-que="cuanto" data-valor="importantes">Los importantes</button></dd></div>
+    <div><dt>Tu jugador lee el saque</dt><dd><button data-que="lectura" data-valor="floja">Mal</button><button data-que="lectura" data-valor="normal">Normal</button><button data-que="lectura" data-valor="buena">Bien</button></dd></div>
+    <div><dt>Sonido</dt><dd><button data-que="sonido" data-valor="si">Sí</button><button data-que="sonido" data-valor="no">No</button></dd></div>
+  </dl>
+</section>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>

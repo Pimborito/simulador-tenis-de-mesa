@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | Los partidos se juegan sin animar personajes: por ahora solo se mueven la pelota y las paletas, o se dibuja en el cuaderno. Si el laboratorio de animaciones llega a un nivel que le guste a Román, se revisa. Cuál de las dos maneras, a elegir con la prueba de `pruebas/partido-jugable/`. | En prueba |
 | 26/12/2026 | La plata que junta el dueño de un club queda como está: son unos 40 a 60 millones, cerca de dos años de sus gastos, llega tarde en la vida, no suma al legado y al heredero le da lo mismo desde 30. No se agregan impuestos ni otra cosa para gastarla. | Vigente |
 | 26/12/2026 | Cuándo estudiar lo elige el jugador, en cualquier franja libre, solo las semanas que le toca y solo por esa semana (v0.138.0). A la noche no pierde entrenamientos, pero sí el descanso o la salida. | Vigente |
 | 26/12/2026 | El prestigio del entrenador suma entero hasta 50 y de ahí para arriba cada vez menos (en 75, la mitad), y la marca global pide 70 (v0.136.0). Estaba al tope hasta el 60 % del tiempo y ahí los títulos no sumaban. El que ya tiene más de 50 en una partida guardada sigue desde donde está y baja de a poco. | Vigente |
