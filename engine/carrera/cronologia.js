@@ -52,7 +52,7 @@ export function armarCronologia({ cuenta, formacion, etapas, ajustes, reemplazos
     }
   }
   return {
-    ...semanaJugada, franjas, totales,
+    ...semanaJugada, franjas, totales, enElCentro: delCentro,
     aparte: {
       campamento: campamento ? costoDelCampamento(cuenta, campamento) : 0,
       curso: modulo ? costoDelModulo(cuenta, Number(/Nivel (\d)/.exec(modulo.detalle)?.[1] ?? 1), formacion) : 0,

@@ -226,6 +226,8 @@ export const MERCADO_EUROPA = {
   aceptaPorDedicacion: { 2: 0.1, 3: 0.4, 4: 0.85, 5: 1 },
   renovacion: 0.6,
   edadMaximaRenovacion: 30,
+  // Al del usuario se lo ofrecen estas semanas antes de que termine (v0.135.0): cuando lo ve faltan 4, y puede contestar hasta el último día.
+  semanasParaRenovar: 5,
   edadMedioAnio: [16, 19],
   cupoMedioAnio: { m: 3, f: 1 },
   aceptaMedioAnio: 0.8,

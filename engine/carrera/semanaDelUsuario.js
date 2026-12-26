@@ -8,6 +8,7 @@
 //   carreraTerminada { lesion }       una lesión grave le terminó la carrera (la etapa de jugador ya se cerró)
 //   ofertaClub { ofertas }            clubes que lo quieren (libro de pases o Interescuelas): aceptarOfertaClub
 //   ofertaEuropa { ofertas }          contratos en las ligas de Europa (se contestan en inscripciones.europa.mercado)
+//   renovarEnEuropa { oferta }        su equipo de allá le ofrece seguir (se contesta igual)
 //   ofertaEntrenador { ofertas }      clubes que lo quieren de entrenador: aceptarOfertaEntrenador
 //   elegirOcupacion { opciones }      terminó la escuela: cada opción trae su cambio para estudiarYTrabajar (engine/carrera/estudioYTrabajo.js)
 //   seRecibio { carrera, opciones }   terminó una carrera: el título ya cuenta, y puede ponerse a trabajar (v0.117.0)
@@ -164,7 +165,7 @@ export function jugarSemana(partida, decisiones = {}) {
   semanaConSuEquipo(usuario, entrenamiento);
   descansarEnSuCasa(usuario);
 
-  Object.assign(entrenamiento, { semanaJugada: { anio, semana: mundo.semana }, atributosAntes, atributosTrasEntrenar: { ...usuario.atributos } });
+  Object.assign(entrenamiento, { semanaJugada: { anio, semana: mundo.semana }, enElCentro: Boolean(enMirandela), atributosAntes, atributosTrasEntrenar: { ...usuario.atributos } });
   // Lo previsto, lo realizado y lo que costó cada franja (con los precios de antes de cerrar la cuenta): ver engine/carrera/cronologia.js.
   const cronologia = armarCronologia({
     cuenta: partida.economia, formacion: usuario.formacion, ajustes, reemplazos: plata.reemplazos, filas: entrenamiento.cronologia, semanaJugada: entrenamiento.semanaJugada, campamento, modulo,
@@ -235,10 +236,12 @@ export function jugarSemana(partida, decisiones = {}) {
   if (r.libroDePases) frenos.push({ tipo: 'libroDePases', hasta: mundo.semana - 1 + LIBRO_DE_PASES.ventanaSemanas - 1 });
   const volvio = r.europa?.mercado?.volvieron.find((v) => v.id === usuario.id);
   if (volvio) frenos.push({ tipo: 'volvioDeEuropa', equipo: volvio.equipo, division: volvio.division, porSuCuenta: Boolean(volvio.porSuCuenta) });
-  const ofertasEuropa = r.europa?.mercado?.ofertasUsuario ?? [];
-  if (ofertasEuropa.length && ofertasEuropa.some((o) => !partida.ofertasEuropaVistas?.includes(o.id))) {
-    partida.ofertasEuropaVistas = ofertasEuropa.map((o) => o.id);
-    frenos.push({ tipo: 'ofertaEuropa', ofertas: ofertasEuropa });
+  const nuevasDeEuropa = (r.europa?.mercado?.ofertasUsuario ?? []).filter((o) => !partida.ofertasEuropaVistas?.includes(o.id));
+  if (nuevasDeEuropa.length) {
+    const { ofertasUsuario } = r.europa.mercado;
+    partida.ofertasEuropaVistas = ofertasUsuario.map((o) => o.id);
+    const deRenovar = ofertasUsuario.find((o) => o.renovacion);
+    frenos.push(deRenovar ? { tipo: 'renovarEnEuropa', oferta: deRenovar } : { tipo: 'ofertaEuropa', ofertas: ofertasUsuario });
   }
   const deLaSeleccion = avisosDeLaSeleccion(partida, r, decisiones);
   if (deLaSeleccion.length) frenos.push({ tipo: 'seleccion', avisos: deLaSeleccion });
@@ -288,11 +291,11 @@ function cerrar(partida, resumen) {
  * franjas que no se hicieron, lo que se le ajustó de la plantilla y el pedido al profe (sin la chance). Es lo ya calculado: no se recalcula ni
  * gasta azar. Queda en `partida.ultimaSemana.entrenamiento` y, desde la v0.67.1, llega antes de los partidos por `decisiones.alEntrenar`.
  * @param {{ entrenamiento: object, ajustes?: Array, pedido?: object|null }} semana lo que devolvió `simularSemana` más los ajustes y el pedido
- * @returns {{ anio, semana, sesiones, omitidas, ajustes, pedido }} JSON puro
+ * @returns {{ anio, semana, enElCentro, sesiones, omitidas, ajustes, pedido }} JSON puro; enElCentro: si entrenó en Mirandela
  */
 export function resumenDelEntrenamiento({ entrenamiento, ajustes, pedido }) {
-  const { sesiones, omitidas, semanaJugada } = entrenamiento;
-  return { ...semanaJugada, sesiones, omitidas, ajustes: ajustes ?? [], pedido: pedido ? { ejercicio: pedido.ejercicio, aceptado: pedido.aceptado } : null };
+  const { sesiones, omitidas, semanaJugada, enElCentro } = entrenamiento;
+  return { ...semanaJugada, enElCentro, sesiones, omitidas, ajustes: ajustes ?? [], pedido: pedido ? { ejercicio: pedido.ejercicio, aceptado: pedido.aceptado } : null };
 }
 
 /** Un podio en el Interescuelas puede traer una oferta de club (los profes miran). */

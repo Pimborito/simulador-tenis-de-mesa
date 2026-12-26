@@ -48,7 +48,7 @@ import { nombreDeCategoria, textoDeCategoriaNacional } from './categorias.js';
 import { clubVisto, delClub } from './clubes.js';
 import { vidaEnEuropa } from './europa.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
-import { redondear, conProgreso, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
+import { redondear, conProgreso, nombreDeLaActividad, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
 
 const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
 const FRANJA_ESCRITA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
@@ -141,7 +141,7 @@ export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(p
       const fija = Boolean(ocupacion) || Boolean(delCentro?.includes(`${dia}:${franja}`));
       // Una franja de la ocupación es siempre de ella (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
       const a = ocupacion ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
-      const texto = a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Hobby' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo;
+      const texto = nombreDeLaActividad(a, Boolean(delCentro));
       return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto, fija };
     }),
   }));
@@ -399,7 +399,7 @@ const vistaDeGanancias = (ganancias) => Object.entries(ganancias).filter(([, g])
  * Lo que ganó en toda la semana (v0.80.1): por atributo y, aparte, por tipo de sesión en el orden en que aparecen. Suma las ganancias
  * exactas de cada sesión y redondea al final, así que puede diferir en milésimas de sumar las sesiones ya redondeadas.
  */
-function vistaDelAcumulado(sesiones) {
+function vistaDelAcumulado(sesiones, texto = (tipo) => tipo) {
   const sumar = (lista) => {
     const total = {};
     for (const s of lista) for (const [clave, g] of Object.entries(s.ganancias)) total[clave] = (total[clave] ?? 0) + g;
@@ -410,7 +410,7 @@ function vistaDelAcumulado(sesiones) {
     ganancias: sumar(sesiones),
     porTipo: tipos.map((tipo) => {
       const suyas = sesiones.filter((s) => s.tipo === tipo);
-      return { tipo, tipoTexto: ACTIVIDADES[tipo]?.nombre ?? tipo, sesiones: suyas.length, ganancias: sumar(suyas) };
+      return { tipo, tipoTexto: texto(tipo), sesiones: suyas.length, ganancias: sumar(suyas) };
     }),
   };
 }
@@ -418,7 +418,7 @@ function vistaDelAcumulado(sesiones) {
 /** La misma vista a partir del resumen de una semana (`resumenDelEntrenamiento`): la usa también el freno del partido en vivo (v0.67.1). */
 export function vistaDeUnEntrenamiento(e) {
   if (!e) return { semana: null, sesiones: [], acumulado: vistaDelAcumulado([]), omitidas: [], ajustes: [], pedido: null };
-  const texto = (tipo) => ACTIVIDADES[tipo]?.nombre ?? tipo;
+  const texto = (tipo) => nombreDeLaActividad({ tipo }, e.enElCentro);
   const idDe = (x) => `${e.anio}-${e.semana}-${x.dia}-${x.franja}`;
   // Cómo estaba y cómo quedó cada atributo en la sesión, para llenar su barra (las de antes de la v0.104.0 no traen `desde`).
   const conSuBarra = ({ ganancias, desde }) => vistaDeGanancias(ganancias).map((g) => (desde
@@ -432,7 +432,7 @@ export function vistaDeUnEntrenamiento(e) {
       ganancias: conSuBarra(s),
       limites: Object.entries(s.limites ?? {}).map(([clave, estado]) => vistaDeUnLimite(clave, estado, s.ganancias[clave] ?? 0)),
     })),
-    acumulado: vistaDelAcumulado(e.sesiones),
+    acumulado: vistaDelAcumulado(e.sesiones, texto),
     omitidas: e.omitidas.map((o) => ({ id: idDe(o), dia: o.dia, franja: o.franja, tipo: o.tipo, tipoTexto: texto(o.tipo), motivo: o.motivo, motivoTexto: TEXTO_DEL_MOTIVO_OMITIDO[o.motivo] ?? o.motivo })),
     ajustes: e.ajustes.map((a) => ({ dia: a.dia, franja: a.franja, motivo: a.motivo })),
     pedido: e.pedido ? { ejercicio: { id: e.pedido.ejercicio, nombre: nombreDelEjercicio(e.pedido.ejercicio) }, aceptado: e.pedido.aceptado } : null,

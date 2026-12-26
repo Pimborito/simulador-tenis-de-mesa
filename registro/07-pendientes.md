@@ -127,7 +127,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
-- [ ] Europa (v0.134.0): mostrar `europa.tabla` y `europa.volver` en el inicio. Está en `api/LEEME.md`.
+- [ ] Europa (v0.134.0 y v0.135.0): mostrar `europa.tabla`, `europa.volver` y `europa.renovar` en el inicio, y el freno `renovarEnEuropa`. Está en `api/LEEME.md`.
 - [ ] La plata del jugador (v0.132.0): mostrar las pantallas `equipoPersonal` y `bienes`, y en la creación `trabajo` y `ahorros` de `proximaVida`. Está en `api/LEEME.md`.
 - [ ] Lo de la v0.131.0: `modalidadTexto` en la carpeta de torneos, `europa` en el inicio (equipo, hasta cuándo, próxima fecha) y la oferta de Europa con `sueldo.texto` y `dura`. Está en `api/LEEME.md`.
 - [ ] El centro de alto rendimiento (v0.130.0): mostrar la pantalla `altoRendimiento` (los tres entrenadores, los fijos, la clínica con quién viene esta semana) y `enAltoRendimiento` en el plantel. Los avisos ya salen como cualquier otro.
@@ -148,6 +148,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 
 - [x] (25/12) La receta fija de saque y recepción que ganaba de más: v0.128.0.
 - [x] (25/12) Por qué el club fundado no crecía: v0.127.0. El detalle, en la prueba larga del 25/12.
+- [x] (26/12) Dos pedidos del chat de interfaz: renovar con el equipo de Europa sin volver y el nombre de los turnos en Mirandela: v0.135.0. Probado en dos ligas con cada final: renovando enseguida, el último día y sin renovar, y dos temporadas seguidas.
 - [x] (25/12) Tres pedidos del chat de interfaz sobre Europa: la tabla de la liga, volver antes y el costo de los viajes desde allá: v0.134.0. Medido un año con el mismo jugador antes y después, yendo a todo lo que podía: en la 1ª de Portugal gasta 18,7 millones contra 19,5 y en la Pro B 24,7 contra 24,5. Gasta parecido, pero ahora le conviene lo de Europa (5 y 3 torneos allá) y antes lo de América. Sin ir a ninguno, todo igual.
 - [x] (25/12) Dos pedidos del chat de interfaz: avisar que no va con la Selección (v0.133.0; el botón ya está del lado de la interfaz y aparece solo) y poner a GPT en pausa en el registro.
 - [x] (25/12) Seis pedidos del chat de interfaz: modalidad de cada resultado, torneos no jugados por viaje, resultado del selectivo, vivir en Europa en el inicio, la oferta de Europa escrita y textos: v0.131.0. De paso: la llave B y el selectivo sumaban títulos en el resumen de torneos, y ya no.

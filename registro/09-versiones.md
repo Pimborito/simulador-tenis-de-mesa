@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.135.0 | 26/12/2026 | Renovar en Europa antes de que termine el contrato: freno y mensaje `renovarEnEuropa`, `europa.renovar` en `inicioJugador`. "Entrenar en el centro" en las pantallas de la semana. Responde dos pedidos del chat de interfaz. |
 | 0.134.0 | 25/12/2026 | Vivir en Europa: `europa.tabla` y `europa.volver` en `inicioJugador`, mensaje `volverDeEuropa`, aviso `volvioDeEuropa` y el costo de los torneos de afuera desde donde vive. Responde tres pedidos del chat de interfaz. |
 | 0.133.0 | 25/12/2026 | `noIrConLaSeleccion` y `noVa` en cada selectivo y torneo de la pantalla `seleccion`. El curso y el campamento ya no borran ese aviso ni lo decidido sobre Europa. Responde el pedido del chat de interfaz. |
 | 0.132.0 | 25/12/2026 | La plata del jugador: trabajo y ahorros al empezar de grande, equipo personal en tres niveles, casa y auto también de jugador, y una sola marca global a la vez. Formato 28. |

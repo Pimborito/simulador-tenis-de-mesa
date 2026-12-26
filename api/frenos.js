@@ -30,7 +30,8 @@ import { pesos, cantidad, puntosEnPantalla } from './formato.js';
 import { CATEGORIAS_SELECCION } from '../data/internacional/seleccion.js';
 import { TECNICO } from '../data/seleccionTecnica.js';
 import { ZONAS_LESION } from '../data/lesiones.js';
-import { ofertaDeEuropa } from './vistas/europa.js';
+import { ofertaDeEuropa, renovacionEscrita } from './vistas/europa.js';
+import { renovarEnEuropa } from '../engine/carrera/contratoEnEuropa.js';
 import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
 import { EQUIPO_PERSONAL } from '../data/equipoPersonal.js';
 import { ALTO_RENDIMIENTO } from '../data/altoRendimiento.js';
@@ -119,6 +120,13 @@ const TIPOS = {
       if (clave !== 'rechazar') sesion.decisiones.inscripciones = { ...sesion.decisiones.inscripciones, europa: { mercado: { acepta: clave.split(':')[1] } } };
       return ok;
     },
+  },
+  renovarEnEuropa: {
+    describir: (partida, { oferta }) => {
+      const { titulo, texto, opciones, ...datos } = renovacionEscrita(partida, oferta);
+      return { titulo, texto, datos, opciones: [{ clave: 'renovar', texto: opciones.si }, { clave: 'no', texto: opciones.no }], porDefecto: 'no' };
+    },
+    aplicar: (partida, f, clave, sesion) => (clave === 'renovar' ? renovarEnEuropa(partida, sesion.decisiones, true) : ok),
   },
   elegirOcupacion: {
     describir: (partida, f) => ({

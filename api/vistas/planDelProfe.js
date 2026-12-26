@@ -1,10 +1,10 @@
 // La semana que arma el profe (v0.81), para mirarla antes de usarla: la calcula engine/carrera/planDelProfe.js y acá se escribe para la pantalla.
 
 import { CARACTERES_PROFE } from '../../data/clubes.js';
-import { ACTIVIDADES, DIAS, FRANJAS, HOBBIES } from '../../data/actividades.js';
+import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { planDelProfe, avisoDelPlan, esLaMismaSemana, plantillaDeArranque, plantillaPropia } from '../../engine/carrera/planDelProfe.js';
 import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
-import { pesosEnPantalla } from './comun.js';
+import { nombreDeLaActividad, pesosEnPantalla } from './comun.js';
 import { vistaDeLosDias } from './jugador.js';
 
 /**
@@ -33,11 +33,11 @@ export function vistaDelPlanDelProfe(partida, decisiones = {}) {
     profe: { nombre: plan.profe.nombre, caracter: { clave: plan.profe.caracter, nombre: CARACTERES_PROFE[plan.profe.caracter]?.nombre ?? plan.profe.caracter } },
     texto: plan.texto, tipoDeSemana: plan.modo, motivos: plan.motivos,
     dias: vistaDeLosDias(partida, plan.plantilla, { delCentro: plan.delCentro }),
-    resumen: Object.entries(cuantas).map(([tipo, franjas]) => ({ tipo, nombre: tipo === 'hobby' ? 'Hobbies' : ACTIVIDADES[tipo]?.nombre ?? tipo, franjas })),
+    resumen: Object.entries(cuantas).map(([tipo, franjas]) => ({ tipo, nombre: tipo === 'hobby' ? 'Hobbies' : nombreDeLaActividad({ tipo }, Boolean(plan.delCentro)), franjas })),
     sugerencias: plan.sugerencias.map((s) => {
       const { tipo, hobby } = s.actividad;
       const pesos = precioDeLaActividad(economia, tipo, hobby);
-      return { clave: s.clave, nombre: tipo === 'hobby' ? HOBBIES[hobby].nombre : ACTIVIDADES[tipo].nombre, texto: s.texto, costo: pesos === null ? null : { valor: Math.round(pesos), texto: pesosEnPantalla(pesos) }, poner: { dia: s.dia, franja: s.franja, actividad: s.actividad } };
+      return { clave: s.clave, nombre: nombreDeLaActividad(s.actividad), texto: s.texto, costo: pesos === null ? null : { valor: Math.round(pesos), texto: pesosEnPantalla(pesos) }, poner: { dia: s.dia, franja: s.franja, actividad: s.actividad } };
     }),
     enUso: esLaMismaSemana(decisiones.plantilla ?? plantillaDeArranque(partida), plan.plantilla),
   };

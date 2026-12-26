@@ -1,15 +1,18 @@
-// Revisión de vivir en Europa (v0.134.0): la tabla de su liga, volver antes de que termine el contrato y lo que cuesta ir a los torneos de afuera saliendo de allá.
-// Mira tablaDeLaDivision de engine/internacional/ligasEuropa.js, engine/carrera/volverDeEuropa.js, engine/internacional/destinos.js y api/vistas/europa.js.
+// Revisión de vivir en Europa (v0.134.0 y v0.135.0): la tabla de su liga, volver antes de que termine el contrato, renovarlo, lo que cuesta ir a los torneos de afuera saliendo de
+// allá y cómo se nombran los turnos del centro.
+// Mira tablaDeLaDivision de engine/internacional/ligasEuropa.js, engine/carrera/contratoEnEuropa.js, engine/internacional/destinos.js y api/vistas/europa.js.
 // Uso: node pruebas/revisiones/vivir-en-europa.js [semilla]   Qué tiene que dar: todo "ok" y al final "errores 0".
 import { crearPartida, pasarAFetemba } from '../../engine/carrera/partida.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { proximosTorneosDeAfuera } from '../../engine/carrera/torneosDeAfuera.js';
-import { volverDeEuropa } from '../../engine/carrera/volverDeEuropa.js';
+import { renovarEnEuropa, volverDeEuropa } from '../../engine/carrera/contratoEnEuropa.js';
 import { buscarEquipo, sumarAlPlantel, tablaDeLaDivision } from '../../engine/internacional/ligasEuropa.js';
 import { destinoDelTorneo } from '../../engine/internacional/destinos.js';
 import { torneosParaAnotarse } from '../../engine/internacional/mundoExterior.js';
 import { costoDeIrAfuera, costoDelViaje, pasajeDeVuelta } from '../../engine/economia/costos.js';
 import { precio } from '../../engine/economia/cuenta.js';
+import { empaquetar, desempaquetar } from '../../guardado/formato.js';
+import { describirFreno } from '../../api/frenos.js';
 import { crearJuego } from '../../api/juego.js';
 import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
 import { TEMPORADA_EUROPA, VIAJES_EUROPA } from '../../data/internacional/europa.js';
@@ -138,6 +141,92 @@ console.log('3. Lo que cuesta ir a un torneo');
     if (t && viaje) cobrado = { dicho: t.costo.monto, gasto: caso.p.economia.semana.gastos.torneosDeAfuera, evento: viaje.evento, deNuevo: costoDelViaje({ ...caso.p.economia, indice: 1 }, viaje) };
   }
   verificar(cobrado && Math.abs(cobrado.dicho / cobrado.gasto - 1) < 0.01 && cobrado.deNuevo === 1500 * MONEDA.dolar, `y se cobra lo que se le dijo (${cobrado?.evento}: ${cobrado?.gasto})`);
+}
+
+console.log('4. Renovar');
+{
+  const TERMINA = 31;
+  /** Uno al que se le termina el contrato en la semana 31, con la oferta de renovar recién hecha. */
+  const conOferta = (clave) => {
+    const caso = enEuropa({ clave });
+    let freno = null;
+    while (!freno && caso.p.mundo.semana < TERMINA) freno = semana(caso).frenos.find((f) => f.tipo === 'renovarEnEuropa');
+    return { ...caso, freno };
+  };
+  const caso = conOferta('primera');
+  const { p, equipo, freno } = caso;
+  const a = abrir(caso);
+  const enviar = (mensaje) => a.juego.enviar(mensaje);
+  const v = a.europa().renovar;
+  verificar(freno && TERMINA - p.mundo.semana === 4 && v.terminaEnSemanas === 4, `se lo ofrecen 4 semanas antes: "${v.texto}"`);
+  verificar(v.puede && !v.pedido && v.equipo === equipo.nombre && v.sueldo.valor === 1200 && v.hasta.anio === p.mundo.anio + 1 && !/undefined|NaN/.test(JSON.stringify(v)) && !/[{}]/.test(v.texto + v.opciones.si), `la oferta: "${v.opciones.si}", hasta ${v.hasta.texto}`);
+  const { publico } = describirFreno(p, freno);
+  verificar(publico.opciones.map((o) => o.clave).join() === 'renovar,no' && publico.porDefecto === 'no' && publico.titulo === v.titulo, `el freno: ${publico.titulo}, "${publico.opciones[1].texto}"`);
+  verificar(enviar({ tipo: 'renovarEnEuropa' }).ok && a.europa().renovar.pedido && enviar({ tipo: 'renovarEnEuropa', renovar: false }).ok && !a.europa().renovar.pedido, 'acepta y se puede arrepentir');
+  enviar({ tipo: 'renovarEnEuropa' });
+  enviar({ tipo: 'volverDeEuropa', volver: false });
+  verificar(a.europa().renovar.pedido, 'arrepentirse de volver no le borra que renueva');
+  enviar({ tipo: 'volverDeEuropa' });
+  verificar(!a.europa().renovar.pedido && a.europa().volver.pedido && !enviar({ tipo: 'renovarEnEuropa' }).ok, 'pedir volver reemplaza a renovar, y no se pueden las dos');
+
+  // Los finales posibles, cada uno desde la misma oferta y en ligas distintas.
+  for (const clave of ['primera', 'honra']) {
+    const jugarHastaElFinal = (acepta) => {
+      const c = conOferta(clave);
+      const viajes = c.u.historial.viajes.filter((x) => x.evento === 'Vuelta de Europa').length;
+      const contratos = c.u.historial.contratos?.length ?? 0;
+      const avisos = [];
+      let pregunto = 0;
+      while (c.p.mundo.semana <= TERMINA + 2) {
+        const d = {};
+        if (acepta === c.p.mundo.semana) renovarEnEuropa(c.p, d, true);
+        const r = semana(c, d);
+        avisos.push(...r.frenos.filter((f) => f.tipo === 'volvioDeEuropa'));
+        pregunto += r.frenos.filter((f) => f.tipo === 'renovarEnEuropa').length;
+      }
+      const { plantel } = buscarEquipo(c.p.mundo.internacional.europa, c.equipo.id).equipo;
+      return { c, avisos, pregunto, enElPlantel: plantel.filter((id) => id === c.u.id).length, viajo: c.u.historial.viajes.filter((x) => x.evento === 'Vuelta de Europa').length - viajes, contratos: (c.u.historial.contratos?.length ?? 0) - contratos };
+    };
+    const enseguida = jugarHastaElFinal(27), elUltimoDia = jugarHastaElFinal(TERMINA), no = jugarHastaElFinal(null);
+    for (const [cuando, x] of [['apenas se lo ofrecen', enseguida], ['el último día', elUltimoDia]]) {
+      const { residencia } = x.c.u;
+      verificar(residencia?.equipoId === x.c.equipo.id && residencia.hasta.anio === x.c.p.mundo.anio + 1 && residencia.hasta.semana === TERMINA && x.enElPlantel === 1 && !x.avisos.length && !x.viajo && x.contratos === 1 && !x.pregunto, `${clave}, renovando ${cuando}: sigue allá un año más, sin viajar, sin perder el lugar y sin que le pregunten de nuevo`);
+    }
+    verificar(!no.c.u.residencia && no.enElPlantel === 0 && no.avisos.length === 1 && !no.avisos[0].porSuCuenta && no.contratos === 0 && !no.pregunto && !no.c.p.mundo.internacional.europa.ofertasUsuario.some((o) => o.renovacion), `${clave}, sin renovar: vuelve cuando termina, le avisan y no le queda la oferta colgada`);
+  }
+
+  // Renovar dos temporadas seguidas: al año siguiente se lo vuelven a ofrecer.
+  const largo = conOferta('primera');
+  let veces = 0;
+  for (let i = 0; i < 60; i++) {
+    const d = {};
+    if (renovarEnEuropa(largo.p, d, true).ok) veces += 1;
+    semana(largo, d);
+  }
+  verificar(veces === 2 && largo.u.residencia?.hasta.anio === largo.p.mundo.anio + 1, `dos temporadas seguidas: renovó ${veces} veces y sigue allá`);
+  const guardado = desempaquetar(empaquetar(conOferta('primera').p));
+  verificar(renovarEnEuropa(guardado, {}, true).ok, 'la oferta sobrevive a guardar y cargar');
+
+  // A quién no se lo ofrecen.
+  const sinOferta = (cambiar, tipo) => { const c = enEuropa({ tipo }); cambiar(c); let hubo = false; while (c.p.mundo.semana <= TERMINA) hubo ||= semana(c).frenos.some((f) => f.tipo === 'renovarEnEuropa'); return !hubo && !c.u.residencia; };
+  verificar(sinOferta((c) => { c.u.edad = 33; }) && sinOferta(() => {}, 'medioAnio'), 'al que se pasa de edad o fue por medio año no se lo ofrecen, y vuelve');
+  verificar(!renovarEnEuropa(enEuropa().p, {}, true).ok, 'sin oferta no se puede');
+}
+
+console.log('5. Los turnos del centro');
+{
+  const caso = enEuropa();
+  const { juego } = abrir(caso);
+  const ver = (pantalla) => JSON.stringify(juego.enviar({ tipo: 'ver', pantalla }).datos);
+  const bien = (texto) => texto.includes('Entrenar en el centro') && !texto.includes('Entrenar en el club');
+  verificar(bien(ver('plantilla')) && bien(ver('planDelProfe')), 'la semana y el plan dicen "Entrenar en el centro"');
+  semana(caso);
+  verificar(bien(ver('cronologiaDeLaSemana')) && bien(ver('entrenamientoDeLaSemana')), 'y lo que hizo la semana pasada, también');
+  caso.u.residencia = null;
+  verificar(bien(ver('cronologiaDeLaSemana')), 'aunque ya haya vuelto');
+  caso.u.semanaDelProfe = true;
+  semana(caso);
+  verificar(['plantilla', 'planDelProfe', 'cronologiaDeLaSemana'].every((x) => ver(x).includes('Entrenar en el club') && !ver(x).includes('Entrenar en el centro')), 'acá sigue siendo el club');
 }
 
 console.log(`\nerrores ${errores}`);

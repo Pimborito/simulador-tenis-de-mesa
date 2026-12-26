@@ -9,7 +9,7 @@
 import { avanzarSemanaMundo, SEMANAS_POR_ANIO } from '../../engine/mundo.js';
 import { nivelGeneral } from '../../engine/jugador.js';
 import { jugadoresArgentinos } from '../../engine/internacional/seleccion.js';
-import { tablaDeDivision, buscarEquipo } from '../../engine/internacional/ligasEuropa.js';
+import { tablaDeLaDivision, buscarEquipo } from '../../engine/internacional/ligasEuropa.js';
 import { argumento, mundoConUsuario, semanaDelUsuario } from './comun.js';
 
 const { azar, mundo, usuario } = mundoConUsuario({ semilla: argumento(0, 6), edad: argumento(1, 23), nivel: argumento(2, 88) });
@@ -56,7 +56,7 @@ console.log('Viajes de vuelta:', usuario.historial.viajes.filter((v) => v.destin
 if (usuario.residencia) {
   const { division } = buscarEquipo(mundo.internacional.europa, usuario.residencia.equipoId);
   console.log(`Tabla de ${division.nombre} (temporada ${division.temporada?.nombre ?? 'cerrada'}):`);
-  console.table(tablaDeDivision(division, azar));
+  console.table(tablaDeLaDivision(division)?.filas ?? []);
 }
 
 // Progresión en dos años: los que pasaron al menos un año afuera contra los que no salieron.

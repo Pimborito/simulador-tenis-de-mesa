@@ -4,7 +4,7 @@
 // `id` (año, semana, día y franja) que las sesiones de `entrenamientoDeLaSemana`, para unir las dos pantallas.
 
 import { ACTIVIDADES, HOBBIES } from '../../data/actividades.js';
-import { pesosEnPantalla } from './comun.js';
+import { nombreDeLaActividad, pesosEnPantalla } from './comun.js';
 
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });
 
@@ -20,8 +20,6 @@ const TEXTO_DEL_MOTIVO = {
   edad: () => 'Todavía no tiene la edad mínima',
 };
 
-const textoDeLaActividad = (a) => (a.tipo === 'hobby' ? HOBBIES[a.hobby]?.nombre ?? 'Salida' : ACTIVIDADES[a.tipo]?.nombre ?? a.tipo);
-
 const VACIA = { semana: null, franjas: [], totales: { gasto: dinero(0), ingreso: dinero(0), neto: dinero(0) }, aparte: { campamento: dinero(0), curso: dinero(0) }, resumen: { reemplazadas: 0 } };
 
 export function vistaDeLaCronologia(partida) {
@@ -29,8 +27,8 @@ export function vistaDeLaCronologia(partida) {
   if (!c) return VACIA;
   const franjas = c.franjas.map((f) => ({
     id: `${c.anio}-${c.semana}-${f.dia}-${f.franja}`, dia: f.dia, franja: f.franja,
-    previsto: { ...f.previsto, texto: textoDeLaActividad(f.previsto) },
-    realizado: { ...f.realizado, texto: textoDeLaActividad(f.realizado) },
+    previsto: { ...f.previsto, texto: nombreDeLaActividad(f.previsto, c.enElCentro) },
+    realizado: { ...f.realizado, texto: nombreDeLaActividad(f.realizado, c.enElCentro) },
     reemplazada: f.motivos.length > 0,
     motivos: f.motivos.map((m) => ({ clave: m.clave, texto: TEXTO_DEL_MOTIVO[m.clave]?.(m.detalle) ?? m.clave })),
     gasto: dinero(f.gasto), ingreso: dinero(f.ingreso),

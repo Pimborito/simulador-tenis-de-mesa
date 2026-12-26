@@ -6,7 +6,7 @@ import { PEDIDOS } from '../data/carrera.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
-import { volverDeEuropa } from '../engine/carrera/volverDeEuropa.js';
+import { renovarEnEuropa, volverDeEuropa } from '../engine/carrera/contratoEnEuropa.js';
 import { selectivosQueVienen, torneosConLaSeleccion } from '../engine/carrera/seleccionDelJugador.js';
 import { puedeFaltarAlEquipo } from '../engine/carrera/faltaAlEquipo.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
@@ -226,6 +226,12 @@ export function noIrConLaSeleccion(partida, decisiones, { clave, noVa = true }) 
 export function pedirVolverDeEuropa(partida, decisiones, { volver = true }) {
   if (typeof volver !== 'boolean') return { ok: false, motivo: '"volver" tiene que ser true o false' };
   return volverDeEuropa(partida, decisiones, volver);
+}
+
+/** Renueva una temporada más con su equipo de Europa, que se lo ofreció, o se arrepiente (`renovar: false`) (v0.135.0). */
+export function pedirRenovarEnEuropa(partida, decisiones, { renovar = true }) {
+  if (typeof renovar !== 'boolean') return { ok: false, motivo: '"renovar" tiene que ser true o false' };
+  return renovarEnEuropa(partida, decisiones, renovar);
 }
 
 /** Pide un préstamo antes de jugar la semana (o lo saca con `monto: 0`). */

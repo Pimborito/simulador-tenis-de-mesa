@@ -2,7 +2,8 @@
 // (data/internacional/europa.js, MERCADO_EUROPA):
 // - En julio, después del Campeonato Argentino, los clubes de Portugal y Francia ofrecen contratos por temporada a los
 //   argentinos con nivel para alguna división (más seguido cuanto más nivel). Los del mundo aceptan según la edad y la
-//   dedicación; el del usuario decide él (inscripcionesUsuario.europa.mercado). Al vencer, se renueva o se vuelve.
+//   dedicación; el del usuario decide él (inscripcionesUsuario.europa.mercado). Al vencer, se renueva o se vuelve; al
+//   del usuario se lo ofrecen unas semanas antes, así sigue allá sin viajar (v0.135.0).
 // - En julio y en enero, el cuerpo técnico manda a Mirandela por medio año a los chicos de 16 a 19 con más futuro: juegan
 //   en el equipo B del CTM Mirandela (o en el de damas) y vuelven al terminar.
 // El que vive en Europa entrena en Mirandela, juega su liga y no juega lo de FeTeMBA; vuelve para el Campeonato
@@ -30,7 +31,7 @@ const yaLlego = (fecha, { anio, semana }) => anio > fecha.anio || (anio === fech
 /**
  * La semana del mercado: vencen los contratos (se renuevan o se vuelven), y en las ventanas hay ofertas y chicos que
  * van por medio año. Las ofertas al usuario quedan en europa.ofertasUsuario hasta que acepta o vencen.
- * @param {object} [inscripcion] del usuario: { acepta: ofertaId } o { vuelve: true } (deja el contrato: viaja y, si era por la temporada, paga el pasaje)
+ * @param {object} [inscripcion] del usuario: { acepta: ofertaId } (un contrato nuevo o la renovación del que tiene) o { vuelve: true } (deja el contrato: viaja y, si era por la temporada, paga el pasaje)
  * @returns {{ firmaron: Array, volvieron: Array, ofertasUsuario: Array }}
  *   firmaron y volvieron: { id, tipo, equipo, division } (y en volvieron, porSuCuenta: si el usuario se fue antes)
  */
@@ -42,24 +43,28 @@ export function jugarSemanaMercado(mundo, azar, { jugadorUsuario = null, inscrip
 
   // Lo que decidió el usuario.
   if (jugadorUsuario && inscripcion?.vuelve && viveAfuera(jugadorUsuario)) dejarElContrato(mundo, jugadorUsuario, azar, resultado);
-  if (jugadorUsuario && inscripcion?.acepta && !viveAfuera(jugadorUsuario)) {
-    const oferta = europa.ofertasUsuario.find((o) => o.id === inscripcion.acepta);
-    if (oferta) firmar(mundo, jugadorUsuario, oferta, hoy, resultado);
+  const aceptada = jugadorUsuario && inscripcion?.acepta ? europa.ofertasUsuario.find((o) => o.id === inscripcion.acepta) : null;
+  if (aceptada && leSirve(aceptada, jugadorUsuario)) {
+    if (aceptada.renovacion) renovar(mundo, jugadorUsuario);
+    else firmar(mundo, jugadorUsuario, aceptada, hoy, resultado);
+    europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => o !== aceptada);
   }
-  europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => !yaLlego(o.vence, hoy) && !viveAfuera(jugadorUsuario ?? {}));
+  europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => !yaLlego(o.vence, hoy) && leSirve(o, jugadorUsuario ?? {}));
 
-  // Contratos que vencen: los de temporada pueden renovar; los de medio año vuelven.
+  // Contratos que vencen: los de temporada pueden renovar (el usuario ya contestó); los de medio año vuelven.
   for (const j of argentinos) {
     const r = j.residencia;
-    if (!r || !yaLlego(r.hasta, hoy)) continue;
-    const renueva = r.tipo === 'temporada' && sigueTeniendoNivel(europa, j) && j.edad <= MERCADO_EUROPA.edadMaximaRenovacion;
-    if (renueva && j === jugadorUsuario) {
-      volver(mundo, j, azar, resultado);
-      ofrecerAlUsuario(europa, azar, j, { ...ofertaDeRenovacion(europa, r), renovacion: true }, hoy);
-    } else if (renueva && azar.chance(MERCADO_EUROPA.renovacion)) {
-      r.hasta = sumarSemanas(r.hasta, SEMANAS_POR_ANIO);
-      registrarContrato(j, r, mundo.anio, europa);
-    } else volver(mundo, j, azar, resultado);
+    if (!r) continue;
+    if (j === jugadorUsuario) {
+      if (yaLlego(r.hasta, hoy)) volver(mundo, j, azar, resultado);
+      else if (!r.renovacionOfrecida && yaLlego(r.hasta, sumarSemanas(hoy, MERCADO_EUROPA.semanasParaRenovar)) && puedeRenovar(europa, j)) {
+        r.renovacionOfrecida = true;
+        ofrecerAlUsuario(europa, azar, j, { tipo: 'temporada', divisionId: r.divisionId, equipoId: r.equipoId, renovacion: true }, hoy, r.hasta);
+      }
+    } else if (yaLlego(r.hasta, hoy)) {
+      if (puedeRenovar(europa, j) && azar.chance(MERCADO_EUROPA.renovacion)) renovar(mundo, j);
+      else volver(mundo, j, azar, resultado);
+    }
   }
 
   const ventana = Object.entries(MERCADO_EUROPA.semanas).find(([, semana]) => semana === mundo.semana)?.[0];
@@ -109,16 +114,24 @@ function divisionParaOfrecer(europa, j, azar) {
   return porPais[azar.elegirPonderado(Object.fromEntries(paises.map((p) => [p, MERCADO_EUROPA.pesoPais[p] ?? 1])))];
 }
 
-/** Si un residente sigue teniendo nivel para su división. */
-function sigueTeniendoNivel(europa, j) {
+/** Si su equipo lo quiere una temporada más: con contrato por la temporada, si sigue teniendo nivel para la división y no se pasa de edad. */
+function puedeRenovar(europa, j) {
   const encontrado = buscarEquipo(europa, j.residencia.equipoId);
-  return Boolean(encontrado) && nivelGeneral(j) >= nivelMinimoDeDivision(encontrado.division) - MERCADO_EUROPA.margen;
+  return j.residencia.tipo === 'temporada' && j.edad <= MERCADO_EUROPA.edadMaximaRenovacion
+    && Boolean(encontrado) && nivelGeneral(j) >= nivelMinimoDeDivision(encontrado.division) - MERCADO_EUROPA.margen;
 }
 
-function ofertaDeRenovacion(europa, r) {
-  const { division, equipo } = buscarEquipo(europa, r.equipoId);
-  return { tipo: 'temporada', divisionId: division.id, equipoId: equipo.id };
+/** Una temporada más en su equipo, con el sueldo de la división en que esté hoy: sigue allá, sin viajar ni dejar el plantel. */
+function renovar(mundo, j) {
+  const europa = mundo.internacional.europa;
+  const { renovacionOfrecida, ...r } = j.residencia;
+  const { division } = buscarEquipo(europa, r.equipoId);
+  j.residencia = { ...r, divisionId: division.id, sueldo: sueldoDe(division, r.tipo), hasta: sumarSemanas(r.hasta, SEMANAS_POR_ANIO) };
+  registrarContrato(j, j.residencia, mundo.anio, europa);
 }
+
+/** Si una oferta al usuario todavía tiene sentido: la de renovar, mientras viva allá; las demás, mientras viva acá. */
+const leSirve = (oferta, usuario) => Boolean(oferta.renovacion) === viveAfuera(usuario);
 
 /**
  * Ofertas por temporada: a cada argentino de la edad, con una chance que crece con el nivel y la fama internacional, un
@@ -191,14 +204,14 @@ function equipoDeLosChicos(europa, sexo, lugar) {
   return null;
 }
 
-/** Deja una oferta para el usuario (vence a las semanas). */
-function ofrecerAlUsuario(europa, azar, j, oferta, hoy) {
+/** Deja una oferta para el usuario: vence a las semanas de siempre o en `vence`. */
+function ofrecerAlUsuario(europa, azar, j, oferta, hoy, vence = sumarSemanas(hoy, MERCADO_EUROPA.semanasParaResponder)) {
   const encontrado = buscarEquipo(europa, oferta.equipoId);
   if (!encontrado) return;
   europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => o.tipo !== oferta.tipo);
   europa.ofertasUsuario.push({
     id: azar.nuevoId('of'), ...oferta, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre,
-    sueldo: sueldoDe(encontrado.division, oferta.tipo), vence: sumarSemanas(hoy, MERCADO_EUROPA.semanasParaResponder),
+    sueldo: sueldoDe(encontrado.division, oferta.tipo), vence,
   });
 }
 
@@ -234,7 +247,6 @@ function firmar(mundo, j, oferta, hoy, resultado) {
   sumarCansancio(j, VIAJES_EUROPA.cansancioIda);
   sumarAlPlantel(mundo, encontrado.equipo.id, j.id, { medioAnio: aFormarse });
   registrarContrato(j, j.residencia, hoy.anio, europa);
-  europa.ofertasUsuario = europa.ofertasUsuario.filter((o) => o.id !== oferta.id);
   resultado.firmaron.push({ id: j.id, tipo: oferta.tipo, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre });
 }
 

@@ -545,16 +545,3 @@ export function limpiarPlanteles(mundo, jugadorUsuario, azar) {
     }
   }
 }
-
-/** Tabla de una división (la cerrada o la de las series jugadas hasta ahora), para la interfaz y las pruebas. */
-export function tablaDeDivision(division, azar) {
-  const t = division.temporada;
-  if (!t) return [];
-  const orden = t.tabla ?? ordenarZona(division.equipos.map((e) => e.id), t.series, azar);
-  return orden.map((id) => {
-    const equipo = division.equipos.find((e) => e.id === id);
-    const series = t.series.filter((s) => s.ids.includes(id));
-    const ganadas = series.filter((s) => s.ids[s.ganador] === id).length;
-    return { id, nombre: equipo.nombre, jugadas: series.length, ganadas, perdidas: series.length - ganadas };
-  });
-}

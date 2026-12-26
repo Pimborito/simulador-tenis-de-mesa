@@ -5,7 +5,7 @@
 import { REDES } from './redes.js';
 
 export const ACTIVIDADES = {
-  club: { nombre: 'Entrenar en el club', tipo: 'entrenamiento', efectos: { energia: -12 } },
+  club: { nombre: 'Entrenar en el club', nombreEnElCentro: 'Entrenar en el centro', tipo: 'entrenamiento', efectos: { energia: -12 } },
   clase: { nombre: 'Clase particular', tipo: 'entrenamiento', efectos: { energia: -12 } },
   fisico: { nombre: 'Físico', tipo: 'entrenamiento', efectos: { energia: -12 } },
   preparador: { nombre: 'Preparador físico', tipo: 'entrenamiento', edadMinima: 12, efectos: { energia: -12 } }, // v0.54: ver data/preparacion.js

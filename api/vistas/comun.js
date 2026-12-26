@@ -3,6 +3,7 @@
 
 import { MESES, AVISOS_DE_ALUMNOS, DIAS_DE_LA_SEMANA } from '../../data/interfaz.js';
 import { pesos } from '../formato.js';
+import { ACTIVIDADES, HOBBIES } from '../../data/actividades.js';
 import { ANIO_DEL_CALENDARIO } from '../../data/calendario.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { CATEGORIAS, categoriaPropia } from '../../data/categorias.js';
@@ -28,6 +29,17 @@ export const redondear = (n) => Math.round(n);
 export function conProgreso(n) {
   const valor = redondear(n);
   return { valor, progreso: Math.floor((n + 0.5 - valor) * 1000) / 1000 };
+}
+
+/**
+ * El nombre de lo que hay en una franja.
+ * @param {{ tipo: string, hobby?: string }} actividad
+ * @param {boolean} [enElCentro] si esa semana entrena en Mirandela: ahí los turnos son del centro y no de un club
+ */
+export function nombreDeLaActividad({ tipo, hobby }, enElCentro = false) {
+  if (tipo === 'hobby') return HOBBIES[hobby]?.nombre ?? 'Hobby';
+  const actividad = ACTIVIDADES[tipo];
+  return (enElCentro && actividad?.nombreEnElCentro) || (actividad?.nombre ?? tipo);
 }
 
 /** Pesos como se ven en las pantallas: "$ 85.000" y, los negativos, "-$ 85.000". */
