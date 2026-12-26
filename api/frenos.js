@@ -315,6 +315,7 @@ const AVISOS = {
     f.seFueron.length && `${nombrar(f.seFueron)} ya no ${f.seFueron.length > 1 ? 'están en el club y dejaron' : 'está en el club y dejó'} ${cantidad(f.seFueron.length, 'lugar', 'lugares')}.`,
     f.dejaronLaClinica.length && `En la clínica ${f.dejaronLaClinica.length > 1 ? 'dejaron' : 'dejó'} de venir ${nombrar(f.dejaronLaClinica)}: podés anotar a ${f.dejaronLaClinica.length > 1 ? 'otros' : 'alguien más'}.`,
   ].filter(Boolean).join(' '), f),
+  volvioDeEuropa: (p, f) => aviso('Volviste a la Argentina', `${f.porSuCuenta ? 'Dejaste tu contrato con' : 'Terminó tu contrato con'} ${f.equipo} (${f.division}). Desde esta semana entrenás otra vez en tu club.`, f),
   equipoPersonalSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarle a tu ${EQUIPO_PERSONAL.niveles[f.nivel].nombre.toLowerCase()}. Seguís entrenando con la gente de tu club.`, f),
   equipoSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarles: ${f.quienes.map((q) => EQUIPO_PROPIO[q].nombre.toLowerCase()).join(', ')}.`, f),
   becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),

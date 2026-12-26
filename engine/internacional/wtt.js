@@ -19,7 +19,8 @@ import {
 import { PUNTOS_POR_TORNEO } from '../../data/internacional/rankingMundial.js';
 import { CANSANCIO_VIAJE } from '../../data/internacional/continentales.js';
 import { ARGENTINA as DATOS_ARGENTINA } from '../../data/internacional/paises.js';
-import { nivelGeneral, salirDeViaje } from '../jugador.js';
+import { nivelGeneral, salirDeViaje, viveAfuera } from '../jugador.js';
+import { destinoDelTorneo } from './destinos.js';
 import { completarLiviano, devolverAlOriginal } from './completar.js';
 import { crearFuncionJugar, jugarLlave } from '../torneos.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad, marcaDePartidos, partidosDeUnJugador } from '../nacional/sistemaFatm.js';
@@ -251,7 +252,7 @@ export function registrarViajes({ viajeros, torneo, nombre, idsSeleccion, jugado
     const conLaSeleccion = idsSeleccion.has(j.id);
     salirDeViaje(j, { evento: nombre, conLaSeleccion, afuera, cansancio: CANSANCIO_VIAJE.circuito });
     if (j !== jugadorUsuario) continue;
-    const destino = !afuera ? 'local' : torneo.sede === 'america' ? 'america' : 'otroContinente';
+    const destino = destinoDelTorneo(torneo, viveAfuera(j));
     j.historial.viajes.push({ anio, semana, evento: nombre, ciudad: torneo.ciudad ?? null, destino, costo: COSTO_DEL_TORNEO[destino], pagaLaFederacion: conLaSeleccion });
   }
 }

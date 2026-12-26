@@ -162,5 +162,6 @@ export const CUPO_ARGENTINO = {
 export const ANOTADOS_FUERA_DE_LA_SELECCION = { hastaPuesto: 40, chance: 0.6 };
 
 // Lo que cuesta un torneo (inscripción, pasaje y estadía, en dólares, aproximado), para la economía que viene. Con la
-// Selección paga la federación.
-export const COSTO_DEL_TORNEO = { local: 150, america: 1500, otroContinente: 3500 };
+// Selección paga la federación. `europa` y `aCasa` son para quien vive en Europa (v0.134.0; ver engine/internacional/destinos.js): uno en Europa le sale como a uno de acá
+// uno en América, y venir a uno de la Argentina, el pasaje de VIAJES_EUROPA.costoVuelta más la inscripción.
+export const COSTO_DEL_TORNEO = { local: 150, america: 1500, otroContinente: 3500, europa: 1500, aCasa: 1950 };

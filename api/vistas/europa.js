@@ -1,7 +1,11 @@
-// Vivir en Europa, escrito (v0.131.0): la oferta de un equipo y el contrato de hoy del jugador, con su división, lo que cobra, hasta cuándo y su próxima fecha. Solo lee; las
+// Vivir en Europa, escrito (v0.131.0): la oferta de un equipo y el contrato de hoy del jugador, con su división, lo que cobra, hasta cuándo, su próxima fecha,
+// la tabla de su liga y volver antes (v0.134.0). Solo lee; las
 // reglas están en engine/internacional/mercadoEuropa.js y ligasEuropa.js.
 
-import { buscarEquipo, proximaFechaDeSuEquipo } from '../../engine/internacional/ligasEuropa.js';
+import { buscarEquipo, proximaFechaDeSuEquipo, tablaDeLaDivision } from '../../engine/internacional/ligasEuropa.js';
+import { loQuePierdeSiVuelve, motivoDeNoVolver, pidioVolver } from '../../engine/carrera/volverDeEuropa.js';
+import { llenar } from '../../engine/textos.js';
+import { VOLVER_DE_EUROPA as T } from '../../data/volverDeEuropa.js';
 import { MERCADO_EUROPA } from '../../data/internacional/europa.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { sueldoEuropeoSemanal } from '../../engine/economia/costos.js';
@@ -32,8 +36,38 @@ export function ofertaDeEuropa({ economia, mundo }, { sueldo, tipo, vence, ...of
   };
 }
 
+/** Volver antes de tiempo: si ya lo pidió, si puede y qué pierde. */
+function volverAntes(partida, decisiones, equipo) {
+  const { residencia } = partida.usuario;
+  const { pasaje, semanas, sueldos } = loQuePierdeSiVuelve(partida);
+  const pedido = pidioVolver(decisiones);
+  const motivo = pedido ? null : motivoDeNoVolver(partida, decisiones);
+  const dinero = (valor) => ({ valor, texto: pesosEnPantalla(valor) });
+  return {
+    pedido, puede: !pedido && !motivo, motivo, textoDelPedido: pedido ? T.pedido : null,
+    pierde: {
+      semanas, sueldos: dinero(sueldos), pasaje: dinero(pasaje),
+      texto: llenar(T.pierde[residencia.tipo === 'temporada' ? 'temporada' : 'aFormarse'], { equipo, semanas: cantidad(semanas, 'semana'), sueldos: pesosEnPantalla(sueldos), pasaje: pesosEnPantalla(pasaje) }),
+    },
+  };
+}
+
+/** La tabla de su liga con su equipo marcado, o null entre una temporada y la otra. */
+function tablaDeSuLiga({ division }, equipoId) {
+  const tabla = tablaDeLaDivision(division);
+  if (!tabla) return null;
+  const { filas, alPlayoff, bajan, ...resto } = tabla;
+  const zonaDe = (puesto) => (puesto <= alPlayoff ? 'semifinales' : !alPlayoff && puesto === 1 ? 'campeon' : puesto > filas.length - bajan ? 'descenso' : null);
+  return {
+    ...resto, pasanASemifinales: alPlayoff, bajan,
+    texto: alPlayoff ? `Los ${alPlayoff} primeros juegan las semifinales` : 'El primero es el campeón: esta liga no tiene semifinales',
+    equipos: filas.map(({ equipoId: id, ...fila }) => ({ ...fila, esElSuyo: id === equipoId, zona: zonaDe(fila.puesto) })),
+  };
+}
+
 /** Cómo es su vida en Europa hoy, o null si vive acá. */
-export function vidaEnEuropa({ economia, mundo, usuario }) {
+export function vidaEnEuropa(partida, decisiones = {}) {
+  const { economia, mundo, usuario } = partida;
   const r = usuario.residencia;
   const encontrado = r && buscarEquipo(mundo.internacional.europa, r.equipoId);
   if (!encontrado) return null;
@@ -45,5 +79,6 @@ export function vidaEnEuropa({ economia, mundo, usuario }) {
       enSemanas: fecha.semanas, cuando: fecha.semanas === 0 ? 'Esta semana' : fecha.semanas === 1 ? 'La semana que viene' : `En ${cantidad(fecha.semanas, 'semana')}`,
       fase: fecha.fase, rival: fecha.rival, deLocal: fecha.deLocal,
     },
+    tabla: tablaDeSuLiga(encontrado, r.equipoId), volver: volverAntes(partida, decisiones, encontrado.equipo.nombre),
   };
 }

@@ -30,9 +30,9 @@ const yaLlego = (fecha, { anio, semana }) => anio > fecha.anio || (anio === fech
 /**
  * La semana del mercado: vencen los contratos (se renuevan o se vuelven), y en las ventanas hay ofertas y chicos que
  * van por medio año. Las ofertas al usuario quedan en europa.ofertasUsuario hasta que acepta o vencen.
- * @param {object} [inscripcion] del usuario: { acepta: ofertaId } o { vuelve: true } (deja el contrato)
+ * @param {object} [inscripcion] del usuario: { acepta: ofertaId } o { vuelve: true } (deja el contrato: viaja y, si era por la temporada, paga el pasaje)
  * @returns {{ firmaron: Array, volvieron: Array, ofertasUsuario: Array }}
- *   firmaron y volvieron: { id, tipo, equipo, division }
+ *   firmaron y volvieron: { id, tipo, equipo, division } (y en volvieron, porSuCuenta: si el usuario se fue antes)
  */
 export function jugarSemanaMercado(mundo, azar, { jugadorUsuario = null, inscripcion = null } = {}) {
   const europa = mundo.internacional.europa;
@@ -41,7 +41,7 @@ export function jugarSemanaMercado(mundo, azar, { jugadorUsuario = null, inscrip
   const argentinos = jugadoresArgentinos(mundo, jugadorUsuario);
 
   // Lo que decidió el usuario.
-  if (jugadorUsuario && inscripcion?.vuelve && viveAfuera(jugadorUsuario)) volver(mundo, jugadorUsuario, azar, resultado);
+  if (jugadorUsuario && inscripcion?.vuelve && viveAfuera(jugadorUsuario)) dejarElContrato(mundo, jugadorUsuario, azar, resultado);
   if (jugadorUsuario && inscripcion?.acepta && !viveAfuera(jugadorUsuario)) {
     const oferta = europa.ofertasUsuario.find((o) => o.id === inscripcion.acepta);
     if (oferta) firmar(mundo, jugadorUsuario, oferta, hoy, resultado);
@@ -252,6 +252,15 @@ function volver(mundo, j, azar, resultado) {
   sacarDelPlantel(mundo, r.equipoId, j.id, azar);
   j.residencia = null;
   resultado.volvieron.push({ id: j.id, tipo: r.tipo, equipo: encontrado?.equipo.nombre ?? null, division: encontrado?.division.nombre ?? null });
+}
+
+/** El usuario se vuelve antes de que termine su contrato: el viaje lo cansa y queda en su historial, con el pasaje que paga él (al que fue a formarse se lo paga el centro). */
+function dejarElContrato(mundo, j, azar, resultado) {
+  const pagaEl = j.residencia.tipo === 'temporada';
+  volver(mundo, j, azar, resultado);
+  resultado.volvieron.at(-1).porSuCuenta = true;
+  sumarCansancio(j, VIAJES_EUROPA.cansancioIda);
+  j.historial.viajes.push({ anio: mundo.anio, semana: mundo.semana, evento: 'Vuelta de Europa', destino: 'Argentina', costo: pagaEl ? VIAJES_EUROPA.costoVuelta : 0, pagaLaFederacion: false });
 }
 
 /** Las ofertas que tiene el jugador del usuario (para la interfaz). */

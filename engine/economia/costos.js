@@ -6,6 +6,8 @@ import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR
 import { MOTIVOS_WO } from '../../data/wo.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
+import { VIAJES_EUROPA } from '../../data/internacional/europa.js';
+import { destinoDelTorneo, viveAfueraEn } from '../internacional/destinos.js';
 import { idsDeLaSeleccion } from '../internacional/seleccion.js';
 import { precio } from './cuenta.js';
 import { tratoDeLaFamilia } from './familia.js';
@@ -71,20 +73,19 @@ export function seguidoEnLaMismaCiudad(anterior, viaje) {
 
 /**
  * Lo que le cuesta al usuario ir a un torneo de afuera al que se anota: nada si es de la Selección del año (paga la federación) o si sigue en la ciudad
- * donde jugó la semana anterior; si no, el viaje entero.
+ * donde jugó la semana anterior; si no, el viaje entero desde donde viva en esa fecha.
  * @param {object} torneo de torneosParaAnotarse (engine/internacional/mundoExterior.js)
  * @returns {{ monto: number, pagaLaFederacion: boolean }}
  */
 export function costoDeIrAfuera({ economia, mundo, usuario }, torneo, anio = mundo.anio) {
   const pagaLaFederacion = idsDeLaSeleccion(mundo, anio).has(usuario.id);
   const gratis = pagaLaFederacion || seguidoEnLaMismaCiudad(usuario.historial.viajes.at(-1), { ...torneo, anio });
-  return { monto: gratis ? 0 : costoDeTorneoInternacional(economia, destinoDelTorneo(torneo)), pagaLaFederacion };
+  return { monto: gratis ? 0 : costoDeTorneoInternacional(economia, destinoDelTorneo(torneo, viveAfueraEn(usuario, { anio, semana: torneo.semana }))), pagaLaFederacion };
 }
 
-/** El destino de un torneo del calendario internacional (como lo registra registrarViajes en wtt.js). */
-export function destinoDelTorneo(torneo) {
-  if (torneo.pais === 'argentina') return 'local';
-  return torneo.sede === 'america' ? 'america' : 'otroContinente';
+/** El pasaje de quien vive en Europa y se vuelve antes de que termine su contrato. Al que fue a formarse se lo paga el centro. */
+export function pasajeDeVuelta({ economia, usuario }) {
+  return usuario.residencia?.tipo === 'temporada' ? precio(economia, VIAJES_EUROPA.costoVuelta * MONEDA.dolar) : 0;
 }
 
 /** El módulo de un curso de entrenador, según el nivel y sus títulos (v0.117.0). */

@@ -6,6 +6,7 @@ import { PEDIDOS } from '../data/carrera.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
+import { volverDeEuropa } from '../engine/carrera/volverDeEuropa.js';
 import { selectivosQueVienen, torneosConLaSeleccion } from '../engine/carrera/seleccionDelJugador.js';
 import { puedeFaltarAlEquipo } from '../engine/carrera/faltaAlEquipo.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
@@ -219,6 +220,12 @@ export function noIrConLaSeleccion(partida, decisiones, { clave, noVa = true }) 
   }
   decisiones.inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([, valor]) => valor === true || Object.keys(valor ?? {}).length));
   return { ok: true };
+}
+
+/** Se vuelve de Europa esta semana, antes de que termine su contrato, o se arrepiente (`volver: false`) (v0.134.0). */
+export function pedirVolverDeEuropa(partida, decisiones, { volver = true }) {
+  if (typeof volver !== 'boolean') return { ok: false, motivo: '"volver" tiene que ser true o false' };
+  return volverDeEuropa(partida, decisiones, volver);
 }
 
 /** Pide un préstamo antes de jugar la semana (o lo saca con `monto: 0`). */

@@ -12,7 +12,7 @@ import { nivelGeneral } from '../jugador.js';
 import { clubDe } from '../mundo.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
-import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
+import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, pasajeDeVuelta, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
 import { aporteSemanal, parteDelAportePorEstudio } from './familia.js';
 import { gastosDeSuVida, venderParaPagar } from './bienes.js';
 import { nivelDeSuEquipo, pagarAlEquipoPersonal, sueldoDelEquipo } from '../carrera/equipoPersonal.js';
@@ -40,6 +40,15 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo, camp
   const bloquear = (concepto, monto, detalle) => bloqueos.push({ concepto, monto, ...(detalle ? { detalle } : {}) });
 
   if (cuenta.enAjuste) reemplazos.push(...ponerChangas(plantilla, usuario));
+
+  // El pasaje para volver de Europa va antes que todo: si no le alcanza, se queda.
+  if (inscripciones.europa?.mercado?.vuelve) {
+    const pasaje = pasajeDeVuelta(partida);
+    if (!presupuesto.pedir(pasaje)) {
+      bloquear('pasajeDeVuelta', pasaje);
+      inscripciones = { ...inscripciones, europa: { ...inscripciones.europa, mercado: undefined } };
+    }
+  }
 
   // Un campamento se paga primero: si se hace, no hay torneos individuales esa semana.
   let campamentoPermitido = campamento;

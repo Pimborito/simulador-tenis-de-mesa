@@ -3,6 +3,7 @@
 // La inscripción es `decisiones.inscripciones.internacional.torneos`, vale para los torneos de esta semana y se paga solo si juega.
 
 import { TORNEOS_DE_AFUERA as T } from '../../data/torneosDeAfuera.js';
+import { VOLVER_DE_EUROPA } from '../../data/volverDeEuropa.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { juegaFederacion } from '../tmt.js';
 import { torneosParaAnotarse, torneoPorId } from '../internacional/mundoExterior.js';
@@ -18,7 +19,7 @@ export function puedeJugarAfuera({ usuario }) {
 }
 
 /** Lo que ya decidió para esta semana y no lo deja viajar (o null). */
-export const loQueLoOcupa = (decisiones) => (decisiones.curso ? 'el curso de entrenador' : decisiones.campamento ? 'el campamento' : null);
+export const loQueLoOcupa = (decisiones) => (decisiones.curso ? 'el curso de entrenador' : decisiones.campamento ? 'el campamento' : decisiones.inscripciones?.europa?.mercado?.vuelve ? VOLVER_DE_EUROPA.ocupado : null);
 
 /** Los ids de los torneos de afuera a los que está anotado esta semana. */
 export const anotadosAfuera = (decisiones) => decisiones.inscripciones?.internacional?.torneos ?? [];

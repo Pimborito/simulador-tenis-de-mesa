@@ -82,7 +82,7 @@ function vistaDeLaEscuela(partida) {
   return { deVacaciones: quedan > 0, semanasDeVacaciones: quedan, sePoneAlDia: alDia ? { franjas } : null, texto };
 }
 
-export function vistaDeInicioJugador(partida) {
+export function vistaDeInicioJugador(partida, decisiones = {}) {
   const { usuario, mundo, economia } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
   const fecha = fechaDeLaSemana(mundo);
@@ -96,7 +96,7 @@ export function vistaDeInicioJugador(partida) {
     federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, divisionTexto: NOMBRES_DIVISION[usuario.federacion.division] ?? null, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
-    europa: vidaEnEuropa(partida),
+    europa: vidaEnEuropa(partida, decisiones),
     // Viviendo en Europa, de lo de acá solo vuelve al Campeonato Argentino (los selectivos no están en el calendario).
     competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado && (!usuario.residencia || e.tipo === 'campeonatoArgentino')).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
     escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida),

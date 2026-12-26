@@ -233,6 +233,8 @@ export function jugarSemana(partida, decisiones = {}) {
     frenos.push({ tipo: 'ofertaClub', ofertas: ofertasClub });
   }
   if (r.libroDePases) frenos.push({ tipo: 'libroDePases', hasta: mundo.semana - 1 + LIBRO_DE_PASES.ventanaSemanas - 1 });
+  const volvio = r.europa?.mercado?.volvieron.find((v) => v.id === usuario.id);
+  if (volvio) frenos.push({ tipo: 'volvioDeEuropa', equipo: volvio.equipo, division: volvio.division, porSuCuenta: Boolean(volvio.porSuCuenta) });
   const ofertasEuropa = r.europa?.mercado?.ofertasUsuario ?? [];
   if (ofertasEuropa.length && ofertasEuropa.some((o) => !partida.ofertasEuropaVistas?.includes(o.id))) {
     partida.ofertasEuropaVistas = ofertasEuropa.map((o) => o.id);
