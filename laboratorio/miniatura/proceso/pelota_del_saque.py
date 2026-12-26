@@ -7,10 +7,12 @@ radio con que pica es el de la pelota dibujada, que es más grande.
 
 import numpy as np
 from scipy.optimize import least_squares, minimize
+from medidas import PELOTA
 
 LARGO, ANCHO, ALTO, RED = 2.74, 1.525, 0.76, 0.1525
 R, MASA, G, PASO = 0.02, 0.0027, 9.81, 1 / 1000
 AIRE = 0.5 * 1.2 * np.pi * R**2 / MASA
+ALTO_DEL_SAQUE = 1.018  # a qué altura le pega el que saca: solo para saber antes por dónde va a pasar
 
 
 def volar(p, v, giro, radio, dura):
@@ -129,3 +131,44 @@ def del_punto(d, saque, palma, toca, k_toca, k_suelta, K, ve, FPS, radio):
     termina = (k_toca[1] + len(vuelo) * PASO * FPS) / ve
     print("el rival pega a los", ((k_rival - k_toca[0]) / FPS).round(2), "s en", el_rival.round(2).tolist(), "y el que saca en", toca[1].round(2).tolist())
     return p | dict(pts=pts[: 2 * ve].round(4).tolist(), oculta=[termina, 1.0], en_el_aire=[p["en_el_aire"][0] * K / ve, termina]), k_rival, el_rival
+
+
+def desde_enfrente(p):
+    """Lo mismo, visto por el que está del otro lado de la mesa."""
+    return np.asarray(p) * [-1, 1, -1] - [0, 0, LARGO]
+
+
+def llega_a(saque, z):
+    """Un saque visto por el que recibe: cuándo y por dónde pasa a cierta distancia del borde (z), en segundos y metros."""
+    desde = (saque["lugar"][0], ALTO_DEL_SAQUE, saque["lugar"][1])
+    _, vuelo, _, _ = sacar(desde, saque["giro"], saque["propio"], saque["lejos"], PELOTA)
+    vuelo = desde_enfrente(vuelo)
+    i = np.flatnonzero(vuelo[:, 2] > z)[0]
+    return dict(t=i * PASO, x=vuelo[i, 0], y=vuelo[i, 1], vuelo=vuelo)
+
+
+def de_recepcion(d, saque, palma, saca, k_saca, k_suelta, toca, k_toca, ve, FPS, radio):
+    """El saque del rival y el toque, vistos por el que recibe. palma, saca y k_saca son los del saque, en su propio lado."""
+    k = np.arange(2 * ve) / 2
+    pts = np.stack([np.interp(np.minimum(k, k_suelta), np.arange(len(palma)) / 2, palma[:, c]) for c in range(3)], 1)
+    sube = (k >= k_suelta) & (k < k_saca)
+    pts[sube] = lanzar(pts[sube][0], saca, (k_saca - k_suelta) / FPS, (k[sube] - k_suelta) / FPS)
+    _, vuelo, _, _ = sacar(saca, saque["giro"], saque["propio"], saque["lejos"], radio)
+
+    def poner(desde_k, vuelo):
+        va = k >= desde_k
+        x = np.minimum((k[va] - desde_k) / FPS / PASO, len(vuelo) - 1)
+        pts[va] = np.stack([np.interp(x, np.arange(len(vuelo)), vuelo[:, c]) for c in range(3)], 1)
+
+    poner(k_saca, vuelo)
+    pts = desde_enfrente(pts)
+    # lo poco que falta para que llegue justo a la hoja se reparte desde que pica de su lado
+    i = int(np.ceil(k_toca * 2))
+    pica = np.flatnonzero((k > k_saca) & (pts[:, 2] > -LARGO / 2) & (np.gradient(pts[:, 1]) > 0))[0]
+    falta = toca - np.array([np.interp(k_toca, k, pts[:, c]) for c in range(3)])
+    print("la pelota llega a cm de la hoja:", (falta * 100).round(1))
+    pts += np.outer(np.clip((np.arange(len(pts)) - pica) / (i - pica), 0, 1), falta)
+    t = d["toque"]
+    vuelo = tirar(toca, t["giro"], radio, t["donde"], t["tarda"], pica=True)
+    poner(k_toca, vuelo)
+    return dict(pts=pts.round(4).tolist(), golpes=[], en_el_aire=[k_suelta / ve, 1.0])

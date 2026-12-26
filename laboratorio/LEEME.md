@@ -9,6 +9,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 
 - **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día, igual que la mano en la posición de juego. **Aprobado por Román el 26/12/2026** (la versión del commit `4cc958f`).
 - **Saque y drive (26/12/2026):** en la misma página, botón "Saque y drive". El saque aprobado y el drive aprobado, uno atrás del otro. **Aprobado por Román el 26/12/2026** tal como salió (la versión del commit `54f373f`). El rival sigue siendo un relleno.
+- **Toque corto de derecha (26/12/2026):** en la misma página, botón "Toque corto". Es la primera recepción: el rival hace el saque corto aprobado y el nuestro la deja corta. **Todavía no está aprobado.**
 
 ## Carpetas
 
@@ -115,7 +116,30 @@ Con lo que hay en `golpes/saque/datos/` se empieza desde el paso 3: `python3 uni
 - La mano cambia dos veces (`manos.py`, `agarres` en los datos). Para sacar pellizca la paleta con el pulgar y el índice y suelta el mango, como en el video. A los 0,44 s del toque, mientras la paleta gira, la vuelve a cerrar sobre el mango con el agarre de los otros golpes. La paleta y el resto del personaje no cambian.
 - En la posición de juego la paleta queda nivelada, a 85 cm del piso y casi en línea con el antebrazo (`en_juego` en `golpes.py`). Sale de una foto que pasó Román, no de los videos: ahí el jugador ya la bajó para esperar.
 - La pelota tiene su propia física (`pelota_del_saque.py`), con el giro en tres dimensiones. Con los datos actuales pica una vez de su lado, pasa la red a 2,5 cm y pica dos veces del otro.
-- El rival espera en posición y no devuelve: la recepción no está hecha.
+- El rival espera en posición y no devuelve.
+
+## Un gesto visto por una sola cámara: el toque corto
+
+Sale de un partido, a los 6,5 s del último video de `videos-de-referencia.md`. No hay repeticiones ni otro ángulo, así que cambia el paso 3:
+
+| Paso | Archivo de `golpes/proceso/` | Qué hace |
+|---|---|---|
+| 1 y 2 | Los mismos | La captura del cuerpo recorta alrededor del jugador: en un partido se ve chico y el cuadro es muy grande |
+| 3 | `unico_3_una.py` | Ubica la cámara con la mesa y saca la distancia de los pies, que están en el piso |
+| 4 y 5 | `unico_4_paleta.py`, `unico_5_gesto.py` | Los mismos del saque |
+
+Con lo que hay en `golpes/corto/datos/` se empieza desde el paso 3: `python3 unico_3_una.py corto`.
+
+- La cámara da un error de 2 a 3 píxeles. El esqueleto y la paleta calculados, dibujados sobre el video, coinciden. La paleta se marcó a mano en 35 cuadros.
+- **Lo más flojo es la profundidad:** hacia la cámara no hay nada que la corrija.
+- La hoja va a unos 3 m/s y el video tiene 50 cuadros por segundo: lo que salta de un cuadro a otro es la captura. `SUAVE` en `toma.py` dice cuánto se promedia el brazo.
+
+**En la miniatura** (`RECEPCIONES` en `golpes.py`, `recibir` en `componer.py`):
+
+- El saque es el aprobado, hecho por el rival (`mov_del_rival` en los datos). La pelota tampoco cambia: llega a 5 cm del centro de la hoja y el resto se corrige en el vuelo.
+- La espera antes del paso no se ve en ese video, porque el jugador ya viene moviéndose: usa la posición de juego. La posición de recepción propia sigue pendiente.
+- El pie derecho entra debajo de la mesa con la punta levantada. La zancada es, en proporción, la del video.
+- La devolución pasa la red a 4 cm y pica corto. El rival se queda en posición: no contesta.
 
 ## Prueba 2: la miniatura del juego
 
@@ -231,6 +255,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | La miniatura es más baja que una persona y la mesa no: las manos quedaban por debajo de la mesa | En un saque se copia la altura de las manos respecto de la mesa (`alturas` en `componer.py`) |
 | La paleta atravesaba la mesa en la posición de juego y ningún control lo avisaba: el cálculo ubicaba la mesa con el toque del video y no con el de la miniatura | La mesa se ubica con el toque de la miniatura, igual que en `armar.py`, y `distancias.py` mide también la hoja y las manos contra la mesa |
 | En la posición de juego el codo quedaba tirado para atrás. Lo vio Román: el jugador no se alejaba lo suficiente de la mesa | El brazo no se acomoda para esquivar: se corre el cuerpo. Y comprobar que el video llegue hasta el final del gesto; si no, completarlo con otra toma |
+| En el toque corto la hoja pegaba un tirón antes de tocar que en el video no estaba: era temblor de la captura a 50 cuadros por segundo | El suavizado se mide en tiempo, no en cuadros, y se compara la curva de velocidad de la miniatura con la del video |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes
@@ -238,7 +263,8 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 Nada de esto está aprobado todavía:
 
 - **El ataque a una pelota con corte no está capturado:** el drive que hay es de peloteo.
-- La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). Hoy el rival espera en esa misma pose, como relleno. Se ve cuando haga falta la recepción.
+- **El toque corto espera que lo vea Román.** Si sirve, sigue el toque largo del que sacó (45,5 y 70,6 s del partido) y con los dos se arma un punto: saque corto, toque corto, toque largo.
+- La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). El toque corto también espera en esa misma pose, como relleno.
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.

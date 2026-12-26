@@ -1,6 +1,7 @@
 """Resuelve el peloteo de un golpe o una secuencia con la misma física de la prueba 1 y escribe sitio/datos/<nombre>.{bin,json}.
 
 Un saque lleva su propia pelota (pelota_del_saque.py) y el rival espera en posición. En un punto, además, la devuelve con el mismo golpe.
+En una recepción el que saca es el rival, con el movimiento del saque.
 
 Uso: python3 armar.py nombre   (después de movimiento.py)
 """
@@ -9,9 +10,9 @@ import json, subprocess, sys
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro
-from golpes import GESTOS, PUNTOS, SAQUES, SECUENCIAS
+from golpes import GESTOS, PUNTOS, RECEPCIONES, SAQUES, SECUENCIAS
 from medidas import *
-from pelota_del_saque import LARGO, del_punto, del_saque
+from pelota_del_saque import LARGO, de_recepcion, del_punto, del_saque
 from rutas import FISICA, SITIO, TRABAJO
 
 NOMBRE = sys.argv[1]
@@ -20,8 +21,8 @@ K, FPS = int(m["K"]), int(m["FPS"])
 ev = compuesto["toques"] % K
 VE = int(compuesto["corte"]) // 2 * 2 if "corte" in compuesto else K  # lo que se ve: un punto se corta antes de la vuelta al lugar
 secuencia, punto = SECUENCIAS.get(NOMBRE), PUNTOS.get(NOMBRE)
-saque = SAQUES.get(punto["saque"] if punto else NOMBRE)
-lugar = (secuencia or saque or GESTOS[NOMBRE])["lugar"]
+saque, recepcion = SAQUES.get(punto["saque"] if punto else NOMBRE), RECEPCIONES.get(NOMBRE)
+lugar = compuesto["lugar"] if recepcion else (secuencia or saque or GESTOS[NOMBRE])["lugar"]
 en = lambda a, t: np.stack([np.interp(t % K, np.arange(K + 1), np.r_[a[:, c], a[:1, c]]) for c in range(3)], -1)
 toca = np.array(
     [en(m["pal"], t) * ESCALA + en(m["cara"], t) * l * (GOMA + PELOTA) for t, l in zip(ev, compuesto["lado"])]
@@ -71,8 +72,25 @@ def devuelve(k_rival, pega):
     return np.where(k < arranca, quieto + vaiven, np.minimum(quieto + k - arranca, VE - 2)) / VE
 
 
+def saca_el_rival():
+    """La pelota desde la mano del rival, y él: saca y se queda en posición."""
+    d = SAQUES[recepcion["saque"]]
+    s, c = (np.load(TRABAJO / f"{que}-{recepcion['saque']}.npz") for que in ("movimiento", "compuesto"))
+    pega = float(c["toques"][0])
+    en_s = lambda a, t: np.stack([np.interp(t, np.arange(len(a)), a[:, i]) for i in range(3)], -1)
+    suya = en_s(s["pal"], pega) * ESCALA + en_s(s["cara"], pega) * d["cara"] * (GOMA + PELOTA)
+    va = np.array([d["lugar"][0] - suya[0], 0, d["lugar"][1] - suya[2]])
+    pelota = de_recepcion(recepcion, d, en_s(s["palma"], np.arange(0, len(s["pal"]) - 1, 0.5)) * ESCALA + va, suya + va, pega, float(c["suelta"]), toca[0], ev[0], VE, FPS, PELOTA)
+    k, (a, b) = np.linspace(0, VE, 641), c["espera"]
+    espera_ = a + (b - a) * (0.5 - 0.5 * np.cos(np.maximum(k - a, 0) / FPS * 2 * np.pi / 1.4))
+    return pelota, np.where(k < a, k, espera_) / int(s["K"])
+
+
 corrido = [0, 0]
-if punto:
+if recepcion:
+    pelota, rival = saca_el_rival()
+    mueve = [0, 0, 0]
+elif punto:
     pelota, k_rival, p = del_punto(punto, saque, en(m["palma"], np.arange(0, K, 0.5)) * ESCALA + corre, toca, ev, float(compuesto["suelta"]), K, VE, FPS, PELOTA)
     # la mano sube mientras pega: toca un poco antes o después que el que saca, según la altura a la que le llega
     cerca = ev[1] + np.arange(-10, 10, 0.25)
@@ -97,7 +115,7 @@ bin_ = ((P - lo) / (hi - lo) * 65535).round().astype(np.uint16).tobytes()
 bin_ += b"\0" * (-len(bin_) % 4) + (Q * 32767).round().astype(np.int16).tobytes()
 open(SITIO / f"datos/{NOMBRE}.bin", "wb").write(bin_)
 hojas = m["pal"][:VE:2] * ESCALA + corre
-agarres = {}
+agarres = dict(agarres=[[0, "juego"]], mov_del_rival=recepcion["saque"]) if recepcion else {}
 if saque:
     manos = ["juego", "comun", "juego"] if punto else ["juego", "saque"]
     agarres = dict(agarres=[[0, "saque"]] + [[float(k / VE), mano] for k, mano in zip(compuesto["agarres"], manos)])
@@ -117,7 +135,7 @@ json.dump(
         pelota=pelota,
     )
     | agarres
-    | (dict(corrido=corrido, corta=True) if punto else {}),
+    | (dict(corrido=corrido, corta=True) if punto or recepcion else {}),
     open(SITIO / f"datos/{NOMBRE}.json", "w"),
     separators=(",", ":"),
 )

@@ -1,6 +1,6 @@
 """Lo que comparten los pasos de un gesto que se hace una sola vez, como un saque: no hay repeticiones para promediar, pero se ve la mesa.
 
-Con la mesa y la caída de la pelota se sabe dónde está cada cámara, y todo queda medido en ejes de mesa: x hacia la derecha de quien saca, desde
+Con la mesa y, si se la siguió, la caída de la pelota se sabe dónde está cada cámara, y todo queda medido en ejes de mesa: x hacia la derecha de quien saca, desde
 el medio; y desde el piso; z desde el borde, negativo hacia el rival.
 """
 
@@ -16,6 +16,8 @@ PUNTOS = dict(
     punta_de_la_red=(-ANCHO / 2 - RED, ALTO + RED, -LARGO / 2),
     otra_punta=(ANCHO / 2 + RED, ALTO + RED, -LARGO / 2),
     medio=(0, ALTO, 0),
+    otra_esquina_del_rival=(ANCHO / 2, ALTO, -LARGO),
+    pie_de_la_red=(-ANCHO / 2 - RED, ALTO, -LARGO / 2),
 )
 lente = lambda v: VISTAS[v]["lente"]
 
@@ -44,8 +46,10 @@ def camara(v):
     m = dict(toma.MESA[v])
     k = m.pop("cuadro")
     P, Q = np.array([PUNTOS[n] for n in m]), quieta(v, np.full(len(m), k), list(m.values()))
-    b = leer_pelota(v)
-    b = b[np.any([(b[:, 0] >= i) & (b[:, 0] <= f) for i, f in toma.PELOTA[v]["cae"]], 0)]
+    b = np.zeros((0, 3))
+    if hasattr(toma, "PELOTA"):
+        b = leer_pelota(v)
+        b = b[np.any([(b[:, 0] >= i) & (b[:, 0] <= f) for i, f in toma.PELOTA[v]["cae"]], 0)]
     uv, t = quieta(v, b[:, 0], b[:, 1:]), ((b[:, 0] - 80) / toma.POR_SEGUNDO)[:, None]
     cae = lambda c: c[7:10] + c[10:13] * t - np.array([0, 4.83, 0]) * t**2  # algo menos que 4,905: el aire la frena
 

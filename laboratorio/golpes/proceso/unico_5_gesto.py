@@ -12,12 +12,13 @@ Z, Q = np.load(TRABAJO / "cuerpo.npz"), np.load(TRABAJO / "paleta.npz")
 n = len(Z["X"])
 t, tf = np.arange(n), np.arange(0, n - 1, toma.POR_SEGUNDO / FPS)
 rapidez = lambda x: np.linalg.norm(np.gradient(x, axis=0), axis=1) * FPS
-W = Z["X"] + G(Z["cadera"], 6, axis=0)[:, None]
+C = toma.POR_SEGUNDO / 120  # los suavizados están pensados para 120 cuadros por segundo
+W = Z["X"] + G(Z["cadera"], 6 * C, axis=0)[:, None]
 # el brazo que pega se suaviza poco solo alrededor del toque, que es cuando va rápido: en el resto, lo que tiembla es la captura
-al_pegar = (np.clip((t - toma.TOCA + 42) / 14, 0, 1) * np.clip((toma.TOCA + 34 - t) / 14, 0, 1))[:, None]
-suave = lambda y: al_pegar * G(y, 1.6, axis=0) + (1 - al_pegar) * G(y, 5, axis=0)
+al_pegar = (np.clip(((t - toma.TOCA) / C + 42) / 14, 0, 1) * np.clip((34 - (t - toma.TOCA) / C) / 14, 0, 1))[:, None]
+suave = lambda y: al_pegar * G(y, getattr(toma, "SUAVE", 1.6 * C), axis=0) + (1 - al_pegar) * G(y, 5 * C, axis=0)
 for j in range(24):
-    W[:, j] = suave(W[:, j]) if j in (HOM_D, COD_D, MUN_D, DED_D) else G(W[:, j], 3.2 if j < 12 else 4, axis=0)
+    W[:, j] = suave(W[:, j]) if j in (HOM_D, COD_D, MUN_D, DED_D) else G(W[:, j], (3.2 if j < 12 else 4) * C, axis=0)
 muneca = W[:, MUN_D].copy()
 W = CS(t, W)(tf)
 
@@ -62,12 +63,12 @@ apoyo = np.stack([(lento[k] < 0.35) & (W[:, p, 1] < 0.09) for k, p in PIE.items(
 print("se corre hasta cm", (abs(corre).max(0) * 100).round(1), "apoyado", apoyo.mean(1).round(2))
 
 # ---- la paleta va con la mano ya suavizada
-R = rotacion(CS(t, G(Q["R"], 0.8, axis=0))(tf))
-cen = W[:, MUN_D] + CS(t, suave(Q["sale"] + Z["X"][:, MUN_D] + G(Z["cadera"], 6, axis=0)) - muneca)(tf)
+R = rotacion(CS(t, G(Q["R"], 0.8 * C, axis=0))(tf))
+cen = W[:, MUN_D] + CS(t, suave(Q["sale"] + Z["X"][:, MUN_D] + G(Z["cadera"], 6 * C, axis=0)) - muneca)(tf)
 toca = toma.TOCA / toma.POR_SEGUNDO * FPS
 v, i = np.gradient(cen, axis=0) * FPS, int(round(toca))
 print("al pegar: hoja m/s (derecha, arriba, al rival)", (v[i] * [1, 1, -1]).round(1), "a", cen[i, 1].round(2), "m; la cara mira", (R[i, :, 1] * [1, 1, -1]).round(2))  # fmt: skip
 np.savez(
     TRABAJO.parent / f"lazo-{GOLPE}.npz", q=W, hoja=R[:, :, 2], cara=R[:, :, 1], cen=cen, ap=apoyo, toca=toca,
-    suelta=toma.SUELTA / toma.POR_SEGUNDO * FPS, K=len(W), FPS=FPS,
+    suelta=getattr(toma, "SUELTA", 0) / toma.POR_SEGUNDO * FPS, K=len(W), FPS=FPS,
 )  # fmt: skip

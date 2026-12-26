@@ -154,3 +154,23 @@ PUNTOS = {
         nombre="Drive",
     ),
 }
+
+# Una recepción: el gesto capturado, de la espera a la vuelta, contra uno de los SAQUES, que lo hace el rival. Termina en la posición de juego y se
+# corta ahí, como un punto.
+# lugar: dónde toca la pelota desde el borde (z); de costado va adonde pica el saque. vuelve: de cuándo a cuándo el cuerpo pasa a la posición de
+# juego, en segundos desde el toque, y pasos, cuándo se mueve cada pie. parado: dónde queda (x desde el medio, z desde el borde). queda: segundos
+# en posición hasta el corte. toque: hacia dónde va la pelota (x, z), con qué giro y cuánto tarda en picar.
+RECEPCIONES = {
+    "toque-corto": dict(
+        lazo="lazo-corto.npz",
+        saque="saque",
+        cara=1,
+        lugar=-0.38,
+        vuelve=(0.40, 1.00),
+        pasos=dict(D=(0.42, 0.74), I=(0.66, 0.98)),
+        parado=(-0.15, 0.95),
+        queda=0.55,
+        toque=dict(donde=(0.12, -1.86), giro=(30, 0, 0), tarda=0.37),
+        nombre="Toque corto",
+    ),
+}

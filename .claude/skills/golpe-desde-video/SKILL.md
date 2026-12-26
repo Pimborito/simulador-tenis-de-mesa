@@ -9,7 +9,7 @@ Lleva un golpe filmado a la miniatura 3D del juego. Los programas están en el r
 
 **Antes de capturar, ver si hace falta.** Sin video se puede cambiar poco: la postura, la altura del toque, el lugar y el enganche con otro golpe. Un golpe con otra intención (con efecto, de potencia) se captura: se probó fabricarlo variando el top normal (`VARIANTES` en `laboratorio/miniatura/proceso/golpes.py`) y al usuario se le notó la diferencia de calidad.
 
-**Hasta dónde está probado:** el proceso de golpes repetidos se usó con el topspin de revés, y el de gestos únicos, con un saque péndulo. El topspin de derecha salió con otro anterior. Lo que cambie en un golpe distinto (corte, bloqueo) no está probado: avisarlo y no prometer tiempos.
+**Hasta dónde está probado:** el proceso de golpes repetidos se usó con el topspin de revés, y el de gestos únicos, con un saque péndulo y con un toque corto visto por una sola cámara. El topspin de derecha salió con otro anterior. Lo que cambie en un golpe distinto (corte, bloqueo) no está probado: avisarlo y no prometer tiempos.
 
 ## Reglas
 
@@ -64,6 +64,8 @@ El paso 3 está bien si las cámaras difieren entre 1 y 3 cm en lo que cada una 
 - Mirar si el video llega hasta la posición de juego. Si se corta antes, el final sale de la segunda vista (`LISTO`). En la miniatura tiene que alejarse de la mesa más que una persona (`aleja`): si no, el codo se va para atrás.
 - El agarre del saque no es el de juego: después del toque la mano se vuelve a cerrar sobre el mango (`agarra`, `manos.py`) y la paleta queda nivelada (`en_juego`). Comparar la posición de juego con una foto real, no solo con el video.
 - Para seguir el punto después del saque: una entrada en `PUNTOS` (`golpes.py`). El saque ya resuelto se copia y no se vuelve a calcular; comprobar que quede igual al aprobado.
+- **Con una sola cámara** (un momento de un partido), en el paso 3 va `unico_3_una.py` en vez de `unico_3_unir.py`: la distancia sale de los pies en el piso, así que tienen que verse. La profundidad queda floja: decirlo. `SUAVE` en `toma.py` sube el promedio del brazo si la hoja tiembla en un gesto lento.
+- **Una recepción** va en `RECEPCIONES` y usa el saque aprobado para el rival. Confirmar con el usuario quién toca y en qué momento del video antes de capturar.
 - `TAPADO`: los cuadros en que una cámara no ve un brazo. Se notan como un salto en la curva de la mano libre.
 - En la miniatura va en `SAQUES`, no en `GESTOS`. Comparar cada foto con el cuadro del video desde el mismo ángulo: las cámaras "De frente" e "Impacto" del saque son las de los dos videos.
 

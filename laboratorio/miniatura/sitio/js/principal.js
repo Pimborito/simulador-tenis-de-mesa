@@ -17,11 +17,12 @@ const GOLPES = {
   variados: 'Con efecto y de potencia',
   saque: 'Saque péndulo corto',
   'saque-y-drive': 'Saque y drive',
+  'toque-corto': 'Toque corto de derecha',
 };
 const SECUENCIAS = ['intercalados', 'variados', 'saque-y-drive'];
 // los golpes que cambiaron de postura se pueden ver también como estaban
 const ANTES = { derecha: 'derecha-antes', reves: 'reves-antes' };
-const est = { antes: false, golpe: 'saque-y-drive', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'lateral' };
+const est = { antes: false, golpe: 'toque-corto', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'lateral' };
 const lienzo = $('escena');
 
 async function cargar() {
@@ -196,6 +197,11 @@ async function iniciar() {
     frente: [[2.35, 1.3, 2.95], [0.05, 0.92, 0], 29, true, 0.03],
     impacto: [[2.7, 1.55, -0.45], [0.1, 0.98, 0.05], 29, true, 0.035],
   };
+  // el que recibe: desde donde lo filmaron, atrás y a su derecha, y de cerca del lado de la paleta
+  const AL_RECIBIR = {
+    frente: [[3.6, 1.3, 3.5], [0.1, 0.8, -0.15], 27, true, 0.02],
+    impacto: [[1.9, 1.35, -1.9], [0.1, 0.9, 0], 32, true, 0.035],
+  };
   const ahora = new THREE.Vector3(),
     antesDe = new THREE.Vector3();
   let sigue = false,
@@ -203,7 +209,7 @@ async function iniciar() {
     apertura = 0.04;
   const irA = (k, ya) => {
     est.cam = k;
-    const [p, t, f, s, ap] = (mov.agarres && AL_SACAR[k]) || CAMARAS[k];
+    const [p, t, f, s, ap] = (mov.agarres && (mov.mov_del_rival ? AL_RECIBIR : AL_SACAR)[k]) || CAMARAS[k];
     sigue = s;
     const base = s ? seguirA(est.fase, ahora) : ahora.set(0, 0, 0);
     antesDe.copy(ahora);
@@ -376,7 +382,8 @@ async function iniciar() {
   };
   const elegir = (g) => {
     est.golpe = g;
-    mov = yo.mov = rival.mov = pelota.mov = movimientos[cual()];
+    mov = yo.mov = pelota.mov = movimientos[cual()];
+    rival.mov = movimientos[mov.mov_del_rival] || mov; // en una recepción el rival hace otra cosa: saca
     const [x, z] = mov.corrido || [0, 0];
     rival.grupo.position.set(x, 0, z - LARGO_DE_MESA);
     $('antes').disabled = !ANTES[g];
