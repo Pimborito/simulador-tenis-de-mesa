@@ -1,5 +1,7 @@
 // Qué afiche lleva cada torneo: su imagen, su letra (la clase, en estilos/afiches.css) y cómo se reparte el nombre. Funciones puras.
 
+import { escudoDe } from '../comun/escudo.js';
+import { equipoDe } from '../comun/europa/equipos.js';
 import { imagen } from './imagenes.js';
 
 /** `nombre` reconoce a los que la API da con otro tipo, como los ya jugados, que llegan todos como "abierto". */
@@ -22,16 +24,17 @@ const COMUN = CARTELES.find((c) => c.clase === 'republica');
 const cartelDeTipo = ({ tipo, nombre = '' }) => CARTELES.find((c) => c.tipos.includes(tipo)) ?? CARTELES.find((c) => c.nombre.test(nombre));
 
 /** Los TMT de una misma semana salen con colores distintos: sus claves son números seguidos. */
-function imagenDe({ clase: clases, variantes }, clave = '') {
+function imagenDe({ clase: clases, variantes }, clave = '', conEscudo = false) {
   const [clase] = clases.split(' ');
-  if (!variantes) return imagen(`afiche-${clase}`);
+  if (!variantes) return imagen(`afiche-${clase}${conEscudo ? '-liso' : ''}`);
   return imagen(`afiche-${clase}-${Number(clave.replace(/\D/g, '')) % variantes + 1}`);
 }
 
 /** Lo que va debajo del título: la sede, o para quiénes es. En los de la semana la sede de un TMT viene en el nombre. */
-function bajadaDe({ tipo, nombre, dia, serie, sede }, cartel) {
+function bajadaDe({ tipo, nombre, dia, serie, sede, fecha }, cartel) {
   const lugar = sede?.texto ?? sede;
   if (serie) return `contra ${serie.rival}`;
+  if (fecha) return fecha.rival ? `contra ${fecha.rival}` : fecha.fase;
   if (tipo === 'equipo') return dia;
   if (tipo === 'tmt') return lugar ?? nombre.replace(/^Torneo TMT en /, '');
   if (cartel.clase === 'regional' && lugar) return `Abierto en ${lugar}`;
@@ -39,8 +42,14 @@ function bajadaDe({ tipo, nombre, dia, serie, sede }, cartel) {
   return resto.replace(/\bTC\b/, 'Todo Competidor').replace('Interescuelas', '');
 }
 
+/** El escudo que lleva encima el afiche del equipo: el de la semana llega hecho y el de una serie en Europa sale de su nombre. */
+function escudoPara({ escudo, tipo, serie }) {
+  if (escudo) return escudo; if (tipo !== 'ligaEuropa') return '';
+  const { id, nombre, identidad } = equipoDe(serie.equipo); return escudoDe(id, nombre, identidad);
+}
+
 /** El afiche de un torneo, de la semana o ya jugado. */
 export function cartelDe(torneo) {
-  const cartel = cartelDeTipo(torneo) ?? { ...COMUN, antes: '', titulo: torneo.nombre };
-  return { clase: cartel.clase, imagen: imagenDe(cartel, torneo.clave ?? String(torneo.nombre.length)), antes: torneo.serie ? '' : cartel.antes ?? '', titulo: cartel.titulo, bajada: bajadaDe(torneo, cartel), cuando: torneo.tipo === 'equipo' ? 'Esta semana' : torneo.dia ?? `Semana ${torneo.semana}` };
+  const cartel = cartelDeTipo(torneo) ?? { ...COMUN, antes: '', titulo: torneo.nombre }; const escudo = escudoPara(torneo);
+  return { clase: cartel.clase, imagen: imagenDe(cartel, torneo.clave ?? String(torneo.nombre.length), Boolean(escudo)), escudo, antes: torneo.serie ? '' : cartel.antes ?? '', titulo: torneo.europa ? torneo.nombre : cartel.titulo, bajada: bajadaDe(torneo, cartel), cuando: torneo.tipo === 'equipo' ? 'Esta semana' : torneo.dia ?? `Semana ${torneo.semana}` };
 }

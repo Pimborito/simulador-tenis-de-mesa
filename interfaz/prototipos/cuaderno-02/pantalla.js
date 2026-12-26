@@ -108,7 +108,7 @@ export const pantalla = {
   hojas: [
     { href: aca('../cuaderno-01/estilos/base.css') }, { href: aca('../cuaderno-01/estilos/cuaderno.css') },
     ...['../cuaderno-01/estilos/editor.css', '../cuaderno-01/estilos/nota.css', 'estilos/celular.css'].map((h) => ({ href: aca(h), media: CELULAR })),
-    ...['../comun/libro/hoja.css', '../comun/avisos/avisos.css', '../comun/avisos/planilla.css'].map((h) => ({ href: aca(h) })),
+    ...['../comun/libro/hoja.css', '../comun/avisos/avisos.css', '../comun/avisos/planilla.css', '../comun/europa/postal.css'].map((h) => ({ href: aca(h) })),
     ...['estilos/libro.css', 'estilos/derecha.css'].map((h) => ({ href: aca(h), media: PC })), { href: aca('estilos/avance.css') },
   ],
   cuerpo: '<main id="mesa"></main><section id="papeles" hidden></section><div id="aviso" class="mensaje" role="status"></div>',

@@ -47,7 +47,7 @@ nav [aria-selected=true] { background: #ffffff2b; box-shadow: inset 0 0 0 1px #f
 .volver svg { width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .de-cerca .ficha { grid-area: ficha; }
 .ficha { position: relative; padding: 1.1rem 1.4rem 0; background: linear-gradient(#fffaf0, #faf1dd); color: #2b2622; border-radius: 3px; box-shadow: 0 2px 3px #0005, 0 12px 26px #0007; }
-.ficha > * + * { margin-top: .7rem; }
+.ficha > * + * { margin-top: .7rem; } .ficha > :last-child:not(.talon) { padding-bottom: 1.1rem; }
 .ficha h2 { padding-bottom: .45rem; border-bottom: 3px solid #2b2622; }
 .datos-a-mano > div { display: flex; align-items: baseline; gap: .7rem; border-bottom: 1.5px dotted #2b262275; }
 .datos-a-mano dt { flex: none; width: 4.4rem; font-size: .84rem; color: #6b6058; } .datos-a-mano dd { min-width: 0; overflow-wrap: anywhere; padding: .28rem 0 .02rem; font: 1.16rem/1.25 k; color: #1c4a94; }
@@ -81,3 +81,4 @@ fieldset { min-width: 0; border: 0; padding: 0; } legend { float: left; width: 1
 @media (max-width: 360px) { .cruces { grid-template-columns: 1fr 1fr; } nav { gap: 0; padding-inline: .15rem; } nav button { font-size: .72rem; } nav img { width: 2.7rem; height: 2.7rem; } }
 /* Celular acostado: los íconos sin nombre y los afiches en una fila. */
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) { nav button { width: 4rem; font-size: .78rem; padding: .1rem 0 .2rem; } nav img { width: 2.6rem; height: 2.6rem; } nav { gap: 0; } .de-cerca .pieza { width: min(100%, 13rem); } }
+.vacio.con-escudo .borde { margin-top: .7rem; } .vacio.con-escudo svg { display: block; width: 5.5rem; margin: 0 auto .6rem; }

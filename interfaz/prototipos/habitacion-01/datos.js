@@ -1,5 +1,6 @@
 // De lo que contesta la API a lo que se ve en la pieza. Funciones puras: no tocan la pantalla.
 import { hayAlgoEnElCelular } from '../celular-01/datos.js';
+import { clubDeHoy, VIVE_ALLA } from '../comun/europa/equipos.js';
 import { nivelDeLaLata } from '../lata-01/datos.js';
 import { medallaDe } from '../torneos-01/datos.js';
 
@@ -27,9 +28,9 @@ function conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, cursos, sel
 }
 
 export function piezaALaVista({ inicio, plantilla, inscripciones, redes, cursos, seleccion, economia, historial, legado, jugados }) {
-  const { persona, club, clubId, identidadDelClub, fecha, saldo } = inicio;
+  const { persona, fecha, saldo, europa } = inicio;
   return {
-    persona, fecha, saldo, club: clubId ? { id: clubId, nombre: club, identidad: identidadDelClub } : null,
+    persona, fecha, saldo, club: clubDeHoy(inicio), donde: europa ? VIVE_ALLA : '',
     ganado: loGanado(jugados, legado.vidaActual.listaDeTitulos), lata: nivelDeLaLata(economia, historial).nivel,
     pendientes: conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, cursos, seleccion, economia, legado }),
   };

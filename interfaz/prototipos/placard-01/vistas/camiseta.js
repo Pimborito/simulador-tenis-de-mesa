@@ -1,19 +1,21 @@
 // La camiseta: el club, el profe con lo que dice esta semana, las clases particulares y el pase.
 
 import { escudoDe, tieneDisenio } from '../../comun/escudo.js';
+import { CENTRO } from '../../comun/europa/equipos.js';
 import { imagen } from '../imagenes.js';
+import { clubDeAca, miContrato } from './europa.js';
 import { aMano, datosAMano, deCerca, limpio } from '../../comun/objetos/piezas.js';
 
 const modelo = (id) => (tieneDisenio(id) ? id : 'neutra'); const deLaRopa = (id, forma = '') => imagen(`camisetas/${modelo(id)}${forma}`);
 const parada = matchMedia('(max-aspect-ratio: 1/1)'); // el mismo corte de placard.css
 const YA_EN_LA_FOTO = 'tmr'; // la foto del placard trae las cosas de Berazategui
-export const fotosDelClub = (id) => [deLaRopa(id), ...(id === YA_EN_LA_FOTO ? [] : [deLaRopa(id, parada.matches ? '-celular' : '-pc')])];
-/** La camiseta de un club que nació en la partida es una lisa, con su escudo puesto encima. */
+export const fotosDelClub = ({ clubId: id, prenda }) => [prenda ?? deLaRopa(id), ...(id === YA_EN_LA_FOTO ? [] : [deLaRopa(id, parada.matches ? '-celular' : '-pc')])];
+/** La camiseta de un club que no es del catálogo: la suya, pintada, con su escudo puesto encima. En la foto del placard va sobre la lisa, que pone la sombra. */
 const parche = (d, donde) => (tieneDisenio(d.clubId) || !d.escudo ? '' : `<span class="parche ${donde}">${d.escudo}</span>`);
-const camiseta = (d) => `<div class="objeto camiseta-grande"><img src="${deLaRopa(d.clubId)}" alt="">${parche(d, 'pecho')}</div>`;
+const camiseta = (d) => `<div class="objeto camiseta-grande"><img src="${d.prenda ?? deLaRopa(d.clubId)}" alt="">${parche(d, 'pecho')}</div>`;
 
 /** Lo que cambia con el club en la foto del placard: la camiseta colgada y, en la PC, el escudo del bolso. */
-export const cosasDelClub = (d) => (d.clubId === YA_EN_LA_FOTO ? '' : `<div class="del-club"><picture><source media="(max-aspect-ratio: 1/1)" srcset="${deLaRopa(d.clubId, '-celular')}"><img src="${deLaRopa(d.clubId, '-pc')}" alt=""></picture></div>${parche(d, 'colgada')}${parche(d, 'bolso')}`);
+export const cosasDelClub = (d) => (d.clubId === YA_EN_LA_FOTO ? '' : `<div class="del-club"><picture><source media="(max-aspect-ratio: 1/1)" srcset="${deLaRopa(d.clubId, '-celular')}"><img src="${deLaRopa(d.clubId, '-pc')}" alt=""></picture>${d.prenda ? `<img class="prenda" src="${d.prenda}" alt="">` : ''}</div>${parche(d, 'colgada')}${parche(d, 'bolso')}`);
 
 function profe(p) {
   if (p.sinProfe) return `<p class="nota">${limpio(p.sinProfe)}</p>`;
@@ -32,4 +34,8 @@ function pase(accion, elegido) {
   return `<p class="nota">El libro de pases está abierto. Elegí un club:</p><div class="clubes">${clubes.map((c) => `<button data-a="club:${c.clave}" aria-pressed="${c.clave === elegido}">${escudoDe(c.clave, c.texto, c.identidad)}${limpio(c.texto)}</button>${c.clave === elegido ? `<button class="tinta irme" data-a="pedirPase">Irme a ${limpio(c.texto)}</button>` : ''}`).join('')}</div>`; // el botón va pegado al elegido: la lista es larga
 }
 
-export const vistaDeLaCamiseta = (d, { clubElegido }) => deCerca(camiseta(d), `<header>${d.escudo}<h2>${limpio(d.club)}</h2></header><h3>Mi profe</h3>${profe(d.profe)}<h3>Clases particulares</h3>${clases(d)}<h3 data-parte="pase">Pase</h3>${pase(d.pase, clubElegido)}`, 'club');
+/** Viviendo en Europa: el contrato con el equipo de allá, el cuerpo técnico y el club que lo espera acá. */
+const enEuropa = ({ europa, deAca, profe: p }, confirma) => `${miContrato(europa, confirma)}<h3>Cuerpo técnico</h3>${profe({ ...p, nombre: CENTRO })}${clubDeAca(deAca)}`;
+const enSuClub = (d, clubElegido) => `<h3>Mi profe</h3>${profe(d.profe)}<h3>Clases particulares</h3>${clases(d)}<h3 data-parte="pase">Pase</h3>${pase(d.pase, clubElegido)}`;
+
+export const vistaDeLaCamiseta = (d, { clubElegido, confirma }) => deCerca(camiseta(d), `<header>${d.escudo}<h2>${limpio(d.club)}</h2></header>${d.europa ? enEuropa(d, confirma) : enSuClub(d, clubElegido)}`, 'club');

@@ -25,5 +25,7 @@ export const CASOS = [
   { clave: 'inactivo', nombre: 'Años sin jugar', texto: 'Puede pedir la recategorización.', archivo: 'adulto', preparar: ({ usuario }) => { usuario.federacion.inactivo = true; usuario.federacion.fechasSinJugar = 36; } },
   { clave: 'pocoInactivo', nombre: 'Dos años sin jugar', texto: 'Todavía no puede pedir la recategorización.', archivo: 'adulto', preparar: ({ usuario }) => { usuario.federacion.inactivo = true; usuario.federacion.fechasSinJugar = 14; } },
   { clave: 'otroClub', nombre: 'En otro club', texto: 'Juega en Espiral: cambian la camiseta, el bolso y el carnet.', archivo: 'carrera', preparar: mudarA('spin') },
+  { clave: 'europa', nombre: 'Viviendo en Europa', texto: 'Con contrato en Portugal y plata para volverse antes.', archivo: 'europa', saldo: 4000000 },
+  { clave: 'europaSinPlata', nombre: 'En Europa, sin plata', texto: 'No le alcanza para el pasaje de vuelta.', archivo: 'europa' },
   { clave: 'clubNuevo', nombre: 'En un club nuevo', texto: 'Un club que nació en la partida: camiseta lisa y escudo con iniciales.', archivo: 'carrera', preparar: mudarAUnoNuevo },
 ];

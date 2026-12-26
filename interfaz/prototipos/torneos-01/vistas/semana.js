@@ -1,12 +1,13 @@
 // "Esta semana": los afiches de los torneos sobre el escritorio y, al tocar uno, su ficha de inscripción.
 
+import { fechaEscrita } from '../../comun/europa/equipos.js';
 import { cartelDe } from '../carteles.js';
 import { enPesos, maximoDeCategorias } from '../datos.js';
 import { irALoQueViene, loQueViene } from './viene.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
 /** Lo que dice el pie del afiche: cuánto cuesta. Con el equipo y con la Selección no se paga. */
-const pieDe = (t) => (t.seleccion ? '' : t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : '') : t.costo.texto);
+const pieDe = (t) => (t.seleccion ? '' : t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : t.fecha?.rival && t.fecha.deLocal !== null ? (t.fecha.deLocal ? 'De local' : 'De visitante') : '') : t.costo.texto);
 
 /** Lo que vas a gastar, como un recibo. */
 function recibo(torneos, saldo) {
@@ -32,11 +33,18 @@ function dobles({ dobles: d }, borrador) {
   return `<fieldset><legend>Dobles</legend>${cruz('dobles', borrador.dobles, `Jugar también el dobles<small>${limpio(d.categoria.texto)}. ${con}.</small>`)}</fieldset>`;
 }
 
+/** El pedido al capitán, si la serie tiene dobles. */
+const doblesDelEquipo = (equipo) => (equipo.series ? `<fieldset><legend>Dobles del equipo</legend><p>${equipo.pedido ? 'Ya se lo pediste. El capitán decide el día de la serie.' : 'Le podés pedir al capitán que te ponga en el dobles. Decide él, el día de la serie.'}</p></fieldset>
+    <div class="talon"><button class="${equipo.pedido ? 'borde' : 'oro'}" data-a="pedirDobles:${equipo.pedido ? 'no' : 'si'}">${equipo.pedido ? 'Ya no quiero jugarlo' : 'Pedir el dobles'}</button></div>` : '');
+/** Cómo va su equipo de Europa, con la tabla a un toque. */
+const enLaTabla = ({ tabla }) => { const suyo = tabla?.equipos.find((e) => e.esElSuyo); return suyo ? `<div class="talon"><p><small>En la liga</small><b>${suyo.puesto}° de ${tabla.equipos.length}</b></p><button class="borde" data-a="miLiga">Ver la tabla</button></div>` : ''; };
+/** La serie de esta semana con su equipo de Europa. */
+const fichaDeEuropa = ({ europa, fecha, equipo }) => `<h2>${limpio(europa.equipo)}</h2>${datosAMano(aMano('Liga', europa.division), aMano('Fecha', fecha.fase), aMano('Contra', fecha.rival ?? 'A confirmar'), fecha.deLocal === null ? '' : aMano('Dónde', fecha.deLocal ? 'De local' : 'De visitante'))}
+    <p>Te convoca el capitán: no hay que anotarse ni pagar.</p>${doblesDelEquipo(equipo)}${enLaTabla(europa)}`;
+
 function fichaDelEquipo({ equipo }) {
   return `<h2>Series con tu equipo</h2>${datosAMano(...equipo.series.map((x) => aMano('Juegan', x.nombre)))}
-    <p>A los singles te convoca el capitán: no hay que anotarse ni pagar.</p>
-    <fieldset><legend>Dobles del equipo</legend><p>${equipo.pedido ? 'Ya se lo pediste. El capitán decide el día de la serie.' : 'Le podés pedir al capitán que te ponga en el dobles. Decide él, el día de la serie.'}</p></fieldset>
-    <div class="talon"><button class="${equipo.pedido ? 'borde' : 'oro'}" data-a="pedirDobles:${equipo.pedido ? 'no' : 'si'}">${equipo.pedido ? 'Ya no quiero jugarlo' : 'Pedir el dobles'}</button></div>`;
+    <p>A los singles te convoca el capitán: no hay que anotarse ni pagar.</p>${doblesDelEquipo(equipo)}`;
 }
 
 /** De los TMT y de los Regionales se juega uno por fin de semana: anotarse en otro cambia al anterior. */
@@ -73,16 +81,20 @@ function fichaDeInscripcion(t, { borrador, cambio, jugador, torneos, falta, conf
     <div class="talon"><p><small>Inscripción</small><b>${limpio(t.costo.texto)}</b></p>${accion}</div>`;
 }
 
+/** Viviendo en Europa, la semana en que su equipo no juega: cuándo es la próxima. */
+const sinFecha = ({ equipo, proximaFecha: f, tabla }, escudo) => `<div class="vacio con-escudo">${escudo}<h2>Esta semana no jugás</h2><p>${f ? `${limpio(fechaEscrita(f))}.` : `${limpio(equipo)} no tiene fechas a la vista.`}</p><p>Los WTT están en "De afuera".</p>${tabla ? '<button class="borde" data-a="miLiga">Ver la tabla de tu liga</button>' : ''}</div>`;
+
 export function vistaDeLaSemana(d) {
+  if (!d.torneos.length && d.europa) return `<div class="lista escritorio">${sinFecha(d.europa, d.escudo)}</div>`;
   if (!d.torneos.length) return `<div class="lista escritorio">${vacio('Esta semana no hay torneos', 'Buen momento para entrenar o descansar. En "De afuera" está lo que se viene de los WTT.')}${loQueViene(d.viene)}</div>`;
   if (!d.enDetalle) {
     const afiches = d.torneos.map((t) => afiche(cartelDe(t), {
       etiqueta: 'button', atributos: t.seleccion ? `data-a="aLaSeleccion" aria-label="${limpio(t.nombre)}, ver en el celular"` : `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`,
       clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: `${t.seleccion ? sello(false, t.sello) : t.inscripto ? sello() : ''}${chocaCon(t, d.falta) ? nota(d.falta) : ''}`,
     }));
-    return `<div class="lista escritorio">${irALoQueViene(d.viene)}<div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${recibo(d.torneos, d.saldo)}${loQueViene(d.viene)}</div>`;
+    return `<div class="lista escritorio">${irALoQueViene(d.viene)}<div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${d.europa && !d.torneos.some((t) => t.costo) ? '' : recibo(d.torneos, d.saldo)}${loQueViene(d.viene)}</div>`;
   }
   const t = d.torneos.find((x) => x.clave === d.elegido) ?? d.torneos[0];
   const pieza = afiche(cartelDe(t), { clase: `pieza ${t.cerrado ? 'apagado' : ''}`, pie: pieDe(t), encima: t.inscripto ? sello(d.recien) : '' });
-  return deCerca('Todos los afiches', pieza, t.equipo ? fichaDelEquipo(t) : fichaDeInscripcion(t, d));
+  return deCerca('Todos los afiches', pieza, t.europa ? fichaDeEuropa(t) : t.equipo ? fichaDelEquipo(t) : fichaDeInscripcion(t, d));
 }

@@ -1,6 +1,6 @@
 // Las dos páginas del cuaderno abierto. Izquierda: la semana o la propuesta del profe. Derecha: la franja elegida, el plan del profe y la plata, o la comparación de una franja con la propuesta.
 import { casilla, icono, LAMINAS, lamina, limpio } from '../cuaderno-01/dibujos.js';
-import { tarjeta } from '../cuaderno-01/nota.js';
+import { nombreDelPlan, tarjeta } from '../cuaderno-01/nota.js';
 import { recorteListo } from './avance/fotos.js';
 import { detalleDe, diaDe, enElCatalogo, FRANJAS, franjaDe, gastoDe, pesos } from '../cuaderno-01/semana.js';
 
@@ -21,7 +21,7 @@ function grilla({ dias, propios, elegida, distintas, escudo }) {
   return `<div class="columnas"><b></b>${[['amanecer', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']].map(([i, t]) => `<span>${icono(i, 24)}${t}</span>`).join('')}</div><div class="grilla">${filas}</div>`;
 }
 export const semana = (d) => `<header>${flecha('salir', 'Volver a la habitación')}<img src="${TITULO}" alt="Mi semana"><p class="fecha">${limpio(d.inicio.fecha)}</p></header>${grilla(d)}`;
-export const propuesta = (d) => `<header>${flecha('volver', 'Volver a mi semana')}<h1 class="titulo-pegado">Plan del profe</h1><p class="fecha">${d.distintas.size ? `<i class="resaltador"></i>${d.distintas.size} ${d.distintas.size === 1 ? 'cambio' : 'cambios'} contra tu semana` : 'Igual que tu semana'}</p></header>${grilla(d)}`;
+export const propuesta = (d) => `<header>${flecha('volver', 'Volver a mi semana')}<h1 class="titulo-pegado">${nombreDelPlan(d.propuesta)}</h1><p class="fecha">${d.distintas.size ? `<i class="resaltador"></i>${d.distintas.size} ${d.distintas.size === 1 ? 'cambio' : 'cambios'} contra tu semana` : 'Igual que tu semana'}</p></header>${grilla(d)}`;
 
 function franja(d) {
   const { dias, elegida, plan } = d; const f = franjaDe(dias, elegida); const a = f.actividad; const libre = a.tipo === 'libre';
@@ -36,5 +36,5 @@ export const resumen = (d) => franja(d) + tarjeta(d) + pie(d);
 /** La franja elegida en la propuesta, al lado de la que tiene el jugador. */
 export function comparada(d) {
   const f = franjaDe(d.dias, d.elegida); const mia = franjaDe(d.propios, d.elegida); const cambia = d.distintas.has(d.elegida); const una = (titulo, x) => `<div><small>${titulo}</small><b>${limpio(x.texto)}</b><p>${limpio(detalleDe(d.plan.catalogo, x.actividad, { corto: true }))}</p></div>`;
-  return `<section class="comparada ${cambia ? 'cambia' : ''}"><h2 class="marcado">${lugar(d)}</h2>${cambia ? una('El profe pone', f) + una('Vos tenés', mia) : una(f.fija ? 'Horario fijo' : 'Igual que en tu semana', f)}</section>`;
+  return `<section class="comparada ${cambia ? 'cambia' : ''}"><h2 class="marcado">${lugar(d)}</h2>${cambia ? una(d.propuesta.delCentro ? 'El centro pone' : 'El profe pone', f) + una('Vos tenés', mia) : una(f.fija ? 'Horario fijo' : 'Igual que en tu semana', f)}</section>`;
 }

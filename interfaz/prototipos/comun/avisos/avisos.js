@@ -2,12 +2,13 @@
 
 import { limpio } from '../../cuaderno-01/dibujos.js';
 import { escudoDe } from '../escudo.js';
+import { equipoDe } from '../europa/equipos.js';
 import { EMBLEMA } from '../seleccion/emblema.js';
 
 /** Qué papel lleva cada tipo de aviso. Los que no están van en una circular del club. */
 const PAPELES = {
   lesion: 'certificado', carreraTerminada: 'certificado',
-  ofertaClub: 'carta', ofertaEuropa: 'carta', ofertaEntrenador: 'carta', ofertaSponsor: 'carta', sponsorVencido: 'carta', sponsorIncumplido: 'carta', sponsorRescindido: 'carta',
+  ofertaClub: 'carta', ofertaEuropa: 'europa', renovarEnEuropa: 'europa', ofertaEntrenador: 'carta', ofertaSponsor: 'carta', sponsorVencido: 'carta', sponsorIncumplido: 'carta', sponsorRescindido: 'carta',
   eventoDeVida: 'mensaje', momentoViral: 'mensaje', communityManagerSeVa: 'mensaje', parejaDeDobles: 'mensaje', ayudaDeLaFamilia: 'mensaje',
   cursoDisponible: 'folleto', cursoCompleto: 'folleto',
   finDeAnio: 'anuario', metaCumplida: 'sobre',
@@ -15,7 +16,7 @@ const PAPELES = {
   elegirOcupacion: 'formulario', seleccion: 'federacion',
 };
 /** Lo que va impreso arriba de cada papel. */
-const MEMBRETES = { certificado: 'Certificado médico', carta: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso', federacion: 'Selección Argentina' };
+const MEMBRETES = { certificado: 'Certificado médico', carta: '', europa: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso', federacion: 'Selección Argentina' };
 const A_LAS_MARCAS = { texto: 'Ver mis marcas', a: ['celular', { app: 'marcas' }] };
 const A_LAS_REDES = { texto: 'Ver mis redes', a: ['celular', { app: 'redes' }] };
 const A_LOS_AHORROS = { texto: 'Ver mis ahorros', a: ['lata', { objeto: 'lata' }] };
@@ -39,8 +40,24 @@ function resumenDelAnio(anio) {
 /** Cuando la Selección cuenta más de una cosa junta, cada una va con su título. */
 const textoDe = ({ tipo, texto, datos }) => (tipo === 'seleccion' && datos.avisos.length > 1 ? datos.avisos.map((a) => `<h3>${limpio(a.titulo)}</h3><p>${limpio(a.texto)}</p>`).join('') : `<p>${limpio(texto)}</p>`);
 
+/** Un contrato de Europa: el equipo, lo que se firma y su botón. */
+function contrato({ equipo: nombre, division: enQueLiga, sueldo }, plazo, boton) {
+  const { id, identidad } = equipoDe(nombre); const { porSemana, texto } = sueldo; const [, division, pais] = enQueLiga.match(/^(.*?)(?: \((\D+)\))?$/);
+  return `<section class="contrato"><header>${escudoDe(id, nombre, identidad)}<div><h3>${limpio(nombre)}</h3><p>${limpio([division, pais].filter(Boolean).join(' · '))}</p></div></header>
+    <dl>${plazo}${porSemana ? dato('Cobrás', texto) + dato('En pesos, por semana', porSemana.texto).replace('<dd>', '<dd class="monto">') : ''}</dl>${porSemana ? '' : `<p>${limpio(texto)}.</p>`}${boton}</section>`;
+}
+const papelDeEuropa = (titulo, texto, contratos, seQueda) => `<article class="aviso-del-motor aviso-europa ${contratos.length > 1 ? 'con-varias' : ''}" role="dialog" aria-labelledby="titulo-del-aviso"><h2 id="titulo-del-aviso">${titulo}</h2><p>${texto}</p>
+    <div class="contratos">${contratos.join('')}</div><div class="aviso-opciones varias">${seQueda}</div></article>`;
+/** Cada equipo que lo llama, con lo suyo. Hay que contestar en el momento. */
+const ofertasDeEuropa = ({ datos: { ofertas }, porDefecto }) => papelDeEuropa('Te llaman de Europa', 'Vivirías y entrenarías en Mirandela, Portugal. Volvés para el Campeonato Argentino y lo de la Selección.',
+  ofertas.map((o) => contrato(o, dato('Contrato', o.tipoTexto.replace('Contrato por', 'Por').replace(/^Por la /, 'Por una ')) + dato('Dura', o.dura.replace(':', ',')), `<button data-a="contestar:aceptar:${limpio(o.id)}">Irme con ${limpio(o.equipo)}</button>`)), `<button class="tranquila" data-a="contestar:${porDefecto}">No me voy</button>`);
+/** Su equipo de allá quiere que siga. Decir que no lo deja pendiente en el contrato, en el placard. */
+const renovacionDeEuropa = ({ titulo, texto, datos: o }) => papelDeEuropa(limpio(titulo), limpio(texto), [contrato(o, dato('Contrato', 'Una temporada más') + dato('Hasta', o.hasta.texto.split(' · ')[1]), `<button data-a="contestar:renovar">Renovar con ${limpio(o.equipo)}</button>`)], '<button class="tranquila" data-a="contestar:no">Vuelvo cuando termine</button>');
+
 /** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla */
 export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false }) {
+  if (freno.tipo === 'ofertaEuropa') return ofertasDeEuropa(freno);
+  if (freno.tipo === 'renovarEnEuropa') return renovacionDeEuropa(freno);
   const papel = PAPELES[freno.tipo] ?? 'circular';
   const membrete = MEMBRETES[papel]; const destino = conDestino && freno.opciones.length === 1 && DESTINOS[freno.tipo]; const varias = freno.opciones.length > 1 || destino;
   return `<article class="aviso-del-motor aviso-${papel}" role="dialog" aria-labelledby="titulo-del-aviso">
