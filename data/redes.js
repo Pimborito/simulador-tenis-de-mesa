@@ -64,7 +64,7 @@ export const SPONSORS = {
       marcas: ['Pampa Sport', 'Quebracho Tenis de Mesa', 'Andina Indumentaria', 'Vértigo Energy', 'Mate Fuerte', 'Súper Sur', 'Gomas Tornado', 'Río Ancho Seguros'],
     },
     marcaGlobal: {
-      fama: 30, pagoSemanal: 300000, semanas: 104, publicaciones: 3, seguidoresDeReferencia: 60000,
+      fama: 30, pagoSemanal: 300000, semanas: 104, publicaciones: 3, seguidoresDeReferencia: 60000, maximo: 1, // maximo: cuántas de ese escalón a la vez (v0.132.0): piden exclusividad
       marcas: ['Vórtice Performance', 'Titán Rackets', 'Nórdica Pro', 'Aurora Global', 'Lumbre Sport', 'Meridiano Wear'],
     },
   },
@@ -76,7 +76,7 @@ export const SPONSORS_DEL_ENTRENADOR = {
   escalones: {
     comercio: { pagoSemanal: 12000 },
     marcaNacional: { pagoSemanal: 30000 },
-    marcaGlobal: { pagoSemanal: 100000, fama: 64, maximo: 1 }, // maximo: cuántos contratos de ese escalón a la vez
+    marcaGlobal: { pagoSemanal: 100000, fama: 64 },
   },
 };
 

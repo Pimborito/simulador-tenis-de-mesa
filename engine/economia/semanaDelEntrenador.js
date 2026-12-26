@@ -2,13 +2,14 @@
 // propio, la vida (cuando se independizó), lo que se gastó en los alumnos (psicólogo, viajes a ver chicos), los cursos y
 // las capacitaciones, y desde la v0.41 sus redes (sponsors, community manager). Después se cierra la cuenta (préstamos, deuda; desde v0.31 el entrenador también quiebra y la vida termina).
 
-import { gastosDeSuVida, costoDeUnViaje, costoDeLasVacaciones, venderParaPagar } from '../entrenador/nivelDeVida.js';
+import { costoDeUnViaje, costoDeLasVacaciones } from '../entrenador/nivelDeVida.js';
 import { pagarASuEquipo } from '../entrenador/equipoPropio.js';
 import { semanaDeLaEscuelita } from '../entrenador/escuelita.js';
 import { ENTRENADOR, PRECIOS } from '../../data/economia.js';
 import { ROLES } from '../../data/entrenador.js';
 import { asentar, precio } from './cuenta.js';
 import { aporteSemanal } from './familia.js';
+import { gastosDeSuVida, venderParaPagar } from './bienes.js';
 import { costoDelModulo } from './costos.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { liquidarClub } from '../club/caja.js';

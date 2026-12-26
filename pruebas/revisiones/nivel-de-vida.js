@@ -1,4 +1,4 @@
-// Revisión del nivel de vida del entrenador (v0.100.0): engine/entrenador/nivelDeVida.js y api/vistas/nivelDeVida.js.
+// Revisión del nivel de vida del entrenador (v0.100.0): engine/entrenador/nivelDeVida.js, engine/economia/bienes.js y api/vistas/nivelDeVida.js. Lo del jugador, en plata-del-jugador.js.
 // Uso: node pruebas/revisiones/nivel-de-vida.js [semilla]
 // Qué tiene que dar: todo "ok" y al final "errores 0". Mira de qué sale el estrés y la acción que se pierde si es alto, la compra y la venta de la casa y el
 // auto, lo que cambian en los gastos y en los viajes, el patrimonio, la venta para no quebrar, las vacaciones, el guardado y los mensajes. Al final, dos años
@@ -11,10 +11,12 @@ import { propuestaDeLaSemana } from '../../engine/entrenador/propuestaDeLaSemana
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { decisionesDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import { patrimonioDelUsuario } from '../../engine/carrera/retiro.js';
-import { cerrarSemanaDeEstres, comprarBien, venderBien, costoDeUnViaje, loQueHayQuePoner, precioDelBien, valorDelBien, viviendaDe } from '../../engine/entrenador/nivelDeVida.js';
+import { cerrarSemanaDeEstres, costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
+import { comprarBien, venderBien, loQueHayQuePoner, precioDelBien, valorDelBien, viviendaDe } from '../../engine/economia/bienes.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
-import { ESTRES_DEL_ENTRENADOR as E, VIVIENDAS, AUTO } from '../../data/nivelDeVida.js';
+import { ESTRES_DEL_ENTRENADOR as E } from '../../data/nivelDeVida.js';
+import { VIVIENDAS, AUTO } from '../../data/bienes.js';
 import { ROLES } from '../../data/entrenador.js';
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
 import { argumento } from './comun.js';
@@ -59,22 +61,22 @@ console.log('2. La casa y el auto');
   jugarSemanaEntrenador(p, {});
   const vidaAlquilando = p.economia.semana.gastos.vida;
   const antes = p.economia.saldo, patrimonio = patrimonioDelUsuario(p).patrimonio;
-  verificar(comprarBien(p, 'departamento').ok && cerca(antes - p.economia.saldo, precioDelBien(p.economia, 'departamento')) && viviendaDe(p.entrenador) === 'departamento', `compra el departamento ($ ${Math.round(precioDelBien(p.economia, 'departamento') / 1e6)} millones)`);
+  verificar(comprarBien(p, 'departamento').ok && cerca(antes - p.economia.saldo, precioDelBien(p.economia, 'departamento')) && viviendaDe(p.usuario) === 'departamento', `compra el departamento ($ ${Math.round(precioDelBien(p.economia, 'departamento') / 1e6)} millones)`);
   verificar(patrimonioDelUsuario(p).patrimonio > patrimonio - precioDelBien(p.economia, 'departamento') * 0.1, 'sigue contando en el patrimonio');
   jugarSemanaEntrenador(p, {});
   verificar(cerca(p.economia.semana.gastos.vida, vidaAlquilando * (1 - VIVIENDAS.parteDelAlquiler)) && p.economia.semana.gastos.gastosDeLaCasa > 0, 'deja de pagar el alquiler y paga los gastos de la casa');
   const entrega = valorDelBien(p.economia, 'departamento');
-  verificar(cerca(loQueHayQuePoner(p, 'casa'), precioDelBien(p.economia, 'casa') - entrega) && comprarBien(p, 'casa').ok && viviendaDe(p.entrenador) === 'casa', 'para pasar a la casa entrega el departamento');
+  verificar(cerca(loQueHayQuePoner(p, 'casa'), precioDelBien(p.economia, 'casa') - entrega) && comprarBien(p, 'casa').ok && viviendaDe(p.usuario) === 'casa', 'para pasar a la casa entrega el departamento');
   const viaje = costoDeUnViaje(p);
   verificar(comprarBien(p, 'auto').ok && cerca(costoDeUnViaje(p), viaje * AUTO.viajes), 'con auto los viajes salen la mitad');
   const cargada = desempaquetar(JSON.parse(JSON.stringify(empaquetar(p))));
-  verificar(JSON.stringify(cargada.entrenador.vida) === JSON.stringify(p.entrenador.vida), 'el guardado lo conserva');
-  verificar(venderBien(p, 'casa').ok && viviendaDe(p.entrenador) === 'alquiler' && !venderBien(p, 'casa').ok, 'se vende y vuelve a alquilar');
+  verificar(JSON.stringify(cargada.usuario.bienes) === JSON.stringify(p.usuario.bienes), 'el guardado lo conserva');
+  verificar(venderBien(p, 'casa').ok && viviendaDe(p.usuario) === 'alquiler' && !venderBien(p, 'casa').ok, 'se vende y vuelve a alquilar');
   comprarBien(p, 'departamento');
   p.economia.saldo = -8e6;
   const r = jugarSemanaEntrenador(p, {});
   const v = r.frenos.find((f) => f.tipo === 'bienesVendidos');
-  verificar(v?.vendidos.length === 1 && v.vendidos[0].que === 'auto' && viviendaDe(p.entrenador) === 'departamento' && !r.frenos.some((f) => f.tipo === 'quiebra'), 'con una deuda grande vende primero el auto, y si alcanza se queda con la casa');
+  verificar(v?.vendidos.length === 1 && v.vendidos[0].que === 'auto' && viviendaDe(p.usuario) === 'departamento' && !r.frenos.some((f) => f.tipo === 'quiebra'), 'con una deuda grande vende primero el auto, y si alcanza se queda con la casa');
   p.economia.saldo = -3e7;
   const r2 = jugarSemanaEntrenador(p, {});
   verificar(r2.frenos.some((f) => f.tipo === 'bienesVendidos' && f.vendidos[0].que === 'departamento') && !r2.frenos.some((f) => f.tipo === 'quiebra') && p.etapa === 'entrenador', 'y la casa antes de quebrar');
@@ -108,7 +110,7 @@ console.log('4. Los mensajes');
 
 console.log('5. El decisor');
 {
-  const queCompra = (saldo) => { const p = principal(saldo); for (let i = 0; i < 6; i++) decisionesDelEntrenador(p); return { ...p.entrenador.vida, saldo: p.economia.saldo }; };
+  const queCompra = (saldo) => { const p = principal(saldo); for (let i = 0; i < 6; i++) decisionesDelEntrenador(p); return { ...p.usuario.bienes, saldo: p.economia.saldo }; };
   const poco = queCompra(AUTO.precio * 0.9), algo = queCompra(3e7), bastante = queCompra(7e7), mucho = queCompra(1.6e8);
   verificar(!poco.auto && algo.auto && !algo.vivienda && bastante.vivienda === 'departamento' && mucho.vivienda === 'casa' && mucho.auto, 'compra el auto, el departamento y la casa a medida que le alcanza');
   verificar([algo, bastante, mucho].every((x) => x.saldo > 4e6), 'y siempre se guarda unos meses de gastos');

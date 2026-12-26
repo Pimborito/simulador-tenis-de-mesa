@@ -10,7 +10,6 @@ import { ARRANQUES } from '../../data/carrera.js';
 import { NOMBRES } from '../../data/nombres.js';
 import { RENACER } from '../../data/retiro.js';
 import { crearAspecto, motivoDeNoAspecto } from './aspecto.js';
-import { crearCuenta } from '../economia/cuenta.js';
 import { crearAzar } from '../azar.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { sumarLogro, reputacionEn } from '../reputacion.js';
@@ -18,7 +17,7 @@ import { crearEstadoDeEventos } from '../eventos.js';
 import { crearEstadoDeMetas } from '../metas.js';
 import { crearRedes } from '../redes/redes.js';
 import { crearUsuario } from './partida.js';
-import { dondeEmpieza } from './dondeEmpieza.js';
+import { cuentaParaEmpezar, dondeEmpieza } from './dondeEmpieza.js';
 import { crearCarrera } from './legado.js';
 
 /** La familia de un heredero según lo que dejó (patrimonio real, en pesos de 2026). */
@@ -73,7 +72,7 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, c
   partida.etapa = 'jugador';
   partida.entrenador = null;
   usuario.familia = suFamilia;
-  partida.economia = crearCuenta({ familia: suFamilia, anio: mundo.anio, indice: economia.indice });
+  partida.economia = cuentaParaEmpezar(arranque, { familia: suFamilia, anio: mundo.anio, indice: economia.indice });
   partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   partida.eventos = crearEstadoDeEventos();
   partida.metas = crearEstadoDeMetas();

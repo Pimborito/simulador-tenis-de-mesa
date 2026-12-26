@@ -106,6 +106,14 @@ export const MIGRACIONES = {
     }
     return datos;
   },
+  // 27 → 28 (v0.132.0): la casa y el auto son de la persona y no del entrenador: pasan de `entrenador.vida` a `usuario.bienes`.
+  27: (datos) => {
+    const { vivienda, auto, ...vida } = datos.entrenador?.vida ?? {};
+    if (!vivienda && !auto) return datos;
+    datos.entrenador.vida = vida;
+    datos.usuario.bienes = { ...(vivienda && { vivienda }), ...(auto && { auto }) };
+    return datos;
+  },
   // 26 → 27 (v0.117.0): el estudio y el trabajo son dos cosas separadas, con el avance de cada carrera y los títulos.
   26: (datos) => (datos.usuario ? separarElEstudioDelTrabajo(datos) : datos),
   // 25 → 26 (v0.116.0): `usuario.familia`, la clave de la familia que ya estaba en la cuenta.

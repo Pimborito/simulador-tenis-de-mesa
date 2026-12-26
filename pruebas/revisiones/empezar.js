@@ -119,7 +119,12 @@ console.log('\n5. Cómo queda la plata');
   const queda = (familia, id, edad = 10) => comoLeQueda(club(id), { familia, edad });
   verificar(CLAVES.every((f) => queda(f, 'studio').queda > queda(f, 'river').queda && queda(f, 'studio').cuota < queda(f, 'river').cuota), 'en un club grande sobra menos');
   verificar(queda('apretada', 'river').alcance === 'justo' && queda('media', 'river').alcance === 'elegir' && queda('pudiente', 'river').alcance === 'bien' && queda('apretada', 'river', 20).alcance === 'noAlcanza', 'y cada familia lo siente distinto');
+  const grande = async (edad) => { const v = await abrir().enviar({ tipo: 'proximaVida', arranque: 'deGrande', edad }); return { v, p: crearPartida({ semilla, arranque: 'deGrande', edad, familia: 'media', mundo: { cantidadJugadores: 60 } }) }; };
+  const [de20, de25] = [await grande(20), await grande(25)];
+  verificar(de20.v.trabajo.clave === 'medio' && de25.v.trabajo.clave === 'completo' && de25.v.ahorros.valor > 0 && [de20, de25].every(({ v, p }) => p.usuario.vida.trabajo === v.trabajo.clave && p.economia.saldo === v.ahorros.valor), `de grande empieza trabajando y con ${de25.v.ahorros.texto}: "${de20.v.trabajo.texto}" a los 20 y "${de25.v.trabajo.texto}" a los 25`);
+  verificar(de25.v.zonas.every((z) => z.clubes.every((x) => x.alcance.clave !== 'noAlcanza')), 'y con eso le alcanza en cualquier club');
   const v = await abrir().enviar({ tipo: 'proximaVida' });
+  verificar(v.trabajo === null && v.ahorros.valor === 0, 'de chico, no');
   const c = v.zonas[0].clubes[1];
   verificar(v.zonas.every((z) => z.clubes.every((x) => x.cuota.texto && x.alcance.texto && !/undefined|NaN|\{/.test(x.alcance.texto))), `${v.familia.nombre} en ${c.nombre}: ${c.cuota.texto} por semana. ${c.alcance.texto}`);
 }

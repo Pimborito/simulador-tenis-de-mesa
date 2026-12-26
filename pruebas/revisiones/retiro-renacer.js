@@ -6,7 +6,7 @@
 // Uso: node pruebas/revisiones/retiro-renacer.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
 
-import { valorDeSusBienes } from '../../engine/entrenador/nivelDeVida.js';
+import { valorDeSusBienes } from '../../engine/economia/bienes.js';
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { decisionesDeLaSemana, responderFrenos, decidirRenacer } from '../../engine/carrera/decisorAutomatico.js';

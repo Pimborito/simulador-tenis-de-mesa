@@ -4,7 +4,7 @@
 // patrimonio es el saldo menos las deudas), se arma el legado de toda la vida con su puntaje y se guarda en `partida.vidas`;
 // la partida queda en la etapa 'retirado' hasta que se renazca (engine/carrera/renacer.js). Los números están en data/retiro.js.
 
-import { valorDeSusBienes } from '../entrenador/nivelDeVida.js';
+import { valorDeSusBienes } from '../economia/bienes.js';
 import { RETIRO, TRASPASO } from '../../data/retiro.js';
 import { deudaTotal } from '../economia/prestamos.js';
 import { quitarDelClub } from '../entrenador/profeDelUsuario.js';

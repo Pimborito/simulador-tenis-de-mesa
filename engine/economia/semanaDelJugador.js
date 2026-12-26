@@ -13,7 +13,9 @@ import { clubDe } from '../mundo.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
 import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
-import { aporteSemanal, gastoDeVida, parteDelAportePorEstudio } from './familia.js';
+import { aporteSemanal, parteDelAportePorEstudio } from './familia.js';
+import { gastosDeSuVida, venderParaPagar } from './bienes.js';
+import { nivelDeSuEquipo, pagarAlEquipoPersonal, sueldoDelEquipo } from '../carrera/equipoPersonal.js';
 import { calidadDeMaterial } from './material.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { costoDelCampamento } from '../carrera/campamento.js';
@@ -150,7 +152,7 @@ function aporteDeEstaSemana(partida, gastoDeLaSemanaPasada) {
 
 /**
  * Lo que le queda por semana viviendo en el país, antes de pagar torneos y las franjas pagas de su semana: el aporte, el trabajo y las marcas, menos la cuota, el material,
- * la vida, los viajes al club, el community manager y las cuotas de los préstamos. Es una cuenta con lo de hoy: no sortea nada ni toca la cuenta.
+ * la vida con su casa y su auto, los viajes al club, su equipo personal, el community manager y las cuotas de los préstamos. Es una cuenta con lo de hoy: no sortea nada ni toca la cuenta.
  * @param {object} plantilla la semana: de ahí sale lo que trabaja
  */
 export function loQueLeQueda(partida, plantilla) {
@@ -161,8 +163,9 @@ export function loQueLeQueda(partida, plantilla) {
   }, 0), 0);
   const marcas = (redes?.contratos ?? []).reduce((suma, c) => suma + precio(cuenta, c.pagoSemanal), 0);
   const cuotas = cuenta.prestamos.reduce((suma, p) => { const { capital, interes } = cuotaDeLaSemana(p); return suma + capital + interes; }, 0);
-  return aporteDeEstaSemana(partida, loQueGasto(cuenta)) + trabaja + marcas - suCuota(partida) - suMaterial(partida) - gastoDeVida(cuenta, usuario.edad)
-    - (cuenta.semana.gastos.viajes ?? 0) - (redes?.communityManager ? sueldoDelCommunityManager(partida) : 0) - cuotas;
+  const { vida, vivienda, auto } = gastosDeSuVida(partida);
+  return aporteDeEstaSemana(partida, loQueGasto(cuenta)) + trabaja + marcas - suCuota(partida) - suMaterial(partida) - vida - vivienda - auto
+    - (cuenta.semana.gastos.viajes ?? 0) - sueldoDelEquipo(cuenta, nivelDeSuEquipo(usuario)) - (redes?.communityManager ? sueldoDelCommunityManager(partida) : 0) - cuotas;
 }
 
 /**
@@ -198,17 +201,19 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   const { economia: cuenta, usuario, mundo } = partida;
   const gastoDeLaSemanaPasada = loQueGasto(cuenta);
   cuenta.semana = { ingresos: {}, gastos: {} };
-  const edad = usuario.edad;
   const afuera = usuario.residencia;
   const { consumos } = entrenamiento;
 
   asentar(cuenta, 'ingreso', 'aporteFamiliar', aporteDeEstaSemana(partida, gastoDeLaSemanaPasada));
+  const deSuVida = gastosDeSuVida(partida); // la casa y el auto se pagan aunque viva afuera
+  asentar(cuenta, 'gasto', 'gastosDeLaCasa', deSuVida.vivienda);
+  asentar(cuenta, 'gasto', 'gastosDelAuto', deSuVida.auto);
   if (afuera) {
     asentar(cuenta, 'ingreso', 'contratoEuropeo', sueldoEuropeoSemanal(cuenta, afuera.sueldo ?? 0));
     asentar(cuenta, 'gasto', 'vidaAfuera', precio(cuenta, GASTOS_FIJOS.vidaAfuera));
   } else {
     asentar(cuenta, 'gasto', 'cuotaDelClub', suCuota(partida));
-    asentar(cuenta, 'gasto', 'vida', gastoDeVida(cuenta, edad));
+    asentar(cuenta, 'gasto', 'vida', deSuVida.vida);
   }
   asentar(cuenta, 'gasto', 'material', suMaterial(partida));
 
@@ -238,6 +243,9 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   asentar(cuenta, 'ingreso', 'premios', premiosDeLosTitulos(cuenta, titulos));
   // Redes y sponsors (v0.41): lo que publicó en sus franjas, el community manager y lo que pagan las marcas.
   const deRedes = cerrarSemanaDeRedes(partida, { publicadas: consumos.franjas.publicar ?? 0, titulos });
+  const { sueldo, frenos: delEquipo } = pagarAlEquipoPersonal(partida); // después de lo de la semana: en rojo se van
+  asentar(cuenta, 'gasto', 'equipoPersonal', sueldo);
+  const vendidos = venderParaPagar(partida);
 
-  return [...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes, ...(bloqueos.length ? [{ tipo: 'sinPlata', bloqueos }] : [])];
+  return [...delEquipo, ...vendidos, ...cerrarLaCuenta(partida, anioAntes, { puedeQuebrar: true }), ...deRedes, ...(bloqueos.length ? [{ tipo: 'sinPlata', bloqueos }] : [])];
 }

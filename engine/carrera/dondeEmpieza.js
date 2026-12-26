@@ -4,9 +4,11 @@
 
 import { ZONAS_GEO, distanciaKm } from '../../data/geografia.js';
 import { ARRANQUES, EMPEZAR, ZONAS_DE_CABA } from '../../data/carrera.js';
+import { INDEPENDENCIA } from '../../data/economia.js';
 import { crearCuenta } from '../economia/cuenta.js';
 import { aporteSemanal, gastoDeVida } from '../economia/familia.js';
-import { cuotaDelClub, materialDeLaSemana } from '../economia/costos.js';
+import { cuotaDelClub, ingresoDeLaFranja, materialDeLaSemana } from '../economia/costos.js';
+import { franjasDeLaCombinacion } from './estudioYTrabajo.js';
 
 /** El club más cercano a una zona (a igual distancia, el más grande). */
 export function clubMasCercano(mundo, zona) {
@@ -49,19 +51,26 @@ export function edadParaEmpezar(arranque, edad) {
   return arranque === 'deGrande' ? Math.max(minima, edad ?? minima) : minima;
 }
 
+/** Con qué trabajo empieza: de grande ya se mantiene, medio día mientras su familia todavía lo ayuda y después completo. */
+export const trabajoAlEmpezar = (arranque, edad) => (arranque !== 'deGrande' ? 'nada' : edadParaEmpezar(arranque, edad) < INDEPENDENCIA.hastaEdad ? 'medio' : 'completo');
+
+/** La cuenta con la que empieza: la de su familia y, de grande, lo que lleva ahorrado. */
+export const cuentaParaEmpezar = (arranque, { familia, anio, indice = 1 }) => crearCuenta({ familia, anio, indice, ahorros: ARRANQUES[arranque].ahorros });
+
 /** Cómo es un club de grande, por su nivel: la clave de EMPEZAR.tamanos. */
 export const tamanoDelClub = (club) => EMPEZAR.tamanos.find((t) => club.nivel < t.hasta).clave;
 
 /**
  * Cómo le queda la plata de cada semana en un club con su familia. Al que empieza de chico se lo mira a la edad en que su familia ya pone todo el aporte, que
  * es cuando empieza a competir en serio.
- * @param {{ familia: string, edad: number, indice?: number }} op `edad`: con la que empieza; `indice`: el de inflación (1: precios de 2026)
+ * @param {{ familia: string, edad: number, trabajo?: string, indice?: number }} op `edad` y `trabajo`: con los que empieza; `indice`: el de inflación (1: precios de 2026)
  * @returns {{ cuota: number, queda: number, alcance: string }} pesos por semana y la clave de EMPEZAR.alcance
  */
-export function comoLeQueda(club, { familia, edad, indice = 1 }) {
+export function comoLeQueda(club, { familia, edad, trabajo = 'nada', indice = 1 }) {
   const persona = { familia, edad: Math.max(edad, EMPEZAR.edadDeReferencia), beca: null };
   const cuenta = crearCuenta({ familia, anio: 0, indice });
   const cuota = cuotaDelClub(cuenta, club, persona);
-  const queda = aporteSemanal(cuenta, persona.edad) - cuota - materialDeLaSemana(cuenta, EMPEZAR.nivelDeReferencia, false) - gastoDeVida(cuenta, persona.edad);
+  const sueldo = franjasDeLaCombinacion('nada', trabajo).trabajo * ingresoDeLaFranja(cuenta, 'trabajo');
+  const queda = aporteSemanal(cuenta, persona.edad) + sueldo - cuota - materialDeLaSemana(cuenta, EMPEZAR.nivelDeReferencia, false) - gastoDeVida(cuenta, persona.edad);
   return { cuota, queda, alcance: EMPEZAR.alcance.find((a) => queda >= a.desde * indice).clave };
 }

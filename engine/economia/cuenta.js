@@ -8,11 +8,11 @@ import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 // Lo que entra pero no es ingreso propio (no cuenta para pedir un préstamo al banco).
 const NO_PROPIOS = new Set(['aporteFamiliar', 'prestamo', 'ayudaDeLaFamilia']);
 
-/** Una cuenta nueva para una familia de un tipo. Al renacer sigue el índice de inflación del mundo (por defecto, 1: precios de 2026). */
-export function crearCuenta({ familia, anio, indice = 1 }) {
+/** Una cuenta nueva para una familia de un tipo, con lo que ya tenga ahorrado (en pesos de 2026). Al renacer sigue el índice de inflación del mundo (por defecto, 1: precios de 2026). */
+export function crearCuenta({ familia, anio, indice = 1, ahorros = 0 }) {
   const datos = FAMILIAS[familia];
   return {
-    indice, saldo: 0, anio,
+    indice, saldo: Math.round(ahorros * indice), anio,
     familia: { tipo: familia, ayudaDisponible: Math.round(datos.ayudaAnual * indice) },
     prestamos: [], enAjuste: false,
     semana: { ingresos: {}, gastos: {} }, recientes: [],

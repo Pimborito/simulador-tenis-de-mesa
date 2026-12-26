@@ -32,6 +32,7 @@ import { TECNICO } from '../data/seleccionTecnica.js';
 import { ZONAS_LESION } from '../data/lesiones.js';
 import { ofertaDeEuropa } from './vistas/europa.js';
 import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
+import { EQUIPO_PERSONAL } from '../data/equipoPersonal.js';
 import { ALTO_RENDIMIENTO } from '../data/altoRendimiento.js';
 import { sumarTalento } from '../engine/entrenador/escuelita.js';
 import { talentoPublico } from './vistas/escuelita.js';
@@ -314,6 +315,7 @@ const AVISOS = {
     f.seFueron.length && `${nombrar(f.seFueron)} ya no ${f.seFueron.length > 1 ? 'están en el club y dejaron' : 'está en el club y dejó'} ${cantidad(f.seFueron.length, 'lugar', 'lugares')}.`,
     f.dejaronLaClinica.length && `En la clínica ${f.dejaronLaClinica.length > 1 ? 'dejaron' : 'dejó'} de venir ${nombrar(f.dejaronLaClinica)}: podés anotar a ${f.dejaronLaClinica.length > 1 ? 'otros' : 'alguien más'}.`,
   ].filter(Boolean).join(' '), f),
+  equipoPersonalSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarle a tu ${EQUIPO_PERSONAL.niveles[f.nivel].nombre.toLowerCase()}. Seguís entrenando con la gente de tu club.`, f),
   equipoSeVa: (p, f) => aviso('Se fue tu equipo', `La cuenta quedó en rojo y no pudiste pagarles: ${f.quienes.map((q) => EQUIPO_PROPIO[q].nombre.toLowerCase()).join(', ')}.`, f),
   becas: (p, f) => aviso('Tus alumnos afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   alumnoSeVa: (p, f) => aviso('Un alumno se va', 'Alguien dejó de entrenar con vos.', f),

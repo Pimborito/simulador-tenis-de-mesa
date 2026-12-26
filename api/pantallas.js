@@ -17,6 +17,8 @@ import { vistaDelPlanTactico } from './vistas/planTactico.js';
 import { vistaDeTorneosDeAfuera } from './vistas/torneosDeAfuera.js';
 import { vistaDelNivelDeVida } from './vistas/nivelDeVida.js';
 import { vistaDelEquipoPropio } from './vistas/equipoPropio.js';
+import { vistaDeLosBienes } from './vistas/bienes.js';
+import { vistaDelEquipoPersonal } from './vistas/equipoPersonal.js';
 import { vistaDeLaEscuelita } from './vistas/escuelita.js';
 import { vistaDeAltoRendimiento } from './vistas/altoRendimiento.js';
 import { vistaDeBecas } from './vistas/becas.js';
@@ -59,6 +61,7 @@ export const PANTALLAS = {
   parejaDeDobles: { para: ['jugador'], datos: (partida) => vistaDeLaPareja(partida) },
   seleccion: { para: ['jugador'], datos: (partida) => vistaDeLaSeleccionDelJugador(partida) },
   consejos: { para: ['jugador'], datos: (partida) => vistaDeConsejos(partida) },
+  equipoPersonal: { para: ['jugador'], datos: (partida) => vistaDelEquipoPersonal(partida) },
   // Entrenador
   inicio: { para: ['entrenador'], datos: (partida, d) => ({ ...vistaDeInicio(partida, d), consejosDelPrincipal: consejosDelPrincipalPublicos(partida, d) }) },
   consejosDelPrincipal: { para: ['entrenador'], datos: (partida, d) => vistaDeConsejosDelPrincipal(partida, d) },
@@ -81,6 +84,7 @@ export const PANTALLAS = {
   torneosJugados: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida, d, p) => vistaDeTorneosJugados(partida, p) },
   cursos: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeCursos(partida, d) },
   // Las dos etapas
+  bienes: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDeLosBienes(partida) },
   estudioYTrabajo: { para: ['jugador', 'entrenador'], datos: (partida) => vistaDelEstudioYElTrabajo(partida) },
   economia: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeEconomia(partida, d) },
   historialEconomia: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeHistorialDeEconomia(partida, p) },

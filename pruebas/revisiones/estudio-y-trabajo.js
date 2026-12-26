@@ -30,7 +30,12 @@ let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
 const semilla = argumento(0, 6);
 const IDS = Object.keys(CARRERAS);
-const grande = (edad = 20, mas = {}) => crearPartida({ semilla, arranque: 'deGrande', edad, zona: 'cabaNorte', familia: 'media', mundo: { cantidadJugadores: 200 }, ...mas });
+/** Uno que empezó de grande y todavía no trabaja (de grande se empieza trabajando: ver empezar.js). */
+const grande = (edad = 20, mas = {}) => {
+  const p = crearPartida({ semilla, arranque: 'deGrande', edad, zona: 'cabaNorte', familia: 'media', mundo: { cantidadJugadores: 200 }, ...mas });
+  p.usuario.vida.trabajo = 'nada';
+  return p;
+};
 const chico = () => crearPartida({ semilla, arranque: 'deAdolescente', zona: 'cabaNorte', familia: 'media', mundo: { cantidadJugadores: 200 } });
 const recibir = (p, ...titulos) => { p.usuario.formacion.titulos = titulos; return p; };
 const libre = () => Object.fromEntries(DIAS.map((d) => [d, Object.fromEntries(FRANJAS.map((f) => [f, { tipo: 'libre' }]))]));

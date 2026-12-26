@@ -25,7 +25,8 @@ import { romperElSobre, pegarFiguritas } from '../engine/carrera/album.js';
 import { contratarCommunityManager, despedirCommunityManager, rescindirSponsor } from '../engine/redes/redes.js';
 import { elegirPlanTactico } from '../engine/carrera/planTactico.js';
 import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
-import { comprarBien, venderBien } from '../engine/entrenador/nivelDeVida.js';
+import { comprarBien, venderBien } from '../engine/economia/bienes.js';
+import { elegirEquipoPersonal } from '../engine/carrera/equipoPersonal.js';
 import { abrirElCentro, anotarEnLaClinica, cambiarEntrenador, cerrarElCentro, sacarDelCentro, sumarAlCentro } from '../engine/club/altoRendimiento.js';
 import { abrirEscuelita, cambiarEscuelita, cerrarEscuelita, sumarTalento } from '../engine/entrenador/escuelita.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo } from '../engine/entrenador/equipoPropio.js';
@@ -101,8 +102,8 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     return r.ok ? listo() : error(r.motivo);
   }
 
-  /** Algo de las redes, que se maneja igual de jugador que de entrenador. */
-  const deLasRedes = (hacer) => (sesion.partida?.etapa === 'retirado' ? error('La vida terminó: no hay redes para manejar') : interactiva(null, hacer));
+  /** Algo que se maneja igual de jugador que de entrenador (sus redes, su casa y su auto). */
+  const enLasDosEtapas = (hacer) => (sesion.partida?.etapa === 'retirado' ? error('La vida terminó: ya no se puede') : interactiva(null, hacer));
 
   /** Algo del álbum, en cualquier etapa: contesta además qué figuritas se movieron. */
   function conFiguritas(hacer) {
@@ -183,9 +184,10 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     aceptarTodos: () => interactiva('entrenador', (p, d) => entrenador.aceptarTodos(p, d)),
     plan: (m) => interactiva('entrenador', (p, d) => entrenador.elegirPlan(p, d, m)),
     presencia: (m) => interactiva('entrenador', (p, d) => entrenador.alternarPresencia(p, d, m)),
-    comprarBien: (m) => interactiva('entrenador', (p) => comprarBien(p, m.que)),
-    venderBien: (m) => interactiva('entrenador', (p) => venderBien(p, m.que)),
+    comprarBien: (m) => enLasDosEtapas((p) => comprarBien(p, m.que)),
+    venderBien: (m) => enLasDosEtapas((p) => venderBien(p, m.que)),
     vacaciones: (m) => interactiva('entrenador', (p, d) => entrenador.irDeVacaciones(p, d, m)),
+    equipoPersonal: (m) => interactiva('jugador', (p) => elegirEquipoPersonal(p, m.nivel ?? null)),
     equipoPropio: (m) => interactiva('entrenador', (p) => (m.contratar === false ? despedirDeSuEquipo(p, m.puesto) : contratarEnSuEquipo(p, m.puesto))),
     abrirEscuelita: ({ zona, nombre, dias }) => interactiva('entrenador', (p) => abrirEscuelita(p, { zona, nombre, dias })),
     cambiarEscuelita: ({ dias, nombre }) => interactiva('entrenador', (p) => cambiarEscuelita(p, { dias, nombre })),
@@ -221,8 +223,8 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),
     campamento: (m) => interactiva('jugador', (p, d) => jugador.elegirCampamento(p, d, { tipo: m.tipoDeCampamento })),
 
-    communityManager: (m) => deLasRedes((p) => (m.contratar === false ? despedirCommunityManager(p) : contratarCommunityManager(p))),
-    romperContrato: (m) => deLasRedes((p) => rescindirSponsor(p, m.id)),
+    communityManager: (m) => enLasDosEtapas((p) => (m.contratar === false ? despedirCommunityManager(p) : contratarCommunityManager(p))),
+    romperContrato: (m) => enLasDosEtapas((p) => rescindirSponsor(p, m.id)),
 
     romperSobre: () => conFiguritas(romperElSobre),
     pegarFiguritas: (m) => conFiguritas((p) => pegarFiguritas(p, m.ids ?? null)),

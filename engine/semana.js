@@ -15,6 +15,7 @@ import { DIAS, FRANJAS, ACTIVIDADES } from '../data/actividades.js';
 import { aplicarSesion, cierreSemanalAtributos } from './progresion.js';
 import { aplicarActividad, aplicarHobby, cierreSemanalEstado } from './estado.js';
 import { costoViaje } from '../data/geografia.js';
+import { enSuAuto } from './economia/bienes.js';
 import { sumarCansancio } from './carga.js';
 import { ejerciciosDeLaSesion, ejerciciosDeLaClase, cambiarRelacion, relacionActual, claseDelMundo } from './carrera/profe.js';
 import { CLASES_PARTICULARES, RELACION_PROFE } from '../data/carrera.js';
@@ -40,7 +41,7 @@ const TIPOS_ENTRENAMIENTO = new Set(['club', 'fisico', 'porCuenta', 'clase', 'pr
  */
 export function simularSemana(jugador, plantilla, { azar, club = null, profe = null, nivelSparring = null, buscarProfe = null }) {
   const resumen = { sesiones: [], omitidas: [], cronologia: [], ganancias: {}, lecturaFuera: { series: 0, analisisVideo: 0 }, lesion: null, hobbies: {}, sesionesDeClub: 0, clases: 0, consumos: { viajeUnidades: 0, franjas: {} } };
-  const viaje = club && jugador.zona ? costoViaje(jugador.zona, club.zona) : null;
+  const viaje = club && jugador.zona ? enSuAuto(jugador, costoViaje(jugador.zona, club.zona)) : null;
   const usuario = !jugador.esNpc;
   let sesionesHechas = 0;
   /** Mirar tenis de mesa también suma lectura táctica: anota cuánto, aparte de las sesiones (v0.104.0). */
@@ -163,7 +164,7 @@ function armarSesion(jugador, actividad, { azar, club, profe, nivelSparring, via
     if (!profeClase) return null;
     const clubClase = propio ? club : deAfuera.club;
     if (clubClase && jugador.zona) {
-      const v = costoViaje(jugador.zona, clubClase.zona);
+      const v = enSuAuto(jugador, costoViaje(jugador.zona, clubClase.zona));
       sumarCansancio(jugador, v.cansancio);
       resumen.consumos.viajeUnidades += v.costo;
     }

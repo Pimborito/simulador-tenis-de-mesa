@@ -10,7 +10,7 @@
 export const ARRANQUES = {
   deChico: { nombre: 'De chico', edad: 10, techoMedio: [64, 80], talento: [1, 1.25], precocidad: [0.2, 0.5], perfilTmt: 'arranque' },
   deAdolescente: { nombre: 'De adolescente', edad: 15, techoMedio: [60, 74], talento: [1.05, 1.3], precocidad: [0.6, 0.9], perfilTmt: 'arranque' },
-  deGrande: { nombre: 'De grande', edad: 20, techoMedio: [48, 62], talento: [0.95, 1.15], precocidad: [0.8, 1], perfilTmt: 'arranque', nivelBase: [14, 22], ofertaEntrenadorDesde: 24 },
+  deGrande: { nombre: 'De grande', edad: 20, techoMedio: [48, 62], talento: [0.95, 1.15], precocidad: [0.8, 1], perfilTmt: 'arranque', nivelBase: [14, 22], ofertaEntrenadorDesde: 24, ahorros: 320000 }, // ahorros: un mes de gastos; además empieza trabajando (v0.132.0; ver trabajoAlEmpezar)
 };
 
 // Dónde empieza (v0.116.0; ver engine/carrera/dondeEmpieza.js). CABA se elige partida como en las zonas de la Copa.
@@ -27,7 +27,7 @@ export const EMPEZAR = {
     { clave: 'bien', desde: 60000, texto: 'Te alcanza bien: te quedan unos {queda} por semana para torneos, clases y viajes.' },
     { clave: 'elegir', desde: 30000, texto: 'Vas a tener que elegir a qué torneos ir: te quedan unos {queda} por semana.' },
     { clave: 'justo', desde: 0, texto: 'Vas a andar muy justo: te quedan unos {queda} por semana.' },
-    { clave: 'noAlcanza', desde: -Infinity, texto: 'Con lo de tu familia no te alcanza: vas a tener que trabajar.' },
+    { clave: 'noAlcanza', desde: -Infinity, texto: 'Con lo de tu familia no te alcanza: vas a tener que trabajar.', trabajando: 'Con lo de tu trabajo no te alcanza: vas a tener que trabajar más o gastar de lo ahorrado.' },
   ],
 };
 

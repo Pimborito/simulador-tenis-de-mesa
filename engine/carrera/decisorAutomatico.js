@@ -29,6 +29,8 @@ import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../entren
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
 import { estaDeVacaciones, tieneClases } from './escuela.js';
 import { torneosQueVienen } from './torneosQueVienen.js';
+import { elegirEquipoPersonal, motivoDeNoTenerEquipo, nivelDeSuEquipo, NIVELES_DEL_EQUIPO, sueldoDelEquipo } from './equipoPersonal.js';
+import { comprarBien, gastosDeSuVida, loPrimeroQuePuedeComprar } from '../economia/bienes.js';
 import { gastoEnFranjas, precioDeLaActividad } from '../economia/semanaDelJugador.js';
 import { estudiarYTrabajar, formasDeTrabajarMas, vaALaEscuela } from './estudioYTrabajo.js';
 import {
@@ -43,6 +45,8 @@ const PERFIL = {
   darClasesDesde: 20, aceptaEntrenarDesde: 33, retiroDesde: 40, nivelParaDedicarse: 62,
   cursoDesde: 19, // hace el nivel 1 del curso de entrenador (lo normal de un jugador que piensa en pasar a entrenador)
   prestamoDeLaFamilia: 0.5, // pide un préstamo a la familia cuando debe más de esta parte del margen
+  semanasDeEquipo: { guardar: 8, mirar: 26, aguantar: 52, dejar: 4 }, // equipo personal: lo que guarda, lo que mira para atrás para saber cuánto junta, lo que tiene que poder sostenerlo y con cuánto lo deja
+  semanasDeGastosAlComprar: 26, // lo que deja guardado al comprarse una casa o un auto
   trabajaDesdeLaDeuda: 0.5, // se pone a trabajar si debe más de esta parte del margen
 };
 
@@ -56,6 +60,8 @@ export function decisionesDeLaSemana(partida) {
   const { usuario, mundo, azar } = partida;
   usuario.dedicacion = PERFIL.dedicacion;
   usuario.frecuenciaTorneos = PERFIL.frecuenciaTorneos;
+  ajustarSuEquipo(partida);
+  comprarseAlgo(partida);
   const conClase = usuario.edad >= 12 && pedirClases(partida, null);
   const plantilla = plantillaTipica({ edad: usuario.edad, dedicacion: PERFIL.dedicacion, estilo: usuario.estilo, hobby: hobbyDeSiempre(usuario), clase: conClase, turnos: turnosDelUsuario(mundo, usuario), azar });
   for (const dia of DIAS) if (plantilla[dia].tarde.tipo === 'clase') plantilla[dia].tarde = { tipo: 'clase', profeId: null, ejercicios: claseDelMundo(usuario, azar) };
@@ -73,6 +79,28 @@ export function decisionesDeLaSemana(partida) {
   const inscripciones = inscripcionesDeLaSemana(partida);
   guardarParaLosTorneos(partida, plantilla, inscripciones);
   return { plantilla, pedido, inscripciones, curso, prestamo: prestamoDeLaSemana(partida), campamento: campamentoDeLaSemana(partida, curso) };
+}
+
+/** El mejor equipo personal (v0.132.0) que puede sostener un año con lo que viene juntando por semana y lo que tiene; lo deja antes de quedarse sin plata. */
+function ajustarSuEquipo(partida) {
+  const { economia: cuenta, usuario } = partida;
+  const { guardar, mirar, aguantar, dejar } = PERFIL.semanasDeEquipo;
+  const actual = nivelDeSuEquipo(usuario);
+  const ultimas = cuenta.historial.slice(-mirar);
+  if (actual && cuenta.saldo < sueldoDelEquipo(cuenta, actual) * dejar) elegirEquipoPersonal(partida, null);
+  if (ultimas.length < mirar) return;
+  const junta = ultimas.reduce((s, x) => s + x.ingresos - x.gastos, 0) / mirar + sueldoDelEquipo(cuenta, actual);
+  const puede = (nivel) => cuenta.saldo - sueldoDelEquipo(cuenta, nivel) * guardar >= Math.max(0, sueldoDelEquipo(cuenta, nivel) - junta) * aguantar;
+  const mejores = NIVELES_DEL_EQUIPO.slice(NIVELES_DEL_EQUIPO.indexOf(nivelDeSuEquipo(usuario)) + 1).filter((nivel) => !motivoDeNoTenerEquipo(partida, nivel) && puede(nivel));
+  if (mejores.length) elegirEquipoPersonal(partida, mejores.at(-1));
+}
+
+/** Se compra lo primero que pueda pagar dejando guardado medio año de lo que gasta. */
+function comprarseAlgo(partida) {
+  const { economia: cuenta, usuario } = partida;
+  const { vida, vivienda, auto } = gastosDeSuVida(partida);
+  const que = loPrimeroQuePuedeComprar(partida, { guardar: (vida + vivienda + auto + sueldoDelEquipo(cuenta, nivelDeSuEquipo(usuario))) * PERFIL.semanasDeGastosAlComprar });
+  if (que) comprarBien(partida, que);
 }
 
 /** Guarda para los torneos que vienen (v0.125.0): saca las clases y las salidas que pasen de lo que puede gastar por semana para ir a todos los que pueda. */

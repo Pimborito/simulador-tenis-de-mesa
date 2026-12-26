@@ -48,6 +48,7 @@ import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
 import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
 import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js';
+import { descansarEnSuCasa } from '../economia/bienes.js';
 import { pedirPrestamo } from '../economia/prestamos.js';
 import { avanzarEventos } from '../eventos.js';
 import { revisarMetas } from '../metas.js';
@@ -59,6 +60,7 @@ import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
 import { cambiosDeAtributos } from './cambiosDeAtributos.js';
 import { anotarHastaDonde } from './hastaDonde.js';
+import { conSuEquipo, semanaConSuEquipo } from './equipoPersonal.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
 import { jugarConSuPlan } from './planTactico.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
@@ -147,7 +149,7 @@ export function jugarSemana(partida, decisiones = {}) {
   if (enMirandela) {
     const { profe, presentes, nivelSparring } = enMirandela;
     resultadoPedido = resolverPedido(usuario, profe, puestoEnElClub(usuario, presentes), azar);
-    entrenamiento = simularSemana(usuario, conEjerciciosDelCentro(semana, usuario, azar), { azar, profe, nivelSparring });
+    entrenamiento = simularSemana(usuario, conEjerciciosDelCentro(semana, usuario, azar), { azar, ...conSuEquipo(usuario, { profe, nivelSparring }) });
   } else {
     const club = clubDe(mundo, usuario);
     const profe = profeDelJugador(club, usuario);
@@ -156,9 +158,11 @@ export function jugarSemana(partida, decisiones = {}) {
     const { nivelSparring, freno } = entrenarConElGrupo(partida);
     if (freno) frenos.push(freno);
     entrenamiento = simularSemana(usuario, semana, {
-      azar, club, profe, nivelSparring, buscarProfe: (id) => buscarProfe(mundo, id),
+      azar, club, ...conSuEquipo(usuario, { profe, nivelSparring }), buscarProfe: (id) => buscarProfe(mundo, id),
     });
   }
+  semanaConSuEquipo(usuario, entrenamiento);
+  descansarEnSuCasa(usuario);
 
   Object.assign(entrenamiento, { semanaJugada: { anio, semana: mundo.semana }, atributosAntes, atributosTrasEntrenar: { ...usuario.atributos } });
   // Lo previsto, lo realizado y lo que costó cada franja (con los precios de antes de cerrar la cuenta): ver engine/carrera/cronologia.js.

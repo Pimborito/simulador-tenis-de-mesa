@@ -2,9 +2,10 @@
 // `proximaVida` y la acción `renacer`. Las cuentas están en engine/carrera/dondeEmpieza.js.
 
 import { FAMILIAS } from '../../data/economia.js';
-import { EMPEZAR } from '../../data/carrera.js';
+import { ARRANQUES, EMPEZAR } from '../../data/carrera.js';
+import { RITMOS } from '../../data/estudioYTrabajo.js';
 import { llenar } from '../../engine/textos.js';
-import { zonasParaEmpezar, tamanoDelClub, comoLeQueda, edadParaEmpezar } from '../../engine/carrera/dondeEmpieza.js';
+import { zonasParaEmpezar, tamanoDelClub, comoLeQueda, edadParaEmpezar, trabajoAlEmpezar } from '../../engine/carrera/dondeEmpieza.js';
 import { pesosEnPantalla } from './comun.js';
 
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(Math.round(monto)) });
@@ -19,17 +20,26 @@ const clubParaElegir = (club) => {
   return { id: club.id, nombre: club.nombre, identidad: club.identidad ?? null, tamano: { clave: tamano, texto: EMPEZAR.tamanos.find((t) => t.clave === tamano).nombre } };
 };
 
-const plataEnElClub = (club, persona) => {
-  const { cuota, queda, alcance } = comoLeQueda(club, persona);
-  return { cuota: dinero(cuota), queda: dinero(queda), alcance: { clave: alcance, texto: llenar(EMPEZAR.alcance.find((a) => a.clave === alcance).texto, { queda: enMiles(queda) }) } };
+const textoDelAlcance = (clave, trabajo = 'nada') => {
+  const { texto, trabajando = texto } = EMPEZAR.alcance.find((a) => a.clave === clave);
+  return trabajo === 'nada' ? texto : trabajando;
 };
 
-/** Las zonas que se ofrecen con todos sus clubes; con `persona` (`{ familia, edad, indice }`), cada club dice además la cuota y cómo le queda la plata. */
+const plataEnElClub = (club, persona) => {
+  const { cuota, queda, alcance } = comoLeQueda(club, persona);
+  return { cuota: dinero(cuota), queda: dinero(queda), alcance: { clave: alcance, texto: llenar(textoDelAlcance(alcance, persona.trabajo), { queda: enMiles(queda) }) } };
+};
+
+/** Las zonas que se ofrecen con todos sus clubes; con `persona` (`{ familia, edad, trabajo, indice }`), cada club dice además la cuota y cómo le queda la plata. */
 export const zonasConSusClubes = (mundo, persona = null) => zonasParaEmpezar(mundo).map(({ clave, nombre, clubes }) => ({
   clave, texto: nombre, clubes: clubes.map((club) => ({ ...clubParaElegir(club), ...(persona ? plataEnElClub(club, persona) : {}) })),
 }));
 
-/** Lo que le toca a la próxima vida: su familia y las zonas con la plata que le queda en cada club. */
-export const vistaDeLaProximaVida = (mundo, { familia, arranque, edad, indice }) => ({
-  familia: familiaVista(familia), zonas: zonasConSusClubes(mundo, { familia, edad: edadParaEmpezar(arranque, edad), indice }),
-});
+/** Lo que le toca a la próxima vida: su familia, con qué empieza (de grande, un trabajo y algo ahorrado) y las zonas con la plata que le queda en cada club. */
+export function vistaDeLaProximaVida(mundo, { familia, arranque, edad, indice = 1 }) {
+  const trabajo = trabajoAlEmpezar(arranque, edad);
+  return {
+    familia: familiaVista(familia), trabajo: trabajo === 'nada' ? null : { clave: trabajo, texto: RITMOS[trabajo].trabajo }, ahorros: dinero((ARRANQUES[arranque].ahorros ?? 0) * indice),
+    zonas: zonasConSusClubes(mundo, { familia, edad: edadParaEmpezar(arranque, edad), trabajo, indice }),
+  };
+}

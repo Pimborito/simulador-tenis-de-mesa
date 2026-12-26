@@ -10,7 +10,8 @@ import { aceptarPropuesta, rechazarPropuestas } from './etapa.js';
 import { alumnosDelEntrenador } from './profeDelUsuario.js';
 import { candidatosDeLaSemana, informeDe, lugaresParaReclutar } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
-import { convieneAflojar, gastosDeSuVida, motivoDeNoComprar, loQueHayQuePoner, comprarBien, viviendaDe, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
+import { convieneAflojar, costoDeLasVacaciones, motivoDeNoVacaciones } from './nivelDeVida.js';
+import { gastosDeSuVida, comprarBien, loPrimeroQuePuedeComprar } from '../economia/bienes.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo, tieneEnSuEquipo, sueldoDe } from './equipoPropio.js';
 import { motivoDeNoAbrir, abrirEscuelita, cambiarEscuelita, cerrarEscuelita, costoDeAbrir, costoSemanalDeLaEscuelita, motivoDeNoSumarlo, sumarTalento, DIAS_DE_ESCUELITA } from './escuelita.js';
 import { PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
@@ -143,9 +144,7 @@ function mejorarSuVida(partida) {
   const sueldos = PUESTOS_DEL_EQUIPO.filter((puesto) => tieneEnSuEquipo(entrenador, puesto)).reduce((s, puesto) => s + sueldoDe(economia, puesto), 0);
   const escuelita = entrenador.escuelita ? costoSemanalDeLaEscuelita(economia, entrenador.escuelita.dias) : 0;
   const { vida, vivienda, auto } = gastosDeSuVida(partida);
-  const disponible = plataLibre(partida) - (sueldos + escuelita + vida + vivienda + auto) * PERFIL.semanasDeGastosAlComprar;
-  const que = ['departamento', 'auto', 'casa'].filter((x) => x !== 'departamento' || viviendaDe(entrenador) === 'alquiler')
-    .find((x) => !motivoDeNoComprar(partida, x) && disponible >= loQueHayQuePoner(partida, x));
+  const que = loPrimeroQuePuedeComprar(partida, { disponible: plataLibre(partida), guardar: (sueldos + escuelita + vida + vivienda + auto) * PERFIL.semanasDeGastosAlComprar });
   if (que) comprarBien(partida, que);
 }
 

@@ -26,14 +26,14 @@ import { crearCarrera, registrarAnio, resumenDeLegado } from './legado.js';
 import { crearEstadoDeEventos } from '../eventos.js';
 import { crearEstadoDeMetas } from '../metas.js';
 import { crearRedes } from '../redes/redes.js';
-import { crearCuenta, margenDeDeuda } from '../economia/cuenta.js';
+import { margenDeDeuda } from '../economia/cuenta.js';
 import { crearAspecto, motivoDeNoAspecto } from './aspecto.js';
-import { dondeEmpieza, edadParaEmpezar } from './dondeEmpieza.js';
+import { cuentaParaEmpezar, dondeEmpieza, edadParaEmpezar, trabajoAlEmpezar } from './dondeEmpieza.js';
 import { sortearFamilia } from '../economia/familia.js';
 import { crearFormacion } from '../entrenador/cursos.js';
 import { crearEntrenador, propuestasIniciales, iniciarComoAyudante } from '../entrenador/etapa.js';
 
-export const VERSION_PARTIDA = 27; // v0.116.0: `usuario.familia` (la clave de su familia, que da un beneficio y una contra); // v0.113.0: `mundo.internacional.resultadosArgentinos` (lo que sacó Argentina en cada torneo continental); // v0.111.0: `usuario.aspecto` (cómo es el personaje); // v0.107.0: `club.identidad` (escudo y camiseta) en los clubes que no son del catálogo; // v0.97.0: los clubes del catálogo tienen nombre inventado y ningún club lleva `direccion`; // v0.73.0: `club.condicion` (la condición de las mesas y de cada mejora del local); v0.71.0: `club.mejoras` de cada club pasa de un número a la lista de ids de las mejoras con nombre (`MEJORAS` de data/club.js) y aparece `club.mesasDeTorneo`; // v0.66.0: `carrera.torneos[].partidos` también guarda los dobles y el mixto (`modalidad`, `companeroId` y `rivalIds` en vez de `rivalId`; opcional); // v0.65.0: `economia.historial`, la foto de cada una de las últimas 104 semanas de la cuenta; // v0.64.2: `carrera.torneos[].partidos`, los singles del usuario en cada torneo (opcional, los viejos no lo tienen);// v0.64.0: `usuario.cruces[rival].recuerdo` (la memoria del rival entre partidos, opcional);// v0.60.2: eventos.ultimaSemana y redes.ultimoViral cuentan 52 semanas por año (antes 53); v0.60.1: el archivo puede traer `sesionGuardada` (las decisiones de la semana y el partido en vivo a medias; se saca al cargar y no vive en la partida); v0.57: carrera.torneos (la lista de torneos que jugó el usuario); v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors); v0.47: alumnoDe.atributosAlLlegar de cada alumno del usuario
+export const VERSION_PARTIDA = 28; // v0.132.0: `usuario.bienes` (la casa y el auto, que antes estaban en `entrenador.vida`) y `usuario.equipoPersonal`; // v0.116.0: `usuario.familia` (la clave de su familia, que da un beneficio y una contra); // v0.113.0: `mundo.internacional.resultadosArgentinos` (lo que sacó Argentina en cada torneo continental); // v0.111.0: `usuario.aspecto` (cómo es el personaje); // v0.107.0: `club.identidad` (escudo y camiseta) en los clubes que no son del catálogo; // v0.97.0: los clubes del catálogo tienen nombre inventado y ningún club lleva `direccion`; // v0.73.0: `club.condicion` (la condición de las mesas y de cada mejora del local); v0.71.0: `club.mejoras` de cada club pasa de un número a la lista de ids de las mejoras con nombre (`MEJORAS` de data/club.js) y aparece `club.mesasDeTorneo`; // v0.66.0: `carrera.torneos[].partidos` también guarda los dobles y el mixto (`modalidad`, `companeroId` y `rivalIds` en vez de `rivalId`; opcional); // v0.65.0: `economia.historial`, la foto de cada una de las últimas 104 semanas de la cuenta; // v0.64.2: `carrera.torneos[].partidos`, los singles del usuario en cada torneo (opcional, los viejos no lo tienen);// v0.64.0: `usuario.cruces[rival].recuerdo` (la memoria del rival entre partidos, opcional);// v0.60.2: eventos.ultimaSemana y redes.ultimoViral cuentan 52 semanas por año (antes 53); v0.60.1: el archivo puede traer `sesionGuardada` (las decisiones de la semana y el partido en vivo a medias; se saca al cargar y no vive en la partida); v0.57: carrera.torneos (la lista de torneos que jugó el usuario); v0.31: partida.vidas y la etapa 'retirado'; v0.32: partida.eventos, partida.metas y partida.logros; v0.34: el cargo de técnico de la Selección; v0.35: sus listas de viaje al circuito y las medallas olímpicas; v0.38: las marcas de los eventos de vida; v0.39: estado.kine de los jugadores y club.kinesiologo; v0.40: los planteles de las ligas de Europa usan la lista del resto del mundo (`liga` en cada jugador); v0.41: partida.redes, usuario.alcance y club.redes (redes sociales y sponsors); v0.47: alumnoDe.atributosAlLlegar de cada alumno del usuario
 
 /**
  * Crea una partida nueva.
@@ -63,7 +63,7 @@ export function crearPartida({ semilla, arranque = 'deChico', zona, clubId, edad
     version: VERSION_PARTIDA, semilla, azar, mundo, usuario,
     carrera: crearCarrera({ arranque, anio: mundo.anio, edad: usuario.edad, clubId: usuario.clubId }),
     etapa: 'jugador', entrenador: null,
-    economia: crearCuenta({ familia: usuario.familia, anio: mundo.anio }),
+    economia: cuentaParaEmpezar(arranque, { familia: usuario.familia, anio: mundo.anio }),
     ofertasPendientes: { clubes: [], entrenador: [], seleccion: null },
     club: null, // el club propio del entrenador (v0.29; ver engine/club/)
     eventos: crearEstadoDeEventos(), // los eventos de vida de la vida actual (v0.32; ver engine/eventos.js)
@@ -100,7 +100,7 @@ export function crearUsuario({ azar, mundo, arranque, zona, clubId = null, edad,
   usuario.cruces = {}; // partidos contra cada rival (ver engine/carrera/rivales.js)
   usuario.experienciaEntrenador = 0; // franjas de clases dadas
   usuario.formacion = crearFormacion(); // cursos de entrenador (ver engine/entrenador/cursos.js)
-  usuario.vida = crearVida(); // el estudio y el trabajo (ver engine/carrera/estudioYTrabajo.js)
+  usuario.vida = { ...crearVida(), trabajo: trabajoAlEmpezar(arranque, edadInicial) }; // el estudio y el trabajo (ver engine/carrera/estudioYTrabajo.js)
   usuario.historial.clubes = [club.id];
   profeDelJugador(club, usuario);
   return { usuario, club };
@@ -265,6 +265,7 @@ export function cerrarEtapaJugador(partida, motivo, { clubId = null } = {}) {
   usuario.historial.motivoRetiro = motivo;
   partida.etapa = 'entrenador';
   dejarElTrabajo(usuario);
+  delete usuario.equipoPersonal;
   partida.entrenador = crearEntrenador(partida);
   partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   if (clubId) iniciarComoAyudante(partida, clubId);

@@ -8,7 +8,7 @@ Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa 
 
 Motor y API:
 
-- [ ] **La plata del jugador, de punta a punta** (medida el 25/12/2026 con el decisor, sin tocar el juego; una persona por caso, de 2 a 5 años, millones de 2026 por año). Falta decidir con Román.
+- [x] **La plata del jugador, de punta a punta** (v0.132.0, aprobada por Román). Medida antes, el 25/12/2026, con el decisor; una persona por caso, de 2 a 5 años, millones de 2026 por año.
   - Chico y adolescente, las tres familias: entra de 1,8 a 4 y sale casi lo mismo; ninguna semana en rojo y pocas cosas sin pagar. Bien.
   - De grande (25 años): el primer año pasa de 21 a 23 semanas en rojo. Empieza con $ 0 y sin trabajo, la vida sale 80.000 por semana, y con medio trabajo (72.000) pierde unos 30.000. Con trabajo completo (130.000) sale adelante y el segundo año ya no está en rojo.
   - Muy bueno (nivel 80 a 85): entra 12,8 y sale 11,7 cuando ya tiene marcas. Bien.
@@ -17,6 +17,8 @@ Motor y API:
   - Títulos de grande (25 años, arranque de hoy): con uno de fuera del deporte, 2 semanas en rojo el primer año; Administración y Educación Física, 42 y 36, porque arrancan sin trabajo igual. El segundo año el trabajo deja 8,2 millones con Administración contra 6,5 sin título, y las clases 0,6 contra 0,4 con Educación Física.
   - Equipo propio del jugador, de 18 a 22 años con el mejor del país (semilla 5): con el de élite (30 millones por año: entrenador de 95, sparring de 100, techo +3 % en dos años y +1 en los partidos) termina en 94,5 de nivel contra 92,1 y 36 del mundo contra 42. Gana los mismos partidos en el país (89 %).
   - Plata que junta por año: sin equipo, de 45 a 60; con el de élite, unos 30; con el de élite y una sola marca global a la vez, de 3 a 6. Las globales pagan 31 cada una con muchos seguidores. A otro número 1 (semilla 6), sin marcas globales, le entran 14 y solo le alcanza para el más barato.
+  - Ya programada, empezando de grande (2 años, 5 casos): a los 20, 24 y 25 años, con familia apretada o media, ninguna semana en rojo. A los dos años tienen de 49,5 a 54,5 de nivel; en la copia, con el trabajo completo desde los 20, llegaban a 48 a 51, por eso hasta los 23 es medio día.
+  - Ya programada, cuatro números 1 distintos de 15 a 20 años (semillas 5, 6, 9 y 12), los mismos con y sin equipo. Con equipo terminan entre 90,0 y 90,6 de nivel, y sin equipo entre 87,8 y 88,8. En la cuenta les quedan de 3 a 10 millones contra 28 a 60. Empiezan con el más barato a los 16 o 17 y llegan al de élite a los 19 o 20.
 - [x] **Centro de alto rendimiento en el club propio** (v0.129.0, aprobado por Román). Medido antes el 25/12/2026 en una copia. 23 alumnos de 12 a 16 años, los mismos con y sin centro, 5 años, 4 clubes propios.
   - Solo entrenar más (todas las tardes, mejor sparring y profe de 85): +0,6 puntos de nivel el primer año y casi nada a los 5, porque el techo es el mismo.
   - Si además corre su techo un 3 % en dos años: alrededor de +1 entre los que siguen jugando. Con un 5 %: +2,7, y el mejor de un grupo pasó del puesto 12 al 6 del país. Se propone el 5 %.
@@ -125,6 +127,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 - [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
+- [ ] La plata del jugador (v0.132.0): mostrar las pantallas `equipoPersonal` y `bienes`, y en la creación `trabajo` y `ahorros` de `proximaVida`. Está en `api/LEEME.md`.
 - [ ] Lo de la v0.131.0: `modalidadTexto` en la carpeta de torneos, `europa` en el inicio (equipo, hasta cuándo, próxima fecha) y la oferta de Europa con `sueldo.texto` y `dura`. Está en `api/LEEME.md`.
 - [ ] El centro de alto rendimiento (v0.130.0): mostrar la pantalla `altoRendimiento` (los tres entrenadores, los fijos, la clínica con quién viene esta semana) y `enAltoRendimiento` en el plantel. Los avisos ya salen como cualquier otro.
 - [ ] El aviso de golpe previsible (v0.128.0): `previsible` ahora viene también en el saque, la recepción y la tercera bola del detalle táctico: mostrarlo igual que en el peloteo.
