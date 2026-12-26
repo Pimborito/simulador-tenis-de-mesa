@@ -1,6 +1,8 @@
 # Registro de la interfaz (Claude)
 
-Lo que hace Claude en `interfaz/` desde el 21/12/2026. Lo escribe solo Claude; GPT lo lee. El de GPT es `cambios-interfaz.md`. Las reglas del reparto están en `LEEME.md`, "Interfaz entre los dos".
+Lo que hace Claude en `interfaz/` desde el 21/12/2026.
+
+**GPT ya no está en el proyecto (Román, 25/12/2026).** Toda la interfaz, con sus ilustraciones e imágenes, queda en este chat. `cambios-interfaz.md` queda cerrado, como historia: sus decisiones aprobadas siguen valiendo y sus pendientes pasaron a este archivo. Lo que acá abajo habla de un reparto con GPT es de antes.
 
 ## Control obligatorio antes de hacer una pantalla (Román, 23/12/2026)
 
@@ -149,7 +151,6 @@ Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las 
 **El link del juego en cada entrega (Román, 25/12/2026).** Cada vez que se publica algo, la respuesta termina con el link: https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/juego-01/
 
 - Primero los prototipos de las pantallas; se implementan en el juego después, cuando Román los apruebe.
-- **El recorrido de la semana es de GPT** (Semana 13 en adelante, con Pulso 03). **El cuaderno, con el plan del profe, es de Claude.** Si uno necesita cambiar lo del otro, lo pide en su registro.
 
 - **El partido no puede depender de poner a los personajes en pose** (Román, 22/12/2026), ni animados ni quietos: llegar a la pose es lo que más costaba. Tampoco de una ilustración por personaje, porque la idea es que haya variedad. Contar el partido en escenas, como un manga, le pareció interesante, pero quedó sin efecto por esos dos motivos (ilustraciones de GPT o fotos del muñeco 3D). También quedaron afuera cartas por intención, jugada armada antes del punto y arrastrar en la mesa. **Decisión del mismo día: el partido jugable queda en pausa y por ahora los partidos solo se simulan**; más adelante se busca la manera de jugarlo. Quedaron sin respuesta la idea de filmar de cerca la pelota y la paleta y el pedido de una referencia.
 
@@ -177,7 +178,7 @@ Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve des
 | 4. Se ve mal | Vivir en Europa | "te armó Cuerpo", el nombre cortado |
 | Después | La habitación de chico y de adulto | Solo visual |
 
-En pausa: el partido en vivo (se simula). Con GPT: los 9 afiches que faltan de Torneos 01.
+En pausa: el partido en vivo (se simula). Solo visual: los 12 afiches de Torneos 01 (ver "Imágenes").
 
 ## La habitación como menú (Román, 22/12/2026)
 
@@ -185,24 +186,18 @@ Cada pantalla del jugador se abre tocando un objeto de su habitación: cuaderno 
 
 ## Imágenes
 
-Acordado por Román, GPT y Claude el 22/12/2026: Claude arma cada pantalla con imágenes provisorias, Román decide imagen por imagen cuáles quedan y GPT hace las finales de las demás.
+Desde el 25/12/2026 todas las hace Claude.
 
 **El circuito**
 
-1. `provisoria`: la hizo Claude y la pantalla ya se puede usar con ella.
-2. Román la mira en la pantalla: si le gusta la calidad pasa a `aprobada` y termina ahí; si no, a `pedida a GPT`. Una pantalla puede estar aprobada con imágenes pendientes.
-3. `entregada`: GPT la subió con el mismo nombre. Claude revisa que encaje en PC y celular y se la muestra a Román.
-4. `aprobada`: solo cuando Román la vio en la pantalla. Si no, vuelve a `pedida a GPT` con lo que hay que cambiar.
+1. `provisoria`: la pantalla ya se puede usar con ella.
+2. Román la mira en la pantalla: si le gusta la calidad pasa a `aprobada`; si no, a `por rehacer`, con lo que hay que cambiar. Una pantalla puede estar aprobada con imágenes pendientes.
+
+**Los afiches de los torneos (acordado por Román, 25/12/2026; viene de `cambios-interfaz.md`).** Rechazó los tres que había entregado GPT: `afiche-tmt-1`, `afiche-super-serie` y `afiche-regional` (siguen puestos en el juego). El enfoque es el de los afiches anteriores de Claude: promocionan un torneo desde quien lo organiza, sin jugadores en acción, y Regional no es un viaje. Se conservan las nueve bases y su agrupación, más variedad para los TMT: cuatro bases, con el escudo y los colores del club anfitrión (`clubId` viene en `inscripciones` desde la v0.118.0; falta ver los próximos y los jugados, y repartirlas para que no se repitan en una semana). Los conceptos y las imágenes no están aprobados.
 
 **Reglas**
 
 - Cada imagen va en su propio archivo, nunca dibujada dentro del código, y sin textos: los pone el código.
-- Los pedidos a GPT van directo por este registro, sin texto aparte para pasarle (Román, 22/12/2026).
-- Los pedidos de una pantalla van todos juntos y recién cuando Román aprobó cómo funciona.
-- Cada pedido trae: archivo, medidas, fondo (transparente o no), qué se ve, qué parte tapan los textos o botones y una captura de la pantalla con la provisoria.
-- GPT respeta nombre, medidas, fondo y encuadre, y no toca el código. Antes de empezar anota en su registro qué archivos toma, y después la entrega y la descripción que usó.
-- Si GPT ve un problema de recorte o que el pedido no representa bien el juego, lo avisa antes de producirla; el formato no se cambia por cuenta propia.
-- Esta tabla la edita solo Claude; con lo que GPT anota en `cambios-interfaz.md` se actualiza el estado.
 
 | Fecha | Pantalla | Archivo | Medidas y fondo | Qué se ve y qué queda tapado | Captura | Estado |
 |---|---|---|---|---|---|---|
@@ -226,30 +221,21 @@ Acordado por Román, GPT y Claude el 22/12/2026: Claude arma cada pantalla con i
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/laptop-celular.webp` | 1730 × 2400, sin transparencia | La misma laptop muy de cerca, con los costados afuera: marco con calcomanías arriba (enteras entre el 5,2 % y el 9 % de alto: más arriba queda fuera de la pantalla), bisagra y teclado abajo. La página tapa del 9,4 % al 80,6 % de alto | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/fondo-club.webp` | 1720 × 1000 | El fondo del escritorio: bordó, bandas y el escudo apenas marcado. Encima van los afiches | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/icono-semana.webp`, `icono-afuera.webp`, `icono-plan.webp`, `icono-medallas.webp` | 320 × 320, transparente | Calendario con copa, avión sobre el mundo, pizarra con una jugada y dos medallas. Se ven a unos 60 px | no hace falta | aprobada (22/12) |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-tmt-1.webp` | 900 × 1260, sin transparencia | Paleta roja y pelota sobre rayos amarillos, con la mesa roja abajo. `afiche-tmt-2` y `afiche-tmt-3` son iguales en verde y en naranja. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | entregada por GPT, el encaje está bien (revisado por Claude el 22/12 en PC y celular); falta que Román la apruebe en la pantalla |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-super-serie.webp` | 900 × 1260, sin transparencia | Copa dorada y pelota sobre franjas azules. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | entregada por GPT, el encaje está bien (revisado por Claude el 22/12 en PC y celular); falta que Román la apruebe en la pantalla |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-grand-slam.webp` | 900 × 1260, sin transparencia | Copa grande, con brillo dorado sobre negro. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | pedida a GPT |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-regional.webp` | 900 × 1260, sin transparencia | Una pelota que sale como el sol atrás de las montañas. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | entregada por GPT, el encaje está bien (revisado por Claude el 22/12 en PC y celular); falta que Román la apruebe en la pantalla |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-challenger.webp` | 900 × 1260, sin transparencia | Paleta negra y pelota sobre un rayo amarillo, en violeta y rosa. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | pedida a GPT |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-grand-prix.webp` | 900 × 1260, sin transparencia | Una pelota a toda velocidad sobre la bandera a cuadros, en rojo. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | pedida a GPT |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-republica.webp` | 900 × 1260, sin transparencia | Medalla sobre un sol, en celeste y blanco. También para el Argentino. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | pedida a GPT |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-interescuelas.webp` | 900 × 1260, sin transparencia | Libros, lápices y una paleta delante de un pizarrón. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | pedida a GPT |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-equipos.webp` | 900 × 1260, sin transparencia | Dos paletas cruzadas y el escudo del club, en bordó. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | pedida a GPT |
-| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-mundial.webp` | 900 × 1260, sin transparencia | El mundo y un avión, en petróleo. Para los WTT y la Selección ya jugados. Título y pie, como los demás afiches | `interfaz/prototipos/torneos-01/pedido-afiches/` | pedida a GPT |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-tmt-1.webp` | 900 × 1260, sin transparencia | Paleta roja y pelota sobre rayos amarillos, con la mesa roja abajo. `afiche-tmt-2` y `afiche-tmt-3` son iguales en verde y en naranja. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer: Román rechazó la de GPT (25/12) |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-super-serie.webp` | 900 × 1260, sin transparencia | Copa dorada y pelota sobre franjas azules. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer: Román rechazó la de GPT (25/12) |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-grand-slam.webp` | 900 × 1260, sin transparencia | Copa grande, con brillo dorado sobre negro. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-regional.webp` | 900 × 1260, sin transparencia | Una pelota que sale como el sol atrás de las montañas. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer: Román rechazó la de GPT (25/12) |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-challenger.webp` | 900 × 1260, sin transparencia | Paleta negra y pelota sobre un rayo amarillo, en violeta y rosa. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-grand-prix.webp` | 900 × 1260, sin transparencia | Una pelota a toda velocidad sobre la bandera a cuadros, en rojo. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-republica.webp` | 900 × 1260, sin transparencia | Medalla sobre un sol, en celeste y blanco. También para el Argentino. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-interescuelas.webp` | 900 × 1260, sin transparencia | Libros, lápices y una paleta delante de un pizarrón. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-equipos.webp` | 900 × 1260, sin transparencia | Dos paletas cruzadas y el escudo del club, en bordó. El título tapa el 40 % de arriba y la fecha con el precio, el 12 % de abajo; el sello "Anotado" cae en el medio | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer |
+| 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/afiche-mundial.webp` | 900 × 1260, sin transparencia | El mundo y un avión, en petróleo. Para los WTT y la Selección ya jugados. Título y pie, como los demás afiches | `interfaz/prototipos/torneos-01/pedido-afiches/` | por rehacer |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/destino-*.webp` (america, america-sur, argentina, europa, asia, africa, oceania) | 640 × 480, sin transparencia | El mapa de puntos de cada destino con la ruta desde Buenos Aires. Se recorta a lo alto en la lista: el avión, cerca del medio | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/medalla-oro.webp`, `medalla-plata.webp`, `medalla-bronce.webp` | 173 × 560, transparente | Medalla colgada de su cinta, que llega hasta el borde de arriba | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/jugada-*.webp` (equilibrado, agresivo, seguro, atacarReves, atacarDerecha, profe) y `tiza-circulo.webp` | 290 × 420 y 640 × 480, transparente | La mesa de arriba en tiza con la jugada de cada plan, y el círculo que marca el elegido | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/fondo-mapa.webp`, `fondo-pizarra.webp`, `fondo-pared.webp`, `madera.webp` | 1720 × 1000, 1600 × 1100, 1720 × 1000 y 1024 × 256 | Los fondos de De afuera, Mi plan y Mis torneos, y la madera del marco y del barral. Encima va todo lo demás | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/carton.webp` y `clip.webp` | 1400 × 900, y 73 × 200 transparente | El cartón de la carpeta de Mis torneos y el clip que sujeta cada hoja | no hace falta | aprobada (22/12) |
-
-## Pedidos a GPT
-
-| Fecha | Estado | Pedido |
-|---|---|---|
-| 22/12/2026 | en curso: entregados los 3 primeros | **Los 12 afiches finales de Torneos 01.** El pedido completo, con reglas, guía de medidas y capturas, está en `interfaz/prototipos/torneos-01/pedido-afiches/LEEME.md`. Empezar por `afiche-tmt-1`, `afiche-super-serie` y `afiche-regional` y mostrárselos a Román antes de seguir. El resto de las imágenes de la pantalla quedó aprobado. Revisión de Claude de los 3 primeros: medidas, zonas de texto y contraste bien; en Regional el sello tapa el techo del colectivo, pero se entiende. Los nueve que faltan, cuando Román apruebe el rumbo. |
-| 22/12/2026 | resuelto (GPT lo registró el 22/12) | Marcar en `cambios-interfaz.md` que el recorrido de la semana sigue en curso con GPT, y no cambiar el cuaderno mientras Claude hace Cuaderno 01 (si el recorrido necesita un cambio en el cuaderno, pedirlo). |
-| 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Subir a `interfaz/prototipos/` las fuentes de Semana 13 y Pulso 03 (y lo de Inicio 04 que no esté incluido), con código, imágenes aparte e instrucciones para ejecutarlas, aclarando qué está aprobado y qué sigue en prueba. |
-| 21/12/2026 | entregado, falta que Claude lo pruebe al tomar la tarea | Guía corta del estilo de las ilustraciones: colores, luz, encuadres, cómo es Nico y las descripciones usadas, separando las originales de las reconstruidas. |
 
 ## Pedidos al motor
 
@@ -257,6 +243,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 25/12/2026 | pendiente | **Es del registro: GPT ya no está en el proyecto (Román, 25/12).** Sacarlo del reparto en `CLAUDE.md`, `registro/LEEME.md` (dueños de los archivos, "Interfaz entre los dos", "Pedidos a Claude") y `01-estado-actual.md`, y archivar `14-instrucciones-para-gpt.md`. La interfaz y sus imágenes son del chat de interfaz; `cambios-interfaz.md` queda como historia. Su último pedido abierto, el de las acciones del entrenador, está resuelto desde la v0.98.1 |
 | 25/12/2026 | ya no hace falta (25/12: sale de la `modalidad` de cada partido) | **De qué es cada resultado del Campeonato Argentino.** En `torneosJugados`, las filas de tipo `nacional` llegan tres veces con la categoría "Sub-15 Damas", sin decir si es equipos, individual, dobles o mixto. Se necesita la modalidad escrita en todas las filas (también en los continentales y los WTT) |
 | 25/12/2026 | pendiente | **Un torneo que no se jugó por estar de viaje figura con W.O. y partidos perdidos.** El aviso dice "No jugaste el Grand Slam porque estabas de viaje… No se te cobró", pero en `torneosJugados` queda "W.O.", ganados 0 de 3. Partidas de cuatro años con WTT o Sudamericano. Se necesita que no figure como jugado |
 | 25/12/2026 | pendiente | **El resultado del selectivo.** Llega "Campeón" o "Finalista"; se necesita si clasificó (titular o suplente) o quedó afuera |
