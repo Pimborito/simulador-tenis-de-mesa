@@ -3,7 +3,8 @@
 Pruebas para ver qué calidad de animación se puede conseguir en un partido de tenis de mesa. **No es parte del juego:** no lo usa ninguna pantalla, no cambia la versión y no se publica con él.
 
 - **Verlo:** <https://claude.ai/artifact/HCzfYHYNYy1imr7W9HyVjw> (privado, de Román). En la PC: `python3 -m http.server` dentro de `sitio/` y abrir `http://localhost:8000`. Necesita internet, porque baja three.js.
-- **Estado (25/12/2026):** prueba 1 terminada, un topspin de derecha repetido. Román aprobó la **animación**. Los tres estilos de dibujo (realista, anime y pixel art) **no** van para el juego.
+- **Prueba 1 (25/12/2026), terminada:** un topspin de derecha repetido. Román aprobó la **animación**. Los tres estilos de dibujo (realista, anime y pixel art) **no** van para el juego.
+- **Prueba 2 (25/12/2026), para que la mire Román:** el mismo topspin en la miniatura 3D del juego. Está en `miniatura/` y se explica más abajo.
 
 ## Carpetas
 
@@ -13,6 +14,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 | `proceso/` | Los programas que van de los videos a la página, un paso por archivo |
 | `datos/` | Lo medido en los videos (posiciones del cuerpo, cámara y agarre). Es la entrada del proceso |
 | `revisar/` | Programas para comprobar el resultado |
+| `miniatura/` | La prueba 2, con su propio `proceso/`, `sitio/` y `revisar.py` |
 | `trabajo/` | Lo que genera el proceso y lo que se baja aparte. No se sube |
 
 **No están en el repo**, a propósito: los videos de referencia (son de otros y el repo es público), las fotos sacadas de ellos, los modelos de captura y los recursos de MakeHuman.
@@ -49,6 +51,24 @@ Para comprobar:
 - `revisar/ritmo.py`: compara cuándo arranca y termina cada parte del cuerpo en el video y en el personaje.
 - `revisar/muneco.py`: video del muñeco al lado del video real.
 
+## Prueba 2: la miniatura del juego
+
+- **Verla:** <https://claude.ai/artifact/1NnXpFfhe2dfKZUQ72JrvA> (privado, de Román). En la PC: `python3 -m http.server` dentro de `miniatura/sitio/`.
+- **Qué es:** el movimiento aprobado en la prueba 1, puesto en el personaje aprobado del juego, dentro del club de las ilustraciones. Todo en tiempo real y con cámara libre.
+- **No se inventó el estilo:** la cabeza, el pelo, las zapatillas y la mano con la paleta son los de `interfaz/prototipos/crear-01/taller`. Las camisetas son las aprobadas de Deportivo Berazategui y Remanso, y los escudos salen de `comun/escudos.js`. El club se modeló siguiendo las láminas `golpes.webp` y `deporte.webp`. Esos archivos solo se leen.
+
+| Paso | Archivo de `miniatura/proceso/` | Qué hace |
+|---|---|---|
+| Personaje | `modelo.py`, `medidas.py` | Arma al jugador en reposo, con los brazos y las piernas como cadenas de huesos que se doblan redondo |
+| Movimiento | `movimiento.py` | Pasa el topspin a ese cuerpo y corrige lo justo para que el brazo no atraviese la cabeza grande |
+| Ropa y uniones | `telas.py`, `empacar.py` | Camisetas y escudos; a qué hueso sigue cada punto |
+| Peloteo | `armar.py` | Resuelve los tiros con la física de la prueba 1 |
+| Club | `club.py`, `luz.py` | Modela el salón y calcula cómo rebota la luz (unos 10 minutos) |
+
+Necesita antes `trabajo/lazo.npz`, que hace `proceso/armado_1_lazo.py`. Se corre desde `miniatura/proceso/`, en este orden: `modelo.py`, `movimiento.py`, `telas.py`, `empacar.py`, `armar.py`, `club.py`, `luz.py`. `club.py foto` saca tres fotos del salón sin calcular la luz.
+
+Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también la ropa. Otro golpe con este mismo personaje suma unos 260 KB. La ropa simulada de la prueba 1 ocupaba 10 MB por golpe.
+
 ## Licencias
 
 | Qué | Licencia | Qué implica |
@@ -68,6 +88,7 @@ Para comprobar:
 | 25/12/2026 | Primero se aprueba el muñeco sin ropa y después se viste: los errores de movimiento se ven antes y se corrigen más rápido |
 | 25/12/2026 | Román aprueba la animación y descarta los tres estilos de dibujo para el juego |
 | 25/12/2026 | Se guarda en esta carpeta, sin tocar el juego y sin los videos |
+| 25/12/2026 | Se prueba el golpe con el estilo del juego (aprobado por Román). Según el registro, ese estilo es la miniatura 3D, así que se usa el personaje ya aprobado y no uno nuevo |
 
 ## Descartado
 
@@ -88,12 +109,14 @@ Para comprobar:
 | El brazo llegaba al final antes que el cuerpo | Se mide cuándo termina cada parte (`revisar/ritmo.py`) y se corrige con `compas` en `toma.py` |
 | El brazo libre quedaba mal y arruinaba el conjunto | Mirar también lo que no pega: brazo libre, cabeza y pies |
 | La ropa se rasgaba o dejaba ver la piel | Después de simular, siempre pasar `ropa_2_repasar.py` |
+| La cámara y la cabeza grande: el brazo capturado atravesaba la cara de la miniatura | El movimiento se copia en direcciones y tiempos, y después se corrige lo mínimo contra la cabeza, el torso y las piernas |
+| La luz calculada dejaba negro un paño y colaba sol por las juntas | Mirar unas fotos de cada pared antes de lanzar el cálculo largo |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes
 
 Nada de esto está aprobado todavía:
 
-- Un estilo de dibujo que combine con las pantallas ya aprobadas del juego.
+- Que Román mire la prueba 2 y diga si el estilo va.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
 - Medir la fluidez en una placa de video real y en un celular.
