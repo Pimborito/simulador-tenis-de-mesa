@@ -2,7 +2,7 @@
 
 Lo que hace Claude en `interfaz/` desde el 21/12/2026.
 
-**GPT ya no está en el proyecto (Román, 25/12/2026).** Toda la interfaz, con sus ilustraciones e imágenes, queda en este chat. `cambios-interfaz.md` queda cerrado, como historia: sus decisiones aprobadas siguen valiendo y sus pendientes pasaron a este archivo. Lo que acá abajo habla de un reparto con GPT es de antes.
+**GPT no está en el proyecto por ahora (Román, 25/12/2026); podría volver más adelante si hay problemas con alguna imagen.** Mientras tanto, toda la interfaz, con sus ilustraciones e imágenes, queda en este chat. `cambios-interfaz.md` queda cerrado, como historia: sus decisiones aprobadas siguen valiendo y sus pendientes pasaron a este archivo. Lo que acá abajo habla de un reparto con GPT es de antes.
 
 ## Control obligatorio antes de hacer una pantalla (Román, 23/12/2026)
 
@@ -186,7 +186,7 @@ Cada pantalla del jugador se abre tocando un objeto de su habitación: cuaderno 
 
 ## Imágenes
 
-Desde el 25/12/2026 todas las hace Claude.
+Desde el 25/12/2026 todas las hace Claude. Si alguna no sale con la calidad que Román quiere, él decide si se la pide a GPT: el pedido lleva archivo, medidas, fondo, qué se ve, qué tapan los textos y una captura (ejemplo: `torneos-01/pedido-afiches/`), y GPT no toca el código.
 
 **El circuito**
 
@@ -243,7 +243,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
-| 25/12/2026 | pendiente | **Es del registro: GPT ya no está en el proyecto (Román, 25/12).** Sacarlo del reparto en `CLAUDE.md`, `registro/LEEME.md` (dueños de los archivos, "Interfaz entre los dos", "Pedidos a Claude") y `01-estado-actual.md`, y archivar `14-instrucciones-para-gpt.md`. La interfaz y sus imágenes son del chat de interfaz; `cambios-interfaz.md` queda como historia. Su último pedido abierto, el de las acciones del entrenador, está resuelto desde la v0.98.1 |
+| 25/12/2026 | pendiente | **Es del registro: GPT no está en el proyecto por ahora (Román, 25/12); podría volver solo para alguna imagen.** Actualizar el reparto en `CLAUDE.md`, `registro/LEEME.md` (dueños de los archivos, "Interfaz entre los dos", "Pedidos a Claude") y `01-estado-actual.md`, y dejar `14-instrucciones-para-gpt.md` guardado, marcado como en pausa. La interfaz y sus imágenes son del chat de interfaz; `cambios-interfaz.md` queda como historia. Su último pedido abierto, el de las acciones del entrenador, está resuelto desde la v0.98.1 |
 | 25/12/2026 | ya no hace falta (25/12: sale de la `modalidad` de cada partido) | **De qué es cada resultado del Campeonato Argentino.** En `torneosJugados`, las filas de tipo `nacional` llegan tres veces con la categoría "Sub-15 Damas", sin decir si es equipos, individual, dobles o mixto. Se necesita la modalidad escrita en todas las filas (también en los continentales y los WTT) |
 | 25/12/2026 | pendiente | **Un torneo que no se jugó por estar de viaje figura con W.O. y partidos perdidos.** El aviso dice "No jugaste el Grand Slam porque estabas de viaje… No se te cobró", pero en `torneosJugados` queda "W.O.", ganados 0 de 3. Partidas de cuatro años con WTT o Sudamericano. Se necesita que no figure como jugado |
 | 25/12/2026 | pendiente | **El resultado del selectivo.** Llega "Campeón" o "Finalista"; se necesita si clasificó (titular o suplente) o quedó afuera |
