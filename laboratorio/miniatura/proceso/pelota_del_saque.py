@@ -77,7 +77,7 @@ def tirar(desde, giro, radio, a, tarda, pica=False):
 
     lejos = (a[1] if pica else a[2]) - desde[2]
     pruebas = [((a[0] - desde[0]) / tarda, sube, lejos / tarda * f) for sube in np.arange(-1.5, 3.6, 0.5) for f in (1.0, 1.15, 1.3, 1.45)]
-    o = min((least_squares(falta, v, diff_step=1e-3) for v in pruebas), key=lambda o: o.cost)
+    o = min((least_squares(falta, v, diff_step=1e-3, max_nfev=40) for v in pruebas), key=lambda o: o.cost)
     pts, q, red = volar(desde, o.x, giro, radio, tarda + 0.9)
     if not pica:  # lo poco que le falta para llegar justo se reparte desde el pique
         sale = q[0][0] / PASO
@@ -131,6 +131,34 @@ def del_punto(d, saque, palma, toca, k_toca, k_suelta, K, ve, FPS, radio):
     termina = (k_toca[1] + len(vuelo) * PASO * FPS) / ve
     print("el rival pega a los", ((k_rival - k_toca[0]) / FPS).round(2), "s en", el_rival.round(2).tolist(), "y el que saca en", toca[1].round(2).tolist())
     return p | dict(pts=pts[: 2 * ve].round(4).tolist(), oculta=[termina, 1.0], en_el_aire=[p["en_el_aire"][0] * K / ve, termina]), k_rival, el_rival
+
+
+def del_punto_corto(d, recepcion, toca, k_toca, k_suelta, ve, FPS, radio):
+    """El saque, la recepción y la respuesta. recepcion: la pelota y el momento del toque en la recepción ya armada, que trae el mismo saque visto
+    por el rival. toca, k_toca: dónde y cuándo la contesta el que saca."""
+    suya, k_rival = recepcion
+    pts = desde_enfrente(suya)[np.minimum(np.arange(2 * ve), len(suya) - 1)]
+    rival = np.array([np.interp(k_rival * 2, np.arange(2 * ve), pts[:, c]) for c in range(3)])
+    k = np.arange(2 * ve) / 2
+
+    def poner(desde_k, vuelo):
+        va = k >= desde_k
+        x = np.minimum((k[va] - desde_k) / FPS / PASO, len(vuelo) - 1)
+        pts[va] = np.stack([np.interp(x, np.arange(len(vuelo)), vuelo[:, c]) for c in range(3)], 1)
+
+    r = d["la_deja"]
+    vuelo = tirar(rival, r["giro"], radio, r["donde"], r["tarda"], pica=True)
+    falta = toca - vuelo[int((k_toca - k_rival) / FPS / PASO)]
+    print("al que saca le llega a cm de la hoja:", (falta * 100).round(1))
+    vuelo += np.outer(np.clip((np.arange(len(vuelo)) * PASO - r["tarda"]) / (d["despues"] - r["tarda"]), 0, 1), falta)
+    poner(k_rival, vuelo)
+    r = d["remata"]
+    vuelo = tirar(toca, r["giro"], radio, r["donde"], r["tarda"], pica=True)
+    cae = np.flatnonzero((vuelo[:, 1] < radio) | (vuelo[:, 2] < -LARGO - 2.2))
+    vuelo = vuelo[: cae[0] if len(cae) else None]
+    poner(k_toca, vuelo)
+    termina = min(1.0, (k_toca + len(vuelo) * PASO * FPS) / ve)
+    return dict(pts=pts.round(4).tolist(), golpes=[], oculta=[termina, 1.0], en_el_aire=[(k_suelta + 0.1 * FPS) / ve, termina])
 
 
 def desde_enfrente(p):

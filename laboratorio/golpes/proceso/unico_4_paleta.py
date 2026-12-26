@@ -13,13 +13,15 @@ torch.set_num_threads(2)
 Z = np.load(TRABAJO / "cuerpo.npz")
 X, n = Z["X"], len(Z["X"])
 MANGO = 0.178  # del centro de la hoja a la punta del mango
+FIRME = getattr(toma, "FIRME", 1.0)  # cuánto se cuida que la hoja no tiemble; a velocidad real cambia mucho más de un cuadro a otro que en cámara lenta
+DESCARTA = getattr(toma, "DESCARTA", 0.6)  # a partir de qué error una marca pesa cada vez menos
 v1 = continuas[0]
 
 # ---- las marcas, medidas desde la muñeca en radios de la hoja
 filas = []
-for v, nombre, peso in zip(continuas, ("M1", "M2"), (1.0, 0.5)):
+for v, nombre, peso in zip(continuas, ("M1", "M2"), getattr(toma, "PESO_DE_LA_HOJA", (1.0, 0.5))):
     M = Z[nombre]
-    J, m = leer(v)["J"][:, MUN_D].astype(float), toma.MARCAS[v]
+    J, m = articulaciones(v)[:, MUN_D], toma.MARCAS[v]
     H = np.array([[np.nan if x is None else x for x in h] for h in m["hojas"]], float)
     k = H[:, 0].astype(int)
     canto = np.radians(H[:, 10]) if H.shape[1] > 10 else np.full(len(H), np.nan)  # hacia dónde se ve el canto, si se marcó
@@ -112,7 +114,7 @@ for _ in range(3000):
     mira = torch.relu((normal * rayo_).sum(1) * cara_ + 0.02 * cara_.abs())
     inclina = torch.relu((normal[:, :2] * canto_).sum(1) * cara_)
     e = 0.4 * ec + 1.5 * es + 0.25 * eb + 2 * mira.square() + 2 * inclina.square()
-    L = (peso_ * e / (1 + e / 0.6)).sum() / 40 + 90 * tiron(R.reshape(n, 9)) + 9e3 * tiron(sale + muneca)
+    L = (peso_ * e / (1 + e / DESCARTA)).sum() / 40 + FIRME * (90 * tiron(R.reshape(n, 9)) + 9e3 * tiron(sale + muneca))
     largo = sale.norm(dim=1)
     L = L + 30 * (largo - 0.17).square().mean()
     L = L + 2 * torch.relu(0.55 - (sale / largo[:, None] * R[:, :, 2]).sum(1)).square().mean()  # la mano va del lado del mango

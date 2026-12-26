@@ -18,11 +18,12 @@ const GOLPES = {
   saque: 'Saque péndulo corto',
   'saque-y-drive': 'Saque y drive',
   'toque-corto': 'Toque corto de derecha',
+  'saque-corta-y-larga': 'Saque, corta y larga',
 };
-const SECUENCIAS = ['intercalados', 'variados', 'saque-y-drive'];
+const SECUENCIAS = ['intercalados', 'variados', 'saque-y-drive', 'saque-corta-y-larga'];
 // los golpes que cambiaron de postura se pueden ver también como estaban
 const ANTES = { derecha: 'derecha-antes', reves: 'reves-antes' };
-const est = { antes: false, golpe: 'toque-corto', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'lateral' };
+const est = { antes: false, golpe: 'saque-corta-y-larga', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'lateral' };
 const lienzo = $('escena');
 
 async function cargar() {
@@ -209,7 +210,7 @@ async function iniciar() {
     apertura = 0.04;
   const irA = (k, ya) => {
     est.cam = k;
-    const [p, t, f, s, ap] = (mov.agarres && (mov.mov_del_rival ? AL_RECIBIR : AL_SACAR)[k]) || CAMARAS[k];
+    const [p, t, f, s, ap] = (mov.agarres && (mov.agarres.length > 1 ? AL_SACAR : AL_RECIBIR)[k]) || CAMARAS[k];
     sigue = s;
     const base = s ? seguirA(est.fase, ahora) : ahora.set(0, 0, 0);
     antesDe.copy(ahora);

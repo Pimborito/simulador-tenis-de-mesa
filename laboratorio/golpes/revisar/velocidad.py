@@ -62,9 +62,9 @@ def medir(nombre):
         eje.set_ylim(0)
         aviso = ""
         if que == "hoja":
-            # en un saque la hoja también se mueve rápido al armar: cuenta solo el golpe
-            saques = g.corta or len(C) == 1  # el primer toque de un punto también es un saque
-            mal = sum(tirones(v, 0.45 if saques and i == 0 else QUIETA) > 0 for i, v in enumerate(C[:, abs(x) <= 0.35]))
+            # en un saque y en un gesto que no se repite la hoja también se mueve rápido al armar: cuenta solo el golpe
+            quieta = 0.45 if g.corta or len(C) == 1 else QUIETA
+            mal = sum(tirones(v, quieta) > 0 for v in C[:, abs(x) <= 0.35])
             aviso = f"   <- TIRONES en {mal} de {len(C)} golpes" if mal else "   una sola subida en cada golpe"
             for f, r in latigazos(g, v):
                 mal += 1

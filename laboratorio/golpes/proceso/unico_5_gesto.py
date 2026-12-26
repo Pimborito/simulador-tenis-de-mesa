@@ -12,7 +12,6 @@ Z, Q = np.load(TRABAJO / "cuerpo.npz"), np.load(TRABAJO / "paleta.npz")
 n = len(Z["X"])
 t, tf = np.arange(n), np.arange(0, n - 1, toma.POR_SEGUNDO / FPS)
 rapidez = lambda x: np.linalg.norm(np.gradient(x, axis=0), axis=1) * FPS
-C = toma.POR_SEGUNDO / 120  # los suavizados están pensados para 120 cuadros por segundo
 W = Z["X"] + G(Z["cadera"], 6 * C, axis=0)[:, None]
 # el brazo que pega se suaviza poco solo alrededor del toque, que es cuando va rápido: en el resto, lo que tiembla es la captura
 al_pegar = (np.clip(((t - toma.TOCA) / C + 42) / 14, 0, 1) * np.clip((34 - (t - toma.TOCA) / C) / 14, 0, 1))[:, None]

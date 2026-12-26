@@ -61,7 +61,7 @@ def pie(s):
     ang = np.arcsin(np.clip(talon / 0.36, 0, 0.75))
     if "entra" in Z:  # en una zancada el pie entra con el talón, con la punta levantada
         alza = suave(np.maximum(0, (J["pun" + s][:, 1] - PUNTA) - (y0[:, 1] - TOBILLO)), 2)
-        ang = ang - np.arcsin(np.clip(alza / 0.36, 0, 0.6))
+        ang = ang - np.arcsin(np.clip(alza / 0.36, 0, 0.6)) * Z["entra"]
     z = -plano
     x = np.cross(np.broadcast_to(arriba, z.shape), z)
     M0 = np.stack([x, np.broadcast_to(arriba, z.shape), z], 2)

@@ -1,7 +1,7 @@
 """Resuelve el peloteo de un golpe o una secuencia con la misma física de la prueba 1 y escribe sitio/datos/<nombre>.{bin,json}.
 
 Un saque lleva su propia pelota (pelota_del_saque.py) y el rival espera en posición. En un punto, además, la devuelve con el mismo golpe.
-En una recepción el que saca es el rival, con el movimiento del saque.
+En una recepción el que saca es el rival, con el movimiento del saque. En un punto corto el rival hace la recepción, así que esa se arma antes.
 
 Uso: python3 armar.py nombre   (después de movimiento.py)
 """
@@ -10,9 +10,9 @@ import json, subprocess, sys
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro
-from golpes import GESTOS, PUNTOS, RECEPCIONES, SAQUES, SECUENCIAS
+from golpes import GESTOS, PUNTOS, PUNTOS_CORTOS, RECEPCIONES, SAQUES, SECUENCIAS
 from medidas import *
-from pelota_del_saque import LARGO, de_recepcion, del_punto, del_saque
+from pelota_del_saque import LARGO, de_recepcion, del_punto, del_punto_corto, del_saque
 from rutas import FISICA, SITIO, TRABAJO
 
 NOMBRE = sys.argv[1]
@@ -20,8 +20,8 @@ m, compuesto = np.load(TRABAJO / f"movimiento-{NOMBRE}.npz"), np.load(TRABAJO / 
 K, FPS = int(m["K"]), int(m["FPS"])
 ev = compuesto["toques"] % K
 VE = int(compuesto["corte"]) // 2 * 2 if "corte" in compuesto else K  # lo que se ve: un punto se corta antes de la vuelta al lugar
-secuencia, punto = SECUENCIAS.get(NOMBRE), PUNTOS.get(NOMBRE)
-saque, recepcion = SAQUES.get(punto["saque"] if punto else NOMBRE), RECEPCIONES.get(NOMBRE)
+secuencia, punto, corto = SECUENCIAS.get(NOMBRE), PUNTOS.get(NOMBRE), PUNTOS_CORTOS.get(NOMBRE)
+saque, recepcion = SAQUES.get((punto or corto)["saque"] if punto or corto else NOMBRE), RECEPCIONES.get(NOMBRE)
 lugar = compuesto["lugar"] if recepcion else (secuencia or saque or GESTOS[NOMBRE])["lugar"]
 en = lambda a, t: np.stack([np.interp(t % K, np.arange(K + 1), np.r_[a[:, c], a[:1, c]]) for c in range(3)], -1)
 toca = np.array(
@@ -86,8 +86,22 @@ def saca_el_rival():
     return pelota, np.where(k < a, k, espera_) / int(s["K"])
 
 
+def recibe_el_rival():
+    """El punto corto: el rival hace la recepción ya armada. Su saque es el nuestro, así que los dos movimientos van juntos desde el principio."""
+    d = json.load(open(SITIO / f"datos/{corto['recibe']}.json"))
+    print("el rival toca", ((d["impactos"][0] - (ev[1] - corto["despues"] * FPS)) / FPS * 1000).round(1), "ms corrido")
+    pelota = del_punto_corto(corto, (d["pelota"]["pts"], d["impactos"][0]), toca[1], ev[1], float(compuesto["suelta"]), VE, FPS, PELOTA)
+    # cuando vuelve a la posición se queda moviéndose apenas
+    k, a, b = np.linspace(0, VE, 641), d["impactos"][0] + 1.02 * FPS, d["total"] - 4
+    espera_ = a + (b - a) * (0.5 - 0.5 * np.cos(np.maximum(k - a, 0) / FPS * 2 * np.pi / 1.4))
+    return pelota, np.where(k < a, k, espera_) / d["total"]
+
+
 corrido = [0, 0]
-if recepcion:
+if corto:
+    pelota, rival = recibe_el_rival()
+    mueve = [0, 0, 0]
+elif recepcion:
     pelota, rival = saca_el_rival()
     mueve = [0, 0, 0]
 elif punto:
@@ -117,8 +131,10 @@ open(SITIO / f"datos/{NOMBRE}.bin", "wb").write(bin_)
 hojas = m["pal"][:VE:2] * ESCALA + corre
 agarres = dict(agarres=[[0, "juego"]], mov_del_rival=recepcion["saque"]) if recepcion else {}
 if saque:
-    manos = ["juego", "comun", "juego"] if punto else ["juego", "saque"]
+    manos = ["juego", "comun", "juego"] if punto else ["juego"] if corto else ["juego", "saque"]
     agarres = dict(agarres=[[0, "saque"]] + [[float(k / VE), mano] for k, mano in zip(compuesto["agarres"], manos)])
+    if corto:
+        agarres |= dict(mov_del_rival=corto["recibe"])
 json.dump(
     dict(
         K=len(P),
@@ -135,7 +151,7 @@ json.dump(
         pelota=pelota,
     )
     | agarres
-    | (dict(corrido=corrido, corta=True) if punto or recepcion else {}),
+    | (dict(corrido=corrido, corta=True) if punto or recepcion or corto else {}),
     open(SITIO / f"datos/{NOMBRE}.json", "w"),
     separators=(",", ":"),
 )

@@ -10,6 +10,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día, igual que la mano en la posición de juego. **Aprobado por Román el 26/12/2026** (la versión del commit `4cc958f`).
 - **Saque y drive (26/12/2026):** en la misma página, botón "Saque y drive". El saque aprobado y el drive aprobado, uno atrás del otro. **Aprobado por Román el 26/12/2026** tal como salió (la versión del commit `54f373f`). El rival sigue siendo un relleno.
 - **Toque corto de derecha (26/12/2026):** en la misma página, botón "Toque corto". Es la primera recepción: el rival hace el saque corto aprobado y el nuestro la deja corta. Román: "está bien el movimiento", y vio que al volver a la posición de juego el brazo quedaba muy atrás: corregido el mismo día. **Aprobado por Román el 26/12/2026** (la versión del commit `ba6e1e8`).
+- **Saque, corta y larga (26/12/2026):** en la misma página, botón "Punto corto". Un comienzo de punto con todo capturado: saque corto, el rival la deja corta y el que sacó la toca larga. **Todavía no está aprobado.**
 
 ## Carpetas
 
@@ -134,7 +135,27 @@ Con lo que hay en `golpes/corto/datos/` se empieza desde el paso 3: `python3 uni
 - **Lo más flojo es la profundidad:** hacia la cámara no hay nada que la corrija.
 - La hoja va a unos 3 m/s y el video tiene 50 cuadros por segundo: lo que salta de un cuadro a otro es la captura. `SUAVE` en `toma.py` dice cuánto se promedia el brazo.
 
-**En la miniatura** (`RECEPCIONES` en `golpes.py`, `recibir` en `componer.py`):
+### Dos cámaras, pero de dos puntos distintos: el toque largo
+
+Del mismo partido: 45,5 s, desde atrás y de cuerpo entero (el que se copia), y 70,6 s, de frente, donde se ve la paleta tocando la pelota. Desde atrás el cuerpo la tapa justo ahí. Usa los pasos del saque (`unico_3_unir.py`), con esto en `toma.py`:
+
+- `OTRO_LUGAR`: en cada punto está parado en otro lado, así que el lugar sale solo del primer video, por los pies.
+- `TOCA_OTRA`: los dos videos se hacen coincidir en el toque.
+- `MUNECA`: cuando el brazo apunta a la cámara la captura corre la muñeca 5 a 8 cm. Se marcó a mano en 15 cuadros.
+- `FIRME`: cuánto se suaviza la hoja. Estaba pensado para cámara lenta, y a velocidad real la hacía girar tarde.
+
+Las cámaras quedan con 1 a 2 píxeles de error. La hoja se marcó en 36 cuadros, y de frente la calculada cae a 1,5 cm de la real en la mitad de ellos.
+
+**En la miniatura** (`PUNTOS_CORTOS` en `golpes.py`, `contestar` en `componer.py`):
+
+- El saque es el aprobado, idéntico hasta 0,3 s después de tocar. El rival hace el toque corto aprobado y la pelota es la misma hasta que él la toca.
+- La captura empieza cuando el jugador todavía está bajando de su saque, y pega 1,32 s después de sacar. En la miniatura son 1,28 s: por eso se une sin inventar nada en el medio.
+- El brazo de la miniatura es más largo y llega más lejos que en el video: se corre el cuerpo (`alcanza`), no el brazo.
+- El rival deja la pelota más hacia el lado de derecha que en el toque corto suelto. Su movimiento es el mismo.
+- La devolución corta pasa la red a 5 cm; la larga, a 6 cm, y pica cerca del fondo. El rival no contesta y ahí se corta.
+- Hay que armar antes el saque y el toque corto.
+
+**El toque corto en la miniatura** (`RECEPCIONES` en `golpes.py`, `recibir` en `componer.py`):
 
 - El saque es el aprobado, hecho por el rival (`mov_del_rival` en los datos). La pelota tampoco cambia: llega a 5 cm del centro de la hoja y el resto se corrige en el vuelo.
 - La espera antes del paso no se ve en ese video, porque el jugador ya viene moviéndose: usa la posición de juego. La posición de recepción propia sigue pendiente.
@@ -258,6 +279,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | En la posición de juego el codo quedaba tirado para atrás. Lo vio Román: el jugador no se alejaba lo suficiente de la mesa | El brazo no se acomoda para esquivar: se corre el cuerpo. Y comprobar que el video llegue hasta el final del gesto; si no, completarlo con otra toma |
 | El codo volvió a quedar tirado para atrás, ahora al final del toque corto (25 cm detrás del hombro, contra 7 en la posición aprobada). El límite del saque no se había puesto en la recepción | Todo gesto que termina en posición de juego usa ese límite (`codo` en `componer.py`), y `distancias.py` avisa si el codo queda a más de 12 cm con el brazo quieto. Comparar la foto final con la del saque aprobado |
 | En el toque corto la hoja pegaba un tirón antes de tocar que en el video no estaba: era temblor de la captura a 50 cuadros por segundo | El suavizado se mide en tiempo, no en cuadros, y se compara la curva de velocidad de la miniatura con la del video |
+| Después del toque largo la cabeza se daba vuelta: seguía mirando el lugar donde había tocado | La mirada acompaña a la pelota hasta el otro lado. Mirar también la cabeza después del golpe |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes
@@ -265,7 +287,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 Nada de esto está aprobado todavía:
 
 - **El ataque a una pelota con corte no está capturado:** el drive que hay es de peloteo.
-- **En curso:** el toque largo del que sacó (45,5 y 70,6 s del partido), para armar un punto con lo aprobado: saque corto, toque corto, toque largo.
+- **El punto corto (saque, corta y larga) espera que lo vea Román.**
 - La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). El toque corto también espera en esa misma pose, como relleno.
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.

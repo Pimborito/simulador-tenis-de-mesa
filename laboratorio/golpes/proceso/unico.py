@@ -9,6 +9,8 @@ from scipy.optimize import least_squares
 from comun import *
 
 ANCHO, LARGO, ALTO, RED = 1.525, 2.74, 0.76, 0.1525
+PISA = 0.03  # altura de la articulación de los dedos con el pie apoyado
+C = toma.POR_SEGUNDO / 120  # los suavizados están pensados para 120 cuadros por segundo
 PUNTOS = dict(
     esquina=(-ANCHO / 2, ALTO, 0),
     otra_esquina=(ANCHO / 2, ALTO, 0),
@@ -18,6 +20,8 @@ PUNTOS = dict(
     medio=(0, ALTO, 0),
     otra_esquina_del_rival=(ANCHO / 2, ALTO, -LARGO),
     pie_de_la_red=(-ANCHO / 2 - RED, ALTO, -LARGO / 2),
+    otro_pie_de_la_red=(ANCHO / 2 + RED, ALTO, -LARGO / 2),
+    esquina_del_rival=(-ANCHO / 2, ALTO, -LARGO),
 )
 lente = lambda v: VISTAS[v]["lente"]
 
@@ -45,7 +49,8 @@ def camara(v):
     """Lente, lugar y giro de la cámara: los que ponen la mesa donde se la ve y hacen caer la pelota con la gravedad."""
     m = dict(toma.MESA[v])
     k = m.pop("cuadro")
-    P, Q = np.array([PUNTOS[n] for n in m]), quieta(v, np.full(len(m), k), list(m.values()))
+    # un punto que en ese cuadro está tapado se marca en otro, que va como tercer número
+    P, Q = np.array([PUNTOS[n] for n in m]), quieta(v, [x[2] if len(x) > 2 else k for x in m.values()], [x[:2] for x in m.values()])
     b = np.zeros((0, 3))
     if hasattr(toma, "PELOTA"):
         b = leer_pelota(v)
@@ -73,9 +78,27 @@ def leer_pelota(v):
     return np.load(DATOS / f"{v}-pelota.npy")
 
 
+def articulaciones(v):
+    """Las de la captura, con la muñeca que pega donde se la marcó a mano (MUNECA en toma.py): cuando el brazo apunta a la cámara, la captura la corre."""
+    J = leer(v)["J"].astype(float)
+    marcas = getattr(toma, "MUNECA", {}).get(v)
+    if marcas:
+        k = np.array(sorted(marcas))
+        uv = J[k, MUN_D, :2] / J[k, MUN_D, 2:] * lente(v) + centro(v)
+        falta = np.array([marcas[i] for i in k]) - uv
+        print(v, "muñeca corrida, píxeles", np.linalg.norm(falta, axis=1).round().astype(int).tolist())
+        # entre una marca y otra se reparte; a 4 cuadros de la última, manda la captura
+        lejos = [i for i in np.r_[k - 4, k + 4] if abs(k - i).min() >= 4]
+        t, k_, valor = np.arange(len(J)), np.r_[k, lejos], np.r_[falta, np.zeros((len(lejos), 2))]
+        o = np.argsort(k_)
+        corre = np.stack([np.interp(t, k_[o], valor[o, c]) for c in range(2)], 1)
+        J[:, [MUN_D, DED_D], :2] += (corre / lente(v))[:, None] * J[:, [MUN_D, DED_D], 2:]
+    return J
+
+
 def en_la_mesa(v, c):
     """El cuerpo en ejes de mesa, desde la cadera; hacia dónde se ve la cadera; y el giro que corrige el movimiento de la cámara."""
-    J, R = leer(v)["J"].astype(float), Ro.from_rotvec(c[4:7]).as_matrix()
+    J, R = articulaciones(v), Ro.from_rotvec(c[4:7]).as_matrix()
     uv = J[:, 0, :2] / J[:, 0, 2:] * lente(v) + centro(v)
     como = U(np.c_[(uv - centro(v)) / lente(v), np.ones(len(J))])
     real = U(np.c_[quieta(v, np.arange(len(J)), uv) / np.exp(c[0]), np.ones(len(J))])
@@ -84,3 +107,32 @@ def en_la_mesa(v, c):
     Q = Ro.from_rotvec(eje / np.maximum(s, 1e-9) * np.arcsin(s)) * Ro.from_euler("z", -temblor(v)[:, 2:], degrees=True)
     Q = Q.as_matrix()
     return np.einsum("nij,nkj->nki", Q, J - J[:, :1]) @ R, real @ R, np.einsum("nji,jk->nik", Q, R)
+
+
+def por_los_pies(v, c, X, mira):
+    """A qué distancia de la cámara está la cadera en cada cuadro, y cuántas veces lo de la captura mide el cuerpo: lo dicen los pies, que pisan el piso."""
+    # hacia dónde se ve cada pie y, siguiendo de largo, dónde está si pisa
+    n = len(X)
+    J = leer(v)["J"][:n].astype(float)
+    al_piso, quieto = [], []
+    for p in (10, 11):
+        uv = J[:, p, :2] / J[:, p, 2:] * lente(v) + centro(v)
+        r = np.c_[quieta(v, np.arange(n), uv) / np.exp(c[0]), np.ones(n)] @ Ro.from_rotvec(c[4:7]).as_matrix()
+        q = c[1:4] + r * ((PISA - c[2]) / r[:, 1])[:, None]
+        al_piso.append(G(q, 2, axis=0))
+        va = np.linalg.norm(np.gradient(G(uv, 2, axis=0), axis=0), axis=1)  # píxeles por cuadro
+        quieto.append(np.clip(1.5 - va / 4, 0, 1))
+    al_piso, quieto = np.array(al_piso), np.array(quieto)
+
+    def distancias(s):
+        pide = al_piso - s * X[:, [10, 11]].transpose(1, 0, 2) - c[1:4]  # de la cámara a la cadera, según cada pie
+        d = np.einsum("pni,ni->pn", pide, mira)
+        w = quieto + 1e-3
+        d = G((w * d).sum(0), 5) / G(w.sum(0), 5)
+        return d, np.sqrt((quieto[..., None] * (pide - mira * d[:, None]) ** 2).sum() / quieto.sum())
+
+    s = min(np.arange(0.85, 1.2, 0.005), key=lambda s: distancias(s)[1])
+    d, erra = distancias(s)
+    print("el cuerpo mide", s.round(3), "veces lo de la captura; distancia", d.min().round(2), "a", d.max().round(2), "m (la captura:", (J[:, 0, 2].mean()).round(2), "); los pies erran cm", (erra * 100).round(1))  # fmt: skip
+    print("dónde pisa, cm (derecha, atrás):", *("ID"[i] + " " + str((q[[0, n // 2, n - 1]][:, [0, 2]] * 100).round().astype(int).tolist()) for i, q in enumerate(al_piso)))  # fmt: skip
+    return d, s

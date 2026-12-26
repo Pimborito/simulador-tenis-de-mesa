@@ -155,6 +155,30 @@ PUNTOS = {
     ),
 }
 
+# Un punto en que cada golpe es una captura entera: el saque de SAQUES, la recepción de RECEPCIONES, que la hace el rival, y la respuesta del que saca.
+# despues: segundos entre los dos toques. toca: dónde le pega el que saca, de costado (x) y desde el borde (z), y a qué altura.
+# alcanza: cuánto más lejos que en el video llega la paleta al tocar, porque el brazo de la miniatura es más largo. llega, vuelve y pasos:
+# lo mismo que en PUNTOS, en segundos desde ese toque. la_deja: dónde pica la que devuelve el rival, y remata, la última.
+PUNTOS_CORTOS = {
+    "saque-corta-y-larga": dict(
+        saque="saque",
+        recibe="toque-corto",
+        lazo="lazo-largo.npz",
+        cara=1,
+        despues=0.48,
+        toca=(0.50, 0.90, -0.60),
+        alcanza=(0.05, -0.43),
+        llega=(-0.95, -0.55),
+        vuelve=(0.34, 0.95),
+        pasos_antes=dict(D=(-1.10, -0.84), I=(-0.92, -0.60)),
+        pasos_despues=dict(D=(0.28, 0.62), I=(0.52, 0.88)),
+        queda=0.55,
+        la_deja=dict(donde=(0.40, -0.83), giro=(-30, 0, 0), tarda=0.39),
+        remata=dict(donde=(0.35, -2.42), giro=(25, 0, 0), tarda=0.36),
+        nombre="Toque largo",
+    ),
+}
+
 # Una recepción: el gesto capturado, de la espera a la vuelta, contra uno de los SAQUES, que lo hace el rival. Termina en la posición de juego y se
 # corta ahí, como un punto.
 # lugar: dónde toca la pelota desde el borde (z); de costado va adonde pica el saque. vuelve: de cuándo a cuándo el cuerpo pasa a la posición de
