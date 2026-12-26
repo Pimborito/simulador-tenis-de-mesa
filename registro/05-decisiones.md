@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | En la prueba de jugar el partido, cómo se llega a la pelota (cómodo, justo o exigido) se dibuja y no se escribe, para no sumar texto; si no alcanza, se hace una pantalla de "cómo jugar" (Román). Se ve siempre, sin depender de la lectura táctica. El riesgo de cada golpe depende de la pelota que llega. Sale de lo que el motor ya calcula: no lo cambia. | En prueba |
 | 26/12/2026 | Los clubes ofrecen el puesto de principal según cómo trabaja con sus alumnos y no según de qué club viene; los más grandes piden más (v0.140.0). Retirarse en un club grande puede dar una pequeña ventaja solo para quedarse en ese club, y hay que ganársela llevándose bien con el principal. | Vigente |
 | 26/12/2026 | La relación con el principal arranca con parte de la que se traía de jugador y la mueven varias cosas, no solo seguir sus consejos (v0.140.0). El carácter del principal cambia qué le importa. | Vigente |
 | 26/12/2026 | Los partidos se juegan sin animar personajes: por ahora solo se mueven la pelota y las paletas, o se dibuja en el cuaderno. Si el laboratorio de animaciones llega a un nivel que le guste a Román, se revisa. Cuál de las dos maneras, a elegir con la prueba de `pruebas/partido-jugable/`. | En prueba |

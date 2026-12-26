@@ -3,8 +3,8 @@
 import { crearCamara } from './camara.js';
 import { crearEscena } from './escena.js';
 import { leerElSaque } from './leer.js';
-import { crearEleccion, loQueSeOfrece } from '../eleccion.js';
-import { alTocar, armar, botonDeLectura, foto, MEDIDAS, montar, noLlega } from '../pagina.js';
+import { crearEleccion, loQueSeOfrece, puntosDeRiesgo } from '../eleccion.js';
+import { alTocar, armar, botonDeLectura, foto, MEDIDAS, montar } from '../pagina.js';
 import { EFECTOS, finalDe, loQueLlega } from '../textos.js';
 import * as sonido from '../sonido.js';
 import { esperar, saltear } from '../tiempo.js';
@@ -50,10 +50,8 @@ export async function crearVistaDeMesa(vista) {
       gestos(tanto.enJuego ? 'concentrado' : 'neutral', tanto.enJuego ? 'concentrado' : 'neutral'); if (tanto.enJuego && !rapido) sonido.latido();
       await escena.preparar(sacaElUsuario, rapido);
     },
-    async golpe(golpes, i, { rapido, punto, espera }) {
-      if (noLlega(punto, i)) return;
-      decir(''); solo(rapido); const sigue = espera ?? (noLlega(punto, i + 1) ? null : golpes[i + 1]?.posicion ?? null);
-      await escena.golpear({ golpe: golpes[i], sigue: golpes[i].resultado === 'error' ? null : sigue, rapido, espera: Boolean(espera) });
+    async golpe(golpes, i, { rapido, espera }) {
+      decir(''); solo(rapido); await escena.golpear({ golpe: golpes[i], sigue: espera ?? golpes[i + 1]?.posicion ?? null, rapido, espera: Boolean(espera) });
     },
     async cierraElPunto(punto, { rapido, cierraSet, ...tanto }) {
       const gano = punto.ganoElUsuario; anotar(tanto); gestos(gano ? 'sonriente' : 'neutral', gano ? 'neutral' : 'sonriente'); if (!rapido || cierraSet) sonido.gente(gano);
@@ -71,7 +69,7 @@ export async function crearVistaDeMesa(vista) {
       leyo = null;
       const pintar = () => {
         const { tipo, zona } = eleccion.elegido; const { golpes, zonas } = loQueSeOfrece(decision, lectura.pistas);
-        abajo.innerHTML = `<div class="golpes de${golpes.length}">${golpes.map((g) => `<button data-golpe="${g.clave}" class="${g.tono} ${g.clave === tipo ? 'si' : ''}"><b>${g.nombre}</b><span>${g.texto}</span><em>${[0, 1, 2].map((n) => `<u class="${n <= g.riesgo ? 'x' : ''}"></u>`).join('')}</em></button>`).join('')}</div>`;
+        abajo.innerHTML = `<div class="golpes de${golpes.length}">${golpes.map((g) => `<button data-golpe="${g.clave}" class="${g.tono} ${g.clave === tipo ? 'si' : ''}"><b>${g.nombre}</b><span>${g.texto}</span>${puntosDeRiesgo(g.riesgo)}</button>`).join('')}</div>`;
         escena.poner({ zonas: zonas.map((z) => ({ ...z, elegida: z.clave === zona })), eligiendo: Boolean(tipo) });
       };
       const eleccion = crearEleccion(pintar);

@@ -32,16 +32,12 @@ const LADOS = { derecha: 'a tu derecha', medio: 'al medio', reves: 'a tu revés'
 /** Un saque dicho por dónde cae: "corto a tu revés". */
 export const dondeSaca = ({ pelota }) => `${LARGOS[pelota.profundidad]} ${LADOS[pelota.zona]}`;
 
-export const RIESGO = ['segura', 'media', 'arriesgada'];
-/** El riesgo de un golpe, de 0 a 2. */
-export const riesgoDe = ({ riesgo }) => (riesgo < 0.35 ? 0 : riesgo < 0.6 ? 1 : 2);
-
 const COMO_FALLA = { red: 'a la red', largo: 'larga', ancho: 'afuera' };
-/** Cómo terminó un punto. */
+/** Cómo terminó un punto. El `ganador` del motor es un golpe fallado llegando exigido: el mérito es del que pegó antes. */
 export function finalDe({ motivo, falla, golpes, ganoElUsuario }) {
   if (motivo === 'resistencia') return ganoElUsuario ? 'Lo cansaste' : 'Te cansó';
-  if (motivo === 'ganador') return ganoElUsuario ? '¡No llega!' : 'No llegás';
   const donde = COMO_FALLA[golpes.at(-1).tipoDeError] ?? 'afuera';
+  if (motivo === 'ganador') return ganoElUsuario ? '¡Lo obligaste!' : `Se te va ${donde}`;
   return falla === 'rival' ? `Medina la tira ${donde}` : `La tirás ${donde}`;
 }
 
