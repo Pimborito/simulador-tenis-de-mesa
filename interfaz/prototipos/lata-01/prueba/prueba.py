@@ -74,6 +74,16 @@ with sync_playwright() as p:
     tocar(g, '[data-a="origen:familia"]'); g.locator('#monto').fill('100000'); tocar(g, '[data-a=firmar]'); tocar(g, '.volver'); tocar(g, '.semana-prueba')
     tocar(g, '[data-a="abrir:pagares"]'); esperar('al avanzar la semana entra y aparece la deuda', '98.077' in g.inner_text('.deudas'))
     g.keyboard.press('Escape'); esperar('Escape lo guarda', g.locator('#de-cerca').is_hidden()); g.close()
+
+    # la casa y el auto: comprar, entregar una vivienda por otra, vender con confirmación y antes de los 18
+    for ancho, alto in ((320, 640), (393, 735), (1366, 768)):
+        aqui = f'{ancho}x{alto}'; revisar = lambda que: fallas.extend(f'{aqui} {que}: {x}'.replace('\n', ' ') for x in g.evaluate(REVISAR))
+        g = abrir(ancho, alto, 'comprar'); tocar(g, '[data-a="abrir:lata"]'); tocar(g, '[data-a="bien:casa"]'); revisar('la casa'); esperar(f'{aqui}: dice cuánto falta para la casa', 'Te faltan' in g.inner_text('.asi-quedaria') and g.locator('[data-a="comprar:casa"]').is_disabled())
+        tocar(g, '[data-a="bien:auto"]'); revisar('el auto'); tocar(g, '[data-a="comprar:auto"]'); esperar(f'{aqui}: compra el auto y baja la plata', g.locator('.bien.mio').count() == 1 and '41.000.000' not in g.inner_text('#saldo'))
+        tocar(g, '[data-a="bien:auto"]'); tocar(g, '[data-a="confirmar:vender"]'); revisar('venderlo'); tocar(g, '[data-a=confirmar]'); esperar(f'{aqui}: se puede arrepentir', g.locator('.dos-caminos').count() == 0 and g.locator('.bien.mio').count() == 1)
+        tocar(g, '[data-a="confirmar:vender"]'); tocar(g, '[data-a="vender:auto"]'); esperar(f'{aqui}: lo vende por menos de lo que salió', g.locator('.bien.mio').count() == 0 and '$' in g.inner_text('#saldo') and '41.000.000' not in g.inner_text('#saldo')); g.close()
+    g = abrir(393, 735, 'conDepartamento'); tocar(g, '[data-a="abrir:lata"]'); tocar(g, '[data-a="bien:casa"]'); esperar('entrega el departamento', 'Entregás el departamento' in g.inner_text('.asi-quedaria')); tocar(g, '[data-a="comprar:casa"]'); esperar('vive en la casa y ya no tiene el departamento', g.locator('.bien.mio').count() == 1 and 'casa' in g.inner_text('.bien.mio').lower()); g.close()
+    g = abrir(393, 735, 'justo'); tocar(g, '[data-a="abrir:lata"]'); esperar('antes de los 18 dice desde cuándo', 'desde los 18' in g.inner_text('.papel') and g.locator('.bien').count() == 0); g.close()
     navegador.close()
 
 print('\n'.join(fallas))

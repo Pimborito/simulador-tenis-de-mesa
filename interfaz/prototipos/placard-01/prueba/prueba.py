@@ -99,6 +99,14 @@ with sync_playwright() as p:
     tocar(g, '[data-a=pedirPase]'); esperar('pide el pase y cambia de club', g.inner_text('.club h2').lower() == club.lower())
     tocar(g, '.volver'); esperar('con el club cambia la camiseta colgada', g.locator('.del-club img').count() == 1); tocar(g, '[data-a="abrir:camiseta"]')
     tocar(g, '.volver'); tocar(g, '.semana-prueba'); esperar('avanza la semana', 'Semana 26' not in g.inner_text('#fecha')); g.close()
+
+    # el equipo personal: contratarlo, dejarlo con confirmación y antes de los 16
+    for ancho, alto in ((320, 640), (393, 735), (1366, 768)):
+        aqui = f'{ancho}x{alto}'; revisar = lambda que: fallas.extend(f'{aqui} {que}: {x}'.replace('\n', ' ') for x in g.evaluate(REVISAR) if 'el objeto' not in x)
+        g = abrir(ancho, alto, 'conPlata'); tocar(g, '[data-a="abrir:camiseta"]'); tocar(g, '[data-a="equipo:elite"]'); revisar('un equipo caro'); esperar(f'{aqui}: el que no puede pagar dice por qué', '8 semanas' in g.inner_text('.para-elegir .ojo') and g.locator('[data-a="contratarEquipo:elite"]').is_disabled())
+        tocar(g, '[data-a="equipo:conExperiencia"]'); revisar('un equipo'); tocar(g, '[data-a="contratarEquipo:conExperiencia"]'); esperar(f'{aqui}: lo contrata', g.locator('[data-a="confirmar:dejarEquipo"]').count() == 1 and g.locator('.equipo-personal').count() == 2)
+        tocar(g, '[data-a="confirmar:dejarEquipo"]'); revisar('dejarlo'); tocar(g, '[data-a=dejarEquipo]'); esperar(f'{aqui}: lo deja', g.locator('.equipo-personal').count() == 3); g.close()
+    g = abrir(393, 735, 'nueva'); tocar(g, '[data-a="abrir:camiseta"]'); esperar('antes de los 16 dice desde cuándo', 'desde los 16' in g.inner_text('.papel') and g.locator('.equipo-personal').count() == 0); g.close()
     navegador.close()
 
 print('\n'.join(fallas))

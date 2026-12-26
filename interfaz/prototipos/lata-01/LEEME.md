@@ -8,7 +8,7 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 
 | Objeto | De un vistazo | De cerca |
 |---|---|---|
-| La lata | Cuánta plata hay: seis niveles, de vacía a rebalsada. En rojo, cuánto debés | El saldo, a cuánto equivale en pesos de 2026, si venís juntando o perdiendo y para cuánto te alcanza, y el respaldo de la familia |
+| La lata | Cuánta plata hay: seis niveles, de vacía a rebalsada. En rojo, cuánto debés | El saldo, a cuánto equivale en pesos de 2026, si venís juntando o perdiendo y para cuánto te alcanza, el respaldo de la familia y **la casa y el auto** (`vistas/bienes.js`, pantalla `bienes`): cada uno con su miniatura y, al elegirlo, lo que cambia antes de comprarlo o venderlo. Antes de los 18 solo se ven |
 | La libreta | Lo que entró y salió en la semana, y la curva del saldo | La curva de las últimas 104 semanas con la mejor y la peor, y las cuentas por semana, año y años cerrados |
 | Los pagarés | Lo que debés | El pagaré se completa mientras elegís quién te presta y cuánto; se firma, y se puede romper hasta avanzar la semana |
 
@@ -28,6 +28,7 @@ El nivel de la lata sale del saldo en pesos de 2026 (`NIVELES` de `datos.js`), p
 | `estilos/` | La foto y lo escrito sobre ella, la libreta y los pagarés |
 | `imagenes/` | Todas provisorias. `*-nivel-N` es lo que hay adentro de la lata, encima de la foto con la lata vacía |
 | `taller/lata.py` | El modelo en Blender; usa las piezas de `placard-01/taller/` |
+| `taller/bienes.py`, `bienes.sh` | El departamento, la casa y el auto, con las piezas de las figuritas del álbum |
 | `prueba/` | Casos y `prueba.py`; las partidas son las del placard |
 
 Lo que comparte con el placard está en `../comun/objetos/`: el manejo de los objetos, la base de estilos y cómo se pega un papel sobre la foto.

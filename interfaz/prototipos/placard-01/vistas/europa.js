@@ -1,8 +1,7 @@
 // Viviendo en Europa, lo que cambia en la camiseta: el contrato con el equipo de allá, renovarlo, volver antes de que termine y el club que lo espera acá.
 
-import { aMano, datosAMano, limpio } from '../../comun/objetos/piezas.js';
+import { aMano, datosAMano, dosBotones, limpio, renglon } from '../../comun/objetos/piezas.js';
 import { plural } from '../datos.js';
-import { dosBotones, renglon } from './etapa.js';
 
 const semanas = (n) => plural(n, 'semana', 'semanas');
 

@@ -1,9 +1,6 @@
 // Las dos decisiones grandes de la carrera, en el dorso del carnet: pedir la recategorización y dejar de jugar. Las dos piden confirmar.
 
-import { limpio } from '../../comun/objetos/piezas.js';
-
-export const renglon = (que, valor) => `<div><dt>${que}</dt><dd><b>${limpio(valor)}</b></dd></div>`;
-export const dosBotones = (no, si, accion) => `<div class="dos-caminos"><button class="linea" data-a="confirmar">${no}</button><button class="tinta" data-a="${accion}">${si}</button></div>`;
+import { dosBotones, limpio, renglon } from '../../comun/objetos/piezas.js';
 
 const FALTA_EL_ENTRENADOR = 'Todavía no está lista la etapa de entrenador'; // sin sus pantallas, la partida no se podría seguir: al hacerlas, va en null
 const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);

@@ -9,10 +9,10 @@ import { EMBLEMA } from '../seleccion/emblema.js';
 const PAPELES = {
   lesion: 'certificado', carreraTerminada: 'certificado',
   ofertaClub: 'carta', ofertaEuropa: 'europa', renovarEnEuropa: 'europa', ofertaEntrenador: 'carta', ofertaSponsor: 'carta', sponsorVencido: 'carta', sponsorIncumplido: 'carta', sponsorRescindido: 'carta',
-  eventoDeVida: 'mensaje', momentoViral: 'mensaje', communityManagerSeVa: 'mensaje', parejaDeDobles: 'mensaje', ayudaDeLaFamilia: 'mensaje',
+  eventoDeVida: 'mensaje', momentoViral: 'mensaje', communityManagerSeVa: 'mensaje', parejaDeDobles: 'mensaje', equipoPersonalSeVa: 'mensaje', ayudaDeLaFamilia: 'mensaje',
   cursoDisponible: 'folleto', cursoCompleto: 'folleto',
   finDeAnio: 'anuario', metaCumplida: 'sobre',
-  deuda: 'banco', sinPlata: 'banco', semanaDeAjuste: 'banco', quiebra: 'banco', retiroForzado: 'banco',
+  deuda: 'banco', sinPlata: 'banco', semanaDeAjuste: 'banco', quiebra: 'banco', bienesVendidos: 'banco', retiroForzado: 'banco',
   elegirOcupacion: 'formulario', seleccion: 'federacion',
 };
 /** Lo que va impreso arriba de cada papel. */
@@ -21,7 +21,7 @@ const A_LAS_MARCAS = { texto: 'Ver mis marcas', a: ['celular', { app: 'marcas' }
 const A_LAS_REDES = { texto: 'Ver mis redes', a: ['celular', { app: 'redes' }] };
 const A_LOS_AHORROS = { texto: 'Ver mis ahorros', a: ['lata', { objeto: 'lata' }] };
 /** A dónde se puede ir desde un aviso que no pide elegir nada. */
-export const DESTINOS = { deuda: A_LOS_AHORROS, sinPlata: A_LOS_AHORROS, semanaDeAjuste: A_LOS_AHORROS, sponsorVencido: A_LAS_MARCAS, sponsorIncumplido: A_LAS_MARCAS, sponsorRescindido: A_LAS_MARCAS, momentoViral: A_LAS_REDES, communityManagerSeVa: A_LAS_REDES, cursoCompleto: { texto: 'Ver los cursos', a: ['celular', { app: 'cursos' }] }, seleccion: { texto: 'Ver la Selección', a: ['celular', { app: 'seleccion' }] }, libroDePases: { texto: 'Ver los clubes', a: ['placard', { objeto: 'camiseta', parte: 'pase' }] }, grupoDeCompetencia: { texto: 'Ver mi lugar', a: ['placard', { objeto: 'camiseta', parte: 'entreno' }] }, lesion: { texto: 'Ver el botiquín', a: ['placard', { objeto: 'botiquin' }] } };
+export const DESTINOS = { deuda: A_LOS_AHORROS, sinPlata: A_LOS_AHORROS, semanaDeAjuste: A_LOS_AHORROS, bienesVendidos: A_LOS_AHORROS, equipoPersonalSeVa: { texto: 'Ver mi equipo', a: ['placard', { objeto: 'camiseta', parte: 'equipo' }] }, sponsorVencido: A_LAS_MARCAS, sponsorIncumplido: A_LAS_MARCAS, sponsorRescindido: A_LAS_MARCAS, momentoViral: A_LAS_REDES, communityManagerSeVa: A_LAS_REDES, cursoCompleto: { texto: 'Ver los cursos', a: ['celular', { app: 'cursos' }] }, seleccion: { texto: 'Ver la Selección', a: ['celular', { app: 'seleccion' }] }, libroDePases: { texto: 'Ver los clubes', a: ['placard', { objeto: 'camiseta', parte: 'pase' }] }, grupoDeCompetencia: { texto: 'Ver mi lugar', a: ['placard', { objeto: 'camiseta', parte: 'entreno' }] }, lesion: { texto: 'Ver el botiquín', a: ['placard', { objeto: 'botiquin' }] } };
 const pesos = (n) => `$ ${Math.round(Math.abs(n)).toLocaleString('es-AR')}`;
 
 const opcion = (o, porDefecto) => `<button data-a="contestar:${limpio(o.clave)}" class="${o.clave === porDefecto ? 'tranquila' : ''}">${limpio(o.texto)}${o.costo ? `<small>${o.costo > 0 ? 'Cuesta' : 'Te da'} ${pesos(o.costo)}</small>` : ''}</button>`;
