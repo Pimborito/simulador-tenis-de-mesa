@@ -2,7 +2,7 @@
 
 Juego web para celular ambientado en Argentina: arrancás como jugador en un club de barrio y la vida puede terminar como entrenador.
 
-Estado: el motor y la API (`api/`) están listos para jugar una vida entera con mensajes (`api/LEEME.md`); falta la interfaz (carpeta `interfaz/`, la hace GPT).
+Estado: el motor y la API (`api/`) están listos para jugar una vida entera con mensajes (`api/LEEME.md`); la interfaz se está haciendo en `interfaz/`.
 
 ## Probar el motor
 

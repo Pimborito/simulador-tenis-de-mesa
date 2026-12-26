@@ -113,7 +113,7 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 Pedidos del chat de interfaz sin hacer:
 
 
-Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-claude.md`):
+Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`):
 
 - [ ] Los escudos y camisetas de los 21 clubes (v0.97.0): el motor ya manda los nombres nuevos; el arte de `prototipos/identidad-clubes/` se elige por el `id` del club. Las copias viejas del catálogo en `semana-13` e `inicio-04` siguen con los nombres reales, y `comun/escudo.js` busca "TMR Berazategui".
 - [ ] Antes de pasarle el juego a otras personas, publicarlo aparte del registro: ahí están los nombres reales y la tabla de equivalencias. Desde la v0.118.0 lo publicado ya no lleva el registro, pero el repo sigue siendo público: ahí se ve igual.
@@ -147,6 +147,7 @@ Interfaz (GPT y Claude; el detalle en `cambios-interfaz.md` y `cambios-interfaz-
 
 - [x] (25/12) La receta fija de saque y recepción que ganaba de más: v0.128.0.
 - [x] (25/12) Por qué el club fundado no crecía: v0.127.0. El detalle, en la prueba larga del 25/12.
+- [x] (25/12) Dos pedidos del chat de interfaz: avisar que no va con la Selección (v0.133.0; el botón ya está del lado de la interfaz y aparece solo) y poner a GPT en pausa en el registro.
 - [x] (25/12) Seis pedidos del chat de interfaz: modalidad de cada resultado, torneos no jugados por viaje, resultado del selectivo, vivir en Europa en el inicio, la oferta de Europa escrita y textos: v0.131.0. De paso: la llave B y el selectivo sumaban títulos en el resumen de torneos, y ya no.
 - [x] (25/12) Los cuatro pedidos del chat de interfaz: la Carrera de Campeones completa, el país escrito, retirarse desde los 18 y qué pasaría al recategorizarse: v0.126.0. La chance de cada división se comparó con 4.000 recategorizaciones de verdad en 5 niveles distintos y no se aparta más de 3 puntos.
 - 24/12/2026: `pruebas/seguimientoDeVidas.js` mide también al jugador (qué estudia y trabaja, a qué edad se recibe y cuánta plata le rinde el título, semanas en rojo y en ajuste, avisos para salir de la deuda, quiebra, cuota, grupo de competencia, factor de entrenamiento y nivel por edad) y las lesiones de los alumnos del entrenador. En `vidasSeguidas.js` cada vida estudia una carrera distinta, para que los títulos se midan. Comprobado con dos corridas cortas (un jugador de 16 a 21 años y un entrenador que se retira); se lanzó la prueba larga de 3 vidas (semilla 7, `mezcla`) en Actions. Falta leer el resultado.

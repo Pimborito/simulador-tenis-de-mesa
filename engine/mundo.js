@@ -209,7 +209,7 @@ export function nivelGrupoClub(mundo, clubId) {
  * Selección y el circuito resumido. Quien viaja con la Selección no juega lo de acá esa semana (y recibe los puntos
  * promedio del Ranking Nacional). Al final, la reputación de todos.
  * inscripcionesUsuario.continental: { noViaja } o { categoria } (ver delegacionParaElTorneo);
- * inscripcionesUsuario.selectivo: { noVa }.
+ * inscripcionesUsuario.selectivo: { noVa: [categorías] } (ver jugarSelectivosDeLaSemana).
  * inscripcionesUsuario.internacional: { torneos: [id] (torneosParaAnotarse en engine/internacional/mundoExterior.js),
  *   noViaja } (ver jugarSemanaInternacional).
  * Europa (v0.23): antes de entrenar, el mercado de pases y la concentración de la semana; quienes están en Mirandela

@@ -26,6 +26,7 @@ export const SELECCION_DEL_JUGADOR = {
     suplente: { titulo: 'Sos suplente de la Selección', texto: 'Quedaste como suplente de la Selección {categoria} de {anio}: viajás si falta alguno de los titulares.' },
     afuera: { titulo: 'No entraste a la Selección', texto: 'El selectivo no te alcanzó para la Selección {categoria} de {anio}.' },
     noJugo: { titulo: 'No jugaste el selectivo', texto: 'Estabas convocad{o} al selectivo {categoria}, pero no pudiste ir y tu lugar lo ocupó otro.' },
+    noQuiso: { titulo: 'No fuiste al selectivo', texto: 'Avisaste que no ibas al selectivo {categoria} y tu lugar lo ocupó otro.' },
   },
   /** Los torneos a los que lo lleva la federación. */
   torneo: {
@@ -33,6 +34,11 @@ export const SELECCION_DEL_JUGADOR = {
     lesionado: { titulo: 'La Selección te espera', texto: 'Tenés lugar en la delegación {categoria} para {torneo}, que se juega {cuando}, pero estás lesionad{o}: si no llegás, va un suplente.' },
     suplente: { titulo: 'Sos suplente para un torneo', texto: 'Sos suplente {categoria} para {torneo}, que se juega {cuando}: viajás si falta alguno de los titulares.' },
     candidato: { titulo: 'La Selección te tiene en cuenta', texto: 'Podés ir a {torneo}, que se juega {cuando}: van hasta {lugares} argentinos por categoría, los mejor ubicados, y el cuadro se arma esa semana.' },
+  },
+  /** Cuando avisó que no va, la semana en que se juega. */
+  noVa: {
+    selectivo: 'Avisaste que no vas al selectivo {categoria}. Hasta que pase la semana podés cambiar de idea.',
+    torneo: '{torneo}: avisaste que no vas con la Selección. Hasta que pase la semana podés cambiar de idea.',
   },
   /** En qué está con cada selectivo antes de que se cierre la lista. */
   abierta: 'La lista se cierra {cuando}: entran los primeros {porRanking} del Ranking Nacional y los que elija el cuerpo técnico.',

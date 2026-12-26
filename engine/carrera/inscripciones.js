@@ -42,6 +42,15 @@ export function motivoPorQuienEs({ usuario, mundo }, tipo) {
   return null;
 }
 
+// Lo que no es anotarse a un torneo: su equipo, la vida en Europa y los avisos de que no va con la Selección.
+const NO_SON_TORNEOS_PROPIOS = ['ligaEquipos', 'copaClubes', 'europa', 'selectivo', 'continental'];
+
+/** Las inscripciones de una semana en la que no juega torneos propios (el curso o un campamento): lo demás que decidió sigue valiendo. */
+export function sinTorneosPropios(inscripciones) {
+  const queda = Object.fromEntries(Object.entries(inscripciones).filter(([clave]) => NO_SON_TORNEOS_PROPIOS.includes(clave)));
+  return inscripciones.internacional?.noViaja ? { ...queda, internacional: { noViaja: true } } : queda;
+}
+
 /** La plata que tiene para un torneo de la semana (`tipo`) o para los que vienen, sin lo que ya decidió gastar antes: el campamento y las otras inscripciones. */
 export function loQueTieneParaTorneos(partida, decisiones, tipo = null) {
   const presupuesto = crearPresupuesto({ saldo: partida.economia.saldo + (decisiones.prestamo?.monto ?? 0) });

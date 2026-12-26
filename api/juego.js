@@ -219,6 +219,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     cortarPareja: () => interactiva('jugador', (p) => cortarPareja(p)),
     anotarseAfuera: (m) => interactiva('jugador', (p, d) => jugador.anotarseAfuera(p, d, m)),
     pedirDobles: (m) => interactiva('jugador', (p, d) => jugador.pedirElDobles(p, d, m)),
+    noIrConLaSeleccion: (m) => interactiva('jugador', (p, d) => jugador.noIrConLaSeleccion(p, d, m)),
     faltarAlEquipo: (m) => interactiva('jugador', (p, d) => jugador.faltarAlEquipo(p, d, m)),
     prestamo: (m) => interactiva('jugador', (p, d) => jugador.pedirPrestamoDeLaSemana(p, d, m)),
     campamento: (m) => interactiva('jugador', (p, d) => jugador.elegirCampamento(p, d, { tipo: m.tipoDeCampamento })),

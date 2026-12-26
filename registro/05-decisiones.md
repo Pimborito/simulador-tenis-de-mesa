@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 25/12/2026 | GPT no está en el proyecto por ahora; podría volver solo para alguna imagen. La interfaz y sus imágenes son del chat de interfaz de Claude, y el motor, del otro. Las decisiones que se aprobaron con él siguen valiendo. | Vigente |
 | 25/12/2026 | La plata del jugador (v0.132.0, aprobada por el usuario): el que empieza de grande ya se mantiene solo, por eso arranca trabajando y con algo ahorrado. Al que le sobra la plata se le da en qué gastarla: un equipo personal caro en tres niveles, la casa y el auto. Una sola marca global a la vez, porque piden exclusividad y pagaban tanto que la plata dejaba de importar. La casa y el auto son de la persona y siguen de una etapa a la otra. | Vigente |
 | 25/12/2026 | La llave B de un torneo por grupos (3º y 4º de cada zona) y los selectivos no cuentan como títulos en el resumen de torneos jugados: el campeón es el de la llave A y un selectivo solo dice quién viaja. | Vigente |
 | 25/12/2026 | El centro de alto rendimiento (v0.130.0, diseñado con el usuario): los fijos son chicos del club aunque no sean alumnos del dueño y no pasan a serlo; los de otros clubes van a una clínica gratis y rotan, para que no reciban la ayuda completa. No se cobra: el centro está para gastar la plata que sobra. El entrenador de élite siempre conviene si alcanza, y cuesta caro a propósito. No gasta acciones y está en la zona del club. | Vigente |

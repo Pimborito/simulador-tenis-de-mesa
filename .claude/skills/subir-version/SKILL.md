@@ -8,7 +8,7 @@ description: Usar al terminar un cambio del simulador (motor, datos, guardado o 
 Procedimiento de cada versión. Antes de empezar, el cambio ya tiene que estar explicado al usuario y aprobado (regla del proyecto: nada se implementa sin aprobación). Todo en español.
 
 ## 1. Antes de tocar nada
-- `git pull --rebase`. Leer `registro/cambios-interfaz.md` (es de GPT, no se edita) y **todos** sus "Pedidos a Claude" pendientes, también los viejos: resolverlos o decir en la respuesta final cuáles quedan y por qué. Ninguno se deja sin mencionar.
+- `git pull --rebase`. Leer **todos** los "Pedidos al motor" pendientes de `registro/cambios-interfaz-claude.md` (es del chat de interfaz, no se edita), también los viejos: resolverlos o decir en la respuesta final cuáles quedan y por qué. Ninguno se deja sin mencionar.
 - Leer `registro/01-estado-actual.md`, `05-decisiones.md` y `07-pendientes.md`; antes de proponer algo, `06-descartado.md`.
 
 ## 2. Pruebas (siempre en este orden)
@@ -42,4 +42,4 @@ Procedimiento de cada versión. Antes de empezar, el cambio ya tiene que estar e
 - `git pull --rebase` otra vez, y `git -c push.negotiate=true push`. Nunca `--force`; conflictos: conservar los dos trabajos.
 
 ## 5. Respuesta final (corta, para celular)
-Qué quedó hecho y qué dieron las pruebas, los pedidos pendientes de GPT (todos, con su estado), y la pregunta de lo que sigue en un párrafo propio al final.
+Qué quedó hecho y qué dieron las pruebas, los pedidos pendientes del chat de interfaz (todos, con su estado), y la pregunta de lo que sigue en un párrafo propio al final.

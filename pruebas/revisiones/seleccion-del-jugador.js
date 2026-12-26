@@ -8,6 +8,9 @@ import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { selectivosQueVienen, susSelecciones, torneosConLaSeleccion } from '../../engine/carrera/seleccionDelJugador.js';
 import { CATEGORIAS, convocatoriaDe, jugadoresArgentinos, semanaDeLaConvocatoria, semanaDelSelectivo } from '../../engine/internacional/seleccion.js';
 import { torneosContinentalesDelAnio } from '../../engine/internacional/continental.js';
+import { noIrConLaSeleccion } from '../../api/jugador.js';
+import { sinTorneosPropios } from '../../engine/carrera/inscripciones.js';
+import { avisoQueNoVa } from '../../engine/internacional/seleccion.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { CATEGORIAS_SELECCION, SELECTIVOS } from '../../data/internacional/seleccion.js';
@@ -69,8 +72,8 @@ const fin = avisosDe(r).find((a) => a.clave.startsWith('selectivo:'));
 const esperado = s.titulares.includes(p.usuario.id) ? 'titular' : s.suplentes.includes(p.usuario.id) ? 'suplente' : 'afuera';
 verificar(fin?.clave === `selectivo:${esperado}`, `le dicen cómo quedó: ${fin?.texto}`);
 textos.push(fin?.texto);
-const noFue = avisosDe(semana(faltazo, { inscripciones: { selectivo: { noVa: true } } })).find((a) => a.clave.startsWith('selectivo:'));
-verificar(noFue?.clave === 'selectivo:noJugo', `si no va, también: ${noFue?.texto}`);
+const noFue = avisosDe(semana(faltazo, { inscripciones: { selectivo: { noVa: ['sub19'] } } })).find((a) => a.clave.startsWith('selectivo:'));
+verificar(noFue?.clave === 'selectivo:noJugo' && /Avisaste/.test(noFue.texto), `si avisa que no va, también: ${noFue?.texto}`);
 textos.push(noFue?.texto);
 
 console.log('3. Los torneos a los que lo lleva');
@@ -120,7 +123,66 @@ console.log('5. La API');
   verificar(v.selectivos.length === 2 && v.selectivos[0].categoria.nombre === 'Sub-19' && v.selectivos[0].cuando.semana === juega && Array.isArray(v.torneos) && v.lugares.convocados === 8, `la pantalla: ${JSON.stringify(v.selectivos[0])}`);
 }
 
-console.log('6. Community manager y contratos con marcas');
+console.log('6. Avisar que no va (v0.133.0)');
+{
+  const abrir = (q) => { const juego = crearJuego({ partida: q, autoguardar: false }); return { juego, q, ver: () => juego.enviar({ tipo: 'ver', pantalla: 'seleccion' }).datos, avisar: (clave, noVa) => juego.enviar({ tipo: 'noIrConLaSeleccion', clave, noVa }) }; };
+  const convocado = adolescente(45);
+  hastaLaSemana(convocado, juega);
+  const copiaDe = (q) => desempaquetar(empaquetar(q));
+  /** Juega la semana con lo decidido, contestando todo con lo que viene por defecto. */
+  const jugar = ({ juego }) => {
+    juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'ninguno' });
+    juego.enviar({ tipo: 'continuar' });
+    return juego;
+  };
+  const a = abrir(copiaDe(convocado));
+  const suyo = () => a.ver().selectivos.find((x) => x.clave === 'selectivo-sub19');
+  verificar(suyo().noVa === false && a.ver().selectivos.find((x) => x.clave === 'selectivo-mayores').noVa === null && a.ver().torneos.every((t) => t.noVa === null), 'solo se puede avisar en lo que se juega esta semana');
+  a.juego.enviar({ tipo: 'decidir', decision: { inscripciones: { tmt: { torneoId: 'uno' }, internacional: { torneos: ['x'] } } } });
+  verificar(a.avisar('selectivo-sub19').ok && suyo().noVa === true && /Avisaste/.test(suyo().texto), `avisa: "${suyo().texto}"`);
+  verificar(a.avisar('selectivo-sub19', false).ok && suyo().noVa === false, 'y puede volver atrás');
+  verificar(!a.avisar('selectivo-mayores').ok && !a.avisar('sudamericanoJuvenil').ok && !a.avisar('selectivo-sub19', 'si').ok, 'lo de otra semana, no');
+
+  // Las demás decisiones quedan como estaban.
+  const decisiones = { inscripciones: { tmt: { torneoId: 'uno' }, internacional: { torneos: ['x'] } }, pedido: 'algo' };
+  const antes = JSON.stringify(decisiones);
+  noIrConLaSeleccion(a.q, decisiones, { clave: 'selectivo-sub19' });
+  const con = structuredClone(decisiones);
+  noIrConLaSeleccion(a.q, decisiones, { clave: 'selectivo-sub19', noVa: false });
+  verificar(con.inscripciones.tmt.torneoId === 'uno' && con.inscripciones.internacional.torneos[0] === 'x' && con.inscripciones.selectivo.noVa.join() === 'sub19' && JSON.stringify(decisiones) === antes, 'no borra las otras inscripciones, y al volver atrás queda todo igual');
+
+  a.avisar('selectivo-sub19');
+  jugar(a);
+  const delMundo = a.q.mundo.internacional.seleccion.selectivos.findLast((x) => x.categoria === 'sub19' && x.sexo === sexo);
+  verificar(!delMundo.convocados.includes(a.q.usuario.id) && delMundo.convocados.length === SELECTIVOS.convocados, 'no lo juega y el lugar lo ocupa otro');
+
+  // Con un campamento la misma semana, el aviso sigue valiendo.
+  const enCampamento = copiaDe(convocado);
+  const r2 = semana(enCampamento, { campamento: 'tecnico', inscripciones: { selectivo: { noVa: ['sub19'] }, tmt: { torneoId: 'uno' } } });
+  verificar(r2.mundo.selectivos.every((x) => !x.convocados.includes(enCampamento.usuario.id)), 'también si esa semana se va de campamento');
+  verificar(JSON.stringify(sinTorneosPropios({ tmt: {}, grandSlam: true, ligaEquipos: { x: 1 }, selectivo: { noVa: ['sub19'] }, europa: { mercado: { acepta: 'o' } }, internacional: { torneos: ['x'], noViaja: true } })) === JSON.stringify({ ligaEquipos: { x: 1 }, selectivo: { noVa: ['sub19'] }, europa: { mercado: { acepta: 'o' } }, internacional: { noViaja: true } }), 'el curso y el campamento sacan los torneos propios y nada más');
+
+  // Un chico puede tener varios selectivos la misma semana: avisa en cada uno.
+  verificar(avisoQueNoVa({ noVa: ['sub13'] }, 'sub13') && !avisoQueNoVa({ noVa: ['sub13'] }, 'sub15') && avisoQueNoVa({ noVa: true }, 'sub15') && !avisoQueNoVa(undefined, 'sub15'), 'cada categoría por separado');
+
+  // Un torneo con la Selección.
+  const titular = copiaDe(p);
+  titular.usuario.estado.lesion = null;
+  const anio = titular.mundo.anio + (titular.mundo.semana > semanaDelTorneo ? 1 : 0);
+  while (titular.mundo.anio < anio || titular.mundo.semana < semanaDelTorneo) semana(titular);
+  sano(titular);
+  const suTorneo = torneosConLaSeleccion(titular).find((t) => t.faltan === 0);
+  if (!suTorneo) verificar(false, 'tiene un torneo con la Selección esa semana');
+  else {
+    const b = abrir(titular);
+    verificar(b.avisar(suTorneo.clave).ok && b.ver().torneos.find((t) => t.clave === suTorneo.clave).noVa === true, `a un torneo: "${b.ver().torneos.find((t) => t.clave === suTorneo.clave).texto}"`);
+    jugar(b);
+    const fue = b.q.mundo.internacional.continentales.findLast((c) => c.clave === suTorneo.clave);
+    verificar(fue && !JSON.stringify(fue.viajaron ?? []).includes(b.q.usuario.id), 'y no viaja');
+  }
+}
+
+console.log('7. Community manager y contratos con marcas');
 for (const etapa of ['jugador', 'entrenador']) {
   const q = crearPartida({ semilla, arranque: 'deGrande', edad: 30 });
   if (etapa === 'entrenador') { retirarse(q); }

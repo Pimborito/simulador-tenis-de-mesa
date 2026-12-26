@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.133.0 | 25/12/2026 | `noIrConLaSeleccion` y `noVa` en cada selectivo y torneo de la pantalla `seleccion`. El curso y el campamento ya no borran ese aviso ni lo decidido sobre Europa. Responde el pedido del chat de interfaz. |
 | 0.132.0 | 25/12/2026 | La plata del jugador: trabajo y ahorros al empezar de grande, equipo personal en tres niveles, casa y auto también de jugador, y una sola marca global a la vez. Formato 28. |
 | 0.131.0 | 25/12/2026 | Seis pedidos de la interfaz: modalidad y llave en el historial, resultado del selectivo, los torneos no jugados por viaje no figuran, `europa` en `inicioJugador`, la oferta de Europa escrita y textos. |
 | 0.130.0 | 25/12/2026 | El entrenador del centro de alto rendimiento (tres niveles), los lugares fijos para cualquier chico del club y la clínica abierta gratis que rota chicos de otros clubes. |

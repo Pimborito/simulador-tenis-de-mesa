@@ -19,6 +19,7 @@ import { nivelDeSuEquipo, pagarAlEquipoPersonal, sueldoDelEquipo } from '../carr
 import { calidadDeMaterial } from './material.js';
 import { cerrarLaCuenta } from './cierre.js';
 import { costoDelCampamento } from '../carrera/campamento.js';
+import { sinTorneosPropios } from '../carrera/inscripciones.js';
 import { cerrarSemanaDeRedes, sueldoDelCommunityManager } from '../redes/redes.js';
 import { ocupacionDeLaSemana } from '../carrera/escuela.js';
 import { cuotaDeLaSemana } from './prestamos.js';
@@ -44,7 +45,7 @@ export function prepararSemana(partida, { plantilla, inscripciones, modulo, camp
   let campamentoPermitido = campamento;
   if (campamento) {
     const costo = costoDelCampamento(cuenta, campamento);
-    if (presupuesto.pedir(costo)) inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([clave]) => ['ligaEquipos', 'copaClubes'].includes(clave)));
+    if (presupuesto.pedir(costo)) inscripciones = sinTorneosPropios(inscripciones);
     else { bloquear('campamento', costo, campamento); campamentoPermitido = null; }
   }
 

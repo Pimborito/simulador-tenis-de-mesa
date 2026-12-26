@@ -7,13 +7,13 @@ import { fechaDeLaSemana } from './comun.js';
 
 const conNombre = (clave) => ({ clave, nombre: CATEGORIAS_SELECCION[clave].nombre });
 
-export function vistaDeLaSeleccionDelJugador(partida) {
+export function vistaDeLaSeleccionDelJugador(partida, decisiones = {}) {
   const { mundo } = partida;
   return {
     semana: mundo.semana,
     selecciones: susSelecciones(partida).map((s) => ({ ...s, categoria: conNombre(s.categoria) })),
-    selectivos: selectivosQueVienen(partida).map(({ semana, categoria, ...s }) => ({ ...s, categoria: conNombre(categoria), cuando: fechaDeLaSemana({ anio: mundo.anio, semana }) })),
-    torneos: torneosConLaSeleccion(partida).map(({ torneo, clave, anio, semana, categoria, faltan, estado, texto }) => ({ clave, nombre: torneo, categoria: conNombre(categoria), cuando: fechaDeLaSemana({ anio, semana }), faltan, estado, texto })),
+    selectivos: selectivosQueVienen(partida, decisiones).map(({ semana, categoria, ...s }) => ({ ...s, categoria: conNombre(categoria), cuando: fechaDeLaSemana({ anio: mundo.anio, semana }) })),
+    torneos: torneosConLaSeleccion(partida, decisiones).map(({ torneo, clave, anio, semana, categoria, faltan, estado, noVa, texto }) => ({ clave, nombre: torneo, categoria: conNombre(categoria), cuando: fechaDeLaSemana({ anio, semana }), faltan, estado, noVa, texto })),
     lugares: { convocados: SELECTIVOS.convocados, porRanking: SELECTIVOS.porRanking, seleccion: SELECTIVOS.plazas },
   };
 }

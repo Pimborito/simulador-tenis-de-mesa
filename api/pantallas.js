@@ -59,7 +59,7 @@ export const PANTALLAS = {
   torneosQueVienen: { para: ['jugador'], datos: (partida, d) => vistaDeLosTorneosQueVienen(partida, d) },
   torneosDeAfuera: { para: ['jugador'], datos: (partida, d) => vistaDeTorneosDeAfuera(partida, d) },
   parejaDeDobles: { para: ['jugador'], datos: (partida) => vistaDeLaPareja(partida) },
-  seleccion: { para: ['jugador'], datos: (partida) => vistaDeLaSeleccionDelJugador(partida) },
+  seleccion: { para: ['jugador'], datos: (partida, d) => vistaDeLaSeleccionDelJugador(partida, d) },
   consejos: { para: ['jugador'], datos: (partida) => vistaDeConsejos(partida) },
   equipoPersonal: { para: ['jugador'], datos: (partida) => vistaDelEquipoPersonal(partida) },
   // Entrenador

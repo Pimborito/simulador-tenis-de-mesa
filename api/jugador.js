@@ -6,6 +6,7 @@ import { PEDIDOS } from '../data/carrera.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
 import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
+import { selectivosQueVienen, torneosConLaSeleccion } from '../engine/carrera/seleccionDelJugador.js';
 import { puedeFaltarAlEquipo } from '../engine/carrera/faltaAlEquipo.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { ofertaDePrestamo } from './vistas/economia.js';
@@ -196,6 +197,27 @@ export function faltarAlEquipo(partida, decisiones, { faltar = true }) {
   const { ok, motivo } = puedeFaltarAlEquipo(partida, decisiones);
   if (!ok) return { ok, motivo };
   decisiones.faltaAlEquipo = true;
+  return { ok: true };
+}
+
+/**
+ * Avisa que no va esta semana a un selectivo o a un torneo con la Selección, o que al final va (`noVa: false`) (v0.133.0). No toca lo demás que decidió.
+ * @param {{ clave: string, noVa?: boolean }} p clave: la del selectivo o la del torneo en la pantalla `seleccion`
+ */
+export function noIrConLaSeleccion(partida, decisiones, { clave, noVa = true }) {
+  if (typeof noVa !== 'boolean') return { ok: false, motivo: '"noVa" tiene que ser true o false' };
+  const selectivo = selectivosQueVienen(partida, decisiones).find((s) => s.clave === clave);
+  const torneo = torneosConLaSeleccion(partida, decisiones).find((t) => t.clave === clave && t.faltan === 0);
+  if ((selectivo ?? torneo)?.noVa == null) return { ok: false, motivo: 'Eso no es algo que juegues esta semana con la Selección' };
+  const inscripciones = { ...decisiones.inscripciones };
+  if (selectivo) {
+    const suyos = selectivosQueVienen(partida, decisiones).filter((s) => (s.clave === clave ? noVa : s.noVa)).map((s) => s.categoria);
+    inscripciones.selectivo = suyos.length ? { noVa: suyos } : undefined;
+  } else {
+    const { noViaja, ...resto } = inscripciones[torneo.circuito] ?? {};
+    inscripciones[torneo.circuito] = noVa ? { ...resto, noViaja: true } : resto;
+  }
+  decisiones.inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([, valor]) => valor === true || Object.keys(valor ?? {}).length));
   return { ok: true };
 }
 

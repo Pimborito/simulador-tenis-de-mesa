@@ -1,5 +1,7 @@
 # Instrucciones para GPT (interfaz)
 
+**En pausa desde el 25/12/2026: GPT no está en el proyecto por ahora.** Se guarda por si vuelve; antes de usarlo hay que ponerlo al día (ver "Si vuelve GPT" en `LEEME.md`), porque el reparto de abajo ya no es el actual.
+
 Texto fijo para las instrucciones del Proyecto de ChatGPT (o para pegar al empezar una conversación nueva). Lo mantiene Claude como el resto de `registro/`; GPT lo lee. Si GPT necesita cambiar algo, lo pide en `cambios-interfaz.md`.
 
 ```

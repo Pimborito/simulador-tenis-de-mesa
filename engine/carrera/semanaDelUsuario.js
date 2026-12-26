@@ -66,7 +66,7 @@ import { jugarConSuPlan } from './planTactico.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
 import { conLaFalta, cerrarFalta } from './faltaAlEquipo.js';
 import { semanaAbsoluta } from '../internacional/mundoExterior.js';
-import { cerrarInscripciones } from './inscripciones.js';
+import { cerrarInscripciones, sinTorneosPropios } from './inscripciones.js';
 import { avisosDeLaSeleccion } from './seleccionDelJugador.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
@@ -139,7 +139,7 @@ export function jugarSemana(partida, decisiones = {}) {
   const viajesAntes = usuario.historial.viajes.length;
   if (modulo) {
     for (const [dia, franja] of CURSOS.franjasDelModulo) semana[dia][franja] = { tipo: 'curso' };
-    inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([clave]) => ['ligaEquipos', 'copaClubes'].includes(clave)));
+    inscripciones = sinTorneosPropios(inscripciones);
   }
   const conCurso = structuredClone(semana);
   const lesionAntes = usuario.estado.lesion;
@@ -238,7 +238,7 @@ export function jugarSemana(partida, decisiones = {}) {
     partida.ofertasEuropaVistas = ofertasEuropa.map((o) => o.id);
     frenos.push({ tipo: 'ofertaEuropa', ofertas: ofertasEuropa });
   }
-  const deLaSeleccion = avisosDeLaSeleccion(partida, r);
+  const deLaSeleccion = avisosDeLaSeleccion(partida, r, decisiones);
   if (deLaSeleccion.length) frenos.push({ tipo: 'seleccion', avisos: deLaSeleccion });
   if (mundo.semana === SEMANA_INICIO_TEMPORADA) frenos.push({ tipo: 'finDeTemporada' });
   if (!modulo) {

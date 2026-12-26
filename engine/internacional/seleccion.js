@@ -181,9 +181,12 @@ export function registrarPaseDirecto(mundo, anio, categoria, sexo, id) {
   if (!lista.includes(id)) lista.push(id);
 }
 
+/** Si el usuario avisó que no va al selectivo de esa categoría. */
+export const avisoQueNoVa = (inscripcion, categoria) => inscripcion?.noVa === true || Boolean(inscripcion?.noVa?.includes(categoria));
+
 /**
  * Juega los selectivos de la semana (todas las categorías con fecha esta semana, en las dos ramas).
- * @param {object} [op.inscripcionUsuario] { noVa: true } si el jugador del usuario no quiere ir
+ * @param {object} [op.inscripcionUsuario] { noVa: [categorías] } a cuáles no quiere ir el jugador del usuario (`true`: a ninguno)
  * @param {object} [op.tecnico] el usuario como técnico de una categoría (v0.34): { categoria, convocatorias: { clave: [ids] } };
  *   en esa categoría elige a quiénes convoca en los lugares que no son del Ranking Nacional (al cerrar la lista)
  * @returns {Array} lo que devolvió cada selectivo (ver jugarSelectivo)
@@ -222,7 +225,7 @@ function jugarSelectivo({ mundo, categoria, sexo, azar, jugadorUsuario, inscripc
   // Van los de la lista que se cerró unas semanas antes; en lugar de los que ahora no pueden (o ya tienen su pase), las reservas.
   const convocatoria = convocatoriaDe(mundo, categoria, sexo) ?? cerrarConvocatoria({ mundo, categoria, sexo, azar, jugadorUsuario, tecnico });
   const puestoEnRanking = new Map(convocatoria.ranking.map((id, i) => [id, i + 1]));
-  const puede = (j) => j && !directos.includes(j.id) && !j.estado.lesion && !estaDeViaje(j) && !(j === jugadorUsuario && inscripcionUsuario?.noVa);
+  const puede = (j) => j && !directos.includes(j.id) && !j.estado.lesion && !estaDeViaje(j) && !(j === jugadorUsuario && avisoQueNoVa(inscripcionUsuario, categoria));
   const convocados = plazas > 0 ? [...convocatoria.convocados, ...convocatoria.reservas].map((id) => porId.get(id)).filter(puede).slice(0, SELECTIVOS.convocados) : [];
   // En las categorías con pocos chicos las reservas pueden no alcanzar: el cuerpo técnico completa con los que haya.
   const lugares = plazas > 0 ? SELECTIVOS.convocados - convocados.length : 0;
