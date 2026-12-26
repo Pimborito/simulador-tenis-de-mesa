@@ -10,7 +10,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día, igual que la mano en la posición de juego. **Aprobado por Román el 26/12/2026** (la versión del commit `4cc958f`).
 - **Saque y drive (26/12/2026):** en la misma página, botón "Saque y drive". El saque aprobado y el drive aprobado, uno atrás del otro. **Aprobado por Román el 26/12/2026** tal como salió (la versión del commit `54f373f`). El rival sigue siendo un relleno.
 - **Toque corto de derecha (26/12/2026):** en la misma página, botón "Toque corto". Es la primera recepción: el rival hace el saque corto aprobado y el nuestro la deja corta. Román: "está bien el movimiento", y vio que al volver a la posición de juego el brazo quedaba muy atrás: corregido el mismo día. **Aprobado por Román el 26/12/2026** (la versión del commit `ba6e1e8`).
-- **Saque, corta y larga (26/12/2026):** en la misma página, botón "Punto corto". Un comienzo de punto con todo capturado: saque corto, el rival la deja corta y el que sacó la toca larga. Román: después de sacar "se desliza en vez de moverse", y lo demás "está bastante bien". Rehechos los pasos el mismo día. **Falta que mire la corrección; todavía no está aprobado.**
+- **Saque, corta y larga (26/12/2026):** en la misma página, botón "Punto corto". Un comienzo de punto con todo capturado: saque corto, el rival la deja corta y el que sacó la toca larga. Román: después de sacar "se desliza en vez de moverse", y lo demás "está bastante bien". Rehechos los pasos el mismo día. **Aprobado por Román el 26/12/2026** (la versión del commit `ca6d949`).
 
 ## Carpetas
 
@@ -242,6 +242,8 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | 26/12/2026 | **El saque péndulo corto queda aprobado** (Román). Los saques del juego se pueden sacar de videos con este método, que le gustó mucho más que las pruebas a mano |
 | 26/12/2026 | **El saque con el drive queda aprobado** (Román). Dos golpes capturados se pueden unir en un punto sin capturar el paso entre los dos |
 | 26/12/2026 | **El toque corto de derecha queda aprobado** (Román). Un golpe se puede capturar de un solo momento de un partido, con una sola cámara |
+| 26/12/2026 | **El punto corto (saque, corta y larga) queda aprobado** (Román). Se puede armar un comienzo de punto entero con golpes capturados de un partido |
+| 26/12/2026 | El pie izquierdo se arrastra un poco al volver del saque aprobado: se deja así, porque a Román no le molesta. En los desplazamientos hacia la pelota sí se nota y se corrige |
 | 25/12/2026 | Se prueba el golpe con el estilo del juego (aprobado por Román). Según el registro, ese estilo es la miniatura 3D, así que se usa el personaje ya aprobado y no uno nuevo |
 
 ## Descartado
@@ -289,7 +291,6 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 Nada de esto está aprobado todavía:
 
 - **El ataque a una pelota con corte no está capturado:** el drive que hay es de peloteo.
-- **El punto corto (saque, corta y larga) espera que Román mire los pasos corregidos.**
 - La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). El toque corto también espera en esa misma pose, como relleno.
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
