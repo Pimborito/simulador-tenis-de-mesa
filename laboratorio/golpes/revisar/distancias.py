@@ -9,6 +9,7 @@ from miniatura import *
 
 GRUESO = 0.10 * ESCALA  # medio ancho del brazo
 TOLERA = -0.012  # lo que se hunden la tela y la piel sin que se note
+ATRAS = 0.12  # en la posición de juego aprobada el codo queda a 7 cm; a 25, el brazo se ve tirado para atrás
 
 
 def tubo(puntos, partes=4):
@@ -32,6 +33,16 @@ def a_la_mesa(A):
     """Distancia de unos puntos al tablero, que tiene 3 cm de grueso."""
     q = [np.stack([abs(a[:, 0]) - 1.525 / 2, abs(a[:, 1] - 0.745) - 0.015, abs(a[:, 2] + 1.37) - 1.37], 1) for a in A]
     return np.min([np.linalg.norm(np.maximum(x, 0), axis=1) + np.minimum(x.max(1), 0) for x in q], 0)
+
+
+def codo_atras(g):
+    """Cuánto queda el codo detrás del hombro mientras el brazo está quieto, en posición de juego. Quieto es que la mano va a menos de 0,3 m/s durante un cuarto de segundo."""
+    mano = g.en("manoD")
+    quieta = np.linalg.norm(np.roll(mano, -1, 0) - np.roll(mano, 1, 0), axis=1) / 2 * g.FPS < 0.3
+    n = int(0.12 * g.FPS)
+    quieta = np.all([np.roll(quieta, k) for k in range(-n, n + 1)], 0)
+    d = (g.P[:, NUMERO["brazoD4"]] - g.P[:, NUMERO["brazoD0"]])[:, 2]
+    return np.where(quieta, d, -9)
 
 
 def medir(nombre):
@@ -59,6 +70,11 @@ def medir(nombre):
         falla = d[k] < TOLERA
         mal += falla
         print(f"  {que:29s} {d[k] * 100:6.1f} cm  en la fase {g.fase[k]:+.2f}{'   <- SE ATRAVIESA' if falla else ''}")
+    d = codo_atras(g)
+    if d.max() > -9:
+        falla = d.max() > ATRAS
+        mal += falla
+        print(f"  {'codo detrás del hombro, quieto':29s} {d.max() * 100:5.1f} cm  en la fase {g.fase[d.argmax()]:+.2f}{'   <- MUY ATRÁS' if falla else ''}")
     return mal
 
 

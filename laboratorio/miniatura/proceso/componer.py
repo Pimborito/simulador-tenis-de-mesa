@@ -502,6 +502,8 @@ def recibir(d):
     alturas = np.stack([cen[:, 1], q[:, J["dedI"], 1]], 1) + sube * (1 - w[:, None])
     alturas[:, 0] += ((vuelo["y"] - 0.03) / ESCALA - alturas[int(toca), 0]) * np.exp(-((t / 0.22) ** 2))
     alturas[:, 0] += (s["en_juego"]["alto"] / ESCALA - alturas[:, 0]) * w * (1 - x)
+    # al volver, el codo queda detrás del hombro lo mismo que en la posición de juego aprobada, y no más
+    codo = np.stack([np.full(K, p["codo"][j, 0]), w * (1 - x)], 1)
     # sigue la pelota: la mano del que saca, el saque que viene, la paleta y el toque que se va
     de = lambda x_, y_, z_: np.array([eje + x_ / ESCALA, y_ / ESCALA, borde + z_ / ESCALA])
     el_otro = de(-s["lugar"][0], 1.1, -2.74 - s["lugar"][1])
@@ -510,7 +512,7 @@ def recibir(d):
     blanco = el_otro + (golpe - el_otro) * a
     blanco = blanco + (lejos - blanco) * b
     return dict(
-        q=q, cen=cen, alturas=alturas, codo=np.zeros((K, 2)), hoja=H[:, :, 2], cara=H[:, :, 1], ap=ap, K=K, toques=[toca], lado=[d["cara"]], alto=[0], justo=[False],
+        q=q, cen=cen, alturas=alturas, codo=codo, hoja=H[:, :, 2], cara=H[:, :, 1], ap=ap, K=K, toques=[toca], lado=[d["cara"]], alto=[0], justo=[False],
         nombres=[d["nombre"]], vuelo=[0], blanco=blanco, puno=np.broadcast_to(MUNECAS["juego"], (K, 3)), recibe=[1], entra=True, lugar=(vuelo["x"], d["lugar"]), corte=corte,
         saca=saca, espera=p["espera"], ciclo=p["K"],
     )  # fmt: skip

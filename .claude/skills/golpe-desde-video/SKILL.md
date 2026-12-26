@@ -96,7 +96,7 @@ Dibujar un muñeco simple al lado del video, desde las mismas cámaras, y correg
 Las fotos quietas engañan. Antes de mostrarlo:
 
 - **Curva de velocidad:** `python3 laboratorio/golpes/revisar/velocidad.py <golpe>` y mirar el dibujo que deja en `trabajo/`. La hoja sube una sola vez por golpe y no da latigazos entre golpe y golpe: el usuario los ve como tirones. En una variante, medir también hacia dónde va la hoja al pegar: que el de efecto suba más que el normal. Los números no alcanzan: poner las variantes una arriba de la otra, desde el costado y en las mismas fases, y ver que la silueta cambie.
-- **Distancias medidas**, no miradas: `python3 laboratorio/golpes/revisar/distancias.py <golpe>`. No mide el torso: eso se mira. Los brazos de la miniatura son más largos y gruesos que los de una persona.
+- **Distancias medidas**, no miradas: `python3 laboratorio/golpes/revisar/distancias.py <golpe>`. No mide el torso: eso se mira. También avisa si el codo queda tirado para atrás en la posición de juego, un error que el usuario marcó dos veces: comparar además la foto final con la del saque aprobado. Los brazos de la miniatura son más largos y gruesos que los de una persona.
 - **El brazo no llega antes que el cuerpo**, y también se mira lo que no pega: brazo libre, cabeza y pies. Los pies no se clavan al piso.
 - **Vistas:** de frente, de atrás, TV e impacto, a lo largo del golpe.
 - `python3 laboratorio/miniatura/revisar.py`: sin fallas en PC y en celular.
