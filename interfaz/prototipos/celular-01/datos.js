@@ -56,6 +56,35 @@ function publicacionesDe({ torneos, historia, club, cuenta }) {
     .map((p) => ({ ...p, meGusta: meGustaDe(p, cuenta) }));
 }
 
+/** Que "Sub-19" no quede en dos líneas. */
+export const sinPartir = (texto) => texto.replace(/Sub-/g, 'Sub-\u2060');
+const EN_LA_LISTA = ['porRanking', 'elegido'];
+/** Cuánto falta, dicho para adentro de una frase. */
+export const cuandoFalta = (faltan) => (faltan === 0 ? 'esta semana' : faltan === 1 ? 'la semana que viene' : `en ${faltan} semanas`);
+const SI_NO_VA = { selectivo: 'Tu lugar lo ocupa otro y no vas a poder ganarte la Selección.', torneo: 'Tu lugar lo ocupa un suplente.' };
+
+/** Lo que se dice arriba de todo: lo de esta semana y, si no hay nada, en qué anda con la Selección. */
+function portadaDeLaSeleccion({ selecciones, selectivos, torneos, lugares }) {
+  const deLaSemana = (que, t) => ({ clave: que === 'selectivo' ? `selectivo-${t.categoria.clave}` : t.clave, antes: 'Esta semana', adentro: true, puedeAvisar: typeof t.noVa === 'boolean', noVa: t.noVa, siNoVa: SI_NO_VA[que] });
+  const viaja = torneos.find((t) => t.faltan === 0 && t.estado === 'va'); if (viaja) return { ...deLaSemana('torneo', viaja), titulo: 'Viajás con la Selección', enCorto: 'Esta semana viajás a jugar.', texto: `${viaja.nombre}. No jugás los torneos de acá.` };
+  const llamado = selectivos.find((s) => EN_LA_LISTA.includes(s.estado));
+  if (llamado?.faltan === 0) return { ...deLaSemana('selectivo', llamado), titulo: `Jugás el selectivo ${llamado.categoria.nombre}`, texto: `Van ${lugares.convocados} y entran ${lugares.seleccion[llamado.categoria.clave]} a la Selección ${llamado.cuando.anio + 1}.`, enCorto: `Esta semana jugás el selectivo ${llamado.categoria.nombre}.` };
+  if (llamado) return { adentro: true, antes: 'Te convocaron', titulo: `Selectivo ${llamado.categoria.nombre}`, texto: `Se juega ${cuandoFalta(llamado.faltan)}. Van ${lugares.convocados} y entran ${lugares.seleccion[llamado.categoria.clave]}.`, enCorto: `Te convocaron al selectivo ${llamado.categoria.nombre}, ${cuandoFalta(llamado.faltan)}.` };
+  if (selecciones.length) {
+    const proximo = torneos.find((t) => ['va', 'lesionado'].includes(t.estado)); const titular = selecciones.some((s) => s.titular);
+    return { adentro: true, titulo: titular ? 'Estás en la Selección' : 'Sos suplente de la Selección', enCorto: `${titular ? 'Sos titular' : 'Sos suplente'}.${proximo ? ` Próximo torneo: ${cuandoFalta(proximo.faltan)}.` : ''}`, texto: proximo ? `Próximo torneo: ${proximo.nombre}, ${cuandoFalta(proximo.faltan)}.` : 'Por ahora no hay torneos a la vista.' };
+  }
+  const espera = selectivos.find((s) => s.estado === 'reserva'); if (espera) return { titulo: 'Quedaste como reserva', texto: `Selectivo ${espera.categoria.nombre}: si alguno no puede ir, te llaman.` };
+  return { titulo: 'Todavía no te llamaron', texto: 'A la Selección se entra por los selectivos. Subí en el Ranking Nacional para que te convoquen.' };
+}
+/** Sin el continente que algunos traen entre paréntesis. */
+const sinContinente = (t) => ({ ...t, nombre: t.nombre.replace(/ \(.+\)$/, '') });
+/** `sexo`: el del jugador, para decirle convocado o convocada. */
+export function seleccionALaVista(s, sexo) {
+  const torneos = s.torneos.map(sinContinente); const { convocados, porRanking } = s.lugares;
+  return { ...s, convocado: sexo === 'f' ? 'Convocada' : 'Convocado', torneos, selectivos: s.selectivos.map((x) => ({ ...x, convocados, porRanking })), portada: portadaDeLaSeleccion({ ...s, torneos }) };
+}
+
 /** Los cursos: el próximo fin de semana del nivel que cursa y los tres niveles. */
 function cursosDe({ niveles, proximos, cursando, practica, decisionesPuestas }, edad) {
   const suyos = proximos.filter((p) => p.tipo === 'cursoEntrenadores' && p.nivel === cursando); const hechos = niveles.find((n) => n.nivel === cursando)?.modulosDelNivelQueHizo ?? [];
@@ -64,16 +93,16 @@ function cursosDe({ niveles, proximos, cursando, practica, decisionesPuestas }, 
 }
 
 /** Cuántas cosas hay para mirar en cada app. */
-const pendientesDe = (redes, c) => ({ redes: 0, marcas: redes.ofertas.length + redes.contratosVigentes.filter((x) => x.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 });
+const pendientesDe = (redes, c, { portada }) => ({ redes: 0, seleccion: portada.clave && !portada.noVa ? 1 : 0, marcas: redes.ofertas.length + redes.contratosVigentes.filter((x) => x.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 });
 /** Si el celular tiene algo para mirar: lo pregunta la habitación. */
-export const hayAlgoEnElCelular = ({ redes, cursos, edad }) => Object.values(pendientesDe(redes, cursosDe(cursos, edad))).some(Boolean);
+export const hayAlgoEnElCelular = ({ redes, cursos, seleccion, edad }) => Object.values(pendientesDe(redes, cursosDe(cursos, edad), seleccionALaVista(seleccion))).some(Boolean);
 
-export function celularALaVista({ inicio, redes, cursos, jugados, historia, titulos, retrato }) {
-  const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad);
+export function celularALaVista({ inicio, redes, cursos, seleccion, jugados, historia, titulos, retrato }) {
+  const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad); const laSeleccion = seleccionALaVista(seleccion, inicio.persona.sexo);
   return {
     semana, mes, sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` }, retrato, nombre: inicio.persona.completo, club: historia.club,
     redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: Number(mes.split(' ').at(-1)) } }) },
-    marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama }, cursos: c,
-    pendientes: pendientesDe(redes, c),
+    marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama }, cursos: c, seleccion: laSeleccion,
+    pendientes: pendientesDe(redes, c, laSeleccion),
   };
 }

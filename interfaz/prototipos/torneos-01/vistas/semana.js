@@ -5,12 +5,12 @@ import { enPesos, maximoDeCategorias } from '../datos.js';
 import { irALoQueViene, loQueViene } from './viene.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
-/** Lo que dice el pie del afiche: cuánto cuesta. Con el equipo no se paga. */
-const pieDe = (t) => (t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : '') : t.costo.texto);
+/** Lo que dice el pie del afiche: cuánto cuesta. Con el equipo y con la Selección no se paga. */
+const pieDe = (t) => (t.seleccion ? '' : t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : '') : t.costo.texto);
 
 /** Lo que vas a gastar, como un recibo. */
 function recibo(torneos, saldo) {
-  const anotados = torneos.filter((t) => t.inscripto);
+  const anotados = torneos.filter((t) => t.inscripto && !t.seleccion);
   const total = (que, cuanto) => `<div class="total"><dt>${que}</dt><dd>${enPesos(cuanto)}</dd></div>`;
   if (!anotados.length) return `<aside class="recibo"><p>Todavía no te anotaste a nada.</p><dl>${total('Tenés', saldo)}</dl></aside>`;
   return `<aside class="recibo"><dl>${anotados.map((t) => `<div><dt>${limpio(`${t.nombre.replace('Torneo TMT en', 'TMT')}${t.sede ? `, ${t.sede.texto}` : ''}`)}</dt><dd>${limpio(t.costo.texto)}</dd></div>`).join('')}${total('Te quedan', saldo - anotados.reduce((n, t) => n + t.costo.valor, 0))}</dl></aside>`;
@@ -77,8 +77,8 @@ export function vistaDeLaSemana(d) {
   if (!d.torneos.length) return `<div class="lista escritorio">${vacio('Esta semana no hay torneos', 'Buen momento para entrenar o descansar. En "De afuera" está lo que se viene de los WTT.')}${loQueViene(d.viene)}</div>`;
   if (!d.enDetalle) {
     const afiches = d.torneos.map((t) => afiche(cartelDe(t), {
-      etiqueta: 'button', atributos: `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`,
-      clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: `${t.inscripto ? sello() : ''}${chocaCon(t, d.falta) ? nota(d.falta) : ''}`,
+      etiqueta: 'button', atributos: t.seleccion ? `data-a="aLaSeleccion" aria-label="${limpio(t.nombre)}, ver en el celular"` : `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`,
+      clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: `${t.seleccion ? sello(false, t.sello) : t.inscripto ? sello() : ''}${chocaCon(t, d.falta) ? nota(d.falta) : ''}`,
     }));
     return `<div class="lista escritorio">${irALoQueViene(d.viene)}<div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${recibo(d.torneos, d.saldo)}${loQueViene(d.viene)}</div>`;
   }

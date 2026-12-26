@@ -2,6 +2,7 @@
 
 import { limpio } from '../../cuaderno-01/dibujos.js';
 import { escudoDe } from '../escudo.js';
+import { EMBLEMA } from '../seleccion/emblema.js';
 
 /** Qué papel lleva cada tipo de aviso. Los que no están van en una circular del club. */
 const PAPELES = {
@@ -11,15 +12,15 @@ const PAPELES = {
   cursoDisponible: 'folleto', cursoCompleto: 'folleto',
   finDeAnio: 'anuario', metaCumplida: 'sobre',
   deuda: 'banco', sinPlata: 'banco', semanaDeAjuste: 'banco', quiebra: 'banco', retiroForzado: 'banco',
-  elegirOcupacion: 'formulario',
+  elegirOcupacion: 'formulario', seleccion: 'federacion',
 };
 /** Lo que va impreso arriba de cada papel. */
-const MEMBRETES = { certificado: 'Certificado médico', carta: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso' };
+const MEMBRETES = { certificado: 'Certificado médico', carta: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso', federacion: 'Selección Argentina' };
 const A_LAS_MARCAS = { texto: 'Ver mis marcas', a: ['celular', { app: 'marcas' }] };
 const A_LAS_REDES = { texto: 'Ver mis redes', a: ['celular', { app: 'redes' }] };
 const A_LOS_AHORROS = { texto: 'Ver mis ahorros', a: ['lata', { objeto: 'lata' }] };
 /** A dónde se puede ir desde un aviso que no pide elegir nada. */
-export const DESTINOS = { deuda: A_LOS_AHORROS, sinPlata: A_LOS_AHORROS, semanaDeAjuste: A_LOS_AHORROS, sponsorVencido: A_LAS_MARCAS, sponsorIncumplido: A_LAS_MARCAS, sponsorRescindido: A_LAS_MARCAS, momentoViral: A_LAS_REDES, communityManagerSeVa: A_LAS_REDES, cursoCompleto: { texto: 'Ver los cursos', a: ['celular', { app: 'cursos' }] }, libroDePases: { texto: 'Ver los clubes', a: ['placard', { objeto: 'camiseta', parte: 'pase' }] }, lesion: { texto: 'Ver el botiquín', a: ['placard', { objeto: 'botiquin' }] } };
+export const DESTINOS = { deuda: A_LOS_AHORROS, sinPlata: A_LOS_AHORROS, semanaDeAjuste: A_LOS_AHORROS, sponsorVencido: A_LAS_MARCAS, sponsorIncumplido: A_LAS_MARCAS, sponsorRescindido: A_LAS_MARCAS, momentoViral: A_LAS_REDES, communityManagerSeVa: A_LAS_REDES, cursoCompleto: { texto: 'Ver los cursos', a: ['celular', { app: 'cursos' }] }, seleccion: { texto: 'Ver la Selección', a: ['celular', { app: 'seleccion' }] }, libroDePases: { texto: 'Ver los clubes', a: ['placard', { objeto: 'camiseta', parte: 'pase' }] }, lesion: { texto: 'Ver el botiquín', a: ['placard', { objeto: 'botiquin' }] } };
 const pesos = (n) => `$ ${Math.round(Math.abs(n)).toLocaleString('es-AR')}`;
 
 const opcion = (o, porDefecto) => `<button data-a="contestar:${limpio(o.clave)}" class="${o.clave === porDefecto ? 'tranquila' : ''}">${limpio(o.texto)}${o.costo ? `<small>${o.costo > 0 ? 'Cuesta' : 'Te da'} ${pesos(o.costo)}</small>` : ''}</button>`;
@@ -35,12 +36,15 @@ function resumenDelAnio(anio) {
   return `<dl>${dato('Club', anio.club?.nombre ?? 'Sin club')}${anio.division ? dato('División', anio.division) : ''}${dato('Partidos ganados', `${anio.ganados} de ${anio.partidos}`)}${dato('Títulos', titulos || 'Ninguno')}</dl>`;
 }
 
+/** Cuando la Selección cuenta más de una cosa junta, cada una va con su título. */
+const textoDe = ({ tipo, texto, datos }) => (tipo === 'seleccion' && datos.avisos.length > 1 ? datos.avisos.map((a) => `<h3>${limpio(a.titulo)}</h3><p>${limpio(a.texto)}</p>`).join('') : `<p>${limpio(texto)}</p>`);
+
 /** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla */
 export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false }) {
   const papel = PAPELES[freno.tipo] ?? 'circular';
   const membrete = MEMBRETES[papel]; const destino = conDestino && freno.opciones.length === 1 && DESTINOS[freno.tipo]; const varias = freno.opciones.length > 1 || destino;
   return `<article class="aviso-del-motor aviso-${papel}" role="dialog" aria-labelledby="titulo-del-aviso">
-    ${membrete ? `<header>${papel === 'circular' ? escudo : ''}<span>${membrete}</span></header>` : ''}${escudos(freno)}
-    <h2 id="titulo-del-aviso">${limpio(freno.titulo)}</h2><p>${limpio(freno.texto)}</p>${resumenDelAnio(anio)}
+    ${membrete ? `<header>${{ circular: escudo, federacion: EMBLEMA }[papel] ?? ''}<span>${membrete}</span></header>` : ''}${escudos(freno)}
+    <h2 id="titulo-del-aviso">${limpio(freno.titulo)}</h2>${textoDe(freno)}${resumenDelAnio(anio)}
     <div class="aviso-opciones ${varias ? 'varias' : ''}">${destino ? `<button data-a="irDesde:${freno.tipo}:${limpio(freno.opciones[0].clave)}">${destino.texto}</button>` : ''}${freno.opciones.map((o) => opcion(o, varias ? freno.porDefecto ?? freno.opciones[0].clave : null)).join('')}</div></article>`;
 }

@@ -80,7 +80,7 @@ with sync_playwright() as p:
     for pagina in (5, 8, 10, 12): mirar(f'álbum, página {pagina + 1}', lambda: tocar(f'[data-a="ir:{pagina}"]'), 1.2)
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('celular', lambda: tocar('[data-a=celular]'))
-    for app in ('redes', 'marcas', 'cursos'): mirar(f'celular, {app}', lambda: tocar(f'[data-a="abrir:{app}"]'), 1); tocar('[data-a=atras]'); quieta()
+    for app in ('redes', 'marcas', 'cursos', 'seleccion'): mirar(f'celular, {app}', lambda: tocar(f'[data-a="abrir:{app}"]'), 1); tocar('[data-a=atras]'); quieta()
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('cuaderno', lambda: tocar('[data-a=cuaderno]'))
     mirar('cuaderno, plan del profe', lambda: tocar('[data-a=plan]'), 1.2); tocar('[data-a=aceptar]'); quieta(); g.wait_for_timeout(9500)

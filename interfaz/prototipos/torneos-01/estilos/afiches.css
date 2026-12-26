@@ -36,6 +36,7 @@
 
 .apagado .papel { filter: grayscale(.85) brightness(.75); }
 .sello { position: absolute; z-index: 2; left: 50%; top: 54%; padding: 2.5cqw 5cqw 1.600cqw; border: 1.7cqw double; border-radius: 1.6cqw; background: #fff4e8eb; color: #c3171c; font: italic 19cqw/1 b; text-transform: uppercase; letter-spacing: .02em; transform: translate(-50%, -50%) rotate(-13deg); mix-blend-mode: normal; box-shadow: 0 1cqw 2cqw #0004; }
+.sello.largo { font-size: 15.500cqw; }
 .sello.cae { animation: cae .38s cubic-bezier(.5, 0, .9, .4) both; }
 @keyframes cae { from { opacity: 0; transform: translate(-50%, -50%) rotate(4deg) scale(2.6); } 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-13deg) scale(.94); } }
 .afiche:has(.sello.cae), .pasaje:has(.sello.cae) { animation: golpe .3s .36s ease-out; }

@@ -14,7 +14,7 @@ const vista = () => (parada.matches ? 'celular' : 'pc');
 const cabecera = ({ persona, club, fecha, saldo }) => `<div class="persona">${club ? escudoDe(club.id, club.nombre, club.identidad) : ''}<div><h1>${limpio(persona.completo)}</h1><p>${persona.edad} años</p><p>${limpio(club?.nombre ?? 'Sin club')}</p></div></div><p class="hoy"><span>${limpio(fecha)}</span><b id="saldo">${limpio(saldo)}</b></p>`;
 
 async function leer({ enviar, ver }) {
-  const claves = { inicio: 'inicioJugador', plantilla: 'plantilla', inscripciones: 'inscripciones', redes: 'redes', cursos: 'cursos', economia: 'economia', historial: 'historialEconomia', legado: 'legado' };
+  const claves = { inicio: 'inicioJugador', plantilla: 'plantilla', inscripciones: 'inscripciones', redes: 'redes', cursos: 'cursos', seleccion: 'seleccion', economia: 'economia', historial: 'historialEconomia', legado: 'legado' };
   const [{ datos: jugados }, ...vistas] = await Promise.all([enviar('ver', { pantalla: 'torneosJugados', porPagina: TORNEOS_QUE_SE_MIRAN }), ...Object.values(claves).map((p) => ver(p))]);
   return piezaALaVista({ jugados, ...Object.fromEntries(Object.keys(claves).map((k, i) => [k, vistas[i]])) });
 }

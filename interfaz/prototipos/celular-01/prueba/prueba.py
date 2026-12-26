@@ -34,7 +34,7 @@ with sync_playwright() as p:
             g.wait_for_timeout(120); fallas.extend(f'{aqui} {paso}: {x}'.replace('\n', ' ') for x in g.evaluate(REVISAR))
             if capturas: g.screenshot(path=f'{capturas}/{aqui}-{paso}.png')
         mirar('inicio')
-        for app in ('redes', 'marcas', 'cursos'):
+        for app in ('redes', 'marcas', 'cursos', 'seleccion'):
             if app == 'redes' and g.locator('.bloqueada').count(): continue
             tocar(g, f'[data-a="abrir:{app}"]'); mirar(app)
             if app == 'marcas' and g.locator('[data-a^="marca:"]').count(): tocar(g, '[data-a^="marca:"]'); mirar('una marca'); tocar(g, '[data-a=atras]')
