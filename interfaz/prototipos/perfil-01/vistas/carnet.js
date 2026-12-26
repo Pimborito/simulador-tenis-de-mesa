@@ -4,8 +4,11 @@ import { nivelGeneral } from './nivel.js';
 import { dejarDeJugar, recategorizarse } from './etapa.js';
 import { aMano, datosAMano, limpio } from '../../comun/objetos/piezas.js';
 
+/** Un nombre largo va más chico, para que no empuje los datos abajo de la medalla. */
+const LARGO = 10;
+
 export const carnet = (c) => `<div class="objeto carnet"><header>${c.escudo}<div><small>Carnet de ${c.quien}</small><b>${limpio(c.club)}</b></div></header>
-  <span class="foto"><img src="${c.retrato}" alt="" decoding="sync"></span><div class="datos-de-quien"><h2>${limpio(c.nombre)}</h2><p>${c.edad} años</p><p>${c.estilo}</p><p>Mano ${c.mano.toLowerCase()}</p></div>
+  <span class="foto"><img src="${c.retrato}" alt="" decoding="sync"></span><div class="datos-de-quien"><h2 class="${c.nombre.length > LARGO ? 'largo' : ''}">${limpio(c.nombre)}</h2><p>${c.edad} años · ${c.mano}</p><p>${c.estilo}</p></div>
   <footer><span><small>División</small>${c.division?.corta ?? 'Sin federar'}</span></footer>${nivelGeneral(c.nivel)}</div>`;
 
 const puesto = (n, total) => `${n}° de ${total}`;

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8766/interfaz/prototipos/perfil-01/'
 TAMANOS = [(320, 640), (360, 740), (393, 735), (393, 873), (844, 390), (1280, 720), (1366, 768), (1920, 1080)]
-CASOS = ['carrera', 'nueva', 'lesionadoDiestro', 'zurdaDePeloLargo', 'volviendo', 'adulto', 'estudia', 'recibido', 'inactivo', 'pocoInactivo', 'otroClub', 'europa', 'clubNuevo']
+CASOS = ['carrera', 'nueva', 'lesionadoDiestro', 'zurdaDePeloLargo', 'nombreLargo', 'dosRenglones', 'volviendo', 'adulto', 'estudia', 'recibido', 'inactivo', 'pocoInactivo', 'otroClub', 'europa', 'clubNuevo']
 PESTANAS = ['quien', 'juego', 'estoy', 'estudio']
 capturas = sys.argv[1] if len(sys.argv) > 1 else None
 fallas = []
@@ -21,6 +21,7 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quie
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const sueltos = [...document.querySelectorAll('.suya .cartel, .duele b, .nivel-general, .pestanas button, body > header h1, body > header p, body > footer button:not(.boton-prueba, .semana-prueba)')].filter((e) => caja(e).width);
   for (let i = 0; i < sueltos.length; i++) for (let j = i + 1; j < sueltos.length; j++) if (pisa(caja(sueltos[i]), caja(sueltos[j]))) x.push('se pisan: ' + quien(sueltos[i]) + ' y ' + quien(sueltos[j]));
+  const medalla = document.querySelector('.carnet .nivel-general'); if (medalla) for (const e of document.querySelectorAll('.datos-de-quien > *, .carnet footer span')) { const r = document.createRange(); r.selectNodeContents(e); if ([...r.getClientRects()].some((c) => { const m = caja(medalla), x0 = m.left + m.width / 2, y0 = m.top + m.height / 2; return Math.hypot(Math.max(c.left - x0, 0, x0 - c.right), Math.max(c.top - y0, 0, y0 - c.bottom)) < m.width / 2; })) x.push('la medalla tapa: ' + quien(e)); }
   const o = caja(document.querySelector('.objeto')); if (pisa(o, caja(document.querySelector('.ficha')))) x.push('el jugador pisa la ficha'); if (!document.querySelector('#de-cerca').scrollTop && (o.top < -1 || o.bottom > pie + 1)) x.push('el jugador se sale de la ventana');
   if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
   return [...new Set(x)]; }'''

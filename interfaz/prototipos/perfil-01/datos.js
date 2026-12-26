@@ -4,6 +4,7 @@ import { escudoDe } from '../comun/escudo.js';
 import { ESTADOS, escalon } from '../comun/estados.js';
 
 const ESTILOS = { atacante: 'Atacante', allround: 'All-round', defensor: 'Defensor' };
+const MANOS = { m: { diestra: 'Diestro', zurda: 'Zurdo' }, f: { diestra: 'Diestra', zurda: 'Zurda' } };
 const SUBE = 0.005; // menos que esto en la semana no se marca
 
 export const mayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
@@ -39,7 +40,7 @@ export function perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, le
   return {
     fecha: inicio.fecha, saldo: inicio.saldo, figura: { foto: entero, mano: inicio.persona.mano },
     quien: {
-      nombre: persona.completo, retrato: cara, quien: persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), vida: estudio,
+      nombre: persona.completo, retrato: cara, quien: persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: MANOS[persona.sexo][persona.mano], vida: estudio,
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
       partidos: ficha.partidos, titulos: ficha.titulosNacionales, recategorizacion: accion('pedirRecategorizacion'), retiro: retiroALaVista(accion('retirarse'), { debe: inicio.saldo.startsWith('-'), titulos: ficha.titulosNacionales }, legado.vidaActual),
