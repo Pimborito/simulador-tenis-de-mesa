@@ -11,6 +11,8 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 | Pasar de un saque real a la posición y atacar | Puntos de partido | 0:20, 0:35, 0:44 y 1:00 | Pies, cuerpo y tiempos. Capturarlo es posible pero hay que probarlo |
 | Drive y revés compactos, encadenados | Golpes compactos | 0:05 a 0:15 | Forma del golpe, piernas y enganche |
 | Flip de revés desde el lado del drive | Flip | 0:04 a 0:11 | Forma del golpe, pasos y vuelta |
+| Recepción corta de derecha | Recepción de derecha | 0:03 a 0:06, 0:17 a 0:21 y 0:23 a 0:26 | Brazo, paleta y tronco. Las piernas no se ven |
+| Corte de derecha (empujar) | Corte de derecha | Pasos, 1:22 a 1:27. Con pelota, 1:56 a 2:10 | Todo el golpe, juntando los dos tramos. Es el mejor candidato para el rival |
 | Posición de recepción | Flip y puntos de partido | Flip, 0:00 a 0:03. Partido, 0:24, 0:48, 0:52 y 1:04 | Postura |
 | Atacar una pelota con corte, con drive o revés | Fundamentos | Drive, 3:28 a 3:52. Revés, 8:40 a 8:46 | Cuerpo y piernas |
 | Desplazamientos largos y pelotas abiertas | Puntos de partido | 0:08, 0:41 y 0:55 | Pasos y cuánto baja el cuerpo |
@@ -70,3 +72,28 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 - Entre un ataque y el golpe siguiente pasan unos 0,8 s (35 y 44 s).
 - **Recepción:** pies bastante más abiertos que al jugar, tronco muy inclinado, paleta adelante cerca del borde de la mesa y mano libre baja, cerca del muslo. En el flip se ve mejor.
 - **Límites:** la cámara acompaña el juego, así que hay que medir su movimiento con la mesa. Hay un cartel abajo entre 19 y 27 s, que no tapa a los jugadores. En la parte rápida la paleta sale movida.
+
+## 5. Recepción de derecha (`Nkvj3oW4jww`)
+
+0:35, vertical, 2160 x 3840, 30 cuadros por segundo. Una explicación con tres recepciones cortas en cámara lenta de verdad, con la paleta nítida.
+
+- **La pierna derecha entra primero,** debajo de la mesa, y el cuerpo va encima de la pelota (0:12 a 0:14). Es el mismo orden que en el flip.
+- **La paleta ya está adelante, sobre la mesa,** antes de que llegue la pelota: casi no va para atrás. Queda abierta, con la goma mirando hacia arriba, y el recorrido es muy corto.
+- **La pega apenas pica,** mientras sube. Entre 0:17 y 0:21 muestra lo contrario, tomarla tarde: **ese golpe es el ejemplo de lo que no hay que hacer.** El bueno es el de 0:23.
+- **Al tocar suma un movimiento chico de los dedos** para darle corte. En la miniatura casi no se va a ver.
+- **Límites:** siempre de frente y con la mesa tapando las piernas. La cámara se mueve y hay letras sobre la imagen.
+
+## 6. Corte de derecha (`rmd6GilrCA4`)
+
+2:17, vertical, 1080 x 1920, 25 cuadros por segundo a velocidad real. Clase para principiantes.
+
+- **Los pasos:** el izquierdo da un pasito y el derecho entra debajo de la mesa (1:12 a 1:27). Si la pelota está más cerca, alcanza con el paso del derecho (1:28 a 1:39). El peso queda sobre la pierna derecha.
+- **El brazo:** primero se estira hacia la pelota y recién ahí arma, corto. Pega con el antebrazo, hacia adelante y abajo, con el codo bajo y cerca de la mesa. No sube el brazo entero: en 0:54 lo muestra tachado, como error.
+- **La paleta:** abierta, apenas inclinada hacia arriba, y termina adelante.
+- **Lo que lo hace útil:** la misma persona hace el gesto de costado y de cuerpo entero (1:22 a 1:27, sin pelota) y de frente con pelota, varias veces seguidas (1:56 a 2:10). Es un golpe lento, así que 25 cuadros por segundo pueden alcanzar.
+- **Límites:** los dos ángulos no son del mismo golpe, y el de costado es una demostración, más pausada que un golpe real. De frente la mesa tapa las piernas. Es técnica de principiante: más parado y más lento que alguien que compite. Hay carteles y dibujos sobre la imagen.
+
+## Qué cambia para el rival
+
+- Con cualquiera de los dos se puede contestar el saque **corto** aprobado, sin alargarlo como en "Saque y drive".
+- La pelota vuelve con corte. Si vuelve larga, hay que atacarla con un drive contra corte, que no está capturado (referencia: video 1). Si vuelve corta, sigue otro golpe sobre la mesa.
