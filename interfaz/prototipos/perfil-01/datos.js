@@ -37,7 +37,7 @@ export function perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, le
   const { estado } = ficha; const { clubId, persona } = inicio; const estudiar = accion('estudiarYTrabajar');
   const estudio = { ...vida, escuela: estudiar?.disponible ? null : estudiar?.motivo ?? 'Hoy no se puede cambiar' };
   return {
-    fecha: inicio.fecha, saldo: inicio.saldo, figura: { foto: entero, mano: ficha.mano },
+    fecha: inicio.fecha, saldo: inicio.saldo, figura: { foto: entero, mano: inicio.persona.mano },
     quien: {
       nombre: persona.completo, retrato: cara, quien: persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), vida: estudio,
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,

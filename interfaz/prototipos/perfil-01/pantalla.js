@@ -13,10 +13,10 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
 
 async function leer({ enviar, ver }) {
   const [ficha, inicio, ranking, entrenamiento, vida, legado, { estado }] = await Promise.all([ver('fichaJugador'), ver('inicioJugador'), ver('ranking'), ver('entrenamientoDeLaSemana'), ver('estudioYTrabajo'), ver('legado'), enviar('estado')]);
-  const { persona: { aspecto, sexo }, clubId, identidadDelClub } = inicio;
+  const { persona: { aspecto, sexo, mano }, clubId, identidadDelClub } = inicio;
   // en el carnet va la remera del club de acá; de cuerpo entero, la del equipo en que juega hoy
   const [deAca, deHoy] = await Promise.all([{ id: clubId, identidad: identidadDelClub }, clubDeHoy(inicio)].map((club) => ropaDe(club)));
-  const [cara, entero] = await Promise.all([retratoDe({ aspecto, sexo, mano: ficha.mano, ropa: deAca }, { encuadre: 'cara' }), retratoDe({ aspecto, sexo, mano: ficha.mano, ropa: deHoy }, { encuadre: 'entero' })]);
+  const [cara, entero] = await Promise.all([retratoDe({ aspecto, sexo, mano, ropa: deAca }, { encuadre: 'cara' }), retratoDe({ aspecto, sexo, mano, ropa: deHoy }, { encuadre: 'entero' })]);
   return perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, legado, cara, entero, acciones: estado.acciones ?? [] });
 }
 

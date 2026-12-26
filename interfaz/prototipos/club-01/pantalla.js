@@ -21,7 +21,7 @@ const prendaDe = (club) => (club?.identidad ? camisetaDe(club.identidad.camiseta
 
 async function leer({ enviar, ver }) {
   const [ficha, inicio, consejos, economia, equipo, mundo, { estado }] = await Promise.all([ver('fichaJugador'), ver('inicioJugador'), ver('consejos'), ver('economia'), ver('equipoPersonal'), ver('mundo'), enviar('estado')]);
-  const { aspecto, sexo } = inicio.persona; const { mano } = ficha; const quien = { aspecto, sexo, mano }; const club = clubDeHoy(inicio);
+  const { aspecto, sexo, mano } = inicio.persona; const quien = { aspecto, sexo, mano }; const club = clubDeHoy(inicio);
   const [foto, fotoDeAca, prenda] = await Promise.all([conLaRemeraDe(quien, club), conLaRemeraDe(quien, { id: inicio.clubId, identidad: inicio.identidadDelClub }), prendaDe(club)]);
   return { ...clubALaVista({ ficha, inicio, consejos, economia, equipo, mundo, prenda, figura: { foto, mano }, figuraDeAca: { foto: fotoDeAca, mano }, acciones: estado.acciones ?? [] }), quien };
 }

@@ -13,8 +13,8 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
 const TORNEOS_QUE_SE_MIRAN = 60; const SEGUNDOS_DEL_AVISO = 4.5;
 
 async function leer({ enviar, ver }) {
-  const [inicio, { mano }, redes, cursos, seleccion, historia, legado, { datos: jugados }] = await Promise.all([ver('inicioJugador'), ver('fichaJugador'), ver('redes'), ver('cursos'), ver('seleccion'), ver('historia'), ver('legado'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TORNEOS_QUE_SE_MIRAN })]);
-  const { aspecto, sexo } = inicio.persona; const retrato = await retratoDe({ aspecto, sexo, mano, ropa: await ropaDe(clubDeHoy(inicio)) }, { encuadre: 'cara' });
+  const [inicio, redes, cursos, seleccion, historia, legado, { datos: jugados }] = await Promise.all([ver('inicioJugador'), ver('redes'), ver('cursos'), ver('seleccion'), ver('historia'), ver('legado'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TORNEOS_QUE_SE_MIRAN })]);
+  const { aspecto, sexo, mano } = inicio.persona; const retrato = await retratoDe({ aspecto, sexo, mano, ropa: await ropaDe(clubDeHoy(inicio)) }, { encuadre: 'cara' });
   const d = celularALaVista({ inicio, redes, cursos, seleccion, historia, jugados, retrato, titulos: legado.vidaActual.listaDeTitulos.reduce((n, t) => n + t.veces, 0) });
   await bajarFotos([retrato, ...d.redes.publicaciones.filter((p) => p.dibujo).map((p) => figuritaDe(p.dibujo))]); return d;
 }

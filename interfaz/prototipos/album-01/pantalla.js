@@ -22,8 +22,7 @@ async function leer({ enviar }) {
   const partidosPorRival = new Map();
   for (const { id } of historia.rivales) partidosPorRival.set(id, (await ver('torneosJugados', { rivalId: id, porPagina: TORNEOS_QUE_SE_MIRAN })).torneos);
   const juega = estado.etapa === 'jugador'; const fecha = juega ? (await ver('inicioJugador')).fecha : estado.fechaEscrita; // con el mes, como en las demás pantallas
-  const mano = juega ? (await ver('fichaJugador')).mano : undefined;
-  const { aspecto, sexo } = estado.persona; const retrato = await retratoDe({ aspecto, sexo, mano, ropa: await ropaDe(historia.club) }, { encuadre: 'cara' });
+  const { aspecto, sexo, mano } = estado.persona; const retrato = await retratoDe({ aspecto, sexo, mano, ropa: await ropaDe(historia.club) }, { encuadre: 'cara' });
   const d = albumALaVista({ estado, legado, historia, partidosPorRival, retrato, fecha });
   const vistas = { sobre: d };
   for (const [id, f] of d.figuritas) { vistas[id] = f; objetos[id] = { vista: vistaDeLaFigurita }; }

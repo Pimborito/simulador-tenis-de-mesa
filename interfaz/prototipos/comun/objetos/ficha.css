@@ -18,7 +18,7 @@
 @media (max-aspect-ratio: 1/1) {
   #de-cerca { inset: 58px 0 var(--pie); padding: 2px 12px 16px; } /* arranca abajo del título, que queda siempre a la vista, y las pestañas se frenan ahí */
   .vitrina { height: min(22.6rem, 101vw); } .figura { height: 96%; } /* la misma altura en las cuatro: las pestañas no se mueven */
-  .ficha { display: block; height: auto; max-width: 34rem; margin: 12px auto 0; } .ficha .papel { margin-top: 0; } .pestanas { position: sticky; z-index: 2; top: -2px; } .pestanas button:not(:last-child)::before { content: ''; position: absolute; z-index: -1; inset: 10px -4px 0 50%; background: #b3946a; } /* entre una pestaña y otra no se ve pasar lo de abajo */ .pestanas button { font-size: 1.12rem; } .pestanas .avisa::after { right: 3px; top: 3px; }
+  .ficha { display: block; height: auto; max-width: 34rem; margin: 12px auto 0; } .ficha .papel { margin-top: 0; } .pestanas { position: sticky; z-index: 2; top: -2px; } .pestanas::before { content: ''; position: absolute; z-index: -1; inset: 10px 12px 0; background: #b3946a; } /* entre una pestaña y otra no se ve pasar lo de abajo */ .pestanas button { font-size: 1.12rem; } .pestanas .avisa::after { right: 3px; top: 3px; }
   .ficha .papel { min-height: calc(100dvh - var(--pie) - 58px - 5.5rem - min(22.6rem, 101vw)); } .papel [data-parte] { scroll-margin-top: 58px; }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .mirando > header { visibility: visible; } .mirando h1, .mirando #fecha { display: none; } .figura { height: 86%; } }
