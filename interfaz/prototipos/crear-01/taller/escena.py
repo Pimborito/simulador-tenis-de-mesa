@@ -25,11 +25,11 @@ def camara_y_luces():
     for desde, alto, tinte, fuerza, r in LUCES: d = bpy.data.lights.new('Luz', 'AREA'); d.energy, d.color, d.shape, d.size = fuerza, tinte, 'DISK', r; objeto('Luz', d, desde, apunta(desde, (0, 0, alto)))
 
 
-def persona(cuerpo='normal', cara='media', gesto='neutral', sexo='m', pelo=None, anteojos=False, edad='joven', con_barba=None, largo=False):
+def persona(cuerpo='normal', cara='media', gesto='neutral', sexo='m', pelo=None, anteojos=False, edad='joven', con_barba=None, largo=False, manos='paleta'):
     """Modela la persona y devuelve sus partes: cuerpo, cabeza, pelo y anteojos, cada una con sus objetos."""
     limpiar(); partes = {}; vistos = set()
     def anotar(nombre): nuevos = [o for o in ESCENA.objects if o.type == 'MESH' and o not in vistos]; vistos.update(nuevos); partes[nombre] = nuevos
-    lugar, giro = _cuerpo.cuerpo(cuerpo, edad, largo); anotar('cuerpo'); c = _cabeza.cabeza(lugar, giro, cara, gesto, sexo, edad, con_barba); anotar('cabeza')
+    lugar, giro = _cuerpo.cuerpo(cuerpo, edad, largo, manos); anotar('cuerpo'); c = _cabeza.cabeza(lugar, giro, cara, gesto, sexo, edad, con_barba); anotar('cabeza')
     with dentro_de(c):
         if pelo: pelos.pelo(pelo); anotar('pelo')
         if anteojos: pelos.anteojos(); anotar('anteojos')
