@@ -2,33 +2,18 @@
 // cansado, estresado o lesionado, qué trabajar con cada alumno, qué pedido aceptar y a qué competencia acompañarlos. Los mira con
 // engine/entrenador/miradaDeAlumnos.js: con ruido, según su nivel, su especialidad, su carácter y la relación con el ayudante.
 //
-// `consejosDelPrincipal` es una función pura del estado (no gasta azar). Lo único que se guarda es el seguimiento, en `entrenador.principal`
-// (opcional): { profeId, relacion, dados, seguidos, ignorados, rachas }; si cambia de club o de principal, arranca de nuevo.
+// `consejosDelPrincipal` es una función pura del estado (no gasta azar). Cuáles siguió se guarda en `entrenador.principal`, con la relación (relacionConElPrincipal.js).
 
 import { CONSEJOS_DEL_PRINCIPAL, TEXTOS_DEL_PRINCIPAL, DUDAS_DEL_PRINCIPAL } from '../../data/consejosDelPrincipal.js';
 import { CONSEJOS } from '../../data/consejos.js';
-import { RELACION_PROFE } from '../../data/carrera.js';
+import { RELACION_CON_EL_PRINCIPAL as R } from '../../data/relacionConElPrincipal.js';
 import { seguridadDe, variante } from '../carrera/consejos.js';
-import { limitar } from '../util.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from './profeDelUsuario.js';
 import { llenarOraciones } from '../textos.js';
+import { principalDelAyudante, seguimientoDelPrincipal } from './relacionConElPrincipal.js';
 import { loQueVeDelAlumno, competenciasParaAcompanar } from './miradaDeAlumnos.js';
 
 const P = CONSEJOS_DEL_PRINCIPAL;
-
-/** El principal de un club donde también trabaja el usuario, o null si no hay otro profe. */
-export const principalDelClub = (mundo, clubId) => mundo.clubes.find((c) => c.id === clubId)?.profes.find((p) => !p.usuario) ?? null;
-
-/** El principal del club donde el usuario es ayudante, o null si no lo es (o el club no tiene otro profe). */
-export function principalDelAyudante({ etapa, mundo, entrenador }) {
-  return etapa === 'entrenador' && entrenador?.rol === 'ayudante' ? principalDelClub(mundo, entrenador.clubId) : null;
-}
-
-/** El seguimiento con ese principal: el guardado o, si es otro, uno nuevo. */
-export function seguimientoDelPrincipal(entrenador, principal) {
-  const guardado = entrenador.principal;
-  return guardado?.profeId === principal.id ? guardado : { profeId: principal.id, relacion: P.relacionInicial, dados: 0, seguidos: 0, ignorados: 0, rachas: {} };
-}
 
 /**
  * Lo que le aconseja el principal esta semana (como mucho `maximoPorSemana`, los de más prioridad). Función pura.
@@ -79,27 +64,27 @@ function loHizo({ tipo, alumnoId, ejercicios, clave }, { efectivas, presentes, p
 }
 
 /**
- * Cierra la semana del ayudante: cuenta qué consejos siguió y mueve la relación con el principal (los números son los de los consejos del profe:
- * CONSEJOS.seguimiento). La relación vuelve de a poco a la inicial.
+ * Cuenta qué consejos siguió en la semana y cuáles ignoró (se enoja como el profe de un jugador: CONSEJOS.seguimiento).
  * @param {Array} consejos los que le dio al empezar la semana
  * @param {{ efectivas: Array, presentes: Set|null, profe: object|null }} hecho las acciones con su estado, a qué competencias fue (null: a todas) y su
  *   profe en el club, con el plan y los pedidos que aceptó
+ * @returns {{ consejosSeguidos: number, consejosIgnorados: number }} lo que mueven la relación (la mueve cerrarSemanaConElPrincipal)
  */
-export function registrarConsejosDelPrincipal({ entrenador }, principal, consejos, hecho) {
+export function contarConsejosDelPrincipal({ entrenador }, principal, consejos, hecho) {
   const S = CONSEJOS.seguimiento;
   const s = (entrenador.principal = seguimientoDelPrincipal(entrenador, principal));
-  let cambio = (P.relacionInicial - s.relacion) * RELACION_PROFE.vueltaPorSemana;
+  const mueven = { consejosSeguidos: 0, consejosIgnorados: 0 };
   for (const { que, tema, alumnoId, prioridad } of consejos) {
     const seguido = loHizo(que, hecho);
     if (seguido === null) continue;
     const racha = `${tema}|${alumnoId ?? ''}`;
     s.dados += 1;
-    if (seguido) { s.seguidos += 1; delete s.rachas[racha]; cambio += S.relacionSiLoSigue; continue; }
+    if (seguido) { s.seguidos += 1; delete s.rachas[racha]; mueven.consejosSeguidos += R.puntos.consejoSeguido; continue; }
     s.ignorados += 1;
     s.rachas[racha] = (s.rachas[racha] ?? 0) + 1;
-    if (prioridad >= S.prioridadQueEnoja || s.rachas[racha] >= S.semanasSeguidasQueEnoja) cambio += S.relacionSiLoIgnora;
+    if (prioridad >= S.prioridadQueEnoja || s.rachas[racha] >= S.semanasSeguidasQueEnoja) mueven.consejosIgnorados += R.puntos.consejoIgnorado;
   }
   const activos = new Set(consejos.map((c) => `${c.tema}|${c.alumnoId ?? ''}`));
   for (const racha of Object.keys(s.rachas)) if (!activos.has(racha)) delete s.rachas[racha]; // lo que ya no le dice no se acumula
-  s.relacion = limitar(s.relacion + cambio);
+  return mueven;
 }

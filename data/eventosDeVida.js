@@ -6,6 +6,7 @@
 //   etapas: ['jugador'] | ['entrenador'] | las dos
 //   cuando: condiciones (todas tienen que cumplirse): edadMin, edadMax, reputacionLocalMin, relacionProfeMin, estresMin,
 //           prestigioMin, saldoRealMax (saldo en pesos de 2026), ocupacion (hace alguna de las que dice: ver loQueHace), sinVacaciones (no está de vacaciones de la escuela), clubPropio (true o false),
+//           ayudante (true: trabaja de ayudante con un principal) y relacionPrincipalMax (cómo se lleva con él, hasta ese número; v0.140),
 //           seguidoresMin y conSponsor (true o false: tiene algún contrato; v0.41)
 //   peso: qué tan seguido sale frente a los demás; enfriamiento: años antes de que pueda repetirse
 //   opciones: [{ id, texto, efectos, porDefecto? }]; si no contesta, vale la opción porDefecto
@@ -14,7 +15,7 @@
 //   vida (el cambio de estudio y de trabajo, como lo pide estudiarYTrabajar), prestigio, capacitacion (módulos de capacitación sumados), ayudaDeLaFamilia (plata que pone la familia: baja lo que
 //   le queda de ayuda; solo antes de los 24), marca (deja esa marca, memoria para otros eventos), quitarMarca,
 //   lesion ('leve': una lesión corta fuera de la cancha; no se ofrece si ya está lesionado), estresAlumnos y relacionAlumnos
-//   (a todos sus alumnos), aprobacion (la del técnico de la Selección), seguidores (cambio relativo: 0,1 es un 10 % más), faltaDeSponsor
+//   (a todos sus alumnos), relacionPrincipal (con el principal de su club; v0.140), aprobacion (la del técnico de la Selección), seguidores (cambio relativo: 0,1 es un 10 % más), faltaDeSponsor
 //   (una falta con cada marca que lo patrocina; con dos rescinde) y visibilidadDelClub (puntos de visibilidad en redes del club propio)
 //
 // Cadenas (marcas): pareja → convivencia → hijo (o ruptura); talentoBecado → becadoTriunfo; pruebaEnElExterior. Las marcas
@@ -263,6 +264,47 @@ export const EVENTOS = {
       opciones: [
         { id: 'escuchar', texto: 'Recibirlos y explicar los criterios', efectos: { estres: 5, aprobacion: 3 }, porDefecto: true },
         { id: 'sostener', texto: 'Sostener la decisión sin reunión', efectos: { aprobacion: -4, estres: 1 } },
+      ],
+    },
+
+    // ── De ayudante, con el principal del club ──
+    {
+      id: 'cubrirAlPrincipal', titulo: 'El principal te pide que lo cubras',
+      texto: 'Tiene un compromiso y necesita que alguien dé sus clases del sábado.',
+      etapas: ['entrenador'], cuando: { ayudante: true }, peso: 1.5, enfriamiento: 2,
+      opciones: [
+        { id: 'cubrirlo', texto: 'Cubrirlo', efectos: { relacionPrincipal: 5, estres: 5 }, porDefecto: true },
+        { id: 'cobrarle', texto: 'Cubrirlo si te lo paga', efectos: { relacionPrincipal: 1, plata: 40000, estres: 4 } },
+        { id: 'noPoder', texto: 'Decirle que no podés', efectos: { relacionPrincipal: -4, estres: -2 } },
+      ],
+    },
+    {
+      id: 'desacuerdoConElPrincipal', titulo: 'No están de acuerdo con un chico',
+      texto: 'El principal quiere que uno de tus alumnos juegue todos los torneos. Vos creés que ahora le conviene entrenar.',
+      etapas: ['entrenador'], cuando: { ayudante: true, alumnosMin: 1 }, peso: 1.5, enfriamiento: 2,
+      opciones: [
+        { id: 'hacerleCaso', texto: 'Hacer lo que dice', efectos: { relacionPrincipal: 4, relacionAlumnos: -3 } },
+        { id: 'hablarlo', texto: 'Buscar un punto medio', efectos: { relacionPrincipal: 1, estres: 4 }, porDefecto: true },
+        { id: 'defenderlo', texto: 'Defender al chico', efectos: { relacionPrincipal: -5, relacionAlumnos: 5 } },
+      ],
+    },
+    {
+      id: 'elMeritoDelPrincipal', titulo: 'Se lleva el mérito',
+      texto: 'El club publica lo bien que anda un alumno tuyo y solo nombra al principal.',
+      etapas: ['entrenador'], cuando: { ayudante: true, alumnosMin: 1 }, peso: 1.5, enfriamiento: 3,
+      opciones: [
+        { id: 'dejarloPasar', texto: 'Dejarlo pasar', efectos: { relacionPrincipal: 3, estres: 5 }, porDefecto: true },
+        { id: 'decirselo', texto: 'Decírselo a solas', efectos: { relacionPrincipal: -1, estres: 1 } },
+        { id: 'aclararlo', texto: 'Aclararlo en público', efectos: { relacionPrincipal: -8, prestigio: 1, reputacion: { ambito: 'local', bono: 1 } } },
+      ],
+    },
+    {
+      id: 'charlaConElPrincipal', titulo: 'El principal quiere hablar con vos',
+      texto: 'Te cita a solas: no le gusta cómo venís trabajando.',
+      etapas: ['entrenador'], cuando: { ayudante: true, relacionPrincipalMax: 40 }, peso: 3, enfriamiento: 1,
+      opciones: [
+        { id: 'escucharlo', texto: 'Escucharlo y prometer cambios', efectos: { relacionPrincipal: 8, estres: 5 }, porDefecto: true },
+        { id: 'discutirle', texto: 'Decirle que está equivocado', efectos: { relacionPrincipal: -6, estres: -3 } },
       ],
     },
 

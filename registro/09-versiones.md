@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.140.0 | 26/12/2026 | Qué miran los clubes para ofrecer el puesto de principal (`data/puestoDePrincipal.js`, `engine/entrenador/ofertas.js`, `loQueMejoraron.js`), la relación del ayudante con el principal aparte y con más causas (`relacionConElPrincipal.js`), 4 eventos con él, la oferta de un club cercano con chicos y la pantalla `puestoDePrincipal`. Se corrige la prueba `entrenador.js`, que ya fallaba por dos datos dados vuelta. Responde un pedido del chat de interfaz. |
 | 0.139.0 | 26/12/2026 | Cuánto se ahorra por semana con la casa y el auto: `ahorroSemanal` y `ahorroTexto` en `bienes` y `nivelDeVida` (`loQueAhorra` de `engine/economia/bienes.js`). Responde un pedido del chat de interfaz. |
 | 0.138.0 | 26/12/2026 | Elegir cuándo estudiar en exámenes o al ponerse al día: `poner` acepta `estudiar` esas semanas, `quitarEstudio`, `plantilla.estudio` (`decisiones.estudio`, `engine/carrera/escuela.js`). Responde un pedido del chat de interfaz. |
 | 0.137.0 | 26/12/2026 | El pedido al profe en pantalla: la lista entera, la chance de que lo escuche y el pedido de esta semana (`engine/carrera/pedidoAlProfe.js`). Corrige que pedir un ejercicio que no es del club hacía fallar la semana. Responde dos pedidos del chat de interfaz. |

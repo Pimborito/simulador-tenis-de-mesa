@@ -110,6 +110,9 @@ export function quitarDelClub(mundo, azar, entrenador) {
   entrenador.profeId = null;
 }
 
+/** Los chicos de un club que se le pueden dar a un ayudante. */
+export const chicosParaUnAyudante = (mundo, clubId) => mundo.jugadores.filter((j) => j.clubId === clubId && !j.retirado && j.edad >= 8 && j.edad <= ROLES.ayudante.edadMaximaAlumno);
+
 /**
  * Al ayudante el principal le asigna chicos (los más jóvenes del club que no tienen a nadie de ayudante) hasta completar
  * el cupo.
@@ -118,9 +121,7 @@ export function asignarAlumnosAlAyudante(mundo, azar, entrenador) {
   const tiene = alumnosDelEntrenador(mundo, entrenador);
   const faltan = cupoDeAlumnos(entrenador) - tiene.length;
   if (faltan <= 0 || entrenador.rol !== 'ayudante') return [];
-  const candidatos = mundo.jugadores.filter((j) => j.clubId === entrenador.clubId && !j.retirado && j.profeId !== entrenador.profeId
-    && j.edad >= 8 && j.edad <= ROLES.ayudante.edadMaximaAlumno);
-  const elegidos = azar.mezclar(candidatos).slice(0, faltan);
+  const elegidos = azar.mezclar(chicosParaUnAyudante(mundo, entrenador.clubId).filter((j) => j.profeId !== entrenador.profeId)).slice(0, faltan);
   for (const j of elegidos) recibirAlumno(j, entrenador, azar);
   return elegidos;
 }

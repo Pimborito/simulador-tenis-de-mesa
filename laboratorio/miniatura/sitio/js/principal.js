@@ -50,8 +50,8 @@ async function cargar() {
     return t;
   };
   const G = [...Object.keys(GOLPES), ...Object.values(ANTES)],
-    N = [...G.map((g) => g + '.json'), 'modelo.json', 'mano-saque.json', 'club.json'],
-    B = [...G.map((g) => g + '.bin'), 'modelo.bin', 'mano-saque.bin', 'club.bin', 'vista.hdr'],
+    N = [...G.map((g) => g + '.json'), 'modelo.json', 'manos.json', 'club.json'],
+    B = [...G.map((g) => g + '.bin'), 'modelo.bin', 'manos.bin', 'club.bin', 'vista.hdr'],
     I = ['berazategui-frente', 'berazategui-espalda', 'remanso-frente', 'remanso-espalda', 'escudo-tmr', 'escudo-gtm', 'luz'];
   const r = await Promise.all([...N.map(json), ...B.map(bajar), ...I.map(imagen)]);
   return Object.fromEntries([...N, ...B, ...I].map((n, i) => [n, r[i]]));
@@ -98,7 +98,7 @@ async function iniciar() {
   // ---- los dos jugadores, con las camisetas de sus clubes
   const movimientos = Object.fromEntries([...Object.keys(GOLPES), ...Object.values(ANTES)].map((g) => [g, new Movimiento(R[g + '.json'], R[g + '.bin'])])),
     modelo = leerModelo(R['modelo.json'], R['modelo.bin']);
-  modelo.manoDeSaque = leerPieza(R['mano-saque.json'], R['mano-saque.bin']);
+  modelo.manos = Object.fromEntries(Object.entries(R['manos.json']).map(([a, m]) => [a, leerPieza(m, R['manos.bin'])]));
   const cual = () => (est.antes && ANTES[est.golpe]) || est.golpe;
   let mov = movimientos[cual()];
   const yo = new Figura(
@@ -202,7 +202,7 @@ async function iniciar() {
     apertura = 0.04;
   const irA = (k, ya) => {
     est.cam = k;
-    const [p, t, f, s, ap] = (mov.agarre === 'saque' && AL_SACAR[k]) || CAMARAS[k];
+    const [p, t, f, s, ap] = (mov.agarres && AL_SACAR[k]) || CAMARAS[k];
     sigue = s;
     const base = s ? seguirA(est.fase, ahora) : ahora.set(0, 0, 0);
     antesDe.copy(ahora);

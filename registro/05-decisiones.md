@@ -4,6 +4,8 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | Los clubes ofrecen el puesto de principal según cómo trabaja con sus alumnos y no según de qué club viene; los más grandes piden más (v0.140.0). Retirarse en un club grande puede dar una pequeña ventaja solo para quedarse en ese club, y hay que ganársela llevándose bien con el principal. | Vigente |
+| 26/12/2026 | La relación con el principal arranca con parte de la que se traía de jugador y la mueven varias cosas, no solo seguir sus consejos (v0.140.0). El carácter del principal cambia qué le importa. | Vigente |
 | 26/12/2026 | Los partidos se juegan sin animar personajes: por ahora solo se mueven la pelota y las paletas, o se dibuja en el cuaderno. Si el laboratorio de animaciones llega a un nivel que le guste a Román, se revisa. Cuál de las dos maneras, a elegir con la prueba de `pruebas/partido-jugable/`. | En prueba |
 | 26/12/2026 | La plata que junta el dueño de un club queda como está: son unos 40 a 60 millones, cerca de dos años de sus gastos, llega tarde en la vida, no suma al legado y al heredero le da lo mismo desde 30. No se agregan impuestos ni otra cosa para gastarla. | Vigente |
 | 26/12/2026 | Cuándo estudiar lo elige el jugador, en cualquier franja libre, solo las semanas que le toca y solo por esa semana (v0.138.0). A la noche no pierde entrenamientos, pero sí el descanso o la salida. | Vigente |

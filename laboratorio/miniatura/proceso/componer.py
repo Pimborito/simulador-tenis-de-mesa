@@ -310,6 +310,19 @@ def sacar(nombre):
     a, b = H[fin + listo - 1], H[0]
     vuelta = a * Ro.from_rotvec((a.inv() * b).as_rotvec() * sm(x)[:, None])
     H = np.where((x > 0)[:, None, None], vuelta.as_matrix(), H.as_matrix())
+    # en posición de juego la paleta queda nivelada: en el video ya la bajó para esperar
+    hoja = un(np.array(d["en_juego"]["hoja"]))
+    cara = np.array(d["en_juego"]["cara"])
+    cara = un(cara - hoja * (cara @ hoja))
+    juego = Ro.from_matrix(np.stack([np.cross(cara, hoja), cara, hoja], 1))
+    agarra = toca + d["agarra"] * FPS
+    lista = sm((s - agarra + 10) / 70) * (1 - sm((x - 0.1) / 0.5))
+    H = Ro.from_matrix(H)
+    H = (H * Ro.from_rotvec((H.inv() * juego).as_rotvec() * lista[:, None])).as_matrix()
+    # y vuelve a cerrar la mano sobre el mango; mientras camina la suelta otra vez
+    suelta_mano = fin + listo + int(0.45 * vuelve)
+    en_mano = sm((s - agarra + 24) / 48) * (1 - sm((s - suelta_mano + 24) / 48))
+    puno = MUNECAS["saque"] + (MUNECAS["juego"] - MUNECAS["saque"]) * en_mano[:, None]
     # mientras espera, respira: el peso va de un pie al otro
     vaiven = sm((s - fin + 20) / 60) * (1 - sm(x * 3))
     baja = 0.03 * vaiven * np.sin((s - fin) / FPS * 2 * np.pi * 1.5) ** 2
@@ -344,13 +357,14 @@ def sacar(nombre):
     # la mesa no se achica con el jugador: las manos quedan a la misma altura respecto de ella que en el video
     sube = 0.76 / ESCALA - 0.76 * m["esc"]
     alturas = np.stack([cen[:, 1], q[:, J["dedI"], 1]], 1) + sube
+    alturas[:, 0] += (d["en_juego"]["alto"] / ESCALA - alturas[:, 0]) * lista
     # el brazo de la miniatura es más largo: en posición de juego el codo queda detrás del hombro lo mismo que en el video, y no más
     en_juego = sm((s - toca - 40) / 70) * (1 - sm(x * 2.5))
     codo = np.stack([q[:, J["codD"], 2] - q[:, J["homD"], 2], en_juego], 1)
     return dict(
         q=q, cen=cen, alturas=alturas, codo=codo, hoja=H[:, :, 2], cara=H[:, :, 1], ap=ap, K=K, toques=[toca], lado=[d["cara"]], alto=[d["alto"]], justo=[False],
         nombres=[d["nombre"]], vuelo=[K / 2], blanco=blanco, sostiene=G(sostiene, 5, mode="wrap"), suelta=suelta, espera=[fin + 0.15 * listo, fin + 0.95 * listo],
-        puno=[0.12, 0.06, 0.14], lugar=d["lugar"],
+        puno=puno, agarres=[agarra, suelta_mano], lugar=d["lugar"],
     )  # fmt: skip
 
 

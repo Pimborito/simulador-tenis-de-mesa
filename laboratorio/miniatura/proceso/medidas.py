@@ -23,6 +23,8 @@ MIEMBROS = {
     "piernaD": dict(nace=CADERA + [0.169, 0, 0], va=u(_v(0.27, -1, 0)), largos=(0.455, 0.425), curva=0.13, padre="cadera"),
     "piernaI": dict(nace=CADERA + [-0.169, 0, 0], va=u(_v(-0.27, -1, 0)), largos=(0.455, 0.425), curva=0.13, padre="cadera"),
 }
+# De la muñeca al origen de la mano de la paleta, según cómo la agarra: el de todos los golpes, el del saque y el de la posición de juego.
+MUNECAS = dict(comun=_v(0.151, 0.011, 0.085), saque=_v(0.12, 0.06, 0.14), juego=_v(0.10, 0.012, 0.155))
 PASOS = 9  # huesos por miembro
 TRONCO = ["cadera", "lomo", "pecho", "cabeza", "manoD", "manoI", "pieD", "pieI"]
 # Los que siguen a otro con retraso, como un resorte: qué los lleva, cuántas veces por segundo oscilan y hasta dónde se corren.

@@ -7,7 +7,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Prueba 2 (25/12/2026):** el mismo topspin en la miniatura 3D del juego. Román: "Está muy bien". Falta medir la fluidez en su PC y en su celular. Está en `miniatura/` y se explica más abajo.
 - **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Román: "me pareció correcto" (26/12/2026).
 
-- **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día. **Sin aprobar todavía.**
+- **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día, igual que la mano en la posición de juego. **Aprobado por Román el 26/12/2026** (la versión del commit `4cc958f`).
 
 ## Carpetas
 
@@ -111,7 +111,8 @@ Con lo que hay en `golpes/saque/datos/` se empieza desde el paso 3: `python3 uni
 
 - `SAQUES` en `golpes.py`. La espera en posición y la vuelta caminando no están en el video: las arma `componer.py` para poder verlo en continuado. En un partido no hace falta la caminata: cada punto arrancaría directo en la posición de saque (Román, 26/12/2026).
 - Después de sacar se aparta 30 cm más que en el video (`aleja` en `SAQUES`), cada pie solo mientras da su paso: con los brazos y la paleta de la miniatura, el lugar de una persona no alcanza. El codo queda detrás del hombro lo mismo que en el video, a unos 100°.
-- La mano es otra (`mano_de_saque.py`): pellizca la paleta con el pulgar y el índice y suelta el mango, como en el video. Con el puño de los otros golpes la muñeca quedaba quebrada. La paleta y el resto del personaje no cambian.
+- La mano cambia dos veces (`manos.py`, `agarres` en los datos). Para sacar pellizca la paleta con el pulgar y el índice y suelta el mango, como en el video. A los 0,44 s del toque, mientras la paleta gira, la vuelve a cerrar sobre el mango con el agarre de los otros golpes. La paleta y el resto del personaje no cambian.
+- En la posición de juego la paleta queda nivelada, a 85 cm del piso y casi en línea con el antebrazo (`en_juego` en `golpes.py`). Sale de una foto que pasó Román, no de los videos: ahí el jugador ya la bajó para esperar.
 - La pelota tiene su propia física (`pelota_del_saque.py`), con el giro en tres dimensiones. Con los datos actuales pica una vez de su lado, pasa la red a 2,5 cm y pica dos veces del otro.
 - El rival espera en posición y no devuelve: la recepción no está hecha.
 
@@ -178,6 +179,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | 26/12/2026 | Antes de capturar más golpes se prueba variar y encadenar los que ya están (Román propuso intercalarlos) |
 | 25/12/2026 | Variedad de golpes: topspin de revés, después el corte común (el de empujar, no el de defensor) y al final el saque péndulo. De videos públicos, porque Román vuelve al club en un mes. Si uno se complica, se frena y se espera a filmarlo |
 | 26/12/2026 | Se prueba un solo saque, el péndulo corto (Román). Es lo único que quiere probar por ahora. Si no sale en dos o tres intentos, se corta |
+| 26/12/2026 | **El saque péndulo corto queda aprobado** (Román). Los saques del juego se pueden sacar de videos con este método, que le gustó mucho más que las pruebas a mano |
 | 25/12/2026 | Se prueba el golpe con el estilo del juego (aprobado por Román). Según el registro, ese estilo es la miniatura 3D, así que se usa el personaje ya aprobado y no uno nuevo |
 
 ## Descartado
@@ -220,9 +222,9 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 
 Nada de esto está aprobado todavía:
 
-- **El saque péndulo no está aprobado.** Falta que Román lo apruebe o diga qué corregir, también la posición de juego de la última versión.
 - La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). Hoy el rival espera en esa misma pose, como relleno. Se ve cuando haga falta la recepción.
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
+- **Videos ya analizados** (26/12/2026): [`videos-de-referencia.md`](videos-de-referencia.md) dice qué tiene cada uno, en qué momento y para qué alcanza. Leerlo antes de seguir animando: incluye el paso de un saque real al ataque, la recepción, el flip y los golpes compactos.
 - Medir la fluidez en una placa de video real y en un celular.

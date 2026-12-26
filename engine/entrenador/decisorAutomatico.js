@@ -40,9 +40,9 @@ import {
   proximosDeLaSeleccion, clavesDelTecnico, fichaDelJugador,
 } from './seleccionTecnica.js';
 
-// Cómo trabaja: desde qué estrés conversa o deriva, cuántos videos mira por semana, cuándo recluta (potencial mínimo y
+// Cómo trabaja: desde qué estrés conversa o deriva, de ayudante hasta qué relación con un alumno conversa todas las semanas (la miran los clubes), cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, cuántas acciones se deja libres cuando le conviene aflojar y qué saca para eso, en orden, con cuántas semanas pagas abre, agranda o cierra la escuelita, cuándo abre el centro de alto rendimiento y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, accionesLibresAlAflojar: 2, loQueSacaAlAflojar: ['videos', 'scouting', 'organizarTmt', 'charlas'], semanasDeEscuelita: { abrir: 104, cerrar: 6 }, centro: { semanasGuardadas: 13, margen: 1.15, semanasParaRevisar: 26, porAnioQueLeFalta: 3 } };
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, charlaHastaRelacion: 80, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, accionesLibresAlAflojar: 2, loQueSacaAlAflojar: ['videos', 'scouting', 'organizarTmt', 'charlas'], semanasDeEscuelita: { abrir: 104, cerrar: 6 }, centro: { semanasGuardadas: 13, margen: 1.15, semanasParaRevisar: 26, porAnioQueLeFalta: 3 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -68,7 +68,8 @@ export function decisionesDelEntrenador(partida) {
   const mas = (lista, n) => lista.slice(0, n).map((a) => a.id);
   decisiones.psicologo = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.psicologoDesdeEstres).sort((a, b) => b.estado.estres - a.estado.estres), 1);
   decisiones.kinesiologia = mas(alumnos.filter(necesitaKinesiologia).sort((a, b) => (b.estado.lesion?.semanasRestantes ?? 0) - (a.estado.lesion?.semanasRestantes ?? 0)), PERFIL.kinesiologiasPorSemana);
-  decisiones.charlas = mas(alumnos.filter((a) => a.estado.estres >= PERFIL.charlaDesdeEstres && !decisiones.psicologo.includes(a.id)).sort((a, b) => b.estado.estres - a.estado.estres), 2);
+  const leVieneBien = (a) => a.estado.estres >= PERFIL.charlaDesdeEstres || (entrenador.rol === 'ayudante' && a.relacionProfe < PERFIL.charlaHastaRelacion);
+  decisiones.charlas = mas(alumnos.filter((a) => leVieneBien(a) && !decisiones.psicologo.includes(a.id)).sort((a, b) => b.estado.estres - a.estado.estres), 2);
   decisiones.videos = mas(alumnos.filter((a) => a.edad >= 15).sort((a, b) => b.edad - a.edad), PERFIL.videosPorSemana);
 
   // Scouting: mira a los candidatos de la semana; recluta (el principal) al que ya vio varias veces y promete.
@@ -278,7 +279,7 @@ export function responderFrenosDelEntrenador(partida, frenos = []) {
   const { mundo, entrenador } = partida;
   const hechos = [...responderFrenosDelClub(partida, frenos), ...responderSponsors(partida)];
   if (!entrenador.rol && partida.ofertasPendientes.entrenador.length) {
-    const propuesta = partida.ofertasPendientes.entrenador.find((o) => o.fija) ?? partida.ofertasPendientes.entrenador[0];
+    const propuesta = partida.ofertasPendientes.entrenador.find((o) => o.conChicos) ?? partida.ofertasPendientes.entrenador.find((o) => o.fija) ?? partida.ofertasPendientes.entrenador[0];
     aceptarPropuesta(partida, propuesta.clubId);
     hechos.push(`ayudante:${propuesta.clubId}`);
     return hechos;

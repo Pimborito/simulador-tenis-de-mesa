@@ -41,17 +41,16 @@ export const ROLES = {
 
 // Cuánto tarda en llegar una oferta de principal: semanasMinimas en el rol de ayudante, menos lo que sacan los cursos y la
 // práctica de antes (clases dadas como jugador), sin bajar de la mínima. La oferta se decide cada vez que se abre el
-// libro de pases (dos por año): el propio club (que necesita profe) con más chance, y otros clubes según el prestigio.
+// libro de pases (dos por año), solo entre los clubes a los que les cumple lo que piden (data/puestoDePrincipal.js).
 export const ESCALERA = {
   semanasMinimas: 156, // unos 3 años sin cursos ni práctica
   reduccionPorNivel: 26, // semanas por cada nivel de curso
   franjasPorSemanaDePractica: 8, // las franjas de práctica de antes se pasan a semanas con esto
   minimaAbsoluta: 52,
   // propioClub: la chance de que su club le ofrezca el puesto con una relación normal con el principal; con `alcance` puntos más o menos que la
-  // relación inicial llega al máximo que suma o resta (medido v0.115.0: en dos años siguiendo todos sus consejos queda entre 55 y 67; ignorándolos, entre 22 y 40).
-  oferta: { propioClub: { normal: 0.5, porRelacion: 0.25, alcance: 15 }, base: 0.1, porPrestigio: 0.006, maximo: 0.7, clubesAfuera: 2,
-    // Clubes que lo pueden querer: hasta este nivel sobre el de su club (más con el prestigio).
-    alcanceDelClub: { sobreElActual: 10, porPrestigio: 0.4 } },
+  // relación inicial llega al máximo que suma o resta (medido v0.140.0 en dos años y medio o más: trabajando bien queda entre 66 y 85; atendiendo a los chicos sin hacerle caso, en 63; haciendo lo mínimo, entre 35 y 50).
+  // Otros clubes: en cada libro de pases se fijan en él `clubesAfuera`, y cada uno lo llama con `base`, más hasta `porRelacion` cuando mejor se lleva con sus alumnos, más el prestigio.
+  oferta: { propioClub: { normal: 0.5, porRelacion: 0.25, alcance: 15 }, base: 0.15, porRelacion: 0.25, porPrestigio: 0.006, maximo: 0.7, clubesAfuera: 2 },
   // Si el club ya tiene principal que se queda, el usuario lo reemplaza (el otro se va a otro club).
 };
 

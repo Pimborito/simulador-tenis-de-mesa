@@ -16,6 +16,13 @@ Cómo se juegan los partidos (en prueba, 26/12/2026): Román los deja simulados 
 
 Motor y API:
 
+- [x] **Qué miran los clubes para ofrecer el puesto de principal** (v0.140.0, aprobada por Román). Medido con el decisor, de 2 a 4 años por caso; "antes" y "ahora" son la chance acumulada de haber recibido alguna oferta.
+  - Ayudante que trabaja bien, a los 2 años (el primer libro de pases en que puede): en un club chico, 80 antes y 89 ahora; en uno mediano, 81 y 88; en uno grande, 81 y entre 48 y 87. A los 3 años, de 87 a 100 en todos.
+  - Quedarse como principal del mismo club grande: entre los 2 años y los 3 y medio, según cuándo llega el mérito.
+  - Sin hacer nada con los alumnos: antes 90 % a los 4 años; ahora, nadie.
+  - El que ya es principal y quiere un club más grande: 60 antes y 67 ahora a los 2 años. Sin las dos correcciones (menos relación y mirar la mejora solo en los que llegaron de chicos) no lo llamaba nadie.
+  - La relación con el principal, a los dos años y medio: trabajando bien, entre 66 y 85; atendiendo a los chicos sin hacerle caso, 63; con lo mínimo, entre 35 y 50.
+  - Los chicos mejoran casi lo mismo aunque el ayudante no haga nada: la mejora mide más el tiempo que el trabajo. Queda anotado por si algún día se quiere que el ayudante pese más en eso.
 - [x] **La plata del jugador, de punta a punta** (v0.132.0, aprobada por Román). Medida antes, el 25/12/2026, con el decisor; una persona por caso, de 2 a 5 años, millones de 2026 por año.
   - Chico y adolescente, las tres familias: entra de 1,8 a 4 y sale casi lo mismo; ninguna semana en rojo y pocas cosas sin pagar. Bien.
   - De grande (25 años): el primer año pasa de 21 a 23 semanas en rojo. Empieza con $ 0 y sin trabajo, la vida sale 80.000 por semana, y con medio trabajo (72.000) pierde unos 30.000. Con trabajo completo (130.000) sale adelante y el segundo año ya no está en rojo.
@@ -140,6 +147,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
 - [ ] Europa (v0.134.0 y v0.135.0): mostrar `europa.tabla`, `europa.volver` y `europa.renovar` en el inicio, y el freno `renovarEnEuropa`. Está en `api/LEEME.md`.
+- [ ] El puesto de principal (v0.140.0): la pantalla `puestoDePrincipal`, `porQue` en cada oferta y `porQueSeMovio` en `consejosDelPrincipal`. Está en `api/LEEME.md`.
 - [ ] La plata del jugador (v0.132.0): mostrar las pantallas `equipoPersonal` y `bienes` (con `ahorroSemanal` y `ahorroTexto`, v0.139.0), y en la creación `trabajo` y `ahorros` de `proximaVida`. Está en `api/LEEME.md`.
 - [ ] Lo de la v0.131.0: `modalidadTexto` en la carpeta de torneos, `europa` en el inicio (equipo, hasta cuándo, próxima fecha) y la oferta de Europa con `sueldo.texto` y `dura`. Está en `api/LEEME.md`.
 - [ ] El centro de alto rendimiento (v0.130.0): mostrar la pantalla `altoRendimiento` (los tres entrenadores, los fijos, la clínica con quién viene esta semana) y `enAltoRendimiento` en el plantel. Los avisos ya salen como cualquier otro.

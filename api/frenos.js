@@ -8,6 +8,7 @@
 // `{ ok, motivo? , sigue? }` (con `sigue: true` el freno queda abierto, recalculado, por ejemplo con varias ofertas de marcas).
 
 import { delClub } from './vistas/clubes.js';
+import { porQueTeLlaman } from './vistas/puestoDePrincipal.js';
 import { clubDeDestino } from './vistas/grupoDeCompetencia.js';
 import { GRUPO_DE_COMPETENCIA } from '../data/grupoDeCompetencia.js';
 import { responderEvento } from '../engine/eventos.js';
@@ -153,7 +154,7 @@ const TIPOS = {
   ofertaEntrenador: {
     describir: (partida, f) => {
       const sinRol = partida.etapa === 'entrenador' && !partida.entrenador.rol;
-      const ofertas = f.ofertas.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId) }));
+      const ofertas = f.ofertas.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId), porQue: porQueTeLlaman(partida, o) }));
       return {
         titulo: partida.etapa === 'jugador' ? 'Te ofrecen entrenar' : 'Propuestas para entrenar',
         texto: partida.etapa === 'jugador' ? 'Un club te ofrece dejar de jugar y empezar como entrenador.' : 'Hay clubes que te quieren como entrenador.',
@@ -170,7 +171,7 @@ const TIPOS = {
   },
   sinClub: {
     describir: (partida) => {
-      const ofertas = partida.ofertasPendientes.entrenador.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId) }));
+      const ofertas = partida.ofertasPendientes.entrenador.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId), porQue: porQueTeLlaman(partida, o) }));
       return {
         titulo: 'Todavía sin club', texto: 'Para trabajar de entrenador tenés que aceptar una propuesta.', datos: { ofertas },
         opciones: ofertas.length ? ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `Ayudante en ${o.club}` })) : ENTENDIDO,

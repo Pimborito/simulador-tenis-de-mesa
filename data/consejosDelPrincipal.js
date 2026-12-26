@@ -6,7 +6,6 @@ export const CONSEJOS_DEL_PRINCIPAL = {
   maximoPorAlumno: 2,
   // A los alumnos del ayudante los ve menos que a los suyos: multiplica el ruido.
   factorDeRuido: 1.25,
-  relacionInicial: 50,
   prioridad: { lesionado: 100, volviendo: 88, cansado: 85, estres: 80, acompanar: 75, animo: 60, pedido: 55, debilidad: 50, video: 45 },
 };
 
@@ -73,13 +72,13 @@ export const TEXTOS_DEL_PRINCIPAL = {
 };
 
 // Cómo viene para quedarse con su puesto, según la relación (desde cuánto más o menos que la inicial se nota). La chance está en ESCALERA de
-// data/entrenador.js.
+// data/entrenador.js y lo que le pide, en data/puestoDePrincipal.js.
 export const PUESTO_DEL_PRINCIPAL = {
   seNota: 5,
   textos: {
-    cerca: 'Le hacés caso y lo valora: te tiene en cuenta para dejarte su lugar.',
-    posible: 'Podría dejarte su lugar. Si seguís lo que te aconseja, es más probable.',
-    lejos: 'Siente que no lo escuchás: hoy es difícil que te deje su lugar.',
+    cerca: 'Se llevan bien: te tiene en cuenta para dejarte su lugar.',
+    posible: 'Podría dejarte su lugar. Si se llevan mejor, es más probable.',
+    lejos: 'No se llevan bien: hoy es difícil que te deje su lugar.',
   },
   faltaTiempo: 'Antes tenés que cumplir {semanas} más de ayudante.',
 };

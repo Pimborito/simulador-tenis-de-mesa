@@ -5,8 +5,10 @@
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
-import { consejosDelPrincipal, principalDelAyudante, seguimientoDelPrincipal } from '../../engine/entrenador/consejosDelPrincipal.js';
-import { chanceDelPropioClub, ofertasDeEntrenador } from '../../engine/entrenador/ofertas.js';
+import { consejosDelPrincipal } from '../../engine/entrenador/consejosDelPrincipal.js';
+import { principalDelAyudante, seguimientoDelPrincipal } from '../../engine/entrenador/relacionConElPrincipal.js';
+import { RELACION_CON_EL_PRINCIPAL } from '../../data/relacionConElPrincipal.js';
+import { chanceDelPropioClub, ofertasDePrincipal } from '../../engine/entrenador/ofertas.js';
 import { ESCALERA } from '../../data/entrenador.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
@@ -135,7 +137,7 @@ console.log('\n5. Ignorarlo');
   verificar(q.p.entrenador.principal.dados === 0 && q.p.entrenador.principal.relacion === 50, 'si no le alcanzó la plata, no cuenta en contra');
   p.entrenador.principal.relacion = 80;
   principalDelAyudante(p).id = 'otro';
-  verificar(seguimientoDelPrincipal(p.entrenador, principalDelAyudante(p)).relacion === CONSEJOS_DEL_PRINCIPAL.relacionInicial, 'con otro principal la relación arranca de nuevo');
+  verificar(seguimientoDelPrincipal(p.entrenador, principalDelAyudante(p)).relacion === RELACION_CON_EL_PRINCIPAL.inicial, 'con otro principal la relación arranca de nuevo');
 }
 
 console.log('\n6. Quedarse con su puesto');
@@ -146,13 +148,15 @@ console.log('\n6. Quedarse con su puesto');
     const principal = principalDelAyudante(p);
     p.entrenador.principal = { ...seguimientoDelPrincipal(p.entrenador, principal), relacion };
     p.entrenador.semanasEnElRol = semanas;
+    p.entrenador.formacion.nivel = 1; p.entrenador.alumnosFormados = 1;
+    for (const a of alumnosDelEntrenador(p.mundo, p.entrenador)) { a.relacionProfe = 90; a.alumnoDe = { semanas: 60, atributosAlLlegar: Object.fromEntries(Object.entries(a.atributos).map(([k, v]) => [k, v - 15])) }; } // cumple todo: acá solo se mira la relación con el principal
     const { puesto } = (await crearJuego({ partida: p, autoguardar: false }).enviar({ tipo: 'ver', pantalla: 'consejosDelPrincipal' })).datos;
     const veces = 1500;
     let ofrece = 0;
-    for (let i = 0; i < veces; i++) if (ofertasDeEntrenador(p.mundo, p.azar, p.entrenador).some((o) => o.propio)) ofrece += 1;
+    for (let i = 0; i < veces; i++) if (ofertasDePrincipal(p).some((o) => o.propio)) ofrece += 1;
     return { p, puesto, chance: chanceDelPropioClub(p.mundo, p.entrenador), ofrece: ofrece / veces };
   };
-  const [mal, normalita, bien] = [await con(20), await con(CONSEJOS_DEL_PRINCIPAL.relacionInicial), await con(70)];
+  const [mal, normalita, bien] = [await con(20), await con(RELACION_CON_EL_PRINCIPAL.inicial), await con(70)];
   verificar(mal.chance === normal - porRelacion && normalita.chance === normal && bien.chance === normal + porRelacion, `la chance va de ${mal.chance} a ${bien.chance}, y con una relación normal es ${normalita.chance}`);
   verificar([mal, normalita, bien].every((x) => Math.abs(x.ofrece - x.chance) < 0.05), `y sale así (${[mal, normalita, bien].map((x) => x.ofrece.toFixed(2)).join(', ')})`);
   verificar(mal.puesto.clave === 'lejos' && normalita.puesto.clave === 'posible' && bien.puesto.clave === 'cerca' && bien.puesto.semanasQueFaltan === 0, `la pantalla lo anticipa: ${[mal, normalita, bien].map((x) => x.puesto.texto).join(' | ')}`);

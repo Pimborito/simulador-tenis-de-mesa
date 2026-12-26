@@ -29,6 +29,11 @@ export class Movimiento {
       i = Math.min(n - 1, Math.floor(k));
     return this.rival[i] + (this.rival[i + 1] - this.rival[i]) * (k - i);
   }
+  /** Con qué mano agarra la paleta en cada momento: alrededor de un saque cambia. */
+  agarre(fase) {
+    const f = mod(fase, 1);
+    return this.agarres ? this.agarres.findLast(([desde]) => desde <= f)[1] : 'comun';
+  }
   hueso(fase, h, p, q) {
     const k = mod(fase, 1) * this.K,
       i = Math.floor(k) % this.K,
@@ -107,7 +112,7 @@ export class Figura {
     const esqueleto = new THREE.Skeleton(this.huesos, modelo.inversas),
       T = materiales(aspecto, { cabeza: modelo.cabeza.toArray() }, entorno);
     this.rasgos = {};
-    this.agarres = { comun: [], saque: [] };
+    this.manos = {};
     for (const m of [...modelo.grupos.cuerpo, ...modelo.grupos[quien]]) {
       const material = T[m.tejido];
       if (RASGOS.includes(m.tejido)) {
@@ -132,9 +137,10 @@ export class Figura {
         return o;
       };
       if (m.partes.includes('paleta') && m.tejido === 'piel') {
-        // en el saque la paleta se agarra distinto: cambia solo la mano
-        this.agarres.comun.push(vestir(m.geometria));
-        this.agarres.saque.push(vestir(sinHueso(m.geometria, this.numero.manoD)), vestir(modelo.manoDeSaque.geometria));
+        // alrededor del saque la paleta se agarra distinto: cambia solo la mano
+        this.manos.comun = vestir(m.geometria);
+        this.sinMano = vestir(sinHueso(m.geometria, this.numero.manoD));
+        for (const [a, mano] of Object.entries(modelo.manos)) this.manos[a] = vestir(mano.geometria);
       } else vestir(m.geometria);
     }
     this.crearPalitos();
@@ -202,7 +208,9 @@ export class Figura {
     R.boca.position.y = R.boca.userData.base.y - 0.008 * esfuerzo;
   }
   fijar(fase, pelota) {
-    for (const [a, mallas] of Object.entries(this.agarres)) for (const o of mallas) o.visible = a === (this.mov.agarre || 'comun');
+    const agarre = this.mov.agarre(fase);
+    for (const [a, mano] of Object.entries(this.manos)) mano.visible = a === agarre;
+    this.sinMano.visible = agarre !== 'comun';
     this.huesos.forEach((b, i) => this.mov.hueso(fase, i, b.position, b.quaternion));
     this.grupo.updateMatrixWorld(true);
     if (pelota) this.gesticular(fase, pelota);
