@@ -1,9 +1,11 @@
 /* El carnet de jugador. */
 .foto { display: block; overflow: hidden; background: linear-gradient(#cfe6ec, #9fc5d0); } .foto img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; translate: 0 3%; }
-.carnet { width: min(100%, 27rem); display: grid; grid-template-columns: 42% 1fr; gap: 1rem 1.1rem; overflow: hidden; border-radius: 16px; background: linear-gradient(120deg, #fffaf0 55%, #ffeccb); max-height: none; rotate: -2deg; }
+.carnet { position: relative; width: min(100%, 27rem); display: grid; grid-template-columns: 42% 1fr; gap: 1rem 1.1rem; overflow: hidden; border-radius: 16px; background: linear-gradient(120deg, #fffaf0 55%, #ffeccb); max-height: none; rotate: -2deg; }
 .carnet header { grid-column: 1 / -1; display: flex; align-items: center; gap: .7rem; padding: .7rem 1rem; background: var(--bordo); color: #fff1d4; } .carnet header svg { width: 3.2rem; } .carnet header b { display: block; font: italic 1.6rem/1 b; text-transform: uppercase; } .carnet header small { font-size: .95rem; color: #ffcf8a; }
 .carnet .foto { margin-left: 1rem; aspect-ratio: .86; border: 4px solid #fff; box-shadow: 0 1px 5px #0005; }
 .datos-de-quien h2 { font: italic 2.7rem/1 b; } .datos-de-quien p { font-size: 1.1rem; }
 .carnet footer { grid-column: 1 / -1; display: flex; justify-content: space-between; padding: .5rem 1rem .7rem; background: #ffb93833; font: italic 1.8rem/1 b; } .carnet footer small { display: block; font: .95rem/1.3 n; color: var(--suave); } .carnet footer span + span { text-align: right; }
 @media (max-aspect-ratio: 1/1) { .carnet { width: min(92%, 25rem); max-width: 100%; } }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .carnet { gap: .4rem .8rem; width: min(100%, 19rem); } .carnet .foto { aspect-ratio: 1; } .datos-de-quien h2 { font-size: 2rem; } .carnet header svg { width: 2.2rem; } }
+/* La medalla del nivel, sobre el pie y del lado de los datos. */
+.carnet .nivel-general { right: .9rem; bottom: .95rem; width: 35%; } @media (max-aspect-ratio: 1/1) { .carnet .nivel-general { width: 31%; } } @media (max-width: 340px) { .carnet .nivel-general { bottom: .7rem; width: 27%; } }

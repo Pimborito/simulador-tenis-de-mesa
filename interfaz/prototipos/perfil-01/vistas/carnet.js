@@ -1,11 +1,12 @@
 // Quién soy: el carnet y, en la ficha, dónde está en los rankings, lo que lleva y las decisiones grandes de la carrera.
 
+import { nivelGeneral } from './nivel.js';
 import { dejarDeJugar, recategorizarse } from './etapa.js';
 import { aMano, datosAMano, limpio } from '../../comun/objetos/piezas.js';
 
 export const carnet = (c) => `<div class="objeto carnet"><header>${c.escudo}<div><small>Carnet de ${c.quien}</small><b>${limpio(c.club)}</b></div></header>
   <span class="foto"><img src="${c.retrato}" alt="" decoding="sync"></span><div class="datos-de-quien"><h2>${limpio(c.nombre)}</h2><p>${c.edad} años</p><p>${c.estilo}</p><p>Mano ${c.mano.toLowerCase()}</p></div>
-  <footer><span><small>División</small>${c.division?.corta ?? 'Sin federar'}</span><span><small>Nivel</small>${c.nivel}</span></footer></div>`;
+  <footer><span><small>División</small>${c.division?.corta ?? 'Sin federar'}</span></footer>${nivelGeneral(c.nivel)}</div>`;
 
 const puesto = (n, total) => `${n}° de ${total}`;
 

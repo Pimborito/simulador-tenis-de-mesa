@@ -22,7 +22,7 @@ async function leer({ enviar, ver }) {
 
 export const pantalla = crearPantalla({
   lugar: { titulo: 'Mi perfil', nombre: 'La habitación, atrás' }, primero: 'quien',
-  hojas: ['perfil', 'carnet', 'atributos', 'estado', 'estudio', 'etapa'].map((h) => aca(`estilos/${h}.css`)),
+  hojas: ['perfil', 'carnet', 'nivel', 'atributos', 'estado', 'estudio', 'etapa'].map((h) => aca(`estilos/${h}.css`)),
   leer, vista: () => '', objetos: PESTANAS,
   fotos: () => COSAS, fotosDe: ({ figura, quien }) => [...COSAS, figura.foto, quien.retrato], adelantar: async () => {},
   alAbrir: () => ({ vidaElegida: {}, confirma: null }),

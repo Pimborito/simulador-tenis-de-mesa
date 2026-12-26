@@ -75,7 +75,7 @@ def pieza(v):
     def caja(m, aire): z = np.argwhere(m > 20); (y, x), (y2, x2) = z.min(0), z.max(0); return [x - aire * u, y - aire * u, x2 - x + 2 * aire * u, y2 - y + 2 * aire * u]
     zo = {n: caja(al(f'borde-{n}'), a) for n, a in (('bandera', 5), ('laptop', 4), ('cuaderno', 6), ('album', 5))}; zo['lata'] = caja(al('borde-lata-3'), 9)
     piezas = json.loads((PERSONA / v / 'medidas.json').read_text())['piezas']; suyas = [piezas[n] for n in piezas if n.startswith(('cuerpo-normal', 'cabeza-'))]; x, y = (min(q[k] for q in suyas) for k in (0, 1)); zo['jugador'] = [x, y, max(q[0] + q[2] for q in suyas) - x, max(q[1] + q[3] for q in suyas) - y]
-    zo['celular'] = [q * n for q, n in zip(MEDIDAS[v]['zonas']['celular'], (W, H, W, H))] if SOLO_EL_CUARTO else caja(al('celular-normal'), 20)
+    q = np.array(con['celular']['normal'].strip('MZ').replace('L', ' ').split(), float).reshape(-1, 2); (x, y), (x2, y2) = q.min(0), q.max(0); zo['celular'] = [x - 21 * u, y - 5 * u, x2 - x + 42 * u, y2 - y + 31 * u]   # crece para los costados y para abajo, sobre las manos y las piernas: el pecho es del jugador
     en = lambda q: [round(float(q[0]) / W, 4), round(float(q[1]) / H, 4), round(float(q[2]) / W, 4), round(float(q[3]) / H, 4)]
     MEDIDAS[v] = dict(foto=[W, H], compuesto=[X, Y, CW, CH], puntas={n: L[n] for n in ('bandera', 'parche', 'pantalla')}, parches=parches, zonas={n: en(q) for n, q in zo.items()}, contornos=con)
 
