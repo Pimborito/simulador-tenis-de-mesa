@@ -133,3 +133,6 @@
 .inkpad { container-type: inline-size; position: relative; flex: none; }
 .tools { flex-wrap: wrap; }
 .tools .goldbtn { flex: 0 1 auto; min-width: 0; padding: 0 4cqw; }
+
+/* El campamento, antes de las actividades. */
+.ir-de-campamento { justify-content: flex-start; gap: 12px; width: 100%; padding: 8px 12px; border: 1.5px solid #f0a35c; border-radius: 12px; background: #f0701c33; text-align: left; } .ir-de-campamento .figura { flex: none; width: 54px; aspect-ratio: 1; } .ir-de-campamento b { display: block; font: italic 21px/1.1 b; text-transform: uppercase; } .ir-de-campamento small { font-size: 14.5px; }

@@ -1,8 +1,13 @@
 // Cómo se ve la semana: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja con los papeles de Cuaderno 01.
 import { cuaderno, pie as pieDelCelular } from '../cuaderno-01/cuaderno.js';
 import { actividad, catalogo } from '../cuaderno-01/editor.js';
-import { hojaDelProfe, nombreDelPlan, partesDelProfe } from '../cuaderno-01/nota.js';
-import { comparada, fotoDelEditor, propuesta, resumen, semana } from './paginas.js';
+import { hojaDelProfe, partesDelProfe } from '../cuaderno-01/nota.js';
+import { enElPie, enLaLista, sobreLaGrilla } from './campamento.js';
+import { deLaEscuela } from './escuela.js';
+import { nombreDelProfe } from './profe.js';
+import { enElCatalogo } from '../cuaderno-01/semana.js';
+import { limpio } from '../cuaderno-01/dibujos.js';
+import { comparada, DONDE_PONERLO, fotoDelEditor, propuesta, resumen, semana } from './paginas.js';
 
 export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
 export const capa = (nombre) => `<img src="../comun/libro/imagenes/${nombre}.webp" alt="" decoding="sync">`;
@@ -15,8 +20,17 @@ const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l
   ${senalador}
   <section class="pagina izquierda"></section><section class="pagina derecha" aria-live="polite"></section><div class="giro"></div>${LADOS.map((l) => `<div class="lado ${l} anillos">${capa('anillos')}</div>`).join('')}</div>`;
 
-/** Los dos botones del celular. El del profe avisa con una marca cuando tiene algo para decir; sin profe, no está. */
-const barra = ({ plan, propuesta: p }) => `<nav class="barra">${p.disponible ? `<button class="del-profe ${plan.avisoDelPlan ? 'llamado' : ''}" data-a="plan">${nombreDelPlan(p)}</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}</nav>`;
+/** Los dos botones del celular. El del profe dice cuántas cosas tiene para decir; sin profe o en un campamento, no está. */
+function barra({ plan, propuesta: p, consejos, campamento }) {
+  const dice = consejos.length + Boolean(plan.avisoDelPlan);
+  return `<nav class="barra">${p.disponible && !campamento ? `<button class="del-profe" data-a="profe" ${dice ? `data-dice="${dice}"` : ''}>${nombreDelProfe(p)}</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}</nav>`;
+}
+/** Lo que se suma o cambia en la hoja del celular. */
+function escritoEnLaHoja(d) {
+  const { campamento: c, poniendo } = d; if (d.vista !== 'semana') return {};
+  const elegirHorario = () => `<section><strong>Elegí un horario</strong><b>${limpio(enElCatalogo(d.plan.catalogo, poniendo).nombre)}</b><small>${DONDE_PONERLO[d.queSePinta]}</small></section><button class="goldbtn" data-a="dejarDePoner">Cancelar</button>`;
+  return { bajoLaFecha: deLaEscuela(d), ...(c ? { sobreLaGrilla: sobreLaGrilla(c), pie: enElPie(c), gasto: c.texto } : poniendo ? { pie: elegirHorario() } : {}) };
+}
 
 /** La propuesta en el celular: lo que se decide queda siempre a la vista; los motivos y los extras se abren con un botón. */
 function papelDelProfe(d) {
@@ -26,12 +40,12 @@ function papelDelProfe(d) {
 
 /** Dibuja lo que toca. Devuelve dónde quedó el formulario de la actividad, si hay. */
 export function dibujar(mesa, d) {
-  const derecha = { semana: () => resumen(d), propuesta: () => comparada(d) + hojaDelProfe(d), catalogo: () => catalogo(d), actividad: () => actividad(d, d.editando, fotoDelEditor) };
+  const derecha = { semana: () => resumen(d), propuesta: () => comparada(d) + hojaDelProfe(d), catalogo: () => catalogo(d, enLaLista(d.plan)), actividad: () => actividad(d, d.editando, fotoDelEditor) };
   if (enPc.matches) {
     if (!mesa.querySelector('.libro')) { mesa.className = ''; mesa.innerHTML = libro(); }
     mesa.dataset.vista = d.vista; const [izq, der] = LADOS.map((l) => mesa.querySelector(`.pagina.${l}`)); izq.innerHTML = d.vista === 'propuesta' ? propuesta(d) : semana(d); der.dataset.vista = d.vista; der.innerHTML = derecha[d.vista](); return der;
   }
-  mesa.className = 'mesa'; mesa.dataset.vista = d.vista; const enLibro = d.vista === 'propuesta' ? d : { ...d, distintas: new Set() }; // en la semana propia no se pinta nada
+  mesa.className = 'mesa'; mesa.dataset.vista = d.vista; const enLibro = d.vista === 'propuesta' ? d : { ...d, distintas: new Set(), escrito: escritoEnLaHoja(d) }; // en la semana propia no se pinta nada
   mesa.innerHTML = cuaderno(enLibro) + { ...derecha, semana: () => barra(d), propuesta: () => papelDelProfe(d) }[d.vista](); return mesa;
 }
 

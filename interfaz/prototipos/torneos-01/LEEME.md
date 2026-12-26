@@ -8,7 +8,7 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 
 La laptop es la del jugador: calcomanías en el marco y sus cosas alrededor. Al abrirla está su escritorio, con el fondo del club y seis íconos.
 
-- **Esta semana:** los torneos son afiches sobre el escritorio, cada uno con su letra y su color. Al tocar uno se ve en grande con su ficha de inscripción (categorías y dobles se marcan con una cruz) y, al anotarse, le cae el sello. Abajo, un recibo con lo que gastás y lo que te queda.
+- **Esta semana:** los torneos son afiches sobre el escritorio, cada uno con su letra y su color. Al tocar uno se ve en grande con su ficha de inscripción (categorías y dobles se marcan con una cruz) y, al anotarse, le cae el sello. Abajo, un recibo con lo que gastás y lo que te queda. Los WTT de esta semana que podés jugar también tienen su afiche; de cerca se ven con su pasaje y su control, como en De afuera. El viaje se paga solo si entra: en el recibo va aparte.
 - **De afuera:** los WTT y Grand Smash de las próximas 12 semanas son pasajes, con el mapa del destino, el costo del viaje y las chances de entrar como un sello. De cerca, el pasaje y su control de entrada.
 - **Mi plan:** una pizarra con la jugada de cada plan en tiza y cuánto ganaste y perdiste con él; el elegido queda en un círculo. Pegada con un imán, la ficha de la pareja de dobles.
 - **Mis torneos:** la pared con las medallas (final y semifinales) y, abajo, una carpeta con una hoja por torneo, separadas por año; las solapas eligen el tipo. Al tocar una hoja o una medalla se ve la planilla.

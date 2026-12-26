@@ -8,7 +8,7 @@ const quienLaArma = ({ profe, delCentro }) => (delCentro ? 'El centro' : profe.n
 export const nombreDelPlan = ({ delCentro }) => (delCentro ? 'Plan del centro' : 'Plan del profe');
 
 /** Qué dice la tarjeta según cómo esté la semana. `llamado` la destaca: el profe tiene algo para decir. */
-function mensajeDeLaTarjeta({ plan, propuesta, distintas }) {
+export function mensajeDeLaTarjeta({ plan, propuesta, distintas }) {
   if (!propuesta.disponible) return { texto: propuesta.motivo };
   const profe = quienLaArma(propuesta);
   if (propuesta.delCentro) return { texto: propuesta.enUso ? 'El centro arma tus turnos. Las noches, el sábado a la tarde y el domingo son tuyos.' : 'El centro arma tus turnos. Lo demás lo cambiaste vos.', boton: 'Ver el plan' };

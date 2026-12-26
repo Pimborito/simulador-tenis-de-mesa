@@ -84,17 +84,33 @@ with sync_playwright() as p:
     for app in ('redes', 'marcas', 'cursos', 'seleccion'): mirar(f'celular, {app}', lambda: tocar(f'[data-a="abrir:{app}"]'), 1); tocar('[data-a=atras]'); quieta()
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('cuaderno', lambda: tocar('[data-a=cuaderno]'))
+    if forma == 'celular': mirar('cuaderno, mi profe', lambda: tocar('[data-a=profe]'), 1.2)
+    mirar('cuaderno, pedir un ejercicio', lambda: tocar('[data-a=ejercicios]'), 1.2); tocar('[data-a=sacarPapel]'); quieta()
+    if forma == 'celular': tocar('[data-a=profe]'); quieta()
     mirar('cuaderno, plan del profe', lambda: tocar('[data-a=plan]'), 1.2); tocar('[data-a=aceptar]'); quieta(); g.wait_for_timeout(9500)
     tocar('.casilla >> nth=5'); quieta()
     mirar('cuaderno, una actividad', lambda: tocar('[data-a=editar], [data-a=catalogo]' if forma == 'pc' else '.casilla >> nth=5'), 1.2)
+    if not g.locator('.ir-de-campamento').count(): tocar('[data-a=catalogo]'); quieta()
+    mirar('cuaderno, los campamentos', lambda: tocar('.ir-de-campamento'), 1.2)
     # viviendo en Europa: la misma partida ya jugada que usan el placard y los torneos
     contexto.route('**/europa-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/europa.gz')))
-    g.evaluate('''async (raiz) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const s = crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') });
-        const x = await s.importar(new Uint8Array(await (await fetch(raiz + 'europa-de-prueba.gz')).arrayBuffer())); await s.guardarEn('manual2', x.partida ?? x); }''', JUEGO.split('interfaz/')[0])
+    cargar_partida = '''async ([raiz, archivo, ranura]) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const s = crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') });
+        const x = await s.importar(new Uint8Array(await (await fetch(raiz + archivo)).arrayBuffer())); await s.guardarEn(ranura, x.partida ?? x); }'''; raiz = JUEGO.split('interfaz/')[0]
+    g.evaluate(cargar_partida, [raiz, 'europa-de-prueba.gz', 'manual2'])
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('Europa, laptop', lambda: tocar('[data-a=laptop]')); mirar('Europa, la fecha', lambda: tocar('[data-a^="elegir:equipo"]'), 1.2); mirar('Europa, la tabla', lambda: tocar('[data-a=miLiga]'), 1.2)
     mirar('Europa, volver a la habitación', lambda: tocar('[data-a=salir]')); mirar('Europa, placard', lambda: tocar('[data-a=placard]')); mirar('Europa, el contrato', lambda: tocar('[data-a="abrir:camiseta"]'), 1); tocar('[data-a=volver]'); quieta(); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
-    mirar('Europa, cuaderno', lambda: tocar('[data-a=cuaderno]')); mirar('Europa, plan del centro', lambda: tocar('[data-a=plan]'), 1.2)
+    mirar('Europa, cuaderno', lambda: tocar('[data-a=cuaderno]'))
+    if forma == 'celular': tocar('[data-a=profe]'); quieta()
+    mirar('Europa, plan del centro', lambda: tocar('[data-a=plan]'), 1.2)
+    # una semana con un WTT: el afiche en Esta semana y su pasaje
+    contexto.route('**/afuera-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'torneos-01/prueba/partidas/afuera.gz'))); g.evaluate(cargar_partida, [raiz, 'afuera-de-prueba.gz', 'manual3'])
+    cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=3'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
+    mirar('WTT, laptop', lambda: tocar('[data-a=laptop]')); mirar('WTT, el pasaje', lambda: tocar('.afiche.mundial'), 1.2); mirar('WTT, anotado', lambda: tocar('[data-a="afuera:si"]'), 1.5); mirar('WTT, todos los afiches', lambda: tocar('[data-a=volver]'), 1.2)
+    # semana de exámenes: elegir cuándo estudiar
+    contexto.route('**/examenes-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/pases.gz'))); g.evaluate(cargar_partida, [raiz, 'examenes-de-prueba.gz', 'manual2'])
+    cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
+    mirar('exámenes, cuaderno', lambda: tocar('[data-a=cuaderno]')); mirar('exámenes, elegir horario', lambda: tocar('button.de-la-escuela'), 1.2); mirar('exámenes, uno elegido', lambda: tocar('[data-a="casilla:2"]'), 1.5)
     navegador.close()
 
 print('\n'.join(dict.fromkeys(fallas))); print(f'{len(set(fallas))} fallas'); sys.exit(bool(fallas))

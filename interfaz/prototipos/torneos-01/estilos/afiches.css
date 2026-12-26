@@ -11,29 +11,29 @@
 .pie span:first-child { text-align: left; } .pie span + span { white-space: nowrap; }
 
 .tmt { --letra: bungee; --cuerpo: 27cqw; --color: #fff8e6; --alto-pie: 15cqw; }
-.tmt b { text-shadow: 0 1.3cqw 0 #3a1023; letter-spacing: -.02em; } .tmt i { color: #2d0e1c; } .tmt .bajada { padding: 1.300cqw 3.500cqw; background: #2d0e1c; color: #fff8e6; rotate: -2deg; }
+.tmt .titular b { text-shadow: 0 1.3cqw 0 #3a1023; letter-spacing: -.02em; } .tmt i { color: #2d0e1c; } .tmt .bajada { padding: 1.300cqw 3.500cqw; background: #2d0e1c; color: #fff8e6; rotate: -2deg; }
 .super-serie { --letra: anton; --cuerpo: 21cqw; }
-.super-serie .titular { padding-top: 8cqw; } .super-serie b { max-width: 76cqw; transform: skew(-9deg); text-shadow: .9cqw .9cqw 0 #0b1f57; } .super-serie .bajada { color: #ffd23f; }
+.super-serie .titular { padding-top: 8cqw; } .super-serie .titular b { max-width: 76cqw; transform: skew(-9deg); text-shadow: .9cqw .9cqw 0 #0b1f57; } .super-serie .bajada { color: #ffd23f; }
 .grand-slam { --letra: limelight; --cuerpo: 15.500cqw; --color: #ffe09a; }
-.grand-slam b { background: linear-gradient(#fff3c9, #e9a92f 55%, #ffe7a4); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .8cqw .5cqw #000); }
+.grand-slam .titular b { background: linear-gradient(#fff3c9, #e9a92f 55%, #ffe7a4); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .8cqw .5cqw #000); }
 .grand-slam .papel::before { content: ''; position: absolute; inset: 2.6cqw; border: .7cqw solid #e2ae48; border-radius: .6cqw; }
 .grand-slam .titular { padding-top: 8cqw; } .grand-slam .pie { padding: 0 8cqw 6.5cqw; }
 .regional { --letra: lobster; --cuerpo: 24cqw; --caja: none; }
-.regional b { color: #c22b1e; text-shadow: 0 0 1cqw #fff, .5cqw .5cqw 0 #fff, -.5cqw .5cqw 0 #fff, .5cqw -.5cqw 0 #fff, -.5cqw -.5cqw 0 #fff; } .regional .bajada { color: #123f63; margin-top: 1cqw; }
+.regional .titular b { color: #c22b1e; text-shadow: 0 0 1cqw #fff, .5cqw .5cqw 0 #fff, -.5cqw .5cqw 0 #fff, .5cqw -.5cqw 0 #fff, -.5cqw -.5cqw 0 #fff; } .regional .bajada { color: #123f63; margin-top: 1cqw; }
 .challenger { --letra: bangers; --cuerpo: 22.500cqw; --color: #ffd935; }
-.challenger b { rotate: -4deg; text-shadow: .9cqw .9cqw 0 #1b0540, 1.6cqw 1.6cqw 0 #1b054088; } .challenger .bajada { color: #fff; } .challenger .pie { color: #fff; text-shadow: 0 .6cqw 1.200cqw #2b0338, 0 0 1cqw #2b0338; }
+.challenger .titular b { rotate: -4deg; text-shadow: .9cqw .9cqw 0 #1b0540, 1.6cqw 1.6cqw 0 #1b054088; } .challenger .bajada { color: #fff; } .challenger .pie { color: #fff; text-shadow: 0 .6cqw 1.200cqw #2b0338, 0 0 1cqw #2b0338; }
 .grand-prix { --letra: racing; --cuerpo: 23cqw; }
-.grand-prix .titular { justify-items: start; text-align: left; } .grand-prix b { text-shadow: .8cqw .8cqw 0 #6d060a; }
+.grand-prix .titular { justify-items: start; text-align: left; } .grand-prix .titular b { text-shadow: .8cqw .8cqw 0 #6d060a; }
 .republica { --letra: abril; --cuerpo: 17.500cqw; --caja: none; --color: #14375f; --color-pie: #fff; }
 .interescuelas { --letra: tiza; --cuerpo: 18.500cqw; --color: #fbfff4; }
-.interescuelas b { hyphens: manual; } .interescuelas i { font-family: tiza; }
+.interescuelas .titular b { hyphens: manual; } .interescuelas i { font-family: tiza; }
 .equipos { --letra: graduate; --cuerpo: 15.500cqw; }
 .escudo-del-equipo { position: absolute; left: 50%; top: 51%; width: 34%; translate: -50% -50%; filter: drop-shadow(0 0 .5cqw #fff3dc) drop-shadow(0 1.500cqw 2cqw #000a); } .escudo-del-equipo svg { display: block; width: 100%; }
-.equipos b { text-shadow: 0 .8cqw 0 #2b0510; } .equipos i { color: #ffcf62; }
+.equipos .titular b { text-shadow: 0 .8cqw 0 #2b0510; } .equipos i { color: #ffcf62; }
 
 .mundial { --letra: anton; --cuerpo: 34cqw; }
 .seleccion { --cuerpo: 19cqw; }
-.mundial b { text-shadow: 0 1cqw 0 #02192b; } .mundial .bajada { color: #ffc247; }
+.mundial .titular b { text-shadow: 0 1cqw 0 #02192b; } .mundial .bajada { color: #ffc247; }
 
 .apagado .papel { filter: grayscale(.85) brightness(.75); }
 .sello { position: absolute; z-index: 2; left: 50%; top: 54%; padding: 2.5cqw 5cqw 1.600cqw; border: 1.7cqw double; border-radius: 1.6cqw; background: #fff4e8eb; color: #c3171c; font: italic 19cqw/1 b; text-transform: uppercase; letter-spacing: .02em; transform: translate(-50%, -50%) rotate(-13deg); mix-blend-mode: normal; box-shadow: 0 1cqw 2cqw #0004; }
@@ -42,7 +42,7 @@
 @keyframes cae { from { opacity: 0; transform: translate(-50%, -50%) rotate(4deg) scale(2.6); } 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-13deg) scale(.94); } }
 .afiche:has(.sello.cae), .pasaje:has(.sello.cae) { animation: golpe .3s .36s ease-out; }
 @keyframes golpe { 30% { transform: translateY(3px) rotate(.6deg); } }
-@media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.sello.cae) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.sello.cae), .pasaje:has(.sello.cae) { animation: none; } }
 
 /* La nota del equipo: pegada al afiche con cinta y, en la ficha, el papel para decidir. */
 .nota-pegada { position: absolute; z-index: 3; right: -4cqw; top: 84cqw; width: 45cqw; padding: 7cqw 4cqw 5cqw; background: linear-gradient(170deg, #ffe97a, #ffd84a); color: #2b2622; font: 8.6cqw/1.12 k; rotate: 5deg; box-shadow: 0 2cqw 4cqw #0007; }

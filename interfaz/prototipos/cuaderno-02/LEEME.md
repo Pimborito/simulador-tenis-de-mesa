@@ -4,6 +4,15 @@ Una sola pantalla con dos formas de verse: en PC, el cuaderno abierto en dos pá
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/cuaderno-02/ (o con un servidor en la raíz del repo). Con `?caso=clave` abre un caso de prueba.
 
+## El profe, la escuela y los campamentos
+
+**Borrador del 26/12/2026, sin publicar.**
+
+- **Los consejos** (`profe.js`): como mucho dos papelitos amarillos por semana. En PC van en la hoja derecha; en el celular, en el papel que abre "Mi profe", con un numerito. Cada uno trae su botón: poner una actividad (queda elegida y se toca el horario, con los que convienen pintados), pedir un ejercicio, ver el campamento o ir a los torneos.
+- **Pedir un ejercicio** (`profe.js`): la lista sale de `ejerciciosParaPedir`, con lo que trabaja cada uno, y arriba va qué tan probable es que lo escuche (`chanceDelPedido`). El pedido sigue en pie hasta que lo cambie. El profe contesta al jugar la semana y se lee en el balance, si hubo turnos del club.
+- **El campamento** (`campamento.js`): es el primer renglón de la lista de actividades y se elige en un folleto. Con uno puesto, un papel tapa las mañanas y las tardes de lunes a viernes, y se puede sacar antes de avanzar.
+- **La escuela** (`escuela.js`): un renglón debajo de la fecha con las vacaciones, los exámenes o las franjas para ponerse al día. Cuando toca estudiar, se toca el renglón y se eligen los horarios (`plantilla.estudio`, motor v0.138.0): valen solo esa semana y después vuelve lo que había. Los que no elija llevan un librito: ahí va a estudiar si no elige otros. El plan del profe y deshacer respetan lo elegido.
+
 ## Qué pasa al avanzar
 
 1. La hoja gira y aparecen los días; el motor juega la semana mientras tanto.
@@ -29,6 +38,8 @@ Saltea semanas tranquilas y el balance suma todas y dice por qué paró. La tuer
 | `servicio.js` | La conexión con la API: la pone el juego o la prueba |
 | `modelo.js` | La semana que se arma: lo que dice la API, lo que se elige y qué se guarda |
 | `vista.js`, `paginas.js` | Cómo se ve al armarla, en PC y en celular |
+| `profe.js`, `campamento.js`, `escuela.js` | Los consejos y el pedido al profe, los campamentos y el renglón de la escuela |
+| `foto.js` | El dibujo de una actividad, ya recortado |
 | `avance/avance.js` | El orden del avance: jugar, mostrar, balance, avisos |
 | `avance/datos.js` | Juega la semana y junta lo que se cuenta |
 | `avance/frenos.js` | Qué frena a "Hasta que pase algo" y el papel donde se elige |
@@ -37,7 +48,7 @@ Saltea semanas tranquilas y el balance suma todas y dice por qué paró. La tuer
 | `avance/paginas.js` | Lo escrito en las hojas del avance y del balance |
 | `avance/recorrido.js`, `avance/ritmo.js` | La coreografía y las esperas |
 | `avance/giro.js` | El cambio de hoja (usa `../comun/libro/`) |
-| `estilos/` | `libro` y `derecha`, PC; `celular`, celular; `avance`, las dos |
+| `estilos/` | `libro` y `derecha`, PC; `celular`, celular; `avance` y `papeles`, las dos |
 | `prueba/` | Los casos: los de Cuaderno 01 y los de Recorrido 01 |
 | `taller/` | La mesa y el título |
 

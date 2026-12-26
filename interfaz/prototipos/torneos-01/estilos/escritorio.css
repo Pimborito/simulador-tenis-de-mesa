@@ -36,6 +36,7 @@ nav [aria-selected=true] { background: #ffffff2b; box-shadow: inset 0 0 0 1px #f
 .afiches .afiche:hover { transform: translateY(-5px) scale(1.02); }
 .recibo { align-self: center; flex: none; width: min(100%, 27rem); padding: .7rem 1.1rem .9rem; background: #fffaf0; color: #2b2622; filter: drop-shadow(0 5px 8px #0007); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 97% 100%, 94% calc(100% - 6px), 91% 100%, 88% calc(100% - 6px), 85% 100%, 82% calc(100% - 6px), 79% 100%, 76% calc(100% - 6px), 73% 100%, 70% calc(100% - 6px), 67% 100%, 64% calc(100% - 6px), 61% 100%, 58% calc(100% - 6px), 55% 100%, 52% calc(100% - 6px), 49% 100%, 46% calc(100% - 6px), 43% 100%, 40% calc(100% - 6px), 37% 100%, 34% calc(100% - 6px), 31% 100%, 28% calc(100% - 6px), 25% 100%, 22% calc(100% - 6px), 19% 100%, 16% calc(100% - 6px), 13% 100%, 10% calc(100% - 6px), 7% 100%, 4% calc(100% - 6px), 1% 100%, 0 calc(100% - 6px)); }
 .recibo p { font-size: .94rem; text-align: center; }
+.recibo .si-entras { margin-top: .5rem; padding-top: .45rem; border-top: 1.5px dashed #2b262270; line-height: 1.3; }
 .recibo dl > div { display: flex; justify-content: space-between; gap: 1rem; } .recibo dd { white-space: nowrap; }
 .recibo .total { font: italic 1.45rem/1.1 b; text-transform: uppercase; } .recibo div + .total { margin-top: .35rem; padding-top: .35rem; border-top: 1.5px dashed #2b262270; }
 

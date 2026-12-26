@@ -31,7 +31,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
     semanas = []; motivos = []; hayTorneo = false; llegada = null; escudo = d.escudo; corriendo = true; ritmo.empezar();
     try {
       const antes = await comoEsta(); const primera = jugarSemana(antes); // el motor juega mientras la hoja gira
-      await Promise.all([primera, pasarA(mesa, hojasDeLaSemana(antes.fecha, diasDelPlan(d.plan.dias), antes))]);
+      await Promise.all([primera, pasarA(mesa, hojasDeLaSemana(antes.fecha, diasDelPlan(d.laSemana), antes))]);
       await tarea(await primera);
     } finally { corriendo = false; }
     await pasarA(mesa, hojasDelBalance()); freno = semanas.at(-1).freno; llegada = seFue(semanas.at(-1));
