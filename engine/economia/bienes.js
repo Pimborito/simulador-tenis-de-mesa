@@ -5,6 +5,7 @@
 import { AUTO, BIENES, VIVIENDAS } from '../../data/bienes.js';
 import { asentar, margenDeDeuda, precio } from './cuenta.js';
 import { gastoDeVida } from './familia.js';
+import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { limitar } from '../util.js';
 
 const CUALES = ['departamento', 'casa', 'auto'];
@@ -14,18 +15,38 @@ export const viviendaDe = (usuario) => usuario.bienes?.vivienda ?? 'alquiler';
 export const tieneAuto = (usuario) => Boolean(usuario.bienes?.auto);
 const tiene = (usuario, que) => (que === 'auto' ? tieneAuto(usuario) : viviendaDe(usuario) === que);
 
+/** La parte de la vida diaria que es el alquiler. */
+const alquilerPorSemana = ({ economia, usuario }) => gastoDeVida(economia, usuario.edad) * VIVIENDAS.parteDelAlquiler;
+
 /** Lo que paga por semana de vida diaria, casa y auto: el dueño no paga la parte del alquiler. @returns {{ vida, vivienda, auto }} */
-export function gastosDeSuVida({ economia, usuario }) {
+export function gastosDeSuVida(partida) {
+  const { economia, usuario } = partida;
   const vivienda = viviendaDe(usuario);
-  const vida = gastoDeVida(economia, usuario.edad);
   return {
-    vida: vivienda === 'alquiler' ? vida : vida * (1 - VIVIENDAS.parteDelAlquiler),
+    vida: gastoDeVida(economia, usuario.edad) - (vivienda === 'alquiler' ? 0 : alquilerPorSemana(partida)),
     vivienda: precio(economia, VIVIENDAS[vivienda].gastoSemanal), auto: tieneAuto(usuario) ? precio(economia, AUTO.gastoSemanal) : 0,
   };
 }
 
 /** Lo que cansa y lo que cuesta un viaje al club (`costoViaje` de data/geografia.js) si va en su auto. */
 export const enSuAuto = (usuario, viaje) => (tieneAuto(usuario) ? { ...viaje, cansancio: viaje.cansancio * AUTO.cansancioDelViaje, costo: viaje.costo * AUTO.viajes } : viaje);
+
+/** Los gastos de la cuenta que el auto baja a la mitad: ir a entrenar y, de entrenador, ver chicos y acompañar a sus alumnos. */
+const VIAJES_EN_AUTO = ['viajes', 'viajesDeScouting', 'viajesDeCompetencia'];
+const enViajes = ({ gastos }) => VIAJES_EN_AUTO.reduce((suma, concepto) => suma + (gastos[concepto] ?? 0), 0);
+
+/**
+ * Lo que deja de pagar por semana con cada cosa, antes de sus gastos (v0.139.0): el alquiler o la mitad de los viajes. Sin auto, sale de lo que viajó por semana en lo que va del
+ * año (la primera semana, en el año anterior); con auto, es lo que le ahorró la última semana. Viviendo en Europa la casa no le ahorra nada: el alquiler de acá ya no lo paga.
+ */
+export function loQueAhorra(partida, que) {
+  const { economia, usuario, mundo } = partida;
+  if (que !== 'auto') return usuario.residencia ? 0 : alquilerPorSemana(partida);
+  if (tieneAuto(usuario)) return economia.semana.gastos.gastosDelAuto ? enViajes(economia.semana) * (1 / AUTO.viajes - 1) : 0; // la semana en que lo compra todavía no lo usó
+  const jugadas = mundo.semana - 1;
+  const porSemana = jugadas ? enViajes(economia.anual) / jugadas : economia.anios.length ? enViajes(economia.anios.at(-1)) / SEMANAS_POR_ANIO : 0;
+  return porSemana * (1 - AUTO.viajes);
+}
 
 /** De jugador, lo que descansa en una semana en su casa (de entrenador lo cuenta cerrarSemanaDeEstres de engine/entrenador/nivelDeVida.js). */
 export function descansarEnSuCasa(usuario) {

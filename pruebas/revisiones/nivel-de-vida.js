@@ -12,7 +12,7 @@ import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js
 import { decisionesDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import { patrimonioDelUsuario } from '../../engine/carrera/retiro.js';
 import { cerrarSemanaDeEstres, costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
-import { comprarBien, venderBien, loQueHayQuePoner, precioDelBien, valorDelBien, viviendaDe } from '../../engine/economia/bienes.js';
+import { comprarBien, venderBien, loQueAhorra, loQueHayQuePoner, precioDelBien, valorDelBien, viviendaDe } from '../../engine/economia/bienes.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
 import { ESTRES_DEL_ENTRENADOR as E } from '../../data/nivelDeVida.js';
@@ -68,6 +68,8 @@ console.log('2. La casa y el auto');
   const entrega = valorDelBien(p.economia, 'departamento');
   verificar(cerca(loQueHayQuePoner(p, 'casa'), precioDelBien(p.economia, 'casa') - entrega) && comprarBien(p, 'casa').ok && viviendaDe(p.usuario) === 'casa', 'para pasar a la casa entrega el departamento');
   const viaje = costoDeUnViaje(p);
+  p.economia.anual.gastos.viajesDeScouting = viaje * 6;
+  verificar(cerca(loQueAhorra(p, 'auto'), (viaje * 6 + (p.economia.anual.gastos.viajes ?? 0) + (p.economia.anual.gastos.viajesDeCompetencia ?? 0)) / (p.mundo.semana - 1) * (1 - AUTO.viajes)), 'lo que ahorraría el auto sale del promedio de sus viajes del año');
   verificar(comprarBien(p, 'auto').ok && cerca(costoDeUnViaje(p), viaje * AUTO.viajes), 'con auto los viajes salen la mitad');
   const cargada = desempaquetar(JSON.parse(JSON.stringify(empaquetar(p))));
   verificar(JSON.stringify(cargada.usuario.bienes) === JSON.stringify(p.usuario.bienes), 'el guardado lo conserva');

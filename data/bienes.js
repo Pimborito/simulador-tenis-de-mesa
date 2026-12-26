@@ -23,3 +23,9 @@ export const TEXTOS_DE_LOS_BIENES = {
   alquiler: 'El alquiler está incluido en la vida diaria', departamento: 'Dejás de alquilar y llegás más tranquilo a la semana', casa: 'Dejás de alquilar y es donde mejor descansás',
   auto: { jugador: 'Ir a entrenar te sale la mitad y te cansa menos', entrenador: 'Los viajes te salen la mitad y las competencias te cansan menos' },
 };
+
+/** De dónde sale lo que se ahorra por semana con cada cosa. */
+export const TEXTOS_DEL_AHORRO = {
+  vivienda: 'El alquiler que dejás de pagar', viviendoAfuera: 'Viviendo en Europa no pagás alquiler acá',
+  auto: 'La mitad de lo que gastás en viajes, según este año', conAuto: 'Lo que te ahorró en viajes la semana pasada', sinViajes: 'Este año no gastaste en viajes', conAutoSinViajes: 'La semana pasada no te ahorró viajes',
+};
