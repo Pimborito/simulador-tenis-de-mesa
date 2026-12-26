@@ -14,7 +14,7 @@ Hecho por Claude y aprobado por Román (25/12/2026). Se abre desde la habitació
 - Antes de los 13 años (`redes.porLaEdad` de la API), Redes está bloqueada (Román, 25/12/2026).
 - Publicar ocupa una franja, así que el botón lleva al cuaderno. Las ofertas de marcas y los módulos del curso también llegan como aviso al avanzar la semana.
 - La semana que juega un selectivo o viaja con la Selección, la app lleva numerito y la laptop muestra un afiche que la abre.
-- "Avisar que no voy" aparece solo cuando `noVa` llega como verdadero o falso en `seleccion`: el motor todavía no lo manda.
+- "Avisar que no voy" aparece solo cuando `noVa` llega como verdadero o falso en `seleccion`: la semana en que se juega.
 - Un aviso puede abrirlo en una app: `ir('celular', { vida, app: 'marcas' })` (ver `DESTINOS` de `comun/avisos/avisos.js`).
 
 | Archivo | Qué hace |
