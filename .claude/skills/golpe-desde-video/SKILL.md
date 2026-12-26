@@ -7,6 +7,8 @@ description: Usar al sumar o corregir la animación 3D de un golpe del simulador
 
 Lleva un golpe filmado a la miniatura 3D del juego. Los programas están en el repo del simulador, en `laboratorio/`: este skill dice en qué orden usarlos, qué cambia en cada golpe y qué comprobar. Antes de empezar, `git pull --rebase` y leer `laboratorio/LEEME.md` entero: manda sobre este skill si algo cambió.
 
+**Antes de capturar, ver si hace falta.** Si el gesto es el mismo y cambia la fuerza, la altura, la dirección o el efecto, probar primero una variante (`VARIANTES` en `laboratorio/miniatura/proceso/golpes.py`). Si cambia lo que hacen la muñeca y el brazo, hace falta video.
+
 **Hasta dónde está probado:** el proceso de `laboratorio/golpes/` se usó con un solo golpe, el topspin de revés. El de derecha salió con otro anterior. Lo que cambie en un golpe distinto (corte, saque) no está probado: avisarlo y no prometer tiempos.
 
 ## Reglas
@@ -69,21 +71,22 @@ Dibujar un muñeco simple al lado del video, desde las mismas cámaras, y correg
 
 ## 6. Pasarlo a la miniatura
 
-1. Sumar el golpe en `laboratorio/miniatura/proceso/golpes.py`: `cara` (1 si pega con el lado de derecha, -1 con el de revés), `lugar`, `antes` y, si el toque queda bajo la mesa, `alto`.
-2. Desde esa carpeta: `python3 movimiento.py <golpe>` y `python3 armar.py <golpe>`. El personaje, la ropa y el club no se tocan.
+1. Sumar el golpe a `GESTOS` en `laboratorio/miniatura/proceso/golpes.py`: `cara` (1 si pega con el lado de derecha, -1 con el de revés), `lugar`, `antes`, `alto` si el toque queda bajo la mesa, y `postura`. Los golpes de cerca de la mesa usan todos los pies a `ANCHO` y alineados, para que enganchen entre sí; preguntarle al usuario si la postura del video es la que se usa hoy.
+2. Desde esa carpeta, en este orden: `python3 componer.py <golpe>`, `python3 movimiento.py <golpe>` y `python3 armar.py <golpe>`. El personaje, la ropa y el club no se tocan.
 3. Todos los tiros tienen que pasar la red y picar del otro lado. `armar.py` supone un peloteo en el que los dos repiten el mismo golpe: un saque necesita otra cosa.
-4. Sumar el nombre en `GOLPES` de `sitio/js/principal.js`, el botón en `sitio/index.html` y el golpe en la lista de `revisar.py`.
+4. Probarlo enganchado con otro golpe, en una entrada de `SECUENCIAS`: a mitad de camino entre toques la paleta tiene que estar cerca de la del otro golpe.
+5. Sumar el nombre en `GOLPES` de `sitio/js/principal.js`, el botón en `sitio/index.html` y el golpe en la lista de `revisar.py`.
 
 ## 7. Comprobar
 
 Las fotos quietas engañan. Antes de mostrarlo:
 
-- **Curva de velocidad:** `python3 laboratorio/golpes/revisar/velocidad.py <golpe>` y mirar el dibujo que deja en `trabajo/`. La hoja sube una sola vez por golpe: si sube, frena y vuelve a subir, el usuario lo ve como un tirón.
+- **Curva de velocidad:** `python3 laboratorio/golpes/revisar/velocidad.py <golpe>` y mirar el dibujo que deja en `trabajo/`. La hoja sube una sola vez por golpe y no da latigazos entre golpe y golpe: el usuario los ve como tirones. En una variante, medir también hacia dónde va la hoja al pegar: que el de efecto suba más que el normal.
 - **Distancias medidas**, no miradas: `python3 laboratorio/golpes/revisar/distancias.py <golpe>`. No mide el torso: eso se mira. Los brazos de la miniatura son más largos y gruesos que los de una persona.
 - **El brazo no llega antes que el cuerpo**, y también se mira lo que no pega: brazo libre, cabeza y pies. Los pies no se clavan al piso.
 - **Vistas:** de frente, de atrás, TV e impacto, a lo largo del golpe.
 - `python3 laboratorio/miniatura/revisar.py`: sin fallas en PC y en celular.
-- Los golpes aprobados, idénticos byte a byte (`cmp`).
+- Los golpes aprobados, idénticos byte a byte (`cmp`), salvo que el cambio sea justamente en ellos: en ese caso se guarda la versión anterior para comparar.
 
 Los dos controles leen lo que usa la página, así que sirven para cualquier golpe sin rehacer nada. Si uno avisa, mirar primero si el aviso tiene razón: si el error es del control, se corrige el control y se vuelve a probar con los golpes aprobados y con una versión mala.
 

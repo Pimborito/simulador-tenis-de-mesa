@@ -1,6 +1,7 @@
 """La curva de velocidad de cada parte de la miniatura: así se ven los tirones que en las fotos no se notan.
 
-Uso: python3 velocidad.py golpe [golpe...]   ->  trabajo/velocidad-<golpe>.png   Sale con error si la hoja frena y vuelve a acelerar al pegar.
+Uso: python3 velocidad.py golpe [golpe...]   ->  trabajo/velocidad-<golpe>.png   Sale con error si la hoja frena y vuelve a acelerar
+al pegar, o si da un latigazo entre golpe y golpe.
 """
 
 import sys
@@ -12,6 +13,7 @@ from scipy.signal import find_peaks
 from miniatura import *
 
 QUIETA = 0.2  # por debajo de esta parte de su velocidad máxima, la hoja está por arrancar o ya terminó el golpe
+LEJOS = 0.5  # qué parte de la velocidad máxima es demasiado lejos del toque
 CAE = 0.08  # cuánto tiene que caer la velocidad, respecto de la máxima de ese golpe, para contar como tirón
 
 
@@ -25,6 +27,12 @@ def tirones(v):
     lenta = np.flatnonzero(v < QUIETA * v[k])
     a, b = max([i for i in lenta if i < k], default=0), min([i for i in lenta if i > k], default=len(v))
     return len(find_peaks(-v[a : b + 1], prominence=CAE * v[k])[0])
+
+
+def latigazos(g, v):
+    """Las veces que la hoja va muy rápido lejos de un toque: entre golpe y golpe no tiene por qué."""
+    k = find_peaks(np.r_[v, v[:5]], height=LEJOS * v.max(), distance=10)[0] % g.K
+    return sorted({(round(float(g.fase[i]), 2), round(float(v[i]), 1)) for i in k if abs(g.fase[i]) > 0.3})
 
 
 def medir(nombre):
@@ -54,6 +62,9 @@ def medir(nombre):
         if que == "hoja":
             mal = sum(tirones(v) > 0 for v in C[:, abs(x) <= 0.35])
             aviso = f"   <- TIRONES en {mal} de {len(C)} golpes" if mal else "   una sola subida en cada golpe"
+            for f, r in latigazos(g, v):
+                mal += 1
+                aviso += f"   <- LATIGAZO de {r} m/s en la fase {f:+.2f}"
         print(f"  {que:14s} máxima {v.max():5.1f} m/s, más rápida en la fase {x[C.mean(0).argmax()]:+.2f}{aviso}")
     ejes[-1].set_xlabel("fase del golpe (0 = toque)")
     fig.suptitle(f"Velocidad: {nombre} (gris, cada golpe; rojo, el promedio)")

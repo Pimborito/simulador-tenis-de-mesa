@@ -18,7 +18,16 @@ export class Movimiento {
     this.lugares = new Uint16Array(bin, 0, n * 3);
     this.giros = new Int16Array(bin, Math.ceil((n * 6) / 4) * 4, n * 4);
     this.ciclo = this.K / this.FPS;
-    this.toques = this.impactos.map((t) => mod(t / this.total, 1)).sort((a, b) => a - b);
+    const orden = this.impactos.map((t, i) => [mod(t / this.total, 1), this.nombres[i]]).sort((a, b) => a[0] - b[0]);
+    this.toques = orden.map((o) => o[0]);
+    this.nombres = orden.map((o) => o[1]);
+  }
+  /** En qué momento de su propio movimiento está el rival, que hace lo mismo un tiro después. */
+  faseDelRival(fase) {
+    const n = this.rival.length - 1,
+      k = mod(fase, 1) * n,
+      i = Math.min(n - 1, Math.floor(k));
+    return this.rival[i] + (this.rival[i + 1] - this.rival[i]) * (k - i);
   }
   hueso(fase, h, p, q) {
     const k = mod(fase, 1) * this.K,

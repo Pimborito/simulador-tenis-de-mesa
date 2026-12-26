@@ -1,7 +1,7 @@
-"""Pasa un golpe capturado al cuerpo de la miniatura. Uso: python3 movimiento.py golpe   (los de golpes.py)
+"""Pasa un golpe o una secuencia al cuerpo de la miniatura. Uso: python3 movimiento.py nombre   (después de componer.py)
 
-Del lazo capturado se toman las direcciones de cada parte, los apoyos y los tiempos. Como la miniatura tiene la cabeza grande y los
-brazos cortos, se corrige lo justo para que el brazo y la paleta no la atraviesen. Escribe trabajo/movimiento-<golpe>.npz.
+De lo que arma componer.py se toman las direcciones de cada parte, los apoyos y los tiempos. Como la miniatura tiene la cabeza grande y los
+brazos cortos, se corrige lo justo para que el brazo y la paleta no la atraviesen. Escribe trabajo/movimiento-<nombre>.npz.
 """
 
 import math, sys
@@ -10,31 +10,20 @@ from scipy.ndimage import gaussian_filter1d as G
 from scipy.spatial.transform import Rotation as Ro
 from medidas import *
 from medidas import _v
-from golpes import GOLPES
-from rutas import CAPTURA, TRABAJO
+from componer import J as NUMEROS
+from rutas import TRABAJO
 
 torch.set_num_threads(2)
 un = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
 suave = lambda v, s: G(v, s, axis=0, mode="wrap")
 por = lambda M, v: np.einsum("kij,kj->ki", M, np.broadcast_to(v, (len(M), 3)))
-GOLPE = sys.argv[1]
-Z = np.load(CAPTURA / GOLPES[GOLPE]["lazo"])
-q, K, FPS, EV = Z["q"], int(Z["K"]), int(Z["FPS"]), Z["ev"]
-J = {
-    n: q[:, i]
-    for i, n in enumerate(
-        "cadera musloI musloD col1 rodI rodD col2 tobI tobD col3 punI punD cuello clI clD cabeza homI homD codI codD munI munD dedI dedD".split()
-    )
-}
-largo = lambda a, b: np.median(np.linalg.norm(J[a] - J[b], axis=1))
-
-# ---- escala: la de las piernas, que son las que pisan
+NOMBRE = sys.argv[1]
+Z = np.load(TRABAJO / f"compuesto-{NOMBRE}.npz")
+q, K, FPS, EV = Z["q"], int(Z["K"]), int(Z["FPS"]), Z["toques"]
+J = {n: q[:, i] for n, i in NUMEROS.items()}  # las articulaciones ya vienen en las medidas de la miniatura
 A, B = MIEMBROS["piernaD"]["largos"]
-esc = (A + B) / np.mean([largo("musloI", "rodI") + largo("rodI", "tobI"), largo("musloD", "rodD") + largo("rodD", "tobD")])
-apoyo = Z["ap"].astype(float)
-alto = np.median(np.r_[J["tobI"][apoyo[0] > 0.5, 1], J["tobD"][apoyo[1] > 0.5, 1]])
-lleva = lambda p: (p - [0, alto, 0]) * esc + [0, TOBILLO, 0]
-print("escala", round(esc, 3), "tobillo apoyado", round(alto, 3))
+apoyo = Z["ap"].T.astype(float)
+PUNTA = 0.154  # altura de la punta del pie cuando está apoyada
 
 
 # ---- tronco y cabeza
@@ -60,7 +49,69 @@ def medio(a, b, w):
 
 
 R["lomo"] = medio(R["cadera"], R["pecho"], 0.5)
-P = {"cadera": lleva((J["musloI"] + J["musloD"]) / 2)}
+
+
+# ---- pies: planta apoyada; si levanta el talón, gira sobre la parte de adelante
+def pie(s):
+    i = "ID".index(s)
+    d = J["pun" + s] - J["tob" + s]
+    plano = un(suave(d * [1, 0, 1], 4))
+    y0 = J["tob" + s]
+    talon = suave(np.maximum(0, y0[:, 1] - TOBILLO - np.maximum(0, J["pun" + s][:, 1] - PUNTA)), 2)
+    ang = np.arcsin(np.clip(talon / 0.36, 0, 0.75))
+    z = -plano
+    x = np.cross(np.broadcast_to(arriba, z.shape), z)
+    M0 = np.stack([x, np.broadcast_to(arriba, z.shape), z], 2)
+    M = (Ro.from_matrix(M0) * Ro.from_euler("x", -ang[:, None])).as_matrix()
+    # la parte de adelante de la suela queda donde pisa la captura
+    punta = J["pun" + s]
+    alto_ = np.maximum(0, suave(punta[:, 1] - PUNTA - 0.012, 2))
+    ref = clavar(y0 + plano * 0.20, apoyo[i])
+    ref[:, 1] = alto_
+    bola_ = _v(0, -TOBILLO, -0.20)
+    tob = ref - por(M, bola_)
+    # nada de la suela por debajo del piso
+    esq = np.array([[a, -TOBILLO, b] for a in (-0.15, 0.15) for b in (-0.38, -0.2, 0.0, 0.19)])
+    baja = np.min([(tob + por(M, e))[:, 1] for e in esq], 0)
+    tob[:, 1] += np.maximum(0, -baja)
+    return tob, M
+
+
+def clavar(p, m):
+    """El pie apoyado queda quieto y el resto sigue a la captura: mínimos cuadrados en ciclo."""
+    w = suave(m, 1.5) ** 2 * 900
+    M = np.diag(np.ones(K) + w + np.roll(w, 1)) - np.diag(w[:-1], 1) - np.diag(w[:-1], -1)
+    M[0, -1] -= w[-1]
+    M[-1, 0] -= w[-1]
+    return suave(np.linalg.solve(M, p), 2)
+
+
+pies = {s: pie(s) for s in "DI"}
+
+# ---- piernas: rodilla hacia donde la lleva la captura; si no llega, baja la cadera
+cad = {s: por(R["cadera"], MIEMBROS["pierna" + s]["nace"] - CADERA) for s in "DI"}
+P = {"cadera": (J["musloI"] + J["musloD"]) / 2}
+baja = np.zeros(K)
+for _ in range(6):
+    falta = np.zeros(K)
+    for s in "DI":
+        d = pies[s][0] - P["cadera"] - cad[s]
+        falta = np.maximum(falta, np.linalg.norm(d, axis=1) - 0.985 * (A + B))
+    x = suave(np.maximum(0, falta), 6) * 1.25
+    P["cadera"] = P["cadera"] - [0, 1, 0] * x[:, None]
+    baja += x
+print("la cadera baja cm máx", (baja.max() * 100 * ESCALA).round(1))
+rodilla = {}
+for s in "DI":
+    a = P["cadera"] + cad[s]
+    d = pies[s][0] - a
+    L = np.minimum(np.linalg.norm(d, axis=1), 0.998 * (A + B))
+    e = un(d)
+    k = (A**2 - B**2 + L**2) / (2 * L)
+    polo = un(suave(J["rod" + s] - (J["muslo" + s] + J["tob" + s]) / 2, 2))
+    polo = un(polo - e * (polo * e).sum(1, keepdims=True))
+    rodilla[s] = a + e * k[:, None] + polo * np.sqrt(np.maximum(0, A**2 - k**2))[:, None]
+
 # la columna es una curva: cada parte sale de la anterior con su propia inclinación
 P["lomo"] = P["cadera"] + por(medio(R["cadera"], R["lomo"], 0.5), [0, 0.30, 0])
 P["pecho"] = P["lomo"] + por(medio(R["lomo"], R["pecho"], 0.5), [0, 0.30, 0])
@@ -74,7 +125,7 @@ for k in range(K):
     i = np.searchsorted(EV, k, side="right") - 1
     a, b = EV[i], EV[(i + 1) % len(EV)]
     x = ((k - a) % K) / ((b - a) % K or K) * 2
-    A_, B_ = cen[im[i]] * esc, cen[im[(i + 1) % len(EV)]] * esc
+    A_, B_ = cen[im[i]], cen[im[(i + 1) % len(EV)]]
     lejos = np.array([A_[0] - 0.4, 1.5, A_[2] - 5.0])
     blanco[k] = A_ + (lejos - A_) * x if x < 1 else lejos + (B_ - lejos) * (x - 1)
 blanco = suave(blanco, 9)
@@ -90,7 +141,7 @@ P["cabeza"] = P["cuello"] + por(R["cabeza"], CABEZA - CUELLO)
 # ---- hombros: además de girar, se adelantan y suben un poco, como en la captura
 hombro = {}
 for s, h in (("D", "homD"), ("I", "homI")):
-    loc = np.einsum("kji,kj->ki", R["pecho"], (J[h] - J["cuello"]) * esc)
+    loc = np.einsum("kji,kj->ki", R["pecho"], J[h] - J["cuello"])
     d = np.clip((loc - loc.mean(0)) * 0.9, -0.08, 0.08)
     d[:, 0] *= 0.6
     hombro[s] = (
@@ -129,7 +180,7 @@ tronco = [
     (T_(P["cadera"] * 0.35 + P["lomo"] * 0.65), T_(R["lomo"]), T_([0.36, 0.42, 0.27])),
     (T_(P["pecho"] * 0.6 + P["cuello"] * 0.4), T_(R["pecho"]), T_([0.36, 0.34, 0.25])),
 ]
-muslo = [(T_(P["cadera"] + por(R["cadera"], MIEMBROS["pierna" + s]["nace"] - CADERA)), T_(lleva(J["rod" + s]))) for s in "DI"]
+muslo = [(T_(P["cadera"] + por(R["cadera"], MIEMBROS["pierna" + s]["nace"] - CADERA)), T_(rodilla[s])) for s in "DI"]
 
 
 def girar(v, w):
@@ -160,20 +211,38 @@ def adentro(p, c, M, radios, aire):
     return torch.relu(1 - q.norm(dim=-1)) * float(radios.min())
 
 
-# al pegar, la hoja queda a la altura pedida
-ALTO = GOLPES[GOLPE].get("alto")
+# al pegar, la hoja queda a la altura pedida en cada toque, como mínimo o justa (0: la que salga)
 toque = T_(np.arange(K)[:, None] - EV)  # muestras hasta cada toque
 toque = (toque + K / 2) % K - K / 2
+por_fase = toque / float(np.median(np.diff(EV)))
 viene = torch.exp(-(toque / 12).square()).sum(1)  # la pelota está cerca
-toque = torch.exp(-(toque / 3).square()).sum(1)
+toque = torch.exp(-(toque / 3).square()) * T_(Z["alto"] > 0)
+
+
+def guia(r):
+    """En el revés la hoja va por encima del muslo derecho. Se usa solo al principio, para elegir
+    el lado y no quedar cruzada."""
+    a, b = muslo[0]
+    arriba_ = nz(
+        T_([0, 0.8, -0.6]) - (b - a) * ((b - a) @ T_([0, 0.8, -0.6]))[:, None] / (b - a).square().sum(-1, keepdim=True)
+    )
+    hoja, lado = r["D"]["M"][:, :, 2], r["D"]["M"][:, :, 0]
+    c = 0
+    for g in np.arange(0, 6.28, 0.785):
+        q = r["D"]["puno"] + hoja * (HOJA + 0.22 * math.cos(g)) + lado * (0.22 * math.sin(g)) - a
+        f = (q * (b - a)).sum(-1) / (b - a).square().sum(-1)
+        c = c + (guiada * ((f > 0) & (f < 1)) * torch.relu(0.22 - (q * arriba_).sum(-1)).square()).mean()
+    return c
 
 
 def costo():
     r, w = brazos()
-    c = 0
-    if ALTO:
-        pal = r["D"]["puno"] + r["D"]["M"][:, :, 2] * HOJA
-        c = c + 25 * (toque * torch.relu(ALTO / ESCALA - pal[:, 1]).square()).mean()
+    c = 40 * suelta * guia(r) if suelta > 0 else 0
+    pal = r["D"]["puno"] + r["D"]["M"][:, :, 2] * HOJA
+    falta_alto = T_(Z["alto"] / ESCALA) - pal[:, 1:2]
+    sobra_alto = torch.where(torch.tensor(Z["justo"]), -falta_alto, torch.zeros(1))
+    falta_alto = torch.relu(falta_alto)
+    c = c + 25 * (toque * torch.maximum(falta_alto, sobra_alto).square()).sum(1).mean()
     # el brazo libre le deja lugar a la hoja y a la pelota que llega: se corre él, no el que pega
     x, y = r["D"], r["I"]
     hoja = x["M"][:, :, 2].detach()
@@ -214,19 +283,34 @@ def costo():
     c = c + 1.5 * torch.relu(0.62 - (m * r["D"]["b"]).sum(-1)).square().mean()
     v = (w.roll(-1, 0) - w) * FPS
     peso = T_([1, 1, 0.8, 0.8, 2.2, 0])[None, :, None]
-    c = c + 0.02 * (w.square() * peso).sum(-1).mean() * 6 + 2.5e-4 * v.square().sum(-1).mean() * 6
+    c = c + 0.02 * (w.square() * peso).sum(-1).mean() * 6 + 3e-3 * v.square().sum(-1).mean() * 6
     return c
 
 
-op = torch.optim.Adam([co], lr=0.02)
-for it in range(700):
-    op.param_groups[0]["lr"] = 0.02 * (0.5 + 0.5 * math.cos(math.pi * it / 700)) + 5e-4
-    op.zero_grad()
-    c = costo()
-    c.backward()
-    op.step()
-    if it % 233 == 0 or it == 699:
-        print("ajuste", it, round(c.item(), 5))
+PASOS_DE_AJUSTE = 700
+mejor = None
+ventana = lambda medio_, largo_: torch.exp(-(((por_fase - medio_) / largo_) ** 4))
+del_reves = T_(Z["lado"] < 0)
+# en qué momentos se guía: el armado del revés, o el revés entero y la salida
+for guiada in (
+    (ventana(-0.18, 0.2) * del_reves).sum(1),
+    (ventana(0, 0.55) * del_reves).sum(1),
+):
+    with torch.no_grad():
+        co.zero_()
+    op = torch.optim.Adam([co], lr=0.02)
+    for it in range(PASOS_DE_AJUSTE):
+        op.param_groups[0]["lr"] = 0.02 * (0.5 + 0.5 * math.cos(math.pi * it / PASOS_DE_AJUSTE)) + 5e-4
+        suelta = max(0, 1 - it / 300)
+        op.zero_grad()
+        c = costo()
+        c.backward()
+        op.step()
+    print("ajuste", round(c.item(), 5))
+    if mejor is None or c.item() < mejor[0]:
+        mejor = c.item(), co.detach().clone()
+with torch.no_grad():
+    co.copy_(mejor[1])
 with torch.no_grad():
     r, w = brazos()
     r = {s: {k: v.numpy().astype(float) for k, v in x.items()} for s, x in r.items()}
@@ -238,71 +322,6 @@ with torch.no_grad():
             for i, n in enumerate(("hombroD", "codoD", "hombroI", "codoI", "mano"))
         },
     )
-
-
-# ---- pies: planta apoyada; si levanta el talón, gira sobre la parte de adelante
-def pie(s):
-    i = "ID".index(s)
-    d = J["pun" + s] - J["tob" + s]
-    plano = un(suave(d * [1, 0, 1], 4))
-    y0 = lleva(J["tob" + s])
-    talon = suave(np.maximum(0, y0[:, 1] - TOBILLO - np.maximum(0, (J["pun" + s][:, 1] - 0.035)) * esc), 2)
-    ang = np.arcsin(np.clip(talon / 0.36, 0, 0.75))
-    z = -plano
-    x = np.cross(np.broadcast_to(arriba, z.shape), z)
-    M0 = np.stack([x, np.broadcast_to(arriba, z.shape), z], 2)
-    M = (Ro.from_matrix(M0) * Ro.from_euler("x", -ang[:, None])).as_matrix()
-    # la parte de adelante de la suela queda donde pisa la captura
-    punta = lleva(J["pun" + s])
-    alto_ = np.maximum(0, suave(punta[:, 1] - np.percentile(punta[:, 1], 20) - 0.012, 2))
-    ref = clavar(y0 + plano * 0.20, apoyo[i])
-    ref[:, 1] = alto_
-    bola_ = _v(0, -TOBILLO, -0.20)
-    tob = ref - por(M, bola_)
-    # nada de la suela por debajo del piso
-    esq = np.array([[a, -TOBILLO, b] for a in (-0.15, 0.15) for b in (-0.38, -0.2, 0.0, 0.19)])
-    baja = np.min([(tob + por(M, e))[:, 1] for e in esq], 0)
-    tob[:, 1] += np.maximum(0, -baja)
-    return tob, M
-
-
-def clavar(p, m):
-    """El pie apoyado queda quieto y el resto sigue a la captura: mínimos cuadrados en ciclo."""
-    w = suave(m, 1.5) ** 2 * 900
-    M = np.diag(np.ones(K) + w + np.roll(w, 1)) - np.diag(w[:-1], 1) - np.diag(w[:-1], -1)
-    M[0, -1] -= w[-1]
-    M[-1, 0] -= w[-1]
-    return suave(np.linalg.solve(M, p), 2)
-
-
-pies = {s: pie(s) for s in "DI"}
-
-# ---- piernas: rodilla hacia donde la lleva la captura; si no llega, baja la cadera
-P0 = P["cadera"].copy()
-cad = {s: por(R["cadera"], MIEMBROS["pierna" + s]["nace"] - CADERA) for s in "DI"}
-for _ in range(6):
-    falta = np.zeros(K)
-    for s in "DI":
-        d = pies[s][0] - P["cadera"] - cad[s]
-        falta = np.maximum(falta, np.linalg.norm(d, axis=1) - 0.985 * (A + B))
-    baja = suave(np.maximum(0, falta), 6) * 1.25
-    for n in P:
-        P[n] = P[n] - [0, 1, 0] * baja[:, None]
-    for s in "DI":
-        hombro[s] = hombro[s] - [0, 1, 0] * baja[:, None]
-        for n in ("codo", "mun", "puno"):
-            r[s][n] = r[s][n] - [0, 1, 0] * baja[:, None]
-print("la cadera baja cm máx", ((P0 - P["cadera"])[:, 1].max() * 100 * ESCALA).round(1))
-rodilla = {}
-for s in "DI":
-    a = P["cadera"] + cad[s]
-    d = pies[s][0] - a
-    L = np.minimum(np.linalg.norm(d, axis=1), 0.998 * (A + B))
-    e = un(d)
-    k = (A**2 - B**2 + L**2) / (2 * L)
-    polo = un(suave(J["rod" + s] - (J["muslo" + s] + J["tob" + s]) / 2, 2))
-    polo = un(polo - e * (polo * e).sum(1, keepdims=True))
-    rodilla[s] = a + e * k[:, None] + polo * np.sqrt(np.maximum(0, A**2 - k**2))[:, None]
 
 
 # ---- la curva de cada miembro y sus huesos
@@ -411,7 +430,7 @@ print(
 )
 nombres = list(HUESOS)
 np.savez(
-    TRABAJO / f"movimiento-{GOLPE}.npz",
+    TRABAJO / f"movimiento-{NOMBRE}.npz",
     P=np.stack([hueso[n][0] for n in nombres], 1).astype(np.float32),
     R=np.stack([hueso[n][1] for n in nombres], 1).astype(np.float32),
     pal=pal,

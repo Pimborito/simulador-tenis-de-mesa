@@ -94,14 +94,32 @@ Los pasos se corren todos igual: `python3 paso_3_fusion.py reves`. Con lo que ha
 | Paso | Archivo de `miniatura/proceso/` | Qué hace |
 |---|---|---|
 | Personaje | `modelo.py`, `medidas.py` | Arma al jugador en reposo, con los brazos y las piernas como cadenas de huesos que se doblan redondo |
-| Movimiento | `golpes.py`, `movimiento.py` | Pasa cada golpe a ese cuerpo y corrige lo justo para que el brazo y la paleta no atraviesen la cabeza, el torso, las piernas ni el brazo libre |
+| Golpes y secuencias | `golpes.py`, `componer.py` | Corrige la postura, hace las variantes de un gesto y engancha un golpe con otro |
+| Movimiento | `movimiento.py` | Pasa cada golpe a ese cuerpo y corrige lo justo para que el brazo y la paleta no atraviesen la cabeza, el torso, las piernas ni el brazo libre |
 | Ropa y uniones | `telas.py`, `empacar.py` | Camisetas y escudos; a qué hueso sigue cada punto |
 | Peloteo | `armar.py` | Resuelve los tiros con la física de la prueba 1 |
 | Club | `club.py`, `luz.py` | Modela el salón y calcula cómo rebota la luz (unos 10 minutos) |
 
-Necesita antes el lazo de cada golpe: `trabajo/lazo.npz` (derecha), que hace `proceso/armado_1_lazo.py`, y `trabajo/lazo-reves.npz`, que hace `golpes/proceso/paso_5_lazo.py`. Se corre desde `miniatura/proceso/`, en este orden: `modelo.py`, `movimiento.py`, `telas.py`, `empacar.py`, `armar.py`, `club.py`, `luz.py`. `movimiento.py` y `armar.py` llevan el nombre del golpe: `python3 movimiento.py reves`. Para sumar un golpe alcanza con una entrada en `golpes.py`, esos dos programas y su nombre en `GOLPES` de `sitio/js/principal.js`; el personaje, la ropa y el club no se tocan. `club.py foto` saca tres fotos del salón sin calcular la luz.
+Necesita antes el lazo de cada golpe: `trabajo/lazo.npz` (derecha), que hace `proceso/armado_1_lazo.py`, y `trabajo/lazo-reves.npz`, que hace `golpes/proceso/paso_5_lazo.py`. Se corre desde `miniatura/proceso/`, en este orden: `modelo.py`, `movimiento.py`, `telas.py`, `empacar.py`, `armar.py`, `club.py`, `luz.py`. `componer.py`, `movimiento.py` y `armar.py` van en ese orden y llevan el nombre del golpe o de la secuencia: `python3 componer.py variados`. Para sumar un golpe alcanza con una entrada en `golpes.py`, esos tres programas y su nombre en `GOLPES` de `sitio/js/principal.js`; el personaje, la ropa y el club no se tocan. `club.py foto` saca tres fotos del salón sin calcular la luz.
 
 Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también la ropa. Otro golpe con este mismo personaje suma unos 260 KB. La ropa simulada de la prueba 1 ocupaba 10 MB por golpe.
+
+### Variantes y enganche (26/12/2026)
+
+La pregunta era si hay que capturar cada golpe o si alcanza con variar unos pocos y encadenarlos. La página tiene dos secuencias: "Drive y revés", sin variar nada, y "Efecto y potencia" (drive y revés con efecto, drive y revés de potencia). **Falta que Román las mire.**
+
+- **Postura:** los dos gestos quedan con los pies a unos 55 cm y el revés con las piernas alineadas; en el video tenía la derecha 24 cm atrás. El torso y el brazo no se tocan. "Piernas como antes" muestra las versiones anteriores (`derecha-antes` y `reves-antes`, que se borran cuando se apruebe).
+- **Enganche:** a mitad de camino entre dos toques la paleta está casi en el mismo lugar en los dos gestos. Ahí el cuerpo pasa de a poco de uno al otro y cada pie da un paso, primero uno y después el otro.
+- **Variantes** (`VARIANTES` en `golpes.py`): el efecto baja el cuerpo, inclina el recorrido hacia arriba y abre la paleta; la potencia agranda el giro del torso y el recorrido del brazo y apura el toque.
+
+| Al pegar | Hoja | Sube | Paleta cerrada | Pelota |
+|---|---|---|---|---|
+| Drive con efecto | 20 m/s | 36° | 16° | 10 m/s |
+| Drive de potencia | 27 m/s | 11° | 42° | 20 m/s |
+| Revés con efecto | 13 m/s | 30° | 10° | 10 m/s |
+| Revés de potencia | 13 m/s | 26° | 45° | 14 m/s |
+
+Límites conocidos: los dos reveses se diferencian más por la cara de la paleta y la pelota que por el brazo; y el rival hace la misma secuencia, así que a la salida con efecto le llega una pelota de un rival que no cortó, porque el corte todavía no está capturado.
 
 ## Licencias
 
@@ -122,6 +140,8 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 | 25/12/2026 | Primero se aprueba el muñeco sin ropa y después se viste: los errores de movimiento se ven antes y se corrigen más rápido |
 | 25/12/2026 | Román aprueba la animación y descarta los tres estilos de dibujo para el juego |
 | 25/12/2026 | Se guarda en esta carpeta, sin tocar el juego y sin los videos |
+| 26/12/2026 | Los golpes de cerca de la mesa salen de la misma base: pies a unos 55 cm y alineados (Román). El revés del video tenía una postura menos usada hoy, y el drive venía de un jugador que abre mucho las piernas. Así cualquier golpe engancha con cualquiera |
+| 26/12/2026 | Antes de capturar más golpes se prueba variar y encadenar los que ya están (Román propuso intercalarlos) |
 | 25/12/2026 | Variedad de golpes: topspin de revés, después el corte común (el de empujar, no el de defensor) y al final el saque péndulo. De videos públicos, porque Román vuelve al club en un mes. Si uno se complica, se frena y se espera a filmarlo |
 | 25/12/2026 | Se prueba el golpe con el estilo del juego (aprobado por Román). Según el registro, ese estilo es la miniatura 3D, así que se usa el personaje ya aprobado y no uno nuevo |
 
@@ -148,6 +168,8 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 | La luz calculada dejaba negro un paño y colaba sol por las juntas | Mirar unas fotos de cada pared antes de lanzar el cálculo largo |
 | Las animaciones del juego se habían frenado al querer sumar variedad de golpes (aclarado por Román el 25/12/2026), no por tener que repetirlas para cada jugador | Antes de pensar en el partido, comprobar que un golpe nuevo y distinto sale rápido y sin acomodar poses a mano |
 | Los brazos de la miniatura son más largos y gruesos: en el revés la hoja atravesaba el brazo libre y el toque quedaba bajo la mesa | Medir las distancias entre paleta, brazo libre y pelota, no mirarlas. El brazo libre se aparta y el toque lleva su altura (`alto` en `golpes.py`) |
+| Al esquivar el muslo, el brazo saltaba de un lado al otro. El drive aprobado ya tenía un latigazo así entre dos golpes y no se había visto | El control de velocidad mira también entre golpe y golpe. El cálculo se guía por arriba del muslo, prueba dos caminos y reparte el desvío en el tiempo |
+| Forzar la altura justa del toque aplastaba el golpe: el de efecto subía menos que el normal | Mover todo el recorrido y medir la dirección de la hoja al pegar, no solo la altura |
 | La velocidad de la hoja subía, frenaba y volvía a subir, y en las fotos no se notaba | Mirar siempre la curva de velocidad: tiene que haber una sola subida por golpe |
 | La captura no da bien cuánto gira el antebrazo sobre sí mismo, y la mano quedaba espejada | La mano sale de la hoja y de un agarre fijo, no del giro que da la captura |
 | La cámara del video se movía y los logos fijos la hacían parecer quieta | Tapar lo que está pegado a la imagen (`fijos` en `toma.py`) |
@@ -158,6 +180,6 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 Nada de esto está aprobado todavía:
 
 - El corte común y el saque péndulo, con videos que elija él.
-- Enganchar un golpe con otro distinto: hoy cada uno se repite solo.
+- Que Román mire las piernas alineadas y las dos secuencias. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
 - Medir la fluidez en una placa de video real y en un celular.

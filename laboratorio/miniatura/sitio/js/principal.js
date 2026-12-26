@@ -10,12 +10,20 @@ import { Imagen } from './imagen.js';
 
 const $ = (id) => document.getElementById(id);
 const LARGO_DE_MESA = 2.74;
-const GOLPES = { derecha: 'Topspin de derecha', reves: 'Topspin de revés' };
-const est = { golpe: 'reves', fase: 0.12, vel: 0.5, corre: true, rampa: true, cam: 'tv' };
+const GOLPES = {
+  derecha: 'Topspin de derecha',
+  reves: 'Topspin de revés',
+  intercalados: 'Drive y revés',
+  variados: 'Con efecto y de potencia',
+};
+const SECUENCIAS = ['intercalados', 'variados'];
+// los golpes que cambiaron de postura se pueden ver también como estaban
+const ANTES = { derecha: 'derecha-antes', reves: 'reves-antes' };
+const est = { antes: false, golpe: 'intercalados', fase: 0.12, vel: 0.5, corre: true, rampa: true, cam: 'tv' };
 const lienzo = $('escena');
 
 async function cargar() {
-  const total = 21e6;
+  const total = 22e6;
   let hecho = 0;
   const bajar = async (n) => {
     const r = await fetch('datos/' + n);
@@ -40,7 +48,7 @@ async function cargar() {
     t.needsUpdate = true;
     return t;
   };
-  const G = Object.keys(GOLPES),
+  const G = [...Object.keys(GOLPES), ...Object.values(ANTES)],
     N = [...G.map((g) => g + '.json'), 'modelo.json', 'club.json'],
     B = [...G.map((g) => g + '.bin'), 'modelo.bin', 'club.bin', 'vista.hdr'],
     I = ['berazategui-frente', 'berazategui-espalda', 'remanso-frente', 'remanso-espalda', 'escudo-tmr', 'escudo-gtm', 'luz'];
@@ -87,9 +95,10 @@ async function iniciar() {
     polvo = crearPolvo(escena, club.sol);
 
   // ---- los dos jugadores, con las camisetas de sus clubes
-  const movimientos = Object.fromEntries(Object.keys(GOLPES).map((g) => [g, new Movimiento(R[g + '.json'], R[g + '.bin'])])),
+  const movimientos = Object.fromEntries([...Object.keys(GOLPES), ...Object.values(ANTES)].map((g) => [g, new Movimiento(R[g + '.json'], R[g + '.bin'])])),
     modelo = leerModelo(R['modelo.json'], R['modelo.bin']);
-  let mov = movimientos[est.golpe];
+  const cual = () => (est.antes && ANTES[est.golpe]) || est.golpe;
+  let mov = movimientos[cual()];
   const yo = new Figura(
     modelo,
     mov,
@@ -167,7 +176,7 @@ async function iniciar() {
   const seguirA = (f, v) => {
     f = (f - Math.floor(f)) * 96;
     const i = Math.floor(f) % 96;
-    const paneo = paneos[est.golpe];
+    const paneo = paneos[cual()];
     return v.lerpVectors(paneo[i], paneo[(i + 1) % 96], f - Math.floor(f));
   };
   // lugar, hacia dónde mira, lente, si acompaña y cuánto se desenfoca el fondo
@@ -238,6 +247,14 @@ async function iniciar() {
   llave('rampa', (v) => (est.rampa = v), true);
   llave('esqueleto', (v) => (yo.palitos.visible = v), false);
   llave('estelas', (v) => (estela.malla.visible = pelota.estela.malla.visible = v), true);
+  llave(
+    'antes',
+    (v) => {
+      est.antes = v;
+      elegir(est.golpe);
+    },
+    false,
+  );
   llave('rival', (v) => (rival.grupo.visible = v), true);
   llave(
     'referencia',
@@ -282,6 +299,12 @@ async function iniciar() {
     reloj = 0;
   const medio = new THREE.Vector3(),
     Q = new THREE.Vector3();
+  // en las secuencias, qué golpe se está viendo
+  const nombrar = (f) => {
+    const lejos = mov.toques.map((t) => Math.abs(((((f - t + 0.5) % 1) + 1) % 1) - 0.5)),
+      texto = SECUENCIAS.includes(est.golpe) ? mov.nombres[lejos.indexOf(Math.min(...lejos))] : 'Prueba 2: la miniatura del juego';
+    if ($('ahora').textContent !== texto) $('ahora').textContent = texto;
+  };
   const cuadro = () => {
     const w = lienzo.clientWidth,
       h = lienzo.clientHeight;
@@ -292,9 +315,10 @@ async function iniciar() {
       imagen.ajustar(w, h);
     }
     const f = est.fase;
+    nombrar(f);
     pelota.fijar(f, camara.position);
     yo.fijar(f, pelota.malla.position);
-    if (rival.grupo.visible) rival.fijar(f - mov.tau / mov.total, pelota.malla.position);
+    if (rival.grupo.visible) rival.fijar(mov.faseDelRival(f), pelota.malla.position);
     if (estela.malla.visible) estela.poner((u) => [0.42, 0.2].map((l) => yo.enLaPaleta(f - (0.004 + u * 0.04) / mov.ciclo, l)));
     rayos.material.uniforms.tiempo.value = polvo.material.uniforms.tiempo.value = reloj;
     polvo.material.uniforms.alto.value = h * renderer.getPixelRatio();
@@ -343,9 +367,10 @@ async function iniciar() {
   };
   const elegir = (g) => {
     est.golpe = g;
-    mov = yo.mov = rival.mov = pelota.mov = movimientos[g];
+    mov = yo.mov = rival.mov = pelota.mov = movimientos[cual()];
+    $('antes').disabled = !ANTES[g];
     $('titulo').textContent = GOLPES[g];
-    $('marcas').innerHTML = mov.toques.map((i, n) => `<i style="left:${i * 100}%">Golpe ${n + 1}</i>`).join('');
+    $('marcas').innerHTML = mov.toques.map((i, n) => `<i style="left:${i * 100}%">${mov.nombres[n]}</i>`).join('');
     if (est.cam) irA(est.cam);
   };
   grupo('golpes', elegir, est.golpe);

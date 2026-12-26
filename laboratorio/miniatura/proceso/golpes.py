@@ -1,14 +1,89 @@
-"""Lo propio de cada golpe: un golpe nuevo es un lazo capturado y una entrada en esta lista.
+"""Qué golpes hay y cómo se arman. Un golpe nuevo es un lazo capturado y una entrada en GESTOS; una secuencia es una entrada en SECUENCIAS.
 
-lazo: el archivo de laboratorio/trabajo/. cara: con qué lado de la hoja pega (1 el de derecha, -1 el de revés).
-antes: muestras entre el toque y el evento que marca el lazo. lugar: dónde queda el toque, en metros (x desde el medio de la mesa,
-z desde el borde: positivo es afuera). alto: a qué altura toca, en metros, si copiar las direcciones del brazo lo deja mal: los brazos de
-la miniatura son más largos que los de una persona.
+Los largos van en metros de la miniatura y los ángulos en grados.
 """
 
-GOLPES = {
+# Los pies de los golpes de cerca de la mesa quedan parecidos, para poder pasar de uno a otro sin acomodarse.
+ANCHO = 0.55
+
+# lazo: el archivo de laboratorio/trabajo/. cara: con qué lado de la hoja pega (1 el de derecha, -1 el de revés).
+# antes: muestras entre el toque y el evento que marca el lazo. alto: a qué altura toca como mínimo, si copiar las direcciones del brazo lo deja mal: los
+# brazos de la miniatura son más largos que los de una persona. lugar: dónde queda el toque (x desde el medio de la mesa, z desde el borde).
+# postura: cómo se corrigen las piernas de la captura. giro: cuánto se gira la base, pies y cadera, hacia la izquierda. ancho: separación entre
+# los tobillos. atras: cuánto queda el pie derecho detrás del izquierdo.
+GESTOS = {
     # el evento es cuando la mano sube más rápido; con brazos cortos, si toca antes queda bajo la mesa
-    "derecha": dict(lazo="lazo.npz", cara=1, antes=0.6, lugar=(0.25, 0.60)),
-    # el evento ya es el toque
-    "reves": dict(lazo="lazo-reves.npz", cara=-1, antes=0.0, lugar=(-0.30, 0.20), alto=0.92),
+    "derecha": dict(lazo="lazo.npz", cara=1, antes=0.6, lugar=(0.25, 0.42), alto=0.90, postura=dict(ancho=ANCHO)),
+    # el evento ya es el toque. En el video tenía la pierna derecha 24 cm atrás: se alinea (Román, 26/12/2026)
+    "reves": dict(
+        lazo="lazo-reves.npz",
+        cara=-1,
+        antes=0.0,
+        lugar=(-0.30, 0.20),
+        alto=0.92,
+        postura=dict(giro=16, ancho=ANCHO, atras=0.02),
+    ),
+}
+
+# Cómo se transforma un gesto sin capturarlo de nuevo. Todo aparece y desaparece alrededor del toque.
+# baja: cuánto se hunde el cuerpo antes de pegar. sube: cuánto más abajo arranca y más arriba termina la mano. inclina: cuánto más hacia arriba va
+# todo el recorrido. abre: la cara de la paleta (negativo, cierra). torso: por cuánto se multiplica el giro del pecho. brazo: por cuánto, el recorrido del brazo. apuro: por cuánto, la
+# velocidad al pegar. toca: cuánto más arriba o más abajo pasa la mano al pegar. alto: la altura mínima del toque; con justo, la exacta: eso
+# además aplana el golpe, que sale más hacia adelante.
+VARIANTES = {
+    "efecto": {
+        "derecha": dict(baja=0.07, sube=0.08, toca=-0.10, inclina=18, abre=32, apuro=0.90, alto=0.85),
+        "reves": dict(baja=0.07, sube=0.06, toca=-0.08, inclina=30, abre=34, apuro=0.95, alto=0.85),
+    },
+    "potencia": {
+        "derecha": dict(torso=1.10, brazo=1.06, abre=-4, apuro=1.03, alto=0.98, justo=True),
+        "reves": dict(torso=2.0, brazo=1.22, abre=-4, apuro=1.25, alto=0.97, justo=True),
+    },
+}
+
+# De cada golpe de una secuencia: el gesto, qué repetición de la captura usa, la variante, cuántos segundos vuela la pelota hasta el rival
+# y con cuánto efecto sale (giros, en vueltas por segundo). vuelta: segundos que tarda en volver. adelante: cuánto más cerca de
+# la mesa se para que en los otros golpes.
+_n = dict(vuelo=0.40, vuelta=0.40)
+SECUENCIAS = {
+    "intercalados": dict(
+        lugar=(0.08, 0.36),
+        golpes=[
+            dict(gesto="derecha", toma=3, adelante=0.18, nombre="Drive") | _n,
+            dict(gesto="reves", toma=1, nombre="Revés") | _n,
+            dict(gesto="derecha", toma=2, nombre="Drive") | _n,
+            dict(gesto="reves", toma=4, nombre="Revés") | _n,
+        ],
+    ),
+    "variados": dict(
+        lugar=(0.08, 0.36),
+        golpes=[
+            dict(
+                gesto="derecha",
+                toma=3,
+                adelante=0.18,
+                variante="efecto",
+                nombre="Drive con efecto",
+                vuelo=0.54,
+                vuelta=0.44,
+                giros=[145, 160],
+            ),
+            dict(
+                gesto="reves", toma=1, variante="efecto", nombre="Revés con efecto", vuelo=0.48, vuelta=0.42, giros=[145, 160]
+            ),
+            dict(
+                gesto="derecha",
+                toma=3,
+                adelante=0.18,
+                variante="potencia",
+                nombre="Drive de potencia",
+                vuelo=0.33,
+                vuelta=0.45,
+                giros=[70, 95],
+            ),
+            dict(
+                gesto="reves", toma=4, variante="potencia", nombre="Revés de potencia", vuelo=0.33, vuelta=0.45, giros=[70, 95]
+            ),
+        ],
+    ),
 }
