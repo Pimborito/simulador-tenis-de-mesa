@@ -21,10 +21,10 @@ def rapidez(g, p):
     return np.linalg.norm(np.roll(p, -1, 0) - np.roll(p, 1, 0), axis=1) * g.FPS / 2
 
 
-def tirones(v):
+def tirones(v, quieta=QUIETA):
     """Cuántas veces frena y vuelve a acelerar desde que arranca hasta que se detiene."""
     k = v.argmax()
-    lenta = np.flatnonzero(v < QUIETA * v[k])
+    lenta = np.flatnonzero(v < quieta * v[k])
     a, b = max([i for i in lenta if i < k], default=0), min([i for i in lenta if i > k], default=len(v))
     return len(find_peaks(-v[a : b + 1], prominence=CAE * v[k])[0])
 
@@ -45,7 +45,7 @@ def medir(nombre):
         "pecho": g.P[:, NUMERO["pecho"]],
         "cabeza": g.P[:, NUMERO["cabeza"]],
     }
-    x = np.arange(-0.5, 0.5, 0.01)
+    x = np.arange(-0.5, 0.5, 0.01 if len(g.toques) > 1 else 0.0025)
     fig, ejes = plt.subplots(len(partes), 1, figsize=(8, 11), sharex=True)
     print(nombre)
     mal = 0
@@ -60,7 +60,8 @@ def medir(nombre):
         eje.set_ylim(0)
         aviso = ""
         if que == "hoja":
-            mal = sum(tirones(v) > 0 for v in C[:, abs(x) <= 0.35])
+            # en un saque la hoja también se mueve rápido al armar: cuenta solo el golpe
+            mal = sum(tirones(v, QUIETA if len(C) > 1 else 0.45) > 0 for v in C[:, abs(x) <= 0.35])
             aviso = f"   <- TIRONES en {mal} de {len(C)} golpes" if mal else "   una sola subida en cada golpe"
             for f, r in latigazos(g, v):
                 mal += 1

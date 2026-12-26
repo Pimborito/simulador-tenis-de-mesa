@@ -1,0 +1,56 @@
+"""Ubica las cámaras y junta las dos vistas en un solo cuerpo, en ejes de mesa. Escribe trabajo/<golpe>/cuerpo.npz.
+
+La primera vista es la que se copia. La otra es otra repetición del mismo gesto: corrige sobre todo la profundidad, que con una cámara sola
+queda mal, y completa lo que la primera no ve.
+"""
+
+from unico import *
+
+PROFUNDIDAD, OTRA = 0.12, 0.45  # cuánto pesa la dirección en que mira cada cámara, y la segunda vista entera
+v1, v2 = continuas
+c1, c2 = camara(v1), camara(v2)
+X1, r1, M1 = en_la_mesa(v1, c1)
+X2, r2, M2 = en_la_mesa(v2, c2)
+X2 = X2 * largo_de_piernas(X1) / largo_de_piernas(X2)
+W = np.diag([1, 1, PROFUNDIDAD**2])
+R1, R2 = (Ro.from_rotvec(c[4:7]).as_matrix() for c in (c1, c2))
+P1, P2 = R1.T @ W @ R1, R2.T @ W @ R2
+
+# ---- a qué cuadro de la segunda corresponde cada uno de la primera: el camino de poses más parecidas, sin volver atrás
+n, m = len(X1), len(X2)
+C = np.stack([np.einsum("kji,il,kjl->k", e, P1 + P2, e) for e in (x[TRONCO_Y_BRAZOS] - X2[:, TRONCO_Y_BRAZOS] for x in X1)])
+D, de = np.full(C.shape, np.inf), np.zeros(C.shape, int)
+D[0] = C[0]
+for i in range(1, n):
+    for s in range(4):
+        q = np.r_[np.full(s, np.inf), D[i - 1, : m - s]] + 0.004 * abs(s - 1)
+        k = q < D[i]
+        D[i][k], de[i][k] = q[k], s
+    D[i] += C[i]
+k = [int(D[-1].argmin())]
+for i in range(n - 1, 0, -1):
+    k.append(k[-1] - de[i, k[-1]])
+k = G(np.array(k[::-1], float), 12)  # los dos llevan casi el mismo ritmo: los saltos del camino son ruido
+en = lambda Y: CS(np.arange(m), Y)(k)
+
+# ---- cada articulación, con lo que mejor ve cada cámara
+Y2 = en(X2)
+peso1, peso2 = np.ones((n, 24)), np.full((n, 24), OTRA)
+peso2[:, [0, 1, 2]] = 0.2
+peso2[:, [4, 5, 7, 8, 10, 11]] = 0.02  # a la segunda le tapa las piernas la mesa
+for a, b, los in toma.TAPADO.get(v1, []):
+    t = np.arange(n)
+    peso1[:, los] = np.maximum(0.02, 1 - np.clip(np.minimum(t - a, b - t) / 9, 0, 1))[:, None]
+X = np.zeros_like(X1)
+for j in range(24):
+    A = peso1[:, j, None, None] * P1 + peso2[:, j, None, None] * P2
+    b = peso1[:, j, None] * (X1[:, j] @ P1) + peso2[:, j, None] * (Y2[:, j] @ P2)
+    X[:, j] = np.linalg.solve(A, b[..., None])[..., 0]
+# la cadera queda donde se cruzan las dos miradas
+libre = lambda r: np.eye(3) - r[:, :, None] * r[:, None]
+A1, A2 = libre(r1), libre(U(en(r2))) * 0.5
+cadera = np.linalg.solve(A1 + A2, (A1 @ c1[1:4] + A2 @ c2[1:4])[..., None])[..., 0]
+aparta = np.linalg.norm(Y2 - X1, axis=2)
+print("las dos vistas difieren en cm: hombros", (aparta[:, [16, 17]].mean() * 100).round(1), "brazo que pega", (aparta[:, [19, 21]].mean() * 100).round(1), "cabeza", (aparta[:, 15].mean() * 100).round(1))  # fmt: skip
+print("pies a cm del piso", (np.percentile((X + cadera[:, None])[:, [10, 11], 1], [5, 50, 95]) * 100).round(1))
+np.savez(TRABAJO / "cuerpo.npz", X=X, cadera=cadera, k=k, M1=M1, M2=M2)

@@ -120,18 +120,21 @@ P["cuello"] = P["pecho"] + por(R["pecho"], [0, 0.322, 0])
 # ---- pelota aproximada, para la mirada
 cen = Z["cen"]
 im = EV.round().astype(int) % K
-blanco = np.zeros((K, 3))
-for k in range(K):
-    i = np.searchsorted(EV, k, side="right") - 1
-    a, b = EV[i], EV[(i + 1) % len(EV)]
-    x = ((k - a) % K) / ((b - a) % K or K) * 2
-    A_, B_ = cen[im[i]], cen[im[(i + 1) % len(EV)]]
-    lejos = np.array([A_[0] - 0.4, 1.5, A_[2] - 5.0])
-    blanco[k] = A_ + (lejos - A_) * x if x < 1 else lejos + (B_ - lejos) * (x - 1)
+if "blanco" in Z:  # un saque: la mira subir y bajar
+    blanco = Z["blanco"]
+else:
+    blanco = np.zeros((K, 3))
+    for k in range(K):
+        i = np.searchsorted(EV, k, side="right") - 1
+        a, b = EV[i], EV[(i + 1) % len(EV)]
+        x = ((k - a) % K) / ((b - a) % K or K) * 2
+        A_, B_ = cen[im[i]], cen[im[(i + 1) % len(EV)]]
+        lejos = np.array([A_[0] - 0.4, 1.5, A_[2] - 5.0])
+        blanco[k] = A_ + (lejos - A_) * x if x < 1 else lejos + (B_ - lejos) * (x - 1)
 blanco = suave(blanco, 9)
 mira = un(blanco - (P["cuello"] + [0, 0.35, 0]))
 frente = un(0.72 * mira + 0.28 * suave(-R["pecho"][:, :, 2], 10))
-frente[:, 1] = np.clip(frente[:, 1], -0.42, 0.1)
+frente[:, 1] = np.clip(frente[:, 1], -0.42, 0.55 if "blanco" in Z else 0.1)
 sube = un(0.32 * R["pecho"][:, :, 1] + 0.68 * arriba)
 z = -un(suave(un(frente), 5))
 x = un(np.cross(sube, z))
@@ -156,10 +159,14 @@ nz = lambda v: v / (v.norm(dim=-1, keepdim=True) + 1e-7)
 H = {"D": np.stack([np.cross(Z["cara"], Z["hoja"]), Z["cara"], Z["hoja"]], 2)}
 dedos = un(suave(J["dedI"] - J["munI"], 3))
 dorso = un(0.45 * arriba - 0.75 * R["pecho"][:, :, 0] - 0.15 * R["pecho"][:, :, 2])
+if "sostiene" in Z:  # con la pelota, la palma mira hacia arriba
+    w = Z["sostiene"][:, None]
+    dorso = dorso * (1 - w) - arriba * w
+    dedos = un(dedos * (1 - w * [0, 0.8, 0]))
 dorso = un(dorso - dedos * (dorso * dedos).sum(1, keepdims=True))
 H["I"] = np.stack([dedos, dorso, np.cross(dedos, dorso)], 2)
 D0 = {s: [un(J["cod" + s] - J["hom" + s]), un(J["mun" + s] - J["cod" + s])] for s in "DI"}
-PUNO = {"D": _v(0.151, 0.011, 0.085), "I": _v(0.0, 0, 0)}  # de la muñeca al origen de la mano
+PUNO = {"D": Z["puno"] if "puno" in Z else _v(0.151, 0.011, 0.085), "I": _v(0.0, 0, 0)}  # de la muñeca al origen de la mano
 HOJA = 0.305  # del puño al centro de la hoja
 arm = 26
 t = np.arange(K)
@@ -214,8 +221,8 @@ def adentro(p, c, M, radios, aire):
 # al pegar, la hoja queda a la altura pedida en cada toque, como mínimo o justa (0: la que salga)
 toque = T_(np.arange(K)[:, None] - EV)  # muestras hasta cada toque
 toque = (toque + K / 2) % K - K / 2
-por_fase = toque / float(np.median(np.diff(EV)))
-viene = torch.exp(-(toque / 12).square()).sum(1)  # la pelota está cerca
+por_fase = toque / float(np.median(np.diff(EV)) if len(EV) > 1 else K)
+viene = torch.exp(-(toque / 12).square()).sum(1) * ("blanco" not in Z)  # la pelota está cerca; en un saque no llega ninguna
 toque = torch.exp(-(toque / 3).square()) * T_(Z["alto"] > 0)
 
 
@@ -243,6 +250,9 @@ def costo():
     sobra_alto = torch.where(torch.tensor(Z["justo"]), -falta_alto, torch.zeros(1))
     falta_alto = torch.relu(falta_alto)
     c = c + 25 * (toque * torch.maximum(falta_alto, sobra_alto).square()).sum(1).mean()
+    if "alturas" in Z:
+        for y, n in ((pal[:, 1], 0), ((r["I"]["mun"] + r["I"]["M"][:, :, 0] * 0.12)[:, 1], 1)):
+            c = c + 1.2 * (y - T_(Z["alturas"][:, n])).square().mean()
     # el brazo libre le deja lugar a la hoja y a la pelota que llega: se corre él, no el que pega
     x, y = r["D"], r["I"]
     hoja = x["M"][:, :, 2].detach()
@@ -258,6 +268,11 @@ def costo():
         for f in (0, 0.2, 0.4, 0.6, 0.8):  # la pelota viene desde el rival
             d = (p - pal - T_([0, 0.0, -1.0]) * f).norm(dim=1)
             c = c + 8 * (viene * torch.relu(aire + 0.12 - d).square()).mean()
+    if "alturas" in Z:  # al armar el saque un antebrazo pasa por encima del otro sin tocarlo
+        A_, B_ = ([v["codo"] * (1 - f) + v["mun"] * f for f in (0.3, 0.5, 0.7, 0.9)] + [v["puno"] if v is x else dedos_] for v in (x, y))
+        for a in A_:
+            for b in B_:
+                c = c + 50 * torch.relu(0.23 - (a - b).norm(dim=1)).square().mean()
     for s in "DI":
         x = r[s]
         d = [(x["codo"], 0.09), (x["codo"] * 0.5 + x["mun"] * 0.5, 0.10), (x["mun"], 0.10), (x["puno"], 0.11)]
@@ -270,6 +285,9 @@ def costo():
                 (pal + hoja * (0.22 * math.cos(g)) + lado * (0.22 * math.sin(g)), 0.05) for g in np.arange(0, 6.28, 0.785)
             ] + [(pal, 0.05)]
         for p, aire in d:
+            if "lugar" in Z:
+                hondo = torch.stack([MESA_Y - p[:, 1], p[:, 0] - MESA_X, MESA_Z - p[:, 2]], 1).min(1).values
+                c = c + 60 * torch.relu(hondo + aire + 0.02).square().mean()
             c = c + 60 * adentro(p, centro + Rc @ T_([0, 0.05, 0.02]), Rc, T_([0.50, 0.50, 0.48]), aire).square().mean()
             for ce, M, ra in tronco:
                 c = c + 60 * adentro(p, ce, M, ra, aire * 0.8).square().mean()
@@ -280,17 +298,21 @@ def costo():
     for s in "DI":
         c = c + 4 * torch.relu(-(r[s]["a"] * r[s]["b"]).sum(-1) - 0.45).square().mean()
     m = nz(r["D"]["M"] @ T_(PUNO["D"]))
-    c = c + 1.5 * torch.relu(0.62 - (m * r["D"]["b"]).sum(-1)).square().mean()
+    c = c + 1.5 * torch.relu(DOBLA - (m * r["D"]["b"]).sum(-1)).square().mean()
     v = (w.roll(-1, 0) - w) * FPS
     peso = T_([1, 1, 0.8, 0.8, 2.2, 0])[None, :, None]
     c = c + 0.02 * (w.square() * peso).sum(-1).mean() * 6 + 3e-3 * v.square().sum(-1).mean() * 6
     return c
 
 
+DOBLA = -0.2 if "puno" in Z else 0.62  # con el agarre del saque la muñeca queda suelta y se dobla mucho más
+if "lugar" in Z:  # quien saca está pegado a la mesa: dónde queda, en las medidas de la miniatura
+    MESA_X, MESA_Y, MESA_Z = (cen[im[0]] + (np.array([-1.525 / 2, 0.76, 0]) - [Z["lugar"][0], 0, Z["lugar"][1]]) / ESCALA) * [1, 0, 1] + [0, 0.76 / ESCALA, 0]
 PASOS_DE_AJUSTE = 700
 mejor = None
 ventana = lambda medio_, largo_: torch.exp(-(((por_fase - medio_) / largo_) ** 4))
 del_reves = T_(Z["lado"] < 0)
+sin_reves = not (Z["lado"] < 0).any()
 # en qué momentos se guía: el armado del revés, o el revés entero y la salida
 for guiada in (
     (ventana(-0.18, 0.2) * del_reves).sum(1),
@@ -309,6 +331,8 @@ for guiada in (
     print("ajuste", round(c.item(), 5))
     if mejor is None or c.item() < mejor[0]:
         mejor = c.item(), co.detach().clone()
+    if "blanco" in Z and sin_reves:  # sin revés no hay de qué lado elegir
+        break
 with torch.no_grad():
     co.copy_(mejor[1])
 with torch.no_grad():
@@ -434,6 +458,7 @@ np.savez(
     P=np.stack([hueso[n][0] for n in nombres], 1).astype(np.float32),
     R=np.stack([hueso[n][1] for n in nombres], 1).astype(np.float32),
     pal=pal,
+    palma=r["I"]["mun"] + r["I"]["M"][:, :, 0] * 0.1 - r["I"]["M"][:, :, 1] * 0.085,  # donde apoya la pelota
     cara=r["D"]["M"][:, :, 1],
     EV=EV,
     FPS=FPS,

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
-import { Movimiento, leerModelo, Figura } from './figura.js';
+import { Movimiento, leerModelo, leerPieza, Figura } from './figura.js';
 import { crearSalon } from './salon.js';
 import { crearSol, crearRayos, crearPolvo } from './luz.js';
 import { Pelota, Estela } from './pelota.js';
@@ -15,11 +15,12 @@ const GOLPES = {
   reves: 'Topspin de revés',
   intercalados: 'Drive y revés',
   variados: 'Con efecto y de potencia',
+  saque: 'Saque péndulo corto',
 };
 const SECUENCIAS = ['intercalados', 'variados'];
 // los golpes que cambiaron de postura se pueden ver también como estaban
 const ANTES = { derecha: 'derecha-antes', reves: 'reves-antes' };
-const est = { antes: false, golpe: 'intercalados', fase: 0.12, vel: 0.5, corre: true, rampa: true, cam: 'tv' };
+const est = { antes: false, golpe: 'saque', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'frente' };
 const lienzo = $('escena');
 
 async function cargar() {
@@ -49,8 +50,8 @@ async function cargar() {
     return t;
   };
   const G = [...Object.keys(GOLPES), ...Object.values(ANTES)],
-    N = [...G.map((g) => g + '.json'), 'modelo.json', 'club.json'],
-    B = [...G.map((g) => g + '.bin'), 'modelo.bin', 'club.bin', 'vista.hdr'],
+    N = [...G.map((g) => g + '.json'), 'modelo.json', 'mano-saque.json', 'club.json'],
+    B = [...G.map((g) => g + '.bin'), 'modelo.bin', 'mano-saque.bin', 'club.bin', 'vista.hdr'],
     I = ['berazategui-frente', 'berazategui-espalda', 'remanso-frente', 'remanso-espalda', 'escudo-tmr', 'escudo-gtm', 'luz'];
   const r = await Promise.all([...N.map(json), ...B.map(bajar), ...I.map(imagen)]);
   return Object.fromEntries([...N, ...B, ...I].map((n, i) => [n, r[i]]));
@@ -97,6 +98,7 @@ async function iniciar() {
   // ---- los dos jugadores, con las camisetas de sus clubes
   const movimientos = Object.fromEntries([...Object.keys(GOLPES), ...Object.values(ANTES)].map((g) => [g, new Movimiento(R[g + '.json'], R[g + '.bin'])])),
     modelo = leerModelo(R['modelo.json'], R['modelo.bin']);
+  modelo.manoDeSaque = leerPieza(R['mano-saque.json'], R['mano-saque.bin']);
   const cual = () => (est.antes && ANTES[est.golpe]) || est.golpe;
   let mov = movimientos[cual()];
   const yo = new Figura(
@@ -188,6 +190,11 @@ async function iniciar() {
     impacto: [[-1.75, 1.12, -2.1], [0.16, 1.0, -0.1], 29, true, 0.045],
     espalda: [[0.95, 1.65, 3.6], [-0.05, 0.86, -0.9], 32, true, 0.022],
   };
+  // el que saca está de costado a la mesa: las cámaras cercanas lo miran desde donde se ve el pecho y la paleta
+  const AL_SACAR = {
+    frente: [[2.35, 1.3, 2.95], [0.05, 0.92, 0], 29, true, 0.03],
+    impacto: [[2.7, 1.55, -0.45], [0.1, 0.98, 0.05], 29, true, 0.035],
+  };
   const ahora = new THREE.Vector3(),
     antesDe = new THREE.Vector3();
   let sigue = false,
@@ -195,7 +202,7 @@ async function iniciar() {
     apertura = 0.04;
   const irA = (k, ya) => {
     est.cam = k;
-    const [p, t, f, s, ap] = CAMARAS[k];
+    const [p, t, f, s, ap] = (mov.agarre === 'saque' && AL_SACAR[k]) || CAMARAS[k];
     sigue = s;
     const base = s ? seguirA(est.fase, ahora) : ahora.set(0, 0, 0);
     antesDe.copy(ahora);
@@ -374,9 +381,9 @@ async function iniciar() {
     if (est.cam) irA(est.cam);
   };
   grupo('golpes', elegir, est.golpe);
-  irA('tv', true);
+  irA(est.cam, true);
   elegir(est.golpe);
-  irA('tv', true);
+  irA(est.cam, true);
   mover(0);
   window.lab = {
     est,

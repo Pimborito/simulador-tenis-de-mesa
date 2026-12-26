@@ -8,14 +8,14 @@
 <main>
   <canvas id="escena"></canvas><div id="toque" aria-label="Arrastrá para girar la cámara"></div>
   <figure id="lamina"><img src="datos/lamina.webp" alt="La ilustración del juego que sirve de referencia: el jugador por pegar de derecha"><figcaption>Ilustración del juego</figcaption></figure>
-  <header><h1 id="titulo">Topspin de revés</h1><p id="ahora">Prueba 2: la miniatura del juego</p></header>
+  <header><h1 id="titulo">Saque péndulo corto</h1><p id="ahora">Prueba 2: la miniatura del juego</p></header>
   <div id="carga"><p id="estado">Preparando el club</p><div><i id="barra"></i></div></div>
 </main>
 <section id="panel" aria-label="Controles">
   <div id="linea"><button id="jugar">Pausa</button><button id="atras" aria-label="Un paso atrás">◀</button>
     <div id="pista"><input id="tiempo" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Momento del movimiento"><div id="marcas"></div></div>
     <button id="adelante" aria-label="Un paso adelante">▶</button><button id="irImpacto">Impacto</button></div>
-  <div class="fila"><span>Golpe</span><div class="g" id="golpes"><button data-v="derecha">Derecha</button><button data-v="reves">Revés</button><button data-v="intercalados">Drive y revés</button><button data-v="variados">Efecto y potencia</button></div><button id="antes">Piernas como antes</button></div>
+  <div class="fila"><span>Golpe</span><div class="g" id="golpes"><button data-v="derecha">Derecha</button><button data-v="reves">Revés</button><button data-v="intercalados">Drive y revés</button><button data-v="variados">Efecto y potencia</button><button data-v="saque">Saque</button></div><button id="antes">Piernas como antes</button></div>
   <div class="fila"><span>Cámara</span><div class="g" id="camaras"><button data-v="tv">TV</button><button data-v="lateral">Lateral</button><button data-v="frente">De frente</button><button data-v="lamina">Como la lámina</button><button data-v="impacto">Impacto</button><button data-v="espalda">De atrás</button></div></div>
   <div class="fila"><span>Velocidad</span><div class="g" id="velocidad"><button data-v="1">Real</button><button data-v="0.5">1/2</button><button data-v="0.25">1/4</button><button data-v="0.1">1/10</button></div><button id="rampa">Frenar en el impacto</button></div>
   <div class="fila"><span>Mostrar</span><button id="referencia">Al lado de la lámina</button><button id="rival">Rival</button><button id="estelas">Estelas</button><button id="esqueleto">Esqueleto</button></div>

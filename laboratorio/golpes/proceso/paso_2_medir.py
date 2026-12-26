@@ -80,6 +80,8 @@ def goma(v, P, s, rojo):
 DATOS.mkdir(exist_ok=True)
 for v, d in VISTAS.items():
     z, P = np.load(TRABAJO / f"{v}-cuerpo.npz"), np.load(TRABAJO / f"{v}-detector.npz")["P"]
+    t = np.isfinite(P[:, 0, 0])  # donde el detector lo perdió, entre los cuadros vecinos
+    P = np.apply_along_axis(lambda y: np.interp(np.arange(len(P)), np.flatnonzero(t), y[t]), 0, P)
     sale = dict(J=(z["joints3d_nonparam"] / 1000).astype(np.float32), giros=z["pose"].astype(np.float32))
     if "fijos" in d:
         sale["fondo"] = fondo(v, P, d["fijos"])

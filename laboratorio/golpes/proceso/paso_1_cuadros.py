@@ -11,7 +11,7 @@ for v, d in VISTAS.items():
     a, b = d["cuadros"]
     c.set(1, a)
     antes, sale, van = None, None, 0
-    for _ in range(a, b):
+    while c.get(1) < b:
         ok, x = c.read()
         if not ok:
             break
@@ -28,5 +28,7 @@ for v, d in VISTAS.items():
             sale.set(cv2.VIDEOWRITER_PROP_QUALITY, 96)
         sale.write(x)
         van += 1
+        for _ in range(d.get("cada", 1) - 1):  # si el video es muy lento alcanza con uno de cada tantos
+            c.grab()
     sale.release()
     print(v, "cuadros distintos", van)

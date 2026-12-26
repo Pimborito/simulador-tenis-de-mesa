@@ -9,7 +9,7 @@ Lleva un golpe filmado a la miniatura 3D del juego. Los programas están en el r
 
 **Antes de capturar, ver si hace falta.** Sin video se puede cambiar poco: la postura, la altura del toque, el lugar y el enganche con otro golpe. Un golpe con otra intención (con efecto, de potencia) se captura: se probó fabricarlo variando el top normal (`VARIANTES` en `laboratorio/miniatura/proceso/golpes.py`) y al usuario se le notó la diferencia de calidad.
 
-**Hasta dónde está probado:** el proceso de `laboratorio/golpes/` se usó con un solo golpe, el topspin de revés. El de derecha salió con otro anterior. Lo que cambie en un golpe distinto (corte, saque) no está probado: avisarlo y no prometer tiempos.
+**Hasta dónde está probado:** el proceso de golpes repetidos se usó con el topspin de revés, y el de gestos únicos, con un saque péndulo. El topspin de derecha salió con otro anterior. Lo que cambie en un golpe distinto (corte, bloqueo) no está probado: avisarlo y no prometer tiempos.
 
 ## Reglas
 
@@ -55,6 +55,15 @@ El paso 3 está bien si las cámaras difieren entre 1 y 3 cm en lo que cada una 
 
 **Qué puede cambiar en otro golpe:** el paso 3 encuentra cada repetición por el momento en que la mano sube más rápido. En un corte la mano va hacia abajo y adelante, y en un saque hay más de un movimiento: ahí hay que elegir otra señal. Que sea una opción de `toma.py`, no un caso especial metido en el programa.
 
+**Si el gesto se hace una sola vez (un saque),** después del paso 2 van los programas `unico_*.py` en lugar de los pasos 3 a 5 (ver "Un gesto que se hace una sola vez" en el LEEME). Cambia lo que se necesita:
+
+- Alcanza con una repetición por video, pero en dos ángulos y con la mesa a la vista: en `MESA` de `toma.py` van 4 a 6 puntos de la mesa y la red por video, y de ahí sale la cámara.
+- La primera vista es la que se copia. La segunda puede ser otro saque del mismo jugador, si el gesto y el ritmo son parecidos.
+- `PELOTA` dice dónde empezar a seguirla y cuándo cae libre. `POR_SEGUNDO` sale de ahí: con el ritmo correcto cae con la gravedad.
+- La hoja se marca en unos 70 cuadros por vista, con el centro, la inclinación, el ancho y la punta del mango: ampliar un recorte alrededor de la muñeca y leerlo ahí.
+- `TAPADO`: los cuadros en que una cámara no ve un brazo. Se notan como un salto en la curva de la mano libre.
+- En la miniatura va en `SAQUES`, no en `GESTOS`. Comparar cada foto con el cuadro del video desde el mismo ángulo: las cámaras "De frente" e "Impacto" del saque son las de los dos videos.
+
 ## 4. La paleta
 
 1. Correr `python3 paso_4_paleta.py <golpe>` y después `python3 ../revisar/paleta_en_video.py <golpe>`: dibuja la paleta calculada sobre los cuadros reales de **todas** las vistas (`trabajo/<golpe>/paleta-<vista>.jpg`). Mirarlas enteras.
@@ -73,7 +82,7 @@ Dibujar un muñeco simple al lado del video, desde las mismas cámaras, y correg
 
 1. Sumar el golpe a `GESTOS` en `laboratorio/miniatura/proceso/golpes.py`: `cara` (1 si pega con el lado de derecha, -1 con el de revés), `lugar`, `antes`, `alto` si el toque queda bajo la mesa, y `postura`. Los golpes de cerca de la mesa usan todos los pies a `ANCHO` y alineados, para que enganchen entre sí; preguntarle al usuario si la postura del video es la que se usa hoy.
 2. Desde esa carpeta, en este orden: `python3 componer.py <golpe>`, `python3 movimiento.py <golpe>` y `python3 armar.py <golpe>`. El personaje, la ropa y el club no se tocan.
-3. Todos los tiros tienen que pasar la red y picar del otro lado. `armar.py` supone un peloteo en el que los dos repiten el mismo golpe: un saque necesita otra cosa.
+3. Todos los tiros tienen que pasar la red y picar del otro lado. `armar.py` supone un peloteo en el que los dos repiten el mismo golpe; un saque lleva su propia pelota (`pelota_del_saque.py`).
 4. Probarlo enganchado con otro golpe, en una entrada de `SECUENCIAS`: a mitad de camino entre toques la paleta tiene que estar cerca de la del otro golpe. Probar los dos sentidos: cada captura termina preparando lo que venía en su video, y si eso no es lo que sigue hay que soltarla antes (`suelta` y `espera`).
 5. Sumar el nombre en `GOLPES` de `sitio/js/principal.js`, el botón en `sitio/index.html` y el golpe en la lista de `revisar.py`.
 

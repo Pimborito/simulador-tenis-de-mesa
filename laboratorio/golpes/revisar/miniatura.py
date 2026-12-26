@@ -24,10 +24,13 @@ class Golpe:
         q = np.frombuffer(b, np.int16, n * 4, offset=-(-n * 6 // 4) * 4).reshape(-1, 4) / 32767
         self.R = Ro.from_quat(q).as_matrix().reshape(self.K, -1, 3, 3)
         self.toques = np.array(d["impactos"]) / d["total"] * self.K
-        self.periodo = np.median(np.diff(self.toques))
+        self.periodo = np.median(np.diff(self.toques)) if len(self.toques) > 1 else self.K  # un saque es un solo toque
         p = np.array(d["pelota"]["pts"])
         self.pelota = p[(np.arange(self.K) * len(p) / self.K).astype(int)]
         self.radio_pelota = d["radio"]
+        en_el_aire = d["pelota"].get("en_el_aire", [0, 0])  # un saque: de cuándo a cuándo no la lleva en la palma
+        k = np.arange(self.K) / self.K
+        self.vuela = (k > en_el_aire[0]) & (k < en_el_aire[1]) if en_el_aire[1] else np.ones(self.K, bool)
         x = (np.arange(self.K)[:, None] - self.toques + self.K / 2) % self.K - self.K / 2
         self.fase = x[np.arange(self.K), abs(x).argmin(1)] / self.periodo  # 0 en el toque
 

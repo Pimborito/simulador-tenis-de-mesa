@@ -101,3 +101,23 @@ SECUENCIAS = {
         ],
     ),
 }
+
+# Un saque no se repite solo: es un gesto suelto. Para verlo en continuado se le suma la espera y la vuelta al lugar, que no están en el video.
+# lugar: dónde toca la pelota (x desde el medio de la mesa, z desde el borde). quieto: segundos con la pelota en la palma antes de empezar.
+# listo: segundos que espera en posición. vuelve: segundos que tarda en volver a armar. giro: vueltas por segundo de la pelota (x es corte; y,
+# efecto lateral). propio y lejos: dónde pica primero de cada lado de la mesa (x, z).
+SAQUES = {
+    "saque": dict(
+        lazo="lazo-saque.npz",
+        cara=1,
+        lugar=(-0.60, 0.36),
+        alto=0.95,
+        quieto=0.35,
+        listo=0.75,
+        vuelve=1.5,
+        giro=(38, 26, 0),
+        propio=(-0.45, -0.34),
+        lejos=(-0.12, -1.80),
+        nombre="Saque péndulo",
+    ),
+}

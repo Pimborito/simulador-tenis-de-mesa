@@ -80,6 +80,13 @@ export class Pelota {
     return v.set(a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w);
   }
   fijar(fase, camara) {
+    // en un saque la pelota desaparece cuando termina el punto y aparece otra en la mano
+    const [desde, hasta] = this.mov.pelota.oculta || [2, 2],
+      f = fase - Math.floor(fase),
+      s = THREE.MathUtils.smoothstep,
+      se_ve = f < hasta ? 1 - s(f, desde - 0.01, desde) : s(f, hasta, hasta + 0.02);
+    this.malla.visible = se_ve > 0.01;
+    this.malla.scale.setScalar(Math.max(se_ve, 0.01));
     this.en(fase, this.malla.position);
     const largo = 0.026 / this.mov.ciclo,
       [A, B, L] = [0, 1, 2].map(() => new THREE.Vector3());
@@ -91,7 +98,7 @@ export class Pelota {
         .sub(B)
         .cross(B.copy(camara).sub(A))
         .normalize()
-        .multiplyScalar(this.radio * 0.9 * (1 - u * 0.6));
+        .multiplyScalar(this.radio * 0.9 * (1 - u * 0.6) * se_ve);
       return [A.clone().add(L), A.clone().sub(L)];
     });
   }

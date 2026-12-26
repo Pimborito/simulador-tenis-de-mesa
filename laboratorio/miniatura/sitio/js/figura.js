@@ -53,22 +53,36 @@ export class Movimiento {
   }
 }
 
+/** La malla de una pieza. */
+export function leerPieza(m, bin) {
+  const de = (T, [o, n]) => new T(bin, o, n),
+    g = new THREE.BufferGeometry(),
+    p = de(Uint16Array, m.pos),
+    P = new Float32Array(m.n * 3);
+  for (let i = 0; i < P.length; i++) P[i] = m.lo[i % 3] + (p[i] / 65535) * (m.hi[i % 3] - m.lo[i % 3]);
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(de(Int8Array, m.nor), 4, true));
+  g.setAttribute('extra', new THREE.BufferAttribute(de(Uint8Array, m.extra), 4, true));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(de(Uint8Array, m.huesos), 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(de(Uint8Array, m.pesos), 4, true));
+  g.setIndex(new THREE.BufferAttribute(de(Uint32Array, m.caras), 1));
+  return { ...m, geometria: g };
+}
+
+/** La misma malla sin lo que va pegado entero a un hueso. */
+function sinHueso(g, h) {
+  const s = g.clone(),
+    i = g.index.array,
+    H = g.attributes.skinIndex,
+    queda = [];
+  for (let k = 0; k < i.length; k += 3) if (H.getX(i[k]) !== h) queda.push(i[k], i[k + 1], i[k + 2]);
+  s.setIndex(queda);
+  return s;
+}
+
 /** Arma las mallas de cada tejido, una sola vez para todas las personas. */
 export function leerModelo(meta, bin) {
-  const de = (T, [o, n]) => new T(bin, o, n);
-  const geometria = (m) => {
-    const g = new THREE.BufferGeometry(),
-      p = de(Uint16Array, m.pos),
-      P = new Float32Array(m.n * 3);
-    for (let i = 0; i < P.length; i++) P[i] = m.lo[i % 3] + (p[i] / 65535) * (m.hi[i % 3] - m.lo[i % 3]);
-    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(de(Int8Array, m.nor), 4, true));
-    g.setAttribute('extra', new THREE.BufferAttribute(de(Uint8Array, m.extra), 4, true));
-    g.setAttribute('skinIndex', new THREE.BufferAttribute(de(Uint8Array, m.huesos), 4));
-    g.setAttribute('skinWeight', new THREE.BufferAttribute(de(Uint8Array, m.pesos), 4, true));
-    g.setIndex(new THREE.BufferAttribute(de(Uint32Array, m.caras), 1));
-    return { ...m, geometria: g };
-  };
+  const geometria = (m) => leerPieza(m, bin);
   const grupos = Object.fromEntries(Object.entries(meta.grupos).map(([k, v]) => [k, v.map(geometria)]));
   const inversas = meta.reposo.map((r) =>
     new THREE.Matrix4().set(r[0], r[3], r[6], r[9], r[1], r[4], r[7], r[10], r[2], r[5], r[8], r[11], 0, 0, 0, 1).invert(),
@@ -93,6 +107,7 @@ export class Figura {
     const esqueleto = new THREE.Skeleton(this.huesos, modelo.inversas),
       T = materiales(aspecto, { cabeza: modelo.cabeza.toArray() }, entorno);
     this.rasgos = {};
+    this.agarres = { comun: [], saque: [] };
     for (const m of [...modelo.grupos.cuerpo, ...modelo.grupos[quien]]) {
       const material = T[m.tejido];
       if (RASGOS.includes(m.tejido)) {
@@ -108,11 +123,19 @@ export class Figura {
         this.rasgos[m.clave] = o;
         continue;
       }
-      const o = new THREE.SkinnedMesh(m.geometria, material);
-      o.bind(esqueleto, new THREE.Matrix4());
-      o.frustumCulled = false;
-      o.castShadow = o.receiveShadow = true;
-      this.grupo.add(o);
+      const vestir = (g) => {
+        const o = new THREE.SkinnedMesh(g, material);
+        o.bind(esqueleto, new THREE.Matrix4());
+        o.frustumCulled = false;
+        o.castShadow = o.receiveShadow = true;
+        this.grupo.add(o);
+        return o;
+      };
+      if (m.partes.includes('paleta') && m.tejido === 'piel') {
+        // en el saque la paleta se agarra distinto: cambia solo la mano
+        this.agarres.comun.push(vestir(m.geometria));
+        this.agarres.saque.push(vestir(sinHueso(m.geometria, this.numero.manoD)), vestir(modelo.manoDeSaque.geometria));
+      } else vestir(m.geometria);
     }
     this.crearPalitos();
   }
@@ -179,6 +202,7 @@ export class Figura {
     R.boca.position.y = R.boca.userData.base.y - 0.008 * esfuerzo;
   }
   fijar(fase, pelota) {
+    for (const [a, mallas] of Object.entries(this.agarres)) for (const o of mallas) o.visible = a === (this.mov.agarre || 'comun');
     this.huesos.forEach((b, i) => this.mov.hueso(fase, i, b.position, b.quaternion));
     this.grupo.updateMatrixWorld(true);
     if (pelota) this.gesticular(fase, pelota);

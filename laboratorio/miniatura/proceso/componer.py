@@ -10,7 +10,7 @@ from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter1d as G
 from scipy.spatial.transform import Rotation as Ro
 from medidas import *
-from golpes import GESTOS, SECUENCIAS, VARIANTES
+from golpes import GESTOS, SAQUES, SECUENCIAS, VARIANTES
 from rutas import CAPTURA, TRABAJO
 
 FPS = 200
@@ -37,6 +37,13 @@ def leer(nombre):
     """El lazo en unidades de la miniatura, con el piso en su lugar y la postura corregida."""
     g = GESTOS[nombre]
     z = np.load(CAPTURA / g["lazo"])
+    m = a_la_miniatura(z)
+    del m["esc"]
+    acomodar(m["q"], **g.get("postura", {}))
+    return dict(m, K=int(z["K"]), toques=z["ev"] - g["antes"])
+
+
+def a_la_miniatura(z):
     q, ap = z["q"].astype(float), z["ap"].astype(float)
     largo = lambda a, b: np.median(np.linalg.norm(q[:, J[a]] - q[:, J[b]], axis=1))
     esc = sum(MIEMBROS["piernaD"]["largos"]) / np.mean(
@@ -44,9 +51,7 @@ def leer(nombre):
     )
     alto = np.median(np.r_[q[ap[0] > 0.5, J["tobI"], 1], q[ap[1] > 0.5, J["tobD"], 1]])
     lleva = lambda p: (p - [0, alto, 0]) * esc + [0, TOBILLO, 0]
-    m = dict(q=lleva(q), cen=lleva(z["cen"]), hoja=z["hoja"], cara=z["cara"], ap=ap.T)
-    acomodar(m["q"], **g.get("postura", {}))
-    return dict(m, K=int(z["K"]), toques=z["ev"] - g["antes"])
+    return dict(q=lleva(q), cen=lleva(z["cen"]), hoja=z["hoja"], cara=z["cara"], ap=ap.T, esc=esc)
 
 
 def acomodar(q, giro=0, ancho=None, atras=None):
@@ -257,9 +262,83 @@ def repetir(nombre):
     )  # fmt: skip
 
 
+# ---------------------------------------------------------------- un saque
+def sacar(nombre):
+    """El saque capturado, la espera en posición y la vuelta al lugar, en un ciclo."""
+    d = SAQUES[nombre]
+    z = np.load(CAPTURA / d["lazo"])
+    m = a_la_miniatura(z)
+    n, quieto, listo, vuelve = len(m["q"]), *(int(d[k] * FPS) for k in ("quieto", "listo", "vuelve"))
+    K, fin = quieto + n + listo + vuelve, quieto + n
+    toca, suelta = quieto + float(z["toca"]), quieto + float(z["suelta"])
+    s = np.arange(K)
+    x = np.clip((s - fin - listo) / vuelve, 0, 1)  # la vuelta, de 0 a 1
+
+    # antes y después de lo capturado sigue de largo cada vez más despacio, como si durara unas muestras más
+    medio = np.clip(s - quieto, 0, n - 1)
+    sigue = lambda x, cuanto: cuanto * (1 - np.exp(-np.maximum(x, 0) / cuanto))
+    pasa = sigue(s - fin + 1, 22) - sigue(quieto - s, 6)  # muestras de más, con signo
+
+    def seguir(v):
+        """Lo capturado, la espera y la vuelta a como empezó."""
+        forma = (-1,) + (1,) * (v.ndim - 1)
+        antes, despues = (v[8] - v[0]) / 8, (v[-1] - v[-9]) / 8
+        q = v[medio] + pasa.reshape(forma) * np.where((s < quieto).reshape(forma), antes, despues)
+        w = sm(x).reshape(forma)
+        return q * (1 - w) + q[0] * w
+
+    q, cen = seguir(m["q"]), seguir(m["cen"])
+    # la paleta gira por el camino más corto
+    M = Ro.from_matrix(np.stack([np.cross(m["cara"], m["hoja"]), m["cara"], m["hoja"]], 2))
+    antes, despues = ((M[i].inv() * M[f]).as_rotvec() / 8 for i, f in ((0, 8), (-9, -1)))
+    H = M[medio] * Ro.from_rotvec(pasa[:, None] * np.where((s < quieto)[:, None], antes, despues))
+    a, b = H[fin + listo - 1], H[0]
+    vuelta = a * Ro.from_rotvec((a.inv() * b).as_rotvec() * sm(x)[:, None])
+    H = np.where((x > 0)[:, None, None], vuelta.as_matrix(), H.as_matrix())
+    # mientras espera, respira: el peso va de un pie al otro
+    vaiven = sm((s - fin + 20) / 60) * (1 - sm(x * 3))
+    baja = 0.03 * vaiven * np.sin((s - fin) / FPS * 2 * np.pi * 1.5) ** 2
+    q[:, CUERPO, 1] -= baja[:, None]
+    cen[:, 1] -= baja
+    # vuelve caminando: el derecho da dos pasos y el izquierdo uno en el medio
+    ap = np.concatenate([np.repeat(m["ap"][:1], quieto, 0), m["ap"], np.ones((listo + vuelve, 2))])
+    for lado, pasos in (("D", ((0.0, 0.36), (0.56, 0.92))), ("I", ((0.28, 0.64),))):
+        los = [J[k + lado] for k in ("rod", "tob", "pun")]
+        w = sum(sm((x - i) / (f - i)) for i, f in pasos) / len(pasos)
+        alza = sum(np.sin(np.pi * np.clip((x - i) / (f - i), 0, 1)) ** 2 for i, f in pasos)
+        for k in los:
+            ida, vta = q[fin + listo - 1, k], q[0, k]
+            nuevo = ida + (vta - ida) * w[:, None]
+            nuevo[:, 1] += alza * (0.13 if k != los[0] else 0.07)
+            q[:, k] = np.where((x > 0)[:, None], nuevo, q[:, k])
+        ap[:, "ID".index(lado)] *= alza < 0.02
+    # la pelota, más o menos: para que la siga con la vista y le ponga la palma
+    palma = q[:, J["dedI"]] + [0, 0.06, 0]
+    k0, k1, r = int(suelta), int(toca), int(toca) + 8  # después de pegar mira un instante el lugar del toque, y recién ahí levanta la vista
+    blanco = palma.copy()
+    t = np.arange(k1 - k0) / FPS
+    T, g = (k1 - k0) / FPS, 9.81 / ESCALA
+    blanco[k0:k1] = palma[k0] + np.outer(t, (cen[k1] - palma[k0]) / T) + np.outer(g / 2 * (T * t - t * t), [0, 1, 0])
+    ojos = q[k1:, J["cabeza"]]
+    cerca, lejos = un(cen[k1] - ojos), un(cen[k1] + [0.5, 0.1, -5.0] - ojos)
+    u = sm((s[k1:] - r) / 70)[:, None]
+    blanco[k1:] = ojos + (cerca * (1 - u) + lejos * u) * np.linalg.norm(cen[k1] - ojos[0])
+    w = sm((x - 0.25) / 0.5)[:, None]
+    blanco = blanco * (1 - w) + palma * w
+    sostiene = np.where(s < k0 + 10, 1.0, 0) + sm((x - 0.4) / 0.4)
+    # la mesa no se achica con el jugador: las manos quedan a la misma altura respecto de ella que en el video
+    sube = 0.76 / ESCALA - 0.76 * m["esc"]
+    alturas = np.stack([cen[:, 1], q[:, J["dedI"], 1]], 1) + sube
+    return dict(
+        q=q, cen=cen, alturas=alturas, hoja=H[:, :, 2], cara=H[:, :, 1], ap=ap, K=K, toques=[toca], lado=[d["cara"]], alto=[d["alto"]], justo=[False],
+        nombres=[d["nombre"]], vuelo=[K / 2], blanco=blanco, sostiene=G(sostiene, 5, mode="wrap"), suelta=suelta, espera=[fin + 0.15 * listo, fin + 0.95 * listo],
+        puno=[0.12, 0.06, 0.14], lugar=d["lugar"],
+    )  # fmt: skip
+
+
 if __name__ == "__main__":
     nombre = sys.argv[1]
-    m = enganchar(SECUENCIAS[nombre]) if nombre in SECUENCIAS else repetir(nombre)
+    m = enganchar(SECUENCIAS[nombre]) if nombre in SECUENCIAS else sacar(nombre) if nombre in SAQUES else repetir(nombre)
     d = m["q"][:, J["tobD"]] - m["q"][:, J["tobI"]]
     print(nombre, "segundos", m["K"] / FPS, "ancho de pies cm", (np.percentile(d[:, 0], [5, 50, 95]) * ESCALA * 100).round(), "pie derecho atrás cm", (np.percentile(d[:, 2], [5, 50, 95]) * ESCALA * 100).round())  # fmt: skip
     np.savez(TRABAJO / f"compuesto-{nombre}.npz", FPS=FPS, **m)

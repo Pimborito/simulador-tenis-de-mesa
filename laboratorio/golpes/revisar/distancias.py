@@ -38,7 +38,7 @@ def medir(nombre):
     casos = {
         "hoja y brazo libre": entre(hoja, libre) - GRUESO,
         "brazo que pega y brazo libre": entre(pega, libre) - 2 * GRUESO,
-        "pelota y brazo libre": entre([g.pelota], libre) - GRUESO - g.radio_pelota,
+        "pelota y brazo libre": np.where(g.vuela, entre([g.pelota], libre) - GRUESO - g.radio_pelota, 9),
         "hoja y muslos": entre(hoja, muslos) - 0.16 * ESCALA,
         "hoja y cabeza": al_ovalo(g, hoja, *cabeza),
         "brazo que pega y cabeza": al_ovalo(g, pega, *cabeza) - GRUESO,
