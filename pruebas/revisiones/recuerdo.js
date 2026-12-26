@@ -106,6 +106,7 @@ const jugarSerie = (semilla, conMemoria, n = 120) => {
 const con = jugarSerie(900, true), sin = jugarSerie(900, false);
 console.log(`   (el que repite gana: contra quien lo recuerda ${pct(con)} · contra quien no ${pct(sin)})`);
 verificar(con <= sin + 0.04, 'que el rival recuerde no le sirve al que repite siempre lo mismo');
-verificar(con >= 0.1, 'y tampoco lo aplasta: el techo de adaptación se mantiene');
+// Desde la v0.141.0 repetir siempre el mismo lado ya cuesta sin que nadie recuerde nada: lo que se mira es cuánto agrega el recuerdo.
+verificar(con >= sin - 0.07, 'y tampoco lo aplasta: el techo de adaptación se mantiene');
 
 console.log(`\nerrores ${errores}`);

@@ -24,6 +24,8 @@ export const LECTURA_DE_POSICION = {
   fuerza: 0.8,
   estilos: { atacante: 1.2, allround: 1, defensor: 0.7 }, // el atacante busca el hueco para rematar; el defensor prefiere la seguridad
   minimoDeVentaja: 0.15,                                  // si ninguna zona queda al menos así de descubierta, no hay hueco que aprovechar
+  // El lado que pide el plan (v0.141.0): con qué frecuencia le hace caso y cuánto menos si el rival ya está parado ahí (menos descubierta que `siEstaAhi.desde`).
+  delPlan: { chance: 0.4, siEstaAhi: { desde: 0.4, chance: 0.12 } },
 };
 
 /**

@@ -161,11 +161,12 @@ function jugarAnotando(intervencion, politica) {
         const d = f.datos;
         if (partidoVisto !== d.partido.numero) partidoVisto = d.partido.numero;
         nota.tipos[d.decision.tipo] = (nota.tipos[d.decision.tipo] ?? 0) + 1;
-        if (d.decision.situacion?.marcador) nota.decisiones.push({ tipo: d.decision.tipo, set: d.decision.situacion.set, marcador: d.decision.situacion.marcador });
+        const esUnGolpe = !['plan', 'abandono', 'minuto'].includes(d.decision.tipo);
+        if (esUnGolpe) nota.decisiones.push({ tipo: d.decision.tipo, set: d.decision.situacion.set, marcador: d.decision.situacion.marcador });
         nota.puntos.push(...(d.partido.puntosNuevos ?? []));
         nota.manosDelRival.add(d.partido.rival?.mano);
-        if (d.decision.tipo !== 'plan' && d.decision.tipo !== 'abandono') nota.elecciones.push({ tipo: d.decision.tipo, elecciones: d.decision.elecciones, opciones: f.opciones, situacion: d.decision.situacion });
-        if (d.decision.tipo !== 'plan') nota.enCurso.push({ puntoQueSigue: nota.puntos.length + 1, golpes: d.decision.situacion.puntoEnCurso, tipo: d.decision.tipo });
+        if (esUnGolpe) nota.elecciones.push({ tipo: d.decision.tipo, elecciones: d.decision.elecciones, opciones: f.opciones, situacion: d.decision.situacion });
+        if (esUnGolpe) nota.enCurso.push({ puntoQueSigue: nota.puntos.length + 1, golpes: d.decision.situacion.puntoEnCurso, tipo: d.decision.tipo });
         r = juego.enviar({ tipo: 'responder', freno: f.id, clave: politica(f) });
       } else r = juego.enviar({ tipo: 'responder', freno: f.id, clave: 'porDefecto' });
     } else if (estado.estado === 'decidiendoSemana') {
@@ -255,18 +256,21 @@ console.log('\n7. Los cuatro niveles de intervención (v0.60)');
 const niveles = {};
 for (const nivel of ['plan', 'clave', 'puntosImportantes', 'todo']) niveles[nivel] = jugarAnotando(nivel, sinSimular);
 verificar(Object.values(niveles).every((n) => n.malas.length === 0 && n.terminados.length === 1), 'un partido en cada nivel se juega entero sin errores');
-const pidio = (n) => Object.keys(n.tipos).filter((t) => !['plan', 'abandono'].includes(t)).sort().join(',');
-verificar(pidio(niveles.plan) === '' && niveles.plan.tipos.plan === 1, 'con "plan" solo se elige el plan y el partido se juega solo');
+const pidio = (n) => Object.keys(n.tipos).filter((t) => !['plan', 'abandono', 'minuto'].includes(t)).sort().join(',');
+verificar(pidio(niveles.plan) === '' && niveles.plan.tipos.plan === 1, 'con "plan" solo se elige el plan (y lo que propone el profe en el minuto) y el partido se juega solo');
 verificar(niveles.plan.puntos.length > 20 && niveles.plan.puntos.every((p, i) => p.numero === i + 1 && p.golpes.length >= 1), 'con "plan" igual llegan todos los puntos con sus golpes');
 verificar(pidio(niveles.clave) === 'recepcion,saque,tercera', 'con "clave" pide saque, recepción y tercera');
 verificar(pidio(niveles.puntosImportantes).split(',').every((t) => ['peloteo', 'recepcion', 'saque', 'tercera'].includes(t)) && niveles.puntosImportantes.decisiones.length > 0, `con "puntosImportantes" pide golpes (${niveles.puntosImportantes.decisiones.length} decisiones)`);
 verificar(niveles.puntosImportantes.decisiones.length < niveles.clave.decisiones.length && niveles.clave.decisiones.length < niveles.todo.decisiones.length, 'las decisiones van de menos a más: puntos importantes < clave < todo');
-const importante = ([x, y], set, setDecisivo) => (x >= 9 && y >= 9) || ((x >= 10 || y >= 10) && Math.abs(x - y) <= 2) || (setDecisivo && x >= 8 && y >= 8) || (x >= 10 && x > y) || (y >= 10 && y > x);
+const importante = ([x, y], set, setDecisivo) => (x >= 9 && y >= 9) || ((x >= 10 || y >= 10) && Math.abs(x - y) <= 2) || (setDecisivo && x >= 8 && y >= 8) || (setDecisivo && set >= 3 && x + y === 0) || // el primero del set decisivo también (v0.78.0)
+  (x >= 10 && x > y) || (y >= 10 && y > x);
 verificar(niveles.puntosImportantes.decisiones.every((d) => importante(d.marcador, d.set, true)), 'con "puntosImportantes" se pregunta solo en puntos importantes (ajustados o de set)');
 // Todo punto importante del partido tuvo su pregunta: el marcador de antes de cada punto sale de los puntos publicados.
 const previos = (puntos) => puntos.map((p, i) => (i > 0 && puntos[i - 1].set === p.set ? puntos[i - 1].marcador : [0, 0]));
 const pi = niveles.puntosImportantes;
-const faltantes = pi.puntos.map((p, i) => ({ p, antes: previos(pi.puntos)[i] })).filter(({ p, antes }) => importante(antes, p.set, false) && !pi.decisiones.some((d) => d.set === p.set && d.marcador[0] === antes[0] && d.marcador[1] === antes[1]));
+const faltantes = pi.puntos.map((p, i) => ({ p, antes: previos(pi.puntos)[i] }))
+  .filter(({ p }) => p.sacaElUsuario || p.golpes.length > 1) // si el rival erra el saque no hay nada que decidir
+  .filter(({ p, antes }) => importante(antes, p.set, false) && !pi.decisiones.some((d) => d.set === p.set && d.marcador[0] === antes[0] && d.marcador[1] === antes[1]));
 verificar(faltantes.length === 0, `todo punto ajustado o de set tuvo su decisión (${faltantes.length} sin preguntar)`);
 verificar(esPuntoImportante({ marcador: [10, 3], puntoClave: false }) && esPuntoImportante({ marcador: [4, 10], puntoClave: false }) && esPuntoImportante({ marcador: [10, 10], puntoClave: true }) && esPuntoImportante({ marcador: [9, 9], puntoClave: true }), 'son importantes los puntos de set con cualquier ventaja y los puntos clave');
 verificar(!esPuntoImportante({ marcador: [5, 5], puntoClave: false }) && !esPuntoImportante({ marcador: [9, 7], puntoClave: false }) && !esPuntoImportante({ marcador: [0, 0], puntoClave: false }) && !esPuntoImportante({ marcador: [8, 8], puntoClave: false }), 'no lo son los puntos comunes (8-8 sin ser set decisivo tampoco)');

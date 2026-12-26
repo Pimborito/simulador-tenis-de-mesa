@@ -29,7 +29,7 @@ verificar(faltan(PARTIDO_EN_VIVO.modos).length === 0, 'los modos de partidos en 
 juego.enviar({ tipo: 'nuevaPartida', semilla: 7, arranque: 'deAdolescente' });
 const accionesDelJugador = juego.enviar({ tipo: 'estado' }).estado.acciones.map((a) => a.id);
 verificar(faltan([...accionesDelJugador, 'cambiarEnfoque', 'fundarClub', 'comprarClub', 'renacer']).length === 0, 'las acciones están en el LEEME');
-const decisionesEnVivo = ['plan', 'saque', 'recepcion', 'tercera', 'abandono', 'timeOut', 'coucheo'];
+const decisionesEnVivo = ['plan', 'saque', 'recepcion', 'tercera', 'abandono', 'minuto', 'timeOut', 'coucheo'];
 verificar(faltan(decisionesEnVivo.filter((d) => !['timeOut', 'coucheo'].includes(d))).length === 0 && leeme.includes('timeOut') && leeme.includes('coucheo'), 'los tipos de decisión en vivo están en el LEEME');
 
 // Las decisiones de cada área con pantalla: cada una está nombrada en el LEEME y dice cómo se ejecuta

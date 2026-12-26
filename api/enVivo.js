@@ -33,7 +33,7 @@ import { cambiarRelacion } from '../engine/carrera/profe.js';
 import { vistaDeUnEntrenamiento } from './vistas/jugador.js';
 import { planVisto } from './vistas/planTactico.js';
 import { vistaDeLaSerie, resumenDeLaSerie, textoDeLaSerie } from './serieEnVivo.js';
-import { armarDecision, golpesParaElegir, ajusteDelProfe, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes } from './decisionesEnVivo.js';
+import { armarDecision, golpesParaElegir, ajusteDelProfe, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes, minutoVisto } from './decisionesEnVivo.js';
 
 /** Corta la semana en una decisión del usuario. */
 class PausaDeLaSemana extends Error {
@@ -126,11 +126,13 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
     const r = pedir('abandono', { situacion: ultimaSituacion, lesion: { gravedad: lesion.gravedad, zona: lesion.zona } }, () => ({ abandonar: null }));
     return r.abandonar;
   };
+  /** El profe pidió minuto (engine/partido/minuto.js): el usuario le hace caso con el plan o sigue igual. El del rival no se decide. */
+  const decidirElMinuto = (minuto) => (minuto.lado === lado ? pedir('minuto', { situacion: ultimaSituacion, minuto: puntos.at(-1).minuto }, () => undefined) : undefined);
   // La situación del último punto que se jugó, para mostrar el marcador al decidir si abandona.
   let ultimaSituacion = { setNumero: 1, marcador: [0, 0], setsGanados: [0, 0], puntoClave: false, sacadorIndice: 0 };
 
   // En dobles el compañero juega con su IA y el plan que eligió el usuario para la pareja.
-  const opciones = { azar, mejorDe: info.mejorDe ?? 5, ajusteNervios: info.ajusteNervios, decidirAbandono, lecturaDeLaIA, [lado === 0 ? 'planA' : 'planB']: planId };
+  const opciones = { azar, mejorDe: info.mejorDe ?? 5, ajusteNervios: info.ajusteNervios, decidirAbandono, lecturaDeLaIA, bancos: info.bancos ?? null, decidirElMinuto, [lado === 0 ? 'planA' : 'planB']: planId };
   const partido = dobles
     ? jugarPartidoDoblesPorPasos({ ...opciones, parejaA: lados[0], parejaB: lados[1], [lado === 0 ? 'decisoresA' : 'decisoresB']: puesto === 0 ? [decisor] : [null, decisor] })
     : jugarPartidoPorPasos({ ...opciones, jugadorA: lados[0][0], jugadorB: lados[1][0], [lado === 0 ? 'decisorA' : 'decisorB']: decisor });
@@ -140,7 +142,7 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
       const v = paso.value;
       puntos.push(puntoDesde(mira, v, puntos.length + 1));
       ultimaSituacion = { setNumero: v.set, marcador: v.marcador, setsGanados: v.setsGanados, puntoClave: v.puntoClave, sacadorIndice: v.sacador, enJuego: v.enJuego };
-    }
+    } else if (paso.value.tipo === 'minuto') puntos.at(-1).minuto = minutoVisto(paso.value, lado);
     paso = partido.next();
   }
   return { ...paso.value, planDelUsuario: planId };
@@ -149,12 +151,12 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
 /** Avanza un partido en vivo sobre copias: o termina, o dice cuál es la próxima decisión. */
 function sondear(registro) {
   const { captura } = registro;
-  const { mejorDe, nervios, plan } = captura.info;
+  const { mejorDe, nervios, plan, bancos } = captura.info;
   const lados = structuredClone(captura.lados);
   const azar = restaurarAzar(captura.azarEstado);
   const puntos = [];
   try {
-    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, plan, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, detalle: captura.detalle, lecturaDeLaIA: captura.lecturaDeLaIA });
+    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, plan, bancos, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, detalle: captura.detalle, lecturaDeLaIA: captura.lecturaDeLaIA });
     return { fin: true, resultado, puntos };
   } catch (e) {
     if (e instanceof PausaDelPartido) return { fin: false, decision: e.decision, puntos };
@@ -262,7 +264,7 @@ function jugarSinPausas(partida, lectura) {
   return (a, b, info) => {
     const lados = [a, b].flat();
     if (lectura === 1 || !lados.includes(partida.usuario)) return null;
-    const opciones = { azar: partida.azar, mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios, decidirAbandono: info.decidirAbandono, lecturaDeLaIA: lectura, ...(info.plan ? { [lados.indexOf(partida.usuario) < lados.length / 2 ? 'planA' : 'planB']: info.plan } : {}) };
+    const opciones = { azar: partida.azar, mejorDe: info.mejorDe, ajusteNervios: info.ajusteNervios, decidirAbandono: info.decidirAbandono, bancos: info.bancos ?? null, lecturaDeLaIA: lectura, ...(info.plan ? { [lados.indexOf(partida.usuario) < lados.length / 2 ? 'planA' : 'planB']: info.plan } : {}) };
     return lados.length === 4 ? jugarPartidoDobles({ ...opciones, parejaA: a, parejaB: b }) : jugarPartido({ ...opciones, jugadorA: a, jugadorB: b });
   };
 }
@@ -338,7 +340,7 @@ function ganchos(sesion) {
         numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(lados, lugar, modalidad), serie: serieDelPartido(info, lados, lugar.lado, usuario),
         captura: {
           lados: structuredClone(lados), ...lugar, ...ajustesDelPartido(sesion, evento), lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo,
-          info: { mejorDe: info.mejorDe, plan: info.plan, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),
+          info: { mejorDe: info.mejorDe, plan: info.plan, bancos: info.bancos, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),
         },
       };
       ev.partidos[indice] = registro;

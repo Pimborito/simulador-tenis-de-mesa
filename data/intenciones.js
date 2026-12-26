@@ -2,13 +2,13 @@
 // con su estilo, su plan y lo que le aconsejó el profe. Lo que hace el motor está en engine/partido/intencion.js.
 //
 // riesgo: cuánto prefiere los golpes de riesgo (positivo) o los seguros (negativo). afinidad: cuánto mira que el golpe le quede bien a la pelota que
-// llega; con 15, quien lee la pelota al elegir la intención gana lo mismo que quien juega en táctico con las ayudas a la vista (pruebas/revisiones/
+// llega; con 12, quien lee la pelota al elegir la intención gana lo mismo que quien juega en táctico con las ayudas a la vista (pruebas/revisiones/
 // detalle-del-partido.js). alHueco: si manda la pelota siempre al lugar más descubierto del rival.
 
 export const INTENCIONES = {
-  atacar: { nombre: 'Atacar', riesgo: 3, afinidad: 15, alHueco: false },
-  asegurar: { nombre: 'Asegurar', riesgo: -4, afinidad: 15, alHueco: false },
-  mover: { nombre: 'Mover al rival', riesgo: 0, afinidad: 15, alHueco: true },
+  atacar: { nombre: 'Atacar', riesgo: 3, afinidad: 12, alHueco: false },
+  asegurar: { nombre: 'Asegurar', riesgo: -4, afinidad: 12, alHueco: false },
+  mover: { nombre: 'Mover al rival', riesgo: 0, afinidad: 12, alHueco: true },
 };
 
 /** Lo que se le dice al usuario de cada intención según el golpe que le toca. */

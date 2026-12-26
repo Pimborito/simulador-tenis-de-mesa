@@ -130,6 +130,12 @@ export function pedirAlProfe(jugador, ejercicio) {
 // opcional) y la de su club queda como la dejó. Los del mundo tienen siempre la de su club.
 const claveDeRelacion = (jugador) => (jugador.residencia && !jugador.esNpc ? 'relacionConElCentro' : 'relacionProfe');
 
+/** El profe de un jugador en su club, sin asignarle ninguno: el que tiene o el que le tocaría. Null si el club no tiene. */
+export function profeEnSuClub(club, jugador) {
+  if (!club?.profes?.length) return null;
+  return club.profes.find((p) => p.id === jugador.profeId) ?? club.profes.find((p) => !p.soloAsignados) ?? club.profes[0];
+}
+
 /** La relación con el profe con el que entrena hoy (0 a 100). */
 export const relacionActual = (jugador) => jugador[claveDeRelacion(jugador)] ?? RELACION_PROFE.inicial;
 

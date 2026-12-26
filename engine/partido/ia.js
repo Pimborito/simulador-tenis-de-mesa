@@ -91,14 +91,20 @@ function zonaDescubierta(posRival) {
   return d[mejor] >= LECTURA_DE_POSICION.minimoDeVentaja ? mejor : null;
 }
 
+/** Con qué frecuencia manda la pelota al lado que pide el plan: menos si ve al rival parado ahí. */
+function insistirConElPlan(zona, posRival) {
+  const { chance, siEstaAhi } = LECTURA_DE_POSICION.delPlan;
+  return posRival && descubiertoPorZona(posRival)[zona] < siEstaAhi.desde ? siEstaAhi.chance : chance;
+}
+
 function elegirZona(azar, propio, rival, plan, perfilZonas, balance, techo, posRival = null, lectura = 1) {
   // Con la posición del rival a la vista (motor detallado), quien lee el juego manda la pelota al hueco (v0.63.4).
   const hueco = zonaDescubierta(posRival);
   if (hueco && azar.chance(Math.min(1, LECTURA_DE_POSICION.fuerza * techo * (LECTURA_DE_POSICION.estilos[propio.estilo] ?? 1)))) return hueco;
   // El lado que pide el plan, si no hay un hueco mejor a la vista.
-  if (plan.zonaObjetivo && azar.chance(0.6)) return plan.zonaObjetivo;
-  // Con buena lectura táctica se busca más el lado débil del rival.
-  if (azar.chance(propio.atributos.lecturaTactica / 180 * lectura)) return ladoDebil(rival);
+  if (plan.zonaObjetivo && azar.chance(insistirConElPlan(plan.zonaObjetivo, posRival))) return plan.zonaObjetivo;
+  // Con buena lectura táctica se busca más el lado débil del rival; en el motor detallado, el que salió a buscar un lado no se va solo al otro (v0.141.0).
+  if (azar.chance(propio.atributos.lecturaTactica / 180 * lectura) && !(posRival && plan.zonaObjetivo && plan.zonaObjetivo !== ladoDebil(rival))) return ladoDebil(rival);
   return azar.elegirPonderado(adaptarPesos(perfilZonas, balance.zonas, balance.total, techo, balance.unidad, escritorio));
 }
 

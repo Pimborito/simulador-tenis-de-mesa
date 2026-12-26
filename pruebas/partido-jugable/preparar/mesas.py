@@ -23,5 +23,5 @@ def mesa(vista, cosas, medida, tanteador):
 
 mesa('pc', [(653, 400, 1041, 538), (1366, 416, 1508, 538), (1030, 743, 1193, 908), (1625, 743, 2000, 933)], (1920, 1080), (1640, 340, 2190, 547, ((1962, 291), (2183, 569))))
 
-a = np.array(Image.open(P + 'placard-01/imagenes/paleta.webp')); n, l, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 30).astype('uint8')); a[l != 1 + np.argmax(st[1:, 4])] = 0
+a = np.array(Image.open(P + 'perfil-01/imagenes/paleta.webp')); n, l, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 30).astype('uint8')); a[l != 1 + np.argmax(st[1:, 4])] = 0
 o = Image.fromarray(a); o = o.crop(o.getbbox()); o.resize((round(o.width * .8), round(o.height * .8)), Image.LANCZOS).save('imagenes/paleta-roja.webp', quality=90)

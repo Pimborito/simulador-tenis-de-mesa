@@ -1,5 +1,5 @@
 // Lo que se le muestra al usuario de su partido en vivo y lo que puede elegir (v0.86.0, antes en enVivo.js): los golpes y los puntos vistos desde su
-// lado, y cada decisión (plan, saque, recepción, tercera bola, peloteo y abandono) con sus opciones. Vale para singles, dobles y mixto. Son funciones
+// lado, y cada decisión (plan, saque, recepción, tercera bola, peloteo, abandono y minuto) con sus opciones. Vale para singles, dobles y mixto. Son funciones
 // puras: no juegan nada ni gastan azar; de la semana y de las respuestas se ocupa enVivo.js.
 
 import { manoDe, ladoEnLaMesa, caraDelGolpe } from '../engine/partido/mesa.js';
@@ -12,7 +12,10 @@ import { anticipacion } from '../engine/partido/anticipacion.js';
 import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, ZONAS, PLANES_TACTICOS } from '../data/golpes.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { INTENCIONES, TEXTOS_DE_INTENCION } from '../data/intenciones.js';
+import { TEXTOS_DEL_MINUTO } from '../data/minuto.js';
 import { ajusteDeSet } from '../engine/carrera/consejos.js';
+import { loQueEscribe } from '../engine/partido/minuto.js';
+import { llenar } from '../engine/textos.js';
 
 const nombreDeZona = (z) => PARTIDO_EN_VIVO.zonas[z] ?? z;
 export const planes = () => Object.entries(PLANES_TACTICOS).map(([clave, p]) => ({ clave, nombre: p.nombre }));
@@ -182,6 +185,22 @@ function decisionDeAbandono({ situacion, lesion }, mira) {
   };
 }
 
+/** El minuto que se pidió después de un punto (v0.141.0), visto desde el usuario. Del rival solo se sabe que lo pidió. */
+export function minutoVisto(minuto, lado) {
+  if (minuto.lado !== lado) return { quien: 'rival' };
+  const { plan, venia, sale, estaba } = minuto;
+  return { quien: 'usuario', renglones: loQueEscribe(minuto), plan: plan === venia ? null : { clave: plan, nombre: PLANES_TACTICOS[plan].nombre }, estaba, sale: { clave: sale, texto: TEXTOS_DEL_MINUTO.sale[sale] } };
+}
+
+/** El profe pidió minuto: hacerle caso con el plan o seguir igual. Si dice que siga igual, solo se lee. */
+function decisionDelMinuto({ situacion, minuto }, mira) {
+  const T = TEXTOS_DEL_MINUTO;
+  return {
+    tipo: 'minuto', titulo: T.titulo, texto: T.texto, situacion: { ...situacionDelPartido(situacion, mira), minuto }, elecciones: {},
+    opciones: [...(minuto.plan ? [{ clave: `minuto:${minuto.plan.clave}`, texto: llenar(T.hacerCaso, { plan: minuto.plan.nombre }) }] : []), { clave: 'minuto:igual', texto: T.seguir }],
+  };
+}
+
 const TITULOS_DEL_GOLPE = {
   saque: { titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.' },
   recepcion: { titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.' },
@@ -251,6 +270,7 @@ function decisionDeGolpe(tipo, sit, mira, detalle) {
 export function armarDecision(tipo, sit, mira, { consejo = null, detalle }) {
   if (tipo === 'plan') return decisionDelPlan(mira, consejo);
   if (tipo === 'abandono') return decisionDeAbandono(sit, mira);
+  if (tipo === 'minuto') return decisionDelMinuto(sit, mira);
   return decisionDeGolpe(tipo, sit, mira, detalle);
 }
 
@@ -260,6 +280,7 @@ export function traducirRespuesta(decision, clave) {
   if (!decision.opciones.some((o) => o.clave === clave)) return null;
   if (decision.tipo === 'plan') return { plan: clave.split(':')[1] };
   if (decision.tipo === 'abandono') return { abandonar: clave === 'abandonar' };
+  if (decision.tipo === 'minuto') return { plan: clave === 'minuto:igual' ? null : clave.split(':')[1] };
   const [tipo, zona] = clave.split(':');
   return tipo === 'intencion' ? { intencion: zona } : { tipo, zona };
 }

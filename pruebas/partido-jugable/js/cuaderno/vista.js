@@ -7,9 +7,10 @@ import { RITMOS } from '../ritmo.js';
 import { EFECTOS, finalDe, golpeDicho, LE_CUESTA, loQueTrae } from '../textos.js';
 import * as sonido from '../sonido.js';
 import { esperar, saltear } from '../tiempo.js';
+import { crearCamara } from './camara.js';
 import { columnas, pelotaDe } from './golpes.js';
 import { pasarA } from './giro.js';
-import { antesDelPartido, finDelPartido, finDelSet } from './hojas.js';
+import { antesDelPartido, comoSale, elMinuto, elMinutoDelRival, finDelPartido, finDelSet } from './hojas.js';
 import { palitos } from './mano.js';
 import { marcaDe } from './persona.js';
 import { crearPlano, dibujito } from './plano.js';
@@ -24,8 +25,8 @@ const tablero = ([a, b], debajo, [mio, suyo] = ['neutral', 'neutral'], importa =
 
 export async function crearVistaDelCuaderno(vista) {
   const paleta = await foto('paleta-roja');
-  const escenario = armar(`<main class="cuaderno"><div class="libro"><img class="fondo" src="imagenes/cuaderno-${vista}.webp" alt=""><section class="hoja izquierda"></section><section class="hoja derecha"></section><div class="giro"></div></div><div class="sombra"></div></main>`);
-  const { escala, sacar } = montar(escenario, vista); const q = (s) => escenario.querySelector(s); const libro = q('.libro'); const nitidez = Math.min(2.5, Math.max(1, escala() * devicePixelRatio));
+  const escenario = armar(`<main class="cuaderno"><div class="libro"><img class="fondo" src="imagenes/cuaderno-${vista}.webp" alt=""><section class="hoja izquierda"></section><section class="hoja derecha"></section><div class="giro"></div></div><div class="sombra toda"></div><div class="sombra mesa"></div></main>`);
+  const { escala, sacar } = montar(escenario, vista); const q = (s) => escenario.querySelector(s); const libro = q('.libro'); const nitidez = Math.min(2.5, Math.max(1, escala() * devicePixelRatio)); const camara = crearCamara(escenario, libro, vista);
   let op; let ultimos = []; let plano; let creyo = null; // `creyo`: lo que creyó del saque, si se equivocó, hasta que le pega
   let repintar = null; // mientras elige, cómo volver a mostrar los golpes si cambia la lectura
 
@@ -46,7 +47,7 @@ export async function crearVistaDelCuaderno(vista) {
   const carasDe = (gano) => (gano ? ['sonriente', 'neutral'] : ['neutral', 'sonriente']);
   const gestosDe = (tension) => (tension ? ['concentrado', 'concentrado'] : ['neutral', 'neutral']);
   function anotar({ marcador, sets, set, enJuego, tension }, gestos = gestosDe(tension)) {
-    escenario.dataset.tension = tension; q('.derecha .arriba').innerHTML = tablero(marcador, enJuego ?? dondeVan(set, sets), gestos, Boolean(enJuego)); q('.set').textContent = `Set ${set}`;
+    camara.tension(tension); q('.derecha .arriba').innerHTML = tablero(marcador, enJuego ?? dondeVan(set, sets), gestos, Boolean(enJuego)); q('.set').textContent = `Set ${set}`;
     q('.ultimos').innerHTML = ultimos.map(dibujito).join(''); q('.visto').innerHTML = loVisto();
   }
   /** Mientras el punto se juega solo: a qué velocidad verlo, jugarlo uno o ir al próximo. */
@@ -63,31 +64,36 @@ export async function crearVistaDelCuaderno(vista) {
   let abierto = false; // la primera hoja ya está abierta: no gira
   /** Da vuelta la hoja y espera que elija cómo seguir. `sigue`: el set que viene, si el partido no terminó. */
   async function hojaDe(hojas, sigue) {
-    escenario.dataset.tension = 0; await pasarA(libro, vista, hojas, { clase: 'del-set', gira: abierto }); abierto = true;
+    camara.tension(0); camara.mirar('todo'); sonido.fondo(null); await pasarA(libro, vista, hojas, { clase: 'del-set', gira: abierto }); abierto = true;
     const que = await alTocar(q('.hoja.derecha'), 'sigue'); sonido.lapiz(0.18); if (sigue) await hojaDeLosPuntos(sigue); return que;
   }
 
+  /** Un papel encima de la hoja; devuelve cómo sacarlo. */
+  function papel(html) { const p = armar(`<div class="encima">${html}</div>`); escenario.append(p); return p; }
+
   return {
-    cerrar: sacar,
+    cerrar: () => { sonido.fondo(null); sacar(); },
     empezar(opciones) { op = opciones; escenario.append(botonDeLectura(op.lectura, () => repintar?.())); },
     async arrancaElPunto({ solo: esSolo, ritmo, ...tanto }) {
-      anotar(tanto); plano.limpiar(op.notas.piques(), tanto.tension); if (esSolo) solo(); else vaciarAbajo(); if (tanto.tension && !esSolo) sonido.latido(); await esperar(ritmo.arranque);
+      camara.mirar(esSolo ? 'todo' : 'mesa'); anotar(tanto); sonido.fondo(tanto.tension); plano.limpiar(op.notas.piques(), tanto.tension); if (esSolo) solo(); else vaciarAbajo(); await esperar(ritmo.arranque);
     },
-    async golpe(golpes, i, { ritmo, espera }) {
+    /** @param {{ solo: boolean, ritmo: object, espera?: { posicion, posicionRival }, frena?: boolean }} como `espera`: dónde está cada uno, si después de este golpe hay que decidir */
+    async golpe(golpes, i, { solo: esSolo, ritmo, espera, frena }) {
       const golpe = golpes[i]; const seEntera = i === 1 && creyo; if (i === 1) creyo = null;
-      await plano.golpe(golpe, { vuelo: ritmo.vuelo, sigue: espera ?? golpes[i + 1]?.posicion ?? null, dicho: seEntera ? `era ${EFECTOS[golpes[0].pelota.efecto].dicho}` : ritmo.nombra ? golpeDicho(golpe) : '' });
+      if (!esSolo) camara.mirar('mesa');
+      await plano.golpe(golpe, { vuelo: ritmo.vuelo, sigue: espera?.posicion ?? golpes[i + 1]?.posicion ?? null, vuelve: espera?.posicionRival ?? golpes[i + 1]?.posicionRival ?? null, frena: frena ? () => camara.frenar(plano.enPantalla(golpe)) : null, dicho: seEntera ? `era ${EFECTOS[golpes[0].pelota.efecto].dicho}` : ritmo.nombra ? golpeDicho(golpe) : '' });
       if (!espera) await esperar(seEntera ? 700 : ritmo.entre);
     },
     async cierraElPunto(punto, { ritmo, cierraSet, solo: esSolo, ...tanto }) {
-      const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-ULTIMOS); anotar({ ...tanto, tension: Number(escenario.dataset.tension) }, carasDe(gano)); if (!esSolo || cierraSet) sonido.gente(gano);
+      const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-ULTIMOS); anotar({ ...tanto, tension: Number(escenario.dataset.tension) }, carasDe(gano)); sonido.fondo(null); if (!esSolo || cierraSet) sonido.gente(gano);
       const cartel = q('.final'); cartel.innerHTML = `<b>${finalDe(punto)}</b>${cierraSet ? `<span>Set para ${gano ? 'vos' : 'Medina'}</span>` : ''}`; cartel.className = `final se ${gano ? 'gana' : 'pierde'}`;
       await esperar(cierraSet ? 1900 : ritmo.cierre); cartel.className = 'final';
     },
     /** Lee el saque que le hicieron. */
-    async leer({ pelota }) { const cree = await leerElSaque({ hoja: q('.hoja.izquierda'), abajo: q('.abajo') }, { vista, paleta, lectura: op.lectura.valor, pelota, nitidez }); creyo = cree === pelota.efecto ? null : { cree }; },
+    async leer({ pelota }) { camara.mirar('todo'); const cree = await leerElSaque({ hoja: q('.hoja.izquierda'), abajo: q('.abajo') }, { vista, paleta, lectura: op.lectura.valor, pelota, nitidez }); creyo = cree === pelota.efecto ? null : { cree }; },
     async elegirGolpe(real, tanto) {
       const decision = creyo ? comoLaCree(real, creyo.cree) : real; const { tipo: fase } = decision; const { puntoEnCurso } = decision.situacion; const abajo = q('.abajo');
-      anotar(tanto); if (puntoEnCurso.length) plano.anotar(loQueTrae(decision.situacion.pelotaQueLlega), puntoEnCurso.at(-1)); if (tanto.tension) sonido.latido();
+      anotar(tanto); if (puntoEnCurso.length) plano.anotar(loQueTrae(decision.situacion.pelotaQueLlega), puntoEnCurso.at(-1)); camara.mirar('todo');
       const pintar = () => {
         const { tipo, zona } = eleccion.elegido; const { golpes, zonas } = loQueSeOfrece(decision, op.lectura.pistas); plano.zonas(zonas, zona, tipo && pelotaDe(fase, tipo), eleccion.zona); abajo.innerHTML = `<h2>${PREGUNTA[fase]}</h2>${columnas(fase, golpes, tipo)}`;
       };
@@ -95,6 +101,13 @@ export async function crearVistaDelCuaderno(vista) {
       abajo.classList.remove('hecho'); pintar(); repintar = pintar; abajo.onclick = (e) => { const b = e.target.closest('[data-golpe]'); if (b) eleccion.golpe(b.dataset.golpe); };
       const elegido = await eleccion.listo; abajo.onclick = null; repintar = null; plano.sinZonas(); abajo.classList.add('hecho'); return elegido;
     },
+
+    /** Su profe pidió minuto. @returns {Promise<string|null>} el plan que le propone, si le hace caso */
+    async minuto(datos) {
+      camara.tension(0); camara.mirar('todo'); sonido.fondo(0); const p = papel(elMinuto(datos)); const que = await alTocar(p, 'sigue'); sonido.lapiz(0.18);
+      p.innerHTML = comoSale(datos); await esperar(1700); p.remove(); return que === 'igual' ? null : que;
+    },
+    async minutoDelRival() { camara.tension(0); camara.mirar('todo'); const p = papel(elMinutoDelRival()); await esperar(1500); p.remove(); },
 
     /** @returns {Promise<string>} el plan elegido */
     antesDelPartido: (datos) => hojaDe(antesDelPartido({ ...datos, tablero: tablero([0, 0], 'Todavía no empezó') }), { set: 1, sets: [0, 0] }),

@@ -7,7 +7,8 @@
 import { crearAzar } from '../../engine/azar.js';
 import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
-import { jugarConSuPlan, balancePorPlan } from '../../engine/carrera/planTactico.js';
+import { balancePorPlan } from '../../engine/carrera/planTactico.js';
+import { jugarLosDelUsuario } from '../../engine/carrera/partidosDelUsuario.js';
 import { consejoDePartido } from '../../engine/carrera/consejos.js';
 import { PLANES_TACTICOS } from '../../data/golpes.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
@@ -32,16 +33,16 @@ console.log(`1. Cuánto pesa cada plan (${PARTIDOS} partidos por caso)`);
     if (usuario) { j.esNpc = false; j.cruces = {}; }
     return j;
   };
-  const gana = (plan, { mio = {}, suyo = {}, estilo = 'allround' }) => {
+  const gana = (plan, { mio = {}, suyo = {}, estilo = 'allround' }, partidos = PARTIDOS) => {
     let ganados = 0;
-    for (let n = 0; n < PARTIDOS; n++) {
+    for (let n = 0; n < partidos; n++) {
       const azar = crearAzar(3000 + n);
       const [u, r] = [jugador(azar, estilo, true, mio), jugador(azar, 'allround', false, suyo)];
       const soyA = n % 2 === 0;
       const x = jugarPartido(soyA ? { jugadorA: u, jugadorB: r, planA: plan, azar } : { jugadorA: r, jugadorB: u, planB: plan, azar });
       if ((x.ganador === 0) === soyA) ganados += 1;
     }
-    return (100 * ganados) / PARTIDOS;
+    return (100 * ganados) / partidos;
   };
   const casos = {
     parejo: {}, 'ataca bien': { estilo: 'atacante', mio: { derecha: 12, reves: 12, bloqueo: -12, defensa: -12 } }, 'ataca mal': { estilo: 'defensor', mio: { derecha: -10, reves: -10, bloqueo: 12, defensa: 12 } },
@@ -59,32 +60,34 @@ console.log(`1. Cuánto pesa cada plan (${PARTIDOS} partidos por caso)`);
   const mejores = Object.values(tabla).map((t) => CLAVES.reduce((m, c) => (t[c] > t[m] ? c : m)));
   // Con 9.000 partidos por caso los dos de lado rinden cerca de 1 punto más que los otros; con menos, cuál de los demás queda primero en un caso lo decide el azar.
   verificar(new Set(mejores).size >= 2, `ninguno es el mejor en todos los casos (${mejores.join(', ')})`);
-  const costo = (t) => t.equilibrado - t.agresivo;
-  verificar(costo(tabla['ataca bien']) < costo(tabla['ataca mal']), 'el agresivo le va mejor a quien ataca bien que a quien ataca mal');
+  // Es menos de un punto de diferencia (0,3 contra 0,9 con 12.000 partidos): hacen falta más para verlo.
+  const costo = (caso) => gana('equilibrado', casos[caso], 4 * PARTIDOS) - gana('agresivo', casos[caso], 4 * PARTIDOS);
+  verificar(costo('ataca bien') < costo('ataca mal'), 'el agresivo le va mejor a quien ataca bien que a quien ataca mal');
 }
 
 console.log('\n2. A qué partidos llega');
 {
   const p = comun.figura({ semilla });
-  const gancho = () => null;
-  verificar(jugarConSuPlan(p, gancho) === gancho && jugarConSuPlan(p, undefined) === undefined, 'sin plan, el gancho de la semana queda como vino');
   const rival = p.mundo.jugadores.find((j) => j.sexo === 'm' && j.edad > 18);
+  const sinPlan = jugarLosDelUsuario(p, (a, b, info) => { verificar(!('plan' in info), 'sin plan, a los partidos en vivo no les llega ninguno'); return null; })(rival, p.usuario, { mejorDe: 5 });
+  verificar(!('planDelUsuario' in sinPlan), 'y el resultado tampoco lo dice');
   for (const plan of CLAVES) {
     p.usuario.planTactico = plan;
     const vistos = [];
-    const jugar = jugarConSuPlan(p, (a, b, info) => { vistos.push(info.plan); return null; });
+    const jugar = jugarLosDelUsuario(p, (a, b, info) => { vistos.push(info.plan); return null; });
     const r = jugar(rival, p.usuario, { mejorDe: 5 });
     if (r.planDelUsuario !== plan || vistos[0] !== plan) verificar(false, `el plan ${plan} no llegó`);
   }
   p.usuario.planTactico = 'agresivo';
   const [x, y] = [copia(p), copia(p)];
-  const uno = jugarConSuPlan(x, null)(x.usuario, x.mundo.jugadores.find((j) => j.id === rival.id), { mejorDe: 5 });
-  const otro = jugarPartido({ jugadorA: y.usuario, jugadorB: y.mundo.jugadores.find((j) => j.id === rival.id), azar: y.azar, mejorDe: 5, planA: 'agresivo' });
+  let losBancos; jugarLosDelUsuario(p, (a, b, info) => { losBancos = info.bancos; return null; })(p.usuario, rival, { mejorDe: 5 });
+  const uno = jugarLosDelUsuario(x, null)(x.usuario, x.mundo.jugadores.find((j) => j.id === rival.id), { mejorDe: 5 });
+  const otro = jugarPartido({ jugadorA: y.usuario, jugadorB: y.mundo.jugadores.find((j) => j.id === rival.id), azar: y.azar, mejorDe: 5, planA: 'agresivo', bancos: losBancos });
   verificar(JSON.stringify(uno.sets) === JSON.stringify(otro.sets), 'es el partido del motor con ese plan de su lado');
-  verificar(jugarConSuPlan(p, null)(rival, p.mundo.jugadores.find((j) => j !== rival), {}) === null, 'los partidos de los demás no se tocan');
+  verificar(jugarLosDelUsuario(p, null)(rival, p.mundo.jugadores.find((j) => j !== rival), {}) === null, 'los partidos de los demás no se tocan');
   p.usuario.planTactico = 'profe';
   const cien = p.mundo.jugadores.filter((j) => j.sexo === 'm' && j.edad > 18).slice(0, 60);
-  const planes = cien.map((r) => [jugarConSuPlan(p, null)(p.usuario, r, { mejorDe: 3 }).planDelUsuario, r]);
+  const planes = cien.map((r) => [jugarLosDelUsuario(p, null)(p.usuario, r, { mejorDe: 3 }).planDelUsuario, r]);
   p.usuario.planTactico = undefined;
   const antes = JSON.stringify(p.azar.obtenerEstado());
   verificar(new Set(planes.map(([plan]) => plan)).size >= 3 && JSON.stringify(p.azar.obtenerEstado()) === antes, `el del profe cambia según el rival (${[...new Set(planes.map(([plan]) => plan))].join(', ')})`);

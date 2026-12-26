@@ -17,6 +17,7 @@ import { crearDecisorIA, crearPerfilTactico } from './ia.js';
 import { crearObservaciones, crearBalance, registrarBalance } from './libreta.js';
 import { sembrarRecuerdo } from './recuerdo.js';
 import { ADAPTACION } from '../../data/adaptacionIA.js';
+import { hacerElMinuto, pasarUnPunto, pideElMinuto } from './minuto.js';
 import { planInicialDelAlumno, planEnTimeOut, timeOutEnVivo } from '../entrenador/timeout.js';
 import { coucheoEnVivo } from '../entrenador/coucheo.js';
 import { empujeDelPlan } from '../entrenador/ajusteDelPlan.js';
@@ -47,6 +48,18 @@ function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar, ladoEnVivo = nu
   }
 }
 
+/** El minuto que pide alguno de los dos profes después de un punto, o null. Cada uno tiene uno por partido; si los dos lo quieren a la vez, lo pide el que viene perdiendo puntos. */
+function elMinuto({ equipos, bancos, minutos, marcador, racha, setsGanados, setsParaGanar, setDecisivo, azar }) {
+  for (const lado of racha > 0 ? [1, 0] : [0, 1]) {
+    const banco = bancos[lado]; if (!banco || minutos.some((m) => m.lado === lado)) continue;
+    const suya = lado === 0 ? racha : -racha; const deEl = (par) => [par[lado], par[1 - lado]];
+    if (!pideElMinuto(banco, { marcador: deEl(marcador), racha: suya, setsGanados: deEl(setsGanados), setsParaGanar }, azar)) continue;
+    const seJuegaAlgo = setDecisivo || Math.max(...marcador) >= 8;
+    return { lado, ...hacerElMinuto(banco, equipos[lado][0], equipos[1 - lado][0], { racha: suya, seJuegaAlgo }, azar)  };
+  }
+  return null;
+}
+
 /**
  * Juega un partido de singles.
  * @param {object} op
@@ -68,6 +81,9 @@ function aplicarTimeOutDelEntrenador(equipos, setsGanados, azar, ladoEnVivo = nu
  *   clave por el contexto del partido (por ejemplo, la Liga de Equipos)
  * @param {number} [op.lecturaDeLaIA] la dificultad (v0.64.1): cuánto lee el juego la IA que enfrenta al usuario (`esNpc === false`) respecto de
  *   lo normal, 1 = como siempre. Solo vale para los rivales del usuario que juegan con la IA del motor; sin usuario en el partido no hace nada
+ * @param {[object|null, object|null]} [op.bancos] el profe de cada lado (v0.141.0, engine/partido/minuto.js): `{ nivel, especialidad, caracter, relacion }`. Con bancos, cada uno pide
+ *   minuto una vez cuando le parece y el resultado trae `minutos`; sin bancos no hay minuto
+ * @param {function} [op.decidirElMinuto] (minuto) => { plan } para hacerle caso o elegir otro, { plan: null } para seguir igual, o nada para que decida el motor
  * @returns resultado con abandono: { lado, jugadorId } si alguien abandonó (los sets que faltaban se completan)
  */
 export function jugarPartido({ jugadorA, jugadorB, decisorA, decisorB, planA = 'equilibrado', planB = 'equilibrado', ...op }) {
@@ -93,7 +109,7 @@ export function jugarPartidoDobles({ parejaA, parejaB, decisoresA = [], decisore
 
 const equipoDePareja = (pareja, decisores, plan) => pareja.map((jugador, i) => ({ jugador, decisor: decisores[i], plan }));
 
-function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePunto = null, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, lecturaDeLaIA = 1, seguimiento = false, entrenadoEnVivo = null }) {
+function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePunto = null, registrarPuntos = false, entreSets, decidirAbandono, ajusteNervios, lecturaDeLaIA = 1, bancos = null, decidirElMinuto, seguimiento = false, entrenadoEnVivo = null }) {
   const dobles = definicion[0].length === 2;
   // La dificultad solo toca a los que enfrentan al usuario: cuánto lee cada integrante respecto de lo normal.
   const ladoDelUsuario = definicion.findIndex((integrantes) => integrantes.some(({ jugador }) => jugador.esNpc === false));
@@ -125,9 +141,11 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
   const timeOutsUsados = [0, 0];
   const timeOuts = [];
   const coucheos = [];
+  const minutos = [];
 
   while (!abandono && setsGanados[0] < setsParaGanar && setsGanados[1] < setsParaGanar) {
     const marcador = [0, 0];
+    let racha = 0; // los puntos seguidos del que viene ganando: positivo los del lado 0, negativo los del 1
     const setsJugados = sets.length;
     const setDecisivo = setsGanados[0] === setsParaGanar - 1 && setsGanados[1] === setsParaGanar - 1;
     let cambioDeRecepcion = !(dobles && setDecisivo);
@@ -156,6 +174,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
       registrarBalance(secuencia, resultado, ADAPTACION.memoria);
       const ganador = resultado.ganador === 'sacador' ? sacador : restador;
       marcador[ganador] += 1;
+      racha = ganador === 0 ? Math.max(0, racha) + 1 : Math.min(0, racha) - 1;
 
       contarEstadisticas(estadisticas, resultado, sacador, ganador, clave);
       if (seguimiento) {
@@ -171,6 +190,16 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
             timeOuts.push(registro);
             yield { tipo: 'timeOut', ...registro };
           }
+        }
+      }
+      if (bancos) {
+        equipos.flat().forEach((i) => pasarUnPunto(i.ctx));
+        const minuto = setTerminado(marcador) ? null : elMinuto({ equipos, bancos, minutos, marcador, racha, setsGanados, setsParaGanar, setDecisivo, azar });
+        if (minuto) {
+          minutos.push({ set: setsJugados + 1, marcador: [...marcador], ...minuto });
+          if (seguimiento) yield { tipo: 'minuto', ...minutos.at(-1), equipos };
+          const elegido = decidirElMinuto?.(minutos.at(-1)) ?? { plan: minuto.leHaceCaso ? minuto.plan : null }; // el usuario, si sigue el partido; si no, según cómo se llevan
+          if (elegido.plan) equipos[minuto.lado][0].decisor.cambiarPlan?.(elegido.plan);
         }
       }
       if (registrarPuntos) {
@@ -230,6 +259,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
     puntos: registrarPuntos ? puntos : null,
     timeOuts: seguimiento ? timeOuts : null,
     coucheos: seguimiento ? coucheos : null,
+    ...(bancos ? { minutos } : {}),
   };
 }
 

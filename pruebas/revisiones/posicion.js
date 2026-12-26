@@ -12,6 +12,7 @@ import { jugarPartido } from '../../engine/partido/partido.js';
 import { posicionInicial, alRecibir, recuperar, posicionPublica, cercaniaDe, ajusteDePosicion, descubiertoPorZona } from '../../engine/partido/posicion.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
+import { saleAntes } from '../../engine/partido/anticipacion.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -47,7 +48,7 @@ verificar(recuperar(aDerecha, parado).lateral < recuperar(aDerecha, flojo).later
 let fuera = false, pos = at;
 for (let n = 0; n < 500; n++) { pos = alRecibir(pos, medio, pelota(['derecha', 'medio', 'reves'][n % 3], { velocidad: (n % 7) / 6, profundidad: ['corta', 'media', 'larga'][n % 3] }), (n % 10) / 9); if (n % 2) pos = recuperar(pos, medio, { riesgo: (n % 5) / 5 }); if (pos.distancia < 0 || pos.distancia > 1 || Math.abs(pos.lateral) > 1 || pos.equilibrio < 0 || pos.equilibrio > 1 || pos.fatiga < 0 || pos.fatiga > 1) fuera = true; }
 verificar(!fuera, 'en 500 golpes seguidos nada se sale de los rangos');
-verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, equilibrio: 0.987, fatiga: 0.1234 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"equilibrio":0.99,"fatiga":0.12}', 'la posición se publica redondeada, con su cercanía y su fatiga');
+verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, recorrido: 0.312, equilibrio: 0.987, fatiga: 0.1234 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"recorrido":0.31,"equilibrio":0.99,"fatiga":0.12}', 'la posición se publica redondeada, con su cercanía y su fatiga');
 
 console.log('\n1b2. Golpes que dependen de la distancia (v0.63.3)');
 const lejosYa = recuperar({ distancia: 0.9, lateral: 0.8, equilibrio: 0.6, fatiga: 0 }, medio, { riesgo: 0.15, tiempo: 0.3 });
@@ -74,10 +75,18 @@ const lejos = { distancia: 0.9, lateral: 0, equilibrio: 1, fatiga: 0 };
 verificar(alRecibir(lejos, medio, pelota('medio', { profundidad: 'corta' }), 0.3).equilibrio < alRecibir({ ...lejos, distancia: 0.45 }, medio, pelota('medio', { profundidad: 'corta' }), 0.3).equilibrio, 'una pelota que lo saca de su distancia (corta con el jugador lejos) lo agarra con menos equilibrio');
 
 console.log('\n1b. Lo que pesa la posición y lo que se descubre');
-const parada = { distancia: 0.5, equilibrio: 1 }, apurada = { distancia: 0.5, equilibrio: 0.3 };
+const parada = { distancia: 0.5, recorrido: 0, equilibrio: 1 }, apurada = { distancia: 0.5, recorrido: 0, equilibrio: 0.3 };
 verificar(ajusteDePosicion(parada, pelota('medio')) > ajusteDePosicion(apurada, pelota('medio')), 'pegar más parado ayuda y pegar apurado complica');
-verificar(ajusteDePosicion({ distancia: 0.9, equilibrio: 0.8 }, pelota('medio', { profundidad: 'corta' })) < ajusteDePosicion({ distancia: 0.5, equilibrio: 0.8 }, pelota('medio', { profundidad: 'corta' })), 'una pelota corta complica más a quien está lejos de la mesa');
-verificar(ajusteDePosicion({ distancia: 0.1, equilibrio: 0.8 }, pelota('medio', { profundidad: 'larga', velocidad: 0.8 })) < ajusteDePosicion({ distancia: 0.5, equilibrio: 0.8 }, pelota('medio', { profundidad: 'larga', velocidad: 0.8 })), 'una pelota larga y rápida complica más a quien está pegado a la mesa');
+verificar(ajusteDePosicion({ distancia: 0.9, recorrido: 0, equilibrio: 0.8 }, pelota('medio', { profundidad: 'corta' })) < ajusteDePosicion({ distancia: 0.5, recorrido: 0, equilibrio: 0.8 }, pelota('medio', { profundidad: 'corta' })), 'una pelota corta complica más a quien está lejos de la mesa');
+verificar(ajusteDePosicion({ distancia: 0.1, recorrido: 0, equilibrio: 0.8 }, pelota('medio', { profundidad: 'larga', velocidad: 0.8 })) < ajusteDePosicion({ distancia: 0.5, recorrido: 0, equilibrio: 0.8 }, pelota('medio', { profundidad: 'larga', velocidad: 0.8 })), 'una pelota larga y rápida complica más a quien está pegado a la mesa');
+// v0.141.0: correr de costado.
+const vuelve = (saleAntes) => alRecibir(recuperar(aDerecha, medio, { riesgo: 0.4 }, saleAntes), medio, pelota('reves'), 0.4), otraVez = alRecibir(recuperar(aDerecha, medio, { riesgo: 0.4 }), medio, pelota('derecha'), 0.4);
+verificar(vuelve(0).recorrido > otraVez.recorrido + 0.3 && ajusteDePosicion(vuelve(0), pelota('reves')) < ajusteDePosicion(otraVez, pelota('derecha')) - 0.1, `abrirlo a la otra punta le cuesta mucho más que repetirle la misma (corre ${vuelve(0).recorrido.toFixed(2)} contra ${otraVez.recorrido.toFixed(2)})`);
+verificar(vuelve(0.25).recorrido < vuelve(0).recorrido && alRecibir(recuperar(aDerecha, medio, { riesgo: 0.4 }, 0.25), medio, pelota('derecha'), 0.4).recorrido > otraVez.recorrido, 'si sale antes para el otro lado llega mejor, pero el contrapié lo agarra peor');
+const lados = (abre, repite) => ({ ctx: { observaciones: { lados: { abre, repite } } } }), lee = (jugadorQueLee) => ({ jugador: jugadorQueLee, lectura: 1 });
+const sabe = jugador(az0, 60), noSabe = jugador(az0, 60); Object.assign(sabe.atributos, { lecturaTactica: 95, cabeza: 95 }); Object.assign(noSabe.atributos, { lecturaTactica: 10, cabeza: 10 });
+verificar(saleAntes(lados(0, 0), lee(sabe)) === 0 && saleAntes(lados(3, 9), lee(sabe)) === 0 && saleAntes(lados(14, 1), lee(sabe)) > saleAntes(lados(3, 1), lee(sabe)), 'sale antes solo contra quien lo abre seguido, y más cuanto más lo vio');
+verificar(saleAntes(lados(14, 1), lee(sabe)) > saleAntes(lados(14, 1), lee(noSabe)), 'y el que lee mejor, más');
 const centro = descubiertoPorZona({ lateral: 0 }), enDerecha = descubiertoPorZona({ lateral: 0.8 });
 verificar(centro.medio === 0 && centro.derecha === centro.reves && centro.derecha > 0, 'con el rival al centro, el medio no lo descubre y las puntas lo descubren igual');
 verificar(enDerecha.derecha === 0 && enDerecha.reves === 1 && enDerecha.medio > 0 && enDerecha.medio < 1, 'con el rival cargado a la derecha, el revés es lo más descubierto y la derecha nada');
@@ -157,6 +166,17 @@ verificar(r.descubierta >= r.alternaPuntas - 0.04, `y leer al rival no es peor q
 verificar(r.alternaPuntas <= 0.65 && r.siempreMedio <= 0.5, 'las puntas ganan más que el medio pero ninguna zona fija arrasa');
 
 // (c) La IA lee la posición del rival (v0.63.4): quien tiene lectura táctica manda más la pelota al hueco que quien no la tiene.
+// v0.141.0: en los partidos, el que tiene que cruzarse falla más que al que le repiten la punta.
+{
+  const falla = { cruza: [0, 0], repite: [0, 0] };
+  for (let i = 0; i < 300; i++) {
+    const az = crearAzar(12000 + i); const x = jugarPartido({ jugadorA: jugador(az, 60), jugadorB: jugador(az, 60), azar: az, motorDePunto: 'detallado', registrarPuntos: true });
+    for (const { golpes: g } of x.puntos) for (let k = 3; k < g.length; k++) { const [antes, viene] = [g[k - 3].zona, g[k - 1].zona]; if (antes === 'medio' || viene === 'medio') continue; const c = falla[antes === viene ? 'repite' : 'cruza']; c[0] += 1; if (g[k].resultado === 'error') c[1] += 1; }
+  }
+  const [cruza, repite] = [falla.cruza, falla.repite].map(([n, mal]) => mal / n);
+  verificar(cruza - repite > 0.05 && cruza - repite < 0.15, `de punta a punta falla más que en la misma punta (${pct(cruza)} contra ${pct(repite)})`);
+}
+
 console.log('\n3c. La IA aprovecha el hueco (v0.63.4)');
 const frecuenciaDeHueco = (lectura, cabeza, estilo) => {
   const az = crearAzar(4242);
