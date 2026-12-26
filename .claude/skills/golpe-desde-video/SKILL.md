@@ -74,14 +74,14 @@ Dibujar un muñeco simple al lado del video, desde las mismas cámaras, y correg
 1. Sumar el golpe a `GESTOS` en `laboratorio/miniatura/proceso/golpes.py`: `cara` (1 si pega con el lado de derecha, -1 con el de revés), `lugar`, `antes`, `alto` si el toque queda bajo la mesa, y `postura`. Los golpes de cerca de la mesa usan todos los pies a `ANCHO` y alineados, para que enganchen entre sí; preguntarle al usuario si la postura del video es la que se usa hoy.
 2. Desde esa carpeta, en este orden: `python3 componer.py <golpe>`, `python3 movimiento.py <golpe>` y `python3 armar.py <golpe>`. El personaje, la ropa y el club no se tocan.
 3. Todos los tiros tienen que pasar la red y picar del otro lado. `armar.py` supone un peloteo en el que los dos repiten el mismo golpe: un saque necesita otra cosa.
-4. Probarlo enganchado con otro golpe, en una entrada de `SECUENCIAS`: a mitad de camino entre toques la paleta tiene que estar cerca de la del otro golpe.
+4. Probarlo enganchado con otro golpe, en una entrada de `SECUENCIAS`: a mitad de camino entre toques la paleta tiene que estar cerca de la del otro golpe. Probar los dos sentidos: cada captura termina preparando lo que venía en su video, y si eso no es lo que sigue hay que soltarla antes (`suelta` y `espera`).
 5. Sumar el nombre en `GOLPES` de `sitio/js/principal.js`, el botón en `sitio/index.html` y el golpe en la lista de `revisar.py`.
 
 ## 7. Comprobar
 
 Las fotos quietas engañan. Antes de mostrarlo:
 
-- **Curva de velocidad:** `python3 laboratorio/golpes/revisar/velocidad.py <golpe>` y mirar el dibujo que deja en `trabajo/`. La hoja sube una sola vez por golpe y no da latigazos entre golpe y golpe: el usuario los ve como tirones. En una variante, medir también hacia dónde va la hoja al pegar: que el de efecto suba más que el normal.
+- **Curva de velocidad:** `python3 laboratorio/golpes/revisar/velocidad.py <golpe>` y mirar el dibujo que deja en `trabajo/`. La hoja sube una sola vez por golpe y no da latigazos entre golpe y golpe: el usuario los ve como tirones. En una variante, medir también hacia dónde va la hoja al pegar: que el de efecto suba más que el normal. Los números no alcanzan: poner las variantes una arriba de la otra, desde el costado y en las mismas fases, y ver que la silueta cambie.
 - **Distancias medidas**, no miradas: `python3 laboratorio/golpes/revisar/distancias.py <golpe>`. No mide el torso: eso se mira. Los brazos de la miniatura son más largos y gruesos que los de una persona.
 - **El brazo no llega antes que el cuerpo**, y también se mira lo que no pega: brazo libre, cabeza y pies. Los pies no se clavan al piso.
 - **Vistas:** de frente, de atrás, TV e impacto, a lo largo del golpe.

@@ -106,20 +106,23 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 
 ### Variantes y enganche (26/12/2026)
 
-La pregunta era si hay que capturar cada golpe o si alcanza con variar unos pocos y encadenarlos. La página tiene dos secuencias: "Drive y revés", sin variar nada, y "Efecto y potencia" (drive y revés con efecto, drive y revés de potencia). **Falta que Román las mire.**
+La pregunta era si hay que capturar cada golpe o si alcanza con variar unos pocos y encadenarlos. La página tiene dos secuencias: "Drive y revés", sin variar nada, y "Efecto y potencia" (drive y revés con efecto, drive y revés de potencia).
 
 - **Postura:** los dos gestos quedan con los pies a unos 55 cm y el revés con las piernas alineadas; en el video tenía la derecha 24 cm atrás. El torso y el brazo no se tocan. "Piernas como antes" muestra las versiones anteriores (`derecha-antes` y `reves-antes`, que se borran cuando se apruebe).
 - **Enganche:** a mitad de camino entre dos toques la paleta está casi en el mismo lugar en los dos gestos. Ahí el cuerpo pasa de a poco de uno al otro y cada pie da un paso, primero uno y después el otro.
-- **Variantes** (`VARIANTES` en `golpes.py`): el efecto baja el cuerpo, inclina el recorrido hacia arriba y abre la paleta; la potencia agranda el giro del torso y el recorrido del brazo y apura el toque.
+- **El pase no es igual en los dos sentidos:** la captura del drive es de drives seguidos, y apenas termina uno la mano se tira abajo para armar otro. Por eso el drive se suelta antes (`suelta` y `espera` en `GESTOS`) y la mano baja con el armado del revés.
+- **Variantes** (`VARIANTES` en `golpes.py`): el efecto sale de muy abajo, agachado, y termina arriba de la cabeza, con la paleta abierta. La potencia sale de la cintura con más giro de torso, el cuerpo se va encima de la pelota y termina adelante, con la paleta cerrada.
 
-| Al pegar | Hoja | Sube | Paleta cerrada | Pelota |
-|---|---|---|---|---|
-| Drive con efecto | 20 m/s | 36° | 16° | 10 m/s |
-| Drive de potencia | 27 m/s | 11° | 42° | 20 m/s |
-| Revés con efecto | 13 m/s | 30° | 10° | 10 m/s |
-| Revés de potencia | 13 m/s | 26° | 45° | 14 m/s |
+| Al pegar | Hoja | Sube | Paleta cerrada | Recorrido de abajo hacia arriba | Pelota |
+|---|---|---|---|---|---|
+| Drive con efecto | 19 m/s | 36° | 16° | 191 cm | 11 m/s |
+| Drive de potencia | 29 m/s | 16° | 31° | 103 cm | 20 m/s |
+| Revés con efecto | 12 m/s | 34° | 11° | 109 cm | 10 m/s |
+| Revés de potencia | 15 m/s | 36° | 34° | 70 cm | 13 m/s |
 
-Límites conocidos: los dos reveses se diferencian más por la cara de la paleta y la pelota que por el brazo; y el rival hace la misma secuencia, así que a la salida con efecto le llega una pelota de un rival que no cortó, porque el corte todavía no está capturado.
+Primera versión (26/12/2026): Román notó raro el armado del revés cuando venía del drive y no distinguía los golpes con efecto de los de potencia. **Falta que mire la segunda.**
+
+Límites conocidos: el revés de potencia no llega a salir más plano que el de efecto; al forzarlo, la paleta da un tirón. Si no convence, se captura. El rival hace la misma secuencia, así que a la salida con efecto le llega una pelota de un rival que no cortó, porque el corte todavía no está capturado.
 
 ## Licencias
 
@@ -169,6 +172,8 @@ Límites conocidos: los dos reveses se diferencian más por la cara de la paleta
 | Las animaciones del juego se habían frenado al querer sumar variedad de golpes (aclarado por Román el 25/12/2026), no por tener que repetirlas para cada jugador | Antes de pensar en el partido, comprobar que un golpe nuevo y distinto sale rápido y sin acomodar poses a mano |
 | Los brazos de la miniatura son más largos y gruesos: en el revés la hoja atravesaba el brazo libre y el toque quedaba bajo la mesa | Medir las distancias entre paleta, brazo libre y pelota, no mirarlas. El brazo libre se aparta y el toque lleva su altura (`alto` en `golpes.py`) |
 | Al esquivar el muslo, el brazo saltaba de un lado al otro. El drive aprobado ya tenía un latigazo así entre dos golpes y no se había visto | El control de velocidad mira también entre golpe y golpe. El cálculo se guía por arriba del muslo, prueba dos caminos y reparte el desvío en el tiempo |
+| Dos variantes con números distintos se veían iguales a velocidad real | Lo que se lee es la silueta: de dónde sale la mano, dónde termina y cuánto baja el cuerpo. Comparar las dos en las mismas fases, una arriba de la otra, desde el costado |
+| Al pasar del drive al revés la mano caía a plomo | Cada captura termina preparando lo que venía después en su video: al enganchar hay que soltarla antes de eso |
 | Forzar la altura justa del toque aplastaba el golpe: el de efecto subía menos que el normal | Mover todo el recorrido y medir la dirección de la hoja al pegar, no solo la altura |
 | La velocidad de la hoja subía, frenaba y volvía a subir, y en las fotos no se notaba | Mirar siempre la curva de velocidad: tiene que haber una sola subida por golpe |
 | La captura no da bien cuánto gira el antebrazo sobre sí mismo, y la mano quedaba espejada | La mano sale de la hoja y de un agarre fijo, no del giro que da la captura |

@@ -85,7 +85,7 @@ def mover_mano(m, d):
         m[k] = girar(m[k], eje, ang)
 
 
-def variar(m, f, cara, baja=0, sube=0, toca=0, inclina=0, abre=0, torso=1, brazo=1, **_):
+def variar(m, f, cara, baja=0, sube=0, toca=0, inclina=0, avanza=0, abre=0, torso=1, brazo=1, **_):
     """f: la fase de cada muestra, 0 en el toque."""
     q, cerca, k0 = m["q"], 1 - sm((abs(f) - 0.28) / 0.17), abs(f).argmin()
     if torso != 1:
@@ -112,6 +112,10 @@ def variar(m, f, cara, baja=0, sube=0, toca=0, inclina=0, abre=0, torso=1, brazo
         d = -baja / ESCALA * (loma(f, -0.2, 0.16) + 0.45 * loma(f, 0.0, 0.13) - 0.3 * loma(f, 0.2, 0.12))
         q[:, CUERPO, 1] += d[:, None]
         m["cen"][:, 1] += d
+    if avanza:
+        d = avanza / ESCALA * loma(f, 0.06, 0.2)
+        q[:, CUERPO, 2] -= d[:, None]
+        m["cen"][:, 2] -= d
     if abre:
         n = m["cara"][k0] * cara
         lado = np.sign(np.cross(m["hoja"][k0], n)[1])  # para qué lado hay que girar para que la cara mire más arriba
@@ -119,7 +123,7 @@ def variar(m, f, cara, baja=0, sube=0, toca=0, inclina=0, abre=0, torso=1, brazo
 
 
 # ---------------------------------------------------------------- el enganche
-MEZCLA = 0.25  # cuánto dura el pase, para cada lado de la mitad del camino, en partes del tiempo entre toques
+PASE = (-0.25, 0.25)  # de cuándo a cuándo dura el pase, en partes del tiempo entre toques; 0 es la mitad del camino
 
 
 def tomar(g, d):
@@ -132,13 +136,24 @@ def tomar(g, d):
         for k, v in g.items()
         if k in "q cen hoja cara ap".split()
     }
+    espera = GESTOS[d["gesto"]].get("espera", 0.5) * P
     var = VARIANTES[d["variante"]][d["gesto"]] if "variante" in d else {}
 
     def dar(t, antes, despues):
         # al pegar va a su ritmo; lo que sobra o falta de tiempo se reparte en el resto
         v = var.get("apuro", 1)
         x = np.array([-1.4 * antes, -antes / 2, -0.09 * P, 0, 0.09 * P, despues / 2, 1.4 * despues])
-        y = np.array([-P / 2 - 0.9 * antes, -P / 2, -0.09 * P * v, 0, 0.09 * P * v, P / 2, P / 2 + 0.9 * despues])
+        y = np.array(
+            [
+                -P / 2 - 0.9 * antes,
+                -P / 2,
+                -0.09 * P * v,
+                0,
+                0.09 * P * v,
+                espera,
+                espera + 0.9 * despues * (espera / P if espera < P / 2 else 1),
+            ]
+        )
         fino = np.arange(x[0], x[-1])
         tau = np.interp(t, fino, G(PchipInterpolator(x, y)(fino), 7, mode="nearest"))
         m = {k: s((t0 + tau) % K) for k, s in ciclo.items()}
@@ -159,7 +174,7 @@ def enganchar(seq):
     partes = []
     for i, d in enumerate(golpes):
         antes, despues = entre[i - 1], entre[i]
-        t = np.arange(np.ceil(-antes * (0.5 + MEZCLA)), np.floor(despues * (0.5 + MEZCLA)) + 1)
+        t = np.arange(np.ceil(-antes * 0.95), np.floor(despues * 0.95) + 1)
         dar, var = tomar(gestos[d["gesto"]], d)
         m = dar(t, antes, despues)
         # todos se paran en el mismo lugar: el medio de los pies mientras pega
@@ -174,31 +189,34 @@ def enganchar(seq):
     alza = np.zeros((K, 2))
     LADO = {**{J[n + "I"]: 0 for n in ("rod", "tob", "pun")}, **{J[n + "D"]: 1 for n in ("rod", "tob", "pun")}}
 
-    def rampa(x, ancho, a, b):
-        """De 0 a 1 en la parte del pase que va de a a b; x son muestras desde la mitad del camino."""
-        return sm((x / (ancho * MEZCLA) - a) / (b - a))
+    pases = [GESTOS[d["gesto"]].get("suelta", PASE) for d in golpes]  # el de cada golpe con el siguiente
 
-    TURNO = {"primero": (-1.0, 0.12), "segundo": (-0.12, 1.0)}
+    def rampa(x, largo, pase, a=0, b=1):
+        """De 0 a 1 en la parte del pase que va de a a b; x son muestras desde la mitad del camino."""
+        return sm(((x / largo - pase[0]) / (pase[1] - pase[0]) - a) / (b - a))
+
+    TURNO = {"primero": (0.0, 0.56), "segundo": (0.44, 1.0)}
     va_a_la_derecha = [
         partes[(i + 1) % n]["q"][:, J["cadera"], 0].mean() > partes[i]["q"][:, J["cadera"], 0].mean() for i in range(n)
     ]
     for i, m in enumerate(partes):
         entra, sale = m["t"] + m["antes"] / 2, m["t"] - m["despues"] / 2
-        w = rampa(entra, m["antes"], -1, 1) * (1 - rampa(sale, m["despues"], -1, 1))
+        llega, va = pases[i - 1], pases[i]
+        w = rampa(entra, m["antes"], llega) * (1 - rampa(sale, m["despues"], va))
         np.add.at(q, (m["k"][:, None] % K, np.array(CUERPO)[None]), m["q"][:, CUERPO] * w[:, None, None])
         for k in suma:
             np.add.at(suma[k], m["k"] % K, m[k] * w[:, None])
         for s in (0, 1):
             turno = lambda derecha: TURNO["primero" if (s == 1) == derecha else "segundo"]
-            wp = rampa(entra, m["antes"], *turno(va_a_la_derecha[i - 1])) * (
-                1 - rampa(sale, m["despues"], *turno(va_a_la_derecha[i]))
+            wp = rampa(entra, m["antes"], llega, *turno(va_a_la_derecha[i - 1])) * (
+                1 - rampa(sale, m["despues"], va, *turno(va_a_la_derecha[i]))
             )
             los = [j for j, l in LADO.items() if l == s]
             np.add.at(q, (m["k"][:, None] % K, np.array(los)[None]), m["q"][:, los] * wp[:, None, None])
             np.add.at(ap[:, s], m["k"] % K, np.clip(m["ap"][:, s], 0, 1) * wp)
             # el paso: el pie se levanta según cuánto se tiene que correr
             sig = partes[(i + 1) % n]
-            ini, fin = m["despues"] / 2 + np.array(turno(va_a_la_derecha[i])) * MEZCLA * m["despues"]
+            ini, fin = m["despues"] * (0.5 + va[0] + np.array(turno(va_a_la_derecha[i])) * (va[1] - va[0]))
             tob = J["tobI"] if s == 0 else J["tobD"]
             de = m["q"][np.abs(m["t"] - ini).argmin(), tob]
             a = sig["q"][np.abs(sig["t"] - (fin - m["despues"])).argmin(), tob]
