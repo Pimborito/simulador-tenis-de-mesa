@@ -24,9 +24,6 @@ export const alTocar = (caja, que) => new Promise((si) => {
   caja.addEventListener('click', oir);
 });
 
-/** Un error que en realidad es una pelota a la que no se llegó: el golpe fallado no se muestra. */
-export const noLlega = (punto, i) => punto?.motivo === 'ganador' && i >= punto.golpes.length - 1;
-
 /** El botón que cambia la lectura en medio del partido, para comparar qué se ve con cada una. */
 export function botonDeLectura(lectura, alCambiar) {
   const boton = armar('<button class="lectura">Lectura: <b></b></button>'); const pintar = () => { boton.querySelector('b').textContent = lectura.nombre; }; pintar();

@@ -1,16 +1,15 @@
 // El partido en el cuaderno: la mesa de arriba en una hoja y, en la otra, el tanteador, lo que se vio del rival y los golpes. Cada golpe se dibuja con el lápiz.
 
-import { crearEleccion, loQueSeOfrece } from '../eleccion.js';
-import { alTocar, armar, botonDeLectura, montar, noLlega } from '../pagina.js';
-import { finalDe, loQueLlega, RIESGO } from '../textos.js';
+import { crearEleccion, loQueSeOfrece, puntosDeRiesgo } from '../eleccion.js';
+import { alTocar, armar, botonDeLectura, montar } from '../pagina.js';
+import { finalDe, loQueLlega } from '../textos.js';
 import * as sonido from '../sonido.js';
 import { esperar, saltear } from '../tiempo.js';
 import { palitos } from './mano.js';
 import { crearPlano, HOJA, rayasDe } from './plano.js';
 
 const PREGUNTA = { saque: '¿Cómo sacás?', recepcion: '¿Cómo la devolvés?', tercera: '¿Cómo la seguís?', peloteo: '¿Y ahora?' };
-const golpesVistos = (punto) => (punto.motivo === 'ganador' ? punto.golpes.slice(0, -1) : punto.golpes);
-const dibujito = (punto) => `<svg viewBox="${HOJA}" class="${punto.ganoElUsuario ? 'gana' : 'pierde'}"><rect x="30" y="62" width="268" height="396"/><path d="M14 260H314"/><g>${rayasDe(golpesVistos(punto))}</g></svg>`;
+const dibujito = (punto) => `<svg viewBox="${HOJA}" class="${punto.ganoElUsuario ? 'gana' : 'pierde'}"><rect x="30" y="62" width="268" height="396"/><path d="M14 260H314"/><g>${rayasDe(punto.golpes)}</g></svg>`;
 
 export async function crearVistaDelCuaderno(vista) {
   const escenario = armar(`<main class="cuaderno"><img class="fondo" src="imagenes/cuaderno-${vista}.webp" alt="">
@@ -36,10 +35,7 @@ export async function crearVistaDelCuaderno(vista) {
     cerrar: sacar,
     async empezar(op) { ({ notas, quieroJugar, lectura } = op); escenario.append(botonDeLectura(lectura, () => repintar?.())); ultimos = [...op.ultimos]; anotar(op.tanto); await esperar(500); },
     async arrancaElPunto({ rapido, ...tanto }) { anotar(tanto); plano.limpiar(notas.piques()); if (rapido) solo(); else abajo.innerHTML = ''; if (tanto.enJuego && !rapido) sonido.latido(); await esperar(rapido ? 60 : 350); },
-    async golpe(golpes, i, { rapido, punto, espera }) {
-      if (noLlega(punto, i)) return;
-      await plano.golpe(golpes[i], { rapido, sigue: golpes[i].resultado === 'error' ? null : espera ?? (noLlega(punto, i + 1) ? null : golpes[i + 1]?.posicion ?? null) });
-    },
+    golpe: (golpes, i, { rapido, espera }) => plano.golpe(golpes[i], { rapido, sigue: espera ?? golpes[i + 1]?.posicion ?? null }),
     async cierraElPunto(punto, { rapido, cierraSet, ...tanto }) {
       const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-10); anotar(tanto); if (!rapido || cierraSet) sonido.gente(gano);
       const cartel = q('.final'); cartel.innerHTML = `<b>${finalDe(punto)}</b>${cierraSet ? `<span>Set para ${gano ? 'vos' : 'Medina'}</span>` : ''}`; cartel.className = `final se ${gano ? 'gana' : 'pierde'}`;
@@ -49,7 +45,7 @@ export async function crearVistaDelCuaderno(vista) {
       anotar(tanto); const { puntoEnCurso } = decision.situacion; if (puntoEnCurso.length) plano.anotar(loQueLlega(decision.situacion).toLowerCase(), puntoEnCurso.at(-1));
       const pintar = () => {
         const { tipo, zona } = eleccion.elegido; const { golpes, zonas } = loQueSeOfrece(decision, lectura.pistas); plano.zonas(zonas, zona, eleccion.zona);
-        abajo.innerHTML = `<h2>${PREGUNTA[decision.tipo]}</h2><div class="golpes de${golpes.length}">${golpes.map((g) => `<button data-golpe="${g.clave}" class="${g.tono} ${g.clave === tipo ? 'si' : ''}"><b>${g.nombre}</b><span>${g.texto.toLowerCase()}</span><em class="r${g.riesgo}">${RIESGO[g.riesgo]}</em><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path pathLength="1" d="M4 6Q200 -5 392 5Q406 32 390 54Q190 65 6 55Q-10 30 9 2"/></svg></button>`).join('')}</div>`;
+        abajo.innerHTML = `<h2>${PREGUNTA[decision.tipo]}</h2><div class="golpes de${golpes.length}">${golpes.map((g) => `<button data-golpe="${g.clave}" class="${g.tono} ${g.clave === tipo ? 'si' : ''}"><b>${g.nombre}</b><span>${g.texto.toLowerCase()}</span>${puntosDeRiesgo(g.riesgo)}<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path pathLength="1" d="M4 6Q200 -5 392 5Q406 32 390 54Q190 65 6 55Q-10 30 9 2"/></svg></button>`).join('')}</div>`;
       };
       const eleccion = crearEleccion(() => { sonido.lapiz(0.18); pintar(); }); const tocar = (e) => { const b = e.target.closest('[data-golpe]'); if (b) eleccion.golpe(b.dataset.golpe); };
       abajo.classList.remove('hecho'); pintar(); repintar = pintar; abajo.addEventListener('click', tocar);

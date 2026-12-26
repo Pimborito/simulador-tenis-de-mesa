@@ -10,7 +10,8 @@ import { CLAVES_ATRIBUTOS } from '../../../data/atributos.js';
 import { SAQUES_DETALLADOS } from '../../../data/golpes.js';
 import { armarDecision, puntoDesde } from '../../../api/decisionesEnVivo.js';
 
-const NIVEL = 62;
+/** El nivel de los dos jugadores en casi todo. */
+export const NIVEL = 62;
 /** Finales que llegan 8 a 8 en el quinto set jugando la IA por los dos: [semilla, puntos ya jugados]. */
 const FINALES = [[3, 91], [27, 89], [54, 98], [99, 84], [103, 97], [110, 95], [121, 89], [133, 94]];
 

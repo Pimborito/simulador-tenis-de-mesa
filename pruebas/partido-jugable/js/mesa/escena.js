@@ -2,6 +2,7 @@
 
 import { MESA, enElAire, lugarDe, recorridoDe } from '../../../../interfaz/prototipos/partido-01/lugar.js';
 import { dibujarPelota, girar, giroDe, quieta } from '../pelota.js';
+import { comoLlega } from '../llegada.js';
 import * as sonido from '../sonido.js';
 import { animar, frena, mezclar, suave } from '../tiempo.js';
 
@@ -10,13 +11,14 @@ const PALETA = 0.27; // alto de la paleta en metros
 const ESPERA = { corta: 0.3, media: 0.55, larga: 0.75 }; // cuánto anda después de picar la pelota que espera al usuario: la corta se queda arriba de la mesa
 const MANOS = { usuario: 'diestra', rival: 'diestra' };
 const LADO_DE = { derecha: -1, medio: 0, reves: 1 }; // las zonas del rival, vistas desde acá
+const ESTIRADA = 0.3; // cuánto más lejos de la pelota queda la paleta por cada escalón de lo exigido que llega
 const QUIETO = { distancia: 0.3, lateral: 0, equilibrio: 1 };
 
 export function crearEscena(lienzo, camara, fotos) {
   const c = lienzo.getContext('2d'); const { ancho, alto, vista } = camara; const RADIO = RADIOS[vista];
   const e = {
     pelota: null, giro: quieta(), efecto: null, estela: [], pique: null, zonas: null, eligiendo: false,
-    usuario: { lugar: null, cara: 'roja', golpe: 0 }, rival: { lugar: null, cara: 'roja', golpe: 0 },
+    usuario: { lugar: null, cara: 'roja', golpe: 0, exigido: 0 }, rival: { lugar: null, cara: 'roja', golpe: 0, exigido: 0 }, // `exigido`: cómo llega a la pelota, de 0 a 2 (llegada.js)
   };
   const parar = (quien, posicion) => {
     const l = lugarDe(quien, posicion, MANOS);
@@ -53,11 +55,22 @@ export function crearEscena(lienzo, camara, fotos) {
   }
 
   function paleta(quien, ahora) {
-    const { lugar, cara, golpe } = e[quien]; const p = camara.ver(lugar); const mia = quien === 'usuario';
+    const { lugar, cara, golpe, exigido } = e[quien]; const p = camara.ver(lugar); const mia = quien === 'usuario';
     const alta = p.metro * PALETA * (vista === 'pc' ? 1.05 : 1.35) * (mia ? 0.78 + 0.5 * lugar.distancia : 1); const f = fotos[cara]; const larga = (alta * f.width) / f.height;
     const respira = Math.sin(ahora / 620 + (mia ? 0 : 2)) * alta * 0.012; const lado = lugar.x > 0.12 ? -1 : 1; // la paleta va del lado del centro y la pelota queda libre del otro
-    c.save(); c.translate(p.x + lado * alta * (mia ? 0.52 : 0.2) * (1 - golpe * 0.8), p.y + respira - golpe * alta * (mia ? 0.35 : 0.12)); c.rotate((lado > 0 ? 0 : -0.82) + ((mia ? -0.1 : 0.12) + golpe * -0.55 + (1 - lugar.equilibrio) * 0.5) * lado);
+    const x = p.x + lado * alta * ((mia ? 0.52 : 0.2) + ESTIRADA * exigido) * (1 - golpe * 0.8); const y = p.y + respira - golpe * alta * (mia ? 0.35 : 0.12) + alta * 0.1 * exigido;
+    if (exigido > 1 && !golpe) apurada(x, y, alta, lado, exigido - 1);
+    c.save(); c.translate(x, y); c.rotate((lado > 0 ? 0 : -0.82) + ((mia ? -0.1 : 0.12) + golpe * -0.55 - exigido * 0.32) * lado);
     c.shadowColor = '#0009'; c.shadowBlur = alta * 0.09; c.shadowOffsetY = alta * 0.06; c.drawImage(f, -larga * 0.42, -alta * 0.36, larga, alta); c.restore();
+  }
+
+  /** Las rayas de velocidad y las gotas del que llega exigido, por detrás de su paleta. */
+  function apurada(x, y, alta, lado, cuanto) {
+    c.save(); c.globalAlpha = cuanto; c.lineCap = 'round'; c.strokeStyle = '#fff6e2'; c.lineWidth = Math.max(2, alta * 0.026);
+    for (const [arriba, largo] of [[-0.3, 0.5], [-0.12, 0.72], [0.06, 0.5]]) { c.beginPath(); c.moveTo(x + lado * alta * 0.42, y + alta * arriba); c.lineTo(x + lado * alta * (0.42 + largo), y + alta * (arriba + 0.06)); c.stroke(); }
+    c.fillStyle = '#bfe4ff'; c.strokeStyle = '#1f5f9a'; c.lineWidth = Math.max(1, alta * 0.01);
+    for (const [a, b] of [[-0.12, -0.56], [0.1, -0.62], [0.3, -0.5]]) { const [gx, gy, g] = [x + lado * alta * a, y + alta * b, alta * 0.05]; c.beginPath(); c.moveTo(gx, gy - g * 1.7); c.quadraticCurveTo(gx + g * 1.5, gy + g, gx, gy + g); c.quadraticCurveTo(gx - g * 1.5, gy + g, gx, gy - g * 1.7); c.fill(); c.stroke(); }
+    c.restore();
   }
 
   function zonas(ahora) {
@@ -90,13 +103,13 @@ export function crearEscena(lienzo, camara, fotos) {
     /** Antes de sacar: cada uno en su lugar y la pelota en la mano del que saca. */
     async preparar(sacaElUsuario, rapido) {
       pendiente = null; e.estela = []; e.pique = null; e.efecto = null; const [u, r] = [e.usuario.lugar, e.rival.lugar]; const [u2, r2] = [parar('usuario', { ...QUIETO, distancia: 0.45 }), parar('rival', { ...QUIETO, distancia: 0.2 })];
-      e.usuario.cara = 'roja'; e.rival.cara = 'roja'; const quien = sacaElUsuario ? u2 : r2; e.pelota = { x: quien.x - 0.18, y: quien.y + (sacaElUsuario ? 0.12 : -0.1), z: 1.0 };
+      for (const q of [e.usuario, e.rival]) Object.assign(q, { cara: 'roja', exigido: 0 }); const quien = sacaElUsuario ? u2 : r2; e.pelota = { x: quien.x - 0.18, y: quien.y + (sacaElUsuario ? 0.12 : -0.1), z: 1.0 };
       await animar(rapido ? 90 : 380, (t) => { e.usuario.lugar = entre(u, u2, suave(t)); e.rival.lugar = entre(r, r2, suave(t)); });
     },
 
     /**
      * Un golpe entero: el gesto, el vuelo y el rival acomodándose. Con `espera`, la pelota se frena antes de llegar al usuario.
-     * @param {object} op `golpe`; `sigue`: la posición del que la va a jugar (null si no llega); `rapido`; `espera`
+     * @param {object} op `golpe`; `sigue`: la posición del que la va a jugar (null si el punto termina ahí); `rapido`; `espera`
      */
     async golpear({ golpe, sigue, rapido, espera }) {
       const pega = golpe.quien; const recibe = pega === 'usuario' ? 'rival' : 'usuario';
@@ -106,9 +119,9 @@ export function crearEscena(lienzo, camara, fotos) {
       const hasta = parar(recibe, sigue ?? { ...QUIETO, distancia: 0.55 }); const viene = pega === 'rival';
       const r = recorridoDe(golpe, desde, sigue ? { ...hasta, x: hasta.x } : null); const fuerte = golpe.pelota?.velocidad ?? 0.4;
       e.estela = []; e.efecto = golpe.pelota ? giroDe(golpe.pelota, viene) : [2, 1]; sonido.enLaPaleta(0.45 + 0.7 * fuerte);
-      const salio = e[recibe].lugar; const [t1, ms] = [espera ? dondeEspera(r, golpe.pelota.profundidad) : 1, r.duracion * (rapido ? 0.3 : espera ? 1.15 : 0.95)];
+      const salio = e[recibe].lugar; const [antes, llega] = [e[recibe].exigido, sigue && golpe.resultado !== 'error' ? comoLlega(golpe) : 0]; const [t1, ms] = [espera ? dondeEspera(r, golpe.pelota.profundidad) : 1, r.duracion * (rapido ? 0.3 : espera ? 1.15 : 0.95)];
       animar(rapido ? 120 : 320, (t) => { e[pega].golpe = Math.sin(Math.min(1, t) * Math.PI) * (0.5 + 0.6 * fuerte); });
-      animar(ms * 0.8, (t) => { e[recibe].lugar = entre(salio, hasta, suave(t)); });
+      animar(ms * 0.8, (t) => { e[recibe].lugar = entre(salio, hasta, suave(t)); e[recibe].exigido = mezclar(antes, llega, suave(t)); });
       await volar(r, 0, t1, ms, espera ? (t) => 1 - (1 - t) ** 1.7 : undefined);
       if (espera) { pendiente = { recorrido: r, desde: t1 }; e.efecto = e.efecto.map((v) => v * 0.3); }
     },

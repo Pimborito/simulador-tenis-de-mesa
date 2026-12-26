@@ -1,9 +1,11 @@
 // La mesa vista de arriba, dibujada en la hoja: de metros a la hoja, y cada golpe como una raya de lápiz.
 
 import { MESA, lugarDe, recorridoDe } from '../../../../interfaz/prototipos/partido-01/lugar.js';
+import { comoLlega } from '../llegada.js';
 import * as sonido from '../sonido.js';
 import { animar, suave } from '../tiempo.js';
 import { COLORES, cruz, punta, repasada, texto, trazo } from './mano.js';
+import { dondeQueda, persona } from './persona.js';
 
 export const HOJA = '0 0 328 520';
 const [IZQ, DER, ARRIBA, ABAJO] = [30, 298, 62, 458]; const BORDE = MESA.largo / 2; const AFUERA = 30; // cuánto ocupa un metro fuera de la mesa
@@ -41,32 +43,40 @@ export function crearPlano(svg) {
     const g = agregar(capa.rayas, `<path d="${d}" stroke="${color}" stroke-width="${ancho}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`); const p = g.firstChild; sonido.lapiz(ms / 1000);
     await animar(ms, (t) => { p.setAttribute('stroke-dashoffset', 1 - suave(t)); }); p.removeAttribute('stroke-dasharray'); return g;
   }
-  function gente(lugares) {
-    const [u, r] = [lugares.usuario, lugares.rival]; const costado = r[0] > 210 ? -1 : 1;
-    capa.gente.innerHTML = `${cruz(r, 11, COLORES.roja)}${texto([r[0] + 20 * costado, r[1] + 6], 'Medina', COLORES.roja, 17, costado > 0 ? 'start' : 'end')}<circle cx="${u[0]}" cy="${u[1]}" r="13" stroke="${COLORES.tinta}" stroke-width="5"/>${texto([u[0] + 21, u[1] + 7], 'vos', COLORES.tinta, 18, 'start')}`;
+  /** Cómo está cada uno: el cuerpo y, si fue a buscar una pelota, dónde la toca, de dónde vino y cómo llegó. */
+  const parado = (quien, posicion) => ({ cuerpo: lugarEn(quien, posicion) });
+  let estan = { usuario: parado('usuario'), rival: parado('rival') };
+  const gente = () => { capa.gente.innerHTML = persona('rival', estan.rival) + persona('usuario', estan.usuario); };
+  /** Corre hasta donde le va a pegar a la pelota. */
+  async function buscar(quien, pelota, llega, ms) {
+    const desde = estan[quien].cuerpo; const hasta = dondeQueda(pelota, desde, llega, quien);
+    await animar(ms, (t) => { const q = suave(t); estan = { ...estan, [quien]: q < 1 ? { cuerpo: desde.map((v, i) => v + (hasta[i] - v) * q) } : { cuerpo: hasta, pelota, desde, llega } }; gente(); });
   }
-  let donde = { usuario: lugarEn('usuario'), rival: lugarEn('rival') };
-  const irA = async (quien, posicion, ms) => { const desde = donde[quien]; const hasta = lugarEn(quien, posicion); await animar(ms, (t) => { donde = { ...donde, [quien]: desde.map((v, i) => v + (hasta[i] - v) * suave(t)) }; gente(donde); }); };
-  gente(donde);
+  gente();
 
   return {
-    limpiar(viejos = []) { capa.rayas.innerHTML = ''; capa.encima.innerHTML = ''; capa.zonas.innerHTML = ''; capa.viejos.innerHTML = saquesViejos(viejos); donde = { usuario: lugarEn('usuario', { distancia: 0.45, lateral: 0, equilibrio: 1 }), rival: lugarEn('rival', { distancia: 0.2, lateral: 0, equilibrio: 1 }) }; gente(donde); },
+    limpiar(viejos = []) {
+      for (const que of ['rayas', 'encima', 'zonas']) capa[que].innerHTML = ''; capa.viejos.innerHTML = saquesViejos(viejos);
+      estan = { usuario: parado('usuario', { distancia: 0.45, lateral: 0, equilibrio: 1 }), rival: parado('rival', { distancia: 0.2, lateral: 0, equilibrio: 1 }) }; gente();
+    },
 
-    /** Dibuja un golpe: la raya hasta donde pica y, si el otro llega, una más fina hasta él. */
+    /** Dibuja un golpe: la raya hasta donde pica, el rebote punteado hasta donde la va a jugar el otro, y el otro yendo a buscarla. */
     async golpe(golpe, { sigue, rapido }) {
       for (const g of capa.rayas.children) g.setAttribute('opacity', '.28'); capa.encima.innerHTML = '';
       const recibe = golpe.quien === 'usuario' ? 'rival' : 'usuario'; const color = TINTA_DE[golpe.quien]; const { tramos } = recorridoDe(golpe, lugarDe(golpe.quien, golpe.posicion, MANOS), null);
-      const mal = golpe.resultado === 'error'; const desde = donde[golpe.quien]; const cae = enLaHoja(mal ? tramos[0].hasta : tramos.at(-2).hasta); const fuerza = golpe.pelota?.velocidad ?? 0.4; const ms = rapido ? 110 : 430 - 210 * fuerza;
-      const comba = golpe.pelota?.efecto === 'lateral' ? 34 : 12 * Math.sign(cae[0] - desde[0] || 1);
-      if (sigue) irA(recibe, sigue, ms * 1.5);
+      const mal = golpe.resultado === 'error'; const desde = estan[golpe.quien].pelota ?? estan[golpe.quien].cuerpo; const cae = enLaHoja(mal ? tramos[0].hasta : tramos.at(-2).hasta); const fuerza = golpe.pelota?.velocidad ?? 0.4; const ms = rapido ? 110 : 430 - 210 * fuerza;
+      const comba = golpe.pelota?.efecto === 'lateral' ? 34 : 12 * Math.sign(cae[0] - desde[0] || 1); const pelota = sigue && !mal ? lugarEn(recibe, sigue) : null;
+      const corre = pelota && buscar(recibe, pelota, comoLlega(golpe), ms * 1.5);
       await trazar(trazo(desde, cae, { comba }), color, 2.4 + 2.8 * fuerza, ms); agregar(capa.rayas, `<path d="${punta([(desde[0] + cae[0]) / 2 + comba * 0.3, (desde[1] + cae[1]) / 2], cae)}" stroke="${color}" stroke-width="${2.6 + 1.6 * fuerza}"/>`);
       if (mal) { capa.encima.innerHTML = cruz(cae, 9, color, 4); return; }
-      if (sigue) await trazar(trazo(cae, [donde[recibe][0], donde[recibe][1] + (recibe === 'usuario' ? -16 : 14)]), color, 1.6, rapido ? 40 : 150);
+      if (!pelota) return;
+      agregar(capa.rayas, `<path d="${trazo(cae, pelota)}" stroke="${COLORES.lapiz}" stroke-width="2" stroke-dasharray="3 6"/>`); await corre;
+      capa.encima.innerHTML = `<circle cx="${pelota[0]}" cy="${pelota[1]}" r="7.5" fill="#fffdf6" stroke="${COLORES.tinta}" stroke-width="2.6"/>`;
     },
-    /** Dónde quedó la pelota que espera y qué trae. */
+    /** Qué trae la pelota que espera. */
     anotar(que, golpe) {
-      const { tramos } = recorridoDe(golpe, lugarDe(golpe.quien, golpe.posicion, MANOS), null); const [x, y] = enLaHoja(tramos.at(-2).hasta); const [ux, uy] = donde.usuario;
-      capa.encima.innerHTML = `<circle cx="${(x + ux) / 2}" cy="${(y + uy - 16) / 2}" r="8" fill="#fffdf6" stroke="${COLORES.tinta}" stroke-width="2.6"/>${texto([Math.max(118, Math.min(210, x)), y - 24], que, COLORES.roja, 17, 'middle', -2)}`;
+      const { tramos } = recorridoDe(golpe, lugarDe(golpe.quien, golpe.posicion, MANOS), null); const [x, y] = enLaHoja(tramos.at(-2).hasta);
+      capa.encima.insertAdjacentHTML('beforeend', texto([Math.max(118, Math.min(210, x)), y - 24], que, COLORES.roja, 17, 'middle', -2));
     },
 
     /** Los tres lados para elegir. `alTocar(clave)` avisa cuál. */
