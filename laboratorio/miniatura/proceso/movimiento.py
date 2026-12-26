@@ -166,7 +166,8 @@ if "sostiene" in Z:  # con la pelota, la palma mira hacia arriba
 dorso = un(dorso - dedos * (dorso * dedos).sum(1, keepdims=True))
 H["I"] = np.stack([dedos, dorso, np.cross(dedos, dorso)], 2)
 D0 = {s: [un(J["cod" + s] - J["hom" + s]), un(J["mun" + s] - J["cod" + s])] for s in "DI"}
-PUNO = {"D": Z["puno"] if "puno" in Z else _v(0.151, 0.011, 0.085), "I": _v(0.0, 0, 0)}  # de la muñeca al origen de la mano
+# de la muñeca al origen de la mano, en cada muestra
+PUNO = {s: np.broadcast_to(v, (K, 3)) for s, v in (("D", Z["puno"] if "puno" in Z else MUNECAS["comun"]), ("I", _v(0.0, 0, 0)))}
 HOJA = 0.305  # del puño al centro de la hoja
 arm = 26
 t = np.arange(K)
@@ -208,7 +209,7 @@ def brazos():
         M = T_(H[s])
         if s == "D":
             M = torch.stack([girar(M[:, :, i], w[:, 4]) for i in range(3)], 2)
-        r[s] = dict(a=a, b=b, codo=codo, mun=mun, M=M, puno=mun + M @ T_(PUNO[s]))
+        r[s] = dict(a=a, b=b, codo=codo, mun=mun, M=M, puno=mun + torch.einsum("kij,kj->ki", M, T_(PUNO[s])))
     return r, w
 
 
@@ -302,7 +303,7 @@ def costo():
     # el codo no se dobla más de lo que deja su grosor, y la muñeca queda dentro de lo posible
     for s in "DI":
         c = c + 4 * torch.relu(-(r[s]["a"] * r[s]["b"]).sum(-1) - 0.45).square().mean()
-    m = nz(r["D"]["M"] @ T_(PUNO["D"]))
+    m = nz(torch.einsum("kij,kj->ki", r["D"]["M"], T_(PUNO["D"])))
     c = c + 1.5 * torch.relu(DOBLA - (m * r["D"]["b"]).sum(-1)).square().mean()
     v = (w.roll(-1, 0) - w) * FPS
     peso = T_([1, 1, 0.8, 0.8, 2.2, 0])[None, :, None]

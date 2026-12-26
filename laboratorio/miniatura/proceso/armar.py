@@ -89,7 +89,7 @@ json.dump(
         radio=PELOTA,
         pelota=pelota,
     )
-    | (dict(agarre="saque") if saque else {}),
+    | (dict(agarres=[[0, "saque"], [float(compuesto["agarres"][0] / K), "juego"], [float(compuesto["agarres"][1] / K), "saque"]]) if saque else {}),
     open(SITIO / f"datos/{NOMBRE}.json", "w"),
     separators=(",", ":"),
 )

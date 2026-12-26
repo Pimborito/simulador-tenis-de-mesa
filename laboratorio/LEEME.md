@@ -111,7 +111,8 @@ Con lo que hay en `golpes/saque/datos/` se empieza desde el paso 3: `python3 uni
 
 - `SAQUES` en `golpes.py`. La espera en posición y la vuelta caminando no están en el video: las arma `componer.py` para poder verlo en continuado. En un partido no hace falta la caminata: cada punto arrancaría directo en la posición de saque (Román, 26/12/2026).
 - Después de sacar se aparta 30 cm más que en el video (`aleja` en `SAQUES`), cada pie solo mientras da su paso: con los brazos y la paleta de la miniatura, el lugar de una persona no alcanza. El codo queda detrás del hombro lo mismo que en el video, a unos 100°.
-- La mano es otra (`mano_de_saque.py`): pellizca la paleta con el pulgar y el índice y suelta el mango, como en el video. Con el puño de los otros golpes la muñeca quedaba quebrada. La paleta y el resto del personaje no cambian.
+- La mano cambia dos veces (`manos.py`, `agarres` en los datos). Para sacar pellizca la paleta con el pulgar y el índice y suelta el mango, como en el video. A los 0,44 s del toque, mientras la paleta gira, la vuelve a cerrar sobre el mango con el agarre de los otros golpes. La paleta y el resto del personaje no cambian.
+- En la posición de juego la paleta queda nivelada, a 85 cm del piso y casi en línea con el antebrazo (`en_juego` en `golpes.py`). Sale de una foto que pasó Román, no de los videos: ahí el jugador ya la bajó para esperar.
 - La pelota tiene su propia física (`pelota_del_saque.py`), con el giro en tres dimensiones. Con los datos actuales pica una vez de su lado, pasa la red a 2,5 cm y pica dos veces del otro.
 - El rival espera en posición y no devuelve: la recepción no está hecha.
 
@@ -220,7 +221,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 
 Nada de esto está aprobado todavía:
 
-- **El saque péndulo no está aprobado.** Falta que Román lo apruebe o diga qué corregir, también la posición de juego de la última versión.
+- **El saque péndulo no está aprobado.** Lo último que corrigió Román (26/12/2026) fue la mano en la posición de juego: "sigue sin quedar bien". Se cambió y falta que la vea y diga si el saque queda o qué corregir.
 - La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). Hoy el rival espera en esa misma pose, como relleno. Se ve cuando haga falta la recepción.
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.

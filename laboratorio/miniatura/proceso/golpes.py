@@ -106,7 +106,9 @@ SECUENCIAS = {
 # lugar: dónde toca la pelota (x desde el medio de la mesa, z desde el borde). quieto: segundos con la pelota en la palma antes de empezar.
 # aleja: metros de más que se aparta de la mesa después de sacar; con los brazos y la paleta de la miniatura, el lugar que deja una persona no
 # alcanza y tendría que tirar el codo para atrás. listo: segundos que espera en posición. vuelve: segundos que tarda en volver a armar. giro: vueltas por segundo de la pelota (x es corte; y,
-# efecto lateral). propio y lejos: dónde pica primero de cada lado de la mesa (x, z).
+# efecto lateral). propio y lejos: dónde pica primero de cada lado de la mesa (x, z). agarra: segundos después del toque en que vuelve a cerrar la
+# mano sobre el mango. en_juego: hacia dónde quedan la punta de la hoja y la cara de derecha en la posición de juego (x derecha, y arriba, z hacia
+# atrás), nivelada y casi en línea con el antebrazo; alto: a cuántos metros del piso queda su centro.
 SAQUES = {
     "saque": dict(
         lazo="lazo-saque.npz",
@@ -120,6 +122,8 @@ SAQUES = {
         giro=(38, 26, 0),
         propio=(-0.45, -0.34),
         lejos=(-0.12, -1.80),
+        agarra=0.44,
+        en_juego=dict(hoja=(-0.10, 0.12, -1.0), cara=(-1.0, 0.10, 0.12), alto=0.85),
         nombre="Saque péndulo",
     ),
 }
