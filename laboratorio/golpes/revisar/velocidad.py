@@ -18,6 +18,8 @@ CAE = 0.08  # cuánto tiene que caer la velocidad, respecto de la máxima de ese
 
 
 def rapidez(g, p):
+    if g.corta:
+        return np.linalg.norm(np.gradient(p, axis=0), axis=1) * g.FPS
     return np.linalg.norm(np.roll(p, -1, 0) - np.roll(p, 1, 0), axis=1) * g.FPS / 2
 
 
@@ -61,7 +63,8 @@ def medir(nombre):
         aviso = ""
         if que == "hoja":
             # en un saque la hoja también se mueve rápido al armar: cuenta solo el golpe
-            mal = sum(tirones(v, QUIETA if len(C) > 1 else 0.45) > 0 for v in C[:, abs(x) <= 0.35])
+            saques = g.corta or len(C) == 1  # el primer toque de un punto también es un saque
+            mal = sum(tirones(v, 0.45 if saques and i == 0 else QUIETA) > 0 for i, v in enumerate(C[:, abs(x) <= 0.35]))
             aviso = f"   <- TIRONES en {mal} de {len(C)} golpes" if mal else "   una sola subida en cada golpe"
             for f, r in latigazos(g, v):
                 mal += 1

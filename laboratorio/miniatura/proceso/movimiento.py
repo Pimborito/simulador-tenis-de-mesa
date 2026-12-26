@@ -169,13 +169,13 @@ D0 = {s: [un(J["cod" + s] - J["hom" + s]), un(J["mun" + s] - J["cod" + s])] for 
 # de la muñeca al origen de la mano, en cada muestra
 PUNO = {s: np.broadcast_to(v, (K, 3)) for s, v in (("D", Z["puno"] if "puno" in Z else MUNECAS["comun"]), ("I", _v(0.0, 0, 0)))}
 HOJA = 0.305  # del puño al centro de la hoja
-arm = 26
+arm = 26 * max(K, 928) // 928  # los ciclos más largos necesitan más ondas para lo mismo
 t = np.arange(K)
 F = T_(
     np.concatenate(
         [np.ones((K, 1))]
         + [
-            np.stack([np.cos(2 * np.pi * k * t / K), np.sin(2 * np.pi * k * t / K)], 1) / (1 + (k / 9) ** 2)
+            np.stack([np.cos(2 * np.pi * k * t / K), np.sin(2 * np.pi * k * t / K)], 1) / (1 + (k * 26 / arm / 9) ** 2)
             for k in range(1, arm + 1)
         ],
         1,
@@ -223,7 +223,9 @@ def adentro(p, c, M, radios, aire):
 toque = T_(np.arange(K)[:, None] - EV)  # muestras hasta cada toque
 toque = (toque + K / 2) % K - K / 2
 por_fase = toque / float(np.median(np.diff(EV)) if len(EV) > 1 else K)
-viene = torch.exp(-(toque / 12).square()).sum(1) * ("blanco" not in Z)  # la pelota está cerca; en un saque no llega ninguna
+recibe = Z["recibe"] if "recibe" in Z else np.full(len(EV), "blanco" not in Z)
+viene = (torch.exp(-(toque / 12).square()) * T_(recibe)).sum(1)  # la pelota está cerca; en un saque no llega ninguna
+saca = T_(1 - Z["golpe"]) if "golpe" in Z else 1  # cuánto manda el saque: en el ataque valen las reglas de los golpes
 toque = torch.exp(-(toque / 3).square()) * T_(Z["alto"] > 0)
 
 
@@ -253,9 +255,9 @@ def costo():
     c = c + 25 * (toque * torch.maximum(falta_alto, sobra_alto).square()).sum(1).mean()
     if "alturas" in Z:
         for y, n in ((pal[:, 1], 0), ((r["I"]["mun"] + r["I"]["M"][:, :, 0] * 0.12)[:, 1], 1)):
-            c = c + 1.2 * (y - T_(Z["alturas"][:, n])).square().mean()
+            c = c + 1.2 * (saca * (y - T_(Z["alturas"][:, n])).square()).mean()
         atras = (r["D"]["codo"] - T_(hombro["D"]))[:, 2] - T_(Z["codo"][:, 0])
-        c = c + 12 * (T_(Z["codo"][:, 1]) * torch.relu(atras).square()).mean()
+        c = c + 12 * (saca * T_(Z["codo"][:, 1]) * torch.relu(atras).square()).mean()
     # el brazo libre le deja lugar a la hoja y a la pelota que llega: se corre él, no el que pega
     x, y = r["D"], r["I"]
     hoja = x["M"][:, :, 2].detach()
@@ -307,11 +309,26 @@ def costo():
     c = c + 1.5 * torch.relu(DOBLA - (m * r["D"]["b"]).sum(-1)).square().mean()
     v = (w.roll(-1, 0) - w) * FPS
     peso = T_([1, 1, 0.8, 0.8, 2.2, 0])[None, :, None]
+    if "copia" in Z:
+        c = c + 60 * (copia[:, :, None] * (w - hecho).square()).mean()
     c = c + 0.02 * (w.square() * peso).sum(-1).mean() * 6 + 3e-3 * v.square().sum(-1).mean() * 6
     return c
 
 
+if "copia" in Z:  # parte de un movimiento ya resuelto: usa sus mismas correcciones hasta que arranca lo nuevo
+    hecho = np.load(TRABAJO / f"movimiento-{Z['de']}.npz")["giros"]
+    listo = int(EV[0] + 0.95 * FPS)  # la posición de juego, quieta
+    vuelve = len(hecho) - int(np.load(TRABAJO / f"compuesto-{Z['de']}.npz")["espera"][1])  # lo que sigue a la espera
+    cual = np.minimum(np.arange(K), listo)
+    cual[K - vuelve :] = np.arange(len(hecho) - vuelve, len(hecho))
+    hecho, copia = T_(hecho[cual]), T_(Z["copia"])[:, None]
+    con = torch.cat([F * (copia + 0.02), 0.02 * torch.eye(F.shape[1])])
+    arranque = torch.linalg.lstsq(con, torch.cat([(hecho * (copia + 0.02)[:, :, None]).reshape(K, -1), torch.zeros(F.shape[1], 18)])).solution.reshape(-1, 6, 3)
+else:
+    hecho, copia, arranque = 0, 0, 0
 DOBLA = -0.2 if "puno" in Z else 0.62  # con el agarre del saque la muñeca queda suelta y se dobla mucho más
+if "golpe" in Z:
+    DOBLA = 0.62 - 0.82 * saca
 PASOS_DE_AJUSTE = 700
 mejor = None
 ventana = lambda medio_, largo_: torch.exp(-(((por_fase - medio_) / largo_) ** 4))
@@ -324,6 +341,7 @@ for guiada in (
 ):
     with torch.no_grad():
         co.zero_()
+        co += arranque
     op = torch.optim.Adam([co], lr=0.02)
     for it in range(PASOS_DE_AJUSTE):
         op.param_groups[0]["lr"] = 0.02 * (0.5 + 0.5 * math.cos(math.pi * it / PASOS_DE_AJUSTE)) + 5e-4
@@ -341,6 +359,7 @@ with torch.no_grad():
     co.copy_(mejor[1])
 with torch.no_grad():
     r, w = brazos()
+    giros = w.numpy()
     r = {s: {k: v.numpy().astype(float) for k, v in x.items()} for s, x in r.items()}
     g = np.degrees(w.norm(dim=-1).numpy())
     print(
@@ -464,6 +483,7 @@ np.savez(
     pal=pal,
     palma=r["I"]["mun"] + r["I"]["M"][:, :, 0] * 0.1 - r["I"]["M"][:, :, 1] * 0.085,  # donde apoya la pelota
     cara=r["D"]["M"][:, :, 1],
+    giros=giros,  # las correcciones de los brazos, para un punto que siga desde acá
     EV=EV,
     FPS=FPS,
     K=K,

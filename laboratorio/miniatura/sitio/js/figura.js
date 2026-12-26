@@ -34,6 +34,12 @@ export class Movimiento {
     const f = mod(fase, 1);
     return this.agarres ? this.agarres.findLast(([desde]) => desde <= f)[1] : 'comun';
   }
+  /** En un punto hay un corte entre el final y el saque siguiente: cuánto se ve la imagen, de 0 a 1. */
+  luz(fase) {
+    if (!this.corta) return 1;
+    const f = mod(fase, 1);
+    return THREE.MathUtils.smoothstep(Math.min(f, 1 - f) * this.ciclo, 0.03, 0.22);
+  }
   hueso(fase, h, p, q) {
     const k = mod(fase, 1) * this.K,
       i = Math.floor(k) % this.K,

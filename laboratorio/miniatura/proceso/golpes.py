@@ -127,3 +127,30 @@ SAQUES = {
         nombre="Saque péndulo",
     ),
 }
+
+# Un saque y el ataque a la devolución. El saque es el de SAQUES, tal cual; mientras está en posición entra un gesto capturado y después vuelve.
+# Se ve como en un partido: al terminar el punto hay un corte y arranca el saque siguiente, sin la caminata.
+# pega: segundos entre los dos toques. llega y sale: de cuándo a cuándo el cuerpo pasa al golpe y vuelve, en segundos desde que pega. pasos_antes
+# y pasos_despues: cuándo se mueve cada pie. rebote: cuándo se estira y cuándo cae flexionado, mientras pega el rival. adelante: metros que avanza para pegar. queda: segundos en posición hasta el corte.
+# lejos, giro_saque: a dónde va el saque y con qué giro; tiene que salir de la mesa para que el rival pueda atacarlo. El rival hace el mismo golpe:
+# es un relleno hasta que haya una recepción. rival: en qué momento lo espera, en segundos desde su propio saque, y a qué distancia pega (z). devuelve y remata: hacia dónde va cada tiro del final, con su giro y los segundos que tarda.
+PUNTOS = {
+    "saque-y-drive": dict(
+        saque="saque",
+        gesto="derecha",
+        toma=3,
+        pega=1.32,
+        llega=(-0.56, -0.22),
+        sale=(0.20, 0.66),
+        pasos_antes=dict(D=(-0.60, -0.34), I=(-0.42, -0.18)),
+        pasos_despues=dict(D=(0.42, 0.72), I=(0.26, 0.54)),
+        adelante=0.25,
+        rebote=(-0.62, -0.45),
+        queda=0.75,
+        lejos=(-0.36, -2.25),
+        giro_saque=(20, 20, 0),
+        rival=dict(espera=0.80, z=-3.05, giro=(85, 0, 0)),
+        remata=dict(donde=(0.45, -2.35), giro=(-110, 0, 0), tarda=0.34),
+        nombre="Drive",
+    ),
+}

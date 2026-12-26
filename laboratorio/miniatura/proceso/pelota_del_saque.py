@@ -1,11 +1,12 @@
-"""La pelota de un saque: va en la palma, sube, cae hasta la paleta, pica en el lado propio, pasa la red y pica en el del rival.
+"""La pelota de un saque: va en la palma, sube, cae hasta la paleta, pica en el lado propio, pasa la red y pica en el del rival. Y, si el punto
+sigue, la devolución y el ataque.
 
 El efecto es un giro en tres dimensiones, porque el péndulo lleva corte y efecto lateral a la vez. Las medidas del vuelo son las reales; el
 radio con que pica es el de la pelota dibujada, que es más grande.
 """
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import least_squares, minimize
 
 LARGO, ANCHO, ALTO, RED = 2.74, 1.525, 0.76, 0.1525
 R, MASA, G, PASO = 0.02, 0.0027, 9.81, 1 / 1000
@@ -22,7 +23,7 @@ def volar(p, v, giro, radio, dura):
         cl = 1 / (2.02 + 0.98 * s / max(vuelta * R, 1e-6))
         v = v + PASO * (AIRE * s * (-0.45 * v + cl * s * empuje) - [0, G, 0])
         antes, p = p, p + PASO * v
-        if antes[2] > -LARGO / 2 >= p[2]:
+        if (antes[2] + LARGO / 2) * (p[2] + LARGO / 2) <= 0:
             red = p[1] - radio - ALTO - RED
         if v[1] < 0 and antes[1] >= ALTO + radio > p[1] and abs(p[0]) < ANCHO / 2 and -LARGO < p[2] < 0:
             # el roce frena lo que patina: cambia la velocidad por giro
@@ -37,16 +38,19 @@ def volar(p, v, giro, radio, dura):
     return np.array(pts), piques, red
 
 
-def sacar(desde, giro, propio, lejos, radio, dura=1.6):
-    """Busca la salida con la que pica cerca de propio (x, z) y de lejos (x, z), pasando la red y con dos piques del otro lado."""
+def sacar(desde, giro, propio, lejos, radio, dura=1.6, corto=True):
+    """Busca la salida con la que pica cerca de propio (x, z) y de lejos (x, z), pasando la red. Corto: con dos piques del otro lado; si no, sale
+    de la mesa después del primero."""
 
     def nota(v):
         _, q, red = volar(desde, v, giro, radio, 1.05)
-        n = 0 if red is None else 150 * max(0, 0.025 - red) + 8 * max(0, red - 0.06)
+        n = 0 if red is None else 150 * max(0, 0.025 - red) + 8 * max(0, red - (0.06 if corto else 0.12))
         n += 5 if red is None else 0
         for k, donde in enumerate((propio, lejos)):
             n += np.hypot(q[k][1] - donde[0], q[k][2] - donde[1]) * (2.0, 1.5)[k] if len(q) > k else 3
         n += 8 * max(0, q[1][2] + LARGO / 2 + 0.15) if len(q) > 1 else 0  # el segundo pique ya es del otro lado
+        if not corto:
+            return n + 2 * (len(q) > 2)
         return n + (max(0, -LARGO + 0.12 - q[2][2]) * 3 if len(q) > 2 else 0.6)
 
     # primero una recorrida gruesa y después se afina desde las tres mejores
@@ -58,20 +62,42 @@ def sacar(desde, giro, propio, lejos, radio, dura=1.6):
     return mejor.x, *volar(desde, mejor.x, giro, radio, dura)
 
 
+def tirar(desde, giro, radio, a, tarda, pica=False):
+    """La salida para que la pelota esté en un lugar a su tiempo: después de picar una vez o, con pica, justo donde pica (x, z)."""
+    a = np.array(a, float)
+    en_punto = lambda pts: np.array([np.interp(tarda / PASO, np.arange(len(pts)), pts[:, c]) for c in range(3)])
+
+    def falta(v):
+        pts, q, _ = volar(desde, v, giro, radio, tarda * 1.5)
+        if pica:
+            return np.array([q[0][1] - a[0], q[0][2] - a[1], (q[0][0] - tarda) * 5]) if q else pts[-1] - [a[0], 0, a[1]] + 3
+        return en_punto(pts) - a + (0 if len(q) == 1 else 0.5)
+
+    lejos = (a[1] if pica else a[2]) - desde[2]
+    pruebas = [((a[0] - desde[0]) / tarda, sube, lejos / tarda * f) for sube in np.arange(-1.5, 3.6, 0.5) for f in (1.0, 1.15, 1.3, 1.45)]
+    o = min((least_squares(falta, v, diff_step=1e-3) for v in pruebas), key=lambda o: o.cost)
+    pts, q, red = volar(desde, o.x, giro, radio, tarda + 0.9)
+    if not pica:  # lo poco que le falta para llegar justo se reparte desde el pique
+        sale = q[0][0] / PASO
+        pts = pts + np.outer(np.clip((np.arange(len(pts)) - sale) / (tarda / PASO - sale), 0, 1), a - en_punto(pts))
+    print("tiro a", np.linalg.norm(o.x).round(1), "m/s, pasa la red por cm", round(red * 100, 1), "pica en", np.round(q, 2).tolist(), "corregido al llegar, cm", (np.linalg.norm(falta(o.x)) * 100).round(1))
+    return pts
+
+
 def lanzar(suelta, toca, tiempo, t):
     """La subida y la caída desde la palma hasta la paleta, en el tiempo que dura en el video."""
     v = (np.subtract(toca, suelta) + [0, G / 2 * tiempo**2, 0]) / tiempo
     return np.asarray(suelta) + np.outer(t, v) - np.outer(t**2, [0, G / 2, 0])
 
 
-def del_saque(d, palma, toca, k_toca, k_suelta, K, FPS, radio):
+def del_saque(d, palma, toca, k_toca, k_suelta, K, FPS, radio, corto=True):
     """La pelota en todo el ciclo, dos lugares por muestra, y desde cuándo hasta cuándo no se ve: terminó un saque y todavía no agarró otra."""
     n, k = 2 * K, np.arange(2 * K) / 2
     pts = palma.copy()
     sube = (k >= k_suelta) & (k < k_toca)
     a = np.array([np.interp(k_suelta, k, palma[:, c]) for c in range(3)])
     pts[sube] = lanzar(a, toca, (k_toca - k_suelta) / FPS, (k[sube] - k_suelta) / FPS)
-    v, vuelo, piques, red = sacar(toca, d["giro"], d["propio"], d["lejos"], radio)
+    v, vuelo, piques, red = sacar(toca, d["giro"], d["propio"], d["lejos"], radio, corto=corto)
     print("sale a", np.linalg.norm(v).round(1), "m/s", v.round(2), "pasa la red por cm", round(red * 100, 1), "pica en", np.round(piques, 2).tolist())
     va = (k >= k_toca) & (k < k_toca + (len(vuelo) - 2) * PASO * FPS)
     en_vuelo = (k[va] - k_toca) / FPS / PASO
@@ -80,3 +106,26 @@ def del_saque(d, palma, toca, k_toca, k_suelta, K, FPS, radio):
     vuelve = int(n - 0.35 * FPS * 2)
     pts[final:vuelve] = pts[final]
     return dict(pts=pts.round(4).tolist(), golpes=[], oculta=[final / n - 0.012, vuelve / n], en_el_aire=[(k_suelta + 0.1 * FPS) / K, final / n])
+
+
+def del_punto(d, saque, palma, toca, k_toca, k_suelta, K, ve, FPS, radio):
+    """El saque, la devolución y el ataque. toca y k_toca: los dos toques del que saca. ve: hasta qué muestra se ve. Devuelve también dónde y cuándo pega el rival."""
+    p = del_saque(saque | dict(lejos=d["lejos"], giro=d["giro_saque"]), palma, toca[0], k_toca[0], k_suelta, K, FPS, radio, corto=False)
+    pts, k = np.array(p["pts"]), np.arange(2 * K) / 2
+    j = np.flatnonzero((k > k_toca[0]) & (pts[:, 2] < d["rival"]["z"]))[0]
+    k_rival, el_rival = k[j], pts[j].copy()
+
+    def poner(desde_k, vuelo):
+        va = k >= desde_k
+        x = np.minimum((k[va] - desde_k) / FPS / PASO, len(vuelo) - 1)
+        pts[va] = np.stack([np.interp(x, np.arange(len(vuelo)), vuelo[:, c]) for c in range(3)], 1)
+
+    poner(k_rival, tirar(el_rival, d["rival"]["giro"], radio, toca[1], (k_toca[1] - k_rival) / FPS))
+    r = d["remata"]
+    vuelo = tirar(toca[1], r["giro"], radio, r["donde"], r["tarda"], pica=True)
+    cae = np.flatnonzero((vuelo[:, 1] < radio) | (vuelo[:, 2] < -LARGO - 2.2))
+    vuelo = vuelo[: cae[0] if len(cae) else None]
+    poner(k_toca[1], vuelo)
+    termina = (k_toca[1] + len(vuelo) * PASO * FPS) / ve
+    print("el rival pega a los", ((k_rival - k_toca[0]) / FPS).round(2), "s en", el_rival.round(2).tolist(), "y el que saca en", toca[1].round(2).tolist())
+    return p | dict(pts=pts[: 2 * ve].round(4).tolist(), oculta=[termina, 1.0], en_el_aire=[p["en_el_aire"][0] * K / ve, termina]), k_rival, el_rival

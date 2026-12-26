@@ -1,6 +1,6 @@
 """Resuelve el peloteo de un golpe o una secuencia con la misma física de la prueba 1 y escribe sitio/datos/<nombre>.{bin,json}.
 
-Un saque lleva su propia pelota (pelota_del_saque.py) y el rival espera en posición.
+Un saque lleva su propia pelota (pelota_del_saque.py) y el rival espera en posición. En un punto, además, la devuelve con el mismo golpe.
 
 Uso: python3 armar.py nombre   (después de movimiento.py)
 """
@@ -9,22 +9,25 @@ import json, subprocess, sys
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro
-from golpes import GESTOS, SAQUES, SECUENCIAS
+from golpes import GESTOS, PUNTOS, SAQUES, SECUENCIAS
 from medidas import *
-from pelota_del_saque import del_saque
+from pelota_del_saque import LARGO, del_punto, del_saque
 from rutas import FISICA, SITIO, TRABAJO
 
 NOMBRE = sys.argv[1]
 m, compuesto = np.load(TRABAJO / f"movimiento-{NOMBRE}.npz"), np.load(TRABAJO / f"compuesto-{NOMBRE}.npz")
 K, FPS = int(m["K"]), int(m["FPS"])
 ev = compuesto["toques"] % K
-secuencia, saque = SECUENCIAS.get(NOMBRE), SAQUES.get(NOMBRE)
+VE = int(compuesto["corte"]) // 2 * 2 if "corte" in compuesto else K  # lo que se ve: un punto se corta antes de la vuelta al lugar
+secuencia, punto = SECUENCIAS.get(NOMBRE), PUNTOS.get(NOMBRE)
+saque = SAQUES.get(punto["saque"] if punto else NOMBRE)
 lugar = (secuencia or saque or GESTOS[NOMBRE])["lugar"]
 en = lambda a, t: np.stack([np.interp(t % K, np.arange(K + 1), np.r_[a[:, c], a[:1, c]]) for c in range(3)], -1)
 toca = np.array(
     [en(m["pal"], t) * ESCALA + en(m["cara"], t) * l * (GOMA + PELOTA) for t, l in zip(ev, compuesto["lado"])]
 )
-corre = np.array([lugar[0] - (toca[:, 0].max() + toca[:, 0].min()) / 2, 0, lugar[1] - toca[:, 2].mean()])
+ref = toca[:1] if saque else toca  # en un saque manda dónde saca
+corre = np.array([lugar[0] - (ref[:, 0].max() + ref[:, 0].min()) / 2, 0, lugar[1] - ref[:, 2].mean()])
 toca += corre
 
 
@@ -59,26 +62,50 @@ def espera():
     return a + (b - a) * (0.5 - 0.5 * np.cos(np.linspace(0, 2 * np.pi * max(1, vueltas), 129)))
 
 
-if saque:
+def devuelve(k_rival, pega):
+    """El rival espera moviéndose apenas, pega cuando le llega y vuelve a quedar en posición. pega: en qué muestra de lo suyo toca la pelota."""
+    k = np.linspace(0, VE, 641)
+    quieto = ev[0] + punto["rival"]["espera"] * FPS
+    arranca = k_rival - (pega - quieto)
+    vaiven = -0.05 * FPS * (1 - np.cos(2 * np.pi * (k - arranca) / FPS / 0.9))
+    return np.where(k < arranca, quieto + vaiven, np.minimum(quieto + k - arranca, VE - 2)) / VE
+
+
+corrido = [0, 0]
+if punto:
+    pelota, k_rival, p = del_punto(punto, saque, en(m["palma"], np.arange(0, K, 0.5)) * ESCALA + corre, toca, ev, float(compuesto["suelta"]), K, VE, FPS, PELOTA)
+    # la mano sube mientras pega: toca un poco antes o después que el que saca, según la altura a la que le llega
+    cerca = ev[1] + np.arange(-10, 10, 0.25)
+    suya = en(m["pal"], cerca) * ESCALA + corre + en(m["cara"], cerca) * compuesto["lado"][1] * (GOMA + PELOTA)
+    i = np.abs(suya[:, 1] - p[1]).argmin()
+    print("el rival toca", ((cerca[i] - ev[1]) / FPS * 1000).round(), "ms corrido, a", (np.abs(suya[i, 1] - p[1]) * 100).round(1), "cm de altura")
+    rival, mueve = devuelve(k_rival, cerca[i]), [0, 0, 0]
+    corrido = [p[0] + suya[i, 0], p[2] + LARGO + suya[i, 2]]  # cuánto se corre el rival para que la pelota le llegue a la paleta
+    print("rival corrido cm", (np.array(corrido) * 100).round())
+elif saque:
     pelota = del_saque(saque, en(m["palma"], np.arange(0, K, 0.5)) * ESCALA + corre, toca[0], ev[0], float(compuesto["suelta"]), K, FPS, PELOTA)
     rival, mueve = espera(), [0, 0, 0]
 else:
     pelota, rival, mueve = peloteo()
 corre += mueve
-P = m["P"][::2] * ESCALA + corre
-Q = Ro.from_matrix(m["R"][::2].reshape(-1, 3, 3)).as_quat().reshape(len(P), -1, 4)
+P = m["P"][:VE:2] * ESCALA + corre
+Q = Ro.from_matrix(m["R"][:VE:2].reshape(-1, 3, 3)).as_quat().reshape(len(P), -1, 4)
 for k in range(1, len(Q)):
     Q[k][(Q[k] * Q[k - 1]).sum(1) < 0] *= -1
 lo, hi = P.min((0, 1)), P.max((0, 1))
 bin_ = ((P - lo) / (hi - lo) * 65535).round().astype(np.uint16).tobytes()
 bin_ += b"\0" * (-len(bin_) % 4) + (Q * 32767).round().astype(np.int16).tobytes()
 open(SITIO / f"datos/{NOMBRE}.bin", "wb").write(bin_)
-hojas = m["pal"][::2] * ESCALA + corre
+hojas = m["pal"][:VE:2] * ESCALA + corre
+agarres = {}
+if saque:
+    manos = ["juego", "comun", "juego"] if punto else ["juego", "saque"]
+    agarres = dict(agarres=[[0, "saque"]] + [[float(k / VE), mano] for k, mano in zip(compuesto["agarres"], manos)])
 json.dump(
     dict(
         K=len(P),
         FPS=FPS // 2,
-        total=K,
+        total=VE,
         huesos=P.shape[1],
         lo=lo.tolist(),
         hi=hi.tolist(),
@@ -89,7 +116,8 @@ json.dump(
         radio=PELOTA,
         pelota=pelota,
     )
-    | (dict(agarres=[[0, "saque"], [float(compuesto["agarres"][0] / K), "juego"], [float(compuesto["agarres"][1] / K), "saque"]]) if saque else {}),
+    | agarres
+    | (dict(corrido=corrido, corta=True) if punto else {}),
     open(SITIO / f"datos/{NOMBRE}.json", "w"),
     separators=(",", ":"),
 )
