@@ -8,7 +8,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Román: "me pareció correcto" (26/12/2026).
 
 - **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día, igual que la mano en la posición de juego. **Aprobado por Román el 26/12/2026** (la versión del commit `4cc958f`).
-- **Saque y drive (26/12/2026):** en la misma página, botón "Saque y drive". El saque aprobado y el drive aprobado, uno atrás del otro. **Sin aprobar todavía.**
+- **Saque y drive (26/12/2026):** en la misma página, botón "Saque y drive". El saque aprobado y el drive aprobado, uno atrás del otro. **Aprobado por Román el 26/12/2026** tal como salió (la versión del commit `54f373f`). El rival sigue siendo un relleno.
 
 ## Carpetas
 
@@ -194,6 +194,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | 25/12/2026 | Variedad de golpes: topspin de revés, después el corte común (el de empujar, no el de defensor) y al final el saque péndulo. De videos públicos, porque Román vuelve al club en un mes. Si uno se complica, se frena y se espera a filmarlo |
 | 26/12/2026 | Se prueba un solo saque, el péndulo corto (Román). Es lo único que quiere probar por ahora. Si no sale en dos o tres intentos, se corta |
 | 26/12/2026 | **El saque péndulo corto queda aprobado** (Román). Los saques del juego se pueden sacar de videos con este método, que le gustó mucho más que las pruebas a mano |
+| 26/12/2026 | **El saque con el drive queda aprobado** (Román). Dos golpes capturados se pueden unir en un punto sin capturar el paso entre los dos |
 | 25/12/2026 | Se prueba el golpe con el estilo del juego (aprobado por Román). Según el registro, ese estilo es la miniatura 3D, así que se usa el personaje ya aprobado y no uno nuevo |
 
 ## Descartado
@@ -236,7 +237,6 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 
 Nada de esto está aprobado todavía:
 
-- **Saque y drive:** falta que Román lo vea. Lo más flojo puede ser la unión, que no sale de un video. Si queda dura, probar de capturar ese paso del video de puntos de partido.
 - **El ataque a una pelota con corte no está capturado:** el drive que hay es de peloteo.
 - La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). Hoy el rival espera en esa misma pose, como relleno. Se ve cuando haga falta la recepción.
 - En pausa por lo mismo: el corte común, con videos que elija él.
