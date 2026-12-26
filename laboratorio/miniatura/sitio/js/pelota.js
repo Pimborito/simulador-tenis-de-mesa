@@ -52,8 +52,7 @@ export class Estela {
 
 export class Pelota {
   constructor(escena, mov, entorno) {
-    this.P = mov.pelota.pts;
-    this.ciclo = mov.ciclo;
+    this.mov = mov;
     this.radio = mov.radio;
     this.malla = new THREE.Mesh(
       new THREE.SphereGeometry(this.radio, 40, 28),
@@ -71,17 +70,18 @@ export class Pelota {
     escena.add(this.malla, this.estela.malla);
   }
   en(fase, v = new THREE.Vector3()) {
-    const n = this.P.length,
+    const P = this.mov.pelota.pts,
+      n = P.length,
       k = (fase - Math.floor(fase)) * n,
       i = Math.floor(k) % n,
       w = k - Math.floor(k),
-      a = this.P[i],
-      b = this.P[(i + 1) % n];
+      a = P[i],
+      b = P[(i + 1) % n];
     return v.set(a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w);
   }
   fijar(fase, camara) {
     this.en(fase, this.malla.position);
-    const largo = 0.026 / this.ciclo,
+    const largo = 0.026 / this.mov.ciclo,
       [A, B, L] = [0, 1, 2].map(() => new THREE.Vector3());
     this.estela.poner((u) => {
       const f = fase - u * largo;

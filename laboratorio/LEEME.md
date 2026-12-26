@@ -5,6 +5,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Verlo:** <https://claude.ai/artifact/HCzfYHYNYy1imr7W9HyVjw> (privado, de Román). En la PC: `python3 -m http.server` dentro de `sitio/` y abrir `http://localhost:8000`. Necesita internet, porque baja three.js.
 - **Prueba 1 (25/12/2026), terminada:** un topspin de derecha repetido. Román aprobó la **animación**. Los tres estilos de dibujo (realista, anime y pixel art) **no** van para el juego.
 - **Prueba 2 (25/12/2026):** el mismo topspin en la miniatura 3D del juego. Román: "Está muy bien". Falta medir la fluidez en su PC y en su celular. Está en `miniatura/` y se explica más abajo.
+- **Segundo golpe (26/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Falta que Román lo mire.
 
 ## Carpetas
 
@@ -14,6 +15,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 | `proceso/` | Los programas que van de los videos a la página, un paso por archivo |
 | `datos/` | Lo medido en los videos (posiciones del cuerpo, cámara y agarre). Es la entrada del proceso |
 | `revisar/` | Programas para comprobar el resultado |
+| `golpes/` | El proceso para golpes nuevos, con varias cámaras, y una carpeta por golpe con lo medido en sus videos |
 | `miniatura/` | La prueba 2, con su propio `proceso/`, `sitio/` y `revisar.py` |
 | `trabajo/` | Lo que genera el proceso y lo que se baja aparte. No se sube |
 
@@ -51,6 +53,27 @@ Para comprobar:
 - `revisar/ritmo.py`: compara cuándo arranca y termina cada parte del cuerpo en el video y en el personaje.
 - `revisar/muneco.py`: video del muñeco al lado del video real.
 
+## Golpes nuevos, con varias cámaras
+
+La prueba 1 usó dos videos y muchas medidas a mano. Este proceso junta todas las repeticiones de todas las cámaras: cada una corrige lo que la otra ve mal. Un golpe nuevo es una carpeta en `golpes/` con su `toma.py` (tramos de video, colores de la goma, marcas a mano) y sus `datos/`.
+
+| Paso | Archivo de `golpes/proceso/` | Qué hace |
+|---|---|---|
+| 1 | `paso_1_cuadros.py` | Corta los tramos y saca los cuadros repetidos de los videos lentos |
+| | `proceso/captura_1_detectar.py` y `captura_2_cuerpo.py` | El cuerpo en cada cuadro (unos 45 minutos sin placa de video) |
+| 2 | `paso_2_medir.py` | Movimiento de la cámara y goma de la paleta. Es el último paso que necesita los videos |
+| 3 | `paso_3_fusion.py` | Un solo ciclo del golpe con todas las repeticiones. Las cámaras no se miden: su lugar sale de que todas ven el mismo cuerpo |
+| 4 | `paso_4_paleta.py` | La paleta en cada momento, con un mismo agarre para todas las cámaras |
+| 5 | `paso_5_lazo.py` | Vertical, apoyo de los pies y lazo: `trabajo/lazo-<golpe>.npz` |
+
+Todos se corren igual: `python3 paso_3_fusion.py reves`. Con lo que hay en `datos/` se empieza desde el paso 3, sin ningún video. En `trabajo/<golpe>/` van los videos y, por cada vista, `<vista>-detector.npz` y `<vista>-cuerpo.npz`.
+
+**Topspin de revés:** cuatro tramos (diagonal con cuerpo entero, frente, costado y uno en cámara lenta), 37 repeticiones en total.
+
+- Las cámaras coinciden entre sí en 1 a 3 cm en lo que cada una ve de frente.
+- La goma se detectó sola en 179 cuadros. A mano se marcaron 35 posiciones, solo del final del armado al toque, donde queda de canto. La paleta calculada cae a 1 o 2 cm de la real en la mayoría de los cuadros. Lo más flojo es el latigazo, donde la imagen sale movida.
+- La hoja llega al toque a unos 9 m/s. Es una estimación: los videos tienen 24 y 25 cuadros por segundo y el toque dura mucho menos que un cuadro.
+
 ## Prueba 2: la miniatura del juego
 
 - **Verla:** <https://claude.ai/artifact/1NnXpFfhe2dfKZUQ72JrvA> (privado, de Román). En la PC: `python3 -m http.server` dentro de `miniatura/sitio/`.
@@ -60,12 +83,12 @@ Para comprobar:
 | Paso | Archivo de `miniatura/proceso/` | Qué hace |
 |---|---|---|
 | Personaje | `modelo.py`, `medidas.py` | Arma al jugador en reposo, con los brazos y las piernas como cadenas de huesos que se doblan redondo |
-| Movimiento | `movimiento.py` | Pasa el topspin a ese cuerpo y corrige lo justo para que el brazo no atraviese la cabeza grande |
+| Movimiento | `golpes.py`, `movimiento.py` | Pasa cada golpe a ese cuerpo y corrige lo justo para que el brazo y la paleta no atraviesen la cabeza, el torso, las piernas ni el brazo libre |
 | Ropa y uniones | `telas.py`, `empacar.py` | Camisetas y escudos; a qué hueso sigue cada punto |
 | Peloteo | `armar.py` | Resuelve los tiros con la física de la prueba 1 |
 | Club | `club.py`, `luz.py` | Modela el salón y calcula cómo rebota la luz (unos 10 minutos) |
 
-Necesita antes `trabajo/lazo.npz`, que hace `proceso/armado_1_lazo.py`. Se corre desde `miniatura/proceso/`, en este orden: `modelo.py`, `movimiento.py`, `telas.py`, `empacar.py`, `armar.py`, `club.py`, `luz.py`. `club.py foto` saca tres fotos del salón sin calcular la luz.
+Necesita antes el lazo de cada golpe: `trabajo/lazo.npz` (derecha), que hace `proceso/armado_1_lazo.py`, y `trabajo/lazo-reves.npz`, que hace `golpes/proceso/paso_5_lazo.py`. Se corre desde `miniatura/proceso/`, en este orden: `modelo.py`, `movimiento.py`, `telas.py`, `empacar.py`, `armar.py`, `club.py`, `luz.py`. `movimiento.py` y `armar.py` llevan el nombre del golpe: `python3 movimiento.py reves`. Para sumar un golpe alcanza con una entrada en `golpes.py`, esos dos programas y su nombre en `GOLPES` de `sitio/js/principal.js`; el personaje, la ropa y el club no se tocan. `club.py foto` saca tres fotos del salón sin calcular la luz.
 
 Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también la ropa. Otro golpe con este mismo personaje suma unos 260 KB. La ropa simulada de la prueba 1 ocupaba 10 MB por golpe.
 
@@ -88,6 +111,7 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 | 25/12/2026 | Primero se aprueba el muñeco sin ropa y después se viste: los errores de movimiento se ven antes y se corrigen más rápido |
 | 25/12/2026 | Román aprueba la animación y descarta los tres estilos de dibujo para el juego |
 | 25/12/2026 | Se guarda en esta carpeta, sin tocar el juego y sin los videos |
+| 25/12/2026 | Variedad de golpes: topspin de revés, después el corte común (el de empujar, no el de defensor) y al final el saque péndulo. De videos públicos, porque Román vuelve al club en un mes. Si uno se complica, se frena y se espera a filmarlo |
 | 25/12/2026 | Se prueba el golpe con el estilo del juego (aprobado por Román). Según el registro, ese estilo es la miniatura 3D, así que se usa el personaje ya aprobado y no uno nuevo |
 
 ## Descartado
@@ -112,11 +136,17 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 | La cámara y la cabeza grande: el brazo capturado atravesaba la cara de la miniatura | El movimiento se copia en direcciones y tiempos, y después se corrige lo mínimo contra la cabeza, el torso y las piernas |
 | La luz calculada dejaba negro un paño y colaba sol por las juntas | Mirar unas fotos de cada pared antes de lanzar el cálculo largo |
 | Las animaciones del juego se habían frenado al querer sumar variedad de golpes (aclarado por Román el 25/12/2026), no por tener que repetirlas para cada jugador | Antes de pensar en el partido, comprobar que un golpe nuevo y distinto sale rápido y sin acomodar poses a mano |
+| Los brazos de la miniatura son más largos y gruesos: en el revés la hoja atravesaba el brazo libre y el toque quedaba bajo la mesa | Medir las distancias entre paleta, brazo libre y pelota, no mirarlas. El brazo libre se aparta y el toque lleva su altura (`alto` en `golpes.py`) |
+| La velocidad de la hoja subía, frenaba y volvía a subir, y en las fotos no se notaba | Mirar siempre la curva de velocidad: tiene que haber una sola subida por golpe |
+| La captura no da bien cuánto gira el antebrazo sobre sí mismo, y la mano quedaba espejada | La mano sale de la hoja y de un agarre fijo, no del giro que da la captura |
+| La cámara del video se movía y los logos fijos la hacían parecer quieta | Tapar lo que está pegado a la imagen (`fijos` en `toma.py`) |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes
 
 Nada de esto está aprobado todavía:
 
+- Que Román mire el topspin de revés. Después, el corte común y el saque péndulo, con videos que elija él.
+- Enganchar un golpe con otro distinto: hoy cada uno se repite solo.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
 - Medir la fluidez en una placa de video real y en un celular.

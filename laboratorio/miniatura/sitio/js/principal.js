@@ -10,7 +10,8 @@ import { Imagen } from './imagen.js';
 
 const $ = (id) => document.getElementById(id);
 const LARGO_DE_MESA = 2.74;
-const est = { fase: 0.12, vel: 0.5, corre: true, rampa: true, cam: 'tv' };
+const GOLPES = { derecha: 'Topspin de derecha', reves: 'Topspin de revés' };
+const est = { golpe: 'reves', fase: 0.12, vel: 0.5, corre: true, rampa: true, cam: 'tv' };
 const lienzo = $('escena');
 
 async function cargar() {
@@ -39,8 +40,9 @@ async function cargar() {
     t.needsUpdate = true;
     return t;
   };
-  const N = ['movimiento.json', 'modelo.json', 'club.json'],
-    B = ['movimiento.bin', 'modelo.bin', 'club.bin', 'vista.hdr'],
+  const G = Object.keys(GOLPES),
+    N = [...G.map((g) => g + '.json'), 'modelo.json', 'club.json'],
+    B = [...G.map((g) => g + '.bin'), 'modelo.bin', 'club.bin', 'vista.hdr'],
     I = ['berazategui-frente', 'berazategui-espalda', 'remanso-frente', 'remanso-espalda', 'escudo-tmr', 'escudo-gtm', 'luz'];
   const r = await Promise.all([...N.map(json), ...B.map(bajar), ...I.map(imagen)]);
   return Object.fromEntries([...N, ...B, ...I].map((n, i) => [n, r[i]]));
@@ -85,10 +87,9 @@ async function iniciar() {
     polvo = crearPolvo(escena, club.sol);
 
   // ---- los dos jugadores, con las camisetas de sus clubes
-  const mov = new Movimiento(R['movimiento.json'], R['movimiento.bin']),
-    modelo = leerModelo(R['modelo.json'], R['modelo.bin']),
-    CICLO = mov.ciclo,
-    TAU = mov.tau / mov.total;
+  const movimientos = Object.fromEntries(Object.keys(GOLPES).map((g) => [g, new Movimiento(R[g + '.json'], R[g + '.bin'])])),
+    modelo = leerModelo(R['modelo.json'], R['modelo.bin']);
+  let mov = movimientos[est.golpe];
   const yo = new Figura(
     modelo,
     mov,
@@ -144,25 +145,29 @@ async function iniciar() {
     mov.toques.map((i) => ((((f - i + 0.5) % 1) + 1) % 1) - 0.5).reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a));
 
   // ---- cámaras: las cercanas acompañan al jugador con un paneo suave
-  const q0 = new THREE.Quaternion(),
-    pasos = Array.from({ length: 96 }, (_, i) => {
+  const recorrido = (m) => {
+    const q = new THREE.Quaternion(),
+      pasos = Array.from({ length: 96 }, (_, i) => {
+        const v = new THREE.Vector3();
+        m.hueso(i / 96, yo.numero.lomo, v, q);
+        return v;
+      });
+    return pasos.map((_, i) => {
       const v = new THREE.Vector3();
-      mov.hueso(i / 96, yo.numero.lomo, v, q0);
-      return v;
+      let w = 0;
+      for (let d = -18; d <= 18; d++) {
+        const p = Math.exp((-d * d) / 80);
+        v.addScaledVector(pasos[(i + d + 96) % 96], p);
+        w += p;
+      }
+      return v.divideScalar(w).setY(0);
     });
-  const paneo = pasos.map((_, i) => {
-    const v = new THREE.Vector3();
-    let w = 0;
-    for (let d = -18; d <= 18; d++) {
-      const p = Math.exp((-d * d) / 80);
-      v.addScaledVector(pasos[(i + d + 96) % 96], p);
-      w += p;
-    }
-    return v.divideScalar(w).setY(0);
-  });
+  };
+  const paneos = Object.fromEntries(Object.entries(movimientos).map(([g, m]) => [g, recorrido(m)]));
   const seguirA = (f, v) => {
     f = (f - Math.floor(f)) * 96;
     const i = Math.floor(f) % 96;
+    const paneo = paneos[est.golpe];
     return v.lerpVectors(paneo[i], paneo[(i + 1) % 96], f - Math.floor(f));
   };
   // lugar, hacia dónde mira, lente, si acompaña y cuánto se desenfoca el fondo
@@ -200,6 +205,7 @@ async function iniciar() {
   };
   control.addEventListener('start', () => {
     vuelo = null;
+    est.cam = '';
     marcar('camaras', '');
   });
 
@@ -269,7 +275,6 @@ async function iniciar() {
     if (e.key === 'ArrowLeft') paso(-1);
     if (e.key === 'ArrowRight') paso(1);
   });
-  $('marcas').innerHTML = mov.toques.map((i, n) => `<i style="left:${i * 100}%">Golpe ${n + 1}</i>`).join('');
 
   // ---- cada cuadro
   let W = 0,
@@ -289,8 +294,8 @@ async function iniciar() {
     const f = est.fase;
     pelota.fijar(f, camara.position);
     yo.fijar(f, pelota.malla.position);
-    if (rival.grupo.visible) rival.fijar(f - TAU, pelota.malla.position);
-    if (estela.malla.visible) estela.poner((u) => [0.42, 0.2].map((l) => yo.enLaPaleta(f - (0.004 + u * 0.04) / CICLO, l)));
+    if (rival.grupo.visible) rival.fijar(f - mov.tau / mov.total, pelota.malla.position);
+    if (estela.malla.visible) estela.poner((u) => [0.42, 0.2].map((l) => yo.enLaPaleta(f - (0.004 + u * 0.04) / mov.ciclo, l)));
     rayos.material.uniforms.tiempo.value = polvo.material.uniforms.tiempo.value = reloj;
     polvo.material.uniforms.alto.value = h * renderer.getPixelRatio();
     camara.aspect = w / h;
@@ -310,8 +315,8 @@ async function iniciar() {
     reloj += dt;
     if (est.corre) {
       let v = est.vel;
-      if (est.rampa) v *= 0.2 + 0.8 * THREE.MathUtils.smoothstep(Math.abs(cerca(est.fase)) * CICLO, 0.012, 0.085);
-      est.fase = (est.fase + (dt * v) / CICLO) % 1;
+      if (est.rampa) v *= 0.2 + 0.8 * THREE.MathUtils.smoothstep(Math.abs(cerca(est.fase)) * mov.ciclo, 0.012, 0.085);
+      est.fase = (est.fase + (dt * v) / mov.ciclo) % 1;
     }
     if (sigue) {
       seguirA(est.fase, ahora);
@@ -336,10 +341,22 @@ async function iniciar() {
     }
     control.update();
   };
+  const elegir = (g) => {
+    est.golpe = g;
+    mov = yo.mov = rival.mov = pelota.mov = movimientos[g];
+    $('titulo').textContent = GOLPES[g];
+    $('marcas').innerHTML = mov.toques.map((i, n) => `<i style="left:${i * 100}%">Golpe ${n + 1}</i>`).join('');
+    if (est.cam) irA(est.cam);
+  };
+  grupo('golpes', elegir, est.golpe);
+  irA('tv', true);
+  elegir(est.golpe);
   irA('tv', true);
   mover(0);
   window.lab = {
     est,
+    elegir,
+    toques: () => mov.toques,
     irA,
     jugar,
     sol,

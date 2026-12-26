@@ -1,19 +1,24 @@
-"""Resuelve el peloteo con la misma física de la prueba 1 y escribe sitio/datos/movimiento.{bin,json}."""
+"""Resuelve el peloteo de un golpe con la misma física de la prueba 1 y escribe sitio/datos/<golpe>.{bin,json}.
 
-import json, subprocess
+Uso: python3 armar.py golpe   (los de golpes.py)
+"""
+
+import json, subprocess, sys
 import numpy as np
 from scipy.spatial.transform import Rotation as Ro
+from golpes import GOLPES
 from medidas import *
 from rutas import FISICA, SITIO, TRABAJO
 
-m = np.load(TRABAJO / "movimiento.npz")
+GOLPE = sys.argv[1]
+g = GOLPES[GOLPE]
+m = np.load(TRABAJO / f"movimiento-{GOLPE}.npz")
 K, FPS = int(m["K"]), int(m["FPS"])
 PELOTA = 0.034  # radio en metros: grande, como en las ilustraciones; vuela con las medidas reales
-ANTES = 0.6  # muestras entre el toque y el momento en que la mano sube más rápido: con brazos cortos, antes queda bajo la mesa
-ev = (m["EV"] - ANTES) % K
+ev = (m["EV"] - g["antes"]) % K
 en = lambda a, t: np.stack([np.interp(t % K, np.arange(K + 1), np.r_[a[:, c], a[:1, c]]) for c in range(3)])
-toca = np.array([en(m["pal"], t) * ESCALA + en(m["cara"], t) * (0.024 * ESCALA + PELOTA) for t in ev])
-corre = np.array([0.25 - (toca[:, 0].max() + toca[:, 0].min()) / 2, 0, 0.60 - toca[:, 2].mean()])
+toca = np.array([en(m["pal"], t) * ESCALA + en(m["cara"], t) * g["cara"] * (0.024 * ESCALA + PELOTA) for t in ev])
+corre = np.array([g["lugar"][0] - (toca[:, 0].max() + toca[:, 0].min()) / 2, 0, g["lugar"][1] - toca[:, 2].mean()])
 toca += corre
 json.dump(
     dict(K=K, FPS=FPS, medio=float(np.median(np.diff(ev)) / 2), A=[dict(t=float(t), p=p.tolist()) for t, p in zip(ev, toca)]),
@@ -30,7 +35,7 @@ for k in range(1, len(Q)):
 lo, hi = P.min((0, 1)), P.max((0, 1))
 bin_ = ((P - lo) / (hi - lo) * 65535).round().astype(np.uint16).tobytes()
 bin_ += b"\0" * (-len(bin_) % 4) + (Q * 32767).round().astype(np.int16).tobytes()
-open(SITIO / "datos/movimiento.bin", "wb").write(bin_)
+open(SITIO / f"datos/{GOLPE}.bin", "wb").write(bin_)
 hojas = m["pal"][::2] * ESCALA + corre
 json.dump(
     dict(
@@ -46,7 +51,7 @@ json.dump(
         radio=PELOTA,
         pelota=dict(pts=pel["pts"], golpes=pel["golpes"]),
     ),
-    open(SITIO / "datos/movimiento.json", "w"),
+    open(SITIO / f"datos/{GOLPE}.json", "w"),
     separators=(",", ":"),
 )
 print(

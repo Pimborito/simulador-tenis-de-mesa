@@ -44,10 +44,13 @@ with sync_playwright() as p:
             pagina.route("https://fonts.g*/**", lambda r: r.abort())
         pagina.goto(f"http://127.0.0.1:{servidor.server_port}/index.html#prueba")  # con #prueba dibuja solo cuando se le pide
         pagina.wait_for_function("window.lab && window.lab.listo", timeout=180000)
-        for camara, fase in dict(tv=0.235, lateral=0.245, frente=0.24, lamina=0.21, impacto=0.243, espalda=0.27).items():
-            pagina.click(f'#camaras [data-v="{camara}"]')
-            pagina.evaluate("([f, c]) => lab.foto(f, c)", [fase, camara])
-            pagina.screenshot(path=FOTOS / f"{equipo}-{camara}.png", timeout=180000)
+        for golpe, toca in dict(reves=2, derecha=0).items():
+            pagina.click(f'#golpes [data-v="{golpe}"]')
+            for camara, corre in dict(tv=0.02, lateral=0.03, frente=0.01, lamina=-0.04, impacto=0.0, espalda=0.04).items():
+                pagina.click(f'#camaras [data-v="{camara}"]')
+                fase = pagina.evaluate("([n, c]) => lab.toques()[n] + c / lab.toques().length", [toca, corre])
+                pagina.evaluate("([f, c]) => lab.foto(f, c)", [fase, camara])
+                pagina.screenshot(path=FOTOS / f"{equipo}-{golpe}-{camara}.png", timeout=180000)
         for boton in ("referencia", "rival", "estelas", "esqueleto", "rampa", "irImpacto", "atras", "adelante", "jugar"):
             pagina.click(f"#{boton}")
         for v in ("1", "0.5", "0.25", "0.1"):

@@ -1,22 +1,24 @@
-"""Pasa el topspin aprobado al cuerpo de la miniatura.
+"""Pasa un golpe capturado al cuerpo de la miniatura. Uso: python3 movimiento.py golpe   (los de golpes.py)
 
 Del lazo capturado se toman las direcciones de cada parte, los apoyos y los tiempos. Como la miniatura tiene la cabeza grande y los
-brazos cortos, se corrige lo justo para que el brazo y la paleta no la atraviesen. Escribe trabajo/movimiento.npz y contactos.json.
+brazos cortos, se corrige lo justo para que el brazo y la paleta no la atraviesen. Escribe trabajo/movimiento-<golpe>.npz.
 """
 
-import math
+import math, sys
 import numpy as np, torch
 from scipy.ndimage import gaussian_filter1d as G
 from scipy.spatial.transform import Rotation as Ro
 from medidas import *
 from medidas import _v
+from golpes import GOLPES
 from rutas import CAPTURA, TRABAJO
 
 torch.set_num_threads(2)
 un = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
 suave = lambda v, s: G(v, s, axis=0, mode="wrap")
 por = lambda M, v: np.einsum("kij,kj->ki", M, np.broadcast_to(v, (len(M), 3)))
-Z = np.load(CAPTURA / "lazo.npz")
+GOLPE = sys.argv[1]
+Z = np.load(CAPTURA / GOLPES[GOLPE]["lazo"])
 q, K, FPS, EV = Z["q"], int(Z["K"]), int(Z["FPS"]), Z["ev"]
 J = {
     n: q[:, i]
@@ -158,9 +160,35 @@ def adentro(p, c, M, radios, aire):
     return torch.relu(1 - q.norm(dim=-1)) * float(radios.min())
 
 
+# al pegar, la hoja queda a la altura pedida
+ALTO = GOLPES[GOLPE].get("alto")
+toque = T_(np.arange(K)[:, None] - EV)  # muestras hasta cada toque
+toque = (toque + K / 2) % K - K / 2
+viene = torch.exp(-(toque / 12).square()).sum(1)  # la pelota está cerca
+toque = torch.exp(-(toque / 3).square()).sum(1)
+
+
 def costo():
     r, w = brazos()
     c = 0
+    if ALTO:
+        pal = r["D"]["puno"] + r["D"]["M"][:, :, 2] * HOJA
+        c = c + 25 * (toque * torch.relu(ALTO / ESCALA - pal[:, 1]).square()).mean()
+    # el brazo libre le deja lugar a la hoja y a la pelota que llega: se corre él, no el que pega
+    x, y = r["D"], r["I"]
+    hoja = x["M"][:, :, 2].detach()
+    pal = x["puno"].detach() + hoja * HOJA
+    dedos_ = y["mun"] + y["M"][:, :, 0] * 0.2
+    libre = [(y["codo"] * (1 - f) + y["mun"] * f, 0.1) for f in (0.35, 0.7, 1)] + [(dedos_, 0.08)]
+    for p, aire in libre:
+        q = p - pal
+        fuera = (q * x["M"][:, :, 1].detach()).sum(1)  # distancia al plano de la hoja, y dentro de él al centro
+        dentro = (q.square().sum(1) - fuera.square() + 1e-6).sqrt()
+        d = (torch.relu(dentro - 0.2).square() + fuera.square() + 1e-6).sqrt()
+        c = c + 20 * torch.relu(aire + 0.07 - d).square().mean()
+        for f in (0, 0.2, 0.4, 0.6, 0.8):  # la pelota viene desde el rival
+            d = (p - pal - T_([0, 0.0, -1.0]) * f).norm(dim=1)
+            c = c + 8 * (viene * torch.relu(aire + 0.12 - d).square()).mean()
     for s in "DI":
         x = r[s]
         d = [(x["codo"], 0.09), (x["codo"] * 0.5 + x["mun"] * 0.5, 0.10), (x["mun"], 0.10), (x["puno"], 0.11)]
@@ -169,9 +197,9 @@ def costo():
         else:
             hoja, lado = x["M"][:, :, 2], x["M"][:, :, 0]
             pal = x["puno"] + hoja * HOJA
-            d += [(pal + hoja * (0.22 * math.cos(g)) + lado * (0.22 * math.sin(g)), 0.05) for g in np.arange(0, 6.28, 0.785)] + [
-                (pal, 0.05)
-            ]
+            d += [
+                (pal + hoja * (0.22 * math.cos(g)) + lado * (0.22 * math.sin(g)), 0.05) for g in np.arange(0, 6.28, 0.785)
+            ] + [(pal, 0.05)]
         for p, aire in d:
             c = c + 60 * adentro(p, centro + Rc @ T_([0, 0.05, 0.02]), Rc, T_([0.50, 0.50, 0.48]), aire).square().mean()
             for ce, M, ra in tronco:
@@ -383,7 +411,7 @@ print(
 )
 nombres = list(HUESOS)
 np.savez(
-    TRABAJO / "movimiento.npz",
+    TRABAJO / f"movimiento-{GOLPE}.npz",
     P=np.stack([hueso[n][0] for n in nombres], 1).astype(np.float32),
     R=np.stack([hueso[n][1] for n in nombres], 1).astype(np.float32),
     pal=pal,
