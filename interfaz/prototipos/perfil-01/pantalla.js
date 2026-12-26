@@ -16,7 +16,7 @@ async function leer({ enviar, ver }) {
   const { persona: { aspecto, sexo }, clubId, identidadDelClub } = inicio;
   // en el carnet va la remera del club de acá; de cuerpo entero, la del equipo en que juega hoy
   const [deAca, deHoy] = await Promise.all([{ id: clubId, identidad: identidadDelClub }, clubDeHoy(inicio)].map((club) => ropaDe(club)));
-  const [cara, entero] = await Promise.all([retratoDe({ aspecto, sexo, ropa: deAca }, { encuadre: 'cara' }), retratoDe({ aspecto, sexo, ropa: deHoy }, { encuadre: 'entero' })]);
+  const [cara, entero] = await Promise.all([retratoDe({ aspecto, sexo, mano: ficha.mano, ropa: deAca }, { encuadre: 'cara' }), retratoDe({ aspecto, sexo, mano: ficha.mano, ropa: deHoy }, { encuadre: 'entero' })]);
   return perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, legado, cara, entero, acciones: estado.acciones ?? [] });
 }
 
@@ -24,7 +24,7 @@ export const pantalla = crearPantalla({
   lugar: { titulo: 'Mi perfil', nombre: 'La habitación, atrás' }, primero: 'quien',
   hojas: ['perfil', 'carnet', 'atributos', 'estado', 'estudio', 'etapa'].map((h) => aca(`estilos/${h}.css`)),
   leer, vista: () => '', objetos: PESTANAS,
-  fotos: () => COSAS, fotosDe: ({ figura, quien }) => [...COSAS, figura, quien.retrato], adelantar: async () => {},
+  fotos: () => COSAS, fotosDe: ({ figura, quien }) => [...COSAS, figura.foto, quien.retrato], adelantar: async () => {},
   alAbrir: () => ({ vidaElegida: {}, confirma: null }),
   acciones({ estado, dibujar, decir, mandar }) {
     const accion = (id, parametros, texto, como) => mandar('accion', { id, parametros }, texto, como);

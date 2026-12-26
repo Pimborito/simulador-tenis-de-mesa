@@ -58,11 +58,11 @@ export async function ropaDe(club) {
 /**
  * Dibuja a la persona en `lienzo`, que toma la medida del encuadre. Si ya la tiene dibujada no hace nada, y si mientras tanto se pide otra en el mismo lienzo, gana la última.
  * @param {HTMLCanvasElement} lienzo
- * @param {{ aspecto: object, sexo: 'm'|'f', ropa: [string, string], gesto?: 'neutral'|'sonriente'|'concentrado' }} quien `aspecto`, con las claves del motor
+ * @param {{ aspecto: object, sexo: 'm'|'f', ropa: [string, string], gesto?: 'neutral'|'sonriente'|'concentrado', mano?: 'diestra'|'zurda' }} quien `aspecto` y `mano`, con las claves del motor
  * @param {{ encuadre?: 'entero'|'busto'|'cara', enChico?: boolean }} [como] `enChico`: con la lámina chica, que ya está bajada
  */
-export async function pintarPersona(lienzo, { aspecto, sexo, ropa, gesto = 'sonriente' }, { encuadre = 'busto', enChico = false } = {}) {
-  const quien = { aspecto, sexo, ropa, gesto }; const como = { encuadre, enChico }; const cual = JSON.stringify([Object.entries(aspecto).sort(), sexo, ropa, gesto, como]);
+export async function pintarPersona(lienzo, { aspecto, sexo, ropa, gesto = 'sonriente', mano = 'diestra' }, { encuadre = 'busto', enChico = false } = {}) {
+  const quien = { aspecto, sexo, ropa, gesto, mano }; const como = { encuadre, enChico }; const cual = JSON.stringify([Object.entries(aspecto).sort(), sexo, ropa, gesto, mano, como]);
   if (lienzo.cual === cual) return true;
   lienzo.cual = cual; lienzo.lugar ??= ++numero;
   try {

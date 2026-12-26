@@ -12,4 +12,6 @@
 /* La zona que duele: un punto que late sobre el cuerpo y, del lado que queda libre, su cartel. */
 .duele { position: absolute; left: calc(50% + (var(--x) - .5) * var(--ancho)); top: calc(var(--y) * 100%); width: 44px; height: 44px; margin: -22px; } .duele i { position: absolute; inset: 9px; border: 3px solid #fff; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--c), 0 2px 8px #0009; animation: duele 1.6s ease-out infinite; } @keyframes duele { 70%, 100% { box-shadow: 0 0 0 16px #0000, 0 2px 8px #0009; } }
 .duele b { position: absolute; right: calc(100% - 5px); top: 50%; translate: 0 -50%; rotate: -3deg; padding: .1em .6em; border-radius: 3px; background: #f4e3c3; box-shadow: 0 2px 5px #0008; color: var(--rojo); font: 700 1.15rem/1.15 k; text-align: right; white-space: nowrap; } .duele.medio b { color: #8a5208; }
+/* Un zurdo tiene todo del otro lado: la zona, su cartel y las cosas de al lado. */
+.zurda .duele { left: calc(50% + (.512 - var(--x)) * var(--ancho)); } .zurda .duele b { right: auto; left: calc(100% - 5px); text-align: left; rotate: 3deg; } .zurda .reloj { right: auto; left: -2%; } .zurda .botiquin { right: auto; left: -8%; }
 @media (prefers-reduced-motion: reduce) { .duele i { animation: none; } }

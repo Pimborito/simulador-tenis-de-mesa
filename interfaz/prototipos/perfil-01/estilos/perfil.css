@@ -5,6 +5,7 @@
 .figura { position: relative; height: min(100%, 74vh); max-height: none; aspect-ratio: 1; --ancho: 59%; } /* `--ancho`: lo que ocupa el cuerpo (820 × 1390) en ese cuadrado */
 .cuerpo-entero { position: absolute; left: 50%; top: 0; height: 100%; translate: -50% 0; }
 .suya { position: absolute; display: grid; justify-items: center; } .suya > span { position: relative; display: block; } .suya img { display: block; width: 100%; filter: drop-shadow(0 8px 10px #0009); } .suya .cartel { position: static; translate: none; margin-top: -.35em; } .suya .cartel i { color: var(--rojo); font-style: inherit; } .suya:hover img { filter: drop-shadow(0 8px 10px #0009) brightness(1.1); }
+.nivel-general { position: absolute; left: -7%; top: 2%; display: grid; justify-items: center; color: #ffe6b8; font: italic 1.25rem/1 b; text-transform: uppercase; text-shadow: 0 2px 6px #000a; } .nivel-general b { margin-top: .12em; padding-right: .08em; color: #fff; font-size: 3.4em; line-height: .9; }
 .vincha { right: -4%; top: 4%; width: 27%; } .paleta { left: -7%; top: 30%; width: 23%; } .zapatillas { right: -8%; bottom: 1%; width: 32%; }
 .reloj { right: -2%; top: 3%; width: 20%; } .botiquin { right: -8%; bottom: 6%; width: 28%; }
 
@@ -20,3 +21,4 @@
   .ficha .papel { min-height: calc(100dvh - var(--pie) - 58px - 5.5rem - min(22.6rem, 101vw)); } .papel [data-parte] { scroll-margin-top: 58px; }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .mirando > header { visibility: visible; } .mirando h1, .mirando #fecha { display: none; } .figura { height: 86%; } }
+@media (max-width: 340px) { .nivel-general { font-size: 1.1rem; } .duele b { font-size: 1rem; } .pestanas .avisa::after { right: 0; top: 0; } } /* un celular muy angosto */

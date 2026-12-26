@@ -17,6 +17,8 @@ export const CASOS = [
   { clave: 'carrera', nombre: 'Tercer año', texto: 'Una carrera en marcha, con profe y federado.', archivo: 'carrera' },
   { clave: 'nueva', nombre: 'Carrera nueva', texto: 'Recién empezás: todavía sin federarte.' },
   { clave: 'lesionado', nombre: 'Lesionado', texto: 'Con una lesión y semanas de parate.', archivo: 'lesionado' },
+  { clave: 'lesionadoDiestro', nombre: 'Lesionado y diestro', texto: 'La zona que duele cae en el brazo de la paleta.', archivo: 'lesionado', preparar: ({ usuario }) => { usuario.mano = 'diestra'; } },
+  { clave: 'zurdaDePeloLargo', nombre: 'Zurda, de pelo largo', texto: 'Con trenzas y la paleta en la izquierda.', archivo: 'carrera', preparar: ({ usuario }) => { Object.assign(usuario, { mano: 'zurda', sexo: 'f', aspecto: { ...usuario.aspecto, pelo: 'trenzas' } }); } },
   { clave: 'volviendo', nombre: 'Volviendo de una lesión', texto: 'Ya entrena, pero con cuidado.', archivo: 'volviendo' },
   { clave: 'adulto', nombre: 'A los 21', texto: 'Varios años de carrera y plata ahorrada.', archivo: 'adulto', saldo: 1200000 },
   { clave: 'estudia', nombre: 'Estudiando', texto: 'A los 21, a mitad de Kinesiología y sin trabajar. Su familia le baja el aporte si deja la carrera.', archivo: 'adulto', preparar: conVida({ estudio: 'completo', trabajo: 'nada', carrera: 'kinesiologia', avances: { kinesiologia: 640, administracion: 120 } }, [], 'pudiente') },

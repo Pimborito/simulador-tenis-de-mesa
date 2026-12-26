@@ -29,7 +29,7 @@ function retiroALaVista({ disponible, desdeEdad }, { debe, titulos }, { aniosDeC
   return { debe, resumen: [['Años de carrera', aniosDeCarrera], ['Partidos ganados', `${partidos.ganados} de ${partidos.jugados}`], ['Títulos nacionales', titulos], mejores.nombreDeLaDivision && ['Lo más alto', divisionALaVista({ division: mejores.division, divisionTexto: mejores.nombreDeLaDivision }).completa], mejores.puestoNacional && ['Mejor puesto nacional', `${mejores.puestoNacional}°`], ['Puntaje de tu historia', Math.round(puntaje)]].filter(Boolean) };
 }
 
-/** Todo lo que se ve en el perfil: el jugador de cuerpo entero (`figura`) y lo de cada pestaña. */
+/** Todo lo que se ve en el perfil: el jugador de cuerpo entero y con qué mano juega (`figura`) y lo de cada pestaña. */
 export function perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, legado, cara, entero, acciones }) {
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const [tecnica, fisico, mental] = ficha.grupos.map((g) => grupoALaVista(g, ganancias));
@@ -37,14 +37,14 @@ export function perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, le
   const { estado } = ficha; const { clubId, persona } = inicio; const estudiar = accion('estudiarYTrabajar');
   const estudio = { ...vida, escuela: estudiar?.disponible ? null : estudiar?.motivo ?? 'Hoy no se puede cambiar' };
   return {
-    fecha: inicio.fecha, saldo: inicio.saldo, figura: entero,
+    fecha: inicio.fecha, saldo: inicio.saldo, figura: { foto: entero, mano: ficha.mano },
     quien: {
       nombre: persona.completo, retrato: cara, quien: persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: mayuscula(ficha.mano), vida: estudio,
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
       partidos: ficha.partidos, titulos: ficha.titulosNacionales, recategorizacion: accion('pedirRecategorizacion'), retiro: retiroALaVista(accion('retirarse'), { debe: inicio.saldo.startsWith('-'), titulos: ficha.titulosNacionales }, legado.vidaActual),
     },
-    juego: { tecnica, fisico, mental, material: accion('material') },
+    juego: { nivel: ficha.nivel, tecnica, fisico, mental, material: accion('material') },
     estoy: {
       energia: estado.energia, avisos: inicio.avisos, lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones,
       estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, , tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], tono }; }),

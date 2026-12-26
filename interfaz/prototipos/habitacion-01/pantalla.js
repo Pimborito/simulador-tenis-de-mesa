@@ -13,7 +13,7 @@ const A_DONDE = { jugador: ['perfil'], bandera: ['placard', { objeto: 'camiseta'
 const parada = matchMedia('(max-aspect-ratio: 1/1)');
 const vista = () => (parada.matches ? 'celular' : 'pc');
 
-const cabecera = ({ persona, club, donde, fecha, saldo }) => `<div class="persona">${club ? escudoDe(club.id, club.nombre, club.identidad) : ''}<div><h1>${limpio(persona.completo)}</h1><p>${persona.edad} años${donde ? ` · ${donde}` : ''}</p><p>${limpio(club?.nombre ?? 'Sin club')}</p></div></div><p class="hoy"><span>${limpio(fecha)}</span><b id="saldo">${limpio(saldo)}</b></p>`;
+const cabecera = ({ persona, nivel, club, donde, fecha, saldo }) => `<div class="persona">${club ? escudoDe(club.id, club.nombre, club.identidad) : ''}<div><h1>${limpio(persona.completo)}</h1><p>${persona.edad} años${donde ? ` · ${donde}` : ''} · Nivel <b>${nivel}</b></p><p>${limpio(club?.nombre ?? 'Sin club')}</p></div></div><p class="hoy"><span>${limpio(fecha)}</span><b id="saldo">${limpio(saldo)}</b></p>`;
 
 async function leer({ enviar, ver }) {
   const claves = { inicio: 'inicioJugador', plantilla: 'plantilla', inscripciones: 'inscripciones', redes: 'redes', cursos: 'cursos', seleccion: 'seleccion', economia: 'economia', historial: 'historialEconomia', legado: 'legado' };

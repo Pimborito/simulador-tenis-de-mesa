@@ -10,16 +10,17 @@ body { background: #1c0a05; }
 
 body > header { align-items: flex-start; }
 .persona { display: flex; align-items: center; gap: .8rem; padding: .6rem 1.2rem .6rem .7rem; border-radius: 12px; background: var(--bordo); box-shadow: 0 6px 16px #0008; color: #ffe6b8; text-shadow: none; } .persona svg { flex: none; width: 3.6rem; height: 4.2rem; } .persona h1 { font-size: 1.9rem; text-transform: none; } body > header .persona p { display: block; font-size: 1rem; line-height: 1.25; white-space: normal; }
+.persona p b { color: #fff; font: italic 1.25em/1 b; }
 .hoy { padding: .35rem .4rem .35rem .9rem; border-radius: 9px; background: #000a; font-size: 1rem; } .hoy b { margin-left: .7em; font-weight: 700; }
 /* En la PC el botón va arriba, al lado de la fecha: abajo pisa los pies del jugador. */
 body > footer { inset: max(8px, env(safe-area-inset-top)) 14px auto auto; height: auto; translate: calc(-1 * var(--al-lado-de, 0px)) 0; }
 #aviso { bottom: 20px; }
 
 @media (max-aspect-ratio: 1/1) {
-  body > header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; inset: max(14px, env(safe-area-inset-top)) 14px auto; } .persona h1 { font-size: 27px; white-space: normal; }
+  body > header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; inset: max(14px, env(safe-area-inset-top)) 14px auto; } .persona h1 { font-size: clamp(21px, 6.6vw, 27px); white-space: normal; }
   .hoy { display: flex !important; justify-content: space-between !important; align-items: center; gap: .4em !important; font-size: min(17px, 4.2vw) !important; padding: 7px 8px 7px 13px; } .hoy b { margin-left: 0; }
   body > footer { inset: auto auto max(12px, env(safe-area-inset-bottom)) 12px; translate: none; } #aviso { bottom: 70px; }
 }
 @media (max-aspect-ratio: 1/1) and (min-width: 600px) { .pieza.de-celular { --hace-falta: .95; } } /* en una tableta, que la tarjeta no tape la bandera */
 @media (max-aspect-ratio: 1/1) and (max-height: 770px) { body > footer { scale: .84; transform-origin: 0 100%; } } /* que no tape el pie del jugador */
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) { body > header { inset: 8px 10px auto; width: auto; display: flex; } .persona { padding: 5px 10px 5px 7px; } .persona h1 { font-size: 18px; } .persona svg { width: 32px; height: 38px; } body > header .persona p { margin: 0; font-size: 13px; } .hoy { margin: 0 !important; } #saldo { padding: .1em .6em; background: #0b1e1acc; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { body > header { inset: 8px 10px auto; width: auto; display: flex; } .persona { padding: 5px 10px 5px 7px; } .persona h1 { font-size: 18px; } .persona svg { width: 32px; height: 38px; } body > header .persona p { margin: 0; font-size: 13px; } .hoy { margin: 0 !important; font-size: 13px; } #saldo { padding: .1em .6em; background: #0b1e1acc; } body > footer .cartelito { gap: 5px; padding: 0 9px 1px 7px; font-size: 16px; } } /* la bandera queda justo al lado del botón */

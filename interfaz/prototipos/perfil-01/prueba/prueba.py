@@ -7,19 +7,19 @@ from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8766/interfaz/prototipos/perfil-01/'
 TAMANOS = [(320, 640), (360, 740), (393, 735), (393, 873), (844, 390), (1280, 720), (1366, 768), (1920, 1080)]
-CASOS = ['carrera', 'nueva', 'volviendo', 'adulto', 'estudia', 'recibido', 'inactivo', 'pocoInactivo', 'otroClub', 'europa', 'clubNuevo']
+CASOS = ['carrera', 'nueva', 'lesionadoDiestro', 'zurdaDePeloLargo', 'volviendo', 'adulto', 'estudia', 'recibido', 'inactivo', 'pocoInactivo', 'otroClub', 'europa', 'clubNuevo']
 PESTANAS = ['quien', 'juego', 'estoy', 'estudio']
 capturas = sys.argv[1] if len(sys.argv) > 1 else None
 fallas = []
 
 REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quien = (e) => e.tagName + '.' + (e.className.baseVal ?? e.className) + ' "' + e.textContent.trim().slice(0, 28) + '"';
   const pie = innerHeight - caja(document.querySelector('body > footer')).height;
-  for (const e of document.querySelectorAll('.papel, .papel *, .pestanas button, .carnet *, .suya, .suya .cartel, .duele b, footer *, body > header *')) { const c = caja(e); if (!c.width || e.closest('svg') || e.matches('.boton-prueba, .semana-prueba')) continue;
+  for (const e of document.querySelectorAll('.papel, .papel *, .pestanas button, .carnet *, .suya, .suya .cartel, .nivel-general, .duele b, footer *, body > header *')) { const c = caja(e); if (!c.width || e.closest('svg') || e.matches('.boton-prueba, .semana-prueba')) continue;
     if (c.left < -1 || c.right > innerWidth + 1) x.push('se sale a los costados: ' + quien(e));
     if (!e.matches('.papel, .foto, .suya') && !e.querySelector('.circulo') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien(e));
     if (e.matches('button') && (c.height < 41 || c.width < 41)) x.push('boton chico (' + Math.round(c.width) + ' x ' + Math.round(c.height) + '): ' + quien(e)); }
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-  const sueltos = [...document.querySelectorAll('.suya .cartel, .duele b, .pestanas button, body > header h1, body > header p, body > footer button:not(.boton-prueba, .semana-prueba)')].filter((e) => caja(e).width);
+  const sueltos = [...document.querySelectorAll('.suya .cartel, .duele b, .nivel-general, .pestanas button, body > header h1, body > header p, body > footer button:not(.boton-prueba, .semana-prueba)')].filter((e) => caja(e).width);
   for (let i = 0; i < sueltos.length; i++) for (let j = i + 1; j < sueltos.length; j++) if (pisa(caja(sueltos[i]), caja(sueltos[j]))) x.push('se pisan: ' + quien(sueltos[i]) + ' y ' + quien(sueltos[j]));
   const o = caja(document.querySelector('.objeto')); if (pisa(o, caja(document.querySelector('.ficha')))) x.push('el jugador pisa la ficha'); if (!document.querySelector('#de-cerca').scrollTop && (o.top < -1 || o.bottom > pie + 1)) x.push('el jugador se sale de la ventana');
   if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
@@ -56,6 +56,12 @@ with sync_playwright() as p:
         g = abrir(ancho, alto); aqui = f'{ancho}x{alto}'; ve = lambda parte: (g.wait_for_timeout(700), g.evaluate("(q) => { const c = document.querySelector(q).getBoundingClientRect(); return c.top > 0 && c.top < innerHeight * .75; }", f'[data-parte={parte}]'))[1]
         tocar(g, '[data-a="abrir:juego"]'); tocar(g, '.suya.vincha'); esperar(f'{aqui}: la vincha lleva a lo mental', ve('mental'))
         tocar(g, '[data-a="abrir:estoy"]'); tocar(g, '.duele'); esperar(f'{aqui}: la zona que duele lleva a la ficha médica', ve('lesiones')); g.close()
+
+    # la paleta, en la mano con que juega: se busca de qué lado del cuerpo está el rojo
+    LADO = '''async () => { const i = document.querySelector('.cuerpo-entero'); await i.decode(); const l = document.createElement('canvas'); l.width = i.naturalWidth; l.height = i.naturalHeight; const c = l.getContext('2d'); c.drawImage(i, 0, 0); const d = c.getImageData(0, 0, l.width, l.height).data; let suma = 0, n = 0;
+      for (let k = 0; k < d.length; k += 4) if (d[k] > 170 && d[k + 1] < 40 && d[k + 2] < 45 && d[k + 3] > 200) { suma += (k / 4) % l.width; n++; } return n > 500 ? (suma / n < l.width / 2 ? 'izquierda' : 'derecha') : 'no está'; }'''
+    for caso, lado in (('lesionado', 'derecha'), ('lesionadoDiestro', 'izquierda'), ('zurdaDePeloLargo', 'derecha')):
+        g = abrir(393, 873, caso); tocar(g, '[data-a="abrir:juego"]'); esperar(f'{caso}: la paleta se ve a la {lado}', g.evaluate(LADO) == lado); esperar(f'{caso}: dice el nivel general', g.inner_text('.nivel-general b').isdigit()); g.close()
 
     g = abrir(1280, 720, 'adulto'); tocar(g, '[data-a="abrir:juego"]'); cual = g.locator('.goma:not([disabled])').first.get_attribute('data-a'); tocar(g, f'[data-a="{cual}"]'); tocar(g, '[data-a="abrir:quien"]'); tocar(g, '[data-a="abrir:juego"]')
     esperar('cambia el material y queda', g.locator(f'[data-a="{cual}"]').get_attribute('aria-pressed') == 'true'); esperar('no muestra el techo', 'techo' not in g.inner_text('body').lower()); g.close()

@@ -39,9 +39,9 @@ function comoDuele({ lesion, volviendo }) {
 }
 
 export function piezaALaVista({ inicio, plantilla, inscripciones, redes, cursos, seleccion, economia, historial, legado, jugados }) {
-  const { persona, fecha, saldo, europa } = inicio;
+  const { persona, nivel, fecha, saldo, europa } = inicio;
   return {
-    persona, fecha, saldo, club: clubDeHoy(inicio), donde: europa ? VIVE_ALLA : '',
+    persona, nivel, fecha, saldo, club: clubDeHoy(inicio), donde: europa ? VIVE_ALLA : '',
     ganado: loGanado(jugados, legado.vidaActual.listaDeTitulos, seleccion), lata: nivelDeLaLata(economia, historial).nivel, lesion: comoDuele(inicio.estado),
     pendientes: conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, cursos, seleccion, economia, legado }),
   };

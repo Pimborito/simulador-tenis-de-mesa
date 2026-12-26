@@ -9,7 +9,7 @@ const semanas = (n) => plural(n, 'semana', 'semanas');
 export const energiaDe = ({ estados }) => estados.find((e) => e.clave === 'energia');
 export const esferaDelReloj = ({ valor, tono }) => `<span class="esfera"><svg class="aro ${tono}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="lleno" cx="50" cy="50" r="42" stroke-dasharray="${(VUELTA * valor) / 100} ${VUELTA}" transform="rotate(-90 50 50)"/></svg><b>${valor}</b></span>`;
 
-/** Dónde cae cada zona sobre el cuerpo entero, de 0 a 1. */
+/** Dónde cae cada zona sobre el cuerpo entero de un diestro, de 0 a 1: la muñeca, el codo y el hombro son los del brazo de la paleta. En un zurdo se dan vuelta (`estilos/estado.css`). */
 const ZONAS = { Muñeca: [0.4, 0.51], Codo: [0.23, 0.56], Hombro: [0.27, 0.45], Tobillo: [0.66, 0.88], Aductor: [0.52, 0.68], Otra: [0.52, 0.55] };
 
 /** La marca sobre la zona lesionada, con cuánto falta. */
