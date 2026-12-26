@@ -14,12 +14,11 @@ const NIVEL = 62;
 /** Finales que llegan 8 a 8 en el quinto set jugando la IA por los dos: [semilla, puntos ya jugados]. */
 const FINALES = [[3, 91], [27, 89], [54, 98], [99, 84], [103, 97], [110, 95], [121, 89], [133, 94]];
 
-const LECTURAS = { floja: 35, normal: 62, buena: 90 };
 const DECIDE = { saque: 'elegirSaque', recepcion: 'elegirRecepcion', tercera: 'elegirTercera', peloteo: 'elegirPeloteo' };
 
 class FaltaDecidir extends Error { constructor(decision) { super('falta decidir'); this.decision = decision; } }
 
-function losJugadores(azar, lectura) {
+function losJugadores(azar) {
   const crear = (estilo, cambios) => {
     const j = crearJugador({ azar, edad: 21, nivelBase: NIVEL, techoMedio: 90, estilo, sexo: 'm' });
     for (const a of CLAVES_ATRIBUTOS) j.atributos[a] = NIVEL + (cambios[a] ?? 0);
@@ -28,13 +27,13 @@ function losJugadores(azar, lectura) {
   };
   const usuario = Object.assign(crear('allround', {}), { nombre: 'Nico', esNpc: false, cruces: {} });
   const rival = Object.assign(crear('atacante', { derecha: 6, reves: -5 }), { nombre: 'Medina' }); // con un lado flojo para descubrir
-  return { usuario, rival, lectura: LECTURAS[lectura] };
+  return { usuario, rival };
 }
 
 /**
- * @param {{ desde: 'final'|'principio', cuanto: 'importantes'|'todo', lectura: 'floja'|'normal'|'buena', numero?: number }} op `numero`: cuál de los partidos
+ * @param {{ desde: 'final'|'principio', cuanto: 'importantes'|'todo', numero?: number }} op `numero`: cuál de los partidos
  */
-export function crearPartido({ desde, cuanto, lectura, numero = 0 }) {
+export function crearPartido({ desde, cuanto, numero = 0 }) {
   const [semilla, jugados] = FINALES[numero % FINALES.length];
   const arranca = desde === 'final' ? jugados : 0;
   const respuestas = [];
@@ -43,7 +42,7 @@ export function crearPartido({ desde, cuanto, lectura, numero = 0 }) {
   /** Juega hasta la próxima decisión: `{ puntos, decision, enCurso, resultado }`. Los puntos de antes del arranque vienen aparte, en `previos`. */
   function avanzar() {
     const azar = crearAzar(semilla);
-    const { usuario, rival, lectura: loQueLee } = losJugadores(azar, lectura);
+    const { usuario, rival } = losJugadores(azar);
     const mira = { lado: 0, usuario, companero: null };
     usuario.perfilTactico = crearPerfilTactico(usuario, azar);
     const ia = crearDecisorIA(usuario, usuario.perfilTactico, 'equilibrado', azar);
@@ -58,8 +57,7 @@ export function crearPartido({ desde, cuanto, lectura, numero = 0 }) {
       decisor[elegir] = (sit) => {
         if (!juegaEl(sit)) return ia[elegir](sit);
         suyos.add(puntos.length);
-        const como = (situacion) => armarDecision(tipo, situacion, mira, { detalle: 'tactico' });
-        return pedir({ ...como(sit), numero: puntos.length, creyendo: (efecto) => como({ ...sit, pelotaQueLlega: { ...sit.pelotaQueLlega, efecto } }) });
+        return pedir(armarDecision(tipo, sit, mira, { detalle: 'tactico' }));
       };
     }
     const entreSets = ({ sets, setsGanados }) => {
@@ -68,7 +66,7 @@ export function crearPartido({ desde, cuanto, lectura, numero = 0 }) {
       ia.cambiarPlan(plan);
     };
 
-    const estado = { usuario: usuario.nombre, rival: rival.nombre, lectura: loQueLee, decision: null, resultado: null };
+    const estado = { usuario: usuario.nombre, rival: rival.nombre, decision: null, resultado: null };
     try {
       const juego = jugarPartidoPorPasos({ jugadorA: usuario, jugadorB: rival, decisorA: decisor, azar, mejorDe: 5, entreSets });
       let paso = juego.next();

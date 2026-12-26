@@ -6,7 +6,7 @@ import { animar, suave } from '../tiempo.js';
 import { COLORES, cruz, punta, repasada, texto, trazo } from './mano.js';
 
 export const HOJA = '0 0 328 520';
-const [IZQ, DER, ARRIBA, ABAJO] = [30, 298, 62, 458]; const BORDE = MESA.largo / 2; const AFUERA = 20; // cuánto ocupa un metro fuera de la mesa
+const [IZQ, DER, ARRIBA, ABAJO] = [30, 298, 62, 458]; const BORDE = MESA.largo / 2; const AFUERA = 30; // cuánto ocupa un metro fuera de la mesa
 const MANOS = { usuario: 'diestra', rival: 'diestra' }; const LADO_DE = { derecha: -1, medio: 0, reves: 1 };
 const TINTA_DE = { usuario: COLORES.verde, rival: COLORES.roja };
 

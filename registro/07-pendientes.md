@@ -10,7 +10,9 @@ Cómo se juegan los partidos (en prueba, 26/12/2026): Román los deja simulados 
 
 - [ ] Elegir entre dos pruebas jugables, sueltas del juego, en `pruebas/partido-jugable/` (https://claude.ai/artifact/L4U4BfQGWQG1bSiry9SSHB, página privada): **en la mesa** de la portada, con la pelota, las dos paletas y leer el saque, y **en el cuaderno**, con cada golpe dibujado. El juego no cambia hasta que Román decida.
 - Lo que hay que mirar: si las paletas solas quedan raras en movimiento, si el cuaderno tiene tensión, si leer el saque divierte y si cansa la cantidad de decisiones. Medido en un partido parejo al mejor de 5: 77 puntos, 104 decisiones con saque, recepción y tercera, 182 con el peloteo y 25 si solo juega los importantes.
-- Si se pasa al juego: la lectura del saque hoy no existe en el motor (en la prueba, equivocarse cambia los consejos de cada golpe pero no el resultado directo), y la pantalla la haría el chat de interfaz.
+- **Las pistas de cada golpe, según la lectura táctica del jugador** (idea de Román, 26/12/2026; por ahora solo en la prueba). Hoy el detalle "táctico" dice a todos por igual qué golpe le queda bien o mal a la pelota, dónde está el hueco y qué ya se espera el rival, y así se elige sin pensar. En la prueba: menos de 45, nada; desde 45, lo que queda mal; desde 65, también lo que queda bien; desde 80, también el hueco y lo previsible. El riesgo se ve siempre. Se cambia en medio del partido para comparar. Medido en 1.199 decisiones: en 1 de cada 5 hay algún golpe que queda mal y en casi 2 de cada 3 alguno que queda bien, así que entre 35 y 55 la diferencia se nota poco. Si le gusta, se decide cómo pasa al motor (cambia lo que se muestra, no las reglas).
+- Corregido el mismo día, por lo que vio Román: la prueba escondía golpes (mostraba 6 y faltaban Top y Bloqueo). Los golpes son los de la lista aprobada en la v0.92.0, que está bien y no se toca.
+- Si se pasa al juego: la lectura del saque hoy no existe en el motor (en la prueba, equivocarse no tiene costo: se avisa cuál era antes de elegir), y la pantalla la haría el chat de interfaz.
 
 Motor y API:
 

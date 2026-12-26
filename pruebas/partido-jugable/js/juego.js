@@ -6,11 +6,11 @@ import { loQueSeJuega } from './textos.js';
 import { saltear } from './tiempo.js';
 
 const terminaElSet = ([a, b]) => Math.max(a, b) >= 11 && Math.abs(a - b) >= 2;
-const SAQUE_AL_AZAR = ['cortado', 'ninguno', 'lateral', 'topeado'];
+const EFECTOS_DEL_SAQUE = ['cortado', 'ninguno', 'lateral', 'topeado'];
 
 /**
  * @param {object} vista empezar, arrancaElPunto, golpe, cierraElPunto, elegirGolpe, leer, elegirPlan, terminar
- * @param {object} opciones las de crearPartido
+ * @param {object} opciones las de crearPartido y `lectura`, la del jugador (lectura.js)
  * @returns {Promise<string>} qué quiere hacer al terminar: `otra`, `cambiar` o `menu`
  */
 export async function jugar(vista, opciones) {
@@ -24,7 +24,7 @@ export async function jugar(vista, opciones) {
   const tanto = () => ({ marcador, sets, set: sets[0] + sets[1] + 1, enJuego: loQueSeJuega(marcador, sets) });
   const alCerrarElSet = () => ({ marcador, sets, set: sets[0] + sets[1], enJuego: null }); // el tanteador del set que terminó, con los sets ya sumados
 
-  await vista.empezar({ ...ahora, notas, tanto: tanto(), ultimos: ahora.previos.slice(-10), quieroJugar: () => { quiere = true; } });
+  await vista.empezar({ ...ahora, lectura: opciones.lectura, notas, tanto: tanto(), ultimos: ahora.previos.slice(-10), quieroJugar: () => { quiere = true; } });
 
   for (;;) {
     while (vistos < ahora.puntos.length) {
@@ -46,13 +46,9 @@ export async function jugar(vista, opciones) {
 
     const { puntoEnCurso, sacaElUsuario, posicion } = decision.situacion;
     if (!golpes) await vista.arrancaElPunto({ ...tanto(), sacaElUsuario, rapido: false });
-    let mostrada = decision;
-    if (decision.tipo === 'recepcion') {
-      const cree = await vista.leer?.(puntoEnCurso[0], { efecto: efectoDelSaque(puntoEnCurso[0].golpe), opciones: SAQUE_AL_AZAR, lectura: ahora.lectura });
-      if (cree) mostrada = { ...decision.creyendo(cree), cree };
-    }
+    if (decision.tipo === 'recepcion') await vista.leer?.(puntoEnCurso[0], { efecto: efectoDelSaque(puntoEnCurso[0].golpe), opciones: EFECTOS_DEL_SAQUE });
     for (; golpes < puntoEnCurso.length; golpes++) await vista.golpe(puntoEnCurso, golpes, { rapido: false, espera: golpes === puntoEnCurso.length - 1 ? posicion : undefined });
-    partido.contestar(await vista.elegirGolpe(mostrada, tanto()));
+    partido.contestar(await vista.elegirGolpe(decision, tanto()));
     ahora = partido.avanzar();
   }
 }

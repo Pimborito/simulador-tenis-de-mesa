@@ -3,11 +3,11 @@
 export const GOLPES = {
   cortoAbajo: 'Pica bajo y frena', cortoSinEfecto: 'Parece cortado y no lo es', largoRapido: 'Lo agarra encima', lateral: 'Se le va de costado',
   penduloCortoCortado: 'Corto y engañoso', penduloInverso: 'Dobla para el otro lado', tomahawk: 'Largo y saltón', largoCortado: 'Largo y pesado',
-  tocarCorto: 'No la puede atacar', flip: 'Lo sorprendés arriba de la mesa', empujarLargo: 'Lo sacás de la mesa', top: 'Tomás la iniciativa', banana: 'La levantás con efecto',
-  cortePesado: 'Pesada y larga', bloqueoRecepcion: 'Usás su fuerza', contraataque: 'Le devolvés más fuerte',
+  tocarCorto: 'No la puede atacar', flip: 'Lo sorprendés', empujarLargo: 'Lo sacás de la mesa', top: 'Tomás la iniciativa', banana: 'La levantás con efecto',
+  cortePesado: 'Pesada y larga', bloqueoRecepcion: 'Usás su fuerza', contraataque: 'Con su fuerza',
   atacarFuerte: 'A definir', topSeguro: 'Con margen, para seguir', colocar: 'Al hueco, sin fuerza', salidaConEfecto: 'Con mucho efecto', toqueCorto: 'La dejás cortita',
-  ataque: 'A definir', bloqueo: 'Aguantás firme', corte: 'La frenás de lejos', bloqueoActivo: 'Bloqueás empujando', corteAgresivo: 'Cortás con todo', remate: 'De arriba, a matar',
-  globo: 'Ganás tiempo', topDePotencia: 'De lejos, con todo',
+  ataque: 'A definir', bloqueo: 'Aguantás firme', corte: 'La frenás de lejos', bloqueoActivo: 'Bloqueás empujando', corteAgresivo: 'Cortás con todo', remate: 'De arriba',
+  globo: 'Ganás tiempo', topDePotencia: 'Con todo',
 };
 
 /** Los nombres que no entran en un botón, más cortos. */
@@ -20,6 +20,12 @@ export const EFECTOS = {
   lateral: { nombre: 'Lateral', texto: 'Se te va de costado' },
   topeado: { nombre: 'Con topspin', texto: 'Se te va larga' },
 };
+
+/** La pelota que llega y, si importa, desde dónde se le pega. */
+export function loQueLlega({ pelotaQueLlega, posicion }) {
+  const donde = { cerca: 'pegado a la mesa', lejos: 'lejos de la mesa' }[posicion?.cercania];
+  return pelotaQueLlega ? `${pelotaQueLlega.texto}${donde ? ` · ${donde}` : ''}` : '';
+}
 
 const LARGOS = { corta: 'corto', media: 'a media mesa', larga: 'largo' };
 const LADOS = { derecha: 'a tu derecha', medio: 'al medio', reves: 'a tu revés' };

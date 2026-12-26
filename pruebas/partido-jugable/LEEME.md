@@ -5,8 +5,9 @@ golpe se dibuja con lápiz). Sirve para decidir cómo se juegan los partidos sin
 
 - El partido es el del motor (`js/partido.js`): dos jugadores parejos inventados, al mejor de 5. Contestar rehace el partido con la misma semilla, como `api/enVivo.js`.
 - `js/juego.js` lleva el orden y no sabe dibujar; `js/mesa/` y `js/cuaderno/` son las dos vistas y cumplen el mismo contrato.
-- Se muestran hasta 6 golpes (8 saques): los que mejor le quedan a la pelota, con uno de cada riesgo.
-- Si se lee mal el saque, los consejos de cada golpe son los de la pelota que uno creyó ver; el motor juega con la de verdad.
+- Se muestran todos los golpes que el motor deja hacer con cada pelota (`CUANDO_SE_PUEDE` de `data/golpes.js`, la lista aprobada en la v0.92.0), sin sacar ninguno.
+- `js/lectura.js`: la lectura táctica decide cuánto te dice cada golpe (nada, lo que queda mal, lo que queda bien, el hueco y lo previsible) y el tiempo para leer el saque. Se cambia en medio del partido con un botón. No cambia el partido, así se compara la misma situación.
+- Si se lee mal el saque, se dice antes de elegir.
 - Reusa sin tocarlos la geometría de `interfaz/prototipos/partido-01/lugar.js`, la cámara y las fotos de `portada-01`, las caras y el cuaderno. `preparar/` rehace `imagenes/`.
 
 Armarla en una carpeta que se abre sola: `node armar.mjs <carpeta>`. Probarla en el navegador: `python3 -I probar.py <carpeta> <fotos>` (con `principio` juega un partido entero).

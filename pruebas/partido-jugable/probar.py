@@ -1,5 +1,5 @@
 """Juega la prueba en el navegador, en PC y en celular, y saca fotos. Uso: python3 -I probar.py <carpeta armada> <carpeta de fotos> [mesa|cuaderno] [pc|celular] [final|principio]
-Tiene que terminar cada partido sin errores; lo de los saques se contesta mal a propósito una vez de cada dos."""
+Tiene que terminar cada partido sin errores; los saques se leen por turno, así que casi siempre mal. Con 9 golpes o más saca una foto con cada lectura (`once`)."""
 import http.server, sys, threading, time
 from playwright.sync_api import sync_playwright
 carpeta, fotos, *cual = sys.argv[1:]; desde = 'principio' if 'principio' in cual else 'final'
@@ -29,7 +29,12 @@ with sync_playwright() as p:
                     g.wait_for_timeout(560); foto('leer'); g.wait_for_timeout(500); foto('leer'); g.locator('[data-efecto]').nth(leidos % 4).click(force=True); leidos += 1; continue
                 if g.locator('.final.se').count(): foto('final', 2)
                 if g.locator('.abajo:not(.hecho) [data-golpe]').count() and g.locator('.abajo').is_visible():
-                    g.wait_for_timeout(120); foto('elegir', 5); caja = g.locator('[data-golpe]'); caja.nth(leidos % caja.count()).click(); 
+                    g.wait_for_timeout(120); foto('elegir', 5)
+                    if g.locator('.nota.mal, .nota.bien').count(): foto('leido', 3)
+                    once = g.locator('.de11, .de10, .de9').count()
+                    if once and vistas.get('once', 0) < 4:
+                        for _ in range(4): g.locator('.lectura').click(); g.wait_for_timeout(60); foto('once', 4)
+                    caja = g.locator('[data-golpe]'); caja.nth(leidos % caja.count()).click(); 
                     if juego == 'cuaderno': g.locator('[data-zona]').first.click(force=True)
                     else:
                         r = g.locator('.escenario').bounding_box(); x, y = ((.31, .285) if vista == 'pc' else (.31, .33)); foto('golpe', 1); g.mouse.click(r['x'] + r['width'] * x, r['y'] + r['height'] * y)

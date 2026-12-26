@@ -4,8 +4,8 @@ import { crearCamara } from './camara.js';
 import { crearEscena } from './escena.js';
 import { leerElSaque } from './leer.js';
 import { crearEleccion, loQueSeOfrece } from '../eleccion.js';
-import { alTocar, armar, foto, MEDIDAS, montar, noLlega } from '../pagina.js';
-import { EFECTOS, finalDe } from '../textos.js';
+import { alTocar, armar, botonDeLectura, foto, MEDIDAS, montar, noLlega } from '../pagina.js';
+import { EFECTOS, finalDe, loQueLlega } from '../textos.js';
 import * as sonido from '../sonido.js';
 import { esperar, saltear } from '../tiempo.js';
 
@@ -21,7 +21,8 @@ export async function crearVistaDeMesa(vista) {
   const nitidez = Math.min(2.5, Math.max(1, escala() * devicePixelRatio)); const lienzo = q('.juego'); [lienzo.width, lienzo.height] = MEDIDAS[vista].map((v) => Math.round(v * nitidez));
   const escena = crearEscena(lienzo, crearCamara(vista), { fondo, roja, negra });
   const [yo, el] = [q('.quien.yo'), q('.quien.el')]; const abajo = q('.abajo'); const nota = q('.nota');
-  let notas; let quieroJugar; let leyo = null; // lo que creyó del saque y lo que era de verdad
+  let notas; let quieroJugar; let lectura; let leyo = null; // lo que creyó del saque y lo que era de verdad
+  let repintar = null; // mientras elige, cómo volver a mostrar los golpes si cambia la lectura
 
   const gestos = (mio, suyo) => { for (const [caja, gesto] of [[yo, mio], [el, suyo]]) for (const i of caja.querySelectorAll('img')) i.classList.toggle('se', i.dataset.gesto === gesto); };
   /** Un cartelito arriba de la pelota, sin salirse de la pantalla. */
@@ -42,7 +43,7 @@ export async function crearVistaDeMesa(vista) {
   return {
     cerrar() { escena.morir(); sacar(); },
     async empezar(op) {
-      ({ notas, quieroJugar } = op); yo.querySelector('b').textContent = op.usuario; el.querySelector('b').textContent = op.rival; gestos('neutral', 'neutral'); anotar(op.tanto); await esperar(500);
+      ({ notas, quieroJugar, lectura } = op); escenario.append(botonDeLectura(lectura, () => repintar?.())); yo.querySelector('b').textContent = op.usuario; el.querySelector('b').textContent = op.rival; gestos('neutral', 'neutral'); anotar(op.tanto); await esperar(500);
     },
     async arrancaElPunto({ sacaElUsuario, rapido, ...tanto }) {
       anotar(tanto); decir(''); solo(rapido); if (!rapido) q('[data-solo=quiero]').classList.remove('si');
@@ -59,19 +60,24 @@ export async function crearVistaDeMesa(vista) {
       const cartel = q('.final'); cartel.innerHTML = `<b>${finalDe(punto)}</b>${cierraSet ? `<span>Set para ${gano ? 'vos' : 'Medina'}</span>` : ''}`; cartel.className = `final se ${gano ? 'gana' : 'pierde'}`;
       await esperar(cierraSet ? 1900 : rapido ? 420 : 1250); cartel.className = 'final';
     },
-    async leer(saque, { efecto, opciones, lectura }) {
-      const cree = await leerElSaque(escenario, { vista, paleta: roja, efecto, opciones, lectura, pelota: saque.pelota, escala: nitidez }); leyo = { efecto, cree }; return cree;
+    async leer(saque, { efecto, opciones }) {
+      const cree = await leerElSaque(escenario, { vista, paleta: roja, efecto, opciones, lectura: lectura.valor, pelota: saque.pelota, escala: nitidez }); leyo = { efecto, cree };
     },
     async elegirGolpe(decision, tanto) {
-      anotar(tanto); solo(false); const { golpes, zonas } = loQueSeOfrece(decision, Boolean(leyo) && !leyo.cree); const { pelotaQueLlega } = decision.situacion;
-      if (leyo) decir(leyo.cree ? `Para vos: ${EFECTOS[leyo.cree].nombre.toLowerCase()}` : 'No le viste el efecto'); else decir(pelotaQueLlega?.texto ?? '');
-      abajo.innerHTML = `<div class="golpes de${golpes.length}">${golpes.map((g) => `<button data-golpe="${g.clave}" class="${g.tono}"><b>${g.nombre}</b><span>${g.texto}</span><em>${[0, 1, 2].map((n) => `<u class="${n <= g.riesgo ? 'x' : ''}"></u>`).join('')}</em></button>`).join('')}</div>`;
-      const eleccion = crearEleccion(({ tipo, zona }) => { for (const b of abajo.querySelectorAll('button')) b.classList.toggle('si', b.dataset.golpe === tipo); for (const z of zonas) z.elegida = z.clave === zona; abajo.classList.toggle('faltaLado', Boolean(tipo) && !zona); escena.poner({ eligiendo: Boolean(tipo) }); });
+      anotar(tanto); solo(false); const loReal = loQueLlega(decision.situacion);
+      if (!leyo) decir(loReal);
+      else if (leyo.cree === leyo.efecto) decir(`¡Lo leíste! ${loReal}`, 'bien');
+      else decir(leyo.cree ? `Creíste ${EFECTOS[leyo.cree].nombre.toLowerCase()} y es: ${loReal.toLowerCase()}` : `No lo viste. Es: ${loReal.toLowerCase()}`, 'mal');
+      leyo = null;
+      const pintar = () => {
+        const { tipo, zona } = eleccion.elegido; const { golpes, zonas } = loQueSeOfrece(decision, lectura.pistas);
+        abajo.innerHTML = `<div class="golpes de${golpes.length}">${golpes.map((g) => `<button data-golpe="${g.clave}" class="${g.tono} ${g.clave === tipo ? 'si' : ''}"><b>${g.nombre}</b><span>${g.texto}</span><em>${[0, 1, 2].map((n) => `<u class="${n <= g.riesgo ? 'x' : ''}"></u>`).join('')}</em></button>`).join('')}</div>`;
+        escena.poner({ zonas: zonas.map((z) => ({ ...z, elegida: z.clave === zona })), eligiendo: Boolean(tipo) });
+      };
+      const eleccion = crearEleccion(pintar);
       const tocar = (e) => { const b = e.target.closest('[data-golpe]'); if (b) { eleccion.golpe(b.dataset.golpe); return; } const r = escenario.getBoundingClientRect(); const z = escena.zonaEn((e.clientX - r.left) / escala(), (e.clientY - r.top) / escala()); if (z) eleccion.zona(z); };
-      escena.poner({ zonas, eligiendo: false }); abajo.classList.add('se'); escenario.addEventListener('click', tocar); const elegido = await eleccion.listo;
-      escenario.removeEventListener('click', tocar); abajo.classList.remove('se', 'faltaLado'); escena.poner({ zonas: null });
-      if (leyo) { const bien = leyo.cree === leyo.efecto; decir(bien ? `¡La leíste! ${EFECTOS[leyo.efecto].nombre}` : `Era ${EFECTOS[leyo.efecto].nombre.toLowerCase()}`, bien ? 'bien' : 'mal'); leyo = null; await esperar(bien ? 500 : 1000); }
-      return elegido;
+      pintar(); repintar = pintar; abajo.classList.add('se'); escenario.addEventListener('click', tocar); const elegido = await eleccion.listo;
+      escenario.removeEventListener('click', tocar); repintar = null; abajo.classList.remove('se'); escena.poner({ zonas: null }); return elegido;
     },
     async elegirPlan(decision, tanto) {
       anotar({ ...tanto, marcador: [0, 0] }); solo(false); decir(''); escena.poner({ pelota: null });
