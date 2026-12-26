@@ -294,6 +294,8 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 
 | Versión | Estado | Qué |
 |---|---|---|
+| v0.132.0 | falta | El equipo personal del jugador (`equipoPersonal`, desde los 16), la casa y el auto de jugador (`bienes`, desde los 18), el aviso `equipoPersonalSeVa` y, al crear de grande, `trabajo` y `ahorros` de `proximaVida` |
+| v0.131.0 | en parte | **Hecho:** la modalidad de cada resultado (balance y planilla) y si clasificó en el selectivo. Falta: `europa` en el inicio y la oferta de Europa con `sueldo.texto` y `dura` |
 | v0.81.0 | **hecho** | El plan del profe dentro del cuaderno (`cuaderno-02/`) |
 | v0.85.0 | **hecho** | La casilla de dobles en la inscripción (laptop) |
 | v0.87.0 | **hecho** lo del capitán (laptop); la serie en la pantalla de partido, en pausa | Pedirle el dobles al capitán y la serie de equipos |
