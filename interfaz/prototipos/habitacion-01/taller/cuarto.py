@@ -1,8 +1,5 @@
-"""La habitación del jugador: el cuarto entero, con su encuadre para PC y para celular.
+"""Las cosas de la habitación del jugador. Dónde va cada una y desde dónde se mira lo dice pieza.py.
 
-    python3 cuarto.py pc|celular <ancho> <muestras> [bordes]
-
-`bordes` saca además b-<vista>-<objeto>.png: la silueta de cada cosa que se toca, con lo que tiene adelante ya descontado.
 Coordenadas: x a la derecha, y hacia arriba, z hacia el que mira; `p` las pasa a Blender. El suelo es y=0.
 """
 import sys, json, math
@@ -12,21 +9,16 @@ from taller import *
 from escena import nodo_madera, bolso, botella, p
 import escena, lata as Lt
 from paleta import paleta, pelota, fuente, rgb, guardar_s
-import cairocffi as C, cairosvg
+import cairocffi as C
 from bpy_extras.object_utils import world_to_camera_view as pantalla
 
 escena.CLUB = CLUB = 'tmr'
 CLARO, MEDIO, NOGAL = (0xa8683a, 0xc98a52, 0xdca56c), (0x7d3f22, 0x9c5730, 0xb56c3f), (0x5a2c18, 0x78401f, 0x8f5229)
 FICHA = {}
-NEUTRO = False
 SENTADOS = []   # todo lo de la persona que está ahora en la cama
 FICHA_CLUB = {}   # lo que cambia con el club
-EXTRA = {}   # lo que se gana: las medallas y la copa
+EXTRA = {}   # lo que se gana: las medallas, la copa y la bandera argentina
 PARTES = {}   # las mallas del personaje: cuerpo (con el celular), cabeza, pelo y anteojos
-VISTAS = dict(
-    pc=dict(W=5.0, D=4.0, H=2.62, razon=16 / 9, giro=.50, altura=.43, alto=5.56, centro=(0, 1.11, 0)),
-    celular=dict(W=3.4, D=4.75, H=2.95, razon=1290 / 2400, giro=.38, altura=.74, alto=9.0, centro=(.0, 1.32, .05)),
-)
 
 
 def c3(m, x, y, z, w, h, d, r=.012, padre=None, seg=3): return caja('c', m, *p(x, y, z), w, d, h, r, seg, padre)
@@ -102,16 +94,8 @@ def tapa_del_cuaderno(n='t-cuaderno.png'):
     for i in range(-10, 40): c.rectangle(i * 70, 0, 26, h); c.fill()
     c.set_source_rgb(*rgb('#fff4da')); c.rectangle(210, 330, w - 380, 400); c.fill(); c.set_source_rgb(*rgb('#7a1235')); c.set_line_width(12); c.rectangle(236, 356, w - 432, 348); c.stroke(); fuente(c, 'MI', 565, 510, 130, '#17262c'); fuente(c, 'SEMANA', 565, 645, 130, '#17262c')
     guardar_s(s, n)
-def banderin(n='t-banderin.png'):
-    w, h = 900, 1200; s = C.ImageSurface(C.FORMAT_ARGB32, w, h); c = C.Context(s)
-    def forma(m): c.move_to(m, 0); c.line_to(w - m, 0); c.line_to(w - m, h * .68); c.line_to(w / 2, h - m * 1.5); c.line_to(m, h * .68); c.close_path()
-    c.set_source_rgb(*rgb('#ffb83c')); forma(0); c.fill(); c.set_source_rgb(*rgb('#7a1235')); forma(38); c.fill(); s.write_to_png('b.png')
-    from PIL import Image; import io
-    a = Image.open('b.png').convert('RGBA'); e = Image.open(io.BytesIO(cairosvg.svg2png(url=f's-{CLUB}.svg', output_width=560))).convert('RGBA'); a.alpha_composite(e, (170, 150)); a.save(n)
 def dibujos():
-    parque(); cielo(); bandera(); alfombra(); [foto(f't-foto{k}.png', k) for k in range(3)]; tapa_del_album(); tapa_del_cuaderno(); banderin()
-def con_alfa(m):
-    n = m.node_tree.nodes; im = [x for x in n if x.type == 'TEX_IMAGE'][0]; m.node_tree.links.new(im.outputs['Alpha'], [x for x in n if x.type == 'BSDF_PRINCIPLED'][0].inputs['Alpha']); return m
+    parque(); cielo(); bandera(); alfombra(); [foto(f't-foto{k}.png', k) for k in range(3)]; tapa_del_album(); tapa_del_cuaderno()
 def lamina(m, w, h, padre=None, onda=0, frente=True, n=24):
     """Una hoja con dibujo. De frente: en x y z de Blender, mirando a -y. Si no, acostada."""
     P = []
@@ -119,39 +103,13 @@ def lamina(m, w, h, padre=None, onda=0, frente=True, n=24):
         P.append([((u - .5) * w, -onda * math.sin(u * 9 + v * 2) * (1 - v * .5), (v - .5) * h) if frente else ((u - .5) * w, (v - .5) * h, onda * math.sin(u * 7 + v * 3)) for v in np.linspace(0, 1, n)])
     v, f, uv = rejilla(P); return objeto('lamina', v, f, m, uv, padre=padre)
 
+def colgada(m, w, h, padre):
+    """La bandera del club: cuelga de la vara, con pliegues que se abren hacia abajo. La pinta la página, así que es gris."""
+    P = [[((u - .5) * w, -.004 - (.004 + .020 * (1 - v)) * (1 + math.sin(u * 17 + .6 * math.sin(v * 3))), (v - .5) * h - .010 * (1 - v) * math.sin(u * 17 + 1)) for v in np.linspace(0, 1, 40)] for u in np.linspace(0, 1, 90)]
+    v, f, uv = rejilla(P); return objeto('tela', v, f, m, uv, padre=padre)
+
 
 # ---------- el cuarto ----------
-def paredes(W, D, H, ventana):
-    cr = mat('revoque', 0xf3dcb2, .92, bump=('ruido', 9, .25, .01)); fr = mat('friso', 0x1f6d6a, .55, coat=.15); fr2 = mat('friso2', 0x18585a, .6); mo = nodo_madera('moldura', MEDIO, 'x'); mv = nodo_madera('moldura-v', MEDIO, 'z'); my = nodo_madera('moldura-y', MEDIO, 'y'); zo = nodo_madera('zocalo', NOGAL, 'x')
-    e = .12; F0 = .92
-    v, f, uv = rejilla([[p(x, 0, z) for z in (D / 2, -D / 2)] for x in (-W / 2, W / 2)]); m = mat('piso', img='t-parque.png', rug=.36, coat=.3, coatr=.25); objeto('piso', v, f, m, np.c_[(v[:, 0]) / 5 + .5, v[:, 1] / 5 + .5], suave=False)
-    c3(zo, 0, -.13, 0, W + .28, .25, D + .28, .04)
-    c3(nodo_madera('zocalo-y', NOGAL, 'y'), W / 2 + .135, -.13, 0, .04, .252, D + .284, .015)
-    c3(cr, -e / 2, H / 2, -D / 2 - e / 2, W + e, H, e, 0)                                                   # fondo
-    vz, vy, vw, vh = ventana                                                                                # pared de la izquierda, con el hueco de la ventana
-    x = -W / 2 - e / 2; z0, z1 = -D / 2, D / 2
-    c3(cr, x, H / 2, (z0 + vz - vw / 2) / 2, e, H, vz - vw / 2 - z0, 0); c3(cr, x, H / 2, (vz + vw / 2 + z1) / 2, e, H, z1 - vz - vw / 2, 0); c3(cr, x, (vy - vh / 2) / 2, vz, e, vy - vh / 2, vw, 0); c3(cr, x, (vy + vh / 2 + H) / 2, vz, e, H - vy - vh / 2, vw, 0)
-    n = round(W / .21)
-    for i in range(n): c3(fr, -W / 2 + W / n * (i + .5), F0 / 2, -D / 2 + .015, W / n - .008, F0, .03, .008)
-    n = round(D / .21)
-    for i in range(n): c3(fr, -W / 2 + .015, F0 / 2, -D / 2 + D / n * (i + .5), .03, F0, D / n - .008, .008)
-    for y, h, d in ((.065, .13, .06), (F0 + .02, .06, .075)): c3(mo, 0, y, -D / 2 + d / 2, W, h, d, .012); c3(my, -W / 2 + d / 2, y, 0, d, h, D, .012)
-    c3(mo, 0, H + .045, -D / 2 - e / 2, W + e * 2 + .06, .10, e + .07, .02); c3(my, -W / 2 - e / 2, H + .045, .0, e + .07, .10, D + .06, .02)   # los bordes del corte
-    c3(mv, W / 2 + .02, H / 2, -D / 2 - e / 2 + .01, .11, H, e + .06, .02); c3(mv, -W / 2 - e / 2 + .01, H / 2, D / 2 + .02, e + .06, H, .11, .02); c3(mv, -W / 2 + .02, H / 2, -D / 2 + .02, .06, H, .06, .012)
-    c3(mo, -W / 2 - e / 2, H + .046, -D / 2 - e / 2, e + .09, .112, e + .09, .02)
-    # ventana
-    bl = nodo_madera('marco', CLARO, 'z'); by = nodo_madera('marco-y', CLARO, 'y')
-    for s in (-1, 1): c3(bl, -W / 2 - .024, vy, vz + s * (vw / 2 + .02), .122, vh - .03, .08, .012)
-    for s in (-1, 1): c3(by, -W / 2 - .02, vy + s * (vh / 2 + .02), vz, .13, .08, vw + .13, .014)
-    c3(bl, -W / 2 - .05, vy, vz, .05, vh, .05, .008); c3(by, -W / 2 - .05, vy + vh * .16, vz, .045, .045, vw, .008); c3(by, -W / 2 + .06, vy - vh / 2 - .05, vz, .24, .05, vw + .26, .015)
-    ci = bpy.data.materials.new('cielo'); ci.use_nodes = True; nn = ci.node_tree.nodes; nn.clear(); em = nn.new('ShaderNodeEmission'); em.inputs[1].default_value = 1.25; t = nn.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.abspath('t-cielo.png')); o = nn.new('ShaderNodeOutputMaterial'); ci.node_tree.links.new(t.outputs[0], em.inputs[0]); ci.node_tree.links.new(em.outputs[0], o.inputs[0])
-    L = vw + .1; q = objeto('cielo', [p(-W / 2 - .115, vy + b * (vh / 2 + .04), vz - a * L / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], ci, [(0, .22), (1, .22), (1, 1), (0, 1)], suave=False); q.visible_shadow = False; q.visible_diffuse = False
-    # la persiana, a medio bajar
-    pe = mat('persiana', 0xf7e6c4, .6)
-    for i in range(7): o = c3(pe, -W / 2 + .035, vy + vh / 2 - .02 - i * .05, vz, .012, .048, vw - .02, .005); o.rotation_euler = (0, .35, 0)
-    for s in (-1, 1): tubo('hilo', [p(-W / 2 + .045, vy + vh / 2, vz + s * vw * .3), p(-W / 2 + .045, vy + vh / 2 - .36, vz + s * vw * .3)], .004, pe, n=4)
-
-
 def cama(x, z, an=1.36, la=2.36):
     g = vacio('cama'); antes = set(bpy.context.scene.objects); ro = nodo_madera('cama', MEDIO, 'x'); rv = nodo_madera('cama-v', MEDIO, 'z'); cl = nodo_madera('cama-c', CLARO, 'x'); ry = nodo_madera('cama-y', CLARO, 'y')
     zc, zp = z - la / 2, z + la / 2
@@ -236,17 +194,24 @@ def la_lata(x, y, z, radio, nivel, giro=0):
     g = grupo('lata', x, y, z, giro, radio); Lt.tarro(g); Lt.contenido(nivel, vacio('cont', padre=g), json.load(open(f'caida-{nivel}.json')) if nivel else None); return g
 
 
-def ropero(x, z, giro, an=1.10, al=1.92, pr=.60):
-    """El placard. `giro`: 0 mira de frente; pi / 2, a la derecha."""
-    g = grupo('placard', x, 0, z, giro); me = nodo_madera('ropero', NOGAL, 'z', .4, .3); cl = nodo_madera('ropero-p', MEDIO, 'z', .4, .3); mh = nodo_madera('ropero-h', NOGAL, 'x', .4, .3); la = mat('laton', 0xe0a43c, .28, 1); B = lambda m, x, y, z, w, h, d, r=.012: caja('r', m, x, y, z, w, d, h, r, 3, g)
+def comoda(x, z, an=1.04, al=.80, pr=.50):
+    """La cómoda, contra la pared del fondo. @returns el grupo y la altura de la tapa."""
+    g = grupo('comoda', x, 0, z); me = nodo_madera('comoda', NOGAL, 'z', .4, .3); mh = nodo_madera('comoda-h', NOGAL, 'x', .4, .3); cl = nodo_madera('comoda-c', MEDIO, 'x', .4, .3); la = mat('laton', 0xe0a43c, .28, 1); B = lambda m, x, y, z, w, h, d, r=.012: caja('c', m, x, y, z, w, d, h, r, 3, g)
     # en su lugar: x a lo ancho, -y hacia el frente, z hacia arriba
-    B(me, 0, 0, al / 2 + .05, an, al - .10, pr); B(mh, 0, -.01, .05, an - .06, .10, pr - .06); B(mh, 0, -.012, al + .03, an + .09, .075, pr + .09, .025); B(mh, 0, -.006, al - .03, an + .045, .05, pr + .045, .015)
-    for s in (-1, 1):
-        a = an / 2 - .035; X = s * (a / 2 + .002); B(cl, X, -pr / 2 - .012, al / 2 + .055, a - .012, al - .22, .04, .012)
-        for zc, h in ((al * .69, al * .40), (al * .275, al * .30)):
-            B(me, X, -pr / 2 - .034, zc, a - .13, h, .012, .006); B(cl, X, -pr / 2 - .046, zc, a - .19, h - .06, .02, .016)
-        tubo('manija', [(s * .045, -pr / 2 - .03, al * .49), (s * .045, -pr / 2 - .075, al * .50), (s * .045, -pr / 2 - .075, al * .56), (s * .045, -pr / 2 - .03, al * .57)], .011, la, padre=g)
-    return g, al + .07
+    B(me, 0, 0, al / 2 + .02, an, al - .16, pr); B(mh, 0, -.012, al - .03, an + .08, .06, pr + .07, .022); B(mh, 0, -.006, .10, an - .02, .05, pr - .01)
+    for a in (-1, 1):
+        for b in (-1, 1): B(me, a * (an / 2 - .06), b * (pr / 2 - .06), .05, .08, .10, .08, .015)
+    alto = (al - .22) / 3
+    for i in range(3):
+        zc = .14 + alto * (i + .5)
+        for ancho, xc in ([(an - .10, 0)] if i < 2 else [((an - .12) / 2, -(an - .08) / 4), ((an - .12) / 2, (an - .08) / 4)]):   # abajo, dos cajones enteros; arriba, dos chicos
+            B(cl, xc, -pr / 2 - .012, zc, ancho, alto - .025, .035, .012)
+            for q in ((-.24, .24) if ancho > .6 else (0,)): cil('perilla', la, (xc + q, -pr / 2 - .045, zc), .026, .03, 'y', bisel=.008, padre=g)
+    return g, al
+
+
+def portarretrato(x, y, z, giro, k=1):
+    g = grupo('porta', x, y, z, giro, k); t = vacio('t', (0, 0, .15), (-.20, 0, 0), padre=g); caja('marco', nodo_madera('porta', CLARO, 'x', esc=3), 0, .012, 0, .25, .022, .30, .012, 4, padre=t); q = lamina(mat('porta-f', img='t-foto0.png', rug=.4, coat=.4), .19, .23, padre=t, n=2); q.location = (0, -.002, 0); return g
 
 
 def planta(x, y, z, k=1, sem=1):
@@ -298,8 +263,9 @@ def medallas(x, y, z, cuantas=3):
 
 def adornos_de_pared(e):
     ma = nodo_madera('varilla', NOGAL, 'x'); D = e['D']
-    x, y = e['bandera']; b = lamina(mat('tela-b', img='t-bandera.png', rug=.9, sheen=.3), .92, .58, onda=.012); b.location = p(x, y, -D / 2 + .03); cil('v', ma, p(x, y + .30, -D / 2 + .035), .018, 1.04, 'x')
-    x, y = e['banderin']; b = lamina(con_alfa(mat('tela-c', img='t-banderin.png' if not NEUTRO else 't-banderin-gris.png', rug=.8, sheen=.3)), .42, .56, onda=.004); b.location = p(x, y, -D / 2 + .03); FICHA_CLUB['banderin'] = b; cil('v', ma, p(x, y + .285, -D / 2 + .035), .014, .50, 'x'); tubo('h', [p(x - .22, y + .29, -D / 2 + .035), p(x, y + .42, -D / 2 + .02), p(x + .22, y + .29, -D / 2 + .035)], .004, mat('hilo-b', 0xf0c070, .6), n=4)
+    x, y, an, al = e['bandera']; FICHA['bandera'] = g = grupo('bandera', x, y, -D / 2 + .045); FICHA_CLUB['bandera'] = b = colgada(mat('tela-c', 0xe7e7e7, .85, sheen=.3), an, al, g)
+    cil('vara', ma, (0, 0, al / 2), .022, an + .16, 'x', padre=g); pu = mat('laton', 0xe0a43c, .28, 1); [cil('punta', pu, (s * (an / 2 + .095), 0, al / 2), .034, .05, 'x', bisel=.014, padre=g) for s in (-1, 1)]; tubo('cordon', [(-an / 2 - .03, 0, al / 2 + .02), (0, .02, al / 2 + .17), (an / 2 + .03, 0, al / 2 + .02)], .007, mat('hilo-b', 0xf0c070, .6), n=6, padre=g); cil('clavo', pu, (0, .0, al / 2 + .17), .018, .05, 'y', padre=g)
+    x, y = e['argentina']; b = lamina(mat('tela-b', img='t-bandera.png', rug=.9, sheen=.3), .56, .36, onda=.008); b.location = p(x, y, -D / 2 + .03); EXTRA['argentina'] = [b, cil('v', ma, p(x, y + .187, -D / 2 + .035), .013, .64, 'x')]
     EXTRA['medallas'] = medallas(*e['medallas'], -D / 2 + .05); corcho(e['corcho'][0], e['corcho'][1], -D / 2 + .03)
     x, y, an = e['estante']; c3(nodo_madera('estante', CLARO, 'x'), x, y, -D / 2 + .16, an, .055, .32, .014)
     for s in (-1, 1): c3(nodo_madera('mens', MEDIO, 'z'), x + s * an * .38, y - .08, -D / 2 + .09, .04, .13, .16, .012)
@@ -320,45 +286,6 @@ def persona(x, z, asiento, giro, quien=dict(cuerpo='normal', cara='media', gesto
     raiz.location = p(x, asiento - k * (S.CADERA - .150), z); raiz.scale = (k,) * 3; raiz.rotation_euler = (0, 0, giro); FICHA['celular'] = t; partes['cuerpo'] += [o for o in bpy.context.scene.objects if o not in antes and o.type == 'MESH']; PARTES.clear(); PARTES.update(partes); SENTADOS[:] = [o for o in bpy.context.scene.objects if o not in al_entrar]; return raiz
 
 
-def armar(vista):
-    v = VISTAS[vista]; W, D, H = v['W'], v['D'], v['H']; pc = vista == 'pc'
-    if not os.path.exists('t-parque.png') or '--dibujos' in sys.argv: dibujos()
-    e = dict(D=D, **(dict(bandera=(-1.87, 2.14), banderin=(-1.03, 2.20), medallas=(.44, 2.20), estante=(1.64, 2.08, 1.42), corcho=(1.64, 1.64)) if pc else dict(bandera=(-1.12, 2.35), banderin=(-.30, 2.22), medallas=(-1.12, 1.88), estante=(.90, 2.40, 1.50), corcho=(.98, 1.86))))
-    paredes(W, D, H, (-.10, 1.72, 1.55, 1.16) if pc else (-.55, 1.86, 1.45, 1.22)); adornos_de_pared(e)
-    xe = 1.26 if pc else .80; ze = -D / 2 + .48; an = 2.2 if pc else 1.72; Y = escritorio(xe, ze, an, None)
-    c = cama(-W / 2 + (.86 if pc else .76), -D / 2 + 1.24, 1.42 if pc else 1.30, 2.36)
-    # en la PC va entre la cama y el escritorio: adelante, a la izquierda, tapaba al personaje
-    r, techo = ropero(-.365, -D / 2 + .385, 0, .99) if pc else ropero(-W / 2 + .392, D / 2 - .72, pi / 2); FICHA['placard'] = r
-    FICHA['laptop'] = laptop(xe - (.15 if pc else .11), Y, ze - .01, .06, 1.0)
-    FICHA['cuaderno'] = cuaderno(xe + (.68 if pc else .57), Y, ze + .06, -.16)
-    FICHA['album'] = album(c['x'] + .26, c['techo'] + .012, c['pies'] - .95, -.32)
-    if pc: planta(xe + an / 2 - .16, Y, ze - .24, .72, 3)
-    FICHA['lata'] = la_lata(xe - an / 2 + (.25 if pc else .19), Y, ze + (.23 if pc else .19), .20 if pc else .185, 3, .3); velador(xe - an / 2 + (.20 if pc else .15), Y, ze - .24)
-    x, z = (1.05, -.36) if pc else (.42, -.72); silla(x, z, .35 if pc else -.35)
-    # alfombra, bolso, botella y paleta
-    x, z, an, la = (.55, .92, 2.25, 1.46) if pc else (.42, .98, 2.05, 1.40); al = lamina(mat('alfombra', img='t-alfombra.png', rug=1, sheen=.5, bump=('ruido', 120, .8, .01)), an, la, frente=False, onda=.0); al.location = p(x, .022, z); mod(al, 'SOLIDIFY', thickness=.02, offset=1)
-    fl = mat('fleco', 0xfbe6c4, 1)
-    for s in (-1, 1):
-        for j in range(34): q = -la / 2 + la * (j + .5) / 34; caja('fleco', fl, x + s * (an / 2 + .035), -z + q, .010, .07, .017, .010, .004, 2)
-    b = vacio('bolso', p(*((1.78, 0, .62) if pc else (1.12, 0, .62))), (0, 0, -.42 if pc else -.30), .74 if pc else .70); bolso(b); q = vacio('bot', p(*((1.05, 0, .50) if pc else (.42, 0, .52))), (0, 0, .4), .84); botella(q)
-    a = vacio('paleta', p(*((.35, .062, 1.12) if pc else (.10, .062, 1.28))), (pi / 2, 0, .9), .62); paleta(a); a.rotation_euler = (-pi / 2, 0, 2.2); a.location.z = .055
-    for x, z in (((.95, 1.32), (1.12, 1.10)) if pc else ((.75, 1.42), (.92, 1.16))): pelota(p(x, .075, z), .050, rot=(x * 3, .3, z))
-    g = vacio('caja', (.17 if pc else .05, 0, techo), (0, 0, .12 - (0 if pc else pi / 2)), padre=r); caja('caja', mat('caja', 0xc8372d, .6), 0, 0, .09, .40, .60, .18, .01, padre=g); caja('caja', mat('caja-t', 0xf7ead0, .6), 0, 0, .185, .42, .62, .06, .01, padre=g)
-    persona(c['x'] + (-.02 if pc else -.02), c['pies'] - .17, c['techo'], .16)
-    luces(v); return camara_de(v)
-
-
-def luces(v):
-    W, D = v['W'], v['D']; mundo(.62, 0xfff1dd, 0xa8866c)
-    s = bpy.data.lights.new('sol', 'SUN'); s.energy = 11; s.angle = .03; s.color = lin(0xffe2b4)[:3]; o = bpy.data.objects.new('sol', s); o.rotation_euler = (Vector(p(1, -.62, .24))).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o)
-    b = objeto('tapasol', [p(-W / 2 - .06, y, z) for y, z in ((v['H'], -9), (v['H'], 9), (7, 9), (7, -9))], [(0, 1, 2, 3)], mat('ts', 0), suave=False); b.visible_camera = b.visible_diffuse = b.visible_glossy = False   # el sol entra solo por la ventana
-    area(p(-1.2, 6.2, 5.0), p(0, .6, 0), 3.2, 430, 0xffe4c0); area(p(5.5, 4.0, 3.5), p(0, .8, 0), 2.6, 120, 0xd6e8ff)
-
-
-def camara_de(v):
-    g, a = v['giro'], v['altura']; c = Vector(p(*v['centro'])); d = Vector(p(math.sin(g) * math.cos(a), math.sin(a), math.cos(g) * math.cos(a))); k = camara(tuple(c + d * 14), tuple(c), 10); k.data.type = 'ORTHO'; k.data.sensor_fit = 'VERTICAL'; k.data.ortho_scale = v['alto']; k.data.clip_end = 60; return k
-
-
 def familia(g): return [o for o in [g] + escena.hijos(g) if o.type in ('MESH', 'CURVE')]
 
 
@@ -372,7 +299,3 @@ def bordes(vista, w, h, cuales=None, muestras=20):
         for o in todos: o.is_holdout = o not in mios
         sacar(f'b-{vista}-{n}.png', w, h, muestras)
 
-
-if __name__ == '__main__':
-    vista, ancho, m = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); preparar(); cam = armar(vista); h = round(ancho / VISTAS[vista]['razon']); sacar(f'c-{vista}.png', ancho, h, m)
-    if 'bordes' in sys.argv: bordes(vista, ancho, h)

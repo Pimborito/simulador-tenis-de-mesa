@@ -8,6 +8,8 @@ import { piezaALaVista, TORNEOS_QUE_SE_MIRAN } from './datos.js';
 import { armarPieza, fotosDeLaPieza, OBJETOS } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
+/** A qué pantalla lleva cada cosa, si no se llama igual. */
+const A_DONDE = { jugador: ['perfil'], bandera: ['placard', { objeto: 'camiseta' }] };
 const parada = matchMedia('(max-aspect-ratio: 1/1)');
 const vista = () => (parada.matches ? 'celular' : 'pc');
 
@@ -34,7 +36,7 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
   addEventListener('click', ({ target }) => {
     const boton = target.closest('[data-a]'); const que = boton?.dataset.a; if (!que) return;
     if (que === 'salir') { ir('portada'); return; }
-    if (que in OBJETOS) { elDe(boton).classList.add('salta'); ir(que, { vida }); }
+    if (que in OBJETOS) { elDe(boton).classList.add('salta'); const [clave, datos] = A_DONDE[que] ?? [que]; ir(clave, { vida, ...datos }); }
   }, { signal: senal });
   senal.addEventListener('abort', () => { for (const o of pieza.querySelectorAll('.salta, .encendido')) o.classList.remove('salta', 'encendido'); });
 }
@@ -42,6 +44,6 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
 export const pantalla = {
   hojas: ['../comun/objetos/base', 'estilos/habitacion', 'estilos/movimiento'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: `<main id="habitacion"></main><header></header><footer>${cartelito({ dibujo: 'atras', texto: 'Pantalla principal', accion: 'salir' })}</footer><p id="aviso" role="status"></p>`,
-  despues: ['cuaderno', 'laptop', 'placard', 'lata', 'album', 'celular', 'portada'],
+  despues: ['cuaderno', 'laptop', 'perfil', 'placard', 'lata', 'album', 'celular', 'portada'],
   fotos: () => fotosDeLaPieza(vista()), adelantar: async () => bajarFotos([aca(`imagenes/${vista()}/cuarto.webp`)]), preparar, montar,
 };

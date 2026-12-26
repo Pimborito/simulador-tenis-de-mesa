@@ -1,0 +1,15 @@
+/* Cómo estoy: el reloj con la energía, los estados, la ficha médica y la zona que duele. */
+.bien { --c: #2fa35f; } .medio { --c: #e29a1d; } .mal { --c: #d8402f; }
+.estados { list-style: none; margin-top: .4rem; } .estados li { display: grid; grid-template-columns: 6.2em 1fr 2.2em; gap: .1rem .6rem; align-items: center; min-height: 2.35rem; border-bottom: 1.5px dotted #0003; } .estados i { font: italic 1.5rem/1 b; text-align: right; }
+.medidor { height: .8rem; border-radius: 9px; background: #0000001c; } .medidor span { display: block; min-width: .5rem; height: 100%; border-radius: 9px; background: var(--c); }
+.avisos { list-style: none; } .avisos li { margin-top: .6rem; padding: .55rem .8rem; border-radius: 10px; background: #fff9; box-shadow: inset 0 0 0 1.5px #0002; } .avisos b { display: block; } .avisos .urgente { background: #f9dcd3; box-shadow: inset 0 0 0 1.5px #b3261e66; }
+.sello { width: max-content; margin: .7rem 0 .5rem; padding: .05em .55em; border: 3px solid; border-radius: 6px; font: italic 1.9rem/1.2 b; text-transform: uppercase; rotate: -4deg; opacity: .88; } .sello.bien { color: var(--verde); } .sello.medio { color: #a8630a; } .sello.mal { color: var(--rojo); }
+
+/* La energía en la esfera del reloj: dónde está el vidrio en `reloj.webp`, de 0 a 1. */
+.esfera { position: absolute; left: 13.9%; top: 33.74%; width: 65.44%; height: 32.52%; display: grid; place-items: center; container-type: inline-size; } .esfera b { position: absolute; font: italic 44cqw/1 b; color: #fff; translate: -.085em -.02em; }
+.aro { width: 88cqw; fill: none; stroke-width: 10; } .aro circle { stroke: #ffffff26; } .aro .lleno { stroke: var(--c); stroke-linecap: round; } .aro.bien { --c: #4fe08a; } .aro.medio { --c: #ffc043; } .aro.mal { --c: #ff6250; }
+
+/* La zona que duele: un punto que late sobre el cuerpo y, del lado que queda libre, su cartel. */
+.duele { position: absolute; left: calc(50% + (var(--x) - .5) * var(--ancho)); top: calc(var(--y) * 100%); width: 44px; height: 44px; margin: -22px; } .duele i { position: absolute; inset: 9px; border: 3px solid #fff; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--c), 0 2px 8px #0009; animation: duele 1.6s ease-out infinite; } @keyframes duele { 70%, 100% { box-shadow: 0 0 0 16px #0000, 0 2px 8px #0009; } }
+.duele b { position: absolute; right: calc(100% - 5px); top: 50%; translate: 0 -50%; rotate: -3deg; padding: .1em .6em; border-radius: 3px; background: #f4e3c3; box-shadow: 0 2px 5px #0008; color: var(--rojo); font: 700 1.15rem/1.15 k; text-align: right; white-space: nowrap; } .duele.medio b { color: #8a5208; }
+@media (prefers-reduced-motion: reduce) { .duele i { animation: none; } }

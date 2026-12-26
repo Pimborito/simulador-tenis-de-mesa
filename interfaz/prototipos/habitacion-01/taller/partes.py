@@ -7,7 +7,7 @@
 `ancho` es el de lo que se compone (1290 en el celular, 1920 en la PC); la foto sale con su aire alrededor. Todo queda en partes/<vista>/ y `a_la_pagina.py` lo pasa al juego.
 """
 import json, re, sys, time
-import cuarto as Q; Q.NEUTRO = True
+import cuarto as Q
 import escena; escena.CLUB = Q.CLUB = 'neutra'
 import pieza as Z
 from cuarto import *
@@ -90,19 +90,20 @@ def personas():
 
 
 def cuarto_vacio():
-    # dónde caen las cosas planas: el banderín, el parche del bolso, la pantalla de la laptop y lo que se ve por la ventana
-    bpy.context.view_layer.update(); b = FICHA_CLUB['banderin']; g = familia(FICHA_CLUB['bolso']); par = next(o for o in g if o.name.startswith('parche')); v = par.data.vertices; n = 16; pan = next(o for o in familia(FICHA['laptop']) if o.name.startswith('lamina')); ci = next(o for o in s.objects if o.name.split('.')[0] == 'cielo'); en = lambda o, L: [punto(o.matrix_world @ Vector(q)) for q in L]
-    lug = dict(foto=[W_, H_], compuesto=[X0, Y0_, ANCHO, round(ANCHO / Z.VISTAS[VISTA]['razon'])], banderin=en(b, [(x, 0, z) for x, z in ((-.21, .28), (.21, .28), (.21, -.28), (-.21, -.28))]), parche=en(par, [v[k].co for k in (n - 1, 12 * n - 1, 11 * n, 0)]), pantalla=en(pan, [(x, 0, z) for x, z in ((-.3275, .205), (.3275, .205), (.3275, -.205), (-.3275, -.205))]), afuera=en(ci, [ci.data.vertices[k].co for k in (3, 2, 1, 0)])); (D_ / 'lugares.json').write_text(json.dumps(lug)); print(lug)
-    g.remove(par); bpy.data.objects.remove(par); bpy.data.materials['lona2'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = lin(0xe7e7e7); med, copa = Q.EXTRA['medallas'], familia(Q.EXTRA['copa']); lat = FICHA['lata']
+    # dónde caen las cosas planas: la bandera del club, el parche del bolso, la pantalla de la laptop y lo que se ve por la ventana
+    bpy.context.view_layer.update(); b = FICHA_CLUB['bandera']; an, al = b.dimensions.x / 2, b.dimensions.z / 2; g = familia(FICHA_CLUB['bolso']); par = next(o for o in g if o.name.startswith('parche')); v = par.data.vertices; n = 16; pan = next(o for o in familia(FICHA['laptop']) if o.name.startswith('lamina')); ci = next(o for o in s.objects if o.name.split('.')[0] == 'cielo'); en = lambda o, L: [punto(o.matrix_world @ Vector(q)) for q in L]
+    lug = dict(foto=[W_, H_], compuesto=[X0, Y0_, ANCHO, round(ANCHO / Z.VISTAS[VISTA]['razon'])], bandera=en(b, [(x, 0, z) for x, z in ((-an, al), (an, al), (an, -al), (-an, -al))]), parche=en(par, [v[k].co for k in (n - 1, 12 * n - 1, 11 * n, 0)]), pantalla=en(pan, [(x, 0, z) for x, z in ((-.3275, .205), (.3275, .205), (.3275, -.205), (-.3275, -.205))]), afuera=en(ci, [ci.data.vertices[k].co for k in (3, 2, 1, 0)])); (D_ / 'lugares.json').write_text(json.dumps(lug)); print(lug)
+    g.remove(par); bpy.data.objects.remove(par); bpy.data.materials['lona2'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = lin(0xe7e7e7); med, copa, arg = Q.EXTRA['medallas'], familia(Q.EXTRA['copa']), Q.EXTRA['argentina']; lat = FICHA['lata']
     def lata(nivel):
         c = next(o for o in lat.children if o.name.split('.')[0] == 'cont'); [bpy.data.objects.remove(o) for o in escena.hijos(c) + [c]]; Lt.contenido(nivel, vacio('cont', padre=lat), json.load(open(f'caida-{nivel}.json')) if nivel else None)
     def tener(si): [setattr(o, 'hide_render', not si) for o in med + copa]
-    s.render.film_transparent = False; tener(False); lata(0); recuadro()
+    [setattr(o, 'hide_render', True) for o in arg]; s.render.film_transparent = False; tener(False); lata(0); recuadro()
     if falta('cuarto'): foto('cuarto')
     if '--solo-cuarto' in sys.argv: return
     tener(True)
     if falta('ganado'): recuadro(med + copa, .02); foto('ganado')
     tener(False)
+    if falta('argentina'): [setattr(o, 'hide_render', False) for o in arg]; recuadro(arg, .02); foto('argentina'); [setattr(o, 'hide_render', True) for o in arg]
     for k in range(1, 6):
         if falta(f'lata-{k}'): lata(k); recuadro(familia(lat), .025); foto(f'lata-{k}')
     lata(3)
@@ -114,10 +115,11 @@ def cuarto_vacio():
         Q.SENTADOS.clear(); FICHA.pop('celular', None)
     s.render.film_transparent = True; tener(True); todo = [o for o in mallas() if o.name.split('.')[0] != 'tapasol']
     if falta('bolsillo'): antes = dict(CLASES); CLASES.clear(); CLASES['lona2'] = (1, 1, 1); ver(todo); recuadro(g[:1] + [o for o in g if o.name.startswith('cinta')]); clases('bolsillo', todo); CLASES.update(antes)
+    if falta('tela'): antes = dict(CLASES); CLASES.clear(); CLASES['tela-c'] = (1, 1, 1); ver(todo); recuadro([b]); clases('tela', todo); CLASES.update(antes)
     if falta('ventana'):
         a = bpy.data.materials['cielo'].node_tree; e = next(x for x in a.nodes if x.type == 'EMISSION'); [a.links.remove(l) for l in list(e.inputs[0].links)]; e.inputs[0].default_value = (1, 1, 1, 1); e.inputs[1].default_value = 1; ver([ci], [o for o in todo if o is not ci]); recuadro([ci]); revelado(True); foto('ventana', 24); revelado(False)
     recuadro(); [setattr(o, 'visible_camera', True) for o in todo]; tener(False)
-    for n in ('placard', 'laptop', 'cuaderno', 'album'):
+    for n in ('bandera', 'laptop', 'cuaderno', 'album'):
         if falta(f'borde-{n}'): recuadro(familia(FICHA[n]), .01); bordes('x', W_, H_, [n]); Path(f'b-x-{n}.png').rename(D_ / f'borde-{n}.png')
     for k in range(6):
         if falta(f'borde-lata-{k}'): lata(k); recuadro(familia(FICHA['lata']), .01); bordes('x', W_, H_, ['lata']); Path('b-x-lata.png').rename(D_ / f'borde-lata-{k}.png')
@@ -141,6 +143,4 @@ def colores():
     (Path('partes') / 'curvas.json').write_text(json.dumps(sal, separators=(',', ':')))
 
 
-from PIL import Image
-a = Image.open('t-banderin.png').convert('RGBA'); g = Image.new('RGBA', a.size, (231, 231, 231, 255)); g.putalpha(a.getchannel('A')); g.save('t-banderin-gris.png')
 preparar(); s.render.resolution_x, s.render.resolution_y = W_, H_; Z.armar(VISTA); dict(cuarto=cuarto_vacio, personas=personas, colores=colores)[QUE](); print('FIN', round(time.time() - T0))

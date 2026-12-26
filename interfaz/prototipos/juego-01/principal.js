@@ -7,12 +7,13 @@ import { pantalla as album } from '../album-01/pantalla.js';
 import { pantalla as cuaderno } from '../cuaderno-02/pantalla.js';
 import { pantalla as habitacion } from '../habitacion-01/pantalla.js';
 import { pantalla as lata } from '../lata-01/pantalla.js';
+import { pantalla as perfil } from '../perfil-01/pantalla.js';
 import { pantalla as placard } from '../placard-01/pantalla.js';
 import { pantalla as portada } from '../portada-01/pantalla.js';
 import { pantalla as laptop } from '../torneos-01/pantalla.js';
 import { cargarTodo, mostrarCarga } from './carga.js';
 
-const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, placard, lata, album, celular };
+const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, placard, lata, album, celular };
 const vidas = crearVidas(new URL('./trabajador.js', import.meta.url));
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;
