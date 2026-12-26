@@ -19,6 +19,8 @@ export const CASOS = [
   { clave: 'lesionado', nombre: 'Lesionado', texto: 'Con una lesión y semanas de parate.', archivo: 'lesionado' },
   { clave: 'volviendo', nombre: 'Volviendo de una lesión', texto: 'Ya entrena, pero con cuidado.', archivo: 'volviendo' },
   { clave: 'pases', nombre: 'Libro de pases abierto', texto: 'Podés pedir el pase a otro club.', archivo: 'pases' },
+  { clave: 'entreLosMejores', nombre: 'Entre los mejores del club', texto: 'Se ganó el lugar en el grupo de los 8 y viene entrenando muy bien.', archivo: 'pases', preparar: ({ usuario }) => { for (const a of Object.keys(usuario.atributos)) usuario.atributos[a] = Math.min(99, usuario.atributos[a] + 18); usuario.grupoDeCompetencia = usuario.clubId; usuario.calidadDeEntrenamiento = 1.35; } },
+  { clave: 'flojo', nombre: 'Entrenando flojo', texto: 'El club le queda chico: el entrenamiento está por debajo de lo que necesita.', archivo: 'carrera', preparar: ({ usuario }) => { usuario.calidadDeEntrenamiento = 0.95; } },
   { clave: 'adulto', nombre: 'A los 21', texto: 'Varios años de carrera y plata ahorrada.', archivo: 'adulto', saldo: 1200000 },
   { clave: 'estudia', nombre: 'Estudiando', texto: 'A los 21, a mitad de Kinesiología y sin trabajar. Su familia le baja el aporte si deja la carrera.', archivo: 'adulto', preparar: conVida({ estudio: 'completo', trabajo: 'nada', carrera: 'kinesiologia', avances: { kinesiologia: 640, administracion: 120 } }, [], 'pudiente') },
   { clave: 'recibido', nombre: 'Recibido y trabajando', texto: 'Con el título de Educación Física y trabajo completo.', archivo: 'adulto', preparar: conVida({ estudio: 'nada', trabajo: 'completo', carrera: null, avances: { educacionFisica: 1500 } }, ['educacionFisica']) },

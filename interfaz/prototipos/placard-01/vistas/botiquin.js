@@ -7,9 +7,9 @@ import { aMano, datosAMano, deCerca, foto } from '../../comun/objetos/piezas.js'
 const semanas = (n) => plural(n, 'semana', 'semanas');
 
 function comoEsta({ lesion, volviendo }) {
-  if (lesion) return `<p class="sello-medico mal">Lesionado</p>${datosAMano(aMano('Zona', mayuscula(lesion.zona)), aMano('Gravedad', mayuscula(lesion.gravedad)), aMano('Falta', semanas(lesion.semanasRestantes)))}<p class="nota">Hasta que te recuperes, los entrenamientos pasan a descanso.</p>`;
-  if (volviendo) return `<p class="sello-medico medio">Volviendo</p>${datosAMano(aMano('Con cuidado', `${semanas(volviendo.semanasRestantes)} más`))}<p class="nota">Ya podés entrenar, pero una recaída es más fácil.</p>`;
-  return '<p class="sello-medico bien">Apto</p><p class="nota">Sin lesiones. Podés entrenar y jugar.</p>';
+  if (lesion) return `<p class="sello mal">Lesionado</p>${datosAMano(aMano('Zona', mayuscula(lesion.zona)), aMano('Gravedad', mayuscula(lesion.gravedad)), aMano('Falta', semanas(lesion.semanasRestantes)))}<p class="nota">Hasta que te recuperes, los entrenamientos pasan a descanso.</p>`;
+  if (volviendo) return `<p class="sello medio">Volviendo</p>${datosAMano(aMano('Con cuidado', `${semanas(volviendo.semanasRestantes)} más`))}<p class="nota">Ya podés entrenar, pero una recaída es más fácil.</p>`;
+  return '<p class="sello bien">Apto</p><p class="nota">Sin lesiones. Podés entrenar y jugar.</p>';
 }
 const proteccion = (n) => (n ? `Te cuida ${semanas(n)} más` : 'No fuiste hace poco');
 
