@@ -1,6 +1,7 @@
 // El celular del jugador: redes, marcas, cursos y la Selección. Qué lee de la API y qué hace cada botón; lo que se ve lo arman las vistas.
 
 import { figuritaDe } from '../album-01/imagenes.js';
+import { clubDeHoy } from '../comun/europa/equipos.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearGuardador } from '../comun/pantalla/guardar.js';
@@ -13,7 +14,7 @@ const TORNEOS_QUE_SE_MIRAN = 60; const SEGUNDOS_DEL_AVISO = 4.5;
 
 async function leer({ enviar, ver }) {
   const [inicio, redes, cursos, seleccion, historia, legado, { datos: jugados }] = await Promise.all([ver('inicioJugador'), ver('redes'), ver('cursos'), ver('seleccion'), ver('historia'), ver('legado'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TORNEOS_QUE_SE_MIRAN })]);
-  const { aspecto, sexo } = inicio.persona; const retrato = await retratoDe({ aspecto, sexo, ropa: await ropaDe(historia.club) }, { encuadre: 'cara' });
+  const { aspecto, sexo } = inicio.persona; const retrato = await retratoDe({ aspecto, sexo, ropa: await ropaDe(clubDeHoy(inicio)) }, { encuadre: 'cara' });
   const d = celularALaVista({ inicio, redes, cursos, seleccion, historia, jugados, retrato, titulos: legado.vidaActual.listaDeTitulos.reduce((n, t) => n + t.veces, 0) });
   await bajarFotos([retrato, ...d.redes.publicaciones.filter((p) => p.dibujo).map((p) => figuritaDe(p.dibujo))]); return d;
 }

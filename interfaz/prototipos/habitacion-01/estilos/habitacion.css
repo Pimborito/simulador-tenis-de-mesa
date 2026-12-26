@@ -15,8 +15,8 @@ body > footer { inset: max(8px, env(safe-area-inset-top)) 14px auto auto; height
 #aviso { bottom: 20px; }
 
 @media (max-aspect-ratio: 1/1) {
-  body > header { display: grid; grid-template-columns: 1fr; gap: 10px; inset: max(14px, env(safe-area-inset-top)) 14px auto; } .persona h1 { font-size: 27px; white-space: normal; }
-  .hoy { display: flex !important; justify-content: space-between !important; align-items: center; font-size: 17px !important; padding: 7px 8px 7px 13px; }
+  body > header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; inset: max(14px, env(safe-area-inset-top)) 14px auto; } .persona h1 { font-size: 27px; white-space: normal; }
+  .hoy { display: flex !important; justify-content: space-between !important; align-items: center; gap: .4em !important; font-size: min(17px, 4.2vw) !important; padding: 7px 8px 7px 13px; } .hoy b { margin-left: 0; }
   body > footer { inset: auto auto max(12px, env(safe-area-inset-bottom)) 12px; translate: none; } #aviso { bottom: 70px; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 770px) { body > footer { scale: .84; transform-origin: 0 100%; } } /* que no tape el pie del jugador */

@@ -1,7 +1,7 @@
 // Cómo se ve la semana: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja con los papeles de Cuaderno 01.
 import { cuaderno, pie as pieDelCelular } from '../cuaderno-01/cuaderno.js';
 import { actividad, catalogo } from '../cuaderno-01/editor.js';
-import { hojaDelProfe, partesDelProfe } from '../cuaderno-01/nota.js';
+import { hojaDelProfe, nombreDelPlan, partesDelProfe } from '../cuaderno-01/nota.js';
 import { comparada, fotoDelEditor, propuesta, resumen, semana } from './paginas.js';
 
 export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
@@ -16,7 +16,7 @@ const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l
   <section class="pagina izquierda"></section><section class="pagina derecha" aria-live="polite"></section><div class="giro"></div>${LADOS.map((l) => `<div class="lado ${l} anillos">${capa('anillos')}</div>`).join('')}</div>`;
 
 /** Los dos botones del celular. El del profe avisa con una marca cuando tiene algo para decir; sin profe, no está. */
-const barra = ({ plan, propuesta: p }) => `<nav class="barra">${p.disponible ? `<button class="del-profe ${plan.avisoDelPlan ? 'llamado' : ''}" data-a="plan">Plan del profe</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}</nav>`;
+const barra = ({ plan, propuesta: p }) => `<nav class="barra">${p.disponible ? `<button class="del-profe ${plan.avisoDelPlan ? 'llamado' : ''}" data-a="plan">${nombreDelPlan(p)}</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}</nav>`;
 
 /** La propuesta en el celular: lo que se decide queda siempre a la vista; los motivos y los extras se abren con un botón. */
 function papelDelProfe(d) {

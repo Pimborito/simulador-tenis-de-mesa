@@ -4,6 +4,7 @@ import { accionDeLaPropuesta } from '../cuaderno-01/nota.js';
 import { DE_ENTRADA } from './avance/frenos.js';
 import { enviar, ver } from './servicio.js';
 import { escudoDe, NOMBRE_DEL_CLUB } from '../comun/escudo.js';
+import { CENTRO, clubDeHoy, equipoDe } from '../comun/europa/equipos.js';
 
 export const s = {
   inicio: null, plan: null, propuesta: null, saldo: 0, escudo: '', clubNombre: '', // lo que dice la API
@@ -22,8 +23,9 @@ export function datos() {
 }
 
 export async function actualizar() {
-  const [inicio, plan, propuesta, economia, { estado }] = await Promise.all([ver('inicioJugador'), ver('plantilla'), ver('planDelProfe'), ver('economia'), enviar('estado')]); const { clubId } = estado.persona;
-  Object.assign(s, { inicio, plan, propuesta, saldo: economia.saldoNumero, escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', clubNombre: NOMBRE_DEL_CLUB[clubId] ?? inicio.club, siempre: propuesta.repite, sumadas: new Set() });
+  const [inicio, plan, propuesta, economia] = await Promise.all([ver('inicioJugador'), ver('plantilla'), ver('planDelProfe'), ver('economia')]);
+  const donde = propuesta.delCentro ? equipoDe(CENTRO) : clubDeHoy(inicio); // en Mirandela se entrena en el centro, juegue para quien juegue
+  Object.assign(s, { inicio, plan, propuesta, saldo: economia.saldoNumero, escudo: donde ? escudoDe(donde.id, donde.nombre, donde.identidad) : '', clubNombre: NOMBRE_DEL_CLUB[donde?.id] ?? donde?.nombre ?? inicio.club, siempre: propuesta.repite, sumadas: new Set() });
 }
 const irA = async (vista) => { s.vista = vista; await actualizar(); };
 

@@ -24,6 +24,14 @@ function leer(ruta) {
 }
 const partes = (clave) => { const n = parseInt(COLORES[clave][1].slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 
+/** La camiseta colgada como imagen: su dirección, para usarla en un `<img>`. La misma camiseta se pinta una sola vez. */
+const pintadas = new Map();
+export function camisetaDe(camiseta) {
+  const clave = JSON.stringify(camiseta);
+  if (!pintadas.has(clave)) pintadas.set(clave, (async () => { const lienzo = document.createElement('canvas'); await pintarCamiseta(lienzo, camiseta); return URL.createObjectURL(await new Promise((lista) => { lienzo.toBlob(lista, 'image/webp', 0.92); })); })());
+  return pintadas.get(clave);
+}
+
 /**
  * @param {HTMLCanvasElement} lienzo
  * @param {{ patron: string, colores: [string, string, string] }} camiseta el color principal, el segundo y el de cuello, puños y vivos

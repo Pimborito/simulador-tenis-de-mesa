@@ -20,7 +20,7 @@ const enTotal = ({ valor, progreso }) => valor + progreso;
 /** Cómo está el jugador en este momento. */
 export async function comoEsta() {
   const [ficha, inicio] = await Promise.all([ver('fichaJugador'), ver('inicioJugador')]);
-  return { atributos: ficha.grupos.flatMap((g) => g.atributos), estado: ficha.estado, saldo: inicio.saldo, fecha: inicio.fecha };
+  return { atributos: ficha.grupos.flatMap((g) => g.atributos), estado: ficha.estado, saldo: inicio.saldo, fecha: inicio.fecha, europa: inicio.europa };
 }
 
 /** Los días como están en el plan: lo que se ve mientras el motor juega la semana. */

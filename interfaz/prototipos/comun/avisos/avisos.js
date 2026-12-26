@@ -2,12 +2,13 @@
 
 import { limpio } from '../../cuaderno-01/dibujos.js';
 import { escudoDe } from '../escudo.js';
+import { equipoDe } from '../europa/equipos.js';
 import { EMBLEMA } from '../seleccion/emblema.js';
 
 /** Qué papel lleva cada tipo de aviso. Los que no están van en una circular del club. */
 const PAPELES = {
   lesion: 'certificado', carreraTerminada: 'certificado',
-  ofertaClub: 'carta', ofertaEuropa: 'carta', ofertaEntrenador: 'carta', ofertaSponsor: 'carta', sponsorVencido: 'carta', sponsorIncumplido: 'carta', sponsorRescindido: 'carta',
+  ofertaClub: 'carta', ofertaEuropa: 'europa', ofertaEntrenador: 'carta', ofertaSponsor: 'carta', sponsorVencido: 'carta', sponsorIncumplido: 'carta', sponsorRescindido: 'carta',
   eventoDeVida: 'mensaje', momentoViral: 'mensaje', communityManagerSeVa: 'mensaje', parejaDeDobles: 'mensaje', ayudaDeLaFamilia: 'mensaje',
   cursoDisponible: 'folleto', cursoCompleto: 'folleto',
   finDeAnio: 'anuario', metaCumplida: 'sobre',
@@ -15,7 +16,7 @@ const PAPELES = {
   elegirOcupacion: 'formulario', seleccion: 'federacion',
 };
 /** Lo que va impreso arriba de cada papel. */
-const MEMBRETES = { certificado: 'Certificado médico', carta: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso', federacion: 'Selección Argentina' };
+const MEMBRETES = { certificado: 'Certificado médico', carta: '', europa: '', mensaje: '', folleto: 'Curso de entrenadores', circular: 'Circular del club', anuario: '', sobre: 'Álbum de figuritas', banco: 'Aviso de la cuenta', formulario: 'Mi próximo paso', federacion: 'Selección Argentina' };
 const A_LAS_MARCAS = { texto: 'Ver mis marcas', a: ['celular', { app: 'marcas' }] };
 const A_LAS_REDES = { texto: 'Ver mis redes', a: ['celular', { app: 'redes' }] };
 const A_LOS_AHORROS = { texto: 'Ver mis ahorros', a: ['lata', { objeto: 'lata' }] };
@@ -39,8 +40,24 @@ function resumenDelAnio(anio) {
 /** Cuando la Selección cuenta más de una cosa junta, cada una va con su título. */
 const textoDe = ({ tipo, texto, datos }) => (tipo === 'seleccion' && datos.avisos.length > 1 ? datos.avisos.map((a) => `<h3>${limpio(a.titulo)}</h3><p>${limpio(a.texto)}</p>`).join('') : `<p>${limpio(texto)}</p>`);
 
-/** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla */
-export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false }) {
+/** Un contrato de Europa: cada equipo con lo suyo y su botón. Hay que contestar en el momento. */
+function contrato(o, renueva) {
+  const equipo = equipoDe(o.equipo); const { porSemana, texto } = o.sueldo; const [, division, pais] = o.division.match(/^(.*?)(?: \((\D+)\))?$/);
+  return `<section class="contrato"><header>${escudoDe(equipo.id, equipo.nombre, equipo.identidad)}<div><h3>${limpio(o.equipo)}</h3><p>${limpio([division, pais].filter(Boolean).join(' · '))}</p></div></header>
+    <dl>${dato('Contrato', o.tipoTexto.replace('Contrato por', 'Por').replace(/^Por la /, 'Por una '))}${dato('Dura', o.dura.replace(':', ','))}${porSemana ? dato('Cobrás', texto) + dato('En pesos, por semana', porSemana.texto).replace('<dd>', '<dd class="monto">') : ''}</dl>${porSemana ? '' : `<p>${limpio(texto)}.</p>`}
+    <button data-a="contestar:aceptar:${limpio(o.id)}">${renueva ? 'Renovar' : 'Irme'} con ${limpio(o.equipo)}</button></section>`;
+}
+/** `equipoAnterior`: el de allá, si el contrato terminó esta misma semana. */
+function ofertasDeEuropa({ datos: { ofertas }, porDefecto }, equipoAnterior) {
+  const esSuEquipo = (o) => o.equipo === equipoAnterior; const renueva = ofertas.some(esSuEquipo);
+  return `<article class="aviso-del-motor aviso-europa ${ofertas.length > 1 ? 'con-varias' : ''}" role="dialog" aria-labelledby="titulo-del-aviso"><h2 id="titulo-del-aviso">${renueva ? 'Te quieren renovar' : 'Te llaman de Europa'}</h2>
+    <p>${renueva ? 'Se terminó tu contrato. Si renovás, volvés a Mirandela la semana que viene.' : 'Vivirías y entrenarías en Mirandela, Portugal. Volvés para el Campeonato Argentino y lo de la Selección.'}</p>
+    <div class="contratos">${ofertas.map((o) => contrato(o, esSuEquipo(o))).join('')}</div><div class="aviso-opciones varias"><button class="tranquila" data-a="contestar:${porDefecto}">${renueva ? 'Me quedo en Argentina' : 'No me voy'}</button></div></article>`;
+}
+
+/** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla; `equipoAnterior`: el de Europa que acaba de dejar */
+export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false, equipoAnterior = null }) {
+  if (freno.tipo === 'ofertaEuropa') return ofertasDeEuropa(freno, equipoAnterior);
   const papel = PAPELES[freno.tipo] ?? 'circular';
   const membrete = MEMBRETES[papel]; const destino = conDestino && freno.opciones.length === 1 && DESTINOS[freno.tipo]; const varias = freno.opciones.length > 1 || destino;
   return `<article class="aviso-del-motor aviso-${papel}" role="dialog" aria-labelledby="titulo-del-aviso">

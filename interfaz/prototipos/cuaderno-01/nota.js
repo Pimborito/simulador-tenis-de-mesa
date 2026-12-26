@@ -3,12 +3,15 @@
 import { casillaDe, diaDe, franjaDe } from './semana.js';
 import { limpio } from './dibujos.js';
 
-const nombreDePila = (profe) => profe.nombre.split(' ')[0];
+/** Quién la arma: el profe o, en Mirandela, el centro. */
+const quienLaArma = ({ profe, delCentro }) => (delCentro ? 'El centro' : profe.nombre.split(' ')[0]);
+export const nombreDelPlan = ({ delCentro }) => (delCentro ? 'Plan del centro' : 'Plan del profe');
 
 /** Qué dice la tarjeta según cómo esté la semana. `llamado` la destaca: el profe tiene algo para decir. */
 function mensajeDeLaTarjeta({ plan, propuesta, distintas }) {
   if (!propuesta.disponible) return { texto: propuesta.motivo };
-  const profe = nombreDePila(propuesta.profe);
+  const profe = quienLaArma(propuesta);
+  if (propuesta.delCentro) return { texto: propuesta.enUso ? 'El centro arma tus turnos. Las noches, el sábado a la tarde y el domingo son tuyos.' : 'El centro arma tus turnos. Lo demás lo cambiaste vos.', boton: 'Ver el plan' };
   if (plan.avisoDelPlan) return { texto: plan.avisoDelPlan.texto, boton: 'Ver el plan', llamado: true };
   if (propuesta.repite) return { texto: propuesta.enUso ? `${profe} te arma la semana, todas las semanas.` : `${profe} te arma la semana. Lo que cambiaste vale solo para esta.`, boton: 'Ver el plan' };
   if (propuesta.enUso) return { texto: `Estás usando la semana que te armó ${profe}.`, boton: 'Ver el plan' };
@@ -17,7 +20,7 @@ function mensajeDeLaTarjeta({ plan, propuesta, distintas }) {
 
 export function tarjeta(datos) {
   const { texto, boton, llamado } = mensajeDeLaTarjeta(datos);
-  return `<aside class="nota tarjeta ${llamado ? 'llamado' : ''}"><div><h2>Plan del profe</h2><p>${limpio(texto)}</p></div>${boton ? `<button class="goldbtn" data-a="plan">${boton}</button>` : ''}</aside>`;
+  return `<aside class="nota tarjeta ${llamado ? 'llamado' : ''}"><div><h2>${nombreDelPlan(datos.propuesta)}</h2><p>${limpio(texto)}</p></div>${boton ? `<button class="goldbtn" data-a="plan">${boton}</button>` : ''}</aside>`;
 }
 
 /** Qué hace el botón principal de la propuesta, según lo elegido. */
@@ -51,9 +54,9 @@ export function partesDelProfe(datos) {
   const accion = accionDeLaPropuesta(datos);
   return {
     saludo: `<p class="saludo">${limpio(propuesta.texto)}</p>`,
-    motivos: `<ul>${propuesta.motivos.map((m) => `<li>${limpio(m.texto)}</li>`).join('')}</ul><p class="firma">${limpio(nombreDePila(propuesta.profe))}</p>`,
+    motivos: `<ul>${propuesta.motivos.map((m) => `<li>${limpio(m.texto)}</li>`).join('')}</ul><p class="firma">${limpio(quienLaArma(propuesta))}</p>`,
     sugerencias: propuesta.sugerencias.length ? `<fieldset><legend>Aparte, si querés pagarlo</legend>${propuesta.sugerencias.map((s, i) => sugerencia(s, i, datos)).join('')}<p class="saldo">Tenés ${limpio(inicio.saldo)}</p></fieldset>` : '',
-    repetir: `<label class="siempre"><input type="checkbox" name="siempre" role="switch" ${siempre ? 'checked' : ''}><span class="llave"></span><span><b>Que la arme todas las semanas</b><small>${ayudaDeSiempre(datos)}</small></span></label>`,
+    repetir: propuesta.delCentro ? '' : `<label class="siempre"><input type="checkbox" name="siempre" role="switch" ${siempre ? 'checked' : ''}><span class="llave"></span><span><b>Que la arme todas las semanas</b><small>${ayudaDeSiempre(datos)}</small></span></label>`,
     acciones: `<div class="acciones"><button class="volver" data-a="volver">Volver</button><button class="goldbtn" data-a="aceptar" ${accion.clave ? '' : 'disabled'}>${accion.texto}</button></div>`,
   };
 }

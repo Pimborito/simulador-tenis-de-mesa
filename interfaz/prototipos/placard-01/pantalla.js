@@ -1,5 +1,7 @@
 // El placard: el perfil del jugador. Qué lee de la API y qué hace cada botón propio; el manejo de los objetos está en `comun/objetos/pantalla.js`.
 
+import { clubDeHoy } from '../comun/europa/equipos.js';
+import { camisetaDe } from '../comun/identidad/camiseta.js';
 import { crearPantalla } from '../comun/objetos/pantalla.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
@@ -15,15 +17,16 @@ async function leer({ enviar, ver }) {
   const [ficha, inicio, ranking, consejos, entrenamiento, vida, legado, { estado }] = await Promise.all([ver('fichaJugador'), ver('inicioJugador'), ver('ranking'), ver('consejos'), ver('entrenamientoDeLaSemana'), ver('estudioYTrabajo'), ver('legado'), enviar('estado')]);
   const { persona: { aspecto, sexo }, clubId, identidadDelClub } = inicio;
   const retrato = await retratoDe({ aspecto, sexo, ropa: await ropaDe({ id: clubId, identidad: identidadDelClub }) }, { encuadre: 'cara' });
-  return placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, vida, legado, retrato, acciones: estado.acciones ?? [] });
+  const club = clubDeHoy(inicio); const prenda = club?.identidad ? await camisetaDe(club.identidad.camiseta) : null;
+  return placardALaVista({ prenda, ficha, inicio, ranking, consejos, entrenamiento, vida, legado, retrato, acciones: estado.acciones ?? [] });
 }
 
 export const pantalla = crearPantalla({
   lugar: { titulo: 'Mi placard', nombre: 'Tu placard' },
   hojas: ['placard', 'carnet', 'etiquetas', 'reloj', 'fichas', 'estudio', 'etapa'].map((h) => aca(`estilos/${h}.css`)),
   leer, vista: vistaDelPlacard, objetos: OBJETOS,
-  fotos: () => DE_LOS_OBJETOS, fotosDe: ({ carnet, camiseta }) => [...DE_LOS_OBJETOS, ...fotosDelClub(camiseta.clubId), carnet.retrato],
-  async adelantar({ vidas }) { await bajarFotos(DE_LOS_OBJETOS); await bajarFotos(fotosDelClub((await vidas.servicio.ver('inicioJugador')).clubId)); },
+  fotos: () => DE_LOS_OBJETOS, fotosDe: ({ carnet, camiseta }) => [...DE_LOS_OBJETOS, ...fotosDelClub(camiseta), carnet.retrato],
+  async adelantar({ vidas }) { await bajarFotos(DE_LOS_OBJETOS); await bajarFotos(fotosDelClub({ clubId: clubDeHoy(await vidas.servicio.ver('inicioJugador'))?.id })); },
   alAbrir: () => ({ clubElegido: null, vidaElegida: {}, confirma: null }),
   acciones({ estado, dibujar, decir, mandar }) {
     const accion = (id, parametros, texto, como) => mandar('accion', { id, parametros }, texto, como);
