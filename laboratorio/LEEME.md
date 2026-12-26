@@ -5,7 +5,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Verlo:** <https://claude.ai/artifact/HCzfYHYNYy1imr7W9HyVjw> (privado, de Román). En la PC: `python3 -m http.server` dentro de `sitio/` y abrir `http://localhost:8000`. Necesita internet, porque baja three.js.
 - **Prueba 1 (25/12/2026), terminada:** un topspin de derecha repetido. Román aprobó la **animación**. Los tres estilos de dibujo (realista, anime y pixel art) **no** van para el juego.
 - **Prueba 2 (25/12/2026):** el mismo topspin en la miniatura 3D del juego. Román: "Está muy bien". Falta medir la fluidez en su PC y en su celular. Está en `miniatura/` y se explica más abajo.
-- **Segundo golpe (26/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Falta que Román lo mire.
+- **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Falta que Román lo mire.
 
 ## Carpetas
 
@@ -66,12 +66,23 @@ La prueba 1 usó dos videos y muchas medidas a mano. Este proceso junta todas la
 | 4 | `paso_4_paleta.py` | La paleta en cada momento, con un mismo agarre para todas las cámaras |
 | 5 | `paso_5_lazo.py` | Vertical, apoyo de los pies y lazo: `trabajo/lazo-<golpe>.npz` |
 
-Todos se corren igual: `python3 paso_3_fusion.py reves`. Con lo que hay en `datos/` se empieza desde el paso 3, sin ningún video. En `trabajo/<golpe>/` van los videos y, por cada vista, `<vista>-detector.npz` y `<vista>-cuerpo.npz`.
+Las instrucciones completas, con qué cambia en cada golpe y cuándo frenar, están en el skill `.claude/skills/golpe-desde-video`.
+
+Para comprobar, en `golpes/revisar/`:
+
+- `paleta_en_video.py`: dibuja la paleta calculada sobre los cuadros reales (necesita los videos).
+- `distancias.py`: avisa si la paleta, los brazos o la pelota atraviesan algo en la miniatura.
+- `velocidad.py`: dibuja la velocidad de cada parte y avisa si la hoja frena y vuelve a acelerar.
+
+Los dos últimos se probaron el 25/12/2026: dan bien con los dos golpes hechos y detectan dos versiones malas de ese día (la hoja atravesando el brazo libre y la paleta con frenos).
+
+Los pasos se corren todos igual: `python3 paso_3_fusion.py reves`. Con lo que hay en `datos/` se empieza desde el paso 3, sin ningún video. En `trabajo/<golpe>/` van los videos y, por cada vista, `<vista>-detector.npz` y `<vista>-cuerpo.npz`.
 
 **Topspin de revés:** cuatro tramos (diagonal con cuerpo entero, frente, costado y uno en cámara lenta), 37 repeticiones en total.
 
 - Las cámaras coinciden entre sí en 1 a 3 cm en lo que cada una ve de frente.
 - La goma se detectó sola en 179 cuadros. A mano se marcaron 35 posiciones, solo del final del armado al toque, donde queda de canto. La paleta calculada cae a 1 o 2 cm de la real en la mayoría de los cuadros. Lo más flojo es el latigazo, donde la imagen sale movida.
+- Justo después del toque, visto de frente, la paleta calculada viene alrededor de medio cuadro atrasada.
 - La hoja llega al toque a unos 9 m/s. Es una estimación: los videos tienen 24 y 25 cuadros por segundo y el toque dura mucho menos que un cuadro.
 
 ## Prueba 2: la miniatura del juego

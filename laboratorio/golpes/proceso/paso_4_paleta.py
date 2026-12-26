@@ -148,4 +148,5 @@ for d, (a, b) in zip(VE, errores):
     q = lambda x: np.percentile(x.detach().sqrt().numpy(), [50, 90]).round(2)
     print(d["nombre"], len(a), "hojas; error en radios, típico y del peor 10 %: centro", q(a), "forma", q(b))
 mano, hoja = dedos(n, c)
-np.savez(TRABAJO / "paleta.npz", mano=R @ mano, hoja=R @ hoja, cara=R @ -n)
+# centro: de la muñeca al centro de la goma tal como se ve en las cámaras
+np.savez(TRABAJO / "paleta.npz", mano=R @ mano, hoja=R @ hoja, cara=R @ -n, centro=R @ c * RADIO)

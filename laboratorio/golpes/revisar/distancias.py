@@ -1,0 +1,58 @@
+"""Mide cuánto espacio queda entre la paleta, los brazos, la pelota y el cuerpo de la miniatura. Las fotos no alcanzan para verlo.
+
+Uso: python3 distancias.py golpe [golpe...]   Sale con error si algo se atraviesa.
+La medida es entre superficies: negativo es que una cosa se mete adentro de la otra.
+"""
+
+import sys
+from miniatura import *
+
+GRUESO = 0.10 * ESCALA  # medio ancho del brazo
+TOLERA = -0.012  # lo que se hunden la tela y la piel sin que se note
+
+
+def tubo(puntos, partes=4):
+    """Puntos a lo largo de una cadena de huesos."""
+    return [a + (b - a) * k / partes for a, b in zip(puntos, puntos[1:]) for k in range(partes)] + [puntos[-1]]
+
+
+def entre(A, B):
+    return np.min([np.linalg.norm(a - b, axis=1) for a in A for b in B], 0)
+
+
+def al_ovalo(g, A, hueso, centro, radios):
+    """Distancia aproximada de unos puntos a la superficie de un óvalo pegado a un hueso."""
+    i, r = NUMERO[hueso], np.array(radios) * ESCALA
+    c = g.en(hueso, *centro)
+    q = [np.linalg.norm(np.einsum("kji,kj->ki", g.R[:, i], a - c) / r, axis=1) for a in A]
+    return np.min([(x - 1) * r.min() for x in q], 0)
+
+
+def medir(nombre):
+    g = Golpe(nombre)
+    hoja = g.hoja()
+    pega = tubo([g.P[:, NUMERO[f"brazoD{k}"]] for k in (4, 6, 8)] + [g.en("manoD")])
+    libre = tubo([g.P[:, NUMERO[f"brazoI{k}"]] for k in (4, 6, 8)] + [g.en("manoI"), g.en("manoI", 0.15)])
+    muslos = [p for s in "DI" for p in tubo([g.P[:, NUMERO[f"pierna{s}{k}"]] for k in (0, 1, 2)])]
+    cabeza = ("cabeza", (0, 0.05, 0.02), (0.50, 0.50, 0.48))
+    casos = {
+        "hoja y brazo libre": entre(hoja, libre) - GRUESO,
+        "brazo que pega y brazo libre": entre(pega, libre) - 2 * GRUESO,
+        "pelota y brazo libre": entre([g.pelota], libre) - GRUESO - g.radio_pelota,
+        "hoja y muslos": entre(hoja, muslos) - 0.16 * ESCALA,
+        "hoja y cabeza": al_ovalo(g, hoja, *cabeza),
+        "brazo que pega y cabeza": al_ovalo(g, pega, *cabeza) - GRUESO,
+        "brazo libre y cabeza": al_ovalo(g, libre, *cabeza) - GRUESO,
+    }
+    print(nombre)
+    mal = 0
+    for que, d in casos.items():
+        k = d.argmin()
+        falla = d[k] < TOLERA
+        mal += falla
+        print(f"  {que:29s} {d[k] * 100:6.1f} cm  en la fase {g.fase[k]:+.2f}{'   <- SE ATRAVIESA' if falla else ''}")
+    return mal
+
+
+if __name__ == "__main__":
+    sys.exit(bool(sum(medir(n) for n in sys.argv[1:])))
