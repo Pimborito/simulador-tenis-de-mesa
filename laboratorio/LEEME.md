@@ -226,4 +226,5 @@ Nada de esto está aprobado todavía:
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
+- **Videos ya analizados** (26/12/2026): [`videos-de-referencia.md`](videos-de-referencia.md) dice qué tiene cada uno, en qué momento y para qué alcanza. Leerlo antes de seguir animando: incluye el paso de un saque real al ataque, la recepción, el flip y los golpes compactos.
 - Medir la fluidez en una placa de video real y en un celular.
