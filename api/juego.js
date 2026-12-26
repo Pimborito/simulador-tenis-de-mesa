@@ -260,7 +260,9 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
       for (const [clave, valor] of Object.entries(m.decision ?? {})) {
         if (!permitidas.includes(clave)) return error(`La decisión "${clave}" no existe en la etapa ${sesion.partida.etapa}. Las que hay: ${permitidas.join(', ')}`);
         if (typeof valor === 'function') return error(`La decisión "${clave}" tiene que ser un dato, no una función`);
-        sesion.decisiones[clave] = valor;
+        const pedido = clave === 'pedido' ? jugador.pedirEjercicio(sesion.partida, sesion.decisiones, { ejercicio: valor }) : null; // el mismo control que el mensaje
+        if (pedido && !pedido.ok) return error(pedido.motivo);
+        if (!pedido) sesion.decisiones[clave] = valor;
       }
       if (sesion.partida.etapa === 'jugador' && (m.automatico || m.decision?.plantilla)) sesion.decisiones.modoDelPlan = null; // esa semana ya no es la del plan del profe
       return listo();

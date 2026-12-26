@@ -67,6 +67,20 @@ export const PEDIDOS = {
   semanasAntesDeMolestar: 2,
   // Los del mundo piden cuando el profe forma otro estilo que el suyo (el ejercicio de su estilo).
   ejercicioPorEstilo: { atacante: 'multibolaDerecha', allround: 'bloqueoContraAtaque', defensor: 'corteDesdeLejos' },
+  textos: { // lo que ve el jugador antes de pedir (v0.137.0; ver engine/carrera/pedidoAlProfe.js)
+    /** [desde qué chance, cómo se dice], de más a menos. */
+    chance: [[0.75, 'Casi seguro que te hace caso'], [0.5, 'Es probable que te haga caso'], [0.25, 'Puede que te haga caso'], [0.08, 'Es difícil que te haga caso'], [0, 'Casi seguro que te dice que no']],
+    /** Lo que más le juega en contra, si algo le juega en contra. */
+    porQue: {
+      edad: 'A tu edad los ejercicios los elige el profe. Con los años te va a escuchar más.',
+      relacion: 'Con una mejor relación te escucharía más.',
+      puesto: 'Escucha más a los mejores del club.',
+      caracter: 'Es de los que prefieren armar la sesión a su manera.',
+    },
+    insiste: 'Ya te dijo que no {veces} semanas seguidas. Si seguís insistiendo, se desgasta la relación.',
+    laSemanaPasada: { si: 'La semana pasada te hizo caso.', no: 'La semana pasada te dijo que no.' },
+    motivos: { sinProfe: 'Tu club no tiene profe a quien pedirle', delClub: '{ejercicio} no es un ejercicio del club: el profe no lo da', edad: 'Todavía no tenés edad para {ejercicio}' },
+  },
 };
 
 // Relación con el profe del club (0 a 100). La del usuario se mueve; la de los del mundo queda en la que arrancan.

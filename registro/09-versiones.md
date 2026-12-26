@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.137.0 | 26/12/2026 | El pedido al profe en pantalla: la lista entera, la chance de que lo escuche y el pedido de esta semana (`engine/carrera/pedidoAlProfe.js`). Corrige que pedir un ejercicio que no es del club hacía fallar la semana. Responde dos pedidos del chat de interfaz. |
 | 0.136.0 | 26/12/2026 | El prestigio del entrenador cuesta más desde 50: todo lo que suma pasa por `sumarPrestigio` (`engine/entrenador/prestigio.js`, `PRESTIGIO.sumaEnteroHasta`). Marcas globales desde prestigio 70. |
 | 0.135.0 | 26/12/2026 | Renovar en Europa antes de que termine el contrato: freno y mensaje `renovarEnEuropa`, `europa.renovar` en `inicioJugador`. "Entrenar en el centro" en las pantallas de la semana. Responde dos pedidos del chat de interfaz. |
 | 0.134.0 | 25/12/2026 | Vivir en Europa: `europa.tabla` y `europa.volver` en `inicioJugador`, mensaje `volverDeEuropa`, aviso `volvioDeEuropa` y el costo de los torneos de afuera desde donde vive. Responde tres pedidos del chat de interfaz. |
