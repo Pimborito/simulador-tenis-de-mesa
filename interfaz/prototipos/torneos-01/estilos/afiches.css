@@ -28,6 +28,7 @@
 .interescuelas { --letra: tiza; --cuerpo: 18.500cqw; --color: #fbfff4; }
 .interescuelas b { hyphens: manual; } .interescuelas i { font-family: tiza; }
 .equipos { --letra: graduate; --cuerpo: 15.500cqw; }
+.escudo-del-equipo { position: absolute; left: 50%; top: 51%; width: 34%; translate: -50% -50%; filter: drop-shadow(0 0 .5cqw #fff3dc) drop-shadow(0 1.500cqw 2cqw #000a); } .escudo-del-equipo svg { display: block; width: 100%; }
 .equipos b { text-shadow: 0 .8cqw 0 #2b0510; } .equipos i { color: #ffcf62; }
 
 .mundial { --letra: anton; --cuerpo: 34cqw; }

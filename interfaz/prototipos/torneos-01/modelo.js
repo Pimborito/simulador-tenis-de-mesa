@@ -1,6 +1,7 @@
 // Lo que se está mirando en la laptop y lo que dice la API. No sabe cómo se ve.
 
 import { escudoDe } from '../comun/escudo.js';
+import { clubDeHoy } from '../comun/europa/equipos.js';
 import { eleccionDe, jugadoALaVista, medallaDe, torneosDeLaSemana } from './datos.js';
 import { enviar, ver } from './servicio.js';
 
@@ -14,7 +15,7 @@ export const s = {
   recien: false, // el sello cae solo la primera vez que se dibuja
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
   ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null, mundo: null, carrera: null }, clubes: null, falta: null, confirmaFalta: false,
-  viene: null, torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
+  viene: null, europa: null, torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
 };
 /** La laptop recién abierta. */
 export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null } }); }
@@ -32,9 +33,10 @@ export async function leerClubes() { const { clubes, campeones } = await ver('mu
 
 export async function leerTodo() {
   const [inscripciones, seleccion, viene, afuera, plan, pareja, inicio, { datos: todos }] = await Promise.all([ver('inscripciones'), ver('seleccion'), ver('torneosQueVienen'), ver('torneosDeAfuera'), ver('planTactico'), ver('parejaDeDobles'), ver('inicioJugador'), enviar('ver', { pantalla: 'torneosJugados', porPagina: TODOS_LOS_QUE_DA_LA_API }), leerJugados()]);
+  const club = clubDeHoy(inicio); const escudo = club ? escudoDe(club.id, club.nombre, club.identidad) : '';
   Object.assign(s, {
-    torneos: torneosDeLaSemana(inscripciones, seleccion, inicio.persona.sexo), falta: inscripciones.fechaDelEquipo, viene, afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
-    saldo: Number(inicio.saldo.replace(/[^\d-]/g, '')), saldoTexto: inicio.saldo, fecha: inicio.fecha, jugador: inicio.persona.completo, escudo: inicio.clubId ? escudoDe(inicio.clubId, inicio.club, inicio.identidadDelClub) : '',
+    torneos: torneosDeLaSemana({ ...inscripciones, europa: inicio.europa, escudo }, seleccion, inicio.persona.sexo), europa: inicio.europa, falta: inscripciones.fechaDelEquipo, viene, afuera, plan, pareja, conMedalla: todos.torneos.filter(medallaDe).map(jugadoALaVista), resumenDeSiempre: todos.resumen,
+    saldo: Number(inicio.saldo.replace(/[^\d-]/g, '')), saldoTexto: inicio.saldo, fecha: inicio.fecha, jugador: inicio.persona.completo, escudo,
   });
   copiarEleccion();
 }

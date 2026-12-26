@@ -1,5 +1,6 @@
 // De lo que contesta la API a lo que muestra el celular. Funciones puras: no tocan la pantalla.
 
+import { clubDeHoy } from '../comun/europa/equipos.js';
 import { medallaDe, jugadoALaVista } from '../torneos-01/datos.js';
 
 const PUBLICACIONES = 10; // cuántas se ven en el perfil
@@ -100,7 +101,7 @@ export const hayAlgoEnElCelular = ({ redes, cursos, seleccion, edad }) => Object
 export function celularALaVista({ inicio, redes, cursos, seleccion, jugados, historia, titulos, retrato }) {
   const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad); const laSeleccion = seleccionALaVista(seleccion, inicio.persona.sexo);
   return {
-    semana, mes, sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` }, retrato, nombre: inicio.persona.completo, club: historia.club,
+    semana, mes, sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` }, retrato, nombre: inicio.persona.completo, club: clubDeHoy(inicio),
     redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: Number(mes.split(' ').at(-1)) } }) },
     marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama }, cursos: c, seleccion: laSeleccion,
     pendientes: pendientesDe(redes, c, laSeleccion),

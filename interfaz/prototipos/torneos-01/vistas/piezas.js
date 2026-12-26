@@ -12,7 +12,7 @@ export const sello = (cae, dice = 'Anotado') => `<b class="sello ${cae ? 'cae' :
 /** @param {object} cartel lo que devuelve `cartelDe` @param {{ etiqueta?: string, atributos?: string, clase?: string, pie?: string, encima?: string }} como */
 export function afiche(cartel, { etiqueta = 'div', atributos = '', clase = '', pie = '', encima = '' } = {}) {
   return `<${etiqueta} class="afiche ${cartel.clase} ${clase}" ${atributos}><span class="papel" style="background-image:url(${cartel.imagen})">
-    <span class="titular">${cartel.antes ? `<i>${limpio(cartel.antes)}</i>` : ''}<b>${limpio(cartel.titulo)}</b>${cartel.bajada ? `<i class="bajada">${limpio(cartel.bajada)}</i>` : ''}</span>
+    ${cartel.escudo ? `<span class="escudo-del-equipo">${cartel.escudo}</span>` : ''}<span class="titular">${cartel.antes ? `<i>${limpio(cartel.antes)}</i>` : ''}<b>${limpio(cartel.titulo)}</b>${cartel.bajada ? `<i class="bajada">${limpio(cartel.bajada)}</i>` : ''}</span>
     <span class="pie"><span>${limpio(cartel.cuando)}</span><span>${limpio(pie)}</span></span></span>${encima}</${etiqueta}>`;
 }
 

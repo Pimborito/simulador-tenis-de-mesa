@@ -10,11 +10,14 @@ function conLaSeleccion({ torneos, selectivos }, sexo) {
 }
 
 /** Los torneos de la semana, primero los anotados y al final los que no puede jugar. Si viaja con la Selección, su equipo juega sin él. */
-export function torneosDeLaSemana({ torneos, doblesDeEquipo }, seleccion, sexo) {
-  const suya = conLaSeleccion(seleccion, sexo); const lista = torneos.map((t) => ({ ...t, cerrado: !t.inscripto && !t.puedeAnotarse, advertencia: t.advertencia ?? (suya ? `Esta semana ${suya.viaja ? 'viajás con la Selección' : 'jugás el selectivo de la Selección'}: este no lo vas a jugar.` : t.advertencia) }));
+export function torneosDeLaSemana({ torneos, doblesDeEquipo, europa, escudo }, seleccion, sexo) {
+  const suya = conLaSeleccion(seleccion, sexo); const deAca = europa ? torneos.filter((t) => t.puedeAnotarse || t.inscripto) : torneos; // viviendo allá, los de acá no se juegan
+  const lista = deAca.map((t) => ({ ...t, cerrado: !t.inscripto && !t.puedeAnotarse, advertencia: t.advertencia ?? (suya ? `Esta semana ${suya.viaja ? 'viajás con la Selección' : 'jugás el selectivo de la Selección'}: este no lo vas a jugar.` : t.advertencia) }));
   if (suya) lista.unshift(suya);
-  if (doblesDeEquipo.disponible && !suya?.viaja) {
-    lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: doblesDeEquipo });
+  const fecha = europa?.proximaFecha; const dobles = doblesDeEquipo.disponible ? doblesDeEquipo : null;
+  if (fecha?.enSemanas === 0 && !suya) lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: europa.equipo, dia: 'Esta semana', detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: dobles ?? {}, europa, fecha, escudo });
+  else if (dobles && !suya?.viaja) {
+    lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: doblesDeEquipo, escudo });
   }
   const orden = (t) => (t.inscripto ? 0 : t.cerrado ? 2 : 1);
   return lista.sort((a, b) => orden(a) - orden(b));

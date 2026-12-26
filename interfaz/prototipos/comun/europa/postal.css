@@ -1,0 +1,7 @@
+/* La postal: la foto arriba y, abajo, lo escrito a mano con la estampilla. Usa las letras `b` y `k` de la pantalla. */
+.postal { width: min(34rem, 100%); padding: .6rem; border-radius: 3px; background: #fffaf0; color: #1d2a33; box-shadow: 0 18px 60px #000b; rotate: -1.2deg; }
+.postal figure { margin: 0; aspect-ratio: 3 / 2; max-height: 46dvh; width: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: .8rem 1.1rem; background: center / cover; color: #fff; text-shadow: 0 .1em 0 #7a1532, 0 .15em .5em #0007; }
+.postal figure b { font: 400 1.25rem/1 k; } .postal figure strong { font: italic 400 clamp(2.6rem, 11vw, 4.2rem)/.95 b; text-transform: uppercase; letter-spacing: .01em; }
+.dorso { display: flex; gap: 1rem; padding: .9rem .6rem .5rem; } .dorso > div { flex: 1; } .dorso h2 { font: italic 400 1.6rem/1.05 b; color: #7a1532; } .dorso p { margin-top: .35rem; font: 400 1.12rem/1.4 k; color: #29446b; }
+.estampilla { flex: none; align-self: flex-start; display: grid; place-items: center; width: 4.6rem; aspect-ratio: 1 / 1.15; padding: .45rem; background: radial-gradient(circle at 4px 4px, #fffaf0 2.4px, #0000 3px) -4px -4px / 8px 8px, #efe0c2; rotate: 3deg; } .estampilla svg { display: block; width: 100%; }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .postal { display: grid; grid-template-columns: 1.2fr 1fr; width: min(40rem, 100%); } .postal figure { max-height: none; } }

@@ -1,6 +1,7 @@
 // De lo que contesta la API a lo que muestran las vistas. Funciones puras: no tocan la pantalla.
 
 import { escudoDe } from '../comun/escudo.js';
+import { clubDeHoy } from '../comun/europa/equipos.js';
 import { ESTADOS, escalon } from '../comun/estados.js';
 
 const ESTILOS = { atacante: 'Atacante', allround: 'All-round', defensor: 'Defensor' };
@@ -37,12 +38,13 @@ function retiroALaVista({ disponible, desdeEdad }, { debe, titulos }, { aniosDeC
 }
 
 /** Todo lo que se ve en el placard. */
-export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, vida, legado, retrato, acciones }) {
+export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, vida, legado, retrato, prenda = null, acciones }) {
   const [tecnica, fisico, mental] = ficha.grupos;
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const { estado } = ficha;
   const accion = (id) => acciones.find((a) => a.id === id) ?? null;
   const { clubId, identidadDelClub } = inicio; const club = { clubId, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, identidadDelClub) : '' };
+  const { europa } = inicio; const deHoy = clubDeHoy(inicio); // viviendo en Europa, la camiseta es la del equipo de allá y el carnet sigue siendo el de acá
   return {
     fecha: inicio.fecha, saldo: inicio.saldo,
     carnet: {
@@ -59,6 +61,6 @@ export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamient
       estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, , tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], tono }; }),
     },
     botiquin: { lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones },
-    camiseta: { ...club, profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
+    camiseta: { ...(europa ? { clubId: deHoy.id, club: deHoy.nombre, escudo: escudoDe(deHoy.id, deHoy.nombre, deHoy.identidad) } : club), prenda, europa, deAca: club, profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
   };
 }
