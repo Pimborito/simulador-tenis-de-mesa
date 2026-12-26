@@ -29,8 +29,10 @@ async function preparar({ vidas, datos: { vida } }) {
 
 function montar({ vida, datos, pieza }, { ir, senal }) {
   const lugar = document.querySelector('#habitacion'); document.querySelector('body > header').innerHTML = cabecera(datos); lugar.replaceChildren(pieza);
-  parada.addEventListener('change', async () => { const otra = await armarPieza(vista(), datos); if (!senal.aborted) lugar.replaceChildren(otra); }, { signal: senal });
-  document.querySelector('body > footer').style.setProperty('--al-lado-de', `${document.querySelector('.hoy').offsetWidth + 14}px`); // en la PC va al lado de la fecha
+  parada.addEventListener('change', async () => { const otra = await armarPieza(vista(), datos); if (!senal.aborted) { lugar.replaceChildren(otra); acomodarBoton(); } }, { signal: senal });
+  /** En la PC, el botón de abajo va al lado de los pies del jugador. */
+  const acomodarBoton = () => document.querySelector('body > footer').style.setProperty('--pies', `${lugar.querySelector('.cosa.jugador').getBoundingClientRect().right}px`);
+  acomodarBoton(); addEventListener('resize', acomodarBoton, { signal: senal });
   const elDe = (boton) => lugar.querySelector(`.objeto.${boton.dataset.a}`);
   for (const [que, encendido] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) lugar.addEventListener(que, ({ target, pointerType }) => { if (target.matches('.cosa') && pointerType !== 'touch') elDe(target).classList.toggle('encendido', encendido); }, { signal: senal });
   addEventListener('click', ({ target }) => {
