@@ -11,6 +11,7 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 | Pasar de un saque real a la posición y atacar | Puntos de partido | 0:20, 0:35, 0:44 y 1:00 | Pies, cuerpo y tiempos. Capturarlo es posible pero hay que probarlo |
 | Drive y revés compactos, encadenados | Golpes compactos | 0:05 a 0:15 | Forma del golpe, piernas y enganche |
 | Flip de revés desde el lado del drive | Flip | 0:04 a 0:11 | Forma del golpe, pasos y vuelta |
+| **Toque largo de derecha de un profesional** | Puntos de partido | 0:45 y 1:10 | Todo el golpe, desde atrás y desde adelante |
 | Recepción corta de derecha | Recepción de derecha | 0:03 a 0:06, 0:17 a 0:21 y 0:23 a 0:26 | Brazo, paleta y tronco. Las piernas no se ven |
 | Corte de derecha (empujar) | Corte de derecha | Pasos, 1:22 a 1:27. Con pelota, 1:56 a 2:10 | El orden del gesto y el brazo. La postura no: es de principiante |
 | **Recepción de derecha de un profesional** | Puntos de partido | 0:13 a 0:15 | Todo el cuerpo, de la espera a la vuelta. Es el mejor candidato para el rival |
@@ -65,7 +66,7 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 |---|---|---|
 | 20,7 s | 0,5 s después | Drive, 1,3 s después del saque |
 | 35,6 s | 0,4 s después | Revés, 1,3 s después |
-| 44,2 s | 0,5 s después | Revés, 1,4 s después |
+| 44,2 s | 0,5 s después | No ataca: el rival la deja corta y él la toca larga con la derecha, 1,3 s después |
 | 60,3 s | 0,4 s después | Revés, 1,2 s después |
 
 - Al sacar, el pie derecho se levanta y va para atrás y a la derecha. Cae abierto y casi de frente. Después acomoda los pies con pasos cortos mientras ve venir la pelota, y recién ahí arma el golpe: no se queda quieto.
@@ -77,18 +78,20 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
   - Tronco volcado sobre la mesa y cabeza baja, cerca de la pelota. El brazo de la paleta, casi estirado.
   - El brazo libre se abre hacia atrás, estirado, a la altura del hombro: hace de contrapeso.
   - La deja corta (Román). La posición exacta de la paleta al tocar no se distingue bien: para eso sirve el video 5.
-- **Los otros toques, marcados por Román:**
+- **Los toques marcados por Román** (los cuatro, del de azul):
 
-| Toque | Quién | Cuándo | Desde dónde se ve |
+| Toque | Contesta a | Cuándo | Desde dónde se ve |
 |---|---|---|---|
-| Corto, recibiendo el saque | El de azul | 14,2 s | De costado, desde atrás. Cuerpo entero |
-| Corto, contestando otro toque corto | El de azul | 6,5 s | Casi el mismo ángulo. Cuerpo entero |
-| Corto, recibiendo el saque | El de rojo | 6,0 s | De frente. Cuerpo entero |
-| Largo | El de rojo | 44,9 s | De frente. La mesa tapa parte de las piernas |
-| Largo | El de rojo | 69,8 s | De atrás. Cuerpo entero |
+| Corto | Un saque | 14,2 s | De costado, desde atrás. Cuerpo entero |
+| Corto | Un toque corto | 6,5 s | Casi el mismo ángulo. Cuerpo entero |
+| Largo | Un toque corto | 45,5 s | De atrás. Cuerpo entero |
+| Largo | Un toque corto | 70,6 s | De frente y de cerca. La mesa tapa parte de las piernas, y la mano y la paleta se ven muy bien |
 
-  - **Corto y largo entran igual;** cambia lo que pasa después de tocar. En el corto la paleta se frena y sube apenas, y el cuerpo se queda un instante en la zancada. En el largo el brazo sigue de largo y cruza por delante del cuerpo, y el pie de atrás ya viene hacia adelante para volver.
-  - **El de rojo agarra la paleta en lapicero,** y nuestro personaje no. De él sirven las piernas, el tronco y los tiempos, no la mano ni la paleta.
+  - **La entrada es parecida** en los cuatro: el pie derecho va adelante, debajo de la mesa, y el cuerpo encima de la pelota.
+  - **En el corto** la paleta ya está sobre la mesa y casi no se mueve: frena la pelota y sube apenas. El cuerpo se queda un instante en la zancada.
+  - **En el largo** la paleta espera más atrás, abierta y a la altura del pecho, con el brazo libre estirado adelante. Pega hacia adelante mientras el tronco gira: el brazo libre se va para atrás y la paleta termina adelante y parada, mostrando la goma roja.
+  - **La secuencia de 44,2 a 45,5 s es un comienzo de punto completo:** saca corto, el rival la deja corta y él la toca larga. Se puede armar con el saque corto aprobado, sin alargarlo. La de 69 a 70,6 s es igual, vista del otro lado.
+- **El de rojo** hace toques cortos justo antes, a los 6,0 y 44,9 s (de frente) y a los 69,8 s (de atrás). Agarra la paleta en lapicero y nuestro personaje no: de él sirven las piernas, el tronco y los tiempos, no la mano ni la paleta.
 - **Flip de revés en zancada:** el de azul, cerca de los 58 s, de cuerpo entero y desde atrás. Es otro ángulo para el flip del video 3.
 - **Límites:** la cámara acompaña el juego, así que hay que medir su movimiento con la mesa. Hay un cartel abajo entre 19 y 27 s, que no tapa a los jugadores. En la parte rápida la paleta sale movida.
 
