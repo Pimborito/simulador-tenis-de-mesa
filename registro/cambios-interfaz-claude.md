@@ -74,7 +74,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 26/12/2026 | La etapa de entrenador, por partes: 1) el paso a entrenador y la oficina; 2) la semana con los alumnos; 3) torneos de los alumnos, plata, club propio y Selección; 4) el retiro y la vida nueva. La 1 y la 2 se publican juntas: con la 1 sola no se puede avanzar la semana | Sin archivos tomados | Román aprobó arrancar (26/12). Revisado el motor: para la parte 1 no falta nada (`sinClub`, `inicio`, `consejosDelPrincipal`). Idea explicada: despedida en el cuaderno, cartas de los clubes y oficina a pantalla completa como la habitación, con 8 objetos en el mismo lugar para ayudante, principal y dueño, y el personaje sentado que ya existe. Las ofertas de principal cambian: pedido al motor del 26/12, que Román define con ese chat; no frena la parte 1. **Falta su sí para la primera imagen de la oficina** |
+| 26/12/2026 | La etapa de entrenador, por partes: 1) el paso a entrenador y la oficina; 2) la semana con los alumnos; 3) torneos de los alumnos, plata, club propio y Selección; 4) el retiro y la vida nueva. La 1 y la 2 se publican juntas: con la 1 sola no se puede avanzar la semana | Sin archivos tomados | Román aprobó arrancar (26/12). Revisado el motor: para la parte 1 no falta nada (`sinClub`, `inicio`, `consejosDelPrincipal`). Idea explicada: despedida en el cuaderno, cartas de los clubes y oficina a pantalla completa como la habitación, con 8 objetos en el mismo lugar para ayudante, principal y dueño, y el personaje sentado que ya existe. Las ofertas de principal cambian: pedido al motor del 26/12, que Román define con ese chat; no frena la parte 1. **Román (26/12): lo que había definido con GPT para la oficina (carpeta, cuaderno, cartelera y computadora) y los 8 objetos de la idea explicada quedan de lado; primero se mira qué pantallas tiene el ayudante y de ahí salen los objetos.** Relevado en "Pantallas del ayudante", más abajo. Falta que elija los objetos; todavía no se hace ninguna imagen |
 | 26/12/2026 | En qué gastar la plata (v0.132.0): el equipo personal en la camiseta del placard, la casa y el auto en la lata, con qué trabajo y ahorros se arranca de grande y el aviso cuando el equipo se va. Dibujos nuevos: departamento, casa y auto, en 3D. Primero el borrador en PC y celular, sin publicar | `interfaz/prototipos/`: `placard-01/`, `lata-01/`, `crear-01/`, `comun/avisos/`, `juego-01/prueba/` | **publicada** el 26/12 (aprobada por Román). El ahorro por semana (v0.139.0), con la cuenta entre lo que ahorra y lo que gasta, publicado también el 26/12 (aprobado por Román) |
 | 26/12/2026 | Los torneos de afuera de esta semana en "Esta semana" de la laptop: con su afiche, lo que cuesta el viaje y el sello si está anotado; de cerca, el pasaje y el control que ya existían. Y el sello "Anotado" centrado en todos los afiches | `interfaz/prototipos/`: `torneos-01/`, `juego-01/prueba/` | **publicada** el 26/12 (aprobada por Román). No necesitó nada del motor |
 | 26/12/2026 | El placard, en la camiseta: cómo viene entrenando y el grupo de los 8 mejores (v0.119.0 y v0.120.0), y el pase con tamaño, cuota y si entraría a su grupo, para comparar y ordenar; los mismos datos en la carta de otro club. Primero el borrador en PC y celular, sin publicar | `interfaz/prototipos/`: `placard-01/`, `comun/avisos/`, `juego-01/prueba/` | **publicada** el 26/12 (aprobada por Román). No necesitó nada del motor |
@@ -238,6 +238,25 @@ Desde el 25/12/2026 todas las hace Claude. Si alguna no sale con la calidad que 
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/jugada-*.webp` (equilibrado, agresivo, seguro, atacarReves, atacarDerecha, profe) y `tiza-circulo.webp` | 290 × 420 y 640 × 480, transparente | La mesa de arriba en tiza con la jugada de cada plan, y el círculo que marca el elegido | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/fondo-mapa.webp`, `fondo-pizarra.webp`, `fondo-pared.webp`, `madera.webp` | 1720 × 1000, 1600 × 1100, 1720 × 1000 y 1024 × 256 | Los fondos de De afuera, Mi plan y Mis torneos, y la madera del marco y del barral. Encima va todo lo demás | no hace falta | aprobada (22/12) |
 | 22/12/2026 | Torneos 01 | `interfaz/prototipos/torneos-01/imagenes/carton.webp` y `clip.webp` | 1400 × 900, y 73 × 200 transparente | El cartón de la carpeta de Mis torneos y el clip que sujeta cada hoja | no hace falta | aprobada (22/12) |
+
+## Pantallas del ayudante
+
+Relevado el 26/12/2026 (v0.139.0) jugando 30 semanas de ayudante por la API y pidiendo todas las pantallas. Es la base para que Román elija los objetos de la oficina.
+
+| Para qué | Pantallas de la API | Cada cuánto | Qué hay hecho del jugador |
+|---|---|---|---|
+| Alumnos (2): ficha, plan de sesiones, pedidos, charla, video, psicólogo, kinesiología, plan táctico, qué entrenaron y ganaron | `plantel`, `ficha`, `entrenamientoDeAlumnos` | Todas las semanas | Nada |
+| La semana: 8 acciones, avisos, consejos del principal, cuánto falta para el puesto, qué se hizo | `inicio`, `consejosDelPrincipal`, `accionesDeLaSemana` | Todas las semanas | El cuaderno, con otra organización: acá no hay franjas |
+| Competencias de los alumnos: cuáles vienen y a cuáles ir | `torneos`, `presencia` | Las semanas con torneos | La laptop de torneos, con otros datos |
+| Buscar chicos: ir a verlos (reclutar es del principal) | `scouting` | Cuando quiera | Nada |
+| Becas y giras de los alumnos (beca, de 15 a 21 años) | `becas` | Pocas veces | Nada |
+| Plata: cuenta, historial, préstamos, casa, auto y vender material | `economia`, `historialEconomia`, `bienes`, `negocios` | Cuando quiera | La lata, salvo vender material |
+| Cursos y redes | `cursos`, `redes` | Cuando quiera | El celular |
+| Vos: estrés, vacaciones, estudio y trabajo | `nivelDeVida`, `estudioYTrabajo` | Pocas veces | Estudio y trabajo, en el placard |
+| Tu historia: años, metas, figuritas y torneos jugados | `historia`, `legado`, `torneosJugados` | Para mirar | El álbum |
+| El mundo: rankings, clubes, campeones | `mundo`, `carreraDeCampeones` | Para mirar | Parte, en la laptop |
+
+Cerrado hasta ser principal: `propuestaDeLaSemana`, `equipoPropio`, `escuelita`, `tecnico`, `club` (fundar o comprar), `altoRendimiento`, y reclutar, organizar un TMT y cambiar el enfoque.
 
 ## Pedidos al motor
 
