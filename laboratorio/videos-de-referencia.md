@@ -76,7 +76,20 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
   - Zancada larga: la rodilla derecha flexionada y la pierna izquierda casi estirada atrás, apoyada en la punta.
   - Tronco volcado sobre la mesa y cabeza baja, cerca de la pelota. El brazo de la paleta, casi estirado.
   - El brazo libre se abre hacia atrás, estirado, a la altura del hombro: hace de contrapeso.
-  - No se distingue bien qué efecto le da ni la posición exacta de la paleta al tocar. Para eso sirve el video 5.
+  - La deja corta (Román). La posición exacta de la paleta al tocar no se distingue bien: para eso sirve el video 5.
+- **Los otros toques, marcados por Román:**
+
+| Toque | Quién | Cuándo | Desde dónde se ve |
+|---|---|---|---|
+| Corto, recibiendo el saque | El de azul | 14,2 s | De costado, desde atrás. Cuerpo entero |
+| Corto, contestando otro toque corto | El de azul | 6,5 s | Casi el mismo ángulo. Cuerpo entero |
+| Corto, recibiendo el saque | El de rojo | 6,0 s | De frente. Cuerpo entero |
+| Largo | El de rojo | 44,9 s | De frente. La mesa tapa parte de las piernas |
+| Largo | El de rojo | 69,8 s | De atrás. Cuerpo entero |
+
+  - **Corto y largo entran igual;** cambia lo que pasa después de tocar. En el corto la paleta se frena y sube apenas, y el cuerpo se queda un instante en la zancada. En el largo el brazo sigue de largo y cruza por delante del cuerpo, y el pie de atrás ya viene hacia adelante para volver.
+  - **El de rojo agarra la paleta en lapicero,** y nuestro personaje no. De él sirven las piernas, el tronco y los tiempos, no la mano ni la paleta.
+- **Flip de revés en zancada:** el de azul, cerca de los 58 s, de cuerpo entero y desde atrás. Es otro ángulo para el flip del video 3.
 - **Límites:** la cámara acompaña el juego, así que hay que medir su movimiento con la mesa. Hay un cartel abajo entre 19 y 27 s, que no tapa a los jugadores. En la parte rápida la paleta sale movida.
 
 ## 5. Recepción de derecha (`Nkvj3oW4jww`)
