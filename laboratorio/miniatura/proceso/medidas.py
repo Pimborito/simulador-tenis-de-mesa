@@ -7,6 +7,8 @@ huesos sobre una curva: así el codo y la rodilla se doblan redondos, como en la
 import numpy as np
 
 ESCALA = 0.71  # metros por unidad: la mesa reglamentaria le queda a la altura de la cintura
+PELOTA = 0.034  # radio en metros: grande, como en las ilustraciones; vuela con las medidas reales
+GOMA = 0.024 * ESCALA  # del medio de la hoja a la cara de la goma
 CADERA = np.array([0, 1.1, 0.0])
 CUELLO = CADERA + [0, 0.922, 0]
 CABEZA = CUELLO + [0, 0.394, -0.02]

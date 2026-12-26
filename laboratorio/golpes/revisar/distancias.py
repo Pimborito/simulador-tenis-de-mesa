@@ -28,6 +28,12 @@ def al_ovalo(g, A, hueso, centro, radios):
     return np.min([(x - 1) * r.min() for x in q], 0)
 
 
+def a_la_mesa(A):
+    """Distancia de unos puntos al tablero, que tiene 3 cm de grueso."""
+    q = [np.stack([abs(a[:, 0]) - 1.525 / 2, abs(a[:, 1] - 0.745) - 0.015, abs(a[:, 2] + 1.37) - 1.37], 1) for a in A]
+    return np.min([np.linalg.norm(np.maximum(x, 0), axis=1) + np.minimum(x.max(1), 0) for x in q], 0)
+
+
 def medir(nombre):
     g = Golpe(nombre)
     hoja = g.hoja()
@@ -40,6 +46,8 @@ def medir(nombre):
         "brazo que pega y brazo libre": entre(pega, libre) - 2 * GRUESO,
         "pelota y brazo libre": np.where(g.vuela, entre([g.pelota], libre) - GRUESO - g.radio_pelota, 9),
         "hoja y muslos": entre(hoja, muslos) - 0.16 * ESCALA,
+        "hoja y mesa": a_la_mesa(hoja) - 0.012,
+        "manos y mesa": a_la_mesa([g.en("manoD"), g.en("manoI"), g.en("manoI", 0.15)]) - 0.05,
         "hoja y cabeza": al_ovalo(g, hoja, *cabeza),
         "brazo que pega y cabeza": al_ovalo(g, pega, *cabeza) - GRUESO,
         "brazo libre y cabeza": al_ovalo(g, libre, *cabeza) - GRUESO,

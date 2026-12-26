@@ -110,7 +110,7 @@ SAQUES = {
     "saque": dict(
         lazo="lazo-saque.npz",
         cara=1,
-        lugar=(-0.60, 0.36),
+        lugar=(-0.60, 0.43),
         alto=0.95,
         quieto=0.35,
         listo=0.75,

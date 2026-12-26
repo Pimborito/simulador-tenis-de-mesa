@@ -9,7 +9,7 @@ LABORATORIO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(LABORATORIO / "miniatura/proceso"))
 from medidas import ESCALA, HUESOS, NUMERO
 
-HOJA, RADIO = 0.305, 0.21  # del puño al centro de la hoja y radio de la hoja, en unidades de la miniatura
+HOJA, RADIO = 0.305, 0.222  # del puño al centro de la hoja y radio de la hoja, en unidades de la miniatura
 
 
 class Golpe:

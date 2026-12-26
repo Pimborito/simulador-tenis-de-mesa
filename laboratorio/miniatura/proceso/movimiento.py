@@ -272,7 +272,10 @@ def costo():
         A_, B_ = ([v["codo"] * (1 - f) + v["mun"] * f for f in (0.3, 0.5, 0.7, 0.9)] + [v["puno"] if v is x else dedos_] for v in (x, y))
         for a in A_:
             for b in B_:
-                c = c + 50 * torch.relu(0.23 - (a - b).norm(dim=1)).square().mean()
+                c = c + 120 * torch.relu(0.23 - (a - b).norm(dim=1)).square().mean()
+    if "lugar" in Z:  # quien saca está pegado a la mesa: la esquina de su lado sale de dónde toca la pelota, igual que en armar.py
+        toca = (pal + r["D"]["M"][:, :, 1] * float(Z["lado"][0]) * (GOMA + PELOTA) / ESCALA)[im[0]].detach()
+        mesa_x, mesa_z = toca[0] - (Z["lugar"][0] + 1.525 / 2) / ESCALA, toca[2] - Z["lugar"][1] / ESCALA
     for s in "DI":
         x = r[s]
         d = [(x["codo"], 0.09), (x["codo"] * 0.5 + x["mun"] * 0.5, 0.10), (x["mun"], 0.10), (x["puno"], 0.11)]
@@ -286,8 +289,8 @@ def costo():
             ] + [(pal, 0.05)]
         for p, aire in d:
             if "lugar" in Z:
-                hondo = torch.stack([MESA_Y - p[:, 1], p[:, 0] - MESA_X, MESA_Z - p[:, 2]], 1).min(1).values
-                c = c + 60 * torch.relu(hondo + aire + 0.02).square().mean()
+                hondo = torch.stack([0.76 / ESCALA - p[:, 1], p[:, 0] - mesa_x, mesa_z - p[:, 2]], 1).min(1).values
+                c = c + 150 * torch.relu(hondo + aire + 0.03).square().mean()
             c = c + 60 * adentro(p, centro + Rc @ T_([0, 0.05, 0.02]), Rc, T_([0.50, 0.50, 0.48]), aire).square().mean()
             for ce, M, ra in tronco:
                 c = c + 60 * adentro(p, ce, M, ra, aire * 0.8).square().mean()
@@ -306,8 +309,6 @@ def costo():
 
 
 DOBLA = -0.2 if "puno" in Z else 0.62  # con el agarre del saque la muñeca queda suelta y se dobla mucho más
-if "lugar" in Z:  # quien saca está pegado a la mesa: dónde queda, en las medidas de la miniatura
-    MESA_X, MESA_Y, MESA_Z = (cen[im[0]] + (np.array([-1.525 / 2, 0.76, 0]) - [Z["lugar"][0], 0, Z["lugar"][1]]) / ESCALA) * [1, 0, 1] + [0, 0.76 / ESCALA, 0]
 PASOS_DE_AJUSTE = 700
 mejor = None
 ventana = lambda medio_, largo_: torch.exp(-(((por_fase - medio_) / largo_) ** 4))

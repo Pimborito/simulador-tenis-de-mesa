@@ -17,13 +17,12 @@ from rutas import FISICA, SITIO, TRABAJO
 NOMBRE = sys.argv[1]
 m, compuesto = np.load(TRABAJO / f"movimiento-{NOMBRE}.npz"), np.load(TRABAJO / f"compuesto-{NOMBRE}.npz")
 K, FPS = int(m["K"]), int(m["FPS"])
-PELOTA = 0.034  # radio en metros: grande, como en las ilustraciones; vuela con las medidas reales
 ev = compuesto["toques"] % K
 secuencia, saque = SECUENCIAS.get(NOMBRE), SAQUES.get(NOMBRE)
 lugar = (secuencia or saque or GESTOS[NOMBRE])["lugar"]
 en = lambda a, t: np.stack([np.interp(t % K, np.arange(K + 1), np.r_[a[:, c], a[:1, c]]) for c in range(3)], -1)
 toca = np.array(
-    [en(m["pal"], t) * ESCALA + en(m["cara"], t) * l * (0.024 * ESCALA + PELOTA) for t, l in zip(ev, compuesto["lado"])]
+    [en(m["pal"], t) * ESCALA + en(m["cara"], t) * l * (GOMA + PELOTA) for t, l in zip(ev, compuesto["lado"])]
 )
 corre = np.array([lugar[0] - (toca[:, 0].max() + toca[:, 0].min()) / 2, 0, lugar[1] - toca[:, 2].mean()])
 toca += corre

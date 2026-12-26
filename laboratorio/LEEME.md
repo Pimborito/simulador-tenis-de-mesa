@@ -7,7 +7,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Prueba 2 (25/12/2026):** el mismo topspin en la miniatura 3D del juego. Román: "Está muy bien". Falta medir la fluidez en su PC y en su celular. Está en `miniatura/` y se explica más abajo.
 - **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Román: "me pareció correcto" (26/12/2026).
 
-- **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Pendiente de que lo vea.
+- **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego: corregido el mismo día.
 
 ## Carpetas
 
@@ -73,7 +73,7 @@ Las instrucciones completas, con qué cambia en cada golpe y cuándo frenar, est
 Para comprobar, en `golpes/revisar/`:
 
 - `paleta_en_video.py`: dibuja la paleta calculada sobre los cuadros reales (necesita los videos).
-- `distancias.py`: avisa si la paleta, los brazos o la pelota atraviesan algo en la miniatura.
+- `distancias.py`: avisa si la paleta, los brazos, las manos o la pelota atraviesan algo en la miniatura, la mesa incluida.
 - `velocidad.py`: dibuja la velocidad de cada parte y avisa si la hoja frena y vuelve a acelerar. En un saque cuenta solo el golpe, porque al armar la hoja también se mueve rápido.
 
 Los dos últimos se probaron el 25/12/2026: dan bien con los dos golpes hechos y detectan dos versiones malas de ese día (la hoja atravesando el brazo libre y la paleta con frenos).
@@ -109,9 +109,9 @@ Con lo que hay en `golpes/saque/datos/` se empieza desde el paso 3: `python3 uni
 
 **En la miniatura:**
 
-- `SAQUES` en `golpes.py`. La espera en posición y la vuelta caminando no están en el video: las arma `componer.py` para poder verlo en continuado.
+- `SAQUES` en `golpes.py`. La espera en posición y la vuelta caminando no están en el video: las arma `componer.py` para poder verlo en continuado. En un partido no hace falta la caminata: cada punto arrancaría directo en la posición de saque (Román, 26/12/2026).
 - La mano es otra (`mano_de_saque.py`): pellizca la paleta con el pulgar y el índice y suelta el mango, como en el video. Con el puño de los otros golpes la muñeca quedaba quebrada. La paleta y el resto del personaje no cambian.
-- La pelota tiene su propia física (`pelota_del_saque.py`), con el giro en tres dimensiones. Con los datos actuales pica una vez de su lado, pasa la red a 2,6 cm y pica dos veces del otro.
+- La pelota tiene su propia física (`pelota_del_saque.py`), con el giro en tres dimensiones. Con los datos actuales pica una vez de su lado, pasa la red a 2,5 cm y pica dos veces del otro.
 - El rival espera en posición y no devuelve: la recepción no está hecha.
 
 ## Prueba 2: la miniatura del juego
@@ -211,13 +211,13 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | La cámara del video se movía y los logos fijos la hacían parecer quieta | Tapar lo que está pegado a la imagen (`fijos` en `toma.py`) |
 | Cuando un brazo queda tapado, la captura lo inventa y la mano pega un salto | Marcar esos cuadros en `TAPADO` de `toma.py`: ahí manda la otra cámara |
 | La miniatura es más baja que una persona y la mesa no: las manos quedaban por debajo de la mesa | En un saque se copia la altura de las manos respecto de la mesa (`alturas` en `componer.py`) |
+| La paleta atravesaba la mesa en la posición de juego y ningún control lo avisaba: el cálculo ubicaba la mesa con el toque del video y no con el de la miniatura | La mesa se ubica con el toque de la miniatura, igual que en `armar.py`, y `distancias.py` mide también la hoja y las manos contra la mesa |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes
 
 Nada de esto está aprobado todavía:
 
-- Que Román vea el saque péndulo y diga si sale bien o no.
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
