@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | La plata que junta el dueño de un club queda como está: son unos 40 a 60 millones, cerca de dos años de sus gastos, llega tarde en la vida, no suma al legado y al heredero le da lo mismo desde 30. No se agregan impuestos ni otra cosa para gastarla. | Vigente |
 | 26/12/2026 | Cuándo estudiar lo elige el jugador, en cualquier franja libre, solo las semanas que le toca y solo por esa semana (v0.138.0). A la noche no pierde entrenamientos, pero sí el descanso o la salida. | Vigente |
 | 26/12/2026 | El prestigio del entrenador suma entero hasta 50 y de ahí para arriba cada vez menos (en 75, la mitad), y la marca global pide 70 (v0.136.0). Estaba al tope hasta el 60 % del tiempo y ahí los títulos no sumaban. El que ya tiene más de 50 en una partida guardada sigue desde donde está y baja de a poco. | Vigente |
 | 26/12/2026 | El equipo de Europa ofrece renovar 4 semanas antes de que termine el contrato y se puede contestar hasta el último día (v0.135.0): si renueva no viaja ni deja el plantel. Si tiene nivel y edad se lo ofrecen siempre; los jugadores del mundo siguen renovando el 60 % de las veces. | Vigente |
