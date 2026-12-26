@@ -1,14 +1,16 @@
 # Partido jugable (prueba)
 
-Dos maneras de jugar el mismo partido, sueltas del juego: **en la mesa** de la portada (se mueven la pelota y las dos paletas, y hay que leer el saque) y **en el cuaderno** (cada
-golpe se dibuja con lápiz). Sirve para decidir cómo se juegan los partidos sin animar personajes. No cambia nada del juego ni se publica con él.
+Jugar un partido **en el cuaderno**, suelto del juego: cada golpe se dibuja con lápiz sobre la mesa vista de arriba. No cambia nada del juego ni se publica con él. La otra manera que se probó, la mesa en perspectiva, se descartó el 26/12/2026 (está en la historia de git); de ahí quedó leer el saque.
 
-- El partido es el del motor (`js/partido.js`): dos jugadores parejos inventados, al mejor de 5. Contestar rehace el partido con la misma semilla, como `api/enVivo.js`.
-- `js/juego.js` lleva el orden y no sabe dibujar; `js/mesa/` y `js/cuaderno/` son las dos vistas y cumplen el mismo contrato.
-- Se muestran todos los golpes que el motor deja hacer con cada pelota (`CUANDO_SE_PUEDE` de `data/golpes.js`, la lista aprobada en la v0.92.0), sin sacar ninguno.
-- `js/lectura.js`: la lectura táctica decide cuánto te dice cada golpe (nada, lo que queda mal, lo que queda bien, el hueco y lo previsible) y el tiempo para leer el saque. Se cambia en medio del partido con un botón. No cambia el partido, así se compara la misma situación.
-- `js/llegada.js`: cómo se llega a cada pelota (cómodo, justo o exigido, según lo buena que es) se ve en el dibujo y no se escribe: cuánto se estira el brazo o qué tan lejos queda la paleta, y con rayas y gotas cuando llega exigido. El riesgo de cada golpe, de uno a cinco puntos, también depende de esa pelota.
-- Si se lee mal el saque, se dice antes de elegir.
-- Reusa sin tocarlos la geometría de `interfaz/prototipos/partido-01/lugar.js`, la cámara y las fotos de `portada-01`, las caras y el cuaderno. `preparar/` rehace `imagenes/`.
+- **El partido** es el del motor (`js/partido.js`): dos jugadores parejos inventados, al mejor de 5. Contestar rehace el partido con la misma semilla, como `api/enVivo.js`. Se ofrecen todos los golpes que el motor deja hacer con cada pelota (`CUANDO_SE_PUEDE` de `data/golpes.js`).
+- **El orden** lo lleva `js/juego.js`, que no sabe dibujar; `js/cuaderno/` es la vista.
+- **Los golpes** (`cuaderno/golpes.js`) van en tres columnas por lo que se busca —atacar, seguir, aguantar; los saques, por el largo— y cada uno con la pelota dibujada de costado. Las pistas de la lectura táctica (`lectura.js`) también se dibujan: tachado, tilde y ojo.
+- **Cómo se llega** a cada pelota (`llegada.js`) se ve en el dibujo y no se escribe: cuánto se estira el brazo, y rayas y gotas cuando llega exigido. El riesgo de cada golpe, de una a cinco marcas, también depende de esa pelota.
+- **Leer el saque** (`cuaderno/saque.js`): si se lee mal, el cuaderno anota lo que se creyó y las pistas salen de ahí; se entera al pegarle. El motor no cambia.
+- **Los puntos que se juegan solos** (`ritmo.js`) se ven rápido, normal o lento; en lento dice cada golpe. La velocidad queda guardada en el navegador.
+- **El profe** (`profe.js`) escribe solo antes del partido y entre sets. Qué ve antes del partido y cómo recibir el saque que más repiten sale de `engine/carrera/consejos.js`; el lado que más le cuesta al rival sale de lo que se vio en esta prueba, y en el motor no existe como consejo entre sets.
+- **Una hoja por set** (`cuaderno/hojas.js`, `giro.js`) con la diferencia punto a punto y dónde se definió (`momentos.js`), y una final con el partido entero.
+- **Lo tenso** (`momentos.js`): los puntos de set y los 9 iguales, un poco; los de partido, más.
+- Reusa sin tocarlos la geometría de `interfaz/prototipos/partido-01/lugar.js`, la hoja que gira de `comun/libro/`, las caras y el cuaderno. `preparar/` rehace `imagenes/`.
 
-Armarla en una carpeta que se abre sola: `node armar.mjs <carpeta>`. Probarla en el navegador: `python3 -I probar.py <carpeta> <fotos>` (con `principio` juega un partido entero).
+Armarla en una carpeta que se abre sola: `node armar.mjs <carpeta>`. Probarla en el navegador: `python3 -I probar.py <carpeta> <fotos>` (con `principio` juega un partido entero; las otras opciones están al principio del archivo).

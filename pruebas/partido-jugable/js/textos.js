@@ -1,36 +1,33 @@
-// Lo que se dice de cada golpe, en pocas palabras. Los nombres son los del motor (data/golpes.js).
+// Lo que se escribe en el cuaderno. Los nombres de los golpes son los del motor (data/golpes.js).
 
-export const GOLPES = {
-  cortoAbajo: 'Pica bajo y frena', cortoSinEfecto: 'Parece cortado y no lo es', largoRapido: 'Lo agarra encima', lateral: 'Se le va de costado',
-  penduloCortoCortado: 'Corto y engañoso', penduloInverso: 'Dobla para el otro lado', tomahawk: 'Largo y saltón', largoCortado: 'Largo y pesado',
-  tocarCorto: 'No la puede atacar', flip: 'Lo sorprendés', empujarLargo: 'Lo sacás de la mesa', top: 'Tomás la iniciativa', banana: 'La levantás con efecto',
-  cortePesado: 'Pesada y larga', bloqueoRecepcion: 'Usás su fuerza', contraataque: 'Con su fuerza',
-  atacarFuerte: 'A definir', topSeguro: 'Con margen, para seguir', colocar: 'Al hueco, sin fuerza', salidaConEfecto: 'Con mucho efecto', toqueCorto: 'La dejás cortita',
-  ataque: 'A definir', bloqueo: 'Aguantás firme', corte: 'La frenás de lejos', bloqueoActivo: 'Bloqueás empujando', corteAgresivo: 'Cortás con todo', remate: 'De arriba',
-  globo: 'Ganás tiempo', topDePotencia: 'Con todo',
+/** Los nombres que no entran debajo de su dibujo, más cortos. */
+export const NOMBRES = {
+  penduloCortoCortado: 'Péndulo corto', tomahawk: 'Tomahawk', topDePotencia: 'Top de lejos', bloqueoRecepcion: 'Bloqueo', salidaConEfecto: 'Con efecto', globo: 'Globo',
 };
 
-/** Los nombres que no entran en un botón, más cortos. */
-export const NOMBRES = { penduloCortoCortado: 'Péndulo cortado', tomahawk: 'Tomahawk', topDePotencia: 'Top de lejos', bloqueoRecepcion: 'Bloqueo' };
+/** Lo que se anota del lado que más le cuesta. */
+export const LE_CUESTA = { derecha: 'le cuesta la derecha', medio: 'le cuesta al cuerpo', reves: 'le cuesta el revés' };
 
-/** Los efectos que puede traer un saque, con lo que hace la pelota si uno se equivoca. */
+/** Los efectos que puede traer un saque: cómo se llaman en los botones y cómo se anotan al lado de la pelota. */
 export const EFECTOS = {
-  cortado: { nombre: 'Cortada', texto: 'Se te va a la red' },
-  ninguno: { nombre: 'Sin efecto', texto: 'Se te levanta' },
-  lateral: { nombre: 'Lateral', texto: 'Se te va de costado' },
-  topeado: { nombre: 'Con topspin', texto: 'Se te va larga' },
+  cortado: { nombre: 'Cortada', dicho: 'cortada' },
+  ninguno: { nombre: 'Sin efecto', dicho: 'sin efecto' },
+  lateral: { nombre: 'Lateral', dicho: 'con efecto lateral' },
+  topeado: { nombre: 'Con topspin', dicho: 'con topspin' },
 };
 
-/** La pelota que llega y, si importa, desde dónde se le pega. */
-export function loQueLlega({ pelotaQueLlega, posicion }) {
-  const donde = { cerca: 'pegado a la mesa', lejos: 'lejos de la mesa' }[posicion?.cercania];
-  return pelotaQueLlega ? `${pelotaQueLlega.texto}${donde ? ` · ${donde}` : ''}` : '';
-}
+const ALTURAS = { rasante: ', baja', media: '', alta: ', alta' };
+/** Lo que la pelota que llega no muestra en el dibujo: qué efecto trae (null si no se vio) y si viene baja o alta. El lado, el largo y la velocidad ya se ven en la flecha. */
+export const loQueTrae = ({ efecto, altura }) => `${efecto ? EFECTOS[efecto].dicho : '¿qué trae?'}${ALTURAS[altura]}`;
 
 const LARGOS = { corta: 'corto', media: 'a media mesa', larga: 'largo' };
 const LADOS = { derecha: 'a tu derecha', medio: 'al medio', reves: 'a tu revés' };
 /** Un saque dicho por dónde cae: "corto a tu revés". */
 export const dondeSaca = ({ pelota }) => `${LARGOS[pelota.profundidad]} ${LADOS[pelota.zona]}`;
+/** Un golpe dicho entero, para seguir un punto despacio: "Top a su revés". */
+export function golpeDicho({ quien, golpe, nombre, zona }) {
+  const lado = { derecha: 'derecha', reves: 'revés' }[zona]; return `${NOMBRES[golpe] ?? nombre}${zona ? ` ${lado ? `a ${quien === 'usuario' ? 'su' : 'tu'} ${lado}` : 'al medio'}` : ''}`;
+}
 
 const COMO_FALLA = { red: 'a la red', largo: 'larga', ancho: 'afuera' };
 /** Cómo terminó un punto. El `ganador` del motor es un golpe fallado llegando exigido: el mérito es del que pegó antes. */

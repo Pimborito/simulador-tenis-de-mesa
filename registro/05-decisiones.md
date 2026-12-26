@@ -4,6 +4,9 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | El cuaderno para jugar el partido, aprobado por Román sobre un boceto y armado en la prueba (`pruebas/partido-jugable/`): los golpes en tres columnas (atacar, seguir, aguantar) y dibujados de costado en vez de explicados; las caras en el tanteador; una hoja por set con dónde se definió; los puntos importantes se notan (la hoja se acerca, el lápiz aprieta, se oscurece alrededor); y tres velocidades para los puntos que se juegan solos. | En prueba |
+| 26/12/2026 | El profe ayuda en el partido sin jugar por uno: escribe solo antes de empezar y entre sets, una cosa por vez (lo que vio y una idea), con su carácter, y no marca el golpe en la lista. | En prueba |
+| 26/12/2026 | Leer mal un saque no cambia el motor: el cuaderno anota lo que uno creyó y las pistas salen de ahí; se entera al pegarle. | En prueba |
 | 26/12/2026 | En la prueba de jugar el partido, cómo se llega a la pelota (cómodo, justo o exigido) se dibuja y no se escribe, para no sumar texto; si no alcanza, se hace una pantalla de "cómo jugar" (Román). Se ve siempre, sin depender de la lectura táctica. El riesgo de cada golpe depende de la pelota que llega. Sale de lo que el motor ya calcula: no lo cambia. | En prueba |
 | 26/12/2026 | Los clubes ofrecen el puesto de principal según cómo trabaja con sus alumnos y no según de qué club viene; los más grandes piden más (v0.140.0). Retirarse en un club grande puede dar una pequeña ventaja solo para quedarse en ese club, y hay que ganársela llevándose bien con el principal. | Vigente |
 | 26/12/2026 | La relación con el principal arranca con parte de la que se traía de jugador y la mueven varias cosas, no solo seguir sus consejos (v0.140.0). El carácter del principal cambia qué le importa. | Vigente |

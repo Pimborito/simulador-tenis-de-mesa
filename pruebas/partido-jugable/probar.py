@@ -1,44 +1,44 @@
-"""Juega la prueba en el navegador, en PC y en celular, y saca fotos. Uso: python3 -I probar.py <carpeta armada> <carpeta de fotos> [mesa|cuaderno] [pc|celular] [final|principio]
-Tiene que terminar cada partido sin errores; los saques se leen por turno, así que casi siempre mal. Con 9 golpes o más saca una foto con cada lectura (`once`)."""
+"""Juega la prueba en el navegador, en PC y en celular, y saca fotos. Uso: python3 -I probar.py <carpeta armada> <carpeta de fotos> [pc|celular] [quinto|principio] [todo|importantes] [floja|normal|buena|elite] [lento]
+Tiene que terminar cada partido sin errores y sin nada que se salga de la hoja. Los saques se leen por turno, así que casi siempre mal; en el celular abre una vez el señalador."""
 import http.server, sys, threading, time
 from playwright.sync_api import sync_playwright
-carpeta, fotos, *cual = sys.argv[1:]; desde = 'principio' if 'principio' in cual else 'final'
+carpeta, fotos, *cual = sys.argv[1:]; elegir = lambda ops, si_no: next((o for o in ops if o in cual), si_no)
 class Quieto(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a): super().__init__(*a, directory=carpeta)
     def log_message(s, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quieto); threading.Thread(target=srv.serve_forever, daemon=True).start()
 MEDIDAS = {'pc': (1280, 720, 1), 'celular': (393, 780, 2)}
+# Los botones de los golpes que no entran en la hoja o se pisan con el pie de la página.
+SE_SALE = """() => { const k = document.querySelector('.libro').getBoundingClientRect(); const pc = k.width > k.height; const tope = k.top + k.height * (pc ? 682 / 720 : 762 / 800);
+  return [...document.querySelectorAll('.abajo button, .resto button, .golpes b')].filter((b) => { const r = b.getBoundingClientRect(); return r.bottom > tope || (b.matches('.golpes b') && b.scrollWidth > b.parentElement.offsetWidth + 2); }).map((b) => b.textContent.trim()); }"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome')
-    for juego in [j for j in ('mesa', 'cuaderno') if j in cual or not {'mesa', 'cuaderno'} & set(cual)]:
-        for vista in [v for v in MEDIDAS if v in cual or not set(MEDIDAS) & set(cual)]:
-            w, h, k = MEDIDAS[vista]; g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=k); errores = []
-            g.on('pageerror', lambda e: errores.append(str(e))); g.on('response', lambda r: errores.append(r.url) if r.status >= 400 and 'favicon' not in r.url else None)
-            vistas = {}
-            def foto(que, max=3):
-                vistas[que] = vistas.get(que, 0) + 1
-                if vistas[que] <= max: g.screenshot(path=f'{fotos}/{juego}-{vista}-{que}{vistas[que]}.png')
-            g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_timeout(400); foto('menu')
-            if desde == 'principio': g.click('[data-valor=principio]'); g.click('[data-valor=importantes]')
-            g.click(f'[data-juego={juego}]'); fin = time.time() + 400; leidos = 0; listo = False
-            while time.time() < fin and not errores:
-                g.wait_for_timeout(60)
-                if g.locator('[data-sale]').count(): g.wait_for_timeout(300); foto('fin'); listo = True; break
-                if g.locator('[data-plan]').count(): foto('plan', 1); g.locator('[data-plan]').first.click(); continue
-                if g.locator('.leer:not(.seVa)').count():
-                    g.wait_for_timeout(560); foto('leer'); g.wait_for_timeout(500); foto('leer'); g.locator('[data-efecto]').nth(leidos % 4).click(force=True); leidos += 1; continue
-                if g.locator('.final.se').count(): foto('final', 2)
-                if g.locator('.abajo:not(.hecho) [data-golpe]').count() and g.locator('.abajo').is_visible():
-                    g.wait_for_timeout(120); foto('elegir', 5)
-                    if g.locator('.nota.mal, .nota.bien').count(): foto('leido', 3)
-                    once = g.locator('.de11, .de10, .de9').count()
-                    if once and vistas.get('once', 0) < 4:
-                        for _ in range(4): g.locator('.lectura').click(); g.wait_for_timeout(60); foto('once', 4)
-                    caja = g.locator('[data-golpe]'); caja.nth(leidos % caja.count()).click(); 
-                    if juego == 'cuaderno': g.locator('[data-zona]').first.click(force=True)
-                    else:
-                        r = g.locator('.escenario').bounding_box(); x, y = ((.31, .285) if vista == 'pc' else (.31, .33)); foto('golpe', 1); g.mouse.click(r['x'] + r['width'] * x, r['y'] + r['height'] * y)
-                    leidos += 1; g.wait_for_timeout(330); foto('vuela', 3)
-                elif g.locator('[data-solo=saltear]').is_visible() if g.locator('[data-solo=saltear]').count() else False: foto('solo', 2); g.locator('[data-solo=saltear]').click()
-            print(juego, vista, 'terminó' if listo else 'NO TERMINÓ', vistas, errores[:3]); g.close()
+    for vista in [v for v in MEDIDAS if v in cual or not set(MEDIDAS) & set(cual)]:
+        w, h, k = MEDIDAS[vista]; g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=k); errores = []; salidos = set()
+        g.on('pageerror', lambda e: errores.append(str(e))); g.on('response', lambda r: errores.append(r.url) if r.status >= 400 and 'favicon' not in r.url else None)
+        vistas = {}
+        def foto(que, max=3):
+            vistas[que] = vistas.get(que, 0) + 1
+            if vistas[que] <= max: g.screenshot(path=f'{fotos}/{vista}-{que}{vistas[que]}.png')
+        g.goto(f'http://127.0.0.1:{srv.server_port}/'); g.wait_for_timeout(400); foto('menu')
+        for que, valor in {'desde': elegir(('quinto', 'principio'), 'quinto'), 'cuanto': elegir(('todo', 'importantes'), 'todo'), 'lectura': elegir(('floja', 'normal', 'buena', 'elite'), 'normal')}.items(): g.click(f'[data-que={que}][data-valor={valor}]')
+        g.click('.jugar'); fin = time.time() + 540; n = 0; listo = False; lento = 'lento' in cual
+        while time.time() < fin and not errores:
+            g.wait_for_timeout(60)
+            if g.locator('.hoja-que-gira').count(): foto('gira', 8); continue
+            if g.locator('[data-sigue]').count():
+                g.wait_for_timeout(200); salidos |= set(g.evaluate(SE_SALE))
+                if g.locator('[data-sigue=menu]').count(): foto('fin'); listo = True; break
+                foto('set', 6); g.locator('[data-sigue]').nth(n % g.locator('[data-sigue]').count()).click(); n += 1; continue
+            if g.locator('.recorte:not(.seVa)').count():
+                g.wait_for_timeout(560); foto('leer', 2); g.wait_for_timeout(500); foto('leer', 4); g.locator('[data-efecto]').nth(n % 4).click(); n += 1; continue
+            if g.locator('.final.se').count(): foto('final', 3)
+            if g.locator('.abajo:not(.hecho) [data-golpe]').count():
+                g.wait_for_timeout(120); salidos |= set(g.evaluate(SE_SALE)); fase = g.locator('.golpes').get_attribute('class').replace(' ', '-'); tension = g.locator('.escenario').get_attribute('data-tension'); foto(f'elegir-{fase}', 2); foto(f'tension{tension}', 2)
+                if vista == 'celular' and n > 3 and not vistas.get('senalador'): g.click('.senalador'); g.wait_for_timeout(80); foto('senalador'); g.click('.visto')
+                caja = g.locator('[data-golpe]'); caja.nth(n % caja.count()).click(); g.wait_for_timeout(60); foto('amague', 2); g.locator('[data-zona]').nth(n % 3).click(force=True); n += 1; g.wait_for_timeout(330); foto('vuela', 3)
+            elif g.locator('[data-solo=saltear]').count():
+                if lento: g.locator('[data-ritmo=lento]').click(); g.wait_for_timeout(900); foto('lento', 5)
+                if not lento or vistas.get('lento', 0) > 8: foto('solo', 2); g.locator('[data-solo=saltear]').click()
+        print(vista, 'terminó' if listo else 'NO TERMINÓ', vistas, 'se salen:', salidos or 'ninguno', errores[:3]); g.close()
     b.close()

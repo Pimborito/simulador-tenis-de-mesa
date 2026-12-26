@@ -32,11 +32,11 @@ function losJugadores(azar) {
 }
 
 /**
- * @param {{ desde: 'final'|'principio', cuanto: 'importantes'|'todo', numero?: number }} op `numero`: cuál de los partidos
+ * @param {{ desde: 'quinto'|'principio', cuanto: 'importantes'|'todo', numero?: number }} op `quinto`: se ve desde que empieza el quinto set y se decide desde el 8 a 8. `numero`: cuál de los partidos
  */
 export function crearPartido({ desde, cuanto, numero = 0 }) {
   const [semilla, jugados] = FINALES[numero % FINALES.length];
-  const arranca = desde === 'final' ? jugados : 0;
+  const [arranca, decide] = desde === 'quinto' ? [jugados - 16, jugados] : [0, 0]; // desde qué punto se muestra y desde cuál se decide
   const respuestas = [];
   const pedidos = new Set(); // los puntos que pidió jugar, por número
 
@@ -51,7 +51,7 @@ export function crearPartido({ desde, cuanto, numero = 0 }) {
     const suyos = new Set();
     let dadas = 0;
     const pedir = (decision) => { if (dadas === respuestas.length) throw new FaltaDecidir(decision); return respuestas[dadas++]; };
-    const juegaEl = (sit) => puntos.length >= arranca && (cuanto === 'todo' || pedidos.has(puntos.length) || esPuntoImportante(sit));
+    const juegaEl = (sit) => pedidos.has(puntos.length) || (puntos.length >= decide && (cuanto === 'todo' || esPuntoImportante(sit)));
 
     const decisor = { tipo: 'usuario', cambiarPlan: ia.cambiarPlan, planActual: ia.planActual };
     for (const [tipo, elegir] of Object.entries(DECIDE)) {
@@ -61,15 +61,13 @@ export function crearPartido({ desde, cuanto, numero = 0 }) {
         return pedir(armarDecision(tipo, sit, mira, { detalle: 'tactico' }));
       };
     }
-    const entreSets = ({ sets, setsGanados }) => {
-      if (desde === 'final') return;
-      const { plan } = pedir({ ...armarDecision('plan', null, mira, {}), titulo: `Set ${sets.length + 1}`, sets, setsGanados });
-      ia.cambiarPlan(plan);
-    };
+    /** El plan de cada set, también el primero. Arrancando en el quinto no se pide: ya venía jugando. */
+    const pedirElPlan = () => { if (desde === 'principio') ia.cambiarPlan(pedir(armarDecision('plan', null, mira, {})).plan); };
 
-    const estado = { usuario: usuario.nombre, rival: rival.nombre, decision: null, resultado: null };
+    const estado = { usuario, rival, decision: null, resultado: null };
     try {
-      const juego = jugarPartidoPorPasos({ jugadorA: usuario, jugadorB: rival, decisorA: decisor, azar, mejorDe: 5, entreSets });
+      pedirElPlan();
+      const juego = jugarPartidoPorPasos({ jugadorA: usuario, jugadorB: rival, decisorA: decisor, azar, mejorDe: 5, entreSets: pedirElPlan });
       let paso = juego.next();
       for (; !paso.done; paso = juego.next()) {
         if (paso.value.tipo !== 'punto') continue;

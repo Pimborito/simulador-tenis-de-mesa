@@ -17,11 +17,11 @@ export function crearNotas() {
     saques: (cuantos = 3) => [...saques].sort((a, b) => b[1] - a[1]).slice(0, cuantos),
     /** Los últimos saques, para dibujar dónde caen. */
     piques: (cuantos = 9) => piques.slice(-cuantos),
-    /** El lado que más le cuesta, si ya se nota: "le cuesta el revés". */
+    /** El lado que más le cuesta, si ya se nota: `derecha`, `medio`, `reves` o null. */
     ladoFlojo() {
       const parte = ([a, b]) => a / (a + b);
       const [zona, cuenta] = Object.entries(lados).filter(([, [a, b]]) => a + b >= MINIMO).sort((x, y) => parte(y[1]) - parte(x[1]))[0] ?? [];
-      return zona && parte(cuenta) > 0.52 ? { derecha: 'le cuesta la derecha', medio: 'le cuesta al cuerpo', reves: 'le cuesta el revés' }[zona] : null;
+      return zona && parte(cuenta) > 0.52 ? zona : null;
     },
   };
 }

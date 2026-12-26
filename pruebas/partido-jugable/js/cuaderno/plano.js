@@ -1,90 +1,94 @@
-// La mesa vista de arriba, dibujada en la hoja: de metros a la hoja, y cada golpe como una raya de lápiz.
+// La mesa vista de arriba, dibujada en la hoja: cada golpe es una raya de lápiz y el otro va a buscarla.
 
 import { MESA, lugarDe, recorridoDe } from '../../../../interfaz/prototipos/partido-01/lugar.js';
 import { comoLlega } from '../llegada.js';
 import * as sonido from '../sonido.js';
 import { animar, suave } from '../tiempo.js';
 import { COLORES, cruz, punta, repasada, texto, trazo } from './mano.js';
+import { medidasDe } from './medidas.js';
 import { dondeQueda, persona } from './persona.js';
 
-export const HOJA = '0 0 328 520';
-const [IZQ, DER, ARRIBA, ABAJO] = [30, 298, 62, 458]; const BORDE = MESA.largo / 2; const AFUERA = 30; // cuánto ocupa un metro fuera de la mesa
-const MANOS = { usuario: 'diestra', rival: 'diestra' }; const LADO_DE = { derecha: -1, medio: 0, reves: 1 };
-const TINTA_DE = { usuario: COLORES.verde, rival: COLORES.roja };
+const BORDE = MESA.largo / 2; const MANOS = { usuario: 'diestra', rival: 'diestra' }; const TINTA_DE = { usuario: COLORES.verde, rival: COLORES.roja };
+const LADO_DE = { derecha: -1, medio: 0, reves: 1 }; const NOMBRE_DEL_LADO = { derecha: 'su derecha', medio: 'al medio', reves: 'su revés' };
+const PICA = { corta: 0.45, media: 0.86, larga: 1.2 }; // a cuánto de la red pica del otro lado
+const APRIETA = [1, 1.2, 1.45]; // cuánto más fuerte marca el lápiz según lo tenso del punto
+const PARADOS = { usuario: { distancia: 0.45, lateral: 0, equilibrio: 1 }, rival: { distancia: 0.2, lateral: 0, equilibrio: 1 } };
 
-/** De metros (los de lugar.js) a la hoja. Lo de afuera de la mesa va apretado para que entre. */
-export function enLaHoja({ x, y }) {
-  const dentro = Math.max(-BORDE, Math.min(BORDE, y)); const sobra = y - dentro;
-  return [(IZQ + DER) / 2 + x * ((DER - IZQ) / MESA.ancho), ARRIBA + ((BORDE - dentro) / MESA.largo) * (ABAJO - ARRIBA) - sobra * AFUERA - Math.sign(sobra) * 13];
-}
+const parejo = medidasDe('pc');
 /** Dónde va la marca de cada uno: siempre afuera de la mesa, para no tapar los lados. */
-const lugarEn = (quien, posicion) => { const l = lugarDe(quien, posicion ?? { distancia: 0.3, lateral: 0, equilibrio: 1 }, MANOS); return enLaHoja({ x: l.x, y: Math.sign(l.y) * Math.max(BORDE + 0.05, Math.abs(l.y)) }); };
+const lugarEn = (m, quien, posicion) => { const l = lugarDe(quien, posicion, MANOS); return m.enLaHoja({ x: l.x, y: Math.sign(l.y) * Math.max(BORDE + 0.05, Math.abs(l.y)) }); };
+const dondeCae = (m, golpe) => { const { tramos } = recorridoDe(golpe, lugarDe(golpe.quien, golpe.posicion, MANOS), null); return m.enLaHoja((golpe.resultado === 'error' ? tramos[0] : tramos.at(-2)).hasta); };
 
-export function mesaVacia() {
-  const [a, b, c, d] = [[IZQ, ARRIBA], [DER, ARRIBA], [DER, ABAJO], [IZQ, ABAJO]]; const red = (ARRIBA + ABAJO) / 2; const medio = (IZQ + DER) / 2;
-  const rayado = Array.from({ length: 32 }, (_, i) => { const y = ARRIBA + 8 + i * 12; return `<path d="${trazo([IZQ + 4, y + 14], [DER - 4, y - 8], { tiembla: 3 })}" stroke="#2f6fb5" stroke-width="7" opacity=".12"/>`; }).join('');
-  return `${rayado}${repasada(a, b, COLORES.tinta, 2.6)}${repasada(b, c, COLORES.tinta, 2.6)}${repasada(c, d, COLORES.tinta, 2.6)}${repasada(d, a, COLORES.tinta, 2.6)}
-    <path d="${trazo([medio, ARRIBA], [medio, ABAJO])}" stroke="${COLORES.tinta}" stroke-width="1.4" opacity=".6"/>${repasada([IZQ - 16, red], [DER + 16, red], COLORES.tinta, 3.4)}`;
+/** Un punto entero en chiquito: verde si lo ganó, rojo si lo perdió. */
+export function dibujito({ golpes, ganoElUsuario }) {
+  const { izquierda: a, derecha: b, arriba: c, abajo: d, red } = parejo; const buenos = golpes.filter((g) => g.pelota);
+  const rayas = buenos.map((g, i) => `<path d="${trazo(lugarEn(parejo, g.quien, g.posicion), dondeCae(parejo, g), { tiembla: 0 })}" opacity="${0.35 + 0.65 * ((i + 1) / buenos.length)}"/>`).join('');
+  return `<svg class="dibujito ${ganoElUsuario ? 'gana' : 'pierde'}" viewBox="14 40 300 440"><rect x="${a}" y="${c}" width="${b - a}" height="${d - c}"/><path d="M${a - 16} ${red}H${b + 16}"/><g>${rayas}</g></svg>`;
 }
 
+function mesaVacia({ izquierda: i, derecha: d, arriba: a, abajo: b, centro, red }) {
+  const rayado = Array.from({ length: Math.floor((b - a - 12) / 12) }, (_, n) => { const y = a + 8 + n * 12; return `<path d="${trazo([i + 4, y + 14], [d - 4, y - 8], { tiembla: 3 })}" stroke="#2f6fb5" stroke-width="7" opacity=".12"/>`; }).join('');
+  return `${rayado}${[[[i, a], [d, a]], [[d, a], [d, b]], [[d, b], [i, b]], [[i, b], [i, a]]].map(([p, q]) => repasada(p, q, COLORES.tinta, 2.6)).join('')}
+    <path d="${trazo([centro, a], [centro, b])}" stroke="${COLORES.tinta}" stroke-width="1.4" opacity=".6"/>${repasada([i - 16, red], [d + 16, red], COLORES.tinta, 3.4)}`;
+}
 /** Los saques de antes, en lápiz: dónde le cayeron. */
-export const saquesViejos = (saques) => saques.map((s) => { const [r] = recorridoDe(s, { ...lugarDe('rival', s.posicion, MANOS) }, null).tramos.slice(1); const [x, y] = enLaHoja(r.hasta); return `<circle cx="${x + (Math.random() - 0.5) * 26}" cy="${y + (Math.random() - 0.5) * 22}" r="4" stroke="${COLORES.lapiz}" stroke-width="1.6" opacity=".6"/>`; }).join('');
+const saquesViejos = (m, saques) => saques.map((s) => { const [x, y] = dondeCae(m, s); return `<circle cx="${x + (Math.random() - 0.5) * 26}" cy="${y + (Math.random() - 0.5) * 22}" r="4" stroke="${COLORES.lapiz}" stroke-width="1.6" opacity=".6"/>`; }).join('');
 
-/** Las rayas de un punto entero, para dibujarlo de una vez y en chico. */
-export const rayasDe = (golpes) => golpes.filter((g) => g.pelota).map((g, i, todos) => { const a = lugarEn(g.quien, g.posicion); const { tramos } = recorridoDe(g, lugarDe(g.quien, g.posicion, MANOS), null); const b = enLaHoja(tramos.at(-2).hasta); return `<path d="${trazo(a, b, { tiembla: 0 })}" stroke="${TINTA_DE[g.quien]}" opacity="${0.35 + 0.65 * ((i + 1) / todos.length)}"/>`; }).join('');
-
-export function crearPlano(svg) {
-  svg.innerHTML = `<g>${mesaVacia()}</g><g data-capa="viejos"></g><g data-capa="zonas"></g><g data-capa="rayas"></g><g data-capa="gente"></g><g data-capa="encima"></g>`;
-  const capa = Object.fromEntries([...svg.querySelectorAll('[data-capa]')].map((g) => [g.dataset.capa, g]));
+export function crearPlano(svg, vista) {
+  const m = medidasDe(vista); svg.setAttribute('viewBox', m.caja);
+  svg.innerHTML = `<g>${mesaVacia(m)}</g>${['viejos', 'zonas', 'amague', 'rayas', 'gente', 'encima'].map((c) => `<g data-capa="${c}"></g>`).join('')}`;
+  const capa = Object.fromEntries([...svg.querySelectorAll('[data-capa]')].map((g) => [g.dataset.capa, g])); let aprieta = 1;
   const agregar = (donde, html) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = html; donde.append(g); return g; };
+  const escribir = ([x, y], que, color = COLORES.roja) => texto([Math.max(m.izquierda + 86, Math.min(m.derecha - 86, x)), y], que, color, 17, 'middle', -2);
 
   /** Traza un camino de a poco, como lo haría un lápiz. */
   async function trazar(d, color, ancho, ms) {
     const g = agregar(capa.rayas, `<path d="${d}" stroke="${color}" stroke-width="${ancho}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`); const p = g.firstChild; sonido.lapiz(ms / 1000);
-    await animar(ms, (t) => { p.setAttribute('stroke-dashoffset', 1 - suave(t)); }); p.removeAttribute('stroke-dasharray'); return g;
+    await animar(ms, (t) => { p.setAttribute('stroke-dashoffset', 1 - suave(t)); }); p.removeAttribute('stroke-dasharray');
   }
   /** Cómo está cada uno: el cuerpo y, si fue a buscar una pelota, dónde la toca, de dónde vino y cómo llegó. */
-  const parado = (quien, posicion) => ({ cuerpo: lugarEn(quien, posicion) });
-  let estan = { usuario: parado('usuario'), rival: parado('rival') };
-  const gente = () => { capa.gente.innerHTML = persona('rival', estan.rival) + persona('usuario', estan.usuario); };
+  let estan; const gente = () => { capa.gente.innerHTML = persona('rival', estan.rival) + persona('usuario', estan.usuario); };
+  const enSuLugar = () => { estan = Object.fromEntries(Object.entries(PARADOS).map(([quien, p]) => [quien, { cuerpo: lugarEn(m, quien, p) }])); gente(); };
   /** Corre hasta donde le va a pegar a la pelota. */
   async function buscar(quien, pelota, llega, ms) {
     const desde = estan[quien].cuerpo; const hasta = dondeQueda(pelota, desde, llega, quien);
     await animar(ms, (t) => { const q = suave(t); estan = { ...estan, [quien]: q < 1 ? { cuerpo: desde.map((v, i) => v + (hasta[i] - v) * q) } : { cuerpo: hasta, pelota, desde, llega } }; gente(); });
   }
-  gente();
+  const desdeDonde = (quien) => estan[quien].pelota ?? estan[quien].cuerpo;
+  enSuLugar();
 
   return {
-    limpiar(viejos = []) {
-      for (const que of ['rayas', 'encima', 'zonas']) capa[que].innerHTML = ''; capa.viejos.innerHTML = saquesViejos(viejos);
-      estan = { usuario: parado('usuario', { distancia: 0.45, lateral: 0, equilibrio: 1 }), rival: parado('rival', { distancia: 0.2, lateral: 0, equilibrio: 1 }) }; gente();
-    },
+    limpiar(viejos = [], tension = 0) { aprieta = APRIETA[tension]; for (const que of ['rayas', 'encima', 'zonas', 'amague']) capa[que].innerHTML = ''; capa.viejos.innerHTML = saquesViejos(m, viejos); enSuLugar(); },
 
-    /** Dibuja un golpe: la raya hasta donde pica, el rebote punteado hasta donde la va a jugar el otro, y el otro yendo a buscarla. */
-    async golpe(golpe, { sigue, rapido }) {
+    /**
+     * Dibuja un golpe: la raya hasta donde pica, el rebote punteado hasta donde la va a jugar el otro, y el otro yendo a buscarla.
+     * @param {{ sigue: object|null, vuelo: number, dicho?: string }} op `sigue`: la posición del que la va a jugar; `vuelo`: cuánto más lento que lo normal; `dicho`: lo que se escribe al lado
+     */
+    async golpe(golpe, { sigue, vuelo, dicho }) {
       for (const g of capa.rayas.children) g.setAttribute('opacity', '.28'); capa.encima.innerHTML = '';
-      const recibe = golpe.quien === 'usuario' ? 'rival' : 'usuario'; const color = TINTA_DE[golpe.quien]; const { tramos } = recorridoDe(golpe, lugarDe(golpe.quien, golpe.posicion, MANOS), null);
-      const mal = golpe.resultado === 'error'; const desde = estan[golpe.quien].pelota ?? estan[golpe.quien].cuerpo; const cae = enLaHoja(mal ? tramos[0].hasta : tramos.at(-2).hasta); const fuerza = golpe.pelota?.velocidad ?? 0.4; const ms = rapido ? 110 : 430 - 210 * fuerza;
-      const comba = golpe.pelota?.efecto === 'lateral' ? 34 : 12 * Math.sign(cae[0] - desde[0] || 1); const pelota = sigue && !mal ? lugarEn(recibe, sigue) : null;
+      const recibe = golpe.quien === 'usuario' ? 'rival' : 'usuario'; const color = TINTA_DE[golpe.quien]; const mal = golpe.resultado === 'error';
+      const desde = desdeDonde(golpe.quien); const cae = dondeCae(m, golpe); const fuerza = golpe.pelota?.velocidad ?? 0.4; const ms = (430 - 210 * fuerza) * vuelo;
+      const comba = golpe.pelota?.efecto === 'lateral' ? 34 : 12 * Math.sign(cae[0] - desde[0] || 1); const pelota = sigue && !mal ? lugarEn(m, recibe, sigue) : null;
+      if (dicho) capa.encima.innerHTML = escribir([m.centro, m.red + (golpe.quien === 'usuario' ? 34 : -22)], dicho, color);
       const corre = pelota && buscar(recibe, pelota, comoLlega(golpe), ms * 1.5);
-      await trazar(trazo(desde, cae, { comba }), color, 2.4 + 2.8 * fuerza, ms); agregar(capa.rayas, `<path d="${punta([(desde[0] + cae[0]) / 2 + comba * 0.3, (desde[1] + cae[1]) / 2], cae)}" stroke="${color}" stroke-width="${2.6 + 1.6 * fuerza}"/>`);
-      if (mal) { capa.encima.innerHTML = cruz(cae, 9, color, 4); return; }
+      await trazar(trazo(desde, cae, { comba }), color, (2.4 + 2.8 * fuerza) * aprieta, ms);
+      agregar(capa.rayas, `<path d="${punta([(desde[0] + cae[0]) / 2 + comba * 0.3, (desde[1] + cae[1]) / 2], cae)}" stroke="${color}" stroke-width="${(2.6 + 1.6 * fuerza) * aprieta}"/>`);
+      if (mal) { capa.encima.insertAdjacentHTML('beforeend', cruz(cae, 9, color, 4)); return; }
       if (!pelota) return;
       agregar(capa.rayas, `<path d="${trazo(cae, pelota)}" stroke="${COLORES.lapiz}" stroke-width="2" stroke-dasharray="3 6"/>`); await corre;
-      capa.encima.innerHTML = `<circle cx="${pelota[0]}" cy="${pelota[1]}" r="7.5" fill="#fffdf6" stroke="${COLORES.tinta}" stroke-width="2.6"/>`;
+      capa.encima.insertAdjacentHTML('beforeend', `<circle cx="${pelota[0]}" cy="${pelota[1]}" r="7.5" fill="#fffdf6" stroke="${COLORES.tinta}" stroke-width="2.6"/>`);
     },
     /** Qué trae la pelota que espera. */
-    anotar(que, golpe) {
-      const { tramos } = recorridoDe(golpe, lugarDe(golpe.quien, golpe.posicion, MANOS), null); const [x, y] = enLaHoja(tramos.at(-2).hasta);
-      capa.encima.insertAdjacentHTML('beforeend', texto([Math.max(118, Math.min(210, x)), y - 24], que, COLORES.roja, 17, 'middle', -2));
-    },
+    anotar(que, golpe) { const [x, y] = dondeCae(m, golpe); capa.encima.insertAdjacentHTML('beforeend', escribir([x, y - 24], que)); },
 
-    /** Los tres lados para elegir. `alTocar(clave)` avisa cuál. */
-    zonas(zonas, elegida, alTocar) {
-      capa.zonas.innerHTML = zonas.map((z) => { const [x, y] = enLaHoja({ x: LADO_DE[z.clave] * 0.5, y: 0.93 }); const si = z.clave === elegida;
-        return `<g data-zona="${z.clave}"><ellipse cx="${x}" cy="${y}" rx="40" ry="31" fill="${si || z.abierta ? '#ffd84a' : '#fff'}" fill-opacity="${si ? 0.75 : z.abierta ? 0.42 : 0.28}" stroke="${si ? COLORES.verde : COLORES.tinta}" stroke-width="${si ? 3.6 : 1.9}" ${si ? '' : 'stroke-dasharray="6 5"'} transform="rotate(-3 ${x} ${y})"/>${texto([x, y + 5], { derecha: 'su derecha', medio: 'al medio', reves: 'su revés' }[z.clave], si ? COLORES.verde : COLORES.tinta, 13.5)}</g>`; }).join('');
+    /** Los tres lados para elegir y, en puntitos, por dónde iría el golpe elegido. `alTocar(clave)` avisa cuál. */
+    zonas(zonas, elegida, pelota, alTocar) {
+      const [rx, ry] = m.lado;
+      capa.zonas.innerHTML = zonas.map((z) => { const [x, y] = m.enLaHoja({ x: LADO_DE[z.clave] * 0.5, y: 0.93 }); const si = z.clave === elegida;
+        return `<g data-zona="${z.clave}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${si || z.abierta ? '#ffd84a' : '#fff'}" fill-opacity="${si ? 0.75 : z.abierta ? 0.42 : 0.28}" stroke="${si ? COLORES.verde : COLORES.tinta}" stroke-width="${si ? 3.6 : 1.9}" ${si ? '' : 'stroke-dasharray="6 5"'} transform="rotate(-3 ${x} ${y})"/>${texto([x, y + 5], NOMBRE_DEL_LADO[z.clave], si ? COLORES.verde : COLORES.tinta, m.letra)}</g>`; }).join('');
       for (const g of capa.zonas.children) g.addEventListener('click', () => alTocar(g.dataset.zona));
+      capa.amague.innerHTML = zonas.filter((z) => (elegida ? z.clave === elegida : pelota)).map((z) => `<path d="${trazo(desdeDonde('usuario'), m.enLaHoja({ x: LADO_DE[z.clave] * 0.42, y: PICA[pelota?.profundidad ?? 'media'] }), { comba: pelota?.efecto === 'lateral' ? 34 : 12 * LADO_DE[z.clave], tiembla: 0 })}" stroke="${COLORES.verde}" stroke-width="${elegida ? 4.4 : 3}" stroke-dasharray="1 10" opacity="${elegida ? 1 : 0.55}"/>`).join('');
     },
-    sinZonas() { capa.zonas.innerHTML = ''; },
+    sinZonas() { capa.zonas.innerHTML = ''; capa.amague.innerHTML = ''; },
   };
 }

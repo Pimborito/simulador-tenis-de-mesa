@@ -1,63 +1,106 @@
-// El partido en el cuaderno: la mesa de arriba en una hoja y, en la otra, el tanteador, lo que se vio del rival y los golpes. Cada golpe se dibuja con el lápiz.
+// El partido en el cuaderno. En PC, la mesa en una página y el resto en la otra; en el celular, todo en una hoja, con lo que se vio del rival en un señalador. Cada golpe se dibuja con el
+// lápiz, y en los puntos que importan la hoja se acerca, el lápiz aprieta y todo alrededor se oscurece.
 
-import { crearEleccion, loQueSeOfrece, puntosDeRiesgo } from '../eleccion.js';
-import { alTocar, armar, botonDeLectura, montar } from '../pagina.js';
-import { finalDe, loQueLlega } from '../textos.js';
+import { crearEleccion, loQueSeOfrece } from '../eleccion.js';
+import { alTocar, armar, botonDeLectura, foto, montar } from '../pagina.js';
+import { RITMOS } from '../ritmo.js';
+import { EFECTOS, finalDe, golpeDicho, LE_CUESTA, loQueTrae } from '../textos.js';
 import * as sonido from '../sonido.js';
 import { esperar, saltear } from '../tiempo.js';
+import { columnas, pelotaDe } from './golpes.js';
+import { pasarA } from './giro.js';
+import { antesDelPartido, finDelPartido, finDelSet } from './hojas.js';
 import { palitos } from './mano.js';
-import { crearPlano, HOJA, rayasDe } from './plano.js';
+import { marcaDe } from './persona.js';
+import { crearPlano, dibujito } from './plano.js';
+import { comoLaCree, leerElSaque } from './saque.js';
 
 const PREGUNTA = { saque: '¿Cómo sacás?', recepcion: '¿Cómo la devolvés?', tercera: '¿Cómo la seguís?', peloteo: '¿Y ahora?' };
-const dibujito = (punto) => `<svg viewBox="${HOJA}" class="${punto.ganoElUsuario ? 'gana' : 'pierde'}"><rect x="30" y="62" width="268" height="396"/><path d="M14 260H314"/><g>${rayasDe(punto.golpes)}</g></svg>`;
+const ULTIMOS = 12;
+const GENTE = { usuario: { nombre: 'Nico', fotos: 'nico' }, rival: { nombre: 'Medina', fotos: 'medina' } };
+const instantanea = (quien, gesto) => `<div class="instantanea ${quien}"><i class="cinta"></i><img src="imagenes/${GENTE[quien].fotos}-${gesto}.webp" alt=""><b>${marcaDe(quien)}${GENTE[quien].nombre}</b></div>`;
+/** Las dos fotos con el tanteador en el medio. */
+const tablero = ([a, b], debajo, [mio, suyo] = ['neutral', 'neutral'], importa = false) => `<header class="tablero">${instantanea('usuario', mio)}<div class="tanto"><p><b>${a}</b><i>–</i><b>${b}</b></p><small class="${importa ? 'importa' : ''}">${debajo}</small></div>${instantanea('rival', suyo)}</header>`;
 
 export async function crearVistaDelCuaderno(vista) {
-  const escenario = armar(`<main class="cuaderno"><img class="fondo" src="imagenes/cuaderno-${vista}.webp" alt="">
-    <section class="hoja dibujo"><header><b class="set"></b><span class="juego"></span></header><svg class="plano" viewBox="${HOJA}"></svg><div class="final"></div></section>
-    <section class="hoja cosas"><header class="tanto"><span>Vos</span><b>0</b><i>–</i><b>0</b><span>Medina</span><small></small></header><div class="ultimos"></div><div class="visto"></div><div class="abajo"></div></section></main>`);
-  const { sacar } = montar(escenario, vista); const q = (s) => escenario.querySelector(s); const plano = crearPlano(q('.plano')); const abajo = q('.abajo');
-  let notas; let ultimos; let quieroJugar; let lectura; let repintar = null; // mientras elige, cómo volver a mostrar los golpes si cambia la lectura
+  const paleta = await foto('paleta-roja');
+  const escenario = armar(`<main class="cuaderno"><div class="libro"><img class="fondo" src="imagenes/cuaderno-${vista}.webp" alt=""><section class="hoja izquierda"></section><section class="hoja derecha"></section><div class="giro"></div></div><div class="sombra"></div></main>`);
+  const { escala, sacar } = montar(escenario, vista); const q = (s) => escenario.querySelector(s); const libro = q('.libro'); const nitidez = Math.min(2.5, Math.max(1, escala() * devicePixelRatio));
+  let op; let ultimos = []; let plano; let creyo = null; // `creyo`: lo que creyó del saque, si se equivocó, hasta que le pega
+  let repintar = null; // mientras elige, cómo volver a mostrar los golpes si cambia la lectura
 
-  function anotar({ marcador, sets, set, enJuego }) {
-    const [a, b] = escenario.querySelectorAll('.tanto b'); [a.textContent, b.textContent] = marcador; q('.tanto small').innerHTML = `sets<br><b>${sets[0]} a ${sets[1]}</b>`;
-    q('.set').textContent = `Set ${set}`; const juego = q('.juego'); juego.textContent = enJuego ?? 'Final · Súper Serie, 3ra'; juego.classList.toggle('importa', Boolean(enJuego));
-    q('.ultimos').innerHTML = ultimos.map(dibujito).join(''); const flojo = notas.ladoFlojo();
-    q('.visto').innerHTML = `<i></i><b>Lo que vi de Medina</b>${notas.saques(vista === 'pc' ? 3 : 2).map(([donde, n]) => `<p>saca ${donde} ${palitos(n)}</p>`).join('') || '<p>todavía nada</p>'}${flojo ? `<p class="flojo">${flojo}</p>` : ''}`;
+  /** Da vuelta a la hoja de un set que empieza: la mesa vacía y el tanteador en cero. */
+  async function hojaDeLosPuntos({ set, sets }, gira) {
+    const mesa = armar('<svg class="plano"></svg>'); crearPlano(mesa, vista);
+    await pasarA(libro, vista, {
+      izquierda: `<header class="arriba"><b class="set">Set ${set}</b><span>Final · Súper Serie, 3ra</span></header>${mesa.outerHTML}<div class="final"></div>`,
+      derecha: `<div class="arriba">${tablero([0, 0], dondeVan(set, sets))}</div><div class="ultimos"></div><button class="senalador">Lo que vi</button><div class="visto papel">${loVisto()}</div><div class="abajo"></div>`,
+    }, { clase: 'del-punto', gira });
+    ultimos = []; plano = crearPlano(q('.plano'), vista); q('.senalador').addEventListener('click', () => q('.visto').classList.add('abierto')); q('.visto').addEventListener('click', () => q('.visto').classList.remove('abierto'));
   }
+  const dondeVan = (set, sets) => `Set ${set}${set > 1 ? ` · ${sets[0]} a ${sets[1]}` : ''}`;
+  function loVisto() {
+    const flojo = op.notas.ladoFlojo();
+    return `<i class="cinta"></i><b>Lo que vi de Medina</b>${op.notas.saques(3).map(([donde, n]) => `<p>saca ${donde} ${palitos(n)}</p>`).join('') || '<p>todavía nada</p>'}${flojo ? `<p class="flojo">${LE_CUESTA[flojo]}</p>` : ''}`;
+  }
+  const carasDe = (gano) => (gano ? ['sonriente', 'neutral'] : ['neutral', 'sonriente']);
+  const gestosDe = (tension) => (tension ? ['concentrado', 'concentrado'] : ['neutral', 'neutral']);
+  function anotar({ marcador, sets, set, enJuego, tension }, gestos = gestosDe(tension)) {
+    escenario.dataset.tension = tension; q('.derecha .arriba').innerHTML = tablero(marcador, enJuego ?? dondeVan(set, sets), gestos, Boolean(enJuego)); q('.set').textContent = `Set ${set}`;
+    q('.ultimos').innerHTML = ultimos.map(dibujito).join(''); q('.visto').innerHTML = loVisto();
+  }
+  /** Mientras el punto se juega solo: a qué velocidad verlo, jugarlo uno o ir al próximo. */
   function solo() {
-    if (abajo.querySelector('.solo')) return;
-    abajo.classList.remove('hecho'); abajo.innerHTML = '<div class="solo"><p>Este punto se juega solo</p><button data-solo="quiero">Este lo juego yo</button><button data-solo="saltear">Ir a mi próximo punto</button></div>';
-    abajo.querySelector('.solo').addEventListener('click', (e) => { const que = e.target.dataset.solo; if (que === 'saltear') saltear(); if (que === 'quiero') { quieroJugar(); e.target.classList.add('si'); saltear(); } });
+    const abajo = q('.abajo'); if (abajo.querySelector('.solo')) return; abajo.classList.remove('hecho');
+    const pintar = () => { abajo.innerHTML = `<div class="solo"><p>Este punto se juega solo</p><div class="ritmos">${Object.entries(RITMOS).map(([clave, r]) => `<button data-ritmo="${clave}" class="${clave === op.ritmo.clave ? 'si' : ''}">${r.nombre}</button>`).join('')}</div><button class="grande" data-solo="saltear">Ir a mi próximo punto</button><button class="grande" data-solo="quiero">El que viene lo juego yo</button></div>`; };
+    pintar(); abajo.onclick = ({ target: { dataset, classList } }) => {
+      if (dataset.ritmo) { op.ritmo.poner(dataset.ritmo); pintar(); }
+      if (dataset.solo === 'saltear') saltear();
+      if (dataset.solo === 'quiero') { op.quieroJugar(); classList.add('si'); }
+    };
   }
-  const cerrarCon = (html) => { abajo.classList.remove('hecho'); abajo.innerHTML = `<div class="cierre">${html}</div>`; };
+  const vaciarAbajo = () => { const abajo = q('.abajo'); abajo.onclick = null; abajo.innerHTML = ''; };
+  let abierto = false; // la primera hoja ya está abierta: no gira
+  /** Da vuelta la hoja y espera que elija cómo seguir. `sigue`: el set que viene, si el partido no terminó. */
+  async function hojaDe(hojas, sigue) {
+    escenario.dataset.tension = 0; await pasarA(libro, vista, hojas, { clase: 'del-set', gira: abierto }); abierto = true;
+    const que = await alTocar(q('.hoja.derecha'), 'sigue'); sonido.lapiz(0.18); if (sigue) await hojaDeLosPuntos(sigue); return que;
+  }
 
   return {
     cerrar: sacar,
-    async empezar(op) { ({ notas, quieroJugar, lectura } = op); escenario.append(botonDeLectura(lectura, () => repintar?.())); ultimos = [...op.ultimos]; anotar(op.tanto); await esperar(500); },
-    async arrancaElPunto({ rapido, ...tanto }) { anotar(tanto); plano.limpiar(notas.piques()); if (rapido) solo(); else abajo.innerHTML = ''; if (tanto.enJuego && !rapido) sonido.latido(); await esperar(rapido ? 60 : 350); },
-    golpe: (golpes, i, { rapido, espera }) => plano.golpe(golpes[i], { rapido, sigue: espera ?? golpes[i + 1]?.posicion ?? null }),
-    async cierraElPunto(punto, { rapido, cierraSet, ...tanto }) {
-      const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-10); anotar(tanto); if (!rapido || cierraSet) sonido.gente(gano);
+    empezar(opciones) { op = opciones; escenario.append(botonDeLectura(op.lectura, () => repintar?.())); },
+    async arrancaElPunto({ solo: esSolo, ritmo, ...tanto }) {
+      anotar(tanto); plano.limpiar(op.notas.piques(), tanto.tension); if (esSolo) solo(); else vaciarAbajo(); if (tanto.tension && !esSolo) sonido.latido(); await esperar(ritmo.arranque);
+    },
+    async golpe(golpes, i, { ritmo, espera }) {
+      const golpe = golpes[i]; const seEntera = i === 1 && creyo; if (i === 1) creyo = null;
+      await plano.golpe(golpe, { vuelo: ritmo.vuelo, sigue: espera ?? golpes[i + 1]?.posicion ?? null, dicho: seEntera ? `era ${EFECTOS[golpes[0].pelota.efecto].dicho}` : ritmo.nombra ? golpeDicho(golpe) : '' });
+      if (!espera) await esperar(seEntera ? 700 : ritmo.entre);
+    },
+    async cierraElPunto(punto, { ritmo, cierraSet, solo: esSolo, ...tanto }) {
+      const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-ULTIMOS); anotar({ ...tanto, tension: Number(escenario.dataset.tension) }, carasDe(gano)); if (!esSolo || cierraSet) sonido.gente(gano);
       const cartel = q('.final'); cartel.innerHTML = `<b>${finalDe(punto)}</b>${cierraSet ? `<span>Set para ${gano ? 'vos' : 'Medina'}</span>` : ''}`; cartel.className = `final se ${gano ? 'gana' : 'pierde'}`;
-      await esperar(cierraSet ? 1900 : rapido ? 420 : 1350); cartel.className = 'final';
+      await esperar(cierraSet ? 1900 : ritmo.cierre); cartel.className = 'final';
     },
-    async elegirGolpe(decision, tanto) {
-      anotar(tanto); const { puntoEnCurso } = decision.situacion; if (puntoEnCurso.length) plano.anotar(loQueLlega(decision.situacion).toLowerCase(), puntoEnCurso.at(-1));
+    /** Lee el saque que le hicieron. */
+    async leer({ pelota }) { const cree = await leerElSaque({ hoja: q('.hoja.izquierda'), abajo: q('.abajo') }, { vista, paleta, lectura: op.lectura.valor, pelota, nitidez }); creyo = cree === pelota.efecto ? null : { cree }; },
+    async elegirGolpe(real, tanto) {
+      const decision = creyo ? comoLaCree(real, creyo.cree) : real; const { tipo: fase } = decision; const { puntoEnCurso } = decision.situacion; const abajo = q('.abajo');
+      anotar(tanto); if (puntoEnCurso.length) plano.anotar(loQueTrae(decision.situacion.pelotaQueLlega), puntoEnCurso.at(-1)); if (tanto.tension) sonido.latido();
       const pintar = () => {
-        const { tipo, zona } = eleccion.elegido; const { golpes, zonas } = loQueSeOfrece(decision, lectura.pistas); plano.zonas(zonas, zona, eleccion.zona);
-        abajo.innerHTML = `<h2>${PREGUNTA[decision.tipo]}</h2><div class="golpes de${golpes.length}">${golpes.map((g) => `<button data-golpe="${g.clave}" class="${g.tono} ${g.clave === tipo ? 'si' : ''}"><b>${g.nombre}</b><span>${g.texto.toLowerCase()}</span>${puntosDeRiesgo(g.riesgo)}<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path pathLength="1" d="M4 6Q200 -5 392 5Q406 32 390 54Q190 65 6 55Q-10 30 9 2"/></svg></button>`).join('')}</div>`;
+        const { tipo, zona } = eleccion.elegido; const { golpes, zonas } = loQueSeOfrece(decision, op.lectura.pistas); plano.zonas(zonas, zona, tipo && pelotaDe(fase, tipo), eleccion.zona); abajo.innerHTML = `<h2>${PREGUNTA[fase]}</h2>${columnas(fase, golpes, tipo)}`;
       };
-      const eleccion = crearEleccion(() => { sonido.lapiz(0.18); pintar(); }); const tocar = (e) => { const b = e.target.closest('[data-golpe]'); if (b) eleccion.golpe(b.dataset.golpe); };
-      abajo.classList.remove('hecho'); pintar(); repintar = pintar; abajo.addEventListener('click', tocar);
-      const elegido = await eleccion.listo; abajo.removeEventListener('click', tocar); repintar = null; plano.sinZonas(); abajo.classList.add('hecho'); return elegido;
+      const eleccion = crearEleccion(() => { sonido.lapiz(0.18); pintar(); });
+      abajo.classList.remove('hecho'); pintar(); repintar = pintar; abajo.onclick = (e) => { const b = e.target.closest('[data-golpe]'); if (b) eleccion.golpe(b.dataset.golpe); };
+      const elegido = await eleccion.listo; abajo.onclick = null; repintar = null; plano.sinZonas(); abajo.classList.add('hecho'); return elegido;
     },
-    async elegirPlan(decision, tanto) {
-      anotar({ ...tanto, marcador: [0, 0] }); plano.limpiar(); cerrarCon(`<h2>${decision.titulo}: ¿cómo lo jugás?</h2>${decision.elecciones.planes.map((p) => `<button data-plan="${p.clave}">${p.nombre}</button>`).join('')}`);
-      const plan = await alTocar(abajo, 'plan'); abajo.innerHTML = ''; return plan;
-    },
-    async terminar({ gano, sets }) {
-      sonido.gente(gano); cerrarCon(`<h2 class="${gano ? 'gana' : 'pierde'}">${gano ? '¡Ganaste!' : 'Ganó Medina'}</h2><p>${sets.map(([a, b]) => `${a}-${b}`).join(' · ')}</p><button data-sale="otra">Jugarlo otra vez</button><button data-sale="cambiar">Probarlo en la mesa</button><button data-sale="menu">Volver al menú</button>`);
-      return alTocar(abajo, 'sale');
-    },
+
+    /** @returns {Promise<string>} el plan elegido */
+    antesDelPartido: (datos) => hojaDe(antesDelPartido({ ...datos, tablero: tablero([0, 0], 'Todavía no empezó') }), { set: 1, sets: [0, 0] }),
+    /** @returns {Promise<string>} el plan elegido, o `igual` si no había para elegir */
+    entreSets: ({ marcador, sets, ...datos }) => hojaDe(finDelSet({ ...datos, tablero: tablero(marcador, `Set para ${datos.gano ? 'vos' : 'Medina'} · ${sets[0]} a ${sets[1]}`, carasDe(datos.gano)) }), { set: datos.set + 1, sets }),
+    /** @returns {Promise<string>} `otra` o `menu` */
+    terminar: ({ marcador, ...datos }) => { sonido.gente(datos.gano); return hojaDe(finDelPartido({ ...datos, tablero: tablero(marcador, 'Terminado', carasDe(datos.gano)) }), null); },
   };
 }
