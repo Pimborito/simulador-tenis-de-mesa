@@ -45,14 +45,17 @@ import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelE
 import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
 import { semanaDeEstudioDelEntrenador, formasDeTrabajarMas } from '../carrera/estudioYTrabajo.js';
 import { cumpleElPlan } from './timeout.js';
-import { consejosDelPrincipal, registrarConsejosDelPrincipal } from './consejosDelPrincipal.js';
+import { consejosDelPrincipal, contarConsejosDelPrincipal } from './consejosDelPrincipal.js';
+import { cerrarSemanaConElPrincipal } from './relacionConElPrincipal.js';
+import { competenciasParaAcompanar } from './miradaDeAlumnos.js';
+import { anotarLaMejora } from './loQueMejoraron.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { accionesDelEntrenador, factorDeSusVideos, losDeMasDelVideo, planQueSumaElAnalista, cuidarALosAlumnos } from './equipoPropio.js';
 import { costoDeUnViaje, cerrarSemanaDeEstres, motivoDeNoVacaciones, costoDeLasVacaciones, tomarseVacaciones } from './nivelDeVida.js';
 import { prepararBecas, cerrarBecas } from './becas.js';
 import { registrarSemanaDeAlumnos, revisarFormados } from './prestigio.js';
 import { anotarHastaDonde } from '../carrera/hastaDonde.js';
-import { ofertasDeEntrenador } from './ofertas.js';
+import { ofertasDePrincipal } from './ofertas.js';
 import {
   aplicarDecisionesDelTecnico, contextoDelTecnico, evaluarTorneos, evaluarCircuito, proximosDeLaSeleccion, ofertaDeSeleccion,
 } from './seleccionTecnica.js';
@@ -70,6 +73,8 @@ import { sesionDeKinesiologia } from '../lesiones.js';
 import { sociosDelClub } from '../club/lugar.js';
 import { moverSocios, prepararEntrada } from '../club/socios.js';
 
+/** Las acciones con las que un ayudante se ocupa de sus alumnos: las mira el principal. */
+const POR_SUS_ALUMNOS = new Set(['charla', 'psicologo', 'kinesiologia', 'video']);
 const PLAN_POR_DEFECTO = { inicial: 'auto', siPierde: 'auto' };
 
 /**
@@ -213,7 +218,14 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     }
   }
 
-  if (delPrincipal.principal) registrarConsejosDelPrincipal(partida, delPrincipal.principal, delPrincipal.consejos, { efectivas, presentes, profe });
+  // Lo que el principal del club ve de su ayudante: los resultados se saben cuando avanza el mundo (v0.140).
+  const antePrincipal = delPrincipal.principal && {
+    consejos: contarConsejosDelPrincipal(partida, delPrincipal.principal, delPrincipal.consejos, { efectivas, presentes, profe }),
+    atendio: vacaciones || Boolean(hechoDeCurso) || Boolean(decisiones.plan) || Boolean(profe?.pedidosAceptados.length) || Boolean(presentes?.size) || efectivas.some((e) => e.estado === 'hecha' && POR_SUS_ALUMNOS.has(e.tipo)),
+    acompano: Boolean(presentes?.size),
+    dejoSolos: !vacaciones && !hechoDeCurso && Boolean(presentes) && !competenciasElegidas(mundo, decisiones.presencia).length && competenciasParaAcompanar(mundo, alumnos).length > 0,
+    curso: hechoDeCurso?.tipo === 'capacitacion' ? 'capacitacion' : hechoDeCurso?.completoNivel ? 'curso' : null,
+  };
 
   cuidarALosAlumnos(entrenador, alumnos); // su preparador físico (v0.99)
 
@@ -230,7 +242,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
 
   // Lo que pasó con los alumnos y con él.
   const delMundo = alumnosDelEntrenador(mundo, entrenador);
-  const { titulos } = registrarSemanaDeAlumnos(entrenador, delMundo, r);
+  const { titulos, podios } = registrarSemanaDeAlumnos(entrenador, delMundo, r);
   const { gastoDeGiras, frenos: frenosDeBecas } = cerrarBecas(partida, deBecas, r.internacional, semanaJugada);
   frenos.push(...frenosDeBecas);
   acciones.becas = { giras: gastoDeGiras, beca: deBecas.gastoDeLaBeca };
@@ -240,6 +252,8 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     sincronizarProfe(mundo, entrenador);
   }
   novedadesDeAlumnos(partida, idsAntes, delMundo, r, frenos);
+  anotarLaMejora(entrenador, delMundo);
+  if (antePrincipal) cerrarSemanaConElPrincipal(partida, delPrincipal.principal, { ...antePrincipal, alumnos: delMundo, titulos, podios });
   if (entrenador.rol === 'ayudante') asignarAlumnosAlAyudante(mundo, azar, entrenador);
   if (!rol) frenos.push({ tipo: 'sinClub' });
 
@@ -254,7 +268,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
 
   // Ofertas de principal cuando abre el libro de pases (el dueño de un club no recibe); el curso de la semana, si lo puede hacer.
   if (r.libroDePases && !partida.club) {
-    const ofertas = ofertasDeEntrenador(mundo, azar, entrenador);
+    const ofertas = ofertasDePrincipal(partida);
     if (ofertas.length) {
       partida.ofertasPendientes.entrenador = ofertas;
       frenos.push({ tipo: 'ofertaEntrenador', ofertas });
@@ -366,7 +380,7 @@ function haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) {
   if (!caja.pedir(costo)) { bloqueos.push({ concepto: 'curso', monto: costo, detalle: evento.detalle }); return null; }
   const { completoNivel } = registrarModulo(entrenador.formacion, evento);
   if (completoNivel) frenos.push({ tipo: 'cursoCompleto', nivel });
-  return { tipo: 'modulo', nivel };
+  return { tipo: 'modulo', nivel, completoNivel };
 }
 
 /** Pedidos, lesiones, estrés y los que se fueron: relaciones y frenos. */

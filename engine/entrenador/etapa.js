@@ -6,7 +6,7 @@
 //     tecnico, cargosDeTecnico, medallasDeSeleccion (v0.34) }
 // Se empieza sin club hasta aceptar la propuesta del club donde jugaba (siempre hay una) u otra, y de ayudante.
 
-import { PRESTIGIO } from '../../data/entrenador.js';
+import { PRESTIGIO, ROLES } from '../../data/entrenador.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { nivelGeneral } from '../jugador.js';
 import { reputacionEn } from '../reputacion.js';
@@ -14,7 +14,8 @@ import { distanciaKm } from '../../data/geografia.js';
 import { rivalesFijos } from '../carrera/rivales.js';
 import { crearFormacion } from './cursos.js';
 import { crearMedallasDeSeleccion } from './seleccionTecnica.js';
-import { entrarComoAyudante, pasarAPrincipal, asignarAlumnosAlAyudante, quitarDelClub, sincronizarProfe } from './profeDelUsuario.js';
+import { conocerAlPrincipal } from './relacionConElPrincipal.js';
+import { entrarComoAyudante, pasarAPrincipal, asignarAlumnosAlAyudante, chicosParaUnAyudante, quitarDelClub, sincronizarProfe } from './profeDelUsuario.js';
 
 /**
  * Lo que se arrastra a la etapa entrenador (Diseño > Pase a entrenador): reputación, contactos y lo aprendido jugando.
@@ -55,18 +56,22 @@ export function crearEntrenador(partida) {
 }
 
 /**
- * Las propuestas con que empieza: siempre la del club donde jugaba (de ayudante) y, si tiene reputación, alguna de otro club.
- * @returns {Array<{ clubId, rol: 'ayudante', fija?: boolean }>}
+ * Las propuestas con que empieza: siempre la del club donde jugaba (de ayudante); si ese club no tiene chicos para darle, la del más cercano que sí (v0.140.0), y, si tiene
+ * reputación, alguna de otro club.
+ * @returns {Array<{ clubId, rol: 'ayudante', fija?: boolean, conChicos?: boolean }>}
  */
 export function propuestasIniciales(partida) {
   const { mundo, usuario, azar } = partida;
   const propio = partida.carrera.cierre?.clubId ?? usuario.clubId;
   const ofertas = [{ clubId: propio, rol: 'ayudante', fija: true }];
+  const cercanos = mundo.clubes.filter((c) => c.id !== propio && !c.cerrado).sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona));
+  const alcanzan = (clubId) => chicosParaUnAyudante(mundo, clubId).length >= ROLES.ayudante.cupo;
+  const conChicos = alcanzan(propio) ? null : cercanos.find((c) => alcanzan(c.id));
+  if (conChicos) ofertas.push({ clubId: conChicos.id, rol: 'ayudante', conChicos: true });
   const chance = Math.min(0.6, partida.entrenador.prestigio * 0.02);
   if (azar.chance(chance)) {
-    const cercanos = [...mundo.clubes].filter((c) => c.id !== propio && !c.cerrado)
-      .sort((a, b) => distanciaKm(usuario.zona, a.zona) - distanciaKm(usuario.zona, b.zona)).slice(0, 5);
-    ofertas.push({ clubId: azar.elegir(cercanos).id, rol: 'ayudante' });
+    const otro = azar.elegir(cercanos.slice(0, 5));
+    if (otro !== conChicos) ofertas.push({ clubId: otro.id, rol: 'ayudante' });
   }
   return ofertas;
 }
@@ -83,6 +88,7 @@ export function iniciarComoAyudante(partida, clubId) {
   entrenador.roles.push({ rol: 'ayudante', clubId, anio: mundo.anio, semana: mundo.semana });
   if (!entrenador.contactos.clubes.includes(clubId)) entrenador.contactos.clubes.push(clubId);
   asignarAlumnosAlAyudante(mundo, azar, entrenador);
+  conocerAlPrincipal(partida, club);
   partida.ofertasPendientes.entrenador = [];
 }
 

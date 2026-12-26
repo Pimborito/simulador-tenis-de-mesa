@@ -12,7 +12,7 @@ import { crearFormacion, puedeAnotarseAlModulo, registrarModulo, puedeSerTecnico
 import { iniciarComoAyudante, iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
 import { alumnosDelEntrenador, profeDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 import { candidatosDeLaSemana, observar, informeDe } from '../../engine/entrenador/scouting.js';
-import { ofertasDeEntrenador, semanasMinimasParaPrincipal } from '../../engine/entrenador/ofertas.js';
+import { ofertasDePrincipal, semanasMinimasParaPrincipal } from '../../engine/entrenador/ofertas.js';
 import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenador.js';
 import { cumpleElPlan } from '../../engine/entrenador/timeout.js';
 import { ejerciciosDeLaSesion } from '../../engine/carrera/profe.js';
@@ -56,8 +56,8 @@ const [a1] = alumnos;
 const plan = { grupo: null, porAlumno: { [a1.id]: ['saqueTerceraBola', 'multibolaReves'] } };
 jugarSemanaEntrenador(partida, { plan });
 verificar(profe.plan.porAlumno[a1.id]?.[0] === 'saqueTerceraBola', 'el plan por alumno queda guardado');
-const sesion = ejerciciosDeLaSesion(a1, profe, partida.azar);
-const sesiones = Array.from({ length: 30 }, () => ejerciciosDeLaSesion(a1, profe, partida.azar));
+const sesion = ejerciciosDeLaSesion(profe, a1, partida.azar);
+const sesiones = Array.from({ length: 30 }, () => ejerciciosDeLaSesion(profe, a1, partida.azar));
 verificar(sesiones.some((s) => s.includes('saqueTerceraBola')) && sesiones.every((s) => s.length > 0), `la sesión usa el plan (${sesion.join(', ')})`);
 
 console.log('3. Acciones de la semana');
@@ -80,10 +80,12 @@ verificar(informeDe(entrenador, c).observaciones === 6, 'las observaciones se cu
 console.log('5. Ofertas y principal');
 const minimas = semanasMinimasParaPrincipal(entrenador);
 verificar(minimas >= 52 && minimas <= 156, `semanas mínimas para ser principal: ${minimas}`);
-verificar(ofertasDeEntrenador(mundo, partida.azar, entrenador).length === 0, 'recién llegado no recibe ofertas de principal');
+verificar(ofertasDePrincipal(partida).length === 0, 'recién llegado no recibe ofertas de principal');
 entrenador.semanasEnElRol = 200;
-const ofertas = ofertasDeEntrenador(mundo, partida.azar, entrenador);
-verificar(ofertas.some((o) => o.clubId === entrenador.clubId) || Array.from({ length: 30 }, () => ofertasDeEntrenador(mundo, partida.azar, entrenador)).some((l) => l.some((o) => o.clubId === entrenador.clubId)), 'con tiempo, el club propio le ofrece ser principal');
+for (const a of alumnosDelEntrenador(mundo, entrenador)) { a.relacionProfe = 90; a.alumnoDe.semanas = 60; a.alumnoDe.atributosAlLlegar = Object.fromEntries(Object.entries(a.atributos).map(([k, v]) => [k, v - 15])); }
+entrenador.formacion.nivel = 1;
+const ofertas = ofertasDePrincipal(partida);
+verificar(ofertas.some((o) => o.clubId === entrenador.clubId) || Array.from({ length: 30 }, () => ofertasDePrincipal(partida)).some((l) => l.some((o) => o.clubId === entrenador.clubId)), 'con tiempo, el club propio le ofrece ser principal');
 iniciarComoPrincipal(partida, entrenador.clubId);
 alumnos = alumnosDelEntrenador(mundo, entrenador);
 verificar(entrenador.rol === 'principal' && alumnos.length > 2, `como principal tiene más alumnos (${alumnos.length})`);
