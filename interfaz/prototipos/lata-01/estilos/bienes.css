@@ -2,3 +2,6 @@
 .bien { grid-template-columns: 5.4rem 1fr; } .bien img, .de-grande img { width: 100%; height: 4.6rem; object-fit: contain; filter: drop-shadow(0 3px 4px #0005); } .bien b { font: italic 1.4rem/1.15 b; text-transform: uppercase; } .bien span { font-size: 1.02rem; }
 .bien.mio em { display: inline-block; margin-top: .15rem; padding: .05em .6em; border-radius: 4px; background: var(--verde); color: #fff; font-weight: 700; } .para-elegir .linea { width: 100%; margin-top: .7rem; background: #fff9; }
 .de-grande { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: .5rem; opacity: .75; }
+/* Lo que ahorra y lo que gasta por semana, con la cuenta hecha. */
+.para-elegir .asi-quedaria dt small { display: block; font-size: .85em; line-height: 1.2; color: var(--suave); white-space: normal; } .asi-quedaria .cuenta { margin-bottom: .3em; border-top: 1.5px solid #0003; font-weight: 700; } .cuenta.a-favor dd { color: var(--verde); } .cuenta.en-contra dd { color: var(--rojo); }
+@media (max-width: 340px) { .para-elegir .asi-quedaria dt { white-space: normal; } }

@@ -43,7 +43,7 @@ export function nivelDeLaLata({ saldoNumero: saldo }, { semanas }) {
 
 /** El departamento, la casa y el auto, con lo que falta para cada uno. */
 function bienesALaVista({ vivienda, auto }, saldo) {
-  return [...vivienda.opciones, auto].map((b) => { const pone = b.hayQuePoner?.valor ?? null; return { ...b, gastoSemanal: b.gastoSemanal.valor, precio: b.precio.valor, hayQuePoner: pone, seVendeEn: b.seVendeEn.valor, falta: Math.max(0, pone - saldo) }; });
+  return [...vivienda.opciones, auto].map((b) => { const pone = b.hayQuePoner?.valor ?? null; return { ...b, gastoSemanal: b.gastoSemanal.valor, ahorroSemanal: b.ahorroSemanal.valor, precio: b.precio.valor, hayQuePoner: pone, seVendeEn: b.seVendeEn.valor, falta: Math.max(0, pone - saldo) }; });
 }
 
 export function plataALaVista({ economia, historial, inicio, bienes }) {
