@@ -4,6 +4,7 @@
 import { planDelProfe, plantillaDeArranque, plantillaPropia } from '../../engine/carrera/planDelProfe.js';
 import { motivoDeNoPoder } from '../../engine/carrera/semanaDelCentro.js';
 import { ajustarPlantilla, motivoPorLaEdad } from '../../engine/carrera/vida.js';
+import { manoDe } from '../../engine/partido/mesa.js';
 import { estaEnMirandela } from '../../engine/internacional/mirandela.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
@@ -108,7 +109,7 @@ export function vistaDeInicioJugador(partida, decisiones = {}) {
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
   const fecha = fechaDeLaSemana(mundo);
   return {
-    fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, aspecto: usuario.aspecto },
+    fecha: fecha.texto, persona: { ...partirNombre(usuario.nombre), completo: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, mano: manoDe(usuario), aspecto: usuario.aspecto },
     ...delClub(partida, usuario.clubId, '—'), ocupacion: ocupacionEscrita(usuario), nivel: redondear(nivelGeneral(usuario)),
     grupoDeCompetencia: vistaDelGrupo(partida),
     estado: estadoDelUsuario(usuario),
@@ -132,7 +133,7 @@ export function vistaDeInicioJugador(partida, decisiones = {}) {
 export function vistaDeFichaJugador(partida) {
   const { usuario } = partida;
   return {
-    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, mano: usuario.mano, aspecto: usuario.aspecto, nivel: redondear(nivelGeneral(usuario)),
+    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, mano: manoDe(usuario), aspecto: usuario.aspecto, nivel: redondear(nivelGeneral(usuario)),
     grupos: GRUPOS_DE_ATRIBUTOS.map(([categoria, nombre]) => ({
       nombre,
       atributos: Object.entries(ATRIBUTOS).filter(([, a]) => a.categoria === categoria).map(([clave, a]) => {

@@ -28,13 +28,14 @@ function clubDeLaVida({ mundo, usuario, entrenador, club: propio, etapa }) {
   return club ? { id: club.id, nombre: propio?.nombre ?? club.nombre, identidad: club.identidad ?? null } : null;
 }
 
-/** Lo que se muestra de una ranura sin abrirla. `club` y `hastaDonde` (v0.106.0) y `sexo` y `aspecto` (v0.111.0) faltan en las guardadas antes. */
+/** Lo que se muestra de una ranura sin abrirla. `club` y `hastaDonde` (v0.106.0) `sexo` y `aspecto` (v0.111.0) y `mano` (v0.140.1) faltan en las guardadas antes. */
 export function resumenDe(partida) {
   const { usuario, mundo } = partida;
   return {
     nombre: usuario.nombre ?? null,
     edad: usuario.edad,
     sexo: usuario.sexo,
+    mano: usuario.mano ?? null,
     aspecto: usuario.aspecto ?? null,
     etapa: partida.etapa,
     anio: mundo.anio,

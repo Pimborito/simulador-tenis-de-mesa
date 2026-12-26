@@ -4,6 +4,7 @@
 //           'frenoPendiente'    hay algo que contestar antes de seguir (`freno`)
 //           'finDeVida'         la vida terminó: se ve el legado y se puede renacer
 
+import { manoDe } from '../engine/partido/mesa.js';
 import { fechaEscrita } from './formato.js';
 import { delClub } from './vistas/clubes.js';
 import { acciones, OPCIONES_DE_PARTIDA } from './acciones.js';
@@ -13,7 +14,7 @@ function persona(partida) {
   const { usuario, entrenador } = partida;
   const clubId = partida.etapa === 'entrenador' ? entrenador?.clubId ?? null : usuario.clubId;
   return {
-    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, zona: usuario.zona, aspecto: usuario.aspecto,
+    nombre: usuario.nombre, edad: usuario.edad, sexo: usuario.sexo, estilo: usuario.estilo, zona: usuario.zona, mano: manoDe(usuario), aspecto: usuario.aspecto,
     ...delClub(partida, clubId),
     rol: partida.etapa === 'entrenador' ? (entrenador.rol ?? 'sinClub') : partida.etapa === 'jugador' ? 'jugador' : 'retirado',
   };

@@ -48,7 +48,7 @@ console.log('2. Lo que no se elige');
   verificar(!muchos.some((a, i) => (i % 2 ? ['rapado', 'copete'] : ['trenzas']).includes(a.pelo)), 'con peinados que van con cada uno');
 }
 
-console.log('3. Renacer');
+console.log('3. Con qué mano juega, y renacer');
 {
   const retirado = () => {
     const p = crearPartida({ semilla, arranque: 'deGrande', edad: 30, familia: 'media', aspecto: { piel: 'tono6', colorDePelo: 'rubio' } });
@@ -57,6 +57,13 @@ console.log('3. Renacer');
     if (!retirarseDeEntrenador(p).ok) throw new Error('no se pudo retirar');
     return p;
   };
+  for (const mano of ['zurda', 'diestra']) {
+    const jugador = crearPartida({ semilla, arranque: 'deGrande', edad: 30 }); jugador.usuario.mano = mano;
+    const enSuInicio = crearJuego({ partida: jugador }).enviar({ tipo: 'ver', pantalla: 'inicioJugador' }).datos.persona.mano; const manos = [crearJuego({ partida: jugador }).enviar({ tipo: 'estado' }).estado.persona.mano];
+    retirarse(jugador); iniciarComoPrincipal(jugador, jugador.ofertasPendientes.entrenador[0].clubId); manos.push(crearJuego({ partida: jugador }).enviar({ tipo: 'estado' }).estado.persona.mano);
+    jugador.usuario.edad = 66; retirarseDeEntrenador(jugador); manos.push(crearJuego({ partida: jugador }).enviar({ tipo: 'estado' }).estado.persona.mano);
+    verificar([enSuInicio, ...manos].every((m) => m === mano) && jugador.etapa === 'retirado', `la ${mano} se sabe de jugador, de entrenador y retirado`);
+  }
   const renacer = (parametros, p = retirado()) => crearJuego({ partida: p }).enviar({ tipo: 'accion', id: 'renacer', parametros });
   const { parametros } = crearJuego({ partida: retirado() }).enviar({ tipo: 'estado' }).estado.acciones[0];
   verificar(igual(parametros.aspecto.opciones, opciones.aspecto) && parametros.aspecto.opcional && parametros.zona.every((z) => z.club.id), 'ofrece las mismas opciones, y las zonas con su club');
@@ -74,7 +81,7 @@ console.log('4. Guardado');
 {
   await juego.enviar({ tipo: 'guardar', ranura: 'manual1' });
   const [ranura] = (await juego.enviar({ tipo: 'guardados' })).ranuras.filter((r) => r.ranura === 'manual1');
-  verificar(igual(ranura.aspecto, ELEGIDO) && ranura.sexo === 'f', 'la ranura lo muestra sin abrirla');
+  verificar(igual(ranura.aspecto, ELEGIDO) && ranura.sexo === 'f' && ranura.mano === juego.enviar({ tipo: 'estado' }).estado.persona.mano, 'la ranura lo muestra sin abrirla');
   const p = crearPartida({ semilla, arranque: 'deChico', nombre: 'Prueba Tres' });
   verificar(igual(desempaquetar(empaquetar(p)).usuario.aspecto, p.usuario.aspecto), 'guardada y cargada es igual');
   const esperado = p.usuario.aspecto;
