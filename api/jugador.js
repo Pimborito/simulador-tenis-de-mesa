@@ -2,9 +2,9 @@
 // a un torneo, el curso y un préstamo. Cada función valida y devuelve `{ ok, motivo? }`; lo que sale mal sale con el motivo escrito.
 
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../data/actividades.js';
-import { PEDIDOS } from '../data/carrera.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
+import { pedirleAlProfe } from '../engine/carrera/pedidoAlProfe.js';
 import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
 import { renovarEnEuropa, volverDeEuropa } from '../engine/carrera/contratoEnEuropa.js';
 import { selectivosQueVienen, torneosConLaSeleccion } from '../engine/carrera/seleccionDelJugador.js';
@@ -112,16 +112,7 @@ export function dejarLaPlantillaComoEstaba(partida, decisiones) {
 }
 
 /** Le pide un ejercicio al profe (o `null` para dejar de pedir). */
-export function pedirEjercicio(partida, decisiones, { ejercicio }) {
-  if (ejercicio !== null && !EJERCICIOS[ejercicio]) return { ok: false, motivo: `Ejercicio desconocido: "${ejercicio}"` };
-  decisiones.pedido = ejercicio;
-  return { ok: true };
-}
-
-/** Los ejercicios que se le pueden pedir al profe, con su nombre. */
-export function ejerciciosParaPedir() {
-  return Object.entries(PEDIDOS.ejercicioPorEstilo).map(([estilo, clave]) => ({ estilo, clave, nombre: EJERCICIOS[clave]?.nombre ?? clave }));
-}
+export const pedirEjercicio = (partida, decisiones, { ejercicio }) => pedirleAlProfe(partida, decisiones, ejercicio);
 
 /**
  * Se anota a un torneo (o se desanota con `anotado: false`). En la Súper Serie Todo Competidor juega siempre su división: las `categorias` (la de Damas)

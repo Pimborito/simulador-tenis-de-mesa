@@ -43,13 +43,13 @@ import { vistaDeCursos } from './vistas/cursos.js';
 import { vistaDelTecnico } from './vistas/tecnico.js';
 import { vistaDeNegocios } from './vistas/negocios.js';
 import { vistaDePruebas } from './vistas/pruebas.js';
-import { ejerciciosParaPedir } from './jugador.js';
+import { vistaDelPedido } from './vistas/pedidoAlProfe.js';
 
 export const PANTALLAS = {
   // Jugador
   inicioJugador: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDeInicioJugador(partida, d), avisoDelPlan: vistaDelAvisoDelPlan(partida, d) }) },
   fichaJugador: { para: ['jugador'], datos: (partida) => vistaDeFichaJugador(partida) },
-  plantilla: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDePlantilla(partida, d), avisoDelPlan: vistaDelAvisoDelPlan(partida, d), ejerciciosParaPedir: ejerciciosParaPedir() }) },
+  plantilla: { para: ['jugador'], datos: (partida, d) => ({ ...vistaDePlantilla(partida, d), avisoDelPlan: vistaDelAvisoDelPlan(partida, d), ...vistaDelPedido(partida, d) }) },
   inscripciones: { para: ['jugador'], datos: (partida, d) => vistaDeInscripciones(partida, d) },
   ranking: { para: ['jugador'], datos: (partida) => vistaDeRanking(partida) },
   entrenamientoDeLaSemana: { para: ['jugador'], datos: (partida) => vistaDelEntrenamientoDeLaSemana(partida) },

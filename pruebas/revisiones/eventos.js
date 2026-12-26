@@ -22,13 +22,15 @@ const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${
 const semilla = argumento(0, 5);
 const definicion = (id) => EVENTOS.lista.find((e) => e.id === id);
 
-/** Pasa `anios` años de semanas sin jugar nada (solo avanza la fecha) y contesta como el decisor. Cuenta lo que salió. */
+/** Pasa `anios` años de semanas sin jugar nada (solo avanza la fecha) y contesta como el decisor; la relación con el profe vuelve cada año a la del principio, porque acá nadie
+ * entrena y se iría sola. Cuenta lo que salió. */
 function sortear(partida, anios) {
   const cuenta = {};
   const salidas = [];
+  const { relacionProfe } = partida.usuario;
   for (let s = 0; s < anios * 52; s++) {
     partida.mundo.semana += 1;
-    if (partida.mundo.semana > 52) { partida.mundo.semana = 1; partida.mundo.anio += 1; }
+    if (partida.mundo.semana > 52) { partida.mundo.semana = 1; partida.mundo.anio += 1; partida.usuario.relacionProfe = relacionProfe; }
     for (const f of avanzarEventos(partida)) {
       cuenta[f.evento.id] = (cuenta[f.evento.id] ?? 0) + 1;
       salidas.push({ id: f.evento.id, anio: partida.mundo.anio });
@@ -198,7 +200,7 @@ verificar(cumpleLasCondiciones(beca, definicion('elBecadoDevuelve')), 'a los 2 a
 const prestigioAntes = beca.entrenador.prestigio;
 beca.eventos.pendiente = { id: 'elBecadoDevuelve', anio: beca.mundo.anio, semana: 6 };
 responderEvento(beca, 'celebrar');
-verificar(beca.entrenador.prestigio === prestigioAntes + 2 && !beca.eventos.marcas.talentoBecado && beca.eventos.marcas.becadoTriunfo, 'el desenlace suma prestigio, cierra la beca y deja la marca de logro');
+verificar(Math.abs(beca.entrenador.prestigio - prestigioAntes - 2) < 1e-9 && !beca.eventos.marcas.talentoBecado && beca.eventos.marcas.becadoTriunfo, 'el desenlace suma prestigio, cierra la beca y deja la marca de logro');
 const copiaM = desempaquetar(empaquetar(m));
 verificar(JSON.stringify(copiaM.eventos.marcas) === JSON.stringify(m.eventos.marcas), 'guardar y cargar conserva las marcas');
 

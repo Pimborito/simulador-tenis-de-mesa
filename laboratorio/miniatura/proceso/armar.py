@@ -1,27 +1,36 @@
-"""Resuelve el peloteo de un golpe con la misma física de la prueba 1 y escribe sitio/datos/<golpe>.{bin,json}.
+"""Resuelve el peloteo de un golpe o una secuencia con la misma física de la prueba 1 y escribe sitio/datos/<nombre>.{bin,json}.
 
-Uso: python3 armar.py golpe   (los de golpes.py)
+Uso: python3 armar.py nombre   (después de movimiento.py)
 """
 
 import json, subprocess, sys
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro
-from golpes import GOLPES
+from golpes import GESTOS, SECUENCIAS
 from medidas import *
 from rutas import FISICA, SITIO, TRABAJO
 
-GOLPE = sys.argv[1]
-g = GOLPES[GOLPE]
-m = np.load(TRABAJO / f"movimiento-{GOLPE}.npz")
+NOMBRE = sys.argv[1]
+m, compuesto = np.load(TRABAJO / f"movimiento-{NOMBRE}.npz"), np.load(TRABAJO / f"compuesto-{NOMBRE}.npz")
 K, FPS = int(m["K"]), int(m["FPS"])
 PELOTA = 0.034  # radio en metros: grande, como en las ilustraciones; vuela con las medidas reales
-ev = (m["EV"] - g["antes"]) % K
+ev = compuesto["toques"] % K
+secuencia = SECUENCIAS.get(NOMBRE)
+lugar = (secuencia or GESTOS[NOMBRE])["lugar"]
 en = lambda a, t: np.stack([np.interp(t % K, np.arange(K + 1), np.r_[a[:, c], a[:1, c]]) for c in range(3)])
-toca = np.array([en(m["pal"], t) * ESCALA + en(m["cara"], t) * g["cara"] * (0.024 * ESCALA + PELOTA) for t in ev])
-corre = np.array([g["lugar"][0] - (toca[:, 0].max() + toca[:, 0].min()) / 2, 0, g["lugar"][1] - toca[:, 2].mean()])
+toca = np.array(
+    [en(m["pal"], t) * ESCALA + en(m["cara"], t) * l * (0.024 * ESCALA + PELOTA) for t, l in zip(ev, compuesto["lado"])]
+)
+corre = np.array([lugar[0] - (toca[:, 0].max() + toca[:, 0].min()) / 2, 0, lugar[1] - toca[:, 2].mean()])
 toca += corre
+extra = {}
+if secuencia:
+    # el rival hace la misma secuencia, un tiro después; en cada uno pega cuando le llega la pelota
+    extra = dict(rival=((ev + compuesto["vuelo"]) % K).tolist(), giros=[d.get("giros") for d in secuencia["golpes"]])
 json.dump(
-    dict(K=K, FPS=FPS, medio=float(np.median(np.diff(ev)) / 2), A=[dict(t=float(t), p=p.tolist()) for t, p in zip(ev, toca)]),
+    dict(K=K, FPS=FPS, medio=float(np.median(np.diff(ev)) / 2), A=[dict(t=float(t), p=p.tolist()) for t, p in zip(ev, toca)])
+    | extra,
     open(TRABAJO / "contactos.json", "w"),
 )
 r = subprocess.run(["node", str(FISICA), str(TRABAJO)], capture_output=True, text=True)
@@ -35,7 +44,15 @@ for k in range(1, len(Q)):
 lo, hi = P.min((0, 1)), P.max((0, 1))
 bin_ = ((P - lo) / (hi - lo) * 65535).round().astype(np.uint16).tobytes()
 bin_ += b"\0" * (-len(bin_) % 4) + (Q * 32767).round().astype(np.int16).tobytes()
-open(SITIO / f"datos/{GOLPE}.bin", "wb").write(bin_)
+open(SITIO / f"datos/{NOMBRE}.bin", "wb").write(bin_)
+# en qué momento de su propio ciclo está el rival en cada momento del nuestro, sin tirones
+pares = (
+    sorted(((t + v) % K, t) for t, v in zip(ev, compuesto["vuelo"])) if secuencia else [((t + pel["tau"]) % K, t) for t in ev]
+)
+x, y = (np.array(q, float) for q in zip(*sorted(pares)))
+y = np.unwrap(y, period=K)
+largo = np.r_[x[-2:] - K, x, x[:2] + K], np.r_[y[-2:] - K, y, y[:2] + K]
+rival = PchipInterpolator(*largo)(np.linspace(0, K, 129)) / K
 hojas = m["pal"][::2] * ESCALA + corre
 json.dump(
     dict(
@@ -47,11 +64,12 @@ json.dump(
         hi=hi.tolist(),
         escala=ESCALA,
         impactos=[float(t) for t in ev],
-        tau=pel["tau"],
+        rival=rival.round(5).tolist(),
+        nombres=compuesto["nombres"].tolist(),
         radio=PELOTA,
         pelota=dict(pts=pel["pts"], golpes=pel["golpes"]),
     ),
-    open(SITIO / f"datos/{GOLPE}.json", "w"),
+    open(SITIO / f"datos/{NOMBRE}.json", "w"),
     separators=(",", ":"),
 )
 print(

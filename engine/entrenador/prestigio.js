@@ -1,5 +1,5 @@
 // Prestigio y legado del entrenador (v0.26): lo que ganan sus alumnos mientras los tiene (títulos y podios) suma prestigio, que
-// baja de a poco y abre ofertas. Los alumnos formados son los que llevan un año con él y llegan a cierto nivel. Valores en
+// baja de a poco y abre ofertas. Todo lo que suma o resta prestigio pasa por `sumarPrestigio`, que cerca de 100 suma cada vez menos (v0.136.0). Los alumnos formados son los que llevan un año con él y llegan a cierto nivel. Valores en
 // data/entrenador.js.
 
 import { titulosDe } from '../carrera/estudioYTrabajo.js';
@@ -11,6 +11,24 @@ import { esDeGrandes } from '../carrera/hastaDonde.js';
 
 // Los títulos de la semana y los de las otras claves (nacionales, abiertos, Europa) que cuentan en el prestigio.
 const CLAVES_DE_TITULO = Object.keys(PRESTIGIO.porTitulo);
+
+/** Cuánto sube de verdad quien está en `prestigio` y hace algo que vale `puntos`: entero hasta PRESTIGIO.sumaEnteroHasta y después cada vez menos, sin llegar nunca a 100. */
+export function loQueSube(prestigio, puntos) {
+  const desde = PRESTIGIO.sumaEnteroHasta;
+  const enteros = limitar(desde - prestigio, 0, puntos);
+  const lugar = 100 - Math.max(desde, prestigio);
+  return enteros + lugar * (1 - Math.exp(-(puntos - enteros) / (100 - desde)));
+}
+
+/**
+ * Le suma al entrenador el prestigio de algo que vale `puntos`; si son negativos, los resta enteros.
+ * @returns {number} lo que cambió de verdad
+ */
+export function sumarPrestigio(entrenador, puntos) {
+  const antes = entrenador.prestigio;
+  entrenador.prestigio = limitar(antes + (puntos > 0 ? loQueSube(antes, puntos) : puntos), 0, 100);
+  return entrenador.prestigio - antes;
+}
 
 /**
  * Suma lo que ganaron los alumnos esta semana al prestigio y a los títulos del entrenador. Los del Campeonato Argentino desde Sub-19 se cuentan aparte (`titulosNacionalesDeAlumnos`,
@@ -25,15 +43,15 @@ export function registrarSemanaDeAlumnos(entrenador, alumnos, semanaDelMundo) {
     for (const t of r.titulos) {
       if (!CLAVES_DE_TITULO.includes(t)) continue;
       entrenador.titulosDeAlumnos[t] = (entrenador.titulosDeAlumnos[t] ?? 0) + 1;
-      entrenador.prestigio += PRESTIGIO.porTitulo[t];
+      sumarPrestigio(entrenador, PRESTIGIO.porTitulo[t]);
       titulos.push({ alumnoId: a.id, titulo: t });
     }
-    if (r.podio && !r.titulos.length) { entrenador.prestigio += PRESTIGIO.porPodio; podios += 1; }
+    if (r.podio && !r.titulos.length) { sumarPrestigio(entrenador, PRESTIGIO.porPodio); podios += 1; }
   }
   const campeones = (semanaDelMundo.nacional?.competencias ?? []).filter((c) => esDeGrandes(c.clave)).flatMap((c) => c.podio?.find((p) => p.puesto === 'Campeón')?.ids ?? []);
   const nacionales = campeones.filter((id) => alumnos.some((a) => a.id === id)).length;
   if (nacionales) entrenador.titulosNacionalesDeAlumnos = (entrenador.titulosNacionalesDeAlumnos ?? 0) + nacionales;
-  entrenador.prestigio = limitar(entrenador.prestigio * (1 - PRESTIGIO.bajaPorSemana), 0, 100);
+  entrenador.prestigio *= 1 - PRESTIGIO.bajaPorSemana;
   return { titulos, podios };
 }
 
@@ -48,7 +66,7 @@ export function revisarFormados(entrenador, alumnos) {
     if ((a.alumnoDe?.semanas ?? 0) >= ALUMNOS.formado.semanas && nivelGeneral(a) >= ALUMNOS.formado.nivel) {
       entrenador.formados.push(a.id);
       entrenador.alumnosFormados += 1;
-      entrenador.prestigio = limitar(entrenador.prestigio + PRESTIGIO.porAlumnoFormado, 0, 100);
+      sumarPrestigio(entrenador, PRESTIGIO.porAlumnoFormado);
       nuevos.push(a.id);
     }
   }

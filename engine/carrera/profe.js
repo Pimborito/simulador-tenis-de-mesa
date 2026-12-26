@@ -28,13 +28,14 @@ export function profeDelJugador(club, jugador, alumnosPorProfe = null) {
   return elegido;
 }
 
+/** Los ejercicios que da el profe del club a esa edad: los que pone él y los que se le pueden pedir. */
+export const ejerciciosDelClub = (edad) => SESION_DEL_PROFE.base.filter((id) => edad >= (EJERCICIOS[id].edadMinima ?? 0) && !(id === 'partidoDesde8a8' && edad < EDAD_PARTIDO_DESDE_8A8));
+
 /** Peso de cada ejercicio para un profe y un alumno (ver SESION_DEL_PROFE). */
 function pesosDeLaSesion(profe, jugador) {
   const s = SESION_DEL_PROFE;
   const pesos = {};
-  for (const id of s.base) {
-    if (id === 'partidoDesde8a8' && jugador.edad < EDAD_PARTIDO_DESDE_8A8) continue;
-    if (jugador.edad < (EJERCICIOS[id].edadMinima ?? 0)) continue;
+  for (const id of ejerciciosDelClub(jugador.edad)) {
     pesos[id] = (s.porEstilo[profe?.estiloQueForma ?? 'allround'][id] ?? 1)
       * (profe ? s.porEspecialidad[profe.especialidad]?.[id] ?? 1 : 1)
       + (s.propioDelAlumno[jugador.estilo]?.[id] ?? 0);
@@ -75,15 +76,19 @@ export function puestoEnElClub(jugador, delClub) {
   return otros.filter((j) => nivelGeneral(j) < nivel).length / otros.length;
 }
 
+/** De qué depende que el profe acepte un pedido: la chance según la edad y por cuánto la multiplica cada otra cosa (ver PEDIDOS). */
+export function factoresDelPedido(jugador, profe, puesto) {
+  return {
+    edad: interpolar(PEDIDOS.porEdad, jugador.edad), relacion: interpolar(PEDIDOS.porRelacion, relacionActual(jugador)),
+    puesto: interpolar(PEDIDOS.porPuestoEnElClub, puesto), caracter: PEDIDOS.porCaracter[profe.caracter] ?? 1,
+  };
+}
+
 /** Chance de que el profe acepte un pedido esta semana (ver PEDIDOS). */
 export function chanceDePedido(jugador, profe, puesto) {
   if (!profe) return 0;
-  const p = PEDIDOS;
-  const chance = interpolar(p.porEdad, jugador.edad)
-    * interpolar(p.porRelacion, relacionActual(jugador))
-    * interpolar(p.porPuestoEnElClub, puesto)
-    * (p.porCaracter[profe.caracter] ?? 1);
-  return Math.min(p.maximo, chance);
+  const { edad, relacion, puesto: lugar, caracter } = factoresDelPedido(jugador, profe, puesto);
+  return Math.min(PEDIDOS.maximo, edad * relacion * lugar * caracter);
 }
 
 /**
@@ -151,6 +156,6 @@ export function ejerciciosDeLaClase(elegidos) {
 /** Ejercicios de la clase que toma un jugador del mundo: los de su estilo (ver PEDIDOS.ejercicioPorEstilo). */
 export function claseDelMundo(jugador, azar) {
   const propio = PEDIDOS.ejercicioPorEstilo[jugador.estilo];
-  const otros = SESION_DEL_PROFE.base.filter((id) => id !== propio && !(id === 'partidoDesde8a8' && jugador.edad < EDAD_PARTIDO_DESDE_8A8));
+  const otros = ejerciciosDelClub(jugador.edad).filter((id) => id !== propio);
   return [propio, azar.elegir(otros)];
 }

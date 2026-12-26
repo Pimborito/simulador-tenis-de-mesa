@@ -94,6 +94,11 @@ h1 {
 }
 header p {
   margin: 5px 0 0;
+  font-size: 17px;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 #carga {
   position: absolute;

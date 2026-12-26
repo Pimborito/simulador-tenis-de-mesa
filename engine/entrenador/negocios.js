@@ -12,6 +12,7 @@ import { precio } from '../economia/cuenta.js';
 import { TMT_EN_SEDE } from '../../data/club.js';
 import { mesasDeTorneoDelClub, mejorasDelClub, condicionDeMesas, condicionDeMejora } from '../club/local.js';
 import { gastarMesas } from '../club/desgaste.js';
+import { sumarPrestigio } from './prestigio.js';
 
 /** Lo que gana en una semana de reventa: el margen sobre el material de cada alumno y, si es principal, lo que vende al club (si el club es suyo, no se vende a sí mismo). */
 export function ventasDeMaterial(cuenta, entrenador, alumnos, { propio = false } = {}) {
@@ -72,6 +73,14 @@ export function costoFijoDelTmt(partida) {
   return precio(partida.economia, fijo);
 }
 
+/** Cuánto vale para el prestigio organizar un TMT hoy; en el local propio, más si tiene mesas de torneo en buen estado. */
+export function prestigioDelTmt(partida) {
+  const { prestigio } = ENTRENADOR.tmtPropio;
+  const club = localDelDueno(partida);
+  const extra = TMT_EN_SEDE.prestigioExtra;
+  return club && mesasDeTorneoDelClub(club) >= extra.mesasDeTorneoMinimas && condicionDeMesas(club) >= extra.condicionMinima ? prestigio + extra.valor : prestigio;
+}
+
 /** Lo que entra y lo que sale con `inscriptos` anotados; en el local propio, además, la cantina del día. */
 export function resultadoDelTmt(partida, inscriptos) {
   const t = ENTRENADOR.tmtPropio;
@@ -98,12 +107,8 @@ export function organizarTmt(partida, alumnos) {
   const i = t.inscriptos;
   const inscriptos = Math.round(Math.min(maximoDeInscriptos(partida), Math.max(i.minimo, inscriptosEsperados(partida, alumnos) + azar.normal(0, i.desvio))));
   entrenador.tmtPropios = [...recientes, hoy];
-  entrenador.prestigio += t.prestigio;
+  sumarPrestigio(entrenador, prestigioDelTmt(partida));
   const club = localDelDueno(partida);
-  if (club) { // en el local propio (v0.73)
-    const extra = TMT_EN_SEDE.prestigioExtra;
-    if (mesasDeTorneoDelClub(club) >= extra.mesasDeTorneoMinimas && condicionDeMesas(club) >= extra.condicionMinima) entrenador.prestigio += extra.valor;
-    gastarMesas(club, TMT_EN_SEDE.desgasteDeMesas);
-  }
+  if (club) gastarMesas(club, TMT_EN_SEDE.desgasteDeMesas); // en el local propio (v0.73)
   return { ok: true, inscriptos, ...resultadoDelTmt(partida, inscriptos) };
 }

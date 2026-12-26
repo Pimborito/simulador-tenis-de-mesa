@@ -10,13 +10,13 @@ import { MONEDA } from '../../data/economia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { nivelGeneral, viveAfuera } from '../jugador.js';
-import { limitar } from '../util.js';
 import { llenar } from '../textos.js';
 import { juegaFederacion } from '../tmt.js';
 import { precio } from '../economia/cuenta.js';
 import { costoDeTorneoInternacional } from '../economia/costos.js';
 import { destinoDelTorneo } from '../internacional/destinos.js';
 import { cambiarRelacion } from '../carrera/profe.js';
+import { sumarPrestigio } from './prestigio.js';
 import { torneosDeSuEdad } from '../carrera/torneosDeAfuera.js';
 import { idsDeLaSeleccion } from '../internacional/seleccion.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
@@ -126,10 +126,10 @@ export function cerrarBecas(partida, hecho, internacional, cuando) {
   const avisos = [...hecho.avisos];
   let gastoDeGiras = 0;
   const guardar = (fila, texto) => {
+    fila.prestigio = unDecimal(sumarPrestigio(entrenador, fila.prestigio)); // lo que sumó de verdad
     const becas = deLasBecas(entrenador);
     becas.hechas.push(fila);
     if (becas.hechas.length > B.historial) becas.hechas.shift();
-    entrenador.prestigio = limitar(entrenador.prestigio + fila.prestigio, 0, 100);
     avisos.push({ tipo: fila.tipo, alumnoId: fila.alumnoId, prestigio: fila.prestigio, texto });
   };
 

@@ -38,7 +38,8 @@ import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { simularSemana } from '../semana.js';
 import { contextoDeEntrenamientoDelUsuario } from '../internacional/mirandela.js';
 import { reputacionEn } from '../reputacion.js';
-import { profeDelJugador, resolverPedido, puestoEnElClub, pedirAlProfe, cambiarRelacion } from './profe.js';
+import { profeDelJugador, resolverPedido, pedirAlProfe, cambiarRelacion } from './profe.js';
+import { puestoDelUsuario } from './pedidoAlProfe.js';
 import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla } from './vida.js';
 import { avanzarEnLaCarrera, formasDeTrabajarMas, terminarLaEscuela } from './estudioYTrabajo.js';
@@ -148,14 +149,13 @@ export function jugarSemana(partida, decisiones = {}) {
   let entrenamiento;
   let resultadoPedido = null;
   if (enMirandela) {
-    const { profe, presentes, nivelSparring } = enMirandela;
-    resultadoPedido = resolverPedido(usuario, profe, puestoEnElClub(usuario, presentes), azar);
+    const { profe, nivelSparring } = enMirandela;
+    resultadoPedido = resolverPedido(usuario, profe, puestoDelUsuario(partida), azar);
     entrenamiento = simularSemana(usuario, conEjerciciosDelCentro(semana, usuario, azar), { azar, ...conSuEquipo(usuario, { profe, nivelSparring }) });
   } else {
     const club = clubDe(mundo, usuario);
     const profe = profeDelJugador(club, usuario);
-    const delClub = mundo.jugadores.filter((j) => j.clubId === usuario.clubId && !j.retirado);
-    resultadoPedido = resolverPedido(usuario, profe, puestoEnElClub(usuario, delClub), azar);
+    resultadoPedido = resolverPedido(usuario, profe, puestoDelUsuario(partida), azar);
     const { nivelSparring, freno } = entrenarConElGrupo(partida);
     if (freno) frenos.push(freno);
     entrenamiento = simularSemana(usuario, semana, {

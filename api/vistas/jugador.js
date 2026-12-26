@@ -179,7 +179,6 @@ export function vistaDePlantilla(partida, decisiones = {}) {
     armaElProfe: Boolean(usuario.semanaDelProfe && !centro),
     escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida),
     catalogo,
-    pedidoAlProfe: usuario.pedidoAlProfe ?? null,
     campamento: vistaDeCampamento(partida, decisiones),
   };
 }
@@ -381,7 +380,7 @@ function vistaDeUnLimite(clave, estado, ganancia = null) {
 }
 
 /** Las opciones de ejercicio con el estado de cada atributo que entrenan y si alguno todavía tiene margen (`conMargen`: alguno sube con una sesión normal). */
-function conLimites(pide, jugador) {
+export function conLimites(pide, jugador) {
   return {
     ...pide,
     opciones: pide.opciones.map((o) => {

@@ -145,6 +145,11 @@ export const PRESTIGIO = {
   porPodio: 0.15,
   porAlumnoFormado: 1,
   bajaPorSemana: 0.004, // parte que baja por semana
+  /**
+   * Hasta acá cada logro suma entero; de ahí para arriba, cada vez menos cuanto más cerca está de 100 (v0.136.0): a mitad de camino, la mitad. Medido con el decisor
+   * automático en cuatro carreras de 20 años: se quedan entre 55 y 71 de promedio y tocan hasta 84; pasar de 90 es para el que gana mucho y seguido.
+   */
+  sumaEnteroHasta: 50,
   inicial: { porReputacionDeJugador: 0.3 }, // lo que arrastra de su reputación local como jugador
 };
 

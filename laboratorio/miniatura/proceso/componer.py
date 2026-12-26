@@ -1,0 +1,265 @@
+"""Prepara el movimiento de un golpe o de una secuencia. Uso: python3 componer.py nombre   ->  trabajo/compuesto-<nombre>.npz
+
+Lee los lazos capturados, los lleva al tamaño de la miniatura, corrige la postura, aplica las variantes y engancha un golpe con otro. El
+resultado tiene siempre la misma forma: articulaciones, hoja, apoyos y toques, en un ciclo de 200 muestras por segundo.
+"""
+
+import sys
+import numpy as np
+from scipy.interpolate import CubicSpline, PchipInterpolator
+from scipy.ndimage import gaussian_filter1d as G
+from scipy.spatial.transform import Rotation as Ro
+from medidas import *
+from golpes import GESTOS, SECUENCIAS, VARIANTES
+from rutas import CAPTURA, TRABAJO
+
+FPS = 200
+N = "cadera musloI musloD col1 rodI rodD col2 tobI tobD col3 punI punD cuello clI clD cabeza homI homD codI codD munI munD dedI dedD".split()
+J = {n: i for i, n in enumerate(N)}
+PIES = [J[n] for n in ("rodI", "rodD", "tobI", "tobD", "punI", "punD")]
+CUERPO = [i for i in range(24) if i not in PIES]
+BRAZO = [J[n] for n in ("codD", "munD", "dedD")]
+un = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
+sm = lambda x: (lambda t: t**3 * (t * (6 * t - 15) + 10))(np.clip(x, 0, 1))
+loma = lambda f, c, a: np.exp(-(((f - c) / a) ** 2))
+
+
+def girar(v, eje, ang):
+    """Gira vectores alrededor de un eje; ang en radianes, uno por muestra."""
+    forma = v.shape
+    v = v.reshape(len(v), -1, 3)
+    r = Ro.from_rotvec(np.broadcast_to(eje, (len(v), 3)) * np.asarray(ang)[:, None]).as_matrix()
+    return np.einsum("kij,knj->kni", r, v).reshape(forma)
+
+
+# ---------------------------------------------------------------- un gesto capturado
+def leer(nombre):
+    """El lazo en unidades de la miniatura, con el piso en su lugar y la postura corregida."""
+    g = GESTOS[nombre]
+    z = np.load(CAPTURA / g["lazo"])
+    q, ap = z["q"].astype(float), z["ap"].astype(float)
+    largo = lambda a, b: np.median(np.linalg.norm(q[:, J[a]] - q[:, J[b]], axis=1))
+    esc = sum(MIEMBROS["piernaD"]["largos"]) / np.mean(
+        [largo("muslo" + s, "rod" + s) + largo("rod" + s, "tob" + s) for s in "DI"]
+    )
+    alto = np.median(np.r_[q[ap[0] > 0.5, J["tobI"], 1], q[ap[1] > 0.5, J["tobD"], 1]])
+    lleva = lambda p: (p - [0, alto, 0]) * esc + [0, TOBILLO, 0]
+    m = dict(q=lleva(q), cen=lleva(z["cen"]), hoja=z["hoja"], cara=z["cara"], ap=ap.T)
+    acomodar(m["q"], **g.get("postura", {}))
+    return dict(m, K=int(z["K"]), toques=z["ev"] - g["antes"])
+
+
+def acomodar(q, giro=0, ancho=None, atras=None):
+    """Cambia dónde pisa sin tocar el torso ni los brazos. Los pies se corren siempre lo mismo: si estaban apoyados, siguen quietos."""
+    medio = (q[:, J["tobI"]] + q[:, J["tobD"]]).mean(0) / 2 * [1, 0, 1]
+    r = Ro.from_euler("y", giro, degrees=True).as_matrix()
+    q[:, PIES] = (q[:, PIES] - medio) @ r.T + medio
+    pelvis = (q[:, [J["musloI"]]] + q[:, [J["musloD"]]]) / 2
+    q[:, [J["musloI"], J["musloD"]]] = (q[:, [J["musloI"], J["musloD"]]] - pelvis) @ r.T + pelvis
+    d = (q[:, J["tobD"]] - q[:, J["tobI"]]).mean(0)
+    falta = np.array([0 if ancho is None else ancho / ESCALA - d[0], 0, 0 if atras is None else atras / ESCALA - d[2]])
+    for s, signo in (("D", 0.5), ("I", -0.5)):
+        for n, parte in (("tob", 1), ("pun", 1), ("rod", 0.5)):
+            q[:, J[n + s]] += falta * signo * parte
+
+
+# ---------------------------------------------------------------- las variantes
+def rumbo(q):
+    """Hacia dónde mira el pecho, en radianes."""
+    d = q[:, J["homD"]] - q[:, J["homI"]]
+    return np.unwrap(np.arctan2(-d[:, 2], d[:, 0]))
+
+
+def mover_mano(m, d):
+    """Corre la mano que pega girando el brazo entero desde el hombro: conserva los largos y el gesto de la muñeca."""
+    hom = m["q"][:, J["homD"]]
+    a = m["q"][:, J["munD"]] - hom
+    b = a + d
+    eje = np.cross(a, b)
+    s = np.linalg.norm(eje, axis=1)
+    ang = np.arctan2(s, (a * b).sum(1))
+    eje = eje / np.maximum(s, 1e-9)[:, None]
+    m["q"][:, BRAZO] = girar(m["q"][:, BRAZO] - hom[:, None], eje, ang) + hom[:, None]
+    m["cen"] = girar(m["cen"] - hom, eje, ang) + hom
+    for k in ("hoja", "cara"):
+        m[k] = girar(m[k], eje, ang)
+
+
+def variar(m, f, cara, baja=0, sube=0, toca=0, inclina=0, avanza=0, abre=0, torso=1, brazo=1, **_):
+    """f: la fase de cada muestra, 0 en el toque."""
+    q, cerca, k0 = m["q"], 1 - sm((abs(f) - 0.28) / 0.17), abs(f).argmin()
+    if torso != 1:
+        y = rumbo(q)
+        mas = (torso - 1) * (y - y[k0 - 45 : k0 + 25].mean()) * cerca
+        pie = q[:, J["cadera"]].copy()
+        for i in CUERPO:
+            parte = {"cadera": 0.3, "musloI": 0.3, "musloD": 0.3, "col1": 0.45, "col2": 0.7}.get(N[i], 1)
+            q[:, i] = girar(q[:, i] - pie, [0, 1, 0], mas * parte) + pie
+        m["cen"] = girar(m["cen"] - pie, [0, 1, 0], mas) + pie
+        for k in ("hoja", "cara"):
+            m[k] = girar(m[k], [0, 1, 0], mas)
+    if brazo != 1:
+        a = q[:, J["munD"]] - q[:, J["homD"]]
+        mover_mano(m, (brazo - 1) * (a - a[k0]) * cerca[:, None])
+    if inclina:
+        a = q[:, J["munD"]] - q[:, J["homD"]]
+        r = Ro.from_euler("x", inclina, degrees=True).as_matrix()
+        mover_mano(m, (a - a[k0]) @ (r - np.eye(3)).T * cerca[:, None])
+    if sube or toca:
+        d = sube / ESCALA * (loma(f, 0.17, 0.12) - loma(f, -0.2, 0.13)) + toca / ESCALA * loma(f, -0.05, 0.11)
+        mover_mano(m, np.stack([0 * d, d, 0.35 * np.maximum(d, 0)], 1))
+    if baja:
+        d = -baja / ESCALA * (loma(f, -0.2, 0.16) + 0.45 * loma(f, 0.0, 0.13) - 0.3 * loma(f, 0.2, 0.12))
+        q[:, CUERPO, 1] += d[:, None]
+        m["cen"][:, 1] += d
+    if avanza:
+        d = avanza / ESCALA * loma(f, 0.06, 0.2)
+        q[:, CUERPO, 2] -= d[:, None]
+        m["cen"][:, 2] -= d
+    if abre:
+        n = m["cara"][k0] * cara
+        lado = np.sign(np.cross(m["hoja"][k0], n)[1])  # para qué lado hay que girar para que la cara mire más arriba
+        m["cara"] = girar(m["cara"], m["hoja"], np.radians(abre) * lado * loma(f, 0.0, 0.16))
+
+
+# ---------------------------------------------------------------- el enganche
+PASE = (-0.25, 0.25)  # de cuándo a cuándo dura el pase, en partes del tiempo entre toques; 0 es la mitad del camino
+
+
+def tomar(g, d):
+    """Una repetición de la captura con su propio tiempo: función de segundos (en muestras) desde el toque."""
+    K, t0 = g["K"], g["toques"][d["toma"]]
+    ev = np.r_[g["toques"], g["toques"][0] + K]
+    P = np.median(np.diff(ev))
+    ciclo = {
+        k: CubicSpline(np.arange(K + 1), np.concatenate([v, v[:1]]), bc_type="periodic")
+        for k, v in g.items()
+        if k in "q cen hoja cara ap".split()
+    }
+    espera = GESTOS[d["gesto"]].get("espera", 0.5) * P
+    var = VARIANTES[d["variante"]][d["gesto"]] if "variante" in d else {}
+
+    def dar(t, antes, despues):
+        # al pegar va a su ritmo; lo que sobra o falta de tiempo se reparte en el resto
+        v = var.get("apuro", 1)
+        x = np.array([-1.4 * antes, -antes / 2, -0.09 * P, 0, 0.09 * P, despues / 2, 1.4 * despues])
+        y = np.array(
+            [
+                -P / 2 - 0.9 * antes,
+                -P / 2,
+                -0.09 * P * v,
+                0,
+                0.09 * P * v,
+                espera,
+                espera + 0.9 * despues * (espera / P if espera < P / 2 else 1),
+            ]
+        )
+        fino = np.arange(x[0], x[-1])
+        tau = np.interp(t, fino, G(PchipInterpolator(x, y)(fino), 7, mode="nearest"))
+        m = {k: s((t0 + tau) % K) for k, s in ciclo.items()}
+        variar(m, tau / P, GESTOS[d["gesto"]]["cara"], **var)
+        return m
+
+    return dar, var
+
+
+def enganchar(seq):
+    golpes = seq["golpes"]
+    n = len(golpes)
+    entre = np.array([(d["vuelo"] + d["vuelta"]) * FPS for d in golpes])
+    toques = np.r_[0, np.cumsum(entre)][:-1]
+    K = int(round(entre.sum()))
+    toques, entre = toques * K / entre.sum(), entre * K / entre.sum()
+    gestos = {g: leer(g) for g in {d["gesto"] for d in golpes}}
+    partes = []
+    for i, d in enumerate(golpes):
+        antes, despues = entre[i - 1], entre[i]
+        t = np.arange(np.ceil(-antes * 0.95), np.floor(despues * 0.95) + 1)
+        dar, var = tomar(gestos[d["gesto"]], d)
+        m = dar(t, antes, despues)
+        # todos se paran en el mismo lugar: el medio de los pies mientras pega
+        base = m["q"][(t > -0.3 * antes) & (t < 0.3 * despues)][:, [J["tobI"], J["tobD"]]].mean((0, 1)) * [1, 0, 1]
+        base[2] += d.get("adelante", 0) / ESCALA
+        m["q"] -= base
+        m["cen"] -= base
+        partes.append(dict(m, t=t, k=(np.round(toques[i]) + t).astype(int), antes=antes, despues=despues, var=var))
+    # pesos: el cuerpo pasa de a poco; los pies dan un paso, primero uno y después el otro
+    q, ap = np.zeros((K, 24, 3)), np.zeros((K, 2))
+    suma = {k: np.zeros((K, 3)) for k in ("cen", "hoja", "cara")}
+    alza = np.zeros((K, 2))
+    LADO = {**{J[n + "I"]: 0 for n in ("rod", "tob", "pun")}, **{J[n + "D"]: 1 for n in ("rod", "tob", "pun")}}
+
+    pases = [GESTOS[d["gesto"]].get("suelta", PASE) for d in golpes]  # el de cada golpe con el siguiente
+
+    def rampa(x, largo, pase, a=0, b=1):
+        """De 0 a 1 en la parte del pase que va de a a b; x son muestras desde la mitad del camino."""
+        return sm(((x / largo - pase[0]) / (pase[1] - pase[0]) - a) / (b - a))
+
+    TURNO = {"primero": (0.0, 0.56), "segundo": (0.44, 1.0)}
+    va_a_la_derecha = [
+        partes[(i + 1) % n]["q"][:, J["cadera"], 0].mean() > partes[i]["q"][:, J["cadera"], 0].mean() for i in range(n)
+    ]
+    for i, m in enumerate(partes):
+        entra, sale = m["t"] + m["antes"] / 2, m["t"] - m["despues"] / 2
+        llega, va = pases[i - 1], pases[i]
+        w = rampa(entra, m["antes"], llega) * (1 - rampa(sale, m["despues"], va))
+        np.add.at(q, (m["k"][:, None] % K, np.array(CUERPO)[None]), m["q"][:, CUERPO] * w[:, None, None])
+        for k in suma:
+            np.add.at(suma[k], m["k"] % K, m[k] * w[:, None])
+        for s in (0, 1):
+            turno = lambda derecha: TURNO["primero" if (s == 1) == derecha else "segundo"]
+            wp = rampa(entra, m["antes"], llega, *turno(va_a_la_derecha[i - 1])) * (
+                1 - rampa(sale, m["despues"], va, *turno(va_a_la_derecha[i]))
+            )
+            los = [j for j, l in LADO.items() if l == s]
+            np.add.at(q, (m["k"][:, None] % K, np.array(los)[None]), m["q"][:, los] * wp[:, None, None])
+            np.add.at(ap[:, s], m["k"] % K, np.clip(m["ap"][:, s], 0, 1) * wp)
+            # el paso: el pie se levanta según cuánto se tiene que correr
+            sig = partes[(i + 1) % n]
+            ini, fin = m["despues"] * (0.5 + va[0] + np.array(turno(va_a_la_derecha[i])) * (va[1] - va[0]))
+            tob = J["tobI"] if s == 0 else J["tobD"]
+            de = m["q"][np.abs(m["t"] - ini).argmin(), tob]
+            a = sig["q"][np.abs(sig["t"] - (fin - m["despues"])).argmin(), tob]
+            dist = np.linalg.norm((a - de)[[0, 2]])
+            x = (m["t"] - ini) / (fin - ini)
+            medio = (x > 0) & (x < 1)
+            np.maximum.at(alza[:, s], m["k"][medio] % K, min(0.10, 0.28 * dist) * np.sin(np.pi * x[medio]) ** 2)
+            if dist > 0.03:
+                ap[m["k"][medio] % K, s] = 0
+            print(f"  paso {'ID'[s]} después de {golpes[i]['nombre']}: {dist * ESCALA * 100:.0f} cm")
+    for j, s in LADO.items():
+        if N[j][:3] != "rod":
+            q[:, j, 1] += alza[:, s]
+    hoja = un(suma["hoja"])
+    cara = un(suma["cara"] - hoja * (suma["cara"] * hoja).sum(1, keepdims=True))
+    return dict(
+        q=q,
+        cen=suma["cen"],
+        hoja=hoja,
+        cara=cara,
+        ap=ap,
+        K=K,
+        toques=toques,
+        lado=[GESTOS[d["gesto"]]["cara"] for d in golpes],
+        alto=[p["var"].get("alto", GESTOS[d["gesto"]].get("alto", 0)) for p, d in zip(partes, golpes)],
+        justo=[p["var"].get("justo", False) for p in partes],
+        nombres=[d["nombre"] for d in golpes],
+        vuelo=[d["vuelo"] * FPS for d in golpes],
+    )
+
+
+def repetir(nombre):
+    g, n = leer(nombre), None
+    n = len(g["toques"])
+    entre = np.median(np.diff(g["toques"]))
+    return g | dict(
+        lado=[GESTOS[nombre]["cara"]] * n, alto=[GESTOS[nombre].get("alto", 0)] * n, justo=[False] * n, nombres=[f"Golpe {i + 1}" for i in range(n)], vuelo=[entre / 2] * n
+    )  # fmt: skip
+
+
+if __name__ == "__main__":
+    nombre = sys.argv[1]
+    m = enganchar(SECUENCIAS[nombre]) if nombre in SECUENCIAS else repetir(nombre)
+    d = m["q"][:, J["tobD"]] - m["q"][:, J["tobI"]]
+    print(nombre, "segundos", m["K"] / FPS, "ancho de pies cm", (np.percentile(d[:, 0], [5, 50, 95]) * ESCALA * 100).round(), "pie derecho atrás cm", (np.percentile(d[:, 2], [5, 50, 95]) * ESCALA * 100).round())  # fmt: skip
+    np.savez(TRABAJO / f"compuesto-{nombre}.npz", FPS=FPS, **m)

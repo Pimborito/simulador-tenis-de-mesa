@@ -16,7 +16,7 @@ import { EJERCICIOS } from '../../data/ejercicios.js';
 import { SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_DETALLADAS } from '../../data/golpes.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from '../partido/efectividad.js';
 import { golpesPosibles } from '../partido/posibles.js';
-import { SESION_DEL_PROFE, RELACION_PROFE } from '../../data/carrera.js';
+import { RELACION_PROFE } from '../../data/carrera.js';
 import { CAMPAMENTOS } from '../../data/campamentos.js';
 import { EVENTOS_CALENDARIO, TIPOS_EVENTO } from '../../data/calendario.js';
 import { nivelGeneral, techoAlcanzable } from '../jugador.js';
@@ -32,7 +32,7 @@ import { escribirElTope, torneosQueVienen } from './torneosQueVienen.js';
 import { TORNEOS_QUE_VIENEN } from '../../data/torneosQueVienen.js';
 import { pesos } from '../economia/cuenta.js';
 import { gastoEnFranjas } from '../economia/semanaDelJugador.js';
-import { cambiarRelacion, relacionActual } from './profe.js';
+import { cambiarRelacion, ejerciciosDelClub, relacionActual } from './profe.js';
 import { estaEnMirandela, torneoDeSuConcentracion, PROFE_MIRANDELA } from '../internacional/mirandela.js';
 import { playoffDeSuEquipo } from '../internacional/ligasEuropa.js';
 
@@ -123,7 +123,7 @@ export const cuando = (semanas) => (semanas === 0 ? 'esta semana' : semanas === 
 
 /** El ejercicio del club (de los que se le puede pedir al profe) que más trabaja un atributo, o null. */
 export function ejercicioParaTrabajar(clave, edad) {
-  const candidatos = SESION_DEL_PROFE.base.filter((id) => EJERCICIOS[id] && edad >= (EJERCICIOS[id].edadMinima ?? 0) && (EJERCICIOS[id].atributos[clave] ?? 0) > 0);
+  const candidatos = ejerciciosDelClub(edad).filter((id) => (EJERCICIOS[id].atributos[clave] ?? 0) > 0);
   candidatos.sort((a, b) => (EJERCICIOS[b].atributos[clave] - EJERCICIOS[a].atributos[clave]) || (EJERCICIOS[a].carga - EJERCICIOS[b].carga));
   return candidatos[0] ?? null;
 }

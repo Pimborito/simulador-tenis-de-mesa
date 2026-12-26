@@ -21,6 +21,7 @@ import { GRAVEDADES_LESION } from '../data/lesiones.js';
 import { generarLesion, aplicarLesion } from './lesiones.js';
 import { idsDeLaSeleccion } from './internacional/seleccion.js';
 import { alumnosDelEntrenador } from './entrenador/profeDelUsuario.js';
+import { sumarPrestigio } from './entrenador/prestigio.js';
 import { limitar } from './util.js';
 import { aplicarEfectosDeRedes } from './redes/redes.js';
 import { sumarVisibilidadDelClub } from './redes/club.js';
@@ -155,7 +156,7 @@ export function aplicarEfectos(partida, efectos) {
   if (efectos.relacionProfe) cambiarRelacion(usuario, efectos.relacionProfe);
   if (efectos.reputacion) sumarLogro(usuario, efectos.reputacion.ambito, efectos.reputacion.bono, 1);
   if (efectos.vida) estudiarYTrabajar(partida, efectos.vida);
-  if (efectos.prestigio && entrenador) entrenador.prestigio = Math.max(0, entrenador.prestigio + efectos.prestigio);
+  if (efectos.prestigio && entrenador) sumarPrestigio(entrenador, efectos.prestigio);
   if (efectos.capacitacion && entrenador) entrenador.formacion.capacitaciones += efectos.capacitacion;
   if (efectos.marca) partida.eventos.marcas[efectos.marca] = { anio: mundo.anio };
   if (efectos.quitarMarca) delete partida.eventos.marcas[efectos.quitarMarca];

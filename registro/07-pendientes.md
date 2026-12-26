@@ -107,7 +107,11 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 - [x] El club comprado (vida 3, 24 años): 12 mesas, 70 socios, nivel 82; también cubrió siempre. Cobró 264, retiró 420 y puso 9,7: unos 28 por año. En una vida entera, fundar y comprar terminan igual.
 - [ ] La plata del dueño: sin club el entrenador cierra los años con 11 en promedio (máximo 15); con club, con 64 y 65, y llega a 109 y 116. Gana cerca de 3 veces más que un empleado y no tiene en qué gastarla, aunque tiene el equipo completo, la escuelita al máximo, giras, becas y auto.
 - [x] Kinesiología (vida 3, a los 25): las lesiones del jugador pasan de 0,69 a 0,57 por año y de 3 a 2 % de las semanas; las de sus alumnos, 0,23 por alumno y por año, casi igual que la vida 2 (0,24), las dos con preparador físico. Una sola vida no alcanza para decir cuánto es del título. No da plata, como se esperaba. Educación Física sigue sin medirse.
-- [ ] El prestigio estuvo al tope el 60, 21 y 53 % del tiempo.
+- [x] El prestigio estuvo al tope el 60, 21 y 53 % del tiempo. Hecho en la v0.136.0. Medido con las mismas carreras de 20 años con y sin el cambio (principal de 35 años, semillas 7 y 21; plata en millones de 2026, por año en los últimos 10):
+  - Empleado: prestigio de 97 y 99 a 67 y 71; entra 21,3 y 19,5 → 20,2 y 18,7; sale 21,0 y 19,0 → 19,4 y 18,2; termina con 8,3 y 9,2 → 13,4 y 9,2.
+  - Dueño de un club: prestigio de 56 y 96 a 55 y 68; entra 35,2 y 33,7 → 32,4 y 27,5; sale 28,5 y 28,1 → 25,1 y 21,3; termina con 18,9 y 66,9 → 23,6 y 60,8. El club llega igual a 12 mesas y unos 70 socios.
+  - Nadie pasó una semana en rojo. El tope alcanzado fue 84: la meta de prestigio 90 queda muy difícil.
+  - En ninguna de las ocho le tocó una marca global, así que se midió aparte: la tiene el 67 % del tiempo desde 85 antes y desde 72 ahora, y cobra lo mismo.
 - [x] Estrés alto 0 % en las tres. Aprobación de la Selección: promedio 57, 46 y 58, nunca al tope.
 
 Pedidos del chat de interfaz sin hacer:
@@ -148,6 +152,8 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 
 - [x] (25/12) La receta fija de saque y recepción que ganaba de más: v0.128.0.
 - [x] (25/12) Por qué el club fundado no crecía: v0.127.0. El detalle, en la prueba larga del 25/12.
+- [x] (26/12) Dos pedidos del chat de interfaz sobre pedirle un ejercicio al profe: v0.137.0. La chance que se muestra es la misma cuenta que usa la semana (dice 37 % y en 60 semanas lo escuchó el 35 %).
+- [ ] (26/12) Pedido del chat de interfaz: elegir cuándo estudiar en exámenes o al ponerse al día. El motor ya cuenta las franjas de `estudiar` que haya, pero `poner` no las acepta. Falta decidirlo con Román: además de aceptarlas, tienen que valer solo esa semana y no quedar en la plantilla.
 - [x] (26/12) Dos pedidos del chat de interfaz: renovar con el equipo de Europa sin volver y el nombre de los turnos en Mirandela: v0.135.0. Probado en dos ligas con cada final: renovando enseguida, el último día y sin renovar, y dos temporadas seguidas.
 - [x] (25/12) Tres pedidos del chat de interfaz sobre Europa: la tabla de la liga, volver antes y el costo de los viajes desde allá: v0.134.0. Medido un año con el mismo jugador antes y después, yendo a todo lo que podía: en la 1ª de Portugal gasta 18,7 millones contra 19,5 y en la Pro B 24,7 contra 24,5. Gasta parecido, pero ahora le conviene lo de Europa (5 y 3 torneos allá) y antes lo de América. Sin ir a ninguno, todo igual.
 - [x] (25/12) Dos pedidos del chat de interfaz: avisar que no va con la Selección (v0.133.0; el botón ya está del lado de la interfaz y aparece solo) y poner a GPT en pausa en el registro.
