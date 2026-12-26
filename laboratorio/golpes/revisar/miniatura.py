@@ -28,6 +28,7 @@ class Golpe:
         p = np.array(d["pelota"]["pts"])
         self.pelota = p[(np.arange(self.K) * len(p) / self.K).astype(int)]
         self.radio_pelota = d["radio"]
+        self.corta = d.get("corta", False)  # un punto: el final no sigue con el principio
         en_el_aire = d["pelota"].get("en_el_aire", [0, 0])  # un saque: de cuándo a cuándo no la lleva en la palma
         k = np.arange(self.K) / self.K
         self.vuela = (k > en_el_aire[0]) & (k < en_el_aire[1]) if en_el_aire[1] else np.ones(self.K, bool)

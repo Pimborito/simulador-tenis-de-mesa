@@ -8,6 +8,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Román: "me pareció correcto" (26/12/2026).
 
 - **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día, igual que la mano en la posición de juego. **Aprobado por Román el 26/12/2026** (la versión del commit `4cc958f`).
+- **Saque y drive (26/12/2026):** en la misma página, botón "Saque y drive". El saque aprobado y el drive aprobado, uno atrás del otro. **Sin aprobar todavía.**
 
 ## Carpetas
 
@@ -135,6 +136,19 @@ Necesita antes el lazo de cada golpe: `trabajo/lazo.npz` (derecha), que hace `pr
 
 Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también la ropa. Otro golpe con este mismo personaje suma unos 260 KB. La ropa simulada de la prueba 1 ocupaba 10 MB por golpe.
 
+### Un punto: saque y drive (26/12/2026)
+
+Lo pidió Román para saber si con lo que hay ya se puede armar un punto corto. Se define en `PUNTOS` (`golpes.py`) y lo arma `jugar` en `componer.py`: mientras el que sacó está en posición, entra un gesto capturado y después vuelve.
+
+- **Tiempos:** pega 1,32 s después de sacar, como en el punto de partido del que se sacaron (ver `videos-de-referencia.md`). El saque llega a la posición a los 0,8 s y el drive se arma en medio segundo, así que no llega a quedarse quieto.
+- **La unión no sale de un video.** Los pies se acomodan con un paso cada uno y avanza 25 cm para pegar; cuando pega el rival hay un rebote de piernas. Después del drive vuelve a la posición.
+- **El saque es el aprobado:** `movimiento.py` copia sus brazos ya resueltos (`copia`) y quedan a 0,2 cm en promedio. El drive tiene la misma curva de velocidad que en el peloteo.
+- **La pelota no es la misma:** el saque corto pica dos veces y el rival no podría atacarlo. Acá sale más largo y con menos corte, el rival lo devuelve con efecto hacia arriba y llega a la derecha.
+- **El rival es un relleno:** hace el mismo drive, corrido para que la pelota le llegue a la paleta. Se cambia cuando haya una recepción.
+- **Un corte, como en la televisión:** al terminar el punto la imagen se apaga y arranca el saque siguiente, sin la caminata (`corta` en los datos).
+
+Para rehacerlo hay que correr antes el saque: `componer.py`, `movimiento.py` y `armar.py` con `saque`, y después con `saque-y-drive`.
+
 ### Variantes y enganche (26/12/2026)
 
 La pregunta era si hay que capturar cada golpe o si alcanza con variar unos pocos y encadenarlos. La página tiene dos secuencias: "Drive y revés", sin variar nada, y "Efecto y potencia" (drive y revés con efecto, drive y revés de potencia).
@@ -222,6 +236,8 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 
 Nada de esto está aprobado todavía:
 
+- **Saque y drive:** falta que Román lo vea. Lo más flojo puede ser la unión, que no sale de un video. Si queda dura, probar de capturar ese paso del video de puntos de partido.
+- **El ataque a una pelota con corte no está capturado:** el drive que hay es de peloteo.
 - La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). Hoy el rival espera en esa misma pose, como relleno. Se ve cuando haga falta la recepción.
 - En pausa por lo mismo: el corte común, con videos que elija él.
 - **En pausa (Román, 26/12/2026):** capturar cada variedad de golpe con videos. Por ahora no quiere hacerlo; no volver a proponerlo hasta que lo pida. Las variantes fabricadas quedan en la página hasta decidir si se sacan. Si el enganche no convence, hay videos del ejercicio "uno de derecha y uno de revés" para capturar el pase real.

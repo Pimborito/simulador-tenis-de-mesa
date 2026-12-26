@@ -16,11 +16,12 @@ const GOLPES = {
   intercalados: 'Drive y revés',
   variados: 'Con efecto y de potencia',
   saque: 'Saque péndulo corto',
+  'saque-y-drive': 'Saque y drive',
 };
-const SECUENCIAS = ['intercalados', 'variados'];
+const SECUENCIAS = ['intercalados', 'variados', 'saque-y-drive'];
 // los golpes que cambiaron de postura se pueden ver también como estaban
 const ANTES = { derecha: 'derecha-antes', reves: 'reves-antes' };
-const est = { antes: false, golpe: 'saque', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'frente' };
+const est = { antes: false, golpe: 'saque-y-drive', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'lateral' };
 const lienzo = $('escena');
 
 async function cargar() {
@@ -168,7 +169,7 @@ async function iniciar() {
       let w = 0;
       for (let d = -18; d <= 18; d++) {
         const p = Math.exp((-d * d) / 80);
-        v.addScaledVector(pasos[(i + d + 96) % 96], p);
+        v.addScaledVector(pasos[m.corta ? THREE.MathUtils.clamp(i + d, 0, 95) : (i + d + 96) % 96], p);
         w += p;
       }
       return v.divideScalar(w).setY(0);
@@ -179,7 +180,7 @@ async function iniciar() {
     f = (f - Math.floor(f)) * 96;
     const i = Math.floor(f) % 96;
     const paneo = paneos[cual()];
-    return v.lerpVectors(paneo[i], paneo[(i + 1) % 96], f - Math.floor(f));
+    return v.lerpVectors(paneo[i], paneo[mov.corta ? Math.min(i + 1, 95) : (i + 1) % 96], f - Math.floor(f));
   };
   // lugar, hacia dónde mira, lente, si acompaña y cuánto se desenfoca el fondo
   const CAMARAS = {
@@ -323,6 +324,7 @@ async function iniciar() {
     }
     const f = est.fase;
     nombrar(f);
+    lienzo.style.opacity = mov.luz(f);
     pelota.fijar(f, camara.position);
     yo.fijar(f, pelota.malla.position);
     if (rival.grupo.visible) rival.fijar(mov.faseDelRival(f), pelota.malla.position);
@@ -375,6 +377,8 @@ async function iniciar() {
   const elegir = (g) => {
     est.golpe = g;
     mov = yo.mov = rival.mov = pelota.mov = movimientos[cual()];
+    const [x, z] = mov.corrido || [0, 0];
+    rival.grupo.position.set(x, 0, z - LARGO_DE_MESA);
     $('antes').disabled = !ANTES[g];
     $('titulo').textContent = GOLPES[g];
     $('marcas').innerHTML = mov.toques.map((i, n) => `<i style="left:${i * 100}%">${mov.nombres[n]}</i>`).join('');

@@ -10,7 +10,7 @@ from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter1d as G
 from scipy.spatial.transform import Rotation as Ro
 from medidas import *
-from golpes import GESTOS, SAQUES, SECUENCIAS, VARIANTES
+from golpes import GESTOS, PUNTOS, SAQUES, SECUENCIAS, VARIANTES
 from rutas import CAPTURA, TRABAJO
 
 FPS = 200
@@ -277,9 +277,8 @@ def alejar(m, desde, cuanto):
     m["cen"][:, 2] += w
 
 
-def sacar(nombre):
+def sacar(d):
     """El saque capturado, la espera en posición y la vuelta al lugar, en un ciclo."""
-    d = SAQUES[nombre]
     z = np.load(CAPTURA / d["lazo"])
     m = a_la_miniatura(z)
     alejar(m, int(z["toca"]), d["aleja"] / ESCALA)
@@ -368,9 +367,83 @@ def sacar(nombre):
     )  # fmt: skip
 
 
+# ---------------------------------------------------------------- un saque y el ataque
+def jugar(d):
+    """El saque y, mientras está en posición, el golpe a la devolución. Lo que sigue al corte es la vuelta al lugar: cierra el ciclo y no se ve."""
+    s = SAQUES[d["saque"]]
+    z = np.load(CAPTURA / s["lazo"])
+    ultimo = max(d["sale"][1], *(f for _, f in d["pasos_despues"].values()))
+    m = sacar(s | dict(listo=d["pega"] + ultimo + d["queda"] - (len(z["q"]) - float(z["toca"])) / FPS))
+    K, toca = m["K"], m["toques"][0]
+    pega = toca + d["pega"] * FPS
+    corte = pega + (ultimo + d["queda"]) * FPS
+    t = np.arange(K) - pega
+    entre = lambda a, b: sm((t / FPS - a) / (b - a))
+
+    # el gesto, sin el desplazamiento del peloteo: queda parado donde pega
+    dar, _ = tomar(leer(d["gesto"]), d)
+    P = 0.82 * FPS
+    g = dar(np.clip(t, -P, P), P, P)
+    pie = lambda q, s: q[:, J["tob" + s]] * [1, 0, 1]
+    medio = G((pie(g["q"], "I") + pie(g["q"], "D")) / 2, 6, axis=0, mode="nearest")
+    # y en el lugar donde quedó después de sacar, un poco más cerca de la mesa
+    k = int(pega)
+    base = (pie(m["q"], "I") + pie(m["q"], "D"))[k] / 2 - [0, 0, d["adelante"] / ESCALA]
+    g["q"] += (base - medio)[:, None]
+    g["cen"] += base - medio
+
+    w = entre(*d["llega"]) * (1 - entre(*d["sale"]))
+    q = m["q"].copy()
+    q[:, CUERPO] += (g["q"] - m["q"])[:, CUERPO] * w[:, None, None]
+    cen = m["cen"] + (g["cen"] - m["cen"]) * w[:, None]
+    salto = (0.02 * loma(t / FPS, d["rebote"][0], 0.07) - 0.065 * loma(t / FPS, d["rebote"][1], 0.11)) / ESCALA
+    q[:, CUERPO, 1] += salto[:, None]
+    cen[:, 1] += salto
+    marco = lambda x: Ro.from_matrix(np.stack([np.cross(x["cara"], x["hoja"]), x["cara"], x["hoja"]], 2))
+    A = marco(m)
+    H = (A * Ro.from_rotvec((A.inv() * marco(g)).as_rotvec() * w[:, None])).as_matrix()
+    # cada pie va y vuelve en su propio paso; mientras pega queda donde pisó
+    ap = m["ap"].copy()
+    for i, lado in enumerate("ID"):
+        antes, despues = d["pasos_antes"][lado], d["pasos_despues"][lado]
+        wp = entre(*antes) * (1 - entre(*despues))
+        firme = np.clip(np.arange(K), pega + antes[1] * FPS, pega + despues[0] * FPS).astype(int)
+        largo = np.linalg.norm((pie(g["q"], lado) - pie(m["q"], lado))[k])
+        alza = sum(np.sin(np.pi * np.clip((t / FPS - a) / (b - a), 0, 1)) ** 2 for a, b in (antes, despues)) * np.clip(0.28 * largo, 0.05, 0.10)
+        for n in ("rod", "tob", "pun"):
+            j = J[n + lado]
+            de = g["q"][:, j] if n == "rod" else g["q"][firme, j]
+            q[:, j] += (de - m["q"][:, j]) * wp[:, None]
+            q[:, j, 1] += alza * (0.5 if n == "rod" else 1)
+        en_golpe = wp > 0.5
+        ap[en_golpe, i] = 1
+        ap[(alza > 0.004), i] = 0
+    # con la mano de los golpes: el agarre es el mismo y la muñeca, la suya
+    mano = entre(d["llega"][0], d["llega"][1] - 0.06) * (1 - entre(d["sale"][0] + 0.1, d["sale"][1]))
+    puno = m["puno"] + (MUNECAS["comun"] - m["puno"]) * mano[:, None]
+    cambia = [pega + (d["llega"][0] + d["llega"][1] - 0.06) / 2 * FPS, pega + (d["sale"][0] + 0.1 + d["sale"][1]) / 2 * FPS]
+    # la mirada: el saque, la paleta del rival cuando pega y de ahí la pelota hasta la suya
+    ojos = q[:, J["cabeza"]]
+    alla = cen[int(toca)] + np.array([d["lejos"][0] - s["lugar"][0], 0.1, -2.74 - 0.4 - s["lugar"][1]]) / ESCALA
+    viene = np.clip((t / FPS + 0.52) / 0.50, 0, 1)[:, None]
+    pelota = alla + (cen[k] - alla) * viene
+    u = (entre(-0.85, -0.6) * (1 - entre(0.10, 0.35)))[:, None]
+    lejos = np.linalg.norm(m["blanco"] - ojos, axis=1, keepdims=True)
+    blanco = ojos + un(un(m["blanco"] - ojos) * (1 - u) + un(pelota - ojos) * u) * lejos
+    # los brazos del saque ya están resueltos: se copian hasta que arranca el ataque, y otra vez al volver a la posición
+    libre = entre(d["llega"][0] - 0.12, d["llega"][0]) * (1 - entre(d["sale"][1], d["sale"][1] + 0.12))
+    return m | dict(
+        de=d["saque"], copia=1 - libre,
+        q=q, cen=cen, hoja=H[:, :, 2], cara=H[:, :, 1], ap=ap, puno=puno, blanco=blanco,
+        toques=[toca, pega], lado=m["lado"] + [GESTOS[d["gesto"]]["cara"]], alto=m["alto"] + [GESTOS[d["gesto"]].get("alto", 0)],
+        justo=[False, False], nombres=m["nombres"] + [d["nombre"]], vuelo=[0, 0],
+        agarres=[m["agarres"][0], *cambia, m["agarres"][1]], golpe=w, recibe=[0, 1], corte=corte,
+    )  # fmt: skip
+
+
 if __name__ == "__main__":
     nombre = sys.argv[1]
-    m = enganchar(SECUENCIAS[nombre]) if nombre in SECUENCIAS else sacar(nombre) if nombre in SAQUES else repetir(nombre)
+    m = enganchar(SECUENCIAS[nombre]) if nombre in SECUENCIAS else sacar(SAQUES[nombre]) if nombre in SAQUES else jugar(PUNTOS[nombre]) if nombre in PUNTOS else repetir(nombre)
     d = m["q"][:, J["tobD"]] - m["q"][:, J["tobI"]]
     print(nombre, "segundos", m["K"] / FPS, "ancho de pies cm", (np.percentile(d[:, 0], [5, 50, 95]) * ESCALA * 100).round(), "pie derecho atrás cm", (np.percentile(d[:, 2], [5, 50, 95]) * ESCALA * 100).round())  # fmt: skip
     np.savez(TRABAJO / f"compuesto-{nombre}.npz", FPS=FPS, **m)
