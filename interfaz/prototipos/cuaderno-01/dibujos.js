@@ -28,8 +28,8 @@ export function figurita(actividad, escudo) {
   return n === undefined ? `<i class="otra">${icono('calendario', 24)}</i>` : `<i class="figura" style="background-position:${(n % 4) * 100 / 3}% ${Math.floor(n / 4) * 100 / 3}%"></i>`;
 }
 
-/** Lo que va en una casilla del cuaderno: la figurita, el escudo tenue si es un turno del club al que no va, y el candado de lo fijo. Con un campamento, lo que tapa y el fin de semana van vacíos. */
-export const casilla = (f, escudo) => (f.delCampamento && f.actividad.tipo !== 'descanso' ? '' : `${f.turnoDelClub && f.actividad.tipo !== 'club' ? `<i class="turno">${escudo}</i>` : ''}${figurita(f.actividad, escudo)}${f.fija ? `<i class="candado">${icono('candado', 11)}</i>` : ''}`);
+/** Lo que va en una casilla del cuaderno: la figurita, el escudo tenue si es un turno del club al que no va, y el candado de lo fijo; con un librito, la que se va a llevar el estudio si no elige otra. Con un campamento, lo que tapa y el fin de semana van vacíos. */
+export const casilla = (f, escudo) => (f.delCampamento && f.actividad.tipo !== 'descanso' ? '' : `${f.turnoDelClub && f.actividad.tipo !== 'club' ? `<i class="turno">${escudo}</i>` : ''}${figurita(f.actividad, escudo)}${f.fija ? `<i class="candado">${icono('candado', 11)}</i>` : ''}${f.estudio === 'automatico' ? `<i class="va-a-estudiar">${figurita({ tipo: 'estudiar' })}</i>` : ''}`);
 
 // Ilustración de cada actividad: lámina, cuadrante (sin cuadrante, la imagen entera) y el texto de las que no piden ejercicios.
 export const LAMINAS = {

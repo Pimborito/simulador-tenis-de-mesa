@@ -16,7 +16,7 @@ export function catalogo(datos, primero = '') {
   const f = franjaDe(plan.dias, elegida);
   const sinTurno = plan.club && !f.turnoDelClub;
   const grupos = GRUPOS.map((nombre, g) => {
-    const filas = plan.catalogo.map((x, i) => ((GRUPO_DE[x.categoria] ?? 3) !== g || x.tipo === 'libre' || (x.tipo === 'club' && sinTurno) ? '' : `<button data-a="elegir:${i}">${figurita(x, escudo)}<span>${limpio(x.nombre)}${x.costo ? `<small> · ${limpio(x.costo.texto)}</small>` : ''}</span></button>`)).join('');
+    const filas = plan.catalogo.map((x, i) => ((GRUPO_DE[x.categoria] ?? 3) !== g || x.tipo === 'libre' || (x.tipo === 'club' && sinTurno) || (x.tipo === 'estudiar' && !plan.estudio.faltan) ? '' : `<button data-a="elegir:${i}">${figurita(x, escudo)}<span>${limpio(x.nombre)}${x.costo ? `<small> · ${limpio(x.costo.texto)}</small>` : ''}</span></button>`)).join('');
     return filas ? `<h3>${nombre}</h3><div class="choices">${filas}</div>` : '';
   }).join('');
   return `<section class="inkpad"><div class="rail"><button data-a="cuaderno">${icono('volver', 18)} Mi semana</button><b>${lugar(datos)}</b></div><h2>Elegí una actividad</h2>${sinTurno ? '<p>El club no entrena en esta franja. Sus turnos están marcados en el cuaderno.</p>' : ''}${primero}${grupos}</section>`;

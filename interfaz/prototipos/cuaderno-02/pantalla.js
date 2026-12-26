@@ -8,7 +8,7 @@ import { crearAvance } from './avance/avance.js';
 import { DE_ENTRADA, marcarFrenos, papelDeFrenos } from './avance/frenos.js';
 import { abrirRecorte, adelantarFotos, archivosDeLasFotos } from './avance/fotos.js';
 import { DIBUJOS, folleto } from './campamento.js';
-import { aceptarPropuesta, actualizar, datos, editar, elegirHorarioPara, irDeCampamento, pedirEjercicio, ponerAca, ponerEn, s, sumar, verPropuesta } from './modelo.js';
+import { aceptarPropuesta, actualizar, datos, editar, elegirHorarioPara, estudiarAca, irDeCampamento, noEstudiarAca, pedirEjercicio, ponerAca, ponerEn, s, sumar, verPropuesta } from './modelo.js';
 import { papelDeEjercicios, papelDelProfe } from './profe.js';
 import { conectar } from './servicio.js';
 import { dibujar, enPc, marcar } from './vista.js';
@@ -67,12 +67,12 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
 
   const ACCIONES = {
     async casilla(c) {
-      const n = Number(c); if (s.vista === 'semana' && datos().campamento) return; if (s.poniendo && s.vista === 'semana') { const no = ponerAca(n); if (no) decir({ texto: no }); else await mostrarElegida(); return; }
+      const n = Number(c); if (s.vista === 'semana' && datos().campamento) return; if (s.poniendo?.tipo === 'estudiar' && s.vista === 'semana') { await guardar(estudiarAca(n)); return; } if (s.poniendo && s.vista === 'semana') { const no = ponerAca(n); if (no) decir({ texto: no }); else await mostrarElegida(); return; }
       if (s.vista === 'semana' && n === s.elegida) { if (editar()) await mostrarElegida(); return; }
       s.elegida = n; if (['catalogo', 'actividad'].includes(s.vista)) { s.vista = 'semana'; mostrar(); } else marcar(mesa, datos());
     },
-    async editar() { if (editar()) await mostrarElegida(); }, elegir(i) { s.vista = 'actividad'; s.editando = Number(i); return mostrarElegida(); },
-    catalogo: () => irA('catalogo'), cuaderno: () => irA('semana'), volver: () => irA('semana', { alDia: true }), porQue() { s.porQue = !s.porQue; mostrar({ arriba: false }); }, plan() { avance.sacarPapel(); verPropuesta(); mostrar(); },
+    async editar() { if (editar()) await mostrarElegida(); }, elegir(i) { if (s.plan.catalogo[i].tipo === 'estudiar') return guardar(estudiarAca(s.elegida)); s.vista = 'actividad'; s.editando = Number(i); return mostrarElegida(); },
+    noEstudiar: () => guardar(noEstudiarAca()), catalogo: () => irA('catalogo'), cuaderno: () => irA('semana'), volver: () => irA('semana', { alDia: true }), porQue() { s.porQue = !s.porQue; mostrar({ arriba: false }); }, plan() { avance.sacarPapel(); verPropuesta(); mostrar(); },
     profe: () => ponerPapel(papelDelProfe(datos())), ejercicios: () => ponerPapel(papelDeEjercicios(datos())), pedir: (clave) => desdeUnPapel(() => guardar(pedirEjercicio(clave))),
     poner: (tipo) => desdeUnPapel(() => { elegirHorarioPara(tipo); mostrar(); }), dejarDePoner() { s.poniendo = null; mostrar(); },
     async campamento(tipo) { s.mirando = tipo || null; await Promise.all(Object.values(DIBUJOS).map(abrirRecorte)); ponerPapel(folleto(datos())); }, irDeCampamento: () => desdeUnPapel(() => guardar(irDeCampamento(s.mirando))), noIrDeCampamento: () => guardar(irDeCampamento(null)),

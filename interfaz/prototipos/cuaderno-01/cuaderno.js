@@ -5,7 +5,7 @@ import { casilla, icono, limpio } from './dibujos.js';
 import { nombreDelPlan } from './nota.js';
 
 const estadoDeLaFranja = (f, catalogo) => {
-  if (f.fija) return 'Horario fijo';
+  if (f.fija) return 'Horario fijo'; if (f.estudio) return f.estudio === 'elegido' ? 'Solo esta semana' : 'Si no elegís otro, acá estudiás';
   if (f.turnoDelClub) return f.actividad.tipo === 'club' ? 'Turno del club · Vas a ir' : 'Turno del club · No vas';
   return f.actividad.tipo === 'libre' ? 'Elegí una actividad' : detalleDe(catalogo, f.actividad);
 };
@@ -14,7 +14,7 @@ const estadoDeLaFranja = (f, catalogo) => {
 export function pie({ dias, propios, elegida, plan, distintas }) {
   const f = franjaDe(dias, elegida);
   const titulo = `<strong>${diaDe(dias, elegida).nombre} · ${f.nombre}</strong><b>${limpio(f.texto)}</b>`;
-  if (!propios) return `<section>${titulo}<small>${limpio(estadoDeLaFranja(f, plan.catalogo))}</small></section>${f.fija ? '' : `<button class="goldbtn" data-a="editar">${f.actividad.tipo === 'libre' ? 'Agregar' : 'Editar'}</button>`}`;
+  if (!propios) return `<section>${titulo}<small>${limpio(estadoDeLaFranja(f, plan.catalogo))}</small></section>${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${f.actividad.tipo === 'libre' ? 'Agregar' : 'Editar'}</button>`}`;
   const mia = franjaDe(propios, elegida);
   const detalle = detalleDe(plan.catalogo, f.actividad, { corto: true });
   const detalleMio = detalleDe(plan.catalogo, mia.actividad, { corto: true });

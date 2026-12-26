@@ -11,7 +11,7 @@ Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototip
 - **Los consejos** (`profe.js`): como mucho dos papelitos amarillos por semana. En PC van en la hoja derecha; en el celular, en el papel que abre "Mi profe", con un numerito. Cada uno trae su botón: poner una actividad (queda elegida y se toca el horario, con los que convienen pintados), pedir un ejercicio, ver el campamento o ir a los torneos.
 - **Pedir un ejercicio** (`profe.js`): la lista sale de `ejerciciosParaPedir`, con lo que trabaja cada uno, y arriba va qué tan probable es que lo escuche (`chanceDelPedido`). El pedido sigue en pie hasta que lo cambie. El profe contesta al jugar la semana y se lee en el balance, si hubo turnos del club.
 - **El campamento** (`campamento.js`): es el primer renglón de la lista de actividades y se elige en un folleto. Con uno puesto, un papel tapa las mañanas y las tardes de lunes a viernes, y se puede sacar antes de avanzar.
-- **La escuela** (`escuela.js`): un renglón debajo de la fecha con las vacaciones, los exámenes o las franjas para ponerse al día.
+- **La escuela** (`escuela.js`): un renglón debajo de la fecha con las vacaciones, los exámenes o las franjas para ponerse al día. Cuando toca estudiar, se toca el renglón y se eligen los horarios (`plantilla.estudio`, motor v0.138.0): valen solo esa semana y después vuelve lo que había. Los que no elija llevan un librito: ahí va a estudiar si no elige otros. El plan del profe y deshacer respetan lo elegido.
 
 ## Qué pasa al avanzar
 
