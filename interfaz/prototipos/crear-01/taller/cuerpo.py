@@ -55,13 +55,16 @@ def paleta(punio):
         fundir('Mano de la paleta', mano, .0041)
 
 
-def piernas(raiz, c):
+def piernas(raiz, c, largo=False):
     k, H = c['piernas'], CADERA; short = [torno('Cintura', entre([(H - .163, .167, .134), (H - .082, .31, .217), (H + .034, .336, .248), (H + .183, .317, .226)], [(H - .175, .235, .174), (H - .082, .403, .296), (H + .034, .444, .326), (H + .183, .42, .315)], c['cintura']), 'short', .84)]
     for s in (-1, 1):
         cadera, pie, rodilla = V((s * .169, .008, H)), V((s * .298, -s * .065, 0)), V((s * .233, -.103 - s * .039, .639)); tobillo = pie + V((0, 0, .222)); baja = lambda t: tobillo.lerp(rodilla, t); sube = lambda t: rodilla.lerp(cadera, t)
         tubo('Pierna', [baja(t) for t in (-.07, .026, .24, .43, .62, .79, .978)] + [sube(t) for t in (.092, .285, .49, .773)] + [cadera], list(entre((.074, .081, .085, (.114, .093), (.114, .101), .099, .102, .115, .131, .143, .155, .141), (.087, .104, .12, (.165, .139), (.168, .149), .15, .151, .184, .212, .223, .23, .20), k)), 'piel', n=16)
         for a, z, tinte in ((-.17, .345, 'marfil'), (.225, .285, 'remera'), (.322, .379, 'marfil')): tubo('Media', [baja(t) for t in (a, a + .012, z - .012, z)], entre((.106, .111, .114, .111), (.132, .139, .153, .152), k), tinte, pasos=1)
         with dentro_de(objeto('Zapatilla', None, pie, (0, 0, s * .19))): zapatilla(s)
+        if largo:   # el pantalón largo del equipo de entrenar
+            short.append(tubo('Pernera', [baja(t) for t in (.10, .13, .35, .65, .92)] + [sube(t) for t in (.10, .40, .70)] + [cadera, cadera + V((0, 0, .081))], entre((.128, .150, .152, .160, .166, .170, .182, .192, .188, .15), (.165, .19, .198, .212, .224, .232, .25, .262, .262, .212), k), 'short', n=18, pasos=1)); tubo('Puño del pantalón', [baja(t) for t in (.02, .03, .11, .13)], entre((.112, .120, .124, .12), (.148, .158, .162, .158), k), 'short', n=18, pasos=1)
+            linea([baja(t) + V((s * entre(a, b, k), 0, 0)) for t, a, b in ((.14, .152, .192), (.4, .154, .20), (.7, .162, .214), (.95, .167, .225))] + [sube(t) + V((s * entre(a, b, k), 0, 0)) for t, a, b in ((.15, .172, .236), (.45, .184, .252), (.8, .187, .258), (.99, .184, .258))], .014, 'marfil', 'Vivo del pantalón'); continue
         short.append(tubo('Pernera', [sube(t) for t in (.298, .332, .592, .817)] + [cadera, cadera + V((0, 0, .081))], entre((.179, .198, .184, .192, .188, .15), (.242, .261, .259, .265, .264, .212), k), 'short', n=18, pasos=1))
         tubo('Ribete', [sube(t) for t in (.293, .303, .333, .346)], entre((.18, .184, .188, .188), (.244, .249, .253, .251), k), 'vivo', n=18, pasos=1)
         linea([sube(t) + V((s * entre(a, b, k), 0, 0)) for t, a, b in ((.33, .187, .252), (.45, .183, .25), (.68, .176, .252), (.80, .183, .255), (.99, .181, .257))], .014, 'marfil', 'Vivo del short')
@@ -102,8 +105,9 @@ def remera(raiz, c):
         if y < .03 and x < -.092 and z > .462 and .14095 < -x + .08 * y - .42 * (.785 - z) < .22901: q.material_index = 1
 
 
-def cuerpo(cual):
-    """Modela el cuerpo y devuelve dónde va la cabeza (lugar, giro)."""
-    raiz = objeto('Cuerpo', None)
-    with dentro_de(raiz): piernas(raiz, CUERPOS[cual]); remera(raiz, CUERPOS[cual])
-    return V((0, 0, CADERA)) + Euler((rad(3), 0, 0)).to_matrix() @ V((0, 0, .922)) + V((0, -.021, .394)), (-.055, .013, rad(-6))
+def cuerpo(cual, edad='joven', largo=False):
+    """Modela el cuerpo y devuelve dónde va la cabeza (lugar, giro). `largo`: con pantalón largo."""
+    raiz = objeto('Cuerpo', None); e = EDADES[edad]; c = {**CUERPOS[cual], 'cintura': CUERPOS[cual]['cintura'] + e['panza']}
+    with dentro_de(raiz): piernas(raiz, c, largo); remera(raiz, c)
+    raiz.scale = (e['ancho'], e['ancho'], e['alto']); cuello = V((0, 0, CADERA)) + Euler((rad(3), 0, 0)).to_matrix() @ V((0, 0, .922))
+    return V((cuello.x * e['ancho'], cuello.y * e['ancho'], cuello.z * e['alto'])) + V((0, -.021, .394 - .414 * (1 - e['cabeza']) + max(0, e['mandibula']) * .30)), (-.055, .013, rad(-6))
