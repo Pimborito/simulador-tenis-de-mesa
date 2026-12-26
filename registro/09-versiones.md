@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.131.0 | 25/12/2026 | Seis pedidos de la interfaz: modalidad y llave en el historial, resultado del selectivo, los torneos no jugados por viaje no figuran, `europa` en `inicioJugador`, la oferta de Europa escrita y textos. |
 | 0.130.0 | 25/12/2026 | El entrenador del centro de alto rendimiento (tres niveles), los lugares fijos para cualquier chico del club y la clínica abierta gratis que rota chicos de otros clubes. |
 | 0.129.0 | 25/12/2026 | El centro de alto rendimiento del club propio: `data/altoRendimiento.js`, `engine/club/altoRendimiento.js`, `engine/club/entrenarEnAltoRendimiento.js`, la pantalla `altoRendimiento` y sus tres mensajes. |
 | 0.128.0 | 25/12/2026 | Repetir siempre el mismo saque, la misma recepción o vivir de dos golpes deja de ganar de más: `anticipacion.js` en las cuatro fases, `previsible` en todas y el consejo del profe de mezclar el saque. |

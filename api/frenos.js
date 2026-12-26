@@ -29,6 +29,8 @@ import { minuscula, concordancia, llenar } from '../engine/textos.js';
 import { pesos, cantidad, puntosEnPantalla } from './formato.js';
 import { CATEGORIAS_SELECCION } from '../data/internacional/seleccion.js';
 import { TECNICO } from '../data/seleccionTecnica.js';
+import { ZONAS_LESION } from '../data/lesiones.js';
+import { ofertaDeEuropa } from './vistas/europa.js';
 import { EQUIPO_PROPIO } from '../data/equipoPropio.js';
 import { ALTO_RENDIMIENTO } from '../data/altoRendimiento.js';
 import { sumarTalento } from '../engine/entrenador/escuelita.js';
@@ -101,12 +103,17 @@ const TIPOS = {
     },
   },
   ofertaEuropa: {
-    describir: (partida, f) => ({
-      titulo: 'Contratos en Europa', texto: 'Clubes de Portugal y Francia te ofrecen jugar una temporada. Si aceptás, se arma en la semana que sigue.',
-      datos: { ofertas: f.ofertas },
-      opciones: [...f.ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `Aceptar: ${o.equipo ?? o.id}${o.division ? ` (${o.division})` : ''}` })), { clave: 'rechazar', texto: 'No me interesa' }],
-      porDefecto: 'rechazar',
-    }),
+    describir: (partida, f) => {
+      const ofertas = f.ofertas.map((o) => ofertaDeEuropa(partida, o));
+      return {
+        titulo: 'Ofertas de Europa', texto: 'Te ofrecen irte a vivir allá. Si aceptás, se arma en la semana que sigue.', datos: { ofertas },
+        opciones: [
+          ...ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `Aceptar: ${o.equipo} (${o.division}). ${o.dura}, ${minuscula(o.sueldo.texto)}` })),
+          { clave: 'rechazar', texto: 'No me interesa' },
+        ],
+        porDefecto: 'rechazar',
+      };
+    },
     aplicar: (partida, f, clave, sesion) => {
       if (clave !== 'rechazar') sesion.decisiones.inscripciones = { ...sesion.decisiones.inscripciones, europa: { mercado: { acepta: clave.split(':')[1] } } };
       return ok;
@@ -240,7 +247,7 @@ const TIPOS = {
 
 /** Los avisos: el texto sale de lo que trae el motor. */
 const AVISOS = {
-  lesion: (p, f) => aviso('Te lesionaste', `Lesión ${f.lesion.gravedad} en ${f.lesion.zona}: ${cantidad(f.lesion.semanasRestantes, 'semana')} de recuperación${f.lesion.recaida ? ' (es una recaída)' : ''}.`, { lesion: f.lesion }),
+  lesion: (p, f) => aviso('Te lesionaste', `Lesión ${f.lesion.gravedad} en ${ZONAS_LESION[f.lesion.zona].conArticulo}: ${cantidad(f.lesion.semanasRestantes, 'semana')} de recuperación${f.lesion.recaida ? ' (es una recaída)' : ''}.`, { lesion: f.lesion }),
   carreraTerminada: (p, f) => aviso('Se terminó tu carrera de jugador', 'La lesión te obliga a dejar de jugar. Empieza tu etapa de entrenador.', { lesion: f.lesion }),
   libroDePases: (p, f) => aviso('Se abrió el libro de pases', `Hasta la semana ${f.hasta} podés cambiar de club.`, f),
   pedidoDeDobles: (partida, f) => aviso(

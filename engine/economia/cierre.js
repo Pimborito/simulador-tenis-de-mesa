@@ -7,7 +7,7 @@
 import { DEUDA, INDEPENDENCIA } from '../../data/economia.js';
 import { formasDeTrabajarMas } from '../carrera/estudioYTrabajo.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
-import { asentar, anotarSemana, avanzarIndice, ingresoPropioDeLaSemana, margenDeDeuda } from './cuenta.js';
+import { asentar, anotarSemana, avanzarIndice, ingresoPropioDeLaSemana, margenDeDeuda, precio } from './cuenta.js';
 import { cobrarCuotas } from './prestamos.js';
 import { edadMaximaDeAyuda, renovarAyuda } from './familia.js';
 
@@ -31,7 +31,7 @@ export function cerrarLaCuenta(partida, anioAntes, { puedeQuebrar = false } = {}
 
   const margen = margenDeDeuda(cuenta);
   if (cuenta.saldo < -margen && usuario.edad < edadMaximaDeAyuda()) {
-    const monto = Math.min(cuenta.familia.ayudaDisponible, -margen - cuenta.saldo);
+    const monto = Math.min(cuenta.familia.ayudaDisponible, Math.max(precio(cuenta, DEUDA.ayudaMinima), -margen - cuenta.saldo));
     if (monto > 0) {
       cuenta.familia.ayudaDisponible -= monto;
       asentar(cuenta, 'ingreso', 'ayudaDeLaFamilia', monto);

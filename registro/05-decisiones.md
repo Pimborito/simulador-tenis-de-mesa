@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 25/12/2026 | La llave B de un torneo por grupos (3º y 4º de cada zona) y los selectivos no cuentan como títulos en el resumen de torneos jugados: el campeón es el de la llave A y un selectivo solo dice quién viaja. | Vigente |
 | 25/12/2026 | El centro de alto rendimiento (v0.130.0, diseñado con el usuario): los fijos son chicos del club aunque no sean alumnos del dueño y no pasan a serlo; los de otros clubes van a una clínica gratis y rotan, para que no reciban la ayuda completa. No se cobra: el centro está para gastar la plata que sobra. El entrenador de élite siempre conviene si alcanza, y cuesta caro a propósito. No gasta acciones y está en la zona del club. | Vigente |
 | 25/12/2026 | El centro de alto rendimiento (v0.129.0) es para los alumnos del dueño, se elige quién entra y le corre el techo hasta un 5 % a cada uno: solo entrenar más no se notaba a los 5 años. No toca los títulos ni el prestigio del entrenador. | Reemplazada en parte el 25/12/2026 (v0.130.0): entran todos los chicos del club y hay clínica |
 | 25/12/2026 | En los partidos en vivo, decidir bien con las ayudas gana cerca del 70 % contra un rival parejo y así queda. Ninguna receta fija tiene que ganarle a mirar la pelota: el rival se espera también el saque, la recepción y la tercera que se repiten, y a quien vive de dos golpes (v0.128.0). Usar seguido un saque favorito sirve; usarlo siempre, no. | Vigente |

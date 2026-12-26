@@ -134,23 +134,25 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
     for (const c of evento.competencias ?? []) {
       const p = c.posiciones?.find(suyos);
       const delUsuario = evento.partidosDelUsuario?.find((x) => x.clave === c.clave && x.modalidad === c.modalidad)?.partidos;
-      if (p) fila(tipo, evento.nombre ?? 'Campeonato Argentino', c.nombre ?? c.categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario ?? c.partidos) });
+      if (p) fila(tipo, evento.nombre ?? 'Campeonato Argentino', c.nombre ?? c.categoria, p.wo ? null : p.nivel, { modalidad: c.modalidad, wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario ?? c.partidos) });
     }
   }
   for (const w of r.internacional ?? []) {
     const a = w.argentinos?.find(suyos);
-    if (a) fila('wtt', w.nombre, w.lista, a.ronda ?? a.nivel ?? null, conPartidos(w.partidosDelUsuario));
+    if (a) fila('wtt', w.nombre, w.lista, a.ronda ?? a.nivel ?? null, { modalidad: w.prueba ?? 'individual', ...conPartidos(w.partidosDelUsuario) });
   }
   for (const torneo of r.continentales ?? []) {
     for (const c of torneo.competencias ?? []) {
       const a = c.argentinos?.find(suyos);
-      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { llave: a.llave ?? null, ...conPartidos(torneo.partidosDelUsuario?.find((x) => x.nombre === c.nombre)?.partidos) });
+      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { modalidad: c.prueba, llave: a.llave ?? null, ...conPartidos(torneo.partidosDelUsuario?.find((x) => x.nombre === c.nombre)?.partidos) });
     }
   }
   for (const s of r.selectivos ?? []) {
     if (!s.partidosDelUsuario?.length) continue;
     const mejor = Math.min(...s.selectivos.flatMap((x) => x.resultados.filter((y) => y.id === id).map((y) => y.nivel)));
-    fila('selectivo', s.nombre, s.categoria ? `${s.categoria}-${s.sexo}` : null, Number.isFinite(mejor) ? mejor : null, conPartidos(s.partidosDelUsuario));
+    fila('selectivo', s.nombre, s.categoria ? `${s.categoria}-${s.sexo}` : null, Number.isFinite(mejor) ? mejor : null, {
+      clasifico: s.titulares.includes(id) ? 'titular' : s.suplentes.includes(id) ? 'suplente' : 'afuera', ...conPartidos(s.partidosDelUsuario),
+    });
   }
   for (const liga of r.europa?.ligas ?? []) {
     for (const s of liga.series ?? []) {

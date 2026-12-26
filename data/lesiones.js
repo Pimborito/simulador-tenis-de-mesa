@@ -5,12 +5,12 @@
 
 // peso: qué tan seguido se lesiona cada zona; atributos: qué baja (en niveles, con la lesión entera).
 export const ZONAS_LESION = {
-  muneca: { nombre: 'Muñeca', peso: 22, atributos: { reves: 14, saque: 10, juegoCorto: 10 } },
-  codo: { nombre: 'Codo', peso: 20, atributos: { derecha: 14, reves: 12 } },
-  hombro: { nombre: 'Hombro', peso: 20, atributos: { derecha: 15, saque: 12 } },
-  tobillo: { nombre: 'Tobillo', peso: 16, atributos: { piernas: 18 } },
-  aductor: { nombre: 'Aductor', peso: 16, atributos: { piernas: 15, resistencia: 12 } },
-  otra: { nombre: 'Otra', peso: 6, atributos: { piernas: 6, derecha: 6, reves: 6 } },
+  muneca: { nombre: 'Muñeca', conArticulo: 'la muñeca', peso: 22, atributos: { reves: 14, saque: 10, juegoCorto: 10 } },
+  codo: { nombre: 'Codo', conArticulo: 'el codo', peso: 20, atributos: { derecha: 14, reves: 12 } },
+  hombro: { nombre: 'Hombro', conArticulo: 'el hombro', peso: 20, atributos: { derecha: 15, saque: 12 } },
+  tobillo: { nombre: 'Tobillo', conArticulo: 'el tobillo', peso: 16, atributos: { piernas: 18 } },
+  aductor: { nombre: 'Aductor', conArticulo: 'el aductor', peso: 16, atributos: { piernas: 15, resistencia: 12 } },
+  otra: { nombre: 'Otra', conArticulo: 'otra parte del cuerpo', peso: 6, atributos: { piernas: 6, derecha: 6, reves: 6 } },
 };
 
 // Gravedad: chance, semanas afuera y semanas volviendo (con algo menos de nivel y riesgo de recaída).

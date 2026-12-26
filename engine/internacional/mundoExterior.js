@@ -450,7 +450,7 @@ function resumenDelTorneo({ nombre, tipo, lista, sexo, inscriptos, rondas, campe
 function resumenDelMixto({ nombre, tipo, lista, anio, semana, resultado }) {
   return {
     nombre, tipo, lista, sexo: null, prueba: 'mixto', anio, semana, completo: true, inscriptos: resultado.inscriptos, partidos: resultado.partidos,
-    podio: resultado.podio,
+    podio: resultado.podio, ...(resultado.partidosDelUsuario && { partidosDelUsuario: resultado.partidosDelUsuario }),
     argentinos: resultado.posiciones.filter((p) => p.afiliada === ARGENTINA_CLAVE).map((p) => ({ ids: p.ids, ronda: p.llave === 'A' ? p.nivel : null })),
   };
 }

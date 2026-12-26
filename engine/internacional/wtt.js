@@ -22,7 +22,7 @@ import { ARGENTINA as DATOS_ARGENTINA } from '../../data/internacional/paises.js
 import { nivelGeneral, salirDeViaje } from '../jugador.js';
 import { completarLiviano, devolverAlOriginal } from './completar.js';
 import { crearFuncionJugar, jugarLlave } from '../torneos.js';
-import { jugarCompetenciaFatm, crearJugarDeModalidad } from '../nacional/sistemaFatm.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad, marcaDePartidos, partidosDeUnJugador } from '../nacional/sistemaFatm.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
 import { descansarPadrones } from '../nacional/padrones.js';
 import { registrarResultadoInternacional } from '../reputacion.js';
@@ -183,11 +183,16 @@ export function jugarMixtoCompleto({ lista, hombres, mujeres, nombre, contexto, 
   }
   if (parejas.length < 2) return null;
   const antes = contexto.partidosDobles.partidos;
+  const marca = marcaDePartidos(contexto.partidosDobles);
   const resultado = jugarCompetenciaFatm({
     participantes: parejas, jugar: crearJugarDeModalidad('mixto', nombre, contexto.partidosDobles), azar: contexto.azar,
     valor: (p) => p.siembra, grupoDe: (p) => p.pais,
   });
-  return { ...resultado, inscriptos: parejas.length, partidos: contexto.partidosDobles.partidos - antes };
+  const usuario = [...hombres, ...mujeres].find((p) => p.esUsuario);
+  return {
+    ...resultado, inscriptos: parejas.length, partidos: contexto.partidosDobles.partidos - antes,
+    ...(usuario && { partidosDelUsuario: partidosDeUnJugador(contexto.partidosDobles, marca, usuario.id) }),
+  };
 }
 
 /**
@@ -214,7 +219,7 @@ export function crearContextoCompleto({ mundo, azar, jugarPartidoDe, decidirAban
     completos: new Map(), // id → jugador entero (los livianos completados para el torneo)
     paisDe: new Map(), // id → país (para no cruzarse de entrada)
     // Para el mixto (engine/nacional/sistemaFatm.js: crearJugarDeModalidad).
-    partidosDobles: { azar, ausencias, jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], ambito: 'internacional' },
+    partidosDobles: { azar, ausencias, jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], partidosDeParejas: [], ambito: 'internacional' },
   };
 }
 

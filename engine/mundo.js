@@ -3,7 +3,7 @@
 
 import { CLUBES, ESPECIALIDADES_PROFE, CARACTERES_PROFE, REPARTO_POR_NIVEL } from '../data/clubes.js';
 import { NOMBRES, APELLIDOS } from '../data/nombres.js';
-import { crearJugador, nivelGeneral, probabilidadRetiro, viajaConLaSeleccion } from './jugador.js';
+import { crearJugador, estaDeViaje, estaEnElPais, nivelGeneral, probabilidadRetiro, viajaConLaSeleccion } from './jugador.js';
 import { crearPerfilTactico } from './partido/ia.js';
 import { simularSemana, plantillaTipica } from './semana.js';
 import { semanaDelJugador, revisarQuemarse, revisarFacultad } from './cuidado.js';
@@ -305,6 +305,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   // Quienes ya jugaron una competencia el fin de semana: no se anotan en un torneo abierto de la misma semana y
   // los de ritmo no juegan TMT. La Copa entre semana no cuenta. Los que jugaron un selectivo, tampoco.
   const jugaronFederacion = new Set();
+  // El usuario que está de viaje o vive afuera no llega a lo de acá: su inscripción no corre (un jugador del mundo ya anotado da W.O.; ver ausenciasDeLaFecha).
+  const inscripciones = jugadorUsuario && (estaDeViaje(jugadorUsuario) || !estaEnElPais(jugadorUsuario)) ? {} : inscripcionesUsuario;
   const sumarJugaron = (ids) => { for (const id of ids) jugaronFederacion.add(id); };
   for (const s of selectivos) sumarJugaron(s.jugaron);
   for (const evento of ordenDeLaSemana(eventos)) {
@@ -318,7 +320,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     }
     if (evento.tipo === 'interescuelas') {
       interescuelas.push(...jugarInterescuelas({
-        mundo, azar, nombreFecha: fechaLegible(evento, mundo.anio), jugadorUsuario, anotaUsuario: Boolean(inscripcionesUsuario.interescuelas),
+        mundo, azar, nombreFecha: fechaLegible(evento, mundo.anio), jugadorUsuario, anotaUsuario: Boolean(inscripciones.interescuelas),
         jugarPartidoDe, decidirAbandono, lesionadosRecientes,
       }).torneos);
       continue;
@@ -341,7 +343,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     }
     if (TORNEOS_ABIERTOS[evento.tipo]) {
       const torneoAbierto = jugarTorneoAbierto({
-        tipo: evento.tipo, evento, mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionParaElEvento(inscripcionesUsuario, evento),
+        tipo: evento.tipo, evento, mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionParaElEvento(inscripciones, evento),
         ocupados: new Set(jugaronFederacion), jugarPartidoDe, decidirAbandono,
       });
       torneosAbiertos.push(torneoAbierto);
@@ -353,7 +355,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     const fecha = jugarEvento({
       tipo: evento.tipo, jugadores: mundo.jugadores, azar, semana: mundo.semana, jugadorUsuario, jugarPartidoDe,
       lesionadosRecientes, decidirAbandono,
-      inscripcionUsuario: inscripcionParaElEvento(inscripcionesUsuario, evento),
+      inscripcionUsuario: inscripcionParaElEvento(inscripciones, evento),
       nombreFecha: `${TIPOS_EVENTO[evento.tipo].nombre} ${fechaLegible(evento, mundo.anio)}`,
     });
     torneos.push(...fecha.torneos);
@@ -372,7 +374,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   alAbrirEvento?.(null); // el calendario terminó: lo que sigue (los TMT, lo internacional) ya no es de un evento de la semana
   const tmt = jugarFinDeSemanaTmt({
     jugadores: mundo.jugadores, torneos: mundo.tmt.proximos, azar, jugaronFederacion, lesionadosRecientes,
-    jugadorUsuario, inscripcionUsuario: inscripcionesUsuario.tmt ?? null, jugarPartidoDe, decidirAbandono,
+    jugadorUsuario, inscripcionUsuario: inscripciones.tmt ?? null, jugarPartidoDe, decidirAbandono,
   });
   const pasesAFetemba = revisarPasesAFetemba(mundo.jugadores, azar, SEMANAS_POR_ANIO);
   // Los que viven en Europa y vinieron al Campeonato Argentino o a un selectivo, vuelven.

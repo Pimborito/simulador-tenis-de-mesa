@@ -7,6 +7,7 @@
 // partido por partido con el motor; las demás, resumidas (cada partido al azar según la diferencia de nivel).
 
 import { LIGAS_EUROPA, PLANTELES_EUROPA, TEMPORADA_EUROPA, VIAJES_EUROPA } from '../../data/internacional/europa.js';
+import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { SISTEMAS, LISTA_BUENA_FE, MEJOR_DE_SERIE } from '../../data/series.js';
 import { nivelGeneral } from '../jugador.js';
 import { jugarSerie } from '../equipos/serie.js';
@@ -234,6 +235,27 @@ export function playoffDeSuEquipo(mundo, equipoId) {
   const semanas = !semifinal ? [] : !semifinal.ganadorId ? semanasSemifinal : enFinal ? semanasFinal : [];
   const proxima = semanas.find((s) => s >= mundo.semana);
   return proxima === undefined ? null : { nombre: enFinal ? 'partido final de la liga' : 'play-off de la liga', semanas: proxima - mundo.semana };
+}
+
+/**
+ * La próxima fecha de un equipo esta temporada, contando esta semana: la de la fase regular o la del play-off.
+ * @returns {{ semanas: number, fase: string, rival: string|null, deLocal: boolean|null }|null} semanas: las que faltan (0 es esta); en el play-off, la sede todavía no se sabe
+ */
+export function proximaFechaDeSuEquipo(mundo, equipoId) {
+  const { division } = buscarEquipo(mundo.internacional.europa, equipoId) ?? {};
+  if (!division?.temporada) return null;
+  const nombreDe = (id) => division.equipos.find((e) => e.id === id)?.nombre ?? null;
+  const faltan = ({ anio, semana }) => (anio - mundo.anio) * SEMANAS_POR_ANIO + semana - mundo.semana;
+  const [jornada] = division.temporada.jornadas.filter((j) => faltan(j) >= 0 && j.cruces.some((c) => c.includes(equipoId))).sort((a, b) => faltan(a) - faltan(b));
+  if (jornada) {
+    const [local, visitante] = jornada.cruces.find((c) => c.includes(equipoId));
+    return { semanas: faltan(jornada), fase: 'Fase regular', rival: nombreDe(local === equipoId ? visitante : local), deLocal: local === equipoId };
+  }
+  const playoff = playoffDeSuEquipo(mundo, equipoId);
+  if (!playoff) return null;
+  const { semifinales, final } = division.temporada.playoff;
+  const cruce = [final, ...semifinales].find((c) => c && !c.ganadorId && c.ids.includes(equipoId));
+  return { semanas: playoff.semanas, fase: cruce && cruce === final ? 'Final' : 'Semifinal', rival: cruce ? nombreDe(cruce.ids.find((id) => id !== equipoId)) : null, deLocal: null };
 }
 
 /** La serie que juega un equipo esta semana: `{ sistema, nombre }` (la de la jornada o la del play-off), o null si no juega. */

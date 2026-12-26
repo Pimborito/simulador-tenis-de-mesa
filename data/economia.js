@@ -119,6 +119,7 @@ export const DEUDA = {
   semanasDeIngresoMedio: 8,
   ajuste: { franjasDeChanga: 4, salidaConSaldoMayorA: 0.5 }, // se sale cuando el saldo vuelve a más de la mitad del margen
   ofrecerTrabajoOtraVezEnMargenes: 1.5, // al entrar en ajuste se le ofrece trabajar más, y otra vez si la deuda sigue creciendo (v0.117.0)
+  ayudaMinima: 30000, // lo menos que pone la familia cuando la deuda se pasa del margen: si no, le daba de a pesos sueltos cada semana (v0.131.0)
   quiebraMargenes: 2, // si debe más de tantos márgenes, la plata lo obliga a dejar de jugar
 };
 

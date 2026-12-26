@@ -46,6 +46,8 @@ import { carreraDeCampeonesDelJugador } from './carreraDeCampeones.js';
 import { consejoPublico } from './consejos.js';
 import { nombreDeCategoria, textoDeCategoriaNacional } from './categorias.js';
 import { clubVisto, delClub } from './clubes.js';
+import { vidaEnEuropa } from './europa.js';
+import { ZONAS_LESION } from '../../data/lesiones.js';
 import { redondear, conProgreso, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
 
 const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
@@ -94,10 +96,12 @@ export function vistaDeInicioJugador(partida) {
     federacion: juegaFederacion(usuario) ? { division: usuario.federacion.division, divisionTexto: NOMBRES_DIVISION[usuario.federacion.division] ?? null, puntos: redondear(usuario.federacion.puntosPublicados) } : null,
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
-    competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
+    europa: vidaEnEuropa(partida),
+    // Viviendo en Europa, de lo de acá solo vuelve al Campeonato Argentino (los selectivos no están en el calendario).
+    competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado && (!usuario.residencia || e.tipo === 'campeonatoArgentino')).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
     escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida),
     avisos: [
-      ...(usuario.estado.lesion ? [{ urgente: true, titulo: `Lesión: ${usuario.estado.lesion.zona}`, detalle: `Quedan ${usuario.estado.lesion.semanasRestantes} semanas` }] : []),
+      ...(usuario.estado.lesion ? [{ urgente: true, titulo: `Lesión en ${ZONAS_LESION[usuario.estado.lesion.zona].conArticulo}`, detalle: `Quedan ${cantidad(usuario.estado.lesion.semanasRestantes, 'semana')}` }] : []),
       ...(usuario.estado.estres >= 75 ? [{ urgente: true, titulo: 'Estrés al límite', detalle: 'Conviene descansar o ver al psicólogo' }] : []),
       ...(puedeRecategorizarse(usuario) ? [{ urgente: false, titulo: 'Podés pedir la recategorización', detalle: 'Por los años sin jugar' }] : []),
     ],
