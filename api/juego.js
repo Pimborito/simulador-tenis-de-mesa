@@ -14,6 +14,7 @@ import { crearPartida } from '../engine/carrera/partida.js';
 import { pasarSemana, responderEnVivo, bloqueDeSesion, retomarPartidoEnVivo } from './enVivo.js';
 import { ajustesDeArranque, cambiarAjustes, vistaDeAjustes } from './ajustes.js';
 import { decisionesDeLaSemana } from '../engine/carrera/decisorAutomatico.js';
+import { quitarEstudio } from '../engine/carrera/escuela.js';
 import { describirFreno, aplicarRespuesta, FRENOS_QUE_SE_RECALCULAN } from './frenos.js';
 import { acciones, hacerAccion } from './acciones.js';
 import { estadoDelJuego } from './estado.js';
@@ -205,6 +206,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     descartarPropuesta: () => interactiva('entrenador', (p, d) => entrenador.descartarPropuesta(p, d)),
 
     poner: (m) => interactiva('jugador', (p, d) => jugador.ponerEnFranja(p, d, m)),
+    quitarEstudio: (m) => interactiva('jugador', (p, d) => quitarEstudio(d, m)),
     descartarPlantilla: () => interactiva('jugador', (p, d) => jugador.dejarLaPlantillaComoEstaba(p, d)),
     usarPlanDelProfe: () => interactiva('jugador', (p, d) => jugador.usarPlanDelProfe(p, d)),
     repetirPlanDelProfe: (m) => interactiva('jugador', (p, d) => jugador.repetirElPlan(p, d, m)),

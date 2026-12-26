@@ -17,6 +17,7 @@ import { turnosDelUsuario, textoDeTurnos } from '../engine/club/turnos.js';
 import { planDelProfe, plantillaDeArranque, repetirPlanDelProfe } from '../engine/carrera/planDelProfe.js';
 import { motivoDeNoPoder } from '../engine/carrera/semanaDelCentro.js';
 import { motivoPorLaEdad } from '../engine/carrera/vida.js';
+import { elegirEstudio, quitarEstudio } from '../engine/carrera/escuela.js';
 import { puedeIrDeCampamento } from '../engine/carrera/campamento.js';
 
 const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
@@ -42,7 +43,7 @@ const plantillaLibre = () => Object.fromEntries(DIAS.map((dia) => [dia, Object.f
 const copiaDeLaPlantilla = (partida, decisiones) => decisiones.plantilla ?? (decisiones.plantilla = structuredClone(plantillaDeArranque(partida) ?? plantillaLibre()));
 
 /**
- * Pone una actividad en una franja. Las obligaciones (escuela, facultad, trabajo) las pone la ocupación sola.
+ * Pone una actividad en una franja. Las obligaciones (escuela, facultad, trabajo) las pone la ocupación sola; `estudiar`, solo las semanas que le toca (v0.138.0).
  * Las de físico, preparador, por cuenta y clase piden `ejercicios` (ver `catalogo` de la pantalla `plantilla`); el club los elige el profe.
  * @param {{ dia: string, franja: string, actividad: { tipo: string, hobby?: string, intensidad?: string, ejercicios?: string[] } }} p
  */
@@ -55,6 +56,7 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
   if (delCentro?.includes(`${dia}:${franja}`)) return { ok: false, motivo: 'Esa franja la arma el cuerpo técnico del centro. Las tuyas son las noches, el sábado a la tarde y el domingo' };
   const noSePuede = delCentro && tipo ? motivoDeNoPoder(partida.usuario, actividad) : null;
   if (noSePuede) return { ok: false, motivo: noSePuede };
+  if (tipo === 'estudiar') return elegirEstudio(partida, decisiones, { dia, franja });
   if (tipo === 'campamento') return { ok: false, motivo: 'El campamento ocupa la semana entera: se pide con el mensaje `campamento`' };
   if (tipo === 'hobby') {
     if (!HOBBIES[actividad.hobby]) return { ok: false, motivo: `Hobby desconocido: "${actividad.hobby}". Los que hay: ${Object.keys(HOBBIES).join(', ')}` };
@@ -77,6 +79,7 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
   }
   const turnos = tipo === 'club' ? turnosDelUsuario(partida.mundo, partida.usuario) : null;
   if (turnos && !turnos.some((t) => t.dia === dia && t.franja === franja)) return { ok: false, motivo: `Tu club no entrena ese día y esa franja. Sus turnos: ${textoDeTurnos(turnos)}` };
+  quitarEstudio(decisiones, { dia, franja }); // si ahí había elegido estudiar, ahora hace esto
   const plantilla = copiaDeLaPlantilla(partida, decisiones);
   const intensidad = actividad.intensidad ?? 'normal';
   if (tipo === 'hobby') plantilla[dia][franja] = { tipo, hobby: actividad.hobby };
@@ -108,6 +111,7 @@ export function repetirElPlan(partida, decisiones, { activar }) {
 export function dejarLaPlantillaComoEstaba(partida, decisiones) {
   delete decisiones.plantilla;
   delete decisiones.modoDelPlan;
+  delete decisiones.estudio;
   return { ok: true };
 }
 

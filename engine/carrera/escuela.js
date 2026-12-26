@@ -3,12 +3,17 @@
 //
 // Lo que hace en las mañanas de vacaciones se guarda aparte de su semana (`usuario.mananasDeVacaciones`, por día, opcional): así dura todas las vacaciones, vuelve en las
 // próximas y, cuando empiezan las clases, su semana sigue siendo la misma. `usuario.faltoALaEscuela` ({ anio, semana }, opcional) es la última semana que faltó.
+//
+// Cuándo estudia lo puede elegir él (v0.138.0): va en `decisiones.estudio`, la lista de `{ dia, franja }` de esta semana, y no en su plantilla, así la semana que viene esas
+// franjas vuelven solas a lo que tenían. Las que no elige salen de sus tardes.
 // Solo es del usuario: los jugadores del mundo siguen con su semana de siempre.
 
-import { CEDE_AL_ESTUDIO, CLASES, EXAMENES, FALTAR_A_LA_ESCUELA } from '../../data/escuela.js';
+import { CEDE_AL_ESTUDIO, CLASES, EXAMENES, FALTAR_A_LA_ESCUELA, TEXTOS_DE_ESTUDIO_DE_LA_SEMANA } from '../../data/escuela.js';
+import { CURSOS } from '../../data/entrenador.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { tratoDeLaFamilia } from '../economia/familia.js';
+import { llenar } from '../textos.js';
 import { ocupacionFija, vaALaEscuela, estudia } from './estudioYTrabajo.js';
 
 const DE_LUNES_A_VIERNES = DIAS.filter((dia) => dia !== 'sabado' && dia !== 'domingo');
@@ -82,10 +87,52 @@ export function sePoneAlDia(partida) {
 }
 
 /** Lo que tiene que estudiar esta semana: { franjas, motivo }, o null. */
-function loQueTieneQueEstudiar(partida) {
-  if (semanasParaLosExamenes(partida) === 0) return { franjas: EXAMENES.franjas, motivo: 'semana de exámenes' };
-  if (sePoneAlDia(partida)) return { franjas: FALTAR_A_LA_ESCUELA.franjas, motivo: 'a ponerse al día con la escuela' };
+export function loQueTieneQueEstudiar(partida) {
+  const { motivos } = TEXTOS_DE_ESTUDIO_DE_LA_SEMANA;
+  if (semanasParaLosExamenes(partida) === 0) return { franjas: EXAMENES.franjas, motivo: motivos.examenes };
+  if (sePoneAlDia(partida)) return { franjas: FALTAR_A_LA_ESCUELA.franjas, motivo: motivos.alDia };
   return null;
+}
+
+const mismaFranja = (a) => (b) => a.dia === b.dia && a.franja === b.franja;
+
+/** Por qué no puede estudiar en esa franja esta semana, o null si puede. */
+function motivoDeNoEstudiarAhi(partida, { curso }, { dia, franja }) {
+  const { noSePuede } = TEXTOS_DE_ESTUDIO_DE_LA_SEMANA;
+  if (!loQueTieneQueEstudiar(partida)) return noSePuede.noToca;
+  if (ocupacionDeLaSemana(partida, dia, franja)) return noSePuede.ocupada;
+  return curso && CURSOS.franjasDelModulo.some(([d, f]) => d === dia && f === franja) ? noSePuede.curso : null;
+}
+
+/** Las franjas que eligió para estudiar esta semana (`decisiones.estudio`), sin las que ya no se pueden. */
+export const estudioElegido = (partida, decisiones) => (decisiones.estudio ?? []).filter((x) => !motivoDeNoEstudiarAhi(partida, decisiones, x)).slice(0, loQueTieneQueEstudiar(partida)?.franjas ?? 0);
+
+/** Elige una franja para estudiar esta semana (cambia `decisiones`). */
+export function elegirEstudio(partida, decisiones, { dia, franja }) {
+  const motivo = motivoDeNoEstudiarAhi(partida, decisiones, { dia, franja });
+  if (motivo) return { ok: false, motivo };
+  const elegidas = estudioElegido(partida, decisiones);
+  if (elegidas.some(mismaFranja({ dia, franja }))) return { ok: true };
+  const { franjas } = loQueTieneQueEstudiar(partida);
+  if (elegidas.length >= franjas) return { ok: false, motivo: llenar(TEXTOS_DE_ESTUDIO_DE_LA_SEMANA.noSePuede.completas, { franjas }) };
+  decisiones.estudio = [...elegidas, { dia, franja }];
+  return { ok: true };
+}
+
+/** Saca una franja de las que eligió para estudiar: vuelve a lo que tenía. */
+export function quitarEstudio(decisiones, { dia, franja }) {
+  const quedan = (decisiones.estudio ?? []).filter((x) => !mismaFranja({ dia, franja })(x));
+  if (quedan.length === (decisiones.estudio ?? []).length) return { ok: false, motivo: TEXTOS_DE_ESTUDIO_DE_LA_SEMANA.noSePuede.noEstaba };
+  if (quedan.length) decisiones.estudio = quedan;
+  else delete decisiones.estudio;
+  return { ok: true };
+}
+
+/** Una copia de su semana con las franjas de estudio que eligió. */
+export function conElEstudioElegido(partida, plantilla, decisiones) {
+  const semana = structuredClone(plantilla ?? {});
+  for (const { dia, franja } of estudioElegido(partida, decisiones)) semana[dia] = { ...semana[dia], [franja]: { tipo: 'estudiar' } };
+  return semana;
 }
 
 /**

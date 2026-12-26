@@ -1,5 +1,5 @@
-// Revisión de la escuela en el calendario (v0.121.0): cuándo hay clases, qué pasa con las mañanas en las vacaciones, los campamentos en época de clases y cuánto cambia
-// el nivel aprovechar las vacaciones. Mira engine/carrera/escuela.js, data/escuela.js y engine/carrera/campamento.js.
+// Revisión de la escuela en el calendario (v0.121.0): cuándo hay clases, qué pasa con las mañanas en las vacaciones, los campamentos en época de clases, elegir
+// cuándo estudiar (v0.138.0) y cuánto cambia el nivel aprovechar las vacaciones. Mira engine/carrera/escuela.js, data/escuela.js y engine/carrera/campamento.js.
 // Uso: node pruebas/revisiones/escuela.js [personas]   (1 o 2 minutos con 8)
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0". En la tabla, usar las mañanas de vacaciones de los 10 a los 18 casi no mueve el nivel
 // (menos de 2 puntos a los 18 y de 0,8 a los 28, aun entrenando las cinco): lo que suma la sesión se lo lleva el cansancio.
@@ -95,7 +95,59 @@ console.log('\n3. Los campamentos con clases');
   verificar(!deVacaciones.usuario.faltoALaEscuela && deVacaciones.usuario.ultimoCampamento, 'en vacaciones no debe nada');
 }
 
-console.log(`\n4. Cuánto suma aprovechar las vacaciones (${personas} personas, 4 sesiones por semana en un club mediano)`);
+console.log('\n4. Elegir cuándo estudiar');
+{
+  const abrir = (p) => { const juego = crearJuego({ partida: p, autoguardar: false }); juego.enviar({ tipo: 'ajustes', ajustes: { modo: 'ninguno' } }); return {
+    p, juego, plantilla: () => juego.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos, estudiar: (dia, franja) => juego.enviar({ tipo: 'poner', dia, franja, actividad: { tipo: 'estudiar' } }),
+    semana: () => { let r = juego.enviar({ tipo: 'continuar' }); for (let i = 0; i < 50 && r.ok && r.estado.estado === 'frenoPendiente'; i++) r = juego.enviar({ tipo: 'responderTodos' }); return r; },
+  }; };
+  const franja = (v, dia, f) => v.dias.find((d) => d.dia === dia).franjas.find((x) => x.franja === f);
+  const estudio = (p) => p.ultimaSemana.cronologia.franjas.filter((f) => f.realizado.tipo === 'estudiar').map((f) => `${f.dia}:${f.franja}`).join();
+  const enExamenes = (semana = 26) => abrir(chico('media', 14, semana));
+
+  const sin = abrir(chico('media', 14, 20));
+  verificar(sin.plantilla().estudio === null && !sin.plantilla().catalogo.some((c) => c.tipo === 'estudiar') && !sin.estudiar('lunes', 'noche').ok, `las semanas que no le toca, no se puede: "${sin.estudiar('lunes', 'noche').motivo}"`);
+
+  const solo = enExamenes();
+  const antes = solo.plantilla();
+  const dice = antes.estudio.automaticas.map((x) => `${x.dia}:${x.franja}`).join();
+  verificar(antes.estudio.automaticas.length === 2 && antes.estudio.automaticas.every((x) => franja(antes, x.dia, x.franja).estudio === 'automatico' && franja(antes, x.dia, x.franja).actividad.tipo !== 'estudiar') && antes.catalogo.some((c) => c.tipo === 'estudiar'), `sin elegir, dice cuáles usa: "${antes.estudio.texto}"`);
+  solo.semana();
+  verificar(estudio(solo.p) === dice, 'y son las que después usa');
+
+  const j = enExamenes();
+  const era = franja(j.plantilla(), 'martes', 'noche').texto;
+  verificar(j.estudiar('martes', 'noche').ok && franja(j.plantilla(), 'martes', 'noche').estudio === 'elegido' && j.plantilla().estudio.automaticas.length === 1, `elige una: "${j.plantilla().estudio.texto}"`);
+  verificar(j.estudiar('sabado', 'tarde').ok && !j.plantilla().estudio.automaticas.length && j.plantilla().cambiada, `elige las dos: "${j.plantilla().estudio.texto}"`);
+  verificar(!j.estudiar('lunes', 'noche').ok && !j.estudiar('lunes', 'manana').ok, `ni de más ni en la escuela: "${j.estudiar('lunes', 'noche').motivo}"; "${j.estudiar('lunes', 'manana').motivo}"`);
+  verificar(j.juego.enviar({ tipo: 'quitarEstudio', dia: 'martes', franja: 'noche' }).ok && franja(j.plantilla(), 'martes', 'noche').texto === era && !j.juego.enviar({ tipo: 'quitarEstudio', dia: 'martes', franja: 'noche' }).ok, `la saca y vuelve a lo que tenía: ${era}`);
+  j.juego.enviar({ tipo: 'poner', dia: 'sabado', franja: 'tarde', actividad: { tipo: 'descanso' } });
+  verificar(franja(j.plantilla(), 'sabado', 'tarde').actividad.tipo === 'descanso' && !j.plantilla().estudio.elegidas.length, 'si ahí pone otra cosa, deja de estudiar ahí');
+  j.estudiar('martes', 'noche');
+  verificar(j.juego.enviar({ tipo: 'descartarPlantilla' }).ok && !j.plantilla().estudio.elegidas.length && !j.plantilla().cambiada, 'descartar los cambios también saca el estudio');
+  j.estudiar('martes', 'noche'); j.estudiar('jueves', 'noche');
+  j.semana();
+  verificar(estudio(j.p) === 'martes:noche,jueves:noche' && j.p.ultimaSemana.cronologia.franjas.filter((f) => f.realizado.tipo === 'estudiar').every((f) => f.previsto.tipo === 'estudiar' && !f.motivos.length), 'estudia cuando eligió, y la cronología no lo cuenta como un cambio');
+  j.p.usuario.estado.lesion = null;
+  const v = j.plantilla();
+  verificar(franja(v, 'martes', 'noche').texto === era && !v.estudio.elegidas.length && !DIAS.some((d) => Object.values(j.p.usuario.plantilla[d]).some((a) => a.tipo === 'estudiar')), 'vale solo esa semana: la siguiente vuelve a lo que tenía');
+
+  const conCurso = enExamenes();
+  conCurso.estudiar('sabado', 'manana');
+  conCurso.juego.enviar({ tipo: 'decidir', decision: { curso: true } });
+  verificar(!conCurso.plantilla().estudio.elegidas.length && conCurso.plantilla().estudio.automaticas.length === 2 && !conCurso.estudiar('domingo', 'manana').ok, 'el fin de semana del curso no cuenta como estudio');
+  const alDia = abrir(chico('pudiente', 14, 20));
+  jugarSemana(alDia.p, { campamento: 'tecnico' });
+  alDia.p.usuario.estado.lesion = null;
+  verificar(alDia.estudiar('domingo', 'noche').ok && alDia.plantilla().estudio.motivo === 'a ponerse al día con la escuela', 'también al ponerse al día después de un campamento');
+  const conPlan = enExamenes();
+  conPlan.p.usuario.semanaDelProfe = true;
+  conPlan.estudiar('martes', 'noche'); conPlan.estudiar('jueves', 'noche');
+  conPlan.semana();
+  verificar(estudio(conPlan.p) === 'martes:noche,jueves:noche', 'y con la semana armada por el profe');
+}
+
+console.log(`\n5. Cuánto suma aprovechar las vacaciones (${personas} personas, 4 sesiones por semana en un club mediano)`);
 {
   const FISICO = { tipo: 'fisico', ejercicios: ['fisicoFondo'], intensidad: 'normal' };
   const SOLO = { tipo: 'porCuenta', ejercicios: ['canastoSaques'], intensidad: 'normal' };

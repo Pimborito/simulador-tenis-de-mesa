@@ -3,12 +3,14 @@
 
 import { planDelProfe, plantillaDeArranque, plantillaPropia } from '../../engine/carrera/planDelProfe.js';
 import { motivoDeNoPoder } from '../../engine/carrera/semanaDelCentro.js';
-import { motivoPorLaEdad } from '../../engine/carrera/vida.js';
+import { ajustarPlantilla, motivoPorLaEdad } from '../../engine/carrera/vida.js';
 import { estaEnMirandela } from '../../engine/internacional/mirandela.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../../data/actividades.js';
-import { EXAMENES, FALTAR_A_LA_ESCUELA, TEXTOS_DE_VACACIONES } from '../../data/escuela.js';
-import { ocupacionDeLaSemana, semanasDeVacaciones, semanasParaLosExamenes, sePoneAlDia, tieneClases } from '../../engine/carrera/escuela.js';
+import { EXAMENES, FALTAR_A_LA_ESCUELA, TEXTOS_DE_ESTUDIO_DE_LA_SEMANA, TEXTOS_DE_VACACIONES } from '../../data/escuela.js';
+import {
+  conElEstudioElegido, estudioElegido, loQueTieneQueEstudiar, ocupacionDeLaSemana, ponerElEstudio, semanasDeVacaciones, semanasParaLosExamenes, sePoneAlDia, tieneClases,
+} from '../../engine/carrera/escuela.js';
 import { llenar } from '../../engine/textos.js';
 import { cantidad } from '../formato.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
@@ -82,6 +84,25 @@ function vistaDeLaEscuela(partida) {
   return { deVacaciones: quedan > 0, semanasDeVacaciones: quedan, sePoneAlDia: alDia ? { franjas } : null, texto };
 }
 
+const CUANDO = { manana: 'a la mañana', tarde: 'a la tarde', noche: 'a la noche' };
+const franjaEscrita = ({ dia, franja }) => ({ dia, franja, texto: `${DIA_ESCRITO[dia].toLowerCase()} ${CUANDO[franja]}` });
+
+/** Lo que tiene que estudiar esta semana (v0.138.0), en exámenes o al ponerse al día: las franjas que eligió y las que le va a tomar el juego si no elige; null si no le toca. */
+function vistaDelEstudio(partida, plantilla, turnos, decisiones) {
+  const toca = loQueTieneQueEstudiar(partida);
+  if (!toca) return null;
+  const T = TEXTOS_DE_ESTUDIO_DE_LA_SEMANA;
+  const elegidas = estudioElegido(partida, decisiones);
+  // La misma cuenta que hace la semana al jugarse, sobre una copia.
+  const { plantilla: semana } = ajustarPlantilla(partida, conElEstudioElegido(partida, plantilla, decisiones), new Set(partida.profesDeClases), turnos);
+  const automaticas = ponerElEstudio(partida, semana).map(({ dia, franja }) => ({ dia, franja }));
+  const cuando = (lista) => lista.map((x) => `el ${franjaEscrita(x).texto}`).join(', ').replace(/, ([^,]*)$/, ' y $1');
+  const faltan = toca.franjas - elegidas.length;
+  const texto = !faltan ? llenar(T.elegidas, { cuando: cuando(elegidas) }) : llenar(automaticas.length ? T.faltan : T.sinLugar, {
+    faltan: faltan === 1 ? 'falta' : 'faltan', franjas: cantidad(faltan, 'franja'), cuando: cuando(automaticas) });
+  return { franjas: toca.franjas, motivo: toca.motivo, elegidas, automaticas, faltan, texto };
+}
+
 export function vistaDeInicioJugador(partida, decisiones = {}) {
   const { usuario, mundo, economia } = partida;
   const club = mundo.clubes.find((c) => c.id === usuario.clubId);
@@ -131,8 +152,11 @@ export function vistaDeFichaJugador(partida) {
 
 const partidaCarrera = (partida) => partida.carrera.anios.slice(-10).map((a) => ({ anio: a.anio, edad: a.edad, ...a })).map(({ anio, edad }) => ({ anio, edad }));
 
-/** Los 7 días con sus franjas: qué actividad hay en cada una, su texto, si es fija y si es un turno del club. */
-export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(partida.mundo, partida.usuario), delCentro = null } = {}) {
+/**
+ * Los 7 días con sus franjas: qué actividad hay en cada una, su texto, si es fija y si es un turno del club. Con `estudio` (vistaDelEstudio), cada franja dice además si es
+ * de estudio: `elegido` (la eligió él: la actividad ya es estudiar) o `automatico` (la que se va a llevar el estudio si no elige: la actividad es la que tenía).
+ */
+export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(partida.mundo, partida.usuario), delCentro = null, estudio = null } = {}) {
   const clavesDeTurnos = new Set((turnos ?? []).map((t) => claveDeTurno(t.dia, t.franja)));
   return DIAS.map((dia) => ({
     dia, nombre: DIA_ESCRITO[dia],
@@ -142,7 +166,8 @@ export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(p
       // Una franja de la ocupación es siempre de ella (el motor la pone así al jugar la semana, aunque la plantilla guardada diga otra cosa).
       const a = ocupacion ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
       const texto = nombreDeLaActividad(a, Boolean(delCentro));
-      return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto, fija };
+      const esEsta = (x) => x.dia === dia && x.franja === franja;
+      return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto, fija, ...(estudio ? { estudio: estudio.elegidas.some(esEsta) ? 'elegido' : estudio.automaticas.some(esEsta) ? 'automatico' : null } : {}) };
     }),
   }));
 }
@@ -164,7 +189,9 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   };
   // Los turnos del club del usuario (v0.75): solo en ellos se puede poner `club`. null si no hay restricción (sin club en el mundo o en Europa).
   const turnos = turnosDelUsuario(partida.mundo, usuario);
+  const estudio = centro ? null : vistaDelEstudio(partida, plantilla, turnos, decisiones);
   const catalogo = [
+    ...(estudio ? [{ tipo: 'estudiar', nombre: ACTIVIDADES.estudiar.nombre, categoria: 'obligacion', costo: null }] : []),
     ...Object.entries(ACTIVIDADES)
       .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && !motivoPorLaEdad(usuario, { tipo: clave }) && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento' && !(centro && motivoDeNoPoder(usuario, { tipo: clave })))
       .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: conLimites(ejerciciosQuePide(clave, usuario.edad), usuario) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}), ...(clave === 'club' && turnos ? { soloEnTurnos: true } : {}) })),
@@ -172,12 +199,12 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   ];
   return {
     ocupacion: ocupacionEscrita(usuario),
-    cambiada: Boolean(decisiones.plantilla),
+    cambiada: Boolean(decisiones.plantilla || estudio?.elegidas.length),
     club: turnos ? vistaDeLosTurnos(partida, turnos, plantilla) : null,
-    dias: vistaDeLosDias(partida, plantilla, { turnos, delCentro: centro?.delCentro }),
+    dias: vistaDeLosDias(partida, estudio ? conElEstudioElegido(partida, plantilla, decisiones) : plantilla, { turnos, delCentro: centro?.delCentro, estudio }),
     enElCentro: Boolean(centro),
     armaElProfe: Boolean(usuario.semanaDelProfe && !centro),
-    escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida),
+    escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida), estudio: estudio && { ...estudio, elegidas: estudio.elegidas.map(franjaEscrita), automaticas: estudio.automaticas.map(franjaEscrita) },
     catalogo,
     campamento: vistaDeCampamento(partida, decisiones),
   };

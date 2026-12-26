@@ -25,6 +25,18 @@ export const FALTAR_A_LA_ESCUELA = {
   alVolver: 'Faltaste a la escuela por el campamento: esta semana te toca ponerte al día con {franjas} franjas de estudio.',
 };
 
+// Elegir cuándo estudiar esas semanas (v0.138.0): lo que dice la pantalla y por qué no se puede en una franja.
+export const TEXTOS_DE_ESTUDIO_DE_LA_SEMANA = {
+  motivos: { examenes: 'semana de exámenes', alDia: 'a ponerse al día con la escuela' },
+  elegidas: 'Estudiás {cuando}.',
+  faltan: 'Te {faltan} {franjas} de estudio esta semana. Si no elegís cuándo, vas a usar {cuando}.',
+  sinLugar: 'Te {faltan} {franjas} de estudio esta semana y no tenés tardes libres: elegí cuándo.',
+  noSePuede: {
+    noToca: 'Esta semana no te toca estudiar', ocupada: 'Esa franja ya está ocupada', curso: 'Ese rato es del curso de entrenador',
+    completas: 'Ya elegiste las {franjas} franjas de estudio: sacá una para cambiarla', noEstaba: 'Ahí no elegiste estudiar',
+  },
+};
+
 // Si no pone él las franjas de estudio, salen de sus tardes de lunes a viernes: primero las que tiene más libres, en este orden; lo que no está, al final.
 export const CEDE_AL_ESTUDIO = ['libre', 'descanso', 'hobby', 'publicar', 'analisisVideo', 'charlaProfe', 'porCuenta', 'fisico'];
 

@@ -43,7 +43,7 @@ import { puestoDelUsuario } from './pedidoAlProfe.js';
 import { ofertasAlUsuario } from './pases.js';
 import { ajustarPlantilla } from './vida.js';
 import { avanzarEnLaCarrera, formasDeTrabajarMas, terminarLaEscuela } from './estudioYTrabajo.js';
-import { guardarSuSemana, ponerElEstudio, suSemana } from './escuela.js';
+import { conElEstudioElegido, guardarSuSemana, ponerElEstudio, suSemana } from './escuela.js';
 import { entrenarConElGrupo } from './grupoDeCompetencia.js';
 import { turnosDelUsuario } from '../club/turnos.js';
 import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from './legado.js';
@@ -82,6 +82,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
  * @param {string} [decisiones.campamento] 'tecnico' | 'fisico' | 'competitivo': la semana es un campamento (ver engine/carrera/campamento.js)
  * @param {boolean} [decisiones.curso] hacer el módulo del curso de entrenador de esta semana (ocupa el fin de semana)
  * @param {{ origen: 'familia'|'banco', monto: number }} [decisiones.prestamo] pedir un préstamo antes de jugar la semana
+ * @param {Array<{ dia, franja }>} [decisiones.estudio] cuándo estudia, en exámenes o al ponerse al día (ver engine/carrera/escuela.js)
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
  * @param {boolean} [decisiones.faltaAlEquipo] no juega la fecha de su equipo (Liga o play-off de la Copa) para ir al torneo abierto en que está anotado
  * @param {boolean} [decisiones.pideElDobles] le pide a su capitán jugar el dobles en las series de equipos de la semana (decide él: ver engine/equipos/capitan.js)
@@ -112,13 +113,14 @@ export function jugarSemana(partida, decisiones = {}) {
   const armaElProfe = Boolean(usuario.semanaDelProfe && plan && !enMirandela);
   const elegida = plantilla ?? (armaElProfe || enMirandela ? plan.plantilla : suSemana(partida));
   const conElPlan = Boolean(plan) && esLaMismaSemana(elegida, plan.plantilla);
-  const pedida = structuredClone(elegida ?? {});
-  const { plantilla: semana, ajustes } = enMirandela ? { plantilla: structuredClone(plan.plantilla), ajustes: [] } : ajustarPlantilla(partida, elegida, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
+  const pedida = enMirandela ? structuredClone(elegida ?? {}) : conElEstudioElegido(partida, elegida, decisiones); // el estudio que eligió vale solo esta semana: no va a lo que se guarda
+  const ajustar = (propuesta) => ajustarPlantilla(partida, propuesta, new Set(partida.profesDeClases), turnosDelUsuario(mundo, usuario));
+  const { plantilla: semana, ajustes } = enMirandela ? { plantilla: structuredClone(plan.plantilla), ajustes: [] } : ajustar(pedida);
   if (!enMirandela) ajustes.push(...ponerElEstudio(partida, semana));
   const ajustada = structuredClone(semana);
   if (enMirandela) usuario.plantillaEnElCentro = franjasPropias(plan);
   else if (!armaElProfe || !usuario.plantilla) {
-    guardarSuSemana(partida, elegida ?? structuredClone(semana));
+    guardarSuSemana(partida, elegida ?? ajustar(null).plantilla);
     if (decisiones.modoDelPlan) usuario.modoDelPlan = decisiones.modoDelPlan;
     else if (decisiones.modoDelPlan === null) delete usuario.modoDelPlan;
   }
