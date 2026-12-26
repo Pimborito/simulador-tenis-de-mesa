@@ -12,7 +12,8 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 | Drive y revés compactos, encadenados | Golpes compactos | 0:05 a 0:15 | Forma del golpe, piernas y enganche |
 | Flip de revés desde el lado del drive | Flip | 0:04 a 0:11 | Forma del golpe, pasos y vuelta |
 | Recepción corta de derecha | Recepción de derecha | 0:03 a 0:06, 0:17 a 0:21 y 0:23 a 0:26 | Brazo, paleta y tronco. Las piernas no se ven |
-| Corte de derecha (empujar) | Corte de derecha | Pasos, 1:22 a 1:27. Con pelota, 1:56 a 2:10 | Todo el golpe, juntando los dos tramos. Es el mejor candidato para el rival |
+| Corte de derecha (empujar) | Corte de derecha | Pasos, 1:22 a 1:27. Con pelota, 1:56 a 2:10 | El orden del gesto y el brazo. La postura no: es de principiante |
+| **Recepción de derecha de un profesional** | Puntos de partido | 0:13 a 0:15 | Todo el cuerpo, de la espera a la vuelta. Es el mejor candidato para el rival |
 | Posición de recepción | Flip y puntos de partido | Flip, 0:00 a 0:03. Partido, 0:24, 0:48, 0:52 y 1:04 | Postura |
 | Atacar una pelota con corte, con drive o revés | Fundamentos | Drive, 3:28 a 3:52. Revés, 8:40 a 8:46 | Cuerpo y piernas |
 | Desplazamientos largos y pelotas abiertas | Puntos de partido | 0:08, 0:41 y 0:55 | Pasos y cuánto baja el cuerpo |
@@ -71,6 +72,11 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 - El de 20,7 s se ve de costado, desde adelante; los otros tres, desde atrás.
 - Entre un ataque y el golpe siguiente pasan unos 0,8 s (35 y 44 s).
 - **Recepción:** pies bastante más abiertos que al jugar, tronco muy inclinado, paleta adelante cerca del borde de la mesa y mano libre baja, cerca del muslo. En el flip se ve mejor.
+- **Recepción corta de derecha, de 13,2 a 15 s** (la postura la marcó Román con una captura): espera el saque, el pie derecho sale a los 13,6 y queda plantado debajo de la mesa a los 13,9, y toca a los 14,2. A los 14,9 ya está volviendo. Se ve de cuerpo entero, con la mesa.
+  - Zancada larga: la rodilla derecha flexionada y la pierna izquierda casi estirada atrás, apoyada en la punta.
+  - Tronco volcado sobre la mesa y cabeza baja, cerca de la pelota. El brazo de la paleta, casi estirado.
+  - El brazo libre se abre hacia atrás, estirado, a la altura del hombro: hace de contrapeso.
+  - No se distingue bien qué efecto le da ni la posición exacta de la paleta al tocar. Para eso sirve el video 5.
 - **Límites:** la cámara acompaña el juego, así que hay que medir su movimiento con la mesa. Hay un cartel abajo entre 19 y 27 s, que no tapa a los jugadores. En la parte rápida la paleta sale movida.
 
 ## 5. Recepción de derecha (`Nkvj3oW4jww`)
@@ -91,6 +97,7 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 - **El brazo:** primero se estira hacia la pelota y recién ahí arma, corto. Pega con el antebrazo, hacia adelante y abajo, con el codo bajo y cerca de la mesa. No sube el brazo entero: en 0:54 lo muestra tachado, como error.
 - **La paleta:** abierta, apenas inclinada hacia arriba, y termina adelante.
 - **Lo que lo hace útil:** la misma persona hace el gesto de costado y de cuerpo entero (1:22 a 1:27, sin pelota) y de frente con pelota, varias veces seguidas (1:56 a 2:10). Es un golpe lento, así que 25 cuadros por segundo pueden alcanzar.
+- **La postura no se copia:** un profesional entra con una zancada mucho más larga y el cuerpo volcado sobre la mesa (video 4, 0:13).
 - **Límites:** los dos ángulos no son del mismo golpe, y el de costado es una demostración, más pausada que un golpe real. De frente la mesa tapa las piernas. Es técnica de principiante: más parado y más lento que alguien que compite. Hay carteles y dibujos sobre la imagen.
 
 ## Qué cambia para el rival
