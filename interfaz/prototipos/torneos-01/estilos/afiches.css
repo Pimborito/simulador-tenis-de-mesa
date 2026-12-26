@@ -42,7 +42,7 @@
 @keyframes cae { from { opacity: 0; transform: translate(-50%, -50%) rotate(4deg) scale(2.6); } 82% { opacity: 1; transform: translate(-50%, -50%) rotate(-13deg) scale(.94); } }
 .afiche:has(.sello.cae), .pasaje:has(.sello.cae) { animation: golpe .3s .36s ease-out; }
 @keyframes golpe { 30% { transform: translateY(3px) rotate(.6deg); } }
-@media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.sello.cae) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sello.cae, .afiche:has(.sello.cae), .pasaje:has(.sello.cae) { animation: none; } }
 
 /* La nota del equipo: pegada al afiche con cinta y, en la ficha, el papel para decidir. */
 .nota-pegada { position: absolute; z-index: 3; right: -4cqw; top: 84cqw; width: 45cqw; padding: 7cqw 4cqw 5cqw; background: linear-gradient(170deg, #ffe97a, #ffd84a); color: #2b2622; font: 8.6cqw/1.12 k; rotate: 5deg; box-shadow: 0 2cqw 4cqw #0007; }
