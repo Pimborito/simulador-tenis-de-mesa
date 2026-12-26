@@ -9,7 +9,7 @@ import { armarPieza, fotosDeLaPieza, OBJETOS } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 /** A qué pantalla lleva cada cosa, si no se llama igual. */
-const A_DONDE = { jugador: ['perfil'], bandera: ['placard', { objeto: 'camiseta' }] };
+const A_DONDE = { jugador: ['perfil'], bandera: ['club'] };
 const parada = matchMedia('(max-aspect-ratio: 1/1)');
 const vista = () => (parada.matches ? 'celular' : 'pc');
 
@@ -44,6 +44,6 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
 export const pantalla = {
   hojas: ['../comun/objetos/base', 'estilos/habitacion', 'estilos/movimiento'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: `<main id="habitacion"></main><header></header><footer>${cartelito({ dibujo: 'atras', texto: 'Pantalla principal', accion: 'salir' })}</footer><p id="aviso" role="status"></p>`,
-  despues: ['cuaderno', 'laptop', 'perfil', 'placard', 'lata', 'album', 'celular', 'portada'],
+  despues: ['cuaderno', 'laptop', 'perfil', 'club', 'lata', 'album', 'celular', 'portada'],
   fotos: () => fotosDeLaPieza(vista()), adelantar: async () => bajarFotos([aca(`imagenes/${vista()}/cuarto.webp`)]), preparar, montar,
 };

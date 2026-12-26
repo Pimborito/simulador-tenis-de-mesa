@@ -2,6 +2,7 @@
 import { adelantarFotos, bajarFotos, bajarLetras, fotosDeLasHojas } from '../comun/pantalla/fotos.js';
 import { crearVidas } from '../comun/vidas/vidas.js';
 import { pantalla as celular } from '../celular-01/pantalla.js';
+import { pantalla as club } from '../club-01/pantalla.js';
 import { pantalla as crear } from '../crear-01/pantalla.js';
 import { pantalla as album } from '../album-01/pantalla.js';
 import { pantalla as cuaderno } from '../cuaderno-02/pantalla.js';
@@ -13,7 +14,7 @@ import { pantalla as portada } from '../portada-01/pantalla.js';
 import { pantalla as laptop } from '../torneos-01/pantalla.js';
 import { cargarTodo, mostrarCarga } from './carga.js';
 
-const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, placard, lata, album, celular };
+const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, placard, lata, album, celular };
 const vidas = crearVidas(new URL('./trabajador.js', import.meta.url));
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;
