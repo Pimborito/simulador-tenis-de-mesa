@@ -1,4 +1,4 @@
-/* La base de las pantallas que son un lugar con objetos (placard, lata, álbum): la foto, los objetos que se tocan, la barra, el pie y los avisos. */
+/* La base de las pantallas que son un lugar con objetos (lata, álbum): la foto, los objetos que se tocan, la barra, el pie y los avisos. */
 /* Cada pantalla pone en su hoja la foto (`background-image` de `#escena`, 16:9 y 1290 × 2400) y dónde cae cada objeto, de 0 a 1 (`--x`, `--y`, `--w`, `--h`). */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

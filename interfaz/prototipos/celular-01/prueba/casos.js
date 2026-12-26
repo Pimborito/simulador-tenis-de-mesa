@@ -1,6 +1,6 @@
-// Los casos para probar el celular. `archivo` es una carrera ya jugada, de la prueba del álbum o del placard; sin él, es una carrera nueva.
+// Los casos para probar el celular. `archivo` es una carrera ya jugada, de la prueba del álbum o de `comun/prueba/`; sin él, es una carrera nueva.
 
-const DEL_ALBUM = '../../album-01/prueba/partidas/'; const DEL_PLACARD = '../../placard-01/prueba/partidas/';
+const DEL_ALBUM = '../../album-01/prueba/partidas/'; const LAS_DE_TODOS = '../../comun/prueba/partidas/';
 
 /** Un contrato como los que arma el motor al aceptar una oferta. */
 const contrato = (id, marca, escalon, pagoSemanal, publicaciones, semanasRestantes, hechas, semanaDelCiclo) => ({ id, marca, escalon, pagoSemanal, publicaciones, semanas: 104, fama: 30, semanasRestantes, desde: { anio: 2029, semana: 4 }, hechas, semanaDelCiclo, faltas: 0, cobradoReal: 0 });
@@ -21,6 +21,6 @@ export const CASOS = [
   { clave: 'apuro', nombre: 'Una marca por fallar', texto: 'Última semana para cumplir, sin publicaciones planeadas y con una falta.', archivo: `${DEL_ALBUM}cumple`, saldo: 900000, preparar: conApuro },
   { clave: 'nueva', nombre: 'Carrera nueva', texto: 'Recién empezás: sin seguidores ni marcas.' },
   { clave: 'chico', nombre: 'A los 10 años', texto: 'Todavía no puede tener redes.', preparar: ({ usuario }) => { usuario.edad = 10; } },
-  { clave: 'comun', nombre: 'A los 21', texto: 'Seis años de carrera, 161 seguidores y ninguna marca.', archivo: `${DEL_PLACARD}adulto` },
-  { clave: 'curso', nombre: 'Semana de curso', texto: 'Esta semana hay un módulo para anotarse.', archivo: `${DEL_PLACARD}adulto`, saldo: 900000, preparar: conCurso },
+  { clave: 'comun', nombre: 'A los 21', texto: 'Seis años de carrera, 161 seguidores y ninguna marca.', archivo: `${LAS_DE_TODOS}adulto` },
+  { clave: 'curso', nombre: 'Semana de curso', texto: 'Esta semana hay un módulo para anotarse.', archivo: `${LAS_DE_TODOS}adulto`, saldo: 900000, preparar: conCurso },
 ];

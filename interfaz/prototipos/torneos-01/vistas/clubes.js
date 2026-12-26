@@ -20,7 +20,7 @@ function repisa({ liga, copa: copas }) {
 }
 
 const ficha = (c, puesto, total) => `<h2>${limpio(c.nombre)}</h2>${datosAMano(aMano('Zona', c.zona), aMano('Nivel', `${c.nivel} de 100, el ${puesto}° de ${total}`), aMano('Socios', c.socios), aMano('Mesas', c.mesas), aMano('Profes', c.profes))}
-  ${c.esDelUsuario ? '<p class="aviso">Es tu club.</p>' : ''}<div class="talon"><p><small>Para cambiar de club, mirá tu camiseta en el placard cuando abra el libro de pases.</small></p></div>`;
+  ${c.esDelUsuario ? '<p class="aviso">Es tu club.</p>' : ''}<div class="talon"><p><small>Para cambiar de club, tocá la bandera de tu habitación cuando abra el libro de pases.</small></p></div>`;
 
 export function vistaDeClubes({ clubes: { activos, campeones }, enDetalle, elegido }) {
   if (enDetalle) { const i = Math.max(0, activos.findIndex((c) => c.id === elegido)); return deCerca('Todos los clubes', banderin(activos[i], { etiqueta: 'div', clase: 'pieza' }), ficha(activos[i], i + 1, activos.length)); }

@@ -8,7 +8,7 @@ import { crearJuego } from '../../../../api/juego.js';
 import { crearPartida } from '../../../../engine/carrera/partida.js';
 import { empaquetar } from '../../../../guardado/formato.js';
 import { comprimir } from '../../../../guardado/compresion.js';
-import { NICO } from '../../placard-01/prueba/casos.js';
+import { NICO } from '../../comun/prueba/nico.js';
 
 const ANIOS_DE_JUGADOR = 8; const ANIOS_DE_PROFE = 5; const ANIO_DEL_CUMPLE = 2; const ANIO_DEL_PASE = 3; const CLUB_NUEVO = 'astros'; const ELITE = 90; const TECHO = 96; const ULTIMA_SEMANA = 52;
 const partida = crearPartida(NICO);

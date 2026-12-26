@@ -24,6 +24,6 @@ Hecho por Claude y aprobado por Román (25/12/2026). Se abre desde la habitació
 | `vistas/` | El aparato con su inicio (`telefono.js`), cada app y los íconos |
 | `estilos/` | Una hoja por vista; lo que comparten las apps está en `telefono.css` |
 | `principal.js` | La misma pantalla suelta |
-| `prueba/` | Los casos y `prueba.py`; las partidas son las del álbum y el placard |
+| `prueba/` | Los casos y `prueba.py`; las partidas son las del álbum y las de `../comun/prueba/` |
 
 Está dibujado por código, sin imágenes propias. Usa las figuritas del álbum, los escudos y la foto del cuarto.

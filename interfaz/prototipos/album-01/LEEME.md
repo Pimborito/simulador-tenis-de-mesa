@@ -1,6 +1,6 @@
 # Album 01: la carrera en un álbum de figuritas
 
-Prototipo de Claude (23/12/2026), aprobado por Román el 23/12/2026. Es el último de los tres objetos de la habitación, después del placard y la lata.
+Prototipo de Claude (23/12/2026), aprobado por Román el 23/12/2026. Es el último de los tres objetos de la habitación, después de la lata.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/album-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor.
 
@@ -38,7 +38,7 @@ El escudo de cada club sale de `escudoDe` (`../comun/escudo.js`): los 21 del cat
 | `vistas/` | El libro y cómo gira la hoja, las páginas, la figurita, el sobre y el rival |
 | `estilos/` | La mesa y el libro, la figurita, lo impreso en las páginas y lo que se mira de cerca |
 | `imagenes/` | Todas provisorias |
-| `taller/` | Los modelos de Blender: `figuritas.py` (uno por meta), `piezas.py`, `album.py` y `recortar.py`; usan piezas de `placard-01/taller/` |
+| `taller/` | Los modelos de Blender: `figuritas.py` (uno por meta), `piezas.py`, `album.py` y `recortar.py`; usan piezas de `comun/taller/` |
 | `prueba/` | Casos, partidas, `armar.mjs` (las juega de nuevo) y `prueba.py` |
 
 ## Imágenes

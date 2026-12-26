@@ -1,5 +1,5 @@
 """El cuaderno abierto donde pasa la semana, visto derecho desde arriba, con las hojas en blanco para que la página escriba encima.
-Usa las piezas de `placard-01/taller/` y `lata-01/taller/` (enlazar los .py en una misma carpeta).
+Usa las piezas de `comun/taller/` y `lata-01/taller/` (enlazar los .py en una misma carpeta).
 Uso: python3 cuaderno.py pc 2560 48 y python3 cuaderno.py celular 1290 48. Deja r-cuaderno-<cual>.png y z-cuaderno-<cual>.json: dónde cae cada hoja, de 0 a 1 (izquierda, arriba, ancho, alto)."""
 from taller import *
 from lata import mesa, lam, pantalla

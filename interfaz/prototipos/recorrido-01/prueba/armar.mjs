@@ -1,4 +1,4 @@
-// Arma las partidas de prueba (prueba/partidas/) a partir de la carrera del placard: guarda la partida justo antes de la primera semana en que pasa cada cosa.
+// Arma las partidas de prueba (prueba/partidas/) a partir de la carrera de `comun/prueba/`: guarda la partida justo antes de la primera semana en que pasa cada cosa.
 // Uso, desde esta carpeta: node armar.mjs (unos 5 minutos)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { crearJuego } from '../../../../api/juego.js';
@@ -7,7 +7,7 @@ import { comprimir, descomprimir } from '../../../../guardado/compresion.js';
 
 const BUSCADOS = ['comun', 'torneo', 'eventoDeVida', 'lesion', 'finDeAnio', 'ofertaClub'];
 const MAXIMO = 260;
-const partida = desempaquetar(await descomprimir(new Uint8Array(readFileSync(new URL('../../placard-01/prueba/partidas/carrera.gz', import.meta.url)))));
+const partida = desempaquetar(await descomprimir(new Uint8Array(readFileSync(new URL('../../comun/prueba/partidas/carrera.gz', import.meta.url)))));
 partida.economia.saldo = 3e6;
 const juego = crearJuego({ partida });
 const faltan = new Set(BUSCADOS);

@@ -1,5 +1,5 @@
 """La puerta del botón para volver a la habitación.
-Uso, en una carpeta de trabajo con lo de placard-01/taller y album-01/taller: python3 puerta.py <dónde guardar puerta.webp>"""
+Uso, en una carpeta de trabajo con lo de comun/taller y album-01/taller: python3 puerta.py <dónde guardar puerta.webp>"""
 import sys
 from PIL import Image
 from piezas import *

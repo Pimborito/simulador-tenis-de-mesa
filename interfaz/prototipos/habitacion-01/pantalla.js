@@ -8,10 +8,12 @@ import { piezaALaVista, TORNEOS_QUE_SE_MIRAN } from './datos.js';
 import { armarPieza, fotosDeLaPieza, OBJETOS } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
+/** A qué pantalla lleva cada cosa, si no se llama igual. */
+const A_DONDE = { jugador: ['perfil'], bandera: ['club'] };
 const parada = matchMedia('(max-aspect-ratio: 1/1)');
 const vista = () => (parada.matches ? 'celular' : 'pc');
 
-const cabecera = ({ persona, club, donde, fecha, saldo }) => `<div class="persona">${club ? escudoDe(club.id, club.nombre, club.identidad) : ''}<div><h1>${limpio(persona.completo)}</h1><p>${persona.edad} años${donde ? ` · ${donde}` : ''}</p><p>${limpio(club?.nombre ?? 'Sin club')}</p></div></div><p class="hoy"><span>${limpio(fecha)}</span><b id="saldo">${limpio(saldo)}</b></p>`;
+const cabecera = ({ persona, nivel, club, donde, fecha, saldo }) => `<div class="persona">${club ? escudoDe(club.id, club.nombre, club.identidad) : ''}<div><h1>${limpio(persona.completo)}</h1><p>${persona.edad} años${donde ? ` · ${donde}` : ''} · Nivel <b>${nivel}</b></p><p>${limpio(club?.nombre ?? 'Sin club')}</p></div></div><p class="hoy"><span>${limpio(fecha)}</span><b id="saldo">${limpio(saldo)}</b></p>`;
 
 async function leer({ enviar, ver }) {
   const claves = { inicio: 'inicioJugador', plantilla: 'plantilla', inscripciones: 'inscripciones', redes: 'redes', cursos: 'cursos', seleccion: 'seleccion', economia: 'economia', historial: 'historialEconomia', legado: 'legado' };
@@ -34,7 +36,7 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
   addEventListener('click', ({ target }) => {
     const boton = target.closest('[data-a]'); const que = boton?.dataset.a; if (!que) return;
     if (que === 'salir') { ir('portada'); return; }
-    if (que in OBJETOS) { elDe(boton).classList.add('salta'); ir(que, { vida }); }
+    if (que in OBJETOS) { elDe(boton).classList.add('salta'); const [clave, datos] = A_DONDE[que] ?? [que]; ir(clave, { vida, ...datos }); }
   }, { signal: senal });
   senal.addEventListener('abort', () => { for (const o of pieza.querySelectorAll('.salta, .encendido')) o.classList.remove('salta', 'encendido'); });
 }
@@ -42,6 +44,6 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
 export const pantalla = {
   hojas: ['../comun/objetos/base', 'estilos/habitacion', 'estilos/movimiento'].map((h) => ({ href: aca(`${h}.css`) })),
   cuerpo: `<main id="habitacion"></main><header></header><footer>${cartelito({ dibujo: 'atras', texto: 'Pantalla principal', accion: 'salir' })}</footer><p id="aviso" role="status"></p>`,
-  despues: ['cuaderno', 'laptop', 'placard', 'lata', 'album', 'celular', 'portada'],
+  despues: ['cuaderno', 'laptop', 'perfil', 'club', 'lata', 'album', 'celular', 'portada'],
   fotos: () => fotosDeLaPieza(vista()), adelantar: async () => bajarFotos([aca(`imagenes/${vista()}/cuarto.webp`)]), preparar, montar,
 };

@@ -11,4 +11,4 @@ Con qué se arman el escudo y la camiseta de los clubes que no son del catálogo
 | `camiseta.js` | Los patrones y `pintarCamiseta(lienzo, { patron, colores })` |
 | `imagenes/` | La tela gris con sus pliegues (`tela.webp`) y, por patrón, el mapa de qué color va en cada lugar |
 
-En los dos, `colores` son tres claves de la paleta: el principal, el segundo y el de los detalles. Las imágenes salen de `../../placard-01/taller/patrones.py` y `recortar.py`.
+En los dos, `colores` son tres claves de la paleta: el principal, el segundo y el de los detalles. Las imágenes salen de `../../comun/taller/patrones.py` y `recortar.py`.

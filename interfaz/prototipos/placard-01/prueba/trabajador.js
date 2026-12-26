@@ -1,6 +1,0 @@
-// El trabajador de la prueba: los casos de este prototipo (ver `comun/trabajador.js`).
-
-import { atender } from '../../comun/trabajador.js';
-import { CASOS, NICO } from './casos.js';
-
-atender({ casos: CASOS, nuevo: NICO, partidas: new URL('./partidas/', import.meta.url) });

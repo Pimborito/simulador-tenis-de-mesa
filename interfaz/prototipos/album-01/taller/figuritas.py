@@ -1,5 +1,5 @@
 # El dibujo de cada figurita: una función por meta o logro, con su mismo id. Sale con fondo transparente en f-<id>.png.
-# Uso, en una carpeta con las piezas de placard-01/taller: python3 figuritas.py <lado> <muestras> [id…]
+# Uso, en una carpeta con las piezas de comun/taller: python3 figuritas.py <lado> <muestras> [id…]
 import sys, time
 from piezas import *
 

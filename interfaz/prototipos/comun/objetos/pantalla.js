@@ -1,4 +1,5 @@
-// Arma una pantalla del juego que es un lugar con objetos (el placard, la lata, el álbum): se toca uno, sale de su lugar y al lado se ve su papel.
+// Arma una pantalla del juego que es un lugar con objetos (la lata, el álbum): se toca uno, sale de su lugar y al lado se ve su papel.
+// También la que es un solo papel con pestañas (el perfil, el club): con `primero`, siempre hay uno a la vista y no se guarda en ningún lado.
 // Cada lugar trae sus vistas, cómo lee la API y sus acciones; acá no hay nada propio de ninguno.
 
 import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../volver/volver.js';
@@ -14,6 +15,7 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {(servicio: { enviar: Function, ver: Function }) => Promise<object>} op.leer devuelve los datos ya listos para las vistas, con `fecha` y `saldo` (lo que va resaltado al lado de la fecha)
  * @param {(datos: object, estado: object) => string} op.vista el lugar con todos sus objetos
  * @param {Record<string, { vista: (dato: object, estado: object) => string }>} op.objetos
+ * @param {string} [op.primero] el que se ve al entrar, si siempre hay uno a la vista
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
  * @param {() => object} [op.alEmpezar] lo que vuelve a cero al entrar, como la página de un álbum
  * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function }) => Record<string, Function>} op.acciones qué hace cada botón propio
@@ -25,11 +27,11 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {(op: { vidas: object }) => Promise<void>} [op.adelantar]
  * @returns {object} la pantalla, como las pide `juego-01/LEEME.md`
  */
-export function crearPantalla({ lugar, hojas, leer, vista, objetos, alAbrir = () => ({}), alEmpezar = () => ({}), acciones, alEscribir = null, alDibujar = null, alMontar = null, fotos = () => [], fotosDe = () => [], adelantar = async () => {} }) {
+export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = null, alAbrir = () => ({}), alEmpezar = () => ({}), acciones, alEscribir = null, alDibujar = null, alMontar = null, fotos = () => [], fotosDe = () => [], adelantar = async () => {} }) {
   async function leerConFotos(servicio) { const datos = await leer(servicio); await bajarFotos(fotosDe(datos)); return datos; }
 
   /** `objeto`: el que se abre al llegar, cuando un aviso manda a verlo, y `parte`, a qué altura de su papel (`data-parte`). */
-  async function preparar({ vidas, datos: { vida, objeto, parte } }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), objeto: objeto in objetos ? objeto : null, parte, datos: await leerConFotos(vidas.servicio) }; }
+  async function preparar({ vidas, datos: { vida, objeto, parte } }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), objeto: objeto in objetos ? objeto : primero, parte, datos: await leerConFotos(vidas.servicio) }; }
 
   function montar({ vida, objeto, parte, datos }, { vidas, volver: irse, senal }) {
     const $ = (que) => document.querySelector(que); const { servicio } = vidas;
@@ -89,7 +91,7 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, alAbrir = ()
     }
 
     const ACCIONES = {
-      abrir(cual) { decir(''); Object.assign(s, { objeto: cual }, alAbrir()); dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
+      abrir(cual) { decir(''); Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
       volver,
       async salir() { await guardado.listo; await irse('habitacion', { vida }); },
       ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar }),
@@ -98,17 +100,17 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, alAbrir = ()
     /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */
     addEventListener('click', async ({ target }) => {
       const boton = target.closest('[data-a]');
-      if (!boton) { if (target === deCerca || target.matches('.vitrina')) volver(); return; }
+      if (!boton) { if (!primero && (target === deCerca || target.matches('.vitrina'))) volver(); return; }
       const [que, ...resto] = boton.dataset.a.split(':'); if (ocupado || !ACCIONES[que]) return;
       ocupado = true; document.body.classList.add('ocupado');
       try { await ACCIONES[que](resto.join(':')); } catch (error) { decir(error.message, true); } finally { ocupado = false; document.body.classList.remove('ocupado'); }
     }, { signal: senal });
-    addEventListener('keydown', ({ key }) => { if (key === 'Escape' && s.objeto && !document.querySelector('dialog[open]')) volver(); }, { signal: senal });
+    addEventListener('keydown', ({ key }) => { if (key === 'Escape' && !primero && s.objeto && !document.querySelector('dialog[open]')) volver(); }, { signal: senal });
     if (alEscribir) addEventListener('input', ({ target }) => { if (s.objeto) alEscribir(s, target, deCerca); }, { signal: senal });
 
     dibujar(); if (s.objeto && parte) deCerca.querySelector(`[data-parte="${CSS.escape(parte)}"]`)?.scrollIntoView({ block: 'start' });
     alMontar?.(senal);
-    return { alVolver() { if (!s.objeto) return false; volver(); return true; } };
+    return { alVolver() { if (primero || !s.objeto) return false; volver(); return true; } };
   }
 
   return {

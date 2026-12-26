@@ -7,11 +7,12 @@
 
 /* --- con el mouse encima se enciende; al tocarlo, salta --- */
 .pieza .encendido .linea { animation: none; opacity: .95; } .recorte { visibility: hidden; } .salta .recorte { visibility: visible; } .salta { animation: salto .5s cubic-bezier(.3, 1.6, .5, 1); } .pieza .salta .linea { animation: none; stroke: #fff; opacity: 1; }
+.jugador.salta ~ :is(.cabeza, .cuerpo, .objeto.celular) { animation: salto .5s cubic-bezier(.3, 1.6, .5, 1); transform-origin: var(--asiento) !important; }
 @keyframes salto { 35% { transform: scale(1.06) translateY(-.35%); } }
 
 /* --- el jugador: respira, cabecea y parpadea --- */
 .pieza { --cuello: 58.5% 77.8%; --asiento: 58% 88%; } .pieza.de-pc { --cuello: 19.4% 60%; --asiento: 19.4% 86%; }
-.cuerpo, .objeto.celular { transform-origin: var(--asiento) !important; } .cuerpo { animation: respira 3.8s ease-in-out infinite; } @keyframes respira { 50% { transform: scale(1.003, 1.006); } }
+.cuerpo, .objeto:is(.celular, .jugador) { transform-origin: var(--asiento) !important; } .cuerpo { animation: respira 3.8s ease-in-out infinite; } @keyframes respira { 50% { transform: scale(1.003, 1.006); } }
 .cabeza { transform-origin: var(--cuello); animation: cabecea 15.2s ease-in-out infinite; }
 @keyframes cabecea { 0%, 25%, 50%, 100% { transform: none; } 12.5%, 37.5% { transform: translateY(-.11%); } 58% { transform: translateY(-.11%) rotate(-2.6deg); } 72% { transform: translateY(-.04%) rotate(-2.4deg); } 80% { transform: rotate(1.2deg); } 90% { transform: translateY(-.11%) rotate(.8deg); } }
 .cerrados { opacity: 0; animation: parpadea 4.7s infinite; } @keyframes parpadea { 0%, 91% { opacity: 0; } 91.5%, 93.5% { opacity: 1; } 94%, 96% { opacity: 0; } 96.5%, 98% { opacity: 1; } 98.5%, 100% { opacity: 0; } }

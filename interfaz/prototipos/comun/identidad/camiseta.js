@@ -1,4 +1,4 @@
-// La camiseta de un club nuevo: un patrón y tres colores. Pinta el mapa del patrón con los colores y lo multiplica por la tela con sus pliegues (ver `placard-01/taller/patrones.py`).
+// La camiseta de un club nuevo: un patrón y tres colores. Pinta el mapa del patrón con los colores y lo multiplica por la tela con sus pliegues (ver `comun/taller/patrones.py`).
 
 import { COLORES } from './colores.js';
 

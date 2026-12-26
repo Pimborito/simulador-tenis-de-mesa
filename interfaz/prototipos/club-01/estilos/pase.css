@@ -1,0 +1,8 @@
+/* El pase: cómo se ordena, cada club y el jugador con la remera del que mira. */
+.ordenar { margin-top: .8rem; } .ordenar button { padding: 0 .3em; }
+.club-del-pase { grid-template-columns: 2.6rem 1fr auto; } .club-del-pase svg { width: 100%; } .club-del-pase span:last-child { text-align: right; } .club-del-pase span:last-child b { white-space: nowrap; }
+.club-del-pase em:is(.entraria, .adentro) { padding: 0 .5em; border-radius: 4px; background: var(--verde); color: #fff; font-weight: 700; }
+@media (max-width: 400px) { .club-del-pase { grid-template-columns: 2.2rem 1fr auto; } }
+.el-otro-club { position: absolute; left: -6%; top: 2%; width: 30%; display: grid; justify-items: center; } .el-otro-club svg { width: 78%; filter: drop-shadow(0 6px 8px #0009); } .el-otro-club .cartel { position: static; translate: none; margin-top: .3rem; line-height: 1; text-align: center; }
+.con-su-remera { display: none; } /* en pantalla parada la lista queda abajo del dibujo: se la prueba ahí mismo */
+@media (max-aspect-ratio: 1/1) { .con-su-remera { display: block; float: right; width: 5rem; margin: .3rem 0 .5rem .7rem; } .con-su-remera ~ .tinta { clear: both; } }

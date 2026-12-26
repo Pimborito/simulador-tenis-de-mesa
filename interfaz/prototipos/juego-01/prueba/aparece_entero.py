@@ -71,8 +71,11 @@ with sync_playwright() as p:
     mirar('laptop, un torneo', lambda: tocar('.afiches .afiche'), 1.2)
     mirar('laptop, rankings', lambda: tocar('[data-a="pestana:rankings"]'), 1.2); mirar('laptop, clubes', lambda: tocar('[data-a="pestana:clubes"]'), 1.2); mirar('laptop, un club', lambda: tocar('.banderin >> nth=3'), 1.2)
     mirar('volver a la habitación', lambda: tocar('[data-a=salir]'))
-    mirar('placard', lambda: tocar('[data-a=placard]'))
-    for objeto in ('camiseta', 'carnet', 'paleta', 'reloj', 'botiquin', 'zapatillas', 'vincha'): mirar(f'placard, {objeto}', lambda: tocar(f'[data-a="abrir:{objeto}"]'), 1); tocar('[data-a=volver]'); quieta()
+    mirar('perfil', lambda: tocar('[data-a=jugador]'))
+    for pestana in ('juego', 'estoy', 'estudio', 'quien'): mirar(f'perfil, {pestana}', lambda: tocar(f'[data-a="abrir:{pestana}"]'), 1)
+    tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
+    mirar('club', lambda: tocar('[data-a=bandera]'))
+    for pestana in ('profe', 'equipo', 'pase', 'club'): mirar(f'club, {pestana}', lambda: tocar(f'[data-a="abrir:{pestana}"]'), 1)
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('lata', lambda: tocar('[data-a=lata]'))
     for objeto in ('lata', 'libreta', 'pagares'): mirar(f'lata, {objeto}', lambda: tocar(f'[data-a="abrir:{objeto}"]'), 1); tocar('[data-a=volver]'); quieta()
@@ -92,14 +95,14 @@ with sync_playwright() as p:
     mirar('cuaderno, una actividad', lambda: tocar('[data-a=editar], [data-a=catalogo]' if forma == 'pc' else '.casilla >> nth=5'), 1.2)
     if not g.locator('.ir-de-campamento').count(): tocar('[data-a=catalogo]'); quieta()
     mirar('cuaderno, los campamentos', lambda: tocar('.ir-de-campamento'), 1.2)
-    # viviendo en Europa: la misma partida ya jugada que usan el placard y los torneos
-    contexto.route('**/europa-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/europa.gz')))
+    # viviendo en Europa: la misma partida ya jugada que usan el club y los torneos
+    contexto.route('**/europa-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'comun/prueba/partidas/europa.gz')))
     cargar_partida = '''async ([raiz, archivo, ranura]) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const s = crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') });
         const x = await s.importar(new Uint8Array(await (await fetch(raiz + archivo)).arrayBuffer())); await s.guardarEn(ranura, x.partida ?? x); }'''; raiz = JUEGO.split('interfaz/')[0]
     g.evaluate(cargar_partida, [raiz, 'europa-de-prueba.gz', 'manual2'])
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('Europa, laptop', lambda: tocar('[data-a=laptop]')); mirar('Europa, la fecha', lambda: tocar('[data-a^="elegir:equipo"]'), 1.2); mirar('Europa, la tabla', lambda: tocar('[data-a=miLiga]'), 1.2)
-    mirar('Europa, volver a la habitación', lambda: tocar('[data-a=salir]')); mirar('Europa, placard', lambda: tocar('[data-a=placard]')); mirar('Europa, el contrato', lambda: tocar('[data-a="abrir:camiseta"]'), 1); tocar('[data-a=volver]'); quieta(); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
+    mirar('Europa, volver a la habitación', lambda: tocar('[data-a=salir]')); mirar('Europa, el contrato', lambda: tocar('[data-a=bandera]')); mirar('Europa, en Argentina', lambda: tocar('[data-a="abrir:pase"]'), 1); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('Europa, cuaderno', lambda: tocar('[data-a=cuaderno]'))
     if forma == 'celular': tocar('[data-a=profe]'); quieta()
     mirar('Europa, plan del centro', lambda: tocar('[data-a=plan]'), 1.2)
@@ -108,14 +111,17 @@ with sync_playwright() as p:
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=3'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('WTT, laptop', lambda: tocar('[data-a=laptop]')); mirar('WTT, el pasaje', lambda: tocar('.afiche.mundial'), 1.2); mirar('WTT, anotado', lambda: tocar('[data-a="afuera:si"]'), 1.5); mirar('WTT, todos los afiches', lambda: tocar('[data-a=volver]'), 1.2)
     # semana de exámenes: elegir cuándo estudiar
-    contexto.route('**/examenes-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/pases.gz'))); g.evaluate(cargar_partida, [raiz, 'examenes-de-prueba.gz', 'manual2'])
+    contexto.route('**/examenes-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'comun/prueba/partidas/pases.gz'))); g.evaluate(cargar_partida, [raiz, 'examenes-de-prueba.gz', 'manual2'])
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('exámenes, cuaderno', lambda: tocar('[data-a=cuaderno]')); mirar('exámenes, elegir horario', lambda: tocar('button.de-la-escuela'), 1.2); mirar('exámenes, uno elegido', lambda: tocar('[data-a="casilla:2"]'), 1.5)
-    # con 21 años: la casa y el auto en la lata, y el equipo personal en la camiseta
-    contexto.route('**/adulto-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/adulto.gz'))); g.evaluate(cargar_partida, [raiz, 'adulto-de-prueba.gz', 'manual3'])
+    # con 21 años: la casa y el auto en la lata, y el equipo personal en el club
+    contexto.route('**/adulto-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'comun/prueba/partidas/adulto.gz'))); g.evaluate(cargar_partida, [raiz, 'adulto-de-prueba.gz', 'manual3'])
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=3'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('adulto, lata', lambda: tocar('[data-a=lata]')); mirar('adulto, lo que tengo', lambda: tocar('[data-a="abrir:lata"]'), 1); mirar('adulto, el auto', lambda: tocar('[data-a="bien:auto"]'), 1); mirar('adulto, la casa', lambda: tocar('[data-a="bien:casa"]'), 1); tocar('[data-a=volver]'); quieta(); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
-    mirar('adulto, placard', lambda: tocar('[data-a=placard]')); mirar('adulto, camiseta', lambda: tocar('[data-a="abrir:camiseta"]'), 1); mirar('adulto, un equipo', lambda: tocar('[data-a="equipo:elite"]'), 1)
+    mirar('adulto, club', lambda: tocar('[data-a=bandera]')); mirar('adulto, equipo personal', lambda: tocar('[data-a="abrir:equipo"]'), 1); mirar('adulto, un equipo', lambda: tocar('[data-a="equipo:elite"]'), 1)
+    # con el libro de pases abierto: se prueba la remera de otro club
+    tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
+    mirar('pases, club', lambda: tocar('[data-a=bandera]')); mirar('pases, la lista', lambda: tocar('[data-a="abrir:pase"]'), 1); mirar('pases, otro club', lambda: tocar('.club-del-pase >> nth=1'), 1.6)
     navegador.close()
 
 print('\n'.join(dict.fromkeys(fallas))); print(f'{len(set(fallas))} fallas'); sys.exit(bool(fallas))

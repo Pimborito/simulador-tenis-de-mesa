@@ -1,4 +1,4 @@
-# La camiseta doblada de un club, con la tela aprobada del placard: va al lado del carnet de cada vida en PC.
+# La camiseta doblada de un club, con la tela aprobada de la camiseta grande: va al lado del carnet de cada vida en PC.
 from taller import *
 from clubes import CLUBES
 from vestir import tela_del_club

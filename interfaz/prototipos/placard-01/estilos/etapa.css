@@ -1,4 +1,0 @@
-/* Las decisiones grandes de la carrera, en el dorso del carnet. */
-.asi-quedaria ul { margin: .2rem 0 0; padding-left: 1.1em; } .asi-quedaria li { padding: .12em 0; } .papel .asi-quedaria dl + h3 { margin-top: .8rem; } .asi-quedaria p { margin-top: .5rem; }
-.botones .linea:disabled { border-color: #0003; background: #0001; color: #0008; }
-.chances { list-style: none; margin: .3rem 0 0; padding: 0; } .chances li { position: relative; display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: .6rem; min-height: 2.3rem; margin-top: .3rem; padding: 0 .7rem; border-radius: .3rem; overflow: hidden; background: linear-gradient(90deg, #ffb93899 var(--chance), #fff8 var(--chance)); } .chances b { font: italic 1.3rem/1 b; } .chances em { font: italic 1.2rem/1 b; }

@@ -1,0 +1,7 @@
+/* Cómo entrena y el grupo de los mejores. */
+.mi-entrenamiento { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1.1rem; margin-top: .5rem; } .mi-entrenamiento .sello { margin: .3rem 0 .3rem .3rem; } .mi-entrenamiento p:last-child { font-size: 1rem; line-height: 1.35; }
+.los-mejores { margin-top: .8rem; padding: .8rem .9rem .85rem; border-radius: 10px; background: #0b6f6114; } .los-mejores p { margin-top: .6rem; line-height: 1.35; } .los-mejores b { display: block; font: italic 1.35rem/1.15 b; }
+/* Las pelotitas: ocho lugares en su bandeja y, si está afuera, la suya esperando al costado. */
+.lugares { display: flex; align-items: center; justify-content: space-between; gap: .8rem; } .lugares span { display: flex; justify-content: space-between; flex: 1; max-width: 20rem; padding: .32rem .45rem; border-radius: 2rem; background: linear-gradient(#0003, #0001); box-shadow: inset 0 2px 5px #0004; }
+.lugares i { flex: none; width: clamp(1.35rem, 6.4vw, 1.75rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 12%, #0000 42%), radial-gradient(circle at 40% 35%, #fffdf4, #e6dcc4 62%, #b9a987); box-shadow: 0 2px 3px #0005; }
+.lugares .mia { background: radial-gradient(circle at 34% 28%, #fffc 0 8%, #fff0 42%), radial-gradient(circle at 60% 74%, #0006, #0000 60%), var(--mia); } .afuera .mia { width: clamp(1.7rem, 8vw, 2.2rem); }

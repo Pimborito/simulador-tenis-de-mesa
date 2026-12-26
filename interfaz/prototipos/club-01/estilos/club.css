@@ -1,0 +1,7 @@
+/* La camiseta en grande, el encabezado del club, lo que dice el profe, el equipo personal y el club que lo espera en Argentina. */
+.camiseta-grande { position: relative; height: 100%; aspect-ratio: 590 / 1020; } .camiseta-grande img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.parche { position: absolute; left: 73%; top: 39.7%; width: 17%; translate: -50% -50%; filter: brightness(.86) drop-shadow(0 1px 1px #0008); } .parche svg { display: block; width: 100%; }
+.papel > header { display: flex; align-items: center; gap: .8rem; } .papel > header svg { width: 3.8rem; flex: none; } .papel > header ~ h2 { margin-top: 1.1rem; }
+blockquote { width: fit-content; margin: .9rem .3rem .3rem; padding: .7rem 1rem; background: linear-gradient(160deg, #fff2a6, #ffe57c); box-shadow: 2px 5px 9px #0004; rotate: -1deg; font: 1.12rem/1.35 k; color: #3a2f12; } blockquote b { display: block; }
+.de-aca { display: flex; align-items: center; gap: .8rem; } .de-aca svg { flex: none; width: 3rem; } .de-aca p { font-size: .95rem; line-height: 1.35; } .de-aca b { display: block; }
+.equipo-personal { grid-template-columns: 1fr auto; } .equipo-personal span:last-child { text-align: right; } .equipo-personal b { white-space: nowrap; }

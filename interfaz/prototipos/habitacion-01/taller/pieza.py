@@ -60,14 +60,14 @@ def armar(vista):
     v = VISTAS[vista]; W, pc = v['W'], vista == 'pc'; Y0 = ATRAS
     if not os.path.exists('t-parque.png'): dibujos()
     ventana = (-2.18, 1.76, 1.45, 1.08) if pc else (.80, 2.06, 1.30, 1.04); caras(W, v['H'], 5.0, ventana)
-    e = dict(D=4.0, **(dict(bandera=(-.55, 9), banderin=(-.04, 1.98), medallas=(.66, 2.10), estante=(1.95, 2.06, 1.62), corcho=(2.0, 1.60)) if pc else dict(bandera=(-1.12, 2.62), banderin=(-.26, 2.46), medallas=(-.24, 1.86), estante=(.80, 2.80, 1.45), corcho=(.7, 9)))); adornos_de_pared(e)
+    e = dict(D=4.0, **(dict(bandera=(-.80, 1.86, .90, 1.14), argentina=(.02, 2.06), medallas=(.66, 2.10), estante=(1.95, 2.06, 1.62), corcho=(2.0, 1.60)) if pc else dict(bandera=(-1.17, 2.27, .98, 1.42), argentina=(-.27, 2.62), medallas=(-.24, 1.86), estante=(.80, 2.80, 1.45), corcho=(.7, 9)))); adornos_de_pared(e)
     if pc:
-        c = cama(-W / 2 + .97, Y0 + 1.10, 1.50, 2.08); ropero_x = -.88
+        c = cama(-W / 2 + .97, Y0 + 1.10, 1.50, 2.08); comoda_x = -.88
         xe, an = 1.55, 2.45
-    else: xe, an = .80, 1.86; ropero_x = -1.12
-    ze = Y0 + .48; Y = escritorio(xe, ze, an, None); r, techo = ropero(ropero_x, Y0 + .385, 0, .99 if pc else 1.02); FICHA['placard'] = r
+    else: xe, an = .80, 1.86; comoda_x = -1.16
+    ze = Y0 + .48; Y = escritorio(xe, ze, an, None); r, techo = comoda(comoda_x, Y0 + .33)
     k = 1.12; xl, xc = (xe - .12, xe + .72) if pc else (xe - .36, xe + .64)   # en el celular, uno en cada punta: que el dedo no toque el de al lado
-    FICHA['laptop'] = laptop(xl, Y, ze - .01, .04, k); FICHA['cuaderno'] = cuaderno(xc, Y, ze + .10, -.14, k); FICHA['lata'] = la_lata(xe - an / 2 + .27, Y, ze + .20, .22, 3, .3) if pc else la_lata(ropero_x, techo, Y0 + .40, .29, 3, .3)   # en el celular, arriba del placard
+    FICHA['laptop'] = laptop(xl, Y, ze - .01, .04, k); FICHA['cuaderno'] = cuaderno(xc, Y, ze + .10, -.14, k); FICHA['lata'] = la_lata(comoda_x - .17, techo, Y0 + .34, .28, 3, .3); portarretrato(comoda_x + .36, techo, Y0 + .30, -.25, 1.05)
     if pc: velador(xe - an / 2 + .22, Y, ze - .24); planta(xe + an / 2 - .16, Y, ze - .24, .72, 3)
     silla(*((1.30, -.62, .25) if pc else (.62, -.72, -.25)))
     if pc:
@@ -82,6 +82,5 @@ def armar(vista):
     b = vacio('bolso', p(*((2.35, 0, -.05) if pc else (1.38, 0, .55))), (0, 0, -.30), .80 if pc else .62); bolso(b); FICHA_CLUB['bolso'] = b; q = vacio('bot', p(*((1.78, 0, .02) if pc else (1.42, 0, .02))), (0, 0, .4), .84); botella(q)
     a = vacio('paleta', p(*((.30, .055, .20) if pc else (-.62, .055, .02))), (-pi / 2, 0, 2.2), .62); paleta(a)
     for x, z in (((.95, .36), (1.14, .16)) if pc else ((-.1, .12), (.12, .02))): pelota(p(x, .075, z), .050, rot=(x * 3, .3, z))
-    if pc: g = vacio('caja', (.17, 0, techo), (0, 0, .12), padre=r); caja('caja', mat('caja', 0xc8372d, .6), 0, 0, .09, .40, .50, .18, .01, padre=g); caja('caja', mat('caja-t', 0xf7ead0, .6), 0, 0, .185, .42, .52, .06, .01, padre=g)
     luces(v, ventana); o, m = Vector(p(*v['ojo'])), Vector(p(*v['mira'])); k = camara(tuple(o), tuple(m), 10); k.data.sensor_fit = 'HORIZONTAL'
     a, b, c, d = v['aire']; f = 1 + a + b; k.data.angle_x = 2 * math.atan(v['ancho'] * f / 2 / (o - m).length); k.data.shift_x = (b - a) / 2 / f; k.data.shift_y = (c - d) / 2 / v['razon'] / f; return k

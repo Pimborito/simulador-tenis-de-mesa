@@ -1,5 +1,5 @@
 """Los íconos de Rankings y Clubes del escritorio de la laptop, con las piezas y la luz del álbum.
-Uso, en una carpeta de trabajo con lo de placard-01/taller y album-01/taller: python3 iconos.py <carpeta imagenes> [lado] [muestras]"""
+Uso, en una carpeta de trabajo con lo de comun/taller y album-01/taller: python3 iconos.py <carpeta imagenes> [lado] [muestras]"""
 import sys
 from PIL import Image
 from piezas import *

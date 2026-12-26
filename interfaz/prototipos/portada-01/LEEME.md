@@ -10,7 +10,7 @@ Elegir, empezar, continuar o borrar una vida, y los ajustes. Se abre desde `jueg
 
 ## Taller (Blender)
 
-En `/tmp/bl`, con enlaces a los `.py` de este taller y de los de `placard-01` y `lata-01`, y `PYTHONPATH=/tmp/bl`:
+En `/tmp/bl`, con enlaces a los `.py` de este taller y de los de `comun/taller` y `lata-01`, y `PYTHONPATH=/tmp/bl`:
 
 - `portada.py <mesa> <vista> <ancho> <muestras>`: cada foto. Las finales: 2560 (PC) y 1290 (celular), 56 muestras, unos 9 minutos cada una. Con `movida`, la tribuna en otro momento; con `silueta`, lo que tapa a la pelota perdida.
 - `camisetas.py 2560 40 <club>…` y `camisetas_para_armar.py 2560 40`: las dobladas del catálogo y las de los clubes nuevos (tela gris y un mapa por patrón).

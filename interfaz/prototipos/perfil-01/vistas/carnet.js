@@ -1,0 +1,29 @@
+// Quién soy: el carnet y, en la ficha, dónde está en los rankings, lo que lleva y las decisiones grandes de la carrera.
+
+import { nivelGeneral } from './nivel.js';
+import { dejarDeJugar, recategorizarse } from './etapa.js';
+import { aMano, datosAMano, limpio } from '../../comun/objetos/piezas.js';
+
+export const carnet = (c) => `<div class="objeto carnet"><header>${c.escudo}<div><small>Carnet de ${c.quien}</small><b>${limpio(c.club)}</b></div></header>
+  <span class="foto"><img src="${c.retrato}" alt="" decoding="sync"></span><div class="datos-de-quien"><h2>${limpio(c.nombre)}</h2><p>${c.edad} años</p><p>${c.estilo}</p><p>Mano ${c.mano.toLowerCase()}</p></div>
+  <footer><span><small>División</small>${c.division?.corta ?? 'Sin federar'}</span></footer>${nivelGeneral(c.nivel)}</div>`;
+
+const puesto = (n, total) => `${n}° de ${total}`;
+
+function federarse({ federarse: accion }) {
+  if (!accion) return '';
+  const boton = accion.disponible ? `<div class="botones">${accion.parametros.sigueEnTmt.map((o) => `<button class="tinta" data-a="federarse:${o.clave}">${o.clave === 'si' ? 'Federarme y seguir en el TMT' : 'Federarme y dejar el TMT'}</button>`).join('')}</div>` : `<p class="nota">${limpio(accion.motivo)}.</p>`;
+  return `<h3>Pasar a la federación</h3>${boton}`;
+}
+
+export function quienSoy(c, { confirma }) {
+  const { jugados, ganados } = c.partidos;
+  const rankings = [
+    c.division && aMano(c.division.completa, puesto(c.posicion, c.deCuantos)), c.division && aMano('Puntos', c.puntos.toLocaleString('es-AR')),
+    ...c.nacional.map((r) => aMano(`Nacional ${limpio(r.texto)}`, puesto(r.puesto, r.deCuantos))),
+    c.tmt && aMano(`TMT, ${limpio(c.tmt.divisionTexto)}`, `${c.tmt.rating.toLocaleString('es-AR')} puntos`),
+  ].filter(Boolean);
+  return `<h2>Dónde estoy</h2>${rankings.length ? datosAMano(...rankings) : '<p class="nota">Todavía no estás en ningún ranking.</p>'}${federarse(c)}${recategorizarse(c, confirma)}
+    <h2>Lo que llevo</h2>${datosAMano(aMano('Partidos jugados', jugados), aMano('Ganados', jugados ? `${ganados} (${Math.round((ganados / jugados) * 100)} %)` : ganados), aMano('Títulos nacionales', c.titulos))}
+    ${dejarDeJugar(c, confirma)}`;
+}

@@ -1,6 +1,6 @@
-// Los casos para probar la lata. `archivo` es una carrera ya jugada (las del placard); sin él, es una carrera nueva.
+// Los casos para probar la lata. `archivo` es una carrera ya jugada (de `comun/prueba/`); sin él, es una carrera nueva.
 
-export { NICO } from '../../placard-01/prueba/casos.js';
+export { NICO } from '../../comun/prueba/nico.js';
 
 export const CASOS = [
   { clave: 'justo', nombre: 'Llegando justo', texto: 'Tercer año: entra y sale casi lo mismo.', archivo: 'carrera' },

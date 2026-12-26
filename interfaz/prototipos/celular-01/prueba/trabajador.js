@@ -1,7 +1,7 @@
 // El trabajador de la prueba: los casos de este prototipo (ver `comun/trabajador.js`).
 
 import { atender } from '../../comun/trabajador.js';
-import { NICO } from '../../placard-01/prueba/casos.js';
+import { NICO } from '../../comun/prueba/nico.js';
 import { CASOS } from './casos.js';
 
 atender({ casos: CASOS, nuevo: NICO, partidas: new URL('./', import.meta.url) });

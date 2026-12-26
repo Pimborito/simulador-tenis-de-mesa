@@ -1,5 +1,5 @@
 """La mesa donde se apoya el cuaderno abierto, en PC, vista derecho desde arriba: planta y lápiz a la izquierda, paleta y pelota a la derecha. El medio queda libre: el cuaderno lo pone la página.
-Usa las piezas de `placard-01/taller/`, `lata-01/taller/` y el lápiz de `recorrido-01/taller/cuaderno.py` (enlazar los .py en una misma carpeta).
+Usa las piezas de `comun/taller/`, `lata-01/taller/` y el lápiz de `recorrido-01/taller/cuaderno.py` (enlazar los .py en una misma carpeta).
 Uso: python3 mesa.py 2560 48. Deja r-mesa-cuaderno.png."""
 from taller import *
 from lata import mesa

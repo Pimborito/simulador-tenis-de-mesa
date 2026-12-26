@@ -1,5 +1,5 @@
 # El álbum abierto visto justo desde arriba (con las hojas en blanco: lo impreso va por código), la mesa y el sobre de figuritas.
-# Uso, en una carpeta con las piezas de placard-01/taller: python3 album.py mesa|album|sobre <ancho> <muestras>
+# Uso, en una carpeta con las piezas de comun/taller: python3 album.py mesa|album|sobre <ancho> <muestras>
 import sys
 from piezas import *
 from escena import nodo_madera

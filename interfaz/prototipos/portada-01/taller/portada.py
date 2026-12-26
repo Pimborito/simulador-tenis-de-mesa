@@ -1,6 +1,6 @@
 # Las fotos de la pantalla principal: tres mesas (comedor, club y torneo) con la misma cámara y los mismos lugares.
 # La mesa es el plano z=0, la red cruza en y=0 y `-y` es hacia el que mira. Los carnets los pone la página: acá se guarda dónde cae cada uno.
-# Uso (con PYTHONPATH en los talleres de placard-01 y lata-01): python3 portada.py comedor|club|torneo pc|celular <ancho> <muestras> [movida|silueta]
+# Uso (con PYTHONPATH en `comun/taller` y el taller de lata-01): python3 portada.py comedor|club|torneo pc|celular <ancho> <muestras> [movida|silueta]
 # `movida` es la tribuna del torneo en otro momento; `silueta`, lo del club que tapa a las pelotas perdidas.
 # Las camisetas van aparte (camisetas.py). Con 0 muestras no saca la foto: solo vuelve a calcular los lugares (`vida`, con la camiseta al lado; `blanco`, solo en el medio).
 import importlib, json, sys

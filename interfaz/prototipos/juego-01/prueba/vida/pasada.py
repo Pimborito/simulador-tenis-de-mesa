@@ -21,7 +21,7 @@ with sync_playwright() as p:
                 k[0]+=1; g.screenshot(path=f'/tmp/vida/cap/{f}-{c}-{k[0]:02d}-{re.sub("[^a-z]","",donde)[:12]}.png'); sal['fallas']+=[[donde,x] for x in g.evaluate(REV)]
             clic=lambda s:g.locator(s).first.dispatch_event('click'); hay=lambda s:g.locator(s).count()>0
             g.goto(P+'juego-01/?pantalla=habitacion&vida=1'); g.wait_for_selector('.cosa.cuaderno',timeout=60000); q()
-            for s in ('laptop','placard','celular'):
+            for s in ('laptop','jugador','bandera','celular'):
                 clic(f'.cosa.{s}'); g.wait_for_function(f"location.search.includes('pantalla={s}')",timeout=20000); q(1000); mirar(s)
                 if s=='laptop': sal['laptop']=g.evaluate("document.body.innerText.replace(/\\s+/g,' ').slice(0,900)")
                 g.go_back(); g.wait_for_selector('.cosa.cuaderno',timeout=20000); q(300)

@@ -30,7 +30,7 @@ El valor con decimales de cada atributo lo da el trabajador de la prueba (`valor
 | `ritmo.js` | Las esperas que se adelantan, se saltean o se acortan |
 | `vistas/` | La semana, el balance y lo que se pega (los avisos y la planilla están en `../comun/avisos/`) |
 | `estilos/` | Una hoja por parte |
-| `taller/cuaderno.py` | El cuaderno en Blender; usa las piezas de `placard-01/taller/` y `lata-01/taller/` |
+| `taller/cuaderno.py` | El cuaderno en Blender; usa las piezas de `comun/taller/` y `lata-01/taller/` |
 | `prueba/` | Casos, partidas (`armar.mjs` las rehace) y `prueba.py` |
 
 Las figuritas y las fotos son las láminas de Semana 13 (GPT), a través de `../cuaderno-01/dibujos.js`. Si se cambia una imagen del cuaderno, las hojas tienen que quedar en el mismo lugar (`estilos/cuaderno.css`).

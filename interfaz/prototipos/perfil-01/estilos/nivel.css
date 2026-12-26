@@ -1,0 +1,4 @@
+/* La medalla del nivel general: el número manda. Todo sale de su ancho. */
+.nivel-general { position: absolute; container-type: inline-size; aspect-ratio: 1; filter: drop-shadow(0 6px 9px #0009); } .nivel-general svg { display: block; width: 100%; overflow: visible; } .nivel-general .lleno { fill: none; stroke: #ffd35c; stroke-width: 6; stroke-linecap: round; }
+.nivel-general b { position: absolute; inset: 0 0 6cqw; display: grid; place-items: center; padding-right: 5cqw; color: #fff; font: italic 47cqw/1 b; text-shadow: 0 .04em 0 #7a4a08, 0 .09em .12em #0008; }
+.nivel-general span { position: absolute; left: 50%; bottom: -3cqw; translate: -50% 0; padding: .22em .75em .26em; border-radius: .25em; background: linear-gradient(#ffd978, #e69f2b); box-shadow: 0 2px 4px #0008, inset 0 1px #fff8; color: #4c0a20; font: italic 13cqw/1 b; text-transform: uppercase; white-space: nowrap; }

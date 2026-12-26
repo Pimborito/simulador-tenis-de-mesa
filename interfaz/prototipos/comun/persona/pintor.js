@@ -4,6 +4,7 @@ import { ENCUADRES } from './encuadres.js';
 const aca = (ruta) => new URL(ruta, import.meta.url);
 const json = async (ruta) => { const r = await fetch(aca(ruta)); if (!r.ok) throw new Error(`No se pudo bajar ${ruta}`); return r.json(); };
 const LARGOS = ['melena', 'largo', 'trenzas', 'rulosLargos']; // caen sobre los hombros: la pieza de adelante cambia con el cuerpo
+const CUELLO = 505; // dónde cae, de 0 a 1000: a un zurdo se le da vuelta el cuerpo sobre esa línea y la paleta queda en la otra mano. Con el pelo largo, que cae por delante y se recorta contra la paleta, se da vuelta toda la persona
 const GUARDADAS = 90; // cuántas piezas ya pintadas se recuerdan
 
 let datos; let chicas; const sentados = new Map(); // las piezas de la persona sentada en su cama, por forma de pantalla (`celular` o `pc`): otra carpeta con lo mismo adentro
@@ -76,12 +77,18 @@ function traer(d, nombre, enChico) {
   return bajadas.get(cual);
 }
 
-async function pintada(d, nombre, tintes, sombra, enChico) {
-  const clave = [d.carpeta, enChico ? 'chica' : 'grande', nombre, ...tintes.flat(), sombra].join('|');
+/** La misma pieza dada vuelta sobre la línea del cuello, con su lugar. */
+function darVuelta(c, [x, y, ancho, alto], cuello) {
+  const otra = lienzoDe(ancho, alto); otra.setTransform(-1, 0, 0, 1, ancho, 0); otra.drawImage(c.canvas, 0, 0); otra.setTransform(1, 0, 0, 1, 0, 0); return { c: otra, lugar: [Math.round(2 * cuello - x - ancho), y, ancho, alto] };
+}
+
+async function pintada(d, nombre, tintes, sombra, enChico, alReves = false) {
+  const clave = [d.carpeta, enChico ? 'chica' : 'grande', nombre, ...tintes.flat(), sombra, alReves].join('|');
   if (!pintadas.has(clave)) {
     const hacer = (async () => {
-      const { color, clases, lugar } = await traer(d, nombre, enChico); const c = lienzoDe(lugar[2], lugar[3]);
+      const { color, clases, lugar: suyo } = await traer(d, nombre, enChico); let lugar = suyo; let c = lienzoDe(lugar[2], lugar[3]);
       c.putImageData(tintes.length ? colorear(color, clases, tintes.map(([grupo, tinte]) => [tabla(d, grupo, tinte), tabla(d, 'original', grupo)])) : color, 0, 0);
+      if (alReves) ({ c, lugar } = darVuelta(c, lugar, CUELLO * (enChico ? 0.25 : 1))); // antes de la sombra del pelo, que no se da vuelta
       if (sombra && (enChico ? d.medidas.chicas[sombra] : d.medidas.sombras[sombra.slice(7)])) {
         const s = await traer(d, sombra, enChico); const suya = lienzoDe(s.color.width, s.color.height); suya.putImageData(s.color, 0, 0); const silueta = lienzoDe(lugar[2], lugar[3]); silueta.drawImage(c.canvas, 0, 0);
         c.globalCompositeOperation = 'multiply'; c.drawImage(suya.canvas, s.lugar[0] - lugar[0], s.lugar[1] - lugar[1], s.lugar[2], s.lugar[3]); c.globalCompositeOperation = 'destination-in'; c.drawImage(silueta.canvas, 0, 0);
@@ -95,12 +102,12 @@ async function pintada(d, nombre, tintes, sombra, enChico) {
 }
 
 /** Las piezas de una persona ya pintadas, de atrás para adelante. */
-function piezasDe(d, { aspecto, sexo, ropa, gesto }, enChico) {
+function piezasDe(d, { aspecto, sexo, ropa, gesto, mano }, enChico) {
   const { cuerpo, cara, piel, pelo, colorDePelo, anteojos } = aspecto;
   const fin = LARGOS.includes(pelo) ? `-${enChico ? 'normal' : cuerpo}` : ''; const delPelo = [['pelo', colorDePelo]]; const deLaCara = [['piel', piel], ['ceja', colorDePelo]]; const cabeza = (nombre) => pintada(d, nombre, deLaCara, `sombra-cabeza-${pelo}`, enChico);
   return {
     atras: pintada(d, `pelo-${pelo}-atras`, delPelo, '', enChico),
-    cuerpo: pintada(d, `cuerpo-${cuerpo}`, [['piel', piel], ['tela', ropa[0]], ['tela', ropa[1]]], `sombra-cuerpo-${pelo}${fin}`, enChico),
+    cuerpo: pintada(d, `cuerpo-${cuerpo}`, [['piel', piel], ['tela', ropa[0]], ['tela', ropa[1]]], `sombra-cuerpo-${pelo}${fin}`, enChico, mano === 'zurda' && !LARGOS.includes(pelo)),
     ...(d.carpeta ? { cabeza: cabeza(`cabeza-${sexo}-${cara}`), cerrados: cabeza(`cerrados-${sexo}-${cara}`) } : { cabeza: cabeza(`cabeza-${sexo}-${cara}-${gesto}`) }),
     anteojos: anteojos ? pintada(d, 'anteojos', [], '', enChico) : null,
     adelante: pintada(d, `pelo-${pelo}-adelante${fin}`, delPelo, '', enChico),
@@ -111,6 +118,7 @@ function piezasDe(d, { aspecto, sexo, ropa, gesto }, enChico) {
 async function pintar(quien, { encuadre, enChico }) {
   const pilas = await Promise.all(Object.values(piezasDe(await preparar(), quien, enChico)));
   const k = enChico ? 0.25 : 1; const [x, y, ancho, alto] = ENCUADRES[encuadre].map((v) => v * k); const c = new OffscreenCanvas(Math.round(ancho), Math.round(alto)).getContext('2d');
+  if (quien.mano === 'zurda' && LARGOS.includes(quien.aspecto.pelo)) c.setTransform(-1, 0, 0, 1, 2 * (CUELLO * k - x), 0);
   for (const p of pilas) if (p) c.drawImage(p.foto, p.lugar[0] - x, p.lugar[1] - y);
   return c.canvas.transferToImageBitmap();
 }

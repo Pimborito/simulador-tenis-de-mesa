@@ -12,7 +12,7 @@ PIELES = dict(tono1='f4b48a', tono2='eba474', tono3='dc9562', tono4='bf7443', to
 
 def colores_de_club():
     """Los de los 21 clubes (la tela y el detalle) y los de la paleta de los clubes nuevos."""
-    aca = Path(__file__).parent; t = (aca / '../../placard-01/taller/clubes.py').read_text(); C = {}
+    aca = Path(__file__).parent; t = (aca / '../../comun/taller/clubes.py').read_text(); C = {}
     for m in re.finditer(r"(?:'([\w-]+)': |\b(\w+)=)dict\(lamina=.*?base='#(\w{6})'.*?remate=0x(\w{6})", t): C[m[1] or m[2]] = [m[3].lower(), m[4].lower()]
     del C['neutra']  # la de los clubes nuevos: esos van con su propia identidad
     C['tmr'] = ['7a1532', 'd9a441']; paleta = re.findall(r"'#(\w{6})'\]", (aca / '../../comun/identidad/colores.js').read_text()); return C, paleta

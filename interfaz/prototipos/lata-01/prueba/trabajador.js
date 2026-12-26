@@ -3,4 +3,4 @@
 import { atender } from '../../comun/trabajador.js';
 import { CASOS, NICO } from './casos.js';
 
-atender({ casos: CASOS, nuevo: NICO, partidas: new URL('../../placard-01/prueba/partidas/', import.meta.url) });
+atender({ casos: CASOS, nuevo: NICO, partidas: new URL('../../comun/prueba/partidas/', import.meta.url) });

@@ -1,4 +1,4 @@
-# La camiseta doblada de los clubes nuevos: la tela gris con sus pliegues y, por patrón, el mapa de qué color va en cada lugar. La página los pinta como la del placard (`comun/identidad/camiseta.js`).
+# La camiseta doblada de los clubes nuevos: la tela gris con sus pliegues y, por patrón, el mapa de qué color va en cada lugar. La página los pinta como la grande (`comun/identidad/camiseta.js`).
 # Uso: python3 camisetas_para_armar.py <ancho de la foto de PC> <muestras>. Deja k-tela-<lugar>.png y k-patron-<patrón>-<lugar>.png, con los recuadros de camisetas.py.
 import sys
 from PIL import Image

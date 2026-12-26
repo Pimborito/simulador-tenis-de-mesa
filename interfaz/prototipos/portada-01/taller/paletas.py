@@ -1,11 +1,11 @@
-# Las paletas de la portada: la vieja del comedor, la normal (la del placard) y la nueva del gran torneo.
+# Las paletas de la portada: la vieja del comedor, la normal (la del jugador) y la nueva del gran torneo.
 from taller import *
 from paleta import an, gr, paleta
 from PIL import Image, ImageDraw, ImageFilter
 
 
 def _goma_vieja():
-    """La goma del placard gastada: el medio lustroso y claro, roces, y el borde comido, con la esponja a la vista."""
+    """La goma de la paleta del jugador gastada: el medio lustroso y claro, roces, y el borde comido, con la esponja a la vista."""
     im = Image.open('t-goma.png').convert('RGB'); w, h = im.size; e = w / 1600; rs = np.random.RandomState(8); cx, cy, r = 800 * e, 826 * e, 742 * e
     im = Image.blend(im, Image.new('RGB', im.size, '#5e1713'), .42)
     claro = Image.new('L', im.size); d = ImageDraw.Draw(claro); d.ellipse((cx - 430 * e, cy - 470 * e, cx + 430 * e, cy + 390 * e), fill=95); im.paste(Image.new('RGB', im.size, '#b5604c'), mask=claro.filter(ImageFilter.GaussianBlur(130 * e)))

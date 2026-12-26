@@ -1,6 +1,6 @@
 # Lata 01: la plata del jugador en su lata de ahorros
 
-Prototipo de Claude (22/12/2026), **aprobado por Román el 23/12**. Es el segundo de los tres objetos de la habitación (después del placard; sigue el álbum de figuritas). Abre con la lata ya abierta sobre el escritorio.
+Prototipo de Claude (22/12/2026), **aprobado por Román el 23/12**. Es el segundo de los tres objetos de la habitación (después sigue el álbum de figuritas). Abre con la lata ya abierta sobre el escritorio.
 
 Se abre en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/lata-01/ (o con un servidor en la raíz del repo). Usa la API actual, sin copia del motor.
 
@@ -27,11 +27,11 @@ El nivel de la lata sale del saldo en pesos de 2026 (`NIVELES` de `datos.js`), p
 | `vistas/` | El escritorio y cada objeto de cerca |
 | `estilos/` | La foto y lo escrito sobre ella, la libreta y los pagarés |
 | `imagenes/` | Todas provisorias. `*-nivel-N` es lo que hay adentro de la lata, encima de la foto con la lata vacía |
-| `taller/lata.py` | El modelo en Blender; usa las piezas de `placard-01/taller/` |
+| `taller/lata.py` | El modelo en Blender; usa las piezas de `comun/taller/` |
 | `taller/bienes.py`, `bienes.sh` | El departamento, la casa y el auto, con las piezas de las figuritas del álbum |
-| `prueba/` | Casos y `prueba.py`; las partidas son las del placard |
+| `prueba/` | Casos y `prueba.py`; las partidas son las de `../comun/prueba/` |
 
-Lo que comparte con el placard está en `../comun/objetos/`: el manejo de los objetos, la base de estilos y cómo se pega un papel sobre la foto.
+Lo que comparte con las otras pantallas está en `../comun/objetos/`: el manejo de los objetos, la base de estilos y cómo se pega un papel sobre la foto.
 
 ## Imágenes
 
