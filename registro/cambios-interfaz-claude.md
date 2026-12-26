@@ -169,7 +169,7 @@ Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve des
 |---|---|---|
 | 1. Se traba | La quiebra, la lesión que termina la carrera y aceptar entrenar | La etapa de entrenador no tiene pantallas. En la quiebra el cuaderno no avanza y sale un error escrito para programadores ("La pantalla cronologiaDeLaSemana es para jugador…") |
 | 2. No se muestra | A qué va cuando ya está anotado a un WTT | "Esta semana" dice que no hay torneos aunque viaje a uno. **Resuelto y publicado el 26/12** |
-| 2. No se muestra | Vivir en Europa | Nada dice que vive en Mirandela, en qué equipo está ni cuándo juega: se ve el club argentino y afiches de torneos de acá que no puede jugar. La oferta no dice el sueldo, cuánto dura ni hasta cuándo se contesta. **Resuelto y publicado el 25/12** |
+| 2. No se muestra | Vivir en Europa | Nada dice que vive en Mirandela, en qué equipo está ni cuándo juega: se ve el club argentino y afiches de torneos de acá que no puede jugar. La oferta no dice el sueldo, cuánto dura ni hasta cuándo se contesta. **Resuelto y publicado el 26/12** |
 | 2. No se muestra | Escuela, exámenes, grupo de competencia, consejos de la semana del profe y si está en una semana de campamento | La API los manda y nadie los usa (`escuela`, `examenes`, `grupoDeCompetencia`, `consejosDelProfe`, `campamento`). **Resuelto y publicado el 26/12** |
 | 3. No se puede hacer | Ir de campamento, pedirle un ejercicio al profe | Ninguna pantalla manda `campamento` ni `pedirEjercicio`. **Resuelto y publicado el 26/12** |
 | 3. No se puede saber | El tamaño, la cuota y el grupo de cada club antes de pasarse | En el pase y en la oferta de un club (v0.120.0). **Resuelto y publicado el 26/12** |
