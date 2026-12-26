@@ -5,7 +5,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Verlo:** <https://claude.ai/artifact/HCzfYHYNYy1imr7W9HyVjw> (privado, de Román). En la PC: `python3 -m http.server` dentro de `sitio/` y abrir `http://localhost:8000`. Necesita internet, porque baja three.js.
 - **Prueba 1 (25/12/2026), terminada:** un topspin de derecha repetido. Román aprobó la **animación**. Los tres estilos de dibujo (realista, anime y pixel art) **no** van para el juego.
 - **Prueba 2 (25/12/2026):** el mismo topspin en la miniatura 3D del juego. Román: "Está muy bien". Falta medir la fluidez en su PC y en su celular. Está en `miniatura/` y se explica más abajo.
-- **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Falta que Román lo mire.
+- **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Román: "me pareció correcto" (26/12/2026).
 
 ## Carpetas
 
@@ -157,7 +157,7 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 
 Nada de esto está aprobado todavía:
 
-- Que Román mire el topspin de revés. Después, el corte común y el saque péndulo, con videos que elija él.
+- El corte común y el saque péndulo, con videos que elija él.
 - Enganchar un golpe con otro distinto: hoy cada uno se repite solo.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
 - Medir la fluidez en una placa de video real y en un celular.
