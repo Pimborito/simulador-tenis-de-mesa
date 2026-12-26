@@ -25,7 +25,8 @@ const ritmos = (vida, que, texto, queda) => `<div class="ritmos"><span id="ritmo
 
 const carrera = (c, elegida) => `<button data-a="elegirVida:carrera:${c.clave}" aria-pressed="${c.clave === elegida}" ${c.recibido ? 'disabled' : ''}><b>${limpio(c.nombre)}</b><small>${c.recibido ? 'Ya tenés el título.' : limpio(c.deJugador)}</small>${c.avance && !c.recibido ? `<small class="hecho">Llevás ${c.avance} %</small>` : ''}</button>`;
 
-const cambio = (que, antes, despues) => `<div><dt>${que}</dt><dd>${antes === despues ? `<b>${limpio(despues)}</b>` : `<s>${limpio(antes)}</s><b>${limpio(despues)}</b>`}</dd></div>`;
+/** Un renglón con lo de hoy tachado y lo que queda. */
+export const cambio = (que, antes, despues) => `<div><dt>${que}</dt><dd>${antes === despues ? `<b>${limpio(despues)}</b>` : `<s>${limpio(antes)}</s><b>${limpio(despues)}</b>`}</dd></div>`;
 const DIAS = [['lunes', 'L'], ['martes', 'M'], ['miercoles', 'M'], ['jueves', 'J'], ['viernes', 'V'], ['sabado', 'S'], ['domingo', 'D']]; const FRANJAS = [['manana', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']];
 /** La semana en chiquito, con las franjas que se llevan la facultad y el trabajo. */
 function semanaChica({ ocupa }) {

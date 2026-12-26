@@ -37,8 +37,11 @@ function retiroALaVista({ disponible, desdeEdad }, { debe, titulos }, { aniosDeC
   return { debe, resumen: [['Años de carrera', aniosDeCarrera], ['Partidos ganados', `${partidos.ganados} de ${partidos.jugados}`], ['Títulos nacionales', titulos], mejores.nombreDeLaDivision && ['Lo más alto', divisionALaVista({ division: mejores.division, divisionTexto: mejores.nombreDeLaDivision }).completa], mejores.puestoNacional && ['Mejor puesto nacional', `${mejores.puestoNacional}°`], ['Puntaje de tu historia', Math.round(puntaje)]].filter(Boolean) };
 }
 
+/** Lo que pagó de cuota la última semana, o `null` si todavía no jugó ninguna. */
+const cuotaDeHoy = ({ semana }) => { const cuota = semana?.gastos.find((g) => g.clave === 'cuotaDelClub'); return semana ? { valor: cuota?.valor ?? 0, texto: cuota?.monto ?? '$ 0' } : null; };
+
 /** Todo lo que se ve en el placard. */
-export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, vida, legado, retrato, prenda = null, acciones }) {
+export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamiento, vida, legado, economia, retrato, prenda = null, acciones }) {
   const [tecnica, fisico, mental] = ficha.grupos;
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const { estado } = ficha;
@@ -61,6 +64,6 @@ export function placardALaVista({ ficha, inicio, ranking, consejos, entrenamient
       estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, , tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], tono }; }),
     },
     botiquin: { lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones },
-    camiseta: { ...(europa ? { clubId: deHoy.id, club: deHoy.nombre, escudo: escudoDe(deHoy.id, deHoy.nombre, deHoy.identidad) } : club), prenda, europa, deAca: club, profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
+    camiseta: { ...(europa ? { clubId: deHoy.id, club: deHoy.nombre, escudo: escudoDe(deHoy.id, deHoy.nombre, deHoy.identidad) } : club), prenda, europa, deAca: club, entrenamiento: ficha.entrenamiento, grupo: ficha.grupoDeCompetencia, cuota: cuotaDeHoy(economia), profe: profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), pase: accion('pedirPase') },
   };
 }

@@ -15,7 +15,7 @@ Cada objeto se toca, sale de su estante y al lado muestra su papel.
 | Vincha | Promedio mental | Cabeza, consistencia y lectura táctica |
 | Reloj | La energía | Energía, ánimo, estrés, cansancio y ritmo, con barras de 0 a 100, y los avisos |
 | Botiquín | La lesión y cuánto falta | La ficha médica: lesión o vuelta, lo que te cuida y la historia |
-| Camiseta | El club | El profe y lo que dice esta semana, las clases particulares y el pase. Viviendo en Europa (`vistas/europa.js`), el contrato, volver antes y el club que lo espera acá |
+| Camiseta | El club | El profe y lo que dice esta semana, las clases particulares, cómo entrena y su lugar entre los 8 mejores (`vistas/entreno.js`) y el pase (`vistas/pase.js`: tamaño, cuota y lugar en cada club, con tres órdenes; con el libro abierto va primero). Viviendo en Europa (`vistas/europa.js`), el contrato, volver antes y el club que lo espera acá |
 | Carnet | Foto, nombre y división | Datos, rankings, partidos y, si toca, pasar a la federación |
 
 En los atributos, el mejor va en un círculo, el más flojo subrayado, y una flecha marca los que subieron la última semana.
@@ -39,7 +39,7 @@ La camiseta colgada, la de cerca, el escudo del bolso y el del carnet cambian co
 | `imagenes.js` | Dónde están las imágenes |
 | `datos.js` | De la API a lo que se muestra, y de qué color va cada estado |
 | `vistas/placard.js` | La lista de objetos, con su cartel |
-| `vistas/{carnet,estudio,etapa,paleta,zapatillas,vincha,reloj,botiquin,camiseta}.js` | Cada objeto de cerca |
+| `vistas/{carnet,estudio,etapa,entreno,pase,europa,paleta,zapatillas,vincha,reloj,botiquin,camiseta}.js` | Cada objeto de cerca |
 | `estilos/placard.css` | La foto y dónde cae cada objeto sobre ella (medidas arriba de cada tamaño) |
 | `estilos/` (los demás) | Cada papel |
 | `../comun/objetos/` | Lo que comparte con la lata: tocar, sacar y guardar los objetos, y la base de estilos |
