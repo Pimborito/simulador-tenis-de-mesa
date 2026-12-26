@@ -43,6 +43,7 @@ export const pantalla = crearPantalla({
       elegirVida(cual) { const [que, clave] = cual.split(':'); estado.vidaElegida = { ...estado.vidaElegida, [que]: clave }; dibujar(); },
       cambiarVida() { const { estudio, trabajo, carrera } = comoQueda(estado.datos.carnet.vida, estado.vidaElegida); return accion('estudiarYTrabajar', { estudio, trabajo, ...(estudio !== 'nada' && { carrera }) }, 'Listo: ya cuenta para esta semana. Mirá tu cuaderno.'); },
       volverDeEuropa: (que) => mandar('volverDeEuropa', { volver: que === 'si' }, que === 'si' ? 'Listo: volvés esta semana.' : 'Listo: te quedás.'),
+      renovarEnEuropa: (que) => mandar('renovarEnEuropa', { renovar: que === 'si' }, que === 'si' ? 'Listo: renovás esta semana.' : 'Listo: no renovás por ahora.'),
       club(id) { estado.clubElegido = estado.clubElegido === id ? null : id; dibujar(); },
       pedirPase: () => accion('pedirPase', { clubId: estado.clubElegido }, 'Cambiaste de club.', { arriba: true }),
     };
