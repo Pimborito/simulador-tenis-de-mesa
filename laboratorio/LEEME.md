@@ -4,7 +4,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 
 - **Verlo:** <https://claude.ai/artifact/HCzfYHYNYy1imr7W9HyVjw> (privado, de Román). En la PC: `python3 -m http.server` dentro de `sitio/` y abrir `http://localhost:8000`. Necesita internet, porque baja three.js.
 - **Prueba 1 (25/12/2026), terminada:** un topspin de derecha repetido. Román aprobó la **animación**. Los tres estilos de dibujo (realista, anime y pixel art) **no** van para el juego.
-- **Prueba 2 (25/12/2026), para que la mire Román:** el mismo topspin en la miniatura 3D del juego. Está en `miniatura/` y se explica más abajo.
+- **Prueba 2 (25/12/2026):** el mismo topspin en la miniatura 3D del juego. Román: "Está muy bien". Falta medir la fluidez en su PC y en su celular. Está en `miniatura/` y se explica más abajo.
 
 ## Carpetas
 
@@ -111,12 +111,12 @@ Una diferencia con la prueba 1: el cuerpo se mueve entero con huesos, también l
 | La ropa se rasgaba o dejaba ver la piel | Después de simular, siempre pasar `ropa_2_repasar.py` |
 | La cámara y la cabeza grande: el brazo capturado atravesaba la cara de la miniatura | El movimiento se copia en direcciones y tiempos, y después se corrige lo mínimo contra la cabeza, el torso y las piernas |
 | La luz calculada dejaba negro un paño y colaba sol por las juntas | Mirar unas fotos de cada pared antes de lanzar el cálculo largo |
+| Las animaciones del juego se habían frenado al querer sumar variedad de golpes (aclarado por Román el 25/12/2026), no por tener que repetirlas para cada jugador | Antes de pensar en el partido, comprobar que un golpe nuevo y distinto sale rápido y sin acomodar poses a mano |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes
 
 Nada de esto está aprobado todavía:
 
-- Que Román mire la prueba 2 y diga si el estilo va.
 - Más golpes (la lista está en `registro/13-animaciones-del-punto.md`) y otros cuerpos.
 - Medir la fluidez en una placa de video real y en un celular.
