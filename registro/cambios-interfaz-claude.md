@@ -240,6 +240,8 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 26/12/2026 | pendiente | **Los ejercicios que se le pueden pedir al profe.** `ejerciciosParaPedir` de `plantilla` trae solo 3 (uno por estilo), pero `pedirEjercicio` acepta cualquiera y los consejos piden otros. Se necesita la lista entera, cada uno con su nombre y qué atributos trabaja |
+| 26/12/2026 | pendiente | **Saber qué le pidió esta semana.** Después de `pedirEjercicio`, `plantilla.pedidoAlProfe` sigue en `null` hasta jugar la semana: al volver a entrar no se puede mostrar el pedido hecho. Se necesita el pedido de esta semana y, si se puede, qué tan probable es que lo escuche, ya escrito |
 | 25/12/2026 | resuelto (v0.135.0, comprobado el 26/12) | **"Entrenar en el club" viviendo en Mirandela.** En `plantilla`, `planDelProfe` y `cronologiaDeLaSemana`, los turnos del centro llegan con ese texto; se necesita "Entrenar en el centro" |
 | 25/12/2026 | resuelto (v0.135.0, comprobado el 26/12: renovando no vuelve) | **Renovar con el equipo de Europa.** Al terminar el contrato vuelve a la Argentina y la renovación llega esa misma semana como una oferta más (sin `renovacion`): si acepta, viaja de nuevo a la semana siguiente. Se necesita que renovar no lo haga volver, o por lo menos que la oferta diga que es una renovación |
 | 25/12/2026 | resuelto (v0.134.0, comprobado el 25/12: `europa.tabla`; ya se muestra) | **La tabla de posiciones de su liga de Europa**, con su equipo marcado: puesto, equipo, jugados, ganados, perdidos y puntos, y cuántos pasan a las semifinales |
