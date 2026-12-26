@@ -28,7 +28,7 @@ export const CHANCES = { segura: 'Casi seguro', probable: 'Probable', dificil: '
 
 const MEDALLAS = { Campeón: 'oro', Campeona: 'oro', Finalista: 'plata', Semifinal: 'bronce' };
 /** Qué medalla dejó un torneo jugado: oro, plata, bronce o `null`. Las series con el equipo no dan. */
-export const medallaDe = ({ resultado, serie }) => (serie ? null : MEDALLAS[resultado] ?? null);
+export const medallaDe = ({ resultado, serie }) => (serie ? null : MEDALLAS[resultado?.split(' ')[0]] ?? null);
 
 const EN_AMERICA_DEL_SUR = new Set(['Brasil', 'Paraguay', 'Venezuela', 'Chile', 'Uruguay', 'Perú', 'Colombia', 'Ecuador', 'Bolivia']);
 const CONTINENTES = { América: 'america', Europa: 'europa', Asia: 'asia', África: 'africa', Oceanía: 'oceania' };

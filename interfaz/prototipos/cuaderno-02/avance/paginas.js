@@ -3,11 +3,11 @@
 import { figurita, limpio } from '../../cuaderno-01/dibujos.js';
 import { pesos } from '../../cuaderno-01/semana.js';
 import { medalla } from '../../comun/avisos/planilla.js';
-import { jugadoALaVista } from '../../torneos-01/datos.js';
+import { porTorneo } from './resultados.js';
 
 const SELLOS = { malo: 'Malo', normal: 'Normal', inspirado: 'Inspirado' };
 const MEJORAS_CON_BARRA = 7;
-const NOMBRADAS = { mejoras: 6, bajas: 3 };
+const NOMBRADAS = { mejoras: 6, bajas: 3, limites: 4 };
 const enLista = (nombres) => (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]);
 /** Los primeros con su nombre y del resto, cuántos son. */
 const resumidos = (nombres, cuantos) => enLista([...nombres.slice(0, cuantos), ...(nombres.length > cuantos ? [`${nombres.length - cuantos} más`] : [])]);
@@ -38,15 +38,25 @@ function destacada({ nombre, antes, despues }) {
   const paso = despues.valor > antes.valor;
   return `<div class="destacada sumo"><strong>${limpio(nombre)}</strong><em>${paso ? `<s>${antes.valor} <i></i></s>` : ''}${despues.valor}</em><div class="pista-de"><i class="suma" style="${ancho(despues.progreso)}"></i><i class="tenia" style="${ancho(paso ? 0 : antes.progreso)}"></i></div></div>`;
 }
+/** Los que ya no suben, en una frase cada tipo de límite. */
+function deLosLimites(limites) {
+  const frase = (lista, como) => (lista.length ? `En su límite ${como}: ${resumidos(lista.map((l) => l.nombre.toLowerCase()), NOMBRADAS.limites)}.` : '');
+  return [frase(limites.filter((l) => !l.conLoDeHoy), 'por ahora'), frase(limites.filter((l) => l.conLoDeHoy), 'con el entrenamiento de hoy')];
+}
+const SIN_MEJORAS = 'Esta semana no mejoraste nada. Con más entrenamientos empieza a subir.'; const TODO_EN_SU_LIMITE = 'Esta semana no mejoraste nada: lo que entrenaste está en su límite.';
 export function mejoras({ cuantas, mejoras: lista, bajas, limites }) {
   const [primera, ...otras] = lista;
-  const notas = [bajas.length ? `Bajó un poco: ${resumidos(bajas.map((b) => b.nombre.toLowerCase()), NOMBRADAS.bajas)}.` : '', ...limites.map((l) => `${l.nombre} ${l.texto}.`)].filter(Boolean);
-  return `<div class="lo-mejor">${cuantas > 1 ? `<p class="pasaron">Pasaron ${semanas(cuantas)}</p>` : ''}<h2>Lo que más mejoró</h2>${primera ? destacada(primera) : '<p class="nada">Esta semana no mejoraste nada. Con más entrenamientos empieza a subir.</p>'}
+  const notas = [bajas.length ? `Bajó un poco: ${resumidos(bajas.map((b) => b.nombre.toLowerCase()), NOMBRADAS.bajas)}.` : '', ...deLosLimites(limites)].filter(Boolean);
+  return `<div class="lo-mejor">${cuantas > 1 ? `<p class="pasaron">Pasaron ${semanas(cuantas)}</p>` : ''}<h2>Lo que más mejoró</h2>${primera ? destacada(primera) : `<p class="nada">${limites.length ? TODO_EN_SU_LIMITE : SIN_MEJORAS}</p>`}
     ${otras.length ? `<p class="tambien">También sumaste en ${resumidos(otras.map((o) => `<b>${limpio(o.nombre.toLowerCase())}</b>`), NOMBRADAS.mejoras)}.</p><div class="otras"><h2>También sumaste</h2>${otras.slice(0, MEJORAS_CON_BARRA).map(barra).join('')}</div>` : ''}${notas.length ? `<p class="notas">${notas.map(limpio).join(' ')}</p>` : ''}</div>`;
 }
 
-const papelito = (t, i) => `<button class="papelito" data-a="torneo:${i}"><span><b>${limpio(t.serie ? `Contra ${t.serie.rival}` : jugadoALaVista(t).nombre)}</b>${limpio(t.partidos?.length ? `Gané ${t.partidos.filter((p) => p.gano).length} de ${t.partidos.length}` : t.categoria ?? '')}</span><em>${limpio(t.resultado)}</em>${medalla(t)}</button>`;
-export const competencias = ({ torneos, motivos }) => `<div class="papelitos">${torneos.map(papelito).join('')}${motivos.length ? `<p class="papelito dicho"><span><b>${motivos.map(limpio).join('<br>')}</b></span></p>` : ''}</div>`;
+const abre = (r) => `data-a="torneo:${r.i}"`;
+/** Un torneo con una sola categoría entra en un papelito; con varias, cada una es un renglón que abre su planilla. */
+const papelito = ({ nombre, renglones: [r] }) => `<button class="papelito" ${abre(r)}><span><b>${limpio(nombre)}</b>${limpio([r.que, r.ganados && `Gané ${r.ganados}`].filter(Boolean).join(' · '))}</span><em>${limpio(r.resultado)}</em>${medalla(r.torneo)}</button>`;
+const renglon = (r) => `<button ${abre(r)}><span>${limpio(r.que)}</span><small>${r.ganados ? `<i>Gané </i>${r.ganados}` : ''}</small><em>${limpio(r.resultado.replace(/^Serie (.)/, (_, letra) => letra.toUpperCase()))}</em>${medalla(r.torneo)}</button>`;
+const tarjeta = ({ nombre, detalle, general, renglones }) => `<section class="papelito varios"><header><b>${limpio(nombre)}</b><span>${limpio(detalle)}</span>${general ? `<em>${limpio(general.resultado)}</em>${medalla(general.torneo)}` : ''}</header>${renglones.map(renglon).join('')}</section>`;
+export const competencias = ({ torneos, motivos }) => `<div class="papelitos">${porTorneo(torneos).map((g) => (g.renglones.length === 1 && !g.general && !g.renglones[0].torneo.serie ? papelito(g) : tarjeta(g))).join('')}${motivos.length ? `<p class="papelito dicho"><span><b>${motivos.map(limpio).join('<br>')}</b></span></p>` : ''}</div>`;
 
 /** Un estado, de 0 a 100: el color dice si está bien y lo rayado, lo que cambió. */
 const medida = ({ nombre, valor, tenia, tono, ...e }) => `<div><dt>${nombre}</dt><dd class="pista-de"><i class="${tono}" style="width:${valor}%"></i><i class="cambio" style="left:${Math.min(valor, tenia)}%;width:${Math.abs(valor - tenia)}%"></i></dd><dd class="valor">${valor}${flecha(e)}</dd></div>`;

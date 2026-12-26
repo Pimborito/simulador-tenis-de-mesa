@@ -2,6 +2,7 @@
 
 import { enviar, ver } from '../servicio.js';
 import { ESTADOS, escalon } from '../../comun/estados.js';
+import { conSuClasificacion } from './resultados.js';
 import { fotosDeLaSemana, prepararFotos } from './fotos.js';
 
 const NO_SE_NOTA = 0.002; // un cambio más chico que esto no se cuenta
@@ -14,7 +15,6 @@ function loSinPagar({ franjas }, freno) {
 }
 const DEL_BALANCE = ['energia', 'animo', 'cansancio', 'estres'];
 const MENOS_ES_MEJOR = new Set(['cansancio', 'estres']);
-const LIMITES = { limiteTemporal: 'está en su límite por ahora', limiteDefinitivo: 'llegó a su límite' };
 const enTotal = ({ valor, progreso }) => valor + progreso;
 
 /** Cómo está el jugador en este momento. */
@@ -46,7 +46,9 @@ function armarDias(plan, cronologia, sesiones, torneos) {
 export async function jugarSemana(antes) {
   const { dias } = await ver('plantilla'); const { estado } = await enviar('continuar');
   const [cronologia, entrenamiento, jugados, plata, despues] = await Promise.all([ver('cronologiaDeLaSemana'), ver('entrenamientoDeLaSemana'), ver('torneosJugados'), ver('historialEconomia'), comoEsta()]);
-  const { anio, semana } = cronologia.semana; const torneos = jugados.torneos.filter((t) => t.anio === anio && t.semana === semana); const cuenta = plata.semanas.at(-1);
+  const { anio, semana } = cronologia.semana; let torneos = jugados.torneos.filter((t) => t.anio === anio && t.semana === semana);
+  if (torneos.some((t) => t.tipo === 'selectivo')) { const { selecciones } = await ver('seleccion'); torneos = torneos.map((t) => conSuClasificacion(t, selecciones)); }
+  const cuenta = plata.semanas.at(-1);
   return {
     fecha: antes.fecha, dias: await prepararFotos(armarDias(diasDelPlan(dias), cronologia.franjas, entrenamiento.sesiones, torneos)), torneos, antes, despues,
     limites: entrenamiento.sesiones.flatMap((s) => s.limites ?? []).filter((l) => l.sinGananciaPorLimite), plata: { entro: cuenta.ingresos.valor, salio: cuenta.gastos.valor }, freno: estado.freno ?? null, sinPagar: loSinPagar(cronologia, estado.freno),
@@ -58,12 +60,12 @@ export function balanceDe(semanas, { motivos = [] } = {}) {
   const [antes, despues] = [semanas[0].antes, semanas.at(-1).despues];
   const movidos = antes.atributos.map((a, i) => ({ clave: a.clave, nombre: a.nombre, antes: a, despues: despues.atributos[i], cambio: enTotal(despues.atributos[i]) - enTotal(a) }));
   const mejoraron = new Set(movidos.filter((m) => m.cambio > NO_SE_NOTA).map((m) => m.nombre));
-  const limites = new Map(semanas.flatMap((s) => s.limites).filter((l) => !mejoraron.has(l.nombre)).map((l) => [l.nombre, LIMITES[l.estado] ?? LIMITES.limiteTemporal]));
+  const limites = new Map(semanas.flatMap((s) => s.limites).filter((l) => !mejoraron.has(l.nombre)).map((l) => [l.nombre, l.estado === 'limiteDefinitivo']));
   return {
     cuantas: semanas.length, motivos, torneos: semanas.flatMap((s) => s.torneos), saldo: despues.saldo,
     // primero los que pasaron de número y después los que más sumaron
     mejoras: movidos.filter((m) => m.cambio > NO_SE_NOTA).sort((a, b) => (b.despues.valor > b.antes.valor) - (a.despues.valor > a.antes.valor) || b.cambio - a.cambio),
-    bajas: movidos.filter((m) => m.cambio < -NO_SE_NOTA), limites: [...limites].map(([nombre, texto]) => ({ nombre, texto })),
+    bajas: movidos.filter((m) => m.cambio < -NO_SE_NOTA), limites: [...limites].map(([nombre, conLoDeHoy]) => ({ nombre, conLoDeHoy })), // `conLoDeHoy`: ya maduró; sube más solo si entrena mejor
     estado: DEL_BALANCE.map((clave) => {
       const { nombre, escalones } = ESTADOS.find((e) => e.clave === clave); const [tenia, valor] = [antes, despues].map((x) => Math.round(x.estado[clave])); const [, , tono] = escalon(escalones, valor); const cambio = valor - tenia;
       return { nombre, valor, tenia, tono, cambio, bueno: MENOS_ES_MEJOR.has(clave) ? cambio < 0 : cambio > 0 };
