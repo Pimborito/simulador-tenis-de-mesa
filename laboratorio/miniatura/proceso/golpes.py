@@ -157,8 +157,9 @@ PUNTOS = {
 
 # Un punto en que cada golpe es una captura entera: el saque de SAQUES, la recepción de RECEPCIONES, que la hace el rival, y la respuesta del que saca.
 # despues: segundos entre los dos toques. toca: dónde le pega el que saca, de costado (x) y desde el borde (z), y a qué altura.
-# alcanza: cuánto más lejos que en el video llega la paleta al tocar, porque el brazo de la miniatura es más largo. llega, vuelve y pasos:
-# lo mismo que en PUNTOS, en segundos desde ese toque. la_deja: dónde pica la que devuelve el rival, y remata, la última.
+# alcanza: cuánto más lejos que en el video llega la paleta al tocar, porque el brazo de la miniatura es más largo. llega y vuelve: lo
+# mismo que en PUNTOS, en segundos desde ese toque. pasos: los de cada pie, contados mirando el video: cuándo se levanta y cuándo pisa, cuántos metros
+# sube y en qué momento de la captura está el lugar donde pisa (None: la posición de juego). rebote: el saltito para acomodarse, arriba y abajo. la_deja: dónde pica la que devuelve el rival, y remata, la última.
 PUNTOS_CORTOS = {
     "saque-corta-y-larga": dict(
         saque="saque",
@@ -170,8 +171,11 @@ PUNTOS_CORTOS = {
         alcanza=(0.05, -0.43),
         llega=(-0.95, -0.55),
         vuelve=(0.34, 0.95),
-        pasos_antes=dict(D=(-1.10, -0.84), I=(-0.92, -0.60)),
-        pasos_despues=dict(D=(0.28, 0.62), I=(0.52, 0.88)),
+        pasos=dict(
+            D=[(-1.04, -0.80, 0, -0.74), (-0.62, -0.47, 0.05, -0.42), (-0.36, -0.07, 0.10, 0.10), (0.26, 0.44, 0.07, 0.48), (0.58, 0.80, 0.06, None)],
+            I=[(-1.04, -0.88, 0.07, -0.76), (-0.65, -0.46, 0.06, -0.36), (-0.19, -0.03, 0.05, 0.08), (0.34, 0.50, 0.06, 0.50), (0.70, 0.92, 0.05, None)],
+        ),
+        rebote=(-0.56, -0.40),
         queda=0.55,
         la_deja=dict(donde=(0.40, -0.83), giro=(-30, 0, 0), tarda=0.39),
         remata=dict(donde=(0.35, -2.42), giro=(25, 0, 0), tarda=0.36),

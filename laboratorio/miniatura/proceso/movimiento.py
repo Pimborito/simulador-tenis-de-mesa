@@ -23,7 +23,6 @@ q, K, FPS, EV = Z["q"], int(Z["K"]), int(Z["FPS"]), Z["toques"]
 J = {n: q[:, i] for n, i in NUMEROS.items()}  # las articulaciones ya vienen en las medidas de la miniatura
 A, B = MIEMBROS["piernaD"]["largos"]
 apoyo = Z["ap"].T.astype(float)
-PUNTA = 0.154  # altura de la punta del pie cuando está apoyada
 
 
 # ---- tronco y cabeza

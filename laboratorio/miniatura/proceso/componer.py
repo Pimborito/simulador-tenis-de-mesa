@@ -442,6 +442,39 @@ def jugar(d):
     )  # fmt: skip
 
 
+def pisar(q, suyo, captura, ap, t, lado, pasos):
+    """Los pies, paso por paso: cada uno está clavado o en el aire. Copiarlos tal cual de la captura los arrastra, porque de tan lejos no se ve bien
+    cuánto se levantan. Clavado, gira sobre la parte de adelante y levanta el talón como en la captura. Cambia q y devuelve cuándo está apoyado."""
+    rod, tob, pun = (J[c + lado] for c in ("rod", "tob", "pun"))
+    aca = [1, 0, 1]
+    w = sm((t - pasos[0][0]) / (pasos[0][1] - pasos[0][0])) * (1 - sm((t - pasos[-1][0]) / (pasos[-1][1] - pasos[-1][0])))
+    vivo = {j: suyo[:, j] + (captura[:, j] - suyo[:, j]) * w[:, None] for j in (rod, tob, pun)}
+    d = vivo[pun] - vivo[tob]
+    plano = un(G(d * aca, 6, axis=0, mode="nearest"))
+    bola = lambda x: x[:, tob] * aca + 0.20 * un((x[:, pun] - x[:, tob]) * aca)
+    talon = np.clip(-d[:, 1] - (TOBILLO - PUNTA), 0, 0.22)
+    donde, ap = bola(suyo), ap.copy()
+    alto = np.zeros((2, len(t)))  # talón y punta: al salir se despega primero el talón, y al pisar la punta llega levantada
+    for i, (a, b, sube, mira) in enumerate(pasos):
+        u = np.clip((t - a) / (b - a), 0, 1)
+        lugar = bola(suyo) if mira is None else bola(captura)[np.abs(t - mira).argmin()]
+        donde = donde + (lugar - donde) * sm(u)[:, None]
+        alto += np.stack([np.sin(np.pi * u**0.8), np.sin(np.pi * u**1.2)]) * sube / ESCALA
+        ap[(u > 0) & (u < 1)] = 0
+        ap[(u == 1) & (t < b + 1)] = 1
+    hace = (sm((t - pasos[0][0]) / 0.06))[:, None]  # hasta el primer paso, los del saque
+    base = np.maximum(vivo[tob][:, 1], TOBILLO) * (1 - w) + TOBILLO * w  # el primer paso ya viene levantado del saque
+    nuevo = donde - 0.20 * plano
+    nuevo[:, 1] = base + talon * w + alto[0]
+    antes = q[:, tob].copy()
+    q[:, tob] = suyo[:, tob] + (nuevo - suyo[:, tob]) * hace
+    p = donde + (np.linalg.norm(d * aca, axis=1, keepdims=True) - 0.20) * plano
+    p[:, 1] = np.maximum(vivo[pun][:, 1], PUNTA) * (1 - w) + PUNTA * w + alto[1]
+    q[:, pun] = suyo[:, pun] + (p - suyo[:, pun]) * hace
+    q[:, rod] = vivo[rod] + (q[:, tob] - vivo[tob]) * 0.5
+    return ap
+
+
 def contestar(d):
     """El saque y, sin pasar por la posición de juego, la captura de lo que hace el que sacó cuando se la dejan corta. Después vuelve a la posición."""
     s = SAQUES[d["saque"]]
@@ -470,17 +503,12 @@ def contestar(d):
     marco = lambda x, j=slice(None): Ro.from_matrix(np.stack([np.cross(x["cara"][j], x["hoja"][j]), x["cara"][j], x["hoja"][j]], 2))
     A = marco(m)
     H = (A * Ro.from_rotvec((A.inv() * marco(g, i)).as_rotvec() * w[:, None])).as_matrix()
-    # los pies: el paso con que baja del saque termina donde lo termina en la captura, y para volver da uno más
+    salto = (0.02 * loma(t, d["rebote"][0], 0.07) - 0.03 * loma(t, d["rebote"][1], 0.09)) / ESCALA
+    q[:, CUERPO, 1] += salto[:, None]
+    cen[:, 1] += salto
     ap = m["ap"].copy()
     for n, lado in enumerate("ID"):
-        antes, despues = d["pasos_antes"][lado], d["pasos_despues"][lado]
-        wp = entre(*antes) * (1 - entre(*despues))
-        alza = 0.09 * np.sin(np.pi * np.clip((t - despues[0]) / (despues[1] - despues[0]), 0, 1)) ** 2
-        for c in ("rod", "tob", "pun"):
-            j = J[c + lado]
-            q[:, j] += (gq[:, j] - m["q"][:, j]) * wp[:, None]
-            q[:, j, 1] += alza * (0.5 if c == "rod" else 1)
-        ap[:, n] = np.where(wp > 0.99, g["ap"][i, n], np.where(wp > 0.01, 0, ap[:, n]))
+        ap[:, n] = pisar(q, m["q"], gq, ap[:, n], t, lado, d["pasos"][lado])
     # las manos, a la misma altura respecto de la mesa que en el video y, al tocar, a la de la pelota
     sube = 0.76 / ESCALA - 0.76 * g["esc"]
     suyas = np.stack([gcen[:, 1], gq[:, J["dedI"], 1]], 1) + sube

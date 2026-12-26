@@ -67,6 +67,7 @@ El paso 3 está bien si las cámaras difieren entre 1 y 3 cm en lo que cada una 
 - **Con una sola cámara** (un momento de un partido), en el paso 3 va `unico_3_una.py` en vez de `unico_3_unir.py`: la distancia sale de los pies en el piso, así que tienen que verse. La profundidad queda floja: decirlo. `SUAVE` en `toma.py` sube el promedio del brazo si la hoja tiembla en un gesto lento.
 - **Dos vistas de repeticiones hechas en lugares distintos:** `OTRO_LUGAR` y `TOCA_OTRA`. Copiar la de cuerpo entero aunque no se vea la paleta, y marcar la hoja en la otra. Dibujar la captura sobre los dos videos antes de seguir: si la muñeca está corrida, marcarla en `MUNECA`.
 - **A velocidad real** (50 cuadros por segundo) bajar el suavizado de la hoja (`FIRME`).
+- **Los pies de un desplazamiento no se copian de la captura:** se deslizan, y el usuario lo nota enseguida. Contar los pasos en el video (cuándo se levanta y cuándo pisa cada pie) y cargarlos en `pasos`. `distancias.py` dice cuánto se arrastra cada uno.
 - **Un punto con todo capturado** va en `PUNTOS_CORTOS`: el rival usa una recepción ya armada y la pelota sigue desde ahí.
 - **Una recepción** va en `RECEPCIONES` y usa el saque aprobado para el rival. Confirmar con el usuario quién toca y en qué momento del video antes de capturar.
 - `TAPADO`: los cuadros en que una cámara no ve un brazo. Se notan como un salto en la curva de la mano libre.

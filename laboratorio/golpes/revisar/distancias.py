@@ -45,6 +45,22 @@ def codo_atras(g):
     return np.where(quieta, d, -9)
 
 
+def arrastra(g):
+    """Cuántos cm seguidos avanza cada pie sin levantarse, y cuándo empieza. Solo informa: hasta en los golpes aprobados se arrastra algo.
+    Con más de 20 o 30 cm en un paso para llegar a la pelota, parece que patina."""
+    sale = {}
+    for lado in "ID":
+        p = g.en(f"pie{lado}", 0, 0, -0.20)  # la parte de adelante, sobre la que gira
+        va = np.linalg.norm((np.roll(p, -1, 0) - np.roll(p, 1, 0))[:, [0, 2]], axis=1) / 2
+        bajo = (p[:, 1] < np.percentile(p[:, 1], 20) + 0.012) & (va * g.FPS > 0.25) & (va < 0.08)
+        junta, mejor = 0, (0, 0)
+        for k in range(g.K):
+            junta = junta + va[k] if bajo[k] else 0
+            mejor = max(mejor, (junta, k))
+        sale[lado] = mejor
+    return sale
+
+
 def medir(nombre):
     g = Golpe(nombre)
     hoja = g.hoja()
@@ -70,6 +86,8 @@ def medir(nombre):
         falla = d[k] < TOLERA
         mal += falla
         print(f"  {que:29s} {d[k] * 100:6.1f} cm  en la fase {g.fase[k]:+.2f}{'   <- SE ATRAVIESA' if falla else ''}")
+    for lado, (cuanto, k) in arrastra(g).items():
+        print(f"  {'pie ' + dict(I='izquierdo', D='derecho')[lado] + ' arrastrado':29s} {cuanto * 100:6.1f} cm  en la fase {g.fase[k]:+.2f}")
     d = codo_atras(g)
     if d.max() > -9:
         falla = d.max() > ATRAS
