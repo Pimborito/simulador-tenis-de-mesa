@@ -1,8 +1,9 @@
 // La camiseta: el club, el profe con lo que dice esta semana, las clases particulares y el pase.
 
 import { escudoDe, tieneDisenio } from '../../comun/escudo.js';
-import { plural } from '../datos.js';
+import { CENTRO } from '../../comun/europa/equipos.js';
 import { imagen } from '../imagenes.js';
+import { clubDeAca, miContrato } from './europa.js';
 import { aMano, datosAMano, deCerca, limpio } from '../../comun/objetos/piezas.js';
 
 const modelo = (id) => (tieneDisenio(id) ? id : 'neutra'); const deLaRopa = (id, forma = '') => imagen(`camisetas/${modelo(id)}${forma}`);
@@ -34,12 +35,7 @@ function pase(accion, elegido) {
 }
 
 /** Viviendo en Europa: el contrato con el equipo de allá, el cuerpo técnico y el club que lo espera acá. */
-function enEuropa({ europa: e, deAca, profe: p }) {
-  const [, division, pais] = e.division.match(/^(.*?)(?: \((\D+)\))?$/); const { porSemana, texto } = e.sueldo;
-  return `<h3>Mi contrato</h3>${datosAMano(aMano('Liga', [division, pais].filter(Boolean).join(', ')), aMano('Tipo', e.tipoTexto.replace('Contrato por la', 'Por una')), aMano('Cobro', porSemana ? texto : null), aMano('En pesos, por semana', porSemana?.texto), aMano('Hasta', e.hasta.texto.split(' · ')[1]), aMano('Me quedan', plural(e.quedanSemanas, 'semana', 'semanas')))}${porSemana ? '' : `<p class="nota">${limpio(texto)}.</p>`}
-    <h3>Cuerpo técnico</h3>${profe({ ...p, nombre: 'CTM Mirandela' })}
-    <h3>Mi club en Argentina</h3><div class="de-aca">${deAca.escudo}<p><b>${limpio(deAca.club)}</b>Te espera cuando vuelvas. El pase y las clases particulares quedan en pausa.</p></div>`;
-}
+const enEuropa = ({ europa, deAca, profe: p }, confirma) => `${miContrato(europa, confirma)}<h3>Cuerpo técnico</h3>${profe({ ...p, nombre: CENTRO })}${clubDeAca(deAca)}`;
 const enSuClub = (d, clubElegido) => `<h3>Mi profe</h3>${profe(d.profe)}<h3>Clases particulares</h3>${clases(d)}<h3 data-parte="pase">Pase</h3>${pase(d.pase, clubElegido)}`;
 
-export const vistaDeLaCamiseta = (d, { clubElegido }) => deCerca(camiseta(d), `<header>${d.escudo}<h2>${limpio(d.club)}</h2></header>${d.europa ? enEuropa(d) : enSuClub(d, clubElegido)}`, 'club');
+export const vistaDeLaCamiseta = (d, { clubElegido, confirma }) => deCerca(camiseta(d), `<header>${d.escudo}<h2>${limpio(d.club)}</h2></header>${d.europa ? enEuropa(d, confirma) : enSuClub(d, clubElegido)}`, 'club');

@@ -15,7 +15,7 @@ Cada objeto se toca, sale de su estante y al lado muestra su papel.
 | Vincha | Promedio mental | Cabeza, consistencia y lectura táctica |
 | Reloj | La energía | Energía, ánimo, estrés, cansancio y ritmo, con barras de 0 a 100, y los avisos |
 | Botiquín | La lesión y cuánto falta | La ficha médica: lesión o vuelta, lo que te cuida y la historia |
-| Camiseta | El club | El profe y lo que dice esta semana, las clases particulares y el pase |
+| Camiseta | El club | El profe y lo que dice esta semana, las clases particulares y el pase. Viviendo en Europa (`vistas/europa.js`), el contrato, volver antes y el club que lo espera acá |
 | Carnet | Foto, nombre y división | Datos, rankings, partidos y, si toca, pasar a la federación |
 
 En los atributos, el mejor va en un círculo, el más flojo subrayado, y una flecha marca los que subieron la última semana.

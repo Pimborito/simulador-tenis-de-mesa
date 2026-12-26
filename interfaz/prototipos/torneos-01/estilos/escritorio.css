@@ -81,4 +81,4 @@ fieldset { min-width: 0; border: 0; padding: 0; } legend { float: left; width: 1
 @media (max-width: 360px) { .cruces { grid-template-columns: 1fr 1fr; } nav { gap: 0; padding-inline: .15rem; } nav button { font-size: .72rem; } nav img { width: 2.7rem; height: 2.7rem; } }
 /* Celular acostado: los íconos sin nombre y los afiches en una fila. */
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) { nav button { width: 4rem; font-size: .78rem; padding: .1rem 0 .2rem; } nav img { width: 2.6rem; height: 2.6rem; } nav { gap: 0; } .de-cerca .pieza { width: min(100%, 13rem); } }
-.vacio.con-escudo svg { display: block; width: 5.5rem; margin: 0 auto .6rem; }
+.vacio.con-escudo .borde { margin-top: .7rem; } .vacio.con-escudo svg { display: block; width: 5.5rem; margin: 0 auto .6rem; }

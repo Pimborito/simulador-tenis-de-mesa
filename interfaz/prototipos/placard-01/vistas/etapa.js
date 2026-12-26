@@ -2,8 +2,8 @@
 
 import { limpio } from '../../comun/objetos/piezas.js';
 
-const renglon = (que, valor) => `<div><dt>${que}</dt><dd><b>${limpio(valor)}</b></dd></div>`;
-const dosBotones = (no, si, accion) => `<div class="dos-caminos"><button class="linea" data-a="confirmar">${no}</button><button class="tinta" data-a="${accion}">${si}</button></div>`;
+export const renglon = (que, valor) => `<div><dt>${que}</dt><dd><b>${limpio(valor)}</b></dd></div>`;
+export const dosBotones = (no, si, accion) => `<div class="dos-caminos"><button class="linea" data-a="confirmar">${no}</button><button class="tinta" data-a="${accion}">${si}</button></div>`;
 
 const FALTA_EL_ENTRENADOR = 'Todavía no está lista la etapa de entrenador'; // sin sus pantallas, la partida no se podría seguir: al hacerlas, va en null
 const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);

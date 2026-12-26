@@ -8,17 +8,15 @@ const foto = (nombre) => new URL(`./imagenes/postal-${nombre}.webp`, import.meta
 /** La foto de una postal, para abrirla antes de mostrarla. */
 export const fotoDe = ({ cual }) => foto(cual);
 
-const LLEGA = ({ equipo, tipo, hasta }) => ({
-  llega: true, cual: 'mirandela', saludo: 'Mirandela', escudo: equipo, titulo: '¡Llegaste a Mirandela!',
+const llegada = ({ equipo, tipo, hasta }) => ({
+  cual: 'mirandela', saludo: 'Mirandela', escudo: equipo, titulo: '¡Llegaste a Mirandela!',
   texto: `Desde hoy vivís y entrenás en el centro, y jugás para ${equipo}${tipo === 'medioAnio' ? '. En medio año volvés' : ` hasta ${hasta.texto.split(' · ')[1].toLowerCase().replace(' ', ' de ')}`}.`,
 });
-const VUELVE = { llega: false, cual: 'barrio', saludo: 'Argentina', escudo: null, titulo: '¡De vuelta en casa!', texto: 'Se terminó tu tiempo en Mirandela. Volvés a tu club y a los torneos de acá.' };
 
-/** Qué postal toca entre una semana y la otra, o `null`. @param {object|null} antes `europa` de `inicioJugador` antes de avanzar @param {object|null} despues y después */
-export function mudanzaDe(antes, despues) {
-  if (despues && antes?.equipo !== despues.equipo) return LLEGA(despues);
-  return antes && !despues ? VUELVE : null;
-}
+/** La postal de llegar, si se fue o cambió de equipo entre una semana y la otra; si no, `null`. @param {object|null} antes `europa` de `inicioJugador` antes de avanzar @param {object|null} despues y después */
+export const llegadaDe = (antes, despues) => (despues && antes?.equipo !== despues.equipo ? llegada(despues) : null);
+/** La de volver. @param {{ equipo: string, porSuCuenta: boolean }} datos los del aviso `volvioDeEuropa` */
+export const regresoDe = ({ equipo, porSuCuenta }) => ({ cual: 'barrio', saludo: 'Argentina', escudo: null, titulo: '¡De vuelta en casa!', texto: `${porSuCuenta ? 'Dejaste' : 'Terminó'} tu contrato con ${equipo}. Volvés a tu club y a los torneos de acá.` });
 
 export function postal({ cual, saludo, escudo, titulo, texto }) {
   const equipo = escudo && equipoDe(escudo);

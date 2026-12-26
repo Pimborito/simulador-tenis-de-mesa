@@ -4,6 +4,7 @@ Con "reducir movimiento" no hay fundidos, así que entre lo que había y lo que 
 Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 aparece_entero.py [pc|celular] [dirección del juego] [carpeta para los cuadros que fallan]
 Sale con error si algo aparece a medias o si, después de la carga, se baja algo que no estaba en la lista."""
 import base64, io, sys, time
+from pathlib import Path
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
@@ -32,9 +33,9 @@ with sync_playwright() as p:
         cuadros.append((e['metadata']['timestamp'], Image.open(io.BytesIO(base64.b64decode(e['data']))).convert('RGB'))); c.send('Page.screencastFrameAck', dict(sessionId=e['sessionId']))
     c.on('Page.screencastFrame', cuadro)
     cargada = [False]
-    def pedido(q): # las camisetas de la mesa se bajan de fondo, con cada vida nueva
+    def pedido(q): # las camisetas se bajan de fondo, con cada vida: solo la de su club
         if q.url.startswith('blob:') or q.url.startswith('data:'): return
-        if cargada[0] and q.url not in bajadas and '/camisetas/' not in q.url and q.url.split('?')[0].endswith(('.webp', '.woff', '.woff2', '.json')): fallas.append(f'no estaba en la carga: {q.url.split("/prototipos/")[-1]}')
+        if cargada[0] and q.url not in bajadas and '/camisetas/' not in q.url and '/comun/identidad/' not in q.url and q.url.split('?')[0].endswith(('.webp', '.woff', '.woff2', '.json')): fallas.append(f'no estaba en la carga: {q.url.split("/prototipos/")[-1]}')
         bajadas.add(q.url)
     g.on('request', pedido)
 
@@ -86,6 +87,14 @@ with sync_playwright() as p:
     mirar('cuaderno, plan del profe', lambda: tocar('[data-a=plan]'), 1.2); tocar('[data-a=aceptar]'); quieta(); g.wait_for_timeout(9500)
     tocar('.casilla >> nth=5'); quieta()
     mirar('cuaderno, una actividad', lambda: tocar('[data-a=editar], [data-a=catalogo]' if forma == 'pc' else '.casilla >> nth=5'), 1.2)
+    # viviendo en Europa: la misma partida ya jugada que usan el placard y los torneos
+    contexto.route('**/europa-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'placard-01/prueba/partidas/europa.gz')))
+    g.evaluate('''async (raiz) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const s = crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') });
+        const x = await s.importar(new Uint8Array(await (await fetch(raiz + 'europa-de-prueba.gz')).arrayBuffer())); await s.guardarEn('manual2', x.partida ?? x); }''', JUEGO.split('interfaz/')[0])
+    cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
+    mirar('Europa, laptop', lambda: tocar('[data-a=laptop]')); mirar('Europa, la fecha', lambda: tocar('[data-a^="elegir:equipo"]'), 1.2); mirar('Europa, la tabla', lambda: tocar('[data-a=miLiga]'), 1.2)
+    mirar('Europa, volver a la habitación', lambda: tocar('[data-a=salir]')); mirar('Europa, placard', lambda: tocar('[data-a=placard]')); mirar('Europa, el contrato', lambda: tocar('[data-a="abrir:camiseta"]'), 1); tocar('[data-a=volver]'); quieta(); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
+    mirar('Europa, cuaderno', lambda: tocar('[data-a=cuaderno]')); mirar('Europa, plan del centro', lambda: tocar('[data-a=plan]'), 1.2)
     navegador.close()
 
 print('\n'.join(dict.fromkeys(fallas))); print(f'{len(set(fallas))} fallas'); sys.exit(bool(fallas))
