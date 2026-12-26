@@ -3,6 +3,7 @@
 import { figurita, limpio } from '../../cuaderno-01/dibujos.js';
 import { pesos } from '../../cuaderno-01/semana.js';
 import { medalla } from '../../comun/avisos/planilla.js';
+import { loQueContesto } from '../profe.js';
 import { porTorneo } from './resultados.js';
 
 const SELLOS = { malo: 'Malo', normal: 'Normal', inspirado: 'Inspirado' };
@@ -44,9 +45,9 @@ function deLosLimites(limites) {
   return [frase(limites.filter((l) => !l.conLoDeHoy), 'por ahora'), frase(limites.filter((l) => l.conLoDeHoy), 'con el entrenamiento de hoy')];
 }
 const SIN_MEJORAS = 'Esta semana no mejoraste nada. Con más entrenamientos empieza a subir.'; const TODO_EN_SU_LIMITE = 'Esta semana no mejoraste nada: lo que entrenaste está en su límite.';
-export function mejoras({ cuantas, mejoras: lista, bajas, limites }) {
+export function mejoras({ cuantas, mejoras: lista, bajas, limites, pedido }) {
   const [primera, ...otras] = lista;
-  const notas = [bajas.length ? `Bajó un poco: ${resumidos(bajas.map((b) => b.nombre.toLowerCase()), NOMBRADAS.bajas)}.` : '', ...deLosLimites(limites)].filter(Boolean);
+  const notas = [loQueContesto(pedido), bajas.length ? `Bajó un poco: ${resumidos(bajas.map((b) => b.nombre.toLowerCase()), NOMBRADAS.bajas)}.` : '', ...deLosLimites(limites)].filter(Boolean);
   return `<div class="lo-mejor">${cuantas > 1 ? `<p class="pasaron">Pasaron ${semanas(cuantas)}</p>` : ''}<h2>Lo que más mejoró</h2>${primera ? destacada(primera) : `<p class="nada">${limites.length ? TODO_EN_SU_LIMITE : SIN_MEJORAS}</p>`}
     ${otras.length ? `<p class="tambien">También sumaste en ${resumidos(otras.map((o) => `<b>${limpio(o.nombre.toLowerCase())}</b>`), NOMBRADAS.mejoras)}.</p><div class="otras"><h2>También sumaste</h2>${otras.slice(0, MEJORAS_CON_BARRA).map(barra).join('')}</div>` : ''}${notas.length ? `<p class="notas">${notas.map(limpio).join(' ')}</p>` : ''}</div>`;
 }

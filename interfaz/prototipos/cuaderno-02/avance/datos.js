@@ -51,7 +51,7 @@ export async function jugarSemana(antes) {
   const cuenta = plata.semanas.at(-1);
   return {
     fecha: antes.fecha, dias: await prepararFotos(armarDias(diasDelPlan(dias), cronologia.franjas, entrenamiento.sesiones, torneos)), torneos, antes, despues,
-    limites: entrenamiento.sesiones.flatMap((s) => s.limites ?? []).filter((l) => l.sinGananciaPorLimite), plata: { entro: cuenta.ingresos.valor, salio: cuenta.gastos.valor }, freno: estado.freno ?? null, sinPagar: loSinPagar(cronologia, estado.freno),
+    limites: entrenamiento.sesiones.flatMap((s) => s.limites ?? []).filter((l) => l.sinGananciaPorLimite), plata: { entro: cuenta.ingresos.valor, salio: cuenta.gastos.valor }, freno: estado.freno ?? null, sinPagar: loSinPagar(cronologia, estado.freno), pedido: cronologia.franjas.some((f) => f.realizado.tipo === 'club') ? entrenamiento.pedido : null, // sin turnos del club no hay nada que contestar
   };
 }
 
@@ -62,7 +62,7 @@ export function balanceDe(semanas, { motivos = [] } = {}) {
   const mejoraron = new Set(movidos.filter((m) => m.cambio > NO_SE_NOTA).map((m) => m.nombre));
   const limites = new Map(semanas.flatMap((s) => s.limites).filter((l) => !mejoraron.has(l.nombre)).map((l) => [l.nombre, l.estado === 'limiteDefinitivo']));
   return {
-    cuantas: semanas.length, motivos, torneos: semanas.flatMap((s) => s.torneos), saldo: despues.saldo,
+    cuantas: semanas.length, motivos, pedido: semanas.findLast((s) => s.pedido)?.pedido ?? null, torneos: semanas.flatMap((s) => s.torneos), saldo: despues.saldo,
     // primero los que pasaron de número y después los que más sumaron
     mejoras: movidos.filter((m) => m.cambio > NO_SE_NOTA).sort((a, b) => (b.despues.valor > b.antes.valor) - (a.despues.valor > a.antes.valor) || b.cambio - a.cambio),
     bajas: movidos.filter((m) => m.cambio < -NO_SE_NOTA), limites: [...limites].map(([nombre, conLoDeHoy]) => ({ nombre, conLoDeHoy })), // `conLoDeHoy`: ya maduró; sube más solo si entrena mejor

@@ -10,7 +10,8 @@ const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const oro = (accion, texto) => `<button class="goldbtn" data-a="${accion}">${texto}</button>`;
 const lugar = ({ plan, elegida }) => `${plan.dias[Math.floor(elegida / FRANJAS)].nombre} · ${franjaDe(plan.dias, elegida).nombre}`;
 
-export function catalogo(datos) {
+/** `primero`: lo que va antes de los grupos. */
+export function catalogo(datos, primero = '') {
   const { plan, elegida, escudo } = datos;
   const f = franjaDe(plan.dias, elegida);
   const sinTurno = plan.club && !f.turnoDelClub;
@@ -18,7 +19,7 @@ export function catalogo(datos) {
     const filas = plan.catalogo.map((x, i) => ((GRUPO_DE[x.categoria] ?? 3) !== g || x.tipo === 'libre' || (x.tipo === 'club' && sinTurno) ? '' : `<button data-a="elegir:${i}">${figurita(x, escudo)}<span>${limpio(x.nombre)}${x.costo ? `<small> · ${limpio(x.costo.texto)}</small>` : ''}</span></button>`)).join('');
     return filas ? `<h3>${nombre}</h3><div class="choices">${filas}</div>` : '';
   }).join('');
-  return `<section class="inkpad"><div class="rail"><button data-a="cuaderno">${icono('volver', 18)} Mi semana</button><b>${lugar(datos)}</b></div><h2>Elegí una actividad</h2>${sinTurno ? '<p>El club no entrena en esta franja. Sus turnos están marcados en el cuaderno.</p>' : ''}${grupos}</section>`;
+  return `<section class="inkpad"><div class="rail"><button data-a="cuaderno">${icono('volver', 18)} Mi semana</button><b>${lugar(datos)}</b></div><h2>Elegí una actividad</h2>${sinTurno ? '<p>El club no entrena en esta franja. Sus turnos están marcados en el cuaderno.</p>' : ''}${primero}${grupos}</section>`;
 }
 
 const intensidades = (x, a) => (x.intensidades ? `<h3>Intensidad</h3><div class="intensity">${x.intensidades.map((n) => `<label><input type="radio" name="carga" value="${n}" ${n === (a.intensidad ?? 'normal') ? 'checked' : ''}><b>${mayuscula(n)}</b></label>`).join('')}</div>` : '');

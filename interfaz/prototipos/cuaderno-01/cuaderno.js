@@ -28,24 +28,26 @@ export function pie({ dias, propios, elegida, plan, distintas }) {
  * @param {Array} op.dias la semana que se muestra
  * @param {Array} [op.propios] la del jugador, si lo que se muestra es la propuesta del profe
  * @param {Set<number>} op.distintas las casillas que cambian contra la del jugador
+ * @param {Set<number>} [op.paraPoner] las que se ofrecen para poner una actividad ya elegida
+ * @param {{ bajoLaFecha?: string, sobreLaGrilla?: string, pie?: string, gasto?: string }} [op.escrito] lo que la pantalla suma o cambia en la hoja
  */
 export function cuaderno(op) {
-  const { dias, propios, elegida, plan, distintas, inicio, escudo, propuesta } = op;
+  const { dias, propios, elegida, plan, distintas, inicio, escudo, propuesta, paraPoner = new Set(), escrito = {} } = op;
   const filas = dias.map((d, i) => `<div class="fila"><strong>${d.nombre.slice(0, 3).toUpperCase()}</strong>${d.franjas.map((f, k) => {
     const c = i * FRANJAS + k;
     const nota = f.fija ? ', fijo' : propios ? (distintas.has(c) ? `, cambia: vos tenés ${franjaDe(propios, c).texto}` : ', igual que en tu semana') : f.turnoDelClub ? ', turno del club' : '';
-    return `<button class="casilla ${distintas.has(c) ? 'distinta' : ''}" data-a="casilla:${c}" aria-pressed="${c === elegida}" aria-label="${limpio(`${d.nombre} ${f.nombre}: ${f.texto}${nota}`)}">${casilla(f, escudo)}</button>`;
+    return `<button class="casilla ${distintas.has(c) ? 'distinta' : paraPoner.has(c) ? 'para-poner' : ''}" data-a="casilla:${c}" aria-pressed="${c === elegida}" aria-label="${limpio(`${d.nombre} ${f.nombre}: ${f.texto}${nota}`)}">${casilla(f, escudo)}</button>`;
   }).join('')}</div>`).join('');
   const bajada = propios ? `<span class="referencia ${distintas.size ? 'hay' : ''}">${distintas.size ? `${distintas.size} ${distintas.size === 1 ? 'cambio' : 'cambios'} contra tu semana` : 'Igual que tu semana'}</span>` : limpio(inicio.fecha);
   return `<section class="cuaderno ${propios ? 'propuesta' : ''}" aria-label="${propios ? nombreDelPlan(propuesta) : 'Mi semana'}">
     <button class="salir" data-a="${propios ? 'volver' : 'salir'}" aria-label="${propios ? 'Volver a mi semana' : 'Volver al inicio'}"></button>
     ${propios ? `<h1 class="tapa">${nombreDelPlan(propuesta)}</h1>` : '<h1 class="oculto">Mi semana</h1>'}
-    <div class="hoja">
-      <div class="fecha">${bajada}</div>
+    <div class="hoja ${escrito.bajoLaFecha ? 'con-renglon' : ''}">
+      <div class="fecha">${bajada}${escrito.bajoLaFecha ?? ''}</div>
       <div class="columnas"><b></b>${[['amanecer', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']].map(([i, t]) => `<span>${icono(i, 24)}${t}</span>`).join('')}</div>
-      <div class="grilla">${filas}</div>
-      <div class="pie" aria-live="polite">${pie(op)}</div>
-      <div class="gasto">Gasto en actividades <strong>${pesos(gastoDe(dias, plan.catalogo))}</strong></div>
+      <div class="grilla">${filas}${escrito.sobreLaGrilla ?? ''}</div>
+      <div class="pie" aria-live="polite">${escrito.pie ?? pie(op)}</div>
+      <div class="gasto">Gasto en actividades <strong>${escrito.gasto ?? pesos(gastoDe(dias, plan.catalogo))}</strong></div>
     </div>
   </section>`;
 }

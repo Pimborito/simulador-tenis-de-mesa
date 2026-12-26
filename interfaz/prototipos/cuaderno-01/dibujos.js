@@ -23,12 +23,13 @@ const FIGURAS = { escuela: 0, fisico: 1, porCuenta: 2, clase: 2, descanso: 3, pr
 export function figurita(actividad, escudo) {
   if (actividad.tipo === 'club') return escudo;
   if (actividad.tipo === 'libre') return '<i class="libre">+</i>';
+  if (actividad.tipo === 'campamento') return '<i class="figura campamento"></i>';
   const n = FIGURAS[actividad.hobby ?? actividad.tipo];
   return n === undefined ? `<i class="otra">${icono('calendario', 24)}</i>` : `<i class="figura" style="background-position:${(n % 4) * 100 / 3}% ${Math.floor(n / 4) * 100 / 3}%"></i>`;
 }
 
-/** Lo que va en una casilla del cuaderno: la figurita, el escudo tenue si es un turno del club al que no va, y el candado de lo fijo. */
-export const casilla = (f, escudo) => `${f.turnoDelClub && f.actividad.tipo !== 'club' ? `<i class="turno">${escudo}</i>` : ''}${figurita(f.actividad, escudo)}${f.fija ? `<i class="candado">${icono('candado', 11)}</i>` : ''}`;
+/** Lo que va en una casilla del cuaderno: la figurita, el escudo tenue si es un turno del club al que no va, y el candado de lo fijo. Con un campamento, lo que tapa y el fin de semana van vacíos. */
+export const casilla = (f, escudo) => (f.delCampamento && f.actividad.tipo !== 'descanso' ? '' : `${f.turnoDelClub && f.actividad.tipo !== 'club' ? `<i class="turno">${escudo}</i>` : ''}${figurita(f.actividad, escudo)}${f.fija ? `<i class="candado">${icono('candado', 11)}</i>` : ''}`);
 
 // Ilustración de cada actividad: lámina, cuadrante (sin cuadrante, la imagen entera) y el texto de las que no piden ejercicios.
 export const LAMINAS = {
