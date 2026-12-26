@@ -263,11 +263,26 @@ def repetir(nombre):
 
 
 # ---------------------------------------------------------------- un saque
+def alejar(m, desde, cuanto):
+    """Después de sacar se aparta más de la mesa: cada pie, solo mientras da su paso, y el cuerpo con ellos."""
+    avance = []
+    for s in "DI":
+        v = np.linalg.norm(np.gradient(m["q"][:, J["tob" + s]][:, [0, 2]], axis=0), axis=1)
+        v = np.where(np.arange(len(v)) > desde, np.maximum(v - 0.25 * v[desde:].max(), 0), 0)  # lo lento es apoyo
+        avance.append(np.cumsum(v) / v.sum())
+        for n in ("rod", "tob", "pun"):
+            m["q"][:, J[n + s], 2] += cuanto * avance[-1]
+    w = cuanto * G(np.mean(avance, 0), 12, mode="nearest")
+    m["q"][:, CUERPO, 2] += w[:, None]
+    m["cen"][:, 2] += w
+
+
 def sacar(nombre):
     """El saque capturado, la espera en posición y la vuelta al lugar, en un ciclo."""
     d = SAQUES[nombre]
     z = np.load(CAPTURA / d["lazo"])
     m = a_la_miniatura(z)
+    alejar(m, int(z["toca"]), d["aleja"] / ESCALA)
     n, quieto, listo, vuelve = len(m["q"]), *(int(d[k] * FPS) for k in ("quieto", "listo", "vuelve"))
     K, fin = quieto + n + listo + vuelve, quieto + n
     toca, suelta = quieto + float(z["toca"]), quieto + float(z["suelta"])
@@ -277,7 +292,7 @@ def sacar(nombre):
     # antes y después de lo capturado sigue de largo cada vez más despacio, como si durara unas muestras más
     medio = np.clip(s - quieto, 0, n - 1)
     sigue = lambda x, cuanto: cuanto * (1 - np.exp(-np.maximum(x, 0) / cuanto))
-    pasa = sigue(s - fin + 1, 22) - sigue(quieto - s, 6)  # muestras de más, con signo
+    pasa = sigue(s - fin + 1, 8) - sigue(quieto - s, 6)  # muestras de más, con signo
 
     def seguir(v):
         """Lo capturado, la espera y la vuelta a como empezó."""
@@ -329,8 +344,11 @@ def sacar(nombre):
     # la mesa no se achica con el jugador: las manos quedan a la misma altura respecto de ella que en el video
     sube = 0.76 / ESCALA - 0.76 * m["esc"]
     alturas = np.stack([cen[:, 1], q[:, J["dedI"], 1]], 1) + sube
+    # el brazo de la miniatura es más largo: en posición de juego el codo queda detrás del hombro lo mismo que en el video, y no más
+    en_juego = sm((s - toca - 40) / 70) * (1 - sm(x * 2.5))
+    codo = np.stack([q[:, J["codD"], 2] - q[:, J["homD"], 2], en_juego], 1)
     return dict(
-        q=q, cen=cen, alturas=alturas, hoja=H[:, :, 2], cara=H[:, :, 1], ap=ap, K=K, toques=[toca], lado=[d["cara"]], alto=[d["alto"]], justo=[False],
+        q=q, cen=cen, alturas=alturas, codo=codo, hoja=H[:, :, 2], cara=H[:, :, 1], ap=ap, K=K, toques=[toca], lado=[d["cara"]], alto=[d["alto"]], justo=[False],
         nombres=[d["nombre"]], vuelo=[K / 2], blanco=blanco, sostiene=G(sostiene, 5, mode="wrap"), suelta=suelta, espera=[fin + 0.15 * listo, fin + 0.95 * listo],
         puno=[0.12, 0.06, 0.14], lugar=d["lugar"],
     )  # fmt: skip

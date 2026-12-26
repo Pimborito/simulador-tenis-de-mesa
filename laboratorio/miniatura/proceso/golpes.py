@@ -104,7 +104,8 @@ SECUENCIAS = {
 
 # Un saque no se repite solo: es un gesto suelto. Para verlo en continuado se le suma la espera y la vuelta al lugar, que no están en el video.
 # lugar: dónde toca la pelota (x desde el medio de la mesa, z desde el borde). quieto: segundos con la pelota en la palma antes de empezar.
-# listo: segundos que espera en posición. vuelve: segundos que tarda en volver a armar. giro: vueltas por segundo de la pelota (x es corte; y,
+# aleja: metros de más que se aparta de la mesa después de sacar; con los brazos y la paleta de la miniatura, el lugar que deja una persona no
+# alcanza y tendría que tirar el codo para atrás. listo: segundos que espera en posición. vuelve: segundos que tarda en volver a armar. giro: vueltas por segundo de la pelota (x es corte; y,
 # efecto lateral). propio y lejos: dónde pica primero de cada lado de la mesa (x, z).
 SAQUES = {
     "saque": dict(
@@ -112,6 +113,7 @@ SAQUES = {
         cara=1,
         lugar=(-0.60, 0.43),
         alto=0.95,
+        aleja=0.30,
         quieto=0.35,
         listo=0.75,
         vuelve=1.5,

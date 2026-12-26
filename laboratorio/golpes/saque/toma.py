@@ -25,6 +25,7 @@ PELOTA = {
     "diagonal": dict(semillas=[(40, 748, 332, 40, 60), (128, 750, 249, 110, 158)], cae=[(42, 58), (112, 139)]),
 }
 SUELTA, TOCA = 34.0, 136.5  # cuadros de la vista lateral en que la pelota deja la palma y toca la hoja
+LISTO = 231  # cuadro de la diagonal en que ya está en posición de juego: después afloja la mano y espera
 # Cuadros en que una cámara no ve una parte y la inventa: ahí manda la otra. Articulaciones: 18 codo, 20 muñeca y 22 mano del brazo libre.
 TAPADO = {"lateral": [(134, 164, (18, 20, 22))]}
 

@@ -7,7 +7,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Prueba 2 (25/12/2026):** el mismo topspin en la miniatura 3D del juego. Román: "Está muy bien". Falta medir la fluidez en su PC y en su celular. Está en `miniatura/` y se explica más abajo.
 - **Segundo golpe (25/12/2026):** un topspin de revés, en la misma página de la prueba 2 (botón "Revés"). Sale de videos públicos y con un proceso nuevo, pensado para sumar golpes: `golpes/`. Román: "me pareció correcto" (26/12/2026).
 
-- **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego: corregido el mismo día.
+- **Saque péndulo corto (26/12/2026):** en la misma página, botón "Saque". Lo pidió Román para saber si con este método sale mejor que las pruebas a mano (47 a 61, con GPT). Román: "está mucho mejor logrado", y el pase de la posición de saque a la de juego "quedó bien". Vio que la paleta atravesaba la mesa en la posición de juego y que el codo quedaba muy atrás porque no se alejaba lo suficiente: corregido el mismo día.
 
 ## Carpetas
 
@@ -101,7 +101,7 @@ No hay repeticiones para promediar, así que tiene sus propios pasos. A cambio, 
 
 Con lo que hay en `golpes/saque/datos/` se empieza desde el paso 3: `python3 unico_3_unir.py saque`.
 
-**Saque péndulo corto:** dos videos públicos en cámara lenta del mismo jugador, desde dos ángulos. El corto es el que se copia; el otro, un saque largo, corrige la profundidad y muestra la cara de la hoja.
+**Saque péndulo corto:** dos videos públicos en cámara lenta del mismo jugador, desde dos ángulos. El corto es el que se copia; el otro, un saque largo, corrige la profundidad, muestra la cara de la hoja y pone el final, porque el corto se corta antes de que llegue a la posición de juego (`LISTO` en `toma.py`).
 
 - Los dos saques llevan casi el mismo ritmo: del lanzamiento al toque pasan 0,86 s. La diferencia entre las dos vistas es de 6 cm en los hombros y 9 cm en el brazo que pega.
 - La hoja se marcó a mano en 137 cuadros (68 y 69). En el video que se copia, la calculada cae a menos de 1 cm de la real en la mitad de los cuadros y a unos 2 cm en los peores.
@@ -110,6 +110,7 @@ Con lo que hay en `golpes/saque/datos/` se empieza desde el paso 3: `python3 uni
 **En la miniatura:**
 
 - `SAQUES` en `golpes.py`. La espera en posición y la vuelta caminando no están en el video: las arma `componer.py` para poder verlo en continuado. En un partido no hace falta la caminata: cada punto arrancaría directo en la posición de saque (Román, 26/12/2026).
+- Después de sacar se aparta 30 cm más que en el video (`aleja` en `SAQUES`), cada pie solo mientras da su paso: con los brazos y la paleta de la miniatura, el lugar de una persona no alcanza. El codo queda detrás del hombro lo mismo que en el video, a unos 100°.
 - La mano es otra (`mano_de_saque.py`): pellizca la paleta con el pulgar y el índice y suelta el mango, como en el video. Con el puño de los otros golpes la muñeca quedaba quebrada. La paleta y el resto del personaje no cambian.
 - La pelota tiene su propia física (`pelota_del_saque.py`), con el giro en tres dimensiones. Con los datos actuales pica una vez de su lado, pasa la red a 2,5 cm y pica dos veces del otro.
 - El rival espera en posición y no devuelve: la recepción no está hecha.
@@ -212,6 +213,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | Cuando un brazo queda tapado, la captura lo inventa y la mano pega un salto | Marcar esos cuadros en `TAPADO` de `toma.py`: ahí manda la otra cámara |
 | La miniatura es más baja que una persona y la mesa no: las manos quedaban por debajo de la mesa | En un saque se copia la altura de las manos respecto de la mesa (`alturas` en `componer.py`) |
 | La paleta atravesaba la mesa en la posición de juego y ningún control lo avisaba: el cálculo ubicaba la mesa con el toque del video y no con el de la miniatura | La mesa se ubica con el toque de la miniatura, igual que en `armar.py`, y `distancias.py` mide también la hoja y las manos contra la mesa |
+| En la posición de juego el codo quedaba tirado para atrás. Lo vio Román: el jugador no se alejaba lo suficiente de la mesa | El brazo no se acomoda para esquivar: se corre el cuerpo. Y comprobar que el video llegue hasta el final del gesto; si no, completarlo con otra toma |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes

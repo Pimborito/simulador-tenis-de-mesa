@@ -61,6 +61,7 @@ El paso 3 está bien si las cámaras difieren entre 1 y 3 cm en lo que cada una 
 - La primera vista es la que se copia. La segunda puede ser otro saque del mismo jugador, si el gesto y el ritmo son parecidos.
 - `PELOTA` dice dónde empezar a seguirla y cuándo cae libre. `POR_SEGUNDO` sale de ahí: con el ritmo correcto cae con la gravedad.
 - La hoja se marca en unos 70 cuadros por vista, con el centro, la inclinación, el ancho y la punta del mango: ampliar un recorte alrededor de la muñeca y leerlo ahí.
+- Mirar si el video llega hasta la posición de juego. Si se corta antes, el final sale de la segunda vista (`LISTO`). En la miniatura tiene que alejarse de la mesa más que una persona (`aleja`): si no, el codo se va para atrás.
 - `TAPADO`: los cuadros en que una cámara no ve un brazo. Se notan como un salto en la curva de la mano libre.
 - En la miniatura va en `SAQUES`, no en `GESTOS`. Comparar cada foto con el cuadro del video desde el mismo ángulo: las cámaras "De frente" e "Impacto" del saque son las de los dos videos.
 

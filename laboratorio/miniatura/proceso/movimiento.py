@@ -253,6 +253,8 @@ def costo():
     if "alturas" in Z:
         for y, n in ((pal[:, 1], 0), ((r["I"]["mun"] + r["I"]["M"][:, :, 0] * 0.12)[:, 1], 1)):
             c = c + 1.2 * (y - T_(Z["alturas"][:, n])).square().mean()
+        atras = (r["D"]["codo"] - T_(hombro["D"]))[:, 2] - T_(Z["codo"][:, 0])
+        c = c + 12 * (T_(Z["codo"][:, 1]) * torch.relu(atras).square()).mean()
     # el brazo libre le deja lugar a la hoja y a la pelota que llega: se corre él, no el que pega
     x, y = r["D"], r["I"]
     hoja = x["M"][:, :, 2].detach()

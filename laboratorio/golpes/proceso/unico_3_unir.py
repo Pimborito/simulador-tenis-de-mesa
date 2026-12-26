@@ -1,12 +1,13 @@
 """Ubica las cámaras y junta las dos vistas en un solo cuerpo, en ejes de mesa. Escribe trabajo/<golpe>/cuerpo.npz.
 
 La primera vista es la que se copia. La otra es otra repetición del mismo gesto: corrige sobre todo la profundidad, que con una cámara sola
-queda mal, y completa lo que la primera no ve.
+queda mal, completa lo que la primera no ve y, si sigue filmando más tiempo, agrega el final.
 """
 
 from unico import *
 
 PROFUNDIDAD, OTRA = 0.12, 0.45  # cuánto pesa la dirección en que mira cada cámara, y la segunda vista entera
+PASE = 24  # cuadros en que se pasa de una vista a la otra al final
 v1, v2 = continuas
 c1, c2 = camara(v1), camara(v2)
 X1, r1, M1 = en_la_mesa(v1, c1)
@@ -31,6 +32,13 @@ k = [int(D[-1].argmin())]
 for i in range(n - 1, 0, -1):
     k.append(k[-1] - de[i, k[-1]])
 k = G(np.array(k[::-1], float), 12)  # los dos llevan casi el mismo ritmo: los saltos del camino son ruido
+# lo que la segunda filma de más va a continuación; el pase de una a la otra se hace en los últimos cuadros de la primera
+solo1 = n
+k = np.r_[k, np.arange(k[-1] + 1, toma.LISTO)]
+n = len(k)
+pasa = np.clip((np.arange(n) - (solo1 - PASE)) / (PASE - 1), 0, 1)[:, None]
+sigue = lambda Y: Y[np.minimum(np.arange(n), solo1 - 1)]
+X1, r1 = sigue(X1), sigue(r1)
 en = lambda Y: CS(np.arange(m), Y)(k)
 
 # ---- cada articulación, con lo que mejor ve cada cámara
@@ -41,6 +49,7 @@ peso2[:, [4, 5, 7, 8, 10, 11]] = 0.02  # a la segunda le tapa las piernas la mes
 for a, b, los in toma.TAPADO.get(v1, []):
     t = np.arange(n)
     peso1[:, los] = np.maximum(0.02, 1 - np.clip(np.minimum(t - a, b - t) / 9, 0, 1))[:, None]
+peso1, peso2 = peso1 * (1 - pasa), peso2 * (1 - pasa) + pasa
 X = np.zeros_like(X1)
 for j in range(24):
     A = peso1[:, j, None, None] * P1 + peso2[:, j, None, None] * P2
@@ -50,7 +59,10 @@ for j in range(24):
 libre = lambda r: np.eye(3) - r[:, :, None] * r[:, None]
 A1, A2 = libre(r1), libre(U(en(r2))) * 0.5
 cadera = np.linalg.solve(A1 + A2, (A1 @ c1[1:4] + A2 @ c2[1:4])[..., None])[..., 0]
-aparta = np.linalg.norm(Y2 - X1, axis=2)
+# al final hay una sola mirada: la distancia es la que da el tamaño del cuerpo
+lejos = G(leer(v2)["J"][:, 0, 2].astype(float), 6) * np.exp(c2[0]) / lente(v2)
+cadera = cadera * (1 - pasa) + en(c2[1:4] + r2 * lejos[:, None]) * pasa
+aparta = np.linalg.norm(Y2 - X1, axis=2)[: solo1 - PASE]
 print("las dos vistas difieren en cm: hombros", (aparta[:, [16, 17]].mean() * 100).round(1), "brazo que pega", (aparta[:, [19, 21]].mean() * 100).round(1), "cabeza", (aparta[:, 15].mean() * 100).round(1))  # fmt: skip
 print("pies a cm del piso", (np.percentile((X + cadera[:, None])[:, [10, 11], 1], [5, 50, 95]) * 100).round(1))
 np.savez(TRABAJO / "cuerpo.npz", X=X, cadera=cadera, k=k, M1=M1, M2=M2)
