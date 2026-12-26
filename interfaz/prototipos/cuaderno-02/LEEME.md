@@ -33,6 +33,7 @@ Saltea semanas tranquilas y el balance suma todas y dice por qué paró. La tuer
 | `avance/datos.js` | Juega la semana y junta lo que se cuenta |
 | `avance/frenos.js` | Qué frena a "Hasta que pase algo" y el papel donde se elige |
 | `avance/fotos.js` | Qué foto queda de cada día, sin repetir mientras haya otra |
+| `avance/resultados.js` | Junta los resultados de la semana por torneo, con su categoría y modalidad, y dice si en un selectivo clasificó |
 | `avance/paginas.js` | Lo escrito en las hojas del avance y del balance |
 | `avance/recorrido.js`, `avance/ritmo.js` | La coreografía y las esperas |
 | `avance/giro.js` | El cambio de hoja (usa `../comun/libro/`) |

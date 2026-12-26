@@ -169,6 +169,7 @@ Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve des
 | 2. No se muestra | Escuela, exámenes, grupo de competencia, consejos de la semana del profe y si está en una semana de campamento | La API los manda y nadie los usa (`escuela`, `examenes`, `grupoDeCompetencia`, `consejosDelProfe`, `campamento`) |
 | 3. No se puede hacer | Ir de campamento, pedirle un ejercicio al profe y no ir a un selectivo o a un viaje | Son los únicos mensajes del jugador que ninguna pantalla manda: `campamento`, `pedirEjercicio`, `noVa` y `noViaja` |
 | 3. No se puede saber | El tamaño, la cuota y el grupo de cada club antes de pasarse | En el pase y en la oferta de un club (v0.120.0) |
+| 4. Se ve mal | La planilla de un torneo en el celular | La medalla tapa el resultado del primer partido; no dice si es dobles o mixto; y el botón dice "Guardar", cuando en los demás papeles Román eligió "Cerrar" |
 | 4. Se ve mal | "ANOTADO" en el celular | El afiche de al lado le tapa la mitad |
 | 4. Se ve mal | El afiche "Jugás con tu equipo" | Lleva siempre el escudo de Berazategui; y en el Sudamericano y el Campeonato Argentino no es el equipo del club |
 | 4. Se ve mal | Vivir en Europa | "te armó Cuerpo", el nombre cortado |
