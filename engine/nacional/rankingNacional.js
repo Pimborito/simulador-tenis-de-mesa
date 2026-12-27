@@ -121,14 +121,16 @@ export function grillaDelParticipante(estado, categoria, participante) {
 /**
  * Competencias de un evento FATM (Campeonato Argentino o torneo abierto) que suman al ranking: el individual
  * (menos equipos y mixto) y los dobles Senior.
+ * @param {Array<string>} [sinRanking] ids de los que juegan y no figuran: los del lugar de un Regional (a los demás les queda el puesto que sacaron)
  */
-export function competenciasFatmParaRanking(competencias) {
+export function competenciasFatmParaRanking(competencias, sinRanking = []) {
+  const noFigura = new Set(sinRanking);
   const lista = [];
   for (const c of competencias) {
     if (c.noSeJugo) continue;
     if (c.modalidad === 'individual') {
       const categoria = { honor: 'tc-m', 'mayores-f': 'tc-f' }[c.clave] ?? c.clave;
-      lista.push({ categoria, posiciones: c.posiciones.map((p) => ({ participante: p.id, fase: p.fase })) });
+      lista.push({ categoria, posiciones: c.posiciones.filter((p) => !noFigura.has(p.id)).map((p) => ({ participante: p.id, fase: p.fase })) });
     } else if (c.modalidad === 'dobles' && /^(maxi|senior)\d+-/.test(c.clave)) {
       const categoria = `parejas-${c.clave.replace('senior', 'maxi')}`;
       lista.push({ categoria, posiciones: c.posiciones.map((p) => ({ participante: claveDePareja(p.ids), fase: p.fase })) });

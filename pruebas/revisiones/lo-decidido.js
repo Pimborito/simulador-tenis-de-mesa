@@ -87,7 +87,7 @@ console.log('4. De entrenador');
 {
   const principal = () => {
     const p = crearPartida({ semilla, arranque: 'deGrande', edad: 34, sexo: 'm' }); retirarse(p); iniciarComoPrincipal(p, p.ofertasPendientes.entrenador[0].clubId);
-    const j = abrir(p); j.enviar('ajustes', { ajustes: { modo: 'ninguno' } }); jugar(j, 3); p.economia.saldo = 5e8;
+    const j = abrir(p); j.enviar('ajustes', { partidosEnVivo: 'ninguno' }); jugar(j, 3); p.economia.saldo = 5e8;
     const alumnos = alumnosDelEntrenador(p.mundo, p.entrenador); const { quedan } = j.ver('ficha', { id: alumnos[0].id }).acciones;
     for (const a of alumnos.slice(0, quedan)) j.enviar('alternar', { clave: 'charlas', id: a.id }); j.enviar('plan', { id: alumnos[0].id, cuando: 'inicial', plan: 'agresivo' });
     return { ...j, alumnos, quedan, charlas: () => alumnos.filter((a) => j.ver('ficha', { id: a.id })?.haceres.find((h) => h.clave === 'charlas').hecho).length, plan: () => j.ver('ficha', { id: alumnos[0].id })?.plan.inicialClave };

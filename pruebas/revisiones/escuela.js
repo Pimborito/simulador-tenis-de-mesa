@@ -97,7 +97,7 @@ console.log('\n3. Los campamentos con clases');
 
 console.log('\n4. Elegir cuándo estudiar');
 {
-  const abrir = (p) => { const juego = crearJuego({ partida: p, autoguardar: false }); juego.enviar({ tipo: 'ajustes', ajustes: { modo: 'ninguno' } }); return {
+  const abrir = (p) => { const juego = crearJuego({ partida: p, autoguardar: false }); juego.enviar({ tipo: 'ajustes', partidosEnVivo: 'ninguno' }); return {
     p, juego, plantilla: () => juego.enviar({ tipo: 'ver', pantalla: 'plantilla' }).datos, estudiar: (dia, franja) => juego.enviar({ tipo: 'poner', dia, franja, actividad: { tipo: 'estudiar' } }),
     semana: () => { let r = juego.enviar({ tipo: 'continuar' }); for (let i = 0; i < 50 && r.ok && r.estado.estado === 'frenoPendiente'; i++) r = juego.enviar({ tipo: 'responderTodos' }); return r; },
   }; };

@@ -40,13 +40,17 @@ export function crearPadrones(azar) {
   return padrones;
 }
 
-/** Un jugador de una afiliada: su techo sigue la fuerza de la afiliada. */
-function crearJugadorDePadron(azar, afiliada, edad, { aniosDeJuego, principianteAdulto = false }) {
+/**
+ * Un jugador de una afiliada: su techo sigue la fuerza de la afiliada.
+ * @param {{ aniosDeJuego?: number, principianteAdulto?: boolean, sexo?: 'm'|'f', masTecho?: number }} op sin `sexo`, sale de la parte de damas de su edad; `masTecho`: cuánto techo tiene
+ *   de más (o de menos) que los del padrón; con eso no puede ser un fenómeno
+ */
+export function crearJugadorDePadron(azar, afiliada, edad, { aniosDeJuego, principianteAdulto = false, sexo: elegido = null, masTecho = 0 }) {
   const { fuerza } = AFILIADAS[afiliada];
-  const sexo = azar.chance(parteDamas(edad, aniosDeJuego)) ? 'f' : 'm';
+  const sexo = elegido ?? (azar.chance(parteDamas(edad, aniosDeJuego)) ? 'f' : 'm');
   const inicio = principianteAdulto
     ? { nivelBase: limitar(azar.normal(14, 4), 5, 25), techoMedio: limitar(azar.normal(45 + fuerza, 10), 25, 75), puedeSerFenomeno: false }
-    : { techoMedio: techoMedioAlAzar(azar, fuerza) };
+    : { techoMedio: techoMedioAlAzar(azar, fuerza + masTecho), ...(masTecho ? { puedeSerFenomeno: false } : {}) };
   const j = crearJugador({ azar, edad, sexo, ...inicio });
   j.afiliada = afiliada;
   j.perfilTactico = crearPerfilTactico(j, azar);

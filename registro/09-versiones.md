@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.147.0 | 27/12/2026 | Chicos del lugar completan las categorías de los Regionales Abiertos (`engine/nacional/delLugar.js`, `delLugar` de `data/torneosAbiertos.js`, revisión `regional-del-lugar.js`). |
 | 0.146.0 | 27/12/2026 | El selectivo y el Abierto de la República se juegan los dos la misma semana (`conElSelectivo` de `data/torneosAbiertos.js`); la inscripción avisa si esa semana hay selectivo. |
 | 0.145.0 | 27/12/2026 | Una acción de la carrera ya no borra lo decidido para la semana: se pierde solo lo que vuelve imposible y llega en `sePerdio` (`api/loDecidido.js`, revisión `lo-decidido.js`). |
 | 0.144.0 | 27/12/2026 | Cómo es cada profe: `edad`, `sexo` y `aspecto` en `consejos.profe` (`personaDelProfe` de `engine/carrera/aspecto.js`). No se guarda ni cambia el juego. |
