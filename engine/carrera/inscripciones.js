@@ -27,7 +27,7 @@ import { loQueLoOcupa } from './torneosDeAfuera.js';
 export const sePaga = (tipo) => PRECIOS.inscripcion[tipo] !== undefined && tipo !== 'campeonatoArgentino'; // al Argentino lo lleva la afiliada
 
 /** Con la lesión de hoy, si va a seguir lesionado el fin de semana (la última semana de recuperación se cumple antes de los torneos). */
-const llegaLesionado = (usuario) => (usuario.estado.lesion?.semanasRestantes ?? 0) > 1;
+export const llegaLesionado = (usuario) => (usuario.estado.lesion?.semanasRestantes ?? 0) > 1;
 const exigeEstarSano = (tipo) => Boolean(TORNEOS_ABIERTOS[tipo]) || tipo === 'interescuelas';
 
 /** Por qué no puede jugar un torneo por su edad, la federación o dónde vive, en la semana del mundo; null si puede. */

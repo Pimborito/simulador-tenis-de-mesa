@@ -49,6 +49,12 @@ function partidaEn(semana, { nivel = 75 } = {}) {
   };
 }
 
+/** La semana faltando y cuánto pesa la falta sola: la relación con el profe comparada con la misma semana sin faltar (la semana también la mueve). */
+function semanaFaltando(semana, opciones) {
+  const [falta, juega] = [true, false].map((faltar) => { const s = partidaEn(semana, opciones); s.anotarse(); if (faltar) s.faltar(); return s.jugar(); });
+  return { ...falta, pesa: falta.relacion - juega.relacion };
+}
+
 console.log('\n1. La Liga tiene prioridad');
 {
   const s = partidaEn(comun.semana);
@@ -60,14 +66,12 @@ console.log('\n1. La Liga tiene prioridad');
 }
 
 console.log('\n2. Faltar a propósito');
-let unaFecha;
 {
   const s = partidaEn(comun.semana);
   s.anotarse();
   verificar(s.faltar().ok && s.equipo().falta, 'avisa que falta');
   verificar(s.ver('inscripciones').torneos.every((t) => !/tenés que avisar/.test(t.advertencia ?? '')), 'el torneo ya no advierte del cruce');
   const r = s.jugar();
-  unaFecha = r.relacion;
   verificar(r.torneos.includes('abierto') && !r.torneos.includes('ligaSerie') && !r.sinJugar.length, 'juega el torneo y no la Liga');
   verificar(r.faltas.length === 1 && r.relacion < F.relacion.fecha + 1.5, `le cuentan cómo le fue al equipo y baja la relación ${r.relacion.toFixed(1)} ("${r.faltas[0]?.texto}")`);
   const x = partidaEn(comun.semana);
@@ -98,11 +102,10 @@ console.log('\n3. El play-off');
 if (playoff) {
   let pesa = null;
   for (let nivel = 60; nivel <= 90 && pesa === null; nivel += 5) {
-    const s = partidaEn(playoff.semana, { nivel });
-    s.anotarse(); s.faltar();
-    const r = s.jugar();
-    if (r.faltas.some((f) => f.playoff)) pesa = r.relacion;
+    const r = semanaFaltando(playoff.semana, { nivel });
+    if (r.faltas.some((f) => f.playoff)) pesa = r.pesa;
   }
+  const unaFecha = semanaFaltando(comun.semana).pesa;
   verificar(pesa !== null && pesa < unaFecha - 2, `faltar a un play-off pesa más que a una fecha común (${pesa?.toFixed(1)} contra ${unaFecha.toFixed(1)})`);
 }
 

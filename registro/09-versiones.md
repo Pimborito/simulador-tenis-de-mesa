@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.148.0 | 27/12/2026 | Lesionado, su equipo juega sin él y le cuentan cómo le fue, salvo que elija ir (`engine/carrera/lesionYEquipo.js`, `data/lesionYEquipo.js`, mensaje `jugarLesionado`, `inscripciones.equipoConLesion`, aviso `equipoSinEl`, revisión `lesion-y-equipo.js`). |
 | 0.147.0 | 27/12/2026 | Chicos del lugar completan las categorías de los Regionales Abiertos (`engine/nacional/delLugar.js`, `delLugar` de `data/torneosAbiertos.js`, revisión `regional-del-lugar.js`). |
 | 0.146.0 | 27/12/2026 | El selectivo y el Abierto de la República se juegan los dos la misma semana (`conElSelectivo` de `data/torneosAbiertos.js`); la inscripción avisa si esa semana hay selectivo. |
 | 0.145.0 | 27/12/2026 | Una acción de la carrera ya no borra lo decidido para la semana: se pierde solo lo que vuelve imposible y llega en `sePerdio` (`api/loDecidido.js`, revisión `lo-decidido.js`). |

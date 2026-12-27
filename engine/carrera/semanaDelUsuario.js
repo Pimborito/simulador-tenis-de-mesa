@@ -25,6 +25,7 @@
 //   torneosDeAfuera { avisos }        se anotó a un torneo de afuera y no lo jugó, con el motivo (v0.89.0; ver engine/carrera/torneosDeAfuera.js)
 //   inscripcionesSinJugar { avisos }  se anotó a un torneo de la semana y no lo jugó, con el motivo: no se cobra (v0.94.0; ver engine/carrera/inscripciones.js)
 //   faltaAlEquipo { avisos }          faltó a la fecha de su equipo para ir a un torneo: cómo le fue al equipo (v0.95.0; ver engine/carrera/faltaAlEquipo.js)
+//   equipoSinEl { avisos }            su equipo jugó sin él porque estaba lesionado: cómo le fue (v0.148.0; ver engine/carrera/lesionYEquipo.js)
 //   seleccion { avisos }              la lista de un selectivo que se cerró, cómo le fue en uno o un torneo que se acerca (v0.109.0; ver engine/carrera/seleccionDelJugador.js)
 //   grupoDeCompetencia { entra, clubId } se ganó o perdió el lugar entre los mejores de su club (v0.120.0; ver engine/carrera/grupoDeCompetencia.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
@@ -67,6 +68,7 @@ import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js
 import { jugarLosDelUsuario } from './partidosDelUsuario.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
 import { conLaFalta, cerrarFalta } from './faltaAlEquipo.js';
+import { avisosDelEquipoSinEl, conLaLesion } from './lesionYEquipo.js';
 import { semanaAbsoluta } from '../internacional/mundoExterior.js';
 import { cerrarInscripciones, sinTorneosPropios } from './inscripciones.js';
 import { avisosDeLaSeleccion } from './seleccionDelJugador.js';
@@ -85,6 +87,7 @@ import { DIAS, FRANJAS } from '../../data/actividades.js';
  * @param {Array<{ dia, franja }>} [decisiones.estudio] cuándo estudia, en exámenes o al ponerse al día (ver engine/carrera/escuela.js)
  * @param {object} [decisiones.inscripciones] inscripcionesUsuario de avanzarSemanaMundo (más interescuelas: true)
  * @param {boolean} [decisiones.faltaAlEquipo] no juega la fecha de su equipo (Liga o play-off de la Copa) para ir al torneo abierto en que está anotado
+ * @param {boolean} [decisiones.juegaLesionado] juega con su equipo aunque esté lesionado (ver engine/carrera/lesionYEquipo.js)
  * @param {boolean} [decisiones.pideElDobles] le pide a su capitán jugar el dobles en las series de equipos de la semana (decide él: ver engine/equipos/capitan.js)
  * @param {function} [decisiones.jugarPartidoDe] ver avanzarSemanaMundo
  * @param {function} [decisiones.decidirAbandono] ver avanzarSemanaMundo
@@ -187,12 +190,15 @@ export function jugarSemana(partida, decisiones = {}) {
   inscripciones = conLaFalta(partida, decisiones, inscripciones);
   const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
-  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe: jugarLosDelUsuario(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  const enLasQueJuega = conLaLesion(partida, decisiones, inscripciones);
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: enLasQueJuega, jugarPartidoDe: jugarLosDelUsuario(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
   const ocupado = loQueLoOcupa({ curso: modulo, campamento });
   const viajo = usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id));
   const { seCobran, avisos: sinJugar } = cerrarInscripciones({ usuario, pedidas: decisiones.inscripciones ?? {}, pagadas: inscripciones, r, semana: semanaDeJuego, ocupado, viajo });
   const faltas = cerrarFalta(partida, { r, inscripciones, hoy: semanaAbsoluta(anio, semanaDeJuego) });
   if (faltas.length) frenos.push({ tipo: 'faltaAlEquipo', avisos: faltas });
+  const sinEl = avisosDelEquipoSinEl(partida, r, enLasQueJuega);
+  if (sinEl.length) frenos.push({ tipo: 'equipoSinEl', avisos: sinEl });
   if (sinJugar.length) frenos.push({ tipo: 'inscripcionesSinJugar', avisos: sinJugar });
   const noJugados = torneosQueNoJugo({
     pedidos: anotadosAfuera(decisiones), pagados: inscripciones.internacional?.torneos ?? [], internacional: r.internacional, anio, semana: semanaDeJuego,
