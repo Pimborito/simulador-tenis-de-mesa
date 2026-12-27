@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.144.0 | 27/12/2026 | Cómo es cada profe: `edad`, `sexo` y `aspecto` en `consejos.profe` (`personaDelProfe` de `engine/carrera/aspecto.js`). No se guarda ni cambia el juego. |
 | 0.143.0 | 26/12/2026 | La presión se junta en el punto, en los partidos del usuario (`engine/partido/aprieto.js`, `data/aprieto.js`): exigir varias veces seguidas gana el punto, una cómoda rearma al rival y las fáciles se regalan menos. `aprieto` en la posición de cada golpe. |
 | 0.142.0 | 26/12/2026 | La barba en el aspecto (`BARBA` de `data/aspecto.js`) y la acción `cambiarBarba`, de jugador y de entrenador, desde los 18. Formato 29. Responde un pedido del chat de interfaz. |
 | 0.141.0 | 26/12/2026 | Dos cambios en los partidos del usuario (`engine/partido/`). Correr de costado pesa (`efecto.recorrido` de `data/posicion.js`) y el que recibe sale antes para el lado al que lo vienen llevando (`saleAntes`). El minuto lo pide el profe de cada lado (`minuto.js`, `data/minuto.js`, `engine/carrera/partidosDelUsuario.js`): decisión `minuto` en los partidos en vivo. |

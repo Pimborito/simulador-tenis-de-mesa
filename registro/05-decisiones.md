@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 27/12/2026 | En "Mi profe" se ve al profe dibujado en vez de la camiseta (idea de Román, v0.144.0): su edad, el sexo de su nombre y un aspecto propio, siempre el mismo; la mitad de los hombres tiene barba. En Mirandela sigue la camiseta, porque es un cuerpo técnico y no una persona. | Vigente |
 | 26/12/2026 | Presionar tiene que servir: exigir dos o tres veces seguidas gana el punto casi siempre, darle una cómoda al rival lo rearma, y regalar una fácil es raro (v0.143.0). Sin mover cuánto gana el que decide bien (cerca de 77 de cada 100) ni el que tiene más nivel; elegir sin pensar se paga más (17 en vez de 28). | Vigente |
 | 27/12/2026 | Los sonidos del cuaderno son grabaciones reales y libres (CC0) elegidas por Román escuchándolas: lápiz suave, club con chicos de fondo, corazón sordo, la hoja y el papel del minuto, sin eco. La pelota y la reacción de la gente al ganar o perder el punto van sin sonido: escuchó seis opciones de cada una y prefirió que no estén. Reemplaza a los sonidos generados por código, que le sonaban a juego de 8 bits. | Vigente |
 | 26/12/2026 | El laboratorio de animaciones (`laboratorio/`) es una prueba de Román aparte del proyecto: se guarda en el repo por si sirve, pero no tiene tareas de los chats ni pedidos. | Vigente |

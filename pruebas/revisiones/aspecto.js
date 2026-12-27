@@ -1,9 +1,9 @@
-// Revisión de cómo es el personaje (v0.111.0): elegirlo al crear la vida y al renacer, lo que sale al azar, lo que hereda, dónde se lee, las partidas viejas, y en qué club
-// arranca cada zona.
+// Revisión de cómo es el personaje (v0.111.0): elegirlo al crear la vida y al renacer, lo que sale al azar, lo que hereda, dónde se lee, las partidas viejas, en qué club
+// arranca cada zona y cómo es cada profe (v0.144.0).
 // Uso: node pruebas/revisiones/aspecto.js [semilla]
 // Qué tiene que dar: todo "ok" y al final "errores 0".
 import { crearJuego } from '../../api/juego.js';
-import { crearAspecto } from '../../engine/carrera/aspecto.js';
+import { crearAspecto, personaDelProfe } from '../../engine/carrera/aspecto.js';
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { iniciarComoPrincipal } from '../../engine/entrenador/etapa.js';
 import { retirarseDeEntrenador } from '../../engine/carrera/retiro.js';
@@ -11,7 +11,9 @@ import { crearGuardado } from '../../guardado/guardado.js';
 import { crearAlmacenEnMemoria } from '../../guardado/almacen.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { migrar } from '../../guardado/migraciones.js';
-import { ASPECTO } from '../../data/aspecto.js';
+import { ASPECTO, BARBA } from '../../data/aspecto.js';
+import { CENTRO_MIRANDELA } from '../../data/internacional/europa.js';
+import { NOMBRES } from '../../data/nombres.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -115,6 +117,20 @@ console.log('6. El club de cada zona');
 {
   const bien = opciones.zonas.every(({ clave, club }) => crearPartida({ semilla: semilla + 1, zona: clave, mundo: { cantidadJugadores: 60 } }).usuario.clubId === club.id);
   verificar(bien && opciones.zonas.every((z) => z.club.nombre), `el menú dice dónde arranca cada una (${opciones.zonas.length}): ${opciones.zonas.slice(0, 4).map((z) => `${z.texto}, ${z.club.nombre}`).join('; ')}…`);
+}
+
+console.log('7. El profe');
+{
+  const p = crearPartida({ semilla, arranque: 'deChico' }); const antes = empaquetar(p, 0); const verlo = (partida) => crearJuego({ partida }).enviar({ tipo: 'ver', pantalla: 'consejos' }).datos.profe;
+  const { nombre, edad, sexo, aspecto } = verlo(p); const suyo = { nombre, edad, sexo, aspecto };
+  verificar(edad >= 28 && NOMBRES[sexo].includes(nombre.split(' ')[0]) && completo({ ...aspecto, barba: 'ninguna' }) && Object.hasOwn(BARBA.opciones, aspecto.barba), `se ve en los consejos: ${JSON.stringify(suyo)}`);
+  const cargada = verlo(desempaquetar(antes)); verificar(igual({ nombre: cargada.nombre, edad: cargada.edad, sexo: cargada.sexo, aspecto: cargada.aspecto }, suyo) && empaquetar(p, 0) === antes, 'siempre el mismo, también en una partida cargada, sin guardar nada ni gastar azar');
+  const todos = Array.from({ length: 30 }, (_, i) => crearPartida({ semilla: i + 1, mundo: { cantidadJugadores: 60 } })).flatMap((x) => x.mundo.clubes.flatMap((c) => c.profes.map((profe) => ({ profe, ...personaDelProfe(profe, x.semilla) }))));
+  const hombres = todos.filter((t) => t.sexo === 'm'); const conBarba = hombres.filter((t) => t.aspecto.barba !== 'ninguna').length / hombres.length;
+  verificar(todos.every((t) => NOMBRES[t.sexo].includes(t.profe.nombre.split(' ')[0])) && Math.abs(hombres.length / todos.length - 0.7) < 0.06, `en ${todos.length} profes el sexo es el del nombre: ${Math.round((100 * hombres.length) / todos.length)} de cada 100 son hombres`);
+  verificar(Math.abs(conBarba - 0.5) < 0.08 && new Set(hombres.map((t) => t.aspecto.barba)).size === 5 && todos.every((t) => t.sexo === 'm' || t.aspecto.barba === 'ninguna'), `con barba, ${Math.round(100 * conBarba)} de cada 100 hombres y ninguna mujer`);
+  const distintos = new Set(todos.map((t) => JSON.stringify(t.aspecto))).size; verificar(distintos > todos.length * 0.9, `casi no se repiten: ${distintos} distintos`);
+  verificar(NOMBRES.m.every((n) => !NOMBRES.f.includes(n)), 'ningún nombre es de los dos'); verificar(Object.values(personaDelProfe(CENTRO_MIRANDELA.profe, 1)).every((v) => v === null), 'el cuerpo técnico de Mirandela no se dibuja');
 }
 
 console.log(`\nerrores ${errores}`);

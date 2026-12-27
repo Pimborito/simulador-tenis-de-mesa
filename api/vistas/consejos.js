@@ -2,6 +2,7 @@
 // engine/carrera/consejos.js a partir del estado (la misma semana da siempre lo mismo); acá solo se arman los datos de la pantalla.
 
 import { CARACTERES_PROFE, ESPECIALIDADES_PROFE } from '../../data/clubes.js';
+import { personaDelProfe } from '../../engine/carrera/aspecto.js';
 import { relacionActual } from '../../engine/carrera/profe.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { redondear } from './comun.js';
@@ -21,6 +22,7 @@ export function vistaDeConsejos(partida) {
   return {
     profe: profe ? {
       nombre: profe.nombre,
+      ...personaDelProfe(profe, partida.semilla),
       caracter: { clave: profe.caracter, nombre: CARACTERES_PROFE[profe.caracter]?.nombre ?? profe.caracter },
       especialidad: { clave: profe.especialidad, nombre: ESPECIALIDADES_PROFE[profe.especialidad]?.nombre ?? profe.especialidad },
       relacion: redondear(relacionActual(usuario)),

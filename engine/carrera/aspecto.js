@@ -1,8 +1,10 @@
 // Cómo es el personaje del usuario (v0.111.0; opciones en data/aspecto.js): `usuario.aspecto` = { cuerpo, cara, piel, pelo, colorDePelo, anteojos, barba }, elegido al crear la vida.
 // La barba (v0.142.0) empieza en ninguna y se cambia después, cuando quiera (`cambiarBarba`).
 // Lo que no se elige sale de la semilla, el id y el nombre, sin gastar el azar de la partida: el mundo da igual que sin esto.
+// Los profes (v0.144.0, `personaDelProfe`) usan las mismas opciones, pero lo suyo no se guarda: sale siempre igual de su id y su nombre.
 
 import { ANTEOJOS, ASPECTO, BARBA, SE_HEREDA } from '../../data/aspecto.js';
+import { NOMBRES } from '../../data/nombres.js';
 import { crearAzar } from '../azar.js';
 import { hashDeTexto } from '../util.js';
 
@@ -20,6 +22,9 @@ export function motivoDeNoAspecto(elegido) {
   return null;
 }
 
+/** Una clave de `opciones`, según el peso `alAzar` de cada una (1 si falta). */
+const sortear = (azar, opciones, sexo) => azar.elegirPonderado(Object.fromEntries(Object.entries(opciones).map(([clave, { alAzar: peso = 1 }]) => [clave, peso[sexo] ?? peso])));
+
 /**
  * El aspecto completo: lo elegido, lo que hereda y el resto al azar.
  * @param {object} usuario el personaje recién creado (id, nombre y sexo)
@@ -28,12 +33,21 @@ export function motivoDeNoAspecto(elegido) {
 export function crearAspecto({ id, nombre, sexo }, { semilla, elegido, padre = null }) {
   const azar = crearAzar(hashDeTexto(`${semilla}|${id}|${nombre}`));
   const hereda = (parte) => (padre && SE_HEREDA.includes(parte) && padre[parte] !== 'canas' ? padre[parte] : null);
-  const alAzar = (opciones) => azar.elegirPonderado(Object.fromEntries(Object.entries(opciones).map(([clave, { alAzar: peso = 1 }]) => [clave, peso[sexo] ?? peso])));
   const partes = Object.entries(ASPECTO).map(([parte, { opciones }]) => {
-    const sorteado = alAzar(opciones); // se sortea siempre, así elegir una parte no cambia las otras
+    const sorteado = sortear(azar, opciones, sexo); // se sortea siempre, así elegir una parte no cambia las otras
     return [parte, elegido?.[parte] ?? hereda(parte) ?? sorteado];
   });
   return { ...Object.fromEntries(partes), anteojos: elegido?.anteojos ?? azar.chance(ANTEOJOS.alAzar), barba: BARBA.alEmpezar };
+}
+
+/**
+ * Cómo es un profe de un club, para dibujarlo: la edad, el sexo (el de su nombre) y el aspecto. El cuerpo técnico de un centro no es una persona: todo en null.
+ * @param {{ id?: string, nombre: string, edad?: number }} profe @param {number} semilla la de la partida
+ */
+export function personaDelProfe({ id, nombre, edad }, semilla) {
+  if (!edad) return { edad: null, sexo: null, aspecto: null };
+  const sexo = NOMBRES.f.includes(nombre.split(' ')[0]) ? 'f' : 'm'; const barba = sexo === BARBA.sexo ? sortear(crearAzar(hashDeTexto(`${semilla}|${id}|${nombre}|barba`)), BARBA.opciones) : BARBA.alEmpezar;
+  return { edad, sexo, aspecto: { ...crearAspecto({ id, nombre, sexo }, { semilla }), barba } };
 }
 
 /** Por qué no puede cambiarse la barba hoy (null si puede). */
