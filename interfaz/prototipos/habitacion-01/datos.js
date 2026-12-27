@@ -1,6 +1,6 @@
 // De lo que contesta la API a lo que se ve en la pieza. Funciones puras: no tocan la pantalla.
-import { hayAlgoEnElCelular } from '../celular-01/datos.js';
 import { clubDeHoy, VIVE_ALLA } from '../comun/europa/equipos.js';
+import { conAlgoParaHacer } from '../comun/menu/pendientes.js';
 import { nivelDeLaLata, plural } from '../lata-01/datos.js';
 import { medallaDe } from '../torneos-01/datos.js';
 
@@ -16,20 +16,6 @@ const loConvocaron = (jugados, { selecciones, selectivos }) => tiene(selecciones
 function loGanado(jugados, titulos, seleccion) {
   const medallas = new Set(jugados.torneos.map(medallaDe)); if (tiene(titulos)) medallas.add('oro');
   return [...['oro', 'plata', 'bronce'].filter((m) => medallas.has(m)).map((m) => `medalla-${m}`), ...(titulos.some((t) => !TITULOS_SIN_COPA.includes(t.clave)) ? ['copa'] : []), ...(loConvocaron(jugados, seleccion) ? ['argentina'] : [])];
-}
-
-/** Qué objetos tienen algo para hacer: llevan el borde dorado. */
-function conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, cursos, seleccion, economia, legado }) {
-  const { torneos } = inscripciones; const semanaVacia = plantilla.dias.every((d) => d.franjas.every((f) => f.fija || f.actividad.tipo === 'libre'));
-  return Object.entries({
-    cuaderno: semanaVacia || plantilla.avisoDelPlan,
-    laptop: torneos.some((t) => t.puedeAnotarse) && !torneos.some((t) => t.inscripto),
-    celular: hayAlgoEnElCelular({ redes, cursos, seleccion, edad: inicio.persona.edad }),
-    jugador: inicio.estado.lesion,
-    bandera: inicio.competenciasDeLaSemana.some((c) => c.tipo === 'libroPases'),
-    lata: economia.enAjuste || economia.saldoNumero < 0,
-    album: tiene(legado.album.porAbrir) || tiene(legado.album.sueltas),
-  }).filter(([, si]) => si).map(([cual]) => cual);
 }
 
 /** La lesión en dos renglones, para el cartelito al lado del jugador. */

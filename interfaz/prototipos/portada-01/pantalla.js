@@ -1,4 +1,5 @@
 // La pantalla principal: la mesa con las vidas guardadas. Abrir una lleva a su habitación, un lugar en blanco lleva a crear al jugador, y desde acá se borra, se ajusta y se hacen copias.
+import { bajarCopia } from '../comun/ajustes/ajustes.js';
 import { cartelito } from '../comun/objetos/cartelito.js';
 import { limpio } from '../comun/objetos/piezas.js';
 import { avisar } from '../comun/pantalla/avisar.js';
@@ -7,7 +8,7 @@ import { armarDobladas, doblada, fotosDobladas } from './camisetas.js';
 import { apoyarEn, vista } from './geometria.js';
 import { LUGARES } from './medidas.js';
 import { mover } from './movimiento/movimiento.js';
-import { deAjustes, deBorrar } from './vistas/carteles.js';
+import { ajustesDeLaMesa, deBorrar, deRetomar } from './vistas/carteles.js';
 import { carnet, enBlanco } from './vistas/vida.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
@@ -17,14 +18,14 @@ const DE_LA_LUZ = ['ventana', 'hojas'].map((n) => aca(`imagenes/${n}.webp`)); co
 const laUltima = (enLaMesa) => enLaMesa.find((v) => v?.ultima);
 
 /** Lo que hay en la mesa y cuál mesa toca: la de hasta dónde llegó la última vida. Con `prueba`, unas inventadas. */
-async function preparar({ vidas, datos: { prueba } }) {
-  const modelo = prueba ? (await import('./prueba/ejemplos.js')).ejemplo(prueba) : { enLaMesa: await vidas.listar() };
+async function preparar({ vidas, datos: { prueba, retomar } }) {
+  const modelo = prueba ? (await import('./prueba/ejemplos.js')).ejemplo(prueba) : { enLaMesa: await vidas.listar(), retomar };
   modelo.mesa ??= MESAS[laUltima(modelo.enLaMesa)?.hastaDonde] ?? 'comedor';
   await bajarFotos([aca(`imagenes/${modelo.mesa}-${vista()}.webp`), ...(modelo.mesa === 'comedor' ? DE_LA_LUZ : []), ...(vista() === 'pc' ? fotosDobladas(modelo.enLaMesa) : [])]);
   return modelo;
 }
 
-function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
+function montar({ enLaMesa, mesa, prueba, aviso, retomar }, { vidas, ir, senal }) {
   const escena = document.querySelector('#escena'); const cartel = document.querySelector('#cartel'); const ultima = laUltima(enLaMesa);
   escena.dataset.mesa = mesa; if (!prueba) try { localStorage.setItem('una-vida-de-mesa:mesa', mesa); } catch { /* la carga mostrará la del comedor */ }
   escena.innerHTML = `<div class="mundo"><div class="foto"></div><div class="ambiente"></div><canvas class="pelotas"></canvas>${enLaMesa.map((v, i) => (v ? doblada(v, i) : '')).join('')}${enLaMesa.map((v) => (v ? carnet(v) : enBlanco)).join('')}</div>
@@ -38,21 +39,25 @@ function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
   acomodar(); const vigia = new ResizeObserver(acomodar); vigia.observe(escena); senal.addEventListener('abort', () => vigia.disconnect()); // con cualquier cambio de tamaño de la mesa, no solo de la ventana
   prueba?.(); if (aviso) avisar(aviso.texto, aviso);
 
-  const mostrar = (html) => { cartel.innerHTML = html; if (!cartel.open) cartel.showModal(); cartel.scrollTop = 0; };
+  const mostrar = (html) => { cartel.innerHTML = html; if (!cartel.open) cartel.showModal(); cartel.focus(); cartel.scrollTop = 0; };
   const deNuevo = (texto) => ir('portada', {}, { reemplaza: true, aviso: { texto, bien: true } });
   const ACCIONES = {
     nueva: () => ir('crear'),
-    abrir: (lugar) => ir('habitacion', { vida: lugar }),
+    abrir: (lugar) => (enLaMesa[lugar - 1]?.rescate ? mostrar(deRetomar(enLaMesa[lugar - 1])) : ir('habitacion', { vida: lugar })),
+    async retomar(lugar) { await vidas.retomar(lugar); await ir('habitacion', { vida: lugar }); },
+    async desdeLoGuardado(lugar) { await vidas.soltar(Number(lugar)); await ir('habitacion', { vida: lugar }); },
     borrar: (lugar) => mostrar(deBorrar(enLaMesa[lugar - 1])),
     async borrarYa(lugar) { await vidas.borrar(Number(lugar)); await deNuevo(`Se borró la vida de ${enLaMesa[lugar - 1].nombre}.`); },
-    ajustes: async () => mostrar(deAjustes(await vidas.ajustar(), enLaMesa)),
-    dificultad: async (cual) => { const arriba = cartel.scrollTop; mostrar(deAjustes(await vidas.ajustar(cual), enLaMesa)); cartel.scrollTop = arriba; },
+    ajustes: async () => mostrar(ajustesDeLaMesa(await vidas.ajustar(), vidas, enLaMesa)),
+    async dificultad(cual) { await vidas.ajustar(cual); await otraVez(); }, async automatico(cual) { vidas.automatico = cual; await otraVez(); },
     async copiar(lugar) {
-      const { archivo, nombre } = await vidas.copiar(Number(lugar)); const a = document.createElement('a'); a.href = URL.createObjectURL(archivo); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      cartel.close(); avisar(`Copia guardada en las descargas: ${nombre}`, { bien: true });
+      const nombre = await bajarCopia(vidas, Number(lugar)); cartel.close(); avisar(`Copia guardada en las descargas: ${nombre}`, { bien: true });
     },
     cerrar: () => cartel.close(),
   };
+  /** Los ajustes dibujados de nuevo, sin moverse de donde estaban. */
+  async function otraVez() { const arriba = cartel.scrollTop; await ACCIONES.ajustes(); cartel.scrollTop = arriba; }
+  if (enLaMesa[retomar - 1]?.rescate) mostrar(deRetomar(enLaMesa[retomar - 1]));
   let ocupado = false;
   /** De a una cosa por vez; lo que falla se dice y deja todo como estaba. */
   async function hacer(que) { if (ocupado) return; ocupado = true; try { await que(); } catch (e) { cartel.close(); avisar(e.message); } finally { ocupado = false; } }
@@ -64,8 +69,8 @@ function montar({ enLaMesa, mesa, prueba, aviso }, { vidas, ir, senal }) {
 }
 
 export const pantalla = {
-  hojas: ['../comun/objetos/base', 'estilos/portada', 'estilos/movimiento', 'estilos/carteles'].map((h) => ({ href: aca(`${h}.css`) })),
-  cuerpo: '<main id="escena"></main><p id="aviso" role="status"></p><dialog id="cartel"></dialog>',
+  hojas: ['../comun/objetos/base', '../comun/objetos/cartelito', 'estilos/portada', 'estilos/movimiento'].map((h) => ({ href: aca(`${h}.css`) })),
+  cuerpo: '<main id="escena"></main><p id="aviso" role="status"></p><dialog id="cartel" class="de-papel" tabindex="-1"></dialog>',
   fotos: () => [...DE_LA_LUZ, ...DE_LAS_PELOTAS], deEstilo: (selector) => !selector.includes('[data-mesa='), // la foto de la mesa la abre `preparar`: solo la que toca
   despues: ['crear', 'habitacion'],
   adelantar: ({ vidas }) => preparar({ vidas, datos: {} }), preparar, montar,

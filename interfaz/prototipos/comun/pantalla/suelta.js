@@ -5,7 +5,7 @@ import { bajarFotos, bajarLetras, fotosDeLasHojas } from './fotos.js';
 /** @param {{ pantalla: object, casos: Array<{ clave: string, nombre: string, texto: string }>, trabajador: URL, conSemana?: boolean }} op `pantalla`: la misma del juego; `conSemana`: con un botón para avanzar la semana y ver qué cambia */
 export async function abrirSuelta({ pantalla, casos, trabajador, conSemana = false }) {
   const servicio = crearServicio(trabajador); let apuntes = {};
-  const vidas = { servicio, abrir: async () => {}, guardar: async () => {}, apuntes: () => apuntes, apuntar: (_, cambios) => { apuntes = { ...apuntes, ...cambios }; } };
+  const vidas = { servicio, abrir: async () => {}, cambio() {}, pasoLaSemana: async () => {}, rescatar: async () => {}, apuntes: () => apuntes, apuntar: (_, cambios) => { apuntes = { ...apuntes, ...cambios }; } };
   let caso = new URLSearchParams(location.search).get('caso') ?? casos[0].clave; let puesta = null;
   const lista = () => `<h2>Casos de prueba</h2><p>Esto no es parte del juego. Cada caso empieza de nuevo.</p>${casos.map((c) => `<button data-caso="${c.clave}" aria-current="${c.clave === caso}"><b>${c.nombre}</b><small>${c.texto}</small></button>`).join('')}<button class="cerrar" data-caso="">Cerrar</button>`;
 

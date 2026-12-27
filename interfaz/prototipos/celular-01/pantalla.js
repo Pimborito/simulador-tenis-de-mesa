@@ -4,7 +4,7 @@ import { figuritaDe } from '../album-01/imagenes.js';
 import { clubDeHoy } from '../comun/europa/equipos.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
-import { crearGuardador } from '../comun/pantalla/guardar.js';
+import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
 import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../comun/volver/volver.js';
 import { celularALaVista } from './datos.js';
 import { horaDeAhora, NOMBRES, telefono } from './vistas/telefono.js';
@@ -28,13 +28,12 @@ async function preparar({ vidas, datos: { vida, app } }) {
 function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso'); const { enviar } = vidas.servicio;
   const s = { app, marca: null, confirma: null }; let d = datos; let ocupado = false; let reloj;
-  const guardado = crearGuardador(vidas, vida, (texto) => decir(texto, true));
 
   function decir(texto, error = false) { clearTimeout(reloj); aviso.textContent = texto; aviso.classList.toggle('error', error); if (texto) reloj = setTimeout(() => decir(''), SEGUNDOS_DEL_AVISO * 1000); }
   function dibujar({ arriba = false } = {}) { const altura = arriba ? 0 : $('.contenido')?.scrollTop ?? 0; mesa.innerHTML = telefono(d, s); $('.contenido').scrollTop = altura; }
   function irA(cambios) { decir(''); Object.assign(s, { marca: null, confirma: null }, cambios); dibujar({ arriba: true }); }
-  /** Algo que cambia la partida: se guarda, se vuelve a leer y se dice. */
-  async function hacer(tipo, contenido, texto) { await enviar(tipo, contenido); guardado.pedir(); d = await leer(vidas.servicio); s.confirma = null; dibujar(); decir(texto); }
+  /** Algo que cambia la partida: se vuelve a leer y se dice. */
+  async function hacer(tipo, contenido, texto) { await enviar(tipo, contenido); vidas.cambio(); d = await leer(vidas.servicio); s.confirma = null; dibujar(); decir(texto); }
   /** Un paso para atrás; `false` si ya está en el inicio. */
   function atras() { if (!s.app) return false; irA(s.marca ? {} : { app: null }); return true; }
 
@@ -45,8 +44,8 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
     async romper(id) { s.marca = null; await hacer('romperContrato', { id }, 'Rompiste el contrato y pagaste la multa.'); },
     curso: (si) => hacer('decidir', { decision: { curso: si === 'si' } }, si === 'si' ? 'Anotado para este fin de semana.' : 'Te borraste del curso.'),
     async noVoy(cual) { const [clave, si] = cual.split(':'); await hacer('noIrConLaSeleccion', { clave, noVa: si === 'si' }, si === 'si' ? 'Avisaste que no vas.' : 'Avisaste que vas.'); },
-    async publicar() { await guardado.listo; await ir('cuaderno', { vida }, { reemplaza: true }); },
-    async salir() { await guardado.listo; await volver('habitacion', { vida }); },
+    publicar: () => ir('cuaderno', { vida }, { reemplaza: true }),
+    salir: () => volver('habitacion', { vida }),
   };
   /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */
   addEventListener('click', async ({ target }) => {
@@ -61,7 +60,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
 }
 
 export const pantalla = {
-  hojas: ['../comun/objetos/base', ...['telefono', 'inicio', 'redes', 'marcas', 'cursos', 'seleccion'].map((h) => `estilos/${h}`)].map((h) => ({ href: aca(`${h}.css`) })).concat({ href: HOJA_DE_VOLVER }),
-  cuerpo: `<div id="cuarto" aria-hidden="true"></div><div id="mesa"></div><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
+  hojas: [HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...['../comun/objetos/base', ...['telefono', 'inicio', 'redes', 'marcas', 'cursos', 'seleccion'].map((h) => `estilos/${h}`)].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
+  cuerpo: `${BOTON_DEL_MENU}<div id="cuarto" aria-hidden="true"></div><div id="mesa"></div><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
   despues: ['habitacion', 'cuaderno'], fotos: () => [], adelantar: async () => {}, preparar, montar,
 };

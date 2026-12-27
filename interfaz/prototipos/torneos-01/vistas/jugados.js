@@ -1,7 +1,7 @@
 // "Mis torneos": la pared con las medallas y la carpeta con las planillas de todo lo jugado.
 
 import { cartelDe } from '../carteles.js';
-import { idDe, medallaDe, plural, rivalesDe } from '../datos.js';
+import { idDe, instanciaDe, medallaDe, plural, rivalesDe } from '../datos.js';
 import { imagen } from '../imagenes.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, vacio } from './piezas.js';
 
@@ -35,7 +35,7 @@ function carpeta({ jugados: { torneos, tipos, filtro, pagina, paginas }, tiposJu
 /** Una fila de la planilla. */
 function fila(p) {
   const fin = p.wo ? 'W.O.' : p.abandono ? 'Abandono' : '';
-  return `<tr class="${p.gano ? 'gano' : 'perdio'}"><td class="ronda">${limpio(p.ronda)}${p.modalidad === 'individual' ? '' : ` · ${limpio(p.modalidad)}`}</td>
+  return `<tr class="${p.gano ? 'gano' : 'perdio'}"><td class="ronda">${limpio(instanciaDe(p))}</td>
     <td class="rival">${limpio(rivalesDe(p))}</td><td class="sets">${p.sets.map(([a, b]) => `<i class="${a > b ? 'gano' : ''}">${a}-${b}</i>`).join('')}${limpio(fin)}</td>
     <td class="fin">${p.gano ? 'Ganado' : 'Perdido'}</td></tr>`;
 }

@@ -1,4 +1,5 @@
 // Lo que se habla con el profe: sus consejos en papelitos, el plan de la semana y el ejercicio que se le pide. En PC va en la hoja de la derecha; en el celular, en un papel aparte.
+import { loQueTrabaja } from '../cuaderno-01/editor.js';
 import { limpio } from '../cuaderno-01/dibujos.js';
 import { mensajeDeLaTarjeta } from '../cuaderno-01/nota.js';
 
@@ -44,7 +45,7 @@ export function papelDelProfe(d) {
 
 // El pedido ------------------------------------------------------------------------------------------------------------------------
 
-const ejercicio = ({ clave, nombre, atributos, conMargen, pedido }) => `<button data-a="pedir:${clave}" aria-pressed="${pedido}"><b>${limpio(nombre)}</b><small>${limpio(atributos.map((a) => a.nombre).join(', '))}</small>${conMargen ? '' : '<small class="sin-margen">Hoy casi no te suma</small>'}</button>`;
+const ejercicio = ({ clave, nombre, atributos, conMargen, pedido }) => `<button data-a="pedir:${clave}" aria-pressed="${pedido}"><b>${limpio(nombre)}</b>${loQueTrabaja({ atributos, conMargen })}</button>`;
 /** Qué tan probable es que lo escuche, como una barra, y lo que más le juega en contra. */
 const chance = ({ porcentaje, texto, porQue }) => `<div class="chance"><b>${limpio(texto)}</b><span role="img" aria-label="${porcentaje} %"><i style="width:${porcentaje}%"></i></span>${porQue ? `<p>${limpio(porQue)}</p>` : ''}</div>`;
 /** La lista para pedirle uno. Contesta al jugar la semana y el pedido sigue en pie hasta que lo cambie. */

@@ -20,10 +20,10 @@ const conLaRemeraDe = async (quien, club) => retratoDe({ ...quien, ropa: await r
 const prendaDe = (club) => (club?.identidad ? camisetaDe(club.identidad.camiseta) : null);
 
 async function leer({ enviar, ver }) {
-  const [ficha, inicio, consejos, economia, equipo, mundo, { estado }] = await Promise.all([ver('fichaJugador'), ver('inicioJugador'), ver('consejos'), ver('economia'), ver('equipoPersonal'), ver('mundo'), enviar('estado')]);
+  const [ficha, inicio, plantilla, consejos, economia, equipo, mundo, { estado }] = await Promise.all([ver('fichaJugador'), ver('inicioJugador'), ver('plantilla'), ver('consejos'), ver('economia'), ver('equipoPersonal'), ver('mundo'), enviar('estado')]);
   const { aspecto, sexo, mano, edad } = inicio.persona; const quien = { aspecto, sexo, mano, edad }; const club = clubDeHoy(inicio);
   const [foto, fotoDeAca, prenda] = await Promise.all([conLaRemeraDe(quien, club), conLaRemeraDe(quien, { id: inicio.clubId, identidad: inicio.identidadDelClub }), prendaDe(club)]);
-  return { ...clubALaVista({ ficha, inicio, consejos, economia, equipo, mundo, prenda, figura: { foto, mano }, figuraDeAca: { foto: fotoDeAca, mano }, acciones: estado.acciones ?? [] }), quien };
+  return { ...clubALaVista({ ficha, inicio, plantilla, consejos, economia, equipo, mundo, prenda, figura: { foto, mano }, figuraDeAca: { foto: fotoDeAca, mano }, acciones: estado.acciones ?? [] }), quien };
 }
 
 export const pantalla = crearPantalla({
@@ -32,11 +32,12 @@ export const pantalla = crearPantalla({
   leer, vista: () => '', objetos: PESTANAS,
   fotosDe: ({ club, figura, pase }) => [club.prenda ?? camisetaDelClub(club.clubId), figura.foto, pase.figura.foto],
   alEmpezar: () => ({ orden: ORDEN_DE_ENTRADA }), alAbrir: () => ({ clubElegido: null, probada: null, equipoElegido: null, confirma: null }),
-  acciones({ estado, dibujar, mandar }) {
+  acciones({ estado, dibujar, mandar, irA }) {
     const accion = (id, parametros, texto, como) => mandar('accion', { id, parametros }, texto, como);
     return {
       confirmar(que) { estado.confirma = que || null; dibujar(); },
-      pedirClases: () => accion('pedirClases', {}, 'Tu profe aceptó darte clases particulares.'),
+      pedirClases: () => accion('pedirClases', {}, 'Tu profe aceptó. Cada clase la ponés vos en tu semana.'),
+      ponerClase: () => irA('cuaderno', { poner: 'clase' }),
       dejarClases: () => accion('dejarClases', {}, 'Dejaste las clases particulares.'),
       equipo(nivel) { Object.assign(estado, { equipoElegido: estado.equipoElegido === nivel ? null : nivel, confirma: null }); dibujar(); },
       contratarEquipo: (nivel) => mandar('equipoPersonal', { nivel }, 'Listo: desde esta semana entrenás con tu equipo.'),

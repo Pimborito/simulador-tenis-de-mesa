@@ -18,6 +18,7 @@ body { --u: 1px; --tinta-c: #17262c; --gris: #62747b; --papel: #f3f5f4; --menta:
 .al-pie { margin: 12px 6px 0; font-size: 14px; color: var(--gris); }
 @media (max-aspect-ratio: 1/1) {
   #cuarto { display: none; } /* el celular tapa todo: desenfocar una foto que no se ve solo gasta */
+  .del-menu { left: 12px; top: 6px; } .estado { padding-left: 52px; } /* las rayitas, en la barra de arriba del celular */
   .celular { width: calc(100% - 10px); height: calc(100% - 8px); max-height: none; aspect-ratio: auto; padding: 7px; border-radius: 34px; } .vidrio { border-radius: 27px; }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .celular { height: calc(100% - 6px); aspect-ratio: 13 / 9; padding: 7px; border-radius: 26px; } .vidrio { border-radius: 19px; } }

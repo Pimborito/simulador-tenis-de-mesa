@@ -54,7 +54,7 @@ Saltea semanas tranquilas y el balance suma todas y dice por qué paró. La tuer
 
 ## En el juego
 
-Se abre desde la habitación con la partida de verdad. Se guarda sola al cambiar la semana y al terminar de avanzarla; cerrar en el medio vuelve al momento antes de avanzar. El botón de volver del celular va de una lista o del plan a la semana, y de ahí a la habitación; mientras pasan los días no saca.
+Se abre desde la habitación con la partida de verdad. No guarda por su cuenta: avisa que hay algo sin guardar y, al terminar la semana, deja la copia de rescate (ver `juego-01/LEEME.md`); cerrar en el medio vuelve al momento antes de avanzar. Con `poner` en la dirección se llega eligiendo el horario de esa actividad. El botón de volver del celular va de una lista o del plan a la semana, y de ahí a la habitación; mientras pasan los días no saca.
 
 Para que no se trabe: lo que se mueve va con `transform` u `opacity` (nunca `width` ni variables que cambien en cada cuadro), lo que se copia en la hoja que gira pasa por `aliviar` y las fotos se muestran recién abiertas (`avance/fotos.js`).
 

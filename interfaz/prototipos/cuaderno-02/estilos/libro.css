@@ -27,3 +27,5 @@ body { overflow: hidden; background: #3a1c0c; }
 /* El mensaje, en el costado de la mesa: arriba taparía el título y la franja. */
 .mensaje { top: 31%; left: 10px; translate: none; flex-direction: column; align-items: flex-start; gap: 2px; width: calc(50vw - var(--mitad) - 20px); min-width: 128px; padding: 10px 12px; font-size: 15px; line-height: 1.25; } .mensaje button { min-height: 34px; } body { --mitad: calc(min(100dvh, 60vw) * .000642 * 1.11 * 950); }
 @media (min-width: 1600px) { .mensaje { max-width: 230px; margin-left: 20px; font-size: 17px; } }
+/* Mientras pasa la semana, el menú no está. */
+body:has(#mesa .avanza) .del-menu { display: none; }

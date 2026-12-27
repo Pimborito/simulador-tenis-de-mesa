@@ -2,9 +2,10 @@
 // También la que es un solo papel con pestañas (el perfil, el club): con `primero`, siempre hay uno a la vista y no se guarda en ningún lado.
 // Cada lugar trae sus vistas, cómo lee la API y sus acciones; acá no hay nada propio de ninguno.
 
+import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../menu/boton.js';
 import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../volver/volver.js';
+import { HOJA_DEL_CARTELITO } from './cartelito.js';
 import { bajarFotos } from '../pantalla/fotos.js';
-import { crearGuardador } from '../pantalla/guardar.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 
@@ -18,7 +19,7 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {string} [op.primero] el que se ve al entrar, si siempre hay uno a la vista
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
  * @param {() => object} [op.alEmpezar] lo que vuelve a cero al entrar, como la página de un álbum
- * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function }) => Record<string, Function>} op.acciones qué hace cada botón propio
+ * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function, irA: (pantalla: string, datos?: object) => Promise<void> }) => Record<string, Function>} op.acciones qué hace cada botón propio
  * @param {(estado: object, campo: HTMLInputElement, deCerca: HTMLElement) => void} [op.alEscribir] cuando se mueve una barra o se escribe
  * @param {(escena: HTMLElement) => void} [op.alDibujar] después de dibujar el lugar, para acomodar lo que va sobre la foto
  * @param {(senal: AbortSignal) => void} [op.alMontar] escuchas propias, que terminan con `senal`
@@ -33,11 +34,11 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
   /** `objeto`: el que se abre al llegar, cuando un aviso manda a verlo, y `parte`, a qué altura de su papel (`data-parte`). */
   async function preparar({ vidas, datos: { vida, objeto, parte } }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), objeto: objeto in objetos ? objeto : primero, parte, datos: await leerConFotos(vidas.servicio) }; }
 
-  function montar({ vida, objeto, parte, datos }, { vidas, volver: irse, senal }) {
+  function montar({ vida, objeto, parte, datos }, { vidas, ir, volver: irse, senal }) {
     const $ = (que) => document.querySelector(que); const { servicio } = vidas;
     const deCerca = $('#de-cerca'); const escena = $('#escena'); const aviso = $('#aviso');
     const s = { datos, objeto, ...alEmpezar(), ...alAbrir() };
-    let ocupado = false; let relojDelAviso; const guardado = crearGuardador(vidas, vida, (texto) => decir(texto, true));
+    let ocupado = false; let relojDelAviso;
 
     function decir(texto, error = false) {
       clearTimeout(relojDelAviso);
@@ -73,8 +74,8 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
       deCerca.querySelector('.papel').animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 140, fill: 'backwards', easing: 'ease-out' });
     }
 
-    /** Después de cambiar algo en la partida: se guarda y se vuelve a leer. */
-    async function releer() { guardado.pedir(); s.datos = await leerConFotos(servicio); }
+    /** Después de cambiar algo en la partida: se anota que está sin guardar y se vuelve a leer. */
+    async function releer() { vidas.cambio(); s.datos = await leerConFotos(servicio); }
 
     function volver() {
       const era = s.objeto;
@@ -93,8 +94,8 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
     const ACCIONES = {
       abrir(cual) { decir(''); Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
       volver,
-      async salir() { await guardado.listo; await irse('habitacion', { vida }); },
-      ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar }),
+      salir: () => irse('habitacion', { vida }),
+      ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar, irA: (cual, conQue) => ir(cual, { vida, ...conQue }, { reemplaza: true }) }),
     };
 
     /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */
@@ -114,8 +115,8 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
   }
 
   return {
-    hojas: [aca('base.css'), aca('de-cerca.css'), HOJA_DE_VOLVER, ...hojas].map((href) => ({ href })),
-    cuerpo: `<main id="escena" aria-label="${lugar.nombre}"></main><header><h1>${lugar.titulo}</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
+    hojas: [aca('base.css'), aca('de-cerca.css'), HOJA_DEL_CARTELITO, HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...hojas].map((href) => ({ href })),
+    cuerpo: `${BOTON_DEL_MENU}<main id="escena" aria-label="${lugar.nombre}"></main><header><h1>${lugar.titulo}</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
       <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
     despues: ['habitacion', 'cuaderno'], fotos, adelantar, preparar, montar,
   };

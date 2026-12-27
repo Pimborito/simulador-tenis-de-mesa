@@ -29,7 +29,8 @@ function franja(d) {
   const { dias, elegida, plan } = d; const f = franjaDe(dias, elegida); const a = f.actividad; const libre = a.tipo === 'libre';
   const dibujo = a.tipo === 'club' ? DEL_CLUB : LAMINAS[a.hobby ?? a.tipo]; const costo = f.fija ? null : enElCatalogo(plan.catalogo, a)?.costo;
   const que = f.fija ? 'Horario fijo' : f.estudio === 'elegido' ? 'Solo esta semana' : f.estudio === 'automatico' ? 'Si no elegís otro horario, acá estudiás' : f.turnoDelClub ? (a.tipo === 'club' ? 'Turno del club: vas a ir' : 'Turno del club: no vas') : libre ? 'No tenés nada en este horario' : '';
-  return `<section class="franja"><div><h2 class="marcado">${lugar(d)}</h2><h3>${libre ? 'Libre' : limpio(f.texto)}</h3>${[que, detalleDe(plan.catalogo, a), costo && `Sale ${costo.texto}`].filter(Boolean).map((t) => `<p>${limpio(t)}</p>`).join('')}
+  const detalle = detalleDe(plan.catalogo, a.ejercicios?.length > 1 && a.intensidad === 'normal' ? { ...a, intensidad: null } : a); // con dos ejercicios ocupa: la intensidad de siempre no se dice, y el turno al que no va ya se ve en la grilla
+  return `<section class="franja"><div><h2 class="marcado">${lugar(d)}</h2><h3>${libre ? 'Libre' : limpio(f.texto)}</h3>${[a.tipo !== 'club' && f.turnoDelClub && detalle ? '' : que, detalle, costo && `Sale ${costo.texto}`].filter(Boolean).map((t) => `<p>${limpio(t)}</p>`).join('')}
     ${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${libre ? 'Elegir actividad' : 'Cambiar'}</button>`}</div>${dibujo ? `<figure>${foto(dibujo)}</figure>` : ''}</section>`;
 }
 /** Con una actividad ya elegida, falta el horario. */

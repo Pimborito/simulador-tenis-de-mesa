@@ -30,12 +30,14 @@ footer .puerta { --puerta: 56px; } footer .puerta b { font-size: 16px; } /* más
   html { font-size: clamp(15px, 2.1vw, 19px); }
   #laptop { left: calc(50vw - var(--fondo-ancho) / 2); }
   footer { left: 12px; right: 12px; }
+  .del-menu { top: calc(var(--arriba) - 5px); } #pantalla > header.barra { padding-left: 50px; min-height: 36px; } /* en la barra de la pantalla: en la tapa hay calcomanías */
 }
 /* Celular acostado: se ve la parte de arriba de la pantalla. */
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {
   :root { --ancho: 96vw; --arriba: 14px; }
   html { font-size: 15px; }
   #pantalla { height: calc(100dvh - 14px - 56px); }
+  .del-menu { left: 2vw; top: 6px; } #pantalla > header.barra { padding-left: 50px; }
   footer { bottom: 5px; } footer .puerta { --puerta: 34px; margin-bottom: -4px; padding: 2px 18px 5px 14px; } footer .puerta b { font-size: 14px; }
   .oro { min-height: 44px; font-size: 20px; }
 }

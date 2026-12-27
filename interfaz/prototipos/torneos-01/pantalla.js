@@ -1,7 +1,7 @@
 // La laptop: el escritorio con las seis secciones y qué hace cada botón. Los datos están en modelo.js y lo que se ve lo arman las vistas.
 
 import { bajarFotos } from '../comun/pantalla/fotos.js';
-import { crearGuardador } from '../comun/pantalla/guardar.js';
+import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
 import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../comun/volver/volver.js';
 import { cartelDe } from './carteles.js';
 import { destinoDe, maximoDeCategorias, medallaDe, pideCategoria } from './datos.js';
@@ -38,7 +38,7 @@ async function preparar({ vidas, datos: { vida } }) {
 function montar({ vida }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const pagina = $('#pagina'); const aviso = $('#aviso');
   const corridas = { lista: 0, detalle: 0 }; // hasta dónde se corrió cada parte, para no perderlo al volver a dibujar
-  let ocupado = false; let reloj; const guardado = crearGuardador(vidas, vida, (texto) => decir(texto, true));
+  let ocupado = false; let reloj;
 
   /** @param {{ arriba?: boolean }} como `arriba` vuelve al principio la lista y el detalle */
   function dibujar({ arriba = false } = {}) {
@@ -47,11 +47,15 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     pagina.innerHTML = VISTAS[s.pestana]({ ...s, elegido: s.elegido[s.pestana], cambio: s.pestana === 'semana' && hayCambios() });
     s.recien = false; $('#pantalla').dataset.seccion = s.pestana;
     for (const parte of Object.keys(corridas)) { const e = pagina.querySelector(`.${parte}`); if (e) e.scrollTop = corridas[parte]; }
+    pagina.querySelector('.solapas [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); acomodarSolapas();
     for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.a === `pestana:${s.pestana}`);
   }
+  /** Las solapas que no entran se esfuman del lado por donde siguen. */
+  function acomodarSolapas() { const e = pagina.querySelector('.solapas'); if (!e) return; e.classList.toggle('antes', e.scrollLeft > 4); e.classList.toggle('sigue', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }
+  pagina.addEventListener('scroll', ({ target }) => { if (target.matches('.solapas')) acomodarSolapas(); }, { capture: true, passive: true }); addEventListener('resize', acomodarSolapas, { signal: senal });
   function decir(texto, error = false) { clearTimeout(reloj); aviso.textContent = texto; aviso.classList.toggle('error', error); if (texto) reloj = setTimeout(() => decir(''), 4500); }
-  /** Después de cambiar algo en la partida: se guarda y se vuelve a leer. */
-  async function cambio() { guardado.pedir(); await leerTodo(); }
+  /** Después de cambiar algo en la partida: se anota que está sin guardar y se vuelve a leer. */
+  async function cambio() { vidas.cambio(); await leerTodo(); }
   function alaLista() { s.enDetalle = false; dibujar(); }
 
   async function anotar(anotado) {
@@ -76,7 +80,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     confirmarFalta(si) { s.confirmaFalta = si === 'si'; dibujar(); },
     async faltar(si) { await enviar('faltarAlEquipo', { faltar: si === 'si' }); s.confirmaFalta = false; await cambio(); dibujar(); decir(si === 'si' ? 'Le avisaste al capitán que no vas.' : 'Jugás con tu equipo.'); },
     loQueViene() { pagina.querySelector('.viene').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
-    async aLaSeleccion() { await guardado.listo; await ir('celular', { vida, app: 'seleccion' }); },
+    aLaSeleccion: () => ir('celular', { vida, app: 'seleccion' }),
     volver: alaLista,
     anotar: () => anotar(true),
     borrar: () => anotar(false),
@@ -92,7 +96,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     masCandidatos() { s.candidatosALaVista = Infinity; dibujar(); },
     async tipo(cual) { await leerJugados(cual); await bajarFotos(FOTOS.jugados()); dibujar(); },
     async masTorneos() { await masJugados(); await bajarFotos(FOTOS.jugados()); dibujar(); },
-    async salir() { await guardado.listo; await volver('habitacion', { vida }); },
+    salir: () => volver('habitacion', { vida }),
   };
 
   /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */
@@ -121,9 +125,9 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
 
 export const pantalla = {
   letras: [aca('estilos/letras.css')],
-  hojas: ['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => ({ href: aca(`estilos/${h}.css`) })).concat({ href: HOJA_DE_VOLVER }),
-  cuerpo: `<div id="laptop" aria-hidden="true"></div>
-    <main id="pantalla"><header><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
+  hojas: [HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => aca(`estilos/${h}.css`))].map((href) => ({ href })),
+  cuerpo: `${BOTON_DEL_MENU}<div id="laptop" aria-hidden="true"></div>
+    <main id="pantalla"><header class="barra"><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
       <nav role="tablist">${Object.entries(PESTANAS).map(([clave, [nombre, icono]]) => `<button role="tab" data-a="pestana:${clave}"><img src="${imagen(`icono-${icono}`)}" alt="">${nombre}</button>`).join('')}</nav>
       <section id="pagina"></section><p id="aviso" role="status"></p></main>
     <footer>${BOTON_DE_VOLVER}</footer>`,

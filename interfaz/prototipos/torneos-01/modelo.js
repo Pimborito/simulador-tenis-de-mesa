@@ -14,7 +14,7 @@ export const s = {
   borrador: null, // la ficha de inscripción que se está completando
   recien: false, // el sello cae solo la primera vez que se dibuja
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
-  ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null, mundo: null, carrera: null }, clubes: null, falta: null, confirmaFalta: false,
+  ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null, mundo: null, carrera: null, suyo: null }, clubes: null, falta: null, confirmaFalta: false,
   viene: null, europa: null, torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
 };
 /** La laptop recién abierta. */
@@ -24,8 +24,8 @@ export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: fal
 export async function leerRanking() {
   const { sexo, division, categoria } = s.ranking;
   const { deCarrera } = s.ranking;
-  const [{ datos: mundo }, { datos: carrera }] = await Promise.all([enviar('ver', { pantalla: 'mundo', cuantos: 100, categoria, ...(sexo && { sexo }), ...(division && { division }) }), enviar('ver', { pantalla: 'carreraDeCampeones', ...(deCarrera && { tabla: deCarrera }) })]);
-  Object.assign(s.ranking, { mundo, carrera, deCarrera: carrera.tabla.clave, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division });
+  const [{ datos: mundo }, { datos: carrera }, { datos: { nacional, tmt } }] = await Promise.all([enviar('ver', { pantalla: 'mundo', cuantos: 100, categoria, ...(sexo && { sexo }), ...(division && { division }) }), enviar('ver', { pantalla: 'carreraDeCampeones', ...(deCarrera && { tabla: deCarrera }) }), enviar('ver', { pantalla: 'ranking' })]);
+  Object.assign(s.ranking, { mundo, carrera, suyo: { nacional, tmt }, deCarrera: carrera.tabla.clave, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division });
 }
 /** La misma categoría de la Carrera en la otra rama; la que no tiene par (Honor, Mayores damas) va a la primera. */
 export function cambiarDeRama(rama) { const { carrera: { tablas }, deCarrera } = s.ranking; const suyas = tablas.filter((t) => t.rama.clave === rama); s.ranking.deCarrera = (suyas.find((t) => t.clave.split('-')[0] === deCarrera.split('-')[0]) ?? suyas[0]).clave; }
