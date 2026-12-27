@@ -121,7 +121,7 @@ export const pantalla = {
     ...['../comun/libro/hoja.css', '../comun/avisos/avisos.css', '../comun/avisos/planilla.css', '../comun/europa/postal.css'].map((h) => ({ href: aca(h) })),
     ...['estilos/libro.css', 'estilos/derecha.css'].map((h) => ({ href: aca(h), media: PC })), { href: aca('estilos/avance.css') }, { href: aca('estilos/papeles.css') }, ...HOJAS_DEL_BOTON.map((href) => ({ href })),
   ],
-  cuerpo: `<main id="mesa"></main>${BOTON_DEL_MENU}<section id="papeles" hidden></section><div id="aviso" class="mensaje" role="status"></div>`,
+  cuerpo: `${BOTON_DEL_MENU}<main id="mesa"></main><section id="papeles" hidden></section><div id="aviso" class="mensaje" role="status"></div>`,
   despues: ['habitacion'], fotos: () => [...HOJAS_DEL_LIBRO, TITULO, ...archivosDeLasFotos()],
   adelantar, preparar, montar,
 };

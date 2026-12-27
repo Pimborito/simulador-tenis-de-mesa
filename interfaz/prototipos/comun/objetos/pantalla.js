@@ -4,6 +4,7 @@
 
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../menu/boton.js';
 import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../volver/volver.js';
+import { HOJA_DEL_CARTELITO } from './cartelito.js';
 import { bajarFotos } from '../pantalla/fotos.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
@@ -114,9 +115,9 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
   }
 
   return {
-    hojas: [aca('base.css'), aca('de-cerca.css'), HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...hojas].map((href) => ({ href })),
-    cuerpo: `<main id="escena" aria-label="${lugar.nombre}"></main><header><h1>${lugar.titulo}</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
-      <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}${BOTON_DEL_MENU}</footer>`,
+    hojas: [aca('base.css'), aca('de-cerca.css'), HOJA_DEL_CARTELITO, HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...hojas].map((href) => ({ href })),
+    cuerpo: `${BOTON_DEL_MENU}<main id="escena" aria-label="${lugar.nombre}"></main><header><h1>${lugar.titulo}</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
+      <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
     despues: ['habitacion', 'cuaderno'], fotos, adelantar, preparar, montar,
   };
 }

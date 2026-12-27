@@ -15,7 +15,7 @@ Las pantallas conectadas, con una sola partida. El motor arranca una vez, al abr
 
 ## El menú y el guardado
 
-- **El menú** (`comun/menu/`) vive en `principal.js`, por encima de las pantallas: lleva a cualquiera sin pasar por la habitación, guarda, abre los ajustes (`comun/ajustes/`, los mismos de la pantalla principal) y sale. Cada pantalla solo pone su botón, `BOTON_DEL_MENU`, con `HOJAS_DEL_BOTON`. Lo atiende `data-menu`, así que no se cruza con los `data-a` de la pantalla. Qué tiene algo para hacer sale de `pendientes.js`, que también usa la habitación. Mientras pasa la semana no está.
+- **El menú** (`comun/menu/`) vive en `principal.js`, por encima de las pantallas: lleva a cualquiera sin pasar por la habitación, guarda, abre los ajustes (`comun/ajustes/`, los mismos de la pantalla principal) y sale. Cada pantalla solo pone su botón, `BOTON_DEL_MENU` (las tres rayitas, arriba a la izquierda), con `HOJAS_DEL_BOTON` antes que sus hojas, que lo corren si ahí tienen algo. Lo atiende `data-menu`, así que no se cruza con los `data-a` de la pantalla. Qué tiene algo para hacer sale de `pendientes.js`, que también usa la habitación. Mientras pasa la semana no está.
 - **Se guarda a mano** (`comun/vidas/vidas.js`). Una pantalla que cambia algo llama a `vidas.cambio()`; nadie guarda por su cuenta. Salir con algo sin guardar pregunta, también con el botón de volver.
 - **La copia de rescate** va en su propia ranura (`rescate1` a `rescate3`) y nunca pisa lo guardado: se hace al pasar cada semana y al dejar la app. Si el juego se cerró sin guardar, la pantalla principal pregunta desde dónde seguir. Se borra al guardar o al salir sin guardar.
 - **El automático** se elige en Ajustes: nunca (como viene), cada año o cada mes. El del motor queda apagado.

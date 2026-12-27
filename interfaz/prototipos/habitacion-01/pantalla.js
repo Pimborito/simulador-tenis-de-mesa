@@ -30,10 +30,7 @@ async function preparar({ vidas, datos: { vida } }) {
 
 function montar({ vida, datos, pieza }, { ir, senal }) {
   const lugar = document.querySelector('#habitacion'); document.querySelector('body > header').innerHTML = cabecera(datos); lugar.replaceChildren(pieza);
-  parada.addEventListener('change', async () => { const otra = await armarPieza(vista(), datos); if (!senal.aborted) { lugar.replaceChildren(otra); acomodarBoton(); } }, { signal: senal });
-  /** En la PC, el botón de abajo va al lado de los pies del jugador. */
-  const acomodarBoton = () => document.querySelector('body > footer').style.setProperty('--pies', `${lugar.querySelector('.cosa.jugador').getBoundingClientRect().right}px`);
-  acomodarBoton(); addEventListener('resize', acomodarBoton, { signal: senal });
+  parada.addEventListener('change', async () => { const otra = await armarPieza(vista(), datos); if (!senal.aborted) lugar.replaceChildren(otra); }, { signal: senal });
   const elDe = (boton) => lugar.querySelector(`.objeto.${boton.dataset.a}`);
   for (const [que, encendido] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) lugar.addEventListener(que, ({ target, pointerType }) => { if (target.matches('.cosa') && pointerType !== 'touch') elDe(target).classList.toggle('encendido', encendido); }, { signal: senal });
   addEventListener('click', ({ target }) => {
@@ -44,8 +41,8 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
 }
 
 export const pantalla = {
-  hojas: ['../comun/objetos/base', 'estilos/habitacion', 'estilos/movimiento'].map((h) => ({ href: aca(`${h}.css`) })).concat(HOJAS_DEL_BOTON.map((href) => ({ href }))),
-  cuerpo: `<main id="habitacion"></main><header></header><footer>${BOTON_DEL_MENU}</footer><p id="aviso" role="status"></p>`,
+  hojas: [...HOJAS_DEL_BOTON, ...['../comun/objetos/base', 'estilos/habitacion', 'estilos/movimiento'].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
+  cuerpo: `${BOTON_DEL_MENU}<main id="habitacion"></main><header></header><p id="aviso" role="status"></p>`,
   despues: ['cuaderno', 'laptop', 'perfil', 'club', 'lata', 'album', 'celular', 'portada'],
   fotos: () => fotosDeLaPieza(vista()), adelantar: async () => bajarFotos([aca(`imagenes/${vista()}/cuarto.webp`)]), preparar, montar,
 };

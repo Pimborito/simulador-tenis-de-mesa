@@ -125,12 +125,12 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
 
 export const pantalla = {
   letras: [aca('estilos/letras.css')],
-  hojas: ['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => ({ href: aca(`estilos/${h}.css`) })).concat([HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON].map((href) => ({ href }))),
-  cuerpo: `<div id="laptop" aria-hidden="true"></div>
-    <main id="pantalla"><header><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
+  hojas: [HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => aca(`estilos/${h}.css`))].map((href) => ({ href })),
+  cuerpo: `${BOTON_DEL_MENU}<div id="laptop" aria-hidden="true"></div>
+    <main id="pantalla"><header class="barra"><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
       <nav role="tablist">${Object.entries(PESTANAS).map(([clave, [nombre, icono]]) => `<button role="tab" data-a="pestana:${clave}"><img src="${imagen(`icono-${icono}`)}" alt="">${nombre}</button>`).join('')}</nav>
       <section id="pagina"></section><p id="aviso" role="status"></p></main>
-    <footer>${BOTON_DE_VOLVER}${BOTON_DEL_MENU}</footer>`,
+    <footer>${BOTON_DE_VOLVER}</footer>`,
   despues: ['habitacion', 'cuaderno', 'celular'], fotos: () => TODAS,
   adelantar, preparar, montar,
 };

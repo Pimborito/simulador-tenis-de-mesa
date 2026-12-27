@@ -1,2 +1,5 @@
-/* El botón del menú. En la habitación y en el cuaderno, que no tienen puerta, lo ubica su hoja. En las demás va al lado de la puerta, apoyado a la misma altura que su cartel. */
-.puerta + .del-menu { align-self: end; margin: 0 auto 7px 4px; }
+/* Las tres rayitas, siempre en la misma esquina. Se puede tocar bastante más allá del dibujo. Lo que cada pantalla tiene arriba a la izquierda les deja el lugar. */
+.del-menu { position: fixed; z-index: 4; left: 4px; top: max(1px, env(safe-area-inset-top)); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; background: none; color: #fff3d8; cursor: pointer; touch-action: manipulation; }
+.del-menu svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 1px #000c) drop-shadow(0 1px 2px #000c); }
+.del-menu:hover svg { stroke: #ffcd69; } .del-menu:active { translate: 0 1px; }
+body:has(> .del-menu) > header { left: var(--despues-del-menu, 54px); } body:has(> .del-menu) > #de-cerca .volver { left: 56px; }
