@@ -3,8 +3,8 @@
 import { crearServicio } from '../servicio.js';
 
 export const LUGARES = [1, 2, 3];
-export const DE_PRUEBA = 4; // aparte de la mesa: la del panel de pruebas (`comun/situaciones/`)
-const ranura = (lugar) => `manual${lugar}`; const deRescate = (lugar) => `rescate${lugar}`;
+export const DE_PRUEBA = 4; // aparte de la mesa: la del panel de pruebas (`comun/situaciones/`). El motor le da su propia ranura y se guarda sola, así que no lleva copia de rescate
+const ranura = (lugar) => (lugar === DE_PRUEBA ? 'prueba' : `manual${lugar}`); const deRescate = (lugar) => (lugar === DE_PRUEBA ? ranura(lugar) : `rescate${lugar}`);
 const APUNTES = 'una-vida-de-mesa:apuntes:'; // lo que cada vida elige en las pantallas y al motor no le importa
 const DIFICULTAD = 'una-vida-de-mesa:dificultad'; const AUTOMATICO = 'una-vida-de-mesa:guardado-automatico';
 /** Cada cuánto se guarda solo. `toca`: con cuándo se guardó la última vez y cuándo es ahora, `{ anio, semana }`. */
@@ -26,15 +26,15 @@ export function crearVidas(trabajador) {
 
   /** Lo guardado en cada lugar que se pide: la vida o `null`. */
   async function guardadas(lugares) {
-    const { ranuras } = await enviar('guardados'); const en = (cual) => ranuras.find((r) => r.ranura === cual);
+    const { ranuras, prueba } = await enviar('guardados'); const en = (cual) => [...ranuras, prueba].find((r) => r?.ranura === cual);
     return lugares.map((lugar) => { const v = en(ranura(lugar)); const copia = v && en(deRescate(lugar)); return v ? { ...v, lugar, rescate: copia && copia.fecha > v.fecha ? copia : null } : null; });
   }
   /** Abre una copia y la guarda en un lugar. */
-  async function traerA(lugar, base64) { await rescatar(); abierta = null; await enviar('importar', { base64 }); await guardar(lugar); }
+  async function traerA(lugar, base64) { await rescatar(); abierta = null; await enviar('importar', { base64, dePrueba: lugar === DE_PRUEBA }); await guardar(lugar); }
   async function guardar(lugar = abierta) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; sinGuardar = sinRescatar = false; await borrarRescate(lugar); return respuesta; }
   function rescatar() { if (abierta && sinRescatar) { sinRescatar = false; const lugar = abierta; rescatando = rescatando.then(() => enviar('guardar', { ranura: deRescate(lugar) })).catch(() => { sinRescatar = true; }); } return rescatando; }
 
-  async function borrarRescate(lugar) { await rescatando; await enviar('borrarGuardado', { ranura: deRescate(lugar) }); }
+  async function borrarRescate(lugar) { await rescatando; if (lugar !== DE_PRUEBA) await enviar('borrarGuardado', { ranura: deRescate(lugar) }); }
 
   return {
     servicio, ajustar,
@@ -57,11 +57,11 @@ export function crearVidas(trabajador) {
     guardar,
     /** Algo cambió en la vida abierta y todavía no se guardó. */
     cambio() { sinGuardar = sinRescatar = true; },
-    get sinGuardar() { return sinGuardar; },
+    get sinGuardar() { return sinGuardar && abierta !== DE_PRUEBA; },
     /** Terminó una semana: se guarda si toca el automático y, si no, queda la copia de rescate. */
     async pasoLaSemana() {
       this.cambio(); const [guardada, { estado }] = await Promise.all([this.guardada(abierta), enviar('estado')]);
-      if (AUTOMATICOS[this.automatico].toca(guardada, estado.fecha)) await this.guardar(); else await this.rescatar();
+      if (abierta !== DE_PRUEBA && AUTOMATICOS[this.automatico].toca(guardada, estado.fecha)) await this.guardar(); else await this.rescatar();
     },
     /** Deja la copia de rescate si hay algo sin guardar. En medio de una semana no se puede: queda la anterior. */
     rescatar,
@@ -87,6 +87,8 @@ export function crearVidas(trabajador) {
       try { await traerA(lugar, enBase64(await archivo.arrayBuffer())); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
       return lugar;
     },
+    /** Empieza la vida de prueba en una de las situaciones que arma el motor. */
+    async probarSituacion(cual) { await rescatar(); abierta = null; borrarApuntes(DE_PRUEBA); await enviar('situacion', { cual }); await guardar(DE_PRUEBA); },
     /** Deja una partida ya jugada como la vida de prueba. */
     async probar(bytes) { borrarApuntes(DE_PRUEBA); await traerA(DE_PRUEBA, enBase64(bytes)); },
     /** Deja una copia de una vida de la mesa, como está ahora, como la de prueba. */

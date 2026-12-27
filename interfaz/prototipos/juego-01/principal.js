@@ -74,7 +74,7 @@ let tocado = null; addEventListener('click', ({ target }) => { tocado = target.c
 /** Vuelve a la pantalla de donde se vino, sin sumar pasos al botón de volver del celular. */
 async function volver(clave, datos) { await ir(clave, datos, { reemplaza: true }); if (history.state?.desde === clave) { yaVolvio = true; history.back(); } }
 let yaVolvio = false;
-const menu = crearMenu({ vidas, ir, volver, donde: () => ({ clave: puesta.clave, vida: Number(puesta.datos.vida) }) }); const pruebas = crearPanelDePruebas({ vidas, ir });
+const donde = () => ({ clave: puesta.clave, vida: Number(puesta.datos.vida) }); const menu = crearMenu({ vidas, ir, volver, donde }); const pruebas = crearPanelDePruebas({ vidas, ir, donde });
 addEventListener('popstate', async () => {
   if (yaVolvio) { yaVolvio = false; return; } // la pantalla ya está puesta: solo se acomoda el historial
   while (yendo) await new Promise((listo) => { setTimeout(listo, 60); });
