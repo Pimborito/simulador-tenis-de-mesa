@@ -58,8 +58,24 @@ VARIANTES = {
 # De cada golpe de una secuencia: el gesto, qué repetición de la captura usa, la variante, cuántos segundos vuela la pelota hasta el rival
 # y con cuánto efecto sale (giros, en vueltas por segundo). vuelta: segundos que tarda en volver. adelante: cuánto más cerca de
 # la mesa se para que en los otros golpes.
+# El salto con que un jugador se corre de costado, medido en el video del drive (cuadros 118 a 132): se despega el pie que empuja, enseguida el del
+# lado al que va, hay un momento con los dos en el aire y caen casi juntos, con la base abierta. No son pasos (Román, 26/12/2026).
+# dura: segundos. empuja y va: en qué parte del salto está en el aire cada pie. pie y cadera: cuántos metros suben. hunde: cuánto baja la cadera
+# antes y al caer. largo: lo más que se corre de un salto; más lejos, da dos. cae: segundos antes del toque en que ya está plantado.
+SALTO = dict(dura=0.28, empuja=(0.0, 0.68), va=(0.30, 1.0), pie=0.06, cadera=0.09, hunde=0.03, largo=0.62, cae=0.27)
+# corrido: cuántos metros hacia la derecha del centro está la pelota. Es la prueba de un mismo golpe con la pelota en los cinco lugares del motor
+# (ZONAS_FINAS de engine/partido/pelota.js): el gesto no cambia, y para llegar salta de costado.
+LUGARES = {"Muy abierta al revés": -0.85, "Al revés": -0.45, "Al medio": 0.05, "A la derecha": 0.50, "Muy abierta a la derecha": 0.90}
 _n = dict(vuelo=0.40, vuelta=0.40)
+_l = dict(gesto="derecha", toma=3, vuelo=0.50, vuelta=0.50)
 SECUENCIAS = {
+    "drive-lugares": dict(
+        lugar=(0.17, 0.60),
+        golpes=[
+            _l | dict(nombre=n, corrido=LUGARES[n])
+            for n in ("Al medio", "Muy abierta a la derecha", "A la derecha", "Al revés", "Muy abierta al revés")
+        ],
+    ),
     "intercalados": dict(
         lugar=(0.08, 0.36),
         golpes=[
@@ -157,8 +173,9 @@ PUNTOS = {
 
 # Un punto en que cada golpe es una captura entera: el saque de SAQUES, la recepción de RECEPCIONES, que la hace el rival, y la respuesta del que saca.
 # despues: segundos entre los dos toques. toca: dónde le pega el que saca, de costado (x) y desde el borde (z), y a qué altura.
-# alcanza: cuánto más lejos que en el video llega la paleta al tocar, porque el brazo de la miniatura es más largo. llega, vuelve y pasos:
-# lo mismo que en PUNTOS, en segundos desde ese toque. la_deja: dónde pica la que devuelve el rival, y remata, la última.
+# alcanza: cuánto más lejos que en el video llega la paleta al tocar, porque el brazo de la miniatura es más largo. llega y vuelve: lo
+# mismo que en PUNTOS, en segundos desde ese toque. pasos: los de cada pie, contados mirando el video: cuándo se levanta y cuándo pisa, cuántos metros
+# sube y en qué momento de la captura está el lugar donde pisa (None: la posición de juego). rebote: el saltito para acomodarse, arriba y abajo. la_deja: dónde pica la que devuelve el rival, y remata, la última.
 PUNTOS_CORTOS = {
     "saque-corta-y-larga": dict(
         saque="saque",
@@ -170,8 +187,11 @@ PUNTOS_CORTOS = {
         alcanza=(0.05, -0.43),
         llega=(-0.95, -0.55),
         vuelve=(0.34, 0.95),
-        pasos_antes=dict(D=(-1.10, -0.84), I=(-0.92, -0.60)),
-        pasos_despues=dict(D=(0.28, 0.62), I=(0.52, 0.88)),
+        pasos=dict(
+            D=[(-1.04, -0.80, 0, -0.74), (-0.62, -0.47, 0.05, -0.42), (-0.36, -0.07, 0.10, 0.10), (0.26, 0.44, 0.07, 0.48), (0.58, 0.80, 0.06, None)],
+            I=[(-1.04, -0.88, 0.07, -0.76), (-0.65, -0.46, 0.06, -0.36), (-0.19, -0.03, 0.05, 0.08), (0.34, 0.50, 0.06, 0.50), (0.70, 0.92, 0.05, None)],
+        ),
+        rebote=(-0.56, -0.40),
         queda=0.55,
         la_deja=dict(donde=(0.40, -0.83), giro=(-30, 0, 0), tarda=0.39),
         remata=dict(donde=(0.35, -2.42), giro=(25, 0, 0), tarda=0.36),
@@ -198,3 +218,17 @@ RECEPCIONES = {
         nombre="Toque corto",
     ),
 }
+# El mismo toque con el saque cayendo en los cinco lugares. El que recibe espera siempre donde lo hace en el aprobado; salta de costado y entra con
+# el derecho. salta: cuándo, en segundos desde el toque (el saque sale a los -0,80). El saque del rival es el mismo movimiento: cambia a dónde sale la pelota.
+# cae: dónde pica el saque de cada lado (x), visto por el que saca.
+for _i, (_nombre, _propio, _lejos, _va) in enumerate([
+    ("Muy abierta al revés", -0.36, 0.42, -0.45),
+    ("Al revés", -0.42, 0.15, -0.15),
+    ("Al medio", -0.45, -0.05, 0.0),
+    ("A la derecha", -0.50, -0.27, 0.12),
+    ("Muy abierta a la derecha", -0.54, -0.46, 0.25),
+]):  # fmt: skip
+    _r = RECEPCIONES["toque-corto"]
+    RECEPCIONES[f"toque-lugar-{_i + 1}"] = _r | dict(
+        cae=(_propio, _lejos), salta=-0.74, toque=_r["toque"] | dict(donde=(_va, -1.86)), nombre=_nombre
+    )

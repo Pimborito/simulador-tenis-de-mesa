@@ -3,7 +3,7 @@
 // parámetros; `hacerAccion` la ejecuta. Nada de esto toca reglas: son las funciones de engine/carrera y engine/entrenador.
 
 import { ZONAS_GEO } from '../data/geografia.js';
-import { ANTEOJOS, ASPECTO } from '../data/aspecto.js';
+import { ANTEOJOS, ASPECTO, BARBA } from '../data/aspecto.js';
 import { CLUBES } from '../data/clubes.js';
 import { ESTILOS } from '../data/atributos.js';
 import { ARRANQUES, PASE_A_ENTRENADOR, RECATEGORIZACION } from '../data/carrera.js';
@@ -14,6 +14,7 @@ import { aniosInactivo, dondeQuedaria, puedeRecategorizarse, referenciaDeDivisio
 import {
   puedeCambiarDeClub, pedirPase, pedirClases, dejarClases, pasarAFetemba, pedirRecategorizacion, motivoDeNoRetirarse, retirarse, profeDelUsuario,
 } from '../engine/carrera/partida.js';
+import { cambiarBarba, motivoDeNoBarba } from '../engine/carrera/aspecto.js';
 import { clubMasCercano } from '../engine/carrera/dondeEmpieza.js';
 import { CARRERAS, RITMOS, TEXTOS_DE_ESTUDIO } from '../data/estudioYTrabajo.js';
 import { estudiarYTrabajar, ocupacionEscrita, titulosDe, vaALaEscuela } from '../engine/carrera/estudioYTrabajo.js';
@@ -102,6 +103,13 @@ function accionDeMaterial(partida) {
   return dispo('material', 'Elegir el material', { calidad });
 }
 
+/** Cambiarse la barba (v0.142.0), en las dos etapas y cuando quiera: una lista de una acción, vacía para quien no la usa. */
+function accionesDeBarba({ usuario }) {
+  if (usuario.sexo !== BARBA.sexo) return [];
+  const [id, texto, motivo] = ['cambiarBarba', 'Cambiar la barba', motivoDeNoBarba(usuario)];
+  return [motivo ? noDispo(id, texto, motivo) : dispo(id, texto, { barba: lista(BARBA.opciones).map((o) => ({ ...o, actual: o.clave === usuario.aspecto.barba })) })];
+}
+
 /** Cambiar el estudio y el trabajo (v0.117.0), en las dos etapas: los parámetros son opcionales y lo que falta queda como está (el detalle, en la pantalla `estudioYTrabajo`). */
 function accionDeEstudioYTrabajo({ usuario }) {
   if (vaALaEscuela(usuario)) return noDispo('estudiarYTrabajar', 'Estudiar y trabajar', TEXTOS_DE_ESTUDIO.motivos.edad);
@@ -134,7 +142,7 @@ export function acciones(partida) {
     return [principal
       ? dispo('cambiarEnfoque', 'Cambiar el enfoque', { estilo: OPCIONES_DE_PARTIDA.estilos })
       : noDispo('cambiarEnfoque', 'Cambiar el enfoque', 'Solo el entrenador principal elige el enfoque'),
-    accionDeEstudioYTrabajo(partida), ...(partida.club ? [accionDeIdentidad(partida)] : accionesParaTenerClub(partida))];
+    accionDeEstudioYTrabajo(partida), ...accionesDeBarba(partida), ...(partida.club ? [accionDeIdentidad(partida)] : accionesParaTenerClub(partida))];
   }
   const resultado = [];
   resultado.push(puedeCambiarDeClub(partida) ? dispo('pedirPase', 'Pedir el pase a otro club', { clubId: clubesParaElPase(partida) }) : noDispo('pedirPase', 'Pedir el pase a otro club', 'El libro de pases está cerrado'));
@@ -145,7 +153,7 @@ export function acciones(partida) {
     resultado.push(usuario.tmt?.rating != null ? dispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', { sigueEnTmt: [{ clave: 'no', texto: 'Dejar el TMT' }, { clave: 'si', texto: 'Seguir también en el TMT' }] })
       : noDispo('pasarAFetemba', 'Pasar a la federación (FeTeMBA)', 'Primero tenés que jugar un torneo TMT'));
   }
-  resultado.push(accionDeMaterial(partida), accionDeEstudioYTrabajo(partida));
+  resultado.push(accionDeMaterial(partida), accionDeEstudioYTrabajo(partida), ...accionesDeBarba(partida));
   if (usuario.federacion?.inactivo) resultado.push(accionDeRecategorizarse(partida));
   resultado.push(accionDeRetirarse(partida));
   return resultado;
@@ -171,6 +179,7 @@ export function hacerAccion(partida, { id, parametros = {} }) {
     case 'retirarse': retirarse(partida); return { ok: true };
     case 'material': return cambiarDeMaterial(partida, parametros.calidad);
     case 'estudiarYTrabajar': return cambiarElEstudioYElTrabajo(partida, disponible.parametros, parametros);
+    case 'cambiarBarba': return cambiarBarba(partida.usuario, parametros.barba);
     case 'cambiarEnfoque': cambiarEnfoque(partida, parametros); return { ok: true };
     case 'fundarClub': {
       const r = fundarClub(partida, { nombre: parametros.nombre, zona: parametros.zona, mesas: Number(parametros.mesas), aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0), identidad: parametros.identidad ?? null });

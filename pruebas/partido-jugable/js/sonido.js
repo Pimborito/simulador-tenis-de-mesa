@@ -29,4 +29,14 @@ export const enLaPaleta = (fuerza = 0.5) => golpecito(620, 0.07, 0.42 * fuerza, 
 export const enLaRed = () => soplo({ dura: 0.14, fuerza: 0.2, tono: 700, ancho: 0.8 });
 export const lapiz = (dura) => soplo({ dura, fuerza: 0.05, tono: 3400, ancho: 1.2, sube: 0.03 });
 export const gente = (contenta) => { soplo({ dura: contenta ? 1.9 : 1.1, fuerza: contenta ? 0.2 : 0.07, tono: contenta ? 1100 : 480, ancho: 0.6, sube: 0.18 }); };
-export const latido = () => { golpecito(58, 0.16, 0.7, 0); setTimeout(() => golpecito(50, 0.18, 0.5, 0), 190); };
+const latido = (fuerza) => { golpecito(58, 0.16, 0.8 * fuerza, 0); setTimeout(() => golpecito(50, 0.18, 0.55 * fuerza, 0), 190); };
+
+/** Lo que se oye de fondo según lo que aprieta el punto: la gente que se va callando y el corazón, cada vez más fuerte y más seguido. */
+const FONDO = [{ gente: 0.02 }, { gente: 0.009, corazon: 0.45, cada: 1350 }, { gente: 0.003, corazon: 0.75, cada: 1000 }, { gente: 0, corazon: 1, cada: 720 }];
+let murmullo = null; let corazon = null; let sonando = null;
+/** @param {number|null} tension la de momentos.js, o null para que no se oiga nada */
+export function fondo(tension) {
+  if (!audio || !prendido) return; if (!murmullo) { const r = audio.createBufferSource(); const f = audio.createBiquadFilter(); murmullo = audio.createGain(); r.buffer = ruido; r.loop = true; f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = 0.5; murmullo.gain.value = 0; r.connect(f).connect(murmullo).connect(audio.destination); r.start(); }
+  if (tension === sonando) return; sonando = tension; const como = FONDO[tension] ?? { gente: 0 };
+  murmullo.gain.setTargetAtTime(como.gente, audio.currentTime, 0.5); clearInterval(corazon); if (como.cada) { latido(como.corazon); corazon = setInterval(() => latido(como.corazon), como.cada); }
+}

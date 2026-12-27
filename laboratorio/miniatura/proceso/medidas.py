@@ -13,6 +13,7 @@ CADERA = np.array([0, 1.1, 0.0])
 CUELLO = CADERA + [0, 0.922, 0]
 CABEZA = CUELLO + [0, 0.394, -0.02]
 TOBILLO = 0.222  # altura del tobillo con el pie apoyado
+PUNTA = 0.154  # altura de la punta del pie cuando está apoyada
 _v = lambda *a: np.array(a, float)
 u = lambda v: v / np.linalg.norm(v)
 

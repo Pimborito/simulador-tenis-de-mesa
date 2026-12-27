@@ -64,7 +64,7 @@ import { cambiosDeAtributos } from './cambiosDeAtributos.js';
 import { anotarHastaDonde } from './hastaDonde.js';
 import { conSuEquipo, semanaConSuEquipo } from './equipoPersonal.js';
 import { companeroDelUsuario, cerrarSemanaDeLaPareja } from './parejaDeDobles.js';
-import { jugarConSuPlan } from './planTactico.js';
+import { jugarLosDelUsuario } from './partidosDelUsuario.js';
 import { anotadosAfuera, loQueLoOcupa, torneosQueNoJugo } from './torneosDeAfuera.js';
 import { conLaFalta, cerrarFalta } from './faltaAlEquipo.js';
 import { semanaAbsoluta } from '../internacional/mundoExterior.js';
@@ -187,7 +187,7 @@ export function jugarSemana(partida, decisiones = {}) {
   inscripciones = conLaFalta(partida, decisiones, inscripciones);
   const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
-  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe: jugarConSuPlan(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: inscripciones, jugarPartidoDe: jugarLosDelUsuario(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
   const ocupado = loQueLoOcupa({ curso: modulo, campamento });
   const viajo = usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id));
   const { seCobran, avisos: sinJugar } = cerrarInscripciones({ usuario, pedidas: decisiones.inscripciones ?? {}, pagadas: inscripciones, r, semana: semanaDeJuego, ocupado, viajo });

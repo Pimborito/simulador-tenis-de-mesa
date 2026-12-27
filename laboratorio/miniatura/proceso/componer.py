@@ -10,8 +10,8 @@ from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import gaussian_filter1d as G
 from scipy.spatial.transform import Rotation as Ro
 from medidas import *
-from golpes import GESTOS, PUNTOS, PUNTOS_CORTOS, RECEPCIONES, SAQUES, SECUENCIAS, VARIANTES
-from pelota_del_saque import llega_a
+from golpes import GESTOS, PUNTOS, PUNTOS_CORTOS, RECEPCIONES, SALTO, SAQUES, SECUENCIAS, VARIANTES
+from pelota_del_saque import al_lugar, llega_a
 from rutas import CAPTURA, TRABAJO
 
 FPS = 200
@@ -169,6 +169,74 @@ def tomar(g, d):
     return dar, var
 
 
+def saltar(t, desde, va, dura=SALTO["dura"]):
+    """Un salto de costado. t: segundos; va: metros, con signo. Devuelve cuánto avanzó cada pie (0 a 1), cuánto se levanta cada uno, talón y punta, y
+    cuánto sube la cadera. El primero de cada par es el pie izquierdo."""
+    u = (t - desde) / dura
+    avanza, alto = [], []
+    for lado in "ID":
+        a, b = SALTO["va" if (lado == "D") == (va > 0) else "empuja"]
+        x = np.clip((u - a) / (b - a), 0, 1)
+        avanza.append(x * x * (3 - 2 * x))
+        alto.append(np.stack([np.sin(np.pi * x**0.8), np.sin(np.pi * x**1.2)]) * SALTO["pie"])
+    fuerza = np.clip(abs(va) / 0.45, 0.45, 1)  # para correrse poco alcanza con un saltito
+    cadera = SALTO["cadera"] * loma(u, 0.52, 0.30) - SALTO["hunde"] * (loma(u, -0.12, 0.22) + loma(u, 1.22, 0.26))
+    return avanza, [a * fuerza / ESCALA for a in alto], cadera * fuerza / ESCALA
+
+
+def correrse(q, cen, toques, lugares, K):
+    """Lleva cada golpe a su lugar, saltando de costado entre uno y otro. El tronco y los brazos solo se trasladan. Cambia q y cen y devuelve los
+    apoyos."""
+    n, k, aca = len(toques), np.arange(K), [1, 0, 1]
+    antes = q.copy()
+    rod, tob, pun = ([J[c + s] for s in "ID"] for c in ("rod", "tob", "pun"))
+    plano = [un(G((antes[:, pun[s]] - antes[:, tob[s]]) * aca, 6, axis=0, mode="wrap")) for s in (0, 1)]
+    largo = [np.linalg.norm((antes[:, pun[s]] - antes[:, tob[s]]) * aca, axis=1, keepdims=True) for s in (0, 1)]
+    talon = [np.clip(antes[:, tob[s], 1] - antes[:, pun[s], 1] - (TOBILLO - PUNTA), 0, 0.22) for s in (0, 1)]
+    bola = [antes[:, tob[s]] * aca + 0.20 * plano[s] for s in (0, 1)]
+    pisa = lambda s, i: bola[s][int(toques[i % n] - 0.04 * FPS) % K] + [lugares[i % n], 0, 0]
+    donde, alto, ap, sube = np.zeros((2, K, 3)), np.zeros((2, 2, K)), np.ones((K, 2)), np.zeros(K)
+    cadera = antes[:, J["cadera"], 1]
+    for i in range(n):
+        T = (toques[(i + 1) % n] - toques[i]) % K / FPS
+        t = ((k - toques[i]) % K) / FPS
+        este = t < T
+        va = (lugares[(i + 1) % n] - lugares[i]) * ESCALA
+        saltos = 1 if abs(va) <= SALTO["largo"] else 2
+        cae = T - SALTO["cae"]
+        lugar = [np.broadcast_to(pisa(s, i), (K, 3)).copy() for s in (0, 1)]
+        # la cadera de la captura ya trae su propio saltito, a otro tiempo: se cambia por el de este salto
+        a, b = (cadera[int(toques[i] + x * FPS) % K] for x in (0.14, T - 0.12))
+        manda = sm((t - 0.14) / 0.12) * (1 - sm((t - T + 0.24) / 0.12))
+        este_sube = (a + (b - a) * np.clip((t - 0.14) / (T - 0.26), 0, 1) - cadera) * manda
+        for m in range(saltos):
+            avanza, levanta, arriba = saltar(t, cae - (saltos - m) * SALTO["dura"] - (saltos - 1 - m) * 0.04, va / saltos)
+            este_sube = este_sube + arriba
+            for s in (0, 1):
+                lugar[s] += (pisa(s, i + 1) - pisa(s, i)) / saltos * avanza[s][:, None]
+                alto[s] += np.where(este, levanta[s], 0)
+                ap[este & (avanza[s] > 0) & (avanza[s] < 1), s] = 0
+        sube += np.where(este, este_sube, 0)
+        for s in (0, 1):
+            donde[s][este] = lugar[s][este]
+    # el cuerpo va siempre entre los dos pies
+    corre = G(np.mean([(donde[s] - bola[s])[:, 0] for s in (0, 1)], 0), 0.03 * FPS, mode="wrap")
+    sube = G(sube, 0.015 * FPS, mode="wrap")
+    for s in (0, 1):
+        q[:, tob[s]] = donde[s] - 0.20 * plano[s]
+        q[:, tob[s], 1] = TOBILLO + talon[s] + alto[s][0]
+        q[:, pun[s]] = donde[s] + (largo[s] - 0.20) * plano[s]
+        q[:, pun[s], 1] = PUNTA + alto[s][1]
+        q[:, rod[s]] = antes[:, rod[s]] + (q[:, tob[s]] - antes[:, tob[s]]) * 0.5
+        q[:, rod[s], 0] += corre * 0.5
+        q[:, rod[s], 1] += sube * 0.5
+    q[:, CUERPO, 0] += corre[:, None]
+    q[:, CUERPO, 1] += sube[:, None]
+    cen[:, 0] += corre
+    cen[:, 1] += sube
+    return ap
+
+
 def enganchar(seq):
     golpes = seq["golpes"]
     n = len(golpes)
@@ -233,6 +301,9 @@ def enganchar(seq):
             if dist > 0.03:
                 ap[m["k"][medio] % K, s] = 0
             print(f"  paso {'ID'[s]} después de {golpes[i]['nombre']}: {dist * ESCALA * 100:.0f} cm")
+    if any("corrido" in d for d in golpes):
+        ap = correrse(q, suma["cen"], toques, [d.get("corrido", 0) / ESCALA for d in golpes], K)
+        alza[:] = 0
     for j, s in LADO.items():
         if N[j][:3] != "rod":
             q[:, j, 1] += alza[:, s]
@@ -251,7 +322,7 @@ def enganchar(seq):
         justo=[p["var"].get("justo", False) for p in partes],
         nombres=[d["nombre"] for d in golpes],
         vuelo=[d["vuelo"] * FPS for d in golpes],
-    )
+    ) | (dict(corre=True) if any("corrido" in d for d in golpes) else {})
 
 
 def repetir(nombre):
@@ -442,6 +513,39 @@ def jugar(d):
     )  # fmt: skip
 
 
+def pisar(q, suyo, captura, ap, t, lado, pasos):
+    """Los pies, paso por paso: cada uno está clavado o en el aire. Copiarlos tal cual de la captura los arrastra, porque de tan lejos no se ve bien
+    cuánto se levantan. Clavado, gira sobre la parte de adelante y levanta el talón como en la captura. Cambia q y devuelve cuándo está apoyado."""
+    rod, tob, pun = (J[c + lado] for c in ("rod", "tob", "pun"))
+    aca = [1, 0, 1]
+    w = sm((t - pasos[0][0]) / (pasos[0][1] - pasos[0][0])) * (1 - sm((t - pasos[-1][0]) / (pasos[-1][1] - pasos[-1][0])))
+    vivo = {j: suyo[:, j] + (captura[:, j] - suyo[:, j]) * w[:, None] for j in (rod, tob, pun)}
+    d = vivo[pun] - vivo[tob]
+    plano = un(G(d * aca, 6, axis=0, mode="nearest"))
+    bola = lambda x: x[:, tob] * aca + 0.20 * un((x[:, pun] - x[:, tob]) * aca)
+    talon = np.clip(-d[:, 1] - (TOBILLO - PUNTA), 0, 0.22)
+    donde, ap = bola(suyo), ap.copy()
+    alto = np.zeros((2, len(t)))  # talón y punta: al salir se despega primero el talón, y al pisar la punta llega levantada
+    for i, (a, b, sube, mira) in enumerate(pasos):
+        u = np.clip((t - a) / (b - a), 0, 1)
+        lugar = bola(suyo) if mira is None else bola(captura)[np.abs(t - mira).argmin()]
+        donde = donde + (lugar - donde) * sm(u)[:, None]
+        alto += np.stack([np.sin(np.pi * u**0.8), np.sin(np.pi * u**1.2)]) * sube / ESCALA
+        ap[(u > 0) & (u < 1)] = 0
+        ap[(u == 1) & (t < b + 1)] = 1
+    hace = (sm((t - pasos[0][0]) / 0.06))[:, None]  # hasta el primer paso, los del saque
+    base = np.maximum(vivo[tob][:, 1], TOBILLO) * (1 - w) + TOBILLO * w  # el primer paso ya viene levantado del saque
+    nuevo = donde - 0.20 * plano
+    nuevo[:, 1] = base + talon * w + alto[0]
+    antes = q[:, tob].copy()
+    q[:, tob] = suyo[:, tob] + (nuevo - suyo[:, tob]) * hace
+    p = donde + (np.linalg.norm(d * aca, axis=1, keepdims=True) - 0.20) * plano
+    p[:, 1] = np.maximum(vivo[pun][:, 1], PUNTA) * (1 - w) + PUNTA * w + alto[1]
+    q[:, pun] = suyo[:, pun] + (p - suyo[:, pun]) * hace
+    q[:, rod] = vivo[rod] + (q[:, tob] - vivo[tob]) * 0.5
+    return ap
+
+
 def contestar(d):
     """El saque y, sin pasar por la posición de juego, la captura de lo que hace el que sacó cuando se la dejan corta. Después vuelve a la posición."""
     s = SAQUES[d["saque"]]
@@ -470,17 +574,12 @@ def contestar(d):
     marco = lambda x, j=slice(None): Ro.from_matrix(np.stack([np.cross(x["cara"][j], x["hoja"][j]), x["cara"][j], x["hoja"][j]], 2))
     A = marco(m)
     H = (A * Ro.from_rotvec((A.inv() * marco(g, i)).as_rotvec() * w[:, None])).as_matrix()
-    # los pies: el paso con que baja del saque termina donde lo termina en la captura, y para volver da uno más
+    salto = (0.02 * loma(t, d["rebote"][0], 0.07) - 0.03 * loma(t, d["rebote"][1], 0.09)) / ESCALA
+    q[:, CUERPO, 1] += salto[:, None]
+    cen[:, 1] += salto
     ap = m["ap"].copy()
     for n, lado in enumerate("ID"):
-        antes, despues = d["pasos_antes"][lado], d["pasos_despues"][lado]
-        wp = entre(*antes) * (1 - entre(*despues))
-        alza = 0.09 * np.sin(np.pi * np.clip((t - despues[0]) / (despues[1] - despues[0]), 0, 1)) ** 2
-        for c in ("rod", "tob", "pun"):
-            j = J[c + lado]
-            q[:, j] += (gq[:, j] - m["q"][:, j]) * wp[:, None]
-            q[:, j, 1] += alza * (0.5 if c == "rod" else 1)
-        ap[:, n] = np.where(wp > 0.99, g["ap"][i, n], np.where(wp > 0.01, 0, ap[:, n]))
+        ap[:, n] = pisar(q, m["q"], gq, ap[:, n], t, lado, d["pasos"][lado])
     # las manos, a la misma altura respecto de la mesa que en el video y, al tocar, a la de la pelota
     sube = 0.76 / ESCALA - 0.76 * g["esc"]
     suyas = np.stack([gcen[:, 1], gq[:, J["dedI"], 1]], 1) + sube
@@ -511,6 +610,9 @@ def contestar(d):
 def recibir(d):
     """La espera del saque, el gesto capturado y la vuelta a la posición de juego. Lo que sigue al corte cierra el ciclo y no se ve."""
     s = SAQUES[d["saque"]]
+    aprobado = llega_a(s, d["lugar"])["x"]
+    if "cae" in d:
+        s = al_lugar(s, d["cae"])
     m = a_la_miniatura(np.load(CAPTURA / d["lazo"]))
     n, suyo = len(m["q"]), float(np.load(CAPTURA / d["lazo"])["toca"])
     saca = s["quieto"] * FPS + float(np.load(CAPTURA / s["lazo"])["toca"])
@@ -529,6 +631,28 @@ def recibir(d):
     q[:, CUERPO, 1] -= vaiven[:, None]
     cen[:, 1] -= vaiven
 
+    if "cae" in d:
+        # apenas ve a dónde va el saque salta de costado con los dos pies, y de ahí entra con el derecho como en la captura; si queda lejos, el
+        # paso con que entra también se alarga o se acorta
+        mas = vuelo["x"] - aprobado
+        salto = np.clip(mas, -SALTO["largo"], SALTO["largo"]) * 0.75
+        avanza, alto, arriba = saltar(t, d["salta"], salto)
+        pun, cm = m["q"][:, J["punD"]], np.arange(n)
+        v = np.where((cm > suyo - 0.60 * FPS) & (cm < suyo), np.linalg.norm(np.gradient(pun[:, [0, 2]], axis=0), axis=1), 0)
+        entra = (np.cumsum(v) / v.sum())[medio]
+        u = np.clip((t + 0.30) / 0.22, 0, 1)  # y el de atrás acompaña lo que falta mientras él apoya el derecho
+        va = [(salto * avanza[0] + (mas - salto) * sm(u)) / ESCALA, (salto * avanza[1] + (mas - salto) * entra) / ESCALA]
+        alto[0] = alto[0] + np.sin(np.pi * u) ** 2 * min(0.05, 0.3 * abs(mas - salto)) / ESCALA
+        for i, lado in enumerate("ID"):
+            q[:, J["rod" + lado]] += np.stack([va[i], alto[i].mean(0) * 0.5, 0 * t], 1)
+            q[:, J["tob" + lado]] += np.stack([va[i], alto[i][0], 0 * t], 1)
+            q[:, J["pun" + lado]] += np.stack([va[i], alto[i][1], 0 * t], 1)
+        cuerpo = G(np.mean(va, 0), 0.03 * FPS, mode="nearest")
+        q[:, CUERPO] += np.stack([cuerpo, arriba, 0 * t], 1)[:, None]
+        cen += np.stack([cuerpo, arriba, 0 * t], 1)
+        en_el_aire = np.stack([((x > 0) & (x < 1)) for x in avanza], 1) | np.stack([(u > 0) & (u < 1), 0 * u > 1], 1)
+        mas /= ESCALA
+
     # la posición de juego es la del que sacó, ya aprobada, llevada al lugar donde queda
     p = sacar(s)
     j = int(np.mean(p["espera"]))
@@ -537,7 +661,9 @@ def recibir(d):
     golpe = cen[int(toca)]  # el toque manda dónde está la mesa
     borde = golpe[2] - d["lugar"] / ESCALA
     eje = golpe[0] - vuelo["x"] / ESCALA
-    va = np.array([eje + d["parado"][0] / ESCALA, pies[1], borde + d["parado"][1] / ESCALA]) - pies
+    # si la tocó muy hacia el revés, no llega a volver del todo antes del corte
+    queda_a = 0.65 * min(0, vuelo["x"] - aprobado)
+    va = np.array([eje + (d["parado"][0] + queda_a) / ESCALA, pies[1], borde + d["parado"][1] / ESCALA]) - pies
     listo += va
     w = entre(*d["vuelve"])
     q[:, CUERPO] += (listo[CUERPO] - q[:, CUERPO]) * w[:, None, None]
@@ -553,9 +679,13 @@ def recibir(d):
         alza = 0.09 * np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)) ** 2
         for c in ("rod", "tob", "pun"):
             de = m["q"][medio if c == "rod" else firme][:, J[c + lado]]
+            if "cae" in d:
+                de = np.where((k < toca)[:, None], q[:, J[c + lado]], de + [mas, 0, 0])
             q[:, J[c + lado]] = de + (listo[J[c + lado]] - de) * wp[:, None] + np.outer(alza * (0.5 if c == "rod" else 1), [0, 1, 0])
         ap[wp > 0.01, i] = 0
         ap[wp > 0.99, i] = 1
+    if "cae" in d:
+        ap[en_el_aire] = 0
 
     # la vuelta al principio, que no se ve
     x = sm((k - corte) / (K - corte - 1))

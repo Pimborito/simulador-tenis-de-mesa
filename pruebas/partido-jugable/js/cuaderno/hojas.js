@@ -26,6 +26,12 @@ const NUMERO = ['', 'el primero', 'el segundo', 'el tercero', 'el cuarto', 'el q
 export const antesDelPartido = ({ tablero, profe, consejo, opciones }) => ({
   izquierda: `<div class="portada"><h1>La final</h1><p>Súper Serie, 3ra · al mejor de cinco</p></div>${papelDelProfe(profe, consejo)}`, derecha: `${tablero}<div class="resto">${planes('¿Cómo salís a jugarlo?', opciones)}</div>`,
 });
+/** Cuando el profe pide minuto, encima de la hoja: lo que vio y si le hace caso. Si dice que siga igual, solo se lee. */
+export const elMinuto = ({ profe, renglones, plan }) => `<h2>¡Minuto!</h2>${papelDelProfe(profe, renglones)}${plan ? `<button class="grande" data-sigue="${plan.clave}">Le hago caso</button><button class="grande otro" data-sigue="igual">Sigo como venía</button>` : '<button class="grande" data-sigue="igual">A jugar</button>'}`;
+/** Cómo sale del minuto. */
+export const comoSale = ({ sale }) => `<img src="imagenes/nico-${sale.clave === 'tranquilo' ? 'sonriente' : sale.clave === 'igual' ? 'neutral' : 'concentrado'}.webp" alt=""><h2 class="${['apretado', 'frio'].includes(sale.clave) ? 'pierde' : 'gana'}">${sale.texto}</h2>`;
+export const elMinutoDelRival = () => '<img src="imagenes/medina-concentrado.webp" alt=""><h2>El profe de Medina pide minuto</h2>';
+
 /** Al terminar un set que no es el último. Sin `opciones` se sigue con el mismo plan. */
 export const finDelSet = ({ tablero, puntos, gano, set, profe, consejo, opciones }) => ({
   izquierda: `<h2 class="titulo">El set, punto por punto</h2>${curva(puntos, gano)}${todos(puntos)}`,

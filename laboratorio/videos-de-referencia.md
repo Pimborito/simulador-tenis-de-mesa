@@ -17,6 +17,7 @@ Los videos y las fotos sacadas de ellos no se suben (son de otros y el repo es p
 | **Recepción de derecha de un profesional** | Puntos de partido | 0:13 a 0:15 | Todo el cuerpo, de la espera a la vuelta. Es el mejor candidato para el rival |
 | Posición de recepción | Flip y puntos de partido | Flip, 0:00 a 0:03. Partido, 0:24, 0:48, 0:52 y 1:04 | Postura |
 | Atacar una pelota con corte, con drive o revés | Fundamentos | Drive, 3:28 a 3:52. Revés, 8:40 a 8:46 | Cuerpo y piernas |
+| **Salto de costado entre dos drives** | El video de frente del que salió el drive (`trabajo/de-frente.mp4`) | Cuadros 20 a 46 y 104 a 140, a 50 por segundo | Pies, cadera y tiempos. Ya está usado en `SALTO` |
 | Desplazamientos largos y pelotas abiertas | Puntos de partido | 0:08, 0:41 y 0:55 | Pasos y cuánto baja el cuerpo |
 
 ## 1. Fundamentos (`6mn1HEILlNw`)

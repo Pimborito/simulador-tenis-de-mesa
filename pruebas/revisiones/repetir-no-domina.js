@@ -161,8 +161,9 @@ console.log('\n4. El aviso en el detalle táctico');
     return vistos.map((f) => f.datos.decision.elecciones.golpes);
   };
   const [tactico, intermedio] = [await semana('tactico'), await semana('intermedio')];
-  const previsibles = tactico.flat().filter((g) => g.previsible).map((g) => g.clave);
-  verificar(tactico.flat().every((g) => typeof g.previsible === 'boolean') && previsibles.length > 20 && previsibles.filter((g) => g === 'bloqueo').length > previsibles.length * 0.9, `repitiendo el bloqueo, dice que el rival ya se lo espera (${previsibles.length} veces)`);
+  const bloqueos = tactico.flat().filter((g) => g.clave === 'bloqueo'); const avisados = bloqueos.filter((g) => g.previsible).length; const delResto = tactico.flat().filter((g) => g.previsible).length - avisados;
+  // Cuando no se puede bloquear, la prueba juega el primero de la lista, y ese también se repite un poco.
+  verificar(tactico.flat().every((g) => typeof g.previsible === 'boolean') && avisados > bloqueos.length * 0.8 && avisados > delResto, `repitiendo el bloqueo, dice que el rival ya se lo espera (${avisados} de ${bloqueos.length} veces que se podía)`);
   const saques = (await semana('tactico', 'saque', 'lateral')).flat();
   verificar(saques.some((g) => g.clave === 'lateral' && g.previsible) && saques.every((g) => typeof g.previsible === 'boolean' && (g.clave === 'lateral' || !g.previsible)), 'y sacando siempre Lateral, avisa de ese saque');
   verificar(intermedio.flat().every((g) => g.previsible === undefined), 'y en el intermedio no viene: es una ayuda');

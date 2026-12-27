@@ -15,18 +15,21 @@ export function dondeQueda(pelota, desde, llega, quien) {
 
 /**
  * @param {'usuario'|'rival'} quien
- * @param {{ cuerpo: number[], pelota?: number[]|null, desde?: number[]|null, llega?: number }} como `pelota`: a dónde estira el brazo; `desde`: de dónde vino corriendo
+ * @param {{ cuerpo: number[], pelota?: number[]|null, desde?: number[]|null, llega?: number, vuelve?: number[]|null }} como `pelota`: a dónde estira el brazo; `desde`: de dónde vino
+ *   corriendo; `vuelve`: desde dónde está volviendo a su lugar, después de pegarle
  */
-export function persona(quien, { cuerpo, pelota = null, desde = null, llega = 0 }) {
+export function persona(quien, { cuerpo, pelota = null, desde = null, llega = 0, vuelve = null }) {
   const mio = quien === 'usuario'; const color = mio ? COLORES.tinta : COLORES.roja; const [x, y] = cuerpo; const atras = mio ? 1 : -1;
   const lado = pelota ? Math.sign(pelota[0] - x) || 1 : 1; const giro = llega === 2 ? 26 * lado * -atras : 0;
+  if (vuelve) return `${Math.hypot(vuelve[0] - x, vuelve[1] - y) > 18 ? linea(vuelve, cuerpo, color, 2, 'stroke-dasharray="2 8" opacity=".6"') : ''}${elCuerpo(mio, cuerpo, color)}${llega === 2 ? gotas(cuerpo, lado, atras) : ''}`;
   const pies = llega === 2 ? '' : [-1, 1].map((p) => linea([x + p * 9, y + atras * 17], [x + p * 11, y + atras * 24], color, 4.5)).join('');
   const patina = llega === 2 ? [-9, 0, 9].map((d) => linea([x - lado * 20, y + d], [x - lado * (d ? 38 : 47), y + d * 1.25 + atras * 3], color, 2.6, 'opacity=".75"')).join('') : '';
-  const gotas = llega === 2 ? [[-4, -25], [9, -28], [20, -19]].map(([a, b]) => `<path d="M${x - lado * a} ${y - atras * -b}q-4 7 0 8q4 -1 0 -8" transform="rotate(${lado * -14} ${x} ${y})" stroke="#2f6fb5" stroke-width="2.2" fill="#bcdcf5"/>`).join('') : '';
   const atrasDe = x - lado * 52; const camino = llega === 2 && Math.hypot(desde[0] - atrasDe, desde[1] - y) > 30 ? linea(desde, [atrasDe, y], color, 2, 'stroke-dasharray="2 8" opacity=".6"') : '';
-  const cuerpoDe = mio ? `<ellipse cx="${x}" cy="${y}" rx="${llega === 2 ? 17 : 13}" ry="${llega === 2 ? 10 : 13}" fill="#fffdf6" stroke="${color}" stroke-width="5" transform="rotate(${giro} ${x} ${y})"/>` : cruz(cuerpo, 10, color);
-  return `${camino}${patina}${pies}${pelota ? brazo(cuerpo, pelota, color, lado) : ''}${cuerpoDe}${gotas}`;
+  return `${camino}${patina}${pies}${pelota ? brazo(cuerpo, pelota, color, lado) : ''}${elCuerpo(mio, cuerpo, color, llega === 2 && giro)}${llega === 2 ? gotas(cuerpo, lado, atras) : ''}`;
 }
+/** Un círculo o una cruz, según quién. `giro`: estirado y torcido, si llegó exigido. */
+const elCuerpo = (mio, [x, y], color, giro) => (mio ? `<ellipse cx="${x}" cy="${y}" rx="${giro ? 17 : 13}" ry="${giro ? 10 : 13}" fill="#fffdf6" stroke="${color}" stroke-width="5" transform="rotate(${giro || 0} ${x} ${y})"/>` : cruz([x, y], 10, color));
+const gotas = ([x, y], lado, atras) => [[-4, -25], [9, -28], [20, -19]].map(([a, b]) => `<path d="M${x - lado * a} ${y - atras * -b}q-4 7 0 8q4 -1 0 -8" transform="rotate(${lado * -14} ${x} ${y})" stroke="#2f6fb5" stroke-width="2.2" fill="#bcdcf5"/>`).join('');
 
 /** El brazo con la paleta en la punta, justo antes de la pelota. */
 function brazo([x, y], [px, py], color, lado) {

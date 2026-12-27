@@ -3,6 +3,7 @@
 // el paso que arregla las partidas viejas.
 
 import { CLUBES } from '../data/clubes.js';
+import { BARBA } from '../data/aspecto.js';
 import { crearAspecto } from '../engine/carrera/aspecto.js';
 import { ponerIdentidadAlAzar } from '../engine/club/identidad.js';
 import { FRANJAS_DE_LA_CARRERA } from '../data/estudioYTrabajo.js';
@@ -106,6 +107,8 @@ export const MIGRACIONES = {
     }
     return datos;
   },
+  // 28 → 29 (v0.142.0): `aspecto.barba`; el personaje de una partida vieja no tiene.
+  28: (datos) => { if (datos.usuario?.aspecto) datos.usuario.aspecto.barba ??= BARBA.alEmpezar; return datos; },
   // 27 → 28 (v0.132.0): la casa y el auto son de la persona y no del entrenador: pasan de `entrenador.vida` a `usuario.bienes`.
   27: (datos) => {
     const { vivienda, auto, ...vida } = datos.entrenador?.vida ?? {};

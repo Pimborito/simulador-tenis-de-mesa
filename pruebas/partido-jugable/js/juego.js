@@ -3,7 +3,7 @@
 import { crearPartido } from './partido.js';
 import { crearNotas } from './notas.js';
 import { crearProfe } from './profe.js';
-import { tensionDe } from './momentos.js';
+import { DEMORA, seFrena, tensionDe } from './momentos.js';
 import { RITMOS } from './ritmo.js';
 import { loQueSeJuega } from './textos.js';
 import { saltear } from './tiempo.js';
@@ -11,16 +11,19 @@ import { saltear } from './tiempo.js';
 const terminaElSet = ([a, b]) => Math.max(a, b) >= 11 && Math.abs(a - b) >= 2;
 
 /**
- * @param {object} vista empezar, arrancaElPunto, golpe, cierraElPunto, leer, elegirGolpe, antesDelPartido, entreSets, terminar
- * @param {object} opciones las de crearPartido, `lectura` (lectura.js), `ritmo` (ritmo.js) y `profe`, su carácter
+ * @param {object} vista empezar, arrancaElPunto, golpe, cierraElPunto, leer, elegirGolpe, minuto, minutoDelRival, antesDelPartido, entreSets, terminar
+ * @param {object} opciones las de crearPartido, `lectura` (lectura.js), `ritmo` (ritmo.js) `profe`, su carácter, y `cualProfe`, si es bueno
  * @returns {Promise<string>} qué quiere hacer al terminar: `otra` o `menu`
  */
 export async function jugar(vista, opciones) {
-  const partido = crearPartido(opciones); const notas = crearNotas(); const profe = crearProfe(opciones.profe);
+  const notas = crearNotas(); const profe = crearProfe(opciones.profe, opciones.cualProfe); const partido = crearPartido({ ...opciones, profe: profe.enElBanco });
   let ahora = partido.avanzar(); const { usuario, rival } = ahora;
   const porSet = [[]]; // los puntos ya mostrados, set por set
   let marcador = [0, 0]; let sets = [0, 0]; let vistos = 0; let golpes = 0; let quiere = false;
   const tanto = () => { const enJuego = loQueSeJuega(marcador, sets); return { marcador, sets, set: sets[0] + sets[1] + 1, enJuego, tension: tensionDe(marcador, enJuego) }; };
+
+  /** Cómo se ve el punto que se está jugando: los que juega el usuario, más lentos cuanto más aprietan. */
+  function comoVa(solo) { const { tension } = tanto(); const { normal } = RITMOS; return { solo, tension, ritmo: solo ? opciones.ritmo.actual : { ...normal, vuelo: normal.vuelo * DEMORA[tension] } }; }
 
   /** Suma un punto al tanteador. Devuelve si cerró el set. */
   function sumar(punto) {
@@ -40,11 +43,11 @@ export async function jugar(vista, opciones) {
 
   for (;;) {
     while (vistos < ahora.puntos.length) {
-      const punto = ahora.puntos[vistos]; const solo = !punto.suyo; const como = () => ({ solo, ritmo: solo ? opciones.ritmo.actual : RITMOS.normal });
+      const punto = ahora.puntos[vistos]; const como = () => comoVa(!punto.suyo);
       if (!golpes) await vista.arrancaElPunto({ ...tanto(), sacaElUsuario: punto.sacaElUsuario, ...como() });
-      for (; golpes < punto.golpes.length; golpes++) await vista.golpe(punto.golpes, golpes, como());
+      for (; golpes < punto.golpes.length; golpes++) await vista.golpe(punto.golpes, golpes, { ...como(), frena: !como().solo && seFrena(como().tension, punto.golpes, golpes) });
       const antes = tanto(); const cierraSet = sumar(punto); await vista.cierraElPunto(punto, { ...(cierraSet ? { ...antes, marcador, sets, enJuego: null } : tanto()), cierraSet, ...como() });
-      vistos += 1; golpes = 0;
+      vistos += 1; golpes = 0; if (punto.minuto?.quien === 'rival') await vista.minutoDelRival();
       // "El que viene lo juego yo": desde el punto que sigue, si ya no era suyo.
       if (quiere) { quiere = false; saltear(false); partido.pedirPunto(partido.arranca + vistos); ahora = partido.avanzar(); }
     }
@@ -56,10 +59,12 @@ export async function jugar(vista, opciones) {
       partido.contestar({ plan }); ahora = partido.avanzar(); continue;
     }
 
-    const { puntoEnCurso, sacaElUsuario, posicion } = decision.situacion; const como = { solo: false, ritmo: RITMOS.normal };
+    if (decision.tipo === 'minuto') { partido.contestar({ plan: await vista.minuto({ profe: profe.nombre, ...decision.situacion.minuto }) }); ahora = partido.avanzar(); continue; }
+
+    const { puntoEnCurso, sacaElUsuario, posicion, posicionRival } = decision.situacion; const como = comoVa(false);
     if (!golpes) await vista.arrancaElPunto({ ...tanto(), sacaElUsuario, ...como });
     if (decision.tipo === 'recepcion') await vista.leer(puntoEnCurso[0]);
-    for (; golpes < puntoEnCurso.length; golpes++) await vista.golpe(puntoEnCurso, golpes, { ...como, espera: golpes === puntoEnCurso.length - 1 ? posicion : undefined });
+    for (; golpes < puntoEnCurso.length; golpes++) await vista.golpe(puntoEnCurso, golpes, { ...como, frena: seFrena(como.tension, puntoEnCurso, golpes), espera: golpes === puntoEnCurso.length - 1 ? { posicion, posicionRival } : undefined });
     partido.contestar(await vista.elegirGolpe(decision, tanto()));
     ahora = partido.avanzar();
   }

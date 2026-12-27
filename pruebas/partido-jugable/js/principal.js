@@ -4,13 +4,13 @@ import { crearVistaDelCuaderno } from './cuaderno/vista.js';
 import { jugar } from './juego.js';
 import { crearLectura, NIVELES } from './lectura.js';
 import { queVista } from './pagina.js';
-import { PROFES } from './profe.js';
+import { NIVELES_DEL_PROFE, PROFES } from './profe.js';
 import { crearRitmo } from './ritmo.js';
 import * as sonido from './sonido.js';
 import { saltear } from './tiempo.js';
 
-const menu = document.querySelector('.menu'); const opciones = { desde: 'quinto', cuanto: 'todo', lectura: 'normal', profe: 'exigente', sonido: 'si' }; const ritmo = crearRitmo(); let numero = 0;
-const DICHO = { lectura: NIVELES, profe: PROFES }; // lo que se explica debajo de cada opción
+const menu = document.querySelector('.menu'); const opciones = { desde: 'quinto', cuanto: 'todo', lectura: 'normal', profe: 'contenedor', cualProfe: 'bueno', sonido: 'si' }; const ritmo = crearRitmo(); let numero = 0;
+const DICHO = { lectura: NIVELES, profe: PROFES, cualProfe: NIVELES_DEL_PROFE }; // lo que se explica debajo de cada opción
 
 function pintar() {
   for (const b of menu.querySelectorAll('[data-que]')) b.classList.toggle('si', opciones[b.dataset.que] === b.dataset.valor);

@@ -20,19 +20,29 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 
 /* El cuaderno: una medida fija que se agranda entera (pagina.js) */
 .escenario { position: fixed; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
-.libro { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.3, 0, .2, 1); } .libro > .fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.libro { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .75s cubic-bezier(.3, 0, .2, 1); } .libro > .fondo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cuaderno svg { fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .cuaderno h1 { font: italic 54px/1 b; } .cuaderno h2 { font: italic 27px/1 b; }
 .lectura { position: absolute; z-index: 5; left: 14px; bottom: 12px; font: 600 14px/1 n; padding: 8px 11px; border-radius: 9px; background: #0b2038d9; color: var(--papel); } .lectura b { color: #ffc55c; }
 .cinta { position: absolute; left: 34%; top: -9px; width: 30%; height: 18px; background: #8fdcb8cc; rotate: -3deg; }
 .papel { position: relative; background: #fffdf2; box-shadow: 0 4px 10px #6b3d1555; padding: 16px 18px 12px; }
 
-/* Lo tenso */
-.sombra { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .7s; background: radial-gradient(ellipse 74% 70% at 50% 48%, #0000 60%, #1a0d04c0 100%); }
-.pc .sombra { background: radial-gradient(ellipse 58% 66% at 50% 50%, #0000 62%, #150a03e6 100%); }
-[data-tension="1"] .sombra { opacity: .55; } [data-tension="2"] .sombra { opacity: 1; animation: late 1.7s ease-in-out infinite; }
-[data-tension="1"] .libro { transform: scale(1.012); } [data-tension="2"] .libro { transform: scale(1.03); }
-@keyframes late { 50% { opacity: .74; } } @media (prefers-reduced-motion: reduce) { .sombra { animation: none !important; } .libro { transition: none; } }
+/* Lo tenso: lo que se acerca la hoja está en camara.js */
+.sombra { position: absolute; inset: -24px; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.sombra.toda { background: radial-gradient(ellipse 74% 72% at 50% 52%, #0000 58%, #1a0d04d9 100%); } .pc .sombra.toda { background: radial-gradient(ellipse 58% 64% at 50% 50%, #0000 60%, #150a03f0 100%); }
+.sombra.mesa { background: radial-gradient(ellipse 62% 33% at 50% 39%, #0000 62%, #120802e8 100%); } .pc .sombra.mesa { background: radial-gradient(ellipse 27% 62% at 31% 53%, #0000 62%, #120802f0 100%); }
+[data-mira="todo"][data-tension="1"] .toda { opacity: .5; } [data-mira="todo"][data-tension="2"] .toda { opacity: .8; } [data-mira="todo"][data-tension="3"] .toda { opacity: 1; }
+[data-mira="mesa"][data-tension="1"] .mesa { opacity: .45; } [data-mira="mesa"][data-tension="2"] .mesa { opacity: .78; } [data-mira="mesa"][data-tension="3"] .mesa { opacity: 1; }
+[data-tension="2"] .sombra { animation: late 1s ease-in-out infinite; } [data-tension="3"] .sombra { animation: late .72s ease-in-out infinite; } @keyframes late { 18% { filter: opacity(.8); } 40% { filter: none; } }
+/* La mano que tiembla: el dibujo entero, de a saltitos */
+[data-tension="2"][data-mira="mesa"] [data-capa="rayas"] { animation: tiembla .34s steps(1) infinite; } [data-tension="3"][data-mira="mesa"] [data-capa="rayas"] { --t: 1.9px; animation: tiembla .26s steps(1) infinite; }
+@keyframes tiembla { 0% { transform: translate(0, 0); } 25% { transform: translate(var(--t, 1px), calc(var(--t, 1px) * -.6)); } 50% { transform: translate(calc(var(--t, 1px) * -.8), var(--t, 1px)); } 75% { transform: translate(calc(var(--t, 1px) * .5), calc(var(--t, 1px) * .8)); } }
+@media (prefers-reduced-motion: reduce) { .sombra, [data-capa="rayas"] { animation: none !important; } .libro { transition: none; } }
+
+/* El minuto: un papel encima de la hoja */
+.encima { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 20px; background: #120802e0; animation: aparece .25s; } @keyframes aparece { from { opacity: 0; } }
+.encima h2 { font-size: 46px; color: var(--papel); text-align: center; max-width: 380px; } .encima h2.gana { color: #6fe0c6; } .encima h2.pierde { color: #ff9d8f; } .encima .profe { width: 340px; } .encima .grande { width: 340px; } .encima .otro { background: #fff6e2; box-shadow: 0 4px 0 #a98f66; margin-top: -4px; }
+.encima img { width: 190px; height: 170px; object-fit: cover; object-position: 50% 12%; background: #cfe3d9; border: 8px solid #fffdf6; rotate: -2deg; }
 
 /* El tanteador, con las dos fotos */
 .tablero { display: flex; justify-content: space-between; align-items: center; height: 78px; }

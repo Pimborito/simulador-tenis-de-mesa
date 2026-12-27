@@ -19,12 +19,19 @@ const GOLPES = {
   'saque-y-drive': 'Saque y drive',
   'toque-corto': 'Toque corto de derecha',
   'saque-corta-y-larga': 'Saque, corta y larga',
+  'drive-lugares': 'El mismo drive en cinco lugares',
+  'toque-lugares': 'El mismo toque en cinco lugares',
 };
-const SECUENCIAS = ['intercalados', 'variados', 'saque-y-drive', 'saque-corta-y-larga'];
+const SECUENCIAS = ['intercalados', 'variados', 'saque-y-drive', 'saque-corta-y-larga', 'drive-lugares', 'toque-lugares'];
+// una prueba de varios movimientos: se ve uno por vez y al terminar pasa al siguiente
+const POR_LUGAR = { 'toque-lugares': [3, 5, 4, 2, 1].map((i) => `toque-lugar-${i}`) };
 // los golpes que cambiaron de postura se pueden ver también como estaban
 const ANTES = { derecha: 'derecha-antes', reves: 'reves-antes' };
-const est = { antes: false, golpe: 'saque-corta-y-larga', fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'lateral' };
+const est = { antes: false, golpe: 'drive-lugares', lugar: 0, todos: true, fase: 0.0, vel: 0.5, corre: true, rampa: true, cam: 'lateral' };
 const lienzo = $('escena');
+
+/** Todos los movimientos que se bajan. */
+const nombres = () => [...Object.keys(GOLPES).filter((g) => !POR_LUGAR[g]), ...Object.values(ANTES), ...Object.values(POR_LUGAR).flat()];
 
 async function cargar() {
   const total = 22e6;
@@ -52,7 +59,7 @@ async function cargar() {
     t.needsUpdate = true;
     return t;
   };
-  const G = [...Object.keys(GOLPES), ...Object.values(ANTES)],
+  const G = nombres(),
     N = [...G.map((g) => g + '.json'), 'modelo.json', 'manos.json', 'club.json'],
     B = [...G.map((g) => g + '.bin'), 'modelo.bin', 'manos.bin', 'club.bin', 'vista.hdr'],
     I = ['berazategui-frente', 'berazategui-espalda', 'remanso-frente', 'remanso-espalda', 'escudo-tmr', 'escudo-gtm', 'luz'];
@@ -99,10 +106,10 @@ async function iniciar() {
     polvo = crearPolvo(escena, club.sol);
 
   // ---- los dos jugadores, con las camisetas de sus clubes
-  const movimientos = Object.fromEntries([...Object.keys(GOLPES), ...Object.values(ANTES)].map((g) => [g, new Movimiento(R[g + '.json'], R[g + '.bin'])])),
+  const movimientos = Object.fromEntries(nombres().map((g) => [g, new Movimiento(R[g + '.json'], R[g + '.bin'])])),
     modelo = leerModelo(R['modelo.json'], R['modelo.bin']);
   modelo.manos = Object.fromEntries(Object.entries(R['manos.json']).map(([a, m]) => [a, leerPieza(m, R['manos.bin'])]));
-  const cual = () => (est.antes && ANTES[est.golpe]) || est.golpe;
+  const cual = () => POR_LUGAR[est.golpe]?.[est.lugar] || (est.antes && ANTES[est.golpe]) || est.golpe;
   let mov = movimientos[cual()];
   const yo = new Figura(
     modelo,
@@ -356,7 +363,11 @@ async function iniciar() {
     if (est.corre) {
       let v = est.vel;
       if (est.rampa) v *= 0.2 + 0.8 * THREE.MathUtils.smoothstep(Math.abs(cerca(est.fase)) * mov.ciclo, 0.012, 0.085);
-      est.fase = (est.fase + (dt * v) / mov.ciclo) % 1;
+      est.fase += (dt * v) / mov.ciclo;
+      if (est.fase >= 1) {
+        est.fase %= 1;
+        if (POR_LUGAR[est.golpe] && est.todos) alLugar((est.lugar + 1) % POR_LUGAR[est.golpe].length);
+      }
     }
     if (sigue) {
       seguirA(est.fase, ahora);
@@ -381,17 +392,36 @@ async function iniciar() {
     }
     control.update();
   };
-  const elegir = (g) => {
-    est.golpe = g;
+  /** Pone el movimiento elegido en los dos jugadores y en la pelota. */
+  const poner = () => {
     mov = yo.mov = pelota.mov = movimientos[cual()];
     rival.mov = movimientos[mov.mov_del_rival] || mov; // en una recepción el rival hace otra cosa: saca
     const [x, z] = mov.corrido || [0, 0];
     rival.grupo.position.set(x, 0, z - LARGO_DE_MESA);
+    $('marcas').innerHTML = mov.toques.map((i, n) => `<i style="left:${i * 100}%">${mov.nombres[n]}</i>`).join('');
+    marcar('lugares', est.todos ? 'todos' : String(est.lugar));
+  };
+  const alLugar = (i) => {
+    est.lugar = i;
+    poner();
+  };
+  const elegir = (g) => {
+    est.golpe = g;
     $('antes').disabled = !ANTES[g];
     $('titulo').textContent = GOLPES[g];
-    $('marcas').innerHTML = mov.toques.map((i, n) => `<i style="left:${i * 100}%">${mov.nombres[n]}</i>`).join('');
+    $('fila-lugares').hidden = !POR_LUGAR[g];
+    poner();
     if (est.cam) irA(est.cam);
   };
+  grupo(
+    'lugares',
+    (v) => {
+      est.todos = v === 'todos';
+      alLugar(est.todos ? est.lugar : +v);
+      est.fase = 0;
+    },
+    'todos',
+  );
   grupo('golpes', elegir, est.golpe);
   irA(est.cam, true);
   elegir(est.golpe);

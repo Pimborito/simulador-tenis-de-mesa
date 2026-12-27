@@ -7,6 +7,8 @@ description: Usar al sumar o corregir la animación 3D de un golpe del simulador
 
 Lleva un golpe filmado a la miniatura 3D del juego. Los programas están en el repo del simulador, en `laboratorio/`: este skill dice en qué orden usarlos, qué cambia en cada golpe y qué comprobar. Antes de empezar, `git pull --rebase` y leer `laboratorio/LEEME.md` entero: manda sobre este skill si algo cambió.
 
+**Otra ubicación de la pelota no pide otra captura:** se probó con el drive y el toque corto en los cinco lugares del motor (`correrse` y `cae` en `componer.py`). El gesto se traslada y para llegar salta de costado (`SALTO`, medido en el video del drive). De costado no se camina: lo marcó el usuario. Y antes de inventar un movimiento, buscarlo en los videos que ya hay.
+
 **Antes de capturar, ver si hace falta.** Sin video se puede cambiar poco: la postura, la altura del toque, el lugar y el enganche con otro golpe. Un golpe con otra intención (con efecto, de potencia) se captura: se probó fabricarlo variando el top normal (`VARIANTES` en `laboratorio/miniatura/proceso/golpes.py`) y al usuario se le notó la diferencia de calidad.
 
 **Hasta dónde está probado:** el proceso de golpes repetidos se usó con el topspin de revés, y el de gestos únicos, con un saque péndulo con un toque corto visto por una sola cámara y con un toque largo filmado desde atrás en un punto y de frente en otro. El topspin de derecha salió con otro anterior. Lo que cambie en un golpe distinto (corte, bloqueo) no está probado: avisarlo y no prometer tiempos.
@@ -67,6 +69,7 @@ El paso 3 está bien si las cámaras difieren entre 1 y 3 cm en lo que cada una 
 - **Con una sola cámara** (un momento de un partido), en el paso 3 va `unico_3_una.py` en vez de `unico_3_unir.py`: la distancia sale de los pies en el piso, así que tienen que verse. La profundidad queda floja: decirlo. `SUAVE` en `toma.py` sube el promedio del brazo si la hoja tiembla en un gesto lento.
 - **Dos vistas de repeticiones hechas en lugares distintos:** `OTRO_LUGAR` y `TOCA_OTRA`. Copiar la de cuerpo entero aunque no se vea la paleta, y marcar la hoja en la otra. Dibujar la captura sobre los dos videos antes de seguir: si la muñeca está corrida, marcarla en `MUNECA`.
 - **A velocidad real** (50 cuadros por segundo) bajar el suavizado de la hoja (`FIRME`).
+- **Los pies de un desplazamiento no se copian de la captura:** se deslizan, y el usuario lo nota enseguida. Contar los pasos en el video (cuándo se levanta y cuándo pisa cada pie) y cargarlos en `pasos`. `distancias.py` dice cuánto se arrastra cada uno.
 - **Un punto con todo capturado** va en `PUNTOS_CORTOS`: el rival usa una recepción ya armada y la pelota sigue desde ahí.
 - **Una recepción** va en `RECEPCIONES` y usa el saque aprobado para el rival. Confirmar con el usuario quién toca y en qué momento del video antes de capturar.
 - `TAPADO`: los cuadros en que una cámara no ve un brazo. Se notan como un salto en la curva de la mano libre.

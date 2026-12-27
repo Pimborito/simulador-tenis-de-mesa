@@ -4,6 +4,11 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | El laboratorio de animaciones (`laboratorio/`) es una prueba de Román aparte del proyecto: se guarda en el repo por si sirve, pero no tiene tareas de los chats ni pedidos. | Vigente |
+| 26/12/2026 | La barba se elige durante la vida y no al crearla: cinco opciones, desde los 18, de jugador o de entrenador (v0.142.0). Es solo para varones (lo decidió Claude; se cambia fácil si Román lo quiere distinto). | Vigente |
+| 26/12/2026 | El minuto lo pide el profe y no el usuario (idea de Román, v0.141.0): lo pide bien o mal según qué tan bueno es, y según su carácter el jugador sale más tranquilo o no. Uno por partido, para los dos. | Vigente |
+| 26/12/2026 | Llevar al rival de una punta a la otra tiene que notarse, sin que convenga hacerlo siempre: el que lo ve venir sale antes para ese lado (v0.141.0). Reemplaza en parte lo del 17/12 (v0.63.1), que dejaba la posición con peso chico. | Vigente |
+| 26/12/2026 | En la prueba del cuaderno la tensión va por escalones desde los ocho iguales: la gente se calla, se oye el corazón, el lápiz tiembla y va más lento, la hoja se acerca y se oscurece lo demás; en el punto de partido el lápiz se frena antes de mostrar si entró. | En prueba |
 | 26/12/2026 | El cuaderno para jugar el partido, aprobado por Román sobre un boceto y armado en la prueba (`pruebas/partido-jugable/`): los golpes en tres columnas (atacar, seguir, aguantar) y dibujados de costado en vez de explicados; las caras en el tanteador; una hoja por set con dónde se definió; los puntos importantes se notan (la hoja se acerca, el lápiz aprieta, se oscurece alrededor); y tres velocidades para los puntos que se juegan solos. | En prueba |
 | 26/12/2026 | El profe ayuda en el partido sin jugar por uno: escribe solo antes de empezar y entre sets, una cosa por vez (lo que vio y una idea), con su carácter, y no marca el golpe en la lista. | En prueba |
 | 26/12/2026 | Leer mal un saque no cambia el motor: el cuaderno anota lo que uno creyó y las pistas salen de ahí; se entera al pegarle. | En prueba |

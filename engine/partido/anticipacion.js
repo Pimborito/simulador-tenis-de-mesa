@@ -1,8 +1,9 @@
 // Cuánto se espera un golpe el que lo recibe (números en ANTICIPACION de data/adaptacionIA.js): quien repite siempre lo mismo se vuelve previsible, y el otro llega
 // mejor y pega mejor. Vale en todo el punto (v0.128.0; antes, solo en el peloteo, v0.93.0): el saque, la recepción, la tercera bola y el peloteo, para todos los golpes y
-// para los dos lados, y solo en el motor detallado. No gasta azar.
+// para los dos lados, y solo en el motor detallado. Desde la v0.141.0 también se espera el lado (`saleAntes`): el que siempre abre deja de sorprender. No gasta azar.
 
 import { ANTICIPACION } from '../../data/adaptacionIA.js';
+import { POSICION } from '../../data/posicion.js';
 import { nivelDeLectura, puntosParaLeer } from './ia.js';
 
 /** Con qué nombre lleva la libreta los golpes de cada fase (engine/partido/libreta.js). */
@@ -53,5 +54,17 @@ export function anticipacion(golpe, { fase, golpes, turno, enJuego, pega, recibe
   const seguidas = fase === 'peloteo' ? Math.min(A.topeDeSeguidas, A.porSeguida * (vecesSeguidas(golpe, golpes, turno, enJuego) - 1)) : 0;
   const suma = seguidas + porCostumbre(golpe, fase, pega.ctx.observaciones, recibe);
   if (suma === 0) return 0;
-  return suma * (A.sinLectura + (1 - A.sinLectura) * Math.min(1, nivelDeLectura(recibe.jugador) * recibe.lectura));
+  return suma * loQueAprovecha(recibe);
+}
+/** Qué parte de lo que se podría dar cuenta aprovecha, según cómo lee el juego. */
+const loQueAprovecha = ({ jugador, lectura }) => ANTICIPACION.sinLectura + (1 - ANTICIPACION.sinLectura) * Math.min(1, nivelDeLectura(jugador) * lectura);
+
+/**
+ * Cuánto se corre antes de que le peguen (v0.141.0), por lo que viene haciendo el otro cuando lo agarra en una punta, hacia la otra. Ver
+ * `POSICION.saleAntes` y `recuperar` (posicion.js).
+ * @param {{ ctx }} pega el que le va a pegar @param {{ jugador, lectura }} recibe el que se acomoda
+ */
+export function saleAntes(pega, recibe) {
+  const { fuerza, prudencia } = POSICION.saleAntes; const { abre, repite } = pega.ctx.observaciones.lados;
+  return (fuerza * loQueAprovecha(recibe) * Math.max(0, abre - repite)) / (abre + repite + prudencia);
 }

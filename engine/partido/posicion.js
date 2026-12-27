@@ -6,6 +6,8 @@
 // v0.63.2: además la fatiga (entra con parte del cansancio de la semana, sube con cada golpe según la resistencia y el riesgo del golpe)
 // le quita a la recuperación entre golpes, y un golpe forzado deja al que pega desarmado.
 //
+// v0.141.0: lo que corre de costado hasta la pelota pesa en el golpe, y cada uno puede salir antes para el lado al que le vienen jugando.
+//
 // Cómo lo usa el motor detallado (`puntoDetallado.js`): `posicionInicial` al empezar el punto, `alRecibir` cuando le toca pegar
 // (esa es la posición con la que pega, la que se publica en el golpe) y `recuperar` cuando ya pegó, antes de que le llegue la
 // pelota siguiente.
@@ -13,6 +15,7 @@
 import { POSICION } from '../../data/posicion.js';
 import { limitar } from '../util.js';
 
+const LADO_MAXIMO = Math.max(...Object.values(POSICION.lateralDeZona));
 const redondear = (n) => Math.round(n * 100) / 100;
 
 /** Las piernas del jugador como proporción de 0 a 1 (la escala pasa de 100 en la élite; acá tiene tope). */
@@ -30,6 +33,8 @@ export function posicionInicial(jugador) {
   return {
     distancia: POSICION.distanciaBase[jugador.estilo] ?? POSICION.distanciaBase.allround,
     lateral: 0,
+    recorrido: 0,
+    ultimoLado: 0,
     equilibrio: 1,
     fatiga: cansancio * POSICION.fatiga.inicialPorCansancio,
   };
@@ -58,6 +63,8 @@ export function alRecibir(pos, jugador, pelota, dificultad) {
     distancia: limitar(pos.distancia + (objetivoDeDistancia - pos.distancia) * movilidad, 0, 1),
     fatiga: pos.fatiga ?? 0,
     lateral,
+    recorrido,
+    ultimoLado: lateral,
     equilibrio: limitar(pos.equilibrio - costo, E.minimo, 1),
   };
 }
@@ -66,8 +73,9 @@ export function alRecibir(pos, jugador, pelota, dificultad) {
  * Cómo se acomoda después de pegar: se cansa un poco más (según su resistencia, su estilo y el riesgo del golpe), un golpe forzado lo
  * deja desarmado y vuelve hacia el centro, hacia su distancia base y recupera el equilibrio, según sus piernas y su fatiga.
  * @param {{riesgo, tiempo}} golpe el golpe que acaba de tirar (`tiempo`: lo que le da para acomodarse, como el globo)
+ * @param {number} [saleAntes] cuánto se corre de más hacia el otro lado porque la espera ahí; negativo, se queda del que está (ver anticipacion.js)
  */
-export function recuperar(pos, jugador, golpe = {}) {
+export function recuperar(pos, jugador, golpe = {}, saleAntes = 0) {
   const piernas = piernasDe(jugador);
   const R = POSICION.recuperacion, F = POSICION.fatiga;
   const base = POSICION.distanciaBase[jugador.estilo] ?? POSICION.distanciaBase.allround;
@@ -75,10 +83,12 @@ export function recuperar(pos, jugador, golpe = {}) {
   const desgaste = F.porGolpe * (1 - F.alivioPorResistencia * resistencia) * (1 + F.porRiesgo * (golpe.riesgo ?? 0)) * (F.ritmoPorEstilo[jugador.estilo] ?? 1);
   const fatiga = limitar((pos.fatiga ?? 0) + desgaste, 0, 1);
   const desarmado = Math.max(0, pos.equilibrio - Math.max(0, (golpe.riesgo ?? 0) - POSICION.desarme.riesgoDesde) * POSICION.desarme.peso);
-  const parte = (r) => limitar((r.base + r.porPiernas * piernas) * (1 - F.recuperaMenosPorFatiga * fatiga) + (golpe.tiempo ?? 0), 0, 1);
+  const parte = (r) => limitar((r.base + r.porPiernas * piernas) * (1 - F.recuperaMenosPorFatiga * fatiga) + (golpe.tiempo ?? 0) * (r.delTiempo ?? 1), 0, 1);
   return {
     distancia: pos.distancia + (base - pos.distancia) * parte(R.distancia),
-    lateral: pos.lateral * (1 - parte(R.lateral)),
+    lateral: limitar(pos.lateral * (1 - parte(R.lateral)) - Math.sign(pos.lateral) * saleAntes, -LADO_MAXIMO, LADO_MAXIMO),
+    recorrido: 0,
+    ultimoLado: pos.lateral,
     equilibrio: desarmado + (1 - desarmado) * parte(R.equilibrio),
     fatiga,
   };
@@ -86,9 +96,9 @@ export function recuperar(pos, jugador, golpe = {}) {
 
 /**
  * Cuánto ayuda o complica la posición con la que pega al golpe que va a tirar (v0.63.1). Se suma a la afinidad del golpe con la pelota
- * que llega. Positivo es a favor: pega más parado de lo normal. Negativo: pega apurado, o una pelota corta lo agarra lejos de la mesa,
- * o una larga y rápida lo agarra pegado. Está centrado (ver `POSICION.efecto`): en promedio no mueve nada.
- * @param {{distancia, equilibrio}} pos la posición con la que pega (la que sale de `alRecibir`)
+ * que llega. Positivo es a favor: pega más parado de lo normal o casi sin correr. Negativo: pega apurado, tuvo que cruzarse, una pelota corta
+ * lo agarra lejos de la mesa o una larga y rápida lo agarra pegado. Está centrado (ver `POSICION.efecto`): en promedio no mueve nada.
+ * @param {{distancia, recorrido, equilibrio}} pos la posición con la que pega (la que sale de `alRecibir`)
  * @param {{zona, profundidad, velocidad}} pelota la que le llega
  */
 export function ajusteDePosicion(pos, pelota) {
@@ -98,8 +108,12 @@ export function ajusteDePosicion(pos, pelota) {
   let porDistancia = 0;
   if (pelota.profundidad === 'corta') porDistancia = -D.pesoPelotaCorta * Math.max(0, pos.distancia - D.centro);
   else if (pelota.profundidad === 'larga') porDistancia = -D.pesoPelotaLarga * Math.max(0, D.centro - pos.distancia) * pelota.velocidad;
-  return porEquilibrio + porDistancia - D.referencia;
+  return porEquilibrio + porDistancia - D.referencia - loQueCuestaCorrer(pos, pelota);
 }
+
+/** Cuánto corrió de costado comparado con lo normal para una pelota a esa zona: positivo, se cruzó; negativo, estaba cerca. */
+export const loQueCorrioDeMas = (pos, pelota) => pos.recorrido - POSICION.efecto.recorrido.referencia[pelota.zona];
+const loQueCuestaCorrer = (pos, pelota) => { const deMas = loQueCorrioDeMas(pos, pelota); const R = POSICION.efecto.recorrido; return deMas * (deMas > 0 ? R.siSeCruza : R.siEstabaAhi) - R.promedio; };
 
 /**
  * Qué tan expuesto queda el rival si la pelota va a cada zona de la mesa, de 0 (ya está parado ahí) a 1 (tiene que cruzarse toda la
@@ -110,7 +124,7 @@ export function descubiertoPorZona(posRival) {
   return Object.fromEntries(Object.entries(POSICION.lateralDeZona).map(([zona, lateral]) => [zona, redondear(limitar(Math.abs(lateral - posRival.lateral) / recorridoMaximo, 0, 1))]));
 }
 
-/** La posición como se publica: números redondeados y con la cercanía dicha con palabras. */
+/** La posición como se publica: números redondeados y con la cercanía dicha con palabras. `recorrido`: lo que corrió de costado para llegar a esta pelota. */
 export function posicionPublica(pos) {
-  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), equilibrio: redondear(pos.equilibrio), fatiga: redondear(pos.fatiga ?? 0) };
+  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), recorrido: redondear(pos.recorrido), equilibrio: redondear(pos.equilibrio), fatiga: redondear(pos.fatiga ?? 0) };
 }

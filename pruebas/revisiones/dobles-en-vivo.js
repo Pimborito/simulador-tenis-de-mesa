@@ -69,7 +69,7 @@ let elAbierto;
   verificar(ajustes.every((f) => f.datos.decision.tipo === 'recepcion' && f.datos.decision.situacion.set > 1), `el ajuste entre sets llega con su primera recepción (${ajustes.length} veces)`);
   // Lo que se vio es lo que quedó jugado.
   const historial = (await juego.enviar({ tipo: 'ver', pantalla: 'torneosJugados' })).datos;
-  const guardados = JSON.stringify(historial).match(/"modalidad":"dobles"/g)?.length ?? 0;
+  const guardados = historial.torneos.flatMap((t) => t.partidos ?? []).filter((x) => x.modalidad === 'dobles').length; // el torneo también dice su modalidad: se cuentan solo los partidos
   const dobles = r.terminados.filter((t) => t.modalidad === 'dobles');
   verificar(guardados === dobles.length && dobles.length > 0, `los ${dobles.length} dobles que jugó quedaron en su historial`);
   verificar(dobles.every((t) => t.companero.id === companero.id && t.sets.every((s) => Math.max(...s) >= 11)), 'el resumen dice con quién, contra quiénes y los sets');

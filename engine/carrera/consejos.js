@@ -32,7 +32,7 @@ import { escribirElTope, torneosQueVienen } from './torneosQueVienen.js';
 import { TORNEOS_QUE_VIENEN } from '../../data/torneosQueVienen.js';
 import { pesos } from '../economia/cuenta.js';
 import { gastoEnFranjas } from '../economia/semanaDelJugador.js';
-import { cambiarRelacion, ejerciciosDelClub, relacionActual } from './profe.js';
+import { cambiarRelacion, ejerciciosDelClub, profeEnSuClub, relacionActual } from './profe.js';
 import { estaEnMirandela, torneoDeSuConcentracion, PROFE_MIRANDELA } from '../internacional/mirandela.js';
 import { playoffDeSuEquipo } from '../internacional/ligasEuropa.js';
 
@@ -56,9 +56,7 @@ export const variante = (lista, texto) => lista[hashear(texto) % lista.length];
 export function profeDelConsejo(partida) {
   const { mundo, usuario } = partida;
   if (estaEnMirandela(mundo, usuario)) return PROFE_MIRANDELA;
-  const club = clubDe(mundo, usuario);
-  if (!club?.profes?.length) return null;
-  return club.profes.find((p) => p.id === usuario.profeId) ?? club.profes.find((p) => !p.soloAsignados) ?? club.profes[0];
+  return profeEnSuClub(clubDe(mundo, usuario), usuario);
 }
 
 /**

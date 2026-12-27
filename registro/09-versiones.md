@@ -4,6 +4,8 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.142.0 | 26/12/2026 | La barba en el aspecto (`BARBA` de `data/aspecto.js`) y la acción `cambiarBarba`, de jugador y de entrenador, desde los 18. Formato 29. Responde un pedido del chat de interfaz. |
+| 0.141.0 | 26/12/2026 | Dos cambios en los partidos del usuario (`engine/partido/`). Correr de costado pesa (`efecto.recorrido` de `data/posicion.js`) y el que recibe sale antes para el lado al que lo vienen llevando (`saleAntes`). El minuto lo pide el profe de cada lado (`minuto.js`, `data/minuto.js`, `engine/carrera/partidosDelUsuario.js`): decisión `minuto` en los partidos en vivo. |
 | 0.140.1 | 26/12/2026 | `mano` (diestra o zurda) al lado de `aspecto` en `estado.persona`, `inicioJugador` y las ranuras guardadas. Responde un pedido del chat de interfaz. |
 | 0.140.0 | 26/12/2026 | Qué miran los clubes para ofrecer el puesto de principal (`data/puestoDePrincipal.js`, `engine/entrenador/ofertas.js`, `loQueMejoraron.js`), la relación del ayudante con el principal aparte y con más causas (`relacionConElPrincipal.js`), 4 eventos con él, la oferta de un club cercano con chicos y la pantalla `puestoDePrincipal`. Se corrige la prueba `entrenador.js`, que ya fallaba por dos datos dados vuelta. Responde un pedido del chat de interfaz. |
 | 0.139.0 | 26/12/2026 | Cuánto se ahorra por semana con la casa y el auto: `ahorroSemanal` y `ahorroTexto` en `bienes` y `nivelDeVida` (`loQueAhorra` de `engine/economia/bienes.js`). Responde un pedido del chat de interfaz. |

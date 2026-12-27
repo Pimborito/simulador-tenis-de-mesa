@@ -23,7 +23,6 @@ q, K, FPS, EV = Z["q"], int(Z["K"]), int(Z["FPS"]), Z["toques"]
 J = {n: q[:, i] for n, i in NUMEROS.items()}  # las articulaciones ya vienen en las medidas de la miniatura
 A, B = MIEMBROS["piernaD"]["largos"]
 apoyo = Z["ap"].T.astype(float)
-PUNTA = 0.154  # altura de la punta del pie cuando está apoyada
 
 
 # ---- tronco y cabeza
@@ -276,7 +275,7 @@ def costo():
         for f in (0, 0.2, 0.4, 0.6, 0.8):  # la pelota viene desde el rival
             d = (p - pal - T_([0, 0.0, -1.0]) * f).norm(dim=1)
             c = c + 8 * (viene * torch.relu(aire + 0.12 - d).square()).mean()
-    if "alturas" in Z:  # al armar el saque un antebrazo pasa por encima del otro sin tocarlo
+    if "alturas" in Z or "corre" in Z:  # al armar el saque, o al correrse, un antebrazo pasa por encima del otro sin tocarlo
         A_, B_ = ([v["codo"] * (1 - f) + v["mun"] * f for f in (0.3, 0.5, 0.7, 0.9)] + [v["puno"] if v is x else dedos_] for v in (x, y))
         for a in A_:
             for b in B_:

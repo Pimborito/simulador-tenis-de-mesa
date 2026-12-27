@@ -22,7 +22,7 @@ export const POSICION = {
   equilibrio: { porRecorrido: 0.45, porDificultad: 0.3, dificultadDesde: 0.5, minimo: 0.05 },
   /** Cuánto se acomoda entre golpe y golpe, según sus piernas (de 0 a 1 es la proporción del camino que recupera). */
   recuperacion: {
-    lateral: { base: 0.35, porPiernas: 0.45 },
+    lateral: { base: 0.35, porPiernas: 0.45, delTiempo: 0.3 }, // `delTiempo`: qué parte del tiempo que gana con un globo le sirve para volver al medio
     distancia: { base: 0.3, porPiernas: 0.4 },
     equilibrio: { base: 0.4, porPiernas: 0.4 },
   },
@@ -57,7 +57,19 @@ export const POSICION = {
   efecto: {
     equilibrio: { peso: 0.07, referencia: { derecha: 0.74, medio: 0.9, reves: 0.76 } },
     distancia: { pesoPelotaCorta: 0.04, pesoPelotaLarga: 0.04, centro: 0.5, referencia: -0.004 },
+    /**
+     * Lo que corre de costado hasta la pelota (v0.141.0), comparado con lo que se corre en promedio para una pelota a esa zona (`referencia`). Lo que corre de más, porque lo
+     * llevaron de una punta a la otra, le cuesta `siSeCruza` por unidad (1 es media mesa); estar ya parado ahí casi no ayuda (`siEstabaAhi`): si ayudara más, atacar siempre el lado
+     * flojo dejaría de servir. `promedio` es lo que cuesta en promedio y se descuenta, así el conjunto no mueve nada.
+     */
+    recorrido: { siSeCruza: 0.5, siEstabaAhi: 0.02, promedio: 0.018, referencia: { derecha: 0.87, medio: 0.15, reves: 0.83 } },
   },
+  /**
+   * Salir antes para un lado (v0.141.0; engine/partido/anticipacion.js). Si siempre lo llevan de una punta a la otra, al volver se corre
+   * un poco para el otro lado, y ahí es donde sirve el contrapié. `fuerza`: hasta cuánto se corre (1 es media mesa) si el otro hace siempre lo mismo y él lee todo; `prudencia`: cuántas veces tiene
+   * que verlo para creérselo a medias; `memoria`: lo que pesa cada vez anterior.
+   */
+  saleAntes: { fuerza: 0.27, prudencia: 6, memoria: 0.94 },
   /** Cuánto de la distancia que le pide la pelota llega a recorrer al golpear (según sus piernas). */
   movilidad: { base: 0.5, porPiernas: 0.5 },
 };

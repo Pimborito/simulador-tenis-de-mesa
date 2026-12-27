@@ -8,7 +8,8 @@
 // v0.63 (etapa C): cada jugador lleva su posición en el punto (`posicion.js`: distancia a la mesa, lugar lateral y equilibrio) y cada golpe
 // publica la del que pega (`posicion`) y la del rival cuando sale la pelota (`posicionRival`). Desde la v0.63.1 la posición también
 // pesa: pegar sin equilibrio, o con una pelota corta estando lejos de la mesa (o una larga y rápida estando pegado), suma o resta al mismo
-// `ajuste` que la afinidad con la pelota que llega (`ajusteDePosicion`, centrado: en promedio no mueve el balance).
+// `ajuste` que la afinidad con la pelota que llega (`ajusteDePosicion`, centrado: en promedio no mueve el balance). Desde la v0.141.0 también
+// pesa lo que corre de costado, y cada uno sale antes para el lado al que le vienen jugando (`saleAntes`).
 //
 // Mismo contrato que `jugarPunto`: recibe `{ secuencia, azar, situacion }` y devuelve `{ ganador, golpes, final }`; cada golpe lleva además
 // `pelota` (salvo los errores). Los decisores reciben en la situación `pelotaQueLlega` (la pelota que tienen que devolver).
@@ -16,12 +17,13 @@
 import { SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS as RECEPCIONES, TERCERAS_DETALLADAS as TERCERAS_BOLAS, PELOTEO_DETALLADO as GOLPES_PELOTEO, GOLPES_CORTADOS } from '../../data/golpes.js';
 import { habilidadEfectiva } from './habilidad.js';
 import { sigmoide, limitar } from '../util.js';
-import { registrarObservacion } from './libreta.js';
+import { registrarObservacion, registrarLado } from './libreta.js';
 import { CALIBRACION, probabilidadError, calidadGolpe, costoDeZona, zonaDeSaqueCruzado, promedio, situacionPara } from './punto.js';
 import { crearPelota } from './pelota.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { tipoDeError } from './errores.js';
-import { anticipacion } from './anticipacion.js';
+import { anticipacion, saleAntes } from './anticipacion.js';
+import { POSICION } from '../../data/posicion.js';
 import { posicionInicial, alRecibir, recuperar, posicionPublica, ajusteDePosicion } from './posicion.js';
 
 const C = CALIBRACION;
@@ -69,7 +71,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   let cortada = false;
   pelota = crearPelota(rec, calidad, zona);
   golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, zona, calidad, pelota, ...posiciones(iRestador, iSiguiente) });
-  pos[iRestador] = recuperar(pos[iRestador], restador.jugador, rec);
+  pos[iRestador] = recuperar(pos[iRestador], restador.jugador, rec, saleAntes(secuencia[iSiguiente], restador));
 
   // --- Tercera bola y peloteo ---
   for (let n = 3; n <= C.maxGolpes; n++) {
@@ -78,6 +80,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     const actual = secuencia[pegador];
     const iRival = n % secuencia.length;
     const rival = secuencia[iRival]; // quien tiene que devolver esta pelota
+    registrarLado(secuencia[(n - 2) % secuencia.length].ctx, pos[pegador].ultimoLado, POSICION.lateralDeZona[zona], POSICION.saleAntes.memoria);
     pos[pegador] = alRecibir(pos[pegador], actual.jugador, pelota, calidad);
     const sit = { ...situacionPara(situacion, actual, rival), dificultad: calidad, zonaQueLlega: zona, golpeNumero: n, pelotaCortada: cortada, golpesDelPunto: golpes, pelotaQueLlega: pelota, detallado: true, ...posiciones(pegador, iRival) };
 
@@ -106,7 +109,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     cortada = GOLPES_CORTADOS.includes(eleccion.tipo);
     pelota = crearPelota(golpe, calidad, zona);
     golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, zona, calidad, pelota, ...posiciones(pegador, iRival) });
-    pos[pegador] = recuperar(pos[pegador], actual.jugador, golpe);
+    pos[pegador] = recuperar(pos[pegador], actual.jugador, golpe, saleAntes(rival, actual));
   }
   // Peloteo larguísimo: lo define el lado con más resistencia.
   const resistencia = (lado) => promedio(secuencia.filter((_, i) => i % 2 === lado).map((s) => s.jugador.atributos.resistencia));

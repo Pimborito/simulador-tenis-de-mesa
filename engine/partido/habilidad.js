@@ -87,14 +87,14 @@ export function habilidadEfectiva(jugador, atributo, zona, ctx, { conMovimiento 
     const piernas = valorConLesion(jugador, 'piernas', penalidades);
     valor = valor * (1 - ctx.pesoPiernas) + piernas * ctx.pesoPiernas + ctx.ajustePareja;
   }
-  valor += ctx.forma.ajuste + (ctx.empuje ?? 0) + (ctx.empujeDelPlan ?? 0);
+  valor += ctx.forma.ajuste + (ctx.empuje ?? 0) + (ctx.empujeDelPlan ?? 0) + (ctx.minuto?.empuje ?? 0);
   if (penalidades) valor -= penalidades.general;
   // Cansancio dentro del partido: pesa más con poca resistencia.
   valor -= ctx.setsJugados * (1 - proporcionDeAtributo(a.resistencia)) * 1.4;
   // Nervios en puntos clave: el estrés empuja, la cabeza frena.
   // ajusteNervios: lo que suma o resta el contexto (por ejemplo, jugar para un equipo).
   if (ctx.puntoClave) {
-    const nervios = Math.max(0, 2 + (jugador.estado.estres / 100) * 7 + ctx.ajusteNervios) * (1 - proporcionDeAtributo(a.cabeza));
+    const nervios = Math.max(0, 2 + (jugador.estado.estres / 100) * 7 + ctx.ajusteNervios + (ctx.minuto?.nervios ?? 0)) * (1 - proporcionDeAtributo(a.cabeza));
     valor -= nervios;
   }
   return valor;
