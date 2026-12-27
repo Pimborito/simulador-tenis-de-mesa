@@ -45,6 +45,7 @@ Román trabaja con dos chats de Claude a la vez. Cada uno toca solo lo suyo:
 | Motor y API | `engine/`, `data/`, `api/`, `guardado/`, `pruebas/`, `package.json`, `CLAUDE.md` `publicacion/`, `.github/` y los archivos de `registro/`, menos los dos de interfaz | `interfaz/`, `cambios-interfaz.md`, `cambios-interfaz-claude.md` |
 | Interfaz | `interfaz/` y `registro/cambios-interfaz-claude.md` | Todo lo demás |
 
+- **`laboratorio/` no es de ninguno de los dos** (Román, 26/12/2026): es una prueba de animaciones que él hace aparte y se guarda en el repo por si sirve más adelante. Nadie la toca ni le hace pedidos, tampoco si un cambio del juego deja algo de ahí apuntando a un lugar viejo.
 - **Pedidos al motor:** si al chat de la interfaz le falta un dato de la API o encuentra un error, lo anota en la sección "Pedidos al motor" de `cambios-interfaz-claude.md`, con fecha y estado `pendiente`. El chat del motor los lee antes de empezar y antes de subir cada versión, y contesta en `09-versiones.md` y `api/LEEME.md`; el de la interfaz pasa el pedido a `resuelto` cuando lo comprueba.
 - **Lo compartido de la interfaz** (estilos, navegación, `juego.js`, `estado.js`, `servicio.js`) lo coordina el chat de la interfaz.
 - **La versión de `package.json`** es la del motor y la API: los cambios de la interfaz no la suben.

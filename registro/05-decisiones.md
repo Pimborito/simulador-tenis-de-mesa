@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 26/12/2026 | El laboratorio de animaciones (`laboratorio/`) es una prueba de Román aparte del proyecto: se guarda en el repo por si sirve, pero no tiene tareas de los chats ni pedidos. | Vigente |
 | 26/12/2026 | La barba se elige durante la vida y no al crearla: cinco opciones, desde los 18, de jugador o de entrenador (v0.142.0). Es solo para varones (lo decidió Claude; se cambia fácil si Román lo quiere distinto). | Vigente |
 | 26/12/2026 | El minuto lo pide el profe y no el usuario (idea de Román, v0.141.0): lo pide bien o mal según qué tan bueno es, y según su carácter el jugador sale más tranquilo o no. Uno por partido, para los dos. | Vigente |
 | 26/12/2026 | Llevar al rival de una punta a la otra tiene que notarse, sin que convenga hacerlo siempre: el que lo ve venir sale antes para ese lado (v0.141.0). Reemplaza en parte lo del 17/12 (v0.63.1), que dejaba la posición con peso chico. | Vigente |
