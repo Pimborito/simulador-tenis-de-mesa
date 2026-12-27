@@ -9,7 +9,8 @@
 // publica la del que pega (`posicion`) y la del rival cuando sale la pelota (`posicionRival`). Desde la v0.63.1 la posición también
 // pesa: pegar sin equilibrio, o con una pelota corta estando lejos de la mesa (o una larga y rápida estando pegado), suma o resta al mismo
 // `ajuste` que la afinidad con la pelota que llega (`ajusteDePosicion`, centrado: en promedio no mueve el balance). Desde la v0.141.0 también
-// pesa lo que corre de costado, y cada uno sale antes para el lado al que le vienen jugando (`saleAntes`).
+// pesa lo que corre de costado, y cada uno sale antes para el lado al que le vienen jugando (`saleAntes`). Desde la v0.143.0 la presión se
+// junta (`aprieto.js`): el que viene devolviendo pelotas exigidas falla cada vez más.
 //
 // Mismo contrato que `jugarPunto`: recibe `{ secuencia, azar, situacion }` y devuelve `{ ganador, golpes, final }`; cada golpe lleva además
 // `pelota` (salvo los errores). Los decisores reciben en la situación `pelotaQueLlega` (la pelota que tienen que devolver).
@@ -24,6 +25,7 @@ import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { tipoDeError } from './errores.js';
 import { anticipacion, saleAntes } from './anticipacion.js';
 import { POSICION } from '../../data/posicion.js';
+import { ajusteDelAprieto, aprietoAlDevolver, loQueCastiga } from './aprieto.js';
 import { posicionInicial, alRecibir, recuperar, posicionPublica, ajusteDePosicion } from './posicion.js';
 
 const C = CALIBRACION;
@@ -62,16 +64,18 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
   const efect = efectividadDeRecepcion(eleccionRec.tipo, pelota) + ajusteDePosicion(pos[iRestador], pelota) + seLoEspera(sacador, restador);
   registrarObservacion(restador.ctx, 'recepciones', eleccionRec.tipo, eleccionRec.zona);
   const habRec = habilidadEfectiva(restador.jugador, rec.atributo, eleccionSaque.zona, restador.ctx, { conMovimiento: false });
-  if (azar.chance(probabilidadError(habRec, calidad, rec.riesgo, efect))) {
+  const presion = ajusteDelAprieto({ jugador: restador.jugador, pos: pos[iRestador], pelota, calidad, golpe: rec, habilidad: habRec });
+  if (azar.chance(probabilidadError(habRec, calidad, rec.riesgo, efect + presion))) {
     golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, resultado: 'error', tipoDeError: tipoDeError({ golpe: rec, dificultad: calidad, numero: 2, marcador: situacion.marcador }), ...posiciones(iRestador, iSiguiente) });
     return { ganador: 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
   }
-  calidad = calidadGolpe(rec, habRec, calidad, azar, efect) - costoDeZona(eleccionRec.zona);
+  let aprieto = aprietoAlDevolver(pos[iRestador], pelota, calidad, rec);
+  calidad = calidadGolpe(rec, habRec, calidad, azar, efect + loQueCastiga(calidad, habRec)) - costoDeZona(eleccionRec.zona);
   let zona = eleccionRec.zona;
   let cortada = false;
   pelota = crearPelota(rec, calidad, zona);
   golpes.push({ quien: 1, pegador: 1, fase: 'recepcion', golpe: eleccionRec.tipo, zona, calidad, pelota, ...posiciones(iRestador, iSiguiente) });
-  pos[iRestador] = recuperar(pos[iRestador], restador.jugador, rec, saleAntes(secuencia[iSiguiente], restador));
+  pos[iRestador] = { ...recuperar(pos[iRestador], restador.jugador, rec, saleAntes(secuencia[iSiguiente], restador)), aprieto };
 
   // --- Tercera bola y peloteo ---
   for (let n = 3; n <= C.maxGolpes; n++) {
@@ -100,16 +104,18 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     const ajuste = efectividadDeGolpe(eleccion.tipo, pelota) + ajusteDePosicion(pos[pegador], pelota) + seLoEspera(secuencia[(pegador - 1 + secuencia.length) % secuencia.length], actual);
 
     const hab = habilidadEfectiva(actual.jugador, golpe.atributo, zona, actual.ctx);
-    if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste))) {
+    const presion = ajusteDelAprieto({ jugador: actual.jugador, pos: pos[pegador], pelota, calidad, golpe, habilidad: hab });
+    if (azar.chance(probabilidadError(hab, calidad, golpe.riesgo, ajuste + presion))) {
       golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, resultado: 'error', tipoDeError: tipoDeError({ golpe, dificultad: calidad, numero: n, marcador: situacion.marcador }), ...posiciones(pegador, iRival) });
       return { ganador: quien === 0 ? 'restador' : 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
     }
-    calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste) - costoDeZona(eleccion.zona);
+    aprieto = aprietoAlDevolver(pos[pegador], pelota, calidad, golpe);
+    calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste + loQueCastiga(calidad, hab)) - costoDeZona(eleccion.zona);
     zona = eleccion.zona;
     cortada = GOLPES_CORTADOS.includes(eleccion.tipo);
     pelota = crearPelota(golpe, calidad, zona);
     golpes.push({ quien, pegador, fase: n === 3 ? 'tercera' : 'peloteo', golpe: eleccion.tipo, zona, calidad, pelota, ...posiciones(pegador, iRival) });
-    pos[pegador] = recuperar(pos[pegador], actual.jugador, golpe, saleAntes(rival, actual));
+    pos[pegador] = { ...recuperar(pos[pegador], actual.jugador, golpe, saleAntes(rival, actual)), aprieto };
   }
   // Peloteo larguísimo: lo define el lado con más resistencia.
   const resistencia = (lado) => promedio(secuencia.filter((_, i) => i % 2 === lado).map((s) => s.jugador.atributos.resistencia));

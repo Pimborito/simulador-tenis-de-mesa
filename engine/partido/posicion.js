@@ -37,6 +37,7 @@ export function posicionInicial(jugador) {
     ultimoLado: 0,
     equilibrio: 1,
     fatiga: cansancio * POSICION.fatiga.inicialPorCansancio,
+    aprieto: 0, // la presión que trae encima (v0.143.0, aprieto.js)
   };
 }
 
@@ -62,6 +63,7 @@ export function alRecibir(pos, jugador, pelota, dificultad) {
   return {
     distancia: limitar(pos.distancia + (objetivoDeDistancia - pos.distancia) * movilidad, 0, 1),
     fatiga: pos.fatiga ?? 0,
+    aprieto: pos.aprieto ?? 0,
     lateral,
     recorrido,
     ultimoLado: lateral,
@@ -126,5 +128,5 @@ export function descubiertoPorZona(posRival) {
 
 /** La posición como se publica: números redondeados y con la cercanía dicha con palabras. `recorrido`: lo que corrió de costado para llegar a esta pelota. */
 export function posicionPublica(pos) {
-  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), recorrido: redondear(pos.recorrido), equilibrio: redondear(pos.equilibrio), fatiga: redondear(pos.fatiga ?? 0) };
+  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), recorrido: redondear(pos.recorrido), equilibrio: redondear(pos.equilibrio), fatiga: redondear(pos.fatiga ?? 0), aprieto: redondear(pos.aprieto ?? 0) };
 }

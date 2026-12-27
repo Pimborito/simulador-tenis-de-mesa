@@ -59,7 +59,9 @@ for (const dif of [0, 5, 10, 15]) {
   const r = corrida('rapido', 100 + dif), d = corrida('detallado', 100 + dif); // la misma semilla: los mismos jugadores y sus tendencias
   console.log(`      +${dif}: gana A  rápido ${pct(r.gana)} % · detallado ${pct(d.gana)} % | golpes/punto ${r.golpes.toFixed(2)} · ${d.golpes.toFixed(2)} | errores de saque ${pct(r.erroresDeSaque)} % · ${pct(d.erroresDeSaque)} % | ganadores ${pct(r.ganadores)} % · ${pct(d.ganadores)} %`);
   verificar(Math.abs(r.gana - d.gana) <= 0.05, `+${dif}: la tasa de victoria del de más nivel difiere ${(Math.abs(r.gana - d.gana) * 100).toFixed(1)} puntos`);
-  verificar(Math.abs(r.golpes - d.golpes) <= 0.35 && Math.abs(r.erroresDeSaque - d.erroresDeSaque) <= 0.02 && Math.abs(r.ganadores - d.ganadores) <= 0.05, `+${dif}: golpes por punto, errores de saque y ganadores se parecen`);
+  verificar(Math.abs(r.golpes - d.golpes) <= 0.35 && Math.abs(r.erroresDeSaque - d.erroresDeSaque) <= 0.02, `+${dif}: golpes por punto y errores de saque se parecen`);
+  // Con la presión que se junta (v0.143.0, aprieto.js), en el detallado más puntos los gana el que aprieta y menos se regalan: tiene que notarse, sin llevarse el partido.
+  verificar(d.ganadores > r.ganadores && d.ganadores - r.ganadores <= 0.13, `+${dif}: y se ganan más puntos (${pct(d.ganadores)} % contra ${pct(r.ganadores)} %)`);
 }
 
 console.log('\n3. Ningún golpe domina: cada golpe forzado siempre que se puede hacer, contra un rival igual que se adapta');
