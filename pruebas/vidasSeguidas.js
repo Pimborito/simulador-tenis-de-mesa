@@ -5,10 +5,11 @@
 //
 // Uso: node pruebas/vidasSeguidas.js [vidas] [semilla] [ninguno|fundar|comprar|mezcla] [edad]
 //   mezcla: la primera vida sin club propio, la segunda funda uno, la tercera compra uno, y así.
-//   edad: para comprobar en pocos minutos lo que imprime: la primera vida juega un año, está por recibirse y a esa edad pasa a entrenador principal, con plata (con 63 se retira a
-//     los dos años).
+//   edad: para comprobar en pocos minutos lo que imprime: la primera vida juega un año, está por recibirse y a esa edad pasa a entrenador (con 63 se retira a los dos años). Con
+//     `ninguno` empieza de ayudante, para ver cómo llega a principal; si no, de principal con plata, para abrir el club.
 // Cada vida estudia una carrera distinta (CARRERA_DE_LA_VIDA), para ver qué da cada título, aunque a los 18 el decisor haya elegido otra: la segunda, que en `mezcla` funda un club, Administración. Lo demás lo decide el
 // decisor automático, que si le falta plata estudia a medio ritmo y trabaja.
+// El decisor automático nunca se va a vivir a Europa: desde la segunda vida, ya recibido, acepta la primera oferta de temporada y la renueva mientras lo quieran (VIVE_EN_EUROPA).
 // Qué tiene que dar: ninguna excepción; cada vida cierra con retiro; el guardado no crece sin freno (partida.vidas son resúmenes);
 // la velocidad por semana no se degrada; al final "vidas N" y "errores 0". Cada 5 años y al terminar cada vida imprime lo que mira pruebas/seguimientoDeVidas.js
 // (la plata, el entrenador y todo lo que tiene, su club, los clubes del mundo, la Selección y de qué sale el puntaje); las líneas "OJO" son para mirar, no errores.
@@ -40,6 +41,15 @@ function queEstudie(partida) {
   if (vaALaEscuela(usuario) || usuario.vida.carrera === carrera || titulosDe(usuario.formacion).length) return;
   estudiarYTrabajar(partida, { estudio: usuario.vida.trabajo === 'completo' ? 'medio' : 'completo', carrera });
 }
+/** Si esa vida se va a Europa cuando la llaman: la primera no, para poder comparar. */
+const VIVE_EN_EUROPA = (numero) => numero > 1;
+function conEuropa(decisiones) {
+  const { usuario, mundo, vidas, etapa } = partida;
+  if (etapa !== 'jugador' || !VIVE_EN_EUROPA(vidas.length + 1) || !titulosDe(usuario.formacion).length) return decisiones;
+  const oferta = mundo.internacional.europa.ofertasUsuario.find((o) => o.tipo === 'temporada');
+  if (!oferta) return decisiones;
+  return { ...decisiones, inscripciones: { ...decisiones.inscripciones, europa: { ...decisiones.inscripciones?.europa, mercado: { acepta: oferta.id } } } };
+}
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
 
@@ -49,11 +59,12 @@ if (edadDeArranque) {
   queEstudie(partida);
   partida.usuario.vida.avances[partida.usuario.vida.carrera] = FRANJAS_DE_LA_CARRERA - 90;
 }
-/** Con `edad`: después de un año de jugador pasa a entrenador principal, con cursos y plata. */
+/** Con `edad`: después de un año de jugador pasa a entrenador: con club propio, de principal, con cursos y plata; sin club, de ayudante con el curso. */
 let faltaPasar = Boolean(edadDeArranque);
-function pasarAPrincipal() {
+function pasarAEntrenador() {
   faltaPasar = false;
   if (partida.etapa === 'jugador') retirarse(partida);
+  if (modo === 'ninguno') { partida.entrenador.formacion.nivel = 2; return; }
   iniciarComoPrincipal(partida, partida.ofertasPendientes.entrenador[0].clubId);
   Object.assign(partida.entrenador, { semanasEnElRol: 200, prestigio: 40 });
   partida.entrenador.formacion.nivel = 3;
@@ -90,11 +101,11 @@ while (partida.vidas.length < cantidad || partida.etapa === 'retirado') {
     if (abrirUnClub(partida, conClub)) abrioClub = true;
   }
   const anio = partida.mundo.anio;
-  const r = jugarSemana(partida, decisionesDeLaSemana(partida));
+  const r = jugarSemana(partida, conEuropa(decisionesDeLaSemana(partida)));
   seguimiento.semana(r, { cerroElAnio: partida.mundo.anio !== anio });
   responderFrenos(partida, r.frenos);
   queEstudie(partida);
-  if (faltaPasar && partida.usuario.edad >= edadDeArranque) pasarAPrincipal();
+  if (faltaPasar && partida.usuario.edad >= edadDeArranque) pasarAEntrenador();
   semanasDesde += 1;
   if (partida.mundo.anio !== anio) {
     aniosDeJuego += 1;

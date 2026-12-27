@@ -138,6 +138,12 @@ Prueba larga del 25/12/2026 (código de la v0.120.0, semilla 7, `mezcla`, corrid
 - [x] El prestigio estuvo al tope el 44, 25 y 11 % del tiempo (34 % en la prueba anterior).
 - [x] Estrés alto del entrenador: 0 % en las tres (era el 10 %; confirma la v0.112.0). Aprobación de la Selección: promedio 58, 48 y 61, nunca al tope (confirma la v0.113.0).
 
+Prueba larga de 3 vidas que falta (la última fue con la v0.130.0): sin lanzar, la decide Román. El 27/12/2026 se sumó a la prueba lo que no medía y se comprobó con dos corridas cortas (8 y 10 años) y una vida armada en Europa, 0 errores.
+
+- [ ] Va a mostrar: la plata del jugador por año (qué entra y qué sale) y si el equipo personal, la casa y el auto le dejan algo o lo hunden (v0.132.0); vivir en Europa: contratos, años y cuánto junta (v0.134.0 y v0.135.0; el decisor nunca acepta ir, así que lo hace la prueba desde la segunda vida); a qué edad llega a 50, 70 y 90 de prestigio y cuánto tiempo tiene una marca global (v0.136.0); cuántos años es ayudante, cómo se lleva con el principal y a qué club llega (v0.140.0); y cuánto ocupa en el guardado lo de la Liga, la Copa y lo que hizo su equipo (v0.150.0).
+- Para mirar con atención: la aprobación de la Selección sub-19 dio 85 de promedio en una corrida corta (13 torneos), más alta que en las largas (de 46 a 58).
+- No puede mostrar: cómo se siente jugándolo, los partidos en vivo ni Educación Física (la estudia recién la cuarta vida).
+
 Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrida 51820854907, 3 vidas y 150 años): errores 0, 390 ms por semana al principio y 363 al final, guardado de 9,7 MB, ninguna quiebra. Resultado (millones de 2026):
 
 - [x] El club fundado (vida 2, 28 años y medio): terminó con 12 mesas, 70 socios, nivel 82 y 5 profes; cubrió sus gastos todas las semanas. El dueño cobró 304 de sueldo, retiró 547 y puso 4,7: unos 30 por año.
