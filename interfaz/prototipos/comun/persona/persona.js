@@ -30,8 +30,8 @@ export async function retratoDe(quien, como) {
 }
 
 /**
- * La persona sentada en su cama, para la habitación: el pelo de atrás, el cuerpo, la cabeza y la cabeza con los ojos cerrados. Cada parte, `{ foto: ImageBitmap, lugar: [x, y, ancho, alto] }` de 0 a 1 sobre la foto de la pieza.
- * @param {{ aspecto: object, sexo: 'm'|'f', ropa: [string, string] }} quien @param {'celular'|'pc'} vista
+ * La persona sentada en su cama, a su edad, para la habitación: el pelo de atrás, el cuerpo, la cabeza y la cabeza con los ojos cerrados. Cada parte, `{ foto: ImageBitmap, lugar: [x, y, ancho, alto] }` de 0 a 1 sobre la foto de la pieza.
+ * @param {{ aspecto: object, sexo: 'm'|'f', edad?: number, ropa: [string, string] }} quien @param {'celular'|'pc'} vista
  */
 export const sentada = (quien, vista) => pedir({ que: 'sentada', quien, como: { vista } });
 

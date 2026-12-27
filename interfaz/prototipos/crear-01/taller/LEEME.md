@@ -1,9 +1,11 @@
-# Taller de los personajes (en prueba)
+# Taller de los personajes
 
-Con esto se hicieron las láminas que aprobó Román el 24/12/2026. Parte del modelo de `../../contextura-10/Contextura-10-fuentes.zip` (descomprimido en `/tmp/c10`) y se corre con Blender por pip (`bpy`). Es la versión de prueba: se ordena al hacer las imágenes finales por piezas.
+El modelo sale de Contextura 10 (GPT) y se corre con Blender por pip (`bpy`). Todo lo que usa el juego se saca de acá; el juego no usa nada de esta carpeta.
 
-- `base.py`: el cuerpo (delgado, normal, atlético y robusto), la cara y los gestos (neutral, sonriente y concentrado).
-- `pelos.py`: los 14 peinados y el color de pelo.
-- `cuerpos.py`: arma una persona y la saca; `tanda.py`: las tandas de las láminas.
-- `vueltas.py`: saca un peinado de cualquier lado, para revisar la parte de atrás.
-- `piezas.py` y `unir.py`: la prueba de sacar el personaje por piezas y volver a armarlo, comparado con la foto entera.
+- `formas.py`: los colores, las formas con que se modela y `EDADES`, cuánto cambia el cuerpo con los años. `cuerpo.py`: el cuerpo parado, con la paleta o, de entrenador, con pantalón largo, silbato y planilla. `cabeza.py`: la cara, los gestos, las arrugas y las barbas. `pelos.py`: los 14 peinados.
+- `escena.py`: la cámara, la luz y las fotos.
+- `piezas.py` y `a_la_pagina.py`: las piezas de la figura joven y cómo pasan a `../../comun/persona/`. `curvas.py`: de qué color queda cada luz.
+- `edades.py` y `edades_a_la_pagina.py`: lo que cambia a las otras edades y de entrenador (una hora), y cómo pasa a `../../comun/persona/edades/`.
+- `sombra.py`: cuánto oscurece el pelo al cuerpo y a la cabeza.
+
+Las personas sentadas salen de `../../habitacion-01/taller/`, con este mismo modelo.

@@ -27,7 +27,7 @@ function preparar() {
 }
 /** Lo que cambia con la edad y de entrenador (`edades/`): los cuerpos, las caras, las barbas y las formas de los pelos largos. Los peinados, los anteojos y sus sombras son los de siempre, corridos con la cabeza. */
 function prepararEdades() {
-  deLasEdades ??= Promise.all([preparar(), json('edades/medidas.json')]).then(([base, medidas]) => ({ carpeta: 'edades/', medidas, curvas: base.curvas, tablas: base.tablas, base }));
+  deLasEdades ??= Promise.all([preparar(), json('edades/medidas.json')]).then(([base, medidas]) => ({ base, e: { carpeta: 'edades/', medidas, curvas: base.curvas, tablas: base.tablas } }));
   deLasEdades.catch(() => { deLasEdades = null; }); return deLasEdades;
 }
 function prepararSentado(vista) {
@@ -38,13 +38,16 @@ function prepararSentado(vista) {
   return sentados.get(vista);
 }
 
+/** Las medidas de una carpeta de piezas. */
+const preparada = async (carpeta) => (carpeta === 'edades/' ? (await prepararEdades()).e : prepararSentado(carpeta.split('/')[1]));
+
 /** De los 33 puntos de una curva a los 256 niveles de luz. */
 function tabla(d, grupo, clave) {
   const nombre = `${grupo}/${clave}`;
   if (!d.tablas.has(nombre)) {
     const [color, canoso] = clave.split('~'); // `castanio~0.4`: con canas, una parte del color de las canas
     if (canoso) { // primero pierde el color y después se aclara: si no, un castaño queda rosado
-      const [suyo, canas] = [tabla(d, grupo, color), tabla(d, grupo, 'canas')]; const gris = (i) => { const k = i - (i % 3); return suyo[k] * 0.3 + suyo[k + 1] * 0.59 + suyo[k + 2] * 0.11; }; const pierde = Math.min(1, canoso * 1.5);
+      const [suyo, canas] = [tabla(d, grupo, color), tabla(d, grupo, 'canas')]; const gris = (i) => { const k = i - (i % 3); return suyo[k] * 0.3 + suyo[k + 1] * 0.59 + suyo[k + 2] * 0.11; }; const pierde = Math.min(1, canoso * 1.3);
       d.tablas.set(nombre, suyo.map((v, i) => { const palido = v + (gris(i) - v) * pierde; return palido + (canas[i] - palido) * canoso; })); return d.tablas.get(nombre);
     }
     const puntos = d.curvas[grupo][color]; if (!puntos) throw new Error(`No hay curva de ${nombre}`);
@@ -95,7 +98,7 @@ function darVuelta(c, [x, y, ancho, alto], cuello) {
 }
 
 /**
- * Una pieza pintada, con su lugar. `mapa`: si va pegada a la cabeza, cuánto se achica y se corre. `sombra`: la que le hace el pelo, `{ d, nombre, mapa }`. `forma`: la silueta que la recorta.
+ * Una pieza pintada, con su lugar. `mapa`: si va pegada a la cabeza, cuánto se achica y se corre. `sombra`: la que le hace el pelo, `{ d, nombre, mapa }`. `forma`: la silueta que la recorta, `[carpeta, nombre]`.
  */
 async function pintada(d, nombre, tintes, { sombra = null, forma = null, mapa = null, enChico = false, alReves = false } = {}) {
   const clave = [d.carpeta, enChico ? 'chica' : 'grande', nombre, ...tintes.flat(), sombra?.nombre, sombra?.mapa, forma, mapa, alReves].join('|');
@@ -105,7 +108,7 @@ async function pintada(d, nombre, tintes, { sombra = null, forma = null, mapa = 
       c.putImageData(tintes.length ? colorear(color, clases, tintes.map(([grupo, tinte]) => [tabla(d, grupo, tinte), tabla(d, 'original', grupo), reflejoDe(tinte)])) : color, 0, 0);
       if (alReves) ({ c, lugar } = darVuelta(c, lugar, CUELLO * (enChico ? 0.25 : 1))); // antes de la sombra del pelo, que no se da vuelta
       if (mapa) { lugar = conLaCabeza(mapa, lugar); const otra = lienzoDe(Math.ceil(lugar[2]), Math.ceil(lugar[3])); otra.imageSmoothingQuality = 'high'; otra.drawImage(c.canvas, 0, 0, lugar[2], lugar[3]); c = otra; lugar = [lugar[0], lugar[1], c.canvas.width, c.canvas.height]; }
-      if (forma) { const f = await traer(await prepararEdades(), forma, false); const suya = lienzoDe(f.color.width, f.color.height); suya.putImageData(f.color, 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(suya.canvas, f.lugar[0] - lugar[0], f.lugar[1] - lugar[1]); }
+      if (forma) { const f = await traer({ carpeta: forma[0], medidas: (await preparada(forma[0])).medidas }, forma[1], false); const suya = lienzoDe(f.color.width, f.color.height); suya.putImageData(f.color, 0, 0); c.globalCompositeOperation = 'destination-in'; c.drawImage(suya.canvas, f.lugar[0] - lugar[0], f.lugar[1] - lugar[1]); }
       if (sombra && (enChico ? sombra.d.medidas.chicas[sombra.nombre] : sombra.d.medidas.sombras[sombra.nombre.slice(7)])) {
         const s = await traer(sombra.d, sombra.nombre, enChico); const suya = lienzoDe(s.color.width, s.color.height); suya.putImageData(s.color, 0, 0); const silueta = lienzoDe(lugar[2], lugar[3]); silueta.drawImage(c.canvas, 0, 0); const donde = conLaCabeza(sombra.mapa, s.lugar);
         c.globalCompositeOperation = 'multiply'; c.drawImage(suya.canvas, donde[0] - lugar[0], donde[1] - lugar[1], donde[2], donde[3]); c.globalCompositeOperation = 'destination-in'; c.drawImage(silueta.canvas, 0, 0);
@@ -137,39 +140,46 @@ function piezasDe(d, quien, enChico) {
   };
 }
 
-/** Lo mismo a otra edad, con barba o de entrenador. Con la barba, la cara va siempre con el gesto de siempre. */
-async function piezasConEdad(quien, etapa) {
-  const e = await prepararEdades(); const { base } = e; const { aspecto: { cuerpo, cara, pelo, anteojos, barba }, sexo, gesto, mano, entrenador } = quien; const tintes = tintesDe(quien);
-  const largo = LARGOS.includes(pelo); const mapa = e.medidas.cabeza[etapa] ?? null; const rol = `${etapa}${entrenador ? '-entrenador' : ''}`; const otroCuerpo = rol !== 'joven'; const fin = largo ? `-${cuerpo}` : '';
+/**
+ * Lo mismo a otra edad, con barba o de entrenador. Los peinados, los anteojos y sus sombras salen de `base`, sobre la figura joven, y van corridos con la cabeza; lo que cambia, de `e`.
+ * @param {{ base: object, e: object, sentada?: boolean }} de sentada: con los ojos cerrados aparte
+ */
+function piezasConEdad({ base, e, sentada = false }, quien, etapa) {
+  const { aspecto: { cuerpo, cara, pelo, anteojos, barba }, sexo, gesto, mano, entrenador } = quien; const tintes = tintesDe(quien); const largo = LARGOS.includes(pelo); const mapa = e.medidas.cabeza[etapa] ?? null;
+  const rol = `${etapa}${entrenador && !sentada ? '-entrenador' : ''}`; const deE = (n) => (n in e.medidas.piezas ? e : base); const cuerpoSuyo = `cuerpo-${rol}-${cuerpo}`; const conPlanilla = largo && entrenador && !sentada;
+  const suCabeza = (n) => { const con = `${n}-${etapa}-${sexo}-${cara}${sentada ? '' : '-sonriente'}`; const suya = con in e.medidas.piezas; return pintada(suya ? e : base, suya ? con : `${n}-${sexo}-${cara}${sentada ? '' : `-${gesto}`}`, tintes.cara, { sombra: { d: base, nombre: `sombra-cabeza-${pelo}`, mapa } }); };
+  const forma = [`adelante-${rol}-${pelo}-${cuerpo}`, `adelante-${rol}-${pelo}`].find((n) => n in e.medidas.piezas);
   return {
     atras: pintada(base, `pelo-${pelo}-atras`, tintes.pelo, { mapa }),
-    cuerpo: pintada(otroCuerpo ? e : base, `cuerpo-${otroCuerpo ? `${rol}-` : ''}${cuerpo}`, tintes.cuerpo, { sombra: { d: largo && entrenador ? e : base, nombre: largo && entrenador ? `sombra-entrenador-${pelo}` : `sombra-cuerpo-${pelo}${fin}`, mapa }, alReves: mano === 'zurda' && !largo }),
-    cabeza: pintada(mapa ? e : base, mapa ? `cabeza-${etapa}-${sexo}-${cara}-sonriente` : `cabeza-${sexo}-${cara}-${gesto}`, tintes.cara, { sombra: { d: base, nombre: `sombra-cabeza-${pelo}`, mapa } }),
-    barba: barba && barba !== 'ninguna' && etapa !== 'chico' ? pintada(e, `barba-${etapa}-${cara}-${barba}`, tintes.pelo) : null,
+    cuerpo: pintada(deE(cuerpoSuyo), cuerpoSuyo in e.medidas.piezas ? cuerpoSuyo : `cuerpo-${cuerpo}`, tintes.cuerpo, { sombra: { d: conPlanilla ? e : base, nombre: conPlanilla ? `sombra-entrenador-${pelo}` : `sombra-cuerpo-${pelo}${largo ? `-${cuerpo}` : ''}`, mapa }, alReves: mano === 'zurda' && !largo && !sentada }),
+    cabeza: suCabeza('cabeza'), ...(sentada ? { cerrados: suCabeza('cerrados') } : {}),
+    barba: conBarba(quien) && etapa !== 'chico' ? pintada(e, `barba-${etapa}-${cara}-${barba}`, tintes.pelo) : null,
     anteojos: anteojos ? pintada(base, 'anteojos', [], { mapa }) : null,
-    adelante: largo && otroCuerpo ? pintada(base, `pelo-${pelo}-atras`, tintes.pelo, { mapa, forma: `adelante-${rol}-${pelo}-${cuerpo}` }) : pintada(base, `pelo-${pelo}-adelante${fin}`, tintes.pelo, { mapa }),
+    adelante: forma ? pintada(base, `pelo-${pelo}-atras`, tintes.pelo, { mapa, forma: [e.carpeta, forma] }) : pintada(base, `pelo-${pelo}-adelante${largo ? `-${cuerpo}` : ''}`, tintes.pelo, { mapa }),
   };
 }
+const conBarba = ({ aspecto: { barba } }) => Boolean(barba) && barba !== 'ninguna';
 
 /** La persona armada y pintada, lista para mostrar. En chico, siempre la figura joven. */
 async function pintar(quien, { encuadre, enChico }) {
-  const etapa = enChico ? 'joven' : etapaDe(quien.edad); const deSiempre = enChico || (etapa === 'joven' && !quien.entrenador && (quien.aspecto.barba ?? 'ninguna') === 'ninguna');
-  const pilas = await Promise.all(Object.values(deSiempre ? piezasDe(await preparar(), quien, enChico) : await piezasConEdad(quien, etapa)));
-  const { ver, sale: [ancho, alto] } = encuadreDe(encuadre, etapa, deSiempre ? null : (await prepararEdades()).medidas.cabeza[etapa]); const k = enChico ? 0.25 : 1; const [x, y] = ver.map((v) => v * k); const agranda = ancho / ver[2];
+  const etapa = enChico ? 'joven' : etapaDe(quien.edad); const deSiempre = enChico || (etapa === 'joven' && !quien.entrenador && !conBarba(quien));
+  const pilas = await Promise.all(Object.values(deSiempre ? piezasDe(await preparar(), quien, enChico) : piezasConEdad(await prepararEdades(), quien, etapa)));
+  const { ver, sale: [ancho, alto] } = encuadreDe(encuadre, etapa, deSiempre ? null : (await prepararEdades()).e.medidas.cabeza[etapa]); const k = enChico ? 0.25 : 1; const [x, y] = ver.map((v) => v * k); const agranda = ancho / ver[2];
   const c = new OffscreenCanvas(Math.round(ancho * k), Math.round(alto * k)).getContext('2d'); c.imageSmoothingQuality = 'high'; const daVuelta = quien.mano === 'zurda' && LARGOS.includes(quien.aspecto.pelo);
   c.setTransform(daVuelta ? -agranda : agranda, 0, 0, agranda, daVuelta ? (2 * CUELLO * k - x) * agranda : -x * agranda, -y * agranda);
   for (const p of pilas) if (p) c.drawImage(p.foto, p.lugar[0], p.lugar[1]);
   return c.canvas.transferToImageBitmap();
 }
 
-/** La persona sentada en su cama, en tres partes que se mueven por separado: el pelo de atrás, el cuerpo y la cabeza (con los ojos abiertos y cerrados). Cada una con su lugar en la foto de la pieza, de 0 a 1. */
+/** La persona sentada, en tres partes que se mueven por separado: el pelo de atrás, el cuerpo y la cabeza (con los ojos abiertos y cerrados). Cada una con su lugar en la foto de la pieza, de 0 a 1. */
 async function pintarSentada(quien, vista) {
-  const d = await prepararSentado(vista); const p = Object.fromEntries(await Promise.all(Object.entries(piezasDe(d, quien, false)).map(async ([n, x]) => [n, await x]))); const [W, H] = d.medidas.foto;
+  const d = await prepararSentado(vista); const etapa = etapaDe(quien.edad); const deSiempre = etapa === 'joven' && !conBarba(quien); const piezas = deSiempre ? piezasDe(d, quien, false) : piezasConEdad({ base: d, e: await prepararSentado(`cuarto-${vista}`), sentada: true }, quien, etapa);
+  const p = Object.fromEntries(await Promise.all(Object.entries(piezas).map(async ([n, x]) => [n, await x]))); const [W, H] = d.medidas.foto;
   const juntar = (...pilas) => {
-    const van = pilas.filter(Boolean); const x = Math.min(...van.map((q) => q.lugar[0])); const y = Math.min(...van.map((q) => q.lugar[1])); const ancho = Math.max(...van.map((q) => q.lugar[0] + q.lugar[2])) - x; const alto = Math.max(...van.map((q) => q.lugar[1] + q.lugar[3])) - y;
+    const van = pilas.filter(Boolean); const x = Math.floor(Math.min(...van.map((q) => q.lugar[0]))); const y = Math.floor(Math.min(...van.map((q) => q.lugar[1]))); const ancho = Math.ceil(Math.max(...van.map((q) => q.lugar[0] + q.lugar[2]))) - x; const alto = Math.ceil(Math.max(...van.map((q) => q.lugar[1] + q.lugar[3]))) - y;
     const c = new OffscreenCanvas(ancho, alto).getContext('2d'); for (const q of van) c.drawImage(q.foto, q.lugar[0] - x, q.lugar[1] - y); return { foto: c.canvas.transferToImageBitmap(), lugar: [x / W, y / H, ancho / W, alto / H] };
   };
-  return { atras: juntar(p.atras), cuerpo: juntar(p.cuerpo), cabeza: juntar(p.cabeza, p.anteojos, p.adelante), cerrados: juntar(p.cerrados, p.anteojos, p.adelante) };
+  return { atras: juntar(p.atras), cuerpo: juntar(p.cuerpo), cabeza: juntar(p.cabeza, p.barba, p.anteojos, p.adelante), cerrados: juntar(p.cerrados, p.barba, p.anteojos, p.adelante) };
 }
 
 // Los pedidos van en orden, en dos filas: las copias en chico no esperan a que bajen las piezas del retrato. El que quedó viejo, porque para el mismo lugar ya se pidió otra persona, no se pinta.

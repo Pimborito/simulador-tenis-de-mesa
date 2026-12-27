@@ -3,7 +3,7 @@
 const ETAPAS = [['chico', 12], ['joven', 24], ['adulto', 49], ['mayor', Infinity]]; // hasta qué edad es cada una
 export const etapaDe = (edad) => (edad === undefined || edad === null ? 'joven' : ETAPAS.find(([, hasta]) => edad <= hasta)[0]);
 
-const CANAS = { desde: 45, todas: 60, primeras: 0.22 };
+const CANAS = { desde: 45, todas: 60, primeras: 0.08 };
 /** Cuánto del pelo es canoso, de 0 a 1. El color elegido no cambia: se mezcla al pintar. */
 export function canasDe(edad = 0) { return edad < CANAS.desde ? 0 : Math.min(1, CANAS.primeras + (1 - CANAS.primeras) * ((edad - CANAS.desde) / (CANAS.todas - CANAS.desde))); }
 

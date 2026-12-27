@@ -33,9 +33,9 @@ with sync_playwright() as p:
         cuadros.append((e['metadata']['timestamp'], Image.open(io.BytesIO(base64.b64decode(e['data']))).convert('RGB'))); c.send('Page.screencastFrameAck', dict(sessionId=e['sessionId']))
     c.on('Page.screencastFrame', cuadro)
     cargada = [False]
-    def pedido(q): # las camisetas se bajan de fondo, con cada vida: solo la de su club
+    def pedido(q): # las camisetas y las figuras de otras edades se bajan con cada vida: solo las suyas, y antes de mostrar la pantalla
         if q.url.startswith('blob:') or q.url.startswith('data:'): return
-        if cargada[0] and q.url not in bajadas and '/camisetas/' not in q.url and '/comun/identidad/' not in q.url and q.url.split('?')[0].endswith(('.webp', '.woff', '.woff2', '.json')): fallas.append(f'no estaba en la carga: {q.url.split("/prototipos/")[-1]}')
+        if cargada[0] and q.url not in bajadas and '/camisetas/' not in q.url and not any(d in q.url for d in ('/persona/edades/', '/sentado/cuarto-')) and '/comun/identidad/' not in q.url and q.url.split('?')[0].endswith(('.webp', '.woff', '.woff2', '.json')): fallas.append(f'no estaba en la carga: {q.url.split("/prototipos/")[-1]}')
         bajadas.add(q.url)
     g.on('request', pedido)
 

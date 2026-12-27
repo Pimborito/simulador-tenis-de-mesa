@@ -43,7 +43,7 @@ def lugares():
 def cuerpos(e):
     for c in K.CUERPOS:
         if not falta(f'celular-{e}-{c}'): continue
-        hay(edad=e, cuerpo=c); esconder(['pelo'], True); parte(f'cuerpo-{e}-{c}', P_('cuerpo')); esconder(['pelo'], False); t = familia(FICHA['celular']); ver(t, [o for o in P_('cuerpo') if o not in t]); recuadro(t); foto(f'celular-{e}-{c}', 16)
+        hay(edad=e, cuerpo=c, sexo='f'); esconder(['pelo'], True); parte(f'cuerpo-{e}-{c}', P_('cuerpo')); esconder(['pelo'], False); t = familia(FICHA['celular']); ver(t, [o for o in P_('cuerpo') if o not in t]); recuadro(t); foto(f'celular-{e}-{c}', 16)
 def cabezas(e):
     for x in 'mf':
         for c in Cb.CARAS:
@@ -90,5 +90,6 @@ def peinados():
 preparar(); fotos.donde(f'personas/{LUGAR}-{VISTA}', *Z.tamano(VISTA, ANCHO)[:2], MUESTRAS); s.render.film_transparent = True; s.camera = (O if OFICINA else Z).armar(VISTA)
 if falta('lugares') and not (fotos.D_ / 'lugares.json').exists(): lugares()
 if OFICINA: peinados()
+if not OFICINA: barbas('joven')   # lo demás del joven sale de partes.py
 for e in EDADES_: cuerpos(e); cabezas(e); barbas(e); adelante(e)
 print('FIN', round(time.time() - T0))

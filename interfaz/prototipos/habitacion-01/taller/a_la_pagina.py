@@ -7,9 +7,10 @@ import json, shutil, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
+from contorno import caja_de, contorno_de, zona_del_celular
+from sombra import luz, sombra_del_pelo
 
 R = Path(sys.argv[1]); SOLO_EL_CUARTO = 'cuarto' in sys.argv; VISTAS = [v for v in sys.argv[2:] if v != 'cuarto'] or ['celular', 'pc']; PERSONA, PIEZA = R / 'comun/persona/sentado', R / 'habitacion-01'; GRIS = 214   # el gris con que sale lo que después pinta la página
-luz = lambda x: x[..., 0] * .3 + x[..., 1] * .59 + x[..., 2] * .11
 medidas_ = PIEZA / 'medidas.js'; MEDIDAS = json.loads(medidas_.read_text().split('= ', 1)[1].rstrip(' ;\n')) if medidas_.exists() and 'compuesto' in medidas_.read_text() else {}
 
 
@@ -25,9 +26,7 @@ def persona(v):
         n = r.stem
         if '-sin' in n: continue
         parte = n.split('-')[1]; cuerpo = n.split('-')[3] if n.count('-') == 3 else 'normal'; con, sin = (np.asarray(abrir(q)).astype(np.float32) / 255 for q in (n, 'sombra-cabeza-sin' if parte == 'cabeza' else f'sombra-cuerpo-sin-{cuerpo}'))
-        vale = ((con[..., 3] > .9) & (sin[..., 3] > .9)).astype(np.float32); s = np.clip(luz(con) / np.maximum(luz(sin), .02), 0, 1)
-        for radio in (2, 4, 8, 16):   # afuera de la silueta sigue la sombra más cercana: así sirve también para las otras caras
-            borroso = lambda a: cv2.blur(a.astype(np.float32), (radio * 2 + 1,) * 2); p = borroso(vale); s = np.where(vale > 0, s, np.where(p > .02, borroso(s * vale) / np.maximum(p, 1e-4), 1)); vale = np.maximum(vale, (p > .02).astype(np.float32))
+        s = sombra_del_pelo(con, sin)
         b = np.argwhere(s < .985)
         if len(b) < 40: continue
         (y, x), (y2, x2) = b.min(0), b.max(0) + 1; k = W / s.shape[1]; med['sombras'][n[7:]] = [round(q * k) for q in (x, y, x2 - x, y2 - y)]; Image.fromarray((s * 255).astype(np.uint8)).crop((x, y, x2, y2)).convert('RGB').save(S / 'piezas' / f'{n}.webp', quality=80, method=6)
@@ -63,19 +62,14 @@ def pieza(v):
     def mascara(n, m): z = np.argwhere(m > .02); (y, x), (y2, x2) = z.min(0), z.max(0) + 1; img(np.dstack([np.full((y2 - y, x2 - x, 3), 255.), m[y:y2, x:x2] * 255])).save(S / f'{n}.webp', quality=90, method=6); parches[n] = [int(x), int(y), int(x2 - x), int(y2 - y)]
     mascara('tela', tela); mascara('bolsillo', bo); mascara('cielo', ve * (1 - np.clip(barrio, 0, 1)))
     # --- los contornos
-    def contorno(m):
-        E = 2; g = cv2.GaussianBlur(cv2.resize(m, (W * E, H * E), interpolation=cv2.INTER_CUBIC), (0, 0), .67 * u + .4); d = cv2.distanceTransform((g < 128).astype(np.uint8), cv2.DIST_L2, 5) / E; cs, _ = cv2.findContours((d <= u).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); sal = []
-        for c in cs:
-            if cv2.contourArea(c) < 84 * u * u: continue
-            q = c[:, 0].astype(np.float32) / E; k = np.ones(9) / 9; q = np.stack([np.convolve(np.r_[q[-4:, j], q[:, j], q[:4, j]], k, 'valid') for j in (0, 1)], 1); q = cv2.approxPolyDP(q[:, None].astype(np.float32), .2 * u, True)[:, 0]; sal.append((cv2.contourArea(c), 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in q) + 'Z'))
-        return ''.join(s for _, s in sorted(sal, reverse=True))
+    contorno = lambda m: contorno_de(m, u)
     al = lambda n: np.asarray(Image.open(D / f'{n}.png').convert('RGBA'))[..., 3]
     con = {n: contorno(al(f'borde-{n}')) for n in ('bandera', 'laptop', 'cuaderno', 'album')}; con['lata'] = [contorno(al(f'borde-lata-{i}')) for i in range(6)]; con['celular'] = MEDIDAS[v]['contornos']['celular'] if SOLO_EL_CUARTO else {c: contorno(al(f'celular-{c}')) for c in ('delgado', 'normal', 'atletico', 'robusto')}
     # --- lo que se toca: un poco más que el dibujo, sin pisarse. El celular va encima del jugador.
-    def caja(m, aire): z = np.argwhere(m > 20); (y, x), (y2, x2) = z.min(0), z.max(0); return [x - aire * u, y - aire * u, x2 - x + 2 * aire * u, y2 - y + 2 * aire * u]
+    caja = lambda m, aire: caja_de(m, aire * u)
     zo = {n: caja(al(f'borde-{n}'), a) for n, a in (('bandera', 5), ('laptop', 4), ('cuaderno', 6), ('album', 5))}; zo['lata'] = caja(al('borde-lata-3'), 9)
     piezas = json.loads((PERSONA / v / 'medidas.json').read_text())['piezas']; suyas = [piezas[n] for n in piezas if n.startswith(('cuerpo-normal', 'cabeza-'))]; x, y = (min(q[k] for q in suyas) for k in (0, 1)); zo['jugador'] = [x, y, max(q[0] + q[2] for q in suyas) - x, max(q[1] + q[3] for q in suyas) - y]
-    q = np.array(con['celular']['normal'].strip('MZ').replace('L', ' ').split(), float).reshape(-1, 2); (x, y), (x2, y2) = q.min(0), q.max(0); zo['celular'] = [x - 21 * u, y - 5 * u, x2 - x + 42 * u, y2 - y + 31 * u]   # crece para los costados y para abajo, sobre las manos y las piernas: el pecho es del jugador
+    zo['celular'] = zona_del_celular(con['celular']['normal'], u)
     en = lambda q: [round(float(q[0]) / W, 4), round(float(q[1]) / H, 4), round(float(q[2]) / W, 4), round(float(q[3]) / H, 4)]
     MEDIDAS[v] = dict(foto=[W, H], compuesto=[X, Y, CW, CH], puntas={n: L[n] for n in ('bandera', 'parche', 'pantalla')}, parches=parches, zonas={n: en(q) for n, q in zo.items()}, contornos=con)
 
