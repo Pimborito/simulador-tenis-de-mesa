@@ -85,7 +85,7 @@ export async function crearVistaDelCuaderno(vista) {
       if (!espera) await esperar(seEntera ? 700 : ritmo.entre);
     },
     async cierraElPunto(punto, { ritmo, cierraSet, solo: esSolo, ...tanto }) {
-      await camara.soltar(); const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-ULTIMOS); anotar({ ...tanto, tension: Number(escenario.dataset.tension) }, carasDe(gano)); sonido.fondo(null); if (!esSolo || cierraSet) sonido.gente(gano);
+      await camara.soltar(); const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-ULTIMOS); anotar({ ...tanto, tension: Number(escenario.dataset.tension) }, carasDe(gano)); sonido.fondo(0);
       const cartel = q('.final'); cartel.innerHTML = `<b>${finalDe(punto)}</b>${cierraSet ? `<span>Set para ${gano ? 'vos' : 'Medina'}</span>` : ''}`; cartel.className = `final se ${gano ? 'gana' : 'pierde'}`;
       await esperar(cierraSet ? 1900 : ritmo.cierre); cartel.className = 'final';
     },
@@ -114,6 +114,6 @@ export async function crearVistaDelCuaderno(vista) {
     /** @returns {Promise<string>} el plan elegido, o `igual` si no había para elegir */
     entreSets: ({ marcador, sets, ...datos }) => hojaDe(finDelSet({ ...datos, tablero: tablero(marcador, `Set para ${datos.gano ? 'vos' : 'Medina'} · ${sets[0]} a ${sets[1]}`, carasDe(datos.gano)) }), { set: datos.set + 1, sets }),
     /** @returns {Promise<string>} `otra` o `menu` */
-    terminar: ({ marcador, ...datos }) => { sonido.gente(datos.gano); return hojaDe(finDelPartido({ ...datos, tablero: tablero(marcador, 'Terminado', carasDe(datos.gano)) }), null); },
+    terminar: ({ marcador, ...datos }) => hojaDe(finDelPartido({ ...datos, tablero: tablero(marcador, 'Terminado', carasDe(datos.gano)) }), null),
   };
 }

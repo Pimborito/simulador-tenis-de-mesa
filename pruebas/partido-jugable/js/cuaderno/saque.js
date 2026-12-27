@@ -40,14 +40,14 @@ export function leerElSaque({ hoja, abajo }, { vista, paleta, lectura, pelota, n
   [lienzo.width, lienzo.height] = [w, h].map((v) => Math.round(v * nitidez)); const [vx, vy] = giroDe(pelota).map((v) => v * freno);
 
   return new Promise((listo) => {
-    let giro = quieta(); let antes = performance.now(); const inicio = antes; let sono = false; let vive = true;
+    let giro = quieta(); let antes = performance.now(); const inicio = antes; let vive = true;
     const cerrar = (que) => { if (!vive) return; vive = false; abajo.removeEventListener('click', tocar); recorte.classList.add('seVa'); setTimeout(() => recorte.remove(), 240); abajo.classList.add('hecho'); listo(que); };
     const tocar = (e) => { const b = e.target.closest('[data-efecto]'); if (b) { b.classList.add('si'); sonido.lapiz(0.18); cerrar(b.dataset.efecto); } };
     abajo.addEventListener('click', tocar);
 
     const cuadro = (ahora) => {
       if (!vive) return; const dt = Math.min(0.05, (ahora - antes) / 1000); antes = ahora; const t = ahora - inicio;
-      if (t > PEGA) { giro = girar(giro, vx * dt, vy * dt); if (!sono) { sono = true; sonido.enLaPaleta(0.6); } }
+      if (t > PEGA) giro = girar(giro, vx * dt, vy * dt);
       const queda = 1 - Math.max(0, t - PEGA) / tiempo; reloj.style.width = `${Math.max(0, queda) * 100}%`; reloj.classList.toggle('poco', queda < 0.3); if (queda <= 0) { cerrar(null); return; }
       c.setTransform(nitidez, 0, 0, nitidez, 0, 0); c.clearRect(0, 0, w, h);
       for (const atras of [3, 2, 1, 0]) laPaleta(t - atras * 26, atras ? 0.12 : 1);
