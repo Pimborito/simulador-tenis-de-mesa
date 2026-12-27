@@ -3,6 +3,7 @@
 import { limpio } from '../../cuaderno-01/dibujos.js';
 import { escudoDe } from '../escudo.js';
 import { equipoDe } from '../europa/equipos.js';
+import { pesos } from '../objetos/plata.js';
 import { EMBLEMA } from '../seleccion/emblema.js';
 
 /** Qué papel lleva cada tipo de aviso. Los que no están van en una circular del club. */
