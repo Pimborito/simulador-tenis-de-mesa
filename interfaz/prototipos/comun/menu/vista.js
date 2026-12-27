@@ -17,8 +17,8 @@ function lugar([clave, { texto, pendiente = clave, dibujo = () => figurita(clave
 const cuando = ({ anio, semana }) => `semana ${semana} de ${anio}`;
 const guardar = ({ sinGuardar, guardada }) => (sinGuardar ? `<button class="oro" data-menu="guardar">Guardar<small>Lo último guardado: ${cuando(guardada)}</small></button>` : `<button class="oro" disabled>Todo guardado<small>${cuando(guardada).replace('s', 'S')}</small></button>`);
 
-/** @param {{ estas: string, pendientes: string[], cara: string, escudo: string, fecha: string, sinGuardar: boolean, guardada: { anio: number, semana: number } }} d */
-export const menu = (d, mal = '') => `<div class="menu-arriba"><h2>Menú</h2><p>${limpio(d.fecha)}</p><button class="menu-cerrar" data-menu="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+/** @param {{ estas: string, pendientes: string[], cara: string, escudo: string, fecha: string, dePrueba: boolean, sinGuardar: boolean, guardada: { anio: number, semana: number } }} d */
+export const menu = (d, mal = '') => `<div class="menu-arriba"><h2>Menú</h2><p>${d.dePrueba ? 'De prueba · ' : ''}${limpio(d.fecha)}</p><button class="menu-cerrar" data-menu="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <nav class="menu-lugares">${Object.entries(LUGARES).map((l) => lugar(l, d)).join('')}</nav>
   ${guardar(d)}<p class="menu-mal" role="alert">${limpio(mal)}</p>
   <div class="menu-abajo"><button class="borde" data-menu="ajustes">Ajustes</button><button class="borde" data-menu="salir">Pantalla principal</button></div>`;

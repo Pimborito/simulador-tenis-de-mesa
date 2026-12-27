@@ -29,7 +29,7 @@ with sync_playwright() as p:
             for _ in range(400):
                 if g.locator('.cosa.cuaderno').count(): break
                 sigue = next((x for x in map(g.locator, ('#papeles [data-a^="contestar"]:visible', '[data-a=verTodo]:visible', '[data-a=seguir]:visible')) if x.count()), None) # los avisos van encima
-                if sigue: sigue.last.dispatch_event('click')
+                if sigue: sigue.evaluate_all('x => x.at(-1)?.click()') # puede irse justo antes del toque
                 g.wait_for_timeout(150)
             g.wait_for_selector('.cosa.cuaderno'); quieta()
         def entrar(): tocar('.papel[data-a="abrir:1"]')

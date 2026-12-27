@@ -1,0 +1,4 @@
+/* El panel de pruebas: lo de los carteles de papel, más la clave. */
+.de-pruebas input { width: 100%; min-height: 50px; padding: 6px 14px; border: 1.5px solid #2c243066; border-radius: 9px; background: #fffdf7; color: inherit; font: 700 19px/1.2 n; } .de-pruebas .mal { min-height: 1.4em; margin-top: 6px; color: #b3261e; font-weight: 700; } .de-pruebas form .oro { margin-top: 6px; }
+.de-pruebas.trabajando { cursor: progress; } .de-pruebas.trabajando button:not(.tocado) { opacity: .55; }
+[data-llave] { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }

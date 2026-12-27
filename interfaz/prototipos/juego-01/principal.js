@@ -1,6 +1,7 @@
 // El juego en una sola página: el motor arranca una vez y las pantallas se cambian adentro. Cómo se suma una pantalla está en LEEME.md.
 import { adelantarFotos, bajarFotos, bajarLetras, fotosDeLasHojas } from '../comun/pantalla/fotos.js';
 import { crearMenu, fotosDelMenu } from '../comun/menu/menu.js';
+import { crearPanelDePruebas } from '../comun/situaciones/panel.js';
 import { crearVidas } from '../comun/vidas/vidas.js';
 import { pantalla as celular } from '../celular-01/pantalla.js';
 import { pantalla as club } from '../club-01/pantalla.js';
@@ -73,12 +74,12 @@ let tocado = null; addEventListener('click', ({ target }) => { tocado = target.c
 /** Vuelve a la pantalla de donde se vino, sin sumar pasos al botón de volver del celular. */
 async function volver(clave, datos) { await ir(clave, datos, { reemplaza: true }); if (history.state?.desde === clave) { yaVolvio = true; history.back(); } }
 let yaVolvio = false;
-const menu = crearMenu({ vidas, ir, volver, donde: () => ({ clave: puesta.clave, vida: Number(puesta.datos.vida) }) });
+const menu = crearMenu({ vidas, ir, volver, donde: () => ({ clave: puesta.clave, vida: Number(puesta.datos.vida) }) }); const pruebas = crearPanelDePruebas({ vidas, ir });
 addEventListener('popstate', async () => {
   if (yaVolvio) { yaVolvio = false; return; } // la pantalla ya está puesta: solo se acomoda el historial
   while (yendo) await new Promise((listo) => { setTimeout(listo, 60); });
   const quedarse = () => history.pushState(history.state, '', direccion(puesta.clave, puesta.datos));
-  if (menu.cerrar() || puesta?.alVolver?.()) { quedarse(); return; } // se resolvió adentro
+  if (pruebas.cerrar() || menu.cerrar() || puesta?.alVolver?.()) { quedarse(); return; } // se resolvió adentro
   const [clave, datos] = deLaDireccion(); if (vidas.sinGuardar && !DE_UNA_VIDA(clave)) { quedarse(); menu.salir(); return; } // sale de la vida: antes pregunta
   ir(clave, datos, { reemplaza: true });
 });
@@ -91,6 +92,6 @@ try {
   const motor = vidas.iniciar(); motor.catch(() => {}); const escena = document.querySelector('#escena .foto');
   mostrarCarga(Promise.all([bajarFotos([getComputedStyle(escena).backgroundImage.slice(5, -2)]), document.fonts.load('italic 1em b'), document.fonts.load('700 1em k')]));
   await bajadas; await Promise.all([cargarTodo(await todo(), motor), bajarLetras()]);
-  const [clave, datos] = deLaDireccion(); const quedoSinGuardar = DE_UNA_VIDA(clave) && (await vidas.listar())[datos.vida - 1]?.rescate; const [primera, conQue] = quedoSinGuardar ? ['portada', { retomar: datos.vida }] : [clave, datos];
+  const [clave, datos] = deLaDireccion(); const quedoSinGuardar = DE_UNA_VIDA(clave) && (await vidas.guardada(Number(datos.vida)))?.rescate; const [primera, conQue] = quedoSinGuardar ? ['portada', { retomar: datos.vida }] : [clave, datos];
   await adelantarLasQueSiguen(primera); await ir(primera, conQue, { reemplaza: true });
 } catch (error) { document.body.className = ''; document.body.innerHTML = `<p style="margin: 40vh auto; max-width: 20em; padding: 20px; text-align: center; color: #fff3d8; font: 20px/1.4 n, sans-serif">${error.message}</p>`; }

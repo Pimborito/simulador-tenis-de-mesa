@@ -32,3 +32,7 @@ Su carpeta exporta `pantalla` desde `pantalla.js` y se anota en `PANTALLAS`:
 - Con `montar` corriendo la pantalla está congelada: lo pesado va antes, en `preparar`, o en un trabajador aparte. Todo botón responde en el momento (`.tocado`, en `comun/objetos/base.css`, lo deja apretado hasta que aparece lo que abre).
 - `comun/pantalla/`: lo que comparten (`fotos.js`, `avisar.js` y `suelta.js` para abrir una pantalla sola con sus casos de prueba).
 - `adelantar({ vidas })`: lo que conviene tener listo de antes, y `despues`: a cuáles se suele ir desde ella.
+
+## Panel de pruebas
+
+`comun/situaciones/`: abre partidas ya jugadas, o la copia de una vida, en un lugar aparte de la mesa (`DE_PRUEBA` de `comun/vidas/vidas.js`): las vidas del jugador no se tocan. No está a la vista: la llave es `llave.js` (siete toques en el título de Ajustes y una clave, que no se escribe en el proyecto: ahí está solo su huella). Una situación nueva es una partida en su carpeta y una fila en `situaciones.js`. Prueba: `prueba/pruebas.py`.

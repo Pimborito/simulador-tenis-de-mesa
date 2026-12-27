@@ -5,6 +5,7 @@ import { clubDeHoy } from '../europa/equipos.js';
 import { avisar } from '../pantalla/avisar.js';
 import { bajarFotos } from '../pantalla/fotos.js';
 import { retratoDe, ropaDe } from '../persona/persona.js';
+import { DE_PRUEBA } from '../vidas/vidas.js';
 import { conAlgoParaHacer, DE_DONDE_SALE } from './pendientes.js';
 import { alSalir, FIGURITAS, menu } from './vista.js';
 
@@ -16,24 +17,23 @@ export const fotosDelMenu = () => FIGURITAS;
 export function crearMenu({ vidas, ir, volver, donde }) {
   const papel = Object.assign(document.createElement('dialog'), { className: 'de-papel del-juego', tabIndex: -1 }); let ocupado = false; let datos = null;
   const mostrar = (html) => { papel.innerHTML = html; if (!papel.isConnected) document.body.append(papel); if (!papel.open) papel.showModal(); papel.focus(); papel.scrollTop = 0; };
-  const guardadaDe = async (vida) => (await vidas.listar())[vida - 1];
 
   async function leer() {
     const { clave, vida } = donde(); const { servicio } = vidas;
-    const [guardada, ...vistas] = await Promise.all([guardadaDe(vida), ...Object.values(DE_DONDE_SALE).map((p) => servicio.ver(p))]); const d = Object.fromEntries(Object.keys(DE_DONDE_SALE).map((k, i) => [k, vistas[i]]));
+    const [guardada, ...vistas] = await Promise.all([vidas.guardada(vida), ...Object.values(DE_DONDE_SALE).map((p) => servicio.ver(p))]); const d = Object.fromEntries(Object.keys(DE_DONDE_SALE).map((k, i) => [k, vistas[i]]));
     const { inicio } = d; const { aspecto, sexo, mano, edad } = inicio.persona; const club = clubDeHoy(inicio); const cara = await retratoDe({ aspecto, sexo, mano, edad, ropa: await ropaDe(club) }, { encuadre: 'cara' }); await bajarFotos([cara, ...FIGURITAS]);
-    return { estas: clave, pendientes: conAlgoParaHacer(d), cara, escudo: club ? escudoDe(club.id, club.nombre, club.identidad) : '', fecha: inicio.fecha, sinGuardar: vidas.sinGuardar, guardada };
+    return { estas: clave, dePrueba: vida === DE_PRUEBA, pendientes: conAlgoParaHacer(d), cara, escudo: club ? escudoDe(club.id, club.nombre, club.identidad) : '', fecha: inicio.fecha, sinGuardar: vidas.sinGuardar, guardada };
   }
-  async function guardar() { const { vida } = donde(); await vidas.guardar(vida); return guardadaDe(vida); }
+  async function guardar() { const { vida } = donde(); await vidas.guardar(vida); return vidas.guardada(vida); }
   /** Los ajustes se vuelven a dibujar donde estaban. */
   async function verAjustes() {
-    const altura = papel.querySelector('.del-menu-atras') ? papel.scrollTop : 0; const { vida } = donde(); const [ajustes, guardada, { estado }] = await Promise.all([vidas.ajustar(), guardadaDe(vida), vidas.servicio.enviar('estado')]);
+    const altura = papel.querySelector('.del-menu-atras') ? papel.scrollTop : 0; const { vida } = donde(); const [ajustes, guardada, { estado }] = await Promise.all([vidas.ajustar(), vidas.guardada(vida), vidas.servicio.enviar('estado')]);
     mostrar(`${deAjustes({ ajustes, automatico: vidas.automatico, automaticos: vidas.automaticos, vidas: [{ ...guardada, ...estado.fecha }] }, 'menu')}<button class="borde del-menu-atras" data-menu="abrir">Volver al menú</button>`); papel.scrollTop = altura;
   }
   /** A la pantalla principal; con algo sin guardar, antes pregunta. */
   async function salir() {
     if (!vidas.sinGuardar) { await alaPrincipal(); return; }
-    const [guardada, { estado }] = await Promise.all([guardadaDe(donde().vida), vidas.servicio.enviar('estado')]); mostrar(alSalir({ guardada, hoy: estado.fecha }));
+    const [guardada, { estado }] = await Promise.all([vidas.guardada(donde().vida), vidas.servicio.enviar('estado')]); mostrar(alSalir({ guardada, hoy: estado.fecha }));
   }
   /** El papel queda a la vista hasta que aparece la otra pantalla: si no, en el medio se vería la de atrás. */
   async function conElPapel(paso) { try { await paso; } finally { papel.close(); } }

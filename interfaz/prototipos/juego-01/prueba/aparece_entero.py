@@ -68,6 +68,7 @@ with sync_playwright() as p:
     mirar('crear, los clubes', lambda: tocar('[data-a=clubes]'), 1.2); tocar('[data-a=cerrar]'); g.fill('[name=nombre]', 'Dana Prueba'); tocar('[data-a="arranque:deAdolescente"]'); quieta() # antes de los 13 no hay redes
     mirar('habitación', lambda: tocar('[data-a=seguir]'), 3.5)
     mirar('menú', lambda: tocar('[data-menu=abrir]'), 1.5); mirar('menú, ajustes', lambda: tocar('[data-menu=ajustes]'), 1); mirar('menú, volver', lambda: tocar('.del-menu-atras'), 1)
+    g.evaluate("async () => localStorage.setItem('una-vida-de-mesa:pruebas', (await (await fetch('../comun/situaciones/llave.js')).text()).match(/HUELLA = '([0-9a-f]+)'/)[1])"); tocar('[data-menu=ajustes]'); quieta(); mirar('panel de pruebas', lambda: tocar('[data-llave]'), 1); tocar('[data-prueba=cerrar]'); tocar('[data-menu=abrir]'); quieta()
     mirar('menú, a los torneos', lambda: tocar('[data-menu="ir:laptop"]'))
     for seccion in ('juego', 'jugados', 'afuera', 'semana'): mirar(f'laptop, {seccion}', lambda: tocar(f'[data-a="pestana:{seccion}"]'), 1.2)
     mirar('laptop, un torneo', lambda: tocar('.afiches .afiche'), 1.2)
