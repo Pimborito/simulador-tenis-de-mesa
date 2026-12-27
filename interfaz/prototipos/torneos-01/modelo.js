@@ -2,8 +2,9 @@
 
 import { escudoDe } from '../comun/escudo.js';
 import { clubDeHoy } from '../comun/europa/equipos.js';
+import { e as equipos, empezarEquipos } from './equipos/modelo.js';
 import { eleccionDe, jugadoALaVista, medallaDe, torneosDeLaSemana } from './datos.js';
-import { enviar, ver } from './servicio.js';
+import { enviar, ver, verCon } from './servicio.js';
 
 const TORNEOS_POR_PAGINA = 20;
 const TODOS_LOS_QUE_DA_LA_API = 200;
@@ -18,16 +19,16 @@ export const s = {
   recien: false, // el sello cae solo la primera vez que se dibuja
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
   ranking: rankingDeEntrada(), clubes: null, falta: null, confirmaFalta: false,
+  equipos, antesDelSitio: 'semana', // el sitio de la Liga y la Copa, y desde qué sección se entró
   viene: null, europa: null, torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
 };
 /** La laptop recién abierta. */
-export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: rankingDeEntrada() }); }
+export function empezar() { empezarEquipos(); Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: rankingDeEntrada() }); }
 
 /** El ranking que se está mirando, con hasta 100 puestos. Sin elegir, el de la división y la rama del jugador. */
 export async function leerRanking() {
   const { sexo, division, categoria, tablas } = s.ranking;
-  const leer = async (pantalla, elegido) => (await enviar('ver', { pantalla, ...Object.fromEntries(Object.entries(elegido).filter(([, valor]) => valor)) })).datos;
-  const [mundo, carrera, nacional, tmt] = await Promise.all([leer('mundo', { cuantos: 100, categoria, sexo, division }), leer('carreraDeCampeones', { tabla: tablas.carrera }), leer('rankingNacional', { tabla: tablas.nacional }), leer('rankingTmt', { division: tablas.tmt })]);
+  const [mundo, carrera, nacional, tmt] = await Promise.all([verCon('mundo', { cuantos: 100, categoria, sexo, division }), verCon('carreraDeCampeones', { tabla: tablas.carrera }), verCon('rankingNacional', { tabla: tablas.nacional }), verCon('rankingTmt', { division: tablas.tmt })]);
   Object.assign(s.ranking, { mundo, carrera, nacional, tmt, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division, tablas: { carrera: carrera.tabla.clave, nacional: nacional.tabla.clave, tmt: tmt.tabla.clave } });
 }
 /** La misma categoría en la otra rama; la que no tiene par (Honor, Mayores damas) va a la primera. */

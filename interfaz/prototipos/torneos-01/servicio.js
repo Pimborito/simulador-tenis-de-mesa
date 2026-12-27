@@ -5,3 +5,5 @@ let servicio = null;
 export function conectar(cual) { servicio = cual; }
 export const enviar = (...datos) => servicio.enviar(...datos);
 export const ver = (pantalla) => servicio.ver(pantalla);
+/** Una pantalla con lo que se eligió en ella; lo que está sin elegir no se manda. */
+export const verCon = async (pantalla, elegido) => (await enviar('ver', { pantalla, ...Object.fromEntries(Object.entries(elegido).filter(([, valor]) => valor)) })).datos;

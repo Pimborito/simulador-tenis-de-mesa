@@ -1,4 +1,4 @@
-// La laptop: el escritorio con las seis secciones y qué hace cada botón. Los datos están en modelo.js y lo que se ve lo arman las vistas.
+// La laptop: el escritorio con las siete secciones y qué hace cada botón. Los datos están en modelo.js y lo que se ve lo arman las vistas.
 
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
@@ -8,6 +8,8 @@ import { destinoDe, maximoDeCategorias, medallaDe, pideCategoria } from './datos
 import { COPAS, imagen, TODAS } from './imagenes.js';
 import { cambiarDeRama, copiarEleccion, empezar, hayCambios, leerClubes, leerJugados, leerRanking, leerTodo, masJugados, s, torneoElegido } from './modelo.js';
 import { conectar, enviar } from './servicio.js';
+import { actuarEnEquipos, leerEquipos } from './equipos/modelo.js';
+import { vistaDeEquipos } from './equipos/vista.js';
 import { vistaDeLaSemana } from './vistas/semana.js';
 import { vistaDeAfuera } from './vistas/afuera.js';
 import { vistaDeMiPlan } from './vistas/plan.js';
@@ -16,15 +18,15 @@ import { vistaDeRankings } from './vistas/rankings.js';
 import { vistaDeClubes } from './vistas/clubes.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
-const PESTANAS = { semana: ['Esta semana', 'semana'], afuera: ['De afuera', 'afuera'], juego: ['Mi plan', 'plan'], jugados: ['Mis torneos', 'medallas'], rankings: ['Rankings', 'rankings'], clubes: ['Clubes', 'clubes'] };
-const VISTAS = { semana: vistaDeLaSemana, afuera: vistaDeAfuera, juego: vistaDeMiPlan, jugados: vistaDeMisTorneos, rankings: vistaDeRankings, clubes: vistaDeClubes };
+const PESTANAS = { semana: ['Esta semana', 'semana'], afuera: ['De afuera', 'afuera'], juego: ['Mi plan', 'plan'], jugados: ['Mis torneos', 'medallas'], equipos: ['Equipos', 'equipos'], rankings: ['Rankings', 'rankings'], clubes: ['Clubes', 'clubes'] };
+const VISTAS = { semana: vistaDeLaSemana, afuera: vistaDeAfuera, juego: vistaDeMiPlan, jugados: vistaDeMisTorneos, equipos: vistaDeEquipos, rankings: vistaDeRankings, clubes: vistaDeClubes };
 /** Las fotos de cada sección: se abren antes de mostrarla. */
 const FOTOS = {
   semana: () => s.torneos.flatMap((t) => [cartelDe(t).imagen, ...(t.afuera ? [imagen(`destino-${destinoDe(t.afuera)}`)] : [])]), afuera: () => s.afuera.torneos.map((t) => imagen(`destino-${destinoDe(t)}`)), juego: () => TODAS.filter((f) => f.includes('/jugada-')),
-  jugados: () => [...s.conMedalla.map((t) => imagen(`medalla-${medallaDe(t)}`)), ...[...s.jugados.torneos, ...s.conMedalla].map((t) => cartelDe(t).imagen)], rankings: () => [], clubes: () => Object.values(COPAS),
+  jugados: () => [...s.conMedalla.map((t) => imagen(`medalla-${medallaDe(t)}`)), ...[...s.jugados.torneos, ...s.conMedalla].map((t) => cartelDe(t).imagen)], equipos: () => [imagen('sitio-equipos')], rankings: () => [], clubes: () => Object.values(COPAS),
 };
 /** Lo que se lee recién al entrar a la sección. */
-const LEER = { rankings: leerRanking, clubes: leerClubes };
+const LEER = { equipos: leerEquipos, rankings: leerRanking, clubes: leerClubes };
 
 const adelantar = () => bajarFotos([...Object.values(PESTANAS).map(([, icono]) => imagen(`icono-${icono}`))]);
 
@@ -43,7 +45,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   /** @param {{ arriba?: boolean }} como `arriba` vuelve al principio la lista y el detalle */
   function dibujar({ arriba = false } = {}) {
     for (const parte of Object.keys(corridas)) corridas[parte] = arriba ? 0 : pagina.querySelector(`.${parte}`)?.scrollTop ?? corridas[parte];
-    $('#club').innerHTML = s.escudo; $('#fecha').textContent = s.fecha; $('#saldo').textContent = s.saldoTexto;
+    for (const lugar of ['#club', '#escudo-del-icono']) $(lugar).innerHTML = s.escudo; $('#fecha').textContent = s.fecha; $('#saldo').textContent = s.saldoTexto;
     pagina.innerHTML = VISTAS[s.pestana]({ ...s, elegido: s.elegido[s.pestana], cambio: s.pestana === 'semana' && hayCambios() });
     s.recien = false; $('#pantalla').dataset.seccion = s.pestana;
     for (const parte of Object.keys(corridas)) { const e = pagina.querySelector(`.${parte}`); if (e) e.scrollTop = corridas[parte]; }
@@ -57,6 +59,8 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   /** Después de cambiar algo en la partida: se anota que está sin guardar y se vuelve a leer. */
   async function cambio() { vidas.cambio(); await leerTodo(); }
   function alaLista() { s.enDetalle = false; dibujar(); }
+  /** El sitio de equipos ocupa toda la pantalla: se vuelve a la sección de donde se vino. */
+  const salirDelSitio = () => ACCIONES.pestana(s.antesDelSitio);
 
   async function anotar(anotado) {
     const t = torneoElegido();
@@ -73,9 +77,11 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   }
 
   const ACCIONES = {
-    async pestana(cual) { decir(''); await Promise.all([LEER[cual]?.(), bajarFotos(FOTOS[cual]())]); Object.assign(s, { pestana: cual, enDetalle: false }); dibujar({ arriba: true }); },
+    async pestana(cual) { decir(''); await Promise.all([LEER[cual]?.(), bajarFotos(FOTOS[cual]())]); if (cual === 'equipos') s.antesDelSitio = s.pestana; Object.assign(s, { pestana: cual, enDetalle: false }); dibujar({ arriba: true }); },
     elegir(cual) { s.confirmaFalta = false; s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); pagina.querySelector('.detalle').scrollTop = 0; },
     async ranking(que) { const [cosa, valor] = que.split(':'); if (cosa === 'rama') cambiarDeRama(valor); else if (cosa in s.ranking.tablas) s.ranking.tablas[cosa] = valor; else s.ranking[cosa] = valor; if (cosa !== 'cual') await leerRanking(); dibujar({ arriba: true }); },
+    async equipos(que) { dibujar({ arriba: await actuarEnEquipos(que) }); },
+    salirDeEquipos: salirDelSitio,
     async miLiga() { s.ranking.cual = 'liga'; await ACCIONES.pestana('rankings'); },
     confirmarFalta(si) { s.confirmaFalta = si === 'si'; dibujar(); },
     async faltar(si) { await enviar('faltarAlEquipo', { faltar: si === 'si' }); s.confirmaFalta = false; await cambio(); dibujar(); decir(si === 'si' ? 'Le avisaste al capitán que no vas.' : 'Jugás con tu equipo.'); },
@@ -109,7 +115,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   addEventListener('click', ({ target }) => hacer(target.closest('[data-a]')?.dataset.a), { signal: senal });
 
   pagina.addEventListener('change', ({ target }) => {
-    if (target.dataset.elige) { hacer(`ranking:${target.dataset.elige}:${target.value}`); return; }
+    if (target.dataset.elige) { hacer(`${target.dataset.de}:${target.dataset.elige}:${target.value}`); return; }
     if (!s.borrador) return;
     if (target.name === 'dobles') s.borrador.dobles = target.checked;
     if (target.name === 'categoria') {
@@ -121,15 +127,15 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   });
 
   dibujar({ arriba: true });
-  return { alVolver() { if (!s.enDetalle) return false; alaLista(); return true; } };
+  return { alVolver() { if (s.pestana === 'equipos') { hacer('salirDeEquipos'); return true; } if (!s.enDetalle) return false; alaLista(); return true; } };
 }
 
 export const pantalla = {
   letras: [aca('estilos/letras.css')],
-  hojas: [HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => aca(`estilos/${h}.css`))].map((href) => ({ href })),
+  hojas: [HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => aca(`estilos/${h}.css`)), aca('equipos/equipos.css')].map((href) => ({ href })),
   cuerpo: `${BOTON_DEL_MENU}<div id="laptop" aria-hidden="true"></div>
     <main id="pantalla"><header class="barra"><span id="club"></span><h1>Torneos</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
-      <nav role="tablist">${Object.entries(PESTANAS).map(([clave, [nombre, icono]]) => `<button role="tab" data-a="pestana:${clave}"><img src="${imagen(`icono-${icono}`)}" alt="">${nombre}</button>`).join('')}</nav>
+      <nav role="tablist">${Object.entries(PESTANAS).map(([clave, [nombre, icono]]) => `<button role="tab" data-a="pestana:${clave}"><img src="${imagen(`icono-${icono}`)}" alt="">${clave === 'equipos' ? '<i id="escudo-del-icono"></i>' : ''}${nombre}</button>`).join('')}</nav>
       <section id="pagina"></section><p id="aviso" role="status"></p></main>
     <footer>${BOTON_DE_VOLVER}</footer>`,
   despues: ['habitacion', 'cuaderno', 'celular'], fotos: () => TODAS,

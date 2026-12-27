@@ -1,7 +1,7 @@
 // "Mis torneos": la pared con las medallas y la carpeta con las planillas de todo lo jugado.
 
 import { cartelDe } from '../carteles.js';
-import { idDe, instanciaDe, medallaDe, plural, rivalesDe } from '../datos.js';
+import { categoriaALaVista, companerosDe, idDe, instanciaDe, medallaDe, plural, rivalesDe } from '../datos.js';
 import { imagen } from '../imagenes.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, vacio } from './piezas.js';
 
@@ -20,7 +20,7 @@ const solapa = ({ clave, texto }, i, elegida) => `<button class="solapa ${clave 
 function hoja(t) {
   const tinta = medallaDe(t) ?? (t.serie?.ganada ? 'gano' : '');
   return `<button class="hoja" data-a="elegir:${limpio(idDe(t))}">${afiche({ ...cartelDe(t), cuando: '' }, { etiqueta: 'span' })}
-    <span class="a-mano"><b>${limpio(t.serie ? `Contra ${t.serie.rival}` : t.nombre)}</b>${limpio(t.serie ? t.tipoTexto : t.categoria)}<br>Semana ${t.semana}</span><span class="estampa ${tinta}">${limpio(t.resultado)}</span></button>`;
+    <span class="a-mano"><b>${limpio(t.serie ? `Contra ${t.serie.rival}` : t.nombre)}</b>${limpio(t.serie ? t.tipoTexto : categoriaALaVista(t))}<br>Semana ${t.semana}</span><span class="estampa ${tinta}">${limpio(t.resultado)}</span></button>`;
 }
 
 /** Las hojas, con un separador cada vez que cambia el año. */
@@ -40,10 +40,14 @@ function fila(p) {
     <td class="fin">${p.gano ? 'Ganado' : 'Perdido'}</td></tr>`;
 }
 
+/** Las series de su equipo en un torneo por equipos, también las que no jugó. */
+const delEquipo = (equipo) => `<h3>Las series del equipo</h3><p>${limpio(companerosDe(equipo))}</p><table class="planilla"><tbody>${equipo.series.map((s) => `<tr class="${s.gano ? 'gano' : 'perdio'}"><td class="ronda">${limpio(s.ronda)}</td><td class="rival">${limpio(s.rival)}</td><td class="sets"><i class="${s.gano ? 'gano' : ''}">${s.partidos.join('-')}</i>${s.jugasteVos ? '' : 'No jugaste'}</td><td class="fin">${s.gano ? 'Ganada' : 'Perdida'}</td></tr>`).join('')}</tbody></table>`;
+
 function planilla(t) {
   const partidos = t.partidos ?? [];
-  return `<h2>Planilla</h2>${datosAMano(aMano(t.serie ? 'Serie' : 'Torneo', t.nombre), aMano(t.serie ? 'Torneo' : 'Categoría', t.serie ? t.tipoTexto : t.categoria), aMano('Fecha', t.fecha ?? `Semana ${t.semana}, ${t.anio}`), aMano('Sede', t.tipo !== 'tmt' && t.sede))}
-    ${partidos.length ? `<table class="planilla"><tbody>${partidos.map(fila).join('')}</tbody></table>` : t.wo ? '<p>No te presentaste.</p>' : '<p>De este torneo quedó solo el resultado final.</p>'}
+  return `<h2>Planilla</h2>${datosAMano(aMano(t.serie ? 'Serie' : 'Torneo', t.nombre), aMano(t.serie ? 'Torneo' : 'Categoría', t.serie ? t.tipoTexto : categoriaALaVista(t)), aMano('Fecha', t.fecha ?? `Semana ${t.semana}, ${t.anio}`), aMano('Sede', t.tipo !== 'tmt' && t.sede))}
+    ${t.equipo ? delEquipo(t.equipo) : ''}${t.equipo && partidos.length ? '<h3>Tus partidos</h3>' : ''}
+    ${partidos.length ? `<table class="planilla"><tbody>${partidos.map(fila).join('')}</tbody></table>` : t.wo ? '<p>No te presentaste.</p>' : t.equipo ? '<p>No jugaste ningún partido.</p>' : '<p>De este torneo quedó solo el resultado final.</p>'}
     <div class="talon"><p>${partidos.length ? `<small>${plural(t.ganados, 'ganado', 'ganados')} y ${plural(t.perdidos, 'perdido', 'perdidos')}</small>` : ''}<b>${limpio(t.resultado)}</b></p></div>`;
 }
 

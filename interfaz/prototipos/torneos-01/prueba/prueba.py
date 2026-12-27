@@ -1,6 +1,6 @@
 """Prueba de Torneos 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
-En 7 tamaños, las seis secciones con su detalle: sin errores de consola, sin textos cortados, fuera de su lugar ni botones chicos.
+En 7 tamaños, las siete secciones con su detalle: sin errores de consola, sin textos cortados, fuera de su lugar ni botones chicos.
 Una vez: los 8 casos y que lo que se elige quede igual en la API (inscribir, categorías, dobles, plan, pareja, de afuera, planilla completa, faltar al equipo), los rankings y lo que viene."""
 import sys
 from playwright.sync_api import sync_playwright
@@ -11,10 +11,10 @@ capturas = sys.argv[1] if len(sys.argv) > 1 else None
 fallas = []
 
 REVISAR = '''() => { const x = [], p = document.querySelector('#pantalla').getBoundingClientRect();
-  for (const e of document.querySelectorAll('#pantalla *, footer *')) { const c = e.getBoundingClientRect(); if (!c.width || e.closest('svg') || e.matches('.cruz input') || e.closest('h1') || e.closest('.barral, .solapas') && !e.matches('.barral, .solapas')) continue;
+  for (const e of document.querySelectorAll('#pantalla *, footer *')) { const c = e.getBoundingClientRect(); if (!c.width || e.closest('svg') || e.matches('.cruz input') || e.closest('h1') || e.closest('.barral, .solapas, .tira-de-clubes') && !e.matches('.barral, .solapas, .tira-de-clubes')) continue;
     const quien = e.tagName + '.' + e.className + ' "' + e.textContent.trim().slice(0, 28) + '"', enPie = e.closest('footer');
     if (c.left < (enPie ? 0 : p.left) - 1 || c.right > (enPie ? innerWidth : p.right) + 1) x.push('se sale a los costados: ' + quien);
-    if (!e.matches('.barral, .barral *, .solapas, .afiches, .afiche, .pasaje, .tela, .banderin.pieza, .elegir span, .quien small, .abanico') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien);
+    if (!e.matches('.tira-de-clubes, .barral, .barral *, .solapas, .afiches, .afiche, .pasaje, .tela, .banderin.pieza, .elegir span, .quien small, .abanico') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien);
     if (e.matches('button, select, .cruz') && c.height < 41) x.push('boton chico (' + Math.round(c.height) + '): ' + quien); }
   const f = document.querySelector('footer').getBoundingClientRect(); if (f.top < p.bottom - 1 || f.bottom > innerHeight) x.push('el pie pisa la pantalla o se sale');
   const l = document.querySelector('#laptop').getBoundingClientRect(); if (l.left > 0 || l.right < innerWidth || l.top > 0 || l.bottom < innerHeight) x.push('la foto no cubre la ventana');
@@ -132,6 +132,33 @@ with sync_playwright() as p:
             tocar(g, '.afiches .afiche.equipos'); tocar(g, '[data-a="jugarLesionado:no"]'); esperar('se arrepiente de jugar lesionado', g.locator('[data-a="jugarLesionado:si"]').count() == 1)
         g.close()
     g = abrir(393, 735, 'lesionGrave'); tocar(g, '.afiches .afiche.equipos'); esperar('con una lesión grave no puede elegir y lo dice', 'grave' in g.inner_text('.ficha').lower() and g.locator('[data-a^=jugarLesionado]').count() == 0); g.close()
+
+    # El sitio de la Liga y la Copa
+    for ancho, alto in TAMANOS:
+        g = abrir(ancho, alto, 'equipos'); aqui = f'{ancho}x{alto}'
+        def mirar_sitio(paso): g.wait_for_timeout(120); fallas.extend(f'{aqui} equipos, {paso}: {x}' for x in g.evaluate(REVISAR)); capturas and g.screenshot(path=f'{capturas}/{aqui}-equipos-{paso}.png')
+        tocar(g, '[data-a="pestana:equipos"]'); mirar_sitio('inicio')
+        for seccion in ('resultados', 'proximos', 'equipo', 'competencias'): tocar(g, f'[data-a="equipos:seccion:{seccion}"]'); mirar_sitio(seccion)
+        def competencia(cual): # en el celular la lista está cerrada
+            if g.locator('.camino').is_visible() and not g.locator('.arbol.abierto').count(): tocar(g, '.camino')
+            tocar(g, f'[data-a="{cual}"]')
+        competencia('equipos:competencia:liga:actual'); mirar_sitio('la-lista'); competencia('equipos:categoria:octava'); mirar_sitio('octava'); competencia('equipos:competencia:copa:anterior'); competencia('equipos:etapa:playoff'); mirar_sitio('play-off'); tocar(g, '.cruce button >> nth=0'); mirar_sitio('quienes-jugaron'); g.close()
+    g = abrir(393, 873, 'equipos'); tocar(g, '[data-a="pestana:equipos"]'); esperar('Inicio dice cómo va en los dos torneos', 'Juega la semifinal' in g.inner_text('.tarjetas') and 'Va 3º en la Zona Sur' in g.inner_text('.tarjetas') and not g.locator('#pantalla > nav').is_visible())
+    tocar(g, '[data-a="equipos:suZona:copa"]'); esperar('va directo a su zona', 'La tuya' in g.inner_text('.zonas [aria-pressed=true]') and g.locator('.tabla .vos').count() == 1); tocar(g, '.zonas button >> nth=0'); esperar('mira otra zona', g.locator('.tabla .vos').count() == 0 and g.locator('.fecha').count() > 2)
+    tocar(g, '.serie button:not(:disabled) >> nth=0'); esperar('una serie dice quiénes jugaron', g.locator('.quienes li').count() >= 4); tocar(g, '.serie button:not(:disabled) >> nth=0'); esperar('y se cierra', g.locator('.quienes').count() == 0)
+    tocar(g, '[data-a="equipos:seccion:resultados"]'); antes = g.locator('.fecha').count(); esperar('en Resultados, primero la de su equipo y sin repetir', 'tuya' in g.locator('.serie >> nth=0').get_attribute('class') and g.evaluate('(() => { const x = [...document.querySelectorAll(".fecha")].map((f) => [...f.querySelectorAll(".serie")].map((s) => s.innerText)); return x.every((f) => new Set(f).size === f.length); })()')); tocar(g, '[data-a="equipos:mas"]'); esperar('ver más trae las otras fechas', g.locator('.fecha').count() > antes)
+    tocar(g, '[data-a="equipos:torneo:liga"]'); g.select_option('[data-elige=categoria]', 'octava'); g.wait_for_function('!document.body.classList.contains("ocupado")'); esperar('Resultados de otra división', g.locator('.serie').count() > 3 and g.locator('.tuya').count() == 0)
+    tocar(g, '[data-a="equipos:seccion:equipo"]'); esperar('Mi equipo: quiénes son y cuánto jugaron', g.locator('.plantel li').count() >= 3 and g.locator('.plantel .vos').count() == 1); tocar(g, '[data-a=salirDeEquipos]'); esperar('vuelve al escritorio', g.locator('#pantalla > nav').is_visible() and g.locator('.sitio').count() == 0); g.close()
+    g = abrir(393, 735, 'nueva'); tocar(g, '[data-a="pestana:equipos"]'); esperar('sin equipo, dice por qué', 'ninguna edición' in g.inner_text('.tarjetas') and g.locator('.motivo').count() == 2)
+    for seccion in ('resultados', 'proximos', 'competencias', 'equipo'): tocar(g, f'[data-a="equipos:seccion:{seccion}"]'); fallas.extend(f'equipos sin equipo, {seccion}: {x}' for x in g.evaluate(REVISAR))
+    g.close()
+    g = abrir(393, 873, 'argentino'); tocar(g, '[data-a="pestana:jugados"]')
+    for i in range(g.locator('.hoja').count()):
+        tocar(g, f'.hoja >> nth={i}')
+        if g.locator('.ficha h3:has-text("Las series del equipo")').count(): break
+        tocar(g, '[data-a=volver]')
+    esperar('individual, dobles y equipos no se confunden', i == 3 and 'Equipos Sub-15' in g.inner_text('.ficha'))
+    esperar('el Argentino por equipos: las series, con quiénes y tus partidos', g.locator('.ficha table').count() == 2 and 'Con ' in g.inner_text('.ficha')); fallas.extend(f'argentino por equipos: {x}' for x in g.evaluate(REVISAR)); capturas and g.screenshot(path=f'{capturas}/argentino.png'); g.close()
 
     g = abrir(393, 735, 'justo'); esperar('lo que viene: a unos llega, a otros guardando y a uno no', all(g.locator(f'.viene .{c}').count() for c in ('alcanza', 'guardando', 'noLlega')) and g.locator('.viene .consejo').count() == 1)
     g.click('.tira'); g.wait_for_timeout(1200); esperar('la tira lleva a la hoja', g.evaluate('(() => { const a = document.querySelector(".viene").getBoundingClientRect().top, b = document.querySelector(".lista").getBoundingClientRect().top; return a - b >= 0 && a - b < 40; })()')); g.close()

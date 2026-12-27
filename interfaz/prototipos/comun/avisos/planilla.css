@@ -4,6 +4,7 @@
 .planilla ol { margin: .7rem 0; list-style: none; } .planilla li { display: grid; grid-template-columns: 1.7em 1fr auto; align-items: center; gap: 0 .5em; padding: .3em 0; } .planilla li + li { border-top: 1px solid #29446b26; }
 .planilla li i { grid-row: span 3; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; color: #fff; font: 700 .85em n; } .gano i { background: #14794a; } .perdio i { background: #b3261e; }
 .planilla li em { grid-column: 2 / -1; font-size: .86rem; line-height: 1.2; font-style: normal; color: #5c5148; } .planilla li em::first-letter { text-transform: uppercase; } .planilla li em:empty { display: none; } .planilla li span { grid-column: 2; font: 700 1em k; } .planilla li b { font: italic 1.35em/1 b; font-weight: 400; } .planilla li small { grid-column: 2 / -1; font-size: .86rem; color: #5c5148; }
+.planilla h4 { margin-top: .7rem; font: italic 1.2rem/1.1 b; text-transform: uppercase; color: #29446b; } .planilla h4 + ol, .companeros + ol { margin-top: .2rem; } .planilla .companeros { color: #5c5148; font-size: .95rem; line-height: 1.3; }
 .planilla .resultado { font: italic 1.5rem/1.1 b; color: #b3261e; } .planilla .medalla { position: absolute; right: 1.1rem; top: -1.4rem; height: 7.6rem; }
 .anotando li, .anotando .resultado, .anotando .medalla { opacity: 0; } .anotando .anotado { opacity: 1; transition: opacity .18s; } .cerrada :is(.resultado, .medalla) { opacity: 1; transition: opacity .2s; }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { .planilla { padding: .8rem 1.1rem; } }

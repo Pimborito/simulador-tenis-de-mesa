@@ -10,6 +10,8 @@ export const CASOS = [
   { clave: 'afuera', nombre: 'Un torneo de afuera', texto: 'Esta semana hay un WTT en Buenos Aires.', archivo: 'afuera' },
   { clave: 'anotadoAfuera', nombre: 'Anotado a uno de afuera', texto: 'Ya te anotaste al WTT de Buenos Aires.', archivo: 'afuera', mensajes: [{ tipo: 'anotarseAfuera', id: 'youthContender-9' }] },
   { clave: 'acaYAfuera', nombre: 'Acá y afuera', texto: 'Anotado a un WTT y a la Súper Serie la misma semana.', archivo: 'temporada', saldo: 7000000, mensajes: [{ tipo: 'anotarseAfuera', id: 'contender-18' }, { tipo: 'inscribir', clave: 'superSerieTC' }] },
+  { clave: 'equipos', nombre: 'La Liga y la Copa', texto: 'En semifinales de la Liga y jugando la Copa, con la edición anterior de las dos.', archivo: 'equipos' },
+  { clave: 'argentino', nombre: 'Campeón argentino por equipos', texto: 'En Mis torneos y en el balance: las series del equipo y con quiénes.', archivo: 'argentino' },
   { clave: 'lesionado', nombre: 'Lesionado, con fecha del equipo', texto: 'Juegan sin él, salvo que elija ir.', archivo: 'temporada', preparar: ({ usuario }) => { usuario.estado.lesion = { zona: 'codo', gravedad: 'media', semanasRestantes: 4, recaida: false }; } },
   { clave: 'lesionGrave', nombre: 'Con una lesión grave', texto: 'Su equipo juega sin él y no puede elegir.', archivo: 'temporada', preparar: ({ usuario }) => { usuario.estado.lesion = { zona: 'hombro', gravedad: 'grave', semanasRestantes: 12, recaida: false }; } },
   { clave: 'dobles', nombre: 'Con pareja de dobles', texto: 'Un Challenger con dobles.', archivo: 'dobles' },
