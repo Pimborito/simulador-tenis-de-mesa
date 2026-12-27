@@ -2,7 +2,7 @@
 // Las piezas salieron todas con el mismo encuadre, así que apiladas encajan. Se sacaron con piel media, pelo castaño y ropa gris; `curvas.json` dice de qué color queda cada luz con los demás.
 
 // Pintar lleva su tiempo, así que lo hace `pintor.js` en un trabajador aparte; acá se le pide y se muestra lo que manda.
-export { ENCUADRES } from './encuadres.js';
+export { enElCuerpo } from './edad.js';
 
 let pintor; const pedidos = new Map(); let numero = 0;
 function pedir(mensaje) {
@@ -17,7 +17,7 @@ let clubes;
 /** Baja las medidas, los colores y la lámina de las piezas en chico. Devuelve los colores de la remera de cada club. */
 export function preparar() { clubes ??= pedir({ que: 'preparar' }).catch((e) => { clubes = null; throw e; }); return clubes; }
 
-const retratos = new Map(); const RETRATOS_GUARDADOS = 6;
+const retratos = new Map(); const RETRATOS_GUARDADOS = 14;
 /** La foto de una persona ya pintada, como dirección de imagen: para ponerla en un `<img>` las veces que haga falta. Lo mismo que pide `pintarPersona`. */
 export async function retratoDe(quien, como) {
   const cual = JSON.stringify([quien, como]);
@@ -30,8 +30,8 @@ export async function retratoDe(quien, como) {
 }
 
 /**
- * La persona sentada en su cama, para la habitación: el pelo de atrás, el cuerpo, la cabeza y la cabeza con los ojos cerrados. Cada parte, `{ foto: ImageBitmap, lugar: [x, y, ancho, alto] }` de 0 a 1 sobre la foto de la pieza.
- * @param {{ aspecto: object, sexo: 'm'|'f', ropa: [string, string] }} quien @param {'celular'|'pc'} vista
+ * La persona sentada en su cama, a su edad, para la habitación: el pelo de atrás, el cuerpo, la cabeza y la cabeza con los ojos cerrados. Cada parte, `{ foto: ImageBitmap, lugar: [x, y, ancho, alto] }` de 0 a 1 sobre la foto de la pieza.
+ * @param {{ aspecto: object, sexo: 'm'|'f', edad?: number, ropa: [string, string] }} quien @param {'celular'|'pc'} vista
  */
 export const sentada = (quien, vista) => pedir({ que: 'sentada', quien, como: { vista } });
 
@@ -58,11 +58,11 @@ export async function ropaDe(club) {
 /**
  * Dibuja a la persona en `lienzo`, que toma la medida del encuadre. Si ya la tiene dibujada no hace nada, y si mientras tanto se pide otra en el mismo lienzo, gana la última.
  * @param {HTMLCanvasElement} lienzo
- * @param {{ aspecto: object, sexo: 'm'|'f', ropa: [string, string], gesto?: 'neutral'|'sonriente'|'concentrado', mano?: 'diestra'|'zurda' }} quien `aspecto` y `mano`, con las claves del motor
+ * @param {{ aspecto: object, sexo: 'm'|'f', ropa: [string, string], gesto?: 'neutral'|'sonriente'|'concentrado', mano?: 'diestra'|'zurda', edad?: number, entrenador?: boolean }} quien `aspecto` y `mano`, con las claves del motor; sin `edad`, la figura joven; `entrenador`: de pantalón largo y con la planilla
  * @param {{ encuadre?: 'entero'|'busto'|'cara', enChico?: boolean }} [como] `enChico`: con la lámina chica, que ya está bajada
  */
-export async function pintarPersona(lienzo, { aspecto, sexo, ropa, gesto = 'sonriente', mano = 'diestra' }, { encuadre = 'busto', enChico = false } = {}) {
-  const quien = { aspecto, sexo, ropa, gesto, mano }; const como = { encuadre, enChico }; const cual = JSON.stringify([Object.entries(aspecto).sort(), sexo, ropa, gesto, mano, como]);
+export async function pintarPersona(lienzo, { aspecto, sexo, ropa, gesto = 'sonriente', mano = 'diestra', edad, entrenador = false }, { encuadre = 'busto', enChico = false } = {}) {
+  const quien = { aspecto, sexo, ropa, gesto, mano, edad, entrenador }; const como = { encuadre, enChico }; const cual = JSON.stringify([Object.entries(aspecto).sort(), sexo, ropa, gesto, mano, edad, entrenador, como]);
   if (lienzo.cual === cual) return true;
   lienzo.cual = cual; lienzo.lugar ??= ++numero;
   try {

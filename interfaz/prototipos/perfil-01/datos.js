@@ -31,7 +31,7 @@ function retiroALaVista({ disponible, desdeEdad }, { debe, titulos }, { aniosDeC
 }
 
 /** Todo lo que se ve en el perfil: el jugador de cuerpo entero y con qué mano juega (`figura`) y lo de cada pestaña. */
-export function perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, legado, cara, entero, acciones }) {
+export function perfilALaVista({ barbas = [], ficha, inicio, ranking, entrenamiento, vida, legado, cara, entero, acciones }) {
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const [tecnica, fisico, mental] = ficha.grupos.map((g) => grupoALaVista(g, ganancias));
   const accion = (id) => acciones.find((a) => a.id === id) ?? null;
@@ -40,14 +40,14 @@ export function perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, le
   return {
     fecha: inicio.fecha, saldo: inicio.saldo, figura: { foto: entero, mano: inicio.persona.mano },
     quien: {
-      nombre: persona.completo, retrato: cara, quien: persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: MANOS[persona.sexo][persona.mano], vida: estudio,
+      nombre: persona.completo, retrato: cara, barbas, quien: persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: MANOS[persona.sexo][persona.mano], vida: estudio,
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
       partidos: ficha.partidos, titulos: ficha.titulosNacionales, recategorizacion: accion('pedirRecategorizacion'), retiro: retiroALaVista(accion('retirarse'), { debe: inicio.saldo.startsWith('-'), titulos: ficha.titulosNacionales }, legado.vidaActual),
     },
     juego: { nivel: ficha.nivel, tecnica, fisico, mental, material: accion('material') },
     estoy: {
-      energia: estado.energia, avisos: inicio.avisos, lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones,
+      edad: ficha.edad, energia: estado.energia, avisos: inicio.avisos, lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones,
       estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, , tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], tono }; }),
     },
     estudio,

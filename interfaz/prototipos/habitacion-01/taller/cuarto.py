@@ -278,12 +278,12 @@ def adornos_de_pared(e):
 COLORES_DE_MUESTRA = dict(remera='8a1a3c', vivo='ffb83c', pelo='4a2818', ceja='2e1a10', casquete='4a2818', piel='eaa878', oreja='c98256', short='1b2f52')
 def persona(x, z, asiento, giro, quien=dict(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='copete'), colores=COLORES_DE_MUESTRA, **pose):
     for o in SENTADOS: bpy.data.objects.remove(o, do_unlink=True)
-    al_entrar = set(bpy.context.scene.objects); F._padre[0] = None; F.TINTES.update(colores); raiz, (lugar, g), partes = S.sentado(**quien, **pose); antes = set(bpy.context.scene.objects); k = .69
-    ne = mat('tel', 0x15181f, .22, .3, coat=.8); bo = mat('tel-b', 0x9aa3ab, .25, 1); t = vacio('telefono', lugar, g.to_euler(), padre=raiz)
+    al_entrar = set(bpy.context.scene.objects); F._padre[0] = None; F.TINTES.update(colores); raiz, (tronco, lugar, g), partes = S.sentado(**quien, **pose); antes = set(bpy.context.scene.objects); k = .69
+    ne = mat('tel', 0x15181f, .22, .3, coat=.8); bo = mat('tel-b', 0x9aa3ab, .25, 1); t = vacio('telefono', lugar, g.to_euler(), padre=tronco)
     caja('borde', bo, 0, 0, .0, .285, .044, .50, .030, 6, padre=t); caja('lomo', ne, 0, -.006, .0, .272, .044, .487, .028, 6, padre=t); caja('cam', bo, -.07, -.032, .165, .10, .014, .10, .02, 5, padre=t)
     pa = mat('tel-p', 0x0d1f24, .2, coat=.6); b = pa.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = lin(0x8fe3dc); b.inputs['Emission Strength'].default_value = .7; caja('pantalla', pa, 0, .0235, 0, .252, .004, .466, .002, 3, padre=t)
     for dx, dz in ((-.092, .187), (-.048, .143)): cil('l', ne, (dx, -.041, dz), .018, .012, 'y', padre=t)
-    raiz.location = p(x, asiento - k * (S.CADERA - .150), z); raiz.scale = (k,) * 3; raiz.rotation_euler = (0, 0, giro); FICHA['celular'] = t; partes['cuerpo'] += [o for o in bpy.context.scene.objects if o not in antes and o.type == 'MESH']; PARTES.clear(); PARTES.update(partes); SENTADOS[:] = [o for o in bpy.context.scene.objects if o not in al_entrar]; return raiz
+    raiz.location = p(x, asiento - k * (S.CADERA - .150) * tronco.scale.z, z); raiz.scale = (k,) * 3; raiz.rotation_euler = (0, 0, giro); FICHA['celular'] = t; partes['cuerpo'] += [o for o in bpy.context.scene.objects if o not in antes and o.type == 'MESH']; PARTES.clear(); PARTES.update(partes); SENTADOS[:] = [o for o in bpy.context.scene.objects if o not in al_entrar]; return raiz
 
 
 def familia(g): return [o for o in [g] + escena.hijos(g) if o.type in ('MESH', 'CURVE')]

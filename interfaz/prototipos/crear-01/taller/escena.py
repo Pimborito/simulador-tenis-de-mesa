@@ -25,12 +25,13 @@ def camara_y_luces():
     for desde, alto, tinte, fuerza, r in LUCES: d = bpy.data.lights.new('Luz', 'AREA'); d.energy, d.color, d.shape, d.size = fuerza, tinte, 'DISK', r; objeto('Luz', d, desde, apunta(desde, (0, 0, alto)))
 
 
-def persona(cuerpo='normal', cara='media', gesto='neutral', sexo='m', pelo=None, anteojos=False):
-    """Modela la persona y devuelve sus partes: cuerpo, cabeza, pelo y anteojos, cada una con sus objetos."""
+def persona(cuerpo='normal', cara='media', gesto='neutral', sexo='m', pelo=None, anteojos=False, edad='joven', con_barba=None, largo=False, manos='paleta'):
+    """Modela la persona y devuelve sus partes: cuerpo, cabeza, barba, pelo y anteojos, cada una con sus objetos."""
     limpiar(); partes = {}; vistos = set()
     def anotar(nombre): nuevos = [o for o in ESCENA.objects if o.type == 'MESH' and o not in vistos]; vistos.update(nuevos); partes[nombre] = nuevos
-    lugar, giro = _cuerpo.cuerpo(cuerpo); anotar('cuerpo'); c = _cabeza.cabeza(lugar, giro, cara, gesto, sexo); anotar('cabeza')
+    lugar, giro = _cuerpo.cuerpo(cuerpo, edad, largo, manos); anotar('cuerpo'); c, filas = _cabeza.cabeza(lugar, giro, cara, gesto, sexo, edad); anotar('cabeza')
     with dentro_de(c):
+        if con_barba: _cabeza.barba(filas, con_barba); anotar('barba')
         if pelo: pelos.pelo(pelo); anotar('pelo')
         if anteojos: pelos.anteojos(); anotar('anteojos')
     camara_y_luces(); return partes
@@ -65,6 +66,17 @@ def pieza(ruta, ver, tapan=(), dan_sombra=(), muestras=40, escala=1, clases=True
     revelado(crudo=True); foto(f'{ruta}-clases.png', 12, escala); revelado()
     for s, l, m in antes: s.link = l; s.material = m
     for q in planos.values(): bpy.data.materials.remove(q)
+
+
+def silueta(ruta, ver, tapan):
+    """Solo la forma de lo que se ve de `ver` con `tapan` adelante: vale la transparencia."""
+    blanco = bpy.data.materials.get('blanco') or bpy.data.materials.new('blanco'); blanco.use_nodes = True; t = blanco.node_tree; t.nodes.clear(); e = t.nodes.new('ShaderNodeEmission'); t.links.new(e.outputs[0], t.nodes.new('ShaderNodeOutputMaterial').inputs[0])
+    for o in ESCENA.objects:
+        if o.type == 'MESH': o.visible_camera = o in ver or o in tapan; o.is_holdout = o in tapan; o.hide_render = not o.visible_camera
+    for o in ver:
+        if o.name.startswith('Casquete'): continue   # ya es transparente donde no hay pelo
+        for s in o.material_slots: s.link = 'OBJECT'; s.material = blanco
+    encuadrar(ver); revelado(crudo=True); foto(f'{ruta}.png', 12); revelado()
 
 
 preparar()

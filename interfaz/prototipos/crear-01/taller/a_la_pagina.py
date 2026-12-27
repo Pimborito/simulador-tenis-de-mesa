@@ -4,10 +4,11 @@ import json, shutil, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
+from sombra import luz, sombra_del_pelo
 
 ANCHO, ALTO, CHICO = 1000, 1500, .25
 desde, curvas = Path(sys.argv[1]), Path(sys.argv[2]); hasta = Path(__file__).parent / '../../comun/persona'; (hasta / 'piezas').mkdir(parents=True, exist_ok=True); medidas = dict(foto=[ANCHO, ALTO], piezas={}, sombras={}, chicas={})
-abrir = lambda n: Image.open(desde / f'{n}.png').convert('RGBA'); luz = lambda x: x[..., 0] * .3 + x[..., 1] * .59 + x[..., 2] * .11; chicas = []
+abrir = lambda n: Image.open(desde / f'{n}.png').convert('RGBA'); chicas = []
 
 
 def recorte(i): x, y, a, b = i.getchannel('A').point(lambda v: 255 if v > 3 else 0).getbbox(); return x & ~1, y & ~1, min(ANCHO, a + 1 & ~1), min(ALTO, b + 1 & ~1)
@@ -25,10 +26,7 @@ for r in sorted(desde.glob('sombra-*.png')):
     n = r.stem
     if '-sin' in n: continue
     parte = n.split('-')[1]; cuerpo = n.split('-')[3] if n.count('-') == 3 else 'normal'; con, sin = (np.asarray(abrir(q)).astype(np.float32) / 255 for q in (n, 'sombra-cabeza-sin' if parte == 'cabeza' else f'sombra-cuerpo-sin-{cuerpo}'))
-    vale = ((con[..., 3] > .9) & (sin[..., 3] > .9)).astype(np.float32); s = np.clip(luz(con) / np.maximum(luz(sin), .02), 0, 1)
-    # afuera de la silueta sigue la sombra más cercana: así sirve también para las otras caras
-    for radio in (2, 4, 8, 16, 32):
-        borroso = lambda a: cv2.blur(a.astype(np.float32), (radio * 2 + 1,) * 2); p = borroso(vale); s = np.where(vale > 0, s, np.where(p > .02, borroso(s * vale) / np.maximum(p, 1e-4), 1)); vale = np.maximum(vale, (p > .02).astype(np.float32))
+    s = sombra_del_pelo(con, sin)
     i = Image.fromarray((s * 255).astype(np.uint8)); b = np.argwhere(s < .985)
     if len(b) < 50: continue
     (y, x), (y2, x2) = b.min(0), b.max(0) + 1; medidas['sombras'][n[7:]] = [int(v) * 2 for v in (x, y, x2 - x, y2 - y)]; guardar(i.crop((x, y, x2, y2)).convert('RGB'), n, quality=78)

@@ -1,8 +1,10 @@
 // La pieza armada con la partida: el cuarto con lo del club y lo que ganó, el jugador sentado en la cama y el borde de todo lo que se toca, él incluido. Todo se pinta antes de mostrarla.
 import { escudoDe } from '../comun/escudo.js';
 import { limpio } from '../comun/objetos/piezas.js';
+import { etapaDe } from '../comun/persona/edad.js';
 import { archivosSentados, ropaDe, sentada } from '../comun/persona/persona.js';
 import { MEDIDAS } from './medidas.js';
+import { PERSONAS } from './personas.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url).href;
 /** Lo que se toca. El jugador va primero y el celular, que lo tiene en la mano, último: cada uno se toca por encima de los de antes. */
@@ -89,15 +91,15 @@ let ultima = null; // la que se armó recién: volver a la pieza con todo igual 
  */
 export async function armarPieza(vista, datos) {
   const clave = JSON.stringify([vista, datos.persona, datos.club, datos.ganado, datos.lata, datos.lesion, datos.pendientes]); if (ultima?.clave === clave) return ultima.pieza;
-  const m = MEDIDAS[vista]; const { aspecto, sexo } = datos.persona; const colores = datos.club ? await ropaDe(datos.club) : SIN_CLUB;
-  const [cuarto, p] = await Promise.all([pintarCuarto(vista, datos, colores), sentada({ aspecto, sexo, ropa: colores }, vista)]); const [w, h] = m.foto; const cielo = m.parches.cielo;
-  const contornos = { ...m.contornos, lata: m.contornos.lata[datos.lata], celular: m.contornos.celular[aspecto.cuerpo] }; const pendiente = (n) => datos.pendientes.includes(n);
-  const objetos = Object.keys(OBJETOS).map((n, i) => (n === 'jugador' ? bordeDelJugador([p.atras, p.cuerpo, p.cabeza], m, pendiente(n)) : objeto(n, i, contornos[n], cuarto, pendiente(n), m.zonas[n])));
+  const m = MEDIDAS[vista]; const { aspecto, sexo, edad } = datos.persona; const suya = PERSONAS[vista][etapaDe(edad)]; const zonas = { ...m.zonas, ...suya?.zonas }; const colores = datos.club ? await ropaDe(datos.club) : SIN_CLUB;
+  const [cuarto, p] = await Promise.all([pintarCuarto(vista, datos, colores), sentada({ aspecto, sexo, edad, ropa: colores }, vista)]); const [w, h] = m.foto; const cielo = m.parches.cielo;
+  const contornos = { ...m.contornos, lata: m.contornos.lata[datos.lata], celular: (suya?.celular ?? m.contornos.celular)[aspecto.cuerpo] }; const pendiente = (n) => datos.pendientes.includes(n);
+  const objetos = Object.keys(OBJETOS).map((n, i) => (n === 'jugador' ? bordeDelJugador([p.atras, p.cuerpo, p.cabeza], m, pendiente(n)) : objeto(n, i, contornos[n], cuarto, pendiente(n), zonas[n])));
   const pieza = caja(`pieza de-${vista}`, enSuLugar(cuarto, [0, 0, 1, 1]),
     elemento(`<div class="cielo" style="${porcentajes([cielo[0] / w, cielo[1] / h, cielo[2] / w, cielo[3] / h])};--por-donde:url(${deVista(vista, 'cielo')})">${NUBES.map((n) => `<i style="background-image:url(${aca(`imagenes/nube-${n}.webp`)})"></i>`).join('')}</div>`),
     elemento('<div class="sol"></div>'), elemento(`<div class="polvo">${Array.from({ length: MOTAS }, (_, i) => `<i style="--i:${i};--x:${(i * 37) % 44};--y:${(i * 23) % 26}"></i>`).join('')}</div>`),
     ...objetos.slice(0, -1), caja('cabeza', parte(p.atras)), caja('cuerpo', parte(p.cuerpo)), caja('cabeza', parte(p.cabeza), parte(p.cerrados, 'cerrados')), objetos.at(-1),
-    ...Object.entries(OBJETOS).map(([n, nombre]) => elemento(`<button class="cosa ${n}" data-a="${n}" aria-label="${nombre}${pendiente(n) ? ': hay algo para hacer' : ''}" style="${porcentajes(m.zonas[n])}">${n === 'jugador' && datos.lesion ? `<span class="alerta">${datos.lesion.map(limpio).join('<br>')}</span>` : ''}</button>`)));
+    ...Object.entries(OBJETOS).map(([n, nombre]) => elemento(`<button class="cosa ${n}" data-a="${n}" aria-label="${nombre}${pendiente(n) ? ': hay algo para hacer' : ''}" style="${porcentajes(zonas[n])}">${n === 'jugador' && datos.lesion ? `<span class="alerta">${datos.lesion.map(limpio).join('<br>')}</span>` : ''}</button>`)));
   const [x, y, ancho, alto] = m.compuesto; for (const [que, cuanto] of Object.entries({ fw: w, fh: h, cx: x, cy: y, cw: ancho, ch: alto })) pieza.style.setProperty(`--${que}`, cuanto);
   ultima = { clave, pieza }; return pieza;
 }

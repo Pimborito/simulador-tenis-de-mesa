@@ -49,7 +49,7 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
 
   const zona = () => proxima.zonas.find((z) => z.clave === vida.zona); const club = () => zona().clubes.find((c) => c.id === vida.clubId);
   const revisarLaPlata = async () => { proxima = await proximaVida(vidas, vida); };
-  const quien = async () => ({ aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club()) });
+  const quien = async () => ({ aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club()), edad: paso === 1 ? undefined : edadDe(vida) }); // cómo es se elige sobre la figura joven; después, el retrato va con la edad con que empieza
 
   const elQueSeVe = () => (parada.matches ? grupo : undefined); // en PC se ven todos los grupos
   /** Cambia de paso. El retrato y las copias se pintan antes, con lo anterior todavía a la vista. */

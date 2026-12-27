@@ -8,9 +8,16 @@ from mathutils import Euler, Matrix, Vector as V
 bpy.ops.wm.read_factory_settings(use_empty=True)
 ESCENA = bpy.context.scene
 
+# Cuánto cambia el cuerpo con la edad. `cabeza`: su tamaño; `alto` y `ancho`: los del cuerpo; `panza`: cuánto se suma a la cintura; `mandibula`: cuánto baja y se marca; `ojos`, `cejas` y `nariz`: su tamaño.
+EDADES = dict(
+    chico=dict(cabeza=.95, alto=.74, ancho=.80, panza=0, mandibula=-.05, ojos=1.10, cejas=.80, nariz=.85),
+    joven=dict(cabeza=1, alto=1, ancho=1, panza=0, mandibula=0, ojos=1, cejas=1, nariz=1),
+    adulto=dict(cabeza=.90, alto=1.13, ancho=1.04, panza=.12, mandibula=.07, ojos=.90, cejas=1.20, nariz=1.28),
+    mayor=dict(cabeza=.91, alto=1.07, ancho=1.05, panza=.55, mandibula=.08, ojos=.84, cejas=1.25, nariz=1.42),
+)
 # Los que cambian con la persona van por nombre; en las piezas, la remera y el vivo salen en gris y la página los pinta.
 TINTES = dict(piel='dc9562', oreja='b86e40', remera='8c8c8c', vivo='8c8c8c', pelo='6a3420', ceja='351a10', casquete='6a3420', marfil='fff1d9', ojo='2d1c22', brillo='fff3e0', pestania='351b1a', boca='783322', short='162542', suela='ece6d8', calzado='fff9ef',
-              mango='245265', taco='e2b078', madera='e5b06e', cuello_de_madera='d59b61', goma_roja='c32229', goma_negra='24202a', gomita='ffb735', gomita_rosa='ed5360', gomita_naranja='ed9853', vincha='ffedce', marco='172539')
+              mango='245265', taco='e2b078', madera='e5b06e', cuello_de_madera='d59b61', goma_roja='c32229', goma_negra='24202a', gomita='ffb735', gomita_rosa='ed5360', gomita_naranja='ed9853', vincha='ffedce', carpeta='b9834f', hoja='fbf7ea', metal='c3c9cd', silbato='ffb735', cordon='1c2f4a', marco='172539')
 SATINADOS = {'remera', 'vivo', 'short', 'marfil'}
 _materiales, _bolas = {}, {}
 _padre = [None]
