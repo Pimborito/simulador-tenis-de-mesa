@@ -5,6 +5,8 @@ El efecto es un giro en tres dimensiones, porque el péndulo lleva corte y efect
 radio con que pica es el de la pelota dibujada, que es más grande.
 """
 
+from math import pi, sqrt
+
 import numpy as np
 from scipy.optimize import least_squares, minimize
 from medidas import PELOTA
@@ -17,26 +19,34 @@ ALTO_DEL_SAQUE = 1.018  # a qué altura le pega el que saca: solo para saber ant
 
 def volar(p, v, giro, radio, dura):
     """Lugar de la pelota cada PASO segundos y dónde pica. giro: vueltas por segundo en x, y, z."""
-    p, v, w = np.array(p, float), np.array(v, float), np.array(giro, float) * 2 * np.pi
-    pts, piques, red = [p.copy()], [], None
+    # con números sueltos y no con vectores: se llama miles de veces y así tarda mucho menos
+    (x, y, z), (vx, vy, vz) = map(float, p), map(float, v)
+    wx, wy, wz = (float(g) * 2 * pi for g in giro)
+    pts, piques, red = [(x, y, z)], [], None
     for i in range(int(dura / PASO)):
-        s, vuelta = np.linalg.norm(v), np.linalg.norm(w)
-        empuje = np.cross(w, v) / max(vuelta * s, 1e-9)
-        cl = 1 / (2.02 + 0.98 * s / max(vuelta * R, 1e-6))
-        v = v + PASO * (AIRE * s * (-0.45 * v + cl * s * empuje) - [0, G, 0])
-        antes, p = p, p + PASO * v
-        if (antes[2] + LARGO / 2) * (p[2] + LARGO / 2) <= 0:
-            red = p[1] - radio - ALTO - RED
-        if v[1] < 0 and antes[1] >= ALTO + radio > p[1] and abs(p[0]) < ANCHO / 2 and -LARGO < p[2] < 0:
+        s, vuelta = sqrt(vx * vx + vy * vy + vz * vz), sqrt(wx * wx + wy * wy + wz * wz)
+        e = max(vuelta * s, 1e-9)
+        cl = 1 / (2.02 + 0.98 * s / max(vuelta * R, 1e-6)) * s / e
+        a = PASO * AIRE * s
+        vx, vy, vz = (
+            vx + a * (-0.45 * vx + cl * (wy * vz - wz * vy)),
+            vy + a * (-0.45 * vy + cl * (wz * vx - wx * vz)) - PASO * G,
+            vz + a * (-0.45 * vz + cl * (wx * vy - wy * vx)),
+        )
+        y0, z0 = y, z
+        x, y, z = x + PASO * vx, y + PASO * vy, z + PASO * vz
+        if (z0 + LARGO / 2) * (z + LARGO / 2) <= 0:
+            red = y - radio - ALTO - RED
+        if vy < 0 and y0 >= ALTO + radio > y and abs(x) < ANCHO / 2 and -LARGO < z < 0:
             # el roce frena lo que patina: cambia la velocidad por giro
-            patina = np.array([v[0] + w[2] * R, 0, v[2] - w[0] * R])
-            fuerza = min(0.4, 0.25 * 1.9 * abs(v[1]) / max(np.linalg.norm(patina), 1e-9))
-            v = v - fuerza * patina
-            w = w + 1.5 * fuerza / R * np.array([patina[2], 0, -patina[0]])
-            v[1] *= -0.9
-            p[1] = ALTO + radio
-            piques.append((i * PASO, *p[[0, 2]]))
-        pts.append(p.copy())
+            px, pz = vx + wz * R, vz - wx * R
+            fuerza = min(0.4, 0.25 * 1.9 * abs(vy) / max(sqrt(px * px + pz * pz), 1e-9))
+            vx, vz = vx - fuerza * px, vz - fuerza * pz
+            wx, wz = wx + 1.5 * fuerza / R * pz, wz - 1.5 * fuerza / R * px
+            vy *= -0.9
+            y = ALTO + radio
+            piques.append((i * PASO, x, z))
+        pts.append((x, y, z))
     return np.array(pts), piques, red
 
 
@@ -77,7 +87,7 @@ def tirar(desde, giro, radio, a, tarda, pica=False):
 
     lejos = (a[1] if pica else a[2]) - desde[2]
     pruebas = [((a[0] - desde[0]) / tarda, sube, lejos / tarda * f) for sube in np.arange(-1.5, 3.6, 0.5) for f in (1.0, 1.15, 1.3, 1.45)]
-    o = min((least_squares(falta, v, diff_step=1e-3, max_nfev=40) for v in pruebas), key=lambda o: o.cost)
+    o = min((least_squares(falta, v, diff_step=1e-3, max_nfev=40) for v in pruebas), key=lambda o: o.cost + (0 if volar(desde, o.x, giro, radio, tarda * 1.5)[1] else 1e3))  # sin pique no sirve
     pts, q, red = volar(desde, o.x, giro, radio, tarda + 0.9)
     if not pica:  # lo poco que le falta para llegar justo se reparte desde el pique
         sale = q[0][0] / PASO
@@ -164,6 +174,11 @@ def del_punto_corto(d, recepcion, toca, k_toca, k_suelta, ve, FPS, radio):
 def desde_enfrente(p):
     """Lo mismo, visto por el que está del otro lado de la mesa."""
     return np.asarray(p) * [-1, 1, -1] - [0, 0, LARGO]
+
+
+def al_lugar(saque, cae):
+    """El mismo saque hacia otro lado. cae: a qué altura de la mesa (x) pica de cada lado."""
+    return saque | dict(propio=(cae[0], saque["propio"][1]), lejos=(cae[1], saque["lejos"][1]))
 
 
 def llega_a(saque, z):

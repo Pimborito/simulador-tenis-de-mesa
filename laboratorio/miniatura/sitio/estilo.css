@@ -179,6 +179,9 @@ input[type='range'] {
   gap: 6px 8px;
   align-items: center;
 }
+.fila[hidden] {
+  display: none;
+}
 .fila > span {
   width: 74px;
   color: var(--suave);

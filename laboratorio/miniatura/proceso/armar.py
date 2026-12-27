@@ -12,7 +12,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Ro
 from golpes import GESTOS, PUNTOS, PUNTOS_CORTOS, RECEPCIONES, SAQUES, SECUENCIAS
 from medidas import *
-from pelota_del_saque import LARGO, de_recepcion, del_punto, del_punto_corto, del_saque
+from pelota_del_saque import LARGO, al_lugar, de_recepcion, del_punto, del_punto_corto, del_saque
 from rutas import FISICA, SITIO, TRABAJO
 
 NOMBRE = sys.argv[1]
@@ -75,6 +75,8 @@ def devuelve(k_rival, pega):
 def saca_el_rival():
     """La pelota desde la mano del rival, y él: saca y se queda en posición."""
     d = SAQUES[recepcion["saque"]]
+    if "cae" in recepcion:
+        d = al_lugar(d, recepcion["cae"])
     s, c = (np.load(TRABAJO / f"{que}-{recepcion['saque']}.npz") for que in ("movimiento", "compuesto"))
     pega = float(c["toques"][0])
     en_s = lambda a, t: np.stack([np.interp(t, np.arange(len(a)), a[:, i]) for i in range(3)], -1)

@@ -11,6 +11,7 @@ Pruebas para ver qué calidad de animación se puede conseguir en un partido de 
 - **Saque y drive (26/12/2026):** en la misma página, botón "Saque y drive". El saque aprobado y el drive aprobado, uno atrás del otro. **Aprobado por Román el 26/12/2026** tal como salió (la versión del commit `54f373f`). El rival sigue siendo un relleno.
 - **Toque corto de derecha (26/12/2026):** en la misma página, botón "Toque corto". Es la primera recepción: el rival hace el saque corto aprobado y el nuestro la deja corta. Román: "está bien el movimiento", y vio que al volver a la posición de juego el brazo quedaba muy atrás: corregido el mismo día. **Aprobado por Román el 26/12/2026** (la versión del commit `ba6e1e8`).
 - **Saque, corta y larga (26/12/2026):** en la misma página, botón "Punto corto". Un comienzo de punto con todo capturado: saque corto, el rival la deja corta y el que sacó la toca larga. Román: después de sacar "se desliza en vez de moverse", y lo demás "está bastante bien". Rehechos los pasos el mismo día. **Aprobado por Román el 26/12/2026** (la versión del commit `ca6d949`).
+- **El mismo golpe en cinco lugares (26/12/2026):** en la misma página, botones "Drive en 5 lugares" y "Toque en 5 lugares". Es una prueba, no golpes nuevos: Román preguntó si los movimientos quedan atados a una pelota y habría que rehacerlos para simular un partido. **Falta que la mire.**
 
 ## Carpetas
 
@@ -195,6 +196,17 @@ Lo pidió Román para saber si con lo que hay ya se puede armar un punto corto. 
 
 Para rehacerlo hay que correr antes el saque: `componer.py`, `movimiento.py` y `armar.py` con `saque`, y después con `saque-y-drive`.
 
+### El mismo golpe en cinco lugares (26/12/2026)
+
+Los lugares son los que usa el motor (`ZONAS_FINAS` de `engine/partido/pelota.js`): muy abierta al revés, al revés, al medio, a la derecha y muy abierta a la derecha. Sin videos nuevos.
+
+- **El drive** (`drive-lugares` en `SECUENCIAS`, `correrse` en `componer.py`): un peloteo donde los toques van de 84 cm a la derecha del centro a 90 cm a la izquierda. El tronco y los brazos solo se trasladan. Los pies van con pasos calculados: si es lejos, junta, abre y vuelve a juntar. El cuerpo va siempre entre los dos pies; si no, la cadera se hunde.
+- **El toque corto** (`toque-lugar-1` a `5` en `RECEPCIONES`): el que recibe espera siempre donde lo hace en el aprobado. Llega alargando o acortando sus pasos, y el pie de atrás lo acompaña. Los toques van de 50 cm a la derecha a 66 cm a la izquierda.
+- **El gesto casi no cambia:** alrededor del toque, la paleta se aparta como mucho 13 cm y 9° de la referencia en el drive, y 7 cm y 5° en el toque corto.
+- **Dónde está el límite:** en el toque muy abierto al revés no llega a volver del todo a su posición antes del corte: ahí haría falta un paso más. En un partido, además, esas pelotas se juegan casi siempre de revés.
+- **Lo que no prueba:** cada lugar está calculado aparte, en la PC. Falta que el ajuste se haga en el momento, en la página, y a distinta profundidad.
+- El cálculo de la pelota (`volar`) se reescribió sin vectores: da lo mismo y tarda unas 30 veces menos.
+
 ### Variantes y enganche (26/12/2026)
 
 La pregunta era si hay que capturar cada golpe o si alcanza con variar unos pocos y encadenarlos. La página tiene dos secuencias: "Drive y revés", sin variar nada, y "Efecto y potencia" (drive y revés con efecto, drive y revés de potencia).
@@ -290,6 +302,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 
 Nada de esto está aprobado todavía:
 
+- **La prueba de los cinco lugares espera que la vea Román.** Si sirve, el paso siguiente que se le propuso es que el golpe se acomode en el momento, en la página.
 - **El ataque a una pelota con corte no está capturado:** el drive que hay es de peloteo.
 - La posición de recepción es un poco distinta de la posición de juego después de sacar (Román, 26/12/2026). El toque corto también espera en esa misma pose, como relleno.
 - En pausa por lo mismo: el corte común, con videos que elija él.
