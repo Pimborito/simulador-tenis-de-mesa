@@ -42,5 +42,11 @@ export const ASPECTO = {
 /** Los anteojos van aparte: sí o no. `alAzar`, la chance de que le toquen. */
 export const ANTEOJOS = { texto: 'Anteojos', si: 'Con anteojos', no: 'Sin anteojos', alAzar: 0.2 };
 
+/** La barba también va aparte: se cambia durante la vida, no al crearla. Todos empiezan con `alEmpezar`. */
+export const BARBA = {
+  texto: 'Barba', sexo: 'm', desdeEdad: 18, alEmpezar: 'ninguna',
+  opciones: { ninguna: { nombre: 'Sin barba' }, corta: { nombre: 'De pocos días' }, completa: { nombre: 'Completa' }, candado: { nombre: 'Candado' }, bigote: { nombre: 'Bigote' } },
+};
+
 /** Lo que el heredero saca del que se retiró si no se elige otra cosa (las canas no se heredan). */
 export const SE_HEREDA = ['piel', 'colorDePelo'];

@@ -157,6 +157,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
 - [ ] Europa (v0.134.0 y v0.135.0): mostrar `europa.tabla`, `europa.volver` y `europa.renovar` en el inicio, y el freno `renovarEnEuropa`. Está en `api/LEEME.md`.
+- [ ] La barba (v0.142.0): la acción `cambiarBarba` y `aspecto.barba`. Está en `api/LEEME.md`.
 - [ ] El minuto (v0.141.0): los partidos en vivo pueden frenar con `decision.tipo` `minuto`, y un punto puede traer `minuto` si lo pidió el rival. Está en `api/LEEME.md`; en `pruebas/partido-jugable/` hay una manera de mostrarlo. Las opciones ya salen escritas, como en cualquier otro freno.
 - [ ] El puesto de principal (v0.140.0): la pantalla `puestoDePrincipal`, `porQue` en cada oferta y `porQueSeMovio` en `consejosDelPrincipal`. Está en `api/LEEME.md`.
 - [ ] La plata del jugador (v0.132.0): mostrar las pantallas `equipoPersonal` y `bienes` (con `ahorroSemanal` y `ahorroTexto`, v0.139.0), y en la creación `trabajo` y `ahorros` de `proximaVida`. Está en `api/LEEME.md`.
