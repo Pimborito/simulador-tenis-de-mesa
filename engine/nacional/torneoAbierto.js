@@ -7,7 +7,8 @@
 //   los mejores, con el cansancio del viaje.
 // - La sede es fija (el Abierto, en Buenos Aires), la del evento del calendario (los Regionales) o se sortea entre
 //   las afiliadas sin repetir en el año (Grand Prix y Challenger).
-// - No se anota quien ya jugó otra competencia esa semana (ocupados).
+// - No se anota quien ya jugó otra competencia esa semana (ocupados). El Abierto se juega junto con los selectivos de los más chicos: los que van al
+//   selectivo se anotan siempre, y llegan con ese cansancio (v0.146.0, `conElSelectivo`).
 // - Individual en las categorías del juego que tenga el torneo y dobles con parejas libres, de cualquier afiliada.
 // - Sistema FATM (sistemaFatm.js) completo: preclasificados en Menores, Todo Competidor por etapas con la llave A
 //   al mejor de 7, llave B donde corresponde. Se siembra por Rating FATM, que se actualiza al terminar (salvo en
@@ -83,19 +84,20 @@ export function validarInscripcion(jugador, semana, pedidas, tipo) {
  *   jugarla en Caballeros), dobles: boolean }; sin
  *   inscripción, el jugador del usuario no juega
  * @param {Set<string>} [op.ocupados] ids de quienes ya jugaron otra competencia esa semana: no se anotan
+ * @param {Set<string>} [op.delSelectivo] ids de quienes jugaron un selectivo esa semana: se anotan todos si el torneo va con el selectivo; si no, ninguno
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar (singles)
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @returns {{ tipo, nombre, anio, sede, competencias: Array, inscriptos: number, jugaron: Array<string>, partidos: number }}
  *   competencias: como en el Campeonato Argentino (los dobles con bajas: bajas = parejas dadas de baja);
  *   jugaron: ids de los jugadores del mundo que se anotaron; parejaDelUsuario: ver inscribir
  */
-export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, ocupados = new Set(), jugarPartidoDe, decidirAbandono }) {
+export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, ocupados = new Set(), delSelectivo = new Set(), jugarPartidoDe, decidirAbandono }) {
   const ficha = TORNEOS_ABIERTOS[tipo];
   const estado = mundo.torneosAbiertos[tipo];
   const sede = elegirSede(ficha, estado, mundo.anio, azar, evento);
   const nombre = ficha.sede.fija ? `${ficha.nombre} ${mundo.anio}` : `${ficha.nombre} ${mundo.anio} (sede ${AFILIADAS[sede].sigla})`;
-  descansarPadrones(mundo.padrones);
-  const { individual, dobles, anotados, parejaDelUsuario } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados });
+  descansarPadrones(mundo.padrones, ficha.conElSelectivo ? delSelectivo : undefined);
+  const { individual, dobles, anotados, parejaDelUsuario } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados: ficha.conElSelectivo ? ocupados : new Set([...ocupados, ...delSelectivo]), seguros: ficha.conElSelectivo ? delSelectivo : new Set() });
   for (const j of anotados) if (afiliadaDelJugador(j) !== sede) sumarCansancio(j, I.cansancioViaje);
 
   const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], partidosDeParejas: [] };
@@ -203,12 +205,12 @@ export const enCondicionesDeJugar = (j) => !j.retirado && !j.estado.lesion && !e
 
 /**
  * Inscriptos del individual (clave => jugadores) y de dobles (clave => parejas). Si el usuario juega el dobles y tiene pareja elegida, su compañero va con él
- * cuando puede (parejaDelUsuario: { companeroId, juntos, motivo } o null; motivo: por qué no jugaron juntos).
+ * cuando puede. `seguros`: los del mundo que se anotan sí o sí (parejaDelUsuario: { companeroId, juntos, motivo } o null; motivo: por qué no jugaron juntos).
  */
-function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados }) {
+function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados, seguros }) {
   const { semana } = mundo;
   // Los del mundo con cansancio o estrés se saltean los torneos menos importantes (los padrones llegan descansados).
-  const sano = (j) => enCondicionesDeJugar(j) && (j.afiliada || j === jugadorUsuario || juegaTorneo(j, tipo));
+  const sano = (j) => enCondicionesDeJugar(j) && (j.afiliada || j === jugadorUsuario || seguros.has(j.id) || juegaTorneo(j, tipo));
   const libre = (j) => sano(j) && !ocupados.has(j.id);
   const individual = {};
   const anotados = [];
@@ -237,7 +239,7 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
     const ganas = afiliadaDelJugador(j) === sede
       ? (j.frecuenciaTorneos ?? I.frecuenciaPadron) * (local.minimo + (1 - local.minimo) * puesto.get(j))
       : viaje.maximo * puesto.get(j) ** viaje.exponente;
-    if (azar.chance(ganas)) anotar(j, elegirCategorias(j, semana, ficha, azar, puesto.get(j)));
+    if (azar.chance(seguros.has(j.id) ? 1 : ganas)) anotar(j, elegirCategorias(j, semana, ficha, azar, puesto.get(j)));
   }
   if (jugadorUsuario && libre(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
 

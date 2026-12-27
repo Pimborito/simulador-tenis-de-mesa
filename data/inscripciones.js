@@ -19,6 +19,8 @@ export const INSCRIPCIONES = {
   advertencias: {
     lesion: 'Estás lesionad{o}: si te anotás, vas a jugar así.',
     suEquipo: 'El mismo fin de semana se juega la {competencia}: si jugás con tu equipo, no llegás a este torneo y no se cobra. Para ir, tenés que avisar que faltás.',
+    conElSelectivo: 'Esta semana también jugás el selectivo de la Selección: llegás a los dos, pero a este con más cansancio.',
+    selectivo: 'Esta semana jugás el selectivo de la Selección: si vas, no llegás a este torneo y no se cobra.',
     otroTorneo: 'El mismo fin de semana te anotaste en {torneo}: si jugás ahí, no llegás a este torneo y no se cobra.',
   },
   /** Por qué se anotó y no lo jugó. No se cobra. La plata que no alcanza se avisa aparte (freno `sinPlata`). */
