@@ -159,6 +159,22 @@ Lista cerrada. Orden: primero la prueba del giro de la hoja en PC, después las 
 
 **A resolver:** en las fotos aparece Nico y no el personaje creado.
 
+## Lo que marcó Román jugando (27/12/2026)
+
+Anotado sin arreglar nada: primero la lista entera y después se decide el orden con él. Los de motor todavía no son pedidos: pasan a "Pedidos al motor" cuando Román lo apruebe.
+
+| N.º | Qué vio | Qué se sabe | De quién | Estado |
+|---|---|---|---|---|
+| A | No hay forma de guardar a mano y el juego guarda solo | Estaba decidido desde el 11/12 y no se hizo (ver "Tareas tomadas") | Interfaz | A decidir |
+| B | Falta el menú para ir de una pantalla a otra | Estaba en el mapa del 23/12 y no se hizo. Román (27/12): "Pantalla principal" sale de la habitación y queda en el menú; el guardado, también solo en el menú | Interfaz | A decidir |
+| 1 | No se sabe cómo va su equipo en la Liga de Equipos y en la Copa de Clubes: tabla, resultados, hasta dónde llegó y cómo terminó | El motor lo juega entero; a las pantallas llegan solo sus series, el podio y los últimos campeones. Parecida a "Mi liga" de Europa | Motor (pasar los datos) e interfaz (mostrarlo) | A decidir |
+| 2 | Pide clases particulares, el profe acepta y no cambia nada | Aceptar solo habilita la actividad: hay que ponerla en una franja del cuaderno. La pantalla dice "Tomás clases particulares" sin haber tomado ninguna y no lo explica | Interfaz | A decidir |
+| 3 | En "Mis torneos", en PC, las solapas no entran: la que sigue a WTT casi no se ve | Nada indica que haya más. Las medallas también se cortan, pero tienen su barra (menor) | Interfaz | A decidir |
+| 4 | Se anotó a un torneo, recorrió todo su perfil, volvió a la laptop y no estaba anotado | Una vez, sin confirmar. Probar: anotarse, tocar todo en las cuatro pestañas del perfil, salir y mirar | A confirmar | A decidir |
+| 5 | Titular de la Selección Sub-13: todos los WTT le salen pagos | Regla del motor: paga todos los viajes de afuera del año a cualquier titular, de cualquier categoría | Motor | Lo ve Román con el otro chat |
+| 6 | El profe arma siempre la misma semana, no aprovecha las vacaciones y no se sabe qué ejercicios va a hacer | De 10 a 12 años el plan normal es fijo (4 turnos) y las mañanas de vacaciones se usan desde los 13. Los 3 ejercicios de cada sesión salen por sorteo al entrenar, sin mirar qué le falta mejorar; por eso no se pueden mostrar antes | Motor (decidirlos al armar la semana, según lo que le falta) e interfaz (mostrarlos en el cuaderno) | A decidir |
+| 7 | En "Rankings" de la laptop faltan el TMT y el Ranking Nacional | Su puesto y su rating ya llegan (`ranking.nacional` y `ranking.tmt`); las tablas enteras, no | Interfaz (lo suyo) y motor (las tablas) | A decidir |
+
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
 **El link del juego en cada entrega (Román, 25/12/2026).** Cada vez que se publica algo, la respuesta termina con el link: https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/juego-01/
