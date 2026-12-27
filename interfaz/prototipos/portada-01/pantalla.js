@@ -39,7 +39,7 @@ function montar({ enLaMesa, mesa, prueba, aviso, retomar }, { vidas, ir, senal }
   acomodar(); const vigia = new ResizeObserver(acomodar); vigia.observe(escena); senal.addEventListener('abort', () => vigia.disconnect()); // con cualquier cambio de tamaño de la mesa, no solo de la ventana
   prueba?.(); if (aviso) avisar(aviso.texto, aviso);
 
-  const mostrar = (html) => { cartel.innerHTML = html; if (!cartel.open) cartel.showModal(); cartel.scrollTop = 0; };
+  const mostrar = (html) => { cartel.innerHTML = html; if (!cartel.open) cartel.showModal(); cartel.focus(); cartel.scrollTop = 0; };
   const deNuevo = (texto) => ir('portada', {}, { reemplaza: true, aviso: { texto, bien: true } });
   const ACCIONES = {
     nueva: () => ir('crear'),
@@ -70,7 +70,7 @@ function montar({ enLaMesa, mesa, prueba, aviso, retomar }, { vidas, ir, senal }
 
 export const pantalla = {
   hojas: ['../comun/objetos/base', '../comun/objetos/cartelito', 'estilos/portada', 'estilos/movimiento'].map((h) => ({ href: aca(`${h}.css`) })),
-  cuerpo: '<main id="escena"></main><p id="aviso" role="status"></p><dialog id="cartel" class="de-papel" autofocus></dialog>',
+  cuerpo: '<main id="escena"></main><p id="aviso" role="status"></p><dialog id="cartel" class="de-papel" tabindex="-1"></dialog>',
   fotos: () => [...DE_LA_LUZ, ...DE_LAS_PELOTAS], deEstilo: (selector) => !selector.includes('[data-mesa='), // la foto de la mesa la abre `preparar`: solo la que toca
   despues: ['crear', 'habitacion'],
   adelantar: ({ vidas }) => preparar({ vidas, datos: {} }), preparar, montar,

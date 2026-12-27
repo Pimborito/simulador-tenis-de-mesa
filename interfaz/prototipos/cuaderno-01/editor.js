@@ -22,6 +22,9 @@ export function catalogo(datos, primero = '') {
   return `<section class="inkpad"><div class="rail"><button data-a="cuaderno">${icono('volver', 18)} Mi semana</button><b>${lugar(datos)}</b></div><h2>Elegí una actividad</h2>${sinTurno ? '<p>El club no entrena en esta franja. Sus turnos están marcados en el cuaderno.</p>' : ''}${primero}${grupos}</section>`;
 }
 
+/** Qué mejora un ejercicio, y si hoy casi no le suma. */
+export const loQueTrabaja = ({ atributos = [], conMargen = true }) => `<small>${limpio(mayuscula(atributos.map((a) => a.nombre.toLowerCase()).join(', ')))}</small>${conMargen ? '' : '<small class="sin-margen">Hoy casi no te suma</small>'}`;
+
 const intensidades = (x, a) => (x.intensidades ? `<h3>Intensidad</h3><div class="intensity">${x.intensidades.map((n) => `<label><input type="radio" name="carga" value="${n}" ${n === (a.intensidad ?? 'normal') ? 'checked' : ''}><b>${mayuscula(n)}</b></label>`).join('')}</div>` : '');
 
 /** Los otros días en que se puede poner lo mismo: los que tienen esa franja libre (y, si es el club, que sean turno). */
@@ -54,7 +57,7 @@ export function actividad(datos, i, foto = lamina) {
   const pide = x.pideEjercicios;
   const dibujo = LAMINAS[x.hobby ?? x.tipo];
   const consigna = pide && (pide.maximo === 1 ? 'Elegí un ejercicio' : pide.maximo === 2 ? 'Elegí uno o dos ejercicios' : `Elegí entre ${pide.minimo} y ${pide.maximo} ejercicios`);
-  const ejercicios = pide && `<h3>${consigna}</h3><div class="ejercicios ${pide.opciones.length > 2 ? 'varios' : ''}">${pide.opciones.map((o) => `<label><input type="${pide.maximo === 1 ? 'radio' : 'checkbox'}" name="ej" value="${o.clave}" ${previa.ejercicios?.includes(o.clave) ? 'checked' : ''}><b>${limpio(mayuscula(o.nombre.replace(/^Físico: /, '')))}</b></label>`).join('')}</div><div class="consejo-ejercicio" role="status"></div>`;
+  const ejercicios = pide && `<h3>${consigna}</h3><div class="ejercicios ${pide.opciones.length > 2 ? 'varios' : ''}">${pide.opciones.map((o) => `<label><input type="${pide.maximo === 1 ? 'radio' : 'checkbox'}" name="ej" value="${o.clave}" ${previa.ejercicios?.includes(o.clave) ? 'checked' : ''}><b><span>${limpio(mayuscula(o.nombre.replace(/^Físico: /, '')))}${loQueTrabaja(o)}</span></b></label>`).join('')}</div><div class="consejo-ejercicio" role="status"></div>`;
   return `<section class="inkpad venue gym ${pide ? 'rutina' : 'simple'}">${dibujo ? foto(dibujo) : ''}<div class="brush"><h2>${limpio(x.nombre)}</h2></div>
     <section><div class="gline"><button data-a="cuaderno">${icono('volver', 18)} Mi semana</button><strong>${lugar(datos)}</strong></div>
     ${intensidades(x, previa)}${ejercicios ?? `<p class="relato">${dibujo?.[2] ?? ''}</p>`}<h3>Repetir en horarios libres</h3>${repetir(datos, false)}
@@ -64,9 +67,10 @@ export function actividad(datos, i, foto = lamina) {
 
 const marcadas = (raiz, nombre) => [...raiz.querySelectorAll(`[name=${nombre}]:checked`)].map((x) => x.value);
 
-/** Pone al día los textos que dependen de lo marcado: costo, gasto de la semana y el consejo por ejercicio. */
+/** Pone al día lo que depende de lo marcado: los ejercicios que todavía se pueden sumar, el costo, el gasto de la semana y el consejo por ejercicio. */
 export function ponerAlDia(raiz, { plan, elegida, inicio }, i) {
   const x = plan.catalogo[i];
+  const completo = x.pideEjercicios?.maximo > 1 && marcadas(raiz, 'ej').length >= x.pideEjercicios.maximo; for (const e of raiz.querySelectorAll('[name=ej]')) e.disabled = completo && !e.checked;
   const dias = marcadas(raiz, 'rep').map(Number);
   const cuenta = raiz.querySelector('.count');
   if (cuenta) cuenta.textContent = dias.length === 1 ? '1 franja seleccionada' : `${dias.length} franjas seleccionadas`;

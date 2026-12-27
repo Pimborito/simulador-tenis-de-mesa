@@ -22,9 +22,10 @@ const TITULO = aca('imagenes/mi-semana.webp'); // solo en PC
 /** Abre lo que se ve al entrar y, de a poco, las fotos de la semana. */
 async function adelantar() { await bajarFotos([...HOJAS_DEL_LIBRO, ...(enPc.matches ? [TITULO] : [])]); adelantarFotos(); }
 
-async function preparar({ vidas, datos: { vida } }) {
+/** `poner`: la actividad que se vino a poner, cuando otra pantalla manda a elegirle el horario. */
+async function preparar({ vidas, datos: { vida, poner } }) {
   await Promise.all([vidas.abrir(Number(vida)), adelantar()]); conectar(vidas.servicio);
-  Object.assign(s, { elegida: 1, vista: 'semana', poniendo: null, elegidos: { ...DE_ENTRADA, ...vidas.apuntes(vida).frenos } }); await actualizar(); return { vida: Number(vida) };
+  Object.assign(s, { elegida: 1, vista: 'semana', poniendo: null, elegidos: { ...DE_ENTRADA, ...vidas.apuntes(vida).frenos } }); await actualizar(); if (s.plan.catalogo.some((x) => x.tipo === poner)) elegirHorarioPara(poner); return { vida: Number(vida) };
 }
 
 /** @returns {{ alVolver: () => boolean }} si el botón de volver del celular se resuelve acá adentro */

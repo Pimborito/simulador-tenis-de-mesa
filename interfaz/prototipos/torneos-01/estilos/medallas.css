@@ -10,7 +10,7 @@
 @keyframes hamaca { 25% { rotate: 5deg; } 60% { rotate: -3deg; } }
 
 /* La carpeta: solapas de cartulina para elegir el tipo de torneo y las hojas adentro. */
-.solapas { display: flex; align-items: end; gap: .15rem; padding: .35rem .8rem 0; overflow: auto hidden; scrollbar-width: none; } .solapas::-webkit-scrollbar { display: none; }
+.solapas { display: flex; align-items: end; gap: .15rem; padding: .35rem .8rem 0; flex-wrap: wrap; row-gap: .5rem; } /* si no entran, van en dos filas */
 .solapa { --color: #d9ab68; --letra: #2b1a08; flex: none; min-height: 2.75rem; margin-bottom: -.35rem; padding: .1rem 1.1rem .45rem; border-radius: .7rem .7rem 0 0; background: linear-gradient(#ffffff38, transparent 40%), var(--color); color: var(--letra); font: italic 1.15rem/1 b; text-transform: uppercase; white-space: nowrap; box-shadow: inset 0 0 0 1px #0000001f, 2px 0 4px #3b1c0840; transition: margin .15s; }
 .solapa:hover { margin-bottom: -.1rem; } .solapa[aria-pressed=true] { min-height: 3.15rem; margin-bottom: 0; padding-bottom: .1rem; box-shadow: 0 -2px 6px #3b1c0850, inset 0 3px #fff8; }
 .rojo { --color: #c63d30; --letra: #fff; } .azul { --color: #2a5fa8; --letra: #fff; } .verde { --color: #22785f; --letra: #fff; } .violeta { --color: #6d4394; --letra: #fff; } .naranja { --color: #f0a23a; } .celeste { --color: #79c1de; }
@@ -32,6 +32,7 @@
 .planilla .ronda { grid-area: 1 / 1; font-size: .84rem; color: #6b6058; } .ronda::first-letter { text-transform: uppercase; } .rival { grid-area: 2 / 1; font: 1.16rem/1.25 k; color: #1c4a94; } .sets { grid-area: 3 / 1 / 4 / 3; font: 1.08rem/1.3 k; color: #6b6058; } .fin { grid-area: 1 / 2 / 3 / 3; align-self: center; font: 700 1.1rem/1 k; }
 .sets i { display: inline-block; margin-right: .7rem; font-style: normal; } .sets .gano { color: #1c4a94; font-weight: 700; }
 tr.gano .fin { color: #0b7350; } tr.perdio .fin { color: var(--mal); }
-@media (max-aspect-ratio: 11/10) { .colgada { right: -13%; height: 66%; } .pared { padding: .8rem .8rem 1rem; } .placas { gap: .5rem; } .placas p { flex: 1; min-width: 0; padding-inline: .3rem; } .hojas { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: .8rem; gap: 1.2rem .8rem; } .solapas { padding-inline: .4rem; } .barral { margin-inline: -.8rem; } }
+@media (max-aspect-ratio: 11/10) { .colgada { right: -13%; height: 66%; } .pared { padding: .8rem .8rem 1rem; } .placas { gap: .5rem; } .placas p { flex: 1; min-width: 0; padding-inline: .3rem; } .hojas { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: .8rem; gap: 1.2rem .8rem; } .solapas { flex-wrap: nowrap; padding-inline: .4rem; overflow: auto hidden; scrollbar-width: none; } .solapas::-webkit-scrollbar { display: none; }
+  .solapas.sigue { mask: linear-gradient(90deg, #000 calc(100% - 3.4rem), #0003); } .solapas.antes { mask: linear-gradient(90deg, #0003, #000 3.4rem); } .solapas.antes.sigue { mask: linear-gradient(90deg, #0003, #000 3.4rem calc(100% - 3.4rem), #0003); } /* esfumado del lado por donde siguen */ .barral { margin-inline: -.8rem; } }
 @media (min-width: 1700px) and (min-aspect-ratio: 11/10) { .hojas { gap: 1.5rem 1.3rem; } }
 @media (prefers-reduced-motion: reduce) { .barral button:hover { animation: none; } }

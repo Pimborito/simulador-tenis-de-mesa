@@ -14,8 +14,8 @@ export const fotosDelMenu = () => FIGURITAS;
  * @param {{ vidas: object, ir: Function, volver: Function, donde: () => { clave: string, vida: number } }} op `donde`: qué pantalla se ve y de qué vida
  */
 export function crearMenu({ vidas, ir, volver, donde }) {
-  const papel = Object.assign(document.createElement('dialog'), { className: 'de-papel del-juego', autofocus: true }); let ocupado = false; let datos = null;
-  const mostrar = (html) => { papel.innerHTML = html; if (!papel.isConnected) document.body.append(papel); if (!papel.open) papel.showModal(); papel.scrollTop = 0; };
+  const papel = Object.assign(document.createElement('dialog'), { className: 'de-papel del-juego', tabIndex: -1 }); let ocupado = false; let datos = null;
+  const mostrar = (html) => { papel.innerHTML = html; if (!papel.isConnected) document.body.append(papel); if (!papel.open) papel.showModal(); papel.focus(); papel.scrollTop = 0; };
   const guardadaDe = async (vida) => (await vidas.listar())[vida - 1];
 
   async function leer() {

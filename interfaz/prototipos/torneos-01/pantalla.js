@@ -47,8 +47,12 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     pagina.innerHTML = VISTAS[s.pestana]({ ...s, elegido: s.elegido[s.pestana], cambio: s.pestana === 'semana' && hayCambios() });
     s.recien = false; $('#pantalla').dataset.seccion = s.pestana;
     for (const parte of Object.keys(corridas)) { const e = pagina.querySelector(`.${parte}`); if (e) e.scrollTop = corridas[parte]; }
+    pagina.querySelector('.solapas [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); acomodarSolapas();
     for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.a === `pestana:${s.pestana}`);
   }
+  /** Las solapas que no entran se esfuman del lado por donde siguen. */
+  function acomodarSolapas() { const e = pagina.querySelector('.solapas'); if (!e) return; e.classList.toggle('antes', e.scrollLeft > 4); e.classList.toggle('sigue', e.scrollLeft + e.clientWidth < e.scrollWidth - 4); }
+  pagina.addEventListener('scroll', ({ target }) => { if (target.matches('.solapas')) acomodarSolapas(); }, { capture: true, passive: true }); addEventListener('resize', acomodarSolapas, { signal: senal });
   function decir(texto, error = false) { clearTimeout(reloj); aviso.textContent = texto; aviso.classList.toggle('error', error); if (texto) reloj = setTimeout(() => decir(''), 4500); }
   /** Después de cambiar algo en la partida: se anota que está sin guardar y se vuelve a leer. */
   async function cambio() { vidas.cambio(); await leerTodo(); }

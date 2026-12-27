@@ -1,10 +1,10 @@
-// "Rankings": las planillas de la federación, de la Carrera de Campeones, del mundo y, viviendo en Europa, la tabla de su liga. La fila propia queda siempre a la vista.
+// "Rankings": las planillas de la federación, de la Carrera de Campeones y del mundo, lo suyo en el Ranking Nacional y en el TMT (las tablas enteras todavía no llegan del motor) y, viviendo en Europa, la tabla de su liga. La fila propia queda siempre a la vista.
 
 import { escudoDe } from '../../comun/escudo.js';
 import { equipoDe, fechaEscrita } from '../../comun/europa/equipos.js';
 import { limpio } from './piezas.js';
 
-const CUALES = [['federacion', 'Federación', 'rojo'], ['carrera', 'Campeones', 'azul'], ['mundial', 'Mundial', 'verde']];
+const CUALES = [['federacion', 'Federación', 'rojo'], ['carrera', 'Campeones', 'azul'], ['nacional', 'Nacional', 'celeste'], ['mundial', 'Mundial', 'verde'], ['tmt', 'TMT', 'violeta']];
 const MI_LIGA = ['liga', 'Mi liga', 'naranja'];
 const CATEGORIAS = { mayores: 'Mayores', sub15: 'Sub-15', sub17: 'Sub-17', sub19: 'Sub-19' };
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -56,7 +56,19 @@ function liga({ europa: { division, equipo, tabla: t, proximaFecha } }) {
   return `${titulo(division, `Temporada ${t.temporada} · ${t.cerrada ? 'Fase regular terminada' : `${t.jugadas} de ${t.fechas} fechas`}`)}${tabla(filas)}${proxima}`;
 }
 
-const VISTAS = { federacion, carrera, mundial, liga };
+const loSuyo = (que, valor, abajo) => `<li class="lo-suyo"><span class="quien">${limpio(que)}<small>${limpio(abajo)}</small></span><b class="puntos">${valor}</b></li>`;
+/** Su puesto en cada categoría del Ranking Nacional. */
+function nacional({ suyo: { nacional: categorias } }) {
+  const con = categorias.filter((c) => c.puesto);
+  return `${titulo('Ranking Nacional', 'Tu puesto en cada categoría')}${con.length ? tabla(con.map((c) => loSuyo(c.texto, `${c.puesto}°`, `${enMiles(c.total)} puntos · entre ${enMiles(c.deCuantos)}`))) : '<p class="al-margen">Todavía no tenés puesto. Los puntos los dan los torneos nacionales.</p>'}`;
+}
+/** Su rating y su división del TMT. */
+function tmt({ suyo: { tmt: t } }) {
+  return `${titulo('TMT', 'Tu rating')}${t?.torneos ? tabla([loSuyo(`${t.divisionTexto} división`, enMiles(t.rating), plural(t.torneos, 'torneo jugado', 'torneos jugados'))]) : '<p class="al-margen">Todavía no jugaste ningún TMT. El rating aparece con el primero.</p>'}`;
+}
+
+const VISTAS = { federacion, carrera, nacional, mundial, tmt, liga };
+/** `suyo`: lo del jugador en los rankings que no llegan enteros. */
 export function vistaDeRankings({ ranking, europa }) {
   return `<div class="lista rankings"><div class="solapas">${(europa ? [MI_LIGA, ...CUALES] : CUALES).map(([clave, texto, color]) => `<button class="solapa ${color}" data-a="ranking:cual:${clave}" aria-pressed="${clave === ranking.cual}">${texto}</button>`).join('')}</div>
     <section class="planilla-oficial de-${ranking.cual}">${VISTAS[ranking.cual]({ ...ranking, europa, ramas: ranking.mundo.opciones.sexos.map((x) => [x.clave, x.texto]) })}</section></div>`;

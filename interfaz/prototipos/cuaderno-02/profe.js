@@ -44,7 +44,7 @@ export function papelDelProfe(d) {
 
 // El pedido ------------------------------------------------------------------------------------------------------------------------
 
-const ejercicio = ({ clave, nombre, atributos, conMargen, pedido }) => `<button data-a="pedir:${clave}" aria-pressed="${pedido}"><b>${limpio(nombre)}</b><small>${limpio(atributos.map((a) => a.nombre).join(', '))}</small>${conMargen ? '' : '<small class="sin-margen">Hoy casi no te suma</small>'}</button>`;
+const ejercicio = ({ clave, nombre, atributos, conMargen, pedido }) => `<button data-a="pedir:${clave}" aria-pressed="${pedido}"><b>${limpio(nombre)}</b>${loQueTrabaja({ atributos, conMargen })}</button>`;
 /** Qué tan probable es que lo escuche, como una barra, y lo que más le juega en contra. */
 const chance = ({ porcentaje, texto, porQue }) => `<div class="chance"><b>${limpio(texto)}</b><span role="img" aria-label="${porcentaje} %"><i style="width:${porcentaje}%"></i></span>${porQue ? `<p>${limpio(porQue)}</p>` : ''}</div>`;
 /** La lista para pedirle uno. Contesta al jugar la semana y el pedido sigue en pie hasta que lo cambie. */
