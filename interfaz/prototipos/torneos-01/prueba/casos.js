@@ -10,6 +10,8 @@ export const CASOS = [
   { clave: 'afuera', nombre: 'Un torneo de afuera', texto: 'Esta semana hay un WTT en Buenos Aires.', archivo: 'afuera' },
   { clave: 'anotadoAfuera', nombre: 'Anotado a uno de afuera', texto: 'Ya te anotaste al WTT de Buenos Aires.', archivo: 'afuera', mensajes: [{ tipo: 'anotarseAfuera', id: 'youthContender-9' }] },
   { clave: 'acaYAfuera', nombre: 'Acá y afuera', texto: 'Anotado a un WTT y a la Súper Serie la misma semana.', archivo: 'temporada', saldo: 7000000, mensajes: [{ tipo: 'anotarseAfuera', id: 'contender-18' }, { tipo: 'inscribir', clave: 'superSerieTC' }] },
+  { clave: 'lesionado', nombre: 'Lesionado, con fecha del equipo', texto: 'Juegan sin él, salvo que elija ir.', archivo: 'temporada', preparar: ({ usuario }) => { usuario.estado.lesion = { zona: 'codo', gravedad: 'media', semanasRestantes: 4, recaida: false }; } },
+  { clave: 'lesionGrave', nombre: 'Con una lesión grave', texto: 'Su equipo juega sin él y no puede elegir.', archivo: 'temporada', preparar: ({ usuario }) => { usuario.estado.lesion = { zona: 'hombro', gravedad: 'grave', semanasRestantes: 12, recaida: false }; } },
   { clave: 'dobles', nombre: 'Con pareja de dobles', texto: 'Un Challenger con dobles.', archivo: 'dobles' },
   { clave: 'libre', nombre: 'Semana sin torneos', texto: 'No hay nada para anotarse.', archivo: 'libre' },
   { clave: 'europa', nombre: 'Viviendo en Europa', texto: 'Juega con su equipo de Portugal: la fecha y la tabla de su liga.', archivo: '../../../comun/prueba/partidas/europa' },

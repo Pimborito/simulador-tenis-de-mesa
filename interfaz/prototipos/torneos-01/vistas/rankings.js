@@ -1,4 +1,4 @@
-// "Rankings": las planillas de la federación, de la Carrera de Campeones y del mundo, lo suyo en el Ranking Nacional y en el TMT (las tablas enteras todavía no llegan del motor) y, viviendo en Europa, la tabla de su liga. La fila propia queda siempre a la vista.
+// "Rankings": las planillas de la federación, de la Carrera de Campeones, del Ranking Nacional, del mundo y del TMT y, viviendo en Europa, la tabla de su liga. La fila propia queda siempre a la vista.
 
 import { escudoDe } from '../../comun/escudo.js';
 import { equipoDe, fechaEscrita } from '../../comun/europa/equipos.js';
@@ -10,7 +10,12 @@ const CATEGORIAS = { mayores: 'Mayores', sub15: 'Sub-15', sub17: 'Sub-17', sub19
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const enMiles = (n) => Math.round(n).toLocaleString('es-AR');
 
-const elegir = (que, opciones, elegida, texto) => `<label class="elegir"><span>${texto}</span><select data-elige="${que}">${opciones.map(([clave, nombre]) => `<option value="${clave}" ${clave === elegida ? 'selected' : ''}>${limpio(nombre)}</option>`).join('')}</select></label>`;
+/** @param {Array<[string, string, string?]>} opciones clave, nombre y, si van agrupadas, el grupo */
+function elegir(que, opciones, elegida, texto) {
+  const lista = (cuales) => cuales.map(([clave, nombre]) => `<option value="${clave}" ${clave === elegida ? 'selected' : ''}>${limpio(nombre)}</option>`).join('');
+  const grupos = [...new Set(opciones.map(([, , grupo]) => grupo))];
+  return `<label class="elegir"><span>${texto}</span><select data-elige="${que}">${grupos.map((g) => (g ? `<optgroup label="${limpio(g)}">${lista(opciones.filter((o) => o[2] === g))}</optgroup>` : lista(opciones))).join('')}</select></label>`;
+}
 const dePar = (que, opciones, elegida) => `<div class="de-par" role="group">${opciones.map(([clave, nombre]) => `<button data-a="ranking:${que}:${clave}" aria-pressed="${clave === elegida}">${limpio(nombre)}</button>`).join('')}</div>`;
 
 /** @param {{ puesto: number, nombre: string, abajo?: string, escudo?: string, puntos: number, esVos: boolean, esArgentino?: boolean }} f */
@@ -27,12 +32,15 @@ function federacion({ sexo, mundo }) {
 
 /** Una tabla con su puesto, si ya sumó: "Sub-15, vas 1°". La rama se elige al lado. */
 const nombreDeTabla = ({ texto, tuPuesto }) => `${texto.replace(' (damas)', '')}${tuPuesto ? `, vas ${tuPuesto}°` : ''}`;
-const verPuesto = (f) => fila({ ...f, abajo: f.club, escudo: escudoDe(f.clubId, f.club, f.identidadDelClub) });
+/** Los de otras federaciones no tienen club: su lugar queda libre, así los nombres siguen en fila. */
+const verPuesto = (f, abajo = f.club) => fila({ ...f, abajo, escudo: f.club ? escudoDe(f.clubId, f.club, f.identidadDelClub) : '<i></i>' });
+/** Las filas de una tabla y, si el jugador quedó debajo de las que entran, la suya al final. */
+const conElSuyo = ({ filas, vos }, dibujar = verPuesto) => [...filas.map(dibujar), ...(vos && !filas.some((f) => f.esVos) ? [`<li class="salto">···</li>${dibujar(vos)}`] : [])];
+const conSuPuesto = (texto, { vos }) => `${texto}${vos ? ` · Vos: ${vos.puesto}°` : ''}`;
 
 function carrera({ carrera: { temporada, tablas, tabla: t }, ramas }) {
   const rama = tablas.find((x) => x.clave === t.clave).rama.clave; const cuantos = t.filas.filter((f) => f.clasifica).length;
-  const filas = t.filas.map((f) => `${verPuesto(f)}${f.puesto === cuantos ? corte(`${cuantos === 1 ? 'El primero va' : `Los ${cuantos} primeros van`} al Nacional`) : ''}`);
-  if (t.vos && !t.filas.some((f) => f.esVos)) filas.push(`<li class="salto">···</li>${verPuesto(t.vos)}`);
+  const filas = conElSuyo(t, (f) => `${verPuesto(f)}${f.puesto === cuantos ? corte(`${cuantos === 1 ? 'El primero va' : `Los ${cuantos} primeros van`} al Nacional`) : ''}`);
   return `<div class="filtros">${elegir('carrera', tablas.filter((x) => x.rama.clave === rama).map((x) => [x.clave, nombreDeTabla(x)]), t.clave, 'Categoría')}${dePar('rama', ramas, rama)}</div>
     ${titulo(`Carrera de Campeones, ${t.texto.replace(' (damas)', '')}`, `Temporada ${temporada} · ${t.torneos} ${t.torneos === 1 ? 'torneo' : 'torneos'} · ${t.deCuantos} con puntos`)}
     ${tablas.some((x) => x.tuPuesto) ? '' : '<p class="al-margen">Todavía no sumaste puntos. Los dan las Súper Series y el Grand Slam.</p>'}
@@ -56,19 +64,24 @@ function liga({ europa: { division, equipo, tabla: t, proximaFecha } }) {
   return `${titulo(division, `Temporada ${t.temporada} · ${t.cerrada ? 'Fase regular terminada' : `${t.jugadas} de ${t.fechas} fechas`}`)}${tabla(filas)}${proxima}`;
 }
 
-const loSuyo = (que, valor, abajo) => `<li class="lo-suyo"><span class="quien">${limpio(que)}<small>${limpio(abajo)}</small></span><b class="puntos">${valor}</b></li>`;
-/** Su puesto en cada categoría del Ranking Nacional. */
-function nacional({ suyo: { nacional: categorias } }) {
-  const con = categorias.filter((c) => c.puesto);
-  return `${titulo('Ranking Nacional', 'Tu puesto en cada categoría')}${con.length ? tabla(con.map((c) => loSuyo(c.texto, `${c.puesto}°`, `${enMiles(c.total)} puntos · entre ${enMiles(c.deCuantos)}`))) : '<p class="al-margen">Todavía no tenés puesto. Los puntos los dan los torneos nacionales.</p>'}`;
+/** El Ranking Nacional por categoría, con las que tienen a alguien. */
+function nacional({ nacional: { tablas, tabla: t }, ramas }) {
+  const conGente = tablas.filter((x) => x.rama.clave === t.rama.clave && (x.participantes || x.clave === t.clave));
+  const abajo = (f) => [f.yaNoLaJuega ? 'Ya pasó de categoría' : null, f.afiliada, f.club].filter(Boolean).join(' · ');
+  return `<div class="filtros">${elegir('nacional', conGente.map((x) => [x.clave, nombreDeTabla(x), x.grupo.texto]), t.clave, 'Categoría')}${dePar('rama', ramas, t.rama.clave)}</div>
+    ${titulo(`Nacional, ${t.texto.replace(' (damas)', '')}`, conSuPuesto(`${t.deCuantos} con puntos`, t))}
+    ${tablas.some((x) => x.tuPuesto) ? '' : '<p class="al-margen">Todavía no tenés puesto. Los puntos los dan los torneos nacionales.</p>'}
+    ${t.filas.length ? tabla(conElSuyo(t, (f) => verPuesto(f, abajo(f)))) : '<p class="al-margen">En esta categoría todavía no sumó nadie.</p>'}`;
 }
-/** Su rating y su división del TMT. */
-function tmt({ suyo: { tmt: t } }) {
-  return `${titulo('TMT', 'Tu rating')}${t?.torneos ? tabla([loSuyo(`${t.divisionTexto} división`, enMiles(t.rating), plural(t.torneos, 'torneo jugado', 'torneos jugados'))]) : '<p class="al-margen">Todavía no jugaste ningún TMT. El rating aparece con el primero.</p>'}`;
+/** El TMT por división: juegan juntos caballeros y damas, y el rating dice en cuál está cada uno. */
+function tmt({ tmt: { divisiones, tabla: t } }) {
+  return `<div class="filtros">${elegir('tmt', divisiones.map((d) => [d.clave, `${d.texto} división${d.esLaTuya ? ', la tuya' : ''}`]), t.clave, 'División')}</div>
+    ${titulo(`TMT, ${t.texto} división`, conSuPuesto(`Rating: ${t.rating.texto.toLowerCase()} · ${plural(t.deCuantos, 'jugador', 'jugadores')}`, t))}
+    ${divisiones.some((d) => d.esLaTuya) ? '' : '<p class="al-margen">Todavía no jugaste ningún TMT. El rating aparece con el primero.</p>'}
+    ${tabla(conElSuyo(t, (f) => verPuesto({ ...f, puntos: f.rating }, `${f.puestoGeneral}° entre todos${f.club ? ` · ${f.club}` : ''}`)))}`;
 }
 
 const VISTAS = { federacion, carrera, nacional, mundial, tmt, liga };
-/** `suyo`: lo del jugador en los rankings que no llegan enteros. */
 export function vistaDeRankings({ ranking, europa }) {
   return `<div class="lista rankings"><div class="solapas">${(europa ? [MI_LIGA, ...CUALES] : CUALES).map(([clave, texto, color]) => `<button class="solapa ${color}" data-a="ranking:cual:${clave}" aria-pressed="${clave === ranking.cual}">${texto}</button>`).join('')}</div>
     <section class="planilla-oficial de-${ranking.cual}">${VISTAS[ranking.cual]({ ...ranking, europa, ramas: ranking.mundo.opciones.sexos.map((x) => [x.clave, x.texto]) })}</section></div>`;
