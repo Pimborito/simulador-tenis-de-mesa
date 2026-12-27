@@ -34,7 +34,7 @@ export function crearEstadoCopa() {
  * @param {object} op.evento del calendario (con etapa)
  * @param {object} op.azar
  * @param {object} [op.jugadorUsuario]
- * @param {object} [op.inscripcionUsuario] { ausencia: { motivo, certificado } } para faltar a esta fecha
+ * @param {object} [op.inscripcionUsuario] { ausencia: { motivo, certificado } } para faltar a esta fecha; { lesionado: true } si eligió jugar así
  * @param {function} [op.jugarPartidoDe] ver crearFuncionJugar
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @param {{ jugador, respuestas }} [op.pedidoDeDobles] ver jugarSerie
@@ -235,7 +235,7 @@ function jugarPlayoff(copa, contexto) {
 function disponiblesDeLaFecha(copa, { mundo, azar, jugadorUsuario, inscripcionUsuario }) {
   const clubes = new Set(copa.equipos.map((e) => e.clubId));
   const delClub = [...mundo.jugadores, ...(jugadorUsuario ? [jugadorUsuario] : [])]
-    .filter((j) => clubes.has(j.clubId) && !j.retirado && juegaFederacion(j) && estaEnElPais(j) && !j.estado.lesion);
+    .filter((j) => clubes.has(j.clubId) && !j.retirado && juegaFederacion(j) && estaEnElPais(j) && (!j.estado.lesion || (j === jugadorUsuario && inscripcionUsuario?.lesionado)));
   const ausencias = ausenciasDeLaFecha(delClub, azar, { jugadorUsuario, ausenciaUsuario: inscripcionUsuario?.ausencia ?? null });
   const porClub = new Map();
   for (const j of delClub) {

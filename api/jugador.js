@@ -9,6 +9,7 @@ import { mirarInscripcion } from '../engine/carrera/inscripciones.js';
 import { renovarEnEuropa, volverDeEuropa } from '../engine/carrera/contratoEnEuropa.js';
 import { selectivosQueVienen, torneosConLaSeleccion } from '../engine/carrera/seleccionDelJugador.js';
 import { puedeFaltarAlEquipo } from '../engine/carrera/faltaAlEquipo.js';
+import { puedeJugarLesionado } from '../engine/carrera/lesionYEquipo.js';
 import { vistaDeInscripciones } from './vistas/jugador.js';
 import { ofertaDePrestamo } from './vistas/economia.js';
 import { anotadosAfuera, proximosTorneosDeAfuera } from '../engine/carrera/torneosDeAfuera.js';
@@ -193,6 +194,16 @@ export function faltarAlEquipo(partida, decisiones, { faltar = true }) {
   const { ok, motivo } = puedeFaltarAlEquipo(partida, decisiones);
   if (!ok) return { ok, motivo };
   decisiones.faltaAlEquipo = true;
+  return { ok: true };
+}
+
+/** Elige jugar con su equipo aunque esté lesionado, o se arrepiente (`jugar: false`) (v0.148.0). */
+export function jugarLesionado(partida, decisiones, { jugar = true }) {
+  if (typeof jugar !== 'boolean') return { ok: false, motivo: '"jugar" tiene que ser true o false' };
+  if (!jugar) { delete decisiones.juegaLesionado; return { ok: true }; }
+  const { ok, motivo } = puedeJugarLesionado(partida);
+  if (!ok) return { ok, motivo };
+  decisiones.juegaLesionado = true;
   return { ok: true };
 }
 

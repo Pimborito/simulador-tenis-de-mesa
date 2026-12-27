@@ -149,7 +149,7 @@ function iniciarTemporada(division, anioInicio) {
 /**
  * La semana de las ligas de Europa: al empezar la temporada se arma el fixture; después, las jornadas, el play-off y, en
  * junio, el cierre (campeones, ascensos y descensos, y los planteles de la temporada que viene).
- * @param {object} op { jugadorUsuario, inscripcionUsuario: { ausencia } (no va a la jornada), jugarPartidoDe, decidirAbandono, pedidoDeDobles (ver jugarSerie) }
+ * @param {object} op { jugadorUsuario, inscripcionUsuario: { ausencia } (no va a la jornada) o { lesionado: true } (eligió jugar así), jugarPartidoDe, decidirAbandono, pedidoDeDobles (ver jugarSerie) }
  * @returns {Array<{ division, nombre, fase, series: Array }>} lo jugado en cada división esta semana; en cada serie,
  *   argentinos: ids de los argentinos que jugaron
  */
@@ -340,7 +340,7 @@ function anotados(equipo, sistema, { azar, porId, jugadorUsuario, inscripcionUsu
     if (!j || j.retirado) return false;
     if (j.liviano) return !azar.chance(PLANTELES_EUROPA.ausencia);
     if (j === jugadorUsuario && inscripcionUsuario?.ausencia) return false;
-    return !j.estado.deViaje && !(j.estado.lesion?.semanasRestantes > 1);
+    return !j.estado.deViaje && (!(j.estado.lesion?.semanasRestantes > 1) || (j === jugadorUsuario && inscripcionUsuario?.lesionado));
   });
   const valor = (j) => (j.liviano ? j.nivel : rendimientoEsperado(j)) + azar.normal(0, 2);
   const conValor = disponibles.map((j) => ({ j, v: valor(j) })).sort((a, b) => b.v - a.v);

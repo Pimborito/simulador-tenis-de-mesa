@@ -21,8 +21,8 @@ export function puedeAnotarse(j, lesionadosRecientes, tipo) {
 
 /**
  * Ausencias de una fecha entre los anotados.
- * El jugador del usuario solo falta si lo eligió (ausenciaUsuario) o si está de viaje; si está lesionado y no
- * avisó, juega lesionado. Quien está de viaje (Selección o torneo internacional) falta con justificación.
+ * El jugador del usuario solo falta si trae su ausencia (ausenciaUsuario: la que eligió o, con su equipo, por estar
+ * lesionado; ver engine/carrera/lesionYEquipo.js) o si está de viaje. Quien está de viaje (Selección o torneo internacional) falta con justificación.
  * @param {Array} anotados jugadores
  * @param {object} azar
  * @param {object} [op]

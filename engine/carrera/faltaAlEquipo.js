@@ -15,6 +15,7 @@ import { semanaAbsoluta } from '../internacional/mundoExterior.js';
 import { llenar } from '../textos.js';
 import { cambiarRelacion } from './profe.js';
 
+const OTRO_TORNEO = 'otroTorneo'; // el motivo de la ausencia
 const anotadoEnUnAbierto = (inscripciones) => Object.entries(inscripciones ?? {}).some(([tipo, valor]) => valor && TORNEOS_ABIERTOS[tipo]);
 
 /** Si el usuario puede faltar esta semana a la fecha de su equipo: `{ ok, competencias: [nombres], motivo? }`. */
@@ -34,20 +35,32 @@ export const faltasRecordadas = ({ mundo, usuario }) => (usuario.faltasAlEquipo 
 export function conLaFalta({ mundo, usuario }, decisiones, inscripciones) {
   if (!decisiones.faltaAlEquipo || usuario.estado.lesion || !puedeFaltarAlEquipo({ mundo, usuario }, { inscripciones }).ok) return inscripciones;
   const fechas = eventosDeLaSemana(mundo).filter((e) => ['ligaEquipos', 'copaClubes'].includes(e.tipo) && !e.entreSemana);
-  return { ...inscripciones, ...Object.fromEntries(fechas.map((e) => [e.tipo, { ...inscripciones[e.tipo], ausencia: { motivo: 'otroTorneo', certificado: false, avisado: true } }])) };
+  return { ...inscripciones, ...Object.fromEntries(fechas.map((e) => [e.tipo, { ...inscripciones[e.tipo], ausencia: { motivo: OTRO_TORNEO, certificado: false, avisado: true } }])) };
 }
 
-/** Las series que jugó su equipo sin él: [{ tipo, equipo, gano, playoff }]. */
-function seriesSinEl({ mundo, usuario }, r, inscripciones) {
-  const suyos = {
-    ligaEquipos: new Set(Object.values(mundo.liga.categorias).flatMap((c) => c.equipos).filter((e) => e.jugadorIds.includes(usuario.id)).map((e) => e.id)),
-    copaClubes: new Set([usuario.clubId]),
-  };
-  const jugadas = { ligaEquipos: r.liga?.series ?? [], copaClubes: r.copa?.series ?? [] };
-  return Object.keys(suyos).filter((tipo) => inscripciones[tipo]?.ausencia).flatMap((tipo) => jugadas[tipo].flatMap((s) => {
-    const lado = s.ids.findIndex((id) => suyos[tipo].has(id));
-    return lado < 0 ? [] : [{ tipo, equipo: s.nombres[lado], gano: s.ganador === lado, playoff: s.etapa === 'playoff' }];
+/** Las series que jugó su equipo sin él, por ese motivo: [{ competencia, equipo, gano, playoff }]. */
+function seriesSinEl({ mundo, usuario }, r, inscripciones, motivo) {
+  const faltoA = (inscripcion) => inscripcion?.ausencia?.motivo === motivo;
+  const enLaLiga = () => Object.values(mundo.liga.categorias).flatMap((c) => c.equipos).filter((e) => e.jugadorIds.includes(usuario.id)).map((e) => e.id);
+  const jugadas = [
+    ...(faltoA(inscripciones.ligaEquipos) ? [{ competencia: TIPOS_EVENTO.ligaEquipos.nombre, suyos: enLaLiga(), series: r.liga?.series ?? [] }] : []),
+    ...(faltoA(inscripciones.copaClubes) ? [{ competencia: TIPOS_EVENTO.copaClubes.nombre, suyos: [usuario.clubId], series: r.copa?.series ?? [] }] : []),
+    ...(faltoA(inscripciones.europa?.jornada) && usuario.residencia?.equipoId ? r.europa.ligas.map((l) => ({ competencia: l.nombre, suyos: [usuario.residencia.equipoId], series: l.series })) : []),
+  ];
+  return jugadas.flatMap(({ competencia, suyos, series }) => series.flatMap((s) => {
+    const lado = s.ids.findIndex((id) => suyos.includes(id));
+    return lado < 0 ? [] : [{ competencia, equipo: s.nombres[lado], gano: s.ganador === lado, playoff: s.etapa === 'playoff' }];
   }));
+}
+
+/** Cómo le fue a su equipo sin él, por competencia: [{ clave: la del aviso, competencia, equipo, ganadas, perdidas, playoff }]. */
+export function contarSeriesSinEl(partida, r, inscripciones, motivo) {
+  const series = seriesSinEl(partida, r, inscripciones, motivo);
+  return [...new Set(series.map((s) => s.competencia))].map((competencia) => {
+    const suyas = series.filter((s) => s.competencia === competencia);
+    const ganadas = suyas.filter((s) => s.gano).length;
+    return { clave: suyas.length > 1 ? 'variasSeries' : ganadas ? 'gano' : 'perdio', competencia, equipo: suyas[0].equipo, ganadas, perdidas: suyas.length - ganadas, playoff: suyas.some((s) => s.playoff) };
+  });
 }
 
 /**
@@ -57,20 +70,13 @@ function seriesSinEl({ mundo, usuario }, r, inscripciones) {
  * @returns {Array<{ competencia, equipo, ganadas, perdidas, playoff, faltas, texto }>} un aviso por competencia; vacío si no faltó o su equipo no jugaba
  */
 export function cerrarFalta(partida, { r, inscripciones, hoy }) {
-  const series = seriesSinEl(partida, r, inscripciones);
-  if (!series.length) return [];
+  const sinEl = contarSeriesSinEl(partida, r, inscripciones, OTRO_TORNEO);
+  if (!sinEl.length) return [];
   const { usuario } = partida;
   const anteriores = (usuario.faltasAlEquipo ?? []).filter((s) => hoy - s < F.memoriaEnSemanas);
-  const playoff = series.some((s) => s.playoff);
-  cambiarRelacion(usuario, F.relacion[playoff ? 'playoff' : 'fecha'] + F.relacion.porCadaAnterior * anteriores.length);
+  cambiarRelacion(usuario, F.relacion[sinEl.some((c) => c.playoff) ? 'playoff' : 'fecha'] + F.relacion.porCadaAnterior * anteriores.length);
   usuario.faltasAlEquipo = [...anteriores, hoy];
   const faltas = usuario.faltasAlEquipo.length;
   const delProfe = faltas > 1 ? llenar(F.avisos.deNuevo, { faltas }) : F.avisos.primera;
-  return [...new Set(series.map((s) => s.tipo))].map((tipo) => {
-    const suyas = series.filter((s) => s.tipo === tipo);
-    const ganadas = suyas.filter((s) => s.gano).length, perdidas = suyas.length - ganadas;
-    const datos = { competencia: TIPOS_EVENTO[tipo].nombre, equipo: suyas[0].equipo, ganadas, perdidas };
-    const clave = suyas.length > 1 ? 'variasSeries' : ganadas ? 'gano' : 'perdio';
-    return { ...datos, playoff: suyas.some((s) => s.playoff), faltas, texto: `${llenar(F.avisos[clave], datos)} ${delProfe}` };
-  });
+  return sinEl.map(({ clave, ...datos }) => ({ ...datos, faltas, texto: `${llenar(F.avisos[clave], datos)} ${delProfe}` }));
 }

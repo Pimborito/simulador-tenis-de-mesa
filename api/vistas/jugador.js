@@ -12,7 +12,7 @@ import { EXAMENES, FALTAR_A_LA_ESCUELA, TEXTOS_DE_ESTUDIO_DE_LA_SEMANA, TEXTOS_D
 import {
   conElEstudioElegido, estudioElegido, loQueTieneQueEstudiar, ocupacionDeLaSemana, ponerElEstudio, semanasDeVacaciones, semanasParaLosExamenes, sePoneAlDia, tieneClases,
 } from '../../engine/carrera/escuela.js';
-import { llenar } from '../../engine/textos.js';
+import { concordancia, llenar } from '../../engine/textos.js';
 import { cantidad } from '../formato.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
@@ -27,12 +27,13 @@ import { planVisto } from './planTactico.js';
 import { companeroDelUsuario } from '../../engine/carrera/parejaDeDobles.js';
 import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
+import { LESION_Y_EQUIPO } from '../../data/lesionYEquipo.js';
+import { puedeJugarLesionado } from '../../engine/carrera/lesionYEquipo.js';
 import { puedeFaltarAlEquipo, faltasRecordadas } from '../../engine/carrera/faltaAlEquipo.js';
-import { mirarInscripcion } from '../../engine/carrera/inscripciones.js';
+import { llegaLesionado, mirarInscripcion } from '../../engine/carrera/inscripciones.js';
 import { comoVieneEntrenando } from '../../engine/calidadDeEntrenamiento.js';
 import { vistaDelGrupo } from './grupoDeCompetencia.js';
 import { ocupacionEscrita, vaALaEscuela } from '../../engine/carrera/estudioYTrabajo.js';
-import { puestoEnElRanking } from '../../engine/nacional/rankingNacional.js';
 import { rivalesFijos } from '../../engine/carrera/rivales.js';
 import { puedeRecategorizarse } from '../../engine/carrera/recategorizacion.js';
 import { precio } from '../../engine/economia/cuenta.js';
@@ -46,8 +47,9 @@ import { EJERCICIOS } from '../../data/ejercicios.js';
 import { LIMITES } from '../../data/limites.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
 import { carreraDeCampeonesDelJugador } from './carreraDeCampeones.js';
+import { rankingNacionalDelJugador } from './rankingNacional.js';
 import { consejoPublico } from './consejos.js';
-import { nombreDeCategoria, textoDeCategoriaNacional } from './categorias.js';
+import { nombreDeCategoria } from './categorias.js';
 import { clubVisto, delClub } from './clubes.js';
 import { vidaEnEuropa } from './europa.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
@@ -274,6 +276,15 @@ function fechaDelEquipo(partida, decisiones) {
   return competencias.length ? { competencias, puedeFaltar: ok, motivo, falta: Boolean(ok && decisiones.faltaAlEquipo), faltasEnElAnio: faltasRecordadas(partida).length } : null;
 }
 
+/** Lesionado, las fechas de su equipo de esta semana y si eligió jugar igual (v0.148.0). null si va a llegar sano o su equipo no juega. */
+function equipoConLesion(partida, decisiones) {
+  const { usuario } = partida;
+  const { ok, competencias, motivo = null } = puedeJugarLesionado(partida);
+  if (!competencias.length || !llegaLesionado(usuario)) return null;
+  const juega = Boolean(ok && decisiones.juegaLesionado);
+  return { competencias, puedeJugar: ok, juega, texto: motivo ?? llenar(LESION_Y_EQUIPO.textos[juega ? 'juega' : 'puede'], concordancia(usuario)) };
+}
+
 // Los torneos del calendario a los que se anota cada uno por su cuenta (los TMT van aparte: los arman los clubes).
 const TORNEOS_CON_INSCRIPCION = new Set(['superSerieTC', 'superSerieMenores', 'superSerieMaxi', 'grandSlam', 'interescuelas', ...Object.keys(TORNEOS_ABIERTOS)]);
 
@@ -327,20 +338,7 @@ export function vistaDeInscripciones(partida, decisiones = {}) {
       });
     }
   }
-  return { semana: mundo.semana, federado: juegaFederacion(usuario), torneos, anotados: torneos.filter((t) => t.inscripto).length, doblesDeEquipo: doblesDeEquipo(partida, decisiones), fechaDelEquipo: fechaDelEquipo(partida, decisiones) };
-}
-
-/** Las categorías del Ranking Nacional (FATM) en las que figura el jugador (la de Todo Competidor y las que le sumaron resultados), con su puesto. */
-function rankingNacionalDelJugador(partida) {
-  const { usuario, mundo } = partida;
-  const estado = mundo.rankingNacional;
-  const claves = new Set([`tc-${usuario.sexo}`]);
-  for (const r of estado.resultados) if (r.participante === usuario.id) claves.add(r.categoria);
-  const op = { edadDe: (id) => (id === usuario.id ? usuario.edad : undefined), semana: mundo.semana };
-  return [...claves].map((categoria) => {
-    const lugar = puestoEnElRanking(estado, categoria, usuario.id, op);
-    return lugar ? { categoria, texto: textoDeCategoriaNacional(categoria), puesto: lugar.puesto, total: lugar.total, deCuantos: (estado.tablas[categoria] ?? []).length } : null;
-  }).filter(Boolean).sort((a, b) => a.puesto - b.puesto);
+  return { semana: mundo.semana, federado: juegaFederacion(usuario), torneos, anotados: torneos.filter((t) => t.inscripto).length, doblesDeEquipo: doblesDeEquipo(partida, decisiones), fechaDelEquipo: fechaDelEquipo(partida, decisiones), equipoConLesion: equipoConLesion(partida, decisiones) };
 }
 
 /** Los torneos que ganó el usuario entre los últimos que guarda el mundo (los 600 más recientes de todo el mundo, no su lista completa). */

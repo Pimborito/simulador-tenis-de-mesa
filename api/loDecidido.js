@@ -36,7 +36,7 @@ function anotarseDeNuevo(partida, d, tipo, valor) {
 
 /** Lo que decidió el jugador, sin las franjas: `{ base, cosas }`. `base` es lo que ninguna acción cambia. */
 function cosasDelJugador(partida, decisiones) {
-  const { prestamo, campamento, inscripciones = {}, faltaAlEquipo, pideElDobles, pedido, estudio = [] } = decisiones;
+  const { prestamo, campamento, inscripciones = {}, faltaAlEquipo, juegaLesionado, pideElDobles, pedido, estudio = [] } = decisiones;
   const queQuedan = sinTorneosPropios(inscripciones);
   const propias = Object.entries(inscripciones).filter(([tipo, valor]) => valor && tipo !== 'internacional' && !queQuedan[tipo]);
   const deAfuera = anotadosAfuera(decisiones);
@@ -44,7 +44,7 @@ function cosasDelJugador(partida, decisiones) {
   const profe = profeDelConsejo(partida)?.id;
   const desanotar = (tipo) => (d) => { d.inscripciones = sin(d.inscripciones, [tipo]); };
   return {
-    base: { ...sin(decisiones, ['prestamo', 'campamento', 'faltaAlEquipo', 'pideElDobles', 'pedido', 'estudio']), inscripciones: queQuedan },
+    base: { ...sin(decisiones, ['prestamo', 'campamento', 'faltaAlEquipo', 'juegaLesionado', 'pideElDobles', 'pedido', 'estudio']), inscripciones: queQuedan },
     cosas: [
       prestamo && { clave: 'prestamo', texto: 'El préstamo', poner: (d) => jugador.pedirPrestamoDeLaSemana(partida, d, prestamo), sacar: (d) => { delete d.prestamo; } },
       campamento && { clave: 'campamento', texto: 'El campamento', poner: (d) => jugador.elegirCampamento(partida, d, { tipo: campamento }), sacar: (d) => { delete d.campamento; } },
@@ -56,6 +56,7 @@ function cosasDelJugador(partida, decisiones) {
         sacar: (d) => { d.inscripciones = { ...d.inscripciones, internacional: { ...d.inscripciones.internacional, torneos: sinUno(anotadosAfuera(d), id) } }; },
       })),
       faltaAlEquipo && { clave: 'faltaAlEquipo', texto: 'El aviso de que faltabas con tu equipo', poner: (d) => jugador.faltarAlEquipo(partida, d, {}), sacar: (d) => { delete d.faltaAlEquipo; } },
+      juegaLesionado && { clave: 'juegaLesionado', texto: 'Jugar con tu equipo aunque tengas una lesión', poner: (d) => jugador.jugarLesionado(partida, d, {}), sacar: (d) => { delete d.juegaLesionado; } },
       pideElDobles && { clave: 'pideElDobles', texto: 'El pedido de jugar el dobles con tu equipo', poner: (d) => jugador.pedirElDobles(partida, d, {}), sacar: (d) => { delete d.pideElDobles; } },
       pedido && {
         clave: 'pedido', texto: `El pedido al profe (${nombreDelEjercicio(pedido)})`, sacar: (d) => { delete d.pedido; },

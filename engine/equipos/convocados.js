@@ -35,6 +35,14 @@ export function equiposDelFinDeSemana(mundo, jugador) {
   return eventosDeLaSemana(mundo).filter((e) => !e.entreSemana && EN_LISTA[e.tipo]?.(mundo, jugador)).map((e) => TIPOS_EVENTO[e.tipo].nombre);
 }
 
+/** Las competencias que puede jugar esta semana con su equipo, también entre semana: la Liga y la Copa o, si vive allá, la liga de Europa. */
+export function equiposDeLaSemana(mundo, jugador) {
+  const suEquipo = jugador.residencia?.equipoId;
+  const enEuropa = suEquipo && serieDeSuEquipo(mundo, suEquipo);
+  const deAca = estaEnElPais(jugador) && juegaFederacion(jugador) ? eventosDeLaSemana(mundo).filter((e) => EN_LISTA[e.tipo]?.(mundo, jugador)).map((e) => TIPOS_EVENTO[e.tipo].nombre) : [];
+  return enEuropa ? [...deAca, enEuropa.nombre] : deAca;
+}
+
 /**
  * Las competencias de la semana en las que un jugador puede estar en una serie con dobles: [{ clave, nombre }]. Que figure no asegura que juegue (el
  * capitán arma el equipo ese día); si las listas todavía no se armaron, cuenta como posible.
