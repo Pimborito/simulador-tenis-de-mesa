@@ -21,15 +21,15 @@ function losDeAfuera(torneos, conSeleccion) {
     .map((t) => ({ clave: `afuera:${t.id}`, tipo: 'wtt', nombre: t.nombre, dia: 'Esta semana', categorias: [], inscripto: t.anotado, cerrado: false, costo: t.costo, afuera: t }));
 }
 
-/** Los torneos de la semana, primero los anotados y al final los que no puede jugar. Si viaja con la Selección, su equipo juega sin él. */
-export function torneosDeLaSemana({ torneos, doblesDeEquipo, afuera, europa, escudo }, seleccion, sexo) {
+/** Los torneos de la semana, primero los anotados y al final los que no puede jugar. Si viaja con la Selección, su equipo juega sin él; `equipoConLesion` dice si va lesionado. */
+export function torneosDeLaSemana({ torneos, doblesDeEquipo, equipoConLesion: lesion, afuera, europa, escudo }, seleccion, sexo) {
   const suya = conLaSeleccion(seleccion, sexo); const deAca = europa ? torneos.filter((t) => t.puedeAnotarse || t.inscripto) : torneos; // viviendo allá, los de acá no se juegan
   const lista = deAca.map((t) => ({ ...t, cerrado: !t.inscripto && !t.puedeAnotarse, advertencia: t.advertencia ?? (suya ? `Esta semana ${suya.viaja ? 'viajás con la Selección' : 'jugás el selectivo de la Selección'}: este no lo vas a jugar.` : t.advertencia) }));
   if (suya) lista.unshift(suya);
-  const fecha = europa?.proximaFecha; const dobles = doblesDeEquipo.disponible ? doblesDeEquipo : null;
-  if (fecha?.enSemanas === 0 && !suya) lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: europa.equipo, dia: 'Esta semana', detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: dobles ?? {}, europa, fecha, escudo });
-  else if (dobles && !suya?.viaja) {
-    lista.push({ clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', nombre: 'Series con tu equipo', dia: doblesDeEquipo.series.map((s) => s.nombre).join(' y '), detalle: '', categorias: [], inscripto: false, cerrado: false, equipo: doblesDeEquipo, escudo });
+  const fecha = europa?.proximaFecha; const equipo = { series: doblesDeEquipo.series, pedido: doblesDeEquipo.pedido, lesion }; const delEquipo = { clave: CLAVE_DEL_EQUIPO, tipo: 'equipo', detalle: '', categorias: [], inscripto: false, cerrado: false, equipo, escudo };
+  if (fecha?.enSemanas === 0 && !suya) lista.push({ ...delEquipo, nombre: europa.equipo, dia: 'Esta semana', europa, fecha });
+  else if ((equipo.series.length || lesion) && !suya?.viaja) {
+    const juegan = lesion?.competencias ?? equipo.series.map((s) => s.nombre); lista.push({ ...delEquipo, nombre: 'Series con tu equipo', dia: juegan.join(' y '), juegan });
   }
   lista.push(...losDeAfuera(afuera.torneos, Boolean(suya)));
   const orden = (t) => (t.inscripto ? 0 : t.cerrado ? 2 : 1);

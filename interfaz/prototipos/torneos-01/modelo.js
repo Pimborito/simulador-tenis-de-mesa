@@ -9,26 +9,32 @@ const TORNEOS_POR_PAGINA = 20;
 const TODOS_LOS_QUE_DA_LA_API = 200;
 const CANDIDATOS_DE_ENTRADA = 5;
 
+/** `tablas`: cuál se mira en los rankings que tienen varias; sin elegir, la suya. Lo que dice la API queda al lado, con el nombre de cada ranking. */
+const rankingDeEntrada = () => ({ cual: 'federacion', sexo: null, division: null, categoria: 'mayores', tablas: { carrera: null, nacional: null, tmt: null } });
+
 export const s = {
   pestana: 'semana', enDetalle: false, elegido: {}, // qué se mira en cada sección
   borrador: null, // la ficha de inscripción que se está completando
   recien: false, // el sello cae solo la primera vez que se dibuja
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
-  ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null, mundo: null, carrera: null, suyo: null }, clubes: null, falta: null, confirmaFalta: false,
+  ranking: rankingDeEntrada(), clubes: null, falta: null, confirmaFalta: false,
   viene: null, europa: null, torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
 };
 /** La laptop recién abierta. */
-export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: { cual: 'federacion', sexo: null, division: null, categoria: 'mayores', deCarrera: null } }); }
+export function empezar() { Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: rankingDeEntrada() }); }
 
 /** El ranking que se está mirando, con hasta 100 puestos. Sin elegir, el de la división y la rama del jugador. */
 export async function leerRanking() {
-  const { sexo, division, categoria } = s.ranking;
-  const { deCarrera } = s.ranking;
-  const [{ datos: mundo }, { datos: carrera }, { datos: { nacional, tmt } }] = await Promise.all([enviar('ver', { pantalla: 'mundo', cuantos: 100, categoria, ...(sexo && { sexo }), ...(division && { division }) }), enviar('ver', { pantalla: 'carreraDeCampeones', ...(deCarrera && { tabla: deCarrera }) }), enviar('ver', { pantalla: 'ranking' })]);
-  Object.assign(s.ranking, { mundo, carrera, suyo: { nacional, tmt }, deCarrera: carrera.tabla.clave, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division });
+  const { sexo, division, categoria, tablas } = s.ranking;
+  const leer = async (pantalla, elegido) => (await enviar('ver', { pantalla, ...Object.fromEntries(Object.entries(elegido).filter(([, valor]) => valor)) })).datos;
+  const [mundo, carrera, nacional, tmt] = await Promise.all([leer('mundo', { cuantos: 100, categoria, sexo, division }), leer('carreraDeCampeones', { tabla: tablas.carrera }), leer('rankingNacional', { tabla: tablas.nacional }), leer('rankingTmt', { division: tablas.tmt })]);
+  Object.assign(s.ranking, { mundo, carrera, nacional, tmt, sexo: mundo.rankingDeLaFederacion.sexo, division: mundo.rankingDeLaFederacion.division, tablas: { carrera: carrera.tabla.clave, nacional: nacional.tabla.clave, tmt: tmt.tabla.clave } });
 }
-/** La misma categoría de la Carrera en la otra rama; la que no tiene par (Honor, Mayores damas) va a la primera. */
-export function cambiarDeRama(rama) { const { carrera: { tablas }, deCarrera } = s.ranking; const suyas = tablas.filter((t) => t.rama.clave === rama); s.ranking.deCarrera = (suyas.find((t) => t.clave.split('-')[0] === deCarrera.split('-')[0]) ?? suyas[0]).clave; }
+/** La misma categoría en la otra rama; la que no tiene par (Honor, Mayores damas) va a la primera. */
+export function cambiarDeRama(rama) {
+  const { cual, tablas } = s.ranking; const suyas = s.ranking[cual].tablas.filter((t) => t.rama.clave === rama); const sinRama = (clave) => clave.replace(/-[mf]$/, '');
+  tablas[cual] = (suyas.find((t) => sinRama(t.clave) === sinRama(tablas[cual])) ?? suyas[0]).clave;
+}
 export async function leerClubes() { const { clubes, campeones } = await ver('mundo'); s.clubes = { activos: clubes.activos, campeones }; }
 
 export async function leerTodo() {

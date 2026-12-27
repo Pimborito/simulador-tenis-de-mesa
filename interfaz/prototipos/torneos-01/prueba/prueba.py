@@ -54,7 +54,7 @@ with sync_playwright() as p:
         tocar(g, '[data-a="pestana:juego"]'); g.wait_for_timeout(400); mirar('juego')
         tocar(g, '[data-a="pestana:jugados"]'); mirar('jugados')
         tocar(g, '.barral button >> nth=3'); mirar('jugados-detalle')
-        tocar(g, '[data-a="pestana:rankings"]'); mirar('rankings'); tocar(g, '[data-a="ranking:cual:carrera"]'); mirar('rankings-carrera'); tocar(g, '[data-a="ranking:cual:mundial"]'); mirar('rankings-mundial')
+        tocar(g, '[data-a="pestana:rankings"]'); mirar('rankings'); tocar(g, '[data-a="ranking:cual:carrera"]'); mirar('rankings-carrera'); tocar(g, '[data-a="ranking:cual:nacional"]'); mirar('rankings-nacional'); tocar(g, '[data-a="ranking:cual:tmt"]'); mirar('rankings-tmt'); tocar(g, '[data-a="ranking:cual:mundial"]'); mirar('rankings-mundial')
         tocar(g, '[data-a="pestana:clubes"]'); mirar('clubes'); tocar(g, '.banderin >> nth=5'); mirar('clubes-detalle')
         g.close()
 
@@ -115,6 +115,23 @@ with sync_playwright() as p:
     g = abrir(393, 735, 'nueva'); tocar(g, '[data-a="pestana:rankings"]'); tocar(g, '[data-a="ranking:cual:carrera"]'); esperar('sin puntos en la Carrera, lo explica', 'todavía no sumaste' in g.inner_text('.planilla-oficial').lower()); g.close()
     g = abrir(393, 735, 'temporada'); tocar(g, '[data-a="pestana:rankings"]'); tocar(g, '[data-a="ranking:cual:carrera"]'); esperar('la Carrera empieza en su mejor tabla, entera y con el corte', 'sub-15' in g.inner_text('.planilla-oficial h2').lower() and g.locator('.tabla li').count() > 40 and g.locator('.corte').count() == 1 and g.locator('.vos').count() == 1)
     tocar(g, '[data-a="ranking:rama:f"]'); esperar('pasa a Damas en la misma categoría', g.input_value('[data-elige=carrera]') == 'sub15-f'); elegir(g, 'carrera', 'mayores-f'); tocar(g, '[data-a="ranking:rama:m"]'); esperar('vuelve a Caballeros', g.input_value('[data-elige=carrera]') == 'honor' and g.locator('.tabla li').count() > 10); g.close()
+
+    g = abrir(393, 735, 'temporada'); tocar(g, '[data-a="pestana:rankings"]'); tocar(g, '[data-a="ranking:cual:nacional"]'); esperar('el Nacional empieza en su mejor tabla, entera y con su fila', 'vos:' in g.inner_text('.planilla-oficial header').lower() and g.locator('.tabla li').count() > 40 and g.locator('.vos').count() == 1)
+    esperar('solo ofrece las categorías con gente', g.locator('[data-elige=nacional] option').count() == 7 and g.evaluate('!document.querySelector("[data-elige=nacional]").innerText.includes("Maxi-70")'))
+    suya = g.input_value('[data-elige=nacional]'); tocar(g, '[data-a="ranking:rama:f"]'); esperar('el Nacional pasa a Damas en la misma categoría', g.input_value('[data-elige=nacional]') == suya.replace('-m', '-f') and g.locator('.vos').count() == 0); elegir(g, 'nacional', 'tc-f'); esperar('cambia de categoría', 'todo competidor' in g.inner_text('.planilla-oficial h2').lower())
+    tocar(g, '[data-a="ranking:cual:tmt"]'); esperar('el TMT empieza en su división, con su fila', 'la tuya' in g.evaluate('document.querySelector("[data-elige=tmt]").selectedOptions[0].textContent') and g.locator('.vos').count() == 1); elegir(g, 'tmt', 'octava'); esperar('cambia de división del TMT, hasta 100', '8va' in g.inner_text('.planilla-oficial h2').lower() and g.locator('.tabla li').count() >= 50); g.close()
+    g = abrir(393, 735, 'nueva'); tocar(g, '[data-a="pestana:rankings"]')
+    for cual, texto in (('nacional', 'todavía no tenés puesto'), ('tmt', 'todavía no jugaste')): tocar(g, f'[data-a="ranking:cual:{cual}"]'); esperar(f'sin haber jugado, el {cual} lo explica', texto in g.inner_text('.planilla-oficial').lower()); fallas.extend(f'{cual} sin jugar: {x}' for x in g.evaluate(REVISAR))
+    g.close()
+
+    for ancho, alto in TAMANOS:
+        g = abrir(ancho, alto, 'lesionado'); fallas.extend(f'{ancho}x{alto} lesionado: {x}' for x in g.evaluate(REVISAR)); tocar(g, '.afiches .afiche.equipos'); fallas.extend(f'{ancho}x{alto} lesionado, la ficha: {x}' for x in g.evaluate(REVISAR))
+        if ancho == 393:
+            esperar('lesionado, su equipo juega sin él y no pide el dobles', 'juega sin vos' in g.inner_text('.ficha').lower() and g.locator('[data-a^=pedirDobles]').count() == 0); tocar(g, '[data-a="jugarLesionado:si"]')
+            esperar('elige jugar igual y puede pedir el dobles', 'vas a jugar igual' in g.inner_text('.ficha').lower() and g.locator('[data-a^=pedirDobles]').count() == 1); tocar(g, '[data-a=volver]'); esperar('queda en el afiche', 'jugás igual' in g.inner_text('.equipos .nota-pegada').lower())
+            tocar(g, '.afiches .afiche.equipos'); tocar(g, '[data-a="jugarLesionado:no"]'); esperar('se arrepiente de jugar lesionado', g.locator('[data-a="jugarLesionado:si"]').count() == 1)
+        g.close()
+    g = abrir(393, 735, 'lesionGrave'); tocar(g, '.afiches .afiche.equipos'); esperar('con una lesión grave no puede elegir y lo dice', 'grave' in g.inner_text('.ficha').lower() and g.locator('[data-a^=jugarLesionado]').count() == 0); g.close()
 
     g = abrir(393, 735, 'justo'); esperar('lo que viene: a unos llega, a otros guardando y a uno no', all(g.locator(f'.viene .{c}').count() for c in ('alcanza', 'guardando', 'noLlega')) and g.locator('.viene .consejo').count() == 1)
     g.click('.tira'); g.wait_for_timeout(1200); esperar('la tira lleva a la hoja', g.evaluate('(() => { const a = document.querySelector(".viene").getBoundingClientRect().top, b = document.querySelector(".lista").getBoundingClientRect().top; return a - b >= 0 && a - b < 40; })()')); g.close()

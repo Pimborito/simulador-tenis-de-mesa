@@ -75,10 +75,11 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   const ACCIONES = {
     async pestana(cual) { decir(''); await Promise.all([LEER[cual]?.(), bajarFotos(FOTOS[cual]())]); Object.assign(s, { pestana: cual, enDetalle: false }); dibujar({ arriba: true }); },
     elegir(cual) { s.confirmaFalta = false; s.elegido[s.pestana] = cual; s.enDetalle = true; if (s.pestana === 'semana') copiarEleccion(); dibujar(); pagina.querySelector('.detalle').scrollTop = 0; },
-    async ranking(que) { const [cosa, valor] = que.split(':'); if (cosa === 'rama') cambiarDeRama(valor); else s.ranking[cosa === 'carrera' ? 'deCarrera' : cosa] = valor; if (cosa !== 'cual') await leerRanking(); dibujar({ arriba: true }); },
+    async ranking(que) { const [cosa, valor] = que.split(':'); if (cosa === 'rama') cambiarDeRama(valor); else if (cosa in s.ranking.tablas) s.ranking.tablas[cosa] = valor; else s.ranking[cosa] = valor; if (cosa !== 'cual') await leerRanking(); dibujar({ arriba: true }); },
     async miLiga() { s.ranking.cual = 'liga'; await ACCIONES.pestana('rankings'); },
     confirmarFalta(si) { s.confirmaFalta = si === 'si'; dibujar(); },
     async faltar(si) { await enviar('faltarAlEquipo', { faltar: si === 'si' }); s.confirmaFalta = false; await cambio(); dibujar(); decir(si === 'si' ? 'Le avisaste al capitán que no vas.' : 'Jugás con tu equipo.'); },
+    async jugarLesionado(si) { await enviar('jugarLesionado', { jugar: si === 'si' }); await cambio(); dibujar(); decir(si === 'si' ? 'Vas a ir con tu equipo.' : 'Tu equipo juega sin vos.'); },
     loQueViene() { pagina.querySelector('.viene').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
     aLaSeleccion: () => ir('celular', { vida, app: 'seleccion' }),
     volver: alaLista,

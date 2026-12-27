@@ -7,8 +7,11 @@ import { deAfueraDeCerca } from './afuera.js';
 import { irALoQueViene, loQueViene } from './viene.js';
 import { aMano, afiche, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
+/** Lesionado, solo va si lo elige. */
+const vaConElEquipo = ({ lesion }) => !lesion || lesion.juega;
+
 /** Lo que dice el pie del afiche: cuánto cuesta. Con el equipo y con la Selección no se paga. */
-const pieDe = (t) => (t.seleccion ? '' : t.afuera ? viajeDe(t.afuera) : t.equipo ? (t.equipo.pedido ? 'Pediste el dobles' : t.fecha?.rival && t.fecha.deLocal !== null ? (t.fecha.deLocal ? 'De local' : 'De visitante') : '') : t.costo.texto);
+const pieDe = (t) => (t.seleccion ? '' : t.afuera ? viajeDe(t.afuera) : t.equipo ? (t.equipo.pedido && vaConElEquipo(t.equipo) ? 'Pediste el dobles' : t.fecha?.rival && t.fecha.deLocal !== null ? (t.fecha.deLocal ? 'De local' : 'De visitante') : '') : t.costo.texto);
 
 /** El viaje se paga solo si entra, y ahí no juega ni paga lo demás: va aparte, abajo del recibo. */
 const sinCortar = (plata) => limpio(plata).replaceAll(' ', '\u00a0');
@@ -40,20 +43,26 @@ function dobles({ dobles: d }, borrador) {
 }
 
 /** El pedido al capitán, si la serie tiene dobles. */
-const doblesDelEquipo = (equipo) => (equipo.series ? `<fieldset><legend>Dobles del equipo</legend><p>${equipo.pedido ? 'Ya se lo pediste. El capitán decide el día de la serie.' : 'Le podés pedir al capitán que te ponga en el dobles. Decide él, el día de la serie.'}</p></fieldset>
+const doblesDelEquipo = (equipo) => (equipo.series.length && vaConElEquipo(equipo) ? `<fieldset><legend>Dobles del equipo</legend><p>${equipo.pedido ? 'Ya se lo pediste. El capitán decide el día de la serie.' : 'Le podés pedir al capitán que te ponga en el dobles. Decide él, el día de la serie.'}</p></fieldset>
     <div class="talon"><button class="${equipo.pedido ? 'borde' : 'oro'}" data-a="pedirDobles:${equipo.pedido ? 'no' : 'si'}">${equipo.pedido ? 'Ya no quiero jugarlo' : 'Pedir el dobles'}</button></div>` : '');
+/** Cómo va a la fecha: lo convoca el capitán o, lesionado, elige si juega igual. */
+function comoVa({ lesion, series }) {
+  if (!lesion) return `<p>${series.length ? 'A los singles te' : 'Te'} convoca el capitán: no hay que anotarse ni pagar.</p>`;
+  const boton = lesion.puedeJugar ? `<button class="borde" data-a="jugarLesionado:${lesion.juega ? 'no' : 'si'}">${lesion.juega ? 'Mejor no juego' : 'Jugar igual'}</button>` : '';
+  return `<div class="nota-de-papel"><h3>${lesion.juega ? 'Vas a jugar igual' : 'Tu equipo juega sin vos'}</h3><p>${limpio(lesion.texto.replace(/\.?$/, '.'))}</p>${boton}</div>`;
+}
 /** Cómo va su equipo de Europa, con la tabla a un toque. */
 const enLaTabla = ({ tabla }) => { const suyo = tabla?.equipos.find((e) => e.esElSuyo); return suyo ? `<div class="talon"><p><small>En la liga</small><b>${suyo.puesto}° de ${tabla.equipos.length}</b></p><button class="borde" data-a="miLiga">Ver la tabla</button></div>` : ''; };
 /** La serie de esta semana con su equipo de Europa. */
 const fichaDeEuropa = ({ europa, fecha, equipo }) => `<h2>${limpio(europa.equipo)}</h2>${datosAMano(aMano('Liga', europa.division), aMano('Fecha', fecha.fase), aMano('Contra', fecha.rival ?? 'A confirmar'), fecha.deLocal === null ? '' : aMano('Dónde', fecha.deLocal ? 'De local' : 'De visitante'))}
-    <p>Te convoca el capitán: no hay que anotarse ni pagar.</p>${doblesDelEquipo(equipo)}${enLaTabla(europa)}`;
+    ${comoVa(equipo)}${doblesDelEquipo(equipo)}${enLaTabla(europa)}`;
 
 /** Anotado a uno de afuera, lo de acá lo juega solo si no entra. */
 function siViaja(torneos) { const viaje = torneos.find((t) => t.afuera && t.inscripto); return viaje ? `<p class="aviso">Si entrás al de ${limpio(lugarDeAfuera(viaje.afuera))}, esta semana viajás y este no lo jugás.</p>` : ''; }
 
-function fichaDelEquipo({ equipo }, torneos) {
-  return `<h2>Series con tu equipo</h2>${datosAMano(...equipo.series.map((x) => aMano('Juegan', x.nombre)))}
-    <p>A los singles te convoca el capitán: no hay que anotarse ni pagar.</p>${siViaja(torneos)}${doblesDelEquipo(equipo)}`;
+function fichaDelEquipo({ equipo, juegan }, torneos) {
+  return `<h2>Series con tu equipo</h2>${datosAMano(...juegan.map((x) => aMano('Juegan', x)))}
+    ${comoVa(equipo)}${siViaja(torneos)}${doblesDelEquipo(equipo)}`;
 }
 
 /** De los TMT y de los Regionales se juega uno por fin de semana: anotarse en otro cambia al anterior. */
@@ -64,7 +73,9 @@ const elQueDeja = (t, torneos) => (t.inscripto || !(t.tipo === 'tmt' || t.sede) 
 const ABIERTOS = new Set(['abiertoRepublica', 'grandPrix', 'challenger', 'regionalAbierto']);
 const chocaCon = (t, falta) => falta && ABIERTOS.has(t.tipo) && !t.cerrado;
 const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);
-const nota = (falta) => `<span class="nota-pegada">${falta.falta ? 'Faltás a tu equipo' : 'Este finde juega tu equipo'}</span>`;
+const pegada = (texto) => `<span class="nota-pegada">${texto}</span>`;
+const nota = (falta) => pegada(falta.falta ? 'Faltás a tu equipo' : 'Este finde juega tu equipo');
+const notaDeLesion = ({ lesion }) => pegada(lesion.juega ? 'Jugás igual, con la lesión' : 'Juegan sin vos por la lesión');
 
 /** Elegir entre el torneo y el equipo, viendo antes lo que cuesta. */
 function conElEquipo(t, falta, confirma) {
@@ -100,7 +111,7 @@ export function vistaDeLaSemana(d) {
   if (!d.enDetalle) {
     const afiches = d.torneos.map((t) => afiche(cartelDe(t), {
       etiqueta: 'button', atributos: t.seleccion ? `data-a="aLaSeleccion" aria-label="${limpio(t.nombre)}, ver en el celular"` : `data-a="elegir:${limpio(t.clave)}" aria-label="${limpio(t.nombre)}${t.inscripto ? ', anotado' : ''}"`,
-      clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: `${t.seleccion ? sello(false, t.sello) : t.inscripto ? sello() : ''}${chocaCon(t, d.falta) ? nota(d.falta) : ''}`,
+      clase: t.cerrado ? 'apagado' : '', pie: pieDe(t), encima: `${t.seleccion ? sello(false, t.sello) : t.inscripto ? sello() : ''}${chocaCon(t, d.falta) ? nota(d.falta) : ''}${t.equipo?.lesion ? notaDeLesion(t.equipo) : ''}`,
     }));
     return `<div class="lista escritorio">${irALoQueViene(d.viene)}<div class="afiches" style="--cuantos:${afiches.length > 6 ? 5 : Math.max(4, afiches.length)}">${afiches.join('')}</div>${d.europa && !d.torneos.some((t) => t.costo) ? '' : recibo(d.torneos, d.saldo)}${loQueViene(d.viene)}</div>`;
   }
