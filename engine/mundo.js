@@ -303,12 +303,13 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     tipo, id: idDeEventoParaRanking(evento), anio: mundo.anio, semana: mundo.semana, competencias, conPromedio: conPromedio(sede),
   });
   // Quienes ya jugaron una competencia el fin de semana: no se anotan en un torneo abierto de la misma semana y
-  // los de ritmo no juegan TMT. La Copa entre semana no cuenta. Los que jugaron un selectivo, tampoco.
+  // los de ritmo no juegan TMT. La Copa entre semana no cuenta. Los que jugaron un selectivo, tampoco, salvo el
+  // Abierto de la República, que se juega con el selectivo.
   const jugaronFederacion = new Set();
   // El usuario que está de viaje o vive afuera no llega a lo de acá: su inscripción no corre (un jugador del mundo ya anotado da W.O.; ver ausenciasDeLaFecha).
   const inscripciones = jugadorUsuario && (estaDeViaje(jugadorUsuario) || !estaEnElPais(jugadorUsuario)) ? {} : inscripcionesUsuario;
   const sumarJugaron = (ids) => { for (const id of ids) jugaronFederacion.add(id); };
-  for (const s of selectivos) sumarJugaron(s.jugaron);
+  const delSelectivo = new Set(selectivos.flatMap((s) => s.jugaron));
   for (const evento of ordenDeLaSemana(eventos)) {
     if (!TIPOS_EVENTO[evento.tipo].implementado) continue;
     alAbrirEvento?.(evento);
@@ -344,7 +345,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     if (TORNEOS_ABIERTOS[evento.tipo]) {
       const torneoAbierto = jugarTorneoAbierto({
         tipo: evento.tipo, evento, mundo, azar, jugadorUsuario, inscripcionUsuario: inscripcionParaElEvento(inscripciones, evento),
-        ocupados: new Set(jugaronFederacion), jugarPartidoDe, decidirAbandono,
+        ocupados: new Set(jugaronFederacion), delSelectivo, jugarPartidoDe, decidirAbandono,
       });
       torneosAbiertos.push(torneoAbierto);
       sumarJugaron(torneoAbierto.jugaron);
@@ -372,13 +373,14 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
     }
   }
   alAbrirEvento?.(null); // el calendario terminó: lo que sigue (los TMT, lo internacional) ya no es de un evento de la semana
+  sumarJugaron(delSelectivo);
   const tmt = jugarFinDeSemanaTmt({
     jugadores: mundo.jugadores, torneos: mundo.tmt.proximos, azar, jugaronFederacion, lesionadosRecientes,
     jugadorUsuario, inscripcionUsuario: inscripciones.tmt ?? null, jugarPartidoDe, decidirAbandono,
   });
   const pasesAFetemba = revisarPasesAFetemba(mundo.jugadores, azar, SEMANAS_POR_ANIO);
   // Los que viven en Europa y vinieron al Campeonato Argentino o a un selectivo, vuelven.
-  const vinieron = new Set([...(nacional?.viajaron ?? []), ...selectivos.flatMap((s) => s.jugaron)]);
+  const vinieron = new Set([...(nacional?.viajaron ?? []), ...delSelectivo]);
   const volvieronAEuropa = volverAEuropa(mundo, vinieron, { jugadorUsuario, evento: nacional ? 'Campeonato Argentino' : 'Selectivo' });
   const europa = { ...europaAntes, ...europaSemana, volvieronAEuropa };
   mundo.tmt.proximos = prepararTorneosTmt(mundo.clubes, azar);

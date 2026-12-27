@@ -92,10 +92,12 @@ export function cerrarAnioPadrones(padrones, azar, { jugadoresDelMundo, aniosDeJ
 /**
  * Su temporada no se simula: llegan a cada torneo nacional descansados y sanos, como vienen de su circuito
  * provincial (lo que les pasó en el torneo anterior no los sigue).
+ * @param {Set<string>} [vienenDeJugar] ids de los que jugaron algo esa misma semana: llegan como quedaron
  */
-export function descansarPadrones(padrones) {
+export function descansarPadrones(padrones, vienenDeJugar = new Set()) {
   for (const padron of Object.values(padrones)) {
     for (const j of padron.jugadores) {
+      if (vienenDeJugar.has(j.id)) continue;
       Object.assign(j.estado, { energia: 80, animo: 65, estres: 20, cansancio: 10, ritmo: 60, lesion: null, volviendo: null });
       reiniciarSemanaDeCarga(j);
     }

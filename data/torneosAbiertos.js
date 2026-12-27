@@ -50,6 +50,8 @@ export const INSCRIPCION_ABIERTA = {
 // - senior: si tiene individual Senior. dobles: categorías de dobles (menores, Todo Competidor y Senior por edad), o
 //   null si no hay dobles.
 // - sumaRating: si sus singles mueven el Rating FATM (todos menos los Regionales, Sistema de Puntaje 3.5).
+// - conElSelectivo (opcional): se juega la misma semana y en el mismo lugar que un selectivo de la Selección, y quien va al selectivo juega siempre los dos (dato del usuario, 27/12/2026).
+//   En los demás torneos, el que jugó un selectivo esa semana no llega.
 // - Opcionales: ganasViaje y nivelMinimoTodoCompetidor, si no son los de la inscripción abierta.
 // - orden: bloques en el orden de juego: 'menores' (individual Sub-11 a Sub-19), 'sub23YTodoCompetidor', 'dobles'
 //   y 'senior' (individual). El cansancio se acumula de un bloque al siguiente.
@@ -62,6 +64,7 @@ export const TORNEOS_ABIERTOS = {
     // Del 5 al 8 de diciembre en el CeNARD. Sábado y domingo, Sub-23 y Todo Competidor; domingo, dobles; lunes y
     // martes, el resto del individual.
     sede: { fija: 'fetemba' },
+    conElSelectivo: true,
     senior: true,
     dobles: { menores: ['sub13'], todoCompetidor: true, senior: { m: [24, 40, 50, 60, 70], f: [24, 40, 50, 60] } },
     orden: ['sub23YTodoCompetidor', 'dobles', 'menores', 'senior'],

@@ -76,6 +76,9 @@ export function selectivosQueVienen({ mundo, usuario }, decisiones = {}) {
     .sort((a, b) => a.semana - b.semana);
 }
 
+/** Si esta semana le toca jugar un selectivo y no avisó que no va (a una reserva la llaman recién ese día). */
+export const juegaUnSelectivo = (partida, decisiones) => selectivosQueVienen(partida, decisiones).some((s) => s.faltan === 0 && ['porRanking', 'elegido'].includes(s.estado) && !s.noVa);
+
 /** Las selecciones de este año y del que viene en las que está: [{ anio, categoria, titular: boolean, lugar }] (lugar: el suyo en el orden de la federación). */
 export function susSelecciones({ mundo, usuario }) {
   return [mundo.anio, mundo.anio + 1].flatMap((anio) => CATEGORIAS.flatMap((categoria) => {

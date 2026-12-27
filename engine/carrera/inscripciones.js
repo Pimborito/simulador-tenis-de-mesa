@@ -17,6 +17,7 @@ import { equiposDelFinDeSemana } from '../equipos/convocados.js';
 import { costoDeInscripcionDelUsuario } from '../economia/costos.js';
 import { crearPresupuesto } from '../economia/cuenta.js';
 import { llenar, concordancia } from '../textos.js';
+import { juegaUnSelectivo } from './seleccionDelJugador.js';
 import { categoriaInterescuelas } from './interescuelas.js';
 import { costoDelCampamento } from './campamento.js';
 import { torneosDeLaSemana } from './legado.js';
@@ -84,9 +85,10 @@ export function mirarInscripcion(partida, decisiones, tipo, valor) {
     ?? (ocupado ? llenar(I.motivos.ocupado, { conQue: ocupado }) : null)
     ?? (alcanza ? null : I.motivos.sinPlata);
   const [competencia] = TORNEOS_ABIERTOS[tipo] && !decisiones.faltaAlEquipo ? equiposDelFinDeSemana(mundo, usuario) : [];
+  const selectivo = TORNEOS_ABIERTOS[tipo] && juegaUnSelectivo(partida, decisiones) ? (TORNEOS_ABIERTOS[tipo].conElSelectivo ? 'conElSelectivo' : 'selectivo') : null;
   const antes = TORNEOS_ABIERTOS[tipo] ? loQueJuegaAntes(mundo, decisiones, tipo) : null;
   const advertencia = motivo ? null : lesionado ? llenar(I.advertencias.lesion, genero) : competencia ? llenar(I.advertencias.suEquipo, { competencia })
-    : antes ? llenar(I.advertencias.otroTorneo, { torneo: nombrarTorneo(antes, {}) }) : null;
+    : selectivo ? I.advertencias[selectivo] : antes ? llenar(I.advertencias.otroTorneo, { torneo: nombrarTorneo(antes, {}) }) : null;
   return { costo, alcanza, motivo, advertencia };
 }
 

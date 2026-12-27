@@ -1,8 +1,10 @@
 // Revisión de la Selección del lado del jugador (v0.109.0): la lista del selectivo que se cierra unas semanas antes, las reservas, los avisos de la semana y la pantalla
-// `seleccion`; y manejar las redes por mensajes: el community manager y romper un contrato con una marca.
+// `seleccion`; y manejar las redes por mensajes: el community manager y romper un contrato con una marca; y jugar el selectivo y el
+// Abierto de la República la misma semana (v0.146.0).
 // Uso: node pruebas/revisiones/seleccion-del-jugador.js [semilla]
 // Qué tiene que dar: todo "ok" y al final "errores 0".
 import { crearJuego } from '../../api/juego.js';
+import { avanzarSemanaMundo } from '../../engine/mundo.js';
 import { crearPartida, retirarse } from '../../engine/carrera/partida.js';
 import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { selectivosQueVienen, susSelecciones, torneosConLaSeleccion } from '../../engine/carrera/seleccionDelJugador.js';
@@ -206,6 +208,21 @@ for (const etapa of ['jugador', 'entrenador']) {
 {
   const q = adolescente(0, 13);
   verificar(/16/.test(crearJuego({ partida: q }).enviar({ tipo: 'ver', pantalla: 'redes' }).datos.contratacion.motivo), 'un chico todavía no puede, y dice desde qué edad');
+}
+
+console.log('8. El selectivo y el Abierto de la República, la misma semana');
+{
+  const q = adolescente(25); q.usuario.edad = 13; q.usuario.tmt.perfil = null; const cuando = semanaDelSelectivo('sub15'); hastaLaSemana(q, cuando); sano(q);
+  const j = crearJuego({ partida: q, autoguardar: false }); const torneo = () => j.enviar({ tipo: 'ver', pantalla: 'inscripciones' }).datos.torneos.find((t) => t.tipo === 'abiertoRepublica');
+  const suyo = selectivosQueVienen(q).find((s) => s.faltan === 0 && ['porRanking', 'elegido'].includes(s.estado));
+  verificar(Boolean(suyo) && torneo().puedeAnotarse && /llegás a los dos/.test(torneo().advertencia), `convocado a ${suyo?.categoria}, el Abierto le dice: "${torneo().advertencia}"`);
+  j.enviar({ tipo: 'noIrConLaSeleccion', clave: suyo.clave }); verificar(!/selectivo/.test(torneo().advertencia ?? ''), 'si avisa que no va al selectivo, ya no'); j.enviar({ tipo: 'noIrConLaSeleccion', clave: suyo.clave, noVa: false });
+  const fueYVolvio = desempaquetar(empaquetar(q)); const { mundo, usuario, azar } = fueYVolvio;
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: { abiertoRepublica: { categorias: ['sub15', 'tc'] } } });
+  const abierto = r.torneosAbiertos.find((t) => t.tipo === 'abiertoRepublica'); const enElSelectivo = new Set(r.selectivos.flatMap((s) => s.jugaron)); const enElAbierto = new Set(abierto.competencias.flatMap((c) => (c.posiciones ?? []).flatMap((x) => x.ids)));
+  verificar(enElSelectivo.has(usuario.id) && enElAbierto.has(usuario.id), 'juega los dos');
+  const todos = [...mundo.jugadores, ...Object.values(mundo.padrones).flatMap((x) => x.jugadores)]; const sanos = [...enElSelectivo].filter((id) => { const x = todos.find((y) => y.id === id); return x && !x.estado.lesion; });
+  const fueron = sanos.filter((id) => enElAbierto.has(id)).length; verificar(sanos.length > 30 && fueron / sanos.length > 0.9, `y los demás también: ${fueron} de ${sanos.length}`);
 }
 
 console.log(`\nerrores ${errores}`);
