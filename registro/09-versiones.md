@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.150.0 | 27/12/2026 | Cómo van la Liga y la Copa y el equipo del usuario (pantalla `torneosPorEquipos`, `comoVa.js` de `engine/liga`, `engine/copa` y `engine/equipos`), y las series de su equipo en el Campeonato Argentino y la Selección (`equipo` en `torneosJugados`). Formato 30. Revisión `torneos-por-equipos.js`. |
 | 0.149.0 | 27/12/2026 | Las tablas enteras del Ranking Nacional y del TMT (pantallas `rankingNacional` y `rankingTmt`; `api/vistas/tablaDePuestos.js`, que comparten con la Carrera de Campeones; revisión `rankings-enteros.js`). |
 | 0.148.0 | 27/12/2026 | Lesionado, su equipo juega sin él y le cuentan cómo le fue, salvo que elija ir (`engine/carrera/lesionYEquipo.js`, `data/lesionYEquipo.js`, mensaje `jugarLesionado`, `inscripciones.equipoConLesion`, aviso `equipoSinEl`, revisión `lesion-y-equipo.js`). |
 | 0.147.0 | 27/12/2026 | Chicos del lugar completan las categorías de los Regionales Abiertos (`engine/nacional/delLugar.js`, `delLugar` de `data/torneosAbiertos.js`, revisión `regional-del-lugar.js`). |

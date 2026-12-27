@@ -12,7 +12,7 @@ import { SISTEMAS, LISTA_BUENA_FE, MEJOR_DE_SERIE } from '../../data/series.js';
 import { nivelGeneral } from '../jugador.js';
 import { jugarSerie } from '../equipos/serie.js';
 import { tieneDobles } from '../equipos/sistemas.js';
-import { ordenarZona, puntosDeSerie } from '../equipos/tabla.js';
+import { ordenarZona, renglonesDeLaTabla, SIN_SORTEO } from '../equipos/tabla.js';
 import { rendimientoEsperado } from '../equipos/capitan.js';
 import { rondasTodosContraTodos } from '../equipos/fixture.js';
 import { probabilidadDeGanar } from './torneoResumido.js';
@@ -267,19 +267,11 @@ export function tablaDeLaDivision(division) {
   const t = division.temporada;
   if (!t) return null;
   const { playoff, bajan } = datosDeDivision(division);
-  // Los que siguen iguales después de todos los desempates quedan como están: el sorteo es al cerrar la tabla.
-  const orden = t.tabla ?? ordenarZona(division.equipos.map((e) => e.id), t.series, { mezclar: (iguales) => iguales });
+  const orden = t.tabla ?? ordenarZona(division.equipos.map((e) => e.id), t.series, SIN_SORTEO);
   const fechasDe = (id) => t.series.filter((s) => s.ids.includes(id)).length;
   return {
     temporada: t.nombre, jugadas: Math.max(...orden.map(fechasDe)), fechas: t.jornadas.length, cerrada: Boolean(t.tabla), alPlayoff: playoff?.equipos ?? 0, bajan,
-    filas: orden.map((id, i) => {
-      const suyas = t.series.filter((s) => s.ids.includes(id));
-      const ganados = suyas.filter((s) => s.ganador !== null && s.ids[s.ganador] === id).length;
-      return {
-        equipoId: id, equipo: division.equipos.find((e) => e.id === id).nombre, puesto: i + 1, jugados: suyas.length, ganados, perdidos: suyas.length - ganados,
-        puntos: suyas.reduce((total, s) => total + puntosDeSerie(s, id), 0),
-      };
-    }),
+    filas: renglonesDeLaTabla(orden, t.series).map((fila) => ({ ...fila, equipo: division.equipos.find((e) => e.id === fila.equipoId).nombre })),
   };
 }
 

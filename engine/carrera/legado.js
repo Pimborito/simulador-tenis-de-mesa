@@ -101,6 +101,8 @@ const FASES_DE_LIGA_EUROPA = { regular: 'fase regular', semifinal: 'semifinal', 
  * los selectivos de la Selección (una fila por categoría y rama) y las series de las ligas de Europa (una fila por serie, con su `serie`) y, desde la
  * v0.66.2, cada serie de la Liga de Equipos y de la Copa de Clubes (`ligaSerie` y `copaSerie`, igual que las de Europa; el podio sigue en `liga` y `copa`);
  * no cubre el mixto de los WTT juveniles.
+ * En las competencias por equipos del Campeonato Argentino y de los continentales la fila trae además su `equipo` (v0.150.0; ver `equipoDeUnJugador`): con quiénes estuvo y
+ * todas las series, también las que no jugó. En las filas de una serie, `serie.partidos` es el resultado, el suyo primero.
  */
 export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   const r = semanaDelMundo;
@@ -112,6 +114,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
     const guardados = mios.map((x) => partidoDelUsuario(x, id));
     return { ganados: guardados.filter((x) => x.gano).length, perdidos: guardados.filter((x) => !x.gano).length, partidos: guardados };
   };
+  const conSuEquipo = (delUsuario) => (delUsuario?.equipo ? { equipo: delUsuario.equipo } : {});
   const cuadro = (tipo, t, categoria) => {
     const p = t.posiciones?.find(suyos);
     if (p) fila(tipo, t.nombre, categoria, p.wo ? null : p.nivel, { wo: Boolean(p.wo), ...conPartidos(t.partidos) });
@@ -133,8 +136,8 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   for (const [tipo, evento] of [...(r.nacional ? [['nacional', r.nacional]] : []), ...(r.torneosAbiertos ?? []).map((e) => ['abierto', e])]) {
     for (const c of evento.competencias ?? []) {
       const p = c.posiciones?.find(suyos);
-      const delUsuario = evento.partidosDelUsuario?.find((x) => x.clave === c.clave && x.modalidad === c.modalidad)?.partidos;
-      if (p) fila(tipo, evento.nombre ?? 'Campeonato Argentino', c.nombre ?? c.categoria, p.wo ? null : p.nivel, { modalidad: c.modalidad, wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario ?? c.partidos) });
+      const delUsuario = evento.partidosDelUsuario?.find((x) => x.clave === c.clave && x.modalidad === c.modalidad);
+      if (p) fila(tipo, evento.nombre ?? 'Campeonato Argentino', c.nombre ?? c.categoria, p.wo ? null : p.nivel, { modalidad: c.modalidad, wo: Boolean(p.wo), llave: p.llave ?? null, ...conPartidos(delUsuario?.partidos ?? c.partidos), ...conSuEquipo(delUsuario) });
     }
   }
   for (const w of r.internacional ?? []) {
@@ -144,7 +147,8 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
   for (const torneo of r.continentales ?? []) {
     for (const c of torneo.competencias ?? []) {
       const a = c.argentinos?.find(suyos);
-      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { modalidad: c.prueba, llave: a.llave ?? null, ...conPartidos(torneo.partidosDelUsuario?.find((x) => x.nombre === c.nombre)?.partidos) });
+      const delUsuario = torneo.partidosDelUsuario?.find((x) => x.nombre === c.nombre);
+      if (a) fila('continental', torneo.nombre, c.nombre ?? c.categoria, a.nivel ?? null, { modalidad: c.prueba, llave: a.llave ?? null, ...conPartidos(delUsuario?.partidos), ...conSuEquipo(delUsuario) });
     }
   }
   for (const s of r.selectivos ?? []) {
@@ -161,7 +165,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
       const propio = s.detalle.find((d) => d.ids.flat().includes(id));
       const ladoPropio = propio.ids.findIndex((ids) => ids.includes(id));
       fila('ligaEuropa', `${liga.nombre}, ${FASES_DE_LIGA_EUROPA[liga.fase] ?? liga.fase}`, null, null, {
-        serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio] },
+        serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio], partidos: [s.partidos[ladoPropio], s.partidos[1 - ladoPropio]] },
         ...conPartidos([...singles, ...parejas]),
       });
     }
@@ -174,7 +178,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
       const etapa = ETAPAS_DE_SERIE[s.etapa] ?? s.etapa;
       const { singles, parejas } = partidosDeLaSerie(s.detalle, etapa);
       fila(tipo, `${titulo}, ${etapa}`, s.categoria ?? null, null, {
-        serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio] },
+        serie: { ganada: s.ganador === ladoPropio, equipo: s.nombres[ladoPropio], rival: s.nombres[1 - ladoPropio], partidos: [s.partidos[ladoPropio], s.partidos[1 - ladoPropio]] },
         ...conPartidos([...singles, ...parejas]),
       });
     }
@@ -223,7 +227,7 @@ export function partidoDelUsuario(partido, id) {
  * @param {function(): Array} jugadores todos los que existen; se pide solo si falta algún nombre
  */
 export function anotarNombres(filas, usuario, jugadores) {
-  const faltan = filas.map((f) => (f.partidos ?? []).flatMap((x) => (x.rivalIds ? [x.companeroId, ...x.rivalIds] : [x.rivalId])).filter((id) => id && !usuario.cruces?.[id]));
+  const faltan = filas.map((f) => [...(f.partidos ?? []).flatMap((x) => (x.rivalIds ? [x.companeroId, ...x.rivalIds] : [x.rivalId])), ...(f.equipo?.companeros ?? [])].filter((id) => id && !usuario.cruces?.[id]));
   if (!faltan.some((ids) => ids.length)) return filas;
   const nombres = new Map(jugadores().map((j) => [j.id, j.nombre]));
   filas.forEach((f, i) => {
@@ -236,7 +240,7 @@ export function anotarNombres(filas, usuario, jugadores) {
 /** Descarta el detalle de los partidos de los torneos de hace más de `aniosConDetalle` años (queda la fila con sus contadores). */
 export function podarPartidosViejos(carrera, anio) {
   const limite = anio - HISTORIAL_DE_PARTIDOS.aniosConDetalle;
-  for (const f of carrera.torneos) if (f.anio <= limite && f.partidos) { delete f.partidos; delete f.nombres; }
+  for (const f of carrera.torneos) if (f.anio <= limite && f.partidos) { delete f.partidos; delete f.equipo; delete f.nombres; }
 }
 
 /** Lo que el historial del jugador cuenta desde siempre (para sacar lo de cada año por diferencia). */

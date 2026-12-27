@@ -9,8 +9,12 @@ import { ponerIdentidadAlAzar } from '../engine/club/identidad.js';
 import { FRANJAS_DE_LA_CARRERA } from '../data/estudioYTrabajo.js';
 import { crearVida } from '../engine/carrera/estudioYTrabajo.js';
 import { anotarResultados } from '../engine/internacional/resultadosArgentinos.js';
+import { ordenarZona, SIN_SORTEO } from '../engine/equipos/tabla.js';
+import { serieParaGuardar } from '../engine/equipos/serie.js';
 
 export const MIGRACIONES = {
+  // 29 → 30 (v0.150.0): la Liga y la Copa guardan las etapas cerradas, el play-off y la última edición terminada; de cada serie, quiénes jugaron y no los partidos.
+  29: (datos) => guardarLasEdiciones(datos),
   // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.
   1: (datos) => { datos.club ??= null; return datos; },
   // Formato 2 → 3 (v0.31): aparecen las vidas terminadas y la etapa 'retirado'; las partidas viejas no tienen vidas anteriores.
@@ -143,6 +147,28 @@ export const MIGRACIONES = {
   // 15 → 16 (v0.64.0): `usuario.cruces[rival].recuerdo` es un campo opcional (sin él, el rival no recuerda nada): no hace falta tocar nada.
   15: (datos) => datos,
 };
+
+/** Lleva la Liga y la Copa en juego a la forma nueva. Los cruces ya jugados del play-off, la semana de cada serie y las ediciones de antes no se guardaban: empiezan vacíos. */
+function guardarLasEdiciones(datos) {
+  const { liga, copa } = datos.mundo;
+  const alDia = (zona) => { zona.series = zona.series.map((s) => (s.detalle ? serieParaGuardar(s, null) : s)); return zona; };
+  for (const estado of Object.values(liga.categorias)) {
+    estado.zonas.forEach(alDia);
+    Object.assign(estado, { cerradas: [], playoff: [] });
+    if (!estado.clasificados) continue;
+    // Ya en el play-off: las zonas que quedaban son las de la última etapa (con un solo grupo de inscriptos no hubo zonas campeonato).
+    const zonas = estado.zonas.map(({ equipoIds, series }, i) => ({ equipoIds: [...new Set([...estado.clasificados[i], ...ordenarZona(equipoIds, series, SIN_SORTEO)])], series }));
+    estado.cerradas.push({ etapa: estado.equipos.length === zonas.flatMap((z) => z.equipoIds).length ? 'clasificacion' : 'campeonato', zonas });
+    estado.zonas = [];
+  }
+  liga.anterior = null;
+  for (const zona of [...Object.values(copa.zonas1), ...Object.values(copa.zonas2)]) alDia(zona);
+  copa.resultados.reclasificacion &&= copa.resultados.reclasificacion.map((c) => ({
+    arriba: c.arriba, abajo: c.abajo, ids: c.ids, ganador: c.ids.indexOf(c.ganador), wo: null, partidos: null, sets: null, tantos: null, jugadores: null, semana: null,
+  }));
+  Object.assign(copa, { playoff: {}, anterior: null });
+  return datos;
+}
 
 /**
  * Cambia el nombre de cada club del catálogo por el de hoy en toda la partida: el club, sus equipos, los torneos, el historial y los avisos. El nombre de antes sale

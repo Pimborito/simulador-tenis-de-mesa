@@ -33,6 +33,14 @@ export function integrantesDeLasSeries(series, equipoId) {
 }
 
 /**
+ * Lo que un torneo guarda de una serie: el resultado, la semana y quiénes jugaron, sin los partidos.
+ * @returns {{ ids, ganador, wo, partidos, sets, tantos, jugadores: [Array<string>, Array<string>], semana: number }}
+ */
+export function serieParaGuardar({ ids, ganador, wo, partidos, sets, tantos, detalle }, semana) {
+  return { ids, ganador, wo, partidos, sets, tantos, jugadores: ids.map((id) => integrantesDeLasSeries([{ ids, detalle }], id)), semana };
+}
+
+/**
  * Juega una serie.
  * @param {object} op
  * @param {Array} op.equipos [local, visitante] ({ id, nombre, clubId })

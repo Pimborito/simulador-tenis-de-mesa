@@ -8,13 +8,16 @@
 //   arriba como 3ro o 4to y el perdedor al de abajo como 1ro o 2do. El 5to y el 6to quedan afuera.
 // - Play-off de cada llave (A, B y C): semifinales 1ro-4to y 2do-3ro, final y 3er puesto.
 //
-// Estado (mundo.copa): { anio, etapa, equipos, zonas1, zonas2, llaves, resultados, campeones }
+// Estado (mundo.copa): { anio, etapa, equipos, zonas1, zonas2, llaves, playoff, resultados, anterior, campeones }
+// - llaves: los 4 que juegan el play-off de cada llave; playoff: sus series, con `ronda`; resultados: el orden de las zonas cerradas, las series de la reclasificación
+//   (con `arriba` y `abajo`, las llaves que se cruzan) y el podio de cada llave.
+// - anterior: la última edición terminada, con lo mismo, o null. Cómo va cada una se arma en comoVa.js.
 
 import { ZONAS_COPA, LLAVES_COPA, FORMATO_COPA, INSCRIPCION_COPA, CONVOCATORIA_COPA } from '../../data/copa.js';
-import { jugarSerie, integrantesDeLasSeries } from '../equipos/serie.js';
+import { jugarSerie, integrantesDeLasSeries, serieParaGuardar } from '../equipos/serie.js';
 import { ordenarZona } from '../equipos/tabla.js';
 import { anotarParaLaSerie } from '../equipos/capitan.js';
-import { rondasTodosContraTodos, fechasRestantes, rondasDeEstaFecha } from '../equipos/fixture.js';
+import { rondasTodosContraTodos, fechasQueQuedan, rondasDeEstaFecha } from '../equipos/fixture.js';
 import { ausenciasDeLaFecha } from '../wo.js';
 import { juegaFederacion } from '../tmt.js';
 import { estaEnElPais } from '../jugador.js';
@@ -22,9 +25,10 @@ import { estaEnElPais } from '../jugador.js';
 const SISTEMA = 'superliga';
 const ORDEN_ETAPAS = ['etapa1', 'etapa2', 'reclasificacion', 'playoff', 'terminada'];
 const CAMPEONES_GUARDADOS = 30;
+const [SEMIFINAL, FINAL, TERCER_PUESTO] = ['Semifinal', 'Final', 'Tercer puesto'];
 
 export function crearEstadoCopa() {
-  return { anio: null, etapa: null, equipos: [], zonas1: {}, zonas2: {}, llaves: {}, resultados: {}, campeones: [] };
+  return { anio: null, etapa: null, equipos: [], zonas1: {}, zonas2: {}, llaves: {}, playoff: {}, resultados: {}, anterior: null, campeones: [] };
 }
 
 /**
@@ -50,7 +54,7 @@ export function jugarFechaCopa({ mundo, evento, azar, jugadorUsuario = null, ins
   contexto.disponibles = disponiblesDeLaFecha(copa, contexto);
 
   ponerAlDia(copa, evento.etapa, contexto);
-  if (copa.etapa === 'etapa1' || copa.etapa === 'etapa2') jugarRondas(copa, fechasRestantes(evento), contexto);
+  if (copa.etapa === 'etapa1' || copa.etapa === 'etapa2') jugarRondas(copa, fechasQueQuedan(evento).length, contexto);
   else if (copa.etapa === 'reclasificacion') jugarReclasificacion(copa, contexto);
   else if (copa.etapa === 'playoff') jugarPlayoff(copa, contexto);
 
@@ -64,6 +68,10 @@ export function jugarFechaCopa({ mundo, evento, azar, jugadorUsuario = null, ins
 
 /** Inscripción del año y zonas geográficas de la Etapa 1. */
 function iniciarCopa(copa, mundo, azar) {
+  if (copa.etapa === 'terminada') {
+    const { anterior, campeones, ...edicion } = copa;
+    copa.anterior = edicion;
+  }
   copa.anio = mundo.anio;
   copa.etapa = 'etapa1';
   copa.equipos = mundo.clubes
@@ -76,6 +84,7 @@ function iniciarCopa(copa, mundo, azar) {
   }
   copa.zonas2 = {};
   copa.llaves = {};
+  copa.playoff = {};
   copa.resultados = {};
 }
 
@@ -103,7 +112,7 @@ function jugarRondas(copa, fechas, contexto) {
 function jugarRonda(copa, zona, contexto) {
   const ronda = zona.rondas[zona.siguiente];
   zona.siguiente += 1;
-  for (const [local, visitante] of ronda) zona.series.push(serieEntre(copa, local, visitante, false, contexto));
+  for (const [local, visitante] of ronda) zona.series.push(serieParaGuardar(serieEntre(copa, local, visitante, false, contexto), contexto.mundo.semana));
 }
 
 /** Si quedó una etapa anterior sin terminar (por ejemplo, el mundo arrancó a mitad de año), se completa. */
@@ -152,31 +161,31 @@ function armarEtapa2(copa, { azar }) {
 // Reclasificación y play-off
 
 /**
- * Cruces entre zonas contiguas (3ro-2do y 4to-1ro, de local el de arriba). Si a un cruce le falta un
- * equipo (zonas chicas), el que está queda arriba. Arma los 4 lugares del play-off de cada llave.
+ * Los cruces de la reclasificación, entre zonas contiguas (3ro-2do y 4to-1ro, de local el de arriba), con las tablas de la Etapa 2 ya cerradas.
+ * @returns {Array<{ arriba, abajo, puestoAbajo, ids: [string|null, string|null] }>} un id en null es un lugar vacío (zonas chicas): el que está queda arriba
  */
+export function crucesDeLaReclasificacion(tablas) {
+  return LLAVES_COPA.slice(1).flatMap((abajo, k) => FORMATO_COPA.cruces.map(([puestoArriba, puestoAbajo]) => ({
+    arriba: LLAVES_COPA[k], abajo, puestoAbajo, ids: [tablas[LLAVES_COPA[k]]?.[puestoArriba - 1] ?? null, tablas[abajo]?.[puestoAbajo - 1] ?? null],
+  })));
+}
+
+/** Juega los cruces de la reclasificación y arma los 4 lugares del play-off de cada llave. */
 function jugarReclasificacion(copa, contexto) {
   const tablas = copa.resultados.etapa2;
   // Solo la llave de arriba tiene lugares directos: el 1ro y el 2do de las demás cruzan con la de arriba.
   const llaves = Object.fromEntries(LLAVES_COPA.map((l, k) => [l, k === 0 ? (tablas[l] ?? []).slice(0, FORMATO_COPA.directoASemis) : []]));
   const bajan = Object.fromEntries(LLAVES_COPA.map((l) => [l, []]));
-  const cruces = [];
-  for (let k = 0; k < LLAVES_COPA.length - 1; k++) {
-    const [arriba, abajo] = [LLAVES_COPA[k], LLAVES_COPA[k + 1]];
-    for (const [puestoArriba, puestoAbajo] of FORMATO_COPA.cruces) {
-      const local = tablas[arriba]?.[puestoArriba - 1];
-      const visitante = tablas[abajo]?.[puestoAbajo - 1];
-      if (!local || !visitante) {
-        if (local ?? visitante) llaves[arriba].push(local ?? visitante);
-        continue;
-      }
-      const serie = serieEntre(copa, local, visitante, true, contexto);
-      const ganador = serie.ganador === 0 ? local : visitante;
-      const perdedor = ganador === local ? visitante : local;
-      cruces.push({ arriba, abajo, ids: [local, visitante], ganador });
-      llaves[arriba].push(ganador);
-      bajan[abajo].push({ id: perdedor, puestoAbajo });
+  const jugados = [];
+  for (const { arriba, abajo, puestoAbajo, ids: [local, visitante] } of crucesDeLaReclasificacion(tablas)) {
+    if (!local || !visitante) {
+      if (local ?? visitante) llaves[arriba].push(local ?? visitante);
+      continue;
     }
+    const serie = serieEntre(copa, local, visitante, true, contexto);
+    jugados.push({ arriba, abajo, ...serieParaGuardar(serie, contexto.mundo.semana) });
+    llaves[arriba].push(serie.ids[serie.ganador === 0 ? 0 : 1]);
+    bajan[abajo].push({ id: serie.ids[serie.ganador === 0 ? 1 : 0], puestoAbajo });
   }
   // Abajo, los que bajaron entran 1ro y 2do (el que cruzó con el 1ro de esa zona, primero).
   for (const llave of LLAVES_COPA.slice(1)) {
@@ -188,8 +197,15 @@ function jugarReclasificacion(copa, contexto) {
   llaves[ultima].push(...(tablas[ultima] ?? []).slice(2, 4));
   for (const llave of LLAVES_COPA) llaves[llave] = llaves[llave].slice(0, FORMATO_COPA.playoff);
   copa.llaves = llaves;
-  copa.resultados.reclasificacion = cruces;
+  copa.resultados.reclasificacion = jugados;
   copa.etapa = 'playoff';
+}
+
+/** La primera ronda del play-off de una llave: 1ro-4to y 2do-3ro; con 3 equipos, el 1ro espera en la final, y con 2 se juega la final. */
+export function primeraRondaDelPlayoff(lugares) {
+  if (lugares.length >= 4) return { ronda: SEMIFINAL, cruces: [[lugares[0], lugares[3]], [lugares[1], lugares[2]]] };
+  if (lugares.length === 3) return { ronda: SEMIFINAL, cruces: [[lugares[1], lugares[2]]] };
+  return { ronda: FINAL, cruces: lugares.length === 2 ? [[...lugares]] : [] };
 }
 
 /** Play-off de cada llave: semifinales 1ro-4to y 2do-3ro, final y 3er puesto (con 2 o 3 equipos, se achica). */
@@ -198,24 +214,17 @@ function jugarPlayoff(copa, contexto) {
   for (const llave of LLAVES_COPA) {
     const lugares = copa.llaves[llave] ?? [];
     if (lugares.length < 2) continue;
-    const ganadorDe = (a, b) => (serieEntre(copa, a, b, true, contexto).ganador === 0 ? a : b);
-    let finalistas;
-    let terceros = [];
-    if (lugares.length >= 4) {
-      const semi1 = ganadorDe(lugares[0], lugares[3]);
-      const semi2 = ganadorDe(lugares[1], lugares[2]);
-      finalistas = [semi1, semi2];
-      terceros = [semi1 === lugares[0] ? lugares[3] : lugares[0], semi2 === lugares[1] ? lugares[2] : lugares[1]];
-    } else if (lugares.length === 3) {
-      const semi = ganadorDe(lugares[1], lugares[2]);
-      finalistas = [lugares[0], semi];
-      terceros = [semi === lugares[1] ? lugares[2] : lugares[1]];
-    } else {
-      finalistas = lugares;
-    }
-    const campeon = ganadorDe(finalistas[0], finalistas[1]);
-    const subcampeon = campeon === finalistas[0] ? finalistas[1] : finalistas[0];
-    const tercero = terceros.length === 2 ? ganadorDe(terceros[0], terceros[1]) : terceros[0] ?? null;
+    copa.playoff[llave] = [];
+    const jugar = ([a, b], ronda) => {
+      const serie = serieEntre(copa, a, b, true, contexto);
+      copa.playoff[llave].push({ ronda, ...serieParaGuardar(serie, contexto.mundo.semana) });
+      return serie.ganador === 0 ? [a, b] : [b, a];
+    };
+    const semifinales = lugares.length > 2 ? primeraRondaDelPlayoff(lugares).cruces.map((cruce) => jugar(cruce, SEMIFINAL)) : null;
+    const finalistas = !semifinales ? lugares : semifinales.length > 1 ? semifinales.map(([gano]) => gano) : [lugares[0], semifinales[0][0]];
+    const terceros = semifinales?.map(([, perdio]) => perdio) ?? [];
+    const [campeon, subcampeon] = jugar(finalistas, FINAL);
+    const tercero = terceros.length === 2 ? jugar(terceros, TERCER_PUESTO)[0] : terceros[0] ?? null;
     copa.resultados[`llave${llave}`] = { campeon, subcampeon, tercero };
     // Quienes jugaron el play-off por cada equipo del podio (para la reputación por el título).
     const delPlayoff = contexto.resumen.series.filter((s) => s.etapa === 'playoff');

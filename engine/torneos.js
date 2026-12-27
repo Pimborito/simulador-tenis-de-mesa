@@ -256,7 +256,7 @@ export function marcarAusentes(posiciones, ausencias) {
   }
 }
 
-function nombreDeRonda(cantidad) {
+export function nombreDeRonda(cantidad) {
   if (cantidad <= 2) return 'Final';
   if (cantidad <= 4) return 'Semifinal';
   if (cantidad <= 8) return 'Cuartos de final';

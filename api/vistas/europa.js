@@ -10,7 +10,7 @@ import { MERCADO_EUROPA } from '../../data/internacional/europa.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { sueldoEuropeoSemanal } from '../../engine/economia/costos.js';
 import { cantidad } from '../formato.js';
-import { fechaDeLaSemana, pesosEnPantalla } from './comun.js';
+import { cuandoEs, enMayuscula, fechaDeLaSemana, pesosEnPantalla } from './comun.js';
 
 const TIPOS = {
   temporada: { texto: 'Contrato por la temporada', sinSueldo: 'Sin sueldo' },
@@ -51,9 +51,6 @@ function volverAntes(partida, decisiones, equipo) {
     },
   };
 }
-
-/** Lo que falta para una fecha, dicho en una frase: 'esta semana', 'la semana que viene' o 'en 4 semanas'. */
-const cuandoEs = (semanas) => (semanas <= 0 ? 'esta semana' : semanas === 1 ? 'la semana que viene' : `en ${cantidad(semanas, 'semana')}`);
 
 /** La oferta de su equipo para seguir una temporada más, escrita como el contrato de hoy. */
 export function renovacionEscrita(partida, oferta) {
@@ -100,7 +97,7 @@ export function vidaEnEuropa(partida, decisiones = {}) {
     tipo: r.tipo, tipoTexto: TIPOS[r.tipo].texto, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre, sueldo: sueldoEscrito(economia, r.tipo, r.sueldo),
     desde: fechaDeLaSemana(r.desde), hasta: fechaDeLaSemana(r.hasta), quedanSemanas: Math.max(0, semanasHasta(mundo, r.hasta)),
     proximaFecha: fecha && {
-      enSemanas: fecha.semanas, cuando: fecha.semanas === 0 ? 'Esta semana' : fecha.semanas === 1 ? 'La semana que viene' : `En ${cantidad(fecha.semanas, 'semana')}`,
+      enSemanas: fecha.semanas, cuando: enMayuscula(cuandoEs(fecha.semanas)),
       fase: fecha.fase, rival: fecha.rival, deLocal: fecha.deLocal,
     },
     tabla: tablaDeSuLiga(encontrado, r.equipoId), volver: volverAntes(partida, decisiones, encontrado.equipo.nombre), renovar: renovar(partida, decisiones),

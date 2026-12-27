@@ -100,6 +100,7 @@ function nombresDelHistorial({ usuario, mundo }) {
  * Cada torneo trae sus `partidos` (v0.64.2; sin ellos si pasaron más de 10 años o si el torneo es de antes de esa versión): con `rivalId` quedan solo los de ese rival.
  * Los partidos de dobles y mixto (v0.66.0) traen `modalidad` ('dobles' o 'mixto'), `companero` y `rivales` (los dos) en vez de `rival`.
  * `plan` (v0.90.0) es el plan táctico con que lo jugó: el de base o el que eligió en vivo; null si no tenía ninguno.
+ * `equipo` (v0.150.0): en el Campeonato Argentino y los continentales por equipos, con quiénes estuvo y todas las series, también las que no jugó (null en lo demás y en lo de antes).
  * `modalidad` (v0.131.0) es la del torneo: individual, dobles, mixto o equipos. En un selectivo, `resultado` dice si clasificó.
  * Desde la v0.66.1 incluye los selectivos de la Selección y cada serie de las ligas de Europa (con `serie`). De la Liga y la Copa solo figura el podio.
  */
@@ -109,12 +110,16 @@ export function vistaDeTorneosJugados(partida, { anio = null, tipoDeTorneo = nul
   const esContra = (x) => (x.rivalIds ? x.rivalIds.includes(rivalId) : x.rivalId === rivalId);
   const filtrados = todos.filter((f) => (anio == null || f.anio === Number(anio)) && (!tipoDeTorneo || f.tipo === tipoDeTorneo) && (rivalId == null || f.partidos?.some(esContra)));
   const partidoVisto = (x, jugadorVisto) => ({ ronda: x.ronda, modalidad: x.modalidad ?? 'individual', rival: x.rivalIds ? null : jugadorVisto(x.rivalId), companero: x.rivalIds ? jugadorVisto(x.companeroId) : null, rivales: x.rivalIds ? x.rivalIds.map(jugadorVisto) : null, gano: x.gano, sets: x.sets, marcador: x.sets.map(([a, b]) => `${a}-${b}`).join(' '), setsGanados: x.sets.filter(([a, b]) => a > b).length, setsPerdidos: x.sets.filter(([a, b]) => a < b).length, wo: x.wo ?? null, abandono: x.abandono ?? null, plan: planVisto(x.plan) });
+  const equipoVisto = (f) => (f.equipo ? {
+    companeros: f.equipo.companeros.map((id) => ({ id, nombre: nombreDe(id, f) })), jugasteVos: f.equipo.series.filter((s) => s.jugo).length,
+    series: f.equipo.series.map(({ jugo, ...s }) => ({ ...s, marcador: s.partidos.join(' - '), jugasteVos: jugo })),
+  } : null);
   const total = filtrados.length;
   const tam = Math.max(1, Math.min(200, Math.round(Number(porPagina) || 30)));
   const paginas = Math.max(1, Math.ceil(total / tam));
   const actual = Math.max(1, Math.min(paginas, Math.round(Number(pagina) || 1)));
   const ordenados = [...filtrados].reverse();
-  const fila = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: f.nombre, ...partesDelNombre(f), categoria: categoriaDelTorneoJugado(f), modalidad: f.modalidad, modalidadTexto: TEXTO_DE_LA_MODALIDAD[f.modalidad] ?? null, nivel: f.nivel, resultado: textoDelResultado(f), serie: f.serie ? { ...f.serie } : null, wo: f.wo, ganados: f.ganados, perdidos: f.perdidos, partidos: f.partidos ? f.partidos.filter((x) => rivalId == null || esContra(x)).map((x) => partidoVisto(x, (id) => ({ id, nombre: nombreDe(id, f) }))) : null });
+  const fila = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: f.nombre, ...partesDelNombre(f), categoria: categoriaDelTorneoJugado(f), modalidad: f.modalidad, modalidadTexto: TEXTO_DE_LA_MODALIDAD[f.modalidad] ?? null, nivel: f.nivel, resultado: textoDelResultado(f), serie: f.serie ? { ...f.serie, partidos: f.serie.partidos ?? null, marcador: f.serie.partidos?.join(' - ') ?? null } : null, equipo: equipoVisto(f), wo: f.wo, ganados: f.ganados, perdidos: f.perdidos, partidos: f.partidos ? f.partidos.filter((x) => rivalId == null || esContra(x)).map((x) => partidoVisto(x, (id) => ({ id, nombre: nombreDe(id, f) }))) : null });
   const porTipo = {};
   for (const f of filtrados) {
     const t = (porTipo[f.tipo] ??= { tipo: f.tipo, texto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, jugados: 0, titulos: 0, finales: 0 });

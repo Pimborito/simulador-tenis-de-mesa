@@ -268,8 +268,8 @@ function tamanioDeLlave(cantidad) {
   return 2 ** Math.ceil(Math.log2(Math.max(2, cantidad)));
 }
 
-/** Dónde van los partidos de un contexto de `crearJugarDeModalidad` (para después sacar los de una competencia con `partidosDeUnJugador`). */
-export const marcaDePartidos = (contexto) => ({ singles: contexto.singles.length, deEquipos: contexto.singlesDeEquipos?.length ?? 0, parejas: contexto.partidosDeParejas?.length ?? 0 });
+/** Dónde van los partidos y las series de un contexto de `crearJugarDeModalidad` (para después sacar los de una competencia con `partidosDeUnJugador`). */
+export const marcaDePartidos = (contexto) => ({ singles: contexto.singles.length, deEquipos: contexto.singlesDeEquipos?.length ?? 0, parejas: contexto.partidosDeParejas?.length ?? 0, series: contexto.series?.length ?? 0 });
 
 /**
  * Los partidos que jugó `id` desde la `marca`: los singles (individuales y de las series por equipos), con la forma de los de
@@ -279,6 +279,24 @@ export function partidosDeUnJugador(contexto, marca, id) {
   const singles = [...contexto.singles.slice(marca.singles), ...(contexto.singlesDeEquipos?.slice(marca.deEquipos) ?? [])].filter((x) => x.aId === id || x.bId === id);
   const parejas = (contexto.partidosDeParejas?.slice(marca.parejas) ?? []).filter((x) => x.aIds.includes(id) || x.bIds.includes(id));
   return [...singles, ...parejas];
+}
+
+/**
+ * El equipo en que estuvo `id` en una competencia por equipos y sus series desde la `marca`, haya jugado o no, para el historial: null si no estuvo en ninguno.
+ * @returns {{ companeros: Array<string>, series: Array<{ ronda, rival, partidos: [suyos, del rival], gano, jugo }> }|null}
+ */
+export function equipoDeUnJugador(contexto, marca, id) {
+  const ladoDe = ({ equipos }) => equipos.findIndex((e) => e.jugadores.some((j) => j.id === id));
+  const suyas = contexto.series.slice(marca.series).filter((s) => ladoDe(s) >= 0);
+  if (!suyas.length) return null;
+  const equipo = suyas[0].equipos[ladoDe(suyas[0])];
+  return {
+    companeros: equipo.jugadores.map((j) => j.id).filter((x) => x !== id),
+    series: suyas.map((s) => {
+      const lado = ladoDe(s);
+      return { ronda: s.ronda, rival: s.equipos[1 - lado].nombre, partidos: [s.partidos[lado], s.partidos[1 - lado]], gano: s.ganador === lado, jugo: s.jugaron.includes(id) };
+    }),
+  };
 }
 
 /**
@@ -312,7 +330,7 @@ function partidoDeParejas(modalidad, ronda, aIds, bIds, ganador, sets, extra = {
  *   de dobles y de equipos (se suma), singles: Array (los singles jugados), ambito?: de la reputación ('nacional' por
  *   defecto), sistemaEquipos?: de las series (el del Campeonato Argentino por defecto), singlesDeEquipos?: Array (si está, recibe los singles
  *   de las series con la forma de los de `crearFuncionJugar`, para quien quiera anotar los partidos de un jugador), partidosDeParejas?: Array
- *   (si está, recibe los dobles y el mixto, y los dobles de las series, con la forma de `partidoDeParejas`), pedidoDeDobles?: ver jugarSerie }
+ *   (si está, recibe los dobles y el mixto, y los dobles de las series, con la forma de `partidoDeParejas`), series?: Array (si está, recibe cada serie de equipos, para `equipoDeUnJugador`), pedidoDeDobles?: ver jugarSerie }
  */
 export function crearJugarDeModalidad(modalidad, nombre, contexto) {
   const { azar, ausencias, jugarPartidoDe, decidirAbandono, pedidoDeDobles = null, ambito = 'nacional', sistemaEquipos = 'argentino' } = contexto;
@@ -333,6 +351,7 @@ export function crearJugarDeModalidad(modalidad, nombre, contexto) {
       const { singles, parejas } = partidosDeLaSerie(serie.detalle, ronda);
       contexto.singlesDeEquipos?.push(...singles);
       contexto.partidosDeParejas?.push(...parejas);
+      contexto.series?.push({ ronda, equipos: [a, b], partidos: serie.partidos, ganador: serie.ganador, jugaron: serie.detalle.flatMap((d) => d.ids.flat()) });
       serie.abandonos.forEach(retirar);
       return serie.ganador === 1 ? b : a;
     };

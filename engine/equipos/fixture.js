@@ -31,16 +31,32 @@ export function semestreDe(semana) {
 }
 
 /**
- * Fechas que quedan de la etapa del evento, contando esta.
- * @param {object} evento del calendario (tipo, etapa, semana)
- * @param {boolean} [enElSemestre] contar solo las del mismo semestre (Liga); si no, las del año (Copa)
+ * Las fechas del calendario que quedan de una etapa, contando la de la semana en que se pregunta.
+ * @param {object} de { tipo, etapa, semana }: un evento del calendario o la semana de hoy
+ * @param {boolean} [enElSemestre] solo las del mismo semestre (Liga); si no, las del año (Copa)
  */
-export function fechasRestantes(evento, enElSemestre = false) {
-  return EVENTOS_CALENDARIO.filter((e) => e.tipo === evento.tipo && e.etapa === evento.etapa && e.semana >= evento.semana
-    && (!enElSemestre || semestreDe(e.semana) === semestreDe(evento.semana))).length;
+export function fechasQueQuedan({ tipo, etapa, semana }, enElSemestre = false) {
+  return EVENTOS_CALENDARIO.filter((e) => e.tipo === tipo && e.etapa === etapa && e.semana >= semana && (!enElSemestre || semestreDe(e.semana) === semestreDe(semana)));
 }
 
 /** Cuántas rondas de las que faltan se juegan en esta fecha (repartidas entre las fechas que quedan). */
 export function rondasDeEstaFecha(faltan, fechas) {
   return Math.ceil(faltan / Math.max(1, fechas));
+}
+
+/**
+ * Lo que le falta jugar a una zona, repartido como lo va a hacer el torneo.
+ * @param {{ rondas: Array, siguiente: number }} zona
+ * @param {Array} fechas las que quedan de la etapa (ver fechasQueQuedan)
+ * @returns {Array<{ semana: number|null, cruces: Array<[string, string]> }>} semana: null si no quedan fechas (se completa en la primera de la etapa que sigue)
+ */
+export function loQueFaltaDeLaZona({ rondas, siguiente }, fechas) {
+  const faltan = [];
+  let desde = siguiente;
+  fechas.forEach(({ semana }, i) => {
+    const hasta = desde + rondasDeEstaFecha(rondas.length - desde, fechas.length - i);
+    if (hasta > desde) faltan.push({ semana, cruces: rondas.slice(desde, hasta).flat() });
+    desde = hasta;
+  });
+  return desde < rondas.length ? [...faltan, { semana: null, cruces: rondas.slice(desde).flat() }] : faltan;
 }

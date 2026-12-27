@@ -7,14 +7,17 @@
 // - Play-off: llave con los clasificados (1ro y 2do de una zona en mitades opuestas) y 3er puesto.
 // Si una etapa tiene una sola zona, se pasa directo al play-off con 4 (o con 2 si hay 3 equipos o menos).
 //
-// Estado (mundo.liga): { semestre, categorias: { [categoria]: estado de la categoría }, campeones: [] }
+// Estado (mundo.liga): { semestre, categorias: { [categoria]: estado de la categoría }, anterior, campeones: [] }
+// - De cada categoría: { categoria, equipos, etapa, zonas: las que se están jugando, cerradas: [{ etapa, zonas }] las de cada etapa que terminó, ya ordenadas,
+//   clasificados: los que pasaron al play-off, playoff: sus series, con `ronda`, resultado: el podio }.
+// - anterior: { semestre, categorias } de la última edición terminada, o null. Cómo va cada una se arma en comoVa.js.
 
 import { CATEGORIAS_LIGA, FORMATO_LIGA, SISTEMA_DE_CATEGORIA } from '../../data/liga.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { armarEquiposDelSemestre, cambiosEnLaLista } from './equipos.js';
-import { jugarSerie, integrantesDeLasSeries } from '../equipos/serie.js';
+import { jugarSerie, integrantesDeLasSeries, serieParaGuardar } from '../equipos/serie.js';
 import { ordenarZona } from '../equipos/tabla.js';
-import { rondasTodosContraTodos, fechasRestantes, rondasDeEstaFecha, semestreDe } from '../equipos/fixture.js';
+import { rondasTodosContraTodos, fechasQueQuedan, rondasDeEstaFecha, semestreDe } from '../equipos/fixture.js';
 import { armarZonas, jugarLlave } from '../torneos.js';
 import { ausenciasDeLaFecha } from '../wo.js';
 import { CHANCES_WO } from '../../data/wo.js';
@@ -22,9 +25,10 @@ import { CHANCES_WO } from '../../data/wo.js';
 const ORDEN_ETAPAS = ['clasificacion', 'campeonato', 'playoff', 'terminada'];
 const CATEGORIAS_CON_SIEMBRA = ['honor', 'primera'];
 const CAMPEONES_GUARDADOS = 60;
+const TERCER_PUESTO = 'Tercer puesto';
 
 export function crearEstadoLiga() {
-  return { semestre: null, categorias: {}, campeones: [] };
+  return { semestre: null, categorias: {}, anterior: null, campeones: [] };
 }
 
 /**
@@ -58,7 +62,7 @@ export function jugarFechaLiga({ mundo, evento, azar, jugadorUsuario = null, ins
     const estado = liga.categorias[categoria];
     if (!estado || estado.etapa === 'terminada') continue;
     ponerAlDia(estado, evento.etapa, contexto);
-    if (estado.etapa === evento.etapa && estado.etapa !== 'playoff') jugarRondasDeLaFecha(estado, fechasRestantes(evento, true), contexto);
+    if (estado.etapa === evento.etapa && estado.etapa !== 'playoff') jugarRondasDeLaFecha(estado, fechasQueQuedan(evento, true).length, contexto);
     if (estado.etapa === 'playoff' && evento.etapa === 'playoff') jugarPlayoff(estado, contexto);
   }
   for (const c of resumen.campeones) liga.campeones.push({ semestre: clave, ...c });
@@ -69,12 +73,14 @@ export function jugarFechaLiga({ mundo, evento, azar, jugadorUsuario = null, ins
 /** Lista de buena fe y zonas clasificación de cada categoría. */
 function iniciarSemestre(liga, clave, mundo, azar, jugadorUsuario, inscripcionUsuario) {
   const equipos = armarEquiposDelSemestre({ jugadores: mundo.jugadores, clubes: mundo.clubes, azar, jugadorUsuario, inscripcionUsuario });
+  const jugadas = Object.values(liga.categorias);
+  if (jugadas.length && jugadas.every((c) => c.etapa === 'terminada')) liga.anterior = { semestre: liga.semestre, categorias: liga.categorias };
   liga.semestre = clave;
   liga.categorias = {};
   for (const categoria of CATEGORIAS_LIGA) {
     const lista = equipos[categoria];
     if (lista.length < 2) continue; // sin rivales no hay competencia
-    liga.categorias[categoria] = { categoria, equipos: lista, etapa: 'clasificacion', zonas: armarZonasLiga(lista, categoria, azar), clasificados: null, resultado: null };
+    liga.categorias[categoria] = { categoria, equipos: lista, etapa: 'clasificacion', zonas: armarZonasLiga(lista, categoria, azar), cerradas: [], clasificados: null, playoff: [], resultado: null };
   }
 }
 
@@ -117,7 +123,7 @@ function jugarRonda(estado, zona, contexto) {
   zona.siguiente += 1;
   // En la última ronda, un equipo que ya no puede pasar a veces no se presenta.
   const noVienen = ultima ? equiposQueNoVienen(estado, zona, contexto) : new Set();
-  for (const [a, b] of ronda) zona.series.push(serieEntre(estado, a, b, false, contexto, noVienen));
+  for (const [a, b] of ronda) zona.series.push(serieParaGuardar(serieEntre(estado, a, b, false, contexto, noVienen), contexto.mundo.semana));
 }
 
 /**
@@ -141,22 +147,29 @@ function ponerAlDia(estado, etapaDelEvento, contexto) {
   }
 }
 
+/** Cuántos pasan de cada zona: 2 y, si la etapa tiene una sola, 4 al play-off (o 2 si no llegan a 4). */
+export function cuantosPasan(zonas) {
+  return zonas.length === 1 && zonas[0].equipoIds.length >= FORMATO_LIGA.pasanConUnaZona ? FORMATO_LIGA.pasanConUnaZona : FORMATO_LIGA.pasan;
+}
+
 /**
  * Cierra la etapa de zonas: pasan 2 de cada zona a la etapa siguiente; con una sola zona, 4 (o 2) al
  * play-off. Entre etapas, cada equipo puede cambiar hasta 2 jugadores de la lista.
  */
 function cerrarEtapa(estado, contexto) {
   const ordenadas = estado.zonas.map((z) => ordenarZona(z.equipoIds, z.series, contexto.azar));
+  const pasan = cuantosPasan(estado.zonas);
   const equipoPorId = new Map(estado.equipos.map((e) => [e.id, e]));
+  estado.cerradas.push({ etapa: estado.etapa, zonas: estado.zonas.map((z, i) => ({ equipoIds: ordenadas[i], series: z.series })) });
   cambiosEnLaLista(estado.equipos, contexto.porId, contexto.mundo.jugadores);
   if (estado.etapa === 'clasificacion' && ordenadas.length > 1) {
-    const clasificados = ordenadas.flatMap((z) => z.slice(0, FORMATO_LIGA.pasan)).map((id) => equipoPorId.get(id));
+    const clasificados = ordenadas.flatMap((z) => z.slice(0, pasan)).map((id) => equipoPorId.get(id));
     estado.etapa = 'campeonato';
     estado.zonas = armarZonasLiga(clasificados, estado.categoria, contexto.azar);
     return;
   }
-  const pasan = ordenadas.length > 1 ? FORMATO_LIGA.pasan : ordenadas[0].length >= FORMATO_LIGA.pasanConUnaZona ? FORMATO_LIGA.pasanConUnaZona : FORMATO_LIGA.pasan;
   estado.clasificados = ordenadas.map((z) => z.slice(0, pasan));
+  estado.zonas = [];
   estado.etapa = 'playoff';
 }
 
@@ -166,15 +179,16 @@ function cerrarEtapa(estado, contexto) {
 function jugarPlayoff(estado, contexto) {
   const equipoPorId = new Map(estado.equipos.map((e) => [e.id, e]));
   const lugares = armarLlaveLiga(estado.clasificados).map((id) => (id ? equipoPorId.get(id) : null));
-  const jugar = (a, b) => {
+  const jugar = (a, b, ronda) => {
     const serie = serieEntre(estado, a.id, b.id, true, contexto);
+    estado.playoff.push({ ronda, ...serieParaGuardar(serie, contexto.mundo.semana) });
     return serie.ganador === 1 ? b : a;
   };
   const llave = jugarLlave(lugares, jugar);
   const semifinalistas = llave.resultados.filter((r) => r.puesto === 'Semifinal').map((r) => equipoPorId.get(r.id));
   const subcampeon = llave.resultados.find((r) => r.puesto === 'Final');
   let tercero = null;
-  if (semifinalistas.length === 2) tercero = jugar(semifinalistas[0], semifinalistas[1]);
+  if (semifinalistas.length === 2) tercero = jugar(semifinalistas[0], semifinalistas[1], TERCER_PUESTO);
   estado.resultado = { campeonId: llave.campeon.id, subcampeonId: subcampeon?.id ?? null, terceroId: tercero?.id ?? null };
   // Quienes jugaron el play-off por cada equipo del podio (para la reputación por el título).
   const delPlayoff = contexto.resumen.series.filter((s) => s.categoria === estado.categoria && s.etapa === 'playoff');

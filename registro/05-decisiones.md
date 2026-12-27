@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 27/12/2026 | La Liga y la Copa se guardan enteras, la edición en juego y la última terminada, para ver cómo va su equipo aunque no juegue (aprobado por Román, v0.150.0). | Vigente |
 | 27/12/2026 | Los rankings Nacional y del TMT se muestran enteros, como el de la federación (pedido de Román, v0.149.0). | Vigente |
 | 27/12/2026 | Lesionado, el jugador no juega con su equipo salvo que lo elija, y solo con una lesión leve o media (aprobado por Román, v0.148.0). Vale en la Liga, la Copa y las ligas de Europa. Claude dejó sin elección el Campeonato Argentino, los selectivos y la Selección, donde un lesionado no viaja. | Vigente |
 | 27/12/2026 | En los Regionales Abiertos, chicos del lugar completan las categorías de Menores hasta tener de 5 a 8 inscriptos, como en los datos reales (aprobado por Román, v0.147.0). Claude sumó Damas mayores, que tampoco se jugaba la mitad de las veces. No quedan en el mundo ni en el Ranking Nacional; a los demás les queda el puesto que sacaron. | Vigente |

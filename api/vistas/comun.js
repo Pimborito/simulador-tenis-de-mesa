@@ -2,7 +2,7 @@
 // listas), sin tocar el DOM ni cambiar nada de la partida. Así se prueba en Node y la pantalla solo dibuja.
 
 import { MESES, AVISOS_DE_ALUMNOS, DIAS_DE_LA_SEMANA } from '../../data/interfaz.js';
-import { pesos } from '../formato.js';
+import { cantidad, pesos } from '../formato.js';
 import { ACTIVIDADES, HOBBIES } from '../../data/actividades.js';
 import { ANIO_DEL_CALENDARIO } from '../../data/calendario.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
@@ -56,6 +56,11 @@ export function fechaDeLaSemana(mundo) {
   const mes = MESES[Math.min(11, Math.floor(((mundo.semana - 1) * 12) / 52))];
   return { semana: mundo.semana, anio: mundo.anio, texto: `Semana ${mundo.semana} · ${mes} ${mundo.anio}`, corto: `S${mundo.semana} · ${mes.slice(0, 3).toUpperCase()} ${mundo.anio}` };
 }
+
+/** Lo que falta para una fecha, dicho en una frase: 'esta semana', 'la semana que viene' o 'en 4 semanas'. */
+export const cuandoEs = (semanas) => (semanas <= 0 ? 'esta semana' : semanas === 1 ? 'la semana que viene' : `en ${cantidad(semanas, 'semana')}`);
+
+export const enMayuscula = (texto) => texto[0].toUpperCase() + texto.slice(1);
 
 export const categoriaDelAlumno = (alumno) => CATEGORIAS[categoriaPropia('menores', alumno.edad)]?.nombre ?? 'Libre';
 

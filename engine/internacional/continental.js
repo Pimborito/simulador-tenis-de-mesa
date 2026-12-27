@@ -16,7 +16,7 @@ import { PUNTOS_POR_TORNEO } from '../../data/internacional/rankingMundial.js';
 import { PARTE_MEDALLA_POR_PRUEBA } from '../../data/reputacion.js';
 import { semanaDeFecha } from '../../data/calendario.js';
 import { nivelGeneral, salirDeViaje } from '../jugador.js';
-import { jugarCompetenciaFatm, crearJugarDeModalidad, marcaDePartidos, partidosDeUnJugador } from '../nacional/sistemaFatm.js';
+import { jugarCompetenciaFatm, crearJugarDeModalidad, equipoDeUnJugador, marcaDePartidos, partidosDeUnJugador } from '../nacional/sistemaFatm.js';
 import { descansarPadrones } from '../nacional/padrones.js';
 import { registrarResultadoInternacional } from '../reputacion.js';
 import { registrarResultadoMundial, puestoMundial } from './rankingMundial.js';
@@ -76,7 +76,7 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
     .filter(([, p]) => (torneo.region === 'america' || p.region === torneo.region) && azar.chance(ASISTENCIA.base + ASISTENCIA.porActividad * p.actividad))
     .map(([pais]) => pais);
 
-  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, pedidoDeDobles, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [], ambito: 'internacional', sistemaEquipos: SISTEMA_EQUIPOS };
+  const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, pedidoDeDobles, partidos: 0, singles: [], singlesDeEquipos: [], partidosDeParejas: [], series: [], ambito: 'internacional', sistemaEquipos: SISTEMA_EQUIPOS };
   const competencias = [];
   const partidosDelUsuario = []; // los partidos del usuario por competencia (para su historial; no se guardan en el mundo)
   const medallero = new Map();
@@ -108,7 +108,8 @@ export function jugarTorneoContinental({ mundo, clave, azar, jugadorUsuario = nu
         registrarResultados({ mundo, torneo, competencia, porId, medallero, anio, nombre });
         if (jugadorUsuario) {
           const suyos = partidosDeUnJugador(contexto, marca, jugadorUsuario.id);
-          if (suyos.length) partidosDelUsuario.push({ nombre, partidos: suyos });
+          const equipo = prueba === 'equipos' ? equipoDeUnJugador(contexto, marca, jugadorUsuario.id) : null;
+          if (suyos.length || equipo) partidosDelUsuario.push({ nombre, partidos: suyos, ...(equipo ? { equipo } : {}) });
         }
         competencias.push({
           prueba, categoria, sexo, nombre, inscriptos: participantes.length, podio: resultado.podio,
