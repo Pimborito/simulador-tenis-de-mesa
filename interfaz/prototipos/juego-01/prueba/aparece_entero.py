@@ -97,8 +97,8 @@ with sync_playwright() as p:
     mirar('cuaderno, los campamentos', lambda: tocar('.ir-de-campamento'), 1.2)
     # viviendo en Europa: la misma partida ya jugada que usan el club y los torneos
     contexto.route('**/europa-de-prueba.gz', lambda r: r.fulfill(path=str(Path(__file__).parents[2] / 'comun/prueba/partidas/europa.gz')))
-    cargar_partida = '''async ([raiz, archivo, ranura]) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const s = crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') });
-        const x = await s.importar(new Uint8Array(await (await fetch(raiz + archivo)).arrayBuffer())); await s.guardarEn(ranura, x.partida ?? x); }'''; raiz = JUEGO.split('interfaz/')[0]
+    cargar_partida = '''async ([raiz, archivo, ranura, edad]) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const s = crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') });
+        const x = await s.importar(new Uint8Array(await (await fetch(raiz + archivo)).arrayBuffer())); const partida = x.partida ?? x; if (edad) partida.usuario.edad = edad; await s.guardarEn(ranura, partida); }'''; raiz = JUEGO.split('interfaz/')[0]
     g.evaluate(cargar_partida, [raiz, 'europa-de-prueba.gz', 'manual2'])
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('Europa, laptop', lambda: tocar('[data-a=laptop]')); mirar('Europa, la fecha', lambda: tocar('[data-a^="elegir:equipo"]'), 1.2); mirar('Europa, la tabla', lambda: tocar('[data-a=miLiga]'), 1.2)
@@ -119,9 +119,14 @@ with sync_playwright() as p:
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=3'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('adulto, lata', lambda: tocar('[data-a=lata]')); mirar('adulto, lo que tengo', lambda: tocar('[data-a="abrir:lata"]'), 1); mirar('adulto, el auto', lambda: tocar('[data-a="bien:auto"]'), 1); mirar('adulto, la casa', lambda: tocar('[data-a="bien:casa"]'), 1); tocar('[data-a=volver]'); quieta(); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('adulto, club', lambda: tocar('[data-a=bandera]')); mirar('adulto, equipo personal', lambda: tocar('[data-a="abrir:equipo"]'), 1); mirar('adulto, un equipo', lambda: tocar('[data-a="equipo:elite"]'), 1)
+    tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); mirar('adulto, perfil', lambda: tocar('[data-a=jugador]')); mirar('adulto, otra barba', lambda: tocar('[data-a="barba:candado"]'), 1.6)
     # con el libro de pases abierto: se prueba la remera de otro club
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('pases, club', lambda: tocar('[data-a=bandera]')); mirar('pases, la lista', lambda: tocar('[data-a="abrir:pase"]'), 1); mirar('pases, otro club', lambda: tocar('.club-del-pase >> nth=1'), 1.6)
+    # las figuras de las otras edades, entrando desde la portada
+    for edad in (10, 30, 55):
+        g.evaluate(cargar_partida, [raiz, 'adulto-de-prueba.gz', 'manual3', edad]); cargada[0] = False; g.goto(JUEGO, wait_until='commit'); g.wait_for_selector('.vida', timeout=110000); quieta(); cargada[0] = True
+        mirar(f'{edad} años, habitación', lambda: tocar('.papel[data-a="abrir:3"]'), 3.5); mirar(f'{edad} años, perfil', lambda: tocar('[data-a=jugador]')); mirar(f'{edad} años, cómo estoy', lambda: tocar('[data-a="abrir:estoy"]'), 1)
     navegador.close()
 
 print('\n'.join(dict.fromkeys(fallas))); print(f'{len(set(fallas))} fallas'); sys.exit(bool(fallas))
