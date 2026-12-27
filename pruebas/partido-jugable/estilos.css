@@ -28,7 +28,7 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .papel { position: relative; background: #fffdf2; box-shadow: 0 4px 10px #6b3d1555; padding: 16px 18px 12px; }
 
 /* Lo tenso: lo que se acerca la hoja está en camara.js */
-.sombra { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.sombra { position: absolute; inset: -24px; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; }
 .sombra.toda { background: radial-gradient(ellipse 74% 72% at 50% 52%, #0000 58%, #1a0d04d9 100%); } .pc .sombra.toda { background: radial-gradient(ellipse 58% 64% at 50% 50%, #0000 60%, #150a03f0 100%); }
 .sombra.mesa { background: radial-gradient(ellipse 62% 33% at 50% 39%, #0000 62%, #120802e8 100%); } .pc .sombra.mesa { background: radial-gradient(ellipse 27% 62% at 31% 53%, #0000 62%, #120802f0 100%); }
 [data-mira="todo"][data-tension="1"] .toda { opacity: .5; } [data-mira="todo"][data-tension="2"] .toda { opacity: .8; } [data-mira="todo"][data-tension="3"] .toda { opacity: 1; }

@@ -85,7 +85,7 @@ export async function crearVistaDelCuaderno(vista) {
       if (!espera) await esperar(seEntera ? 700 : ritmo.entre);
     },
     async cierraElPunto(punto, { ritmo, cierraSet, solo: esSolo, ...tanto }) {
-      const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-ULTIMOS); anotar({ ...tanto, tension: Number(escenario.dataset.tension) }, carasDe(gano)); sonido.fondo(null); if (!esSolo || cierraSet) sonido.gente(gano);
+      await camara.soltar(); const gano = punto.ganoElUsuario; ultimos = [...ultimos, punto].slice(-ULTIMOS); anotar({ ...tanto, tension: Number(escenario.dataset.tension) }, carasDe(gano)); sonido.fondo(null); if (!esSolo || cierraSet) sonido.gente(gano);
       const cartel = q('.final'); cartel.innerHTML = `<b>${finalDe(punto)}</b>${cierraSet ? `<span>Set para ${gano ? 'vos' : 'Medina'}</span>` : ''}`; cartel.className = `final se ${gano ? 'gana' : 'pierde'}`;
       await esperar(cierraSet ? 1900 : ritmo.cierre); cartel.className = 'final';
     },

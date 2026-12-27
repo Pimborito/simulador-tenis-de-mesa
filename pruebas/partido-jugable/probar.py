@@ -37,7 +37,7 @@ with sync_playwright() as p:
                 foto('set', 6); g.locator('[data-sigue]').nth(n % g.locator('[data-sigue]').count()).click(); n += 1; continue
             if g.locator('.recorte:not(.seVa)').count():
                 g.wait_for_timeout(560); foto('leer', 2); g.wait_for_timeout(500); foto('leer', 4); g.locator('[data-efecto]').nth(n % 4).click(); n += 1; continue
-            if g.locator('.final.se').count(): foto('final', 3)
+            if g.locator('.final.se').count(): foto(f"final-tension{g.locator('.escenario').get_attribute('data-tension')}", 3)
             if g.locator('.abajo:not(.hecho) [data-golpe]').count():
                 g.wait_for_timeout(120); salidos |= set(g.evaluate(SE_SALE)); fase = g.locator('.golpes').get_attribute('class').replace(' ', '-'); tension = g.locator('.escenario').get_attribute('data-tension'); foto(f'elegir-{fase}', 2); g.wait_for_timeout(500); foto(f'tension{tension}', 2)
                 if vista == 'celular' and n > 3 and not vistas.get('senalador'): g.click('.senalador'); g.wait_for_timeout(80); foto('senalador'); g.click('.visto')

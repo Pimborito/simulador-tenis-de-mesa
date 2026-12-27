@@ -22,5 +22,7 @@ export function crearCamara(escenario, libro, vista) {
     async frenar([x, y]) {
       const r = libro.getBoundingClientRect(); mira = 'mesa'; escenario.dataset.mira = mira; escenario.dataset.frenado = ''; acercar(C.frena, [(x - r.left) / r.width, (y - r.top) / r.height]); await esperar(QUIETO);
     },
+    /** Deja ver dónde cayó y vuelve atrás, si se había ido encima: recién ahí entra el cartel de cómo terminó el punto. */
+    async soltar() { if (!('frenado' in escenario.dataset)) return; await esperar(450); poner(); await esperar(620); },
   };
 }
