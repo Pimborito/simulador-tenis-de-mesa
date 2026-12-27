@@ -73,6 +73,8 @@ export const MODALIDAD_EN_LA_CATEGORIA = /^(Individual|Dobles mixto|Dobles|Equip
 /** Cómo se jugó: individual, dobles, mixto o equipos. `null` si ya lo dice la categoría, si es una serie del equipo o si no se sabe. */
 export const modalidadDe = ({ categoria, serie, modalidadTexto }) => (serie || MODALIDAD_EN_LA_CATEGORIA.test(categoria) ? null : modalidadTexto ?? null);
 export const idDe = (t) => `${t.anio}-${t.semana}-${t.fecha}-${t.tipo}-${t.nombre}-${t.categoria}`;
+/** De qué instancia es un partido: "Zona 7", "Octavos de final", "play-off · dobles". */
+export const instanciaDe = ({ ronda, modalidad }) => [ronda, modalidad === 'individual' ? null : modalidad].filter(Boolean).join(' · ');
 export function rivalesDe(p) {
   const rivales = p.rivales ? p.rivales.map((r) => r.nombre || 'Sin datos').join(' y ') : p.rival?.nombre ?? 'Rival';
   return p.companero?.nombre ? `${rivales} (con ${p.companero.nombre})` : rivales;
