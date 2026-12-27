@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 27/12/2026 | Lo que se provoca en una vida de prueba deja la partida como si hubiera pasado de verdad, no es un cartel suelto (v0.152.0). | Vigente |
 | 27/12/2026 | Las herramientas de prueba andan solo en una vida marcada como de prueba, que se guarda aparte y nunca pisa las otras (aprobado por Román, v0.151.0). | Vigente |
 | 27/12/2026 | La Liga y la Copa se guardan enteras, la edición en juego y la última terminada, para ver cómo va su equipo aunque no juegue (aprobado por Román, v0.150.0). | Vigente |
 | 27/12/2026 | Los rankings Nacional y del TMT se muestran enteros, como el de la federación (pedido de Román, v0.149.0). | Vigente |

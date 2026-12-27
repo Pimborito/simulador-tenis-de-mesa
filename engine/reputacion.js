@@ -44,6 +44,12 @@ export function sumarLogro(jugador, ambito, bono, parteLegado = PARTE_LEGADO.tit
   r.reciente += bono * (1 - parteLegado);
 }
 
+/** Deja su reputación en un ámbito en ese valor, como algo reciente: con las semanas vuelve a la que le toca. */
+export function ponerReputacion(jugador, ambito, valor) {
+  jugador.reputacion[ambito].reciente += valor - reputacionEn(jugador, ambito);
+  jugador.reputacion.valores[ambito] = valor;
+}
+
 /** Suma reputación que no se olvida a quien ya no juega y no pasa por `actualizarReputaciones` (el entrenador, v0.102.0): vale desde ya. */
 export function sumarReputacionPermanente(jugador, ambito, puntos) {
   sumarLogro(jugador, ambito, puntos, 1);

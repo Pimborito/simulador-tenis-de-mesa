@@ -74,8 +74,13 @@ export function revisarMetas(partida, retiro = null) {
   const hechas = new Set(partida.metas.cumplidas.map((m) => m.id));
   const foto = fotoDeLaVida(partida, retiro);
   const nuevas = METAS.filter((m) => !hechas.has(m.id) && cumple(foto, m.cuando));
-  for (const m of nuevas) partida.metas.cumplidas.push({ id: m.id, anio: partida.mundo.anio, edad: partida.usuario.edad, album: 'sobre' });
-  return nuevas.length ? [{ tipo: 'metaCumplida', metas: nuevas.map(({ id, titulo, dificultad }) => ({ id, titulo, dificultad })) }] : [];
+  return nuevas.length ? [cumplirMetas(partida, nuevas)] : [];
+}
+
+/** Anota esas metas como cumplidas hoy. @returns {object} el freno `metaCumplida` */
+export function cumplirMetas(partida, metas) {
+  for (const { id } of metas) partida.metas.cumplidas.push({ id, anio: partida.mundo.anio, edad: partida.usuario.edad, album: 'sobre' });
+  return { tipo: 'metaCumplida', metas: metas.map(({ id, titulo, dificultad }) => ({ id, titulo, dificultad })) };
 }
 
 /**

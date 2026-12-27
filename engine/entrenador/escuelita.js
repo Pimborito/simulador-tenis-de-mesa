@@ -124,7 +124,7 @@ export function sumarTalento(partida) {
 }
 
 /** Aparece un chico: entra al mundo en el club más cercano a la escuelita (ocupa el lugar de uno de los que entran a fin de año) y el entrenador ya lo conoce. */
-function apareceUnChico({ entrenador, mundo, azar }) {
+export function apareceUnChico({ entrenador, mundo, azar }) {
   const e = entrenador.escuelita;
   const t = E.talento;
   const club = mundo.clubes.filter((c) => !c.cerrado && c.mesas > 0).sort((a, b) => distanciaKm(e.zona, a.zona) - distanciaKm(e.zona, b.zona))[0];

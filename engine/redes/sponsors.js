@@ -65,7 +65,7 @@ export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, f
     c.semanasRestantes -= 1;
     if (c.semanaDelCiclo >= SPONSORS.semanasDeCiclo) cerrarCiclo(sponsors, c, { libro, indice, ahora, frenos });
     if (c.semanasRestantes <= 0 && sponsors.contratos.includes(c)) {
-      quitar(sponsors, c, 'vencio', ahora);
+      terminarContrato(sponsors, c, 'vencio', ahora);
       const { fama: famaDelEscalon } = reglas.escalones[c.escalon];
       const renueva = c.faltas === 0 && fama >= Math.max(c.famaAlFirmar, famaDelEscalon) * SPONSORS.renovacionConFama && hayLugarEnElEscalon(sponsors, nuevasOfertas, reglas, c.escalon);
       if (renueva) nuevasOfertas.push(crearOferta({ clave: c.escalon, marca: c.marca, fama, azar, reglas, renovacion: true }));
@@ -77,13 +77,8 @@ export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, f
   sponsors.ofertas = sponsors.ofertas.filter((o) => (o.esperaRestante -= 1) > 0);
   sponsors.ofertas.push(...nuevasOfertas);
   const hayLugar = () => sponsors.contratos.length + sponsors.ofertas.length < maximoDeContratos(reglas.contratosPorFama, fama) && sponsors.ofertas.length < SPONSORS.ofertasPendientes;
-  const alcanza = escalonesQueAlcanza(reglas.escalones, fama).filter(([clave]) => hayLugarEnElEscalon(sponsors, [], reglas, clave));
-  if (alcanza.length && hayLugar() && azar.chance(reglas.chanceSemanal * Math.min(2.5, fama / alcanza[0][1].fama))) {
-    const clave = azar.elegirPonderado(Object.fromEntries(alcanza.map(([k], i) => [k, i + 1])));
-    const ocupadas = new Set([...sponsors.contratos, ...sponsors.ofertas].map((x) => x.marca));
-    const libres = reglas.escalones[clave].marcas.filter((m) => !ocupadas.has(m));
-    if (libres.length) sponsors.ofertas.push(crearOferta({ clave, marca: azar.elegir(libres), fama, azar, reglas }));
-  }
+  const alcanza = escalonesConLugar(sponsors, fama, reglas);
+  if (alcanza.length && hayLugar() && azar.chance(reglas.chanceSemanal * Math.min(2.5, fama / alcanza[0][1].fama))) recibirOferta(sponsors, { fama, azar, reglas });
   if (sponsors.ofertas.some((o) => o.esperaRestante === SPONSORS.semanasDeOferta)) frenos.push({ tipo: 'ofertaSponsor', ofertas: sponsors.ofertas.map(describirOferta) });
   return frenos;
 }
@@ -94,14 +89,33 @@ function hayLugarEnElEscalon(sponsors, nuevasOfertas, reglas, clave) {
   return [...sponsors.contratos, ...sponsors.ofertas, ...nuevasOfertas].filter((x) => x.escalon === clave).length < maximo;
 }
 
+/** Los escalones que alcanza con esa fama y que admiten otro contrato. */
+const escalonesConLugar = (sponsors, fama, reglas) => escalonesQueAlcanza(reglas.escalones, fama).filter(([clave]) => hayLugarEnElEscalon(sponsors, [], reglas, clave));
+
+/** Llega una oferta de una marca que no tenga, de un escalón que alcance (los más altos pesan más). @returns {boolean} si llegó */
+export function recibirOferta(sponsors, { fama, azar, reglas }) {
+  const alcanza = escalonesConLugar(sponsors, fama, reglas);
+  if (!alcanza.length) return false;
+  const clave = azar.elegirPonderado(Object.fromEntries(alcanza.map(([k], i) => [k, i + 1])));
+  const ocupadas = new Set([...sponsors.contratos, ...sponsors.ofertas].map((x) => x.marca));
+  const libres = reglas.escalones[clave].marcas.filter((m) => !ocupadas.has(m));
+  if (!libres.length) return false;
+  sponsors.ofertas.push(crearOferta({ clave, marca: azar.elegir(libres), fama, azar, reglas }));
+  return true;
+}
+
+/** No cumplió con las publicaciones del ciclo: una falta y la multa. @returns {object} el freno `sponsorIncumplido` */
+export function incumplir(c, { libro, indice }) {
+  c.faltas += 1;
+  return { tipo: 'sponsorIncumplido', marca: c.marca, multa: asentar(libro, 'gasto', 'multaDeSponsor', c.pagoSemanal * indice * SPONSORS.multaPorFalta) };
+}
+
 /** Fin de ciclo: se cumplieron las publicaciones o hay multa y una falta (y, con demasiadas, la marca rescinde). */
 function cerrarCiclo(sponsors, c, { libro, indice, ahora, frenos }) {
   if (c.hechas < c.publicaciones) {
-    c.faltas += 1;
-    const multa = asentar(libro, 'gasto', 'multaDeSponsor', c.pagoSemanal * indice * SPONSORS.multaPorFalta);
-    frenos.push({ tipo: 'sponsorIncumplido', marca: c.marca, multa });
+    frenos.push(incumplir(c, { libro, indice }));
     if (c.faltas >= SPONSORS.faltasParaRescindir) {
-      quitar(sponsors, c, 'incumplimiento', ahora);
+      terminarContrato(sponsors, c, 'incumplimiento', ahora);
       frenos.push({ tipo: 'sponsorRescindido', marca: c.marca, motivo: 'incumplimiento' });
     }
   } else c.faltas = 0;
@@ -124,11 +138,12 @@ export function describirOferta(o) {
   return { id: o.id, marca: o.marca, escalon: o.escalon, renovacion: o.renovacion, pagoSemanal: o.pagoSemanal, semanas: o.semanas, publicaciones: o.publicaciones, esperaRestante: o.esperaRestante };
 }
 
-/** Saca un contrato (queda en el historial con el motivo). */
-function quitar(sponsors, c, motivo, ahora) {
+/** Saca un contrato (queda en el historial con el motivo). @returns {object} el contrato */
+export function terminarContrato(sponsors, c, motivo, ahora) {
   sponsors.contratos = sponsors.contratos.filter((x) => x !== c);
   sponsors.historial.push({ marca: c.marca, escalon: c.escalon, desde: c.desde, hasta: { ...ahora }, motivo, cobradoReal: Math.round(c.cobradoReal ?? 0) });
   if (sponsors.historial.length > MAXIMO_DE_HISTORIAL) sponsors.historial.shift();
+  return c;
 }
 
 /**
@@ -158,7 +173,7 @@ export function rescindirContrato(sponsors, contratoId, { libro, indice, ahora }
   const c = sponsors.contratos.find((x) => x.id === contratoId);
   if (!c) return { ok: false, motivo: 'No hay ese contrato' };
   const multa = asentar(libro, 'gasto', 'multaDeSponsor', c.pagoSemanal * indice * SPONSORS.multaPorRescindir);
-  quitar(sponsors, c, 'rescindido', ahora);
+  terminarContrato(sponsors, c, 'rescindido', ahora);
   return { ok: true, multa };
 }
 
@@ -171,7 +186,7 @@ export function sumarFaltas(sponsors, n, ahora) {
   for (const c of [...sponsors.contratos]) {
     c.faltas += n;
     if (c.faltas >= SPONSORS.faltasParaRescindir) {
-      quitar(sponsors, c, 'polemica', ahora);
+      terminarContrato(sponsors, c, 'polemica', ahora);
       rescindidos.push(c.marca);
     }
   }

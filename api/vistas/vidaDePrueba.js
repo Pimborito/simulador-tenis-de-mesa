@@ -4,6 +4,7 @@ import { ADELANTAR, EDITAR } from '../../data/vidaDePrueba.js';
 import { NOMBRES_DIVISION } from '../../data/ranking.js';
 import { proximaVez } from '../../engine/vidaDePrueba/adelantar.js';
 import { loQueSePuedeCambiar } from '../../engine/vidaDePrueba/editar.js';
+import { loQueSePuedeProvocar } from '../../engine/vidaDePrueba/provocar.js';
 import { situacionesListas } from '../vidaDePrueba.js';
 import { clubVisto } from './clubes.js';
 import { fechaDeLaSemana, pesosEnPantalla } from './comun.js';
@@ -19,12 +20,13 @@ function campoVisto(partida, campo) {
 }
 
 export function vistaDeLaVidaDePrueba(partida) {
-  if (!partida.dePrueba) return { dePrueba: false, grupos: [], hechos: [], situaciones: situacionesListas() };
+  if (!partida.dePrueba) return { dePrueba: false, grupos: [], hechos: [], provocar: null, situaciones: situacionesListas() };
   const campos = loQueSePuedeCambiar(partida).map((c) => campoVisto(partida, c));
   return {
     dePrueba: true,
     grupos: Object.entries(EDITAR.grupos).map(([clave, texto]) => ({ clave, texto, campos: campos.filter((c) => c.grupo === clave).map(({ grupo, ...c }) => c) })).filter((g) => g.campos.length),
     hechos: partida.etapa === 'retirado' ? [] : Object.entries(ADELANTAR.hechos).map(([clave, { texto }]) => ({ clave, texto, cuando: fechaDeLaSemana(proximaVez(partida, clave)) })),
+    provocar: partida.etapa === 'retirado' ? null : loQueSePuedeProvocar(partida),
     situaciones: situacionesListas(),
   };
 }

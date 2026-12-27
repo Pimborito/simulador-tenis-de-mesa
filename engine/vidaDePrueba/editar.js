@@ -19,6 +19,7 @@ import { ponerPuestoMundial, puestoMundial, tablaMundial } from '../internaciona
 import { llevarANivel, nivelGeneral } from '../jugador.js';
 import { aplicarLesion } from '../lesiones.js';
 import { ponerPuestoNacional, puestoEnElRanking, tablaDelRanking } from '../nacional/rankingNacional.js';
+import { ponerReputacion, reputacionEn } from '../reputacion.js';
 import { llenar } from '../textos.js';
 import { juegaFederacion, ratingPorNivel } from '../tmt.js';
 
@@ -64,6 +65,8 @@ const cajaDelClub = {
 };
 
 const delEstado = (que) => ({ valor: ({ usuario }) => Math.round(usuario.estado[que]), poner: ({ usuario }, valor) => { usuario.estado[que] = valor; } });
+
+const reputacion = (ambito) => ({ valor: ({ usuario }) => Math.round(reputacionEn(usuario, ambito)), poner: ({ usuario }, valor) => ponerReputacion(usuario, ambito, valor) });
 
 /** Una lesión es `{ zona, gravedad, semanas }`, o null para estar sano. */
 const lesion = {
@@ -176,7 +179,7 @@ const curso = {
 const seguidores = { valor: ({ usuario }) => usuario.seguidores ?? 0, limites: () => ({ min: 0, max: E.seguidoresMaximos }), poner: ({ usuario }, valor) => { usuario.seguidores = valor; } };
 
 const COMO = {
-  edad, plata, seguidores, estres: delEstado('estres'), cansancio: delEstado('cansancio'), lesion, nivel, relacionProfe, club, division, puestoFetemba, puestoNacional, puestoMundial: puestoEnElMundial,
+  edad, plata, seguidores, reputacionNacional: reputacion('nacional'), reputacionInternacional: reputacion('internacional'), estres: delEstado('estres'), cansancio: delEstado('cansancio'), lesion, nivel, relacionProfe, club, division, puestoFetemba, puestoNacional, puestoMundial: puestoEnElMundial,
   prestigio, curso, cajaDelClub,
 };
 const ATRIBUTO = 'atributo:';

@@ -58,8 +58,7 @@ export function jugarSemanaMercado(mundo, azar, { jugadorUsuario = null, inscrip
     if (j === jugadorUsuario) {
       if (yaLlego(r.hasta, hoy)) volver(mundo, j, azar, resultado);
       else if (!r.renovacionOfrecida && yaLlego(r.hasta, sumarSemanas(hoy, MERCADO_EUROPA.semanasParaRenovar)) && puedeRenovar(europa, j)) {
-        r.renovacionOfrecida = true;
-        ofrecerAlUsuario(europa, azar, j, { tipo: 'temporada', divisionId: r.divisionId, equipoId: r.equipoId, renovacion: true }, hoy, r.hasta);
+        ofrecerLaRenovacion(mundo, azar, j);
       }
     } else if (yaLlego(r.hasta, hoy)) {
       if (puedeRenovar(europa, j) && azar.chance(MERCADO_EUROPA.renovacion)) renovar(mundo, j);
@@ -213,6 +212,36 @@ function ofrecerAlUsuario(europa, azar, j, oferta, hoy, vence = sumarSemanas(hoy
     id: azar.nuevoId('of'), ...oferta, equipo: encontrado.equipo.nombre, division: encontrado.division.nombre,
     sueldo: sueldoDe(encontrado.division, oferta.tipo), vence,
   });
+}
+
+/** Le llega hoy una oferta de Europa: de temporada, en la división a la que llega o en la más baja, o medio año en Mirandela si todavía es chico. @returns {Array} las que tiene */
+export function ofrecerEnEuropa(mundo, azar, j) {
+  const { europa } = mundo.internacional;
+  const hoy = { anio: mundo.anio, semana: mundo.semana };
+  if (j.edad >= MERCADO_EUROPA.edadOferta[0]) {
+    const division = divisionParaOfrecer(europa, j, azar) ?? europa.divisiones.filter((d) => d.sexo === j.sexo).sort((a, b) => nivelMinimoDeDivision(a) - nivelMinimoDeDivision(b))[0];
+    ofrecerAlUsuario(europa, azar, j, { tipo: 'temporada', divisionId: division.id, equipoId: azar.elegir(division.equipos).id }, hoy);
+  } else {
+    const { division, equipo } = equipoDeLosChicos(europa, j.sexo, EQUIPO_DE_LOS_CHICOS[j.sexo]);
+    ofrecerAlUsuario(europa, azar, j, { tipo: 'medioAnio', divisionId: division.id, equipoId: equipo.id }, hoy);
+  }
+  return europa.ofertasUsuario;
+}
+
+/** Su equipo le ofrece hoy seguir una temporada más. @returns {object} la oferta */
+export function ofrecerLaRenovacion(mundo, azar, j) {
+  const { europa } = mundo.internacional;
+  const r = j.residencia;
+  r.renovacionOfrecida = true;
+  ofrecerAlUsuario(europa, azar, j, { tipo: 'temporada', divisionId: r.divisionId, equipoId: r.equipoId, renovacion: true }, { anio: mundo.anio, semana: mundo.semana }, r.hasta);
+  return europa.ofertasUsuario.find((o) => o.renovacion);
+}
+
+/** Se le termina hoy el contrato y vuelve. @returns {{ equipo: string|null, division: string|null }} de dónde */
+export function terminarElContrato(mundo, azar, j) {
+  const resultado = { volvieron: [] };
+  volver(mundo, j, azar, resultado);
+  return resultado.volvieron[0];
 }
 
 /**

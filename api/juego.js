@@ -34,6 +34,7 @@ import { abrirEscuelita, cambiarEscuelita, cerrarEscuelita, sumarTalento } from 
 import { contratarEnSuEquipo, despedirDeSuEquipo } from '../engine/entrenador/equipoPropio.js';
 import { mensajesDeGuardado, autoguardar } from './guardar.js';
 import { mensajesDePrueba } from './vidaDePrueba.js';
+import { conLoProvocado } from '../engine/vidaDePrueba/provocar.js';
 import { vistaDeLaProximaVida } from './vistas/empezar.js';
 import { familiaDeLaProximaVida } from '../engine/carrera/renacer.js';
 import { sortearFamilia } from '../engine/economia/familia.js';
@@ -163,13 +164,14 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     gastarLaFamilia();
     sesion.ticker = r.resultado.mundo?.eventos?.map((e) => e.detalle) ?? null;
     sesion.decisiones = decisionesDeArranque();
-    sesion.frenos = r.resultado.frenos.map((f) => {
+    const { frenos, provocado } = conLoProvocado(sesion.partida, r.resultado.frenos);
+    sesion.frenos = frenos.map((f) => {
       const { publico, motor } = describirFreno(sesion.partida, f);
       return { publico, motor, etapa: r.etapa, pideDecidir: publico.opciones.length > 1 || publico.opciones[0].clave !== 'entendido' };
     });
     purgarFrenos();
     const pendiente = guardarSiCorresponde();
-    return listo({ titulos: r.resultado.titulos ?? [], partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
+    return listo({ ...(provocado ? { provocado } : {}), titulos: r.resultado.titulos ?? [], partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
   }
 
   /** Pone una partida en la sesión, sin nada de la que había. */

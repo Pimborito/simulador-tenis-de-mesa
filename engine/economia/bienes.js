@@ -59,7 +59,10 @@ export const precioDelBien = (economia, que) => precio(economia, datosDe(que).pr
 export const valorDelBien = (economia, que) => precioDelBien(economia, que) * (que === 'auto' ? AUTO : VIVIENDAS).valorDeReventa;
 
 /** Lo que valen hoy su casa y su auto (cuentan en el patrimonio). */
-export const valorDeSusBienes = ({ economia, usuario }) => CUALES.filter((que) => tiene(usuario, que)).reduce((s, que) => s + valorDelBien(economia, que), 0);
+export const valorDeSusBienes = ({ economia, usuario }) => bienesQueTiene(usuario).reduce((s, que) => s + valorDelBien(economia, que), 0);
+
+/** Lo que puede vender: el auto y la vivienda, si son suyos. */
+export const bienesQueTiene = (usuario) => CUALES.filter((que) => tiene(usuario, que));
 
 /** Lo que tiene que poner para comprar algo: si ya tiene otra vivienda, la entrega en parte de pago (puede dar negativo: le devuelven). */
 export function loQueHayQuePoner({ economia, usuario }, que) {

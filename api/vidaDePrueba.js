@@ -1,10 +1,11 @@
-// Las vidas de prueba por la API (v0.151.0): empezar una en una situación, cambiarle cosas y adelantarla. Las reglas están en engine/vidaDePrueba/.
+// Las vidas de prueba por la API (v0.151.0): empezar una en una situación, cambiarle cosas, adelantarla y (v0.152.0) provocar algo. Las reglas están en engine/vidaDePrueba/.
 // Una vida de prueba lleva `dePrueba: true` desde que nace y no se le saca. Nada de esto anda en una vida normal, y al guardarse va siempre a su propio lugar (guardado/guardado.js),
 // así que nunca pisa las otras.
 
 import { ADELANTAR, SITUACIONES, VIDA_DE_PRUEBA } from '../data/vidaDePrueba.js';
 import { adelantar, cuandoEs } from '../engine/vidaDePrueba/adelantar.js';
 import { cambiar } from '../engine/vidaDePrueba/editar.js';
+import { provocar } from '../engine/vidaDePrueba/provocar.js';
 import { armarSituacion } from '../engine/vidaDePrueba/situaciones.js';
 import { fechaDeLaSemana } from './vistas/comun.js';
 
@@ -38,6 +39,11 @@ export function mensajesDePrueba(sesion, { empezar, guardarLaVidaNormal, conLoDe
       let r;
       const sePerdio = conLoDecidido(() => { r = cambiar(sesion.partida, que, valor); return r.ok; });
       return r.ok ? { ok: true, sePerdio } : r;
+    },
+
+    provocar: ({ que = null }) => {
+      const motivo = motivoDeNo();
+      return motivo ? no(motivo) : provocar(sesion.partida, que);
     },
 
     adelantar: ({ hasta, semanas = ADELANTAR.semanasPorVez.habitual }) => {

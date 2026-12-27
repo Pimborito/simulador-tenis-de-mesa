@@ -14,7 +14,7 @@ import { REDES_DEL_CLUB } from '../../data/redes.js';
 import { GASTOS } from '../../data/club.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { limitar } from '../util.js';
-import { crearSponsors, escalonesQueAlcanza, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas } from './sponsors.js';
+import { crearSponsors, escalonesQueAlcanza, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas, recibirOferta } from './sponsors.js';
 import { publicacionesEfectivas } from './redes.js';
 
 /** Las redes de un club recién puesto en marcha. */
@@ -107,6 +107,11 @@ export function cerrarSemanaDeRedesDelClub(partida, caja) {
     sponsors: redes, libro: caja, indice: economia.indice, azar, ahora: ahoraDe(mundo),
     fama: famaDelClub(partida), publicaciones, reglas: reglasDelClub(partida),
   }).map((f) => ({ ...f, titular: 'club' }));
+}
+
+/** Le llega al club una oferta de una marca de las que alcanza, si hay. @returns {boolean} si llegó */
+export function recibirOfertaDeAuspicio(partida) {
+  return recibirOferta(partida.club.redes, { fama: famaDelClub(partida), azar: partida.azar, reglas: reglasDelClub(partida) });
 }
 
 // ---------------------------------------------------------------------------------------------------

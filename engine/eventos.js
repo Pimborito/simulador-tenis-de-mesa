@@ -36,38 +36,49 @@ export function crearEstadoDeEventos() {
 
 const semanaAbsoluta = (mundo) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
 
+const relacionConSuPrincipal = (partida) => { const principal = principalDelAyudante(partida); return principal && seguimientoDelPrincipal(partida.entrenador, principal).relacion; };
+
+/** Cada condición de `cuando`: si se cumple hoy con el valor que pide el evento. */
+const CONDICIONES = {
+  edadMin: ({ usuario }, edad) => usuario.edad >= edad,
+  edadMax: ({ usuario }, edad) => usuario.edad <= edad,
+  reputacionLocalMin: ({ usuario }, minimo) => reputacionEn(usuario, 'local') >= minimo,
+  relacionProfeMin: ({ usuario }, minimo) => relacionActual(usuario) >= minimo,
+  estresMin: ({ usuario }, minimo) => usuario.estado.estres >= minimo,
+  prestigioMin: ({ entrenador }, minimo) => (entrenador?.prestigio ?? 0) >= minimo,
+  saldoRealMax: ({ economia }, maximo) => economia.saldo / economia.indice <= maximo,
+  ocupacion: ({ usuario }, cuales) => loQueHace(usuario).some((que) => cuales.includes(que)),
+  clubPropio: ({ club }, si) => Boolean(club) === si,
+  europa: ({ usuario }, si) => Boolean(usuario.residencia) === si,
+  enSeleccion: ({ mundo, usuario }, si) => idsDeLaSeleccion(mundo, mundo.anio).has(usuario.id) === si,
+  tecnico: ({ entrenador }, si) => Boolean(entrenador?.tecnico) === si,
+  alumnosMin: ({ mundo, entrenador }, minimo) => Boolean(entrenador) && alumnosDelEntrenador(mundo, entrenador).length >= minimo,
+  ayudante: (partida, si) => Boolean(principalDelAyudante(partida)) === si,
+  relacionPrincipalMax: (partida, maximo) => (relacionConSuPrincipal(partida) ?? Infinity) <= maximo,
+  sinLesion: ({ usuario }) => !usuario.estado.lesion,
+  sinVacaciones: (partida) => !estaDeVacaciones(partida),
+  seguidoresMin: ({ usuario }, minimo) => (usuario.seguidores ?? 0) >= minimo,
+  conSponsor: ({ redes }, si) => Boolean(redes?.contratos.length) === si,
+  conMarca: ({ eventos }, cuales) => cuales.every((m) => eventos.marcas[m]),
+  sinMarca: ({ eventos }, cuales) => !cuales.some((m) => eventos.marcas[m]),
+  marcaDesde: ({ eventos, mundo }, desde) => Object.entries(desde).every(([m, anios]) => eventos.marcas[m] && mundo.anio - eventos.marcas[m].anio >= anios),
+};
+
+/** La primera condición del evento que hoy no se cumple, sin contar que ya le haya pasado hace poco. @returns {{ que: string, valor: * }|null} */
+export function condicionQueFalta(partida, evento) {
+  const falta = Object.entries(evento.cuando ?? {}).find(([que, valor]) => !CONDICIONES[que](partida, valor));
+  return falta ? { que: falta[0], valor: falta[1] } : null;
+}
+
 /** Si el evento puede pasarle hoy a esta partida. */
 export function cumpleLasCondiciones(partida, evento) {
-  const { usuario, economia, entrenador, club, mundo } = partida;
-  if (!evento.etapas.includes(partida.etapa)) return false;
-  const c = evento.cuando ?? {};
-  if (c.edadMin != null && usuario.edad < c.edadMin) return false;
-  if (c.edadMax != null && usuario.edad > c.edadMax) return false;
-  if (c.reputacionLocalMin != null && reputacionEn(usuario, 'local') < c.reputacionLocalMin) return false;
-  if (c.relacionProfeMin != null && relacionActual(usuario) < c.relacionProfeMin) return false;
-  if (c.estresMin != null && usuario.estado.estres < c.estresMin) return false;
-  if (c.prestigioMin != null && (entrenador?.prestigio ?? 0) < c.prestigioMin) return false;
-  if (c.saldoRealMax != null && economia.saldo / economia.indice > c.saldoRealMax) return false;
-  if (c.ocupacion && !loQueHace(usuario).some((que) => c.ocupacion.includes(que))) return false;
-  if (c.clubPropio != null && Boolean(club) !== c.clubPropio) return false;
-  if (c.europa != null && Boolean(usuario.residencia) !== c.europa) return false;
-  if (c.enSeleccion != null && idsDeLaSeleccion(mundo, mundo.anio).has(usuario.id) !== c.enSeleccion) return false;
-  if (c.tecnico != null && Boolean(entrenador?.tecnico) !== c.tecnico) return false;
-  if (c.alumnosMin != null && (!entrenador || alumnosDelEntrenador(mundo, entrenador).length < c.alumnosMin)) return false;
-  const principal = c.ayudante != null || c.relacionPrincipalMax != null ? principalDelAyudante(partida) : null;
-  if (c.ayudante != null && Boolean(principal) !== c.ayudante) return false;
-  if (c.relacionPrincipalMax != null && (!principal || seguimientoDelPrincipal(entrenador, principal).relacion > c.relacionPrincipalMax)) return false;
-  if (c.sinLesion && usuario.estado.lesion) return false;
-  if (c.sinVacaciones && estaDeVacaciones(partida)) return false;
-  if (c.seguidoresMin != null && (usuario.seguidores ?? 0) < c.seguidoresMin) return false;
-  if (c.conSponsor != null && Boolean(partida.redes?.contratos.length) !== c.conSponsor) return false;
-  const marcas = partida.eventos.marcas;
-  if (c.conMarca && !c.conMarca.every((m) => marcas[m])) return false;
-  if (c.sinMarca && c.sinMarca.some((m) => marcas[m])) return false;
-  for (const [m, anios] of Object.entries(c.marcaDesde ?? {})) if (!marcas[m] || mundo.anio - marcas[m].anio < anios) return false;
   const ultimo = partida.eventos.ultimos[evento.id];
-  return !(ultimo != null && mundo.anio - ultimo < evento.enfriamiento);
+  const fueHacePoco = ultimo != null && partida.mundo.anio - ultimo < evento.enfriamiento;
+  return evento.etapas.includes(partida.etapa) && !fueHacePoco && !condicionQueFalta(partida, evento);
 }
+
+/** Si tiene algo para elegir: con una sola opción de las varias que trae, no se ofrece. */
+export const sePuedeElegir = (partida, evento) => opcionesDisponibles(partida, evento).length >= Math.min(2, evento.opciones.length);
 
 /** Plata en pesos de hoy que cuesta una opción (0 si no cuesta). */
 export function costoDeLaOpcion(partida, opcion) {
@@ -100,17 +111,22 @@ export function opcionesDisponibles(partida, evento) {
 export function avanzarEventos(partida) {
   const { eventos, azar, mundo } = partida;
   if (eventos.pendiente) resolverPendiente(partida, null);
-  const ahora = semanaAbsoluta(mundo);
-  if (ahora - eventos.ultimaSemana < EVENTOS.semanasDeEnfriamientoGlobal) return [];
+  if (semanaAbsoluta(mundo) - eventos.ultimaSemana < EVENTOS.semanasDeEnfriamientoGlobal) return [];
   if (azar.siguiente() >= EVENTOS.chanceSemanal) return [];
-  const candidatos = EVENTOS.lista.filter((e) => cumpleLasCondiciones(partida, e) && opcionesDisponibles(partida, e).length >= Math.min(2, e.opciones.length));
+  const candidatos = EVENTOS.lista.filter((e) => cumpleLasCondiciones(partida, e) && sePuedeElegir(partida, e));
   if (!candidatos.length) return [];
   let punto = azar.siguiente() * candidatos.reduce((s, e) => s + e.peso, 0);
   const elegido = candidatos.find((e) => (punto -= e.peso) < 0) ?? candidatos.at(-1);
-  eventos.pendiente = { id: elegido.id, anio: mundo.anio, semana: mundo.semana };
-  eventos.ultimaSemana = ahora;
-  eventos.ultimos[elegido.id] = mundo.anio;
-  return [{ tipo: 'eventoDeVida', evento: describir(partida, elegido) }];
+  return [dejarPendiente(partida, elegido)];
+}
+
+/** Le pasa ese evento: queda esperando respuesta. @returns {object} el freno */
+export function dejarPendiente(partida, evento) {
+  const { eventos, mundo } = partida;
+  eventos.pendiente = { id: evento.id, anio: mundo.anio, semana: mundo.semana };
+  eventos.ultimaSemana = semanaAbsoluta(mundo);
+  eventos.ultimos[evento.id] = mundo.anio;
+  return { tipo: 'eventoDeVida', evento: describir(partida, evento) };
 }
 
 /** El evento como lo ve el jugador: título, texto y las opciones que puede elegir. */

@@ -18,7 +18,7 @@ import { asentar, precio } from '../economia/cuenta.js';
 import { famaDeRedes, acercarSeguidores } from '../reputacion.js';
 import { limitar } from '../util.js';
 import {
-  crearSponsors, maximoDeContratos, factorPorSeguidores, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, sumarFaltas, publicacionesPedidas,
+  crearSponsors, maximoDeContratos, factorPorSeguidores, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, sumarFaltas, publicacionesPedidas, recibirOferta,
 } from './sponsors.js';
 
 /** El estado de redes de una vida nueva. */
@@ -91,12 +91,8 @@ export function cerrarSemanaDeRedes(partida, { publicadas = 0, titulos = [] } = 
 
   // Un momento viral: un salto de seguidores que después baja lento.
   const V = REDES.viral;
-  const ahoraAbs = semanaAbsoluta(mundo);
-  if (ahoraAbs - redes.ultimoViral >= V.enfriamientoSemanas && azar.chance(V.chanceBase + V.chancePorPublicacion * publicaciones + (titulos.length ? V.chancePorTitulo : 0))) {
-    const ganados = Math.round((usuario.seguidores ?? 0) * azar.entre(...V.salto) + V.saltoMinimo);
-    usuario.seguidores = (usuario.seguidores ?? 0) + ganados;
-    redes.ultimoViral = ahoraAbs;
-    frenos.push({ tipo: 'momentoViral', seguidores: ganados });
+  if (semanaAbsoluta(mundo) - redes.ultimoViral >= V.enfriamientoSemanas && azar.chance(V.chanceBase + V.chancePorPublicacion * publicaciones + (titulos.length ? V.chancePorTitulo : 0))) {
+    frenos.push(hacerseViral(partida));
   }
   redes.seguidoresMaximos = Math.max(redes.seguidoresMaximos, usuario.seguidores ?? 0);
   anotarLosSeguidores(partida);
@@ -106,6 +102,14 @@ export function cerrarSemanaDeRedes(partida, { publicadas = 0, titulos = [] } = 
     fama: famaDeLaPersona(partida), publicaciones, reglas: reglasDeLaPersona(partida),
   }));
   return frenos;
+}
+
+/** Un salto de seguidores. @returns {object} el freno `momentoViral` */
+export function hacerseViral({ usuario, redes, azar, mundo }) {
+  const seguidores = Math.round((usuario.seguidores ?? 0) * azar.entre(...REDES.viral.salto) + REDES.viral.saltoMinimo);
+  usuario.seguidores = (usuario.seguidores ?? 0) + seguidores;
+  redes.ultimoViral = semanaAbsoluta(mundo);
+  return { tipo: 'momentoViral', seguidores };
 }
 
 /** Anota con cuántos seguidores cerró la semana que se acaba de jugar (el mundo ya pasó a la siguiente). Guarda las últimas `REDES.semanasDelHistorial`. */
@@ -125,6 +129,11 @@ export function comoVienenLosSeguidores({ usuario, redes }) {
   const cuantas = Math.min(SEMANAS_POR_ANIO, semanas.length - 1);
   const desde = (n) => (usuario.seguidores ?? 0) - semanas.at(-1 - n).seguidores;
   return { semanas, enLaSemana: desde(1), enElAnio: { cambio: desde(cuantas), semanas: cuantas } };
+}
+
+/** Le llega una oferta de una marca de las que alcanza con su fama, si hay. @returns {boolean} si llegó */
+export function recibirOfertaDeMarca(partida) {
+  return recibirOferta(partida.redes, { fama: famaDeLaPersona(partida), azar: partida.azar, reglas: reglasDeLaPersona(partida) });
 }
 
 // ---------------------------------------------------------------------------------------------------

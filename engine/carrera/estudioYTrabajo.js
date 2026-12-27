@@ -127,8 +127,13 @@ export function avanzarEnLaCarrera(usuario, franjas) {
   if (!franjas || !estudia(usuario)) return null;
   vida.avances[vida.carrera] = (vida.avances[vida.carrera] ?? 0) + franjas;
   if (vida.avances[vida.carrera] < FRANJAS_DE_LA_CARRERA) return null;
-  const { carrera } = vida;
-  usuario.formacion.titulos = [...titulosDe(usuario.formacion), carrera];
+  return recibirse(usuario, vida.carrera);
+}
+
+/** Se recibe de esa carrera: suma el título y deja de estudiar. @returns {string} la carrera */
+export function recibirse(usuario, carrera) {
+  const { vida, formacion } = usuario;
+  formacion.titulos = [...titulosDe(formacion), carrera];
   delete vida.avances[carrera];
   Object.assign(vida, { estudio: 'nada', carrera: null });
   return carrera;
