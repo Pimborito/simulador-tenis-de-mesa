@@ -174,6 +174,7 @@ Anotado sin arreglar nada: primero la lista entera y después se decide el orden
 | 5 | Titular de la Selección Sub-13: todos los WTT le salen pagos | Regla del motor: paga todos los viajes de afuera del año a cualquier titular, de cualquier categoría | Motor | Lo ve Román con el otro chat |
 | 6 | El profe arma siempre la misma semana, no aprovecha las vacaciones y no se sabe qué ejercicios va a hacer | De 10 a 12 años el plan normal es fijo (4 turnos) y las mañanas de vacaciones se usan desde los 13. Los 3 ejercicios de cada sesión salen por sorteo al entrenar, sin mirar qué le falta mejorar; por eso no se pueden mostrar antes | Motor (decidirlos al armar la semana, según lo que le falta) e interfaz (mostrarlos en el cuaderno) | A decidir |
 | 7 | En "Rankings" de la laptop faltan el TMT y el Ranking Nacional | Su puesto y su rating ya llegan (`ranking.nacional` y `ranking.tmt`); las tablas enteras, no | Interfaz (lo suyo) y motor (las tablas) | A decidir |
+| 8 | Al poner una clase particular deja marcar todos los ejercicios aunque diga "uno o dos", y recién avisa al confirmar. Además no dice qué mejora cada uno | Pide que con dos marcados no se pueda marcar un tercero y que cada ejercicio diga qué trabaja. Lo que trabaja ya llega (`pideEjercicios.opciones[].atributos`) y ya se muestra igual en "Pedirle un ejercicio": se usa la misma forma, en toda actividad que pida ejercicios | Interfaz | A decidir |
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
