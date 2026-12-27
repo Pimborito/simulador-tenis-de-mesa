@@ -44,13 +44,14 @@ function armarDias(plan, cronologia, sesiones, torneos) {
 
 /** Juega una semana. Los avisos (`freno`) llegan siempre con la semana ya jugada. */
 export async function jugarSemana(antes) {
-  const { dias } = await ver('plantilla'); const { estado } = await enviar('continuar');
+  const { dias } = await ver('plantilla'); const { estado, provocado } = await enviar('continuar');
   const [cronologia, entrenamiento, jugados, plata, despues] = await Promise.all([ver('cronologiaDeLaSemana'), ver('entrenamientoDeLaSemana'), ver('torneosJugados'), ver('historialEconomia'), comoEsta()]);
   const { anio, semana } = cronologia.semana; let torneos = jugados.torneos.filter((t) => t.anio === anio && t.semana === semana);
   if (torneos.some((t) => t.tipo === 'selectivo')) { const { selecciones } = await ver('seleccion'); torneos = torneos.map((t) => conSuClasificacion(t, selecciones)); }
   const cuenta = plata.semanas.at(-1);
   return {
     fecha: antes.fecha, dias: await prepararFotos(armarDias(diasDelPlan(dias), cronologia.franjas, entrenamiento.sesiones, torneos)), torneos, antes, despues,
+    noSalio: provocado && !provocado.salio ? provocado.motivo : null, // lo elegido en el panel de pruebas
     limites: entrenamiento.sesiones.flatMap((s) => s.limites ?? []).filter((l) => l.sinGananciaPorLimite), plata: { entro: cuenta.ingresos.valor, salio: cuenta.gastos.valor }, freno: estado.freno ?? null, sinPagar: loSinPagar(cronologia, estado.freno), pedido: cronologia.franjas.some((f) => f.realizado.tipo === 'club') ? entrenamiento.pedido : null, // sin turnos del club no hay nada que contestar
   };
 }

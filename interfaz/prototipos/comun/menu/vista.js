@@ -1,5 +1,6 @@
 // Lo que se ve en el menú y al salir con algo sin guardar. No sabe de dónde salen los datos.
 import { limpio } from '../objetos/piezas.js';
+import { activadas } from '../situaciones/llave.js';
 
 const figurita = (n) => `<img src="${new URL(`./imagenes/${n}.webp`, import.meta.url).href}" alt="" decoding="sync">`;
 export const FIGURITAS = ['cuaderno', 'laptop', 'lata', 'album', 'celular'].map((n) => new URL(`./imagenes/${n}.webp`, import.meta.url).href);
@@ -16,11 +17,13 @@ function lugar([clave, { texto, pendiente = clave, dibujo = () => figurita(clave
 }
 const cuando = ({ anio, semana }) => `semana ${semana} de ${anio}`;
 const guardar = ({ sinGuardar, guardada }) => (sinGuardar ? `<button class="oro" data-menu="guardar">Guardar<small>Lo último guardado: ${cuando(guardada)}</small></button>` : `<button class="oro" disabled>Todo guardado<small>${cuando(guardada).replace('s', 'S')}</small></button>`);
+/** La vida de prueba se guarda sola; en su lugar va la entrada a su panel. */
+const A_LAS_PRUEBAS = '<button class="oro" data-llave>Pruebas<small>Cambiar, adelantar o provocar algo</small></button>';
 
 /** @param {{ estas: string, pendientes: string[], cara: string, escudo: string, fecha: string, dePrueba: boolean, sinGuardar: boolean, guardada: { anio: number, semana: number } }} d */
 export const menu = (d, mal = '') => `<div class="menu-arriba"><h2>Menú</h2><p>${d.dePrueba ? 'De prueba · ' : ''}${limpio(d.fecha)}</p><button class="menu-cerrar" data-menu="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <nav class="menu-lugares">${Object.entries(LUGARES).map((l) => lugar(l, d)).join('')}</nav>
-  ${guardar(d)}<p class="menu-mal" role="alert">${limpio(mal)}</p>
+  ${d.dePrueba && activadas() ? A_LAS_PRUEBAS : guardar(d)}<p class="menu-mal" role="alert">${limpio(mal)}</p>
   <div class="menu-abajo"><button class="borde" data-menu="ajustes">Ajustes</button><button class="borde" data-menu="salir">Pantalla principal</button></div>`;
 
 /** Antes de ir a la pantalla principal con algo sin guardar. */
