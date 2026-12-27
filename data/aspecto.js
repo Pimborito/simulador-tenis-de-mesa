@@ -1,4 +1,4 @@
-// Cómo es el personaje del usuario (v0.111.0; lo usa engine/carrera/aspecto.js). Solo se dibuja: no cambia nada del juego. Las claves son las que dibuja la interfaz
+// Cómo es el personaje del usuario (v0.111.0) y cada profe (v0.144.0); lo usa engine/carrera/aspecto.js. Solo se dibuja: no cambia nada del juego. Las claves son las que dibuja la interfaz
 // (`interfaz/prototipos/crear-01/`). `alAzar` es el peso con que sale lo que no se elige (1 si falta), por sexo cuando es distinto; con 0 solo se puede elegir.
 
 export const ASPECTO = {
@@ -42,10 +42,10 @@ export const ASPECTO = {
 /** Los anteojos van aparte: sí o no. `alAzar`, la chance de que le toquen. */
 export const ANTEOJOS = { texto: 'Anteojos', si: 'Con anteojos', no: 'Sin anteojos', alAzar: 0.2 };
 
-/** La barba también va aparte: se cambia durante la vida, no al crearla. Todos empiezan con `alEmpezar`. */
+/** La barba también va aparte: el usuario la cambia durante la vida, no al crearla, y empieza con `alEmpezar`. `alAzar` es el peso con que le toca a un profe. */
 export const BARBA = {
   texto: 'Barba', sexo: 'm', desdeEdad: 18, alEmpezar: 'ninguna',
-  opciones: { ninguna: { nombre: 'Sin barba' }, corta: { nombre: 'De pocos días' }, completa: { nombre: 'Completa' }, candado: { nombre: 'Candado' }, bigote: { nombre: 'Bigote' } },
+  opciones: { ninguna: { nombre: 'Sin barba', alAzar: 5 }, corta: { nombre: 'De pocos días', alAzar: 2 }, completa: { nombre: 'Completa', alAzar: 1.4 }, candado: { nombre: 'Candado', alAzar: 1 }, bigote: { nombre: 'Bigote', alAzar: 0.6 } },
 };
 
 /** Lo que el heredero saca del que se retiró si no se elige otra cosa (las canas no se heredan). */
