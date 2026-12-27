@@ -1,5 +1,6 @@
 // El juego en una sola página: el motor arranca una vez y las pantallas se cambian adentro. Cómo se suma una pantalla está en LEEME.md.
 import { adelantarFotos, bajarFotos, bajarLetras, fotosDeLasHojas } from '../comun/pantalla/fotos.js';
+import { crearMenu, fotosDelMenu } from '../comun/menu/menu.js';
 import { crearVidas } from '../comun/vidas/vidas.js';
 import { pantalla as celular } from '../celular-01/pantalla.js';
 import { pantalla as club } from '../club-01/pantalla.js';
@@ -14,7 +15,7 @@ import { pantalla as laptop } from '../torneos-01/pantalla.js';
 import { cargarTodo, mostrarCarga } from './carga.js';
 
 const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular };
-const vidas = crearVidas(new URL('./trabajador.js', import.meta.url));
+const vidas = crearVidas(new URL('./trabajador.js', import.meta.url)); const DE_UNA_VIDA = (clave) => !['portada', 'crear'].includes(clave);
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;
 
@@ -30,7 +31,7 @@ const bajadas = Promise.all([...letras, ...[...hojas.values()].map(({ l }) => l)
 /** Las fotos que ponen las hojas de estilo de una pantalla. `sirve`: ver `fotosDeLasHojas`. */
 const fotosDeEstilo = (clave, sirve = PANTALLAS[clave].deEstilo) => fotosDeLasHojas([...hojas.values()].filter(({ de }) => de.has(clave)).map(({ l, media }) => ({ hoja: l.sheet, media })), sirve);
 /** Todo lo que usan las pantallas. */
-const todo = async () => (await Promise.all(Object.entries(PANTALLAS).map(async ([clave, p]) => [...fotosDeEstilo(clave, () => true), ...(await p.fotos?.() ?? [])]))).flat().map(String);
+const todo = async () => (await Promise.all(Object.entries(PANTALLAS).map(async ([clave, p]) => [...fotosDeEstilo(clave, () => true), ...(await p.fotos?.() ?? [])]))).concat(fotosDelMenu()).flat().map(String);
 
 const direccion = (clave, datos) => { const p = new URLSearchParams({ ...(clave !== 'portada' && { pantalla: clave }), ...datos }).toString(); return location.pathname + (p && `?${p}`); };
 function deLaDireccion() { const { pantalla: clave = 'portada', ...datos } = Object.fromEntries(new URLSearchParams(location.search)); return clave in PANTALLAS ? [clave, datos] : ['portada', {}]; }
@@ -72,17 +73,24 @@ let tocado = null; addEventListener('click', ({ target }) => { tocado = target.c
 /** Vuelve a la pantalla de donde se vino, sin sumar pasos al botón de volver del celular. */
 async function volver(clave, datos) { await ir(clave, datos, { reemplaza: true }); if (history.state?.desde === clave) { yaVolvio = true; history.back(); } }
 let yaVolvio = false;
+const menu = crearMenu({ vidas, ir, volver, donde: () => ({ clave: puesta.clave, vida: Number(puesta.datos.vida) }) });
 addEventListener('popstate', async () => {
   if (yaVolvio) { yaVolvio = false; return; } // la pantalla ya está puesta: solo se acomoda el historial
   while (yendo) await new Promise((listo) => { setTimeout(listo, 60); });
-  if (puesta?.alVolver?.()) { history.pushState(history.state, '', direccion(puesta.clave, puesta.datos)); return; } // se resolvió adentro: se queda
-  const [clave, datos] = deLaDireccion(); ir(clave, datos, { reemplaza: true });
+  const quedarse = () => history.pushState(history.state, '', direccion(puesta.clave, puesta.datos));
+  if (menu.cerrar() || puesta?.alVolver?.()) { quedarse(); return; } // se resolvió adentro
+  const [clave, datos] = deLaDireccion(); if (vidas.sinGuardar && !DE_UNA_VIDA(clave)) { quedarse(); menu.salir(); return; } // sale de la vida: antes pregunta
+  ir(clave, datos, { reemplaza: true });
 });
+
+// Con algo sin guardar, dejar la app deja una copia de rescate, y cerrar la pestaña pide confirmación.
+addEventListener('visibilitychange', () => { if (document.hidden) vidas.rescatar(); });
+addEventListener('beforeunload', (e) => { if (vidas.sinGuardar) e.preventDefault(); });
 
 try {
   const motor = vidas.iniciar(); motor.catch(() => {}); const escena = document.querySelector('#escena .foto');
   mostrarCarga(Promise.all([bajarFotos([getComputedStyle(escena).backgroundImage.slice(5, -2)]), document.fonts.load('italic 1em b'), document.fonts.load('700 1em k')]));
   await bajadas; await Promise.all([cargarTodo(await todo(), motor), bajarLetras()]);
-  const [clave, datos] = deLaDireccion(); await adelantarLasQueSiguen(clave);
-  await ir(clave, datos, { reemplaza: true });
+  const [clave, datos] = deLaDireccion(); const quedoSinGuardar = DE_UNA_VIDA(clave) && (await vidas.listar())[datos.vida - 1]?.rescate; const [primera, conQue] = quedoSinGuardar ? ['portada', { retomar: datos.vida }] : [clave, datos];
+  await adelantarLasQueSiguen(primera); await ir(primera, conQue, { reemplaza: true });
 } catch (error) { document.body.className = ''; document.body.innerHTML = `<p style="margin: 40vh auto; max-width: 20em; padding: 20px; text-align: center; color: #fff3d8; font: 20px/1.4 n, sans-serif">${error.message}</p>`; }

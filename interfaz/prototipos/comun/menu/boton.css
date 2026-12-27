@@ -1,0 +1,2 @@
+/* El botón del menú. En la habitación y en el cuaderno, que no tienen puerta, lo ubica su hoja. En las demás va al lado de la puerta, apoyado a la misma altura que su cartel. */
+.puerta + .del-menu { align-self: end; margin: 0 auto 7px 4px; }

@@ -23,6 +23,7 @@ footer { position: fixed; left: var(--izquierda); right: var(--izquierda); botto
 .ocupado .oro { opacity: .6; }
 
 footer .puerta { --puerta: 56px; } footer .puerta b { font-size: 16px; } /* más grande taparía los íconos */
+footer .puerta + .del-menu { margin-left: -9px; } /* que no tape las calcomanías */
 
 /* Pantalla parada: la laptop de cerca, con los costados afuera. */
 @media (max-aspect-ratio: 11/10) {

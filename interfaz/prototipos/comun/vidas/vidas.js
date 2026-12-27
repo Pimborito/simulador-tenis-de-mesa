@@ -1,43 +1,67 @@
-// Las vidas guardadas: tres lugares, uno por carnet de la mesa. Cada vida se guarda siempre en el suyo.
+// Las vidas guardadas: tres lugares, uno por carnet de la mesa. Cada vida se guarda siempre en el suyo y solo cuando lo pide el jugador (o cada tanto, si lo eligió en Ajustes).
+// Aparte va la copia de rescate, por si se cierra el juego con algo sin guardar: nunca pisa lo guardado y se borra al guardar o al salir sin guardar.
 import { crearServicio } from '../servicio.js';
 
 export const LUGARES = [1, 2, 3];
-const ranura = (lugar) => `manual${lugar}`;
+const ranura = (lugar) => `manual${lugar}`; const deRescate = (lugar) => `rescate${lugar}`;
 const APUNTES = 'una-vida-de-mesa:apuntes:'; // lo que cada vida elige en las pantallas y al motor no le importa
-const DIFICULTAD = 'una-vida-de-mesa:dificultad';
+const DIFICULTAD = 'una-vida-de-mesa:dificultad'; const AUTOMATICO = 'una-vida-de-mesa:guardado-automatico';
+/** Cada cuánto se guarda solo. `toca`: con cuándo se guardó la última vez y cuándo es ahora, `{ anio, semana }`. */
+const SEMANAS_DEL_ANIO = 52; const semanasEntre = (a, b) => (b.anio - a.anio) * SEMANAS_DEL_ANIO + b.semana - a.semana;
+const AUTOMATICOS = { nunca: { texto: 'Nunca', toca: () => false }, anio: { texto: 'Cada año', toca: (antes, hoy) => hoy.anio > antes.anio }, mes: { texto: 'Cada mes', toca: (antes, hoy) => semanasEntre(antes, hoy) >= 4 } };
 
 /** @param {URL} trabajador el del juego */
 export function crearVidas(trabajador) {
   const servicio = crearServicio(trabajador); const { enviar } = servicio;
   let abierta = null; // el lugar de la vida que el motor tiene abierta: volver a entrar no la lee de nuevo
+  let sinGuardar = false; let sinRescatar = false; let rescatando = Promise.resolve(); // si cambió algo desde que se guardó y desde la última copia de rescate
 
   /** La dificultad vale para todas las vidas y el motor no la guarda: queda en el navegador y se la decimos cada vez que se abre. */
   async function ajustar(dificultad = leerDificultad()) {
-    const { ajustes } = await enviar('ajustes', { partidosEnVivo: 'ninguno', ...(dificultad && { dificultad }) });
+    const { ajustes } = await enviar('ajustes', { partidosEnVivo: 'ninguno', autoguardar: false, ...(dificultad && { dificultad }) });
     try { localStorage.setItem(DIFICULTAD, ajustes.dificultad); } catch { /* sin lugar donde guardarla, vale hasta cerrar */ }
     return ajustes;
   }
 
+  async function borrarRescate(lugar) { await rescatando; await enviar('borrarGuardado', { ranura: deRescate(lugar) }); }
+
   return {
     servicio, ajustar,
     async iniciar() { await servicio.iniciar(); await ajustar().catch(() => ajustar('normal')); },
-    /** Lo que hay en cada lugar: la vida (con `lugar` y, la que se guardó última, `ultima`) o `null`. */
+    /** Lo que hay en cada lugar: la vida (con `lugar`, `ultima` la que se guardó última y `rescate` si quedó algo más nuevo sin guardar) o `null`. */
     async listar() {
       const { ranuras } = await enviar('guardados');
-      const vidas = LUGARES.map((lugar) => { const v = ranuras.find((r) => r.ranura === ranura(lugar)); return v ? { ...v, lugar } : null; });
+      const vidas = LUGARES.map((lugar) => { const v = ranuras.find((r) => r.ranura === ranura(lugar)); const copia = v && ranuras.find((r) => r.ranura === deRescate(lugar)); return v ? { ...v, lugar, rescate: copia && copia.fecha > v.fecha ? copia : null } : null; });
       const ultima = vidas.filter(Boolean).sort((a, b) => new Date(b.fecha) - new Date(a.fecha))[0]; if (ultima) ultima.ultima = true;
       return vidas;
     },
     async lugarLibre() { return LUGARES[(await this.listar()).indexOf(null)] ?? null; },
     /** Empieza una vida y la guarda en su lugar. */
-    async empezar(lugar, datos) { abierta = null; borrarApuntes(lugar); await enviar('nuevaPartida', datos); await this.guardar(lugar); },
+    async empezar(lugar, datos) { await this.rescatar(); abierta = null; borrarApuntes(lugar); await enviar('nuevaPartida', datos); await this.guardar(lugar); },
     async abrir(lugar) {
       if (abierta === lugar) return enviar('estado');
       if (!(await this.listar())[lugar - 1]) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
-      abierta = null; const respuesta = await enviar('cargar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta;
+      await this.rescatar(); abierta = null; sinGuardar = sinRescatar = false; const respuesta = await enviar('cargar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta;
     },
-    async guardar(lugar) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta; },
-    async borrar(lugar) { if (abierta === lugar) abierta = null; borrarApuntes(lugar); await enviar('borrarGuardado', { ranura: ranura(lugar) }); },
+    async guardar(lugar = abierta) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; sinGuardar = sinRescatar = false; await borrarRescate(lugar); return respuesta; },
+    /** Algo cambió en la vida abierta y todavía no se guardó. */
+    cambio() { sinGuardar = sinRescatar = true; },
+    get sinGuardar() { return sinGuardar; },
+    /** Terminó una semana: se guarda si toca el automático y, si no, queda la copia de rescate. */
+    async pasoLaSemana() {
+      this.cambio(); const [guardada, { estado }] = await Promise.all([this.listar().then((v) => v[abierta - 1]), enviar('estado')]);
+      if (AUTOMATICOS[this.automatico].toca(guardada, estado.fecha)) await this.guardar(); else await this.rescatar();
+    },
+    /** Deja la copia de rescate si hay algo sin guardar. En medio de una semana no se puede: queda la anterior. */
+    rescatar() { if (abierta && sinRescatar) { sinRescatar = false; const lugar = abierta; rescatando = rescatando.then(() => enviar('guardar', { ranura: deRescate(lugar) })).catch(() => { sinRescatar = true; }); } return rescatando; },
+    /** Abre la vida desde su copia de rescate: sigue sin guardar hasta que el jugador guarde. */
+    async retomar(lugar) { abierta = null; await enviar('cargar', { ranura: deRescate(lugar) }); abierta = Number(lugar); sinGuardar = true; },
+    /** Descarta lo que no se guardó. */
+    async soltar(lugar = abierta) { if (abierta === lugar) { abierta = null; sinGuardar = sinRescatar = false; } await borrarRescate(lugar); },
+    automaticos: Object.entries(AUTOMATICOS).map(([clave, { texto }]) => ({ clave, texto })),
+    get automatico() { try { const cual = localStorage.getItem(AUTOMATICO); return cual in AUTOMATICOS ? cual : 'nunca'; } catch { return 'nunca'; } },
+    set automatico(cual) { try { localStorage.setItem(AUTOMATICO, cual); } catch { /* sin lugar donde guardarlo, queda en nunca */ } },
+    async borrar(lugar) { await this.soltar(lugar); borrarApuntes(lugar); await enviar('borrarGuardado', { ranura: ranura(lugar) }); },
     /** Lo que la vida de un lugar dejó elegido en las pantallas. Queda en este navegador y no viaja en la copia. */
     apuntes(lugar) { try { return JSON.parse(localStorage.getItem(APUNTES + lugar)) ?? {}; } catch { return {}; } },
     apuntar(lugar, cambios) { try { localStorage.setItem(APUNTES + lugar, JSON.stringify({ ...this.apuntes(lugar), ...cambios })); } catch { /* sin lugar donde guardarlo, vale hasta cerrar */ } },
@@ -50,7 +74,7 @@ export function crearVidas(trabajador) {
     async traer(archivo) {
       const lugar = await this.lugarLibre(); if (!lugar) throw new Error('Los tres lugares están ocupados: borrá una vida para traer otra.');
       const bytes = new Uint8Array(await archivo.arrayBuffer()); let texto = ''; for (let i = 0; i < bytes.length; i += 0x8000) texto += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      abierta = null; try { await enviar('importar', { base64: btoa(texto) }); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
+      await this.rescatar(); abierta = null; try { await enviar('importar', { base64: btoa(texto) }); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
       await this.guardar(lugar); return lugar;
     },
   };

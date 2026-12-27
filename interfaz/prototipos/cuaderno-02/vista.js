@@ -7,6 +7,7 @@ import { deLaEscuela } from './escuela.js';
 import { nombreDelProfe } from './profe.js';
 import { enElCatalogo } from '../cuaderno-01/semana.js';
 import { limpio } from '../cuaderno-01/dibujos.js';
+import { BOTON_DEL_MENU } from '../comun/menu/boton.js';
 import { comparada, DONDE_PONERLO, fotoDelEditor, propuesta, resumen, semana } from './paginas.js';
 
 export const enPc = matchMedia('(min-width: 861px) and (min-height: 540px)');
@@ -23,7 +24,7 @@ const libro = () => `<div class="libro">${LADOS.map((l) => `<div class="lado ${l
 /** Los dos botones del celular. El del profe dice cuántas cosas tiene para decir; sin profe o en un campamento, no está. */
 function barra({ plan, propuesta: p, consejos, campamento }) {
   const dice = consejos.length + Boolean(plan.avisoDelPlan);
-  return `<nav class="barra">${p.disponible && !campamento ? `<button class="del-profe" data-a="profe" ${dice ? `data-dice="${dice}"` : ''}>${nombreDelProfe(p)}</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}</nav>`;
+  return `<nav class="barra">${p.disponible && !campamento ? `<button class="del-profe" data-a="profe" ${dice ? `data-dice="${dice}"` : ''}>${nombreDelProfe(p)}</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}${BOTON_DEL_MENU}</nav>`;
 }
 /** Lo que se suma o cambia en la hoja del celular. */
 function escritoEnLaHoja(d) {

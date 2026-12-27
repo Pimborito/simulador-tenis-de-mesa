@@ -1,0 +1,28 @@
+// Lo que se ve en el menú y al salir con algo sin guardar. No sabe de dónde salen los datos.
+import { limpio } from '../objetos/piezas.js';
+
+const figurita = (n) => `<img src="${new URL(`./imagenes/${n}.webp`, import.meta.url).href}" alt="" decoding="sync">`;
+export const FIGURITAS = ['cuaderno', 'laptop', 'lata', 'album', 'celular'].map((n) => new URL(`./imagenes/${n}.webp`, import.meta.url).href);
+const PUERTA = new URL('../volver/puerta.webp', import.meta.url).href;
+/** Los lugares del menú. `pendiente`: el objeto de la habitación que lo abre, si no se llama igual. */
+const LUGARES = {
+  habitacion: { texto: 'Habitación', dibujo: () => `<img src="${PUERTA}" alt="" decoding="sync">` }, cuaderno: { texto: 'Mi semana' }, laptop: { texto: 'Torneos' }, perfil: { texto: 'Mi perfil', pendiente: 'jugador', dibujo: ({ cara }) => `<img class="menu-cara" src="${cara}" alt="" decoding="sync">` },
+  club: { texto: 'Mi club', pendiente: 'bandera', dibujo: ({ escudo }) => escudo }, lata: { texto: 'Mis ahorros' }, album: { texto: 'Mi álbum' }, celular: { texto: 'Mi celular' },
+};
+
+function lugar([clave, { texto, pendiente = clave, dibujo = () => figurita(clave) }], d) {
+  const aca = clave === d.estas; const espera = !aca && d.pendientes.includes(pendiente);
+  return `<button class="menu-lugar ${espera ? 'con-algo' : ''}" ${aca ? 'aria-current="page" disabled' : `data-menu="ir:${clave}"`}${espera ? ` aria-label="${texto}: hay algo para hacer"` : ''}><i>${dibujo(d)}</i><span>${texto}${aca ? '<small>Estás acá</small>' : ''}</span></button>`;
+}
+const cuando = ({ anio, semana }) => `semana ${semana} de ${anio}`;
+const guardar = ({ sinGuardar, guardada }) => (sinGuardar ? `<button class="oro" data-menu="guardar">Guardar<small>Lo último guardado: ${cuando(guardada)}</small></button>` : `<button class="oro" disabled>Todo guardado<small>${cuando(guardada).replace('s', 'S')}</small></button>`);
+
+/** @param {{ estas: string, pendientes: string[], cara: string, escudo: string, fecha: string, sinGuardar: boolean, guardada: { anio: number, semana: number } }} d */
+export const menu = (d, mal = '') => `<div class="menu-arriba"><h2>Menú</h2><p>${limpio(d.fecha)}</p><button class="menu-cerrar" data-menu="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav class="menu-lugares">${Object.entries(LUGARES).map((l) => lugar(l, d)).join('')}</nav>
+  ${guardar(d)}<p class="menu-mal" role="alert">${limpio(mal)}</p>
+  <div class="menu-abajo"><button class="borde" data-menu="ajustes">Ajustes</button><button class="borde" data-menu="salir">Pantalla principal</button></div>`;
+
+/** Antes de ir a la pantalla principal con algo sin guardar. */
+export const alSalir = ({ guardada, hoy }) => `<h2>Tenés cosas sin guardar</h2><p>${guardada.anio === hoy.anio && guardada.semana === hoy.semana ? `Guardaste en esta misma semana, la ${cuando(guardada).slice(7)}, y después cambiaste algo.` : `Lo último que guardaste es la ${cuando(guardada)}. Si salís sin guardar, volvés a esa semana.`}</p>
+  <button class="oro" data-menu="guardarYSalir">Guardar y salir</button><button class="borde rojo" data-menu="salirSinGuardar">Salir sin guardar</button><button class="borde" data-menu="cerrar">Seguir jugando</button>`;
