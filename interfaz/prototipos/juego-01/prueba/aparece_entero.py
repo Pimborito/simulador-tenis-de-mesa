@@ -132,7 +132,7 @@ with sync_playwright() as p:
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('pases, club', lambda: tocar('[data-a=bandera]')); mirar('pases, la lista', lambda: tocar('[data-a="abrir:pase"]'), 1); mirar('pases, otro club', lambda: tocar('.club-del-pase >> nth=1'), 1.6)
     # el panel de pruebas, con una copia de esa vida
-    tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); tocar('[data-menu=abrir]'); tocar('[data-menu=ajustes]'); tocar('[data-llave]'); mirar('la copia de prueba', lambda: tocar('[data-prueba="copia:2"]'), 3.5)
+    tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); tocar('[data-menu=abrir]'); tocar('[data-menu=ajustes]'); tocar('[data-llave]'); g.wait_for_selector('[data-prueba="copia:2"]'); quieta(); g.wait_for_timeout(600); mirar('la copia de prueba', lambda: tocar('[data-prueba="copia:2"]'), 3.5)
     mirar('de prueba, menú', lambda: tocar('[data-menu=abrir]'), 1.5); mirar('pruebas, cambiar', lambda: tocar('dialog[open] [data-llave]'), 1); mirar('pruebas, la plata', lambda: tocar('[data-prueba="abrir:plata"]'), 1)
     for solapa in ('adelantar', 'provocar', 'empezar'): mirar(f'pruebas, {solapa}', lambda: tocar(f'[data-prueba="solapa:{solapa}"]'), 1)
     tocar('[data-prueba=cerrar]')
