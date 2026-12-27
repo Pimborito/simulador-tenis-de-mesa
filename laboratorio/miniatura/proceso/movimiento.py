@@ -275,7 +275,7 @@ def costo():
         for f in (0, 0.2, 0.4, 0.6, 0.8):  # la pelota viene desde el rival
             d = (p - pal - T_([0, 0.0, -1.0]) * f).norm(dim=1)
             c = c + 8 * (viene * torch.relu(aire + 0.12 - d).square()).mean()
-    if "alturas" in Z:  # al armar el saque un antebrazo pasa por encima del otro sin tocarlo
+    if "alturas" in Z or "corre" in Z:  # al armar el saque, o al correrse, un antebrazo pasa por encima del otro sin tocarlo
         A_, B_ = ([v["codo"] * (1 - f) + v["mun"] * f for f in (0.3, 0.5, 0.7, 0.9)] + [v["puno"] if v is x else dedos_] for v in (x, y))
         for a in A_:
             for b in B_:

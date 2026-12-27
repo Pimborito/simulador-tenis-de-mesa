@@ -200,9 +200,11 @@ Para rehacerlo hay que correr antes el saque: `componer.py`, `movimiento.py` y `
 
 Los lugares son los que usa el motor (`ZONAS_FINAS` de `engine/partido/pelota.js`): muy abierta al revés, al revés, al medio, a la derecha y muy abierta a la derecha. Sin videos nuevos.
 
-- **El drive** (`drive-lugares` en `SECUENCIAS`, `correrse` en `componer.py`): un peloteo donde los toques van de 84 cm a la derecha del centro a 90 cm a la izquierda. El tronco y los brazos solo se trasladan. Los pies van con pasos calculados: si es lejos, junta, abre y vuelve a juntar. El cuerpo va siempre entre los dos pies; si no, la cadera se hunde.
-- **El toque corto** (`toque-lugar-1` a `5` en `RECEPCIONES`): el que recibe espera siempre donde lo hace en el aprobado. Llega alargando o acortando sus pasos, y el pie de atrás lo acompaña. Los toques van de 50 cm a la derecha a 66 cm a la izquierda.
-- **El gesto casi no cambia:** alrededor del toque, la paleta se aparta como mucho 13 cm y 9° de la referencia en el drive, y 7 cm y 5° en el toque corto.
+- **El drive** (`drive-lugares` en `SECUENCIAS`, `correrse` en `componer.py`): un peloteo donde los toques van de 84 cm a la derecha del centro a 90 cm a la izquierda. El tronco y los brazos solo se trasladan, y entre golpe y golpe el jugador salta de costado.
+- **El toque corto** (`toque-lugar-1` a `5` en `RECEPCIONES`): el que recibe espera siempre donde lo hace en el aprobado. Apenas ve a dónde va el saque salta de costado y después entra con el derecho, como en la captura. Los toques van de 50 cm a la derecha a 66 cm a la izquierda.
+- **El salto de costado** (`SALTO` en `golpes.py`, `saltar` en `componer.py`) está medido en el video del drive, cuadros 118 a 132. Dura 0,28 s. Se despega el pie que empuja y enseguida el otro, hay un momento con los dos en el aire, y caen casi juntos con la base abierta, 0,27 s antes de pegar. La cadera sube 9 cm y se hunde al caer. A más de 62 cm da dos saltos seguidos.
+- **La primera versión estaba mal:** iba con pasos, siempre con un pie en el piso. Román: "se usan saltos laterales para moverse para los costados, ya tenías una referencia". Estaba en el mismo video del que salió el drive y no se había mirado.
+- **El gesto casi no cambia:** alrededor del toque, la paleta se aparta como mucho 11 cm y 12° de la referencia en el drive, y 7 cm y 5° en el toque corto.
 - **Dónde está el límite:** en el toque muy abierto al revés no llega a volver del todo a su posición antes del corte: ahí haría falta un paso más. En un partido, además, esas pelotas se juegan casi siempre de revés.
 - **Lo que no prueba:** cada lugar está calculado aparte, en la PC. Falta que el ajuste se haga en el momento, en la página, y a distinta profundidad.
 - El cálculo de la pelota (`volar`) se reescribió sin vectores: da lo mismo y tarda unas 30 veces menos.
@@ -296,6 +298,7 @@ Límites conocidos: el revés de potencia no llega a salir más plano que el de 
 | En el toque corto la hoja pegaba un tirón antes de tocar que en el video no estaba: era temblor de la captura a 50 cuadros por segundo | El suavizado se mide en tiempo, no en cuadros, y se compara la curva de velocidad de la miniatura con la del video |
 | Después del toque largo la cabeza se daba vuelta: seguía mirando el lugar donde había tocado | La mirada acompaña a la pelota hasta el otro lado. Mirar también la cabeza después del golpe |
 | Al entrar a la mesa el personaje se deslizaba: los pies avanzaban casi un metro sin levantarse. De tan lejos la captura no ve bien cuánto se levantan, y la unión con el saque mezclaba dos pasos | Los pasos se cuentan mirando el video y cada pie está clavado o en el aire. `distancias.py` dice cuántos cm avanza un pie sin levantarse |
+| Los traslados se inventaron con pasos y había una referencia en el propio video del drive | Antes de calcular un movimiento que no está capturado, buscarlo en los videos que ya hay y medirlo ahí. De costado se salta; hacia adelante, a una pelota corta, se entra con un paso |
 | La pelota picaba del lado propio | Cada tiro se comprueba entero: red, pique y llegada |
 
 ## Pendientes
