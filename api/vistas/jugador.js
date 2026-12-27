@@ -86,7 +86,8 @@ function vistaDeLaEscuela(partida) {
 }
 
 const CUANDO = { manana: 'a la mañana', tarde: 'a la tarde', noche: 'a la noche' };
-const franjaEscrita = ({ dia, franja }) => ({ dia, franja, texto: `${DIA_ESCRITO[dia].toLowerCase()} ${CUANDO[franja]}` });
+/** Un lugar de la semana, escrito: `martes a la tarde`. */
+export const franjaEscrita = ({ dia, franja }) => ({ dia, franja, texto: `${DIA_ESCRITO[dia].toLowerCase()} ${CUANDO[franja]}` });
 
 /** Lo que tiene que estudiar esta semana (v0.138.0), en exámenes o al ponerse al día: las franjas que eligió y las que le va a tomar el juego si no elige; null si no le toca. */
 function vistaDelEstudio(partida, plantilla, turnos, decisiones) {

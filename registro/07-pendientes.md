@@ -169,6 +169,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 - [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
 - [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
 - [ ] Europa (v0.134.0 y v0.135.0): mostrar `europa.tabla`, `europa.volver` y `europa.renovar` en el inicio, y el freno `renovarEnEuropa`. Está en `api/LEEME.md`.
+- [ ] Avisar lo que se perdió con una acción (v0.145.0): `sePerdio` en la respuesta de `accion`, casi siempre vacía. Está en `api/LEEME.md`.
 - [ ] El profe dibujado en "Mi profe" (v0.144.0): `edad`, `sexo` y `aspecto` en `consejos.profe`; `null` en Mirandela.
 - [ ] La presión de cada uno en la pantalla de partido (v0.143.0): `aprieto` en `posicion` y `posicionRival`. Está en `api/LEEME.md`; en `pruebas/partido-jugable/` hay una manera de mostrarla.
 - [ ] La barba (v0.142.0): la acción `cambiarBarba` y `aspecto.barba`. Está en `api/LEEME.md`.

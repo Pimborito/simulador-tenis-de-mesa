@@ -13,6 +13,7 @@ export const INSCRIPCIONES = {
     lesion: 'Estás lesionad{o}',
     ocupado: 'Esta semana tenés {conQue}',
     sinPlata: 'No te alcanza la plata',
+    yaNoLoJuega: 'Ya no lo jugás',
   },
   /** Lo que conviene saber antes de anotarse, aunque se pueda. */
   advertencias: {

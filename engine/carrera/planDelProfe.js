@@ -237,7 +237,10 @@ export function repetirPlanDelProfe(partida, activar) {
 }
 
 /** Si dos plantillas son la misma semana, franja por franja. */
-export const esLaMismaSemana = (a, b) => DIAS.every((dia) => FRANJAS.every((franja) => {
-  const [x, y] = [a, b].map((p) => p?.[dia]?.[franja] ?? { tipo: 'libre' });
+export const esLaMismaSemana = (a, b) => DIAS.every((dia) => FRANJAS.every((franja) => esLaMismaActividad(a?.[dia]?.[franja], b?.[dia]?.[franja])));
+
+/** Si en dos franjas se hace lo mismo (sin nada es libre). */
+export function esLaMismaActividad(a, b) {
+  const [x, y] = [a, b].map((f) => f ?? { tipo: 'libre' });
   return x.tipo === y.tipo && (x.hobby ?? null) === (y.hobby ?? null) && (x.intensidad ?? 'normal') === (y.intensidad ?? 'normal') && String(x.ejercicios ?? '') === String(y.ejercicios ?? '');
-}));
+}

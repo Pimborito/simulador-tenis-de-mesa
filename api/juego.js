@@ -21,6 +21,7 @@ import { estadoDelJuego } from './estado.js';
 import { catalogoDeArte } from './arte.js';
 import { verPantalla } from './pantallas.js';
 import * as entrenador from './entrenador.js';
+import { cuidarLoDecidido } from './loDecidido.js';
 import * as jugador from './jugador.js';
 import { romperElSobre, pegarFiguritas } from '../engine/carrera/album.js';
 import { contratarCommunityManager, despedirCommunityManager, rescindirSponsor } from '../engine/redes/redes.js';
@@ -273,11 +274,15 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     accion: (m) => {
       exigirPartida();
       if (sesion.frenos.length) return error('Hay algo para contestar antes de hacer una acción');
+      const { etapa } = sesion.partida;
+      const sacarLoImposible = etapa === 'retirado' ? null : cuidarLoDecidido(sesion.partida, sesion.decisiones);
       const r = hacerAccion(sesion.partida, { id: m.id, parametros: m.parametros });
       if (!r.ok) return error(r.motivo);
-      sesion.decisiones = decisionesDeArranque();
+      const cambioDeEtapa = sesion.partida.etapa !== etapa; // con otra vida u otra etapa la semana se decide de cero
+      if (cambioDeEtapa) sesion.decisiones = decisionesDeArranque();
+      const sePerdio = cambioDeEtapa ? [] : sacarLoImposible();
       frenoDeSinClub();
-      return listo({ resultado: r.resultado ?? null });
+      return listo({ resultado: r.resultado ?? null, sePerdio });
     },
 
     arte: () => listo({ arte: catalogoDeArte() }),
