@@ -42,6 +42,7 @@ export function resumenDe(partida) {
     semana: mundo.semana,
     club: clubDeLaVida(partida),
     hastaDonde: hastaDondeLlego(partida),
+    ...(partida.dePrueba ? { dePrueba: true } : {}),
   };
 }
 

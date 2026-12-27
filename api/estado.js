@@ -28,7 +28,7 @@ export function estadoDelJuego(partida, sesion) {
   if (!partida) return { estado: 'menu', opciones: OPCIONES_DE_PARTIDA };
   const base = {
     etapa: partida.etapa, fecha: { anio: partida.mundo.anio, semana: partida.mundo.semana }, fechaEscrita: fechaEscrita(partida.mundo),
-    persona: persona(partida), vidasCompletadas: partida.vidas.length,
+    persona: persona(partida), vidasCompletadas: partida.vidas.length, dePrueba: Boolean(partida.dePrueba),
   };
   if (sesion.frenos.length) {
     return { estado: 'frenoPendiente', ...base, freno: sesion.frenos[0].publico, frenosPendientes: sesion.frenos.length };

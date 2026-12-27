@@ -33,6 +33,7 @@ import { abrirElCentro, anotarEnLaClinica, cambiarEntrenador, cerrarElCentro, sa
 import { abrirEscuelita, cambiarEscuelita, cerrarEscuelita, sumarTalento } from '../engine/entrenador/escuelita.js';
 import { contratarEnSuEquipo, despedirDeSuEquipo } from '../engine/entrenador/equipoPropio.js';
 import { mensajesDeGuardado, autoguardar } from './guardar.js';
+import { mensajesDePrueba } from './vidaDePrueba.js';
 import { vistaDeLaProximaVida } from './vistas/empezar.js';
 import { familiaDeLaProximaVida } from '../engine/carrera/renacer.js';
 import { sortearFamilia } from '../engine/economia/familia.js';
@@ -171,6 +172,30 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     return listo({ titulos: r.resultado.titulos ?? [], partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
   }
 
+  /** Pone una partida en la sesión, sin nada de la que había. */
+  function empezar(partida, { ticker = null } = {}) {
+    Object.assign(sesion, { partida, frenos: [], enVivo: null, ticker, setAutoguardado: null });
+    sesion.decisiones = decisionesDeArranque();
+    frenoDeSinClub();
+  }
+
+  /** Por qué hoy no se puede guardar, o null. Con un partido en vivo a medias sí (queda en el archivo); con cualquier otra cosa pendiente, no. */
+  const motivoDeNoGuardar = () => (sesion.frenos.some((f) => !f.motor?.enVivo) || sesion.frenos.length > 1 ? 'Hay algo para contestar: guardá cuando termines de contestar' : null);
+
+  /** Antes de abrir una vida de prueba, deja guardada la vida normal que se estaba jugando. Devuelve el motivo si no se puede. */
+  async function guardarLaVidaNormal() {
+    if (!guardado || !sesion.partida || sesion.partida.dePrueba) return null;
+    const motivo = motivoDeNoGuardar();
+    if (!motivo) await autoguardar(guardado, conSesion(sesion.partida));
+    return motivo;
+  }
+
+  /** Hace un cambio en la partida cuidando lo decidido para la semana. Devuelve lo que se perdió (vacío si `hacer` devuelve false: no cambió nada). */
+  function conLoDecidido(hacer) {
+    const sacarLoImposible = sesion.partida.etapa === 'retirado' ? () => [] : cuidarLoDecidido(sesion.partida, sesion.decisiones);
+    return hacer() ? sacarLoImposible() : [];
+  }
+
   const mensajes = {
     estado: () => listo(),
 
@@ -245,12 +270,10 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
 
     nuevaPartida: (m) => {
       const { tipo, ...datos } = m;
-      sesion.partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, clubId: datos.clubId, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia ?? sesion.proximaFamilia ?? undefined, aspecto: datos.aspecto, mundo: datos.mundo });
-      sesion.estrenaFamilia = !datos.familia && Boolean(sesion.proximaFamilia);
-      sesion.frenos = [];
-      sesion.enVivo = null;
-      sesion.ticker = null;
-      sesion.decisiones = decisionesDeArranque();
+      const partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, clubId: datos.clubId, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia ?? (datos.dePrueba ? undefined : sesion.proximaFamilia ?? undefined), aspecto: datos.aspecto, mundo: datos.mundo });
+      if (datos.dePrueba) partida.dePrueba = true;
+      sesion.estrenaFamilia = !datos.familia && !datos.dePrueba && Boolean(sesion.proximaFamilia);
+      empezar(partida);
       return listo();
     },
 
@@ -294,8 +317,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     },
 
     ...mensajesDeGuardado(guardado, sesion, {
-      // Se puede guardar con un partido en vivo a medias (queda en el archivo); con cualquier otra cosa pendiente, no.
-      puedeGuardar: () => (sesion.frenos.some((f) => !f.motor?.enVivo) || sesion.frenos.length > 1 ? 'Hay algo para contestar: guardá cuando termines de contestar' : null),
+      puedeGuardar: motivoDeNoGuardar,
       conSesion,
       alCargar: (cargada) => {
         const bloque = cargada.sesionGuardada;
@@ -314,6 +336,8 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
         }
       },
     }),
+
+    ...mensajesDePrueba(sesion, { empezar, guardarLaVidaNormal, conLoDecidido }),
 
     continuar: () => {
       exigirPartida();
@@ -363,8 +387,9 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
       if (!manejador) return error(`Mensaje desconocido: "${mensaje?.tipo}". Los que hay: ${Object.keys(mensajes).join(', ')}`);
       try {
         const respuesta = manejador(mensaje);
+        const conEstado = (r) => (r.estado ? r : { ...r, estado: estado() });
         // Los mensajes de guardado devuelven una promesa: un error adentro también sale como `{ ok: false, motivo }`.
-        return typeof respuesta?.then === 'function' ? respuesta.then((r) => (r.estado ? r : { ...r, estado: estado() }), (e) => error(e.message)) : respuesta;
+        return typeof respuesta?.then === 'function' ? respuesta.then(conEstado, (e) => error(e.message)) : conEstado(respuesta);
       } catch (e) {
         return error(e.message);
       }

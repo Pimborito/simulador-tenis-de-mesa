@@ -3,6 +3,7 @@
 // Las copias de seguridad salen como texto base64 para que viajen en JSON.
 
 import { resumenDe } from '../guardado/formato.js';
+import { RANURA_DE_PRUEBA } from '../guardado/guardado.js';
 
 const aBase64 = (bytes) => {
   if (typeof Buffer !== 'undefined') return Buffer.from(bytes).toString('base64');
@@ -25,13 +26,18 @@ export function mensajesDeGuardado(guardado, sesion, gancho) {
   const sin = () => { throw new Error('Este juego no tiene dónde guardar (se creó sin guardado)'); };
   const exigirPartida = () => { if (!sesion.partida) throw new Error('No hay una partida para guardar'); };
   return {
-    guardados: async () => ({ ok: true, ranuras: Object.entries(await (guardado ?? sin()).listar()).map(([r, c]) => ranuraEscrita(r, c)) }),
+    // La vida de prueba va aparte (v0.151.0): quien muestra las vidas guardadas no la ve entre las otras.
+    guardados: async () => {
+      const todas = Object.entries(await (guardado ?? sin()).listar()).map(([r, c]) => ranuraEscrita(r, c));
+      return { ok: true, ranuras: todas.filter((r) => r.ranura !== RANURA_DE_PRUEBA), prueba: todas.find((r) => r.ranura === RANURA_DE_PRUEBA) ?? null };
+    },
     guardar: async (m) => {
       exigirPartida();
       const motivo = gancho.puedeGuardar();
       if (motivo) return { ok: false, motivo };
-      const { bytes } = await (guardado ?? sin()).guardarEn(m.ranura ?? 'manual1', gancho.conSesion(sesion.partida));
-      return { ok: true, ranura: m.ranura ?? 'manual1', bytes };
+      const ranura = m.ranura ?? (sesion.partida.dePrueba ? RANURA_DE_PRUEBA : 'manual1');
+      const { bytes } = await (guardado ?? sin()).guardarEn(ranura, gancho.conSesion(sesion.partida));
+      return { ok: true, ranura, bytes };
     },
     cargar: async (m) => {
       const partida = await (guardado ?? sin()).cargar(m.ranura);
@@ -53,6 +59,7 @@ export function mensajesDeGuardado(guardado, sesion, gancho) {
     },
     importar: async (m) => {
       const partida = await (guardado ?? sin()).importar(deBase64(m.base64));
+      if (m.dePrueba) partida.dePrueba = true;
       gancho.alCargar(partida);
       return { ok: true };
     },

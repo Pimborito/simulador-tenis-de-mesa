@@ -109,6 +109,13 @@ export function puestoEnElRanking(estado, categoria, participante, op = {}) {
   return i < 0 ? null : { puesto: i + 1, total: tabla[i].total };
 }
 
+/** Deja a un participante con un solo resultado de esos puntos en una categoría (para las vidas de prueba; ver engine/vidaDePrueba/editar.js). */
+export function ponerPuestoNacional(estado, categoria, participante, { puntos, anio, semana }) {
+  estado.resultados = estado.resultados.filter((r) => r.categoria !== categoria || r.participante !== participante);
+  estado.resultados.push({ participante, categoria, tipo: 'abiertoRepublica', evento: 'vidaDePrueba', anio, semana, fase: 1, puntos });
+  recalcularTabla(estado, categoria);
+}
+
 /**
  * La grilla de un participante en una categoría: los resultados que computan enteros y los que quedan divididos
  * por 1000 (cada uno con tipo, evento, anio, semana, fase y puntos).

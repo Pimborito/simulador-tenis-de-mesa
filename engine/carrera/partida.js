@@ -126,14 +126,19 @@ export function puedeCambiarDeClub(partida) {
   return !partida.usuario.residencia && (libroDePasesAbierto(partida.mundo.semana) || !juegaFederacion(partida.usuario));
 }
 
+/** Se va a otro club, sin mirar si el libro de pases está abierto: pierde la beca que tenía y las clases con el profe que deja, y las ofertas pendientes se caen. */
+export function mudarseDeClub(partida, clubId, { beca = null } = {}) {
+  cambiarDeClub(partida.mundo, partida.usuario, clubId);
+  partida.usuario.beca = beca;
+  partida.profesDeClases = partida.profesDeClases.filter((id) => id !== 'propio');
+  partida.ofertasPendientes.clubes = [];
+}
+
 /** Pide el pase a otro club (por decisión propia). */
 export function pedirPase(partida, clubId) {
   exigirEtapaJugador(partida);
   if (!puedeCambiarDeClub(partida)) throw new Error('El libro de pases está cerrado');
-  cambiarDeClub(partida.mundo, partida.usuario, clubId);
-  partida.usuario.beca = null;
-  partida.profesDeClases = partida.profesDeClases.filter((id) => id !== 'propio');
-  partida.ofertasPendientes.clubes = [];
+  mudarseDeClub(partida, clubId);
 }
 
 /** Acepta una oferta de club (la del libro de pases o la del Interescuelas). */
@@ -141,10 +146,7 @@ export function aceptarOfertaClub(partida, clubId) {
   exigirEtapaJugador(partida);
   const oferta = partida.ofertasPendientes.clubes.find((o) => o.clubId === clubId);
   if (!oferta) throw new Error(`No hay oferta de ${clubId}`);
-  cambiarDeClub(partida.mundo, partida.usuario, clubId);
-  partida.usuario.beca = oferta.beca ? { clubId, desde: partida.mundo.anio } : null;
-  partida.profesDeClases = partida.profesDeClases.filter((id) => id !== 'propio');
-  partida.ofertasPendientes.clubes = [];
+  mudarseDeClub(partida, clubId, { beca: oferta.beca ? { clubId, desde: partida.mundo.anio } : null });
 }
 
 export function rechazarOfertasDeClub(partida) {

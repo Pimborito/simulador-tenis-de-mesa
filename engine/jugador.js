@@ -241,12 +241,13 @@ export function viajaConLaSeleccion(jugador) {
 /**
  * Lleva a un jugador a un nivel general moviendo todos sus atributos por igual (el techo nunca queda por debajo) (para los jugadores que no entrenan
  * semana a semana: las selecciones de afuera y los rivales que se completan para un torneo).
+ * @param {number} [tope] hasta dónde llega cada atributo
  */
-export function llevarANivel(jugador, objetivo) {
+export function llevarANivel(jugador, objetivo, tope = ESCALA.techoElite) {
   for (let vuelta = 0; vuelta < 3; vuelta++) {
     const diferencia = objetivo - nivelGeneral(jugador);
     for (const clave of CLAVES_ATRIBUTOS) {
-      jugador.atributos[clave] = Math.round(limitar(jugador.atributos[clave] + diferencia, 1, ESCALA.techoElite) * 10) / 10;
+      jugador.atributos[clave] = Math.round(limitar(jugador.atributos[clave] + diferencia, 1, tope) * 10) / 10;
       jugador.techos[clave] = Math.max(jugador.techos[clave], Math.ceil(jugador.atributos[clave]));
     }
   }

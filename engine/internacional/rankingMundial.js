@@ -69,6 +69,14 @@ export function puestoMundial(estado, lista, id) {
   return estado.puestos[lista][id] ?? null;
 }
 
+/** Deja a un jugador con un solo resultado de esos puntos y lo ubica en la tabla de su rama (para las vidas de prueba; ver engine/vidaDePrueba/editar.js). */
+export function ponerPuestoMundial(estado, lista, { id, sexo }, { puntos, semana }) {
+  estado.resultados[lista][id] = [{ puntos, semana, continental: false, evento: 'Vida de prueba' }];
+  const tabla = [...estado.tablas[lista][sexo].filter((f) => f.id !== id), { id, puntos }].sort((a, b) => b.puntos - a.puntos);
+  estado.tablas[lista][sexo] = tabla;
+  tabla.forEach((f, i) => { estado.puestos[lista][f.id] = i + 1; });
+}
+
 /** Tabla de una lista y rama: [{ id, puntos }], ordenada. */
 export function tablaMundial(estado, lista, sexo) {
   return estado.tablas[lista][sexo];
