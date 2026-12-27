@@ -35,12 +35,14 @@ export function crearMenu({ vidas, ir, volver, donde }) {
     if (!vidas.sinGuardar) { await alaPrincipal(); return; }
     const [guardada, { estado }] = await Promise.all([guardadaDe(donde().vida), vidas.servicio.enviar('estado')]); mostrar(alSalir({ guardada, hoy: estado.fecha }));
   }
-  async function alaPrincipal() { papel.close(); await ir('portada'); }
+  /** El papel queda a la vista hasta que aparece la otra pantalla: si no, en el medio se vería la de atrás. */
+  async function conElPapel(paso) { try { await paso; } finally { papel.close(); } }
+  const alaPrincipal = () => conElPapel(ir('portada'));
 
   const ACCIONES = {
     async abrir() { datos = await leer(); mostrar(menu(datos)); },
     cerrar: () => papel.close(),
-    async ir(clave) { papel.close(); const { clave: estas, vida } = donde(); if (clave === 'habitacion') await volver(clave, { vida }); else await ir(clave, { vida }, { reemplaza: estas !== 'habitacion' }); },
+    ir(clave) { const { clave: estas, vida } = donde(); return conElPapel(clave === 'habitacion' ? volver(clave, { vida }) : ir(clave, { vida }, { reemplaza: estas !== 'habitacion' })); },
     async guardar() { datos = { ...datos, guardada: await guardar(), sinGuardar: false }; mostrar(menu(datos)); },
     ajustes: verAjustes,
     async dificultad(cual) { await vidas.ajustar(cual); await verAjustes(); },

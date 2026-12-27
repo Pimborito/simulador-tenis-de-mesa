@@ -1,4 +1,5 @@
 // Lo que se habla con el profe: sus consejos en papelitos, el plan de la semana y el ejercicio que se le pide. En PC va en la hoja de la derecha; en el celular, en un papel aparte.
+import { loQueTrabaja } from '../cuaderno-01/editor.js';
 import { limpio } from '../cuaderno-01/dibujos.js';
 import { mensajeDeLaTarjeta } from '../cuaderno-01/nota.js';
 

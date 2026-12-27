@@ -50,6 +50,7 @@ with sync_playwright() as p:
         medio = [(round(t - desde, 2), x) for t, x in cuadros if cambio(x, antes) > APRETADO and cambio(x, final) > IGUAL]
         llego = next((round(t - desde, 2) for t, x in cuadros if t > desde and cambio(x, final) <= IGUAL), None)
         print(f'{"MAL " if medio else "bien"} {nombre}: completa a los {llego} s' + (f', con {len(medio)} cuadros a medias (desde {medio[0][0]} s)' if medio else ''))
+        if g.locator('#aviso.error').count() and (error := g.locator('#aviso').inner_text()): print(f'MAL  {nombre}: {error}'); fallas.append(f'{nombre}: {error}')
         if medio:
             fallas.append(f'{nombre} aparece por partes')
             if capturas:
