@@ -13,7 +13,7 @@ Simulador de vida de tenis de mesa para jugar en el celular, hecho como página 
 | Dónde vive el código | Repo público github.com/Pimborito/simulador-tenis-de-mesa (rama main), creado el 10/12/2026 |
 | Guardado de partidas | En el celular (almacenamiento del navegador); a definir en la estructura |
 | Arte | Generado por código (pixel art / formas), sin imágenes externas por ahora |
-| Sonido | Generado por código |
+| Sonido | Grabaciones reales y libres (CC0), elegidas por Román; por ahora solo en la prueba del cuaderno |
 | Fecha de inicio | 10/12/2026 |
 
 ## Reglas de trabajo del proyecto

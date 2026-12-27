@@ -3,7 +3,7 @@
 import { MESA, lugarDe, recorridoDe } from '../../../../interfaz/prototipos/partido-01/lugar.js';
 import { comoLlega, cuantaPresion } from '../llegada.js';
 import * as sonido from '../sonido.js';
-import { animar, suave } from '../tiempo.js';
+import { animar, suave, apurado } from '../tiempo.js';
 import { COLORES, cruz, punta, repasada, texto, trazo } from './mano.js';
 import { medidasDe } from './medidas.js';
 import { dondeQueda, persona } from './persona.js';
@@ -43,10 +43,10 @@ export function crearPlano(svg, vista) {
   const agregar = (donde, html) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = html; donde.append(g); return g; };
   const escribir = ([x, y], que, color = COLORES.roja) => texto([Math.max(m.izquierda + 86, Math.min(m.derecha - 86, x)), y], que, color, 17, 'middle', -2);
 
-  /** Traza un camino de a poco, como lo haría un lápiz. */
-  async function trazar(d, color, ancho, ms, frena) {
-    const g = agregar(capa.rayas, `<path d="${d}" stroke="${color}" stroke-width="${ancho}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`); const p = g.firstChild; sonido.lapiz(ms / 1000);
-    const hasta = (de, a, dura) => animar(dura, (t) => { p.setAttribute('stroke-dashoffset', 1 - (de + (a - de) * suave(t))); });
+  /** Traza un camino de a poco, como lo haría un lápiz. `fuerza`, de 0 a 1: lo que se oye. */
+  async function trazar(d, color, ancho, ms, frena, fuerza) {
+    const g = agregar(capa.rayas, `<path d="${d}" stroke="${color}" stroke-width="${ancho}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`); const p = g.firstChild;
+    const hasta = (de, a, dura) => { if (!apurado()) sonido.lapiz(dura / 1000, fuerza); return animar(dura, (t) => { p.setAttribute('stroke-dashoffset', 1 - (de + (a - de) * suave(t))); }); };
     if (frena) { await hasta(0, FRENADO, ms * FRENADO); await frena(); await hasta(FRENADO, 1, ms * (1 - FRENADO)); } else await hasta(0, 1, ms);
     p.removeAttribute('stroke-dasharray');
   }
@@ -81,7 +81,7 @@ export function crearPlano(svg, vista) {
       const comba = golpe.pelota?.efecto === 'lateral' ? 34 : 12 * Math.sign(cae[0] - desde[0] || 1); const pelota = sigue && !mal ? lugarEn(m, recibe, sigue) : null;
       if (dicho) capa.encima.innerHTML = escribir([m.centro, m.red + (golpe.quien === 'usuario' ? 34 : -22)], dicho, color);
       const corre = pelota && Promise.all([buscar(recibe, pelota, { llega: comoLlega(golpe, sigue), presion: cuantaPresion(sigue) }, ms * 1.5), vuelve && volver(golpe.quien, vuelve, ms * 1.5)]);
-      await trazar(trazo(desde, cae, { comba, tiembla: TIEMBLA[tension] }), color, (2.4 + 2.8 * fuerza) * APRIETA[tension], ms, frena);
+      await trazar(trazo(desde, cae, { comba, tiembla: TIEMBLA[tension] }), color, (2.4 + 2.8 * fuerza) * APRIETA[tension], ms, frena, fuerza);
       agregar(capa.rayas, `<path d="${punta([(desde[0] + cae[0]) / 2 + comba * 0.3, (desde[1] + cae[1]) / 2], cae)}" stroke="${color}" stroke-width="${(2.6 + 1.6 * fuerza) * APRIETA[tension]}"/>`);
       if (mal) { capa.encima.insertAdjacentHTML('beforeend', cruz(cae, 9, color, 4)); return; }
       if (!pelota) return;

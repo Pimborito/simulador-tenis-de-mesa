@@ -4,10 +4,10 @@ import json, os, subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
 from fuentes import GRUPOS
-from pares import SR, buscar
 
 CRUDO = sys.argv[1]
 AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SR = 44100
 SILENCIO = 0.06  # entre pedazo y pedazo
 VOLUMEN = {'lapiz': -25, 'fondo': -27, 'gano': -20, 'pierdo': -21, 'hoja': -24, 'papel': -26}  # el promedio de cada grupo; la pelota y el corazón van por el pico
 PICO = {'pelota': 0.7, 'corazon': 0.8}
@@ -48,18 +48,20 @@ def al_volumen(s, grupo):
 
 def pedazos_de(grupo, op):
     """Los pedazos de una opción, por tipo: la pelota tiene dos (mesa y paleta) y el resto, uno."""
-    x = sosfiltfilt(butter(3, GRAVES[grupo], 'highpass', fs=SR, output='sos'), bajar(*op['de'][:2]))
+    limpia = lambda de: sosfiltfilt(butter(3, GRAVES[grupo], 'highpass', fs=SR, output='sos'), bajar(*de[:2]))
     if grupo == 'pelota':
-        pares, cola = buscar(x, **op['pares']), op.get('cola', 0.15)
-        print('   ', op['clave'], len(pares), 'pares')
-        corte = lambda cuando, hasta: al_volumen(cortar(x, cuando - 0.006, hasta, 0.002, hasta * 0.6), grupo)
-        return {'mesa': [corte(m, min(cola, p - m - 0.01)) for m, p in pares], 'paleta': [corte(p, cola) for _, p in pares]}  # el pique se corta antes de que suene la paleta
+        golpe = lambda tipo: [al_volumen(cortar(x, t - 0.006, 0.15, 0.002, 0.09), grupo) * op.get('fuerza', {}).get(tipo, 1) for x in [limpia(op[tipo][0])] for t in op[tipo][1]]
+        return {tipo: golpe(tipo) for tipo in ('mesa', 'paleta')}
+    x = limpia(op['de'])
     if 'vuelta' in op:
         return {'todo': [al_volumen(dar_vuelta(x, *op['vuelta']), grupo)]}
     entra, sale = {'lapiz': (0.015, 0.05), 'corazon': (0.004, 0.12)}.get(grupo, (0.02, 0.4 if grupo != 'gano' else 1.4))
     return {'todo': [al_volumen(cortar(x, a, d, entra, sale), grupo) for a, d in op['pedazos']]}
 
 
+os.makedirs(os.path.join(AQUI, 'sonidos'), exist_ok=True)
+for viejo in os.listdir(os.path.join(AQUI, 'sonidos')):
+    os.remove(os.path.join(AQUI, 'sonidos', viejo))
 indice, creditos = {}, []
 for grupo, g in GRUPOS.items():
     opciones = []
@@ -74,7 +76,8 @@ for grupo, g in GRUPOS.items():
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '64k' if grupo == 'fondo' else '96k', os.path.join(AQUI, 'sonidos', archivo)],
                        input=np.concatenate(tira).astype(np.float32).tobytes(), check=True)
         opciones.append({'clave': op['clave'], 'nombre': op['nombre'], 'dice': op['dice'], 'archivo': archivo, 'pedazos': lugares})
-        creditos.append(f'| {g["titulo"]}: {op["nombre"]} | [{op["de"][0]}](https://freesound.org/s/{op["de"][0]}/) | {op["de"][2]} |')
+        for numero, _, autor in dict.fromkeys([op['de']] if 'de' in op else [op['mesa'][0], op['paleta'][0]]):
+            creditos.append(f'| {g["titulo"]}: {op["nombre"]} | [{numero}](https://freesound.org/s/{numero}/) | {autor} |')
     indice[grupo] = {'titulo': g['titulo'], 'opciones': opciones}
 
 with open(os.path.join(AQUI, 'js', 'indice.js'), 'w') as f:

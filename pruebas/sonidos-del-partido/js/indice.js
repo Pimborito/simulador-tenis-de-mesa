@@ -4,10 +4,10 @@ export const GRUPOS = {
   "titulo": "La pelota",
   "opciones": [
    {
-    "clave": "seca",
-    "nombre": "Seca y cerca",
-    "dice": "Un sótano alfombrado, sin eco.",
-    "archivo": "pelota-seca.mp3",
+    "clave": "limpia",
+    "nombre": "Limpia",
+    "dice": "Bien de cerca, sin nada alrededor.",
+    "archivo": "pelota-limpia.mp3",
     "pedazos": {
      "mesa": [
       [
@@ -64,10 +64,10 @@ export const GRUPOS = {
     }
    },
    {
-    "clave": "cuarto",
-    "nombre": "Fuerte, con cuarto",
-    "dice": "Más cuerpo y algo de eco propio.",
-    "archivo": "pelota-cuarto.mp3",
+    "clave": "seca",
+    "nombre": "Seca y oscura",
+    "dice": "Más grave, en un cuarto chico.",
+    "archivo": "pelota-seca.mp3",
     "pedazos": {
      "mesa": [
       [
@@ -80,105 +80,85 @@ export const GRUPOS = {
       ],
       [
        0.48,
-       0.1422
-      ],
-      [
-       0.6822,
        0.15
       ],
       [
-       0.8922,
+       0.69,
        0.15
       ],
       [
-       1.1022,
+       0.9,
+       0.15
+      ],
+      [
+       1.11,
        0.15
       ]
      ],
      "paleta": [
       [
-       1.3122,
-       0.15
-      ],
-      [
-       1.5222,
-       0.15
-      ],
-      [
-       1.7322,
-       0.15
-      ],
-      [
-       1.9422,
-       0.15
-      ],
-      [
-       2.1522,
-       0.15
-      ],
-      [
-       2.3622,
+       1.32,
        0.15
       ]
      ]
     }
    },
    {
-    "clave": "galpon",
-    "nombre": "Galpón",
-    "dice": "Un partido en un garaje, con eco.",
-    "archivo": "pelota-galpon.mp3",
+    "clave": "hueca",
+    "nombre": "Hueca",
+    "dice": "Se oye más la mesa que la paleta.",
+    "archivo": "pelota-hueca.mp3",
     "pedazos": {
      "mesa": [
       [
        0.06,
-       0.2744
+       0.15
       ],
       [
-       0.3944,
-       0.2968
+       0.27,
+       0.15
       ],
       [
-       0.7511,
-       0.1546
+       0.48,
+       0.15
       ],
       [
-       0.9658,
-       0.3093
+       0.69,
+       0.15
       ],
       [
-       1.335,
-       0.1895
+       0.9,
+       0.15
       ],
       [
-       1.5845,
-       0.3167
+       1.11,
+       0.15
       ]
      ],
      "paleta": [
       [
-       1.9613,
-       0.34
+       1.32,
+       0.15
       ],
       [
-       2.3613,
-       0.34
+       1.53,
+       0.15
       ],
       [
-       2.7613,
-       0.34
+       1.74,
+       0.15
       ],
       [
-       3.1613,
-       0.34
+       1.95,
+       0.15
       ],
       [
-       3.5613,
-       0.34
+       2.16,
+       0.15
       ],
       [
-       3.9613,
-       0.34
+       2.37,
+       0.15
       ]
      ]
     }
@@ -217,100 +197,12 @@ export const GRUPOS = {
       ]
      ]
     }
-   },
-   {
-    "clave": "rapido",
-    "nombre": "Rápido",
-    "dice": "Rayas cortas, de apuro.",
-    "archivo": "lapiz-rapido.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       0.44
-      ],
-      [
-       0.56,
-       0.57
-      ],
-      [
-       1.19,
-       0.4
-      ],
-      [
-       1.65,
-       0.57
-      ],
-      [
-       2.28,
-       0.53
-      ]
-     ]
-    }
-   },
-   {
-    "clave": "fuerte",
-    "nombre": "Apretado",
-    "dice": "Marca fuerte el papel.",
-    "archivo": "lapiz-fuerte.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       1.09
-      ],
-      [
-       1.21,
-       0.97
-      ],
-      [
-       2.24,
-       1.3
-      ],
-      [
-       3.6,
-       1.8
-      ],
-      [
-       5.46,
-       1.8
-      ]
-     ]
-    }
    }
   ]
  },
  "fondo": {
   "titulo": "La gente, de fondo",
   "opciones": [
-   {
-    "clave": "salon",
-    "nombre": "Salón grande",
-    "dice": "Mucha gente hablando lejos.",
-    "archivo": "fondo-salon.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       14.0
-      ]
-     ]
-    }
-   },
-   {
-    "clave": "pocos",
-    "nombre": "Pocos y cerca",
-    "dice": "Un grupo chico al lado de la mesa.",
-    "archivo": "fondo-pocos.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       14.0
-      ]
-     ]
-    }
-   },
    {
     "clave": "club",
     "nombre": "Club con chicos",
@@ -331,43 +223,43 @@ export const GRUPOS = {
   "titulo": "Cuando ganás el punto",
   "opciones": [
    {
-    "clave": "treinta",
-    "nombre": "Unas treinta personas",
-    "dice": "Aplauso corto.",
-    "archivo": "gano-treinta.mp3",
+    "clave": "chicos",
+    "nombre": "Los chicos festejan",
+    "dice": "Un grito corto de todos.",
+    "archivo": "gano-chicos.mp3",
     "pedazos": {
      "todo": [
       [
        0.06,
-       3.4
+       2.6
       ]
      ]
     }
    },
    {
-    "clave": "gritos",
-    "nombre": "Con gritos",
-    "dice": "Aplauso y festejo.",
-    "archivo": "gano-gritos.mp3",
+    "clave": "palmas",
+    "nombre": "Unas palmas",
+    "dice": "Tres o cuatro personas, grabadas en la calle Florida.",
+    "archivo": "gano-palmas.mp3",
     "pedazos": {
      "todo": [
       [
        0.06,
-       4.2
+       2.7
       ]
      ]
     }
    },
    {
-    "clave": "parejo",
-    "nombre": "Aplauso parejo",
-    "dice": "Más formal.",
-    "archivo": "gano-parejo.mp3",
+    "clave": "companeros",
+    "nombre": "Los compañeros",
+    "dice": "Un grupo que aplaude y festeja.",
+    "archivo": "gano-companeros.mp3",
     "pedazos": {
      "todo": [
       [
        0.06,
-       3.8
+       3.0
       ]
      ]
     }
@@ -378,10 +270,10 @@ export const GRUPOS = {
   "titulo": "Cuando lo perdés",
   "opciones": [
    {
-    "clave": "lamento",
-    "nombre": "Lamento",
-    "dice": "La gente se lamenta.",
-    "archivo": "pierdo-lamento.mp3",
+    "clave": "chicos",
+    "nombre": "Los chicos se lamentan",
+    "dice": "Un grupo chico que venía alentando.",
+    "archivo": "pierdo-chicos.mp3",
     "pedazos": {
      "todo": [
       [
@@ -392,29 +284,29 @@ export const GRUPOS = {
     }
    },
    {
-    "clave": "suspiro",
-    "nombre": "Suspiro",
-    "dice": "Más corto y cerca.",
-    "archivo": "pierdo-suspiro.mp3",
+    "clave": "corto",
+    "nombre": "\"Ohh\" corto",
+    "dice": "Un grupo de grandes.",
+    "archivo": "pierdo-corto.mp3",
     "pedazos": {
      "todo": [
       [
        0.06,
-       1.5
+       1.4
       ]
      ]
     }
    },
    {
-    "clave": "sorpresa",
-    "nombre": "Sorpresa",
-    "dice": "Un \"uh\" y murmullo.",
-    "archivo": "pierdo-sorpresa.mp3",
+    "clave": "protesta",
+    "nombre": "Protesta",
+    "dice": "No les gustó.",
+    "archivo": "pierdo-protesta.mp3",
     "pedazos": {
      "todo": [
       [
        0.06,
-       2.4
+       1.6
       ]
      ]
     }
@@ -424,34 +316,6 @@ export const GRUPOS = {
  "corazon": {
   "titulo": "El corazón",
   "opciones": [
-   {
-    "clave": "real",
-    "nombre": "De verdad",
-    "dice": "Un corazón grabado.",
-    "archivo": "corazon-real.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       0.52
-      ]
-     ]
-    }
-   },
-   {
-    "clave": "hondo",
-    "nombre": "Hondo",
-    "dice": "Grave, de película.",
-    "archivo": "corazon-hondo.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       0.62
-      ]
-     ]
-    }
-   },
    {
     "clave": "sordo",
     "nombre": "Sordo",
@@ -472,43 +336,15 @@ export const GRUPOS = {
   "titulo": "Dar vuelta la hoja",
   "opciones": [
    {
-    "clave": "libro",
-    "nombre": "Libro",
-    "dice": "Rápida y limpia.",
-    "archivo": "hoja-libro.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       0.85
-      ]
-     ]
-    }
-   },
-   {
     "clave": "lenta",
     "nombre": "Libro, más lenta",
-    "dice": "La misma, más suave.",
+    "dice": "Suave.",
     "archivo": "hoja-lenta.mp3",
     "pedazos": {
      "todo": [
       [
        0.06,
        0.85
-      ]
-     ]
-    }
-   },
-   {
-    "clave": "aspera",
-    "nombre": "Áspera",
-    "dice": "Se escucha el papel.",
-    "archivo": "hoja-aspera.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       1.5
       ]
      ]
     }
@@ -528,20 +364,6 @@ export const GRUPOS = {
       [
        0.06,
        1.75
-      ]
-     ]
-    }
-   },
-   {
-    "clave": "corta",
-    "nombre": "Hoja suelta",
-    "dice": "Más corto.",
-    "archivo": "papel-corta.mp3",
-    "pedazos": {
-     "todo": [
-      [
-       0.06,
-       0.95
       ]
      ]
     }

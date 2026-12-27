@@ -1,4 +1,4 @@
-// El peloteo de ejemplo: un punto como los del cuaderno con los sonidos elegidos, de principio a fin.
+// El peloteo de ejemplo: un punto como los del cuaderno con lo elegido, de principio a fin.
 
 import { cargar, tocar } from './sonidos.js';
 
@@ -6,11 +6,11 @@ const esperar = (ms, corte) => new Promise((si) => { const t = setTimeout(si, ms
 const VUELOS = [340, 380, 420, 330, 460, 520]; // lo que tarda cada trazo, en ms: los últimos son los que aprietan
 
 /**
- * @param {Record<string, string>} elegidos la opción de cada grupo @param {(que: string) => void} contar lo que está pasando
+ * @param {Record<string, string|null>} elegidos la opción de cada grupo, o null si no suena nada @param {(que: string) => void} contar lo que está pasando
  * @param {AbortSignal} corte para pararlo antes
  */
 export async function peloteo(elegidos, contar, corte) {
-  const con = (grupo, op) => tocar(grupo, elegidos[grupo], op); await Promise.all(Object.entries(elegidos).map(([g, o]) => cargar(g, o)));
+  const con = (grupo, op) => elegidos[grupo] && tocar(grupo, elegidos[grupo], op); await Promise.all(Object.entries(elegidos).map(([g, o]) => o && cargar(g, o)));
   const espera = (ms) => esperar(ms, corte); const sigue = () => !corte.aborted; const suenan = []; let corazon = null;
   const punto = async (gano, tenso) => {
     contar(tenso ? 'Punto de partido: la gente se calla' : 'Un punto común');

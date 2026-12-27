@@ -104,10 +104,10 @@ export async function crearVistaDelCuaderno(vista) {
 
     /** Su profe pidió minuto. @returns {Promise<string|null>} el plan que le propone, si le hace caso */
     async minuto(datos) {
-      camara.tension(0); camara.mirar('todo'); sonido.fondo(0); const p = papel(elMinuto(datos)); const que = await alTocar(p, 'sigue'); sonido.lapiz(0.18);
+      camara.tension(0); camara.mirar('todo'); sonido.fondo(0); sonido.papel(); const p = papel(elMinuto(datos)); const que = await alTocar(p, 'sigue'); sonido.lapiz(0.18);
       p.innerHTML = comoSale(datos); await esperar(1700); p.remove(); return que === 'igual' ? null : que;
     },
-    async minutoDelRival() { camara.tension(0); camara.mirar('todo'); const p = papel(elMinutoDelRival()); await esperar(1500); p.remove(); },
+    async minutoDelRival() { camara.tension(0); camara.mirar('todo'); sonido.papel(); const p = papel(elMinutoDelRival()); await esperar(1500); p.remove(); },
 
     /** @returns {Promise<string>} el plan elegido */
     antesDelPartido: (datos) => hojaDe(antesDelPartido({ ...datos, tablero: tablero([0, 0], 'Todavía no empezó') }), { set: 1, sets: [0, 0] }),
