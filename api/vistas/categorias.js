@@ -9,10 +9,12 @@ import { CATEGORIAS_SELECCION } from '../../data/internacional/seleccion.js';
 import { CATEGORIAS_WTT_JUVENILES } from '../../data/internacional/circuito.js';
 
 const TODO_COMPETIDOR = 'Todo Competidor';
+const PAREJAS = 'parejas-'; // los dobles Senior del Ranking Nacional
 
-/** Una categoría del individual: 'sub17' → 'Sub-17', 'tc' → 'Todo Competidor' y, la de una dama que juega en la de varones, 'sub17@m' → 'Sub-17'. */
+/** Una categoría del individual: 'sub17' → 'Sub-17', 'tc' → 'Todo Competidor' y, la de una dama que juega en la de varones, 'sub17@m' → 'Sub-17'; los dobles Senior del Ranking Nacional, 'parejas-maxi40' → 'Dobles Maxi-40'. */
 export function nombreDeCategoria(clave) {
   const base = clave.replace(/@m$/, '');
+  if (base.startsWith(PAREJAS)) return `Dobles ${nombreDeCategoria(base.slice(PAREJAS.length))}`;
   return base === 'tc' ? TODO_COMPETIDOR : CATEGORIAS[base]?.nombre ?? clave;
 }
 

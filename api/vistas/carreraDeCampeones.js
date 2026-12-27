@@ -8,8 +8,8 @@ import { lugaresExtra } from '../../engine/nacional/campeonato.js';
 import { categoriasDelNacional, lugaresPorLaCarrera } from '../../engine/nacional/delegaciones.js';
 import { textoDeCategoriaNacional } from './categorias.js';
 import { delClub } from './clubes.js';
+import { tablaDePuestos } from './tablaDePuestos.js';
 
-const FILAS = 100;
 const HONOR = 'honor';
 const textoDeLaTabla = (clave) => (clave === HONOR ? 'División de Honor' : textoDeCategoriaNacional(clave));
 const puestoEn = (ids, usuario) => ids.indexOf(usuario.id) + 1 || null;
@@ -47,18 +47,17 @@ function quienesClasifican({ mundo }, clave) {
   return { lugares, siEsSede, texto: `Clasifican ${lugares} al Campeonato Argentino (${siEsSede} si ${AFILIADAS[AFILIADA_DEL_MUNDO].sigla} es sede). Si alguno no puede ir, entra el que sigue.` };
 }
 
-/** Una tabla entera, hasta 100 puestos, y el puesto del jugador aunque quede más abajo. */
+/** Una tabla entera, con sus puestos (ver tablaDePuestos.js). */
 function tablaCompleta(partida, clave) {
   const { usuario, mundo } = partida;
   const orden = tablaOrdenada(mundo.carreraCampeones, clave);
   const clasifican = quienesClasifican(partida, clave);
   const jugadores = jugadoresPorId(partida);
-  const fila = (f, i) => {
+  const datosDe = (f, i) => {
     const j = jugadores.get(f.id);
-    return { puesto: i + 1, id: f.id, nombre: j?.nombre ?? '—', ...delClub(partida, j?.clubId), puntos: f.puntos, clasifica: f.puntos > 0 && i < clasifican.lugares, esVos: f.id === usuario.id };
+    return { id: f.id, nombre: j?.nombre ?? '—', ...delClub(partida, j?.clubId), puntos: f.puntos, clasifica: f.puntos > 0 && i < clasifican.lugares };
   };
-  const suyo = orden.findIndex((f) => f.id === usuario.id);
-  return { clave, texto: textoDeLaTabla(clave), torneos: mundo.carreraCampeones.tablas[clave]?.torneos ?? 0, deCuantos: orden.length, clasifican, filas: orden.slice(0, FILAS).map(fila), vos: suyo < 0 ? null : fila(orden[suyo], suyo) };
+  return { clave, texto: textoDeLaTabla(clave), torneos: mundo.carreraCampeones.tablas[clave]?.torneos ?? 0, clasifican, ...tablaDePuestos(orden, datosDe, (f) => f.id === usuario.id) };
 }
 
 /**

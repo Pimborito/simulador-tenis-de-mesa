@@ -171,6 +171,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 - [ ] Europa (v0.134.0 y v0.135.0): mostrar `europa.tabla`, `europa.volver` y `europa.renovar` en el inicio, y el freno `renovarEnEuropa`. Está en `api/LEEME.md`.
 - [ ] Avisar lo que se perdió con una acción (v0.145.0): `sePerdio` en la respuesta de `accion`, casi siempre vacía. Está en `api/LEEME.md`.
 - [ ] El botón para jugar lesionado con su equipo (v0.148.0): `inscripciones.equipoConLesion` y `jugarLesionado`; el aviso `equipoSinEl` ya llega escrito.
+- [ ] Las tablas del Ranking Nacional y del TMT en Rankings (v0.149.0): pantallas `rankingNacional` y `rankingTmt`.
 - [ ] El profe dibujado en "Mi profe" (v0.144.0): `edad`, `sexo` y `aspecto` en `consejos.profe`; `null` en Mirandela.
 - [ ] La presión de cada uno en la pantalla de partido (v0.143.0): `aprieto` en `posicion` y `posicionRival`. Está en `api/LEEME.md`; en `pruebas/partido-jugable/` hay una manera de mostrarla.
 - [ ] La barba (v0.142.0): la acción `cambiarBarba` y `aspecto.barba`. Está en `api/LEEME.md`.
