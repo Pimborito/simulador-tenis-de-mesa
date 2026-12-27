@@ -200,7 +200,11 @@ export function faltarAlEquipo(partida, decisiones, { faltar = true }) {
 /** Elige jugar con su equipo aunque esté lesionado, o se arrepiente (`jugar: false`) (v0.148.0). */
 export function jugarLesionado(partida, decisiones, { jugar = true }) {
   if (typeof jugar !== 'boolean') return { ok: false, motivo: '"jugar" tiene que ser true o false' };
-  if (!jugar) { delete decisiones.juegaLesionado; return { ok: true }; }
+  if (!jugar) {
+    delete decisiones.juegaLesionado;
+    if (!vistaDeInscripciones(partida, decisiones).doblesDeEquipo.disponible) delete decisiones.pideElDobles;
+    return { ok: true };
+  }
   const { ok, motivo } = puedeJugarLesionado(partida);
   if (!ok) return { ok, motivo };
   decisiones.juegaLesionado = true;

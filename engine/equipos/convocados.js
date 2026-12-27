@@ -44,22 +44,23 @@ export function equiposDeLaSemana(mundo, jugador) {
 }
 
 /**
- * Las competencias de la semana en las que un jugador puede estar en una serie con dobles: [{ clave, nombre }]. Que figure no asegura que juegue (el
- * capitán arma el equipo ese día); si las listas todavía no se armaron, cuenta como posible.
+ * Las competencias de la semana en las que un jugador puede estar en una serie con dobles: [{ clave, nombre, conDelegacion }]. Que figure no asegura que juegue
+ * (el capitán arma el equipo ese día); si las listas todavía no se armaron, cuenta como posible. `conDelegacion`: hay que viajar, no es una fecha de su equipo.
  */
 export function seriesConDoblesDeLaSemana(mundo, jugador) {
   const series = [];
   const enElPais = estaEnElPais(jugador);
   for (const { tipo } of eventosDeLaSemana(mundo)) {
-    const puede = tipo === 'campeonatoArgentino' || (enElPais && EN_LISTA[tipo]?.(mundo, jugador));
-    if (puede && juegaFederacion(jugador)) series.push({ clave: tipo, nombre: TIPOS_EVENTO[tipo].nombre });
+    const conDelegacion = tipo === 'campeonatoArgentino';
+    const puede = conDelegacion || (enElPais && EN_LISTA[tipo]?.(mundo, jugador));
+    if (puede && juegaFederacion(jugador)) series.push({ clave: tipo, nombre: TIPOS_EVENTO[tipo].nombre, conDelegacion });
   }
   for (const clave of torneosContinentalesDeLaSemana(mundo.anio, mundo.semana)) {
     const { nombre, pruebas, categorias } = TORNEOS_CONTINENTALES[clave];
     const convocado = categorias.some((c) => { const s = seleccionDe(mundo, mundo.anio, c, jugador.sexo); return s?.titulares.includes(jugador.id) || s?.suplentes.includes(jugador.id); });
-    if (pruebas.includes('equipos') && convocado) series.push({ clave, nombre });
+    if (pruebas.includes('equipos') && convocado) series.push({ clave, nombre, conDelegacion: true });
   }
   const enEuropa = jugador.residencia?.equipoId && serieDeSuEquipo(mundo, jugador.residencia.equipoId);
-  if (enEuropa && tieneDobles(enEuropa.sistema)) series.push({ clave: 'ligaEuropa', nombre: enEuropa.nombre });
+  if (enEuropa && tieneDobles(enEuropa.sistema)) series.push({ clave: 'ligaEuropa', nombre: enEuropa.nombre, conDelegacion: false });
   return series;
 }

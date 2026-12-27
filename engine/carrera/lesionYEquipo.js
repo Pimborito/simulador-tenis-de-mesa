@@ -3,22 +3,39 @@
 // no viaja nunca, y a un torneo al que se anota solo va como diga su inscripción (engine/carrera/inscripciones.js).
 
 import { LESION_Y_EQUIPO as L } from '../../data/lesionYEquipo.js';
-import { equiposDeLaSemana } from '../equipos/convocados.js';
+import { equiposDeLaSemana, seriesConDoblesDeLaSemana } from '../equipos/convocados.js';
 import { concordancia, llenar } from '../textos.js';
 import { contarSeriesSinEl } from './faltaAlEquipo.js';
 import { llegaLesionado } from './inscripciones.js';
 
 const FALTA = { motivo: 'lesion', certificado: true, avisado: true };
 
+/** Las competencias por equipos de la semana a las que se va con una delegación. */
+const conDelegacion = ({ mundo, usuario }) => seriesConDoblesDeLaSemana(mundo, usuario).filter((s) => s.conDelegacion).map((s) => s.nombre);
+
 /**
  * Si esta semana puede elegir jugar lesionado con su equipo. Cuenta la lesión con la que va a llegar: a la que le queda una semana se la cura antes de la fecha.
- * @returns {{ ok: boolean, competencias: string[], motivo?: string }}
+ * @returns {{ ok: boolean, competencias: string[], motivo?: string }} competencias: las fechas de su equipo o, si no hay, a las que iría con una delegación y no va a viajar
  */
-export function puedeJugarLesionado({ mundo, usuario }) {
-  const { lesion } = usuario.estado;
-  const competencias = equiposDeLaSemana(mundo, usuario);
-  const motivo = !llegaLesionado(usuario) ? 'sano' : !competencias.length ? 'sinEquipo' : !L.puedeJugarCon.includes(lesion.gravedad) ? 'grave' : null;
-  return { ok: !motivo, competencias, ...(motivo ? { motivo: llenar(L.motivos[motivo], concordancia(usuario)) } : {}) };
+export function puedeJugarLesionado(partida) {
+  const { mundo, usuario } = partida;
+  const suyas = equiposDeLaSemana(mundo, usuario);
+  const competencias = suyas.length ? suyas : conDelegacion(partida);
+  const motivo = !llegaLesionado(usuario) ? 'sano' : !competencias.length ? 'sinEquipo' : !suyas.length ? 'noViaja' : !L.puedeJugarCon.includes(usuario.estado.lesion.gravedad) ? 'grave' : null;
+  return { ok: !motivo, competencias, ...(motivo ? { motivo: llenar(L.motivos[motivo], { ...concordancia(usuario), competencia: competencias.join(' y al ') }) } : {}) };
+}
+
+/**
+ * Las series con dobles de la semana en las que va a poder estar, para pedírselo al capitán: lesionado no viaja con una delegación, y con su equipo va solo si eligió jugar así.
+ * @returns {{ series: Array<{ clave, nombre }>, motivo: string|null }} motivo: por qué no hay ninguna
+ */
+export function seriesConDobles(partida, decisiones) {
+  const { mundo, usuario } = partida;
+  const todas = seriesConDoblesDeLaSemana(mundo, usuario);
+  const { ok, motivo: noJuega } = puedeJugarLesionado(partida);
+  const series = todas.filter((s) => !llegaLesionado(usuario) || (!s.conDelegacion && ok && decisiones.juegaLesionado)).map(({ clave, nombre }) => ({ clave, nombre }));
+  const motivo = series.length ? null : !todas.length ? L.motivos.sinDobles : noJuega ?? llenar(L.motivos.sinElegir, concordancia(usuario));
+  return { series, motivo };
 }
 
 /** Las inscripciones con una fecha de equipo a la que falta, o a la que va lesionado. */

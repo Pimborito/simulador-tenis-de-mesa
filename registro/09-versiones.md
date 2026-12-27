@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.153.0 | 27/12/2026 | Lesionado, el dobles del equipo se pide solo si va a jugar (`seriesConDobles` de `engine/carrera/lesionYEquipo.js`), y `equipoConLesion` avisa que no viaja al Campeonato Argentino. |
 | 0.152.0 | 27/12/2026 | Provocar algo en una vida de prueba: el mensaje `provocar`, la lista en `vidaDePrueba.provocar` y `provocado` al terminar la semana (`engine/vidaDePrueba/provocar.js`, `PROVOCAR` de `data/vidaDePrueba.js`); las condiciones de los eventos de vida en una tabla (`condicionQueFalta` de `engine/eventos.js`); cambiar la fama (`ponerReputacion`); revisión `provocar.js`. |
 | 0.151.0 | 27/12/2026 | Las vidas de prueba: cambiarles cosas (`editar`), empezar en una situación (`situacion`) y adelantarlas (`adelantar`) (`engine/vidaDePrueba/`, `data/vidaDePrueba.js`, `api/vidaDePrueba.js`, pantalla `vidaDePrueba`, ranura `prueba`, revisión `vida-de-prueba.js`). |
 | 0.150.0 | 27/12/2026 | Cómo van la Liga y la Copa y el equipo del usuario (pantalla `torneosPorEquipos`, `comoVa.js` de `engine/liga`, `engine/copa` y `engine/equipos`), y las series de su equipo en el Campeonato Argentino y la Selección (`equipo` en `torneosJugados`). Formato 30. Revisión `torneos-por-equipos.js`. |

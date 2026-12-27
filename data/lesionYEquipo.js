@@ -11,6 +11,9 @@ export const LESION_Y_EQUIPO = {
     sano: 'No vas a estar lesionad{o} el fin de semana',
     sinEquipo: 'Esta semana tu equipo no juega',
     grave: 'Con una lesión grave no podés jugar',
+    noViaja: 'Estás lesionad{o}: así no se viaja al {competencia}',
+    sinDobles: 'Esta semana tu equipo no tiene series con dobles',
+    sinElegir: 'Estás lesionad{o}: para pedir el dobles, primero elegí jugar igual con tu equipo',
   },
   avisos: {
     gano: '{equipo} jugó la {competencia} sin vos, que estabas lesionad{o}, y ganó.',

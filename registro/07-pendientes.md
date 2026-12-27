@@ -175,6 +175,7 @@ Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md
 - [ ] La pantalla de la Liga y la Copa y las series de su equipo en Torneos jugados (v0.150.0): `torneosPorEquipos` y `torneosJugados[].equipo`.
 - [ ] El panel de pruebas con lo del motor (v0.151.0): pantalla `vidaDePrueba` y mensajes `situacion`, `editar` y `adelantar`.
 - [ ] Provocar algo en el panel de pruebas (v0.152.0): `provocar` de la pantalla `vidaDePrueba` y el mensaje `provocar`.
+- [ ] Mirar en "Torneos" cómo se ve la semana del Campeonato Argentino con una lesión (v0.153.0): `equipoConLesion` ahora también avisa ahí.
 - [ ] El profe dibujado en "Mi profe" (v0.144.0): `edad`, `sexo` y `aspecto` en `consejos.profe`; `null` en Mirandela.
 - [ ] La presión de cada uno en la pantalla de partido (v0.143.0): `aprieto` en `posicion` y `posicionRival`. Está en `api/LEEME.md`; en `pruebas/partido-jugable/` hay una manera de mostrarla.
 - [ ] La barba (v0.142.0): la acción `cambiarBarba` y `aspecto.barba`. Está en `api/LEEME.md`.

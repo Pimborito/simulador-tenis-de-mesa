@@ -1,5 +1,5 @@
 // Revisión de las fechas de su equipo con el usuario lesionado (v0.148.0, engine/carrera/lesionYEquipo.js): en la Liga, la Copa y las ligas de Europa el equipo juega sin él y le
-// cuentan cómo le fue, salvo que elija jugar así; eso solo con una lesión leve o media, y sin que baje la relación con el profe.
+// cuentan cómo le fue, salvo que elija jugar así; eso solo con una lesión leve o media, y sin que baje la relación con el profe. Y que el dobles solo se pueda pedir si va a jugar.
 // Uso: node pruebas/revisiones/lesion-y-equipo.js [semilla]   Qué tiene que dar: todo "ok" y al final "errores 0".
 import { crearPartida, pasarAFetemba } from '../../engine/carrera/partida.js';
 import { puedeJugarLesionado } from '../../engine/carrera/lesionYEquipo.js';
@@ -43,6 +43,7 @@ function abrir({ enEuropa = false } = {}) {
   return {
     p: yo, jugar, lesionar: (lesion) => { yo().usuario.estado.lesion = lesion; }, irA: (semana) => { yo().mundo.semana = semana; },
     elegir: (si = true) => juego.enviar({ tipo: 'jugarLesionado', jugar: si }), equipo: () => juego.enviar({ tipo: 'ver', pantalla: 'inscripciones' }).datos.equipoConLesion,
+    dobles: () => juego.enviar({ tipo: 'ver', pantalla: 'inscripciones' }).datos.doblesDeEquipo, pedir: () => juego.enviar({ tipo: 'pedirDobles' }),
   };
 }
 const lesion = (gravedad = 'media', semanasRestantes = 4) => ({ zona: 'codo', gravedad, semanasRestantes, recaida: false });
@@ -97,6 +98,33 @@ console.log('\n4. La última semana de la lesión');
   s.lesionar(lesion('leve', 1));
   verificar(s.equipo() === null && !puedeJugarLesionado(s.p()).ok, 'se cura antes de la fecha: no hay nada que elegir');
   verificar(s.jugar(lesion('leve', 1)).torneos.includes('ligaSerie'), 'y juega');
+}
+
+console.log('\n5. El dobles, lesionado');
+{
+  const s = abrir();
+  s.irA(primera.semana);
+  verificar(s.dobles().disponible && s.pedir().ok, 'sano, se puede pedir en la Liga');
+  s.lesionar(lesion());
+  const sin = s.pedir();
+  verificar(!s.dobles().series.length && !sin.ok && sin.motivo === s.dobles().motivo, `lesionado, primero tiene que elegir jugar ("${sin.motivo}")`);
+  s.elegir();
+  verificar(s.pedir().ok && s.dobles().pedido, 'si elige jugar igual, sí');
+  s.elegir(false);
+  verificar(!s.dobles().pedido, 'y si se arrepiente, el pedido se borra');
+  s.elegir(); s.pedir();
+  s.lesionar(lesion('grave', 10));
+  verificar(!s.pedir().ok, `con una grave no ("${s.dobles().motivo}")`);
+
+  const [argentino] = fechaDe('campeonatoArgentino');
+  const a = abrir();
+  a.irA(argentino.semana);
+  verificar(a.dobles().series.some((x) => x.clave === 'campeonatoArgentino') && a.pedir().ok && a.equipo() === null, 'sano, se puede pedir en el Campeonato Argentino');
+  a.lesionar(lesion('leve', 3));
+  const { puedeJugar, competencias, texto } = a.equipo();
+  verificar(!a.dobles().disponible && !a.pedir().ok && !a.elegir().ok && !puedeJugar && competencias.length === 1, `lesionado no, y dice por qué ("${texto}")`);
+  a.lesionar(lesion('leve', 1));
+  verificar(a.equipo() === null && a.dobles().disponible, 'si se cura antes, sí');
 }
 
 console.log(`\nerrores ${errores}`);

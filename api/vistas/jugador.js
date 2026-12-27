@@ -25,10 +25,9 @@ import { eventosDeLaSemana } from '../../engine/mundo.js';
 import { categoriasPosibles } from '../../engine/circuito.js';
 import { planVisto } from './planTactico.js';
 import { companeroDelUsuario } from '../../engine/carrera/parejaDeDobles.js';
-import { seriesConDoblesDeLaSemana } from '../../engine/equipos/convocados.js';
 import { opcionesDeInscripcion, doblesDelTorneo } from '../../engine/nacional/torneoAbierto.js';
 import { LESION_Y_EQUIPO } from '../../data/lesionYEquipo.js';
-import { puedeJugarLesionado } from '../../engine/carrera/lesionYEquipo.js';
+import { puedeJugarLesionado, seriesConDobles } from '../../engine/carrera/lesionYEquipo.js';
 import { puedeFaltarAlEquipo, faltasRecordadas } from '../../engine/carrera/faltaAlEquipo.js';
 import { llegaLesionado, mirarInscripcion } from '../../engine/carrera/inscripciones.js';
 import { comoVieneEntrenando } from '../../engine/calidadDeEntrenamiento.js';
@@ -265,9 +264,9 @@ function doblesParaAnotarse(partida, tipo, eleccion) {
 }
 
 /** El dobles de las series de equipos de la semana, que se le pide al capitán: { disponible, motivo, series: [{ clave, nombre }], pedido } (v0.87.0). */
-function doblesDeEquipo({ mundo, usuario }, decisiones) {
-  const series = seriesConDoblesDeLaSemana(mundo, usuario);
-  return { disponible: series.length > 0, motivo: series.length ? null : 'Esta semana tu equipo no tiene series con dobles', series, pedido: Boolean(decisiones.pideElDobles) };
+function doblesDeEquipo(partida, decisiones) {
+  const { series, motivo } = seriesConDobles(partida, decisiones);
+  return { disponible: !motivo, motivo, series, pedido: Boolean(decisiones.pideElDobles) };
 }
 
 /** La fecha de su equipo este fin de semana (la Liga o el play-off de la Copa), si puede faltar para ir a un torneo y si ya lo decidió (v0.95.0). null si no tiene. */
@@ -276,7 +275,7 @@ function fechaDelEquipo(partida, decisiones) {
   return competencias.length ? { competencias, puedeFaltar: ok, motivo, falta: Boolean(ok && decisiones.faltaAlEquipo), faltasEnElAnio: faltasRecordadas(partida).length } : null;
 }
 
-/** Lesionado, las fechas de su equipo de esta semana y si eligió jugar igual (v0.148.0). null si va a llegar sano o su equipo no juega. */
+/** Lesionado, las fechas de su equipo de esta semana y si eligió jugar igual (v0.148.0), o la competencia a la que no viaja (v0.153.0). null si va a llegar sano o su equipo no juega. */
 function equipoConLesion(partida, decisiones) {
   const { usuario } = partida;
   const { ok, competencias, motivo = null } = puedeJugarLesionado(partida);
