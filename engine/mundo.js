@@ -349,7 +349,7 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
       });
       torneosAbiertos.push(torneoAbierto);
       sumarJugaron(torneoAbierto.jugaron);
-      registrarEnRanking(evento.tipo, evento, competenciasFatmParaRanking(torneoAbierto.competencias), evento.tipo === 'regionalAbierto' ? torneoAbierto.sede : null);
+      registrarEnRanking(evento.tipo, evento, competenciasFatmParaRanking(torneoAbierto.competencias, torneoAbierto.delLugar), evento.tipo === 'regionalAbierto' ? torneoAbierto.sede : null);
       continue;
     }
     const jugarEvento = evento.tipo === 'grandSlam' ? jugarGrandSlam : jugarFecha;

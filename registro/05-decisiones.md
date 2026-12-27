@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 27/12/2026 | En los Regionales Abiertos, chicos del lugar completan las categorías de Menores hasta tener de 5 a 8 inscriptos, como en los datos reales (aprobado por Román, v0.147.0). Claude sumó Damas mayores, que tampoco se jugaba la mitad de las veces. No quedan en el mundo ni en el Ranking Nacional; a los demás les queda el puesto que sacaron. | Vigente |
 | 27/12/2026 | Los que juegan el selectivo juegan siempre también el Abierto de la República, que es la misma semana (dato de Román, v0.146.0). Llegan con el cansancio del selectivo. En los demás torneos de una semana con selectivo, quien lo juega no llega. | Vigente |
 | 27/12/2026 | Lo decidido para la semana sigue en pie después de una acción de la carrera; se pierde solo lo que esa acción vuelve imposible y se avisa qué fue (aprobado por Román, v0.145.0). Al dejar de jugar o empezar otra vida, la semana se decide de cero. | Vigente |
 | 27/12/2026 | En "Mi profe" se ve al profe dibujado en vez de la camiseta (idea de Román, v0.144.0): su edad, el sexo de su nombre y un aspecto propio, siempre el mismo; la mitad de los hombres tiene barba. En Mirandela sigue la camiseta, porque es un cuerpo técnico y no una persona. | Vigente |

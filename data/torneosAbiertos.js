@@ -52,6 +52,7 @@ export const INSCRIPCION_ABIERTA = {
 // - sumaRating: si sus singles mueven el Rating FATM (todos menos los Regionales, Sistema de Puntaje 3.5).
 // - conElSelectivo (opcional): se juega la misma semana y en el mismo lugar que un selectivo de la Selección, y quien va al selectivo juega siempre los dos (dato del usuario, 27/12/2026).
 //   En los demás torneos, el que jugó un selectivo esa semana no llega.
+// - delLugar (opcional): los del lugar que completan las categorías con pocos inscriptos (v0.147.0).
 // - Opcionales: ganasViaje y nivelMinimoTodoCompetidor, si no son los de la inscripción abierta.
 // - orden: bloques en el orden de juego: 'menores' (individual Sub-11 a Sub-19), 'sub23YTodoCompetidor', 'dobles'
 //   y 'senior' (individual). El cansancio se acumula de un bloque al siguiente.
@@ -113,6 +114,9 @@ export const TORNEOS_ABIERTOS = {
     // con la escala más baja. Son chicos (de 5 a 36 por categoría) y casi todos locales: de afuera llegan pocos,
     // sobre todo de las provincias vecinas. En el Todo Competidor juega cualquiera. Sin dobles y sin Senior.
     sede: { delEvento: true },
+    // Los chicos de la provincia que no están en su padrón: completan cada categoría de Menores y Damas mayores hasta tener `porCategoria` inscriptos (de tanto a tanto). Juegan
+    // menos que los del padrón (`masTecho`): ganan una de cada tres, casi siempre donde del padrón fue uno solo (engine/nacional/delLugar.js).
+    delLugar: { porCategoria: [5, 8], edadMinima: 8, damasMayores: [18, 45], masTecho: -18 },
     senior: false,
     dobles: null,
     orden: ['menores', 'sub23YTodoCompetidor'],

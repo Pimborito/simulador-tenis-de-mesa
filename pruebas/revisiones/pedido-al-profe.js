@@ -27,7 +27,7 @@ function abrir(arranque, cambios = {}) {
     for (let i = 0; i < 200 && r.ok && r.estado.estado === 'frenoPendiente'; i++) r = enviar('responderTodos');
     return r;
   };
-  enviar('ajustes', { ajustes: { modo: 'ninguno' } });
+  enviar('ajustes', { partidosEnVivo: 'ninguno' });
   return { p, enviar, ver, semana };
 }
 

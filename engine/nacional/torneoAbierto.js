@@ -5,6 +5,7 @@
 // - Inscripción abierta, sin delegaciones: cada jugador se anota por su cuenta, con las reglas de categorías de las
 //   invitaciones (opcionesDeInscripcion). Los de la afiliada sede juegan de local; de las demás viajan sobre todo
 //   los mejores, con el cansancio del viaje.
+// - En los Regionales, chicos del lugar completan las categorías con pocos inscriptos (v0.147.0, delLugar.js).
 // - La sede es fija (el Abierto, en Buenos Aires), la del evento del calendario (los Regionales) o se sortea entre
 //   las afiliadas sin repetir en el año (Grand Prix y Challenger).
 // - No se anota quien ya jugó otra competencia esa semana (ocupados). El Abierto se juega junto con los selectivos de los más chicos: los que van al
@@ -22,6 +23,7 @@ import { SISTEMA_FATM, AFILIADAS, AFILIADA_DEL_MUNDO } from '../../data/nacional
 import { CATEGORIAS, RAMAS, edadDeTemporada, categoriaPropia, categoriaSiguiente, puedeJugarCategoria } from '../../data/categorias.js';
 import { categoriasDelNacional } from './delegaciones.js';
 import { jugarCompetenciaFatm, crearJugarDeModalidad, crearEntidad, preclasificadosMenores, puestoMundialDe, marcaDePartidos, partidosDeUnJugador } from './sistemaFatm.js';
+import { losDelLugar } from './delLugar.js';
 import { descansarPadrones } from './padrones.js';
 import { actualizarRatingFatm } from './ratingFatm.js';
 import { nivelGeneral, estaDeViaje, estaEnElPais } from '../jugador.js';
@@ -89,7 +91,7 @@ export function validarInscripcion(jugador, semana, pedidas, tipo) {
  * @param {function} [op.decidirAbandono] ver jugarPartido
  * @returns {{ tipo, nombre, anio, sede, competencias: Array, inscriptos: number, jugaron: Array<string>, partidos: number }}
  *   competencias: como en el Campeonato Argentino (los dobles con bajas: bajas = parejas dadas de baja);
- *   jugaron: ids de los jugadores del mundo que se anotaron; parejaDelUsuario: ver inscribir
+ *   jugaron: ids de los jugadores del mundo que se anotaron; parejaDelUsuario: ver inscribir; delLugar: ids de los que se crearon para completar las categorías (no quedan en el mundo)
  */
 export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUsuario = null, inscripcionUsuario = null, ocupados = new Set(), delSelectivo = new Set(), jugarPartidoDe, decidirAbandono }) {
   const ficha = TORNEOS_ABIERTOS[tipo];
@@ -97,7 +99,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
   const sede = elegirSede(ficha, estado, mundo.anio, azar, evento);
   const nombre = ficha.sede.fija ? `${ficha.nombre} ${mundo.anio}` : `${ficha.nombre} ${mundo.anio} (sede ${AFILIADAS[sede].sigla})`;
   descansarPadrones(mundo.padrones, ficha.conElSelectivo ? delSelectivo : undefined);
-  const { individual, dobles, anotados, parejaDelUsuario } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados: ficha.conElSelectivo ? ocupados : new Set([...ocupados, ...delSelectivo]), seguros: ficha.conElSelectivo ? delSelectivo : new Set() });
+  const { individual, dobles, anotados, parejaDelUsuario, delLugar } = inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcionUsuario, ocupados: ficha.conElSelectivo ? ocupados : new Set([...ocupados, ...delSelectivo]), seguros: ficha.conElSelectivo ? delSelectivo : new Set() });
   for (const j of anotados) if (afiliadaDelJugador(j) !== sede) sumarCansancio(j, I.cansancioViaje);
 
   const contexto = { azar, ausencias: new Map(), jugarPartidoDe, decidirAbandono, partidos: 0, singles: [], partidosDeParejas: [] };
@@ -137,7 +139,7 @@ export function jugarTorneoAbierto({ tipo, evento = null, mundo, azar, jugadorUs
   if (estado.ediciones.length > EDICIONES_GUARDADAS) estado.ediciones.shift();
   return {
     tipo, nombre, anio: mundo.anio, sede, competencias, inscriptos: anotados.length,
-    jugaron: anotados.filter((j) => !j.afiliada).map((j) => j.id), partidos: contexto.partidos + contexto.singles.length, partidosDelUsuario, parejaDelUsuario,
+    jugaron: anotados.filter((j) => !j.afiliada).map((j) => j.id), partidos: contexto.partidos + contexto.singles.length, partidosDelUsuario, parejaDelUsuario, delLugar: delLugar.map((j) => j.id),
   };
 }
 
@@ -243,7 +245,10 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
   }
   if (jugadorUsuario && libre(jugadorUsuario)) anotar(jugadorUsuario, validarInscripcion(jugadorUsuario, semana, inscripcionUsuario?.categorias ?? [], tipo));
 
-  if (!ficha.dobles) return { individual, dobles: {}, anotados, parejaDelUsuario: null };
+  const delLugar = ficha.delLugar ? losDelLugar({ reglas: ficha.delLugar, sede, semana, azar, inscriptos: (base, sexo) => individual[claveIndividual(base, sexo)]?.length ?? 0 }) : [];
+  for (const { base, jugadores } of delLugar) for (const j of jugadores) anotar(j, [base]);
+
+  if (!ficha.dobles) return { individual, dobles: {}, anotados, parejaDelUsuario: null, delLugar: delLugar.flatMap(({ jugadores }) => jugadores) };
   const categoriaDe = (j) => categoriaDeDobles(j, { ficha, semana, categorias: categoriasDe.get(j) });
   if (companero) {
     // Juega también el individual, sin las categorías que lo dejarían afuera del dobles; si no le queda ninguna, va solo por el dobles.
@@ -257,7 +262,7 @@ function inscribir({ ficha, tipo, sede, mundo, azar, jugadorUsuario, inscripcion
   const dobles = armarParejas(juntos ? quierenDobles.filter((j) => j !== jugadorUsuario) : quierenDobles, categoriaDe, azar);
   if (juntos) (dobles[categoriaDe(jugadorUsuario)] ??= []).push(crearPareja(`abierto-${categoriaDe(jugadorUsuario)}-elegida`, [jugadorUsuario, companero]));
   const motivo = juntos || !elegido ? null : companero ? 'otraCategoria' : porQueNoVa(mundo, elegido, { ocupados });
-  return { individual, dobles, anotados, parejaDelUsuario: elegido ? { companeroId: elegido, juntos, motivo } : null };
+  return { individual, dobles, anotados, parejaDelUsuario: elegido ? { companeroId: elegido, juntos, motivo } : null, delLugar: [] };
 }
 
 /** Por qué no puede ir a un torneo alguien de los que se anotan: 'lesion', 'viaje', 'ocupado' o 'cansancio' ('seRetiro' si ya no está). */
