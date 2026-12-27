@@ -3,6 +3,7 @@
 import { crearServicio } from '../servicio.js';
 
 export const LUGARES = [1, 2, 3];
+export const DE_PRUEBA = 4; // aparte de la mesa: la del panel de pruebas (`comun/situaciones/`)
 const ranura = (lugar) => `manual${lugar}`; const deRescate = (lugar) => `rescate${lugar}`;
 const APUNTES = 'una-vida-de-mesa:apuntes:'; // lo que cada vida elige en las pantallas y al motor no le importa
 const DIFICULTAD = 'una-vida-de-mesa:dificultad'; const AUTOMATICO = 'una-vida-de-mesa:guardado-automatico';
@@ -23,6 +24,16 @@ export function crearVidas(trabajador) {
     return ajustes;
   }
 
+  /** Lo guardado en cada lugar que se pide: la vida o `null`. */
+  async function guardadas(lugares) {
+    const { ranuras } = await enviar('guardados'); const en = (cual) => ranuras.find((r) => r.ranura === cual);
+    return lugares.map((lugar) => { const v = en(ranura(lugar)); const copia = v && en(deRescate(lugar)); return v ? { ...v, lugar, rescate: copia && copia.fecha > v.fecha ? copia : null } : null; });
+  }
+  /** Abre una copia y la guarda en un lugar. */
+  async function traerA(lugar, base64) { await rescatar(); abierta = null; await enviar('importar', { base64 }); await guardar(lugar); }
+  async function guardar(lugar = abierta) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; sinGuardar = sinRescatar = false; await borrarRescate(lugar); return respuesta; }
+  function rescatar() { if (abierta && sinRescatar) { sinRescatar = false; const lugar = abierta; rescatando = rescatando.then(() => enviar('guardar', { ranura: deRescate(lugar) })).catch(() => { sinRescatar = true; }); } return rescatando; }
+
   async function borrarRescate(lugar) { await rescatando; await enviar('borrarGuardado', { ranura: deRescate(lugar) }); }
 
   return {
@@ -30,30 +41,30 @@ export function crearVidas(trabajador) {
     async iniciar() { await servicio.iniciar(); await ajustar().catch(() => ajustar('normal')); },
     /** Lo que hay en cada lugar: la vida (con `lugar`, `ultima` la que se guardó última y `rescate` si quedó algo más nuevo sin guardar) o `null`. */
     async listar() {
-      const { ranuras } = await enviar('guardados');
-      const vidas = LUGARES.map((lugar) => { const v = ranuras.find((r) => r.ranura === ranura(lugar)); const copia = v && ranuras.find((r) => r.ranura === deRescate(lugar)); return v ? { ...v, lugar, rescate: copia && copia.fecha > v.fecha ? copia : null } : null; });
+      const vidas = await guardadas(LUGARES);
       const ultima = vidas.filter(Boolean).sort((a, b) => new Date(b.fecha) - new Date(a.fecha))[0]; if (ultima) ultima.ultima = true;
       return vidas;
     },
+    async guardada(lugar) { return (await guardadas([lugar]))[0]; },
     async lugarLibre() { return LUGARES[(await this.listar()).indexOf(null)] ?? null; },
     /** Empieza una vida y la guarda en su lugar. */
     async empezar(lugar, datos) { await this.rescatar(); abierta = null; borrarApuntes(lugar); await enviar('nuevaPartida', datos); await this.guardar(lugar); },
     async abrir(lugar) {
       if (abierta === lugar) return enviar('estado');
-      if (!(await this.listar())[lugar - 1]) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
+      if (!await this.guardada(lugar)) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
       await this.rescatar(); abierta = null; sinGuardar = sinRescatar = false; const respuesta = await enviar('cargar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta;
     },
-    async guardar(lugar = abierta) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; sinGuardar = sinRescatar = false; await borrarRescate(lugar); return respuesta; },
+    guardar,
     /** Algo cambió en la vida abierta y todavía no se guardó. */
     cambio() { sinGuardar = sinRescatar = true; },
     get sinGuardar() { return sinGuardar; },
     /** Terminó una semana: se guarda si toca el automático y, si no, queda la copia de rescate. */
     async pasoLaSemana() {
-      this.cambio(); const [guardada, { estado }] = await Promise.all([this.listar().then((v) => v[abierta - 1]), enviar('estado')]);
+      this.cambio(); const [guardada, { estado }] = await Promise.all([this.guardada(abierta), enviar('estado')]);
       if (AUTOMATICOS[this.automatico].toca(guardada, estado.fecha)) await this.guardar(); else await this.rescatar();
     },
     /** Deja la copia de rescate si hay algo sin guardar. En medio de una semana no se puede: queda la anterior. */
-    rescatar() { if (abierta && sinRescatar) { sinRescatar = false; const lugar = abierta; rescatando = rescatando.then(() => enviar('guardar', { ranura: deRescate(lugar) })).catch(() => { sinRescatar = true; }); } return rescatando; },
+    rescatar,
     /** Abre la vida desde su copia de rescate: sigue sin guardar hasta que el jugador guarde. */
     async retomar(lugar) { abierta = null; await enviar('cargar', { ranura: deRescate(lugar) }); abierta = Number(lugar); sinGuardar = true; },
     /** Descarta lo que no se guardó. */
@@ -73,13 +84,17 @@ export function crearVidas(trabajador) {
     /** Trae una copia al primer lugar libre. */
     async traer(archivo) {
       const lugar = await this.lugarLibre(); if (!lugar) throw new Error('Los tres lugares están ocupados: borrá una vida para traer otra.');
-      const bytes = new Uint8Array(await archivo.arrayBuffer()); let texto = ''; for (let i = 0; i < bytes.length; i += 0x8000) texto += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      await this.rescatar(); abierta = null; try { await enviar('importar', { base64: btoa(texto) }); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
-      await this.guardar(lugar); return lugar;
+      try { await traerA(lugar, enBase64(await archivo.arrayBuffer())); } catch { throw new Error('Ese archivo no es una copia de una vida, está dañado o es de una versión más nueva del juego.'); }
+      return lugar;
     },
+    /** Deja una partida ya jugada como la vida de prueba. */
+    async probar(bytes) { borrarApuntes(DE_PRUEBA); await traerA(DE_PRUEBA, enBase64(bytes)); },
+    /** Deja una copia de una vida de la mesa, como está ahora, como la de prueba. */
+    async probarCopia(lugar) { await this.abrir(lugar); const { base64 } = await enviar('exportar'); await traerA(DE_PRUEBA, base64); borrarApuntes(DE_PRUEBA); this.apuntar(DE_PRUEBA, this.apuntes(lugar)); },
   };
 }
 
+function enBase64(contenido) { const bytes = new Uint8Array(contenido); let texto = ''; for (let i = 0; i < bytes.length; i += 0x8000) texto += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(texto); }
 function borrarApuntes(lugar) { try { localStorage.removeItem(APUNTES + lugar); } catch { /* no había nada guardado */ } }
 function leerDificultad() { try { return localStorage.getItem(DIFICULTAD); } catch { return null; } }
 const nombreDeArchivo = ({ nombre, anio, semana }) => `${nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${anio}-semana-${semana}.vida`;

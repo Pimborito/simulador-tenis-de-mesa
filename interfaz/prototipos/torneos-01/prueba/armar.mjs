@@ -46,6 +46,7 @@ const invitar = async ({ juego, ver }) => {
 };
 
 await guardar('temporada', await jugarHasta(18, { nivel: 62, sigueEnTmt: 'si', saldo: 640000 }));
+{ const lesionado = await jugarHasta(18, { nivel: 62, sigueEnTmt: 'si', saldo: 640000 }); lesionado.usuario.estado.lesion = { zona: 'codo', gravedad: 'media', semanasRestantes: 4, recaida: false }; await guardar('equipo-sin-vos', lesionado); }
 await guardar('afuera', await jugarHasta(9, { nivel: 62, saldo: 820000 }));
 await guardar('libre', await jugarHasta(8, { nivel: 60, saldo: 150000 }));
 await guardar('dobles', await jugarHasta(19, { nivel: 82, saldo: 900000, juega: (t) => t.tipo === 'superSerieTC' || t.tipo === 'tmt', antes: invitar }));

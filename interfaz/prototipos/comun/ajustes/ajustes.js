@@ -7,7 +7,7 @@ const caso = ({ accion, elegido, texto, detalle = '' }, para) => `<button class=
  * @param {{ ajustes: object, automatico: string, automaticos: Array<{ clave: string, texto: string }>, vidas: object[], traer?: string }} d `ajustes`: los del motor; `vidas`: de las que se puede sacar una copia; `traer`, solo en la pantalla principal: el botón para traer una
  * @param {'a'|'menu'} para quién atiende los botones: la pantalla o el menú
  */
-export const deAjustes = ({ ajustes, automatico, automaticos, vidas, traer = '' }, para) => `<h2>Ajustes</h2>
+export const deAjustes = ({ ajustes, automatico, automaticos, vidas, traer = '' }, para) => `<h2 data-llave>Ajustes</h2>
   <h3>Dificultad</h3><p>Cuánto te leen el juego los rivales. Vale para todas tus vidas.</p>
   ${ajustes.dificultades.map((d) => caso({ accion: `dificultad:${d.clave}`, elegido: d.clave === ajustes.dificultad, texto: d.nombre, detalle: d.texto }, para)).join('')}
   <h3>Guardado automático</h3><p>Además de cuando guardás vos. Reemplaza lo que tenías guardado.</p>
