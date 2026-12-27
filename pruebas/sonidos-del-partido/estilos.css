@@ -1,0 +1,18 @@
+@import url(../../interfaz/prototipos/comun/letras.css);
+:root { --tinta: #13263a; --noche: #071427; --papel: #fff6e2; --ambar: #ffae34; --verde: #0b8573; --rojo: #b3261e; --raya: #c9ac80; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--noche); color: var(--papel); font: 16px/1.4 n, sans-serif; padding: 26px 16px 190px; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; touch-action: manipulation; } button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+header, .final { max-width: 1080px; margin: 0 auto 22px; } h1 { font: italic clamp(36px, 8vw, 56px)/1 b; } header p { margin-top: 8px; opacity: .85; }
+.grupos { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; }
+.grupos section { background: var(--papel); color: var(--tinta); border-radius: 12px; padding: 16px 16px 12px; } h2 { font: italic 27px/1 b; } .grupos h2 { padding-bottom: 9px; border-bottom: 2.4px solid var(--tinta); }
+.opcion { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1.4px solid #c9ac8077; }
+.tocar { width: 52px; height: 52px; border-radius: 50%; background: var(--tinta); display: grid; place-content: center; }
+.tocar i, .todo i { display: block; border: solid #0000; border-width: 10px 0 10px 16px; border-left-color: var(--papel); margin-left: 4px; } .suena.tocar { background: var(--rojo); } .suena > i { width: 16px; height: 16px; border: 0; margin: 0; background: var(--papel); }
+.elegir { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 5px 9px; border-radius: 9px; border: 2.6px solid #0000; } .elegir b { font: italic 28px/1 b; color: #966000; width: 18px; } .elegir span { font-weight: 700; } .elegir small { display: block; font-size: 14px; font-weight: 400; color: #5b4a36; }
+.elegir[aria-pressed="true"] { border-color: var(--verde); background: #0b85731a; } .elegir[aria-pressed="true"] b { color: var(--verde); }
+.ninguna { margin-top: 8px; padding: 9px 11px; border-radius: 8px; font-size: 14.5px; color: #5b4a36; } .ninguna[aria-pressed="true"] { background: var(--rojo); color: #fff; }
+footer { position: fixed; inset: auto 0 0; background: #0d2138; border-top: 2px solid #ffffff24; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); } .barra { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.todo { display: flex; align-items: center; gap: 12px; background: linear-gradient(#ffc55c, #ffae34); color: var(--tinta); border-radius: 10px; padding: 12px 20px; font: italic 26px/1 b; box-shadow: 0 4px 0 #b9631c; } .todo i { border-left-color: var(--tinta); margin: 0; } .todo.suena i { background: var(--tinta); }
+.pasa { flex: 1 1 200px; min-height: 22px; font-weight: 700; color: #ffc55c; } .con-eco { display: flex; align-items: center; gap: 10px; font-size: 14.5px; } .ecos { display: flex; gap: 6px; } .ecos button { padding: 9px 12px; border-radius: 8px; background: #ffffff1c; font-weight: 700; } .ecos [aria-pressed="true"] { background: var(--ambar); color: var(--tinta); }
+.final { margin-top: 26px; } .resumen { font: 16px/1.55 n, sans-serif; white-space: pre-wrap; margin: 10px 0 14px; } .copiar { background: #ffffff1c; padding: 12px 18px; border-radius: 9px; font-weight: 700; }
