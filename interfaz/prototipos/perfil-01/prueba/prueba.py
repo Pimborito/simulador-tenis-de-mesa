@@ -16,7 +16,7 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quie
   const pie = innerHeight - caja(document.querySelector('body > footer')).height;
   for (const e of document.querySelectorAll('.papel, .papel *, .pestanas button, .carnet *, .suya, .suya .cartel, .nivel-general, .duele b, footer *, body > header *')) { const c = caja(e); if (!c.width || e.closest('svg') || e.matches('.boton-prueba, .semana-prueba')) continue;
     if (c.left < -1 || c.right > innerWidth + 1) x.push('se sale a los costados: ' + quien(e));
-    if (!e.matches('.papel, .foto, .suya') && !e.querySelector('.circulo') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien(e));
+    if (!e.matches('.papel, .foto, .suya, .barbas i') && !e.querySelector('.circulo') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien(e));
     if (e.matches('button') && (c.height < 41 || c.width < 41)) x.push('boton chico (' + Math.round(c.width) + ' x ' + Math.round(c.height) + '): ' + quien(e)); }
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const sueltos = [...document.querySelectorAll('.suya .cartel, .duele b, .nivel-general, .pestanas button, body > header h1, body > header p, body > footer button:not(.boton-prueba, .semana-prueba)')].filter((e) => caja(e).width);

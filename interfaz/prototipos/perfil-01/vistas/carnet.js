@@ -19,6 +19,9 @@ function federarse({ federarse: accion }) {
   return `<h3>Pasar a la federación</h3>${boton}`;
 }
 
+/** Cómo le quedaría cada barba. La puede cambiar cuando quiera, desde los 18. */
+const miBarba = ({ barbas }) => (barbas.length ? `<h2>Mi barba</h2><div class="barbas">${barbas.map((b) => `<button data-a="barba:${b.clave}" aria-pressed="${b.actual}"><i><img src="${b.foto}" alt="" decoding="sync"></i><span>${limpio(b.texto)}</span></button>`).join('')}</div>` : '');
+
 export function quienSoy(c, { confirma }) {
   const { jugados, ganados } = c.partidos;
   const rankings = [
@@ -27,6 +30,6 @@ export function quienSoy(c, { confirma }) {
     c.tmt && aMano(`TMT, ${limpio(c.tmt.divisionTexto)}`, `${c.tmt.rating.toLocaleString('es-AR')} puntos`),
   ].filter(Boolean);
   return `<h2>Dónde estoy</h2>${rankings.length ? datosAMano(...rankings) : '<p class="nota">Todavía no estás en ningún ranking.</p>'}${federarse(c)}${recategorizarse(c, confirma)}
-    <h2>Lo que llevo</h2>${datosAMano(aMano('Partidos jugados', jugados), aMano('Ganados', jugados ? `${ganados} (${Math.round((ganados / jugados) * 100)} %)` : ganados), aMano('Títulos nacionales', c.titulos))}
+    <h2>Lo que llevo</h2>${datosAMano(aMano('Partidos jugados', jugados), aMano('Ganados', jugados ? `${ganados} (${Math.round((ganados / jugados) * 100)} %)` : ganados), aMano('Títulos nacionales', c.titulos))}${miBarba(c)}
     ${dejarDeJugar(c, confirma)}`;
 }
