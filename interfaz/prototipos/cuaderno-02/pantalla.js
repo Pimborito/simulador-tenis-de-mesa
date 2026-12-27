@@ -34,7 +34,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   let ocupado = false; let apurado = null; let destino = null; // a dónde se va al terminar los avisos: `[pantalla, datos]`; si no, a la habitación
   let deshacer = null; let reloj; let formulario; let avanzando = false; let yendose = false; // ya tocó Seguir: otro toque no lo hace dos veces
   const alaHabitacion = () => volver('habitacion', { vida });
-  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { if (yendose) return; yendose = true; await vidas.pasoLaSemana().finally(() => { yendose = false; avanzando = false; }); await (destino ? ir(destino[0], { vida, ...destino[1] }, { reemplaza: true }) : alaHabitacion()); } });
+  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { if (yendose) return; yendose = true; await vidas.pasoLaSemana().catch((error) => { yendose = false; throw error; }); avanzando = false; await (destino ? ir(destino[0], { vida, ...destino[1] }, { reemplaza: true }) : alaHabitacion()); } });
 
   function mostrar({ arriba = true } = {}) {
     const otraVista = mesa.dataset.vista !== s.vista; if (otraVista) decir(null); // el mensaje de la pantalla anterior no tapa la nueva
