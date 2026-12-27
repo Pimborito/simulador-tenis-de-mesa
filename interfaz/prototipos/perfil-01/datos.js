@@ -47,7 +47,7 @@ export function perfilALaVista({ ficha, inicio, ranking, entrenamiento, vida, le
     },
     juego: { nivel: ficha.nivel, tecnica, fisico, mental, material: accion('material') },
     estoy: {
-      energia: estado.energia, avisos: inicio.avisos, lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones,
+      edad: ficha.edad, energia: estado.energia, avisos: inicio.avisos, lesion: estado.lesion, volviendo: estado.volviendo, proteccion: estado.proteccion, lesiones: ficha.lesiones,
       estados: ESTADOS.map(({ clave, nombre, escalones }) => { const [, , tono] = escalon(escalones, estado[clave]); return { clave, nombre, valor: estado[clave], tono }; }),
     },
     estudio,

@@ -47,14 +47,21 @@ def torso_y_brazos(c, recostado):
     return tel, g
 
 
-def sentado(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='costado', anteojos=False, giro=rad(16), recostado=46, mirada=6):
+def sentado(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='costado', anteojos=False, giro=rad(16), recostado=46, mirada=6, edad='joven', con_barba=None, silbato=False):
     """`recostado`: cuánto se acuesta el celular, en grados. `mirada`: cuánto baja la cabeza."""
-    # devuelve la raíz, dónde va el celular (lugar y giro) y sus partes: cuerpo, cabeza, pelo y anteojos
-    raiz = objeto('Persona', None); c = K.CUERPOS[cuerpo]; partes = {}; vistos = set(ESCENA.objects)
+    # devuelve la raíz, dónde va el celular (de qué cuelga, lugar y giro) y sus partes: cuerpo, cabeza, barba, pelo y anteojos
+    raiz = objeto('Persona', None); e = EDADES[edad]; c = {**K.CUERPOS[cuerpo], 'cintura': K.CUERPOS[cuerpo]['cintura'] + e['panza']}; partes = {}; vistos = set(ESCENA.objects)
     def anotar(nombre): nuevos = [o for o in ESCENA.objects if o.type == 'MESH' and o not in vistos]; vistos.update(ESCENA.objects); partes[nombre] = nuevos
     with dentro_de(raiz):
-        piernas(c); tel = torso_y_brazos(c, recostado); anotar('cuerpo'); L = Euler((INCLINA, 0, 0)).to_matrix()
-        with dentro_de(Cb.cabeza(V((0, 0, CADERA)) + L @ V((0, 0, .922)) + V((0, -.045, .37)), (rad(mirada), .02, giro), cara, gesto, sexo)):
-            anotar('cabeza'); pelos.pelo(pelo); anotar('pelo')
+        tronco = objeto('Tronco', None); tronco.scale = (e['ancho'], e['ancho'], e['alto'])
+        with dentro_de(tronco):
+            piernas(c); tel, g = torso_y_brazos(c, recostado); L = Euler((INCLINA, 0, 0)).to_matrix()
+            if silbato: K.silbato(lambda x, y, z: V((0, 0, CADERA)) + L @ V((x, y, z)), c['pecho'])
+        anotar('cuerpo'); cuello = V((0, 0, CADERA)) + L @ V((0, 0, .922)); lugar = V((cuello.x * e['ancho'], cuello.y * e['ancho'], cuello.z * e['alto'])) + V((0, -.045, .37 - .414 * (1 - e['cabeza']) + max(0, e['mandibula']) * .30))
+        o, filas = Cb.cabeza(lugar, (rad(mirada), .02, giro), cara, gesto, sexo, edad)
+        with dentro_de(o):
+            anotar('cabeza')
+            if con_barba: Cb.barba(filas, con_barba); anotar('barba')
+            pelos.pelo(pelo); anotar('pelo')
             if anteojos: pelos.anteojos(); anotar('anteojos')
-    return raiz, tel, partes
+    return raiz, (tronco, tel, g), partes
