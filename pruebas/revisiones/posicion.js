@@ -48,7 +48,7 @@ verificar(recuperar(aDerecha, parado).lateral < recuperar(aDerecha, flojo).later
 let fuera = false, pos = at;
 for (let n = 0; n < 500; n++) { pos = alRecibir(pos, medio, pelota(['derecha', 'medio', 'reves'][n % 3], { velocidad: (n % 7) / 6, profundidad: ['corta', 'media', 'larga'][n % 3] }), (n % 10) / 9); if (n % 2) pos = recuperar(pos, medio, { riesgo: (n % 5) / 5 }); if (pos.distancia < 0 || pos.distancia > 1 || Math.abs(pos.lateral) > 1 || pos.equilibrio < 0 || pos.equilibrio > 1 || pos.fatiga < 0 || pos.fatiga > 1) fuera = true; }
 verificar(!fuera, 'en 500 golpes seguidos nada se sale de los rangos');
-verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, recorrido: 0.312, equilibrio: 0.987, fatiga: 0.1234 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"recorrido":0.31,"equilibrio":0.99,"fatiga":0.12}', 'la posición se publica redondeada, con su cercanía y su fatiga');
+verificar(JSON.stringify(posicionPublica({ distancia: 0.123456, lateral: -0.5, recorrido: 0.312, equilibrio: 0.987, fatiga: 0.1234, aprieto: 1.256 })) === '{"distancia":0.12,"cercania":"cerca","lateral":-0.5,"recorrido":0.31,"equilibrio":0.99,"fatiga":0.12,"aprieto":1.26}', 'la posición se publica redondeada, con su cercanía, su fatiga y su aprieto');
 
 console.log('\n1b2. Golpes que dependen de la distancia (v0.63.3)');
 const lejosYa = recuperar({ distancia: 0.9, lateral: 0.8, equilibrio: 0.6, fatiga: 0 }, medio, { riesgo: 0.15, tiempo: 0.3 });

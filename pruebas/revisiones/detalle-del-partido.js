@@ -8,15 +8,14 @@ import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
 import { efectividadDeRecepcion, efectividadDeGolpe } from '../../engine/partido/efectividad.js';
-import { descubiertoPorZona } from '../../engine/partido/posicion.js';
-import { golpesPosibles } from '../../engine/partido/posibles.js';
-import { SAQUES_DETALLADOS, PELOTEO_DETALLADO, ZONAS } from '../../data/golpes.js';
+import { SAQUES_DETALLADOS, PELOTEO_DETALLADO } from '../../data/golpes.js';
 import { INTENCIONES, TEXTOS_DE_INTENCION } from '../../data/intenciones.js';
 import { PARTIDO_EN_VIVO } from '../../data/partidoEnVivo.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { crearJuego } from '../../api/juego.js';
 import { argumento } from './comun.js';
+import { decideBien } from './decisores.js';
 import * as comun from './enVivoComun.js';
 
 let errores = 0;
@@ -39,15 +38,7 @@ console.log(`1. Cuánto rinde cada forma de jugar (${PARTIDOS} partidos por caso
     // Lee la pelota: ataca la fácil, asegura la difícil y con las demás mueve al rival.
     'simple leyendo la pelota': (fase, sit) => { const d = sit.pelotaQueLlega?.calidad; return { intencion: d < 0.35 ? 'atacar' : d > 0.55 ? 'asegurar' : 'mover' }; },
     ...Object.fromEntries(Object.keys(INTENCIONES).map((intencion) => [`simple, siempre ${intencion}`, () => ({ intencion })])),
-    // Una persona que usa las ayudas: cualquiera de los golpes que dicen "buena" (si no hay, de los "normal") y casi siempre a la zona más descubierta.
-    'táctico con las ayudas': (fase, sit, azar) => {
-      const todos = Object.keys(fase === 'saque' ? SAQUES_DETALLADOS : golpesPosibles(fase, sit.pelotaQueLlega, sit.posicion));
-      const de = (desde) => todos.filter((clave) => afinidad(fase, clave, sit) >= desde);
-      const { buena, mala } = PARTIDO_EN_VIVO.condicionDeUso;
-      const golpes = fase === 'saque' ? todos : [de(buena), de(mala), todos].find((g) => g.length);
-      const d = descubiertoPorZona(sit.posicionRival);
-      return { tipo: azar.elegir(golpes), zona: azar.chance(0.75) ? ZONAS.reduce((m, z) => (d[z] > d[m] ? z : m)) : azar.elegir(ZONAS) };
-    },
+    'táctico con las ayudas': decideBien,
   };
   const gana = (forma, [estilo, cambios], fases) => {
     let ganados = 0;

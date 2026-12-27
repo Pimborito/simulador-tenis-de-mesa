@@ -1,7 +1,7 @@
 // La mesa vista de arriba, dibujada en la hoja: cada golpe es una raya de lápiz y el otro va a buscarla.
 
 import { MESA, lugarDe, recorridoDe } from '../../../../interfaz/prototipos/partido-01/lugar.js';
-import { comoLlega } from '../llegada.js';
+import { comoLlega, cuantaPresion } from '../llegada.js';
 import * as sonido from '../sonido.js';
 import { animar, suave } from '../tiempo.js';
 import { COLORES, cruz, punta, repasada, texto, trazo } from './mano.js';
@@ -54,14 +54,14 @@ export function crearPlano(svg, vista) {
   let estan; const gente = () => { capa.gente.innerHTML = persona('rival', estan.rival) + persona('usuario', estan.usuario); };
   const enSuLugar = () => { estan = Object.fromEntries(Object.entries(PARADOS).map(([quien, p]) => [quien, { cuerpo: lugarEn(m, quien, p) }])); gente(); };
   /** Corre hasta donde le va a pegar a la pelota. */
-  async function buscar(quien, pelota, llega, ms) {
+  async function buscar(quien, pelota, { llega, presion }, ms) {
     const desde = estan[quien].cuerpo; const hasta = dondeQueda(pelota, desde, llega, quien);
-    await animar(ms, (t) => { const q = suave(t); estan = { ...estan, [quien]: q < 1 ? { cuerpo: desde.map((v, i) => v + (hasta[i] - v) * q) } : { cuerpo: hasta, pelota, desde, llega } }; gente(); });
+    await animar(ms, (t) => { const q = suave(t); estan = { ...estan, [quien]: q < 1 ? { cuerpo: desde.map((v, i) => v + (hasta[i] - v) * q), presion } : { cuerpo: hasta, pelota, desde, llega, presion } }; gente(); });
   }
   /** Después de pegarle vuelve a su lugar, o hasta donde le da el tiempo: es donde lo va a encontrar la próxima. */
   async function volver(quien, posicion, ms) {
     const { cuerpo: desde, llega } = estan[quien]; const hasta = lugarEn(m, quien, posicion);
-    await animar(ms, (t) => { const q = suave(t); estan = { ...estan, [quien]: { cuerpo: desde.map((v, i) => v + (hasta[i] - v) * q), llega, vuelve: desde } }; gente(); });
+    await animar(ms, (t) => { const q = suave(t); estan = { ...estan, [quien]: { cuerpo: desde.map((v, i) => v + (hasta[i] - v) * q), llega, vuelve: desde, presion: cuantaPresion(posicion) } }; gente(); });
   }
   const desdeDonde = (quien) => estan[quien].pelota ?? estan[quien].cuerpo;
   enSuLugar();
@@ -80,7 +80,7 @@ export function crearPlano(svg, vista) {
       const desde = desdeDonde(golpe.quien); const cae = dondeCae(m, golpe); const fuerza = golpe.pelota?.velocidad ?? 0.4; const ms = (430 - 210 * fuerza) * vuelo;
       const comba = golpe.pelota?.efecto === 'lateral' ? 34 : 12 * Math.sign(cae[0] - desde[0] || 1); const pelota = sigue && !mal ? lugarEn(m, recibe, sigue) : null;
       if (dicho) capa.encima.innerHTML = escribir([m.centro, m.red + (golpe.quien === 'usuario' ? 34 : -22)], dicho, color);
-      const corre = pelota && Promise.all([buscar(recibe, pelota, comoLlega(golpe, sigue), ms * 1.5), vuelve && volver(golpe.quien, vuelve, ms * 1.5)]);
+      const corre = pelota && Promise.all([buscar(recibe, pelota, { llega: comoLlega(golpe, sigue), presion: cuantaPresion(sigue) }, ms * 1.5), vuelve && volver(golpe.quien, vuelve, ms * 1.5)]);
       await trazar(trazo(desde, cae, { comba, tiembla: TIEMBLA[tension] }), color, (2.4 + 2.8 * fuerza) * APRIETA[tension], ms, frena);
       agregar(capa.rayas, `<path d="${punta([(desde[0] + cae[0]) / 2 + comba * 0.3, (desde[1] + cae[1]) / 2], cae)}" stroke="${color}" stroke-width="${(2.6 + 1.6 * fuerza) * APRIETA[tension]}"/>`);
       if (mal) { capa.encima.insertAdjacentHTML('beforeend', cruz(cae, 9, color, 4)); return; }

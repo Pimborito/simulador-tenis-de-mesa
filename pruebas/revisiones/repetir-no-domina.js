@@ -10,14 +10,12 @@ import { crearJugador } from '../../engine/jugador.js';
 import { jugarPartido } from '../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../engine/partido/ia.js';
 import { anticipacion } from '../../engine/partido/anticipacion.js';
-import { efectividadDeRecepcion, efectividadDeGolpe } from '../../engine/partido/efectividad.js';
-import { descubiertoPorZona } from '../../engine/partido/posicion.js';
 import { crearObservaciones } from '../../engine/partido/libreta.js';
 import { golpesPosibles, sePuede } from '../../engine/partido/posibles.js';
-import { PELOTEO_DETALLADO, SAQUES_DETALLADOS, ZONAS } from '../../data/golpes.js';
-import { PARTIDO_EN_VIVO } from '../../data/partidoEnVivo.js';
+import { PELOTEO_DETALLADO, SAQUES_DETALLADOS } from '../../data/golpes.js';
 import { CLAVES_ATRIBUTOS } from '../../data/atributos.js';
 import { argumento } from './comun.js';
+import { decideBien } from './decisores.js';
 import * as comun from './enVivoComun.js';
 
 let errores = 0;
@@ -121,13 +119,7 @@ console.log(`\n3. Una receta fija contra decidir mirando la pelota (${PARTIDOS} 
       return pueden.length ? { ...suya, tipo: pueden[turno[fase] % pueden.length] } : suya;
     };
   };
-  const conAyudas = () => (fase, sit, azar) => {
-    const { buena, mala } = PARTIDO_EN_VIVO.condicionDeUso;
-    const todos = posibles(fase, sit);
-    const de = (desde) => todos.filter((g) => (fase === 'recepcion' ? efectividadDeRecepcion : efectividadDeGolpe)(g, sit.pelotaQueLlega) >= desde);
-    const d = descubiertoPorZona(sit.posicionRival);
-    return { tipo: azar.elegir(fase === 'saque' ? todos : [de(buena), de(mala), todos].find((g) => g.length)), zona: azar.chance(0.75) ? ZONAS.reduce((m, z) => (d[z] > d[m] ? z : m)) : azar.elegir(ZONAS) };
-  };
+  const conAyudas = () => decideBien;
   const RECETAS = {
     'siempre Lateral': { saque: ['lateral'] }, 'siempre Péndulo inverso': { saque: ['penduloInverso'] }, 'esos dos saques': { saque: ['lateral', 'penduloInverso'] },
     'siempre Bloqueo de recepción': { recepcion: ['bloqueoRecepcion'] }, 'Lateral y Bloqueo de recepción': { saque: ['lateral'], recepcion: ['bloqueoRecepcion'] },

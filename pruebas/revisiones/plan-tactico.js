@@ -60,9 +60,9 @@ console.log(`1. Cuánto pesa cada plan (${PARTIDOS} partidos por caso)`);
   const mejores = Object.values(tabla).map((t) => CLAVES.reduce((m, c) => (t[c] > t[m] ? c : m)));
   // Con 9.000 partidos por caso los dos de lado rinden cerca de 1 punto más que los otros; con menos, cuál de los demás queda primero en un caso lo decide el azar.
   verificar(new Set(mejores).size >= 2, `ninguno es el mejor en todos los casos (${mejores.join(', ')})`);
-  // Es menos de un punto de diferencia (0,3 contra 0,9 con 12.000 partidos): hacen falta más para verlo.
-  const costo = (caso) => gana('equilibrado', casos[caso], 4 * PARTIDOS) - gana('agresivo', casos[caso], 4 * PARTIDOS);
-  verificar(costo('ataca bien') < costo('ataca mal'), 'el agresivo le va mejor a quien ataca bien que a quien ataca mal');
+  // Contra el equilibrado la diferencia es de menos de un punto y no se distingue; lo que se elige de verdad es ir al frente o cuidarse, y ahí se nota (con cuatro veces más partidos).
+  const loQueRinde = (caso) => gana('agresivo', casos[caso], 4 * PARTIDOS) - gana('seguro', casos[caso], 4 * PARTIDOS); const [bien, mal] = ['ataca bien', 'ataca mal'].map(loQueRinde);
+  verificar(bien > mal, `ir al frente en vez de cuidarse le rinde más a quien ataca bien (${bien.toFixed(1)}) que a quien ataca mal (${mal.toFixed(1)})`);
 }
 
 console.log('\n2. A qué partidos llega');
