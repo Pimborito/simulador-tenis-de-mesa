@@ -15,14 +15,14 @@ with sync_playwright() as p:
         quieta = lambda: (g.wait_for_function("!document.body.matches('.ocupado, .cargando')", timeout=60000, polling=80), g.wait_for_timeout(500)); tocar = lambda q: g.locator(q).first.dispatch_event('click')
         g.goto(JUEGO); g.wait_for_selector('.vida', timeout=90000); quieta(); tocar('.vida.nueva .papel'); g.wait_for_selector('.copias'); quieta(); tocar('[data-a=seguir]'); quieta(); tocar('[data-a=azar]'); g.wait_for_function("document.querySelector('[name=nombre]').value"); quieta(); tocar('[data-a=seguir]'); g.wait_for_selector('.cosa.cuaderno', timeout=60000); quieta()
         g.evaluate("document.querySelector('.persona h1').textContent = 'Valentina Fernández'; document.querySelector('.persona p + p').textContent = 'Club Deportivo Berazategui'; document.querySelector('#saldo').textContent = '$ 2.500.000'")   # con nombre, club y plata largos
-        cajas = g.evaluate("Object.fromEntries([...document.querySelectorAll('.cosa, body > footer button, .persona, .hoy')].map((e) => { const c = e.getBoundingClientRect(); return [e.dataset.a ?? e.className, [c.left, c.top, c.right, c.bottom]]; }))"); foto = g.evaluate("(() => { const c = document.querySelector('.pieza').getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom]; })()")
+        cajas = g.evaluate("Object.fromEntries([...document.querySelectorAll('.cosa, body > footer button, .persona, .hoy')].map((e) => { const c = e.getBoundingClientRect(); return [e.dataset.a ?? (e.dataset.menu ? 'menu' : e.className), [c.left, c.top, c.right, c.bottom]]; }))"); foto = g.evaluate("(() => { const c = document.querySelector('.pieza').getBoundingClientRect(); return [c.left, c.top, c.right, c.bottom]; })()")
         if foto[1] > 1 or foto[3] < alto - 1: fallas.append(f'{quien}: la foto no llena el alto {foto}')
         if foto[0] > 1: print(f'     {quien}: a los costados se ve el fondo, {foto[0]:.0f} px')
         for a in OBJETOS:
             x, y, x2, y2 = cajas[a]
             if x < -1 or y < -1 or x2 > ancho + 1 or y2 > alto + 1: fallas.append(f'{quien}: {a} se sale {[round(v) for v in cajas[a]]}')
             if min(x2 - x, y2 - y) < DEDO and alto > 500: fallas.append(f'{quien}: {a} mide {x2 - x:.0f} x {y2 - y:.0f}')
-            for b in [*OBJETOS, 'salir', 'persona', 'hoy']:
+            for b in [*OBJETOS, 'menu', 'persona', 'hoy']:
                 if b == a or (b in OBJETOS and b < a) or {a, b} in ENCIMA: continue
                 X, Y, X2, Y2 = cajas[b]; ex, ey = min(x2, X2) - max(x, X), min(y2, Y2) - max(y, Y)
                 if ex > 1 and ey > 1: fallas.append(f'{quien}: {a} y {b} se pisan {ex:.0f} x {ey:.0f}')

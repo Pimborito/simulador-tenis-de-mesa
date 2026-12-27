@@ -23,7 +23,7 @@ Aprobado por Román el 25/12/2026.
 
 `prueba/afiches.html` muestra todos los afiches juntos.
 
-Cada cambio se guarda solo. La semana se avanza en el cuaderno, que es donde se ven los resultados recién jugados. El botón de volver del celular va del torneo a la lista y de la lista a la habitación.
+No guarda por su cuenta: el jugador guarda desde el menú. La semana se avanza en el cuaderno, que es donde se ven los resultados recién jugados. El botón de volver del celular va del torneo a la lista y de la lista a la habitación.
 
 ## Archivos
 

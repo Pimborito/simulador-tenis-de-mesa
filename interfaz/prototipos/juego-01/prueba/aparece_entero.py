@@ -26,7 +26,7 @@ with sync_playwright() as p:
     navegador = p.chromium.launch(executable_path='/usr/bin/google-chrome')
     contexto = navegador.new_context(viewport={'width': ANCHO, 'height': ALTO}, reduced_motion='reduce')
     g = contexto.new_page(); c = contexto.new_cdp_session(g)
-    g.on('pageerror', lambda e: fallas.append(f'error: {e}'))
+    g.on('pageerror', lambda e: fallas.append(f'error: {e}')); g.on('dialog', lambda d: d.accept()) # irse con algo sin guardar pide confirmación
     c.send('Network.enable'); c.send('Network.emulateNetworkConditions', dict(offline=False, latency=80, downloadThroughput=1.2e6, uploadThroughput=4e5)); c.send('Emulation.setCPUThrottlingRate', dict(rate=3))
     cuadros, bajadas = [], set()
     def cuadro(e):
@@ -66,10 +66,11 @@ with sync_playwright() as p:
     mirar('crear, quién es', lambda: tocar('[data-a=seguir]'))
     mirar('crear, los clubes', lambda: tocar('[data-a=clubes]'), 1.2); tocar('[data-a=cerrar]'); g.fill('[name=nombre]', 'Dana Prueba'); tocar('[data-a="arranque:deAdolescente"]'); quieta() # antes de los 13 no hay redes
     mirar('habitación', lambda: tocar('[data-a=seguir]'), 3.5)
-    mirar('laptop', lambda: tocar('[data-a=laptop]'))
+    mirar('menú', lambda: tocar('[data-menu=abrir]'), 1.5); mirar('menú, ajustes', lambda: tocar('[data-menu=ajustes]'), 1); mirar('menú, volver', lambda: tocar('.del-menu-atras'), 1)
+    mirar('menú, a los torneos', lambda: tocar('[data-menu="ir:laptop"]'))
     for seccion in ('juego', 'jugados', 'afuera', 'semana'): mirar(f'laptop, {seccion}', lambda: tocar(f'[data-a="pestana:{seccion}"]'), 1.2)
     mirar('laptop, un torneo', lambda: tocar('.afiches .afiche'), 1.2)
-    mirar('laptop, rankings', lambda: tocar('[data-a="pestana:rankings"]'), 1.2); mirar('laptop, clubes', lambda: tocar('[data-a="pestana:clubes"]'), 1.2); mirar('laptop, un club', lambda: tocar('.banderin >> nth=3'), 1.2)
+    mirar('laptop, rankings', lambda: tocar('[data-a="pestana:rankings"]'), 1.2); mirar('laptop, el Nacional', lambda: tocar('[data-a="ranking:cual:nacional"]'), 1); mirar('laptop, el TMT', lambda: tocar('[data-a="ranking:cual:tmt"]'), 1); mirar('laptop, clubes', lambda: tocar('[data-a="pestana:clubes"]'), 1.2); mirar('laptop, un club', lambda: tocar('.banderin >> nth=3'), 1.2)
     mirar('volver a la habitación', lambda: tocar('[data-a=salir]'))
     mirar('perfil', lambda: tocar('[data-a=jugador]'))
     for pestana in ('juego', 'estoy', 'estudio', 'quien'): mirar(f'perfil, {pestana}', lambda: tocar(f'[data-a="abrir:{pestana}"]'), 1)
@@ -119,6 +120,7 @@ with sync_playwright() as p:
     cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=3'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
     mirar('adulto, lata', lambda: tocar('[data-a=lata]')); mirar('adulto, lo que tengo', lambda: tocar('[data-a="abrir:lata"]'), 1); mirar('adulto, el auto', lambda: tocar('[data-a="bien:auto"]'), 1); mirar('adulto, la casa', lambda: tocar('[data-a="bien:casa"]'), 1); tocar('[data-a=volver]'); quieta(); tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta()
     mirar('adulto, club', lambda: tocar('[data-a=bandera]')); mirar('adulto, equipo personal', lambda: tocar('[data-a="abrir:equipo"]'), 1); mirar('adulto, un equipo', lambda: tocar('[data-a="equipo:elite"]'), 1)
+    tocar('[data-a="abrir:profe"]'); quieta(); mirar('adulto, poner una clase', lambda: tocar('[data-a=ponerClase]')); mirar('adulto, los ejercicios', lambda: tocar('.para-poner'), 1.2); g.locator('.ejercicios input').first.check(); tocar('[data-a=guardar]'); quieta(); mirar('adulto, menú con algo sin guardar', lambda: tocar('[data-menu=abrir]'), 1.5); mirar('adulto, salir sin guardar', lambda: tocar('[data-menu=salir]'), 1.2); tocar('[data-menu=cerrar]'); quieta()
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); mirar('adulto, perfil', lambda: tocar('[data-a=jugador]')); mirar('adulto, otra barba', lambda: tocar('[data-a="barba:candado"]'), 1.6)
     # con el libro de pases abierto: se prueba la remera de otro club
     tocar('[data-a=salir]'); g.wait_for_selector('.cosa.cuaderno'); quieta(); cargada[0] = False; g.goto(f'{JUEGO}?pantalla=habitacion&vida=2'); g.wait_for_selector('.cosa.cuaderno', timeout=110000); quieta(); g.wait_for_timeout(1500); cargada[0] = True
