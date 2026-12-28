@@ -175,6 +175,7 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 
 Pedidos del chat de interfaz sin hacer:
 
+- [ ] (28/12) Arrancar de ayudante: motor y API hechos (v0.157.0); falta que el chat de interfaz lo sume en la pantalla de crear (`estado.opciones.deAyudante`; se lo avisa Román).
 - [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` lo arregla el chat del laboratorio, que le pasa Román; no volver a mencionarlo.
 
 

@@ -3,7 +3,7 @@
 // sin club ofrece el más cercano. Funciones puras; las usan crearUsuario (engine/carrera/partida.js) y la API.
 
 import { ZONAS_GEO, distanciaKm } from '../../data/geografia.js';
-import { ARRANQUES, EMPEZAR, ZONAS_DE_CABA } from '../../data/carrera.js';
+import { ARRANQUES, DE_AYUDANTE, EMPEZAR, ZONAS_DE_CABA } from '../../data/carrera.js';
 import { INDEPENDENCIA } from '../../data/economia.js';
 import { crearCuenta } from '../economia/cuenta.js';
 import { aporteSemanal, gastoDeVida } from '../economia/familia.js';
@@ -45,17 +45,19 @@ export function dondeEmpieza(mundo, clave, clubId = null) {
   return { zona, club };
 }
 
-/** La edad con la que empieza (de grande, la que elija desde la mínima). */
+/** La edad con la que empieza (de grande y de ayudante, la que elija desde la mínima). */
 export function edadParaEmpezar(arranque, edad) {
-  const { edad: minima } = ARRANQUES[arranque];
-  return arranque === 'deGrande' ? Math.max(minima, edad ?? minima) : minima;
+  const { edad: minima, edadMaxima = Infinity } = ARRANQUES[arranque];
+  return arranque === 'deGrande' || arranque === DE_AYUDANTE.arranque ? Math.min(edadMaxima, Math.max(minima, edad ?? minima)) : minima;
 }
 
 /** Con qué trabajo empieza: de grande ya se mantiene, medio día mientras su familia todavía lo ayuda y después completo. */
 export const trabajoAlEmpezar = (arranque, edad) => (arranque !== 'deGrande' ? 'nada' : edadParaEmpezar(arranque, edad) < INDEPENDENCIA.hastaEdad ? 'medio' : 'completo');
 
-/** La cuenta con la que empieza: la de su familia y, de grande, lo que lleva ahorrado. */
-export const cuentaParaEmpezar = (arranque, { familia, anio, indice = 1 }) => crearCuenta({ familia, anio, indice, ahorros: ARRANQUES[arranque].ahorros });
+/** La cuenta con la que empieza: la de su familia y, de grande o de ayudante, lo que lleva ahorrado (menos si su pasado lo dice). */
+export const cuentaParaEmpezar = (arranque, { familia, anio, indice = 1, pasado }) =>
+  crearCuenta({ familia, anio, indice, ahorros: ahorrosParaEmpezar(arranque, pasado) });
+export const ahorrosParaEmpezar = (arranque, pasado) => DE_AYUDANTE.pasados[pasado]?.ahorros ?? ARRANQUES[arranque].ahorros ?? 0;
 
 /** Cómo es un club de grande, por su nivel: la clave de EMPEZAR.tamanos. */
 export const tamanoDelClub = (club) => EMPEZAR.tamanos.find((t) => club.nivel < t.hasta).clave;
