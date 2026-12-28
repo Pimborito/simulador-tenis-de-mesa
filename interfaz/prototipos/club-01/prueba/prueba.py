@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8766/interfaz/prototipos/club-01/'
 TAMANOS = [(320, 640), (360, 740), (393, 735), (393, 873), (844, 390), (1280, 720), (1366, 768), (1920, 1080)]
-CASOS = ['carrera', 'nueva', 'entreLosMejores', 'flojo', 'adulto', 'conPlata', 'conEquipo', 'otroClub', 'europa', 'europaSinPlata', 'clubNuevo']
+CASOS = ['carrera', 'nueva', 'entreLosMejores', 'flojo', 'adulto', 'conPlata', 'conEquipo', 'otroClub', 'otroProfe', 'europa', 'europaSinPlata', 'clubNuevo']
 PESTANAS = ['club', 'profe', 'equipo', 'pase']
 capturas = sys.argv[1] if len(sys.argv) > 1 else None
 fallas = []
@@ -51,6 +51,10 @@ with sync_playwright() as p:
 
     for ancho, alto in TAMANOS: g = abrir(ancho, alto); recorrer(g, f'{ancho}x{alto}'); g.close()
     for caso in CASOS: g = abrir(393, 873, caso); recorrer(g, caso); g.close()
+
+    # el profe dibujado: uno distinto en cada club, y la camiseta si no hay una persona
+    for caso in ('carrera', 'otroProfe', 'clubNuevo'): g = abrir(393, 873, caso); tocar(g, '[data-a="abrir:equipo"]'); jugador = g.get_attribute('.cuerpo-entero', 'src'); tocar(g, '[data-a="abrir:profe"]'); esperar(f'{caso}: se ve al profe, y no al jugador', g.locator('.cuerpo-entero').count() == 1 and g.get_attribute('.cuerpo-entero', 'src') != jugador and g.locator('.camiseta-grande').count() == 0); g.close()
+    g = abrir(393, 873, 'europa'); tocar(g, '[data-a="abrir:profe"]'); esperar('en Europa, la camiseta', g.locator('.camiseta-grande').count() == 1 and g.locator('.cuerpo-entero').count() == 0); g.close()
 
     g = abrir(1280, 720, 'nueva'); tocar(g, '[data-a="abrir:profe"]'); tocar(g, '[data-a=pedirClases]'); esperar('pide las clases y contesta', g.locator('[data-a=dejarClases]').count() == 1 or 'no aceptó' in g.inner_text('#aviso')); g.close()
 
