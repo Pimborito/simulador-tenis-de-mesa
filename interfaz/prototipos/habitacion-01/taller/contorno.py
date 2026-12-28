@@ -13,6 +13,6 @@ def contorno_de(m, u):
 def caja_de(m, aire): z = np.argwhere(m > 20); (y, x), (y2, x2) = z.min(0), z.max(0); return [x - aire, y - aire, x2 - x + 2 * aire, y2 - y + 2 * aire]
 
 
-def zona_del_celular(contorno, u):
+def zona_del_celular(contorno, u, costado=21):
     """Crece para los costados y para abajo, sobre las manos y las piernas: el pecho es del jugador."""
-    q = np.array(contorno.strip('MZ').replace('L', ' ').split(), float).reshape(-1, 2); (x, y), (x2, y2) = q.min(0), q.max(0); return [x - 21 * u, y - 5 * u, x2 - x + 42 * u, y2 - y + 31 * u]
+    q = np.array(contorno.strip('MZ').replace('L', ' ').split(), float).reshape(-1, 2); (x, y), (x2, y2) = q.min(0), q.max(0); return [x - costado * u, y - 5 * u, x2 - x + 2 * costado * u, y2 - y + 31 * u]

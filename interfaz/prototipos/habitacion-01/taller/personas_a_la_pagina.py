@@ -10,6 +10,7 @@ from contorno import contorno_de, zona_del_celular
 from sombra import sombra_del_pelo
 
 R, LUGAR = Path(sys.argv[1]), sys.argv[2]; PANTALLA = R / dict(cuarto='habitacion-01', oficina='oficina-01')[LUGAR]; CUERPOS = ('delgado', 'normal', 'atletico', 'robusto'); SAL = {}
+COSTADO = dict(cuarto=21, oficina=13)[LUGAR]   # cuánto se ensancha la zona del celular a cada lado: en la oficina la laptop y la tablilla quedan cerca
 
 
 def recorte(i): x, y, a, b = i.getchannel('A').point(lambda q: 255 if q > 3 else 0).getbbox(); return x & ~1, y & ~1, min(i.width, a + 1 & ~1), min(i.height, b + 1 & ~1)
@@ -35,7 +36,7 @@ def pasar(vista):
     u = {'pc': 1920 / 1366, 'celular': 1290 / 393}[vista]; en = lambda q: [round(float(v) / t, 4) for v, t in zip(q, (W, H, W, H))]; SAL[vista] = {}
     for e in sorted({n.split('-')[1] for n in med['piezas'] if n.startswith('cuerpo-')}):
         con = {c: contorno_de(np.asarray(abrir(f'celular-{e}-{c}'))[..., 3], u) for c in CUERPOS}; suyas = [q for n, q in med['piezas'].items() if n == f'cuerpo-{e}-normal' or n.startswith(f'cabeza-{e}-')]; x, y = (min(q[k] for q in suyas) for k in (0, 1))
-        SAL[vista][e] = dict(celular=con, zonas=dict(jugador=en([x, y, max(q[0] + q[2] for q in suyas) - x, max(q[1] + q[3] for q in suyas) - y]), celular=en(zona_del_celular(con['normal'], u))))
+        SAL[vista][e] = dict(celular=con, zonas=dict(jugador=en([x, y, max(q[0] + q[2] for q in suyas) - x, max(q[1] + q[3] for q in suyas) - y]), celular=en(zona_del_celular(con['normal'], u, COSTADO))))
 
 
 for v in ('celular', 'pc'): pasar(v)

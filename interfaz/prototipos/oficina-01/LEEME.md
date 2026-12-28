@@ -5,7 +5,7 @@ Borrador (28/12/2026), sin sumar al juego: es a donde se va a entrar con una vid
 Se tocan ocho cosas: el propio entrenador, la bandera, la pizarra de los alumnos, la lata, la laptop, la tablilla, el álbum y el celular. Ya abren la pizarra (`pizarra-01/`) y la tablilla (la semana, `planilla-01/`); las demás avisan que todavía faltan. Con borde dorado: la pizarra si un alumno necesita algo y la tablilla si quedan acciones.
 
 - `datos.js`: de la partida a lo que se ve.
-- `pizarra.js`: pinta lo que va en la pizarra de la pared ("Mis alumnos", con foto, nombre y nivel).
+- `pizarra.js`: pinta lo que va en la pizarra de la pared ("Mis alumnos", con foto, nombre y nivel; con más de 8, solo las caras, más grandes).
 - `pieza.js`: arma la oficina con `comun/pieza/`. `pantalla.js`: la pantalla. `estilos/oficina.css`: lo propio.
 - `medidas.js`, `personas.js` e `imagenes/`: los escribe el taller.
 - `taller/`: `oficina.py` arma las dos oficinas con las piezas de la habitación y la misma cámara. `preparar.sh` dice cómo se saca todo.

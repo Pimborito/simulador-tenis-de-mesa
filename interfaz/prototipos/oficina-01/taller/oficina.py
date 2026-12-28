@@ -209,10 +209,10 @@ def armar(vista, principal=False, tecnico=False):
         pizarra(-.36, 2.05, 1.61, .92, principal); bandera_del_club(1.46, 1.92, .78, 1.02); xa, aa = 2.55, .98; arg = (2.55, 1.50)
         if principal: vitrina(2.52, 1.98, .98, .92, (((.30, plata), (.36, oro), (.30, bronce)), ((.34, oro), (.30, plata), (.36, oro))))
         else: repisa_de_copas(2.55, 2.10, 1.0, ((.30, oro), (.24, plata), (.34, oro), (.22, bronce)))
-        s = sillon(-2.05, ATRAS + .92, 1.96, **cuero); FICHA['album'] = album(-1.62, s['techo'] + .012, ATRAS + .60, -.25, .92); xe, zp, ze, an = .78, -.72, .04, 2.30 if principal else 2.10
+        s = sillon(-2.05, ATRAS + .92, 1.96, **cuero); FICHA['album'] = album(-1.62, s['techo'] + .012, ATRAS + .70, -.15, .80); xe, zp, ze, an = .78, -.72, .04, 2.30 if principal else 2.10
     else:
         bandera_del_club(-1.18, 2.46, .92, 1.22); pizarra(.62, 1.99, 1.80, 1.03, principal); xa, aa = -1.16, 1.08; arg = (-1.18, 1.56)
-        s = sillon(.72, ATRAS + .92, 1.96, **cuero); FICHA['album'] = album(1.14, s['techo'] + .012, ATRAS + .58, -.22, .98); xe, zp, ze, an = -.02, .34, 1.12, 2.44 if principal else 2.24
+        s = sillon(.72, ATRAS + .92, 1.96, **cuero); FICHA['album'] = album(1.14, s['techo'] + .012, ATRAS + .69, -.14, .84); xe, zp, ze, an = -.02, .34, 1.12, 2.44 if principal else 2.24
     if tecnico: ma = nodo_madera('varilla-a', NOGAL, 'x'); b = lamina(mat('tela-b', img='t-bandera.png', rug=.9, sheen=.3), .56, .36, onda=.008); b.location = p(arg[0], arg[1], ATRAS + .03); v_ = cil('v', ma, p(arg[0], arg[1] + .187, ATRAS + .035), .013, .64, 'x'); Q.EXTRA['argentina'] = [b, v_]
     techo = archivador(xa, ATRAS + .33, aa, principal=principal); FICHA['lata'] = la_lata(xa - .18, techo, ATRAS + .34, .28, 3, .3); planta(xa + aa / 2 - .16, techo, ATRAS + .28, .78, 5)
     # el escritorio, con él atrás
