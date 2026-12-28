@@ -193,7 +193,7 @@ La etapa de entrenador (la 1 está en la rama `oficina-borrador`; de jugador, "D
 Aparte:
 
 - [ ] Sonido: el juego todavía no tiene ninguno (los del cuaderno de prueba están en `pruebas/partido-jugable/sonidos/`).
-- [ ] Borrar las copias viejas del motor en `prototipos/semana-13/` e `prototipos/inicio-04/` (`api/`, `data/`, `engine/`, `guardado/`): el juego no las usa, pero se publican y ahí siguen los nombres reales de los clubes. De `semana-13` el juego usa solo las imágenes y las letras de `interfaz/inicio/`.
+- [ ] Los nombres de los 21 clubes: Román no está seguro de si quedan los inventados o vuelven los reales (28/12/2026). Mientras no lo decida, siguen los inventados y **no se borran** las copias viejas de `prototipos/semana-13/` e `prototipos/inicio-04/`, que tienen los reales. Volver es posible: los `id` no cambiaron y la tabla de equivalencias está en `cambios-interfaz.md`; harían falta los nombres en `data/clubes.js`, una migración como la 21→22 y resolver los escudos y camisetas, que se dibujaron para los inventados.
 - [ ] Antes de pasarle el juego a otras personas, publicarlo aparte del registro: ahí están los nombres reales y la tabla de equivalencias. Desde la v0.118.0 lo publicado ya no lleva el registro, pero el repo sigue siendo público: ahí se ve igual.
 
 Hecho por el chat de interfaz y comprobado en el código:
