@@ -215,6 +215,10 @@ Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve des
 
 En pausa: el partido en vivo (se simula). Solo visual: los 12 afiches de Torneos 01 (ver "Imágenes").
 
+## Ideas para más adelante
+
+- **Calidad gráfica en los ajustes** (la consultó Román el 28/12/2026, por si comparte el juego con un amigo y no le anda bien; a él le anda bien; sin decidir). Propuesta de Claude: dos opciones, Alta (como hoy) y Liviana (las imágenes a la mitad, sacadas con un programa, y menos sombras y movimientos). No hay que redibujar nada. Toca todas las pantallas y habría que probarlas en las dos, así que se sugirió dejarla para el final, o antes si a alguien le anda lento.
+
 ## La habitación como menú (Román, 22/12/2026)
 
 Cada pantalla del jugador se abre tocando un objeto de su habitación: cuaderno (semana), laptop (torneos), celular (redes y cursos), el jugador (su perfil), la bandera (su club), lata de ahorros (plata) y álbum (carrera). Orden acordado con Román: primero se terminan la lata y el álbum, y recién después se propone una habitación nueva, ya sabiendo qué objetos tiene que tener. Idea a evaluar en ese momento, sin aprobar: hacerla en Blender con cámara fija, los mismos objetos que se ven de cerca, un cartelito en cada uno y un menú común de respaldo. Inicio es de GPT: antes de empezar se coordina por el registro.
