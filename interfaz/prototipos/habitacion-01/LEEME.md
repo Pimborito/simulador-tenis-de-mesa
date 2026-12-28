@@ -4,7 +4,8 @@ A donde se entra al empezar o continuar una vida desde `juego-01/`: la pieza del
 
 - `datos.js`: de la partida a lo que se ve. Qué medallas cuelgan, si hay copa, si está la bandera argentina (la ve quien fue convocado), cuánta plata tiene la lata y qué está pendiente. Un pendiente nuevo se suma en `comun/menu/pendientes.js`, que también usa el menú.
 - `pieza.js`: arma la pieza. Pinta el cuarto con lo ganado, la lata y lo del club (bandera, bolsillo del bolso y pantalla de la laptop), pone a la persona (`sentada` de `comun/persona/`) y los bordes. Un objeto nuevo se suma en `OBJETOS`.
-- `pantalla.js`: la pantalla. `estilos/habitacion.css`, el lugar de cada cosa; `estilos/movimiento.css`, todo lo que se mueve.
+- `pantalla.js`: la pantalla. `estilos/habitacion.css`, lo propio de este lugar (la ventana, la luz, dónde está sentado).
+- Lo que comparte con la oficina del entrenador está en `comun/pieza/`: armar la pieza y sus bordes (`armado.js`), la tarjeta de quién es (`tarjeta.js`), cómo entra en la pantalla (`pieza.css`) y lo que se mueve (`movimiento.css`).
 - `medidas.js` e `imagenes/`: los escribe el taller. Hay dos fotos, `celular` y `pc`, con aire alrededor para llenar pantallas más altas o más anchas.
 - `taller/`: el cuarto en 3D. `preparar.sh` dice cómo se saca todo.
 - `prueba/prueba.py`: la pieza en doce tamaños de pantalla.

@@ -1,0 +1,23 @@
+/* La pieza a pantalla completa (la habitación y la oficina), la tarjeta de quién es arriba a la izquierda y la fecha con la plata arriba a la derecha. */
+/* `--p` es lo que mide un punto de la foto. Lo que se compone (`--cw` × `--ch`) entra entero; el aire que la foto trae alrededor llena las pantallas más altas o más anchas. Las medidas las pone `pieza.js`. */
+.lugar { position: fixed; inset: 0; overflow: hidden; }
+.pieza { --p: max(min(100vw / var(--cw), 100dvh / (var(--ch) * var(--hace-falta))), 100dvh / var(--fh)); --sobra: calc(100dvh - var(--p) * var(--ch)); --hace-falta: 1; position: absolute; width: calc(var(--p) * var(--fw)); height: calc(var(--p) * var(--fh)); left: calc(50% - var(--p) * (var(--cx) + var(--cw) / 2)); top: calc(min(var(--sobra), var(--sobra) * .62) - var(--p) * var(--cy)); }
+.pieza.de-celular { --hace-falta: .82; font-size: calc(var(--p) * 3.28); } .pieza.de-pc { font-size: calc(var(--p) * 1.41); } /* 1em: un punto de la pantalla en el tamaño para el que se dibujó */
+.pieza canvas, .pieza svg, .objeto, .cabeza, .cuerpo { position: absolute; pointer-events: none; } .objeto, .cabeza, .cuerpo, .pieza svg { inset: 0; width: 100%; height: 100%; }
+.pieza .cosa { position: absolute; } .pieza .cosa::before { display: none; } .pieza .cosa:focus-visible { outline: none; }
+
+/* Las rayitas del menú van adentro de la tarjeta. */
+body { --despues-del-menu: 14px; } .del-menu { left: 16px; top: calc(max(8px, env(safe-area-inset-top)) + .6rem + 2.1rem - 23px); color: #ffe6b8; } .persona { margin-right: auto; }
+body > header { align-items: flex-start; }
+.persona { display: flex; align-items: center; gap: .8rem; padding: .6rem 1.2rem .6rem 52px; border-radius: 12px; background: var(--bordo); box-shadow: 0 6px 16px #0008; color: #ffe6b8; text-shadow: none; } .persona svg { flex: none; width: 3.6rem; height: 4.2rem; } .persona h1 { font-size: 1.9rem; text-transform: none; } body > header .persona p { display: block; font-size: 1rem; line-height: 1.25; white-space: normal; }
+.persona p b { color: #fff; font: italic 1.25em/1 b; }
+.hoy { padding: .35rem .4rem .35rem .9rem; border-radius: 9px; background: #000a; font-size: 1rem; } .hoy b { margin-left: .7em; font-weight: 700; }
+#aviso { bottom: 20px; }
+
+@media (max-aspect-ratio: 1/1) {
+  .del-menu { top: calc(max(14px, env(safe-area-inset-top)) + .6rem + 2.1rem - 23px); } .persona { margin: 0; }
+  body > header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; inset: max(14px, env(safe-area-inset-top)) 14px auto; } .persona h1 { font-size: clamp(21px, 6.6vw, 27px); white-space: normal; }
+  .hoy { display: flex !important; justify-content: space-between !important; align-items: center; gap: .4em !important; font-size: min(17px, 4.2vw) !important; padding: 7px 8px 7px 13px; } .hoy b { margin-left: 0; }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 350px) { .del-menu { left: 12px; } .persona { gap: .4rem; padding-inline: 44px .4rem; } .persona svg { width: 2.5rem; height: 3rem; } body > header .persona p { font-size: 14px; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { body > header { inset: 8px 10px auto; width: auto; display: flex; } .del-menu { left: 6px; top: 5px; } .persona { gap: 6px; padding: 5px 8px 5px 43px; } .persona h1 { font-size: 18px; } .persona svg { width: 30px; height: 36px; } body > header .persona p { margin: 0; font-size: 13px; } .hoy { margin: 0 !important; font-size: 13px; } #saldo { padding: .1em .6em; background: #0b1e1acc; } }

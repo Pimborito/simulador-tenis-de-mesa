@@ -1,7 +1,12 @@
 # La oficina del entrenador
 
-Borrador (26/12/2026), sin publicar: por ahora solo la imagen. Es una pieza chica del club con una ventana al salón. Se tocan ocho cosas: el propio entrenador, la bandera, la pizarra de los alumnos, la laptop, el cuaderno, la lata, el álbum y el celular; las decisiones están en `registro/cambios-interfaz-claude.md`.
+Borrador (28/12/2026), sin sumar al juego: es a donde se va a entrar con una vida de entrenador, como la habitación con la del jugador. Hay dos, con todo en el mismo lugar: la de ayudante y la de principal, más profesional. El entrenador está sentado atrás de su escritorio, de frente (Román, 26/12: en un sillón en el medio de la oficina, de espaldas a todo, no).
 
-El entrenador está sentado atrás de su escritorio, de frente (Román, 26/12: en un sillón en el medio de la oficina, de espaldas a todo, no). Hay dos, con todo en el mismo lugar: la de ayudante y la de principal, más profesional. En la PC, el botón de volver a la pantalla principal va abajo a la izquierda.
+Se tocan ocho cosas: el propio entrenador, la bandera, la pizarra de los alumnos, la lata, la laptop, la tablilla, el álbum y el celular. Ya abren la pizarra (`pizarra-01/`) y la tablilla (la semana, `planilla-01/`); las demás avisan que todavía faltan. Con borde dorado: la pizarra si un alumno necesita algo y la tablilla si quedan acciones.
 
-`taller/oficina.py` las arma con las piezas de la habitación y la misma cámara. Falta sacar las personas sentadas en este lugar (`partes.py personas`, unas dos horas), que sirven para las dos.
+- `datos.js`: de la partida a lo que se ve.
+- `pizarra.js`: pinta lo que va en la pizarra de la pared ("Mis alumnos", con foto, nombre y nivel).
+- `pieza.js`: arma la oficina con `comun/pieza/`. `pantalla.js`: la pantalla. `estilos/oficina.css`: lo propio.
+- `medidas.js`, `personas.js` e `imagenes/`: los escribe el taller.
+- `taller/`: `oficina.py` arma las dos oficinas con las piezas de la habitación y la misma cámara. `preparar.sh` dice cómo se saca todo.
+- `prueba/prueba.py`: las dos en doce tamaños de pantalla. Para verlas sueltas, abrir `index.html` (usa los casos de la pizarra).

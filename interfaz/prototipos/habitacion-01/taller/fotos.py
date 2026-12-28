@@ -17,9 +17,10 @@ falta = lambda n: not (D_ / f'{n}.png').exists()
 def revelado(crudo):
     s.view_settings.view_transform = 'Raw' if crudo else 'Khronos PBR Neutral'; s.cycles.max_bounces = 0 if crudo else 7; s.cycles.use_denoising = not crudo
 mallas = lambda: [o for o in s.objects if o.type in ('MESH', 'CURVE')]
+muebles = lambda: ()   # lo que en una pieza queda delante de la persona y la recorta; lo pone quien lo tiene (la oficina, con su escritorio)
 def ver(objetos, tapan=()):
     """Solo se ve `objetos`; `tapan` los recorta y el resto sigue dando luz y sombra."""
-    a, b = set(objetos), set(tapan)
+    a = set(objetos); b = set(tapan) | set(muebles()) - a
     for o in mallas(): o.visible_camera = o in a or o in b; o.is_holdout = o in b
 def recuadro(objetos=None, aire=.008):
     r = s.render; r.use_border = objetos is not None; r.use_crop_to_border = False

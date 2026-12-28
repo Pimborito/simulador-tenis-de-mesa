@@ -16,6 +16,7 @@ import pelos, cabeza as Cb, cuerpo as K
 from curvas_de import curva_de_color
 from fotos import *
 import fotos
+from partes_comunes import *
 
 GRIS = dict(remera='8c8c8c', vivo='8c8c8c', pelo='6a3420', ceja='351a10', casquete='6a3420', piel='dc9562', oreja='b86e40', short='1b2f52')
 PIELES = dict(tono1='f4b48a', tono2='eba474', tono3='dc9562', tono4='bf7443', tono5='9a5533', tono6='6b3a24')
@@ -25,7 +26,6 @@ W_, H_, X0, Y0_ = Z.tamano(VISTA, ANCHO); D_ = Path('partes') / VISTA; s = bpy.c
 
 
 P_ = lambda *n: [o for k in n for o in Q.PARTES.get(k, [])]
-punto = lambda q: (lambda k: [round(k.x * W_, 2), round((1 - k.y) * H_, 2)])(pantalla(s, s.camera, q))
 
 
 def personas():
@@ -63,39 +63,25 @@ def personas():
 
 
 def cuarto_vacio():
+    bpy.context.view_layer.update(); b = FICHA_CLUB['bandera']; g, par, parche = bolso_para_pintar(FICHA_CLUB['bolso']); pan = next(o for o in familia(FICHA['laptop']) if o.name.startswith('lamina')); ci = next(o for o in s.objects if o.name.split('.')[0] == 'cielo')
     # dónde caen las cosas planas: la bandera del club, el parche del bolso, la pantalla de la laptop y lo que se ve por la ventana
-    bpy.context.view_layer.update(); b = FICHA_CLUB['bandera']; an, al = b.dimensions.x / 2, b.dimensions.z / 2; g = familia(FICHA_CLUB['bolso']); par = next(o for o in g if o.name.startswith('parche')); v = par.data.vertices; n = 16; pan = next(o for o in familia(FICHA['laptop']) if o.name.startswith('lamina')); ci = next(o for o in s.objects if o.name.split('.')[0] == 'cielo'); en = lambda o, L: [punto(o.matrix_world @ Vector(q)) for q in L]
-    lug = dict(foto=[W_, H_], compuesto=[X0, Y0_, ANCHO, round(ANCHO / Z.VISTAS[VISTA]['razon'])], bandera=en(b, [(x, 0, z) for x, z in ((-an, al), (an, al), (an, -al), (-an, -al))]), parche=en(par, [v[k].co for k in (n - 1, 12 * n - 1, 11 * n, 0)]), pantalla=en(pan, [(x, 0, z) for x, z in ((-.3275, .205), (.3275, .205), (.3275, -.205), (-.3275, -.205))]), afuera=en(ci, [ci.data.vertices[k].co for k in (3, 2, 1, 0)])); (D_ / 'lugares.json').write_text(json.dumps(lug)); print(lug)
+    anotar_lugares(VISTA, ANCHO, dict(bandera=de_frente(b), parche=parche, pantalla=de_frente(pan, .655, .41), afuera=(ci, [ci.data.vertices[k].co for k in (3, 2, 1, 0)])))
     g.remove(par); bpy.data.objects.remove(par); bpy.data.materials['lona2'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = lin(0xe7e7e7); med, copa, arg = Q.EXTRA['medallas'], familia(Q.EXTRA['copa']), Q.EXTRA['argentina']; lat = FICHA['lata']
-    def lata(nivel):
-        c = next(o for o in lat.children if o.name.split('.')[0] == 'cont'); [bpy.data.objects.remove(o) for o in escena.hijos(c) + [c]]; Lt.contenido(nivel, vacio('cont', padre=lat), json.load(open(f'caida-{nivel}.json')) if nivel else None)
     def tener(si): [setattr(o, 'hide_render', not si) for o in med + copa]
-    [setattr(o, 'hide_render', True) for o in arg]; s.render.film_transparent = False; tener(False); lata(0); recuadro()
+    [setattr(o, 'hide_render', True) for o in arg]; s.render.film_transparent = False; tener(False); poner_lata(lat, 0); recuadro()
     if falta('cuarto'): foto('cuarto')
     if '--solo-cuarto' in sys.argv: return
     tener(True)
     if falta('ganado'): recuadro(med + copa, .02); foto('ganado')
     tener(False)
     if falta('argentina'): [setattr(o, 'hide_render', False) for o in arg]; recuadro(arg, .02); foto('argentina'); [setattr(o, 'hide_render', True) for o in arg]
-    for k in range(1, 6):
-        if falta(f'lata-{k}'): lata(k); recuadro(familia(lat), .025); foto(f'lata-{k}')
-    lata(3)
-    if falta('sombra'):
-        Z.sentar(VISTA, BASE, GRIS); suyos = [o for o in Q.SENTADOS if o.type in ('MESH', 'CURVE')]
-        for o in suyos: o.visible_camera = o.visible_glossy = False
-        lata(0); recuadro(suyos, .06); foto('sombra'); lata(3)
-        for o in list(Q.SENTADOS): bpy.data.objects.remove(o)
-        Q.SENTADOS.clear(); FICHA.pop('celular', None)
+    fotos_de_las_latas(lat); foto_de_la_sombra(VISTA, BASE, GRIS, lat)
     s.render.film_transparent = True; tener(True); todo = [o for o in mallas() if o.name.split('.')[0] != 'tapasol']
-    if falta('bolsillo'): antes = dict(CLASES); CLASES.clear(); CLASES['lona2'] = (1, 1, 1); ver(todo); recuadro(g[:1] + [o for o in g if o.name.startswith('cinta')]); clases('bolsillo', todo); CLASES.update(antes)
-    if falta('tela'): antes = dict(CLASES); CLASES.clear(); CLASES['tela-c'] = (1, 1, 1); ver(todo); recuadro([b]); clases('tela', todo); CLASES.update(antes)
+    mascara_de('bolsillo', 'lona2', g[:1] + [o for o in g if o.name.startswith('cinta')], todo); mascara_de('tela', 'tela-c', [b], todo)
     if falta('ventana'):
         a = bpy.data.materials['cielo'].node_tree; e = next(x for x in a.nodes if x.type == 'EMISSION'); [a.links.remove(l) for l in list(e.inputs[0].links)]; e.inputs[0].default_value = (1, 1, 1, 1); e.inputs[1].default_value = 1; ver([ci], [o for o in todo if o is not ci]); recuadro([ci]); revelado(True); foto('ventana', 24); revelado(False)
     recuadro(); [setattr(o, 'visible_camera', True) for o in todo]; tener(False)
-    for n in ('bandera', 'laptop', 'cuaderno', 'album'):
-        if falta(f'borde-{n}'): recuadro(familia(FICHA[n]), .01); bordes('x', W_, H_, [n]); Path(f'b-x-{n}.png').rename(D_ / f'borde-{n}.png')
-    for k in range(6):
-        if falta(f'borde-lata-{k}'): lata(k); recuadro(familia(FICHA['lata']), .01); bordes('x', W_, H_, ['lata']); Path('b-x-lata.png').rename(D_ / f'borde-lata-{k}.png')
+    fotos_de_bordes(('bandera', 'laptop', 'cuaderno', 'album'), lat)
 
 
 def colores():

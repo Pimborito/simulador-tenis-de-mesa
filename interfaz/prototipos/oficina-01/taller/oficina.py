@@ -122,7 +122,7 @@ def escritorio_de_frente(x, z, an, pr=.80, al=.77, principal=False):
 
 def laptop_de_espaldas(x, y, z, giro, k):
     """La laptop abierta hacia él: se ve la tapa, con el escudo pegado."""
-    g = laptop(x, y, z, pi + giro, k); t = next(o for o in g.children if o.name.startswith('tapa')); m = mat('calco', img='t-calco.png', rug=.35, coat=.4); n = m.node_tree.nodes; m.node_tree.links.new(next(q for q in n if q.type == 'TEX_IMAGE').outputs['Alpha'], n['Principled BSDF'].inputs['Alpha']); q = lamina(m, .23, .27, padre=t, n=2); q.location = (0, .0245, .245); q.rotation_euler = (0, 0, pi); return g
+    g = laptop(x, y, z, pi + giro, k); t = next(o for o in g.children if o.name.startswith('tapa')); m = mat('calco', img='t-calco.png', rug=.35, coat=.4); n = m.node_tree.nodes; m.node_tree.links.new(next(q for q in n if q.type == 'TEX_IMAGE').outputs['Alpha'], n['Principled BSDF'].inputs['Alpha']); q = Q.EXTRA['calco'] = lamina(m, .23, .27, padre=t, n=2); q.location = (0, .0245, .245); q.rotation_euler = (0, 0, pi); return g
 
 
 def vitrina(x, y, an, al, copas):
@@ -151,11 +151,24 @@ def archivador(x, z, an, al=.80, pr=.50, cols=2, principal=False):
 
 def pizarra(x, y, an, al, principal=False):
     """La pizarra blanca de los alumnos: la hoja la pinta la página. Marco de madera y repisa con marcadores."""
-    g = FICHA['pizarra'] = grupo('pizarra', x, y, ATRAS + .035); m = nodo_madera('marco-p', CLARO, 'x'); mv = nodo_madera('marco-pv', CLARO, 'z'); caja('fondo', mat('fondo-p', 0xdadcd6, .5), 0, .012, 0, an, .02, al, 0, padre=g); q = lamina(mat('hoja-p', img='t-pizarra-p.png' if principal else 't-pizarra.png', rug=.28, coat=.35, coatr=.15), an, al, padre=g, n=2); q.location = (0, -.002, 0); FICHA_CLUB['pizarra'] = q
+    g = FICHA['pizarra'] = grupo('pizarra', x, y, ATRAS + .035); m = nodo_madera('marco-p', CLARO, 'x'); mv = nodo_madera('marco-pv', CLARO, 'z'); caja('fondo', mat('fondo-p', 0xdadcd6, .5), 0, .012, 0, an, .02, al, 0, padre=g); q = Q.EXTRA['hoja'] = lamina(mat('hoja-p', img='t-pizarra-p.png' if principal else 't-pizarra.png', rug=.28, coat=.35, coatr=.15), an, al, padre=g, n=2); q.location = (0, -.002, 0); FICHA_CLUB['pizarra'] = q
     for s in (-1, 1): caja('m', m, 0, -.008, s * (al / 2 + .02), an + .11, .05, .055, .014, padre=g); caja('m', mv, s * (an / 2 + .02), -.006, 0, .055, .046, al + .02, .012, padre=g)
     caja('repisa', m, .1, -.05, -al / 2 - .045, .72, .10, .022, .006, padre=g); bl = mat('marcador', 0xf6f4ee, .35, coat=.4)
     for i, c in enumerate((0xd8382e, 0x2f7a63, 0x1d3a5a)): xx = -.14 + i * .17; cil('mk', bl, (xx, -.06, -al / 2 - .018), .013, .11, 'x', padre=g); cil('mk', mat(f'tapon{i}', c, .35, coat=.4), (xx + .068, -.06, -al / 2 - .018), .0145, .045, 'x', bisel=.003, padre=g)
     caja('borrador', mat('borr', 0x2b5a6b, .8), .36, -.062, -al / 2 - .012, .12, .05, .035, .008, padre=g); return g
+
+
+def tablilla(x, y, z, giro, k=1):
+    """La tablilla con broche y la planilla puesta, sobre el escritorio: desde acá se arma la semana."""
+    g = grupo('tablilla', x, y, z, giro, k); w, h = .40, .54; ca = nodo_madera('carton-t', MEDIO, 'z', .35, .2); ho = mat('hoja-t', 0xfbf7ea, .85); ti = mat('tinta-t', 0x29446b, .7); ro = mat('rojo-t', 0xb3261e, .7); cr = mat('cromo-t', 0xc9ced3, .28, 1)
+    caja('cartón', ca, 0, 0, .009, w, h, .018, .012, padre=g); caja('hoja', ho, 0, -.022, .0195, w - .05, h - .09, .003, .001, padre=g)
+    caja('titulo', ti, -.06, h / 2 - .115, .0215, .17, .026, .001, 0, padre=g)
+    for i in range(7): caja('renglon', mat('renglon-t', 0x9fb3c8, .8), 0, h / 2 - .165 - i * .050, .0213, w - .09, .005, .001, 0, padre=g)
+    for c in range(3): caja('columna', mat('columna-t', 0xd99a9a, .8), -.035 + c * .072, -.045, .0214, .004, .33, .001, 0, padre=g)
+    for i, c in ((0, 0), (0, 1), (1, 2), (2, 0), (3, 1), (4, 2)): caja('cruz', ro if i % 2 else ti, .001 + c * .072, h / 2 - .19 - i * .050, .0218, .030, .022, .001, .004, padre=g)
+    caja('base', cr, 0, h / 2 - .035, .030, .17, .065, .022, .008, padre=g); cil('rollo', cr, (0, h / 2 - .058, .046), .015, .13, 'x', bisel=.004, padre=g); tubo('asa', [(-.035, h / 2 - .02, .04), (-.03, h / 2 + .025, .042), (.03, h / 2 + .025, .042), (.035, h / 2 - .02, .04)], .007, cr, padre=g, n=6)
+    l = vacio('lapicera', (w / 2 + .045, -.04, .016), (0, 0, .12), padre=g); cil('l', mat('lapicera-t', 0x1f6d6a, .35, coat=.5), (0, 0, 0), .0140, .30, 'y', padre=l); cil('p', cr, (0, -.165, 0), .0140, .035, 'y', r2=.003, padre=l); cil('t', mat('tapon-t', 0x14323c, .4), (0, .158, 0), .0148, .03, 'y', padre=l)
+    return g
 
 
 def bandera_del_club(x, y, an, al):
@@ -189,6 +202,7 @@ def reloj_de_pared(x, y, r=.17):
 def armar(vista, principal=False, tecnico=False):
     v = VISTAS[vista]; W, pc = v['W'], vista == 'pc'
     if not os.path.exists('t-baldosas.png'): baldosas(); tablas()
+    if not os.path.exists('t-album.png'): dibujos()
     ventana = (-2.24, 1.86, 1.52, 1.04) if pc else (.62, 3.17, 1.94, .82); caras(W, v['H'], 5.0, ventana, principal); salon(ventana, 0 if pc else 2.6); cuero = dict(tonos=(0x4a2417, 0x5a2d1d)) if principal else {}
     oro, plata, bronce = 0xe0ad3a, 0xc9ced3, 0xb8733c
     if pc:
@@ -199,12 +213,13 @@ def armar(vista, principal=False, tecnico=False):
     else:
         bandera_del_club(-1.18, 2.46, .92, 1.22); pizarra(.62, 1.99, 1.80, 1.03, principal); xa, aa = -1.16, 1.08; arg = (-1.18, 1.56)
         s = sillon(.72, ATRAS + .92, 1.96, **cuero); FICHA['album'] = album(1.14, s['techo'] + .012, ATRAS + .58, -.22, .98); xe, zp, ze, an = -.02, .34, 1.12, 2.44 if principal else 2.24
-    if tecnico: ma = nodo_madera('varilla-a', NOGAL, 'x'); b = lamina(mat('tela-b', img='t-bandera.png', rug=.9, sheen=.3), .56, .36, onda=.008); b.location = p(arg[0], arg[1], ATRAS + .03); cil('v', ma, p(arg[0], arg[1] + .187, ATRAS + .035), .013, .64, 'x')
+    if tecnico: ma = nodo_madera('varilla-a', NOGAL, 'x'); b = lamina(mat('tela-b', img='t-bandera.png', rug=.9, sheen=.3), .56, .36, onda=.008); b.location = p(arg[0], arg[1], ATRAS + .03); v_ = cil('v', ma, p(arg[0], arg[1] + .187, ATRAS + .035), .013, .64, 'x'); Q.EXTRA['argentina'] = [b, v_]
     techo = archivador(xa, ATRAS + .33, aa, principal=principal); FICHA['lata'] = la_lata(xa - .18, techo, ATRAS + .34, .28, 3, .3); planta(xa + aa / 2 - .16, techo, ATRAS + .28, .78, 5)
     # el escritorio, con él atrás
     if principal: c3(mat('alfombra-p', 0x7a1f35, 1, sheen=.5, bump=('ruido', 120, .8, .01)), xe, .012, ze + .25, an + .9, .024, 2.3, .010); c3(mat('guarda-p', 0xd9b06a, 1, sheen=.4), xe, .0135, ze + .25, an + .74, .024, 2.14, .008); c3(mat('alfombra-p2', 0x7a1f35, 1, sheen=.5, bump=('ruido', 120, .8, .01)), xe, .015, ze + .25, an + .68, .024, 2.08, .008)
     Y = escritorio_de_frente(xe, ze, an, principal=principal); silla_de_oficina(xe, zp, .04, principal); k = 1.05 if pc else 1.0
-    FICHA['laptop'] = laptop_de_espaldas(xe - an / 2 + .46, Y, ze - .06, -.22, k); FICHA['cuaderno'] = cuaderno(xe + an / 2 - (.78 if pc else .42), Y, ze + .08, -.16, k)
+    medio = (2.10 if pc else 2.24) / 2   # lo de arriba del escritorio va en el mismo lugar en las dos oficinas: así la persona, que se saca una sola vez, queda recortada igual
+    FICHA['laptop'] = laptop_de_espaldas(xe - medio + .46, Y, ze - .06, -.22, k); FICHA['tablilla'] = tablilla(xe + medio - (.78 if pc else .42), Y, ze + .08, -.16, k)
     if pc: velador(xe + an / 2 - .20, Y, ze - .12, pi)
     Z.SITIO[vista] = (xe, zp, .57, .03)
     if principal: planta(*((-.68, 0, -1.55) if pc else (-1.36, 0, 1.75)), 2.0, 9)
@@ -225,5 +240,5 @@ def luces(v, ventana, k=1):
 
 if __name__ == '__main__':
     vista, ancho, muestras = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); preparar(); s = bpy.context.scene; s.render.film_transparent = False; s.camera = armar(vista, 'principal' in sys.argv, 'tecnico' in sys.argv)
-    Z.sentar(vista, dict(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='corto'), COLORES_DE_MUESTRA); w, h, _, _ = Z.tamano(vista, ancho); cual = vista + ('-p' if 'principal' in sys.argv else ''); sacar(f'o-{cual}.png', w, h, muestras)
+    Z.sentar(vista, dict(cuerpo='normal', cara='media', gesto='sonriente', sexo='m', pelo='corto', edad='adulto', silbato=True), COLORES_DE_MUESTRA); w, h, _, _ = Z.tamano(vista, ancho); cual = vista + ('-p' if 'principal' in sys.argv else ''); sacar(f'o-{cual}.png', w, h, muestras)
     if 'bordes' in sys.argv: FICHA['persona'] = Q.SENTADOS[0]; s.render.film_transparent = True; bordes(cual, w, h, muestras=6)

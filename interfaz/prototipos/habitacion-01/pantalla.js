@@ -1,20 +1,17 @@
 // La pieza del jugador: a donde se entra con una vida (`vida`: 1, 2 o 3). Cada cosa que se toca abre su pantalla; qué es cada una se descubre jugando, así que no llevan nombre.
-import { escudoDe } from '../comun/escudo.js';
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
 import { DE_DONDE_SALE } from '../comun/menu/pendientes.js';
-import { limpio } from '../comun/objetos/piezas.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
+import { ponerPieza, vistaDeAhora } from '../comun/pieza/armado.js';
+import { tarjeta } from '../comun/pieza/tarjeta.js';
 import { etapaDe } from '../comun/vidas/vidas.js';
 import { piezaALaVista, TORNEOS_QUE_SE_MIRAN } from './datos.js';
-import { armarPieza, fotosDeLaPieza, OBJETOS } from './pieza.js';
+import { armarPieza, fotosDeLaPieza } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 /** A qué pantalla lleva cada cosa, si no se llama igual. */
 const A_DONDE = { jugador: ['perfil'], bandera: ['club'] };
-const parada = matchMedia('(max-aspect-ratio: 1/1)');
-const vista = () => (parada.matches ? 'celular' : 'pc');
-
-const cabecera = ({ persona, nivel, club, donde, fecha, saldo }) => `<div class="persona">${club ? escudoDe(club.id, club.nombre, club.identidad) : ''}<div><h1>${limpio(persona.completo)}</h1><p>${persona.edad} años${donde ? ` · ${donde}` : ''} · Nivel <b>${nivel}</b></p><p>${limpio(club?.nombre ?? 'Sin club')}</p></div></div><p class="hoy"><span>${limpio(fecha)}</span><b id="saldo">${limpio(saldo)}</b></p>`;
+const cabecera = ({ persona, nivel, club, donde, fecha, saldo }) => tarjeta({ persona, club, fecha, saldo, renglon: `${persona.edad} años${donde ? ` · ${donde}` : ''} · Nivel <b>${nivel}</b>` });
 
 async function leer({ enviar, ver }) {
   const claves = { ...DE_DONDE_SALE, historial: 'historialEconomia' };
@@ -25,24 +22,18 @@ async function leer({ enviar, ver }) {
 async function preparar({ vidas, datos: { vida } }) {
   const { estado: { etapa, persona } } = await vidas.abrir(Number(vida));
   if (etapa !== 'jugador') throw new Error(`${etapaDe({ etapa, sexo: persona.sexo })}: por ahora solo está la habitación del jugador.`);
-  const datos = await leer(vidas.servicio); return { vida: Number(vida), datos, pieza: await armarPieza(vista(), datos) };
+  const datos = await leer(vidas.servicio); return { vida: Number(vida), datos, pieza: await armarPieza(vistaDeAhora(), datos) };
 }
 
 function montar({ vida, datos, pieza }, { ir, senal }) {
-  const lugar = document.querySelector('#habitacion'); document.querySelector('body > header').innerHTML = cabecera(datos); lugar.replaceChildren(pieza);
-  parada.addEventListener('change', async () => { const otra = await armarPieza(vista(), datos); if (!senal.aborted) lugar.replaceChildren(otra); }, { signal: senal });
-  const elDe = (boton) => lugar.querySelector(`.objeto.${boton.dataset.a}`);
-  for (const [que, encendido] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) lugar.addEventListener(que, ({ target, pointerType }) => { if (target.matches('.cosa') && pointerType !== 'touch') elDe(target).classList.toggle('encendido', encendido); }, { signal: senal });
-  addEventListener('click', ({ target }) => {
-    const boton = target.closest('[data-a]'); const que = boton?.dataset.a; if (!que) return;
-    if (que in OBJETOS) { elDe(boton).classList.add('salta'); const [clave, datos] = A_DONDE[que] ?? [que]; ir(clave, { vida, ...datos }); }
-  }, { signal: senal });
-  senal.addEventListener('abort', () => { for (const o of pieza.querySelectorAll('.salta, .encendido')) o.classList.remove('salta', 'encendido'); });
+  document.querySelector('body > header').innerHTML = cabecera(datos);
+  const tocar = (que) => { const [clave, suyos] = A_DONDE[que] ?? [que]; ir(clave, { vida, ...suyos }); };
+  ponerPieza({ lugar: document.querySelector('#habitacion'), pieza, armar: (vista) => armarPieza(vista, datos), tocar, senal });
 }
 
 export const pantalla = {
-  hojas: [...HOJAS_DEL_BOTON, ...['../comun/objetos/base', 'estilos/habitacion', 'estilos/movimiento'].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
-  cuerpo: `${BOTON_DEL_MENU}<main id="habitacion"></main><header></header><p id="aviso" role="status"></p>`,
+  hojas: [...HOJAS_DEL_BOTON, ...['../comun/objetos/base', '../comun/pieza/pieza', '../comun/pieza/movimiento', 'estilos/habitacion'].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
+  cuerpo: `${BOTON_DEL_MENU}<main id="habitacion" class="lugar"></main><header></header><p id="aviso" role="status"></p>`,
   despues: ['cuaderno', 'laptop', 'perfil', 'club', 'lata', 'album', 'celular', 'portada'],
-  fotos: () => fotosDeLaPieza(vista()), adelantar: async () => bajarFotos([aca(`imagenes/${vista()}/cuarto.webp`)]), preparar, montar,
+  fotos: () => fotosDeLaPieza(vistaDeAhora()), adelantar: async () => bajarFotos([aca(`imagenes/${vistaDeAhora()}/cuarto.webp`)]), preparar, montar,
 };

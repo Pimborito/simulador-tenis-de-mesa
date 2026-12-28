@@ -1,0 +1,9 @@
+/* Lo propio de la oficina: el fondo y dónde está sentado el entrenador. Lo que comparte con la habitación está en `comun/pieza/`. */
+body { background: #1c0a05; }
+/* en una tableta parada o una pantalla muy ancha se ve a los costados: la misma oficina, desenfocada */
+#oficina::before { content: ''; position: absolute; inset: -40px; background: url(../imagenes/pc/cuarto.webp) center / cover; filter: blur(18px) brightness(.45); }
+/* todo lo que se toca tiene que entrar: la foto no se agranda de más */
+.pieza.de-celular { --hace-falta: 1; }
+.pieza { --cuello: 50% 48%; --asiento: 50% 62%; } .pieza.de-pc { --cuello: 50% 44%; --asiento: 50% 66%; }
+/* atrás del escritorio casi no se ve cabecear: el cuerpo apoyado no se hamaca */
+.pieza .cabeza { animation-duration: 18s; }

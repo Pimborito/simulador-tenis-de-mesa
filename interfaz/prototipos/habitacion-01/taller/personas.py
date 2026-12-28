@@ -87,6 +87,12 @@ def peinados():
     if falta('anteojos'): hay(edad='joven', anteojos=True); ver(P_('anteojos'), P_('cabeza')); recuadro(P_('anteojos')); foto('anteojos')
 
 
+def delante_de_la_persona():
+    """En la oficina, todo lo que no es la persona: lo que está delante (el escritorio, la laptop) la recorta y lo demás no cambia nada."""
+    suyas = {o for mallas_ in Q.PARTES.values() for o in mallas_}; return [o for o in mallas() if o not in suyas and o.name.split('.')[0] != 'tapasol']
+if OFICINA: fotos.muebles = delante_de_la_persona
+
+
 preparar(); fotos.donde(f'personas/{LUGAR}-{VISTA}', *Z.tamano(VISTA, ANCHO)[:2], MUESTRAS); s.render.film_transparent = True; s.camera = (O if OFICINA else Z).armar(VISTA)
 if falta('lugares') and not (fotos.D_ / 'lugares.json').exists(): lugares()
 if OFICINA: peinados()
