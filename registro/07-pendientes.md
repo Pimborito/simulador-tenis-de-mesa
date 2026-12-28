@@ -169,49 +169,39 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 Pedidos del chat de interfaz sin hacer:
 
 
-Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`):
+Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`). Revisado el 28/12/2026 (v0.154.1) contra lo que carga el juego publicado, `prototipos/juego-01/` y lo que importa: cada pantalla, acción y aviso de la API, uno por uno.
 
-- [ ] Los escudos y camisetas de los 21 clubes (v0.97.0): el motor ya manda los nombres nuevos; el arte de `prototipos/identidad-clubes/` se elige por el `id` del club. Las copias viejas del catálogo en `semana-13` e `inicio-04` siguen con los nombres reales, y `comun/escudo.js` busca "TMR Berazategui".
+La etapa de jugador está entera, menos los partidos en vivo. Le falta:
+
+- [ ] Avisar lo que se perdió con una acción (v0.145.0): `sePerdio` en la respuesta de `accion`. Hoy lo dice solo el panel de pruebas; al pedir el pase o cambiar de trabajo no se avisa.
+- [ ] La marca global con los contratos completos (v0.154.0): mostrar `deja` en las ofertas del celular. El aviso ya llega con su texto y sus dos opciones.
+- [ ] Con qué plan táctico salió en cada partido (v0.90.0): `plan` de cada partido de `torneosJugados`. Elegirlo ya se puede.
+
+Los partidos en vivo, en pausa hasta que Román decida sobre el cuaderno de prueba (`pruebas/partido-jugable/`):
+
+- [ ] La pantalla del partido, con el minuto (v0.141.0: `decision.tipo` `minuto`), la presión (v0.143.0: `aprieto`), el golpe previsible (v0.128.0: `previsible`) y la serie de equipos (v0.87.0). Hoy el juego pide siempre `partidosEnVivo: 'ninguno'`.
+- [ ] La de dobles, con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`.
+
+La etapa de entrenador (la 1 está en la rama `oficina-borrador`; de jugador, "Dejar de jugar" queda bloqueado hasta que esté):
+
+- [ ] El paso a entrenador y la oficina: elegir club (`sinClub`), los consejos del principal (v0.83.0) con `porQueSeMovio`, y qué piden los clubes para el puesto (v0.140.0: `puestoDePrincipal` y `porQue` en cada oferta).
+- [ ] La semana con los alumnos: la propuesta (v0.84.0), el tiempo que gasta cada decisión (v0.98.1), `accionesDeLaSemana` (v0.68.0), `entrenamientoDeAlumnos` (v0.70.0) y `presencia`.
+- [ ] Lo que rodea al entrenador: `scouting`, `negocios`, `becas`, `equipoPropio`, `escuelita`, `nivelDeVida` y el técnico de la Selección.
+- [ ] El club propio: otra mesa y el sueldo del dueño (v0.127.0), los auspicios (v0.123.0) y el centro de alto rendimiento (v0.130.0).
+- [ ] El retiro y la vida nueva: `renacer` y el final de la vida.
+
+Aparte:
+
+- [ ] Sonido: el juego todavía no tiene ninguno (los del cuaderno de prueba están en `pruebas/partido-jugable/sonidos/`).
+- [ ] Borrar las copias viejas del motor en `prototipos/semana-13/` e `prototipos/inicio-04/` (`api/`, `data/`, `engine/`, `guardado/`): el juego no las usa, pero se publican y ahí siguen los nombres reales de los clubes. De `semana-13` el juego usa solo las imágenes y las letras de `interfaz/inicio/`.
 - [ ] Antes de pasarle el juego a otras personas, publicarlo aparte del registro: ahí están los nombres reales y la tabla de equivalencias. Desde la v0.118.0 lo publicado ya no lleva el registro, pero el repo sigue siendo público: ahí se ve igual.
-- [ ] El plan del profe dentro del cuaderno (lo hace Claude cuando Román lo pida; explicar antes cómo quedaría).
-- [ ] Pantallas de los consejos del principal (v0.83.0), de la propuesta de la semana (v0.84.0), de la semana en el centro (v0.82.0) y de lo entregado entre la v0.67 y la v0.70.
-- [ ] Faltar a la Liga para ir a un torneo (v0.95.0): `fechaDelEquipo` y `faltarAlEquipo`; y los títulos escritos del legado, `listaDeTitulos`, en `api/LEEME.md`.
-- [ ] La casilla de dobles en la inscripción a los torneos abiertos (v0.85.0).
-- [ ] La serie de equipos en la pantalla de partido y el botón para pedirle el dobles al capitán (v0.87.0): "La serie de equipos" y `pedirDobles` de `api/LEEME.md`.
-- [ ] El plan táctico (v0.90.0): `planTactico`, `elegirPlanTactico` y `plan` de cada partido en `torneosJugados`, en `api/LEEME.md`.
-- [ ] La pantalla de los torneos de afuera (v0.89.0): `torneosDeAfuera` y `anotarseAfuera` de `api/LEEME.md`.
-- [ ] La pantalla de la pareja de dobles (v0.88.0): `parejaDeDobles`, `invitarPareja` y `cortarPareja` de `api/LEEME.md`.
-- [ ] La pantalla de partido con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`. Datos en "Dobles y mixto" de `api/LEEME.md`.
-- [x] La recategorización (v0.126.0; hecha por el chat de interfaz el 25/12). La acción `pedirRecategorizacion` ahora también viene sin disponibilidad (`disponible: false`) cuando lleva pocos años sin jugar, y el placard muestra el botón igual: mostrar el `motivo` en su lugar y, si ya puede, `quedaria`. El motor rechaza el pedido, así que no se rompe nada.
-- [ ] Europa (v0.134.0 y v0.135.0): mostrar `europa.tabla`, `europa.volver` y `europa.renovar` en el inicio, y el freno `renovarEnEuropa`. Está en `api/LEEME.md`.
-- [ ] Avisar lo que se perdió con una acción (v0.145.0): `sePerdio` en la respuesta de `accion`, casi siempre vacía. Está en `api/LEEME.md`.
-- [ ] El botón para jugar lesionado con su equipo (v0.148.0): `inscripciones.equipoConLesion` y `jugarLesionado`; el aviso `equipoSinEl` ya llega escrito.
-- [ ] Las tablas del Ranking Nacional y del TMT en Rankings (v0.149.0): pantallas `rankingNacional` y `rankingTmt`.
-- [ ] La pantalla de la Liga y la Copa y las series de su equipo en Torneos jugados (v0.150.0): `torneosPorEquipos` y `torneosJugados[].equipo`.
-- [ ] El panel de pruebas con lo del motor (v0.151.0): pantalla `vidaDePrueba` y mensajes `situacion`, `editar` y `adelantar`.
-- [ ] Provocar algo en el panel de pruebas (v0.152.0): `provocar` de la pantalla `vidaDePrueba` y el mensaje `provocar`.
-- [ ] Mirar en "Torneos" cómo se ve la semana del Campeonato Argentino con una lesión (v0.153.0): `equipoConLesion` ahora también avisa ahí.
-- [ ] La oferta de una marca global con los contratos completos (v0.154.0): ver que el aviso muestre bien el texto y las dos opciones, y mostrar `deja` en "Mis marcas".
-- [ ] El profe dibujado en "Mi profe" (v0.144.0): `edad`, `sexo` y `aspecto` en `consejos.profe`; `null` en Mirandela.
-- [ ] La presión de cada uno en la pantalla de partido (v0.143.0): `aprieto` en `posicion` y `posicionRival`. Está en `api/LEEME.md`; en `pruebas/partido-jugable/` hay una manera de mostrarla.
-- [ ] La barba (v0.142.0): la acción `cambiarBarba` y `aspecto.barba`. Está en `api/LEEME.md`.
-- [ ] El minuto (v0.141.0): los partidos en vivo pueden frenar con `decision.tipo` `minuto`, y un punto puede traer `minuto` si lo pidió el rival. Está en `api/LEEME.md`; en `pruebas/partido-jugable/` hay una manera de mostrarlo. Las opciones ya salen escritas, como en cualquier otro freno.
-- [ ] El puesto de principal (v0.140.0): la pantalla `puestoDePrincipal`, `porQue` en cada oferta y `porQueSeMovio` en `consejosDelPrincipal`. Está en `api/LEEME.md`.
-- [ ] La plata del jugador (v0.132.0): mostrar las pantallas `equipoPersonal` y `bienes` (con `ahorroSemanal` y `ahorroTexto`, v0.139.0), y en la creación `trabajo` y `ahorros` de `proximaVida`. Está en `api/LEEME.md`.
-- [ ] Lo de la v0.131.0: `modalidadTexto` en la carpeta de torneos, `europa` en el inicio (equipo, hasta cuándo, próxima fecha) y la oferta de Europa con `sueldo.texto` y `dura`. Está en `api/LEEME.md`.
-- [ ] El centro de alto rendimiento (v0.130.0): mostrar la pantalla `altoRendimiento` (los tres entrenadores, los fijos, la clínica con quién viene esta semana) y `enAltoRendimiento` en el plantel. Los avisos ya salen como cualquier otro.
-- [ ] El aviso de golpe previsible (v0.128.0): `previsible` ahora viene también en el saque, la recepción y la tercera bola del detalle táctico: mostrarlo igual que en el peloteo.
-- [ ] El club propio que crece (v0.127.0): mostrar `local.otraMesa` y `caja.sueldo` en la pantalla del club, con las decisiones `mesas` y `parteDelSueldo`. El aviso `clubLleno` ya sale como cualquier otro.
-- [x] Los rankings (v0.126.0; hecho por el chat de interfaz el 25/12): mostrar la pantalla `carreraDeCampeones` en la planilla de la laptop y `paisTexto` en el ranking mundial; `retirarse` ya trae `disponible`, `motivo` y `desdeEdad`.
-- [ ] Los torneos que vienen (v0.125.0): mostrar la pantalla `torneosQueVienen`; el consejo `guardarPlata` la abre con su `accion`.
-- [ ] Los auspicios del club (v0.123.0): mostrar `redes.auspicios[].cumplimiento` de la pantalla `club`.
-- [ ] La escuela (v0.121.0): mostrar `escuela` en el inicio y la semana (vacaciones, ponerse al día) y `campamento.faltaALaEscuela` antes de confirmar un campamento.
-- [ ] El grupo de competencia (v0.120.0): mostrar `grupoDeCompetencia` en el perfil o la habitación, y en el pase el tamaño, la cuota y si entraría.
-- [ ] Cómo viene entrenando (v0.119.0): mostrar `fichaJugador.entrenamiento` en el perfil.
-- [ ] El estudio y el trabajo (v0.117.0): la pantalla para elegir y cambiar, con `estudioYTrabajo` y la acción `estudiarYTrabajar` de `api/LEEME.md`. Mientras no esté, salen los frenos de los 18, de la deuda y al recibirse.
-- [ ] Crear al jugador con la v0.116.0: la familia deja de elegirse y se muestra la que tocó (`proximaVida`), y se elige el club con su cuota y cómo queda la plata.
-- [ ] Guardado, inscripciones, partidos, perfil, etapa entrenador, club propio, retiro y renacer.
-- [ ] Arte y sonido.
+
+Hecho por el chat de interfaz y comprobado en el código:
+
+- [x] Semana y profe: el plan del profe en el cuaderno (v0.81.0), la semana en Mirandela con sus motivos (v0.82.0), lo que pasó en la semana (v0.67.0 y v0.69.0), la escuela y los campamentos (v0.121.0), pedirle un ejercicio y cuándo estudiar (v0.137.0 y v0.138.0), el profe dibujado (v0.144.0).
+- [x] Torneos: la casilla de dobles (v0.85.0), pedir el dobles (v0.87.0), la pareja (v0.88.0), los de afuera (v0.89.0), elegir el plan táctico (v0.90.0), faltar a la Liga y los títulos escritos (v0.95.0), los que vienen (v0.125.0), la modalidad escrita (v0.131.0), jugar lesionado (v0.148.0 y v0.153.0), las tablas de los rankings (v0.126.0 y v0.149.0), y la Liga y la Copa (v0.150.0).
+- [x] El jugador: crear con la familia y el club (v0.116.0), estudio y trabajo (v0.117.0), cómo viene entrenando (v0.119.0), el grupo de los 8 mejores (v0.120.0), recategorizarse (v0.126.0), el equipo personal, la casa y el auto (v0.132.0), vivir en Europa (v0.131.0, v0.134.0 y v0.135.0) y la barba (v0.142.0).
+- [x] Los escudos y camisetas de los 21 clubes (v0.97.0) y el panel de pruebas entero (v0.151.0 y v0.152.0).
 
 ## Historial
 
