@@ -13,12 +13,18 @@ function conMarcas({ mundo, usuario, redes }) {
 }
 /** Las mismas marcas sin nadie que publique: a la primera le falta y ya le falló una vez. */
 function conApuro(partida) { conMarcas(partida); partida.redes.communityManager = null; partida.redes.contratos[0].faltas = 1; }
+/** Con los tres contratos ocupados y sin una marca global, lo busca una: entraría en lugar de la que menos paga. */
+function conUnaGlobal(partida) {
+  conMarcas(partida); const { redes } = partida; Object.assign(redes.contratos[0], { marca: 'Tablero Norte', escalon: 'marcaNacional', pagoSemanal: 180000 });
+  redes.ofertas = [{ id: 'o1', marca: 'Vórtice Performance', escalon: 'marcaGlobal', pagoSemanal: 390000, publicaciones: 3, semanas: 104, fama: 30, esperaRestante: 3 }];
+}
 /** La semana en que se dicta un módulo del nivel 1, con uno ya hecho. */
 function conCurso({ mundo, usuario }) { mundo.semana = 15; usuario.formacion.modulos = { ...usuario.formacion.modulos, 1: [1] }; }
 
 export const CASOS = [
   { clave: 'fama', nombre: 'Una promesa conocida', texto: 'A los 17, con 143.000 seguidores, tres marcas y community manager.', archivo: `${DEL_ALBUM}cumple`, saldo: 900000, preparar: conMarcas },
   { clave: 'apuro', nombre: 'Una marca por fallar', texto: 'Última semana para cumplir, sin publicaciones planeadas y con una falta.', archivo: `${DEL_ALBUM}cumple`, saldo: 900000, preparar: conApuro },
+  { clave: 'global', nombre: 'La busca una marca global', texto: 'Con los tres contratos ocupados: la oferta dice cuál dejaría.', archivo: `${DEL_ALBUM}cumple`, saldo: 900000, preparar: conUnaGlobal },
   { clave: 'nueva', nombre: 'Carrera nueva', texto: 'Recién empezás: sin seguidores ni marcas.' },
   { clave: 'chico', nombre: 'A los 10 años', texto: 'Todavía no puede tener redes.', preparar: ({ usuario }) => { usuario.edad = 10; } },
   { clave: 'comun', nombre: 'A los 21', texto: 'Seis años de carrera, 161 seguidores y ninguna marca.', archivo: `${LAS_DE_TODOS}adulto` },

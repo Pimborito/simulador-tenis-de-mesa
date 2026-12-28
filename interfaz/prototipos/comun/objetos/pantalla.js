@@ -6,6 +6,7 @@ import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../menu/boton.js';
 import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../volver/volver.js';
 import { HOJA_DEL_CARTELITO } from './cartelito.js';
 import { bajarFotos } from '../pantalla/fotos.js';
+import { loQueSePerdio } from './piezas.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 
@@ -39,6 +40,7 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
     const deCerca = $('#de-cerca'); const escena = $('#escena'); const aviso = $('#aviso');
     const s = { datos, objeto, ...alEmpezar(), ...alAbrir() };
     let ocupado = false; let relojDelAviso;
+    let perdido = []; // lo que el último cambio dejó afuera de la semana: queda arriba del papel hasta que se mira otra cosa
 
     function decir(texto, error = false) {
       clearTimeout(relojDelAviso);
@@ -60,6 +62,7 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
       const corrido = arriba ? [0, 0] : [deCerca.scrollTop, deCerca.querySelector('.papel')?.scrollTop ?? 0];
       deCerca.innerHTML = objetos[s.objeto].vista(s.datos[s.objeto], s);
       deCerca.dataset.objeto = s.objeto;
+      if (perdido.length) deCerca.querySelector('.papel').insertAdjacentHTML('afterbegin', loQueSePerdio(perdido));
       [deCerca.scrollTop, deCerca.querySelector('.papel').scrollTop] = corrido;
       if (entra) sacar();
     }
@@ -78,21 +81,21 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
     async function releer() { vidas.cambio(); s.datos = await leerConFotos(servicio); }
 
     function volver() {
-      const era = s.objeto;
+      const era = s.objeto; perdido = [];
       Object.assign(s, { objeto: null }, alAbrir());
       dibujar();
       escena.querySelector(`[data-a="abrir:${era}"]`)?.focus({ preventScroll: true });
     }
 
-    /** Manda un mensaje a la API, vuelve a leer todo y avisa. Con `arriba`, vuelve al principio del papel: cambió lo que se mira. */
+    /** Manda un mensaje a la API, vuelve a leer todo y avisa. Con `arriba`, vuelve al principio del papel: cambió lo que se mira. Si algo de la semana se perdió, también, y lo dice ahí. */
     async function mandar(tipo, contenido, texto, { arriba = false } = {}) {
-      await servicio.enviar(tipo, contenido);
+      perdido = (await servicio.enviar(tipo, contenido)).sePerdio ?? [];
       Object.assign(s, alAbrir());
-      await releer(); dibujar({ arriba }); decir(texto);
+      await releer(); dibujar({ arriba: arriba || perdido.length > 0 }); decir(texto);
     }
 
     const ACCIONES = {
-      abrir(cual) { decir(''); Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
+      abrir(cual) { decir(''); perdido = []; Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
       volver,
       salir: () => irse('habitacion', { vida }),
       ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar, irA: (cual, conQue) => ir(cual, { vida, ...conQue }, { reemplaza: true }) }),

@@ -64,6 +64,12 @@ with sync_playwright() as p:
         club = g.inner_text('.club-del-pase b >> nth=0'); esperar(f'{aqui}: se prueba la remera del otro club', foto() != suya and g.locator('.el-otro-club').count() == 1); esperar(f'{aqui}: la lista muestra cómo le queda solo si el dibujo quedó arriba', g.locator('.con-su-remera').is_visible() == (alto > ancho))
         tocar(g, '.club-del-pase >> nth=0'); esperar(f'{aqui}: al soltarlo vuelve a la suya', foto() == suya); tocar(g, '.club-del-pase >> nth=0'); tocar(g, '[data-a=pedirPase]'); tocar(g, '[data-a="abrir:club"]'); esperar(f'{aqui}: pide el pase y cambia de club', g.inner_text('.papel > header h2').lower() == club.lower()); g.close()
 
+    # lo que ya había decidido para la semana y el pase deja afuera
+    for ancho, alto in ((320, 640), (393, 873), (1366, 768)):
+        aqui = f'{ancho}x{alto}'; g = abrir(ancho, alto, 'paseConPedido'); tocar(g, '[data-a="abrir:pase"]'); tocar(g, '.club-del-pase >> nth=0'); tocar(g, '[data-a=pedirPase]'); dice = g.inner_text('.se-perdio'); esperar(f'{aqui}: dice qué se perdió de la semana y por qué', 'Clase particular' in dice and 'profe anterior' in dice); fallas.extend(f'{aqui} lo que se perdió: {x}'.replace('\n', ' ') for x in g.evaluate(REVISAR))
+        if capturas: g.wait_for_timeout(200); g.screenshot(path=f'{capturas}/{aqui}-se-perdio.png')
+        tocar(g, '[data-a="abrir:club"]'); esperar(f'{aqui}: al mirar otra cosa se va', g.locator('.se-perdio').count() == 0); g.close()
+
     # viviendo en Europa: volver antes, con confirmación, y deshacerlo
     g = abrir(393, 873, 'europa'); esperar('en Europa abre en el contrato', 'mi contrato' in g.inner_text('.papel').lower()); tocar(g, '[data-a="confirmar:volverDeEuropa"]'); fallas.extend(f'volver antes: {x}'.replace('\n', ' ') for x in g.evaluate(REVISAR)); tocar(g, '[data-a="volverDeEuropa:si"]'); esperar('pide volver', g.locator('[data-a="volverDeEuropa:no"]').count() == 1); tocar(g, '[data-a="volverDeEuropa:no"]'); esperar('y lo deshace', g.locator('[data-a="confirmar:volverDeEuropa"]').count() == 1)
     tocar(g, '[data-a="abrir:equipo"]'); alla = g.get_attribute('.cuerpo-entero', 'src'); tocar(g, '[data-a="abrir:pase"]'); esperar('en la pestaña de Argentina va con la remera de su club de acá', g.get_attribute('.cuerpo-entero', 'src') != alla); g.close()
