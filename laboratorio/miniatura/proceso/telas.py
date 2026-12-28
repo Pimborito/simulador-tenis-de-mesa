@@ -1,6 +1,6 @@
 """Pasa a textura las camisetas aprobadas de Deportivo Berazategui y de Remanso, con sus escudos, y el banderín del club.
 
-Los dibujos son los de `placard-01/taller` y `comun/escudos.js`: acá solo se recortan a la medida de la miniatura.
+Los dibujos son los de `comun/taller` y `comun/escudos.js`: acá solo se recortan a la medida de la miniatura.
 """
 
 import importlib.util, os, subprocess, sys
@@ -8,7 +8,7 @@ import cairosvg, io
 from PIL import Image
 from rutas import JUEGO, SITIO, TRABAJO
 
-PLACARD = JUEGO / "interfaz/prototipos/placard-01/taller"
+CAMISETAS = JUEGO / "interfaz/prototipos/comun/taller"
 ESCUDOS = JUEGO / "interfaz/prototipos/comun/escudos.js"
 guion = f"import {{ESCUDOS}} from '{ESCUDOS}';import fs from 'fs';for(const k of ['tmr','gtm'])fs.writeFileSync(`s-${{k}}.svg`,ESCUDOS[k].replace('<svg ','<svg xmlns=\"http://www.w3.org/2000/svg\" '));"
 os.chdir(TRABAJO)
@@ -16,13 +16,13 @@ subprocess.run(["node", "--input-type=module", "-e", guion], check=True)
 
 
 def modulo(n):
-    e = importlib.util.spec_from_file_location(f"placard_{n}", PLACARD / f"{n}.py")
+    e = importlib.util.spec_from_file_location(f"camisetas_{n}", CAMISETAS / f"{n}.py")
     m = importlib.util.module_from_spec(e)
     e.loader.exec_module(m)
     return m
 
 
-sys.path.insert(1, str(PLACARD))
+sys.path.insert(1, str(CAMISETAS))
 T = modulo("telas")
 C = modulo("clubes")
 
