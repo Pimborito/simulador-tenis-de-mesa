@@ -1,4 +1,5 @@
-// El botón para volver a la habitación, el mismo en todas las pantallas: la puerta con su cartelito. La puerta la pone la hoja de estilo.
+// El botón para volver a la habitación (de entrenador, a la oficina), el mismo en todas las pantallas: la puerta con su cartelito. La puerta la pone la hoja de estilo.
 
 export const HOJA_DE_VOLVER = new URL('./volver.css', import.meta.url);
-export const BOTON_DE_VOLVER = '<button class="puerta" data-a="salir" aria-label="Volver a la habitación"><b>Habitación</b></button>';
+export const botonDeVolver = (lugar) => `<button class="puerta" data-a="salir" aria-label="Volver a la ${lugar.toLowerCase()}"><b>${lugar}</b></button>`;
+export const BOTON_DE_VOLVER = botonDeVolver('Habitación');

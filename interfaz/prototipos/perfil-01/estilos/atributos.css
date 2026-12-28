@@ -20,3 +20,4 @@
 .goma[aria-pressed=true] { outline: 3px solid var(--verde); outline-offset: 2px; } .goma i { position: absolute; left: 50%; bottom: -.75rem; translate: -50% 0; padding: 0 .55em; border-radius: 4px; background: var(--verde); font: .92rem/1.45 n; white-space: nowrap; }
 .goma:disabled { cursor: default; } .goma:disabled:not([aria-pressed=true]) { filter: grayscale(.6) opacity(.8); }
 @media (max-width: 400px) { .goma i { padding: 0 .3em; font-size: .85rem; } .goma b { font-size: 1.2rem; } .atributos li { grid-template-columns: minmax(0, 7.4em) 1fr 2.7rem; gap: .5rem; } }
+.bajo { margin-left: .4em; font-style: normal; font-size: .8em; color: var(--rojo); }

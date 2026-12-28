@@ -3,7 +3,7 @@
 // Cada lugar trae sus vistas, cómo lee la API y sus acciones; acá no hay nada propio de ninguno.
 
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../menu/boton.js';
-import { BOTON_DE_VOLVER, HOJA_DE_VOLVER } from '../volver/volver.js';
+import { botonDeVolver, HOJA_DE_VOLVER } from '../volver/volver.js';
 import { HOJA_DEL_CARTELITO } from './cartelito.js';
 import { bajarFotos } from '../pantalla/fotos.js';
 import { loQueSePerdio } from './piezas.js';
@@ -17,7 +17,10 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {(servicio: { enviar: Function, ver: Function }) => Promise<object>} op.leer devuelve los datos ya listos para las vistas, con `fecha` y `saldo` (lo que va resaltado al lado de la fecha)
  * @param {(datos: object, estado: object) => string} op.vista el lugar con todos sus objetos
  * @param {Record<string, { vista: (dato: object, estado: object) => string }>} op.objetos
+ *   Si hay varios del mismo tipo (los alumnos), se abren con `abrir:tipo:cual` y la vista recibe `cual` al final.
  * @param {string} [op.primero] el que se ve al entrar, si siempre hay uno a la vista
+ * @param {{ pantalla: string, lugar: string }} [op.vuelve] a dónde lleva la puerta y qué dice
+ * @param {(cual: string, estado: object) => Promise<void>} [op.antesDeAbrir] lo que hay que tener listo antes de sacar un objeto
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
  * @param {() => object} [op.alEmpezar] lo que vuelve a cero al entrar, como la página de un álbum
  * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function, irA: (pantalla: string, datos?: object) => Promise<void> }) => Record<string, Function>} op.acciones qué hace cada botón propio
@@ -29,7 +32,7 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {(op: { vidas: object }) => Promise<void>} [op.adelantar]
  * @returns {object} la pantalla, como las pide `juego-01/LEEME.md`
  */
-export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = null, alAbrir = () => ({}), alEmpezar = () => ({}), acciones, alEscribir = null, alDibujar = null, alMontar = null, fotos = () => [], fotosDe = () => [], adelantar = async () => {} }) {
+export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = null, vuelve = { pantalla: 'habitacion', lugar: 'Habitación' }, antesDeAbrir = async () => {}, alAbrir = () => ({}), alEmpezar = () => ({}), acciones, alEscribir = null, alDibujar = null, alMontar = null, fotos = () => [], fotosDe = () => [], adelantar = async () => {} }) {
   async function leerConFotos(servicio) { const datos = await leer(servicio); await bajarFotos(fotosDe(datos)); return datos; }
 
   /** `objeto`: el que se abre al llegar, cuando un aviso manda a verlo, y `parte`, a qué altura de su papel (`data-parte`). */
@@ -60,8 +63,9 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
       deCerca.hidden = !s.objeto;
       if (!s.objeto) { deCerca.innerHTML = ''; return; }
       const corrido = arriba ? [0, 0] : [deCerca.scrollTop, deCerca.querySelector('.papel')?.scrollTop ?? 0];
-      deCerca.innerHTML = objetos[s.objeto].vista(s.datos[s.objeto], s);
-      deCerca.dataset.objeto = s.objeto;
+      const [que, cual] = s.objeto.split(':');
+      deCerca.innerHTML = objetos[que].vista(s.datos[que], s, cual);
+      deCerca.dataset.objeto = que;
       if (perdido.length) deCerca.querySelector('.papel').insertAdjacentHTML('afterbegin', loQueSePerdio(perdido));
       [deCerca.scrollTop, deCerca.querySelector('.papel').scrollTop] = corrido;
       if (entra) sacar();
@@ -95,9 +99,9 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
     }
 
     const ACCIONES = {
-      abrir(cual) { decir(''); perdido = []; Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
+      async abrir(cual) { decir(''); await antesDeAbrir(cual, s); perdido = []; Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
       volver,
-      salir: () => irse('habitacion', { vida }),
+      salir: () => irse(vuelve.pantalla, { vida }),
       ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar, irA: (cual, conQue) => ir(cual, { vida, ...conQue }, { reemplaza: true }) }),
     };
 
@@ -120,7 +124,7 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
   return {
     hojas: [aca('base.css'), aca('de-cerca.css'), HOJA_DEL_CARTELITO, HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...hojas].map((href) => ({ href })),
     cuerpo: `${BOTON_DEL_MENU}<main id="escena" aria-label="${lugar.nombre}"></main><header><h1>${lugar.titulo}</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
-      <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
-    despues: ['habitacion', 'cuaderno'], fotos, adelantar, preparar, montar,
+      <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer>${botonDeVolver(vuelve.lugar)}</footer>`,
+    despues: [vuelve.pantalla, 'cuaderno'], fotos, adelantar, preparar, montar,
   };
 }

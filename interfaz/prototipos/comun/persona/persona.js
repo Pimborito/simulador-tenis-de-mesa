@@ -17,7 +17,8 @@ let clubes;
 /** Baja las medidas, los colores y la lámina de las piezas en chico. Devuelve los colores de la remera de cada club. */
 export function preparar() { clubes ??= pedir({ que: 'preparar' }).catch((e) => { clubes = null; throw e; }); return clubes; }
 
-const retratos = new Map(); const RETRATOS_GUARDADOS = 14;
+// Al sacar uno del medio su dirección deja de servir: tienen que entrar todos los que se ven juntos (los alumnos de un entrenador).
+const retratos = new Map(); const RETRATOS_GUARDADOS = 60;
 /** La foto de una persona ya pintada, como dirección de imagen: para ponerla en un `<img>` las veces que haga falta. Lo mismo que pide `pintarPersona`. */
 export async function retratoDe(quien, como) {
   const cual = JSON.stringify([quien, como]);

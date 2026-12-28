@@ -20,15 +20,19 @@ export function dondeDuele({ lesion, volviendo, edad }) {
   return `<button class="duele ${lesion ? 'mal' : 'medio'}" data-a="parte:lesiones" style="--x:${x};--y:${y}"><i></i><b>${lesion ? `${limpio(mayuscula(que.zona))}<br>${semanas(que.semanasRestantes)}` : 'Volviendo'}</b></button>`;
 }
 
-function fichaMedica({ lesion, volviendo }) {
-  if (lesion) return `<p class="sello mal">Lesionado</p>${datosAMano(aMano('Zona', mayuscula(lesion.zona)), aMano('Gravedad', mayuscula(lesion.gravedad)), aMano('Falta', semanas(lesion.semanasRestantes)))}<p class="nota">Hasta que te recuperes, los entrenamientos pasan a descanso.</p>`;
-  if (volviendo) return `<p class="sello medio">Volviendo</p>${datosAMano(aMano('Con cuidado', `${semanas(volviendo.semanasRestantes)} más`))}<p class="nota">Ya podés entrenar, pero una recaída es más fácil.</p>`;
-  return '<p class="sello bien">Apto</p><p class="nota">Sin lesiones. Podés entrenar y jugar.</p>';
+/** `deAlumno`: la mira su entrenador. */
+export function fichaMedica({ lesion, volviendo }, { deAlumno = false } = {}) {
+  if (lesion) return `<p class="sello mal">Lesionado</p>${datosAMano(aMano('Zona', mayuscula(lesion.zona)), aMano('Gravedad', mayuscula(lesion.gravedad)), aMano('Falta', semanas(lesion.semanasRestantes)))}<p class="nota">${deAlumno ? 'Hasta que se recupere, no entrena ni juega.' : 'Hasta que te recuperes, los entrenamientos pasan a descanso.'}</p>`;
+  if (volviendo) return `<p class="sello medio">Volviendo</p>${volviendo.semanasRestantes ? datosAMano(aMano('Con cuidado', `${semanas(volviendo.semanasRestantes)} más`)) : ''}<p class="nota">${deAlumno ? 'Ya puede entrenar' : 'Ya podés entrenar'}, pero una recaída es más fácil.</p>`;
+  return `<p class="sello bien">Apto</p><p class="nota">Sin lesiones. ${deAlumno ? 'Puede' : 'Podés'} entrenar y jugar.</p>`;
 }
 const proteccion = (n) => (n ? `Te cuida ${semanas(n)} más` : 'No fuiste hace poco');
 
+/** Los estados con su barra. */
+export const medidores = (estados) => `<ul class="estados">${estados.map((e) => `<li class="${e.tono}"><span>${e.nombre}</span><span class="medidor"><span style="width:${e.valor}%"></span></span><i>${e.valor}</i></li>`).join('')}</ul>`;
+
 export function comoEstoy(d) {
   const avisos = d.avisos.map((a) => `<li class="${a.urgente ? 'urgente' : ''}"><b>${limpio(a.titulo)}</b>${limpio(a.detalle)}</li>`).join('');
-  return `<h2 data-parte="estado">Cómo estoy</h2><ul class="estados">${d.estados.map((e) => `<li class="${e.tono}"><span>${e.nombre}</span><span class="medidor"><span style="width:${e.valor}%"></span></span><i>${e.valor}</i></li>`).join('')}</ul>${avisos ? `<ul class="avisos">${avisos}</ul>` : ''}
+  return `<h2 data-parte="estado">Cómo estoy</h2>${medidores(d.estados)}${avisos ? `<ul class="avisos">${avisos}</ul>` : ''}
     <h2 data-parte="lesiones">Ficha médica</h2>${fichaMedica(d)}<h3>Lo que me cuida</h3>${datosAMano(aMano('Kinesiología', proteccion(d.proteccion.kine)), aMano('Nutrición', proteccion(d.proteccion.nutri)))}<h3>Historia</h3>${datosAMano(aMano('Lesiones en la carrera', d.lesiones || 'Ninguna'))}`;
 }

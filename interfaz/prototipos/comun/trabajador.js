@@ -9,12 +9,13 @@ import { descomprimir } from '../../../guardado/compresion.js';
 
 /**
  * @param {object} op
- * @param {Array<{ clave: string, archivo?: string, saldo?: number, preparar?: (partida: object) => void, mensajes?: Array<object> }>} op.casos sin `archivo`, es una carrera nueva; `preparar` acomoda la partida antes de abrirla; `mensajes` se mandan al abrirlo
+ * @param {Array<{ clave: string, archivo?: string, crear?: () => object, saldo?: number, preparar?: (partida: object) => void, mensajes?: Array<object> }>} op.casos sin `archivo` ni `crear`, es una carrera nueva; `preparar` acomoda la partida antes de abrirla; `mensajes` se mandan al abrirlo
  * @param {object} op.nuevo con qué se crea la carrera nueva
  * @param {URL} op.partidas la carpeta de las partidas ya jugadas
  * @param {Record<string, (partida: object, mensaje: object) => object>} [op.propios] mensajes que solo entiende este prototipo
+ * @param {(mensaje: object, respuesta: object, partida: object) => object} [op.alContestar] para probar con lo que se le pidió al motor y todavía no manda
  */
-export function atender({ casos, nuevo, partidas, propios = {} }) {
+export function atender({ casos, nuevo, partidas, propios = {}, alContestar = (_, respuesta) => respuesta }) {
   let partida = null;
   let juego = crearJuego();
 
@@ -27,7 +28,7 @@ export function atender({ casos, nuevo, partidas, propios = {} }) {
   async function abrirCaso({ clave }) {
     const caso = casos.find((c) => c.clave === clave);
     if (!caso) return { ok: false, motivo: `No existe el caso "${clave}"` };
-    partida = caso.archivo ? await leerPartida(caso.archivo) : crearPartida(nuevo);
+    partida = caso.archivo ? await leerPartida(caso.archivo) : caso.crear?.() ?? crearPartida(nuevo);
     if (caso.saldo !== undefined) partida.economia.saldo = caso.saldo;
     caso.preparar?.(partida);
     juego = crearJuego({ partida });
@@ -50,10 +51,10 @@ export function atender({ casos, nuevo, partidas, propios = {} }) {
     return { ...r, jugada: { anio, semana }, avisos };
   }
 
-  const deLaPrueba = { caso: abrirCaso, jugarSemana, ...Object.fromEntries(Object.entries(propios).map(([tipo, f]) => [tipo, (mensaje) => f(partida, mensaje)])) };
+  const deLaPrueba = { caso: abrirCaso, jugarSemana, ...Object.fromEntries(Object.entries(propios).map(([tipo, f]) => [tipo, (mensaje) => f(partida, mensaje, juego)])) };
   globalThis.onmessage = async ({ data: { id, mensaje } }) => {
     let respuesta;
-    try { respuesta = await (deLaPrueba[mensaje.tipo]?.(mensaje) ?? juego.enviar(mensaje)); } catch (error) { respuesta = { ok: false, motivo: error.message }; }
+    try { respuesta = await (deLaPrueba[mensaje.tipo]?.(mensaje) ?? juego.enviar(mensaje)); respuesta = alContestar(mensaje, respuesta, partida); } catch (error) { respuesta = { ok: false, motivo: error.message }; }
     globalThis.postMessage({ id, respuesta });
   };
 }
