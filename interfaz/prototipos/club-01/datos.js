@@ -28,14 +28,14 @@ const equipoALaVista = (equipo, { saldoNumero }) => ({ ...equipo, faltaEdad: fal
 
 const aLaVista = (club) => ({ clubId: club?.id, club: club?.nombre ?? 'Sin club', escudo: club ? escudoDe(club.id, club.nombre, club.identidad) : '' });
 
-/** Todo lo que se ve en Mi club: el jugador de cuerpo entero (`figura`) y lo de cada pestaña. Viviendo en Europa, el club es el equipo de allá y `deAca`, el que lo espera (en su pestaña va con esa remera, `figuraDeAca`). */
-export function clubALaVista({ ficha, inicio, plantilla, consejos, economia, equipo, mundo, figura, figuraDeAca = figura, prenda = null, acciones }) {
+/** Todo lo que se ve en Mi club: el jugador de cuerpo entero (`figura`) y lo de cada pestaña. Viviendo en Europa, el club es el equipo de allá y `deAca`, el que lo espera (en su pestaña va con esa remera, `figuraDeAca`). `figuraDelProfe`: el profe, si se lo puede dibujar. */
+export function clubALaVista({ ficha, inicio, plantilla, consejos, economia, equipo, mundo, figura, figuraDeAca = figura, figuraDelProfe = null, prenda = null, acciones }) {
   const accion = (id) => acciones.find((a) => a.id === id) ?? null;
   const { europa, clubId } = inicio; const enElMundo = europa ? null : mundo.clubes.activos.find((c) => c.id === clubId); const cuota = cuotaDeHoy(economia);
   return {
     fecha: inicio.fecha, saldo: inicio.saldo, figura,
     club: { ...aLaVista(clubDeHoy(inicio)), prenda, europa, cuota, vivirAlla: gastoDeHoy(economia, 'vidaAfuera'), zona: enElMundo?.zona, nivel: enElMundo?.nivel, socios: enElMundo?.socios, mesas: enElMundo?.mesas, entrenamiento: ficha.entrenamiento, grupo: ficha.grupoDeCompetencia },
-    profe: { ...profeALaVista(consejos), pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), clases: clasesALaVista(plantilla) },
+    profe: { ...profeALaVista(consejos), figura: figuraDelProfe, pedirClases: accion('pedirClases'), dejarClases: accion('dejarClases'), clases: clasesALaVista(plantilla) },
     equipo: equipoALaVista(equipo, economia),
     pase: { figura: figuraDeAca, pase: accion('pedirPase'), cuota, grupo: ficha.grupoDeCompetencia, profe: consejos.profe ?? {}, deAca: aLaVista(clubId ? { id: clubId, nombre: inicio.club, identidad: inicio.identidadDelClub } : null) },
   };

@@ -20,6 +20,7 @@ export const CASOS = [
   { clave: 'conPlata', nombre: 'Para contratar un equipo', texto: 'Le alcanza para dos de los tres equipos personales.', archivo: 'adulto', saldo: 6000000 },
   { clave: 'conEquipo', nombre: 'Con equipo personal', texto: 'Entrena con su entrenador y su sparring hace un año.', archivo: 'adulto', saldo: 9000000, preparar: ({ usuario, mundo }) => { usuario.equipoPersonal = { nivel: 'enFormacion', desde: { anio: mundo.anio - 1, semana: 20 } }; usuario.techoGanado = 0.006; } },
   { clave: 'otroClub', nombre: 'En otro club', texto: 'Juega en Espiral: cambian la camiseta y el escudo.', archivo: 'carrera', preparar: mudarA('spin') },
+  { clave: 'otroProfe', nombre: 'Con otro profe', texto: 'Juega en Faro, con un profe de 33 y barba.', archivo: 'carrera', preparar: mudarA('bar-nte') },
   { clave: 'europa', nombre: 'Viviendo en Europa', texto: 'Con contrato en Portugal y plata para volverse antes.', archivo: 'europa', saldo: 4000000 },
   { clave: 'europaSinPlata', nombre: 'En Europa, sin plata', texto: 'No le alcanza para el pasaje de vuelta.', archivo: 'europa' },
   { clave: 'clubNuevo', nombre: 'En un club nuevo', texto: 'Un club que nació en la partida: camiseta lisa y escudo con iniciales.', archivo: 'carrera', preparar: mudarAUnoNuevo },

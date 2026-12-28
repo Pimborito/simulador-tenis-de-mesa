@@ -22,7 +22,7 @@ const segun = (aca, alla) => ({ club: { europa } }) => (europa ? alla : aca);
 
 export const PESTANAS = conPestanas({
   club: { nombre: segun('Mi club', 'Mi contrato'), alLado: camiseta, ficha: (d, { confirma }) => `${encabezado(d)}${d.europa ? miContrato(d, confirma) : delClub(d)}${comoEntreno(d)}`, avisa: ({ europa }) => europa?.renovar && !europa.renovar.pedido && !europa.volver.pedido },
-  profe: { nombre: segun('Mi profe', 'Cuerpo técnico'), alLado: (d, { datos }) => camiseta(datos.club), ficha: (d, { datos: { club: { europa } } }) => (europa ? `<h2>Cuerpo técnico</h2>${profe({ ...d, nombre: CENTRO })}` : `<h2>Mi profe</h2>${profe(d)}<h2>Clases particulares</h2>${clases(d)}`) },
+  profe: { nombre: segun('Mi profe', 'Cuerpo técnico'), alLado: ({ figura }, { datos }) => (figura ? deCuerpoEntero(figura) : camiseta(datos.club)), ficha: (d, { datos: { club: { europa } } }) => (europa ? `<h2>Cuerpo técnico</h2>${profe({ ...d, nombre: CENTRO })}` : `<h2>Mi profe</h2>${profe(d)}<h2>Clases particulares</h2>${clases(d)}`) },
   equipo: { nombre: 'Equipo personal', alLado: (d, { datos: { figura } }) => deCuerpoEntero(figura), ficha: equipoPersonal },
   pase: { nombre: segun('Pase', 'En Argentina'), alLado: ({ figura }, { probada }) => probandose(figura, probada), ficha: (d, s) => (s.datos.club.europa ? clubDeAca(d.deAca) : pase(d, s)), avisa: paseAbierto },
 });
