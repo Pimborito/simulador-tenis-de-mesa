@@ -76,7 +76,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 28/12/2026 | **Con qué plan táctico salió en cada partido** (v0.90.0; aprobado por Román, con capturas antes de publicar). En la planilla de "Mis torneos": debajo del rival o, si jugó todo con el mismo, una sola vez arriba | `interfaz/prototipos/torneos-01/` | En curso, en la rama `plan-borrador` |
+| 28/12/2026 | **Con qué plan táctico salió en cada partido** (v0.90.0; aprobado por Román, con capturas antes de publicar). En la planilla de "Mis torneos": debajo del rival o, si jugó todo con el mismo, una sola vez arriba | `interfaz/prototipos/torneos-01/` | Publicado el 28/12/2026, aprobado por Román |
 | 28/12/2026 | **Dos renglones que faltaban** (aprobado por Román, con capturas antes de publicar). En el celular, qué contrato se dejaría por una marca global con los tres ocupados (`deja`, v0.154.0); y, después de un cambio de club u otra acción, qué se perdió de lo decidido para la semana y por qué (`sePerdio`, v0.145.0) | `interfaz/prototipos/celular-01/`, `club-01/`, `comun/objetos/pantalla.js` | Publicado el 28/12/2026, aprobado por Román |
 | 28/12/2026 | **El profe dibujado en "Mi profe"** (v0.144.0 del motor; aprobado por Román, con capturas antes de publicar). En lugar de la camiseta, el profe de cuerpo entero con los colores del club, pantalón largo, silbato y planilla: las figuras de entrenador que ya estaban en `comun/persona/`. En Europa sigue la camiseta | `interfaz/prototipos/club-01/` | Publicado el 28/12/2026, aprobado por Román |
 | 27/12/2026 | **El panel de pruebas completo** (v0.151.0 y v0.152.0 del motor; aprobado por Román, con capturas antes de publicar). El mismo papel escondido, con cuatro solapas: Empezar (las doce situaciones de hoy, las seis del motor y la copia de una vida), Cambiar (`editar`), Adelantar (`adelantar`, con avance y cortar) y Provocar (`provocar`, con buscador). En una vida de prueba se abre también desde el menú. La vida de prueba pasa a la ranura `prueba` del motor | `interfaz/prototipos/comun/situaciones/`, `comun/vidas/`, `comun/menu/`, `cuaderno-02/`, `juego-01/` | Publicado el 27/12/2026, aprobado por Román |
@@ -380,7 +380,7 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 | v0.87.0 | **hecho** lo del capitán (laptop); la serie en la pantalla de partido, en pausa | Pedirle el dobles al capitán y la serie de equipos |
 | v0.88.0 | **hecho** | La pareja de dobles (laptop, "Mi plan") |
 | v0.89.0 | **hecho** | Los torneos de afuera (laptop, "De afuera") |
-| v0.90.0 | **hecho** | El plan táctico (laptop, "Mi plan") |
+| v0.90.0 | **hecho** | El plan táctico (laptop, "Mi plan") y con cuál salió en cada partido (planilla de "Mis torneos", 28/12) |
 | v0.95.0 | **hecho** | Faltar a la Liga (laptop) y `listaDeTitulos` (álbum, celular y habitación) |
 | v0.97.0 | **hecho** en el juego; las copias de `semana-13/` e `inicio-04/` no se usan ahí | Escudos y camisetas de los 21 clubes. `comun/escudo.js` ya no busca el nombre viejo |
 | v0.116.0 | **hecho** | Crear con la familia que toca y el club elegido |
@@ -401,6 +401,7 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 
 | Fecha | Entrega | Alcance y comprobación |
 |---|---|---|
+| 28/12/2026 | Con qué plan táctico salió en cada partido (`interfaz/prototipos/torneos-01/`) | En la planilla de "Mis torneos": debajo de cada rival si cambió, o una sola vez arriba si fue el mismo en todos; un partido que no lo guardó no dice nada (`planDeTodos` de `datos.js`). Caso de prueba nuevo, `conPlanes`. `prueba.py` 0 errores en celular y PC |
 | 28/12/2026 | Lo que se pierde de la semana y lo que se deja por una marca global (`interfaz/prototipos/comun/objetos/`, `celular-01/`) | Después de una acción en Mi club o en el perfil, un recuadro arriba de la hoja dice qué se perdió de lo decidido para la semana y por qué, y queda hasta que se mira otra cosa (`sePerdio`). En Marcas, la oferta de una marca global con los tres contratos ocupados dice cuál se dejaría (`deja`). `prueba.py` de `celular-01`, `club-01`, `perfil-01`, `lata-01` y `album-01`, 0 errores |
 | 28/12/2026 | El profe dibujado en "Mi profe" (`interfaz/prototipos/club-01/`) | De cuerpo entero, con los colores del club, pantalón largo, silbato y planilla, a su edad (`entrenador: true` de `comun/persona/`). En Europa sigue la camiseta. `prueba.py` 0 errores en ocho tamaños y `aparece_entero` en celular y PC, 0 fallas |
 | 28/12/2026 | Arreglo: las listas de datos del perfil, la lata, el club y crear, y otras dos piezas (`comun/situaciones/panel.css`) | Lo marcó Román en "Dónde estoy" del perfil. El estilo del panel de pruebas publicado el 27/12 usaba nombres que ya tenían esas pantallas (`.datos`, `.cambio`, `.cuanto`) y las desacomodaba en todo el juego; ahora cada regla empieza por `.de-pruebas`. Comparadas 14 vistas del perfil, la lata y el club, en celular y PC, con y sin ese estilo: iguales. `pruebas.py` suma el control de que lo que está puesto en todas las pantallas no vista nada de ellas |
