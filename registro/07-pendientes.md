@@ -175,11 +175,13 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 
 Pedidos del chat de interfaz sin hacer:
 
-- [ ] (28/12) Arrancar de ayudante: motor y API hechos (v0.157.0); falta que el chat de interfaz lo sume en la pantalla de crear (`estado.opciones.deAyudante`; se lo avisa Román).
-- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` lo arregla el chat del laboratorio, que le pasa Román; no volver a mencionarlo.
+- [x] (28/12) Arrancar de ayudante: motor y API hechos (v0.157.0). La pantalla está anotada abajo, en lo de la interfaz.
+- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` queda para el chat del laboratorio (detalle al final); no volver a mencionarlo.
 
 
 Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`). Revisado el 28/12/2026 (v0.154.1) contra lo que carga el juego publicado, `prototipos/juego-01/` y lo que importa: cada pantalla, acción y aviso de la API, uno por uno.
+
+- [ ] (28/12, v0.157.0, pedido por Román) **Arrancar de ayudante en la pantalla de crear.** Las opciones vienen en `estado.opciones.deAyudante` (`arranque`, `edad { min, max }` y los tres `pasados` con `texto`, `beneficio` y `contra`), aparte de `arranques`, así la pantalla de hoy no cambia hasta que se sume. `nuevaPartida` y la acción `renacer` van con `arranque: 'deAyudante'` y `pasado`; `proximaVida` recibe `pasado` (cambian los ahorros) y ahí las zonas vienen sin la plata de cada club. La partida arranca ya en la etapa entrenador. Explicado en `api/LEEME.md`, "Empezar de ayudante".
 
 La etapa de jugador está entera, menos los partidos en vivo. Le falta:
 
@@ -641,3 +643,7 @@ Hecho por el chat de interfaz y comprobado en el código:
 - [x] (18/12) Pedidos de GPT pendientes en `cambios-interfaz.md` (hay que mencionarlos en cada respuesta): cara de ejecución y mano hábil por golpe (decide Román) e historial persistente de partidos individuales (analizar alternativas antes de decidir). Los otros están resueltos. — Cerrado el 22/12/2026: los dos resueltos (v0.64.2 y v0.77.0).
 - [x] (18/12) Después: etapa E pasos 2 y 4 (ver `registro/12-auditoria-motor-de-partido.md`), antes explicar y esperar aprobación. — Cerrado el 22/12/2026: en Lo vigente.
 - [x] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B. — Cerrado el 22/12/2026: hecho en la v0.80.0.
+
+Para el chat del laboratorio (no es parte del juego; el motor no toca `laboratorio/`):
+
+- [ ] (28/12) `laboratorio/miniatura/proceso/telas.py` busca el taller en `interfaz/prototipos/placard-01/taller`, que se borró; las mismas piezas (`telas.py` y `clubes.py`) están en `interfaz/prototipos/comun/taller`. Cambiar la ruta y los comentarios que la nombran, y comprobar que corra sin pisar las imágenes actuales.
