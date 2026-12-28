@@ -10,6 +10,9 @@ RANURAS = 'async (raiz) => { ' + ABRIR + ' return Object.fromEntries(Object.entr
 REVISAR = '''() => { const d = document.querySelector('dialog[open]'), p = d.getBoundingClientRect(), x = []; if (p.left < 0 || p.right > innerWidth || p.top < 0 || p.bottom > innerHeight) x.push('el papel se sale');
   if (d.scrollWidth > d.clientWidth) x.push('se corre a los costados'); for (const b of d.querySelectorAll('button, input, select, summary')) { const { height } = b.getBoundingClientRect(); if (height && height < 43.5) x.push('botón chico: ' + b.textContent); if (b.scrollWidth > b.clientWidth + 1 && !b.matches('input, select')) x.push('texto cortado: ' + b.textContent); } return x; }'''
 
+# Lo que está puesto en todas las pantallas (el menú, los carteles y este panel) no puede vestir nada de ellas: cada regla empieza por lo suyo.
+SUELTOS = '''() => { const mal = []; const mirar = (reglas) => { for (const r of reglas) if (r.cssRules?.length) mirar(r.cssRules); else for (const s of r.selectorText?.split(/,(?![^(]*\\))/) ?? []) if (!/^\\s*(dialog)?(\\.de-pruebas|\\.de-papel|\\.del-juego|\\.menu-|\\[data-llave\\])/.test(s)) mal.push(s.trim()); };
+  for (const h of document.styleSheets) if (/(cartel|menu|panel)\\.css/.test(h.href)) mirar(h.cssRules); return mal; }'''
 def bien(nombre, da, tiene=True):
     print(f'{"bien" if da == tiene else "MAL "} {nombre}' + ('' if da == tiene else f': da {da} y tiene que dar {tiene}'))
     if da != tiene: fallas.append(nombre)
@@ -27,6 +30,7 @@ with sync_playwright() as p:
         ranuras = lambda: g.evaluate(RANURAS, RAIZ)
         g.goto(JUEGO); g.wait_for_selector('.vida', timeout=120000); g.evaluate(CARGAR, [RAIZ, 'interfaz/prototipos/comun/prueba/partidas/carrera.gz', 'manual1']); g.goto(JUEGO); g.wait_for_selector('.vida:not(.nueva)', timeout=120000); quieta(); antes = ranuras()
 
+        bien('los estilos fijos no tocan las pantallas', g.evaluate(SUELTOS), [])
         tocar('[data-a=ajustes]'); foto('ajustes'); bien('en Ajustes no se nombra', 'prueba' in g.locator('dialog[open]').inner_text().lower(), False)
         for _ in range(6): g.locator('[data-llave]').click()
         bien('con seis toques no pasa nada', titulo(), 'AJUSTES'); g.locator('[data-llave]').click(); bien('con siete pide la clave', titulo(), 'CLAVE'); foto('clave'); revisar('clave')
