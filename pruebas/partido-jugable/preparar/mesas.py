@@ -1,4 +1,4 @@
-"""Saca de las fotos de la portada lo que está apoyado en la mesa y de la foto del placard la paleta. Uso: python3 preparar/mesas.py (desde esta carpeta)."""
+"""Saca de las fotos de la portada lo que está apoyado en la mesa y los colores de la foto de la paleta de juego. Uso: python3 preparar/mesas.py (desde esta carpeta)."""
 import cv2, numpy as np
 from PIL import Image
 P = '../../interfaz/prototipos/'

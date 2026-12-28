@@ -176,7 +176,7 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 Pedidos del chat de interfaz sin hacer:
 
 - [x] (28/12) Arrancar de ayudante: motor y API hechos (v0.157.0). La pantalla está anotada abajo, en lo de la interfaz.
-- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` queda para el chat del laboratorio (detalle al final); no volver a mencionarlo.
+- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` ya lo arregló el chat del laboratorio (dc94b8b). El pedido del 26/12 «Dos rutas del placard» de `cambios-interfaz-claude.md` está resuelto entero: el chat de interfaz puede cerrarlo.
 
 
 Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`). Revisado el 28/12/2026 (v0.154.1) contra lo que carga el juego publicado, `prototipos/juego-01/` y lo que importa: cada pantalla, acción y aviso de la API, uno por uno.
@@ -643,7 +643,3 @@ Hecho por el chat de interfaz y comprobado en el código:
 - [x] (18/12) Pedidos de GPT pendientes en `cambios-interfaz.md` (hay que mencionarlos en cada respuesta): cara de ejecución y mano hábil por golpe (decide Román) e historial persistente de partidos individuales (analizar alternativas antes de decidir). Los otros están resueltos. — Cerrado el 22/12/2026: los dos resueltos (v0.64.2 y v0.77.0).
 - [x] (18/12) Después: etapa E pasos 2 y 4 (ver `registro/12-auditoria-motor-de-partido.md`), antes explicar y esperar aprobación. — Cerrado el 22/12/2026: en Lo vigente.
 - [x] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B. — Cerrado el 22/12/2026: hecho en la v0.80.0.
-
-Para el chat del laboratorio (no es parte del juego; el motor no toca `laboratorio/`):
-
-- [ ] (28/12) `laboratorio/miniatura/proceso/telas.py` busca el taller en `interfaz/prototipos/placard-01/taller`, que se borró; las mismas piezas (`telas.py` y `clubes.py`) están en `interfaz/prototipos/comun/taller`. Cambiar la ruta y los comentarios que la nombran, y comprobar que corra sin pisar las imágenes actuales.
