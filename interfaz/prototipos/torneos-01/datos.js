@@ -79,6 +79,8 @@ export const categoriaALaVista = (t) => [['individual', null].includes(t.modalid
 export const instanciaDe = ({ ronda, modalidad }) => [ronda, modalidad === 'individual' ? null : modalidad].filter(Boolean).join(' · ');
 /** En un torneo por equipos, con quiénes estuvo: "Con Ana, Luz y Sol". */
 export const companerosDe = ({ companeros }) => (companeros.length ? `Con ${new Intl.ListFormat('es').format(companeros.map((c) => c.nombre))}` : '');
+/** El plan táctico con que jugó todos sus partidos, o `null` si cambió o si de alguno no quedó. Los que no se jugaron no cuentan. */
+export function planDeTodos(partidos) { const planes = new Set(partidos.filter((p) => !p.wo).map((p) => p.plan?.nombre ?? null)); return planes.size === 1 ? [...planes][0] : null; }
 export function rivalesDe(p) {
   const rivales = p.rivales ? p.rivales.map((r) => r.nombre || 'Sin datos').join(' y ') : p.rival?.nombre ?? 'Rival';
   return p.companero?.nombre ? `${rivales} (con ${p.companero.nombre})` : rivales;

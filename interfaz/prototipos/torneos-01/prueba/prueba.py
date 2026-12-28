@@ -160,6 +160,15 @@ with sync_playwright() as p:
     esperar('individual, dobles y equipos no se confunden', i == 3 and 'Equipos Sub-15' in g.inner_text('.ficha'))
     esperar('el Argentino por equipos: las series, con quiénes y tus partidos', g.locator('.ficha table').count() == 2 and 'Con ' in g.inner_text('.ficha')); fallas.extend(f'argentino por equipos: {x}' for x in g.evaluate(REVISAR)); capturas and g.screenshot(path=f'{capturas}/argentino.png'); g.close()
 
+    # Con qué plan salió: en cada partido o, si fue siempre el mismo, una vez arriba
+    for ancho, alto in ((320, 640), (393, 873), (1366, 768)):
+        g = abrir(ancho, alto, 'conPlanes'); aqui = f'{ancho}x{alto}'; tocar(g, '[data-a="pestana:jugados"]'); vistos = set()
+        for i in range(6):
+            tocar(g, f'.hoja >> nth={i}'); arriba = 'Plan' in g.locator('.ficha dt').all_inner_texts(); filas = g.locator('.planilla .rival small').count(); cual = 'uno para todos' if arriba and not filas else 'uno por partido' if filas > 1 and not arriba else 'los dos'
+            if cual not in vistos: fallas.extend(f'{aqui} {cual}: {x}' for x in g.evaluate(REVISAR)); capturas and g.screenshot(path=f'{capturas}/{aqui}-plan-{len(vistos)}.png')
+            vistos.add(cual); tocar(g, '[data-a=volver]')
+        esperar(f'{aqui}: el plan de cada partido, o uno solo arriba', vistos == {'uno para todos', 'uno por partido'}); g.close()
+
     g = abrir(393, 735, 'justo'); esperar('lo que viene: a unos llega, a otros guardando y a uno no', all(g.locator(f'.viene .{c}').count() for c in ('alcanza', 'guardando', 'noLlega')) and g.locator('.viene .consejo').count() == 1)
     g.click('.tira'); g.wait_for_timeout(1200); esperar('la tira lleva a la hoja', g.evaluate('(() => { const a = document.querySelector(".viene").getBoundingClientRect().top, b = document.querySelector(".lista").getBoundingClientRect().top; return a - b >= 0 && a - b < 40; })()')); g.close()
 
