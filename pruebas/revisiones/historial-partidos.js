@@ -56,7 +56,9 @@ const resumirTipos = (filas) => {
   return por;
 }
 const conSeleccion = jugarAnios({ edad: 22, nivel: 102, anios: 2 });
-const enEuropa = jugarAnios({ edad: 23, nivel: 88, anios: 3, europa: true, semilla: 1 }); // con la semilla 1 le llegan ofertas de Europa
+// Que lo llamen de Europa depende de la semilla: se usa la primera con la que juega allá (así un cambio del partido no deja la revisión sin series).
+let enEuropa;
+for (let semilla = 1; semilla <= 8 && !enEuropa?.filas.some((f) => f.tipo === 'ligaEuropa'); semilla++) enEuropa = jugarAnios({ edad: 23, nivel: 88, anios: 3, europa: true, semilla });
 const enWtt = jugarAnios({ edad: 17, nivel: 92, anios: 1, torneos: ['youthContender-10', 'youthContender-23', 'youthStarContender-24', 'contender-28'] });
 const tipos = resumirTipos([...conSeleccion.filas, ...enWtt.filas, ...enEuropa.filas]);
 console.log(`   (${Object.entries(tipos).map(([t, x]) => `${t}: ${x.filas} filas, ${x.partidos} partidos`).join(' · ')})`);

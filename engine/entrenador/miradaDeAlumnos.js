@@ -91,7 +91,7 @@ export function competenciasParaAcompanar(mundo, alumnos) {
   const federados = alumnos.some((a) => enCondicionesDeJugar(a) && juegaFederacion(a));
   return opcionesDePresencia(mundo).filter((o) => {
     if (!o.importante) return false;
-    const cuantos = alumnosQuePuedenJugar(mundo, alumnos, o);
+    const cuantos = alumnosQuePuedenJugar(mundo, alumnos, o)?.length ?? null;
     return cuantos === null ? federados : cuantos > 0;
   });
 }

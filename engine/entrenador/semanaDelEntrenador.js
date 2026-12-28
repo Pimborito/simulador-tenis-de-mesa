@@ -31,6 +31,7 @@ import { competenciasElegidas, costoDeViaje, prepararPresencia, seCombinan } fro
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
 import { observarEntrenamientoDeAlumnos } from './entrenamientoDeAlumnos.js';
+import { torneosDeLosAlumnos } from './torneosDeAlumnos.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { RETIRO } from '../../data/retiro.js';
 import { avanzarEventos } from '../eventos.js';
@@ -243,6 +244,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // Lo que pasó con los alumnos y con él.
   const delMundo = alumnosDelEntrenador(mundo, entrenador);
   const { titulos, podios } = registrarSemanaDeAlumnos(entrenador, delMundo, r);
+  const torneos = { ...semanaJugada, porAlumno: torneosDeLosAlumnos(r, alumnos, semanaJugada), titulos };
   const { gastoDeGiras, frenos: frenosDeBecas } = cerrarBecas(partida, deBecas, r.internacional, semanaJugada);
   frenos.push(...frenosDeBecas);
   acciones.becas = { giras: gastoDeGiras, beca: deBecas.gastoDeLaBeca };
@@ -313,7 +315,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if (partida.etapa === 'entrenador') frenos.push(...avanzarEventos(partida));
   anotarHastaDonde(partida);
   // Qué se hizo de lo que pidió (v0.68.0): cada acción con su estado y el tiempo que tenía; se sobreescribe cada semana. Es lo ya decidido: no gasta azar.
-  partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), alumnos: { ...semanaJugada, porAlumno: observador.resumen() }, acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };
+  partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), alumnos: { ...semanaJugada, porAlumno: observador.resumen() }, torneos, acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };
   return { acciones, avisos, mundo: r, titulos, frenos, alumnos: delMundo.length };
 }
 

@@ -152,7 +152,7 @@ export function torneosDeLaSemana(semanaDelMundo, id, { anio, semana }) {
     }
   }
   for (const s of r.selectivos ?? []) {
-    if (!s.partidosDelUsuario?.length) continue;
+    if (!s.jugaron?.includes(id) && !s.partidosDelUsuario?.some((x) => x.aId === id || x.bId === id)) continue; // los partidos solo vienen del usuario; `jugaron` sirve para cualquiera
     const mejor = Math.min(...s.selectivos.flatMap((x) => x.resultados.filter((y) => y.id === id).map((y) => y.nivel)));
     fila('selectivo', s.nombre, s.categoria ? `${s.categoria}-${s.sexo}` : null, Number.isFinite(mejor) ? mejor : null, {
       clasifico: s.titulares.includes(id) ? 'titular' : s.suplentes.includes(id) ? 'suplente' : 'afuera', ...conPartidos(s.partidosDelUsuario),

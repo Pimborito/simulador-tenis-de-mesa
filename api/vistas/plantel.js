@@ -1,10 +1,13 @@
 // El plantel (v0.46): los alumnos del entrenador, primero los que necesitan algo.
 
 import { delClub } from './clubes.js';
+import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { alumnosOrdenados, cupo, opcionesDePlan } from './comun.js';
+import { comoSeVeElAlumno } from './alumnoVisto.js';
 
 export function vistaDelPlantel(partida, decisiones = {}) {
-  const alumnos = alumnosOrdenados(partida, decisiones);
+  const porId = new Map(alumnosDelEntrenador(partida.mundo, partida.entrenador).map((a) => [a.id, a]));
+  const alumnos = alumnosOrdenados(partida, decisiones).map((a) => ({ ...a, ...comoSeVeElAlumno(partida, porId.get(a.id)) }));
   const conPedido = alumnos.filter((a) => a.avisos.some((x) => x.tipo === 'pedido') || decisiones.aceptarPedidos?.includes(a.id));
   return {
     ...delClub(partida, partida.entrenador.clubId, '—'),

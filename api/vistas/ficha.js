@@ -5,9 +5,12 @@ import { delClub } from './clubes.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
-import { GRUPOS_DE_ATRIBUTOS, LECTURA_DEL_PLAN, EDAD_MINIMA_DE_VIDEO } from '../../data/interfaz.js';
+import { EJERCICIOS } from '../../data/ejercicios.js';
+import { GRUPOS_DE_ATRIBUTOS, LECTURA_DEL_PLAN, EDAD_MINIMA_DE_VIDEO, MOTIVOS_DE_NO_HACER } from '../../data/interfaz.js';
 import { precio } from '../../engine/economia/cuenta.js';
-import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
+import { alumnosDelEntrenador, profeDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
+import { sesionDe } from '../../engine/entrenador/sesionDelAlumno.js';
+import { comoSeVeElAlumno } from './alumnoVisto.js';
 import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear, pesosEnPantalla, nombreDelPlan, planesParaElAlumno, planDelAlumno } from './comun.js';
 
 const lecturaDelPlan = (cumple) => LECTURA_DEL_PLAN.find(([hasta]) => cumple < hasta)[1];
@@ -19,7 +22,12 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
   const resumen = resumenDelAlumno(alumno, decisiones);
   const acciones = accionesDeLaSemana(partida, decisiones);
   const hecho = (clave) => decisiones[clave]?.includes(id) ?? false;
-  const puede = (clave) => hecho(clave) || acciones.quedan > 0;
+  const hacer = (clave, texto, costo, edadMinima = 0) => {
+    const motivo = hecho(clave) ? null : alumno.edad < edadMinima ? MOTIVOS_DE_NO_HACER.edad(edadMinima) : acciones.quedan > 0 ? null : MOTIVOS_DE_NO_HACER.sinAcciones;
+    return { clave, texto, hecho: hecho(clave), disponible: !motivo, motivo, costo };
+  };
+  const sesion = sesionDe(profeDelEntrenador(partida.mundo, partida.entrenador), alumno, decisiones);
+  const ejercicio = (clave) => ({ clave, nombre: nombreDelEjercicio(clave) });
   const lesion = lesionDelAlumno(alumno);
   const plan = planDelAlumno(alumno, decisiones);
   const pedido = alumno.pedidoAlProfe;
@@ -28,6 +36,7 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
   return {
     ...resumen,
     esAlumna: alumno.sexo === 'f',
+    ...comoSeVeElAlumno(partida, alumno),
     ...delClub(partida, alumno.clubId, '—'),
     // La evolución: cada atributo con cuánto cambió desde que llegó (la diferencia de los valores que se ven).
     semanas: alumno.alumnoDe?.semanas ?? 0, reclutado: Boolean(alumno.alumnoDe?.reclutado),
@@ -46,10 +55,14 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
     volviendo: Boolean(alumno.estado.volviendo),
     acciones: acciones,
     haceres: [
-      { clave: 'charlas', texto: 'Charla de ánimo', hecho: hecho('charlas'), disponible: puede('charlas'), costo: null },
-      { clave: 'psicologo', texto: 'Mandar al psicólogo', hecho: hecho('psicologo'), disponible: puede('psicologo'), costo: pesosEnPantalla(precioPsicologo) },
-      { clave: 'videos', texto: 'Pasarle un video', hecho: hecho('videos'), disponible: alumno.edad >= EDAD_MINIMA_DE_VIDEO && puede('videos'), costo: null },
-      { clave: 'kinesiologia', texto: 'Derivar a kinesiología', hecho: hecho('kinesiologia'), disponible: alumno.edad >= KINESIOLOGIA.edadMinima && puede('kinesiologia'), costo: pesosEnPantalla(precioKine) },
+      hacer('charlas', 'Charla de ánimo', null),
+      hacer('psicologo', 'Mandar al psicólogo', pesosEnPantalla(precioPsicologo)),
+      hacer('videos', 'Pasarle un video', null, EDAD_MINIMA_DE_VIDEO),
+      hacer('kinesiologia', 'Derivar a kinesiología', pesosEnPantalla(precioKine), KINESIOLOGIA.edadMinima),
     ],
+    sesion: {
+      maximo: sesion.maximo, ejercicios: sesion.ejercicios.map(ejercicio),
+      opciones: sesion.opciones.map((clave) => ({ ...ejercicio(clave), trabaja: Object.keys(EJERCICIOS[clave].atributos).map((a) => ATRIBUTOS[a].nombre) })),
+    },
   };
 }

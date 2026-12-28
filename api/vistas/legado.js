@@ -20,6 +20,8 @@ const NOMBRE_DEL_TITULO = {
   copaClubes: 'Copa de Clubes', nacionales: 'Campeonato Argentino', abiertos: 'Torneos abiertos', europa: 'Ligas de Europa',
 };
 /** Los títulos que ganó, con su nombre y cuántas veces (v0.95.0). */
+/** El nombre de un título por su clave. */
+export const nombreDelTitulo = (clave) => NOMBRE_DEL_TITULO[clave] ?? clave;
 export const titulosEscritos = (titulos) => Object.entries(NOMBRE_DEL_TITULO).filter(([clave]) => titulos[clave] > 0).map(([clave, texto]) => ({ clave, texto, veces: titulos[clave] }));
 
 const TEXTO_DE_CAMPO = {
