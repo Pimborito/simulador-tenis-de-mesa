@@ -130,7 +130,9 @@ console.log('7. El profe');
   verificar(todos.every((t) => NOMBRES[t.sexo].includes(t.profe.nombre.split(' ')[0])) && Math.abs(hombres.length / todos.length - 0.7) < 0.06, `en ${todos.length} profes el sexo es el del nombre: ${Math.round((100 * hombres.length) / todos.length)} de cada 100 son hombres`);
   verificar(Math.abs(conBarba - 0.5) < 0.08 && new Set(hombres.map((t) => t.aspecto.barba)).size === 5 && todos.every((t) => t.sexo === 'm' || t.aspecto.barba === 'ninguna'), `con barba, ${Math.round(100 * conBarba)} de cada 100 hombres y ninguna mujer`);
   const distintos = new Set(todos.map((t) => JSON.stringify(t.aspecto))).size; verificar(distintos > todos.length * 0.9, `casi no se repiten: ${distintos} distintos`);
-  verificar(NOMBRES.m.every((n) => !NOMBRES.f.includes(n)), 'ningún nombre es de los dos'); verificar(Object.values(personaDelProfe(CENTRO_MIRANDELA.profe, 1)).every((v) => v === null), 'el cuerpo técnico de Mirandela no se dibuja');
+  verificar(NOMBRES.m.every((n) => !NOMBRES.f.includes(n)), 'ningún nombre es de los dos'); 
+  p.usuario.residencia = { tipo: 'temporada', pais: 'portugal', desde: { anio: p.mundo.anio, semana: 1 }, hasta: { anio: p.mundo.anio + 1, semana: 20 } }; const centro = verlo(p);
+  verificar(centro.nombre === CENTRO_MIRANDELA.profe.nombre && [centro.edad, centro.sexo, centro.aspecto].every((v) => v === null), `viviendo en Europa, el "${centro.nombre}" no se dibuja`);
 }
 
 console.log(`\nerrores ${errores}`);

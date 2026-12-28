@@ -17,8 +17,8 @@ import { jugadoresArgentinos, seleccionDe } from './seleccion.js';
 
 const DIAS_DE_SEMANA = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes'];
 
-/** El profe del centro (con la forma de los profes de los clubes). */
-export const PROFE_MIRANDELA = { id: 'profe-mirandela', edad: 50, cupo: 40, ...CENTRO_MIRANDELA.profe };
+/** El profe del centro (con la forma de los profes de los clubes). Es un cuerpo técnico y no una persona: por eso no tiene edad y no se dibuja (`personaDelProfe`). */
+export const PROFE_MIRANDELA = { id: 'profe-mirandela', cupo: 40, ...CENTRO_MIRANDELA.profe };
 
 /** Semana del torneo para el que se concentra, en ese año (null si ese año no se juega). */
 function semanaDelTorneo(antesDe, anio) {
