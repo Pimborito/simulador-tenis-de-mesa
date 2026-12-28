@@ -42,19 +42,20 @@ for (const s in SAQUES_DETALLADOS) for (const r in RECEPCIONES_DETALLADAS) { con
 verificar(acotado, 'la efectividad queda entre -0.45 y 0.4 con los 8 saques y las 8 recepciones');
 verificar(Object.keys(RECEPCIONES_DETALLADAS).length === 8 && Object.keys(SAQUES_DETALLADOS).length === 8 && Object.values({ ...SAQUES_NUEVOS, ...RECEPCIONES_NUEVAS }).every((g) => g.pelota && g.riesgo >= 0 && g.riesgo <= 1), 'hay 8 saques y 8 recepciones y cada golpe nuevo trae su pelota y su riesgo');
 
-console.log(`\n2. El balance del detallado es el del rápido (${N} partidos por fila, tolerancia 5 puntos)`);
+const PARA_EL_NIVEL = 4 * N; // con N la diferencia de victorias se movía más de un punto solo por azar
+console.log(`\n2. El balance del detallado es el del rápido (${PARA_EL_NIVEL} partidos por fila, tolerancia 5 puntos)`);
 const nivel = 55;
 for (const dif of [0, 5, 10, 15]) {
   const corrida = (motor, semilla) => {
     const az = crearAzar(semilla);
     let gana = 0, golpes = 0, puntos = 0, erroresDeSaque = 0, ganadores = 0;
-    for (let i = 0; i < N; i++) {
+    for (let i = 0; i < PARA_EL_NIVEL; i++) {
       const a = jugador(az, nivel + dif), b = jugador(az, nivel);
       const r = jugarPartido({ jugadorA: a, jugadorB: b, azar: az, motorDePunto: motor, registrarPuntos: true });
       if (r.ganadorId === a.id || r.ganador === 'A' || r.ganadorIndice === 0) gana += 1;
       for (const p of r.puntos) { puntos += 1; golpes += p.golpes.length; if (p.final === 'errorSaque') erroresDeSaque += 1; if (p.final === 'ganador') ganadores += 1; }
     }
-    return { gana: gana / N, golpes: golpes / puntos, erroresDeSaque: erroresDeSaque / puntos, ganadores: ganadores / puntos };
+    return { gana: gana / PARA_EL_NIVEL, golpes: golpes / puntos, erroresDeSaque: erroresDeSaque / puntos, ganadores: ganadores / puntos };
   };
   const r = corrida('rapido', 100 + dif), d = corrida('detallado', 100 + dif); // la misma semilla: los mismos jugadores y sus tendencias
   console.log(`      +${dif}: gana A  rápido ${pct(r.gana)} % · detallado ${pct(d.gana)} % | golpes/punto ${r.golpes.toFixed(2)} · ${d.golpes.toFixed(2)} | errores de saque ${pct(r.erroresDeSaque)} % · ${pct(d.erroresDeSaque)} % | ganadores ${pct(r.ganadores)} % · ${pct(d.ganadores)} %`);

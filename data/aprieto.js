@@ -17,15 +17,19 @@ export const APRIETO = {
 
   /**
    * Cuánto más se falla con aprieto encima (en el `ajuste` del golpe). `peso` por punto de aprieto con una pelota exigida del todo y `enUnaComoda` la parte que pesa si no exige; se
-   * multiplica por `sinRiesgo` + `porRiesgo` × el riesgo del golpe. El defensor vive de aguantar: le pesa la mitad.
+   * multiplica por `sinRiesgo` + `porRiesgo` × el riesgo del golpe. El defensor vive de aguantar: con un golpe sin riesgo le pesa solo esa parte (`porEstilo`), y cuanto más sale a pegar, más se parece a los demás.
    */
-  peso: 0.35, enUnaComoda: 0.2, sinRiesgo: 0.2, porRiesgo: 1.8,
-  porEstilo: { atacante: 1, allround: 1, defensor: 0.5 },
+  peso: 0.28, enUnaComoda: 0.2, sinRiesgo: 0.2, porRiesgo: 1.8,
+  porEstilo: { atacante: 1, allround: 1, defensor: 0.1 },
 
-  /** Cada pelota se nota más: la difícil cuesta más y la fácil menos (desde `centro`), y también arriesgar, para que atacar siempre no sea lo mejor. `base` compensa el promedio. */
-  dificultad: { peso: 0.5, centro: 0.5 }, riesgo: { peso: 0.45, centro: 0.45 }, base: 0.065,
+  /** La pelota que deja el que viene apretado sale más floja (v0.155.0): `peso` por punto de aprieto, con lo que arriesga y lo que aguanta cada estilo, como en el error. `base` compensa el promedio. */
+  enLaPelota: { peso: 0.08, base: 0.004 },
+
+  /** Cada pelota se nota más: la difícil cuesta más y la fácil menos (desde `centro`), y también arriesgar, para que atacar siempre no sea lo mejor: más al que pega mal y menos al
+   * que pega bien (`porHabilidad`, por punto desde `parejo.centro`; v0.155.0). `base` compensa el promedio. */
+  dificultad: { peso: 0.5, centro: 0.5 }, riesgo: { peso: 0.45, centro: 0.45, porHabilidad: 0.028 }, base: 0.065,
   /** La pelota floja se castiga: cuánto mejor sale el golpe por lo que le falta a la que llega para `centro`. */
   castigo: { peso: 0.1, centro: 0.46 },
   /** Como ahora cada golpe pesa más, el mejor ganaría de más: la diferencia de habilidad (desde `centro`) cuenta un poco menos en el error y en la pelota que deja. */
-  parejo: { enElError: 0.00095, enLaPelota: 0.0015, centro: 60 },
+  parejo: { enElError: 0.002, enLaPelota: 0.0025, centro: 60 },
 };

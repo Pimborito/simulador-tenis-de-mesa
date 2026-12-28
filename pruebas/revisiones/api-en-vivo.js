@@ -261,7 +261,8 @@ verificar(pidio(niveles.plan) === '' && niveles.plan.tipos.plan === 1, 'con "pla
 verificar(niveles.plan.puntos.length > 20 && niveles.plan.puntos.every((p, i) => p.numero === i + 1 && p.golpes.length >= 1), 'con "plan" igual llegan todos los puntos con sus golpes');
 verificar(pidio(niveles.clave) === 'recepcion,saque,tercera', 'con "clave" pide saque, recepción y tercera');
 verificar(pidio(niveles.puntosImportantes).split(',').every((t) => ['peloteo', 'recepcion', 'saque', 'tercera'].includes(t)) && niveles.puntosImportantes.decisiones.length > 0, `con "puntosImportantes" pide golpes (${niveles.puntosImportantes.decisiones.length} decisiones)`);
-verificar(niveles.puntosImportantes.decisiones.length < niveles.clave.decisiones.length && niveles.clave.decisiones.length < niveles.todo.decisiones.length, 'las decisiones van de menos a más: puntos importantes < clave < todo');
+const porPunto = (n) => n.decisiones.length / n.puntos.length; // cada nivel es otro partido, con otra cantidad de puntos
+verificar(porPunto(niveles.puntosImportantes) < porPunto(niveles.clave) && porPunto(niveles.clave) < porPunto(niveles.todo), `las decisiones por punto van de menos a más: puntos importantes < clave < todo (${['puntosImportantes', 'clave', 'todo'].map((n) => `${niveles[n].decisiones.length} en ${niveles[n].puntos.length} puntos`).join(', ')})`);
 const importante = ([x, y], set, setDecisivo) => (x >= 9 && y >= 9) || ((x >= 10 || y >= 10) && Math.abs(x - y) <= 2) || (setDecisivo && x >= 8 && y >= 8) || (setDecisivo && set >= 3 && x + y === 0) || // el primero del set decisivo también (v0.78.0)
   (x >= 10 && x > y) || (y >= 10 && y > x);
 verificar(niveles.puntosImportantes.decisiones.every((d) => importante(d.marcador, d.set, true)), 'con "puntosImportantes" se pregunta solo en puntos importantes (ajustados o de set)');

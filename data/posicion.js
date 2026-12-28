@@ -62,7 +62,7 @@ export const POSICION = {
      * llevaron de una punta a la otra, le cuesta `siSeCruza` por unidad (1 es media mesa); estar ya parado ahí casi no ayuda (`siEstabaAhi`): si ayudara más, atacar siempre el lado
      * flojo dejaría de servir. `promedio` es lo que cuesta en promedio y se descuenta, así el conjunto no mueve nada.
      */
-    recorrido: { siSeCruza: 0.5, siEstabaAhi: 0.02, promedio: 0.018, referencia: { derecha: 0.87, medio: 0.15, reves: 0.83 } },
+    recorrido: { siSeCruza: 0.5, siEstabaAhi: 0.02, promedio: 0.0215, referencia: { derecha: 0.87, medio: 0.15, reves: 0.83 } },
   },
   /**
    * Salir antes para un lado (v0.141.0; engine/partido/anticipacion.js). Si siempre lo llevan de una punta a la otra, al volver se corre
@@ -70,6 +70,11 @@ export const POSICION = {
    * que verlo para creérselo a medias; `memoria`: lo que pesa cada vez anterior.
    */
   saleAntes: { fuerza: 0.27, prudencia: 6, memoria: 0.94 },
+  /**
+   * El contrapié (v0.155.0): al que viene apretado (`aprieto`, data/aprieto.js) y volviendo de una punta, la pelota que le mandan atrás lo agarra a contramano y le cuesta como si
+   * corriera de más: `fuerza` por lo que le falta de piernas para `piernas`, entero desde 1 de aprieto. Al que está tranquilo no le cambia nada.
+   */
+  contrapie: { fuerza: 0.55, piernas: 1.8 },
   /** Cuánto de la distancia que le pide la pelota llega a recorrer al golpear (según sus piernas). */
   movilidad: { base: 0.5, porPiernas: 0.5 },
 };

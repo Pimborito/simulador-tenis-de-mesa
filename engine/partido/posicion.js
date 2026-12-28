@@ -7,6 +7,7 @@
 // le quita a la recuperación entre golpes, y un golpe forzado deja al que pega desarmado.
 //
 // v0.141.0: lo que corre de costado hasta la pelota pesa en el golpe, y cada uno puede salir antes para el lado al que le vienen jugando.
+// v0.155.0: al que viene apretado, la pelota que le mandan atrás lo agarra a contramano (`contramano`).
 //
 // Cómo lo usa el motor detallado (`puntoDetallado.js`): `posicionInicial` al empezar el punto, `alRecibir` cuando le toca pegar
 // (esa es la posición con la que pega, la que se publica en el golpe) y `recuperar` cuando ya pegó, antes de que le llegue la
@@ -34,11 +35,18 @@ export function posicionInicial(jugador) {
     distancia: POSICION.distanciaBase[jugador.estilo] ?? POSICION.distanciaBase.allround,
     lateral: 0,
     recorrido: 0,
+    contramano: 0,
     ultimoLado: 0,
     equilibrio: 1,
     fatiga: cansancio * POSICION.fatiga.inicialPorCansancio,
     aprieto: 0, // la presión que trae encima (v0.143.0, aprieto.js)
   };
+}
+
+/** Lo que le cuesta que la pelota vaya a la misma punta de la que viene volviendo apurado, como si corriera eso de más. */
+function loQueCuestaElContrapie({ ultimoLado = 0, aprieto = 0 }, lateral, piernas) {
+  const { fuerza, piernas: tope } = POSICION.contrapie;
+  return ultimoLado * lateral > 0 ? fuerza * (tope - piernas) * Math.min(1, aprieto) : 0;
 }
 
 /**
@@ -57,15 +65,17 @@ export function alRecibir(pos, jugador, pelota, dificultad) {
   const movilidad = POSICION.movilidad.base + POSICION.movilidad.porPiernas * piernas;
   const lateral = POSICION.lateralDeZona[pelota.zona] ?? 0;
   const recorrido = Math.abs(lateral - pos.lateral);
+  const contramano = loQueCuestaElContrapie(pos, lateral, piernas);
   const E = POSICION.equilibrio;
   const estirada = Math.abs(objetivoDeDistancia - pos.distancia) * POSICION.estirada.porDistancia * (1.1 - piernas);
-  const costo = recorrido * E.porRecorrido * (1.1 - piernas) + Math.max(0, dificultad - E.dificultadDesde) * E.porDificultad + estirada;
+  const costo = (recorrido + contramano) * E.porRecorrido * (1.1 - piernas) + Math.max(0, dificultad - E.dificultadDesde) * E.porDificultad + estirada;
   return {
     distancia: limitar(pos.distancia + (objetivoDeDistancia - pos.distancia) * movilidad, 0, 1),
     fatiga: pos.fatiga ?? 0,
     aprieto: pos.aprieto ?? 0,
     lateral,
     recorrido,
+    contramano,
     ultimoLado: lateral,
     equilibrio: limitar(pos.equilibrio - costo, E.minimo, 1),
   };
@@ -90,6 +100,7 @@ export function recuperar(pos, jugador, golpe = {}, saleAntes = 0) {
     distancia: pos.distancia + (base - pos.distancia) * parte(R.distancia),
     lateral: limitar(pos.lateral * (1 - parte(R.lateral)) - Math.sign(pos.lateral) * saleAntes, -LADO_MAXIMO, LADO_MAXIMO),
     recorrido: 0,
+    contramano: 0,
     ultimoLado: pos.lateral,
     equilibrio: desarmado + (1 - desarmado) * parte(R.equilibrio),
     fatiga,
@@ -113,8 +124,8 @@ export function ajusteDePosicion(pos, pelota) {
   return porEquilibrio + porDistancia - D.referencia - loQueCuestaCorrer(pos, pelota);
 }
 
-/** Cuánto corrió de costado comparado con lo normal para una pelota a esa zona: positivo, se cruzó; negativo, estaba cerca. */
-export const loQueCorrioDeMas = (pos, pelota) => pos.recorrido - POSICION.efecto.recorrido.referencia[pelota.zona];
+/** Cuánto corrió de costado comparado con lo normal para una pelota a esa zona: positivo, se cruzó o lo agarró a contramano; negativo, estaba cerca. */
+export const loQueCorrioDeMas = (pos, pelota) => pos.recorrido + (pos.contramano ?? 0) - POSICION.efecto.recorrido.referencia[pelota.zona];
 const loQueCuestaCorrer = (pos, pelota) => { const deMas = loQueCorrioDeMas(pos, pelota); const R = POSICION.efecto.recorrido; return deMas * (deMas > 0 ? R.siSeCruza : R.siEstabaAhi) - R.promedio; };
 
 /**
@@ -126,7 +137,7 @@ export function descubiertoPorZona(posRival) {
   return Object.fromEntries(Object.entries(POSICION.lateralDeZona).map(([zona, lateral]) => [zona, redondear(limitar(Math.abs(lateral - posRival.lateral) / recorridoMaximo, 0, 1))]));
 }
 
-/** La posición como se publica: números redondeados y con la cercanía dicha con palabras. `recorrido`: lo que corrió de costado para llegar a esta pelota. */
+/** La posición como se publica: números redondeados y con la cercanía dicha con palabras. `recorrido`: lo que corrió de costado para llegar a esta pelota; `contramano`: lo que le costó de más por ir a contrapié. */
 export function posicionPublica(pos) {
-  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), recorrido: redondear(pos.recorrido), equilibrio: redondear(pos.equilibrio), fatiga: redondear(pos.fatiga ?? 0), aprieto: redondear(pos.aprieto ?? 0) };
+  return { distancia: redondear(pos.distancia), cercania: cercaniaDe(pos.distancia), lateral: redondear(pos.lateral), recorrido: redondear(pos.recorrido), contramano: redondear(pos.contramano ?? 0), equilibrio: redondear(pos.equilibrio), fatiga: redondear(pos.fatiga ?? 0), aprieto: redondear(pos.aprieto ?? 0) };
 }

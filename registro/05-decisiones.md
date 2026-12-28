@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 28/12/2026 | En los partidos del usuario, presionar tiene premio: la contrapierna le cuesta mucho al que viene apretado y volviendo, y el apretado devuelve más flojo; vale para los dos (lo notó Román jugando, aprobado por él, v0.155.0). Al que está tranquilo la contrapierna no le cambia nada, así no es un truco. | Vigente |
 | 28/12/2026 | La marca global busca también al que tiene los contratos completos, y ocupa el lugar del que menos le paga sin que él pague la multa (aprobado por Román, v0.154.0). Antes, si llenaba los tres lugares antes de tener la fama, no le llegaba nunca. | Vigente |
 | 27/12/2026 | Lesionado, el dobles del equipo se puede pedir solo en las series que va a jugar (aprobado por Román, v0.153.0). | Vigente |
 | 27/12/2026 | Lo que se provoca en una vida de prueba deja la partida como si hubiera pasado de verdad, no es un cartel suelto (v0.152.0). | Vigente |

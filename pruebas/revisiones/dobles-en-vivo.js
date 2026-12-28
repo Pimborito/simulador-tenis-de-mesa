@@ -104,7 +104,10 @@ console.log('\n4. La Selección y las series de equipos');
 
   const enLaLiga = await empezar(enEuropa(), { ajustes: { partidosEnVivo: 'importantes' } });
   const series = [];
-  for (let s = 37; s <= 42; s++) series.push(...(await seguir(enLaLiga, (await enLaLiga.enviar({ tipo: 'continuar' })).estado)).terminados);
+  for (let s = 37; s <= 45; s++) {
+    Object.assign(enLaLiga._partida().usuario.estado, { cansancio: 5, estres: 5, lesion: null, volviendo: null }); // lesionado, su equipo juega sin él
+    series.push(...(await seguir(enLaLiga, (await enLaLiga.enviar({ tipo: 'continuar' })).estado)).terminados);
+  }
   verificar(series.some((t) => t.modalidad === 'dobles' && t.ronda === 'Serie'), `y los dobles de las series de su liga (${series.filter((t) => t.modalidad === 'dobles').length} de ${series.length} partidos)`);
 }
 
