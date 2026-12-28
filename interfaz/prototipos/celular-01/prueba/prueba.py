@@ -41,7 +41,7 @@ with sync_playwright() as p:
             tocar(g, '[data-a=atras]')
 
     for ancho, alto in TAMANOS: g = abrir(ancho, alto, 'fama'); recorrer(g, f'{ancho}x{alto}'); g.close()
-    for caso in ('apuro', 'nueva', 'chico', 'comun', 'curso'): g = abrir(393, 735, caso); recorrer(g, caso); g.close()
+    for caso in ('apuro', 'global', 'nueva', 'chico', 'comun', 'curso'): g = abrir(393, 735, caso); recorrer(g, caso); g.close()
 
     def esperar(que, bien):
         print('bien ' if bien else 'MAL  ', que)
@@ -54,6 +54,7 @@ with sync_playwright() as p:
     g.close()
     g = abrir(393, 735, 'fama'); tocar(g, '[data-a="abrir:redes"]'); esperar('muestra cuánto subieron los seguidores y la curva', g.locator('.seguidores .sube').count() == 2 and g.locator('.seguidores svg').count() == 1); g.close()
     g = abrir(393, 735, 'apuro'); esperar('avisa en el inicio que una marca no llega', 'Última semana' in g.inner_text('.vidrio')); tocar(g, '[data-a="abrir:marcas"]'); tocar(g, '[data-a="marca:c1"]'); esperar('la marca avisa y deja publicar', g.locator('.globo.apurado').count() == 1 and g.locator('[data-a=publicar]').count() == 1); g.close()
+    g = abrir(393, 735, 'global'); tocar(g, '[data-a="abrir:marcas"]'); esperar('la oferta de la marca global dice cuál dejaría', 'Si aceptás, dejás a Casa de Deportes Ríos' in g.inner_text('.contenido')); g.close()
     g = abrir(393, 735, 'chico'); tocar(g, '[data-a="abrir:redes"]'); esperar('antes de los 13 no abre las redes y dice por qué', g.locator('.en-inicio').count() == 1 and '13' in g.inner_text('#aviso'))
     tocar(g, '[data-a="abrir:marcas"]'); esperar('ni ofrece publicar', g.locator('[data-a=publicar]').count() == 0); g.close()
     g = abrir(393, 735, 'curso'); esperar('avisa que hay curso', g.locator('.cuantos').inner_text() == '1'); tocar(g, '[data-a="abrir:cursos"]'); tocar(g, '[data-a="curso:si"]'); esperar('se anota', g.locator('[data-a="curso:no"]').count() == 1)

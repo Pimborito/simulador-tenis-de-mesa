@@ -20,5 +20,7 @@ export const deCerca = (objeto, papel, clase) => `${cartelito({ dibujo: 'cerrar'
 export const cambio = (que, antes, despues) => `<div><dt>${que}</dt><dd>${antes === despues ? `<b>${limpio(despues)}</b>` : `<s>${limpio(antes)}</s><b>${limpio(despues)}</b>`}</dd></div>`;
 export const renglon = (que, valor) => `<div><dt>${que}</dt><dd><b>${limpio(valor)}</b></dd></div>`;
 export const dosBotones = (no, si, accion) => `<div class="dos-caminos"><button class="linea" data-a="confirmar">${no}</button><button class="tinta" data-a="${accion}">${si}</button></div>`;
+/** Lo que había decidido para la semana y una acción dejó afuera, con el motivo. @param {Array<{ texto: string, motivo: string }>} cosas `sePerdio` de la API */
+export const loQueSePerdio = (cosas) => `<section class="asi-quedaria se-perdio" role="status"><h3>Esta semana ya no va</h3>${cosas.map((c) => `<p><b>${limpio(c.texto)}.</b> ${limpio(c.motivo)}.</p>`).join('')}</section>`;
 /** Si algo todavía no se puede por la edad, desde cuándo. */
 export const faltaEdad = ({ motivo }) => (motivo?.startsWith('Se puede desde los') ? motivo : null);

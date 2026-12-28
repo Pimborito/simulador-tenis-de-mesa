@@ -14,6 +14,7 @@ export const CASOS = [
   { clave: 'carrera', nombre: 'Tercer año', texto: 'Una carrera en marcha, con profe y federado.', archivo: 'carrera' },
   { clave: 'nueva', nombre: 'Carrera nueva', texto: 'Recién empezás: todavía sin federarte.' },
   { clave: 'pases', nombre: 'Libro de pases abierto', texto: 'Podés pedir el pase a otro club.', archivo: 'pases' },
+  { clave: 'paseConPedido', nombre: 'Pase con la semana decidida', texto: 'Ya puso una clase y le pidió un ejercicio al profe: al cambiar de club se pierden.', archivo: 'pases', mensajes: [{ tipo: 'poner', dia: 'domingo', franja: 'manana', actividad: { tipo: 'clase', ejercicios: ['multibolaReves'] } }, { tipo: 'pedirEjercicio', ejercicio: 'multibolaReves' }] },
   { clave: 'entreLosMejores', nombre: 'Entre los mejores del club', texto: 'Se ganó el lugar en el grupo de los 8 y viene entrenando muy bien.', archivo: 'pases', preparar: ({ usuario }) => { for (const a of Object.keys(usuario.atributos)) usuario.atributos[a] = Math.min(99, usuario.atributos[a] + 18); usuario.grupoDeCompetencia = usuario.clubId; usuario.calidadDeEntrenamiento = 1.35; } },
   { clave: 'flojo', nombre: 'Entrenando flojo', texto: 'El club le queda chico: el entrenamiento está por debajo de lo que necesita.', archivo: 'carrera', preparar: ({ usuario }) => { usuario.calidadDeEntrenamiento = 0.95; } },
   { clave: 'adulto', nombre: 'A los 21', texto: 'Varios años de carrera y plata ahorrada.', archivo: 'adulto', saldo: 1200000 },
