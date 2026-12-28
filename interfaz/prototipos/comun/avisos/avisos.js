@@ -26,6 +26,9 @@ export const DESTINOS = { deuda: A_LOS_AHORROS, sinPlata: A_LOS_AHORROS, semanaD
 
 const opcion = (o, porDefecto) => `<button data-a="contestar:${limpio(o.clave)}" class="${o.clave === porDefecto ? 'tranquila' : ''}">${limpio(o.texto)}${o.costo ? `<small>${o.costo > 0 ? 'Cuesta' : 'Te da'} ${pesos(o.costo)}</small>` : ''}</button>`;
 
+/** La carta con lo que ofrecen los clubes, cada uno en su papel; abajo, la forma de quedarse como está, si la hay. */
+const papelDeClubes = (titulo, texto, contratos, seQueda = '') => `<article class="aviso-del-motor aviso-carta ${contratos.length > 1 ? 'con-varias' : ''}" role="dialog" aria-labelledby="titulo-del-aviso"><h2 id="titulo-del-aviso">${limpio(titulo)}</h2><p>${limpio(texto)}</p>
+    <div class="contratos">${contratos.join('')}</div>${seQueda && `<div class="aviso-opciones varias">${seQueda}</div>`}</article>`;
 /** Los clubes que ofrecen algo, con su escudo. */
 const escudos = ({ tipo, datos }) => (tipo === 'ofertaEntrenador' ? `<div class="aviso-escudos">${datos.ofertas.map((o) => escudoDe(o.clubId, o.club)).join('')}</div>` : '');
 
@@ -43,9 +46,14 @@ const textoDe = ({ tipo, texto, datos }) => (tipo === 'seleccion' && datos.aviso
 const suLugar = ({ clave, faltan }) => (clave !== 'afuera' ? 'Entrarías' : faltan === 1 ? 'Te falta 1 punto' : `Te faltan ${faltan} puntos`);
 const ofertaDeClub = ({ clubId, club, identidadDelClub, tamano, cuota, grupoDeCompetencia }) => `<section class="contrato"><header>${escudoDe(clubId, club, identidadDelClub)}<div><h3>${limpio(club)}</h3><p>Club ${limpio(tamano.texto.toLowerCase())}</p></div></header>
     <dl>${dato('Cuota por semana', cuota.valor ? cuota.texto : 'No pagás')}${dato('Sus 8 mejores', suLugar(grupoDeCompetencia))}</dl><button data-a="contestar:aceptar:${limpio(clubId)}">Ir a ${limpio(club)}</button></section>`;
+/** La propuesta de un club para empezar de ayudante: por qué lo llama y su botón. */
+const ofertaDeAyudante = ({ clubId, club, identidadDelClub, porQue }) => `<section class="contrato"><header>${escudoDe(clubId, club, identidadDelClub)}<div><h3>${limpio(club)}</h3><p>Puesto de ayudante</p></div></header>
+    <p>${limpio(porQue)}</p><button data-a="contestar:aceptar:${limpio(clubId)}">Ir a ${limpio(club)}</button></section>`;
+/** Las cartas de los clubes al dejar de jugar. Con una hay que ir: no se puede decir que no. */
+const propuestasDeAyudante = ({ titulo, texto, datos: { ofertas } }) => papelDeClubes(titulo, texto, ofertas.map(ofertaDeAyudante));
 /** La carta de otros clubes: lo que ofrece cada uno, con su botón. */
-const ofertasDeClub = ({ titulo, texto, datos: { ofertas }, opciones, porDefecto }) => `<article class="aviso-del-motor aviso-carta ${ofertas.length > 1 ? 'con-varias' : ''}" role="dialog" aria-labelledby="titulo-del-aviso"><h2 id="titulo-del-aviso">${limpio(titulo)}</h2><p>${limpio(texto)}</p>
-    <div class="contratos">${ofertas.map(ofertaDeClub).join('')}</div><div class="aviso-opciones varias"><button class="tranquila" data-a="contestar:${porDefecto}">${limpio(opciones.find((o) => o.clave === porDefecto).texto)}</button></div></article>`;
+const ofertasDeClub = ({ titulo, texto, datos: { ofertas }, opciones, porDefecto }) => papelDeClubes(titulo, texto, ofertas.map(ofertaDeClub),
+  `<button class="tranquila" data-a="contestar:${porDefecto}">${limpio(opciones.find((o) => o.clave === porDefecto).texto)}</button>`);
 
 /** Un contrato de Europa: el equipo, lo que se firma y su botón. */
 function contrato({ equipo: nombre, division: enQueLiga, sueldo }, plazo, boton) {
@@ -64,6 +72,7 @@ const renovacionDeEuropa = ({ titulo, texto, datos: o }) => papelDeEuropa(limpio
 /** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla */
 export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false }) {
   if (freno.tipo === 'ofertaClub') return ofertasDeClub(freno);
+  if (freno.tipo === 'sinClub' && freno.datos.ofertas.length) return propuestasDeAyudante(freno);
   if (freno.tipo === 'ofertaEuropa') return ofertasDeEuropa(freno);
   if (freno.tipo === 'renovarEnEuropa') return renovacionDeEuropa(freno);
   const papel = PAPELES[freno.tipo] ?? 'circular';
