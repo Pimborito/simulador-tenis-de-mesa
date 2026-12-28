@@ -30,6 +30,9 @@ export function sumarPrestigio(entrenador, puntos) {
   return entrenador.prestigio - antes;
 }
 
+/** Lo deja en ese prestigio, sin sumar nada: solo para las vidas de prueba. */
+export function ponerPrestigio(entrenador, valor) { entrenador.prestigio = limitar(valor, 0, 100); }
+
 /**
  * Suma lo que ganaron los alumnos esta semana al prestigio y a los títulos del entrenador. Los del Campeonato Argentino desde Sub-19 se cuentan aparte (`titulosNacionalesDeAlumnos`,
  * opcional; v0.106.0): no suman prestigio ni puntaje.

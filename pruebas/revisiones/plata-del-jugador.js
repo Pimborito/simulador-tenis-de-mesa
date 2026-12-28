@@ -114,7 +114,7 @@ console.log('4. Una marca global a la vez');
   let globales = 0; let juntas = 0;
   for (let s = 0; s < 600; s++) {
     cerrarSemanaDeSponsors({ sponsors, libro, indice: 1, azar, ahora: { anio: 2027, semana: 1 }, fama: 60, publicaciones: 9, reglas });
-    for (const o of [...sponsors.ofertas]) if (aceptarOferta(sponsors, o.id, { ahora: { anio: 2027, semana: 1 }, maximo: 3 }).ok && o.escalon === 'marcaGlobal') globales += 1;
+    for (const o of [...sponsors.ofertas]) if (aceptarOferta(sponsors, o.id, { ahora: { anio: 2027, semana: 1 }, maximo: 3, escalones: SPONSORS.escalones }).ok && o.escalon === 'marcaGlobal') globales += 1;
     juntas = Math.max(juntas, sponsors.contratos.filter((c) => c.escalon === 'marcaGlobal').length);
   }
   verificar(juntas === 1 && globales > 2 && sponsors.contratos.length === 3, `en 600 semanas firmó ${globales}, nunca dos juntas, y las demás marcas completan los tres contratos`);

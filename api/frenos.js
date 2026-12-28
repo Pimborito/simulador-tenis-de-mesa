@@ -20,8 +20,8 @@ import { escribirElCambio, nombreDelTitulo } from './vistas/estudioYTrabajo.js';
 import { CARRERAS } from '../data/estudioYTrabajo.js';
 import { aceptarPropuesta, rechazarPropuestas } from '../engine/entrenador/etapa.js';
 import { aceptarSeleccion, rechazarSeleccion } from '../engine/entrenador/seleccionTecnica.js';
-import { aceptarSponsor, rechazarSponsors, maximoDeSponsors } from '../engine/redes/redes.js';
-import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios } from '../engine/redes/club.js';
+import { aceptarSponsor, rechazarSponsors, comoEntraLaMarca, maximoDeSponsors } from '../engine/redes/redes.js';
+import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios, comoEntraElAuspicio } from '../engine/redes/club.js';
 import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { precio } from '../engine/economia/cuenta.js';
@@ -62,22 +62,29 @@ const COMO_ESTAS = { clave: 'seguir', texto: 'Seguir como estás' };
 const lugarParaSponsors = (partida) => maximoDeSponsors(partida) - partida.redes.contratos.length;
 const lugarParaAuspicios = (partida) => maximoDeAuspicios(partida) - partida.club.redes.contratos.length;
 
-function describirOfertasDeMarcas(partida, listaDeOfertas, lugar, titulo, texto, textoSinLugar, quien) {
-  const ofertas = listaDeOfertas.map((o) => ({ ...describirOferta(o), pagoSemanal: precio(partida.economia, o.pagoSemanal) })); // a precios de hoy, como se cobra
-  const hayLugar = lugar > 0;
+/** Las ofertas para mostrar, a precios de hoy (como se cobran), con el contrato que habría que dejar por cada una. `comoEntra(oferta)` es el del titular. */
+function describirOfertasDeMarcas(partida, listaDeOfertas, { lugar, comoEntra, titulo, texto, textoSinLugar, quien }) {
+  const aHoy = (monto) => precio(partida.economia, monto);
+  const ofertas = listaDeOfertas.map((o) => {
+    const { entra, deja } = comoEntra(o);
+    return { ...describirOferta(o), pagoSemanal: aHoy(o.pagoSemanal), entra, deja: deja && { id: deja.id, marca: deja.marca, pagoSemanal: aHoy(deja.pagoSemanal) } };
+  });
+  const entran = ofertas.filter((o) => o.entra);
+  const hacenLugar = entran.filter((o) => o.deja);
+  const textoDeLaQueHaceLugar = ({ marca, deja }) => `Ya tenés todos los contratos que podés atender, pero ${marca} te quiere igual: si firmás, dejás ${deja.marca}, que es la que menos te paga, y la multa la pone ${marca}.`;
   return {
-    titulo, texto: hayLugar ? texto : textoSinLugar, datos: { ofertas, lugar: Math.max(0, lugar), quien },
+    titulo, texto: hacenLugar.length ? textoDeLaQueHaceLugar(hacenLugar[0]) : entran.length ? texto : textoSinLugar, datos: { ofertas, lugar: Math.max(0, lugar), quien },
     opciones: [
-      ...(hayLugar ? ofertas.map((o) => ({ clave: `aceptar:${o.id}`, texto: `${o.marca}: ${pesos(o.pagoSemanal)} por semana` })) : []),
-      { clave: 'rechazar', texto: hayLugar ? 'Rechazar las que quedan' : 'Entendido' },
+      ...entran.map((o) => ({ clave: `aceptar:${o.id}`, texto: `${o.marca}: ${pesos(o.pagoSemanal)} por semana${o.deja ? `, en lugar de ${o.deja.marca} (${pesos(o.deja.pagoSemanal)})` : ''}` })),
+      { clave: 'rechazar', texto: hacenLugar.length ? 'Seguir como estoy' : entran.length ? 'Rechazar las que quedan' : 'Entendido' },
     ],
     porDefecto: 'rechazar',
   };
 }
 
-function seguirConLasOfertas(redes, lugar, descartarLasQueSobran) {
+function seguirConLasOfertas(redes, comoEntra, descartarLasQueSobran) {
   if (!redes.ofertas.length) return ok;
-  if (lugar > 0) return { ok: true, sigue: true };
+  if (redes.ofertas.some((o) => comoEntra(o).entra)) return { ok: true, sigue: true };
   descartarLasQueSobran();
   return ok;
 }
@@ -188,21 +195,27 @@ const TIPOS = {
     aplicar: (partida, f, clave) => { if (clave === 'aceptar') aceptarSeleccion(partida); else rechazarSeleccion(partida); return ok; },
   },
   ofertaSponsor: {
-    describir: (partida) => describirOfertasDeMarcas(partida, partida.redes.ofertas, lugarParaSponsors(partida), 'Ofertas de marcas', 'Hay marcas que quieren auspiciarte. Podés aceptar las que quieras mientras entren.', 'Ya tenés todos los contratos que podés atender con tu fama: no podés aceptar más por ahora.', 'sponsors'),
+    describir: (partida) => describirOfertasDeMarcas(partida, partida.redes.ofertas, {
+      lugar: lugarParaSponsors(partida), comoEntra: (o) => comoEntraLaMarca(partida, o), titulo: 'Ofertas de marcas', quien: 'sponsors',
+      texto: 'Hay marcas que quieren auspiciarte. Podés aceptar las que quieras mientras entren.', textoSinLugar: 'Ya tenés todos los contratos que podés atender con tu fama: no podés aceptar más por ahora.',
+    }),
     aplicar: (partida, f, clave) => {
       if (clave === 'rechazar') { rechazarSponsors(partida); return ok; }
       const r = aceptarSponsor(partida, clave.split(':')[1]);
       if (!r.ok) return r;
-      return seguirConLasOfertas(partida.redes, lugarParaSponsors(partida), () => rechazarSponsors(partida));
+      return seguirConLasOfertas(partida.redes, (o) => comoEntraLaMarca(partida, o), () => rechazarSponsors(partida));
     },
   },
   ofertaAuspicio: {
-    describir: (partida) => describirOfertasDeMarcas(partida, partida.club.redes.ofertas, lugarParaAuspicios(partida), 'Auspicios para el club', 'Marcas quieren auspiciar a tu club.', 'Tu club ya tiene todos los auspicios que puede atender: no podés aceptar más por ahora.', 'auspicios'),
+    describir: (partida) => describirOfertasDeMarcas(partida, partida.club.redes.ofertas, {
+      lugar: lugarParaAuspicios(partida), comoEntra: (o) => comoEntraElAuspicio(partida, o), titulo: 'Auspicios para el club', quien: 'auspicios',
+      texto: 'Marcas quieren auspiciar a tu club.', textoSinLugar: 'Tu club ya tiene todos los auspicios que puede atender: no podés aceptar más por ahora.',
+    }),
     aplicar: (partida, f, clave) => {
       if (clave === 'rechazar') { rechazarAuspicios(partida); return ok; }
       const r = aceptarAuspicio(partida, clave.split(':')[1]);
       if (!r.ok) return r;
-      return seguirConLasOfertas(partida.club.redes, lugarParaAuspicios(partida), () => rechazarAuspicios(partida));
+      return seguirConLasOfertas(partida.club.redes, (o) => comoEntraElAuspicio(partida, o), () => rechazarAuspicios(partida));
     },
   },
   talentoDeLaEscuelita: {

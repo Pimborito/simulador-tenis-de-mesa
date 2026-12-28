@@ -9,7 +9,7 @@ import { plantillaDeArranque } from '../../engine/carrera/planDelProfe.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { llenar } from '../../engine/textos.js';
 import { comoVanLosContratos } from '../../engine/redes/sponsors.js';
-import { comoVienenLosSeguidores, motivoDeNoContratarCommunityManager, motivoDeNoRescindir, multaPorRescindir, resumenDeRedes, sueldoDelCommunityManager } from '../../engine/redes/redes.js';
+import { comoEntraLaMarca, comoVienenLosSeguidores, motivoDeNoContratarCommunityManager, motivoDeNoRescindir, multaPorRescindir, resumenDeRedes, sueldoDelCommunityManager } from '../../engine/redes/redes.js';
 
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });
 const conSigno = (n) => ({ valor: n, texto: `${n > 0 ? '+' : n < 0 ? '-' : ''}${Math.abs(n).toLocaleString('es-AR')}` });
@@ -73,6 +73,12 @@ export function vistaDeRedes(partida, decisiones = {}) {
         cumplimiento: cumplimiento[c.id], multaPorRomperlo: dinero(multaPorRescindir(partida, c)), puedeRomperlo: !motivo, motivo,
       };
     }),
-    ofertas: redes.ofertas.map((o) => ({ id: o.id, marca: o.marca, pagoSemanal: pesosEnPantalla(precio(economia, o.pagoSemanal)), semanas: o.semanas, publicaciones: o.publicaciones })),
+    ofertas: redes.ofertas.map((o) => {
+      const { deja } = comoEntraLaMarca(partida, o);
+      return {
+        id: o.id, marca: o.marca, pagoSemanal: pesosEnPantalla(precio(economia, o.pagoSemanal)), semanas: o.semanas, publicaciones: o.publicaciones,
+        deja: deja && { id: deja.id, marca: deja.marca, pagoSemanal: pesosEnPantalla(precio(economia, deja.pagoSemanal)) },
+      };
+    }),
   };
 }

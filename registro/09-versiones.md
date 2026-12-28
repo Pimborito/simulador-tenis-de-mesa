@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.154.0 | 28/12/2026 | La marca global llega con los contratos completos y ocupa el lugar del que menos paga (`haceLugar` en `data/redes.js`, `quienesLoBuscan` y `comoEntra` de `engine/redes/sponsors.js`, `deja` en las ofertas); el prestigio de una vida de prueba se pone con `ponerPrestigio`. |
 | 0.153.0 | 27/12/2026 | Lesionado, el dobles del equipo se pide solo si va a jugar (`seriesConDobles` de `engine/carrera/lesionYEquipo.js`), y `equipoConLesion` avisa que no viaja al Campeonato Argentino. |
 | 0.152.0 | 27/12/2026 | Provocar algo en una vida de prueba: el mensaje `provocar`, la lista en `vidaDePrueba.provocar` y `provocado` al terminar la semana (`engine/vidaDePrueba/provocar.js`, `PROVOCAR` de `data/vidaDePrueba.js`); las condiciones de los eventos de vida en una tabla (`condicionQueFalta` de `engine/eventos.js`); cambiar la fama (`ponerReputacion`); revisión `provocar.js`. |
 | 0.151.0 | 27/12/2026 | Las vidas de prueba: cambiarles cosas (`editar`), empezar en una situación (`situacion`) y adelantarlas (`adelantar`) (`engine/vidaDePrueba/`, `data/vidaDePrueba.js`, `api/vidaDePrueba.js`, pantalla `vidaDePrueba`, ranura `prueba`, revisión `vida-de-prueba.js`). |

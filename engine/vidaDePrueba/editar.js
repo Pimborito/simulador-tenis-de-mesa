@@ -13,6 +13,7 @@ import { mudarseDeClub, pasarAFetemba } from '../carrera/partida.js';
 import { cambiarRelacion, relacionActual } from '../carrera/profe.js';
 import { margenDelClub } from '../club/caja.js';
 import { margenDeDeuda, precio } from '../economia/cuenta.js';
+import { ponerPrestigio } from '../entrenador/prestigio.js';
 import { sincronizarProfe } from '../entrenador/profeDelUsuario.js';
 import { recalcularRanking, tamaniosDeDivision } from '../federacion.js';
 import { ponerPuestoMundial, puestoMundial, tablaMundial } from '../internacional/rankingMundial.js';
@@ -169,7 +170,7 @@ const puestoEnElMundial = {
 // ---------------------------------------------------------------------------------------------------
 // De entrenador
 
-const prestigio = { valor: ({ entrenador }) => Math.round(entrenador.prestigio), poner: ({ entrenador }, valor) => { entrenador.prestigio = valor; } };
+const prestigio = { valor: ({ entrenador }) => Math.round(entrenador.prestigio), poner: ({ entrenador }, valor) => ponerPrestigio(entrenador, valor) };
 
 const curso = {
   valor: ({ entrenador }) => entrenador.formacion.nivel,

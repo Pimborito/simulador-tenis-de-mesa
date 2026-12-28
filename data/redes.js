@@ -42,6 +42,8 @@ export const REDES = {
 // Sponsors: contratos con marcas. `fama` es la de redes (0 a 100, la mayor reputación de cada ámbito por su peso; ver
 // engine/redes/redes.js). Cada escalón dice desde qué fama hay ofertas, cuánto pagan por semana (a nivel de referencia de
 // seguidores; paga más o menos según los que tenga), cuántas semanas dura el contrato y cuántas publicaciones pide por ciclo.
+// Pueden traer `maximo`, cuántas de ese escalón a la vez, y `haceLugar`: lo busca aunque tenga todos los contratos ocupados y, si
+// acepta, ocupa el lugar del que menos le paga (la multa por dejarlo la pone la marca nueva).
 
 export const SPONSORS = {
   chanceSemanal: 0.012, // de que llegue una oferta, × lo que supera la fama del escalón más bajo (tope 2,5 veces)
@@ -64,7 +66,7 @@ export const SPONSORS = {
       marcas: ['Pampa Sport', 'Quebracho Tenis de Mesa', 'Andina Indumentaria', 'Vértigo Energy', 'Mate Fuerte', 'Súper Sur', 'Gomas Tornado', 'Río Ancho Seguros'],
     },
     marcaGlobal: {
-      fama: 30, pagoSemanal: 300000, semanas: 104, publicaciones: 3, seguidoresDeReferencia: 60000, maximo: 1, // maximo: cuántas de ese escalón a la vez (v0.132.0): piden exclusividad
+      fama: 30, pagoSemanal: 300000, semanas: 104, publicaciones: 3, seguidoresDeReferencia: 60000, maximo: 1, haceLugar: true, // de a una (v0.132.0): piden exclusividad
       marcas: ['Vórtice Performance', 'Titán Rackets', 'Nórdica Pro', 'Aurora Global', 'Lumbre Sport', 'Meridiano Wear'],
     },
   },

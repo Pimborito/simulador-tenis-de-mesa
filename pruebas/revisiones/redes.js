@@ -1,6 +1,6 @@
 // Revisión de las redes sociales y los sponsors (v0.41): los datos, publicar y el alcance, el community manager, los momentos
 // virales, los contratos de la persona (ofertas, cobro con inflación, ciclos de publicaciones, multas, rescisión, vencimiento
-// y renovación), el club propio (visibilidad, community manager, auspicios en su caja, atractivo), los eventos nuevos, los
+// y renovación), la marca global que llega con los contratos completos, el club propio (visibilidad, community manager, auspicios en su caja, atractivo), los eventos nuevos, los
 // decisores automáticos, lo que muestra la pantalla (cómo viene cada contrato y los seguidores de cada semana), el renacer y que se guarda, se carga y se migra del formato 10 al 11.
 // Uso: node pruebas/revisiones/redes.js [semilla]
 // Qué tiene que dar: cada línea empieza con "ok" o "MAL" y al final dice "errores 0".
@@ -27,7 +27,7 @@ import { EVENTOS } from '../../data/eventosDeVida.js';
 import {
   cerrarSemanaDeRedes, aceptarSponsor, contratarCommunityManager, famaDeLaPersona, publicacionesEfectivas, maximoDeSponsors, resumenDeRedes, rechazarSponsors, rescindirSponsor,
 } from '../../engine/redes/redes.js';
-import { factorPorSeguidores } from '../../engine/redes/sponsors.js';
+import { factorPorSeguidores, quienesLoBuscan } from '../../engine/redes/sponsors.js';
 import {
   cerrarSemanaDeRedesDelClub, famaDelClub, anotarPublicacionesDelClub, ponerCommunityManagerDelClub, aceptarAuspicio, maximoDeAuspicios,
 } from '../../engine/redes/club.js';
@@ -37,6 +37,7 @@ import { GASTOS } from '../../data/club.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
+import { aplicarRespuesta, describirFreno } from '../../api/frenos.js';
 import { argumento } from './comun.js';
 
 let errores = 0;
@@ -357,6 +358,50 @@ console.log('\n=== Los sponsors del entrenador (v0.96.0)');
   const viejo = (n) => ({ id: `viejo${n}`, marca: `Marca vieja ${n}`, escalon: 'marcaGlobal', pagoSemanal: 270000, semanas: 104, publicaciones: 1, famaAlFirmar: 40, desde: { anio: 2029, semana: 1 }, semanasRestantes: 10, hechas: 0, semanaDelCiclo: 0, faltas: 0, cobradoReal: 0 });
   const siguen = firmar(50, { semanas: 5, contratos: [viejo(1), viejo(2)] }), vencidos = firmar(50, { semanas: 60, contratos: [viejo(1), viejo(2)] });
   verificar(siguen.contratos.filter((c) => c.pagoSemanal === 270000).length === 2 && !vencidos.contratos.some((c) => c.escalon === 'marcaGlobal'), 'los contratos ya firmados siguen hasta que vencen, y sin el prestigio que piden no se renuevan');
+}
+
+console.log('\nLa marca global con los contratos completos (v0.154.0)');
+{
+  const firmado = (n, pagoSemanal, escalon = 'marcaNacional') => ({
+    id: `c${n}`, marca: `Marca ${n}`, escalon, pagoSemanal, semanas: 78, publicaciones: 1, famaAlFirmar: 20, desde: { anio: 2030, semana: 1 }, semanasRestantes: 1e6, hechas: 0, semanaDelCiclo: 0, faltas: 0,
+  });
+  const completos = () => [firmado(1, 90000), firmado(2, 25000, 'comercio'), firmado(3, 80000)];
+  /** Pasa semanas sin contestar hasta que llega una oferta. @returns {number} cuántas (o -1) */
+  const esperar = (p, tope) => { for (let i = 1; i <= tope; i++) { semana(p, 3); if (p.redes.ofertas.length) return i; } return -1; };
+  const conContratos = (fama, contratos = completos()) => { const p = conFama(fama); p.redes.contratos.push(...contratos); return p; };
+
+  const p = conContratos(50);
+  const tardo = esperar(p, 1500);
+  const oferta = p.redes.ofertas[0];
+  verificar(tardo > 0 && oferta.escalon === 'marcaGlobal', `con los tres contratos ocupados igual lo busca una global (a las ${tardo} semanas)`);
+  verificar(esperar(conContratos(25), 1500) === -1, 'sin la fama que piden las globales, con todo ocupado no llega ninguna');
+  verificar(esperar(conContratos(50, [firmado(1, 90000), firmado(2, 25000, 'comercio'), firmado(3, 300000, 'marcaGlobal')]), 1500) === -1, 'al que ya tiene una global no le llega otra');
+
+  const { publico, motor } = describirFreno(p, { tipo: 'ofertaSponsor' });
+  const [suOferta] = publico.datos.ofertas;
+  verificar(suOferta.entra && suOferta.deja.id === 'c2' && publico.datos.lugar === 0 && publico.opciones.length === 2 && publico.opciones[0].texto.includes('en lugar de Marca 2'), `dice cuál tendría que dejar, la que menos paga: "${publico.opciones[0].texto}"`);
+  console.log(`      ${publico.texto}`);
+  const { deja } = crearJuego({ partida: p }).enviar({ tipo: 'ver', pantalla: 'redes' }).datos.ofertas[0];
+  verificar(deja.marca === 'Marca 2' && deja.pagoSemanal.startsWith('$'), 'y también en la pantalla de las redes');
+  const antes = { saldo: p.economia.saldo, historial: p.redes.historial.length };
+  const r = aplicarRespuesta(p, motor, `aceptar:${oferta.id}`, null);
+  verificar(r.ok && !r.sigue && p.redes.contratos.length === 3 && p.redes.contratos.some((c) => c.marca === oferta.marca) && !p.redes.contratos.some((c) => c.id === 'c2'), 'al firmar, ocupa el lugar de esa y sigue con tres');
+  verificar(p.economia.saldo === antes.saldo && p.redes.historial.length === antes.historial + 1 && p.redes.historial.at(-1).motivo === 'reemplazado', 'sin pagar la multa, y queda en el historial');
+
+  const q = conContratos(50);
+  esperar(q, 1500);
+  aplicarRespuesta(q, describirFreno(q, { tipo: 'ofertaSponsor' }).motor, 'rechazar', null);
+  verificar(!q.redes.ofertas.length && q.redes.contratos.map((c) => c.id).join() === 'c1,c2,c3', 'si la rechaza, no cambia nada');
+  q.redes.ofertas.push({ ...firmado(9, 500000), id: 'sp-nacional', esperaRestante: 5 });
+  verificar(!aceptarSponsor(q, 'sp-nacional').ok, 'las demás marcas siguen necesitando un lugar libre');
+
+  const libre = conContratos(50, completos().slice(0, 2));
+  libre.redes.ofertas.push({ ...oferta });
+  verificar(aceptarSponsor(libre, oferta.id).ok && libre.redes.contratos.length === 3, 'con un lugar libre no tiene que dejar ninguna');
+  const reglas = { escalones: SPONSORS.escalones, contratosPorFama: SPONSORS.contratosPorFama };
+  const llega = ({ redes }) => { const { alcanza, loBuscan } = quienesLoBuscan(redes, 50, reglas); return { hay: loBuscan.map((e) => e.clave).join(), peso: loBuscan.find((e) => e.clave === 'marcaGlobal').peso / alcanza.reduce((t, e) => t + e.peso, 0) }; };
+  const lleno = llega(conContratos(50)), conLugar = llega(conContratos(50, completos().slice(0, 2)));
+  verificar(lleno.hay === 'marcaGlobal' && conLugar.hay === 'comercio,marcaNacional,marcaGlobal' && lleno.peso === conLugar.peso, 'y lo busca con la misma frecuencia que si tuviera un lugar libre');
 }
 
 console.log('\nCómo viene cada contrato y los seguidores (v0.123.0)');

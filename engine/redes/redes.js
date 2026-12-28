@@ -18,7 +18,7 @@ import { asentar, precio } from '../economia/cuenta.js';
 import { famaDeRedes, acercarSeguidores } from '../reputacion.js';
 import { limitar } from '../util.js';
 import {
-  crearSponsors, maximoDeContratos, factorPorSeguidores, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, sumarFaltas, publicacionesPedidas, recibirOferta,
+  crearSponsors, maximoDeContratos, factorPorSeguidores, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, sumarFaltas, publicacionesPedidas, recibirOferta, comoEntra, quienesLoBuscan,
 } from './sponsors.js';
 
 /** El estado de redes de una vida nueva. */
@@ -144,9 +144,17 @@ export function maximoDeSponsors(partida) {
   return maximoDeContratos(SPONSORS.contratosPorFama, famaDeLaPersona(partida));
 }
 
+const lugaresDeLaPersona = (partida) => ({ maximo: maximoDeSponsors(partida), escalones: reglasDeLaPersona(partida).escalones });
+
+/** Si hoy puede firmar con esa marca y qué contrato tendría que dejar. @returns {{ entra: boolean, deja: object|null }} */
+export const comoEntraLaMarca = (partida, oferta) => comoEntra(partida.redes, oferta, lugaresDeLaPersona(partida));
+
+/** Si con su fama y los contratos que tiene lo puede buscar alguna marca. */
+export const loPuedeBuscarUnaMarca = (partida) => quienesLoBuscan(partida.redes, famaDeLaPersona(partida), reglasDeLaPersona(partida)).loBuscan.length > 0;
+
 /** Acepta la oferta de una marca. @returns {{ ok: boolean, motivo?: string, contrato?: object }} */
 export function aceptarSponsor(partida, ofertaId) {
-  return aceptarOferta(partida.redes, ofertaId, { ahora: ahoraDe(partida.mundo), maximo: maximoDeSponsors(partida) });
+  return aceptarOferta(partida.redes, ofertaId, { ahora: ahoraDe(partida.mundo), ...lugaresDeLaPersona(partida) });
 }
 
 /** Rechaza una oferta (o todas, si no dice cuál). */

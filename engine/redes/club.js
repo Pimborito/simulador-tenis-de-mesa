@@ -14,7 +14,7 @@ import { REDES_DEL_CLUB } from '../../data/redes.js';
 import { GASTOS } from '../../data/club.js';
 import { asentar, precio } from '../economia/cuenta.js';
 import { limitar } from '../util.js';
-import { crearSponsors, escalonesQueAlcanza, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas, recibirOferta } from './sponsors.js';
+import { crearSponsors, escalonesQueAlcanza, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas, recibirOferta, comoEntra, quienesLoBuscan } from './sponsors.js';
 import { publicacionesEfectivas } from './redes.js';
 
 /** Las redes de un club recién puesto en marcha. */
@@ -117,8 +117,16 @@ export function recibirOfertaDeAuspicio(partida) {
 // ---------------------------------------------------------------------------------------------------
 // Decisiones del dueño
 
+const lugaresDelClub = (partida) => ({ maximo: maximoDeAuspicios(partida), escalones: REDES_DEL_CLUB.escalones });
+
+/** Si hoy el club puede firmar con esa marca y qué auspicio tendría que dejar. @returns {{ entra: boolean, deja: object|null }} */
+export const comoEntraElAuspicio = (partida, oferta) => comoEntra(partida.club.redes, oferta, lugaresDelClub(partida));
+
+/** Si con la fama del club y los auspicios que tiene lo puede buscar alguna marca. */
+export const alClubLoPuedeBuscarUnaMarca = (partida) => quienesLoBuscan(partida.club.redes, famaDelClub(partida), reglasDelClub(partida)).loBuscan.length > 0;
+
 export function aceptarAuspicio(partida, ofertaId) {
-  return aceptarOferta(partida.club.redes, ofertaId, { ahora: ahoraDe(partida.mundo), maximo: maximoDeAuspicios(partida) });
+  return aceptarOferta(partida.club.redes, ofertaId, { ahora: ahoraDe(partida.mundo), ...lugaresDelClub(partida) });
 }
 
 export function rechazarAuspicios(partida, ofertaId = null) {

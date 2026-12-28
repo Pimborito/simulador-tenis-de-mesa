@@ -45,8 +45,8 @@ import { ofrecerEnEuropa, ofrecerLaRenovacion, terminarElContrato } from '../int
 import { viveAfuera } from '../jugador.js';
 import { aplicarLesion } from '../lesiones.js';
 import { cumplirMetas } from '../metas.js';
-import { maximoDeAuspicios, recibirOfertaDeAuspicio } from '../redes/club.js';
-import { hacerseViral, maximoDeSponsors, recibirOfertaDeMarca } from '../redes/redes.js';
+import { alClubLoPuedeBuscarUnaMarca, maximoDeAuspicios, recibirOfertaDeAuspicio } from '../redes/club.js';
+import { hacerseViral, loPuedeBuscarUnaMarca, maximoDeSponsors, recibirOfertaDeMarca } from '../redes/redes.js';
 import { describirOferta, incumplir, terminarContrato } from '../redes/sponsors.js';
 import { concordancia, llenar } from '../textos.js';
 
@@ -67,7 +67,7 @@ const tieneClub = pide(({ club }) => club, M.sinClub);
 const tieneAlumnos = pide((p) => alumnosDelEntrenador(p.mundo, p.entrenador).length, M.sinAlumnos);
 const tieneCargo = pide(({ entrenador }) => entrenador.tecnico, M.sinCargo);
 /** Si le entra otro contrato con una marca, de las que puede tener con su fama. */
-const entraOtraMarca = (maximo, contratos) => (contratos.length < maximo ? null : maximo ? M.todosLosContratos : M.pocaFama);
+const entraOtraMarca = (loBuscan, maximo) => (loBuscan ? null : maximo ? M.todosLosContratos : M.pocaFama);
 const tieneContrato = pide(({ redes }) => redes.contratos.length, M.sinContrato);
 const tieneEscuelita = pide(({ entrenador }) => entrenador.escuelita, M.sinEscuelita);
 const tieneCentro = (p) => tieneClub(p) ?? (centroDe(p) ? null : M.sinCentro);
@@ -188,7 +188,7 @@ const DE_LAS_DOS = {
     },
   },
   ofertaSponsor: {
-    motivo: (p) => tieneEdad(p, REDES.edadMinima) ?? entraOtraMarca(maximoDeSponsors(p), p.redes.contratos),
+    motivo: (p) => tieneEdad(p, REDES.edadMinima) ?? entraOtraMarca(loPuedeBuscarUnaMarca(p), maximoDeSponsors(p)),
     armar(partida) { return recibirOfertaDeMarca(partida) ? { tipo: 'ofertaSponsor', ofertas: partida.redes.ofertas.map(describirOferta) } : null; },
   },
   sponsorVencido: { motivo: tieneContrato, armar: (p) => ({ tipo: 'sponsorVencido', marca: terminarContrato(p.redes, p.redes.contratos[0], 'vencio', ahora(p)).marca, renovacion: false }) },
@@ -260,7 +260,7 @@ const DE_ENTRENADOR = {
   escuelitaCierra: { motivo: tieneEscuelita, armar(partida) { const { nombre } = partida.entrenador.escuelita; cerrarEscuelita(partida); return { tipo: 'escuelitaCierra', nombre }; } },
 
   ofertaAuspicio: {
-    motivo: (p) => tieneClub(p) ?? entraOtraMarca(maximoDeAuspicios(p), p.club.redes.contratos),
+    motivo: (p) => tieneClub(p) ?? entraOtraMarca(alClubLoPuedeBuscarUnaMarca(p), maximoDeAuspicios(p)),
     armar(partida) { return recibirOfertaDeAuspicio(partida) ? { tipo: 'ofertaSponsor', titular: 'club', ofertas: partida.club.redes.ofertas.map(describirOferta) } : null; },
   },
   clubLleno: {

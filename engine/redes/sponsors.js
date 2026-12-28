@@ -3,7 +3,8 @@
 //
 // Cómo funciona:
 //   - Cada semana, según su fama, a veces llega una oferta de una marca (de un escalón de data/redes.js). La oferta espera una
-//     respuesta unas semanas; aceptarla la vuelve un contrato.
+//     respuesta unas semanas; aceptarla la vuelve un contrato. Con todos los lugares ocupados solo lo buscan los escalones con
+//     `haceLugar` (v0.154.0), con la misma frecuencia que si tuviera uno libre, y al firmar deja el contrato que menos le paga.
 //   - El contrato paga cada semana. Cada SPONSORS.semanasDeCiclo semanas se cuentan las publicaciones que pidió: si no llegó,
 //     hay una multa y una falta; con SPONSORS.faltasParaRescindir faltas seguidas la marca rescinde.
 //   - Al vencer, si conserva la fama con la que firmó (y la que pide el escalón) y no tuvo faltas, la marca ofrece renovar.
@@ -47,7 +48,7 @@ export function factorPorSeguidores(seguidores, referencia) {
  * @param {{ anio: number, semana: number }} x.ahora
  * @param {number} x.fama la fama de redes del titular (0 a 100)
  * @param {number} x.publicaciones las que se hicieron esta semana
- * @param {object} x.reglas { escalones (cada uno puede traer `maximo`), contratosPorFama, chanceSemanal, factorDePago(escalon) }
+ * @param {object} x.reglas { escalones (cada uno puede traer `maximo` y `haceLugar`), contratosPorFama, chanceSemanal, factorDePago(escalon) }
  * @returns {Array} frenos: sponsorIncumplido, sponsorRescindido, sponsorVencido y ofertaSponsor
  */
 export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, fama, publicaciones, reglas }) {
@@ -76,9 +77,11 @@ export function cerrarSemanaDeSponsors({ sponsors, libro, indice, azar, ahora, f
   // Las ofertas esperan una respuesta unas semanas; las que no se contestan se pierden.
   sponsors.ofertas = sponsors.ofertas.filter((o) => (o.esperaRestante -= 1) > 0);
   sponsors.ofertas.push(...nuevasOfertas);
-  const hayLugar = () => sponsors.contratos.length + sponsors.ofertas.length < maximoDeContratos(reglas.contratosPorFama, fama) && sponsors.ofertas.length < SPONSORS.ofertasPendientes;
-  const alcanza = escalonesConLugar(sponsors, fama, reglas);
-  if (alcanza.length && hayLugar() && azar.chance(reglas.chanceSemanal * Math.min(2.5, fama / alcanza[0][1].fama))) recibirOferta(sponsors, { fama, azar, reglas });
+  const { alcanza, loBuscan } = quienesLoBuscan(sponsors, fama, reglas);
+  if (loBuscan.length && sponsors.ofertas.length < SPONSORS.ofertasPendientes) {
+    const parte = pesoDe(loBuscan) / pesoDe(alcanza);
+    if (azar.chance(reglas.chanceSemanal * Math.min(2.5, fama / alcanza[0].fama) * parte)) recibirOferta(sponsors, { fama, azar, reglas });
+  }
   if (sponsors.ofertas.some((o) => o.esperaRestante === SPONSORS.semanasDeOferta)) frenos.push({ tipo: 'ofertaSponsor', ofertas: sponsors.ofertas.map(describirOferta) });
   return frenos;
 }
@@ -89,14 +92,23 @@ function hayLugarEnElEscalon(sponsors, nuevasOfertas, reglas, clave) {
   return [...sponsors.contratos, ...sponsors.ofertas, ...nuevasOfertas].filter((x) => x.escalon === clave).length < maximo;
 }
 
-/** Los escalones que alcanza con esa fama y que admiten otro contrato. */
-const escalonesConLugar = (sponsors, fama, reglas) => escalonesQueAlcanza(reglas.escalones, fama).filter(([clave]) => hayLugarEnElEscalon(sponsors, [], reglas, clave));
+const pesoDe = (escalones) => escalones.reduce((s, e) => s + e.peso, 0);
 
-/** Llega una oferta de una marca que no tenga, de un escalón que alcance (los más altos pesan más). @returns {boolean} si llegó */
+/**
+ * Los escalones que hoy le pueden traer una oferta: con un lugar libre, todos los que alcanza con su fama y admiten otro contrato; sin lugar, solo los que lo hacen.
+ * @returns {{ alcanza: Array<{ clave, fama, haceLugar, peso }>, loBuscan: Array }} peso: cuánto más seguido lo buscan los más altos
+ */
+export function quienesLoBuscan(sponsors, fama, reglas) {
+  const alcanza = escalonesQueAlcanza(reglas.escalones, fama).filter(([clave]) => hayLugarEnElEscalon(sponsors, [], reglas, clave)).map(([clave, e], i) => ({ clave, fama: e.fama, haceLugar: e.haceLugar, peso: i + 1 }));
+  const hayLugar = sponsors.contratos.length + sponsors.ofertas.length < maximoDeContratos(reglas.contratosPorFama, fama);
+  return { alcanza, loBuscan: hayLugar ? alcanza : alcanza.filter((e) => e.haceLugar) };
+}
+
+/** Llega una oferta de una marca que no tenga, de un escalón de los que lo buscan. @returns {boolean} si llegó */
 export function recibirOferta(sponsors, { fama, azar, reglas }) {
-  const alcanza = escalonesConLugar(sponsors, fama, reglas);
-  if (!alcanza.length) return false;
-  const clave = azar.elegirPonderado(Object.fromEntries(alcanza.map(([k], i) => [k, i + 1])));
+  const { loBuscan } = quienesLoBuscan(sponsors, fama, reglas);
+  if (!loBuscan.length) return false;
+  const clave = azar.elegirPonderado(Object.fromEntries(loBuscan.map((e) => [e.clave, e.peso])));
   const ocupadas = new Set([...sponsors.contratos, ...sponsors.ofertas].map((x) => x.marca));
   const libres = reglas.escalones[clave].marcas.filter((m) => !ocupadas.has(m));
   if (!libres.length) return false;
@@ -147,14 +159,30 @@ export function terminarContrato(sponsors, c, motivo, ahora) {
 }
 
 /**
- * Acepta una oferta: pasa a ser un contrato.
- * @param {number} maximo cuántos contratos puede tener a la vez (maximoDeContratos)
+ * Si hoy puede firmar esa oferta y qué contrato tendría que dejar.
+ * @param {object} x
+ * @param {number} x.maximo cuántos contratos puede tener a la vez (maximoDeContratos)
+ * @param {object} x.escalones los de las reglas del titular
+ * @returns {{ entra: boolean, deja: object|null }} deja: el contrato que menos le paga, si no hay un lugar libre y la marca lo hace
+ */
+export function comoEntra(sponsors, oferta, { maximo, escalones }) {
+  const sobran = sponsors.contratos.length + 1 - maximo;
+  if (sobran <= 0) return { entra: true, deja: null };
+  if (sobran > 1 || !sponsors.contratos.length || !escalones[oferta.escalon]?.haceLugar) return { entra: false, deja: null };
+  return { entra: true, deja: sponsors.contratos.reduce((menor, c) => (c.pagoSemanal < menor.pagoSemanal ? c : menor)) };
+}
+
+/**
+ * Acepta una oferta: pasa a ser un contrato y, si no había lugar, termina el que tiene que dejar.
+ * @param {object} x { ahora, y lo de comoEntra: maximo, escalones }
  * @returns {{ ok: boolean, motivo?: string, contrato?: object }}
  */
-export function aceptarOferta(sponsors, ofertaId, { ahora, maximo }) {
+export function aceptarOferta(sponsors, ofertaId, { ahora, maximo, escalones }) {
   const oferta = sponsors.ofertas.find((o) => o.id === ofertaId);
   if (!oferta) return { ok: false, motivo: 'Esa oferta ya no está' };
-  if (sponsors.contratos.length >= maximo) return { ok: false, motivo: 'Ya tiene todos los sponsors que puede atender' };
+  const { entra, deja } = comoEntra(sponsors, oferta, { maximo, escalones });
+  if (!entra) return { ok: false, motivo: 'Ya tiene todos los sponsors que puede atender' };
+  if (deja) terminarContrato(sponsors, deja, 'reemplazado', ahora);
   const { esperaRestante, ...condiciones } = oferta;
   const contrato = { ...condiciones, desde: { ...ahora }, semanasRestantes: oferta.semanas, hechas: 0, semanaDelCiclo: 0, faltas: 0, cobradoReal: 0 };
   sponsors.contratos.push(contrato);
