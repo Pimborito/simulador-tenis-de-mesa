@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.155.0 | 28/12/2026 | En los partidos del usuario (`engine/partido/posicion.js` y `aprieto.js`): el contrapié al que viene apretado (`contrapie` de `data/posicion.js`, `contramano` en la posición de cada golpe), la pelota más floja del apretado (`enLaPelota` de `data/aprieto.js`) y el riesgo según cómo pega (`riesgo.porHabilidad`). El mundo no cambia: calibración idéntica. |
 | 0.154.1 | 28/12/2026 | Arreglo: `consejos.profe` trae `edad`, `sexo` y `aspecto` en `null` con el cuerpo técnico de Mirandela (tenía una edad puesta en `PROFE_MIRANDELA` que no usaba nadie). |
 | 0.154.0 | 28/12/2026 | La marca global llega con los contratos completos y ocupa el lugar del que menos paga (`haceLugar` en `data/redes.js`, `quienesLoBuscan` y `comoEntra` de `engine/redes/sponsors.js`, `deja` en las ofertas); el prestigio de una vida de prueba se pone con `ponerPrestigio`. |
 | 0.153.0 | 27/12/2026 | Lesionado, el dobles del equipo se pide solo si va a jugar (`seriesConDobles` de `engine/carrera/lesionYEquipo.js`), y `equipoConLesion` avisa que no viaja al Campeonato Argentino. |

@@ -10,7 +10,7 @@
 // pesa: pegar sin equilibrio, o con una pelota corta estando lejos de la mesa (o una larga y rápida estando pegado), suma o resta al mismo
 // `ajuste` que la afinidad con la pelota que llega (`ajusteDePosicion`, centrado: en promedio no mueve el balance). Desde la v0.141.0 también
 // pesa lo que corre de costado, y cada uno sale antes para el lado al que le vienen jugando (`saleAntes`). Desde la v0.143.0 la presión se
-// junta (`aprieto.js`): el que viene devolviendo pelotas exigidas falla cada vez más.
+// junta (`aprieto.js`): el que viene devolviendo pelotas exigidas falla cada vez más y, desde la v0.155.0, la devuelve más floja y sufre el contrapié.
 //
 // Mismo contrato que `jugarPunto`: recibe `{ secuencia, azar, situacion }` y devuelve `{ ganador, golpes, final }`; cada golpe lleva además
 // `pelota` (salvo los errores). Los decisores reciben en la situación `pelotaQueLlega` (la pelota que tienen que devolver).
@@ -25,7 +25,7 @@ import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { tipoDeError } from './errores.js';
 import { anticipacion, saleAntes } from './anticipacion.js';
 import { POSICION } from '../../data/posicion.js';
-import { ajusteDelAprieto, aprietoAlDevolver, loQueCastiga } from './aprieto.js';
+import { ajusteDelAprieto, aprietoAlDevolver, loQueAfloja, loQueCastiga } from './aprieto.js';
 import { posicionInicial, alRecibir, recuperar, posicionPublica, ajusteDePosicion } from './posicion.js';
 
 const C = CALIBRACION;
@@ -70,7 +70,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
     return { ganador: 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
   }
   let aprieto = aprietoAlDevolver(pos[iRestador], pelota, calidad, rec);
-  calidad = calidadGolpe(rec, habRec, calidad, azar, efect + loQueCastiga(calidad, habRec)) - costoDeZona(eleccionRec.zona);
+  calidad = calidadGolpe(rec, habRec, calidad, azar, efect + loQueCastiga(calidad, habRec) + loQueAfloja(restador.jugador, rec, aprieto)) - costoDeZona(eleccionRec.zona);
   let zona = eleccionRec.zona;
   let cortada = false;
   pelota = crearPelota(rec, calidad, zona);
@@ -110,7 +110,7 @@ export function jugarPuntoDetallado({ secuencia, azar, situacion }) {
       return { ganador: quien === 0 ? 'restador' : 'sacador', golpes, final: calidad >= C.umbralGanador ? 'ganador' : 'error' };
     }
     aprieto = aprietoAlDevolver(pos[pegador], pelota, calidad, golpe);
-    calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste + loQueCastiga(calidad, hab)) - costoDeZona(eleccion.zona);
+    calidad = calidadGolpe(golpe, hab, calidad, azar, ajuste + loQueCastiga(calidad, hab) + loQueAfloja(actual.jugador, golpe, aprieto)) - costoDeZona(eleccion.zona);
     zona = eleccion.zona;
     cortada = GOLPES_CORTADOS.includes(eleccion.tipo);
     pelota = crearPelota(golpe, calidad, zona);

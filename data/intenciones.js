@@ -7,8 +7,8 @@
 
 export const INTENCIONES = {
   atacar: { nombre: 'Atacar', riesgo: 3, afinidad: 12, alHueco: false },
-  asegurar: { nombre: 'Asegurar', riesgo: -2, afinidad: 12, alHueco: false },
-  mover: { nombre: 'Mover al rival', riesgo: 0, afinidad: 10, alHueco: true },
+  asegurar: { nombre: 'Asegurar', riesgo: -1.6, afinidad: 15, alHueco: false },
+  mover: { nombre: 'Mover al rival', riesgo: 0, afinidad: 8, alHueco: true },
 };
 
 /** Lo que se le dice al usuario de cada intención según el golpe que le toca. */
