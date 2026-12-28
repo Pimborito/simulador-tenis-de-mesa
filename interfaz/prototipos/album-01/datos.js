@@ -30,7 +30,7 @@ function figuritaDe(meta, contexto) {
 }
 
 /** Los años seguidos en un mismo club van juntos (los que no tuvo club no cuentan). El club de hoy está aunque todavía no haya cerrado un año. */
-function clubesDe(anios, club) {
+export function clubesDe(anios, club) {
   const lista = [];
   for (const a of anios.filter((x) => x.club)) {
     const ultimo = lista.at(-1);

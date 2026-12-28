@@ -15,7 +15,7 @@ export function paginaVecina(pagina, sentido) {
 }
 
 const pagina = (n, d, estado) => `<section class="pagina ${n % 2 ? 'derecha' : 'izquierda'} ${n === estado.pagina ? 'actual' : ''}" data-pagina="${n}" aria-label="${PAGINAS[n].titulo}">${contenido(n, d, estado.recien)}<span class="folio">${n + 1}</span></section>`;
-const punta = (sentido, texto, clase) => `<button class="punta ${clase}" data-a="pasar:${sentido}" aria-label="${texto}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sentido < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+export const punta = (sentido, texto, clase) => `<button class="punta ${clase}" data-a="pasar:${sentido}" aria-label="${texto}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sentido < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
 
 /** El sobre cerrado, o las figuritas sueltas que quedaron de uno abierto. */
 function sobre(d) {
@@ -61,4 +61,17 @@ export function girarLaHoja(escena, antes, sentido) {
   giro.onfinish = () => { hoja.remove(); for (const p of tapando) p.remove(); libro.classList.remove('girando'); };
   giro.pause();
   pintada(hoja).then(() => giro.play());
+}
+
+const DESLIZAR = 48;
+/** Pasar la hoja con las flechas del teclado o deslizando el dedo. */
+export function pasarLasHojas(senal) {
+  const pasar = (sentido) => { if (!document.body.classList.contains('mirando')) document.querySelector(`[data-a="pasar:${sentido}"]`)?.click(); };
+  addEventListener('keydown', ({ key }) => { if (key === 'ArrowRight') pasar(1); if (key === 'ArrowLeft') pasar(-1); }, { signal: senal });
+  let dedo = null;
+  addEventListener('touchstart', ({ touches: [t] }) => { dedo = [t.clientX, t.clientY]; }, { passive: true, signal: senal });
+  addEventListener('touchend', ({ changedTouches: [t] }) => {
+    const [x, y] = [t.clientX - dedo[0], t.clientY - dedo[1]];
+    if (Math.abs(x) > DESLIZAR && Math.abs(x) > 1.6 * Math.abs(y)) pasar(x < 0 ? 1 : -1);
+  }, { passive: true, signal: senal });
 }

@@ -24,14 +24,11 @@ function grupoALaVista({ atributos }, ganancias) {
 /** La división en corto, para el renglón que ya dice "División", y completa. */
 const divisionALaVista = ({ division, divisionTexto }) => (division === 'honor' ? { corta: 'Honor', completa: divisionTexto } : { corta: divisionTexto, completa: `${divisionTexto} división` });
 
-/** Su carrera en pocos renglones, para despedirse. */
-function retiroALaVista({ disponible, desdeEdad }, { debe, titulos }, { aniosDeCarrera, mejores, partidos, puntaje }) {
-  if (!disponible) return { desde: desdeEdad };
-  return { debe, resumen: [['Años de carrera', aniosDeCarrera], ['Partidos ganados', `${partidos.ganados} de ${partidos.jugados}`], ['Títulos nacionales', titulos], mejores.nombreDeLaDivision && ['Lo más alto', divisionALaVista({ division: mejores.division, divisionTexto: mejores.nombreDeLaDivision }).completa], mejores.puestoNacional && ['Mejor puesto nacional', `${mejores.puestoNacional}°`], ['Puntaje de tu historia', Math.round(puntaje)]].filter(Boolean) };
-}
+/** Desde cuándo puede retirarse, o lo que arrastra si se retira hoy. La carrera se repasa después, en `resumen-01/`. */
+const retiroALaVista = ({ disponible, desdeEdad }, { debe }) => (disponible ? { debe } : { desde: desdeEdad });
 
 /** Todo lo que se ve en el perfil: el jugador de cuerpo entero y con qué mano juega (`figura`) y lo de cada pestaña. */
-export function perfilALaVista({ barbas = [], ficha, inicio, ranking, entrenamiento, vida, legado, cara, entero, acciones }) {
+export function perfilALaVista({ barbas = [], ficha, inicio, ranking, entrenamiento, vida, cara, entero, acciones }) {
   const ganancias = new Map((entrenamiento?.acumulado?.ganancias ?? []).map((g) => [g.atributo, g.valor]));
   const [tecnica, fisico, mental] = ficha.grupos.map((g) => grupoALaVista(g, ganancias));
   const accion = (id) => acciones.find((a) => a.id === id) ?? null;
@@ -43,7 +40,7 @@ export function perfilALaVista({ barbas = [], ficha, inicio, ranking, entrenamie
       nombre: persona.completo, retrato: cara, barbas, quien: persona.sexo === 'f' ? 'jugadora' : 'jugador', edad: ficha.edad, club: inicio.club ?? 'Sin club', escudo: clubId ? escudoDe(clubId, inicio.club, inicio.identidadDelClub) : '', nivel: ficha.nivel, estilo: ESTILOS[ficha.estilo] ?? ficha.estilo, mano: MANOS[persona.sexo][persona.mano], vida: estudio,
       division: ranking.federado ? divisionALaVista(ranking) : null, puntos: ranking.puntos, posicion: ranking.posicionEnLaDivision, deCuantos: ranking.deCuantos,
       nacional: ranking.nacional.filter((r) => r.puesto), tmt: ranking.tmt?.torneos ? ranking.tmt : null, federarse: accion('pasarAFetemba'),
-      partidos: ficha.partidos, titulos: ficha.titulosNacionales, recategorizacion: accion('pedirRecategorizacion'), retiro: retiroALaVista(accion('retirarse'), { debe: inicio.saldo.startsWith('-'), titulos: ficha.titulosNacionales }, legado.vidaActual),
+      partidos: ficha.partidos, titulos: ficha.titulosNacionales, recategorizacion: accion('pedirRecategorizacion'), retiro: retiroALaVista(accion('retirarse'), { debe: inicio.saldo.startsWith('-') }),
     },
     juego: { nivel: ficha.nivel, tecnica, fisico, mental, material: accion('material') },
     estoy: {

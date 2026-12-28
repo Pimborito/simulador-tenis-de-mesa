@@ -7,11 +7,11 @@ import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { crearPantalla } from '../comun/objetos/pantalla.js';
 import { vistaDeLaFigurita } from './vistas/figurita.js';
-import { girarLaHoja, izquierdaDe, paginaVecina, vistaDelLibro } from './vistas/libro.js';
+import { girarLaHoja, izquierdaDe, paginaVecina, pasarLasHojas, vistaDelLibro } from './vistas/libro.js';
 import { vistaDelRival } from './vistas/rival.js';
 import { vistaDelSobre } from './vistas/sobre.js';
 
-const ULTIMOS_PARTIDOS = 6; const TORNEOS_QUE_SE_MIRAN = 6; const DESLIZAR = 48;
+const ULTIMOS_PARTIDOS = 6; const TORNEOS_QUE_SE_MIRAN = 6;
 const TIEMPO_DE_ROMPER = 620;
 const aca = (ruta) => new URL(ruta, import.meta.url);
 const objetos = { sobre: { vista: vistaDelSobre } };
@@ -36,18 +36,6 @@ const dibujosDe = (n, d) => (PAGINAS[n]?.figuritas ? Object.keys(PAGINAS[n].figu
 const dibujosDeLasDos = (pagina, d) => [0, 1].flatMap((n) => dibujosDe(izquierdaDe(pagina) + n, d));
 /** Las figuritas de las hojas vecinas se abren antes, para que al pasar la hoja ya estén. */
 const adelantarLasVecinas = (pagina, d) => { for (const sentido of [1, -1]) bajarFotos(dibujosDeLasDos(pagina + 2 * sentido, d)); };
-
-/** Pasar la hoja con las flechas del teclado o deslizando el dedo. */
-function pasarLasHojas(senal) {
-  const pasar = (sentido) => { if (!document.body.classList.contains('mirando')) document.querySelector(`[data-a="pasar:${sentido}"]`)?.click(); };
-  addEventListener('keydown', ({ key }) => { if (key === 'ArrowRight') pasar(1); if (key === 'ArrowLeft') pasar(-1); }, { signal: senal });
-  let dedo = null;
-  addEventListener('touchstart', ({ touches: [t] }) => { dedo = [t.clientX, t.clientY]; }, { passive: true, signal: senal });
-  addEventListener('touchend', ({ changedTouches: [t] }) => {
-    const [x, y] = [t.clientX - dedo[0], t.clientY - dedo[1]];
-    if (Math.abs(x) > DESLIZAR && Math.abs(x) > 1.6 * Math.abs(y)) pasar(x < 0 ? 1 : -1);
-  }, { passive: true, signal: senal });
-}
 
 export const pantalla = crearPantalla({
   lugar: { titulo: 'Mi álbum', nombre: 'Tu álbum de figuritas, sobre la mesa' },
