@@ -5,7 +5,8 @@ import { DESTINOS } from '../comun/avisos/avisos.js';
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { crearAvance } from './avance/avance.js';
-import { DE_ENTRADA, marcarFrenos, papelDeFrenos } from './avance/frenos.js';
+import { DE_ENTRADA, papelDelJugador } from './avance/frenos.js';
+import { marcarFrenos } from '../comun/frenos/papel.js';
 import { abrirRecorte, adelantarFotos, archivosDeLasFotos } from './avance/fotos.js';
 import { DIBUJOS, folleto } from './campamento.js';
 import { aceptarPropuesta, actualizar, datos, editar, elegirHorarioPara, estudiarAca, irDeCampamento, noEstudiarAca, pedirEjercicio, ponerAca, ponerEn, s, sumar, verPropuesta } from './modelo.js';
@@ -78,7 +79,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     aceptar: () => guardar(aceptarPropuesta()), liberar: () => guardar(ponerEn([s.elegida], { tipo: 'libre' })), deshacer: () => deshacer && guardar(deshacer()),
     guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },
     avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), verTorneos() { destino = ['laptop']; return avance.seguir(); }, irDesde(cual) { const [tipo, clave] = cual.split(':'); destino = DESTINOS[tipo].a; return avance.contestar(clave); }, contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
-    frenos: () => avance.ponerPapel(papelDeFrenos(s.elegidos)), freno: (clave) => elegirFreno(clave, !s.elegidos[clave]), maximo: (n) => elegirFreno('maximo', Number(n)),
+    frenos: () => avance.ponerPapel(papelDelJugador(s.elegidos)), freno: (clave) => elegirFreno(clave, !s.elegidos[clave]), maximo: (n) => elegirFreno('maximo', Number(n)),
     salir: alaHabitacion,
   };
   addEventListener('click', async ({ target }) => {
@@ -119,7 +120,7 @@ export const pantalla = {
     { href: aca('../cuaderno-01/estilos/base.css') }, { href: aca('../cuaderno-01/estilos/cuaderno.css') },
     ...['../cuaderno-01/estilos/editor.css', '../cuaderno-01/estilos/nota.css', 'estilos/celular.css'].map((h) => ({ href: aca(h), media: CELULAR })),
     ...['../comun/libro/hoja.css', '../comun/avisos/avisos.css', '../comun/avisos/planilla.css', '../comun/europa/postal.css'].map((h) => ({ href: aca(h) })),
-    ...['estilos/libro.css', 'estilos/derecha.css'].map((h) => ({ href: aca(h), media: PC })), { href: aca('estilos/avance.css') }, { href: aca('estilos/papeles.css') }, ...HOJAS_DEL_BOTON.map((href) => ({ href })),
+    ...['estilos/libro.css', 'estilos/derecha.css'].map((h) => ({ href: aca(h), media: PC })), { href: aca('../comun/frenos/papel.css') }, { href: aca('estilos/avance.css') }, { href: aca('estilos/papeles.css') }, ...HOJAS_DEL_BOTON.map((href) => ({ href })),
   ],
   cuerpo: `${BOTON_DEL_MENU}<main id="mesa"></main><section id="papeles" hidden></section><div id="aviso" class="mensaje" role="status"></div>`,
   despues: ['habitacion'], fotos: () => [...HOJAS_DEL_LIBRO, TITULO, ...archivosDeLasFotos()],

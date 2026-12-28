@@ -1,4 +1,4 @@
-// "Hasta que pase algo": los botones, la hoja que se va llenando mientras pasan las semanas y el papel donde se elige qué frena.
+// "Hasta que pase algo": los botones y la hoja que se va llenando mientras pasan las semanas.
 
 import { limpio } from '../../comun/objetos/piezas.js';
 
@@ -10,17 +10,3 @@ export const botonesDeLaSemana = `<span class="saltear"><button class="hasta-que
 /** @param {{ semanas: Array<{ fecha: string, pasaron: string[] }>, maximo: number }} p */
 export const pasando = ({ semanas, maximo }) => `<div class="encabezado del-balance"><h2>Pasan las semanas</h2><p>${semanas.length} de ${maximo}</p></div>
   <ol class="las-que-pasan">${semanas.map((s) => `<li><b>${limpio(s.fecha)}</b><span>${s.pasaron.length ? s.pasaron.map(limpio).join('<br>') : 'Todo tranquilo.'}</span></li>`).join('')}<li class="esperando" aria-hidden="true">…</li></ol>`;
-
-const OPCIONES = [
-  { clave: 'importantes', nombre: 'Una competencia importante', detalle: 'Liga, Copa, Súper Serie, Grand Slam, Abierto de la República o Argentino' },
-  { clave: 'otras', nombre: 'Cualquier otra competencia' },
-  { clave: 'pedidos', nombre: 'Un alumno pide algo' },
-  { clave: 'estresados', nombre: 'Un alumno está estresado' },
-];
-const MAXIMOS = [4, 8, 12];
-
-const llave = ({ clave, nombre, detalle }, elegidos) => `<button class="freno-opcion" role="switch" aria-checked="${elegidos[clave]}" data-a="freno:${clave}"><span>${nombre}${detalle ? `<small>${detalle}</small>` : ''}</span><i class="freno-llave"></i></button>`;
-export const papelDeFrenos = (elegidos) => `<section class="papel-de-frenos" role="dialog" aria-label="Qué te frena"><h2>¿Qué te frena?</h2><h3>Elegís vos</h3>${OPCIONES.map((o) => llave(o, elegidos)).join('')}
-  <div class="freno-opcion"><span>Semanas como máximo</span><span class="freno-maximos">${MAXIMOS.map((n) => `<button aria-pressed="${n === elegidos.maximo}" data-a="maximo:${n}">${n}</button>`).join('')}</span></div>
-  <h3>Frena siempre</h3><p>Los demás avisos (una lesión, un alumno que se va, una oferta, el curso), si no te alcanza la plata y si tu estrés llega a rojo.</p>
-  <p>En las semanas que pasan solas no usás acciones ni acompañás a tus alumnos.</p><button class="oro" data-a="cerrarPapel">Listo</button></section>`;

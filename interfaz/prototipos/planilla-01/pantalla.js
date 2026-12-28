@@ -24,7 +24,7 @@ const LISTO = { charlas: 'una charla', psicologo: 'el psicólogo', videos: 'un v
 
 export const pantalla = crearPantalla({
   lugar: { titulo: 'La planilla', nombre: 'La planilla de la semana' }, vuelve: { pantalla: 'oficina', lugar: 'Oficina' },
-  hojas: [aca('../comun/avisos/avisos.css'), aca('estilos/planilla.css'), aca('estilos/balance.css')],
+  hojas: [aca('../comun/avisos/avisos.css'), aca('../comun/frenos/papel.css'), aca('estilos/planilla.css'), aca('estilos/balance.css')],
   leer, vista: planilla, objetos: {},
   alEmpezar: () => ({ hoja: 'semana', balance: null, pasando: null }),
   fotosDe: ({ alumnos }) => alumnos.map((a) => a.cara),

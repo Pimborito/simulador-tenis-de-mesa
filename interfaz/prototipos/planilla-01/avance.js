@@ -4,8 +4,8 @@
 import { avisoDelMotor } from '../comun/avisos/avisos.js';
 import { escudoDe } from '../comun/escudo.js';
 import { balanceALaVista } from './balance.js';
-import { DE_ENTRADA, competenciaQueFrena, estresLlegoARojo, sigueDeLargo } from './saltar.js';
-import { papelDeFrenos } from './vistas/saltar.js';
+import { marcarFrenos } from '../comun/frenos/papel.js';
+import { DE_ENTRADA, competenciaQueFrena, estresLlegoARojo, papelDelEntrenador, sigueDeLargo } from './saltar.js';
 
 const DE_CADA_SEMANA = ['entrenamientoDeAlumnos', 'historialEconomia', 'nivelDeVida'];
 const MINIMO_POR_SEMANA = 500; // para que cada renglón se llegue a leer
@@ -39,6 +39,7 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
   const elegidos = () => ({ ...DE_ENTRADA, ...apuntes().frenosDelEntrenador });
   let freno = null; let antes = null;
 
+  const guardar = (cambio) => { const nuevos = { ...elegidos(), ...cambio }; apuntar({ frenosDelEntrenador: nuevos }); marcarFrenos(document.querySelector('.papel-de-frenos'), nuevos); };
   const sacarPapel = () => { document.querySelector('#papeles')?.remove(); document.querySelector('#escena').inert = false; };
   function ponerPapel(html) {
     sacarPapel();
@@ -119,10 +120,10 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
 
   return {
     avanzar, saltar: hastaQuePaseAlgo,
-    frenos() { ponerPapel(papelDeFrenos(elegidos())); },
-    freno(clave) { apuntar({ frenosDelEntrenador: { ...elegidos(), [clave]: !elegidos()[clave] } }); document.querySelector(`[data-a="freno:${clave}"]`).setAttribute('aria-checked', elegidos()[clave]); },
-    maximo(n) { apuntar({ frenosDelEntrenador: { ...elegidos(), maximo: Number(n) } }); for (const b of document.querySelectorAll('[data-a^="maximo:"]')) b.setAttribute('aria-pressed', b.dataset.a === `maximo:${n}`); },
-    cerrarPapel: sacarPapel,
+    frenos() { ponerPapel(papelDelEntrenador(elegidos())); },
+    freno(clave) { guardar({ [clave]: !elegidos()[clave] }); },
+    maximo(n) { guardar({ maximo: Number(n) }); },
+    sacarPapel,
     async seguirSemana() { estado.balance = null; if (!freno) return darVuelta(dibujar); dibujar(); await avisar(); },
     async contestar(clave) { await responder(clave); await avisar({ contestado: true }); },
   };
