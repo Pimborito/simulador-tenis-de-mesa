@@ -175,7 +175,7 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 
 Pedidos del chat de interfaz sin hacer:
 
-- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román) y el de las rutas del placard (laboratorio).
+- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` lo arregla el chat del laboratorio, que le pasa Román; no volver a mencionarlo.
 
 
 Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`). Revisado el 28/12/2026 (v0.154.1) contra lo que carga el juego publicado, `prototipos/juego-01/` y lo que importa: cada pantalla, acción y aviso de la API, uno por uno.
