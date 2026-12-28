@@ -39,11 +39,11 @@ verificar(semanas.length > 0 && semanas.every((a) => a === null), 'el Challenger
 console.log('2. Cuántos alumnos pueden jugar');
 const alumnos = alumnosDelEntrenador(partida.mundo, partida.entrenador);
 const antes = JSON.stringify(partida);
-const cuenta = Object.fromEntries(opciones.map((o) => [o.tipo, alumnosQuePuedenJugar(partida.mundo, alumnos, o)]));
+const cuenta = Object.fromEntries(opciones.map((o) => [o.tipo, alumnosQuePuedenJugar(partida.mundo, alumnos, o)?.length ?? null]));
 verificar(JSON.stringify(partida) === antes, 'contar no cambia la partida');
 verificar(Object.values(cuenta).every((n) => n === null || (Number.isInteger(n) && n >= 0 && n <= alumnos.length)), `nunca más que los alumnos: ${JSON.stringify(cuenta)}`);
 alumnos[0].estado.lesion = { zona: 'tobillo', gravedad: 'leve', semanasRestantes: 2, recaida: false };
-const lesionado = alumnosQuePuedenJugar(partida.mundo, alumnos, de('copaClubes'));
+const lesionado = alumnosQuePuedenJugar(partida.mundo, alumnos, de('copaClubes'))?.length ?? null;
 verificar(cuenta.copaClubes === null || lesionado === cuenta.copaClubes - (cuenta.copaClubes > 0 ? 1 : 0), `un lesionado no cuenta (${cuenta.copaClubes} → ${lesionado})`);
 alumnos[0].estado.lesion = null;
 verificar(alumnosQuePuedenJugar(partida.mundo, alumnos, { tipo: 'superSerieTC' }) === null, 'sin regla confiable (Súper Serie) no hay número');

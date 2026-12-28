@@ -25,6 +25,8 @@ export function motivoDeNoAspecto(elegido) {
 /** Una clave de `opciones`, según el peso `alAzar` de cada una (1 si falta). */
 const sortear = (azar, opciones, sexo) => azar.elegirPonderado(Object.fromEntries(Object.entries(opciones).map(([clave, { alAzar: peso = 1 }]) => [clave, peso[sexo] ?? peso])));
 
+const barbaAlAzar = ({ id, nombre }, semilla) => sortear(crearAzar(hashDeTexto(`${semilla}|${id}|${nombre}|barba`)), BARBA.opciones);
+
 /**
  * El aspecto completo: lo elegido, lo que hereda y el resto al azar.
  * @param {object} usuario el personaje recién creado (id, nombre y sexo)
@@ -46,8 +48,18 @@ export function crearAspecto({ id, nombre, sexo }, { semilla, elegido, padre = n
  */
 export function personaDelProfe({ id, nombre, edad }, semilla) {
   if (!edad) return { edad: null, sexo: null, aspecto: null };
-  const sexo = NOMBRES.f.includes(nombre.split(' ')[0]) ? 'f' : 'm'; const barba = sexo === BARBA.sexo ? sortear(crearAzar(hashDeTexto(`${semilla}|${id}|${nombre}|barba`)), BARBA.opciones) : BARBA.alEmpezar;
+  const sexo = NOMBRES.f.includes(nombre.split(' ')[0]) ? 'f' : 'm';
+  const barba = sexo === BARBA.sexo ? barbaAlAzar({ id, nombre }, semilla) : BARBA.alEmpezar;
   return { edad, sexo, aspecto: { ...crearAspecto({ id, nombre, sexo }, { semilla }), barba } };
+}
+
+/**
+ * Cómo es un alumno, para dibujarlo (v0.156.0): como los profes, sale de su id y su nombre y no se guarda; la barba, desde la edad en que se puede.
+ * @param {{ id: string, nombre: string, sexo: string, edad: number }} alumno @param {number} semilla la de la partida
+ */
+export function aspectoDelAlumno({ id, nombre, sexo, edad }, semilla) {
+  const barba = sexo === BARBA.sexo && edad >= BARBA.desdeEdad ? barbaAlAzar({ id, nombre }, semilla) : BARBA.alEmpezar;
+  return { ...crearAspecto({ id, nombre, sexo }, { semilla }), barba };
 }
 
 /** Por qué no puede cambiarse la barba hoy (null si puede). */

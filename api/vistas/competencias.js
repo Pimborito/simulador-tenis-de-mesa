@@ -20,7 +20,7 @@ const detalleCorto = (detalle) => {
 /**
  * Las competencias de la semana a las que van sus alumnos, con lo que lo decidido esta semana dice (`decisiones.presencia`: las
  * claves de los eventos a los que va).
- * @returns {Array<{ clave, tipo, nombre, texto, dia, cuando, importante, vas, puedenJugar: number|null, viajes: number,
+ * @returns {Array<{ clave, tipo, nombre, texto, dia, cuando, importante, vas, puedenJugar: number|null, quienes: Array<string>|null, viajes: number,
  *   costoViaje: number, afiliada: string|null, provincia: string|null }>}
  */
 export function competenciasDeLaSemana(partida, decisiones = {}) {
@@ -31,10 +31,11 @@ export function competenciasDeLaSemana(partida, decisiones = {}) {
   return opcionesDePresencia(mundo).map((o) => {
     const dia = diaDelEvento(eventos.get(o.clave));
     const corto = detalleCorto(o.detalle);
+    const pueden = alumnosQuePuedenJugar(mundo, alumnos, o);
     return {
       clave: o.clave, tipo: o.tipo, nombre: o.nombre, texto: corto ? `${o.nombre} · ${corto}` : o.nombre, dia,
       cuando: eventos.get(o.clave).entreSemana ? `${dia} a la noche` : dia,
-      importante: o.importante, vas: elegidas.has(o.clave), puedenJugar: alumnosQuePuedenJugar(mundo, alumnos, o),
+      importante: o.importante, vas: elegidas.has(o.clave), puedenJugar: pueden?.length ?? null, quienes: pueden?.map((a) => a.id) ?? null,
       viajes: o.viajes, costoViaje: costoDeViaje(partida, o), afiliada: o.afiliada, provincia: o.provincia,
     };
   });

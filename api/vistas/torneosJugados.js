@@ -93,6 +93,12 @@ function nombresDelHistorial({ usuario, mundo }) {
   return (id, fila) => usuario?.cruces?.[id]?.nombre ?? fila.nombres?.[id] ?? enElMundo(id);
 }
 
+/** Lo escrito de una fila de torneo, sea del usuario o de un alumno: el torneo, la categoría, la modalidad y hasta dónde llegó. */
+const torneoEscrito = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: f.nombre, ...partesDelNombre(f), categoria: categoriaDelTorneoJugado(f), modalidad: f.modalidad, modalidadTexto: TEXTO_DE_LA_MODALIDAD[f.modalidad] ?? null, nivel: f.nivel, resultado: textoDelResultado(f), serie: f.serie ? { ...f.serie, partidos: f.serie.partidos ?? null, marcador: f.serie.partidos?.join(' - ') ?? null } : null, wo: f.wo, ganados: f.ganados, perdidos: f.perdidos });
+
+/** Las filas guardadas, escritas y sin los torneos que no se jugaron por estar de viaje (ver torneosDeAlumnos). */
+export const torneosEscritos = (filas) => filas.filter((f) => !noFuePorViaje(f)).map(alDia).map(torneoEscrito);
+
 /**
  * Todos los torneos que jugó el usuario en su vida de jugador (v0.57), del más nuevo al más viejo, con filtro por año y tipo y paginado
  * (`anio`, `tipoDeTorneo` (porque `tipo` ya es el del mensaje), `rivalId` (solo los torneos donde jugó contra ese rival), `pagina` desde 1, `porPagina`, 30 por defecto). El resumen es de toda la carrera (con el filtro de año, tipo y rival).
@@ -119,7 +125,7 @@ export function vistaDeTorneosJugados(partida, { anio = null, tipoDeTorneo = nul
   const paginas = Math.max(1, Math.ceil(total / tam));
   const actual = Math.max(1, Math.min(paginas, Math.round(Number(pagina) || 1)));
   const ordenados = [...filtrados].reverse();
-  const fila = (f) => ({ anio: f.anio, semana: f.semana, tipo: f.tipo, tipoTexto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, nombre: f.nombre, ...partesDelNombre(f), categoria: categoriaDelTorneoJugado(f), modalidad: f.modalidad, modalidadTexto: TEXTO_DE_LA_MODALIDAD[f.modalidad] ?? null, nivel: f.nivel, resultado: textoDelResultado(f), serie: f.serie ? { ...f.serie, partidos: f.serie.partidos ?? null, marcador: f.serie.partidos?.join(' - ') ?? null } : null, equipo: equipoVisto(f), wo: f.wo, ganados: f.ganados, perdidos: f.perdidos, partidos: f.partidos ? f.partidos.filter((x) => rivalId == null || esContra(x)).map((x) => partidoVisto(x, (id) => ({ id, nombre: nombreDe(id, f) }))) : null });
+  const fila = (f) => ({ ...torneoEscrito(f), equipo: equipoVisto(f), partidos: f.partidos ? f.partidos.filter((x) => rivalId == null || esContra(x)).map((x) => partidoVisto(x, (id) => ({ id, nombre: nombreDe(id, f) }))) : null });
   const porTipo = {};
   for (const f of filtrados) {
     const t = (porTipo[f.tipo] ??= { tipo: f.tipo, texto: NOMBRES_DE_TIPO_DE_TORNEO[f.tipo] ?? f.tipo, jugados: 0, titulos: 0, finales: 0 });

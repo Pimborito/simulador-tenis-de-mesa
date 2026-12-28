@@ -9,7 +9,8 @@ import { porQueNoVacaciones } from './vistas/nivelDeVida.js';
 import { vistaDeBecas } from './vistas/becas.js';
 import { vistaDelPlantel } from './vistas/plantel.js';
 import { propuestaDeLaSemana, DECISIONES_DE_LA_PROPUESTA } from '../engine/entrenador/propuestaDeLaSemana.js';
-import { alumnosDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
+import { alumnosDelEntrenador, profeDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
+import { ponerSesion } from '../engine/entrenador/sesionDelAlumno.js';
 
 /** Las decisiones con las que arranca cada semana del entrenador. `presencia` siempre va explícita: sin elegir, no va a ninguna. */
 export const decisionesVacias = () => ({ charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [], presencia: [], planes: {}, planGeneral: null, giras: [], beca: null });
@@ -70,6 +71,14 @@ export function elegirPlan(partida, decisiones, { id = null, cuando, plan }) {
   const { inicial, siPierde } = planDelAlumno(alumno, decisiones);
   decisiones.planes[id] = { inicial, siPierde, [cuando]: plan };
   return { ok: true };
+}
+
+/** La sesión que le arma a un alumno esta semana (v0.156.0); con `ejercicios: null` vuelve con el grupo. */
+export function elegirSesion(partida, decisiones, { id, ejercicios = null }) {
+  normalizar(decisiones);
+  const alumno = alumnosDelEntrenador(partida.mundo, partida.entrenador).find((a) => a.id === id);
+  if (!alumno) return { ok: false, motivo: `No es alumno tuyo: ${id}` };
+  return ponerSesion(profeDelEntrenador(partida.mundo, partida.entrenador), alumno, decisiones, ejercicios);
 }
 
 /**

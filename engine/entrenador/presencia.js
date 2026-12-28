@@ -57,27 +57,27 @@ export function competenciasElegidas(mundo, decision) {
 export const seCombinan = (a, b) => !a.afiliada || !b.afiliada || a.afiliada === b.afiliada;
 
 /**
- * Cuántos de los alumnos pueden jugar un evento, con la regla real de cada competencia, o null si no hay una regla confiable
+ * Cuáles de los alumnos pueden jugar un evento, con la regla real de cada competencia, o null si no hay una regla confiable
  * (la Súper Serie, el Campeonato Argentino, la primera fecha de la Liga o de la Copa, cuando todavía no armaron sus listas).
  * - Liga: están en la lista de buena fe de algún equipo del semestre (y sanos).
  * - Copa: su club está inscripto en la Copa del año (y sanos).
  * - Torneos abiertos (Abierto, Grand Prix, Challenger, Regionales): sanos, que el torneo los deje salir de la semana
  *   (`juegaTorneo`) y que tengan categoría propia en ese torneo (`opcionesDeInscripcion`).
- * @returns {number|null}
+ * @returns {Array|null} los alumnos que pueden
  */
 export function alumnosQuePuedenJugar(mundo, alumnos, opcion) {
   const sanos = alumnos.filter((a) => enCondicionesDeJugar(a) && juegaFederacion(a));
   const { tipo } = opcion;
   if (tipo === 'ligaEquipos') {
     const enLista = listaDeLaLiga(mundo);
-    return enLista && sanos.filter((a) => enLista.has(a.id)).length;
+    return enLista && sanos.filter((a) => enLista.has(a.id));
   }
   if (tipo === 'copaClubes') {
     const clubes = clubesDeLaCopa(mundo);
-    return clubes && sanos.filter((a) => clubes.has(a.clubId)).length;
+    return clubes && sanos.filter((a) => clubes.has(a.clubId));
   }
   const ficha = TORNEOS_ABIERTOS[tipo];
-  if (ficha) return sanos.filter((a) => juegaTorneo(a, tipo) && opcionesDeInscripcion(a, mundo.semana, ficha).propia).length;
+  if (ficha) return sanos.filter((a) => juegaTorneo(a, tipo) && opcionesDeInscripcion(a, mundo.semana, ficha).propia);
   return null;
 }
 

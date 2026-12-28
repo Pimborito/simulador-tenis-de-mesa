@@ -26,3 +26,6 @@ export const EDAD_MINIMA_DE_VIDEO = 14;
 
 // Torneos (v0.48): cuántas de las próximas competencias se listan en "Más adelante" (una por tipo de evento).
 export const TORNEOS = { proximas: 3 };
+
+/** Por qué no se puede hacer algo con un alumno (ficha del entrenador). */
+export const MOTIVOS_DE_NO_HACER = { sinAcciones: 'Sin acciones esta semana', edad: (edad) => `Es desde los ${edad} años` };

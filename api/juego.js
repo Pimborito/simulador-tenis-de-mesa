@@ -25,6 +25,7 @@ import { cuidarLoDecidido } from './loDecidido.js';
 import * as jugador from './jugador.js';
 import { romperElSobre, pegarFiguritas } from '../engine/carrera/album.js';
 import { contratarCommunityManager, despedirCommunityManager, rescindirSponsor } from '../engine/redes/redes.js';
+import { nombreDelTitulo } from './vistas/legado.js';
 import { elegirPlanTactico } from '../engine/carrera/planTactico.js';
 import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
 import { comprarBien, venderBien } from '../engine/economia/bienes.js';
@@ -58,6 +59,9 @@ const DECISIONES = {
 const completas = (sesion) => (sesion.partida.etapa === 'entrenador' ? entrenador.completarDecisiones(sesion.decisiones) : sesion.decisiones);
 
 const sinFunciones = (objeto) => Object.fromEntries(Object.entries(objeto).filter(([, v]) => typeof v !== 'function'));
+
+/** Un título de la semana con su nombre escrito: los del usuario son la clave sola; los de sus alumnos, { alumnoId, titulo }. */
+const conNombreDeTitulo = (t) => (typeof t === 'string' ? t : { ...t, texto: nombreDelTitulo(t.titulo) });
 
 /**
  * @param {object} [op]
@@ -171,7 +175,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     });
     purgarFrenos();
     const pendiente = guardarSiCorresponde();
-    return listo({ ...(provocado ? { provocado } : {}), titulos: r.resultado.titulos ?? [], partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
+    return listo({ ...(provocado ? { provocado } : {}), titulos: (r.resultado.titulos ?? []).map(conNombreDeTitulo), partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
   }
 
   /** Pone una partida en la sesión, sin nada de la que había. */
@@ -213,6 +217,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     aceptarTodos: () => interactiva('entrenador', (p, d) => entrenador.aceptarTodos(p, d)),
     plan: (m) => interactiva('entrenador', (p, d) => entrenador.elegirPlan(p, d, m)),
     presencia: (m) => interactiva('entrenador', (p, d) => entrenador.alternarPresencia(p, d, m)),
+    sesionDelAlumno: (m) => interactiva('entrenador', (p, d) => entrenador.elegirSesion(p, d, m)),
     comprarBien: (m) => enLasDosEtapas((p) => comprarBien(p, m.que)),
     venderBien: (m) => enLasDosEtapas((p) => venderBien(p, m.que)),
     vacaciones: (m) => interactiva('entrenador', (p, d) => entrenador.irDeVacaciones(p, d, m)),
