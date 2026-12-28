@@ -51,6 +51,9 @@ export function planillaALaVista({ plantel, fichas, inicio, entrenamientoDeAlumn
   const costo = (clave) => fichas[0]?.haceres.find((h) => h.clave === clave)?.costo;
   return {
     fecha: mayuscula(estado.fechaEscrita), saldo: economia.saldo, club: base.club, acciones, alumnos, nota: laNota,
+    // Para el balance y los avisos: lo que hay antes de pasar la semana, para compararlo con lo de después.
+    escudo: { id: inicio.clubId, nombre: inicio.club, identidad: inicio.identidadDelClub }, estres: inicio.estres.valor,
+    fichas: Object.fromEntries(fichas.map((f) => [f.id, { nombre: alumnos.find((a) => a.id === f.id).nombre, sexo: f.sexo, atributos: f.grupos.flatMap((g) => g.atributos), pedido: f.pedido?.ejercicio ?? null }])),
     columnas: COLUMNAS.filter((c) => alumnos.some((a) => a.casilleros[c.clave])), costos: ['psicologo', 'kinesiologia'].filter(costo).map((c) => `${COLUMNAS.find((x) => x.clave === c).nombre} ${costo(c)}`),
     redes: redes.porLaEdad.puede ? { veces, puedeMas: veces < REDES_MAXIMO && acciones.quedan > 0 } : null,
     vacaciones: { marcado: vacaciones.elegidas, costo: vacaciones.costo.texto, porQueNo: vacaciones.puede || vacaciones.elegidas ? null : vacaciones.motivo },

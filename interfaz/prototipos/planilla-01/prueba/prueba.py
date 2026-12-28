@@ -1,6 +1,7 @@
 """Prueba de Planilla 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
 En 8 tamaños y con todos los casos: las dos hojas, sin errores de consola, cosas fuera de la hoja, textos cortados, cosas encimadas ni botones chicos.
+Y pasando la semana: el balance, los avisos y la semana nueva.
 Una vez: que lo que se marca quede marcado y gaste acciones, que se pueda borrar, y lo mismo con las redes, los torneos, los consejos y la propuesta."""
 import sys
 from playwright.sync_api import sync_playwright
@@ -14,14 +15,14 @@ fallas = []
 REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quien = (e) => e.tagName + '.' + (e.className.baseVal ?? e.className) + ' "' + e.textContent.trim().slice(0, 28) + '"';
   const hoja = document.querySelector('.hoja-blanca'), borde = caja(hoja);
   if (hoja.scrollWidth > hoja.clientWidth + 1) x.push('la hoja se corre de costado');
-  for (const e of document.querySelectorAll('.hoja-blanca *, body > footer .puerta, body > header *')) { const c = caja(e); if (!c.width || e.closest('svg') || e.matches('.solo-lector')) continue;
+  for (const e of document.querySelectorAll('.hoja-blanca *, body > footer .puerta, body > header *, .de-la-semana, #papeles *')) { const c = caja(e); if (!c.width || e.closest('svg') || e.matches('.solo-lector')) continue;
     if (c.left < -1 || c.right > innerWidth + 1) x.push('se sale a los costados: ' + quien(e));
     if (hoja.contains(e) && (c.left < borde.left - 1 || c.right > borde.right + 1)) x.push('se sale de la hoja: ' + quien(e));
     if (!e.matches('.hoja-blanca *:has(img), img') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block', 'table-cell', 'table', 'table-row', 'table-row-group', 'table-header-group'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien(e));
     if (e.matches('th') && e.scrollWidth > e.clientWidth + 2) x.push('título de columna cortado: ' + quien(e));
     if (e.matches('button') && (c.height < 41 || c.width < 41)) x.push('boton chico (' + Math.round(c.width) + ' x ' + Math.round(c.height) + '): ' + quien(e)); }
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-  const s = [...document.querySelectorAll('body > header h1, body > header p, .menu-boton, .tablilla, body > footer .puerta')].filter((e) => caja(e).width);
+  const s = [...document.querySelectorAll('body > header h1, body > header p, .menu-boton, .tablilla, body > footer .puerta, .de-la-semana')].filter((e) => caja(e).width);
   for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) if (pisa(caja(s[i]), caja(s[j]))) x.push('se pisan: ' + quien(s[i]) + ' y ' + quien(s[j]));
   if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
   return [...new Set(x)]; }'''
@@ -50,6 +51,16 @@ with sync_playwright() as p:
         mirar('semana')
         g.evaluate('document.querySelector(".hoja-blanca").scrollTop = 1e6'); mirar('semana-abajo')
         tocar(g, '[data-a="hoja:torneos"]'); mirar('torneos')
+        tocar(g, '[data-a="hoja:semana"]')
+        antes = g.inner_text('#fecha'); tocar(g, '[data-a=avanzar]'); g.wait_for_timeout(700); mirar('balance')
+        g.evaluate('document.querySelector(".hoja-blanca").scrollTop = 1e6'); mirar('balance-abajo')
+        if g.inner_text('#fecha') == antes: fallas.append(f'{aqui}: no pasó la semana')
+        tocar(g, '[data-a=seguirSemana]'); g.wait_for_timeout(700)
+        for n in range(12):
+            if not g.locator('#papeles').count(): break
+            mirar(f'aviso{n}'); tocar(g, '#papeles .aviso-opciones button'); g.wait_for_timeout(500)
+        if g.locator('#papeles').count() or not g.locator('[data-a=avanzar]').count(): fallas.append(f'{aqui}: no llegó a la semana nueva')
+        mirar('semana-nueva')
 
     for ancho, alto in [t for t in TAMANOS if len(sys.argv) < 3 or t[0] == int(sys.argv[2])]:
         for caso in ('ayudante', 'principalConTorneo'): g = abrir(ancho, alto, caso); recorrer(g, f'{ancho}x{alto}-{caso}'); g.close()

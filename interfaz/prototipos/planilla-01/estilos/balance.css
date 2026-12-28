@@ -1,0 +1,29 @@
+/* Pasar la semana: el botón, la hoja que se levanta, el balance y los papeles de los avisos. */
+.de-la-semana { position: fixed; right: 12px; bottom: 9px; white-space: nowrap; }
+.hoja-blanca.se-va { position: absolute; z-index: 1; inset: 1.6rem .9rem .9rem; transform-origin: 50% 0; pointer-events: none; }
+
+.del-balance h2 { font: italic 1.9rem/1 b; text-transform: uppercase; color: #29446b; } .del-balance p { font: 1.15rem k; color: #1d3a5a; }
+.los-titulos { margin-bottom: .9rem; padding: .7rem 1rem; border: 3px double #b98a3c; background: radial-gradient(circle at 50% -40%, #ffe9a8, #fff8e4 75%); text-align: center; font: italic 1.45rem/1.2 b; text-transform: uppercase; color: #781535; }
+.balance { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.balance h3 { margin-bottom: .2rem; font: italic 1.35rem/1.2 b; text-transform: uppercase; color: #29446b; border-bottom: 1.5px solid #29446b88; }
+.balance ul { list-style: none; } .balance aside { display: grid; gap: 1.2rem; }
+.lo-hecho li { display: flex; gap: .6rem; padding: .4rem 0; border-bottom: 1px solid #29446b33; font: 1.12rem/1.25 k; } .lo-hecho li > i { flex: none; width: 1.1rem; font: 700 1.2rem/1.2 k; color: #1f6b44; } .lo-hecho li.no-salio > i { color: var(--rojo); } .lo-hecho small { display: block; font: .84rem n; color: var(--rojo); } .lo-hecho > p { margin-top: .4rem; font: 1.1rem/1.25 k; } .lo-hecho > p.al-pie { font: .85rem n; }
+
+.lo-entrenado > ul { columns: 2 17rem; column-gap: 1.4rem; }
+.lo-entrenado li { display: flex; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid #29446b33; break-inside: avoid; }
+.lo-entrenado img { flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; object-fit: cover; object-position: 50% 45%; background: linear-gradient(#cfe6ec, #8fbccb); } .lo-entrenado img.alto { object-position: 50% 0; }
+.lo-entrenado li > div { flex: 1; min-width: 0; } .lo-entrenado p { font: .9rem/1.35 n; color: #4d4640; }
+.quien-fue { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .8rem; } .quien-fue b { font: 700 1.3rem/1.15 k; color: #17262c; } .quien-fue small { font-size: .8rem; color: #6b6058; }
+.lo-entrenado .titulo-ganado { font: 700 1.1rem/1.3 k; color: #781535; } .lo-entrenado .mal-dado, .lo-entrenado .falto { color: var(--rojo); }
+.numeros { display: flex; flex-wrap: wrap; gap: .25rem .4rem; margin: .15rem 0 .2rem; } .numeros .subio { padding: .05em .5em; border-radius: 6px; background: #ffe8c2; font: 700 1rem/1.4 k; font-style: normal; color: #6b3200; } .numeros span { opacity: .65; } .numeros b { color: #c8420c; font-size: 1.15rem; }
+
+.estres { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; align-items: end; padding-top: .5rem; font: 1.15rem/1.2 k; } .estres > b { font: italic 1.6rem/1 b; } .estres small { grid-column: 1 / -1; font: .84rem/1.3 n; color: #6b6058; }
+.pista { position: relative; grid-column: 1 / -1; height: .85rem; border: 1.5px solid #16293a99; border-radius: 1em; background: #fffdf4; overflow: hidden; } .pista i { position: absolute; inset: 0 auto 0 0; } .pista .bien { background: linear-gradient(#36a56b, #1b7f4a); } .pista .medio { background: linear-gradient(#ffc04a, #ec9a12); } .pista .mal { background: linear-gradient(#e2574b, #b3261e); } .pista .cambio { background: repeating-linear-gradient(-55deg, #16293a99 0 2px, #0000 2px 6px); }
+.sube, .baja { display: inline-block; margin-left: .35em; border: .34em solid #0000; } .sube { border-bottom: .52em solid; border-top: 0; color: var(--rojo); } .baja { border-top: .52em solid; border-bottom: 0; color: #1f6b44; }
+.la-plata { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem .8rem; margin-top: .9rem; } .la-plata span { font: 1rem/1.3 k; color: #4d4640; } .la-plata b { display: block; font: italic 1.35rem/1.15 b; color: #16293a; white-space: nowrap; } .la-plata .queda b { color: #14613f; }
+
+#papeles { position: fixed; z-index: 25; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; align-content: safe center; padding: 14px; overflow: auto; background: #170a03a8; }
+#papeles .aviso-del-motor header svg { flex: none; }
+
+@media (max-aspect-ratio: 1/1) { .balance { display: flex; flex-direction: column; align-items: stretch; gap: 1.2rem; } .del-balance h2 { font-size: 1.6rem; } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .de-la-semana { left: 10px; right: auto; bottom: 66px; width: 8.4rem; min-height: 52px; padding: 4px 8px; white-space: normal; font-size: 19px; } .balance { display: block; } .balance aside { margin-bottom: 1.2rem; } }

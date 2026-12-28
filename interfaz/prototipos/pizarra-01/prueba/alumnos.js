@@ -8,6 +8,7 @@ import { ejerciciosDelClub } from '../../../../engine/carrera/profe.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from '../../../../engine/entrenador/profeDelUsuario.js';
 import { manoDe } from '../../../../engine/partido/mesa.js';
 import { armarSituacion } from '../../../../engine/vidaDePrueba/situaciones.js';
+import { titulosEscritos } from '../../../../api/vistas/legado.js';
 import { atender } from '../../comun/trabajador.js';
 import { NICO } from './casos.js';
 
@@ -35,7 +36,9 @@ export function atenderAlEntrenador(casos) {
     casos: casos.map((c) => ({ ...c, crear: () => armarSituacion(c.situacion, { semilla: 7, nombre: NICO.nombre, sexo: NICO.sexo }) })), nuevo: NICO, partidas: new URL('../../comun/prueba/partidas/', import.meta.url),
     propios: { sesionDelAlumno },
     alContestar(mensaje, respuesta, partida) {
-      if (mensaje.tipo === 'caso' || mensaje.tipo === 'jugarSemana') elegido = null;
+      if (['caso', 'jugarSemana', 'continuar'].includes(mensaje.tipo)) elegido = null;
+      // El nombre de cada título que ganó un alumno en la semana.
+      if (respuesta.titulos) respuesta = { ...respuesta, titulos: respuesta.titulos.map((t) => ({ ...t, texto: titulosEscritos({ [t.titulo]: 1 })[0]?.texto })) };
       return mensaje.tipo === 'ver' && mensaje.pantalla === 'ficha' && respuesta.ok ? { ...respuesta, datos: conLoPedido(respuesta.datos, partida) } : respuesta;
     },
   });

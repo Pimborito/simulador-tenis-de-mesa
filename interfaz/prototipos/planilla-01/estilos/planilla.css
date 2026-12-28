@@ -1,9 +1,9 @@
 /* La tablilla sobre el escritorio: el cartón de "Mis torneos", un broche de metal y la hoja con renglones. La hoja se corre por dentro. */
 body { background: url(../../torneos-01/imagenes/madera.webp) center / 100% 100%; }
 body > header { text-shadow: 0 1px 4px #000, 0 0 12px #000; }
-#escena { inset: 72px auto var(--pie); left: 50%; top: 72px; translate: -50% 0; width: min(66rem, calc(100vw - 28px)); height: auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: none; box-shadow: none; }
+#escena { z-index: 1; inset: 72px 0 var(--pie); top: 72px; margin-inline: auto; translate: none; width: min(66rem, calc(100vw - 28px)); height: auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: none; box-shadow: none; }
 
-.tablilla { position: relative; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 1.6rem .9rem .9rem; margin-bottom: .2rem; border-radius: 1rem; background: url(../../torneos-01/imagenes/carton.webp) center / cover; box-shadow: 0 18px 40px #000a, inset 0 0 0 1px #fff0cf60, inset 0 -8px 18px #6b3c1c70; }
+.tablilla { position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 1.6rem .9rem .9rem; margin-bottom: .2rem; border-radius: 1rem; background: url(../../torneos-01/imagenes/carton.webp) center / cover; box-shadow: 0 18px 40px #000a, inset 0 0 0 1px #fff0cf60, inset 0 -8px 18px #6b3c1c70; }
 .broche { position: absolute; z-index: 2; left: 50%; top: -.7rem; width: min(13rem, 46%); height: 2.3rem; translate: -50%; border-radius: .5rem .5rem .3rem .3rem; background: linear-gradient(#f7f8f9, #aab1b8 45%, #7c848c 55%, #cfd4d9); box-shadow: 0 4px 7px #0007, inset 0 1px 0 #fff; }
 .broche::before { content: ''; position: absolute; left: 50%; top: -.55rem; width: 3.6rem; height: 1rem; translate: -50%; border: .28rem solid #9aa1a9; border-bottom: 0; border-radius: 1.8rem 1.8rem 0 0; }
 .broche::after { content: ''; position: absolute; inset: auto .5rem .35rem; height: .3rem; border-radius: 1rem; background: #0003; box-shadow: 0 1px 0 #fff8; }
@@ -47,7 +47,7 @@ body > header { text-shadow: 0 1px 4px #000, 0 0 12px #000; }
   .casillero:not(.chico) { width: min(44px, 100%); min-width: 41px; }
 }
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
-  #escena { top: 14px; left: auto; right: 8px; translate: none; width: calc(100vw - 10.5rem); } .tablilla { padding-top: 1.1rem; } .hoja-blanca { padding: .9rem .8rem; }
+  #escena { top: 14px; left: auto; right: 8px; margin: 0; width: calc(100vw - 10.5rem); } .tablilla { padding-top: 1.1rem; } .hoja-blanca { padding: .9rem .8rem; }
   body { --despues-del-menu: 10px; } body > header { inset: 56px auto auto 10px; width: 8.4rem; display: block; } body > header p { white-space: normal; display: block; }
   .semana { display: block; } .nota-pegada { margin-top: 1.4rem; }
 }

@@ -1,8 +1,9 @@
-# Planilla 01: armar la semana del entrenador (borrador)
+# Planilla 01: la semana del entrenador (borrador)
 
 Una tablilla con broche. Hoja "La semana": una fila por alumno y una columna por cosa (pedido, charla, psicólogo, video, kinesio); abajo, lo del entrenador (redes, curso, vacaciones y lo que ya tiene ocupado); pegada, la nota del principal (sus consejos al ayudante o, de principal, la propuesta, que además aparece en lápiz en la grilla). Hoja "Torneos": a cuáles de la semana acompaña y los que vienen.
 
 - Reutiliza: el cartón de "Mis torneos", la madera, las fotos de cada alumno y los datos de la pizarra (`pizarra-01/datos.js`). El broche está dibujado en la hoja de estilo.
-- Falta: avanzar la semana y el balance.
+- Pasar la semana (`avance.js`): botón abajo a la derecha, la hoja se levanta y queda el balance (`balance.js` y `vistas/balance.js`): títulos, lo que se hizo con las acciones, estrés, plata y lo que entrenó cada alumno, con los números que subieron. Al seguir, los avisos con los papeles de `comun/avisos/`, y la semana nueva. Los avisos de alumnos se completan con sus nombres.
+- Falta: cómo le fue a cada alumno en cada torneo (pedido al motor) y "Hasta que pase algo".
 - Probar: `python3 -m http.server 8766` en la raíz y `python3 prueba/prueba.py [carpeta]`; suelta, con sus casos, en `index.html`.
 - El trabajador de prueba es el de la pizarra (`pizarra-01/prueba/alumnos.js`): suple la cara de los alumnos, pedida al motor.

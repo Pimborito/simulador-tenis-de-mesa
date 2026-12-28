@@ -4,6 +4,7 @@
 import { crearPantalla } from '../comun/objetos/pantalla.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { planillaALaVista } from './datos.js';
+import { crearAvance } from './avance.js';
 import { planilla } from './vistas/planilla.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
@@ -23,13 +24,14 @@ const LISTO = { charlas: 'una charla', psicologo: 'el psicólogo', videos: 'un v
 
 export const pantalla = crearPantalla({
   lugar: { titulo: 'La planilla', nombre: 'La planilla de la semana' }, vuelve: { pantalla: 'oficina', lugar: 'Oficina' },
-  hojas: [aca('estilos/planilla.css')],
+  hojas: [aca('../comun/avisos/avisos.css'), aca('estilos/planilla.css'), aca('estilos/balance.css')],
   leer, vista: planilla, objetos: {},
-  alEmpezar: () => ({ hoja: 'semana' }),
+  alEmpezar: () => ({ hoja: 'semana', balance: null }),
   fotosDe: ({ alumnos }) => alumnos.map((a) => a.cara),
-  acciones({ estado, dibujar, mandar, decir }) {
+  acciones({ estado, dibujar, mandar, decir, releer, enviar }) {
     const alumno = (id) => estado.datos.alumnos.find((a) => a.id === id);
     return {
+      ...crearAvance({ estado, dibujar, decir, releer, enviar }),
       hoja(cual) { estado.hoja = cual; decir(''); dibujar(); document.querySelector('.hoja-blanca').scrollTop = 0; },
       /** `clave|id`: un casillero de la grilla. */
       casillero(que) {
