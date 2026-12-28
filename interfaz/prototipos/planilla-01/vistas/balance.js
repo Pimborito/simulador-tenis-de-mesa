@@ -23,8 +23,10 @@ function comoQuedaste({ estres, plata }) {
 
 export function balance(b) {
   const titulos = b.alumnos.flatMap((a) => a.titulos.map((t) => `Título para ${a.nombre}: ${t}`));
-  return `<div class="encabezado del-balance"><h2>Cómo salió la semana</h2><p>${limpio(b.fecha)}</p></div>
+  const varias = b.cuantas > 1;
+  return `<div class="encabezado del-balance"><h2>${varias ? `Pasaron ${b.cuantas} semanas` : 'Cómo salió la semana'}</h2><p>${varias ? 'Desde: ' : ''}${limpio(b.fecha)}</p></div>
+    ${b.motivos.length ? `<p class="por-que-freno">${b.motivos.map(limpio).join('<br>')}</p>` : ''}
     ${titulos.length ? `<p class="los-titulos">${titulos.map(limpio).join('<br>')}</p>` : ''}
-    <div class="balance"><aside><section class="lo-hecho"><h3>Lo que hiciste</h3>${b.hecho.length ? `<ul>${b.hecho.map(hecho).join('')}</ul>` : '<p>No usaste acciones en tus alumnos.</p>'}${b.sinUsar ? `<p class="al-pie">Te ${b.sinUsar === 1 ? 'quedó 1 acción' : `quedaron ${b.sinUsar} acciones`} sin usar.</p>` : ''}</section>${comoQuedaste(b)}</aside>
+    <div class="balance"><aside><section class="lo-hecho"><h3>Lo que hiciste${varias ? ' la primera' : ''}</h3>${b.hecho.length ? `<ul>${b.hecho.map(hecho).join('')}</ul>` : '<p>No usaste acciones en tus alumnos.</p>'}${b.sinUsar ? `<p class="al-pie">Te ${b.sinUsar === 1 ? 'quedó 1 acción' : `quedaron ${b.sinUsar} acciones`} sin usar.</p>` : ''}${varias ? '<p class="al-pie">Las demás pasaron sin usar acciones.</p>' : ''}</section>${comoQuedaste(b)}</aside>
     <section class="lo-entrenado"><h3>Lo que entrenaron</h3>${b.alumnos.length ? `<ul>${b.alumnos.map(alumno).join('')}</ul>` : '<p>Todavía no tenés alumnos.</p>'}</section></div>`;
 }

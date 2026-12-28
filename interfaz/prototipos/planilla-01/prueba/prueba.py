@@ -1,7 +1,7 @@
 """Prueba de Planilla 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
 En 8 tamaños y con todos los casos: las dos hojas, sin errores de consola, cosas fuera de la hoja, textos cortados, cosas encimadas ni botones chicos.
-Y pasando la semana: el balance, los avisos y la semana nueva.
+Y pasando la semana: el balance, los avisos y la semana nueva; y con "Hasta que pase algo", el papel de qué frena, las semanas pasando y el balance de todas.
 Una vez: que lo que se marca quede marcado y gaste acciones, que se pueda borrar, y lo mismo con las redes, los torneos, los consejos y la propuesta."""
 import sys
 from playwright.sync_api import sync_playwright
@@ -15,14 +15,14 @@ fallas = []
 REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quien = (e) => e.tagName + '.' + (e.className.baseVal ?? e.className) + ' "' + e.textContent.trim().slice(0, 28) + '"';
   const hoja = document.querySelector('.hoja-blanca'), borde = caja(hoja);
   if (hoja.scrollWidth > hoja.clientWidth + 1) x.push('la hoja se corre de costado');
-  for (const e of document.querySelectorAll('.hoja-blanca *, body > footer .puerta, body > header *, .de-la-semana, #papeles *')) { const c = caja(e); if (!c.width || e.closest('svg') || e.matches('.solo-lector')) continue;
+  for (const e of document.querySelectorAll('.hoja-blanca *, body > footer .puerta, body > header *, .de-la-semana *, #papeles *')) { const c = caja(e); if (!c.width || e.closest('svg') || e.matches('.solo-lector')) continue;
     if (c.left < -1 || c.right > innerWidth + 1) x.push('se sale a los costados: ' + quien(e));
     if (hoja.contains(e) && (c.left < borde.left - 1 || c.right > borde.right + 1)) x.push('se sale de la hoja: ' + quien(e));
     if (!e.matches('.hoja-blanca *:has(img), img') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block', 'table-cell', 'table', 'table-row', 'table-row-group', 'table-header-group'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien(e));
     if (e.matches('th') && e.scrollWidth > e.clientWidth + 2) x.push('título de columna cortado: ' + quien(e));
     if (e.matches('button') && (c.height < 41 || c.width < 41)) x.push('boton chico (' + Math.round(c.width) + ' x ' + Math.round(c.height) + '): ' + quien(e)); }
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-  const s = [...document.querySelectorAll('body > header h1, body > header p, .menu-boton, .tablilla, body > footer .puerta, .de-la-semana')].filter((e) => caja(e).width);
+  const s = [...document.querySelectorAll('body > header h1, body > header p, .menu-boton, .tablilla, body > footer .puerta, .saltear, .de-la-semana > .oro')].filter((e) => caja(e).width);
   for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) if (pisa(caja(s[i]), caja(s[j]))) x.push('se pisan: ' + quien(s[i]) + ' y ' + quien(s[j]));
   if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
   return [...new Set(x)]; }'''
@@ -61,6 +61,11 @@ with sync_playwright() as p:
             mirar(f'aviso{n}'); tocar(g, '#papeles .aviso-opciones button'); g.wait_for_timeout(500)
         if g.locator('#papeles').count() or not g.locator('[data-a=avanzar]').count(): fallas.append(f'{aqui}: no llegó a la semana nueva')
         mirar('semana-nueva')
+        tocar(g, '[data-a=frenos]'); g.wait_for_timeout(500); mirar('que-frena'); tocar(g, '[data-a=cerrarPapel]')
+        antes = g.inner_text('#fecha'); g.locator('[data-a=saltar]').click(); g.wait_for_selector('.las-que-pasan', timeout=30000); g.wait_for_function('document.querySelectorAll(".las-que-pasan li").length > 2 || document.querySelector("[data-a=seguirSemana]")', timeout=100000); mirar('pasando')
+        g.wait_for_selector('[data-a=seguirSemana]', timeout=200000); g.wait_for_function('!document.body.classList.contains("ocupado")', timeout=60000); g.wait_for_timeout(800); mirar('varias')
+        if g.inner_text('#fecha') == antes: fallas.append(f'{aqui}: no pasaron las semanas')
+        if not g.locator('.por-que-freno').count(): fallas.append(f'{aqui}: no dice por qué frenó')
 
     for ancho, alto in [t for t in TAMANOS if len(sys.argv) < 3 or t[0] == int(sys.argv[2])]:
         for caso in ('ayudante', 'principalConTorneo'): g = abrir(ancho, alto, caso); recorrer(g, f'{ancho}x{alto}-{caso}'); g.close()
@@ -85,6 +90,14 @@ with sync_playwright() as p:
     tocar(g, '[data-a=propuesta]'); esperar('o todo junto', g.locator('.grilla .lapiz').count() == 0 and 'Borrar' in g.inner_text('[data-a=propuesta]'))
     g.wait_for_timeout(500); capturas and g.screenshot(path=f'{capturas}/en-limpio.png')
     tocar(g, '[data-a=propuesta]'); esperar('y se puede borrar', g.locator('.grilla .lapiz').count() == lapiz); g.close()
+    # hasta que pase algo: con todo apagado llega al máximo, y se puede frenar a mano
+    g = abrir(393, 873, 'ayudante'); tocar(g, '[data-a=frenos]'); tocar(g, '[data-a="freno:importantes"]'); tocar(g, '[data-a="maximo:4"]')
+    esperar('se apaga una opción y se elige el máximo', g.get_attribute('[data-a="freno:importantes"]', 'aria-checked') == 'false' and g.get_attribute('[data-a="maximo:4"]', 'aria-pressed') == 'true'); tocar(g, '[data-a=cerrarPapel]')
+    tocar(g, '[data-a=frenos]'); esperar('y queda elegido', g.get_attribute('[data-a="freno:importantes"]', 'aria-checked') == 'false'); tocar(g, '[data-a=cerrarPapel]')
+    g.locator('[data-a=saltar]').click(); g.wait_for_selector('[data-a=seguirSemana]', timeout=200000); g.wait_for_function('!document.body.classList.contains("ocupado")', timeout=60000)
+    texto = g.inner_text('.hoja-blanca'); esperar('pasan varias semanas seguidas: ' + texto.split(chr(10))[0], 'PASARON' in texto.upper()); g.close()
+    g = abrir(393, 873, 'ayudante'); g.locator('[data-a=saltar]').click(); g.wait_for_selector('[data-frenar]'); g.locator('[data-frenar]').click(); g.wait_for_selector('[data-a=seguirSemana]', timeout=200000)
+    esperar('se frena a mano', 'Frenaste vos' in g.inner_text('.hoja-blanca') or 'Esta semana hay' in g.inner_text('.hoja-blanca')); g.close()
     navegador.close()
 
 for f in fallas: print('FALLA', f)

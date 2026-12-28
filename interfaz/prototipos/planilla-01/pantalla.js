@@ -26,12 +26,12 @@ export const pantalla = crearPantalla({
   lugar: { titulo: 'La planilla', nombre: 'La planilla de la semana' }, vuelve: { pantalla: 'oficina', lugar: 'Oficina' },
   hojas: [aca('../comun/avisos/avisos.css'), aca('estilos/planilla.css'), aca('estilos/balance.css')],
   leer, vista: planilla, objetos: {},
-  alEmpezar: () => ({ hoja: 'semana', balance: null }),
+  alEmpezar: () => ({ hoja: 'semana', balance: null, pasando: null }),
   fotosDe: ({ alumnos }) => alumnos.map((a) => a.cara),
-  acciones({ estado, dibujar, mandar, decir, releer, enviar }) {
+  acciones({ estado, dibujar, mandar, decir, releer, enviar, apuntes, apuntar }) {
     const alumno = (id) => estado.datos.alumnos.find((a) => a.id === id);
     return {
-      ...crearAvance({ estado, dibujar, decir, releer, enviar }),
+      ...crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar }),
       hoja(cual) { estado.hoja = cual; decir(''); dibujar(); document.querySelector('.hoja-blanca').scrollTop = 0; },
       /** `clave|id`: un casillero de la grilla. */
       casillero(que) {

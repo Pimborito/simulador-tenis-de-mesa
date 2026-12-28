@@ -23,7 +23,7 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {(cual: string, estado: object) => Promise<void>} [op.antesDeAbrir] lo que hay que tener listo antes de sacar un objeto
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
  * @param {() => object} [op.alEmpezar] lo que vuelve a cero al entrar, como la página de un álbum
- * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function, irA: (pantalla: string, datos?: object) => Promise<void> }) => Record<string, Function>} op.acciones qué hace cada botón propio
+ * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function, irA: (pantalla: string, datos?: object) => Promise<void>, apuntes: () => object, apuntar: (cambios: object) => void }) => Record<string, Function>} op.acciones qué hace cada botón propio; `apuntes` es lo que la pantalla recuerda de cada vida
  * @param {(estado: object, campo: HTMLInputElement, deCerca: HTMLElement) => void} [op.alEscribir] cuando se mueve una barra o se escribe
  * @param {(escena: HTMLElement) => void} [op.alDibujar] después de dibujar el lugar, para acomodar lo que va sobre la foto
  * @param {(senal: AbortSignal) => void} [op.alMontar] escuchas propias, que terminan con `senal`
@@ -102,7 +102,7 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
       async abrir(cual) { decir(''); await antesDeAbrir(cual, s); perdido = []; Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
       volver,
       salir: () => irse(vuelve.pantalla, { vida }),
-      ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar, irA: (cual, conQue) => ir(cual, { vida, ...conQue }, { reemplaza: true }) }),
+      ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar, irA: (cual, conQue) => ir(cual, { vida, ...conQue }, { reemplaza: true }), apuntes: () => vidas.apuntes(vida), apuntar: (cambios) => vidas.apuntar(vida, cambios) }),
     };
 
     /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */

@@ -1,12 +1,17 @@
-// Pasar la semana: se juega, se da vuelta la hoja y queda el balance. Al seguir llegan los avisos, cada uno con su papel, y después la semana nueva.
+// Pasar una semana o varias: se juega, se da vuelta la hoja y queda el balance. Al seguir llegan los avisos, cada uno con su papel, y
+// después la semana nueva. Con "Hasta que pase algo" pasan de a una hasta que algo frena (ver `saltar.js`).
 
 import { avisoDelMotor } from '../comun/avisos/avisos.js';
 import { escudoDe } from '../comun/escudo.js';
 import { balanceALaVista } from './balance.js';
+import { DE_ENTRADA, competenciaQueFrena, estresLlegoARojo, sigueDeLargo } from './saltar.js';
+import { papelDeFrenos } from './vistas/saltar.js';
 
-const DEL_BALANCE = ['accionesDeLaSemana', 'entrenamientoDeAlumnos', 'historialEconomia', 'nivelDeVida'];
+const DE_CADA_SEMANA = ['entrenamientoDeAlumnos', 'historialEconomia', 'nivelDeVida'];
+const MINIMO_POR_SEMANA = 500; // para que cada renglón se llegue a leer
 const enLista = (nombres) => (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]);
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Los avisos de alumnos llegan sin decir de quién son: se completa con los nombres. */
 function conNombres(freno, { fichas }) {
@@ -29,8 +34,9 @@ function darVuelta(dibujar) {
   copia.animate([{ transform: 'perspective(1600px) rotateX(0)', filter: 'brightness(1)' }, { transform: 'perspective(1600px) rotateX(96deg)', filter: 'brightness(.8)' }], { duration: 620, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).finished.finally(() => copia.remove());
 }
 
-export function crearAvance({ estado, dibujar, decir, releer, enviar }) {
+export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar }) {
   const ver = async (pantalla) => (await enviar('ver', { pantalla })).datos;
+  const elegidos = () => ({ ...DE_ENTRADA, ...apuntes().frenosDelEntrenador });
   let freno = null; let antes = null;
 
   const sacarPapel = () => { document.querySelector('#papeles')?.remove(); document.querySelector('#escena').inert = false; };
@@ -51,22 +57,73 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar }) {
     sacarPapel(); if (contestado) await releer(); dibujar(); document.querySelector('.hoja-blanca').scrollTop = 0;
   }
 
+  const responder = async (clave) => { const r = await enviar('responder', { freno: freno.id, clave }); if (!r.ok) throw new Error(r.motivo); freno = r.estado.freno ?? null; };
+  /** Juega una semana y junta lo que dejó. */
+  async function jugar() {
+    const r = await enviar('continuar');
+    if (!r.ok) throw new Error(r.motivo);
+    freno = r.estado.freno ?? null;
+    const leidas = await Promise.all(DE_CADA_SEMANA.map(ver));
+    return { ...Object.fromEntries(DE_CADA_SEMANA.map((clave, i) => [clave, leidas[i]])), titulos: r.titulos ?? [] };
+  }
+  async function cerrar(semanas, motivos) {
+    const accionesDeLaSemana = semanas.accionesDeLaPrimera;
+    await releer();
+    estado.balance = balanceALaVista(antes, estado.datos, semanas, { accionesDeLaSemana, motivos });
+    estado.pasando = null; estado.hoja = 'semana'; decir(''); darVuelta(dibujar);
+  }
+
+  async function avanzar() {
+    antes = estado.datos; decir('Pasando la semana…');
+    const semanas = [await jugar()];
+    semanas.accionesDeLaPrimera = await ver('accionesDeLaSemana');
+    await cerrar(semanas, []);
+  }
+
+  async function hastaQuePaseAlgo() {
+    antes = estado.datos; decir('');
+    const e = elegidos(); const semanas = []; const motivos = []; const pasan = { semanas: [], maximo: e.maximo };
+    let frenar = false; let fecha = antes.fecha; let estres = antes.estres; let sinPlata = false;
+    const mostrar = () => {
+      estado.pasando = pasan; dibujar(); document.querySelector('#fecha').textContent = fecha;
+      const hoja = document.querySelector('.hoja-blanca'); hoja.scrollTop = hoja.scrollHeight;
+      document.querySelector('[data-frenar]').onclick = ({ currentTarget }) => { frenar = true; currentTarget.textContent = 'Frenando…'; currentTarget.disabled = true; };
+      if (frenar) document.querySelector('[data-frenar]').disabled = true;
+    };
+    mostrar();
+    while (!semanas.length || (!motivos.length && !freno && !frenar && semanas.length < e.maximo)) {
+      const desde = performance.now();
+      const semana = await jugar();
+      if (!semanas.length) semanas.accionesDeLaPrimera = await ver('accionesDeLaSemana');
+      semanas.push(semana);
+      const nombres = Object.fromEntries(antes.alumnos.map((a) => [a.id, a.nombre]));
+      const pasaron = semana.titulos.map((t) => `${nombres[t.alumnoId] ?? 'Un alumno'}: campeón, ${t.texto ?? 'un título'}.`);
+      // los avisos apagados se contestan solos y quedan contados; la falta de plata frena la primera vez
+      let falta = false;
+      while (freno && (sigueDeLargo(freno, e) || (freno.tipo === 'sinPlata' && sinPlata))) { falta ||= freno.tipo === 'sinPlata'; pasaron.push(`${conNombres(freno, antes).titulo}.`); await responder(freno.porDefecto); }
+      sinPlata = falta || freno?.tipo === 'sinPlata';
+      pasan.semanas.push({ fecha, pasaron });
+      const sigue = (await enviar('estado')).estado.fechaEscrita; fecha = sigue ? sigue[0].toUpperCase() + sigue.slice(1) : fecha;
+      const ahora = semana.nivelDeVida.estres.valor;
+      if (estresLlegoARojo(estres, ahora)) motivos.push('Tu estrés llegó a rojo.');
+      estres = ahora;
+      const competencia = competenciaQueFrena((await ver('presencia')).competencias, e); if (competencia) motivos.push(competencia);
+      mostrar();
+      await esperar(Math.max(0, MINIMO_POR_SEMANA - (performance.now() - desde)));
+    }
+    if (freno) motivos.push(`Te frenó un aviso: ${conNombres(freno, antes).titulo}.`);
+    if (frenar) motivos.push('Frenaste vos.');
+    else if (!motivos.length) motivos.push(`Llegaste al máximo de ${e.maximo} semanas.`);
+    await cerrar(semanas, motivos);
+  }
+
   return {
-    async avanzar() {
-      antes = estado.datos; decir('Pasando la semana…');
-      const r = await enviar('continuar');
-      if (!r.ok) return decir(r.motivo, true);
-      freno = r.estado.freno ?? null;
-      const leidas = await Promise.all(DEL_BALANCE.map(ver));
-      await releer();
-      estado.balance = balanceALaVista(antes, estado.datos, { ...Object.fromEntries(DEL_BALANCE.map((clave, i) => [clave, leidas[i]])), titulos: r.titulos ?? [] });
-      estado.hoja = 'semana'; decir(''); darVuelta(dibujar);
-    },
-    async seguirSemana() { estado.balance = null; const pendiente = Boolean(freno); if (!pendiente) return darVuelta(dibujar); dibujar(); await avisar(); },
-    async contestar(clave) {
-      const r = await enviar('responder', { freno: freno.id, clave });
-      if (!r.ok) return decir(r.motivo, true);
-      freno = r.estado.freno ?? null; await avisar({ contestado: true });
-    },
+    avanzar, saltar: hastaQuePaseAlgo,
+    frenos() { ponerPapel(papelDeFrenos(elegidos())); },
+    freno(clave) { apuntar({ frenosDelEntrenador: { ...elegidos(), [clave]: !elegidos()[clave] } }); document.querySelector(`[data-a="freno:${clave}"]`).setAttribute('aria-checked', elegidos()[clave]); },
+    maximo(n) { apuntar({ frenosDelEntrenador: { ...elegidos(), maximo: Number(n) } }); for (const b of document.querySelectorAll('[data-a^="maximo:"]')) b.setAttribute('aria-pressed', b.dataset.a === `maximo:${n}`); },
+    cerrarPapel: sacarPapel,
+    async seguirSemana() { estado.balance = null; if (!freno) return darVuelta(dibujar); dibujar(); await avisar(); },
+    async contestar(clave) { await responder(clave); await avisar({ contestado: true }); },
   };
 }
