@@ -6,7 +6,7 @@
 // error de la prueba, es algo para mirar. Todos los montos van en pesos de 2026.
 
 import { nivelDeEntrenador } from '../engine/entrenador/profeDelUsuario.js';
-import { atributoDelEntrenador } from '../engine/entrenador/atributosDelEntrenador.js';
+import { atributoDelEntrenador, tipoDelEntrenador, tipoNatural, topeDelAtributo } from '../engine/entrenador/atributosDelEntrenador.js';
 import { sociosDelClub, cupoDeSocios } from '../engine/club/lugar.js';
 import { cuotaQueAceptan } from '../engine/club/cuota.js';
 import { cuentaDelClub } from '../engine/club/caja.js';
@@ -252,7 +252,9 @@ export function crearSeguimiento(partida) {
   /** Sus atributos, su nivel y el que tendría sin nada de lo aprendido haciendo y estudiando. */
   function comoQuedo(e) {
     const sinAprender = { ...e, atributos: Object.fromEntries(Object.entries(e.atributos).map(([k, a]) => [k, { ...a, ganado: 0 }])) };
-    return { nivel: nivelDeEntrenador(e), sinAprender: nivelDeEntrenador(sinAprender), valores: Object.fromEntries(Object.keys(e.atributos).map((k) => [k, Math.round(atributoDelEntrenador(e, k))])) };
+    const enElTope = Object.keys(e.atributos).filter((k) => atributoDelEntrenador(e, k) >= topeDelAtributo(e, k) - 0.5);
+    const tipo = `${tipoDelEntrenador(e)}${tipoDelEntrenador(e) === tipoNatural(e) ? ' (natural)' : ''}`;
+    return { tipo, enElTope, nivel: nivelDeEntrenador(e), sinAprender: nivelDeEntrenador(sinAprender), valores: Object.fromEntries(Object.keys(e.atributos).map((k) => [k, Math.round(atributoDelEntrenador(e, k))])) };
   }
 
   function anioCerrado(r) {
@@ -364,6 +366,7 @@ export function crearSeguimiento(partida) {
         console.log(`   estudió: capacitaciones ${Object.entries(capacitaciones).map(([k, n]) => `${k} ${n}`).join(', ') || 'ninguna'} | pasantías ${pasantias} (${millones(gastado)})`);
         const q = vida.atributos;
         if (q) console.log(`   atributos al retirarse: nivel ${q.nivel} (sin aprender nada sería ${q.sinAprender}) | ${Object.entries(q.valores).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+        if (q) console.log(`   tipo: ${q.tipo} | en su tope: ${q.enElTope.join(', ') || 'ninguno'}`);
         if (q && Object.values(q.valores).filter((n) => n >= 95).length >= 3) ojo('tres atributos o más quedan pegados al máximo');
         console.log(`   lesiones de sus alumnos: ${(vida.lesionesDeAlumnos / Math.max(1, vida.alumnosPorSemana / 52)).toFixed(2)} por alumno y por año`);
         console.log(`   en qué gastó (años con cada cosa): ${Object.entries(vida.semanasCon).map(([k, n]) => `${k} ${anios(n)}`).join(', ') || 'nada'} | giras ${vida.giras}, becas ${vida.becas}, talentos de la escuelita ${vida.talentos}`);
