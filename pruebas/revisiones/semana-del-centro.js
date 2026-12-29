@@ -152,11 +152,26 @@ console.log('\n4. Torneos cerca y concentraciones');
   verificar(ver('inicioJugador').concentracion?.torneo === c.def.torneo && ver('planDelProfe').delCentro, `la API dice que está allá: "${ver('inicioJugador').concentracion?.texto}"`);
   const motivo = motivoPorQuienEs(q, 'grandSlam');
   verificar(/Mirandela/.test(motivo ?? ''), `en los torneos de acá no se puede anotar: "${motivo}"`);
+  const concentracion = () => ver('inicioJugador').concentracion;
+  const avisar = (noVa) => juego.enviar({ tipo: 'noIrALaConcentracion', noVa });
+  const no = avisar(true);
+  verificar(no.ok && concentracion().va === false && concentracion().puedeCambiar && !ver('plantilla').enElCentro && !motivoPorQuienEs(q, 'grandSlam')?.includes('Mirandela'), `avisando que no va, sigue en su club: "${concentracion().texto}"`);
+  verificar(!avisar(true).ok && avisar(false).ok && concentracion().va && ver('plantilla').enElCentro, 'antes de jugar la semana puede arrepentirse');
+  const copia = desempaquetar(empaquetar(q));
   q.mundo.semana = c.hasta + 1;
   verificar(!planDelProfe(q)?.delCentro && ver('inicioJugador').concentracion === null, 'la semana del torneo ya no está en el centro');
   q.mundo.semana = c.desde;
   jugarSemana(q, {});
   verificar(q.usuario.plantillaEnElCentro && q.mundo.internacional.europa.concentracion?.ids.includes(q.usuario.id), 'la primera semana ya se juega en el centro, y el mundo lo anota igual');
+  // Sin ir: la semana se juega en su club, el mundo no lo anota y ya no puede volver.
+  const sinIr = crearJuego({ partida: copia, autoguardar: false });
+  sinIr.enviar({ tipo: 'noIrALaConcentracion' });
+  const antes = JSON.stringify(copia.usuario.plantillaEnElCentro ?? null);
+  jugarSemana(copia, {});
+  const armada = copia.mundo.internacional.europa.concentracion;
+  verificar(!armada.ids.includes(copia.usuario.id) && armada.rechazaron.includes(copia.usuario.id) && JSON.stringify(copia.usuario.plantillaEnElCentro ?? null) === antes, 'sin ir, la juega en su club y el mundo no lo anota');
+  const tarde = sinIr.enviar({ tipo: 'noIrALaConcentracion', noVa: false });
+  verificar(copia.mundo.semana === c.desde + 1 && !tarde.ok && !planDelProfe(copia)?.delCentro, `la semana siguiente ya no puede volver ("${tarde.motivo}")`);
   q.mundo.semana = c.hasta; q.usuario.estado.cansancio = 60;
   verificar(torneoImportanteCerca(q)?.nombre === c.def.torneo && planDelProfe(q).modo === 'torneo', `en la última semana descarga ("${planDelProfe(q).motivos[0].texto}")`);
 }

@@ -16,13 +16,13 @@ import { sumarCansancio } from '../carga.js';
 
 /**
  * Antes de entrenar: el mercado (vencimientos, ventanas y lo que decidió el usuario) y la concentración de la semana.
- * @param {object} [op.inscripcion] inscripcionesUsuario.europa: { mercado, concentracion, jornada }
+ * @param {object} [op.inscripcion] inscripcionesUsuario.europa: { mercado, jornada }
  * @returns {{ mercado, concentracion, enMirandela: Set<string> }}
  */
 export function prepararSemanaEuropa(mundo, azar, { jugadorUsuario = null, inscripcion = {} } = {}) {
   limpiarPlanteles(mundo, jugadorUsuario, azar);
   const mercado = jugarSemanaMercado(mundo, azar, { jugadorUsuario, inscripcion: inscripcion.mercado ?? null });
-  const concentracion = prepararConcentracion(mundo, azar, { jugadorUsuario, inscripcion: inscripcion.concentracion ?? null });
+  const concentracion = prepararConcentracion(mundo, azar, { jugadorUsuario });
   return { mercado, concentracion, enMirandela: quienesEstanEnMirandela(mundo, jugadorUsuario) };
 }
 

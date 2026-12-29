@@ -215,7 +215,7 @@ export function nivelGrupoClub(mundo, clubId) {
  * Europa (v0.23): antes de entrenar, el mercado de pases y la concentración de la semana; quienes están en Mirandela
  * (los que viven allá y los concentrados) entrenan allá; después de los torneos de afuera, las ligas de Portugal y
  * Francia. Quien vive en Europa no juega lo de FeTeMBA; si vino al Campeonato Argentino o a un selectivo, vuelve.
- * inscripcionesUsuario.europa: { mercado: { acepta: ofertaId } o { vuelve }, concentracion: { noVa },
+ * inscripcionesUsuario.europa: { mercado: { acepta: ofertaId } o { vuelve },
  *   jornada: { ausencia } } (ver engine/internacional/europa.js).
  * @param {{ jugador, respuestas }} [op.pedidoDeDobles] le pide el dobles al capitán en cada serie de equipos de la semana (ver jugarSerie)
  * @param {function} [op.alAbrirEvento] (evento|null) => void, antes de jugar cada evento del calendario de la semana (y con null al terminar el calendario); lo que se juega fuera

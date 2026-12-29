@@ -1,6 +1,7 @@
 // Las decisiones de la semana del jugador que se arman de a una (v0.49): una franja de la plantilla, el pedido al profe, la inscripción
 // a un torneo, el curso y un préstamo. Cada función valida y devuelve `{ ok, motivo? }`; lo que sale mal sale con el motivo escrito.
 
+import { noIrALaConcentracion as avisarQueNoVa } from '../engine/internacional/mirandela.js';
 import { ACTIVIDADES, HOBBIES, DIAS, FRANJAS } from '../data/actividades.js';
 import { EJERCICIOS, INTENSIDADES } from '../data/ejercicios.js';
 import { CLASES_PARTICULARES } from '../data/carrera.js';
@@ -230,6 +231,20 @@ export function noIrConLaSeleccion(partida, decisiones, { clave, noVa = true }) 
   }
   decisiones.inscripciones = Object.fromEntries(Object.entries(inscripciones).filter(([, valor]) => valor === true || Object.keys(valor ?? {}).length));
   return { ok: true };
+}
+
+/**
+ * Avisa que no va a la concentración de la Selección, o que al final va (`noVa: false`) (v0.161.0). Cambia dónde pasa la semana, así que la que había armado
+ * no queda.
+ * @returns {{ ok: boolean, motivo?: string, sePerdio?: Array<{ clave, texto, motivo }> }}
+ */
+export function noIrALaConcentracion(partida, decisiones, { noVa = true }) {
+  if (typeof noVa !== 'boolean') return { ok: false, motivo: '"noVa" tiene que ser true o false' };
+  const r = avisarQueNoVa(partida.mundo, partida.usuario, noVa);
+  if (!r.ok) return r;
+  const sePerdio = decisiones.plantilla ? [{ clave: 'plantilla', texto: 'La semana que habías armado', motivo: noVa ? 'Ya no la pasás en Mirandela' : 'Ahora la pasás en Mirandela' }] : [];
+  delete decisiones.plantilla;
+  return { ...r, sePerdio };
 }
 
 /** Se vuelve de Europa esta semana, antes de que termine su contrato, o se arrepiente (`volver: false`) (v0.134.0). */

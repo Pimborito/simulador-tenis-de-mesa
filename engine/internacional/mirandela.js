@@ -44,21 +44,44 @@ export function concentracionDeLaSemana(anio, semana) {
   return concentracionesEnCurso(anio, semana).reduce((elegida, c) => (!elegida || c.def.semanas > elegida.def.semanas ? c : elegida), null);
 }
 
+/** Cada concentración de cada año: así se anota la que arma el mundo y la que el usuario avisó que no va. */
+const claveDe = (def, anio) => `${def.nombre}-${anio}`;
+
 /** La concentración de la semana ya armada por el mundo (null si todavía no llegó a ella). */
 function anotada(mundo, actual) {
   const c = mundo.internacional?.europa.concentracion;
-  return c && actual && c.clave === `${actual.def.nombre}-${mundo.anio}` ? c : null;
+  return c && actual && c.clave === claveDe(actual.def, mundo.anio) ? c : null;
 }
 
 /**
- * La concentración en la que está esta semana el jugador del usuario: `{ def, desde, hasta }` o null. Sale del calendario y de su lugar en la
- * Selección, así que vale desde que empieza la semana; el mundo recién la arma al jugarla (`prepararConcentracion`), y ahí puede haber dicho que no va.
+ * La concentración de esta semana a la que está convocado el jugador del usuario: `{ def, desde, hasta, va, puedeCambiar }`, o null si no lo está. Sale del
+ * calendario y de su lugar en la Selección, así que vale desde que empieza la semana. `va` es false si avisó que no; `puedeCambiar`, false cuando ya pasó una
+ * semana sin él y no puede volver.
  */
-export function concentracionDelUsuario(mundo, jugador) {
+export function suConcentracion(mundo, jugador) {
   const actual = concentracionDeLaSemana(mundo.anio, mundo.semana);
   if (!actual || jugador.retirado) return null;
   const c = anotada(mundo, actual);
-  return (c ? c.ids.includes(jugador.id) : esConvocable(mundo, jugador, actual.def)) ? actual : null;
+  const adentro = c ? c.ids.includes(jugador.id) : esConvocable(mundo, jugador, actual.def);
+  if (jugador.concentracionRechazada === claveDe(actual.def, mundo.anio)) return { ...actual, va: false, puedeCambiar: !c || adentro };
+  return adentro ? { ...actual, va: true, puedeCambiar: true } : null;
+}
+
+/** La concentración en la que está esta semana el jugador del usuario (convocado y sin haber avisado que no), o null. */
+export function concentracionDelUsuario(mundo, jugador) {
+  const suya = suConcentracion(mundo, jugador);
+  return suya?.va ? suya : null;
+}
+
+/** Avisa que no va a la concentración de estas semanas, o que al final va (`noVa: false`), mientras todavía se pueda. */
+export function noIrALaConcentracion(mundo, jugador, noVa = true) {
+  const suya = suConcentracion(mundo, jugador);
+  if (!suya) return { ok: false, motivo: 'Esta semana no estás convocado a ninguna concentración' };
+  if (!suya.puedeCambiar) return { ok: false, motivo: 'La concentración ya siguió sin vos' };
+  if (suya.va !== noVa) return { ok: false, motivo: noVa ? 'Ya habías avisado que no vas' : 'No habías avisado que no vas' };
+  if (noVa) jugador.concentracionRechazada = claveDe(suya.def, mundo.anio);
+  else delete jugador.concentracionRechazada;
+  return { ok: true };
 }
 
 /** Los ids de los concentrados esta semana; antes de que el mundo la arme, los convocables (todavía no se sabe quién va). */
@@ -84,20 +107,23 @@ export function torneoDeSuConcentracion(mundo, jugador) {
  * Al empezar una concentración, el cuerpo técnico convoca a los titulares de las categorías (y a los juveniles desde
  * cierta edad, en las largas). Los del mundo van según su dedicación; los que viven en Europa ya están; el del usuario
  * va salvo que diga que no.
- * @param {object} [inscripcion] del usuario: { noVa }
  * @returns {object|null} la concentración en curso: { nombre, anio, desde, hasta, ids, rechazaron }
  */
-export function prepararConcentracion(mundo, azar, { jugadorUsuario = null, inscripcion = null } = {}) {
+export function prepararConcentracion(mundo, azar, { jugadorUsuario = null } = {}) {
   const europa = mundo.internacional.europa;
   const actual = concentracionDeLaSemana(mundo.anio, mundo.semana);
   if (!actual) {
     europa.concentracion = null;
     return null;
   }
-  const clave = `${actual.def.nombre}-${mundo.anio}`;
+  const clave = claveDe(actual.def, mundo.anio);
+  const noVaElUsuario = jugadorUsuario?.concentracionRechazada === clave;
   if (europa.concentracion?.clave === clave) {
-    // El usuario puede dejarla en el medio.
-    if (jugadorUsuario && inscripcion?.noVa) europa.concentracion.ids = europa.concentracion.ids.filter((id) => id !== jugadorUsuario.id);
+    const c = europa.concentracion;
+    if (noVaElUsuario && c.ids.includes(jugadorUsuario.id)) {
+      c.ids = c.ids.filter((id) => id !== jugadorUsuario.id);
+      c.rechazaron.push(jugadorUsuario.id);
+    }
     return europa.concentracion;
   }
   const porId = new Map(jugadoresArgentinos(mundo, jugadorUsuario).map((j) => [j.id, j]));
@@ -121,7 +147,7 @@ export function prepararConcentracion(mundo, azar, { jugadorUsuario = null, insc
   for (const id of convocados) {
     const j = porId.get(id);
     if (!j || j.retirado) continue;
-    const va = j === jugadorUsuario ? !inscripcion?.noVa : viveAfuera(j) || azar.chance(ACEPTAN_CONCENTRACION[j.dedicacion] ?? 0.6);
+    const va = j === jugadorUsuario ? !noVaElUsuario : viveAfuera(j) || azar.chance(ACEPTAN_CONCENTRACION[j.dedicacion] ?? 0.6);
     (va ? ids : rechazaron).push(id);
   }
   europa.concentracion = { clave, nombre: actual.def.nombre, anio: mundo.anio, desde: actual.desde, hasta: actual.hasta, ids, rechazaron };

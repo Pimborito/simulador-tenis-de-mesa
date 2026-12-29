@@ -76,12 +76,12 @@ console.log('2. Volver antes');
   verificar(v.puede && !v.pedido && v.pierde.semanas === 31 - p.mundo.semana && v.pierde.sueldos.valor > 0 && v.pierde.pasaje.valor === pasajeDeVuelta(p) && !/[{}]|undefined|NaN/.test(v.pierde.texto), `dice qué pierde: "${v.pierde.texto}"`);
   verificar(a.volver().ok && a.europa().volver.pedido && /cambiar de idea/.test(a.europa().volver.textoDelPedido), 'lo pide y la pantalla lo dice');
   verificar(a.volver(false).ok && !a.europa().volver.pedido, 'y se puede arrepentir');
-  const d = { inscripciones: { selectivo: { noVa: ['mayores'] }, europa: { concentracion: { noVa: true } } } };
+  const d = { inscripciones: { selectivo: { noVa: ['mayores'] }, europa: { jornada: { ausencia: false } } } };
   const antes = JSON.stringify(d);
   volverDeEuropa(p, d, true);
   const con = structuredClone(d);
   volverDeEuropa(p, d, false);
-  verificar(con.inscripciones.selectivo && con.inscripciones.europa.concentracion.noVa && con.inscripciones.europa.mercado.vuelve && JSON.stringify(d) === antes, 'sin tocar lo demás que decidió');
+  verificar(con.inscripciones.selectivo && con.inscripciones.europa.jornada && con.inscripciones.europa.mercado.vuelve && JSON.stringify(d) === antes, 'sin tocar lo demás que decidió');
 
   const sinPlata = enEuropa({ saldo: 1000 });
   const b = abrir(sinPlata);

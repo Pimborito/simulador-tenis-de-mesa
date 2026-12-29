@@ -255,6 +255,16 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     anotarseAfuera: (m) => interactiva('jugador', (p, d) => jugador.anotarseAfuera(p, d, m)),
     pedirDobles: (m) => interactiva('jugador', (p, d) => jugador.pedirElDobles(p, d, m)),
     noIrConLaSeleccion: (m) => interactiva('jugador', (p, d) => jugador.noIrConLaSeleccion(p, d, m)),
+    noIrALaConcentracion: (m) => {
+      let sePerdio = [];
+      const r = interactiva('jugador', (p, d) => {
+        let hecho;
+        const caido = conLoDecidido(() => { hecho = jugador.noIrALaConcentracion(p, d, m); return hecho.ok; });
+        sePerdio = [...(hecho.sePerdio ?? []), ...caido];
+        return hecho;
+      });
+      return r.ok ? { ...r, sePerdio } : r;
+    },
     volverDeEuropa: (m) => interactiva('jugador', (p, d) => jugador.pedirVolverDeEuropa(p, d, m)),
     renovarEnEuropa: (m) => interactiva('jugador', (p, d) => jugador.pedirRenovarEnEuropa(p, d, m)),
     faltarAlEquipo: (m) => interactiva('jugador', (p, d) => jugador.faltarAlEquipo(p, d, m)),

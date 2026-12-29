@@ -2,7 +2,7 @@
 // la tabla de su liga, volver antes (v0.134.0) y renovar (v0.135.0). Solo lee; las
 // reglas están en engine/internacional/mercadoEuropa.js y ligasEuropa.js.
 
-import { concentracionDelUsuario } from '../../engine/internacional/mirandela.js';
+import { suConcentracion } from '../../engine/internacional/mirandela.js';
 import { buscarEquipo, proximaFechaDeSuEquipo, tablaDeLaDivision } from '../../engine/internacional/ligasEuropa.js';
 import { loQuePierdeSiVuelve, motivoDeNoVolver, ofertaDeRenovar, pidioRenovar, pidioVolver } from '../../engine/carrera/contratoEnEuropa.js';
 import { llenar, concordancia } from '../../engine/textos.js';
@@ -90,16 +90,21 @@ function tablaDeSuLiga({ division }, equipoId) {
 const TEXTO_CONCENTRADO = {
   varias: 'Estás concentrad{o} en Mirandela para el {torneo}: quedan {semanas} semanas',
   ultima: 'Estás concentrad{o} en Mirandela para el {torneo}: es la última semana',
+  noVa: 'Avisaste que no vas a la concentración para el {torneo}',
 };
 
-/** La concentración con la Selección en la que está esta semana (entrena en el centro de Mirandela), o null. */
+/**
+ * La concentración con la Selección de esta semana a la que está convocado, o null. Con `va: true` entrena en el centro de Mirandela; `puedeCambiar` es si
+ * todavía puede avisar que no va (o que al final va).
+ */
 export function vistaDeLaConcentracion({ mundo, usuario }) {
-  const c = concentracionDelUsuario(mundo, usuario);
+  const c = suConcentracion(mundo, usuario);
   if (!c) return null;
   const quedanSemanas = c.hasta - mundo.semana + 1;
   return {
     nombre: c.def.nombre, torneo: c.def.torneo, desde: fechaDeLaSemana({ anio: mundo.anio, semana: c.desde }), hasta: fechaDeLaSemana({ anio: mundo.anio, semana: c.hasta }), quedanSemanas,
-    texto: llenar(TEXTO_CONCENTRADO[quedanSemanas === 1 ? 'ultima' : 'varias'], { torneo: c.def.torneo, semanas: quedanSemanas, ...concordancia(usuario) }),
+    va: c.va, puedeCambiar: c.puedeCambiar,
+    texto: llenar(TEXTO_CONCENTRADO[!c.va ? 'noVa' : quedanSemanas === 1 ? 'ultima' : 'varias'], { torneo: c.def.torneo, semanas: quedanSemanas, ...concordancia(usuario) }),
   };
 }
 

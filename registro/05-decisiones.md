@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 29/12/2026 | Concentración (v0.161.0): se puede avisar que no va; vale para toda esa concentración y no cambia si juega el torneo | Vigente |
 | 29/12/2026 | Concentración de la Selección (v0.160.0): el juego toma que está en Mirandela desde que empieza la primera semana y hasta la anterior al torneo; en esas semanas entrena en el centro y no juega los torneos de acá; los WTT quedan como estaban | Vigente |
 | 28/12/2026 | El ranking de la Federación es uno solo, con caballeros y damas juntos (v0.159.0). | Vigente |
 | 28/12/2026 | Al titular de la Selección la federación le paga solo los WTT de la Argentina y lo que se juega con la Selección; los de afuera los paga él (v0.159.0). Es lo que cree Román; no hay dato confirmado. | Vigente |
