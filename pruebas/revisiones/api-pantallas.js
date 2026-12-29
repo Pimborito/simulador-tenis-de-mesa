@@ -53,6 +53,8 @@ const e = crearJuego();
 e.enviar({ tipo: 'nuevaPartida', semilla, arranque: 'deGrande', edad: 24, estilo: 'defensor' });
 r = e.enviar({ tipo: 'accion', id: 'retirarse' });
 verificar(r.ok && r.estado.etapa === 'entrenador', 'retirarse de jugador pasa a entrenador');
+verificar(r.estado.estado === 'frenoPendiente' && r.estado.freno.tipo === 'tipoDeEntrenador', 'primero elige qué tipo de entrenador va a ser');
+r = e.enviar({ tipo: 'responder', freno: r.estado.freno.id, clave: r.estado.freno.porDefecto });
 verificar(r.estado.estado === 'frenoPendiente' && r.estado.freno.tipo === 'sinClub', 'sin club: tiene que elegir una propuesta');
 const aceptar = r.estado.freno.opciones[0].clave;
 r = e.enviar({ tipo: 'responder', freno: r.estado.freno.id, clave: aceptar });

@@ -49,11 +49,11 @@ export function familiaDeLaProximaVida({ semilla, vidas }, modo = 'nuevo') {
  * @param {string} [op.familia] solo en el modo 'nuevo' y para las pruebas; si falta, la que le toca
  * @returns {{ ok: boolean, motivo?: string, usuario?: object }}
  */
-export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, clubId, edad, sexo, nombre, estilo, familia, aspecto, pasado } = {}) {
+export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, clubId, edad, sexo, nombre, estilo, familia, aspecto, pasado, tipoDeEntrenador } = {}) {
   if (partida.etapa !== 'retirado') throw new Error('Solo se renace después de retirarse');
   if (!ARRANQUES[arranque]) return { ok: false, motivo: `Arranque desconocido: ${arranque}` };
   if (modo !== 'nuevo' && modo !== 'heredero') return { ok: false, motivo: `Modo desconocido: ${modo}` };
-  const mal = motivoDeNoAspecto(aspecto) ?? motivoDeNoPasado(arranque, pasado);
+  const mal = motivoDeNoAspecto(aspecto) ?? motivoDeNoPasado(arranque, pasado, tipoDeEntrenador);
   if (mal) return { ok: false, motivo: mal };
   const { mundo, azar, economia } = partida;
   const anterior = partida.usuario;
@@ -83,6 +83,6 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, c
   partida.ultimaSemana = null;
   partida.legado = null;
   delete partida.ultimoPrestamo;
-  if (arranque === DE_AYUDANTE.arranque) empezarDeAyudante(partida, pasado);
+  if (arranque === DE_AYUDANTE.arranque) empezarDeAyudante(partida, pasado, tipoDeEntrenador);
   return { ok: true, usuario };
 }

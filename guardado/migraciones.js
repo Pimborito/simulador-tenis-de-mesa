@@ -16,6 +16,7 @@ import { arrancarAtributos } from '../engine/entrenador/atributosDelEntrenador.j
 export const MIGRACIONES = {
   // 29 → 30 (v0.150.0): la Liga y la Copa guardan las etapas cerradas, el play-off y la última edición terminada; de cada serie, quiénes jugaron y no los partidos.
   // v0.162.0: los 9 atributos del entrenador. Se reparten según su vida de jugador y el promedio es el nivel que ya tenía.
+  31: (datos) => datos, // v0.166.0: `entrenador.tipo` se elige al cargar (freno `tipoDeEntrenador`)
   30: (datos) => { if (datos.entrenador && datos.usuario) datos.entrenador.atributos ??= arrancarAtributos(datos.usuario, datos.entrenador); return datos; },
   29: (datos) => guardarLasEdiciones(datos),
   // Formato 1 → 2 (v0.29): aparece el club propio del entrenador; las partidas viejas no tienen.

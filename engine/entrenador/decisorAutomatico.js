@@ -29,7 +29,7 @@ import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
 import { motivoDeNoPasantia, costoDeLaPasantia } from './pasantia.js';
-import { atributoDelEntrenador } from './atributosDelEntrenador.js';
+import { atributoDelEntrenador, topeDelAtributo, elegirTipo, tipoNatural } from './atributosDelEntrenador.js';
 import { ATRIBUTOS_DE_ENTRENADOR, PASANTIA } from '../../data/atributosDeEntrenador.js';
 import { PRECIOS } from '../../data/economia.js';
 import { RETIRO } from '../../data/retiro.js';
@@ -119,8 +119,11 @@ export function decisionesDelEntrenador(partida) {
   return decisiones;
 }
 
-/** Sus atributos, del más flojo al más fuerte. */
-const losMasFlojos = (entrenador) => Object.keys(ATRIBUTOS_DE_ENTRENADOR).sort((a, b) => atributoDelEntrenador(entrenador, a) - atributoDelEntrenador(entrenador, b));
+/** Sus atributos, del que más le falta para su tope al que menos. */
+const losMasFlojos = (entrenador) => {
+  const falta = (clave) => topeDelAtributo(entrenador, clave) - atributoDelEntrenador(entrenador, clave);
+  return Object.keys(ATRIBUTOS_DE_ENTRENADOR).sort((a, b) => falta(b) - falta(a));
+};
 
 /** Saca de la semana, de a una, las cosas que pueden esperar hasta quedarse con un rato libre (v0.112.0). Los torneos, la Selección, el club, las marcas y los lesionados no se tocan. */
 function dejarseTiempo(partida, decisiones) {
@@ -286,6 +289,7 @@ export function decidirRetiro(partida) {
 export function responderFrenosDelEntrenador(partida, frenos = []) {
   const { mundo, entrenador } = partida;
   const hechos = [...responderFrenosDelClub(partida, frenos), ...responderSponsors(partida)];
+  if (!entrenador.tipo) elegirTipo(entrenador, tipoNatural(entrenador));
   if (!entrenador.rol && partida.ofertasPendientes.entrenador.length) {
     const propuesta = partida.ofertasPendientes.entrenador.find((o) => o.conChicos) ?? partida.ofertasPendientes.entrenador.find((o) => o.fija) ?? partida.ofertasPendientes.entrenador[0];
     aceptarPropuesta(partida, propuesta.clubId);

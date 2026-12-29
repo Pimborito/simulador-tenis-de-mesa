@@ -120,13 +120,18 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     return r.ok ? { ...r, figuritas } : r;
   }
 
-  /** Un entrenador que todavía no tiene club tiene que elegir una propuesta antes de seguir (el motor no lo avisa hasta la semana). */
-  function frenoDeSinClub() {
+  /** Lo que un entrenador tiene que elegir antes de seguir y el motor no avisa hasta la semana: su tipo y, sin club, una propuesta. */
+  function frenosDelEntrenador() {
     const { partida } = sesion;
-    if (partida?.etapa !== 'entrenador' || partida.entrenador.rol || sesion.frenos.some((f) => f.publico.tipo === 'sinClub')) return;
-    if (!partida.ofertasPendientes.entrenador.length) return;
-    const { publico, motor } = describirFreno(partida, { tipo: 'sinClub' });
-    sesion.frenos.push({ publico, motor, etapa: 'entrenador', pideDecidir: true });
+    if (partida?.etapa !== 'entrenador') return;
+    const { entrenador, ofertasPendientes } = partida;
+    const pedir = (tipo, falta) => {
+      if (!falta || sesion.frenos.some((f) => f.publico.tipo === tipo)) return;
+      const { publico, motor } = describirFreno(partida, { tipo });
+      sesion.frenos.push({ publico, motor, etapa: 'entrenador', pideDecidir: true });
+    };
+    pedir('tipoDeEntrenador', !entrenador.tipo);
+    pedir('sinClub', !entrenador.rol && ofertasPendientes.entrenador.length > 0);
   }
 
   /** Autoguarda cuando no queda nada por contestar, cada `CADA_CUANTO_AUTOGUARDA` semanas de juego (guardar pesa: ~9 MB sin comprimir al final de una vida). */
@@ -174,6 +179,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
       return { publico, motor, etapa: r.etapa, pideDecidir: publico.opciones.length > 1 || publico.opciones[0].clave !== 'entendido' };
     });
     purgarFrenos();
+    frenosDelEntrenador();
     const pendiente = guardarSiCorresponde();
     return listo({ ...(provocado ? { provocado } : {}), titulos: (r.resultado.titulos ?? []).map(conNombreDeTitulo), partidosEnVivo: r.partidosJugados ?? [], ...(r.partidoTerminado ? { partidoTerminado: r.partidoTerminado } : {}), ...(r.resultado.acciones?.presencia?.enVivo?.length ? { partidosDelBanco: r.resultado.acciones.presencia.enVivo } : {}), ...(pendiente ? { autoguardado: pendiente } : {}) });
   }
@@ -182,7 +188,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
   function empezar(partida, { ticker = null } = {}) {
     Object.assign(sesion, { partida, frenos: [], enVivo: null, ticker, setAutoguardado: null });
     sesion.decisiones = decisionesDeArranque();
-    frenoDeSinClub();
+    frenosDelEntrenador();
   }
 
   /** Por qué hoy no se puede guardar, o null. Con un partido en vivo a medias sí (queda en el archivo); con cualquier otra cosa pendiente, no. */
@@ -288,7 +294,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
 
     nuevaPartida: (m) => {
       const { tipo, ...datos } = m;
-      const partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, clubId: datos.clubId, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia ?? (datos.dePrueba ? undefined : sesion.proximaFamilia ?? undefined), aspecto: datos.aspecto, pasado: datos.pasado, mundo: datos.mundo });
+      const partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, clubId: datos.clubId, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia ?? (datos.dePrueba ? undefined : sesion.proximaFamilia ?? undefined), aspecto: datos.aspecto, pasado: datos.pasado, tipoDeEntrenador: datos.tipoDeEntrenador, mundo: datos.mundo });
       if (datos.dePrueba) partida.dePrueba = true;
       sesion.estrenaFamilia = !datos.familia && !datos.dePrueba && Boolean(sesion.proximaFamilia);
       empezar(partida);
@@ -323,7 +329,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
       const cambioDeEtapa = sesion.partida.etapa !== etapa; // con otra vida u otra etapa la semana se decide de cero
       if (cambioDeEtapa) sesion.decisiones = decisionesDeArranque();
       const sePerdio = cambioDeEtapa ? [] : sacarLoImposible();
-      frenoDeSinClub();
+      frenosDelEntrenador();
       return listo({ resultado: r.resultado ?? null, sePerdio });
     },
 
@@ -343,7 +349,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
         Object.assign(sesion, { partida: cargada, estrenaFamilia: false, frenos: [], enVivo: null, ticker: null, setAutoguardado: null, decisiones: decisionesDeArranque() });
         // Las decisiones de la semana que todavía no se jugó vuelven como estaban.
         if (bloque?.etapa === cargada.etapa && bloque.decisiones) sesion.decisiones = bloque.decisiones;
-        if (!bloque?.enVivo) return;
+        if (!bloque?.enVivo) { frenosDelEntrenador(); return; } // una partida de antes de los tipos pregunta el suyo al cargar
         try {
           const freno = retomarPartidoEnVivo(sesion, bloque);
           cerrarSemana(freno, { retomando: true });
@@ -382,7 +388,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
         sesion.frenos[indice] = { ...f, publico: { ...nuevo.publico } };
       } else sesion.frenos.splice(indice, 1);
       purgarFrenos();
-      if (!sesion.frenos.length) frenoDeSinClub();
+      if (!sesion.frenos.length) frenosDelEntrenador();
       if (!sesion.frenos.length) guardarSiCorresponde();
       return listo();
     },

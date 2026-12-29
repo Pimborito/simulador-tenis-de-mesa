@@ -96,7 +96,7 @@ export const PROVOCAR = {
     centroConLugares: 'Se libera un lugar en el centro de alto rendimiento',
     // Los que salen solos
     libroDePases: 'Se abre el libro de pases', finDeTemporada: 'Termina la temporada', finDeAnio: 'Termina el año', cursoDisponible: 'Hay un módulo del curso', seleccionProxima: 'Se acerca algo de su Selección',
-    sinClub: 'Entrenador sin club', partidoEnVivo: 'Un partido en vivo',
+    sinClub: 'Entrenador sin club', tipoDeEntrenador: 'Elegir el tipo de entrenador', partidoEnVivo: 'Un partido en vivo',
   },
   /** Los que tienen su momento y no se provocan. */
   salenSolos: {
@@ -105,6 +105,7 @@ export const PROVOCAR = {
     finDeAnio: { etapas: ['jugador', 'entrenador'], motivo: 'Tiene su fecha: adelantá hasta fin de año' },
     cursoDisponible: { etapas: ['jugador', 'entrenador'], motivo: 'Tiene su fecha: adelantá hasta un módulo del curso' },
     seleccionProxima: { etapas: ['entrenador'], motivo: 'Tiene su fecha: con un cargo en la Selección, adelantá hasta el selectivo' },
+    tipoDeEntrenador: { etapas: ['entrenador'], motivo: 'Sale solo al pasar a entrenador, hasta que elija su tipo' },
     sinClub: { etapas: ['entrenador'], motivo: 'Sale solo si pasa a entrenador sin club: provocá que una lesión le termine la carrera' },
     partidoEnVivo: { etapas: ['jugador', 'entrenador'], motivo: 'Sale solo al jugar: elegí ver todos los partidos y adelantá hasta un torneo' },
   },

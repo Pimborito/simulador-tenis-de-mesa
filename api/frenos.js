@@ -7,6 +7,8 @@
 // Cada tipo tiene `describir(partida, freno)` y, si pide decidir algo, `aplicar(partida, freno, clave, sesion)`: devuelve
 // `{ ok, motivo? , sigue? }` (con `sigue: true` el freno queda abierto, recalculado, por ejemplo con varias ofertas de marcas).
 
+import { TIPOS_DE_ENTRENADOR, TOPES_POR_TIPO } from '../data/atributosDeEntrenador.js';
+import { elegirTipo, tipoNatural } from '../engine/entrenador/atributosDelEntrenador.js';
 import { ATRIBUTOS_DE_ENTRENADOR, CAPACITACION_CON_TEMA } from '../data/atributosDeEntrenador.js';
 import { delClub } from './vistas/clubes.js';
 import { porQueTeLlaman } from './vistas/puestoDePrincipal.js';
@@ -179,6 +181,20 @@ const TIPOS = {
       if (partida.etapa === 'jugador') { if (clave === 'rechazar') rechazarOfertasDeEntrenador(partida); else aceptarOfertaEntrenador(partida, clubId); } else if (clave === 'rechazar') rechazarPropuestas(partida); else aceptarPropuesta(partida, clubId);
       return ok;
     },
+  },
+  tipoDeEntrenador: {
+    describir: ({ entrenador }) => {
+      const natural = tipoNatural(entrenador);
+      const nombre = (clave) => TIPOS_DE_ENTRENADOR[clave].nombre[entrenador.sexo === 'f' ? 'f' : 'm'];
+      return {
+        titulo: '¿Qué tipo de entrenador vas a ser?',
+        texto: `Por tu carrera, lo tuyo es ser ${nombre(natural)}. Los tres atributos de tu tipo llegan hasta ${TOPES_POR_TIPO.natural} si es el natural y hasta ${TOPES_POR_TIPO.elegido} si elegís otro; los demás, hasta ${TOPES_POR_TIPO.resto}. Se elige una sola vez.`,
+        datos: { natural, tipos: Object.entries(TIPOS_DE_ENTRENADOR).map(([clave, t]) => ({ clave, nombre: nombre(clave), texto: t.texto, tope: TOPES_POR_TIPO[clave === natural ? 'natural' : 'elegido'], natural: clave === natural })) },
+        opciones: Object.keys(TIPOS_DE_ENTRENADOR).map((clave) => ({ clave: `tipo:${clave}`, texto: `${nombre(clave)}${clave === natural ? ' (lo tuyo)' : ''}` })),
+        porDefecto: `tipo:${natural}`,
+      };
+    },
+    aplicar: (partida, f, clave) => { elegirTipo(partida.entrenador, clave.split(':')[1]); return ok; },
   },
   sinClub: {
     describir: (partida) => {

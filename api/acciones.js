@@ -2,6 +2,7 @@
 // retirarse de jugador, cambiar el enfoque del entrenador, fundar o comprar un club propio (v0.50.1) y renacer. `acciones(partida)` dice cuáles hay hoy y con qué
 // parámetros; `hacerAccion` la ejecuta. Nada de esto toca reglas: son las funciones de engine/carrera y engine/entrenador.
 
+import { TIPOS_DE_ENTRENADOR, TOPES_POR_TIPO, TIPO_NATURAL_POR_PASADO } from '../data/atributosDeEntrenador.js';
 import { ZONAS_GEO } from '../data/geografia.js';
 import { ANTEOJOS, ASPECTO, BARBA } from '../data/aspecto.js';
 import { CLUBES } from '../data/clubes.js';
@@ -44,7 +45,8 @@ const OPCIONES_DEL_ASPECTO = {
 const DE_AYUDANTE_ESCRITO = {
   arranque: DE_AYUDANTE.arranque, texto: ARRANQUES[DE_AYUDANTE.arranque].nombre,
   edad: { min: ARRANQUES[DE_AYUDANTE.arranque].edad, max: ARRANQUES[DE_AYUDANTE.arranque].edadMaxima },
-  pasados: Object.entries(DE_AYUDANTE.pasados).map(([clave, { nombre, beneficio, contra }]) => ({ clave, texto: nombre, beneficio, contra })),
+  pasados: Object.entries(DE_AYUDANTE.pasados).map(([clave, { nombre, beneficio, contra }]) => ({ clave, texto: nombre, beneficio, contra, tipoNatural: TIPO_NATURAL_POR_PASADO[clave] })),
+  tipos: Object.entries(TIPOS_DE_ENTRENADOR).map(([clave, t]) => ({ clave, texto: t.nombre, detalle: t.texto, topes: { natural: TOPES_POR_TIPO.natural, elegido: TOPES_POR_TIPO.elegido, resto: TOPES_POR_TIPO.resto } })),
 };
 const ARRANQUES_DE_JUGADOR = Object.fromEntries(Object.entries(ARRANQUES).filter(([clave]) => clave !== DE_AYUDANTE.arranque));
 

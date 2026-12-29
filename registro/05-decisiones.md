@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 29/12/2026 | Tipos de entrenador (v0.166.0, idea de Román): el natural sale de su vida de jugador o su pasado (comedor y club: Conductor; gran torneo: Estratega) y puede elegir otro; fijo para esa vida. Los tres atributos del tipo llegan a 97 (93 si no es el natural) y los otros seis a 85; se frena solo en los últimos 10 puntos. Lo que una partida ya tenía arriba no se pierde | Vigente |
 | 29/12/2026 | Títulos de entrenador (v0.165.0): el trabajo aparte le lleva 1 acción al ayudante y 2 al principal, porque era plata fácil (idea de Román); Administración, que sin club propio no daba nada, suma un 25 % a lo que dejan la reventa de material y el TMT. Sin título de fuera del deporte se sigue sin poder trabajar. | Vigente |
 | 29/12/2026 | Concentración (v0.161.0): se puede avisar que no va; vale para toda esa concentración y no cambia si juega el torneo | Vigente |
 | 29/12/2026 | Concentración de la Selección (v0.160.0): el juego toma que está en Mirandela desde que empieza la primera semana y hasta la anterior al torneo; en esas semanas entrena en el centro y no juega los torneos de acá; los WTT quedan como estaban | Vigente |

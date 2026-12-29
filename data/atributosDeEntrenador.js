@@ -15,6 +15,18 @@ export const ATRIBUTOS_DE_ENTRENADOR = {
   gestion: { nombre: 'Gestión', grupo: 'personas', seSube: 'Con tu club, la escuelita o un torneo que organices.', pesaEn: 'Cuántos socios atrae tu club.' },
 };
 
+// El tipo de entrenador (v0.166.0): cada uno llega más alto en un grupo de atributos. El natural sale de cómo arrancaron los suyos (su
+// vida de jugador o su pasado); puede elegir otro, con un tope más bajo. Se elige una vez por vida.
+export const TIPOS_DE_ENTRENADOR = {
+  formador: { grupo: 'ensenar', nombre: { m: 'Formador', f: 'Formadora' }, texto: 'Llega más alto en Técnica, Físico y Cabeza.' },
+  estratega: { grupo: 'partido', nombre: { m: 'Estratega', f: 'Estratega' }, texto: 'Llega más alto en Lectura táctica, Banco y Planificación.' },
+  conductor: { grupo: 'personas', nombre: { m: 'Conductor', f: 'Conductora' }, texto: 'Llega más alto en Trato, Ojo para talentos y Gestión.' },
+};
+/** Hasta dónde llega un atributo: los de su tipo (según sea o no el natural) y los demás. */
+export const TOPES_POR_TIPO = { natural: 97, elegido: 93, resto: 85 };
+/** Quien arrancó de ayudante tiene el natural de su pasado. */
+export const TIPO_NATURAL_POR_PASADO = { comedor: 'conductor', club: 'conductor', granTorneo: 'estratega' };
+
 // El reparto del arranque: cuánto pesa la diferencia entre sus aptitudes de jugador y lo máximo que un atributo se aparta del nivel general.
 export const ARRANQUE_DE_ATRIBUTOS = {
   peso: 0.5, apartaHasta: 10,
@@ -34,6 +46,7 @@ export const APRENDIZAJE = {
   maximo: 99,
   minimo: 20,
   tramo: 79, // lo que falta para el máximo se compara con esto: cuanto más alto, menos sube
+  frenaDesde: 10, // a cuántos puntos del tope de su tipo empieza a costar más
   topePorSemana: 2, // veces por semana que cuenta una misma fuente
   alumnoEstresado: 2, // la charla o la derivación a uno estresado vale doble
   semanasConElMismo: 52, // desde acá cuenta como alumno de años

@@ -8,17 +8,19 @@ import { ponerReputacion } from '../reputacion.js';
 import { limitar } from '../util.js';
 import { crearEntrenador, iniciarComoAyudante } from '../entrenador/etapa.js';
 import { alumnosDelEntrenador } from '../entrenador/profeDelUsuario.js';
-import { arrancarAtributos } from '../entrenador/atributosDelEntrenador.js';
+import { arrancarAtributos, elegirTipo } from '../entrenador/atributosDelEntrenador.js';
+import { TIPOS_DE_ENTRENADOR } from '../../data/atributosDeEntrenador.js';
 import { resumenDeLegado } from './legado.js';
 
 /** Por qué no se puede empezar con ese arranque y ese pasado, o null si se puede. */
-export function motivoDeNoPasado(arranque, pasado) {
+export function motivoDeNoPasado(arranque, pasado, tipo) {
   if (arranque !== DE_AYUDANTE.arranque) return null;
+  if (tipo && !TIPOS_DE_ENTRENADOR[tipo]) return `Tipo de entrenador desconocido: ${tipo}`;
   return DE_AYUDANTE.pasados[pasado] ? null : `Para empezar de ayudante hay que elegir el pasado: ${Object.keys(DE_AYUDANTE.pasados).join(', ')}`;
 }
 
 /** Pasa una vida recién creada a la etapa entrenador, de ayudante en su club. */
-export function empezarDeAyudante(partida, pasado) {
+export function empezarDeAyudante(partida, pasado, tipo) {
   const datos = DE_AYUDANTE.pasados[pasado];
   const { usuario, mundo, carrera } = partida;
 
@@ -34,6 +36,7 @@ export function empezarDeAyudante(partida, pasado) {
   partida.entrenador = crearEntrenador(partida);
   partida.entrenador.pasado = { clave: pasado, anio: mundo.anio };
   partida.entrenador.atributos = arrancarAtributos(usuario, partida.entrenador); // el pasado pesa en el reparto
+  if (tipo) elegirTipo(partida.entrenador, tipo);
   iniciarComoAyudante(partida, usuario.clubId);
 
   for (const alumno of alumnosDelEntrenador(mundo, partida.entrenador)) {

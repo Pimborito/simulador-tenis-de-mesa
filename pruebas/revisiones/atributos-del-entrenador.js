@@ -5,7 +5,8 @@
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
 import { crearJuego } from '../../api/juego.js';
 import { DE_AYUDANTE } from '../../data/carrera.js';
-import { nivelBase, nivelSegunAtributos, atributoDelEntrenador, aprenderDeLaSemana, efectoDelAtributo, nivelPorCategoria, conSuTrato } from '../../engine/entrenador/atributosDelEntrenador.js';
+import { nivelBase, nivelSegunAtributos, atributoDelEntrenador, aprenderDeLaSemana, efectoDelAtributo, nivelPorCategoria, conSuTrato, aprender, topeDelAtributo } from '../../engine/entrenador/atributosDelEntrenador.js';
+import { TIPO_NATURAL_POR_PASADO, TOPES_POR_TIPO } from '../../data/atributosDeEntrenador.js';
 import { MIGRACIONES } from '../../guardado/migraciones.js';
 
 let errores = 0;
@@ -92,6 +93,46 @@ juego._partida().mundo.semana = semanaDe('capacitacion')[1] - 1;
     if (!r.ok) { console.log(r.motivo); break; }
   }
   verificar(freno?.opciones.length === 10, 'el aviso de la capacitación deja elegir el tema');
+}
+
+// v0.166.0: los tipos de entrenador y sus topes.
+const frenosDe = () => juego.enviar({ tipo: 'estado' }).estado;
+const nueva = (pasado, extra = {}) => juego.enviar({ tipo: 'nuevaPartida', semilla: 11, arranque: DE_AYUDANTE.arranque, pasado, edad: 30, ...extra });
+for (const pasado of Object.keys(DE_AYUDANTE.pasados)) {
+  const r = nueva(pasado);
+  const freno = r.estado.freno;
+  verificar(freno?.tipo === 'tipoDeEntrenador' && freno.datos.natural === TIPO_NATURAL_POR_PASADO[pasado] && freno.porDefecto === `tipo:${freno.datos.natural}`, `${pasado}: pregunta el tipo, con el natural de su pasado (${freno?.datos?.natural})`);
+}
+nueva('comedor', { tipoDeEntrenador: 'formador' });
+{
+  const e = coach();
+  verificar(e.tipo === 'formador' && frenosDe().freno?.tipo !== 'tipoDeEntrenador', 'elegido al crear, no lo vuelve a preguntar');
+  verificar(topeDelAtributo(e, 'tecnica') === TOPES_POR_TIPO.elegido && topeDelAtributo(e, 'trato') === TOPES_POR_TIPO.resto, 'sin ser el natural llega a 93 en su grupo y 85 en el resto');
+  for (let i = 0; i < 5000; i++) for (const clave of Object.keys(e.atributos)) aprender(e, clave, 3);
+  const de = (clave) => atributoDelEntrenador(e, clave);
+  console.log(`   estudiando todo: nivel ${nivelSegunAtributos(e)} | ${Object.keys(e.atributos).map((k) => `${k} ${Math.round(de(k))}`).join(', ')}`);
+  verificar(Object.keys(e.atributos).every((k) => de(k) <= topeDelAtributo(e, k) + 0.001) && de('tecnica') > 91 && de('trato') > 83, 'nada pasa del tope y los alcanza');
+}
+nueva('granTorneo', { tipoDeEntrenador: 'estratega' });
+verificar(topeDelAtributo(coach(), 'banco') === TOPES_POR_TIPO.natural, 'el natural llega a 97');
+{
+  // Uno de antes de los tipos, ya arriba del tope: elige y no pierde nada.
+  nueva('comedor');
+  const e = coach();
+  e.atributos.tecnica.ganado = 99 - nivelBase(e) - e.atributos.tecnica.inicio;
+  juego.enviar({ tipo: 'responderTodos' });
+  verificar(e.tipo === 'conductor' && Math.round(atributoDelEntrenador(e, 'tecnica')) === 99, 'lo que ya estaba arriba del tope no se pierde');
+  const antes = atributoDelEntrenador(e, 'tecnica');
+  aprender(e, 'tecnica', 50);
+  verificar(atributoDelEntrenador(e, 'tecnica') === antes, 'y no sube más');
+}
+{
+  // De jugador a entrenador: se pregunta al retirarse, antes de elegir club.
+  juego.enviar({ tipo: 'nuevaPartida', semilla: 7, arranque: 'deGrande', edad: 30 });
+  const r = juego.enviar({ tipo: 'accion', id: 'retirarse' });
+  verificar(r.ok && r.estado.freno?.tipo === 'tipoDeEntrenador', `al retirarse pregunta el tipo (${r.motivo ?? r.estado.freno?.datos?.natural})`);
+  juego.enviar({ tipo: 'responderTodos' });
+  verificar(Boolean(coach().tipo && coach().rol), 'contestado, sigue con el club');
 }
 
 console.log(`errores ${errores}`);

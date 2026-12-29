@@ -26,7 +26,7 @@ function vistaDeLaBeca({ mundo, usuario }) {
   const beca = usuario.becaDeProyeccion;
   if (!beca) return null;
   return {
-    motivo: beca.motivo, viajesQueQuedan: B.viajes - beca.usados, fueraDeAmericaQueQuedan: B.fueraDeAmerica - beca.lejos,
+    motivo: beca.motivo, viajes: B.viajes, viajesQueQuedan: B.viajes - beca.usados, fueraDeAmerica: B.fueraDeAmerica, fueraDeAmericaQueQuedan: B.fueraDeAmerica - beca.lejos,
     semanasQueQuedan: Math.max(0, beca.desde + B.semanas - semanaAbsoluta(mundo.anio, mundo.semana)),
   };
 }

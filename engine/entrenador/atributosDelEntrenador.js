@@ -4,7 +4,7 @@
 
 import { NIVEL_DE_ENTRENADOR } from '../../data/entrenador.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
-import { ATRIBUTOS_DE_ENTRENADOR, ARRANQUE_DE_ATRIBUTOS as A, APRENDIZAJE as P, EFECTOS_DE_ATRIBUTOS as E, CAPACITACION_CON_TEMA } from '../../data/atributosDeEntrenador.js';
+import { ATRIBUTOS_DE_ENTRENADOR, ARRANQUE_DE_ATRIBUTOS as A, APRENDIZAJE as P, EFECTOS_DE_ATRIBUTOS as E, CAPACITACION_CON_TEMA, TIPOS_DE_ENTRENADOR, TOPES_POR_TIPO, TIPO_NATURAL_POR_PASADO } from '../../data/atributosDeEntrenador.js';
 import { aporteDeLaFormacion } from './cursos.js';
 import { titulosDe } from '../carrera/estudioYTrabajo.js';
 import { limitar } from '../util.js';
@@ -48,11 +48,41 @@ export function arrancarAtributos(usuario, entrenador) {
   return Object.fromEntries(CLAVES.map((k, i) => [k, { inicio: sesgos[i] * achique, ganado: 0 }]));
 }
 
-/** Cuánto tiene hoy en un atributo. */
-export function atributoDelEntrenador(entrenador, clave) {
+/** El tipo que le sale solo: el de su pasado o, si jugó, el del grupo en que sus atributos arrancaron más altos. */
+export function tipoNatural(entrenador) {
+  if (entrenador.pasado) return TIPO_NATURAL_POR_PASADO[entrenador.pasado.clave];
+  const arranque = ({ grupo }) => CLAVES.filter((k) => ATRIBUTOS_DE_ENTRENADOR[k].grupo === grupo).reduce((s, k) => s + (entrenador.atributos?.[k]?.inicio ?? 0), 0);
+  return Object.entries(TIPOS_DE_ENTRENADOR).sort((a, b) => arranque(b[1]) - arranque(a[1]))[0][0];
+}
+
+/** Su tipo: el que eligió o, si todavía no eligió, el natural. */
+export const tipoDelEntrenador = (entrenador) => entrenador.tipo ?? tipoNatural(entrenador);
+
+export function elegirTipo(entrenador, tipo) {
+  if (!TIPOS_DE_ENTRENADOR[tipo]) throw new Error(`Tipo de entrenador desconocido: ${tipo}`);
+  if (entrenador.tipo) throw new Error('El tipo de entrenador se elige una sola vez');
+  entrenador.tipo = tipo;
+  // Lo que ya tenía arriba del tope que le toca no se pierde (sobre todo en partidas empezadas antes de los tipos), pero no sube más.
+  const arriba = CLAVES.map((k) => [k, atributoSinTope(entrenador, k)]).filter(([k, valor]) => valor > topeDelAtributo(entrenador, k));
+  if (arriba.length) entrenador.sobreElTope = Object.fromEntries(arriba);
+}
+
+/** Hasta dónde puede llegar en un atributo. */
+export function topeDelAtributo(entrenador, clave) {
+  const tipo = tipoDelEntrenador(entrenador);
+  const suyo = ATRIBUTOS_DE_ENTRENADOR[clave].grupo === TIPOS_DE_ENTRENADOR[tipo].grupo;
+  const tope = !suyo ? TOPES_POR_TIPO.resto : TOPES_POR_TIPO[tipo === tipoNatural(entrenador) ? 'natural' : 'elegido'];
+  return Math.max(tope, entrenador.sobreElTope?.[clave] ?? 0);
+}
+
+/** Cuánto tiene en un atributo sin mirar el tope de su tipo. */
+export function atributoSinTope(entrenador, clave) {
   const { inicio = 0, ganado = 0 } = entrenador.atributos?.[clave] ?? {};
   return limitar(nivelBase(entrenador) + inicio + ganado, P.minimo, P.maximo);
 }
+
+/** Cuánto tiene hoy en un atributo. */
+export const atributoDelEntrenador = (entrenador, clave) => Math.min(atributoSinTope(entrenador, clave), topeDelAtributo(entrenador, clave));
 
 /** El nivel general: el promedio de los 9, con los topes del nivel de un profe. */
 export function nivelSegunAtributos(entrenador) {
@@ -81,8 +111,11 @@ export function aprender(entrenador, clave, veces = 1) {
   const suyo = entrenador.atributos?.[clave];
   if (!suyo || veces <= 0) return;
   const carrera = Math.max(1, ...titulosDe(entrenador.formacion).map((t) => P.porCarrera[t]?.[clave] ?? 1));
-  const falta = Math.max(0, P.maximo - atributoDelEntrenador(entrenador, clave)) / P.tramo;
-  suyo.ganado += P.porVez * veces * carrera * falta;
+  const valor = atributoDelEntrenador(entrenador, clave);
+  const falta = Math.max(0, P.maximo - valor) / P.tramo;
+  // Lejos del tope de su tipo se aprende igual para todos; en los últimos puntos, cada vez más lento hasta frenar en él.
+  const cercaDelTope = limitar((topeDelAtributo(entrenador, clave) - valor) / P.frenaDesde, 0, 1);
+  suyo.ganado += P.porVez * veces * carrera * falta * cercaDelTope;
 }
 
 /**

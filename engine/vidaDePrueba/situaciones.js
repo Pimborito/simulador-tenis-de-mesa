@@ -1,5 +1,6 @@
 // Las situaciones listas (v0.151.0; textos en data/vidaDePrueba.js): cada una arma una vida de prueba nueva que ya empieza ahí, con las mismas funciones con que se llega jugando.
 
+import { elegirTipo, tipoNatural } from '../entrenador/atributosDelEntrenador.js';
 import { FUNDAR, REQUISITOS } from '../../data/club.js';
 import { decisionesDeLaSemana } from '../carrera/decisorAutomatico.js';
 import { crearPartida, retirarse } from '../carrera/partida.js';
@@ -27,6 +28,7 @@ const unJugador = (op, edad, cambios) => con(crearPartida({ ...op, arranque: 'de
 /** Deja de jugar y se queda de ayudante en su club. La primera semana ya está jugada: tiene a sus alumnos asignados, con sus pedidos. */
 export function pasarAAyudante(partida) {
   retirarse(partida);
+  elegirTipo(partida.entrenador, tipoNatural(partida.entrenador)); // las situaciones arrancan con el tipo ya elegido
   iniciarComoAyudante(partida, partida.ofertasPendientes.entrenador[0].clubId);
   jugarSemanaEntrenador(partida, {});
   return partida;
