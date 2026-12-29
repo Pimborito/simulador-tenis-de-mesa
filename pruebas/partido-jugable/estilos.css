@@ -74,13 +74,6 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .grande { display: block; width: 100%; font: italic 25px/1 b; text-align: center; padding: 13px; border-radius: 8px; background: linear-gradient(#ffc55c, #ffae34); box-shadow: 0 4px 0 #b9631c; } .grande.si { filter: brightness(.86); }
 .solo { display: grid; gap: 13px; } .solo p { font: 400 20px/1.2 mano; } .ritmos { display: grid; grid-template-columns: repeat(3, 1fr); border: 2.4px solid var(--tinta); border-radius: 9px 12px 8px 11px; overflow: hidden; } .ritmos button { font: italic 22px/1 b; text-align: center; padding: 10px 4px 9px; } .ritmos button + button { border-left: 2px solid #13263a55; } .ritmos .si { background: var(--tinta); color: var(--papel); }
 
-/* Leer el saque */
-.recorte { position: absolute; z-index: 2; background: #fffdf6; padding: 10px 10px 24px; box-shadow: 0 9px 24px #4a270c99; rotate: -1.6deg; transition: opacity .22s, transform .22s; animation: pega .22s ease-out; } .recorte.seVa { opacity: 0; transform: translateY(-14px); } @keyframes pega { from { opacity: 0; transform: translateY(-18px) rotate(3deg); } }
-.recorte .cinta { left: -26px; top: 6px; width: 86px; height: 22px; rotate: -38deg; } .recorte .cinta.otra { left: auto; right: -26px; rotate: 38deg; }
-.foto-del-saque { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0c3f9a; } .foto-del-saque::before { content: ''; position: absolute; inset: -40px; background: url(imagenes/torneo-pc.webp) 53% 9% / 2300px auto; filter: blur(6px) brightness(.85); } .foto-del-saque canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.reloj { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 8px; border-radius: 9px; background: #13263a1c; } .reloj i { display: block; height: 100%; border-radius: 9px; background: var(--ambar); } .reloj .poco { background: #e0352a; }
-.efectos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; } .efectos button { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 6px; border-bottom: 1.5px solid #c9ac8088; } .efectos svg { width: 52px; height: 46px; } .efectos b { font: italic 24px/1 b; } .efectos .si::after { content: ''; position: absolute; inset: 0 -6px; border: 3.2px solid var(--verde); border-radius: 48% 52% 50% 46% / 22% 26% 20% 24%; }
-
 /* Las hojas de antes del partido, de cada set y del final */
 .curva { display: block; width: 100%; } .dibujitos { display: flex; flex-wrap: wrap; gap: 7px; }
 .profe { rotate: -1.3deg; padding: 22px 22px 15px; width: fit-content; max-width: 100%; } .profe .cinta { background: #ffd98acc; } .profe p { font: 700 23px/1.3 mano; color: #21409a; } .profe b { display: block; margin-top: 10px; font: italic 19px/1 b; color: #8d1f16; }
@@ -97,7 +90,6 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .pc .izquierda .arriba { display: flex; align-items: baseline; gap: 20px; } .pc .set { font: italic 44px/1.1 b; } .pc .izquierda .arriba span { font: 400 20px/1 mano; color: var(--lapiz); rotate: -1deg; }
 .pc .plano { left: 0; top: 50px; width: 100%; height: 590px; } .pc .final { top: 50%; }
 .pc .ultimos { margin: 14px 0 20px; justify-content: space-between; } .pc .visto { rotate: -.7deg; padding-bottom: 10px; } .pc .derecha .abajo { position: absolute; left: 0; right: 0; bottom: 6px; height: 300px; }
-.pc .recorte { left: 8px; top: 62px; width: 404px; height: 470px; } .pc .abajo:has(.efectos) { height: 200px; bottom: 90px; }
 .pc .izquierda .titulo { font-size: 34px; margin-bottom: 26px; } .pc .curva { margin-bottom: 26px; } .pc .del-set .dibujitos .dibujito { width: 39px; height: 56px; } .pc .por-set .dibujitos .dibujito { width: 14px; height: 20px; }
 .pc .derecha .resto { margin-top: 40px; gap: 34px; } .pc .portada { padding: 90px 0 60px; text-align: center; } .pc .portada h1 { font-size: 84px; } .pc .izquierda .profe { margin: 0 auto; }
 
@@ -109,8 +101,20 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .celular .senalador { display: block; position: absolute; right: -10px; top: 214px; writing-mode: vertical-rl; background: #8fdcb8; color: #0d4a3d; font: 700 17px/1 mano; padding: 12px 6px; border-radius: 0 7px 7px 0; box-shadow: 2px 3px 6px #5b351455; }
 .celular .visto { position: absolute; z-index: 3; right: 2px; top: 190px; width: 262px; rotate: 1deg; display: none; } .celular .visto.abierto { display: block; }
 .celular .abajo { position: absolute; left: 2px; right: 6px; top: 508px; } .celular .abajo:has(.golpes) h2 { display: none; }
-.celular .recorte { left: 6px; top: 112px; width: 362px; height: 384px; }
 .celular .lectura { left: auto; right: 34px; bottom: 5px; font-size: 12px; padding: 6px 9px; }
 .celular .del-set.izquierda { padding: 116px 6px 0 2px; } .celular .del-set .titulo { margin-bottom: 6px; } .celular .del-set.izquierda > .dibujitos { gap: 5px 6px; } .celular .del-set.izquierda > .dibujitos .dibujito { width: 19px; height: 27px; }
 .celular .del-set .resto { position: absolute; left: 2px; right: 6px; bottom: 58px; gap: 20px; } .celular .por-set { margin-top: 6px; gap: 6px; } .celular .por-set > div { grid-template-columns: 46px 1fr; } .celular .por-set .dibujitos .dibujito { width: 12px; height: 17px; } .celular .por-set .dibujitos { gap: 2px; }
 .celular .portada { text-align: center; padding: 34px 0 40px; } .celular .izquierda .profe { margin: 0 auto; }
+
+/* Lo que dijo el profe, subrayado con su lápiz, y cómo salió del minuto */
+.golpes .del-profe::before { content: ''; position: absolute; left: -2px; right: 4px; bottom: -3px; height: 5px; border-top: 3px solid #21409a; border-radius: 50%; }
+.animo { position: absolute; left: -14px; right: -14px; bottom: -13px; font: 700 12.5px/1 mano; font-style: normal; background: #21409a; color: #fffdf6; padding: 3px 2px; border-radius: 5px; rotate: -2deg; white-space: nowrap; } .animo:is(.apretado, .frio) { background: var(--rojo); }
+
+/* La página de lo que significa cada dibujo */
+.que-es { position: absolute; z-index: 5; left: 14px; bottom: 50px; width: 34px; height: 34px; border-radius: 50%; background: #0b2038d9; color: #ffc55c; font: italic 22px/34px b; text-align: center; } .celular .que-es { left: auto; right: 152px; bottom: 3px; width: 28px; height: 28px; font-size: 19px; line-height: 28px; }
+.ayuda { position: absolute; z-index: 6; inset: 14px; background: #fffdf2; border-radius: 10px; box-shadow: 0 10px 30px #000a; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 16px 18px; animation: aparece .2s; } .pc .ayuda { inset: 30px 300px; }
+.ayuda header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; background: #fffdf2; padding: 14px 0 10px; } .ayuda header button { font: italic 20px/1 b; padding: 8px 14px; border-radius: 8px; background: var(--ambar); }
+.ayuda h3 { font: italic 22px/1.2 b; border-bottom: 2.4px solid; margin: 14px 0 6px; } .ayuda > p { font-size: 15px; line-height: 1.35; }
+.ayuda dl > div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1.4px solid #c9ac8077; } .ayuda dt { display: grid; place-items: center; min-height: 40px; position: relative; } .ayuda dd { font-size: 14.5px; line-height: 1.3; } .ayuda dd b { display: block; font: italic 18px/1.1 b; }
+.ayuda dt .de-costado { position: static; width: 100%; height: 38px; } .ayuda dt > svg { max-width: 100%; } .ayuda .riesgo { position: static; } .ayuda .tacha { width: 70px; height: 14px; } .ayuda .tacha path { stroke: var(--rojo); stroke-width: 2.6; } .ayuda .marca { width: 28px; height: 22px; }
+.ayuda .dibujito { width: 28px; height: 40px; }

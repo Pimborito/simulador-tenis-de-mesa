@@ -11,7 +11,7 @@ import { saltear } from './tiempo.js';
 const terminaElSet = ([a, b]) => Math.max(a, b) >= 11 && Math.abs(a - b) >= 2;
 
 /**
- * @param {object} vista empezar, arrancaElPunto, golpe, cierraElPunto, leer, elegirGolpe, minuto, minutoDelRival, antesDelPartido, entreSets, terminar
+ * @param {object} vista empezar, arrancaElPunto, golpe, cierraElPunto, elegirGolpe, minuto, minutoDelRival, antesDelPartido, entreSets, marcar, terminar
  * @param {object} opciones las de crearPartido, `lectura` (lectura.js), `ritmo` (ritmo.js) `profe`, su carácter, y `cualProfe`, si es bueno
  * @returns {Promise<string>} qué quiere hacer al terminar: `otra` o `menu`
  */
@@ -33,8 +33,16 @@ export async function jugar(vista, opciones) {
   /** La hoja del set que terminó, con lo que dice el profe. Devuelve el plan elegido, si había que elegir. */
   async function entreSets(planes) {
     const puntos = porSet.at(-1); const gano = marcador[0] > marcador[1]; saltear(false);
-    const plan = await vista.entreSets({ marcador, sets, set: sets[0] + sets[1], puntos, gano, profe: profe.nombre, consejo: profe.entreSets({ usuario, puntos, gano, ladoFlojo: notas.ladoFlojo() }), opciones: planes });
+    const { renglones, marca } = profe.entreSets({ usuario, puntos, gano, ladoFlojo: notas.ladoFlojo() });
+    vista.marcar(marca);
+    const plan = await vista.entreSets({ marcador, sets, set: sets[0] + sets[1], puntos, gano, profe: profe.nombre, consejo: renglones, opciones: planes });
     marcador = [0, 0]; porSet.push([]); return plan;
+  }
+
+  /** La hoja de antes de salir, con lo que dice el profe. */
+  function antesDelPartido(planes) {
+    const { renglones, marca } = profe.antes({ usuario, rival }); vista.marcar(marca);
+    return vista.antesDelPartido({ profe: profe.nombre, consejo: renglones, opciones: planes });
   }
 
   vista.empezar({ lectura: opciones.lectura, ritmo: opciones.ritmo, notas, quieroJugar: () => { quiere = true; } });
@@ -55,7 +63,7 @@ export async function jugar(vista, opciones) {
 
     const { decision } = ahora; saltear(false);
     if (decision.tipo === 'plan') {
-      const { planes } = decision.elecciones; const plan = vistos ? await entreSets(planes) : await vista.antesDelPartido({ profe: profe.nombre, consejo: profe.antes({ usuario, rival }), opciones: planes });
+      const { planes } = decision.elecciones; const plan = vistos ? await entreSets(planes) : await antesDelPartido(planes);
       partido.contestar({ plan }); ahora = partido.avanzar(); continue;
     }
 
@@ -63,7 +71,6 @@ export async function jugar(vista, opciones) {
 
     const { puntoEnCurso, sacaElUsuario, posicion, posicionRival } = decision.situacion; const como = comoVa(false);
     if (!golpes) await vista.arrancaElPunto({ ...tanto(), sacaElUsuario, ...como });
-    if (decision.tipo === 'recepcion') await vista.leer(puntoEnCurso[0]);
     for (; golpes < puntoEnCurso.length; golpes++) await vista.golpe(puntoEnCurso, golpes, { ...como, frena: seFrena(como.tension, puntoEnCurso, golpes), espera: golpes === puntoEnCurso.length - 1 ? { posicion, posicionRival } : undefined });
     partido.contestar(await vista.elegirGolpe(decision, tanto()));
     ahora = partido.avanzar();

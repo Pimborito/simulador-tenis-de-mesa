@@ -7,7 +7,6 @@ import { jugarPartidoPorPasos } from '../../../engine/partido/partido.js';
 import { crearDecisorIA, crearPerfilTactico } from '../../../engine/partido/ia.js';
 import { esPuntoImportante } from '../../../engine/partido/presion.js';
 import { CLAVES_ATRIBUTOS } from '../../../data/atributos.js';
-import { SAQUES_DETALLADOS } from '../../../data/golpes.js';
 import { armarDecision, minutoVisto, puntoDesde } from '../../../api/decisionesEnVivo.js';
 
 /** El nivel de los dos jugadores en casi todo. */
@@ -122,6 +121,3 @@ export function crearPartido({ desde, cuanto, profe, numero = 0 }) {
     pedirPunto: (n) => { pedidos.add(n); },
   };
 }
-
-/** El efecto con que sale un saque. */
-export const efectoDelSaque = (golpe) => SAQUES_DETALLADOS[golpe].pelota.efecto;

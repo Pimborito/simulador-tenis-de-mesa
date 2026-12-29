@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 29/12/2026 | Cuaderno (prueba de partidos): por ahora sin sonido (quizás más adelante busque uno que le quede bien); se saca leer el saque (muy fácil, no aportaba); página que se abre y se cierra con lo que significa cada dibujo; lo que dice el profe queda señalado en la hoja y se ve cómo sale del minuto | Vigente |
 | 29/12/2026 | Jugador automático del club (v0.166.1): el dueño pone lo que falta también para renovar las mejoras, con la misma condición que las mesas (tener 3 veces eso) | Vigente |
 | 29/12/2026 | Tipos de entrenador (v0.166.0, idea de Román): el natural sale de su vida de jugador o su pasado (comedor y club: Conductor; gran torneo: Estratega) y puede elegir otro; fijo para esa vida. Los tres atributos del tipo llegan a 97 (93 si no es el natural) y los otros seis a 85; se frena solo en los últimos 10 puntos. Lo que una partida ya tenía arriba no se pierde | Vigente |
 | 29/12/2026 | Títulos de entrenador (v0.165.0): el trabajo aparte le lleva 1 acción al ayudante y 2 al principal, porque era plata fácil (idea de Román); Administración, que sin club propio no daba nada, suma un 25 % a lo que dejan la reventa de material y el TMT. Sin título de fuera del deporte se sigue sin poder trabajar. | Vigente |

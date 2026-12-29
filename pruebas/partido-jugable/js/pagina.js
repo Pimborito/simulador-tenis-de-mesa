@@ -15,14 +15,17 @@ export function montar(escenario, vista) {
   return { escala, sacar() { removeEventListener('resize', acomodar); escenario.remove(); } };
 }
 
-/** Una foto lista para dibujar. */
-export async function foto(nombre) { const i = new Image(); i.src = `imagenes/${nombre}.webp`; await i.decode(); return i; }
-
 /** Espera el toque en alguno de los botones que llevan `data-${que}` y devuelve su valor. */
 export const alTocar = (caja, que) => new Promise((si) => {
   const oir = (e) => { const b = e.target.closest(`[data-${que}]`); if (!b) return; caja.removeEventListener('click', oir); si(b.dataset[que]); };
   caja.addEventListener('click', oir);
 });
+
+/** El botón que abre la página con lo que significa cada dibujo. */
+export function botonDeAyuda(alAbrir) {
+  const boton = armar('<button class="que-es" aria-label="Qué significa cada dibujo">?</button>');
+  boton.addEventListener('click', (e) => { e.stopPropagation(); alAbrir(); }); return boton;
+}
 
 /** El botón que cambia la lectura en medio del partido, para comparar qué se ve con cada una. */
 export function botonDeLectura(lectura, alCambiar) {

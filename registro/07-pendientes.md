@@ -204,7 +204,8 @@ La etapa de jugador está entera, menos los partidos en vivo. Le falta:
 
 Los partidos en vivo, en pausa hasta que Román decida sobre el cuaderno de prueba (`pruebas/partido-jugable/`):
 
-- [ ] (29/12) **Cuaderno, lo que dijo Román al probarlo:** ahora sí parece que lo que intenta hacer se refleja en el partido; el profe y el minuto no se notan. Propone sacar el sonido (por ahora el juego va sin sonido), sumar una página que se abre y se cierra con lo que significa cada dibujo, y sacar leer el saque (muy fácil, no aporta). Falta explicarle cómo se haría y que lo apruebe.
+- [x] (29/12) **Cuaderno, lo que dijo Román al probarlo** (ahora sí se refleja lo que intenta hacer; el profe y el minuto no se notaban): hecho con su aprobación. Lo que dice el profe queda señalado en azul (golpe subrayado o lado rodeado) y se ve cómo salió del minuto; sin sonido; botón "?" con lo que significa cada dibujo; sin leer el saque. Probado un partido entero en PC y celular sin errores.
+- [ ] (29/12) Que Román pruebe el cuaderno con esos cambios y diga si el profe y el minuto ahora se notan, y si las marcas no terminan eligiendo por él.
 
 - [ ] La pantalla del partido, con el minuto (v0.141.0: `decision.tipo` `minuto`), la presión (v0.143.0: `aprieto`), el golpe previsible (v0.128.0: `previsible`) y la serie de equipos (v0.87.0). Hoy el juego pide siempre `partidosEnVivo: 'ninguno'`.
 - [ ] La de dobles, con cuatro jugadores (v0.86.0): cuando esté, manda `ajustes { doblesEnVivo: true }`.

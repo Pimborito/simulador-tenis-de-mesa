@@ -15,7 +15,7 @@ const BUSCA = {
   tercera: { atacar: ['atacarFuerte', 'flip', 'banana'], seguir: ['topSeguro', 'salidaConEfecto', 'colocar'] },
   peloteo: { atacar: ['ataque', 'contraataque', 'remate', 'topDePotencia', 'flip', 'banana'], seguir: ['top', 'salidaConEfecto', 'bloqueoActivo', 'corteAgresivo'] },
 };
-const columnaDe = (fase, clave) => (fase === 'saque' ? pelotaDe(fase, clave).profundidad : BUSCA[fase].atacar.includes(clave) ? 'atacar' : BUSCA[fase].seguir.includes(clave) ? 'seguir' : 'aguantar');
+export const columnaDe = (fase, clave) => (fase === 'saque' ? pelotaDe(fase, clave).profundidad : BUSCA[fase].atacar.includes(clave) ? 'atacar' : BUSCA[fase].seguir.includes(clave) ? 'seguir' : 'aguantar');
 
 /** El camino de cada golpe: de dónde sale, a dónde tira la curva y dónde pica. Exagerado, para distinguirlos de un vistazo. */
 const CAMINOS = {
@@ -33,7 +33,7 @@ const GIROS = { topeado: 'M4 -5a5 5 0 1 0 2 5M6 -8l-1 4l-4 -1', cortado: 'M-4 -5
 export const giroDibujado = (efecto, ancho = 2) => (GIROS[efecto] ? `<path d="${GIROS[efecto]}" stroke="${COLORES.roja}" stroke-width="${ancho}"/>` : '');
 const PLANOS = 0.5; // con menos efecto que esto no se dibuja la flechita
 
-function deCostado(fase, clave) {
+export function deCostado(fase, clave) {
   const pelota = pelotaDe(fase, clave); const [x, y, cx, cy, pica] = CAMINOS[clave] ?? []; const d = fase === 'saque' ? caminoDelSaque(pelota) : `M${x} ${y}Q${cx} ${cy} ${pica} 25`;
   return `<svg class="de-costado" viewBox="0 -9 112 38"><path d="M20 26H108" stroke="${COLORES.tinta}" stroke-width="2"/><path d="M64 26V16" stroke="${COLORES.tinta}" stroke-width="2.4"/>
     <path d="${d}" stroke="${COLORES.verde}" stroke-width="${1.5 + 2.4 * pelota.velocidad}" ${pelota.velocidad < 0.3 ? 'stroke-dasharray="2 6"' : ''}/><circle cx="${x ?? 8}" cy="${y ?? 12}" r="3" fill="${COLORES.tinta}"/>
@@ -41,15 +41,15 @@ function deCostado(fase, clave) {
 }
 
 /** Lo que se da cuenta el jugador, dibujado sobre el nombre: tachado le queda mal, con tilde le queda bien y con un ojo, el rival ya se lo espera. */
-const PISTAS = {
+export const PISTAS = {
   mal: { dicho: 'le queda mal', dibujo: '<svg class="tacha" viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M1 9Q50 2 99 6"/></svg>' },
   bien: { dicho: 'le queda bien', dibujo: '<svg class="marca" viewBox="0 0 20 16"><path d="M2 9l5 5L18 2"/></svg>' },
   espera: { dicho: 'ya se lo espera', dibujo: '<svg class="marca ojo" viewBox="0 0 24 16"><path d="M1 8Q12 -3 23 8Q12 19 1 8Z"/><circle cx="12" cy="8" r="3.4"/></svg>' },
 };
-const riesgoDibujado = (n) => (n ? `<em class="riesgo r${n}">${[1, 2, 3, 4, 5].map((i) => `<u class="${i <= n ? 'x' : ''}"></u>`).join('')}</em>` : '');
+export const riesgoDibujado = (n) => (n ? `<em class="riesgo r${n}">${[1, 2, 3, 4, 5].map((i) => `<u class="${i <= n ? 'x' : ''}"></u>`).join('')}</em>` : '');
 
 /** Las tres columnas. `golpes`: los de loQueSeOfrece (eleccion.js). */
 export function columnas(fase, golpes, elegido) {
   const titulos = fase === 'saque' ? POR_EL_LARGO : POR_LO_QUE_BUSCA; const grupos = Object.keys(titulos).map((c) => golpes.filter((g) => columnaDe(fase, g.clave) === c)); const filas = Math.max(...grupos.map((g) => g.length));
-  return `<div class="golpes filas${filas}">${Object.entries(titulos).map(([clave, titulo], i) => `<div class="columna ${clave}"><h3>${titulo}</h3>${grupos[i].map((g) => `<button data-golpe="${g.clave}" class="${g.pista ?? ''} ${g.clave === elegido ? 'si' : ''}" aria-label="${g.nombre}${g.pista ? `, ${PISTAS[g.pista].dicho}` : ''}">${deCostado(fase, g.clave)}<b>${g.nombre}${PISTAS[g.pista]?.dibujo ?? ''}</b>${riesgoDibujado(g.riesgo)}</button>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="golpes filas${filas}">${Object.entries(titulos).map(([clave, titulo], i) => `<div class="columna ${clave}"><h3>${titulo}</h3>${grupos[i].map((g) => `<button data-golpe="${g.clave}" class="${g.pista ?? ''} ${g.profe ? 'del-profe' : ''} ${g.clave === elegido ? 'si' : ''}" aria-label="${g.nombre}${g.pista ? `, ${PISTAS[g.pista].dicho}` : ''}${g.profe ? ', lo que dijo el profe' : ''}">${deCostado(fase, g.clave)}<b>${g.nombre}${PISTAS[g.pista]?.dibujo ?? ''}</b>${riesgoDibujado(g.riesgo)}</button>`).join('')}</div>`).join('')}</div>`;
 }

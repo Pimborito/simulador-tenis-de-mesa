@@ -3,7 +3,8 @@
 
 import { ajusteDeSet, consejoDePartido } from '../../../engine/carrera/consejos.js';
 import { CONSEJOS } from '../../../data/consejos.js';
-import { SAQUES_DETALLADOS } from '../../../data/golpes.js';
+import { PLANES_TACTICOS, SAQUES_DETALLADOS } from '../../../data/golpes.js';
+import { columnaDe } from './cuaderno/golpes.js';
 
 export const PROFES = {
   contenedor: { nombre: 'Contenedor', texto: 'En el minuto te calma si estás nervioso; si venís tranquilo, casi no cambia nada.' },
@@ -48,14 +49,25 @@ export function crearProfe(caracter, cual) {
     antes({ usuario, rival }) {
       const profe = { id: 'profe', ...comoProfe(caracter, cual) }; const jugador = { ...usuario, clubId: 'club', profeId: 'profe' };
       const { plan, seguridad } = consejoDePartido({ mundo: { anio: 2027, semana: 30, clubes: [{ id: 'club', profes: [profe] }] }, usuario: jugador }, jugador, rival);
-      return [...(seguridad < CONSEJOS.seguridad.umbralDeDuda ? ['No lo vi mucho.'] : []), ...PLAN[plan][caracter]];
+      return { renglones: [...(seguridad < CONSEJOS.seguridad.umbralDeDuda ? ['No lo vi mucho.'] : []), ...PLAN[plan][caracter]], marca: { plan } };
     },
     /** Entre sets: el saque que más le repiten y cómo recibirlo; si no repite ninguno, el lado que más le cuesta al rival, y si tampoco se nota, que mire la paleta. */
     entreSets({ usuario, puntos, gano, ladoFlojo }) {
       const saque = saqueRepetido(puntos); const animo = CIERRE[caracter][gano ? 'bien' : 'mal'];
-      if (!saque && ladoFlojo) return [...INSISTILE[ladoFlojo][caracter], animo];
-      if (!saque) return ['Va cambiando el saque: mirale la paleta.', animo];
-      const { recepcion } = ajusteDeSet([{ tipo: 'saques', golpe: saque }], usuario); return [`Te repite el ${SAQUES_DETALLADOS[saque].nombre.toLowerCase()}.`, RECIBILO[recepcion], animo];
+      if (!saque && ladoFlojo) return { renglones: [...INSISTILE[ladoFlojo][caracter], animo], marca: { zona: ladoFlojo } };
+      if (!saque) return { renglones: ['Va cambiando el saque: mirale la paleta.', animo], marca: null };
+      const { recepcion } = ajusteDeSet([{ tipo: 'saques', golpe: saque }], usuario); return { renglones: [`Te repite el ${SAQUES_DETALLADOS[saque].nombre.toLowerCase()}.`, RECIBILO[recepcion], animo], marca: { saque, recepcion } };
     },
   };
+}
+
+/**
+ * Lo que se marca en la hoja para seguir un consejo, en la decisión que hay que tomar: `{ golpes, zona }`. `marca`: `{ plan }` (atacar o aguantar, o un lado), `{ zona }`,
+ * `{ saque, recepcion }` (vale solo cuando llega ese saque) o null. Con el plan equilibrado no hay nada que marcar.
+ */
+export function loQueMarca(marca, { tipo: fase, elecciones, situacion }) {
+  const { plan, saque, recepcion } = marca ?? {}; const zona = marca?.zona ?? PLANES_TACTICOS[plan]?.zonaObjetivo ?? null;
+  if (saque) return { golpes: fase === 'recepcion' && situacion.puntoEnCurso.at(-1).golpe === saque ? [recepcion] : [], zona };
+  const columna = { agresivo: 'atacar', seguro: 'aguantar' }[plan];
+  return { golpes: columna && fase !== 'saque' ? elecciones.golpes.map((g) => g.clave).filter((clave) => columnaDe(fase, clave) === columna) : [], zona };
 }

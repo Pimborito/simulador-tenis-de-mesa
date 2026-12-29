@@ -1,5 +1,5 @@
 """Juega la prueba en el navegador, en PC y en celular, y saca fotos. Uso: python3 -I probar.py <carpeta armada> <carpeta de fotos> [pc|celular] [quinto|principio] [todo|importantes] [floja|normal|buena|elite] [contenedor|equilibrado|exigente] [bueno|flojo] [lento]
-Tiene que terminar cada partido sin errores y sin nada que se salga de la hoja. Los saques se leen por turno, así que casi siempre mal; en el celular abre una vez el señalador."""
+Tiene que terminar cada partido sin errores y sin nada que se salga de la hoja. En cada vista abre una vez la página de dibujos; en el celular, también el señalador."""
 import http.server, sys, threading, time
 from playwright.sync_api import sync_playwright
 carpeta, fotos, *cual = sys.argv[1:]; elegir = lambda ops, si_no: next((o for o in ops if o in cual), si_no)
@@ -35,11 +35,12 @@ with sync_playwright() as p:
                 g.wait_for_timeout(200); salidos |= set(g.evaluate(SE_SALE))
                 if g.locator('[data-sigue=menu]').count(): foto('fin'); listo = True; break
                 foto('set', 6); g.locator('[data-sigue]').nth(n % g.locator('[data-sigue]').count()).click(); n += 1; continue
-            if g.locator('.recorte:not(.seVa)').count():
-                g.wait_for_timeout(560); foto('leer', 2); g.wait_for_timeout(500); foto('leer', 4); g.locator('[data-efecto]').nth(n % 4).click(); n += 1; continue
             if g.locator('.final.se').count(): foto(f"final-tension{g.locator('.escenario').get_attribute('data-tension')}", 3)
             if g.locator('.abajo:not(.hecho) [data-golpe]').count():
                 g.wait_for_timeout(120); salidos |= set(g.evaluate(SE_SALE)); fase = g.locator('.golpes').get_attribute('class').replace(' ', '-'); tension = g.locator('.escenario').get_attribute('data-tension'); foto(f'elegir-{fase}', 2); g.wait_for_timeout(500); foto(f'tension{tension}', 2)
+                if n > 1 and not vistas.get('ayuda'): g.click('.que-es'); g.wait_for_timeout(300); foto('ayuda'); g.locator('.ayuda').evaluate('(e) => e.scrollTo(0, 620)'); foto('ayuda-medio'); g.locator('.ayuda').evaluate('(e) => e.scrollTo(0, e.scrollHeight)'); foto('ayuda-fin'); g.click('.ayuda header button')
+                if g.locator('.golpes .del-profe').count() or g.locator('[data-zona] ellipse + ellipse').count(): foto('profe', 3)
+                if g.locator('.animo').count(): foto('animo', 3)
                 if vista == 'celular' and n > 3 and not vistas.get('senalador'): g.click('.senalador'); g.wait_for_timeout(80); foto('senalador'); g.click('.visto')
                 caja = g.locator('[data-golpe]'); caja.nth(n % caja.count()).click(); g.wait_for_timeout(60); foto('amague', 2); g.locator('[data-zona]').nth(n % 3).click(force=True); n += 1; g.wait_for_timeout(330); foto('vuela', 3); foto(f'vuela-tension{tension}', 3)
             elif g.locator('[data-solo=saltear]').count():

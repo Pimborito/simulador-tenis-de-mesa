@@ -1,7 +1,6 @@
 // Dar vuelta la hoja, con la hoja que gira de interfaz/prototipos/comun/libro/. En PC cae del lado izquierdo con su dorso escrito; en el celular pasa de largo y queda la de abajo.
 
 import { hojaQueGira } from '../../../../interfaz/prototipos/comun/libro/hoja.js';
-import * as sonido from '../sonido.js';
 import { apurado } from '../tiempo.js';
 
 /** De la foto del cuaderno, qué pedazo es la hoja que gira y cuál el dorso: [izquierda, arriba, ancho, alto]. Las mismas medidas están en `.giro` (estilos.css). */
@@ -28,5 +27,5 @@ export async function pasarA(libro, vista, { izquierda, derecha }, { clase, gira
   const hoja = hojaQueGira({ frente: cara(frente, vista, (unaSola ? izq.outerHTML : '') + der.outerHTML), dorso: cara(dorso, vista, unaSola ? '' : nueva), tiras: unaSola ? 10 : 14 });
   libro.querySelector('.giro').append(hoja.pieza); await dibujado(); // recién con la hoja encima se cambia lo de abajo: si no, se ve antes de tiempo
   poner(der, derecha); if (unaSola) poner(izq, izquierda); await dibujado();
-  sonido.hoja(); await hoja.girar(OP[vista]); if (!unaSola) poner(izq, izquierda); await dibujado(); hoja.pieza.remove();
+  await hoja.girar(OP[vista]); if (!unaSola) poner(izq, izquierda); await dibujado(); hoja.pieza.remove();
 }

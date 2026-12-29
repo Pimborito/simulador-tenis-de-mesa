@@ -4,7 +4,7 @@ let semilla = 11; const azar = () => (semilla = (semilla * 16807) % 2147483647) 
 const temblor = (n) => (azar() - 0.5) * n;
 const corto = (n) => Math.round(n * 10) / 10;
 
-export const COLORES = { tinta: '#13263a', roja: '#b3261e', verde: '#0b8573', lapiz: '#8b7a63', naranja: '#e0701a' };
+export const COLORES = { profe: '#21409a', tinta: '#13263a', roja: '#b3261e', verde: '#0b8573', lapiz: '#8b7a63', naranja: '#e0701a' };
 
 /** El camino de una línea de un punto a otro; `comba` la dobla hacia un costado. */
 export function trazo([x1, y1], [x2, y2], { comba = 0, tiembla = 2.2 } = {}) {

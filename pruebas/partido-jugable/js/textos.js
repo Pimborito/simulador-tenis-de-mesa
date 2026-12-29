@@ -8,17 +8,12 @@ export const NOMBRES = {
 /** Lo que se anota del lado que más le cuesta. */
 export const LE_CUESTA = { derecha: 'le cuesta la derecha', medio: 'le cuesta al cuerpo', reves: 'le cuesta el revés' };
 
-/** Los efectos que puede traer un saque: cómo se llaman en los botones y cómo se anotan al lado de la pelota. */
-export const EFECTOS = {
-  cortado: { nombre: 'Cortada', dicho: 'cortada' },
-  ninguno: { nombre: 'Sin efecto', dicho: 'sin efecto' },
-  lateral: { nombre: 'Lateral', dicho: 'con efecto lateral' },
-  topeado: { nombre: 'Con topspin', dicho: 'con topspin' },
-};
+/** Los efectos que puede traer una pelota: cómo se anotan al lado. */
+export const EFECTOS = { cortado: 'cortada', ninguno: 'sin efecto', lateral: 'con efecto lateral', topeado: 'con topspin' };
 
 const ALTURAS = { rasante: ', baja', media: '', alta: ', alta' };
-/** Lo que la pelota que llega no muestra en el dibujo: qué efecto trae (null si no se vio) y si viene baja o alta. El lado, el largo y la velocidad ya se ven en la flecha. */
-export const loQueTrae = ({ efecto, altura }) => `${efecto ? EFECTOS[efecto].dicho : '¿qué trae?'}${ALTURAS[altura]}`;
+/** Lo que la pelota que llega no muestra en el dibujo: qué efecto trae y si viene baja o alta. El lado, el largo y la velocidad ya se ven en la flecha. */
+export const loQueTrae = ({ efecto, altura }) => `${EFECTOS[efecto]}${ALTURAS[altura]}`;
 
 const LARGOS = { corta: 'corto', media: 'a media mesa', larga: 'largo' };
 const LADOS = { derecha: 'a tu derecha', medio: 'al medio', reves: 'a tu revés' };

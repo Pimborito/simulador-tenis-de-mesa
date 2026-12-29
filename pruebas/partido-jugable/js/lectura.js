@@ -1,4 +1,4 @@
-// La lectura táctica del jugador: cuánto le dice cada situación. Decide las pistas de cada golpe y cuánto tiempo hay para leer el saque. No cambia el partido, solo lo que se ve.
+// La lectura táctica del jugador: cuánto le dice cada situación. Decide las pistas de cada golpe. No cambia el partido, solo lo que se ve.
 
 export const NIVELES = {
   floja: { nombre: 'Floja', valor: 35, texto: 'No te marca nada: mirás la pelota y decidís vos.' },
