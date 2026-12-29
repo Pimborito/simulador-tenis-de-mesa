@@ -85,6 +85,13 @@ with sync_playwright() as p:
     g.close()
 
     for ancho, alto in TAMANOS:
+        g = abrir(ancho, alto, 'beca'); tocar(g, '[data-a="pestana:afuera"]'); fallas.extend(f'{ancho}x{alto} beca: {x}' for x in g.evaluate(REVISAR))
+        if ancho == 393:
+            esperar('la beca se ve, con un cupón por viaje y el usado marcado', g.locator('.credencial').bounding_box()['height'] > 100 and g.locator('.credencial li').count() == 4 and g.locator('.credencial li.usado').count() == 1)
+            esperar('en Argentina paga la federación y afuera la beca', 'pago' in g.inner_text('.pasaje:has-text("Buenos Aires")').lower() and g.locator('.pasaje:has-text("Con la beca")').count() > 0)
+        tocar(g, '.pasaje:has-text("Con la beca") >> nth=0'); fallas.extend(f'{ancho}x{alto} beca, el control: {x}' for x in g.evaluate(REVISAR)); g.close()
+
+    for ancho, alto in TAMANOS:
         g = abrir(ancho, alto, 'acaYAfuera'); fallas.extend(f'{ancho}x{alto} acá y afuera: {x}' for x in g.evaluate(REVISAR))
         if ancho == 393: esperar('los sellos quedan centrados en su afiche', g.evaluate('''() => [...document.querySelectorAll('.afiche .sello')].every((s) => { const a = s.getBoundingClientRect(), b = s.parentElement.getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - b.left - b.width / 2) < 4; })'''))
         tocar(g, '.afiches .afiche.super-serie'); esperar(f'{ancho}: avisa que si viaja no lo juega', 'esta semana viajás' in g.inner_text('.ficha').lower()); tocar(g, '[data-a=volver]')
