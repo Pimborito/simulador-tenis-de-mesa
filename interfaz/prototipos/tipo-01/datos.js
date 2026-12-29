@@ -1,16 +1,17 @@
-// De lo que contesta la API a lo que muestran las fichas. Funciones puras: no tocan la pantalla.
+// De lo que contesta la API a lo que muestra la pantalla. Funciones puras: no tocan la pantalla.
 
 /** Qué grupo de atributos es el de cada tipo (pedido al motor: que lo mande con el freno). */
 const GRUPO_DE = { formador: 'ensenar', estratega: 'partido', conductor: 'personas' };
 
 export function tipoALaVista({ freno: { titulo, datos }, atributos }) {
-  const tipos = datos.tipos.map(({ clave, nombre, tope, natural }) => ({
-    clave, nombre, tope, natural,
-    atributos: atributos.grupos.find((g) => g.clave === GRUPO_DE[clave]).atributos.map((a) => ({ clave: a.clave, nombre: a.nombre, valor: a.valor, marca: tope })),
-  }));
-  return {
-    titulo, tipos,
-    lotuyo: tipos.find((t) => t.natural).nombre,
-    resto: Math.min(...atributos.grupos.flatMap((g) => g.atributos.map((a) => a.tope))),
-  };
+  const resto = Math.min(...atributos.grupos.flatMap((g) => g.atributos.map((a) => a.tope))); // el límite de los que no son de su tipo
+  const tipos = datos.tipos.map(({ clave, nombre, tope, natural }) => {
+    const grupos = atributos.grupos.map((g) => {
+      const suyo = g.clave === GRUPO_DE[clave];
+      // lo que ya tiene arriba de un límite no lo pierde: ahí el límite es lo que tiene
+      return { clave: g.clave, nombre: g.nombre, suyo, atributos: g.atributos.map((a) => ({ clave: a.clave, nombre: a.nombre, valor: a.valor, limite: Math.max(a.valor, suyo ? tope : resto) })) };
+    });
+    return { clave, nombre, natural, tope, grupos, destacados: grupos.find((g) => g.suyo).atributos.map((a) => a.nombre) };
+  });
+  return { titulo, tipos, lotuyo: tipos.find((t) => t.natural).nombre };
 }
