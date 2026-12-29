@@ -335,6 +335,10 @@ Las metas y los logros no se deciden: se revisan solos al cerrar el año y al re
 | `scouting` | `decidir` | lista de ids | Solo los `candidatos` de la semana; 2 acciones y un viaje por chico; la lista reemplaza a la anterior. Sin plata para el viaje o sin acciones, el motor lo saltea. |
 | `reclutar` | `decidir` | lista de ids | Solo el principal, con un lugar para reclutar (`lugaresParaReclutar`) y, si el chico compite en la federación, con el libro de pases abierto. Acepta con `chanceDeAceptar`; el motor avisa si no quiso. |
 
+### Atributos del entrenador — pantalla `atributosDelEntrenador` (entrenador, solo lectura, v0.162.0)
+
+`{ nivel, grupos: [{ clave, nombre, atributos: [{ clave, nombre, valor, aprendido, seSube }] }] }`. Son 9 atributos en 3 grupos (`ensenar`, `partido`, `personas`). `nivel` es el promedio (20 a 95); `valor`, lo que tiene hoy; `aprendido`, los puntos enteros que sumó haciendo (desde 0), y `seSube`, la frase de cómo se sube.
+
 ### Cursos de entrenador — pantalla `cursos` (jugador y entrenador, solo lectura)
 
 `nivel` y `cursando`, `niveles` (los 3, con módulos hechos, lo que pide cada uno —edad, práctica y nivel anterior—, si lo `cumple`, `costoPorModulo`, lo que `habilita` y lo que `aporta`), `proximos` (todos los módulos y capacitaciones del calendario ordenados por cercanía, con `enSemanas`, costo, si `puedeAnotarse` y el `motivoDeNo`), `delaSemana` (el de esta semana, si hay) y `practica`.

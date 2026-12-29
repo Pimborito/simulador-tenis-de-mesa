@@ -6,19 +6,13 @@
 //     plan del grupo y de cada alumno.
 // El estado del entrenador está en partida.entrenador (ver engine/entrenador/etapa.js).
 
-import { ROLES, NIVEL_DE_ENTRENADOR, ALUMNOS } from '../../data/entrenador.js';
+import { ROLES, ALUMNOS } from '../../data/entrenador.js';
 import { crearProfe } from '../mundo.js';
-import { aporteDeLaFormacion } from './cursos.js';
+import { nivelSegunAtributos } from './atributosDelEntrenador.js';
 import { limitar } from '../util.js';
 
-/** El nivel del entrenador como profe: su nivel de jugador, la lectura táctica, los cursos y la práctica (ver NIVEL_DE_ENTRENADOR). */
-export function nivelDeEntrenador(entrenador) {
-  const n = NIVEL_DE_ENTRENADOR;
-  const aporte = aporteDeLaFormacion(entrenador.formacion);
-  const nivel = n.base + entrenador.nivelComoJugador * n.porNivelComoJugador + (entrenador.lecturaTactica + aporte.lecturaTactica) * n.porLecturaTactica
-    + aporte.nivelDeProfe + Math.min(n.maximoPorPractica, entrenador.practica * n.porPractica);
-  return Math.round(limitar(nivel, n.minimo, n.maximo));
-}
+/** El nivel del entrenador como profe: el promedio de sus atributos (ver atributosDelEntrenador.js). */
+export const nivelDeEntrenador = nivelSegunAtributos;
 
 /** Cuántos alumnos puede tener según el rol y los cursos. */
 export function cupoDeAlumnos(entrenador) {

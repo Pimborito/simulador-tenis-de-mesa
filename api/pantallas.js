@@ -46,6 +46,7 @@ import { vistaDeLaHistoria } from './vistas/historia.js';
 import { vistaDelLegado } from './vistas/legado.js';
 import { vistaDeScouting } from './vistas/scouting.js';
 import { vistaDeCursos } from './vistas/cursos.js';
+import { vistaDeAtributosDelEntrenador } from './vistas/atributosEntrenador.js';
 import { vistaDelTecnico } from './vistas/tecnico.js';
 import { vistaDeNegocios } from './vistas/negocios.js';
 import { vistaDePruebas } from './vistas/pruebas.js';
@@ -77,6 +78,7 @@ export const PANTALLAS = {
   ficha: { para: ['entrenador'], datos: (partida, d, p) => vistaDeLaFicha(partida, p.id, d) },
   torneos: { para: ['entrenador'], datos: (partida, d) => vistaDeTorneos(partida, d) },
   presencia: { para: ['entrenador'], datos: (partida, d) => vistaDePresencia(partida, d) },
+  atributosDelEntrenador: { para: ['entrenador'], datos: (partida) => vistaDeAtributosDelEntrenador(partida) },
   accionesDeLaSemana: { para: ['entrenador'], datos: (partida) => vistaDeAccionesDeLaSemana(partida) },
   torneosDeAlumnos: { para: ['entrenador'], datos: (partida) => vistaDeTorneosDeAlumnos(partida) },
   entrenamientoDeAlumnos: { para: ['entrenador'], datos: (partida) => vistaDelEntrenamientoDeAlumnos(partida) },

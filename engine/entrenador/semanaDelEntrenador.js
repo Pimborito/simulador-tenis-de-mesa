@@ -50,6 +50,7 @@ import { consejosDelPrincipal, contarConsejosDelPrincipal } from './consejosDelP
 import { cerrarSemanaConElPrincipal } from './relacionConElPrincipal.js';
 import { competenciasParaAcompanar } from './miradaDeAlumnos.js';
 import { anotarLaMejora } from './loQueMejoraron.js';
+import { aprenderDeLaSemana } from './atributosDelEntrenador.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { accionesDelEntrenador, factorDeSusVideos, losDeMasDelVideo, planQueSumaElAnalista, cuidarALosAlumnos } from './equipoPropio.js';
 import { costoDeUnViaje, cerrarSemanaDeEstres, motivoDeNoVacaciones, costoDeLasVacaciones, tomarseVacaciones } from './nivelDeVida.js';
@@ -256,6 +257,16 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   novedadesDeAlumnos(partida, idsAntes, delMundo, r, frenos);
   anotarLaMejora(entrenador, delMundo);
   if (antePrincipal) cerrarSemanaConElPrincipal(partida, delPrincipal.principal, { ...antePrincipal, alumnos: delMundo, titulos, podios });
+  if (rol && !vacaciones) {
+    aprenderDeLaSemana(entrenador, {
+      alumnos: delMundo, plan: profe?.plan, efectivas, seleccion: deSeleccion, presencias: presentes ? presentes.size : Number(Object.keys(torneos.porAlumno).length > 0),
+      coucheos: presencia.enVivo.reduce((s, p) => s + p.timeOuts + p.coucheos, 0), siguioAlPrincipal: antePrincipal?.consejos.consejosSeguidos > 0,
+      pedidosAceptados: delMundo.some((a) => a.pedidoAlProfe?.aceptado), relacionConElPrincipal: entrenador.principal?.relacion,
+      club: Boolean(partida.club), escuelita: Boolean(entrenador.escuelita), centro: Boolean(clubPropio?.altoRendimiento), tmt: Boolean(acciones.tmt?.ok),
+      capacitacion: hechoDeCurso?.tipo === 'capacitacion',
+    });
+    sincronizarProfe(mundo, entrenador);
+  }
   if (entrenador.rol === 'ayudante') asignarAlumnosAlAyudante(mundo, azar, entrenador);
   if (!rol) frenos.push({ tipo: 'sinClub' });
 

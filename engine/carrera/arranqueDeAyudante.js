@@ -8,6 +8,7 @@ import { ponerReputacion } from '../reputacion.js';
 import { limitar } from '../util.js';
 import { crearEntrenador, iniciarComoAyudante } from '../entrenador/etapa.js';
 import { alumnosDelEntrenador } from '../entrenador/profeDelUsuario.js';
+import { arrancarAtributos } from '../entrenador/atributosDelEntrenador.js';
 import { resumenDeLegado } from './legado.js';
 
 /** Por qué no se puede empezar con ese arranque y ese pasado, o null si se puede. */
@@ -32,6 +33,7 @@ export function empezarDeAyudante(partida, pasado) {
   partida.etapa = 'entrenador';
   partida.entrenador = crearEntrenador(partida);
   partida.entrenador.pasado = { clave: pasado, anio: mundo.anio };
+  partida.entrenador.atributos = arrancarAtributos(usuario, partida.entrenador); // el pasado pesa en el reparto
   iniciarComoAyudante(partida, usuario.clubId);
 
   for (const alumno of alumnosDelEntrenador(mundo, partida.entrenador)) {

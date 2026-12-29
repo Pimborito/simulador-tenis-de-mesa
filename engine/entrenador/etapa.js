@@ -3,7 +3,7 @@
 //   { nombre, sexo, clubId, profeId, rol: null | 'ayudante' | 'principal', desde: { anio, semana }, semanasEnElRol,
 //     practica (franjas), estiloQueForma, especialidad, lecturaTactica, conoceLaCabeza, formacion, prestigio,
 //     alumnosFormados, formados: [ids], titulosDeAlumnos, informes, roles: [{ rol, clubId, anio }], contactos, nivelComoJugador,
-//     tecnico, cargosDeTecnico, medallasDeSeleccion (v0.34) }
+//     tecnico, cargosDeTecnico, medallasDeSeleccion (v0.34), atributos (v0.162; ver atributosDelEntrenador.js), pasado? }
 // Se empieza sin club hasta aceptar la propuesta del club donde jugaba (siempre hay una) u otra, y de ayudante.
 
 import { PRESTIGIO, ROLES } from '../../data/entrenador.js';
@@ -13,6 +13,7 @@ import { reputacionEn } from '../reputacion.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { rivalesFijos } from '../carrera/rivales.js';
 import { crearFormacion } from './cursos.js';
+import { arrancarAtributos } from './atributosDelEntrenador.js';
 import { crearMedallasDeSeleccion } from './seleccionTecnica.js';
 import { conocerAlPrincipal } from './relacionConElPrincipal.js';
 import { entrarComoAyudante, pasarAPrincipal, asignarAlumnosAlAyudante, chicosParaUnAyudante, quitarDelClub, sincronizarProfe } from './profeDelUsuario.js';
@@ -33,7 +34,7 @@ export function crearEntrenador(partida) {
   };
   const ajustados = Object.values(usuario.cruces ?? {}).reduce((s, c) => s + c.ajustados, 0);
   const partidos = Math.max(1, usuario.historial.partidosJugados);
-  return {
+  const entrenador = {
     nombre: usuario.nombre, sexo: usuario.sexo,
     clubId: null, profeId: null, rol: null, desde: null, semanasEnElRol: 0,
     practica: usuario.experienciaEntrenador ?? 0, practicaInicial: usuario.experienciaEntrenador ?? 0,
@@ -53,6 +54,8 @@ export function crearEntrenador(partida) {
     contactos: { clubes: [...(usuario.historial.clubes ?? [])], rivales: rivalesFijos(usuario).map((r) => r.id) },
     nivelComoJugador: nivelGeneral(usuario),
   };
+  entrenador.atributos = arrancarAtributos(usuario, entrenador);
+  return entrenador;
 }
 
 /**

@@ -5,6 +5,8 @@
 // Imprime un renglón de cada cosa cada tantos años y un resumen al terminar cada vida y al final. Lo que se sale de lo esperado va en una línea "OJO": no es un
 // error de la prueba, es algo para mirar. Todos los montos van en pesos de 2026.
 
+import { nivelDeEntrenador } from '../engine/entrenador/profeDelUsuario.js';
+import { atributoDelEntrenador } from '../engine/entrenador/atributosDelEntrenador.js';
 import { sociosDelClub, cupoDeSocios } from '../engine/club/lugar.js';
 import { cuotaQueAceptan } from '../engine/club/cuota.js';
 import { cuentaDelClub } from '../engine/club/caja.js';
@@ -297,6 +299,7 @@ export function crearSeguimiento(partida) {
         const e = partida.entrenador;
         const alumnos = alumnosDelEntrenador(m, e);
         console.log(`   entrenador: ${e.rol ?? 'sin club'}, prestigio ${Math.round(e.prestigio)}, ${alumnos.length} alumnos de nivel ${media(alumnos.map(nivelGeneral)).toFixed(1)} | en la cuenta ${millones(real(partida.economia.saldo))} | estrés ${Math.round(partida.usuario.estado.estres)} | equipo ${Object.keys(e.equipo ?? {}).join(', ') || 'nadie'}${centroDe(partida) ? ` | centro con entrenador ${ALTO_RENDIMIENTO.entrenadores[centroDe(partida).entrenador.tipo].nombre.toLowerCase()}` : ''} | vive en ${partida.usuario.bienes?.vivienda ?? 'alquiler'}${partida.usuario.bienes?.auto ? ' con auto' : ''}${e.escuelita ? ` | escuelita ${Math.round(e.escuelita.chicos)} chicos, nombre ${Math.round(e.escuelita.renombre)}` : ''}`);
+        if (e.atributos) console.log(`   atributos del entrenador (nivel ${nivelDeEntrenador(e)}): ${Object.keys(e.atributos).map((k) => `${k} ${Math.round(atributoDelEntrenador(e, k))} (+${e.atributos[k].ganado.toFixed(1)})`).join(', ')}`);
       }
       if (club && partida.club) console.log(`   club propio: ${club.socios}/${cupoDeSocios(delClub())} socios, ${club.mesas} mesas, ${club.mejoras} mejoras, ${club.profes} profes, cuota ${partida.club.cuotaFactor.toFixed(1)} (aceptan ${cuotaQueAceptan(partida).toFixed(2)}), caja ${miles(club.saldo)}, sacó ${millones(club.retiros)}, sin cubrir ${club.sinCubrir} semanas`);
     },
