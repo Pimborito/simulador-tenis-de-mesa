@@ -219,7 +219,7 @@ Lo que ya se decidió para la semana (inscripciones, franjas, pedido al profe, c
 
 Un entrenador sin club (después de retirarse de jugador) arranca con un freno `sinClub` para elegir entre las propuestas.
 
-**Tipo de entrenador (v0.166.0).** Al pasar a entrenador (antes que `sinClub`), y al cargar una partida de entrenador que todavía no lo tiene, sale el freno `tipoDeEntrenador`: `datos: { natural, tipos: [{ clave, nombre, texto, tope, natural }] }`, opciones `tipo:formador`, `tipo:estratega` y `tipo:conductor`, y `porDefecto` el natural (el que le sale por su carrera o su pasado). Cada tipo llega más alto en un grupo de atributos: 97 si es el natural y 93 si elige otro; los otros seis, 85. Se elige una sola vez por vida; lo que ya estaba arriba del tope no se pierde, pero no sube más. Al heredero o a la persona nueva se le vuelve a preguntar.
+**Tipo de entrenador (v0.166.0).** Al pasar a entrenador (antes que `sinClub`), y al cargar una partida de entrenador que todavía no lo tiene, sale el freno `tipoDeEntrenador`: `datos: { natural, tipos: [{ clave, nombre, texto, tope, natural, atributos: [{ clave, nombre, valor }] }] }`, opciones `tipo:formador`, `tipo:estratega` y `tipo:conductor`, y `porDefecto` el natural (el que le sale por su carrera o su pasado). Cada tipo llega más alto en un grupo de atributos: 97 si es el natural y 93 si elige otro; los otros seis, 85. Se elige una sola vez por vida; lo que ya estaba arriba del tope no se pierde, pero no sube más. Al heredero o a la persona nueva se le vuelve a preguntar.
 
 ## Áreas: qué puede consultar y decidir la interfaz
 

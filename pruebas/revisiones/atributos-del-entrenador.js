@@ -102,6 +102,8 @@ for (const pasado of Object.keys(DE_AYUDANTE.pasados)) {
   const r = nueva(pasado);
   const freno = r.estado.freno;
   verificar(freno?.tipo === 'tipoDeEntrenador' && freno.datos.natural === TIPO_NATURAL_POR_PASADO[pasado] && freno.porDefecto === `tipo:${freno.datos.natural}`, `${pasado}: pregunta el tipo, con el natural de su pasado (${freno?.datos?.natural})`);
+  const tipos = freno.datos.tipos;
+  verificar(tipos.every((t) => t.atributos.length === 3 && t.atributos.every((a) => a.nombre && Number.isInteger(a.valor))) && new Set(tipos.flatMap((t) => t.atributos.map((a) => a.clave))).size === 9, `${pasado}: cada tipo trae sus tres atributos con lo que tiene hoy`);
 }
 nueva('comedor', { tipoDeEntrenador: 'formador' });
 {
