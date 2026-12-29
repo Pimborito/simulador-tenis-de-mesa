@@ -18,6 +18,7 @@ import { motivoPorLaEdad } from './vida.js';
 import { loQueVeElProfe, cuando } from './consejos.js';
 import { modoDeLaSemana } from './modoDeLaSemana.js';
 import { llenar, concordancia } from '../textos.js';
+import { estaConcentrado } from '../internacional/mirandela.js';
 
 const ENTRE_SEMANA = DIAS.filter((dia) => dia !== 'sabado' && dia !== 'domingo');
 
@@ -36,7 +37,7 @@ export function planDelCentro(partida, propia) {
   const vista = loQueVeElProfe(partida);
   const modo = modoDeLaSemana(vista);
   const M = SEMANA_DEL_CENTRO.modos[modo];
-  const concentrado = Boolean(mundo.internacional.europa.concentracion?.ids.includes(usuario.id));
+  const concentrado = estaConcentrado(mundo, usuario);
   const tarde = M.intensidadTarde ?? (concentrado ? SEMANA_EN_MIRANDELA.intensidadTardeConcentracion : SEMANA_EN_MIRANDELA.intensidadTarde);
   const estudia = usuario.edad < SEMANA_EN_MIRANDELA.edadEscolar;
 

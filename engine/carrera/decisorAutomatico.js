@@ -2,6 +2,7 @@
 // haría un jugador dedicado. Lo usa la prueba de vidas (pruebas/vidas.js) y sirve de sugerencia por defecto para las
 // pantallas. No es parte de las reglas: cualquier decisión se puede tomar a mano con las funciones de partida.js.
 
+import { estaConcentrado } from '../internacional/mirandela.js';
 import { puedeIrDeCampamento, costoDelCampamento, semanasDesdeElCampamento } from './campamento.js';
 import { margenDeDeuda, precio } from '../economia/cuenta.js';
 import { maximoDePrestamo } from '../economia/prestamos.js';
@@ -199,6 +200,7 @@ export function inscripcionesDeLaSemana(partida) {
   const { usuario, mundo, azar } = partida;
   const ins = {};
   const federado = juegaFederacion(usuario);
+  if (estaConcentrado(mundo, usuario)) return ins; // allá no juega lo de acá
   for (const evento of eventosDeLaSemana(mundo)) {
     const tipo = evento.tipo;
     if (['superSerieTC', 'superSerieMenores', 'superSerieMaxi'].includes(tipo) && federado) {

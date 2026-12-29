@@ -11,6 +11,7 @@ import { TIPOS_EVENTO, EVENTOS_CALENDARIO } from '../../data/calendario.js';
 import { TORNEOS_ABIERTOS } from '../../data/torneosAbiertos.js';
 import { eventosDeLaSemana } from '../mundo.js';
 import { estaEnElPais } from '../jugador.js';
+import { estaConcentrado, concentracionDelUsuario } from '../internacional/mirandela.js';
 import { juegaFederacion } from '../tmt.js';
 import { categoriasPosibles } from '../circuito.js';
 import { equiposDelFinDeSemana } from '../equipos/convocados.js';
@@ -33,6 +34,7 @@ const exigeEstarSano = (tipo) => Boolean(TORNEOS_ABIERTOS[tipo]) || tipo === 'in
 /** Por qué no puede jugar un torneo por su edad, la federación o dónde vive, en la semana del mundo; null si puede. */
 export function motivoPorQuienEs({ usuario, mundo }, tipo) {
   if (!estaEnElPais(usuario)) return I.motivos.europa;
+  if (estaConcentrado(mundo, usuario)) return llenar(I.motivos.concentrado, { torneo: concentracionDelUsuario(mundo, usuario).def.torneo, ...concordancia(usuario) });
   if (tipo === 'tmt') return null;
   if (tipo === 'interescuelas') {
     if (juegaFederacion(usuario)) return I.motivos.federado;
@@ -136,15 +138,16 @@ function loQueJugoEnCambio(r, usuario, tipo) {
  * @param {number} op.semana la que se jugó
  * @param {string|null} op.ocupado lo que tuvo esa semana en vez de torneos (el curso o un campamento)
  * @param {boolean} op.viajo si estuvo afuera con otra competencia
+ * @param {boolean} op.concentrado si estuvo en la concentración de la Selección
  * @returns {{ seCobran: object, avisos: Array<{ tipo, torneo: string, motivo: string, texto: string }> }}
  */
-export function cerrarInscripciones({ usuario, pedidas, pagadas, r, semana, ocupado, viajo }) {
+export function cerrarInscripciones({ usuario, pedidas, pagadas, r, semana, ocupado, viajo, concentrado }) {
   const seCobran = {}, avisos = [];
   for (const [tipo, valor] of Object.entries(pedidas)) {
     if (!valor || !sePaga(tipo) || (!ocupado && !pagadas[tipo])) continue;
     if (!ocupado && (valor.ausencia || loJugo(r, usuario, tipo, valor))) { seCobran[tipo] = valor; continue; }
     const otra = loQueJugoEnCambio(r, usuario, tipo);
-    const motivo = ocupado ? 'ocupado' : viajo ? 'viaje' : otra ? 'otraCompetencia' : usuario.estado.lesion ? 'lesion' : 'sinCuadro';
+    const motivo = ocupado ? 'ocupado' : concentrado ? 'concentrado' : viajo ? 'viaje' : otra ? 'otraCompetencia' : usuario.estado.lesion ? 'lesion' : 'sinCuadro';
     const torneo = nombrarTorneo(tipo, valor, semana);
     avisos.push({ tipo, torneo, motivo, texto: llenar(I.avisos[motivo], { torneo, conQue: ocupado, otra, ...concordancia(usuario) }) });
   }

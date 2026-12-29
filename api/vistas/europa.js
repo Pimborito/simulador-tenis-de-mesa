@@ -2,9 +2,10 @@
 // la tabla de su liga, volver antes (v0.134.0) y renovar (v0.135.0). Solo lee; las
 // reglas están en engine/internacional/mercadoEuropa.js y ligasEuropa.js.
 
+import { concentracionDelUsuario } from '../../engine/internacional/mirandela.js';
 import { buscarEquipo, proximaFechaDeSuEquipo, tablaDeLaDivision } from '../../engine/internacional/ligasEuropa.js';
 import { loQuePierdeSiVuelve, motivoDeNoVolver, ofertaDeRenovar, pidioRenovar, pidioVolver } from '../../engine/carrera/contratoEnEuropa.js';
-import { llenar } from '../../engine/textos.js';
+import { llenar, concordancia } from '../../engine/textos.js';
 import { CONTRATO_EN_EUROPA as T } from '../../data/contratoEnEuropa.js';
 import { MERCADO_EUROPA } from '../../data/internacional/europa.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
@@ -83,6 +84,22 @@ function tablaDeSuLiga({ division }, equipoId) {
     ...resto, pasanASemifinales: alPlayoff, bajan,
     texto: alPlayoff ? `Los ${alPlayoff} primeros juegan las semifinales` : 'El primero es el campeón: esta liga no tiene semifinales',
     equipos: filas.map(({ equipoId: id, ...fila }) => ({ ...fila, esElSuyo: id === equipoId, zona: zonaDe(fila.puesto) })),
+  };
+}
+
+const TEXTO_CONCENTRADO = {
+  varias: 'Estás concentrad{o} en Mirandela para el {torneo}: quedan {semanas} semanas',
+  ultima: 'Estás concentrad{o} en Mirandela para el {torneo}: es la última semana',
+};
+
+/** La concentración con la Selección en la que está esta semana (entrena en el centro de Mirandela), o null. */
+export function vistaDeLaConcentracion({ mundo, usuario }) {
+  const c = concentracionDelUsuario(mundo, usuario);
+  if (!c) return null;
+  const quedanSemanas = c.hasta - mundo.semana + 1;
+  return {
+    nombre: c.def.nombre, torneo: c.def.torneo, desde: fechaDeLaSemana({ anio: mundo.anio, semana: c.desde }), hasta: fechaDeLaSemana({ anio: mundo.anio, semana: c.hasta }), quedanSemanas,
+    texto: llenar(TEXTO_CONCENTRADO[quedanSemanas === 1 ? 'ultima' : 'varias'], { torneo: c.def.torneo, semanas: quedanSemanas, ...concordancia(usuario) }),
   };
 }
 

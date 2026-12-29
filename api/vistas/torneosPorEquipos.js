@@ -9,6 +9,7 @@ import { destinoDelPuesto, etapasDeLaCopa } from '../../engine/copa/comoVa.js';
 import { lugarDelEquipo, proximaFechaDelEquipo } from '../../engine/equipos/comoVa.js';
 import { renglonesDeLaTabla } from '../../engine/equipos/tabla.js';
 import { estaEnElPais } from '../../engine/jugador.js';
+import { estaConcentrado } from '../../engine/internacional/mirandela.js';
 import { etapasDeLaLiga } from '../../engine/liga/comoVa.js';
 import { cuantosPasan } from '../../engine/liga/liga.js';
 import { todosLosJugadores } from '../../engine/mundo.js';
@@ -53,11 +54,11 @@ function criterioDeSuyo({ etapa, entrenador, usuario, carrera }, torneo, edicion
   return (e) => e.clubId === clubId;
 }
 
-function motivoSinEquipo({ etapa, usuario }, torneo, edicion) {
+function motivoSinEquipo({ etapa, usuario, mundo }, torneo, edicion) {
   const { motivos } = TORNEOS_POR_EQUIPOS[torneo];
   if (etapa === 'entrenador') return motivos.delEntrenador;
   if (edicion.clave !== 'actual' || edicion.terminada) return motivos.otraEdicion;
-  return !juegaFederacion(usuario) ? T.motivos.sinFederacion : !estaEnElPais(usuario) ? T.motivos.viveAfuera : motivos.sinLista;
+  return !juegaFederacion(usuario) ? T.motivos.sinFederacion : !estaEnElPais(usuario) ? T.motivos.viveAfuera : estaConcentrado(mundo, usuario) ? T.motivos.concentrado : motivos.sinLista;
 }
 
 // ---------------------------------------------------------------------------------------------------

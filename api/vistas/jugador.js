@@ -53,7 +53,7 @@ import { rankingNacionalDelJugador } from './rankingNacional.js';
 import { consejoPublico } from './consejos.js';
 import { nombreDeCategoria } from './categorias.js';
 import { clubVisto, delClub } from './clubes.js';
-import { vidaEnEuropa } from './europa.js';
+import { vidaEnEuropa, vistaDeLaConcentracion } from './europa.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { redondear, conProgreso, nombreDeLaActividad, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
 
@@ -124,6 +124,7 @@ export function vistaDeInicioJugador(partida, decisiones = {}) {
     tmt: usuario.tmt?.rating != null ? { rating: redondear(usuario.tmt.rating), division: divisionTmt(usuario.tmt.rating), divisionTexto: NOMBRES_DIVISION_TMT[divisionTmt(usuario.tmt.rating)] ?? null, torneos: usuario.tmt.torneos } : null,
     saldo: pesosEnPantalla(economia.saldo), enAjuste: Boolean(economia.enAjuste),
     europa: vidaEnEuropa(partida, decisiones),
+    concentracion: vistaDeLaConcentracion(partida),
     // Viviendo en Europa, de lo de acá solo vuelve al Campeonato Argentino (los selectivos no están en el calendario).
     competenciasDeLaSemana: eventosDeLaSemana(mundo).filter((e) => TIPOS_EVENTO[e.tipo]?.implementado && (!usuario.residencia || e.tipo === 'campeonatoArgentino')).map((e) => ({ tipo: e.tipo, nombre: TIPOS_EVENTO[e.tipo].nombre, dia: diaDelEvento(e), detalle: e.detalle })),
     escuela: vistaDeLaEscuela(partida), examenes: vistaDeLosExamenes(partida),

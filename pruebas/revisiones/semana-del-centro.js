@@ -8,8 +8,10 @@ import { jugarSemana } from '../../engine/carrera/semanaDelUsuario.js';
 import { planDelProfe, plantillaDeArranque, esLaMismaSemana } from '../../engine/carrera/planDelProfe.js';
 import { consejosDeLaSemana, torneoImportanteCerca } from '../../engine/carrera/consejos.js';
 import { cambiarRelacion, relacionActual } from '../../engine/carrera/profe.js';
+import { motivoPorQuienEs } from '../../engine/carrera/inscripciones.js';
 import { puedeIrDeCampamento } from '../../engine/carrera/campamento.js';
 import { concentracionDeLaSemana } from '../../engine/internacional/mirandela.js';
+import { claveSeleccion } from '../../engine/internacional/seleccion.js';
 import { sumarAlPlantel, playoffDeSuEquipo } from '../../engine/internacional/ligasEuropa.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
@@ -136,10 +138,25 @@ console.log('\n4. Torneos cerca y concentraciones');
   let anio = 2028; let semana = 0; let c = null; // 2028: un año sin dos concentraciones pisadas
   while (!c && anio < 2045) { semana += 1; if (semana > 52) { semana = 1; anio += 1; } c = concentracionDeLaSemana(anio, semana); }
   Object.assign(q.mundo, { anio, semana });
-  q.mundo.internacional.europa.concentracion = { clave: 'prueba', nombre: c.def.nombre, anio, desde: c.desde, hasta: c.hasta, ids: [q.usuario.id], rechazaron: [] };
+  // Titular de esa categoría: con eso alcanza para saber que está concentrado, sin que el mundo haya jugado la semana.
+  const categoria = c.def.categorias[0];
+  q.usuario.edad = categoria === 'sub15' ? 15 : categoria === 'sub19' ? 18 : 22;
+  const selecciones = q.mundo.internacional.seleccion.porAnio;
+  (selecciones[anio] ??= {})[claveSeleccion(categoria, q.usuario.sexo)] = { titulares: [q.usuario.id], suplentes: [] };
+  q.mundo.internacional.europa.concentracion = null;
   const plan = planDelProfe(q);
   verificar(plan.delCentro && franjas(plan.plantilla).some((f) => f.tipo === 'club' && f.intensidad === 'fuerte'), 'concentrado con la Selección también lo arma el centro, con la tarde fuerte');
   verificar(!puedeIrDeCampamento(q, 'tecnico').ok, 'y no puede irse de campamento');
+  const juego = crearJuego({ partida: q, autoguardar: false });
+  const ver = (pantalla) => { const r = juego.enviar({ tipo: 'ver', pantalla }); if (!r.ok) console.log('   ', pantalla, r.motivo); return r.datos; };
+  verificar(ver('inicioJugador').concentracion?.torneo === c.def.torneo && ver('planDelProfe').delCentro, `la API dice que está allá: "${ver('inicioJugador').concentracion?.texto}"`);
+  const motivo = motivoPorQuienEs(q, 'grandSlam');
+  verificar(/Mirandela/.test(motivo ?? ''), `en los torneos de acá no se puede anotar: "${motivo}"`);
+  q.mundo.semana = c.hasta + 1;
+  verificar(!planDelProfe(q)?.delCentro && ver('inicioJugador').concentracion === null, 'la semana del torneo ya no está en el centro');
+  q.mundo.semana = c.desde;
+  jugarSemana(q, {});
+  verificar(q.usuario.plantillaEnElCentro && q.mundo.internacional.europa.concentracion?.ids.includes(q.usuario.id), 'la primera semana ya se juega en el centro, y el mundo lo anota igual');
   q.mundo.semana = c.hasta; q.usuario.estado.cansancio = 60;
   verificar(torneoImportanteCerca(q)?.nombre === c.def.torneo && planDelProfe(q).modo === 'torneo', `en la última semana descarga ("${planDelProfe(q).motivos[0].texto}")`);
 }

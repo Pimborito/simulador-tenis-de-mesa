@@ -5,6 +5,7 @@ export const INSCRIPCIONES = {
   /** Por qué no se puede anotar. */
   motivos: {
     europa: 'Viviendo en Europa no jugás los torneos de acá',
+    concentrado: 'Estás concentrad{o} en Mirandela para el {torneo}: no jugás los torneos de acá',
     sinFederar: 'Es para jugadores de FeTeMBA: primero tenés que pasarte',
     federado: 'Es para chicos que todavía no están en FeTeMBA',
     edadInterescuelas: 'Es para chicos de {minima} a {maxima} años',
@@ -25,6 +26,7 @@ export const INSCRIPCIONES = {
   },
   /** Por qué se anotó y no lo jugó. No se cobra. La plata que no alcanza se avisa aparte (freno `sinPlata`). */
   avisos: {
+    concentrado: 'No jugaste {torneo}: estabas concentrad{o} en Mirandela. No se te cobró.',
     ocupado: 'No jugaste {torneo} porque tenías {conQue}. No se te cobró.',
     viaje: 'No jugaste {torneo} porque estabas de viaje con otra competencia. No se te cobró.',
     otraCompetencia: 'No jugaste {torneo} porque el mismo fin de semana jugaste {otra}. No se te cobró.',

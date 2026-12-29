@@ -5,6 +5,7 @@ import { TIPOS_EVENTO } from '../../data/calendario.js';
 import { TORNEOS_CONTINENTALES } from '../../data/internacional/continentales.js';
 import { eventosDeLaSemana } from '../mundo.js';
 import { estaEnElPais } from '../jugador.js';
+import { estaConcentrado } from '../internacional/mirandela.js';
 import { juegaFederacion } from '../tmt.js';
 import { torneosContinentalesDeLaSemana } from '../internacional/continental.js';
 import { seleccionDe } from '../internacional/seleccion.js';
@@ -32,6 +33,7 @@ const EN_LISTA = {
 
 /** Los nombres de las competencias por equipos en las que puede jugar este fin de semana: quien las juega se pierde los torneos abiertos (v0.94.0). */
 export function equiposDelFinDeSemana(mundo, jugador) {
+  if (estaConcentrado(mundo, jugador)) return [];
   return eventosDeLaSemana(mundo).filter((e) => !e.entreSemana && EN_LISTA[e.tipo]?.(mundo, jugador)).map((e) => TIPOS_EVENTO[e.tipo].nombre);
 }
 
@@ -39,7 +41,7 @@ export function equiposDelFinDeSemana(mundo, jugador) {
 export function equiposDeLaSemana(mundo, jugador) {
   const suEquipo = jugador.residencia?.equipoId;
   const enEuropa = suEquipo && serieDeSuEquipo(mundo, suEquipo);
-  const deAca = estaEnElPais(jugador) && juegaFederacion(jugador) ? eventosDeLaSemana(mundo).filter((e) => EN_LISTA[e.tipo]?.(mundo, jugador)).map((e) => TIPOS_EVENTO[e.tipo].nombre) : [];
+  const deAca = estaEnElPais(jugador) && !estaConcentrado(mundo, jugador) && juegaFederacion(jugador) ? eventosDeLaSemana(mundo).filter((e) => EN_LISTA[e.tipo]?.(mundo, jugador)).map((e) => TIPOS_EVENTO[e.tipo].nombre) : [];
   return enEuropa ? [...deAca, enEuropa.nombre] : deAca;
 }
 
@@ -49,10 +51,10 @@ export function equiposDeLaSemana(mundo, jugador) {
  */
 export function seriesConDoblesDeLaSemana(mundo, jugador) {
   const series = [];
-  const enElPais = estaEnElPais(jugador);
+  const enElPais = estaEnElPais(jugador) && !estaConcentrado(mundo, jugador);
   for (const { tipo } of eventosDeLaSemana(mundo)) {
     const conDelegacion = tipo === 'campeonatoArgentino';
-    const puede = conDelegacion || (enElPais && EN_LISTA[tipo]?.(mundo, jugador));
+    const puede = (conDelegacion && !estaConcentrado(mundo, jugador)) || (enElPais && EN_LISTA[tipo]?.(mundo, jugador));
     if (puede && juegaFederacion(jugador)) series.push({ clave: tipo, nombre: TIPOS_EVENTO[tipo].nombre, conDelegacion });
   }
   for (const clave of torneosContinentalesDeLaSemana(mundo.anio, mundo.semana)) {

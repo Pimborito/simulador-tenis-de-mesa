@@ -44,16 +44,40 @@ export function concentracionDeLaSemana(anio, semana) {
   return concentracionesEnCurso(anio, semana).reduce((elegida, c) => (!elegida || c.def.semanas > elegida.def.semanas ? c : elegida), null);
 }
 
+/** La concentración de la semana ya armada por el mundo (null si todavía no llegó a ella). */
+function anotada(mundo, actual) {
+  const c = mundo.internacional?.europa.concentracion;
+  return c && actual && c.clave === `${actual.def.nombre}-${mundo.anio}` ? c : null;
+}
+
+/**
+ * La concentración en la que está esta semana el jugador del usuario: `{ def, desde, hasta }` o null. Sale del calendario y de su lugar en la
+ * Selección, así que vale desde que empieza la semana; el mundo recién la arma al jugarla (`prepararConcentracion`), y ahí puede haber dicho que no va.
+ */
+export function concentracionDelUsuario(mundo, jugador) {
+  const actual = concentracionDeLaSemana(mundo.anio, mundo.semana);
+  if (!actual || jugador.retirado) return null;
+  const c = anotada(mundo, actual);
+  return (c ? c.ids.includes(jugador.id) : esConvocable(mundo, jugador, actual.def)) ? actual : null;
+}
+
+/** Los ids de los concentrados esta semana; antes de que el mundo la arme, los convocables (todavía no se sabe quién va). */
+function concentradosDeLaSemana(mundo, jugadores) {
+  const actual = concentracionDeLaSemana(mundo.anio, mundo.semana);
+  if (!actual) return [];
+  return anotada(mundo, actual)?.ids ?? jugadores.filter((j) => esConvocable(mundo, j, actual.def)).map((j) => j.id);
+}
+
 /**
  * El torneo más cercano para el que se prepara un concentrado: `{ nombre, semanas }` o null si no lo está. Con dos concentraciones pisadas (la del
  * Mundial dentro de la larga de los Panamericanos), cuenta también la otra si es titular de esa categoría.
  */
 export function torneoDeSuConcentracion(mundo, jugador) {
-  if (!mundo.internacional.europa.concentracion?.ids.includes(jugador.id)) return null;
-  const actual = concentracionDeLaSemana(mundo.anio, mundo.semana);
+  const actual = concentracionDelUsuario(mundo, jugador);
+  if (!actual) return null;
   const suyas = concentracionesEnCurso(mundo.anio, mundo.semana).filter((c) => c.def === actual.def || esConvocable(mundo, jugador, c.def));
   const proxima = suyas.sort((a, b) => a.hasta - b.hasta)[0];
-  return proxima ? { nombre: proxima.def.torneo, semanas: proxima.hasta + 1 - mundo.semana } : null;
+  return { nombre: proxima.def.torneo, semanas: proxima.hasta + 1 - mundo.semana };
 }
 
 /**
@@ -111,13 +135,17 @@ function esConvocable(mundo, jugador, def) {
     && (seleccionDe(mundo, mundo.anio, c, jugador.sexo)?.titulares ?? []).includes(jugador.id));
 }
 
-/** Si un jugador entrena en Mirandela esta semana: vive en Europa o está concentrado. */
-export const estaEnMirandela = (mundo, jugador) => viveAfuera(jugador) || Boolean(mundo.internacional?.europa.concentracion?.ids.includes(jugador.id));
+/** Si el jugador del usuario está concentrado con la Selección esta semana. */
+export const estaConcentrado = (mundo, jugador) => jugador.esNpc === false && Boolean(mundo.internacional && concentracionDelUsuario(mundo, jugador));
+
+/** Si el jugador del usuario entrena en Mirandela esta semana: vive en Europa o está concentrado. */
+export const estaEnMirandela = (mundo, jugador) => viveAfuera(jugador) || estaConcentrado(mundo, jugador);
 
 /** Ids de los que están en Mirandela esta semana: los que viven en Europa y los concentrados. */
 export function quienesEstanEnMirandela(mundo, jugadorUsuario = null) {
-  const ids = new Set(mundo.internacional.europa.concentracion?.ids ?? []);
-  for (const j of jugadoresArgentinos(mundo, jugadorUsuario)) if (viveAfuera(j)) ids.add(j.id);
+  const argentinos = jugadoresArgentinos(mundo, jugadorUsuario);
+  const ids = new Set(concentradosDeLaSemana(mundo, argentinos));
+  for (const j of argentinos) if (viveAfuera(j)) ids.add(j.id);
   return ids;
 }
 
@@ -193,6 +221,6 @@ export function contextoDeEntrenamientoDelUsuario(mundo, jugadorUsuario) {
   const presentes = jugadoresArgentinos(mundo, jugadorUsuario).filter((j) => ids.has(j.id));
   return {
     profe: PROFE_MIRANDELA, presentes, nivelSparring: sparringDeMirandela(presentes, jugadorUsuario.sexo),
-    concentracion: Boolean(mundo.internacional.europa.concentracion?.ids.includes(jugadorUsuario.id)),
+    concentracion: estaConcentrado(mundo, jugadorUsuario),
   };
 }

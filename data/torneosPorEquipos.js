@@ -23,7 +23,7 @@ export const TORNEOS_POR_EQUIPOS = {
 
 export const TEXTOS_POR_EQUIPOS = {
   sinEdicion: 'Todavía no se jugó ninguna edición',
-  motivos: { sinFederacion: 'Para jugarla tenés que estar en FeTeMBA', viveAfuera: 'Vivís en Europa: jugás la liga de allá' },
+  motivos: { sinFederacion: 'Para jugarla tenés que estar en FeTeMBA', viveAfuera: 'Vivís en Europa: jugás la liga de allá', concentrado: 'Estás en la concentración de la Selección, en Mirandela' },
   edicion: { liga: '{numero} semestre de {anio}', copa: 'Año {anio}', numeros: { 1: 'Primer', 2: 'Segundo' } },
   estados: { jugada: 'Terminada', enJuego: 'En juego', porJugar: 'Por jugar' },
   /** Hasta dónde llegó un equipo o cómo va. `{llave}` es ' de la Llave A' en la Copa y nada en la Liga. */

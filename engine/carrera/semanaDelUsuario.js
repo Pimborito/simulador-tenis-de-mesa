@@ -195,7 +195,7 @@ export function jugarSemana(partida, decisiones = {}) {
   const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: enLasQueJuega, jugarPartidoDe: jugarLosDelUsuario(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
   const ocupado = loQueLoOcupa({ curso: modulo, campamento });
   const viajo = usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id));
-  const { seCobran, avisos: sinJugar } = cerrarInscripciones({ usuario, pedidas: decisiones.inscripciones ?? {}, pagadas: inscripciones, r, semana: semanaDeJuego, ocupado, viajo });
+  const { seCobran, avisos: sinJugar } = cerrarInscripciones({ usuario, pedidas: decisiones.inscripciones ?? {}, pagadas: inscripciones, r, semana: semanaDeJuego, ocupado, viajo, concentrado: Boolean(enMirandela?.concentracion) });
   const faltas = cerrarFalta(partida, { r, inscripciones, hoy: semanaAbsoluta(anio, semanaDeJuego) });
   if (faltas.length) frenos.push({ tipo: 'faltaAlEquipo', avisos: faltas });
   const sinEl = avisosDelEquipoSinEl(partida, r, enLasQueJuega);
