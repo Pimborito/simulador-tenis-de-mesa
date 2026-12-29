@@ -12,7 +12,7 @@ Las pantallas conectadas, con una sola partida. El motor arranca una vez, al abr
 - **La carga:** al abrir, `carga.js` baja todo lo del juego con la barra a la vista (la mesa sale de las hojas de la portada). Publicado, queda guardado en el equipo (`publicacion/`) y la próxima vez no baja nada.
 - **Las letras** están en `comun/letras.css` y en las `letras` de cada pantalla, y quedan puestas siempre: con una letra propia en una hoja de pantalla, el texto cambia de forma al entrar.
 - **Antes de mostrar** una pantalla o una sección se abren sus fotos con `bajarFotos`. Las de las hojas de estilo van solas. Quedan abiertas hasta 100 MB; las que hace más que no se usan se sueltan. `deEstilo(selector)`, opcional, deja afuera las de las reglas que no tocan en ese momento.
-- **La prueba:** `python3 prueba/aparece_entero.py celular` (y `pc`) graba todos los cuadros con red y procesador de celular y falla si algo se ve a medias o si se baja algo que no estaba en la carga. Se pasa antes de publicar; una pantalla nueva se suma ahí.
+- **La prueba:** `python3 prueba/aparece_entero.py celular` (y `pc`) graba todos los cuadros con red y procesador de celular y falla si algo se ve a medias o si se baja algo que no estaba en la carga. Antes de publicar se pasa corta, con `--solo=cuaderno,celular` (las pantallas tocadas y las que usen la misma pieza; tarda unos minutos); entera, sin `--solo`, cuando el cambio es grande (una pantalla nueva) o la corta deja dudas. En un borrador no se pasa: alcanzan las capturas. Una pantalla nueva se suma ahí, en su propia sección (`@seccion`).
 
 ## El menú y el guardado
 
