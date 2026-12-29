@@ -1,4 +1,5 @@
 """El paso a entrenador, jugado entero en el juego: retirarse, el resumen, elegir el tipo de entrenador (con el botón de volver), las propuestas, la oficina con su menú, la pizarra y una semana desde la planilla.
+Antes, crear una vida empezando de ayudante, que pide el tipo y recién ahí se guarda.
 También que una partida de entrenador sin tipo lo pida antes de seguir, que la dirección y el botón de volver del celular lleven siempre a la casa de la etapa, que se pueda guardar y que el panel de pruebas abra las situaciones de entrenador.
 Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 entrenador.py [dirección del juego] [carpeta para capturas]. Sale con error si algo no da."""
 import sys
@@ -38,6 +39,18 @@ with sync_playwright() as p:
             g.go_back(); g.wait_for_timeout(600); quieta(); bien('volver, desde el detalle, deja las fichas', g.locator('.tipos .tipo').count(), 3)
             tocar(f'[data-a="ver:{cual}"]'); tocar(f'[data-a="elegir:{cual}"]')
         def sin_error(donde): bien(f'sin error en {donde}', g.locator('#aviso.error').count() and g.locator('#aviso.error').inner_text() or '', '')
+
+        # una vida nueva empezando de ayudante: sin familia, con su pasado, y se guarda recién al elegir el tipo
+        g.goto(JUEGO); g.wait_for_selector('.vida', timeout=120000); quieta()
+        tocar('.vida.nueva .papel'); g.wait_for_selector('[data-a=seguir]', timeout=120000); tocar('[data-a=seguir]'); g.wait_for_selector('.planilla [name=nombre]')
+        g.fill('[name=nombre]', 'Dana Ayudante'); tocar('[data-a="arranque:deAyudante"]'); tocar('[data-a="pasado:granTorneo"]'); foto('crear-ayudante')
+        bien('sin familia y con los tres pasados', [g.locator('.planilla .familia').count(), g.locator('.pasado .opcion').count()], [0, 3])
+        bien('el carnet es de entrenador', 'entrenador' in g.locator('.carnet small').inner_text().lower(), True)
+        tocar('[data-a=azar]'); bien('al azar sigue de ayudante', g.locator('[data-a="arranque:deAyudante"][aria-pressed=true]').count(), 1)
+        g.fill('[name=nombre]', 'Dana Ayudante'); tocar('[data-a=clubes]'); bien('los clubes, sin cuota', 'Cuota' in g.locator('#lista .zonas').inner_text(), False); tocar('[data-a=cerrar]')
+        tocar('[data-a=seguir]'); g.wait_for_selector('.tipos .tipo', timeout=120000); quieta(); bien('lo suyo sale de su pasado', 'Por tu pasado' in g.locator('.pregunta p').inner_text(), True)
+        elegir_tipo('conductor'); llegar('oficina', '[data-a=pizarra]')
+        g.goto(JUEGO); g.wait_for_selector('.vida:not(.nueva)', timeout=120000); quieta(); tocar('.papel[data-a="abrir:1"]'); bien('quedó guardada: no pide retomar nada', g.locator('[data-a^="retomar:"]').count(), 0); llegar('oficina', '[data-a=pizarra]')
 
         g.goto(JUEGO); g.wait_for_selector('.vida', timeout=120000); g.evaluate(CARGAR, [RAIZ, 'interfaz/prototipos/comun/prueba/partidas/adulto.gz', 'manual1'])
         g.goto(JUEGO); g.wait_for_selector('.vida:not(.nueva)', timeout=120000); quieta()
