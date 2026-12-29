@@ -205,6 +205,7 @@ Anotado sin arreglar nada: primero la lista entera y después se decide el orden
 | 15 | La oficina le dice "Entrenador principal" a una entrenadora | Lo vio Claude probando el perfil del entrenador (29/12). El nombre del puesto llega escrito así; el perfil ya muestra "Principal" | Interfaz (cambio chico) | Publicado el 29/12/2026, con la beca |
 | 16 | En la laptop, en PC, "Mis torneos" y "De afuera" muestran el contenido un instante antes que el fondo | Lo marcó `aparece_entero.py pc --solo=laptop` (29/12); pasa igual sin el cambio de la beca | Interfaz | Anotado el 29/12; se le propone a Román |
 | 17 | **Al pasar a entrenador se saltean la elección del tipo y las cartas**, y "Avanzar la semana" no hace nada. Igual una partida de entrenador sin tipo | Probado por Claude (29/12). La interfaz no atiende el freno `tipoDeEntrenador` (v0.166.0) | Interfaz | Publicado el 29/12/2026 |
+| 18 | Al cargar una vida se piden imágenes `adelante-…-clases.webp` que no existen (decenas de errores 404 en la consola; en pantalla no se nota) | Lo vio Claude (29/12): `comun/persona/persona.js` las pide en la precarga y `pintor.js` sabe que esas piezas no las tienen | Interfaz (cambio chico) | Anotado el 29/12 |
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
