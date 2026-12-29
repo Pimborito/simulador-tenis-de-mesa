@@ -121,7 +121,10 @@ function lugarEscrito(torneo, { etapas, podios }, equipoId) {
     const puesto = ['campeon', 'subcampeon', 'tercero'].find((x) => p[x] === equipoId);
     if (puesto) return { clave: puesto, texto: llenar(T.lugar[puesto], { llave: deLaLlave(p.llave) }) };
   }
-  const { clave, etapa, donde, puesto, ronda } = lugarDelEquipo(etapas, equipoId);
+  const lugar = lugarDelEquipo(etapas, equipoId);
+  // En una edición de antes de la v0.150.0 no se guardaron las zonas de la primera etapa: el que quedó afuera ahí no figura en ninguna.
+  if (!lugar) return { clave: 'afueraEnLaZona', texto: T.lugar.primeraEtapa };
+  const { clave, etapa, donde, puesto, ronda } = lugar;
   if (puesto) {
     const zona = nombreDeLaZona(torneo, etapa, donde);
     const sinJugar = clave === 'zona' && !etapas.find((x) => x.clave === etapa).zonas.find((z) => z.clave === donde).series.length;

@@ -30,7 +30,7 @@ export const TEXTOS_POR_EQUIPOS = {
   lugar: {
     campeon: 'Campeón{llave}', subcampeon: 'Subcampeón{llave}', tercero: 'Tercero{llave}', cuarto: 'Cuarto{llave}',
     zona: 'Va {puesto}º en la {zona}', sinJugar: 'Está en la {zona}, que todavía no empezó', afueraEnLaZona: 'Terminó {puesto}º en la {zona} y quedó afuera',
-    llave: 'Juega {ronda}{llave}', pasaSinJugar: 'Espera rival en el play-off{llave}', reclasifica: 'Reclasifica por un lugar en la Llave {letra}', perdio: 'Perdió en {ronda}{llave}', jugoElPlayoff: 'Jugó el play-off{llave}',
+    llave: 'Juega {ronda}{llave}', pasaSinJugar: 'Espera rival en el play-off{llave}', reclasifica: 'Reclasifica por un lugar en la Llave {letra}', perdio: 'Perdió en {ronda}{llave}', jugoElPlayoff: 'Jugó el play-off{llave}', primeraEtapa: 'Quedó afuera en la primera etapa',
   },
   rondas: { Final: 'la final', Semifinal: 'la semifinal', 'Cuartos de final': 'los cuartos de final', 'Octavos de final': 'los octavos de final', 'Tercer puesto': 'el partido por el tercer puesto', 'Reclasificación': 'la reclasificación' },
   destinos: { pasa: 'Pasa a la etapa siguiente', zona: 'Va a la Zona {letra}', playoff: 'Va al play-off de la Llave {letra}', reclasifica: 'Reclasifica por un lugar en la Llave {letra}', afuera: 'Queda afuera' },

@@ -22,7 +22,7 @@ const semilla = argumento(0, 3);
 function abrir() {
   const partida = crearPartida({ semilla, arranque: 'deGrande', edad: 22, sexo: 'm', familia: 'pudiente' });
   const { usuario: u } = partida;
-  for (const k of Object.keys(u.atributos)) { u.atributos[k] = 86; u.techos[k] = 88; }
+  for (const k of Object.keys(u.atributos)) { u.atributos[k] = 92; u.techos[k] = 94; }
   u.tmt.rating = 1500;
   pasarAFetemba(partida, { sigueEnTmt: true });
   partida.economia.saldo = 3e7;
