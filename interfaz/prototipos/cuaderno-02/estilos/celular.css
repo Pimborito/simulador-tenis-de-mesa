@@ -26,4 +26,8 @@ body:not(:has(#mesa[data-vista=semana])) .del-menu { display: none; } /* eligien
 .encima .del-club { clip-path: inset(90.4% 0 0); }
 .encima > :not(.en-la-hoja) { pointer-events: none; }
 /* Los nombres de lo que va a dar el profe, en el pie de la hoja: tocarlos abre qué trabaja cada uno. */
-.pie .lo-del-profe { display: block; min-height: 0; margin-top: 2px; padding: 3px 0; text-align: left; font: 3.6cqw/1.2 n; text-transform: none; text-decoration: underline; text-underline-offset: 2px; color: #0b6f61; } .pie > section:has(.lo-del-profe) { min-width: 0; flex: 1; }
+.pie .lo-del-profe { display: block; min-height: 0; margin-top: 2px; padding: 3px 0; text-align: left; font: 3.6cqw/1.2 n; text-transform: none; text-decoration: underline; text-underline-offset: 2px; color: #0b6f61; } .pie:has(.lo-del-profe), .pie > section:has(.lo-del-profe) { min-width: 0; } .pie > section:has(.lo-del-profe) { flex: 1; }
+/* Para el dedo, el botón llega más arriba que las letras: toma también el renglón del turno. */
+.pie .lo-del-profe { position: relative; } .pie .lo-del-profe::after { content: ''; position: absolute; inset: -22px 0 -4px; }
+/* Con poco alto no hay lugar para dos renglones: queda uno, cortado, y el resto se lee en el papel. */
+@media (max-height: 820px) { .pie .lo-del-profe span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .pie .lo-del-profe { width: 100%; padding-block: 1px; } }

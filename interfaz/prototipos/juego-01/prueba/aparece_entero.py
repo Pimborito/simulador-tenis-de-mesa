@@ -98,6 +98,8 @@ with sync_playwright() as p:
     mirar('cuaderno, pedir un ejercicio', lambda: tocar('[data-a=ejercicios]'), 1.2); tocar('[data-a=sacarPapel]'); quieta()
     if forma == 'celular': tocar('[data-a=profe]'); quieta()
     mirar('cuaderno, plan del profe', lambda: tocar('[data-a=plan]'), 1.2); tocar('[data-a=aceptar]'); quieta(); g.wait_for_timeout(9500)
+    if forma == 'celular': # con la semana del profe ya hay turnos del club: tocar uno y abrir lo que va a dar
+        tocar('[aria-label*="Entrenar en el club"][aria-pressed=false] >> nth=0'); quieta(); mirar('cuaderno, lo del turno', lambda: tocar('[data-a=turno]'), 1.2); tocar('[data-a=sacarPapel]'); quieta()
     tocar('.casilla >> nth=5'); quieta()
     mirar('cuaderno, una actividad', lambda: tocar('[data-a=editar], [data-a=catalogo]' if forma == 'pc' else '.casilla >> nth=5'), 1.2)
     if not g.locator('.ir-de-campamento').count(): tocar('[data-a=catalogo]'); quieta()

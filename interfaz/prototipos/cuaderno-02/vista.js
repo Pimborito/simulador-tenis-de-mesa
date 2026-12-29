@@ -1,11 +1,11 @@
 // Cómo se ve la semana: en PC, el cuaderno abierto en dos páginas; en el celular, el de una hoja con los papeles de Cuaderno 01.
-import { cuaderno, pie as pieDelCelular } from '../cuaderno-01/cuaderno.js';
+import { cuaderno, pie } from '../cuaderno-01/cuaderno.js';
 import { actividad, catalogo } from '../cuaderno-01/editor.js';
 import { hojaDelProfe, partesDelProfe } from '../cuaderno-01/nota.js';
 import { enElPie, enLaLista, sobreLaGrilla } from './campamento.js';
 import { deLaEscuela } from './escuela.js';
-import { nombreDelProfe } from './profe.js';
-import { enElCatalogo } from '../cuaderno-01/semana.js';
+import { nombreDelProfe, nombresDelTurno } from './profe.js';
+import { enElCatalogo, franjaDe } from '../cuaderno-01/semana.js';
 import { limpio } from '../cuaderno-01/dibujos.js';
 import { comparada, DONDE_PONERLO, fotoDelEditor, propuesta, resumen, semana } from './paginas.js';
 
@@ -25,11 +25,13 @@ function barra({ plan, propuesta: p, consejos, campamento }) {
   const dice = consejos.length + Boolean(plan.avisoDelPlan);
   return `<nav class="barra">${p.disponible && !campamento ? `<button class="del-profe" data-a="profe" ${dice ? `data-dice="${dice}"` : ''}>${nombreDelProfe(p)}</button>` : ''}<button class="goldbtn" data-a="avanzar">Avanzar semana</button>${senalador}</nav>`;
 }
+/** Lo que se cuenta de la casilla elegida en el celular, con lo que va a dar el profe si es un turno del club. */
+const pieDelCelular = (d) => pie(d, nombresDelTurno(franjaDe(d.dias, d.elegida)));
 /** Lo que se suma o cambia en la hoja del celular. */
 function escritoEnLaHoja(d) {
   const { campamento: c, poniendo } = d; if (d.vista !== 'semana') return {};
   const elegirHorario = () => `<section><strong>Elegí un horario</strong><b>${limpio(enElCatalogo(d.plan.catalogo, poniendo).nombre)}</b><small>${DONDE_PONERLO[d.queSePinta]}</small></section><button class="goldbtn" data-a="dejarDePoner">Cancelar</button>`;
-  return { bajoLaFecha: deLaEscuela(d), ...(c ? { sobreLaGrilla: sobreLaGrilla(c), pie: enElPie(c), gasto: c.texto } : poniendo ? { pie: elegirHorario() } : {}) };
+  return { bajoLaFecha: deLaEscuela(d), ...(c ? { sobreLaGrilla: sobreLaGrilla(c), pie: enElPie(c), gasto: c.texto } : { pie: poniendo ? elegirHorario() : pieDelCelular(d) }) };
 }
 
 /** La propuesta en el celular: lo que se decide queda siempre a la vista; los motivos y los extras se abren con un botón. */

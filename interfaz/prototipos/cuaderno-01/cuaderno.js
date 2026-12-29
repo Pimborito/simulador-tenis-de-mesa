@@ -11,11 +11,10 @@ const estadoDeLaFranja = (f, catalogo) => {
 };
 
 /** El pie del cuaderno: la franja elegida. En la propuesta, además, qué hay hoy en esa franja. */
-export function pie({ dias, propios, elegida, plan, distintas }) {
+export function pie({ dias, propios, elegida, plan, distintas }, bajoElEstado = '') {
   const f = franjaDe(dias, elegida);
   const titulo = `<strong>${diaDe(dias, elegida).nombre} · ${f.nombre}</strong><b>${limpio(f.texto)}</b>`;
-  const delProfe = f.delProfe ? `<button class="lo-del-profe" data-a="turno">${limpio(f.delProfe.map((e) => e.nombre).join(' · '))}</button>` : '';
-  if (!propios) return `<section>${titulo}<small>${limpio(estadoDeLaFranja(f, plan.catalogo))}</small>${delProfe}</section>${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${f.actividad.tipo === 'libre' ? 'Agregar' : 'Editar'}</button>`}`;
+  if (!propios) return `<section>${titulo}<small>${limpio(estadoDeLaFranja(f, plan.catalogo))}</small>${bajoElEstado}</section>${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${f.actividad.tipo === 'libre' ? 'Agregar' : 'Editar'}</button>`}`;
   const mia = franjaDe(propios, elegida);
   const detalle = detalleDe(plan.catalogo, f.actividad, { corto: true });
   const detalleMio = detalleDe(plan.catalogo, mia.actividad, { corto: true });
