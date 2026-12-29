@@ -6,14 +6,15 @@ import { archivos, pintarPersona, preparar as prepararPiezas, ropaDe } from '../
 import { carnet } from './vistas/carnet.js';
 import { clubes } from './vistas/clubes.js';
 import { comoEs, marcar, pintarCopias } from './vistas/comoEs.js';
-import { EDADES, quienEs } from './vistas/quienEs.js';
+import { EDADES, edadDe, esDeAyudante, quienEs, rangosDeEdad } from './vistas/quienEs.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 const parada = matchMedia('(max-aspect-ratio: 1/1)');
 const alAzar = (lista) => lista[Math.floor(Math.random() * lista.length)];
-const edadDe = ({ arranque, edad }) => (arranque === 'deGrande' ? edad : EDADES[arranque]);
+/** Lo que el motor necesita saber de la vida que se está armando: el pasado, solo si empieza de ayudante. */
+const paraElMotor = ({ edades, pasado, ...vida }, opciones) => ({ ...vida, edad: edadDe({ ...vida, edades }), ...(esDeAyudante(vida, opciones) && { pasado }) });
 /** La familia que le toca a la próxima vida y las zonas con sus clubes. La plata que queda en cada uno depende de la edad con que empieza. */
-const proximaVida = ({ servicio }, vida) => servicio.enviar('proximaVida', { arranque: vida.arranque, edad: edadDe(vida) });
+const proximaVida = ({ servicio }, vida, opciones) => { const { arranque, edad, pasado } = paraElMotor(vida, opciones); return servicio.enviar('proximaVida', { arranque, edad, pasado }); };
 /** Un club cualquiera de una zona cualquiera. */
 function clubAlAzar(zonas) { const zona = alAzar(zonas); return { zona: zona.clave, clubId: alAzar(zona.clubes).id }; }
 
@@ -23,8 +24,8 @@ function adelantar({ vidas }) {
 }
 async function armar(vidas) {
   const [{ persona, opciones }] = await Promise.all([vidas.servicio.enviar('sortear'), prepararPiezas(), bajarFotos([aca(`imagenes/fondo-${parada.matches ? 'celular' : 'pc'}.webp`)])]);
-  const vida = { sexo: persona.sexo, aspecto: persona.aspecto, nombre: '', arranque: 'deChico', edad: EDADES.deGrande, estilo: persona.estilo };
-  const proxima = await proximaVida(vidas, vida); Object.assign(vida, clubAlAzar(proxima.zonas));
+  const vida = { sexo: persona.sexo, aspecto: persona.aspecto, nombre: '', arranque: 'deChico', edades: { deGrande: EDADES.deGrande, [opciones.deAyudante.arranque]: opciones.deAyudante.edad.min }, pasado: opciones.deAyudante.pasados[0].clave, estilo: persona.estilo };
+  const proxima = await proximaVida(vidas, vida, opciones); Object.assign(vida, clubAlAzar(proxima.zonas));
   const club = proxima.zonas.find((z) => z.clave === vida.zona).clubes.find((c) => c.id === vida.clubId);
   const quien = { aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club) }; const copias = document.createElement('div'); copias.innerHTML = comoEs(opciones);
   await Promise.all([pintarPersona(document.createElement('canvas'), quien, { encuadre: 'busto' }), pintarCopias(copias, quien, parada.matches ? 'pelo' : undefined)]).catch(() => {}); // deja las piezas pintadas
@@ -48,7 +49,7 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
   const { servicio } = vidas; const aparte = document.createElement('canvas'); const personas = sorteador(servicio, senal, async (persona) => { if (paso === 1) pintarPersona(aparte, { ...persona, ropa: await ropaDe(club()) }).catch(() => {}); }); const main = $('main'); let grupo = 'pelo'; let creando = false;
 
   const zona = () => proxima.zonas.find((z) => z.clave === vida.zona); const club = () => zona().clubes.find((c) => c.id === vida.clubId);
-  const revisarLaPlata = async () => { proxima = await proximaVida(vidas, vida); };
+  const revisarLaPlata = async () => { proxima = await proximaVida(vidas, vida, opciones); };
   const quien = async () => ({ aspecto: vida.aspecto, sexo: vida.sexo, ropa: await ropaDe(club()), edad: paso === 1 ? undefined : edadDe(vida) }); // cómo es se elige sobre la figura joven; después, el retrato va con la edad con que empieza
 
   const elQueSeVe = () => (parada.matches ? grupo : undefined); // en PC se ven todos los grupos
@@ -79,7 +80,12 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
 
   async function sortear() {
     if (paso === 1) { const { sexo, aspecto } = await personas.otra(); Object.assign(vida, { sexo, aspecto }); }
-    else { const persona = await personas.otra(vida.sexo); Object.assign(vida, { nombre: persona.nombre, ...clubAlAzar(proxima.zonas), estilo: persona.estilo, arranque: alAzar(opciones.arranques).clave }); await revisarLaPlata(); }
+    else {
+      const persona = await personas.otra(vida.sexo); Object.assign(vida, { nombre: persona.nombre, ...clubAlAzar(proxima.zonas), estilo: persona.estilo });
+      // quien eligió empezar de ayudante sigue siéndolo: cambia el pasado que trae
+      if (esDeAyudante(vida, opciones)) vida.pasado = alAzar(opciones.deAyudante.pasados).clave; else vida.arranque = alAzar(opciones.arranques).clave;
+      await revisarLaPlata();
+    }
   }
 
   /** Crea la vida, la guarda en el primer lugar libre de la mesa y entra a su habitación. */
@@ -89,8 +95,8 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
     creando = true; document.body.classList.add('ocupado');
     try {
       const lugar = await vidas.lugarLibre(); if (!lugar) { sinLugar(); return; }
-      await vidas.empezar(lugar, { ...vida, edad: edadDe(vida) });
-      await ir('casa', { vida: lugar }, { reemplaza: true }); // volver atrás no puede crear la misma vida otra vez
+      await vidas.empezar(lugar, paraElMotor(vida, opciones));
+      await ir('casa', { vida: lugar, ...(esDeAyudante(vida, opciones) && { porElPasado: 'si' }) }, { reemplaza: true }); // volver atrás no puede crear la misma vida otra vez
     } finally { creando = false; if (!senal.aborted) document.body.classList.remove('ocupado'); }
   }
   function sinLugar() {
@@ -107,7 +113,8 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
   const ACCIONES = {
     club: (cual, clubId) => { Object.assign(vida, { zona: cual, clubId }); $('#lista').close(); },
     sexo: (cual) => { vida.sexo = cual; }, aspecto: (parte, valor) => { vida.aspecto = { ...vida.aspecto, [parte]: parte === 'anteojos' ? valor === 'true' : valor }; }, grupo: (cual) => { grupo = cual; },
-    arranque: (cual) => { vida.arranque = cual; return revisarLaPlata(); }, edad: (cuanto) => { vida.edad += Number(cuanto); return revisarLaPlata(); }, estilo: (cual) => { vida.estilo = cual; }, azar: sortear,
+    arranque: (cual) => { vida.arranque = cual; return revisarLaPlata(); }, pasado: (cual) => { vida.pasado = cual; return revisarLaPlata(); },
+    edad: (cuanto) => { const { min, max } = rangosDeEdad(opciones)[vida.arranque]; vida.edades[vida.arranque] = Math.min(max, Math.max(min, edadDe(vida) + Number(cuanto))); return revisarLaPlata(); }, estilo: (cual) => { vida.estilo = cual; }, azar: sortear,
   };
   async function atender([que, ...datos]) {
     if (creando) return undefined;

@@ -14,3 +14,5 @@ De dónde salen las piezas de la persona. Con Blender por pip (`bpy`): `formas.p
 1. `python3 piezas.py <carpeta> 0 2` y `… 1 2` a la vez: las 108 fotos (una hora). Lo que ya está no se repite; `--rapida` prueba algunas en chico.
 2. `python3 curvas.py <carpeta>`: de qué color queda cada luz con cada piel, pelo y color de club (quince minutos).
 3. `python3 a_la_pagina.py <piezas> <carpeta>/curvas.json`: recorta y comprime todo en `../comun/persona/`.
+
+También se puede empezar **de ayudante** (cuarta opción de "Cómo empieza"): se elige el pasado, no hay familia ni cuota, y al empezar se elige el tipo de entrenador (`../tipo-01/`), que es cuando la vida se guarda.

@@ -7,10 +7,10 @@ import { vistaDe } from './vistas/tipos.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 
-async function leer({ enviar }) {
+async function leer({ enviar }, porElPasado) {
   const [{ datos: atributos }, { estado }] = [await enviar('ver', { pantalla: 'atributosDelEntrenador' }), await enviar('estado')];
   const { freno, fechaEscrita: fecha } = estado;
-  return { freno, fecha, datos: tipoALaVista({ freno, atributos }) };
+  return { freno, fecha, datos: tipoALaVista({ freno, atributos, porElPasado }) };
 }
 
 export const pantalla = {
@@ -18,7 +18,7 @@ export const pantalla = {
   hojas: ['../comun/objetos/base.css', '../perfil-01/estilos/atributos.css', 'estilos/tipo.css'].map((h) => ({ href: aca(h) })),
   cuerpo: '<main id="escena"></main><header><h1>Nueva etapa</h1><p><span id="fecha"></span></p></header><footer></footer><p id="aviso" role="status"></p>',
   despues: [], adelantar: async () => {},
-  async preparar({ vidas, datos: { vida } = {} }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), ...(await leer(vidas.servicio)) }; },
+  async preparar({ vidas, datos: { vida, porElPasado } = {} }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), ...(await leer(vidas.servicio, porElPasado)) }; },
   montar({ vida, freno, fecha, datos }, { vidas, ir, senal }) {
     const $ = (que) => document.querySelector(que); const escena = $('#escena');
     let ocupado = false; let donde = 'lista';

@@ -7,7 +7,7 @@ const sello = (t) => (t.natural ? '<i class="sello">Lo tuyo</i>' : '');
 
 const ficha = (t) => `<button class="tipo papel" data-a="ver:${t.clave}"><span class="nombre-del-tipo">${limpio(t.nombre)}</span>${sello(t)}<span class="destacados">${t.destacados.map(limpio).join(' · ')}</span></button>`;
 
-const lista = ({ titulo, lotuyo, tipos }) => `<div class="pregunta"><h2>${limpio(titulo)}</h2><p>Por tu carrera, lo tuyo es ser <b>${limpio(lotuyo)}</b>. Tocá uno para ver hasta dónde llegarías.</p></div>
+const lista = ({ titulo, porQue, lotuyo, tipos }) => `<div class="pregunta"><h2>${limpio(titulo)}</h2><p>Por ${porQue}, lo tuyo es ser <b>${limpio(lotuyo)}</b>. Tocá uno para ver hasta dónde llegarías.</p></div>
   <div class="tipos">${tipos.map(ficha).join('')}</div>`;
 
 const grupoDelTipo = (g) => `<section class="${g.suyo ? 'suyo' : ''}"><h3>${limpio(g.nombre)}${g.suyo ? '<i>llegan más alto</i>' : ''}</h3>${renglones(g.atributos.map((a) => ({ ...a, marca: a.limite, de: a.limite })))}</section>`;
