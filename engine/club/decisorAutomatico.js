@@ -23,7 +23,7 @@ import { distanciaKm } from '../../data/geografia.js';
 const SOCIOS_POR_PROFE = 12;
 const CONDICION_PARA_RENOVAR = 0.5; // renueva lo que bajó de esta condición (v0.73)
 const COLCHON_PARA_RENOVAR = 0.5; // qué parte de la reserva tiene que quedar en la caja después de renovar (v0.80.2)
-const VECES_PARA_APORTAR = 3; // el dueño pone plata para renovar las mesas si tiene al menos estas veces lo que falta (v0.103.1)
+const VECES_PARA_APORTAR = 3; // el dueño pone plata para renovar el local si tiene al menos estas veces lo que falta (v0.103.1)
 const VECES_PARA_INVERTIR = 2; // y para sumar una mesa con el club lleno, estas (v0.127.0)
 const MESAS_QUE_ATIENDE = 12; // no agranda el local más que esto
 const MARGEN_PARA_CONTRATAR = 1.1; // las cuotas tienen que superar en un 10 % los gastos fijos con el profe nuevo
@@ -75,13 +75,18 @@ export function decisionesDelClub(partida) {
   const costoDeMesas = condicionDeMesas(club) < CONDICION_PARA_RENOVAR ? costoDeRenovarMesas(partida.economia, club) : 0;
   let costoPendiente = costoDeMesas;
   let caja = propio.caja.saldo;
-  const paga = (costo) => { if (caja <= reserva * COLCHON_PARA_RENOVAR + costo) return false; caja -= costo; return true; };
-  if (costoDeMesas && paga(costoDeMesas)) d.renovarMesas = true;
-  else if (costoDeMesas) {
-    // La caja no llega: si al dueño le sobra, pone lo que falta (v0.103.1).
-    const falta = Math.ceil(reserva * COLCHON_PARA_RENOVAR + costoDeMesas - caja);
-    if (partida.economia.saldo >= falta * VECES_PARA_APORTAR) { d.aportar = falta; d.renovarMesas = true; caja += falta - costoDeMesas; }
-  }
+  // Si la caja no llega y al dueño le sobra, pone lo que falta (v0.103.1, para las mesas; v0.166.1, también para las mejoras).
+  const renueva = (costo) => {
+    const falta = Math.max(0, Math.ceil(reserva * COLCHON_PARA_RENOVAR + costo - caja));
+    const aporte = (d.aportar ?? 0) + falta;
+    if (falta) {
+      if (partida.economia.saldo < aporte * VECES_PARA_APORTAR) return false;
+      d.aportar = aporte;
+    }
+    caja += falta - costo;
+    return true;
+  };
+  if (costoDeMesas && renueva(costoDeMesas)) d.renovarMesas = true;
   // Antes de perder el club por las cuotas atrasadas, pone lo suyo.
   const atrasado = loQueFaltaParaPonerseAlDia(propio.caja);
   if (atrasado) d.aportar = Math.min(partida.economia.saldo, Math.max(d.aportar ?? 0, atrasado * 2));
@@ -89,7 +94,7 @@ export function decisionesDelClub(partida) {
   for (const id of gastadas) {
     const costo = costoDeRenovarMejora(partida.economia, club, id);
     costoPendiente += costo;
-    if (renovables.length < 2 && paga(costo)) renovables.push(id);
+    if (renovables.length < 2 && renueva(costo)) renovables.push(id);
   }
   if (renovables.length) d.renovarMejoras = renovables;
   // Con el club lleno suma una mesa si conviene: con la caja o, si no llega, con lo suyo; mientras no pueda, no retira lo que la acerca (v0.127.0).

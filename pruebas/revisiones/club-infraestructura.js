@@ -392,7 +392,13 @@ console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
   g.club.caja.saldo = Math.ceil(reserva * 0.5 + costoDeLasMesas) + 1000;
   const dMesasPrimero = decisionesDelClub(g);
   verificar(dMesasPrimero.renovarMesas === true && !dMesasPrimero.renovarMejoras, 'con plata para una sola cosa renueva las mesas y deja la mejora para después (no gasta dos veces la misma plata)');
-  cg.condicion.mejoras = {};
+  // v0.166.1: si al dueño le sobra, pone lo que falta también para una mejora.
+  cg.condicion.mesas = 1; cg.condicion.mejoras = { cantina: 0.2 };
+  g.club.caja.saldo = 0; g.economia.saldo = 5e9;
+  const dConAporte = decisionesDelClub(g);
+  verificar(dConAporte.renovarMejoras?.includes('cantina') && dConAporte.aportar > 0, 'con la caja vacía, el dueño pone la plata para renovar una mejora');
+  g.economia.saldo = 0;
+  cg.condicion.mesas = 0.2; cg.condicion.mejoras = {};
   g.club.caja.saldo = Math.floor(reserva + costoDeRenovarMesas(g.economia, cg) * 0.5);
   verificar(!decisionesDelClub(g).retirar, 'mientras junta para renovar, el dueño no retira');
   cg.condicion = condicionAntes;
