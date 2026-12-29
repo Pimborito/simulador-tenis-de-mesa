@@ -20,6 +20,7 @@ async function leer({ enviar }) {
 }
 
 export const pantalla = {
+  etapa: 'entrenador',
   hojas: ['../comun/objetos/base.css', '../album-01/estilos/libro.css', '../album-01/estilos/paginas.css', '../comun/avisos/avisos.css', 'estilos/resumen.css'].map((h) => ({ href: aca(h) })),
   cuerpo: '<main id="escena" aria-label="El resumen de tu vida de jugador"></main><header><h1>Tu vida de jugador</h1><p><span id="fecha"></span></p></header><footer><button class="oro" data-a="seguir"></button></footer><section class="las-propuestas" hidden></section><p id="aviso" role="status"></p>',
   despues: [], adelantar: async () => {},
@@ -43,7 +44,7 @@ export const pantalla = {
       async contestar(clave) {
         const r = await vidas.servicio.enviar('responder', { freno: freno.id, clave });
         if (!r.ok) throw new Error(r.motivo);
-        vidas.cambio(); await aLaOficina();
+        await vidas.pasoLaSemana(); await aLaOficina();
       },
     };
     addEventListener('click', async ({ target }) => {

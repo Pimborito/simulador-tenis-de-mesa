@@ -3,8 +3,8 @@ import { limpio } from '../objetos/piezas.js';
 import { SITUACIONES } from './situaciones.js';
 
 const SOLAPAS = { empezar: 'Empezar', cambiar: 'Cambiar', adelantar: 'Adelantar', provocar: 'Provocar' };
-/** Las situaciones que arma el motor y todavía no tienen dónde verse. */
-const DE_ENTRENADOR = new Set(['ayudante', 'principal', 'clubPropio', 'porRetirarse']);
+/** Las situaciones que arma el motor de la etapa de entrenador. `porRetirarse` espera a que esté la pantalla del final. */
+const DE_ENTRENADOR = new Set(['ayudante', 'principal', 'clubPropio', 'porRetirarse']); const SIN_PANTALLA = new Set(['porRetirarse']);
 
 const caso = ({ accion, texto, detalle = '', apagado = false, elegido }) => `<button class="caso" ${apagado ? 'disabled' : `data-prueba="${limpio(accion)}"`}${elegido ? ' aria-current="true"' : ''}>${limpio(texto)}${detalle && `<small>${limpio(detalle)}</small>`}</button>`;
 const CERRAR = '<button class="borde" data-prueba="cerrar">Cerrar</button>';
@@ -16,10 +16,11 @@ export const pedirClave = `<form data-forma="clave"><h2>Clave</h2><input name="c
 /** Con qué empezar una vida de prueba: una situación o la copia de una vida. */
 function empezar({ enPrueba, guardada, vidas, situaciones }) {
   const deJugador = situaciones.filter((s) => !DE_ENTRENADOR.has(s.clave)); const deEntrenador = situaciones.filter((s) => DE_ENTRENADOR.has(s.clave));
+  const nueva = (s) => caso({ accion: `situacionNueva:${s.clave}`, texto: s.texto, detalle: s.descripcion, apagado: SIN_PANTALLA.has(s.clave) });
   return `${guardada && !enPrueba ? `<button class="oro" data-prueba="seguir">Seguir la de prueba<small>${limpio(guardada.nombre)}, semana ${guardada.semana} de ${guardada.anio}</small></button>` : ''}
-    <h3>Situaciones</h3>${guardada ? '<p>Reemplaza la vida de prueba que tenés.</p>' : ''}${SITUACIONES.map((s) => caso({ accion: `situacion:${s.clave}`, texto: s.nombre, detalle: s.texto })).join('')}${deJugador.map((s) => caso({ accion: `situacionNueva:${s.clave}`, texto: s.texto, detalle: s.descripcion })).join('')}
+    <h3>Situaciones</h3>${guardada ? '<p>Reemplaza la vida de prueba que tenés.</p>' : ''}${SITUACIONES.map((s) => caso({ accion: `situacion:${s.clave}`, texto: s.nombre, detalle: s.texto })).join('')}${deJugador.map(nueva).join('')}
     ${vidas.length ? `<h3>Copia de una vida tuya</h3>${vidas.map((v) => caso({ accion: `copia:${v.lugar}`, texto: `Probar con ${v.nombre}`, detalle: `Semana ${v.semana} de ${v.anio}` })).join('')}` : ''}
-    <h3>De entrenador</h3><p>Para cuando estén sus pantallas.</p>${deEntrenador.map((s) => caso({ texto: s.texto, detalle: s.descripcion, apagado: true })).join('')}
+    <h3>De entrenador</h3>${deEntrenador.map(nueva).join('')}
     <button class="borde" data-prueba="apagar">Apagar las pruebas en este equipo</button>`;
 }
 
@@ -68,9 +69,9 @@ function lista(titulo, cosas, elegido) {
   const [si, no] = [cosas.filter((x) => x.puede), cosas.filter((x) => !x.puede)];
   return `<section><h3>${titulo}</h3>${si.map((x) => algo(x, elegido)).join('')}${no.length ? `<details><summary>Hoy no se pueden (${no.length})</summary>${no.map((x) => algo(x)).join('')}</details>` : ''}</section>`;
 }
-function provocar({ prueba: { provocar: { elegido, frenos, eventos } } }) {
+function provocar({ prueba: { provocar: { elegido, frenos, eventos } }, hoy }) {
   const cual = [...frenos, ...eventos].find((x) => x.clave === elegido);
-  return `${cual ? `<div class="va-a-salir"><p>Sale al terminar la semana:</p><b>${limpio(cual.texto)}</b><button class="oro" data-prueba="jugarla">Ir al cuaderno a jugarla</button><button class="borde" data-prueba="sale:">No, sacarlo</button></div>` : '<p>Elegí qué querés que salga al terminar la semana que juegues.</p>'}
+  return `${cual ? `<div class="va-a-salir"><p>Sale al terminar la semana:</p><b>${limpio(cual.texto)}</b><button class="oro" data-prueba="jugarla">Ir ${hoy.etapa === 'jugador' ? 'al cuaderno' : 'a la planilla'} a jugarla</button><button class="borde" data-prueba="sale:">No, sacarlo</button></div>` : '<p>Elegí qué querés que salga al terminar la semana que juegues.</p>'}
     <input class="buscar" type="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off" enterkeyhint="search">${lista('Avisos y decisiones', frenos, elegido)}${lista('Eventos de la vida', eventos, elegido)}<p class="nada" hidden>No hay nada con ese nombre.</p>`;
 }
 

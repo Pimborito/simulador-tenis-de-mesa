@@ -20,8 +20,7 @@ async function leer({ enviar, ver }) {
 }
 
 async function preparar({ vidas, datos: { vida } }) {
-  const { estado: { etapa } } = await vidas.abrir(Number(vida)) ?? await vidas.servicio.enviar('estado');
-  if (etapa !== 'entrenador') throw new Error('La oficina es de la etapa de entrenador.');
+  await vidas.abrir(Number(vida));
   const datos = await leer(vidas.servicio); return { vida: Number(vida), datos, pieza: await armarPieza(vistaDeAhora(), datos) };
 }
 
@@ -32,8 +31,12 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
   ponerPieza({ lugar: document.querySelector('#oficina'), pieza, armar: (vista) => armarPieza(vista, datos), tocar, senal });
 }
 
+/** Las de las dos oficinas, la de ayudante y la de principal: cuál toca se sabe recién con la vida abierta. */
+const fotosDeLasDos = async () => (await Promise.all([false, true].map((principal) => fotosDeLaPieza(vistaDeAhora(), { principal })))).flat();
+
 export const pantalla = {
+  etapa: 'entrenador',
   hojas: [...HOJAS_DEL_BOTON, ...['../comun/objetos/base', '../comun/pieza/pieza', '../comun/pieza/movimiento', 'estilos/oficina'].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
   cuerpo: `${BOTON_DEL_MENU}<main id="oficina" class="lugar"></main><header></header><p id="aviso" role="status"></p>`,
-  despues: [], fotos: async () => [], adelantar: async () => bajarFotos([aca(`imagenes/${vistaDeAhora()}/cuarto.webp`)]), preparar, montar,
+  despues: ['pizarra', 'planilla', 'portada'], fotos: fotosDeLasDos, adelantar: async () => bajarFotos([aca(`imagenes/${vistaDeAhora()}/cuarto.webp`)]), preparar, montar,
 };

@@ -2,7 +2,7 @@
 import { adelantarFotos, bajarFotos, bajarLetras, fotosDeLasHojas } from '../comun/pantalla/fotos.js';
 import { crearMenu, fotosDelMenu } from '../comun/menu/menu.js';
 import { crearPanelDePruebas } from '../comun/situaciones/panel.js';
-import { crearVidas } from '../comun/vidas/vidas.js';
+import { casaDe, crearVidas } from '../comun/vidas/vidas.js';
 import { pantalla as celular } from '../celular-01/pantalla.js';
 import { pantalla as club } from '../club-01/pantalla.js';
 import { pantalla as crear } from '../crear-01/pantalla.js';
@@ -13,10 +13,14 @@ import { pantalla as lata } from '../lata-01/pantalla.js';
 import { pantalla as perfil } from '../perfil-01/pantalla.js';
 import { pantalla as portada } from '../portada-01/pantalla.js';
 import { pantalla as laptop } from '../torneos-01/pantalla.js';
+import { pantalla as resumen } from '../resumen-01/pantalla.js';
+import { pantalla as oficina } from '../oficina-01/pantalla.js';
+import { pantalla as pizarra } from '../pizarra-01/pantalla.js';
+import { pantalla as planilla } from '../planilla-01/pantalla.js';
 import { cargarTodo, mostrarCarga } from './carga.js';
 
-const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular };
-const vidas = crearVidas(new URL('./trabajador.js', import.meta.url)); const DE_UNA_VIDA = (clave) => !['portada', 'crear'].includes(clave);
+const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular, resumen, oficina, pizarra, planilla };
+const vidas = crearVidas(new URL('./trabajador.js', import.meta.url)); const DE_UNA_VIDA = (clave) => Boolean(PANTALLAS[clave].etapa); // las que no dicen de qué etapa son, no son de ninguna vida
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;
 
@@ -48,6 +52,13 @@ async function poner(clave, datos, modelo) {
 /** Deja listo lo de las pantallas a las que se suele ir desde esta: de a una, para que no se trabe la que se está usando. */
 async function adelantarLasQueSiguen(clave, senal) { for (const otra of PANTALLAS[clave].despues) { if (senal?.aborted) return; await PANTALLAS[otra].adelantar({ vidas }).catch(() => {}); await adelantarFotos(fotosDeEstilo(otra), senal); } }
 
+/** La pantalla que corresponde: `casa` es la de la etapa de la vida, y una de otra etapa (por la dirección o por volver atrás) también lleva ahí. */
+async function queToca(clave, datos) {
+  if (clave !== 'casa' && !DE_UNA_VIDA(clave)) return clave;
+  const { estado } = await vidas.abrir(Number(datos.vida));
+  return PANTALLAS[clave]?.etapa === estado.etapa ? clave : casaDe(estado);
+}
+
 /** Prepara la pantalla con la anterior todavía a la vista y recién ahí las cambia. */
 async function mostrar(clave, datos, aviso) {
   const [modelo] = await Promise.all([PANTALLAS[clave].preparar({ vidas, datos }), bajarFotos(fotosDeEstilo(clave))]); if (aviso) modelo.aviso = aviso;
@@ -63,7 +74,8 @@ async function mostrar(clave, datos, aviso) {
 async function ir(clave, datos = {}, { reemplaza = false, aviso } = {}) {
   if (yendo) return; yendo = true; const antes = puesta?.clave; document.body.classList.add('ocupado'); const boton = tocado?.isConnected ? tocado : null; boton?.classList.add('tocado');
   try {
-    await mostrar(clave, datos, aviso); history[reemplaza ? 'replaceState' : 'pushState'](reemplaza ? history.state : { desde: antes }, '', direccion(clave, datos));
+    const destino = await queToca(clave, datos);
+    await mostrar(destino, datos, aviso); history[reemplaza ? 'replaceState' : 'pushState'](reemplaza ? history.state : { desde: antes }, '', direccion(destino, datos));
   } catch (error) {
     if (clave === 'portada') throw error;
     await mostrar('portada', {}, { texto: error.message }); history.replaceState(null, '', direccion('portada', {}));
@@ -72,7 +84,7 @@ async function ir(clave, datos = {}, { reemplaza = false, aviso } = {}) {
 /** El botón que se tocó queda apretado hasta que aparece lo que abre. */
 let tocado = null; addEventListener('click', ({ target }) => { tocado = target.closest('button'); }, { capture: true });
 /** Vuelve a la pantalla de donde se vino, sin sumar pasos al botón de volver del celular. */
-async function volver(clave, datos) { await ir(clave, datos, { reemplaza: true }); if (history.state?.desde === clave) { yaVolvio = true; history.back(); } }
+async function volver(clave, datos) { await ir(clave, datos, { reemplaza: true }); if (history.state?.desde === puesta.clave) { yaVolvio = true; history.back(); } }
 let yaVolvio = false;
 const donde = () => ({ clave: puesta.clave, vida: Number(puesta.datos.vida) }); const menu = crearMenu({ vidas, ir, volver, donde }); const pruebas = crearPanelDePruebas({ vidas, ir, donde });
 addEventListener('popstate', async () => {

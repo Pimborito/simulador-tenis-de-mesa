@@ -79,7 +79,8 @@ with sync_playwright() as p:
 
     for ancho, alto in ((320, 640), (393, 735), (1366, 768)):
         g = abrir(ancho, alto, 'inactivo'); aqui = f'{ancho}x{alto}'
-        esperar(f'{aqui}: retirarse está bloqueado y dice por qué', g.locator('[data-a="confirmar:retirarse"]').is_disabled() and 'Todavía no está lista' in g.inner_text('.papel'))
+        tocar(g, '[data-a="confirmar:retirarse"]'); esperar(f'{aqui}: antes de retirarse dice qué pasa y que no hay vuelta atrás', 'No hay vuelta atrás' in g.inner_text('.papel') and g.locator('[data-a=retirarse]').count() == 1); fallas.extend(f'{aqui} retirarse: {x}' for x in g.evaluate(REVISAR) if 'el objeto' not in x)
+        tocar(g, '.dos-caminos .linea'); esperar(f'{aqui}: se puede seguir jugando', g.locator('[data-a=retirarse]').count() == 0)
         tocar(g, '[data-a="confirmar:recategorizar"]'); fallas.extend(f'{aqui} recategorizarse: {x}' for x in g.evaluate(REVISAR) if 'el objeto' not in x)
         esperar(f'{aqui}: dice dónde quedaría', g.locator('.chances li').count() > 1)
         tocar(g, '.dos-caminos .linea'); esperar(f'{aqui}: se puede arrepentir', g.locator('.dos-caminos').count() == 0); tocar(g, '[data-a="confirmar:recategorizar"]'); tocar(g, '[data-a=recategorizar]')

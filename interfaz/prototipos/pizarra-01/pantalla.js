@@ -26,7 +26,7 @@ const aQuien = ({ objeto }) => objeto.split(':')[1];
 const LISTO = { charlas: 'una charla', psicologo: 'el psicólogo', videos: 'un video', kinesiologia: 'kinesiología' };
 
 export const pantalla = crearPantalla({
-  lugar: { titulo: 'La pizarra', nombre: 'La pizarra' }, vuelve: { pantalla: 'oficina', lugar: 'Oficina' },
+  lugar: { titulo: 'La pizarra', nombre: 'La pizarra' }, etapa: 'entrenador',
   hojas: ['../comun/objetos/ficha', '../perfil-01/estilos/atributos', '../perfil-01/estilos/estado', ...['pizarra', 'alumno'].map((h) => `estilos/${h}`)].map((h) => aca(`${h}.css`)),
   leer, vista: pizarra, objetos: { alumno: { vista: fichaDelAlumno } },
   fotosDe: ({ alumnos }) => alumnos.map((a) => a.cara),

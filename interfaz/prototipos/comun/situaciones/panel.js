@@ -21,15 +21,15 @@ export function crearPanelDePruebas({ vidas, ir, donde }) {
   async function verPanel({ arriba = true } = {}) {
     const enPrueba = donde().vida === DE_PRUEBA; const altura = papel.scrollTop;
     const [guardada, mesa, prueba, { estado, situaciones }] = await Promise.all([vidas.guardada(DE_PRUEBA), vidas.listar(), enPrueba ? ver('vidaDePrueba') : null, Promise.all([enviar('estado'), enviar('situaciones')]).then(([a, b]) => ({ estado: a.estado, situaciones: b.situaciones }))]);
-    const hoy = enPrueba ? { ...estado.fecha, texto: estado.fechaEscrita, edad: estado.persona.edad } : null;
+    const hoy = enPrueba ? { ...estado.fecha, texto: estado.fechaEscrita, edad: estado.persona.edad, etapa: estado.etapa } : null;
     papel.classList.toggle('con-solapas', enPrueba); mostrar(panel({ solapa: enPrueba ? solapa : 'empezar', enPrueba, guardada, vidas: mesa.filter(Boolean), situaciones, prueba, hoy, abierto, nota })); nota = null; papel.scrollTop = arriba ? 0 : altura; papel.focus({ preventScroll: true });
   }
   /** El papel queda a la vista hasta que aparece la otra pantalla. */
   async function irA(clave) { cambio = false; await ir(clave, { vida: DE_PRUEBA }, { reemplaza: clave === donde().clave }); papel.close(); }
-  /** Si cambió algo, la pantalla de atrás se vuelve a armar antes de sacar el papel. Sin pantallas para su etapa, la habitación lo dice. */
+  /** Si cambió algo, la pantalla de atrás se vuelve a armar antes de sacar el papel. Si la vida cambió de etapa, el juego la lleva a su casa. */
   async function cerrar() {
     if (!cambio) { papel.close(); return; }
-    await irA((await enviar('estado')).estado.etapa === 'jugador' ? donde().clave : 'habitacion');
+    await irA(donde().clave);
   }
   async function hacer(que) { if (ocupado) return; ocupado = true; papel.classList.add('trabajando'); try { await que(); } catch (error) { papel.close(); avisar(error.message); } finally { ocupado = false; papel.classList.remove('trabajando'); papel.querySelector('.tocado')?.classList.remove('tocado'); } }
   /** Le hace algo a la vida de prueba. Si no se puede, el motivo queda escrito en el panel. */
@@ -53,19 +53,20 @@ export function crearPanelDePruebas({ vidas, ir, donde }) {
   const ACCIONES = {
     cerrar,
     async apagar() { apagar(); await cerrar(); avisar('Las pruebas quedaron apagadas en este equipo.', { bien: true }); },
-    seguir: () => irA('habitacion'),
+    seguir: () => irA('casa'),
     async situacion(clave) {
       const bajada = await fetch(SITUACIONES.find((s) => s.clave === clave).archivo).catch(() => null); if (!bajada?.ok) throw new Error('No se pudo bajar la situación. Revisá la conexión y probá de nuevo.');
-      await vidas.probar(await bajada.arrayBuffer()); await irA('habitacion');
+      await vidas.probar(await bajada.arrayBuffer()); await irA('casa');
     },
-    async situacionNueva(clave) { await vidas.probarSituacion(clave); await irA('habitacion'); },
-    async copia(lugar) { await vidas.probarCopia(Number(lugar)); await irA('habitacion'); },
+    async situacionNueva(clave) { await vidas.probarSituacion(clave); await irA('casa'); },
+    async copia(lugar) { await vidas.probarCopia(Number(lugar)); await irA('casa'); },
     async solapa(cual) { solapa = cual; abierto = null; await verPanel(); },
     async abrir(que) { abierto = abierto === que ? null : que; await verPanel({ arriba: false }); papel.querySelector('.cambio')?.scrollIntoView({ block: 'nearest' }); },
     sanar: () => cambiar('lesion', null),
     hasta: (hecho) => adelantar({ hecho }),
     async sale(que) { await tocarLaVida('provocar', { que: que || null }); await verPanel(); },
-    jugarla: () => irA('cuaderno'),
+    /** A donde se pasa la semana en su etapa. */
+    async jugarla() { await irA((await enviar('estado')).estado.etapa === 'jugador' ? 'cuaderno' : 'planilla'); },
   };
   /** Lo que se escribe y se manda, por el nombre de su formulario. */
   const FORMAS = {

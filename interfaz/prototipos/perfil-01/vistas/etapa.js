@@ -2,7 +2,6 @@
 
 import { dosBotones, limpio, renglon } from '../../comun/objetos/piezas.js';
 
-const FALTA_EL_ENTRENADOR = 'Todavía no está lista la etapa de entrenador'; // sin sus pantallas, la partida no se podría seguir: al hacerlas, va en null
 const enLista = (cosas) => new Intl.ListFormat('es').format(cosas);
 
 const anios = (n) => (n === 1 ? '1 año' : `${n} años`);
@@ -22,7 +21,7 @@ export function recategorizarse({ recategorizacion: r, division, puntos }, confi
 /** Dejar de jugar y seguir de entrenador: no tiene vuelta atrás. */
 export function dejarDeJugar({ retiro, club, vida }, confirma) {
   if (retiro.desde) return `<h2>Dejar de jugar</h2><p class="nota">Desde los ${retiro.desde} años podés retirarte y seguir de entrenador.</p>`;
-  if (confirma !== 'retirarse') return `<h2>Dejar de jugar</h2><p class="nota">Cuando quieras, cerrás tu carrera de jugador y seguís de entrenador.</p><div class="botones"><button class="linea" data-a="confirmar:retirarse" ${FALTA_EL_ENTRENADOR ? 'disabled' : ''}>Retirarme de jugador</button></div>${FALTA_EL_ENTRENADOR ? `<p class="nota">${FALTA_EL_ENTRENADOR}.</p>` : ''}`;
+  if (confirma !== 'retirarse') return `<h2>Dejar de jugar</h2><p class="nota">Cuando quieras, cerrás tu carrera de jugador y seguís de entrenador.</p><div class="botones"><button class="linea" data-a="confirmar:retirarse">Retirarme de jugador</button></div>`;
   const sigue = [`Empezás de ayudante en ${limpio(club)}, y puede llamarte otro club.`, `Te quedan ${enLista([!retiro.debe && 'tu plata', 'tus cursos', (vida.hoy.estudio !== 'nada' || vida.titulos.length) && 'lo que estudiaste'].filter(Boolean))}.`, retiro.debe ? 'Lo que debés lo seguís debiendo.' : '', vida.hoy.trabajo !== 'nada' ? 'Dejás el trabajo que tenés hoy.' : ''].filter(Boolean);
   return `<h2>Dejar de jugar</h2><div class="asi-quedaria"><h3>Qué pasa si te retirás</h3><ul>${sigue.map((x) => `<li>${x}</li>`).join('')}</ul><p class="ojo"><b>No hay vuelta atrás: no vas a poder volver a jugar en esta vida.</b></p>${dosBotones('Sigo jugando', 'Sí, me retiro', 'retirarse')}</div>`;
 }

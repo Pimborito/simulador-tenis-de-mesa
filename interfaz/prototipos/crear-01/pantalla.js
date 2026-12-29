@@ -90,7 +90,7 @@ async function montar({ opciones, vida, proxima, paso, hayLugar }, { vidas, ir, 
     try {
       const lugar = await vidas.lugarLibre(); if (!lugar) { sinLugar(); return; }
       await vidas.empezar(lugar, { ...vida, edad: edadDe(vida) });
-      await ir('habitacion', { vida: lugar }, { reemplaza: true }); // volver atrás no puede crear la misma vida otra vez
+      await ir('casa', { vida: lugar }, { reemplaza: true }); // volver atrás no puede crear la misma vida otra vez
     } finally { creando = false; if (!senal.aborted) document.body.classList.remove('ocupado'); }
   }
   function sinLugar() {

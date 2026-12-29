@@ -34,8 +34,15 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso');
   let ocupado = false; let apurado = null; let destino = null; // a dónde se va al terminar los avisos: `[pantalla, datos]`; si no, a la habitación
   let deshacer = null; let reloj; let formulario; let avanzando = false; let yendose = false; // ya tocó Seguir: otro toque no lo hace dos veces
-  const alaHabitacion = () => volver('habitacion', { vida });
-  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() { if (yendose) return; yendose = true; await vidas.pasoLaSemana().catch((error) => { yendose = false; throw error; }); avanzando = false; await (destino ? ir(destino[0], { vida, ...destino[1] }, { reemplaza: true }) : alaHabitacion()); } });
+  const alaCasa = () => volver('casa', { vida });
+  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() {
+    if (yendose) return; yendose = true;
+    const { estado } = await vidas.servicio.enviar('estado'); const dejoDeJugar = estado.etapa !== 'jugador';
+    // sin club todavía queda algo por contestar, así que no se puede guardar: se guarda al elegir
+    if (estado.freno?.tipo === 'sinClub') vidas.cambio(); else await vidas.pasoLaSemana().catch((error) => { yendose = false; throw error; });
+    avanzando = false;
+    if (dejoDeJugar) await ir('resumen', { vida }, { reemplaza: true }); else await (destino ? ir(destino[0], { vida, ...destino[1] }, { reemplaza: true }) : alaCasa());
+  } });
 
   function mostrar({ arriba = true } = {}) {
     const otraVista = mesa.dataset.vista !== s.vista; if (otraVista) decir(null); // el mensaje de la pantalla anterior no tapa la nueva
@@ -80,7 +87,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },
     avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), verTorneos() { destino = ['laptop']; return avance.seguir(); }, irDesde(cual) { const [tipo, clave] = cual.split(':'); destino = DESTINOS[tipo].a; return avance.contestar(clave); }, contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
     frenos: () => avance.ponerPapel(papelDelJugador(s.elegidos)), freno: (clave) => elegirFreno(clave, !s.elegidos[clave]), maximo: (n) => elegirFreno('maximo', Number(n)),
-    salir: alaHabitacion,
+    salir: alaCasa,
   };
   addEventListener('click', async ({ target }) => {
     const b = target.closest('[data-a]'); const [que, ...resto] = b?.dataset.a.split(':') ?? []; const dato = resto.join(':');
@@ -116,6 +123,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
 }
 
 export const pantalla = {
+  etapa: 'jugador',
   hojas: [
     { href: aca('../cuaderno-01/estilos/base.css') }, { href: aca('../cuaderno-01/estilos/cuaderno.css') },
     ...['../cuaderno-01/estilos/editor.css', '../cuaderno-01/estilos/nota.css', 'estilos/celular.css'].map((h) => ({ href: aca(h), media: CELULAR })),

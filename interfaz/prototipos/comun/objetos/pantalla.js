@@ -9,6 +9,11 @@ import { bajarFotos } from '../pantalla/fotos.js';
 import { loQueSePerdio } from './piezas.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
+/** Según la etapa de la vida: a dónde lleva la puerta y qué conviene dejar listo. */
+const ETAPAS = {
+  jugador: { vuelve: { pantalla: 'habitacion', lugar: 'Habitación' }, despues: ['habitacion', 'cuaderno'] },
+  entrenador: { vuelve: { pantalla: 'oficina', lugar: 'Oficina' }, despues: ['oficina'] },
+};
 
 /**
  * @param {object} op
@@ -19,11 +24,11 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {Record<string, { vista: (dato: object, estado: object) => string }>} op.objetos
  *   Si hay varios del mismo tipo (los alumnos), se abren con `abrir:tipo:cual` y la vista recibe `cual` al final.
  * @param {string} [op.primero] el que se ve al entrar, si siempre hay uno a la vista
- * @param {{ pantalla: string, lugar: string }} [op.vuelve] a dónde lleva la puerta y qué dice
+ * @param {'jugador'|'entrenador'} [op.etapa] de qué etapa es: de ahí sale a dónde lleva la puerta
  * @param {(cual: string, estado: object) => Promise<void>} [op.antesDeAbrir] lo que hay que tener listo antes de sacar un objeto
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
  * @param {() => object} [op.alEmpezar] lo que vuelve a cero al entrar, como la página de un álbum
- * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function, irA: (pantalla: string, datos?: object) => Promise<void>, apuntes: () => object, apuntar: (cambios: object) => void }) => Record<string, Function>} op.acciones qué hace cada botón propio; `apuntes` es lo que la pantalla recuerda de cada vida
+ * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function, irA: (pantalla: string, datos?: object) => Promise<void>, apuntes: () => object, apuntar: (cambios: object) => void, vidas: object }) => Record<string, Function>} op.acciones qué hace cada botón propio; `apuntes` es lo que la pantalla recuerda de cada vida
  * @param {(estado: object, campo: HTMLInputElement, deCerca: HTMLElement) => void} [op.alEscribir] cuando se mueve una barra o se escribe
  * @param {(escena: HTMLElement) => void} [op.alDibujar] después de dibujar el lugar, para acomodar lo que va sobre la foto
  * @param {(senal: AbortSignal) => void} [op.alMontar] escuchas propias, que terminan con `senal`
@@ -32,7 +37,8 @@ const aca = (ruta) => new URL(ruta, import.meta.url);
  * @param {(op: { vidas: object }) => Promise<void>} [op.adelantar]
  * @returns {object} la pantalla, como las pide `juego-01/LEEME.md`
  */
-export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = null, vuelve = { pantalla: 'habitacion', lugar: 'Habitación' }, antesDeAbrir = async () => {}, alAbrir = () => ({}), alEmpezar = () => ({}), acciones, alEscribir = null, alDibujar = null, alMontar = null, fotos = () => [], fotosDe = () => [], adelantar = async () => {} }) {
+export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = null, etapa = 'jugador', antesDeAbrir = async () => {}, alAbrir = () => ({}), alEmpezar = () => ({}), acciones, alEscribir = null, alDibujar = null, alMontar = null, fotos = () => [], fotosDe = () => [], adelantar = async () => {} }) {
+  const { vuelve, despues } = ETAPAS[etapa];
   async function leerConFotos(servicio) { const datos = await leer(servicio); await bajarFotos(fotosDe(datos)); return datos; }
 
   /** `objeto`: el que se abre al llegar, cuando un aviso manda a verlo, y `parte`, a qué altura de su papel (`data-parte`). */
@@ -102,7 +108,7 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
       async abrir(cual) { decir(''); await antesDeAbrir(cual, s); perdido = []; Object.assign(s, { objeto: cual }, alAbrir()); if (primero) { dibujar({ arriba: true }); deCerca.querySelector(`[data-a="abrir:${cual}"]`).focus({ preventScroll: true }); return; } dibujar({ entra: true }); deCerca.querySelector('.volver').focus({ preventScroll: true }); },
       volver,
       salir: () => irse(vuelve.pantalla, { vida }),
-      ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar, irA: (cual, conQue) => ir(cual, { vida, ...conQue }, { reemplaza: true }), apuntes: () => vidas.apuntes(vida), apuntar: (cambios) => vidas.apuntar(vida, cambios) }),
+      ...acciones({ estado: s, dibujar, decir, mandar, releer, enviar: servicio.enviar, irA: (cual, conQue) => ir(cual, { vida, ...conQue }, { reemplaza: true }), apuntes: () => vidas.apuntes(vida), apuntar: (cambios) => vidas.apuntar(vida, cambios), vidas }),
     };
 
     /** Una cosa por vez: mientras la API contesta, los demás toques no hacen nada. */
@@ -125,6 +131,6 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
     hojas: [aca('base.css'), aca('de-cerca.css'), HOJA_DEL_CARTELITO, HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...hojas].map((href) => ({ href })),
     cuerpo: `${BOTON_DEL_MENU}<main id="escena" aria-label="${lugar.nombre}"></main><header><h1>${lugar.titulo}</h1><p><span id="fecha"></span><b id="saldo"></b></p></header>
       <section id="de-cerca" hidden></section><p id="aviso" role="status"></p><footer>${botonDeVolver(vuelve.lugar)}</footer>`,
-    despues: [vuelve.pantalla, 'cuaderno'], fotos, adelantar, preparar, montar,
+    etapa, despues, fotos, adelantar, preparar, montar,
   };
 }

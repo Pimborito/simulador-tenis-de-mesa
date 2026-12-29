@@ -131,6 +131,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
 }
 
 export const pantalla = {
+  etapa: 'jugador',
   letras: [aca('estilos/letras.css')],
   hojas: [HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...['laptop', 'escritorio', 'afiches', 'viene', 'pasajes', 'pizarra', 'medallas', 'rankings', 'clubes'].map((h) => aca(`estilos/${h}.css`)), aca('equipos/equipos.css')].map((href) => ({ href })),
   cuerpo: `${BOTON_DEL_MENU}<div id="laptop" aria-hidden="true"></div>

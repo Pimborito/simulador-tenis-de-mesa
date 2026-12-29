@@ -13,6 +13,7 @@ REVISAR = '''() => { const d = document.querySelector('dialog[open]'), p = d.get
 # Lo que está puesto en todas las pantallas (el menú, los carteles y este panel) no puede vestir nada de ellas: cada regla empieza por lo suyo.
 SUELTOS = '''() => { const mal = []; const mirar = (reglas) => { for (const r of reglas) if (r.cssRules?.length) mirar(r.cssRules); else for (const s of r.selectorText?.split(/,(?![^(]*\\))/) ?? []) if (!/^\\s*(dialog)?(\\.de-pruebas|\\.de-papel|\\.del-juego|\\.menu-|\\[data-llave\\])/.test(s)) mal.push(s.trim()); };
   for (const h of document.styleSheets) if (/(cartel|menu|panel)\\.css/.test(h.href)) mirar(h.cssRules); return mal; }'''
+DE_ENTRENADOR = ('ayudante', 'principal', 'clubPropio')
 def bien(nombre, da, tiene=True):
     print(f'{"bien" if da == tiene else "MAL "} {nombre}' + ('' if da == tiene else f': da {da} y tiene que dar {tiene}'))
     if da != tiene: fallas.append(nombre)
@@ -42,11 +43,12 @@ with sync_playwright() as p:
         def al_panel(solapa): # desde una pantalla de la vida de prueba
             if not g.locator('.de-pruebas[open]').count(): tocar('[data-menu=abrir]'); tocar('dialog[open] [data-llave]')
             tocar(f'[data-prueba="solapa:{solapa}"]')
-        claves = g.eval_on_selector_all('[data-prueba^="situacion"]', 'x => x.map(b => b.dataset.prueba)'); bien('están todas las situaciones de jugador', len(claves) >= 14); bien('las de entrenador esperan sus pantallas', g.locator('.de-pruebas .caso:disabled').count(), 4)
-        if (ancho, alto) not in ((393, 873), (1366, 768)): claves = claves[:1]
+        claves = g.eval_on_selector_all('[data-prueba^="situacion"]:not(:disabled)', 'x => x.map(b => b.dataset.prueba)'); de_entrenador = [c for c in claves if c.split(':')[1] in DE_ENTRENADOR]; claves = [c for c in claves if c not in de_entrenador]
+        bien('están todas las situaciones de jugador', len(claves) >= 14); bien('las de entrenador se abren', len(de_entrenador), 3); bien('solo la del final espera su pantalla', g.locator('.de-pruebas .caso:disabled').count(), 1)
+        claves = de_entrenador + claves if (ancho, alto) in ((393, 873), (1366, 768)) else claves[:1] # las de jugador al final: lo que sigue se prueba sobre una
         for i, clave in enumerate(claves):
             if i: al_panel('empezar')
-            tocar(f'[data-prueba="{clave}"]'); g.wait_for_selector('.cosa.cuaderno', timeout=60000); quieta(); bien(f'abre {clave.split(":")[1]}: {g.locator(".persona").inner_text()!r}', 'vida=4' in g.url and not g.locator('dialog[open]').count()); foto(clave.split(':')[1])
+            casa = '[data-a=tablilla]' if clave in de_entrenador else '.cosa.cuaderno'; tocar(f'[data-prueba="{clave}"]'); g.wait_for_selector(casa, timeout=60000); quieta(); bien(f'abre {clave.split(":")[1]}: {g.locator(".persona").inner_text()!r}', 'vida=4' in g.url and not g.locator('dialog[open]').count()); foto(clave.split(':')[1])
 
         # Cambiar
         def dato(clave): return g.locator(f'[data-prueba="abrir:{clave}"] b').inner_text()

@@ -101,5 +101,14 @@ function borrarApuntes(lugar) { try { localStorage.removeItem(APUNTES + lugar); 
 function leerDificultad() { try { return localStorage.getItem(DIFICULTAD); } catch { return null; } }
 const nombreDeArchivo = ({ nombre, anio, semana }) => `${nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${anio}-semana-${semana}.vida`;
 
+/**
+ * La casa de una vida: la pantalla donde se entra y a la que se vuelve. Cambia con la etapa; sin club todavía, es el resumen de la carrera con las propuestas.
+ * @param {{ etapa: string, persona: { rol: string, sexo: string } }} estado
+ */
+export function casaDe({ etapa, persona: { rol, sexo } }) {
+  if (etapa === 'jugador') return 'habitacion';
+  if (etapa === 'entrenador') return rol === 'sinClub' ? 'resumen' : 'oficina';
+  throw new Error(`${etapaDe({ etapa, sexo })}: la pantalla del final de la vida todavía no está.`);
+}
 /** Cómo se nombra la etapa de una vida. */
 export const etapaDe = ({ etapa, sexo }) => ({ jugador: ['Jugador', 'Jugadora'], entrenador: ['Entrenador', 'Entrenadora'], retirado: ['Retirado', 'Retirada'] })[etapa][sexo === 'f' ? 1 : 0];

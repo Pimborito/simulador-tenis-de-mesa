@@ -1,6 +1,6 @@
 # La oficina del entrenador
 
-Borrador (28/12/2026), sin sumar al juego: es a donde se va a entrar con una vida de entrenador, como la habitación con la del jugador. Hay dos, con todo en el mismo lugar: la de ayudante y la de principal, más profesional. El entrenador está sentado atrás de su escritorio, de frente (Román, 26/12: en un sillón en el medio de la oficina, de espaldas a todo, no).
+En el juego desde el 28/12/2026: es a donde se entra con una vida de entrenador, como la habitación con la del jugador. Hay dos, con todo en el mismo lugar: la de ayudante y la de principal, más profesional. El entrenador está sentado atrás de su escritorio, de frente (Román, 26/12: en un sillón en el medio de la oficina, de espaldas a todo, no).
 
 Se tocan ocho cosas: el propio entrenador, la bandera, la pizarra de los alumnos, la lata, la laptop, la tablilla, el álbum y el celular. Ya abren la pizarra (`pizarra-01/`) y la tablilla (la semana, `planilla-01/`); las demás avisan que todavía faltan. Con borde dorado: la pizarra si un alumno necesita algo y la tablilla si quedan acciones.
 

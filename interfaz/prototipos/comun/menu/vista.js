@@ -3,12 +3,18 @@ import { limpio } from '../objetos/piezas.js';
 import { activadas } from '../situaciones/llave.js';
 
 const figurita = (n) => `<img src="${new URL(`./imagenes/${n}.webp`, import.meta.url).href}" alt="" decoding="sync">`;
-export const FIGURITAS = ['cuaderno', 'laptop', 'lata', 'album', 'celular'].map((n) => new URL(`./imagenes/${n}.webp`, import.meta.url).href);
+export const FIGURITAS = ['cuaderno', 'laptop', 'lata', 'album', 'celular', 'pizarra', 'tablilla'].map((n) => new URL(`./imagenes/${n}.webp`, import.meta.url).href);
 const PUERTA = new URL('../volver/puerta.webp', import.meta.url).href;
-/** Los lugares del menú. `pendiente`: el objeto de la habitación que lo abre, si no se llama igual. */
+const puerta = () => `<img src="${PUERTA}" alt="" decoding="sync">`;
+/** La casa de cada etapa: la puerta del menú. */
+export const CASAS = { jugador: 'habitacion', entrenador: 'oficina' };
+/** Los lugares del menú de cada etapa. `pendiente`: el objeto de su casa que lo abre, si no se llama igual. */
 const LUGARES = {
-  habitacion: { texto: 'Habitación', dibujo: () => `<img src="${PUERTA}" alt="" decoding="sync">` }, cuaderno: { texto: 'Mi semana' }, laptop: { texto: 'Torneos' }, perfil: { texto: 'Mi perfil', pendiente: 'jugador', dibujo: ({ cara }) => `<img class="menu-cara" src="${cara}" alt="" decoding="sync">` },
-  club: { texto: 'Mi club', pendiente: 'bandera', dibujo: ({ escudo }) => escudo }, lata: { texto: 'Mis ahorros' }, album: { texto: 'Mi álbum' }, celular: { texto: 'Mi celular' },
+  jugador: {
+    habitacion: { texto: 'Habitación', dibujo: puerta }, cuaderno: { texto: 'Mi semana' }, laptop: { texto: 'Torneos' }, perfil: { texto: 'Mi perfil', pendiente: 'jugador', dibujo: ({ cara }) => `<img class="menu-cara" src="${cara}" alt="" decoding="sync">` },
+    club: { texto: 'Mi club', pendiente: 'bandera', dibujo: ({ escudo }) => escudo }, lata: { texto: 'Mis ahorros' }, album: { texto: 'Mi álbum' }, celular: { texto: 'Mi celular' },
+  },
+  entrenador: { oficina: { texto: 'Oficina', dibujo: puerta }, pizarra: { texto: 'Mis alumnos' }, planilla: { texto: 'La semana', pendiente: 'tablilla', dibujo: () => figurita('tablilla') } },
 };
 
 function lugar([clave, { texto, pendiente = clave, dibujo = () => figurita(clave) }], d) {
@@ -22,7 +28,7 @@ const A_LAS_PRUEBAS = '<button class="oro" data-llave>Pruebas<small>Cambiar, ade
 
 /** @param {{ estas: string, pendientes: string[], cara: string, escudo: string, fecha: string, dePrueba: boolean, sinGuardar: boolean, guardada: { anio: number, semana: number } }} d */
 export const menu = (d, mal = '') => `<div class="menu-arriba"><h2>Menú</h2><p>${d.dePrueba ? 'De prueba · ' : ''}${limpio(d.fecha)}</p><button class="menu-cerrar" data-menu="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <nav class="menu-lugares">${Object.entries(LUGARES).map((l) => lugar(l, d)).join('')}</nav>
+  <nav class="menu-lugares">${Object.entries(LUGARES[d.etapa]).map((l) => lugar(l, d)).join('')}</nav>
   ${d.dePrueba && activadas() ? A_LAS_PRUEBAS : guardar(d)}<p class="menu-mal" role="alert">${limpio(mal)}</p>
   <div class="menu-abajo"><button class="borde" data-menu="ajustes">Ajustes</button><button class="borde" data-menu="salir">Pantalla principal</button></div>`;
 

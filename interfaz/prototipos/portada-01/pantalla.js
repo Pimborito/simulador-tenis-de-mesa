@@ -43,9 +43,9 @@ function montar({ enLaMesa, mesa, prueba, aviso, retomar }, { vidas, ir, senal }
   const deNuevo = (texto) => ir('portada', {}, { reemplaza: true, aviso: { texto, bien: true } });
   const ACCIONES = {
     nueva: () => ir('crear'),
-    abrir: (lugar) => (enLaMesa[lugar - 1]?.rescate ? mostrar(deRetomar(enLaMesa[lugar - 1])) : ir('habitacion', { vida: lugar })),
-    async retomar(lugar) { await vidas.retomar(lugar); await ir('habitacion', { vida: lugar }); },
-    async desdeLoGuardado(lugar) { await vidas.soltar(Number(lugar)); await ir('habitacion', { vida: lugar }); },
+    abrir: (lugar) => (enLaMesa[lugar - 1]?.rescate ? mostrar(deRetomar(enLaMesa[lugar - 1])) : ir('casa', { vida: lugar })),
+    async retomar(lugar) { await vidas.retomar(lugar); await ir('casa', { vida: lugar }); },
+    async desdeLoGuardado(lugar) { await vidas.soltar(Number(lugar)); await ir('casa', { vida: lugar }); },
     borrar: (lugar) => mostrar(deBorrar(enLaMesa[lugar - 1])),
     async borrarYa(lugar) { await vidas.borrar(Number(lugar)); await deNuevo(`Se borró la vida de ${enLaMesa[lugar - 1].nombre}.`); },
     ajustes: async () => mostrar(ajustesDeLaMesa(await vidas.ajustar(), vidas, enLaMesa)),

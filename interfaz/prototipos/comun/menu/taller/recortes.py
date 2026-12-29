@@ -1,4 +1,4 @@
-"""Las figuritas del menú: los mismos objetos de la habitación, recortados de su foto, y el celular de su pantalla.
+"""Las figuritas del menú: los mismos objetos de la habitación y de la oficina, recortados de sus fotos, y el celular de su pantalla.
 Uso, con un servidor en la raíz del repo (python3 -m http.server 8766): python3 recortes.py"""
 import io, json, re, subprocess
 from pathlib import Path
@@ -10,14 +10,24 @@ AQUI = Path(__file__).resolve().parent; PROTOTIPOS = AQUI.parents[2]; SALIDA = A
 def guardar(nombre, imagen):
     imagen.thumbnail((LADO, LADO), Image.LANCZOS); imagen.save(SALIDA / f'{nombre}.webp', quality=88, method=6); print(nombre, imagen.size)
 
-medidas = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import { MEDIDAS } from './habitacion-01/medidas.js'; console.log(JSON.stringify(MEDIDAS.pc))"], cwd=PROTOTIPOS, capture_output=True, text=True, check=True).stdout)
-cuarto = Image.open(PROTOTIPOS / 'habitacion-01/imagenes/pc/cuarto.webp').convert('RGBA')
-for nombre in ('laptop', 'cuaderno', 'album', 'lata'):
-    foto = cuarto.copy(); contorno = medidas['contornos'][nombre]
-    if nombre == 'lata': # llena de rollos de billetes
-        x, y = medidas['parches']['lata-3'][:2]; parche = Image.open(PROTOTIPOS / 'habitacion-01/imagenes/pc/lata-3.webp').convert('RGBA'); foto.alpha_composite(parche, (x, y)); contorno = contorno[3] if isinstance(contorno, list) else contorno['3']
-    n = [float(v) * 4 for v in re.findall(r'-?\d+\.?\d*', contorno)]; mascara = Image.new('L', (cuarto.width * 4, cuarto.height * 4), 0)
-    ImageDraw.Draw(mascara).polygon(list(zip(n[::2], n[1::2])), fill=255); mascara = mascara.resize(cuarto.size, Image.BOX); foto.putalpha(mascara); guardar(nombre, foto.crop(mascara.getbbox()))
+def medidas_de(carpeta):
+    return json.loads(subprocess.run(['node', '--input-type=module', '-e', f"import {{ MEDIDAS }} from './{carpeta}/medidas.js'; console.log(JSON.stringify(MEDIDAS.pc))"], cwd=PROTOTIPOS, capture_output=True, text=True, check=True).stdout)
+
+def recortar(nombre, foto, contorno):
+    n = [float(v) * 4 for v in re.findall(r'-?\d+\.?\d*', contorno)]; mascara = Image.new('L', (foto.width * 4, foto.height * 4), 0)
+    ImageDraw.Draw(mascara).polygon(list(zip(n[::2], n[1::2])), fill=255); mascara = mascara.resize(foto.size, Image.BOX); foto = foto.copy(); foto.putalpha(mascara); guardar(nombre, foto.crop(mascara.getbbox()))
+
+def abrir(ruta):
+    return Image.open(PROTOTIPOS / ruta).convert('RGBA')
+
+habitacion = medidas_de('habitacion-01'); cuarto = abrir('habitacion-01/imagenes/pc/cuarto.webp')
+for nombre in ('laptop', 'cuaderno', 'album'):
+    recortar(nombre, cuarto, habitacion['contornos'][nombre])
+x, y = habitacion['parches']['lata-3'][:2]; llena = cuarto.copy(); llena.alpha_composite(abrir('habitacion-01/imagenes/pc/lata-3.webp'), (x, y)) # llena de rollos de billetes
+contorno = habitacion['contornos']['lata']; recortar('lata', llena, contorno[3] if isinstance(contorno, list) else contorno['3'])
+oficina = medidas_de('oficina-01'); cuarto = abrir('oficina-01/imagenes/pc/cuarto.webp')
+for nombre in ('pizarra', 'tablilla'):
+    recortar(nombre, cuarto, oficina['contornos'][nombre])
 
 with sync_playwright() as p:
     g = p.chromium.launch(executable_path='/usr/bin/google-chrome').new_page(viewport={'width': 393, 'height': 800}, reduced_motion='reduce')

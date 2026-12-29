@@ -34,7 +34,8 @@ function darVuelta(dibujar) {
   copia.animate([{ transform: 'perspective(1600px) rotateX(0)', filter: 'brightness(1)' }, { transform: 'perspective(1600px) rotateX(96deg)', filter: 'brightness(.8)' }], { duration: 620, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).finished.finally(() => copia.remove());
 }
 
-export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar }) {
+/** `alTerminar`: pasaron semanas y no queda nada por contestar. */
+export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar, alTerminar }) {
   const ver = async (pantalla) => (await enviar('ver', { pantalla })).datos;
   const elegidos = () => ({ ...DE_ENTRADA, ...apuntes().frenosDelEntrenador });
   let freno = null; let antes = null;
@@ -55,7 +56,7 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
       const anio = freno.tipo === 'finDeAnio' ? (await ver('historia')).anios.find((a) => a.anio === freno.datos.anio && a.partidos) ?? null : null;
       return ponerPapel(avisoDelMotor(conNombres(freno, { fichas: { ...antes.fichas, ...estado.datos.fichas } }), { escudo: escudoDe(id, nombre, identidad), anio }));
     }
-    sacarPapel(); if (contestado) await releer(); dibujar(); document.querySelector('.hoja-blanca').scrollTop = 0;
+    sacarPapel(); if (contestado) { await releer(); await alTerminar(); } dibujar(); document.querySelector('.hoja-blanca').scrollTop = 0;
   }
 
   const responder = async (clave) => { const r = await enviar('responder', { freno: freno.id, clave }); if (!r.ok) throw new Error(r.motivo); freno = r.estado.freno ?? null; };
@@ -69,7 +70,7 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
   }
   async function cerrar(semanas, motivos) {
     const accionesDeLaSemana = semanas.accionesDeLaPrimera;
-    await releer();
+    await releer(); if (!freno) await alTerminar();
     estado.balance = balanceALaVista(antes, estado.datos, semanas, { accionesDeLaSemana, motivos });
     estado.pasando = null; estado.hoja = 'semana'; decir(''); darVuelta(dibujar);
   }

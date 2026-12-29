@@ -28,7 +28,7 @@ export const pantalla = crearPantalla({
   leer, vista: () => '', objetos: PESTANAS,
   fotos: () => COSAS, fotosDe: ({ figura, quien }) => [...COSAS, figura.foto, quien.retrato, ...quien.barbas.map((b) => b.foto)], adelantar: async () => {},
   alAbrir: () => ({ vidaElegida: {}, confirma: null }),
-  acciones({ estado, dibujar, decir, mandar }) {
+  acciones({ estado, dibujar, decir, mandar, enviar, irA, vidas }) {
     const accion = (id, parametros, texto, como) => mandar('accion', { id, parametros }, texto, como);
     return {
       /** Lo que se toca al lado del jugador lleva a su parte de la ficha. */
@@ -38,6 +38,8 @@ export const pantalla = crearPantalla({
       federarse: (sigueEnTmt) => accion('pasarAFetemba', { sigueEnTmt }, 'Ya sos jugador federado.'),
       async recategorizar() { await accion('pedirRecategorizacion', {}, '', { arriba: true }); const { division, puntos } = estado.datos.quien; decir(`Listo: quedaste en ${division.completa}, con ${puntos.toLocaleString('es-AR')} puntos.`); },
       confirmar(que) { estado.confirma = que || null; dibujar(); },
+      /** Deja de ser jugador: sigue el resumen de la carrera, con las propuestas para entrenar. */
+      async retirarse() { await enviar('accion', { id: 'retirarse' }); vidas.cambio(); await irA('resumen'); },
       elegirVida(cual) { const [que, clave] = cual.split(':'); estado.vidaElegida = { ...estado.vidaElegida, [que]: clave }; dibujar(); },
       cambiarVida() { const { estudio, trabajo, carrera } = comoQueda(estado.datos.estudio, estado.vidaElegida); return accion('estudiarYTrabajar', { estudio, trabajo, ...(estudio !== 'nada' && { carrera }) }, 'Listo: ya cuenta para esta semana. Mirá tu cuaderno.'); },
     };

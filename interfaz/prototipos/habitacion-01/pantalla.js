@@ -4,7 +4,6 @@ import { DE_DONDE_SALE } from '../comun/menu/pendientes.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { ponerPieza, vistaDeAhora } from '../comun/pieza/armado.js';
 import { tarjeta } from '../comun/pieza/tarjeta.js';
-import { etapaDe } from '../comun/vidas/vidas.js';
 import { piezaALaVista, TORNEOS_QUE_SE_MIRAN } from './datos.js';
 import { armarPieza, fotosDeLaPieza } from './pieza.js';
 
@@ -20,8 +19,7 @@ async function leer({ enviar, ver }) {
 }
 
 async function preparar({ vidas, datos: { vida } }) {
-  const { estado: { etapa, persona } } = await vidas.abrir(Number(vida));
-  if (etapa !== 'jugador') throw new Error(`${etapaDe({ etapa, sexo: persona.sexo })}: por ahora solo está la habitación del jugador.`);
+  await vidas.abrir(Number(vida));
   const datos = await leer(vidas.servicio); return { vida: Number(vida), datos, pieza: await armarPieza(vistaDeAhora(), datos) };
 }
 
@@ -32,6 +30,7 @@ function montar({ vida, datos, pieza }, { ir, senal }) {
 }
 
 export const pantalla = {
+  etapa: 'jugador',
   hojas: [...HOJAS_DEL_BOTON, ...['../comun/objetos/base', '../comun/pieza/pieza', '../comun/pieza/movimiento', 'estilos/habitacion'].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
   cuerpo: `${BOTON_DEL_MENU}<main id="habitacion" class="lugar"></main><header></header><p id="aviso" role="status"></p>`,
   despues: ['cuaderno', 'laptop', 'perfil', 'club', 'lata', 'album', 'celular', 'portada'],

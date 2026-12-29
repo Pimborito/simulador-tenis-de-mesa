@@ -4,6 +4,7 @@ Las pantallas conectadas, con una sola partida. El motor arranca una vez, al abr
 
 - `principal.js`: qué pantallas hay, el paso de una a otra (`ir`) y la dirección, que recuerda dónde se está (`?pantalla=habitacion&vida=2`) para que ande el botón de volver del celular.
 - `trabajador.js`: el único trabajador, con los mensajes propios de las pantallas.
+- **La casa de cada etapa** (`casaDe` de `comun/vidas/vidas.js`): la habitación del jugador y la oficina del entrenador; recién retirado, sin club, el resumen de la carrera con las propuestas. A una vida se entra con `ir('casa', { vida })`, y una pantalla de otra etapa (por la dirección o por volver atrás) también lleva ahí.
 - `?prueba=comedor|club|torneo|vacia` muestra las mesas con vidas inventadas.
 
 ## Que nada aparezca por partes
@@ -20,11 +21,13 @@ Las pantallas conectadas, con una sola partida. El motor arranca una vez, al abr
 - **La copia de rescate** va en su propia ranura (`rescate1` a `rescate3`) y nunca pisa lo guardado: se hace al pasar cada semana y al dejar la app. Si el juego se cerró sin guardar, la pantalla principal pregunta desde dónde seguir. Se borra al guardar o al salir sin guardar.
 - **El automático** se elige en Ajustes: nunca (como viene), cada año o cada mes. El del motor queda apagado.
 - **La prueba:** `python3 prueba/guardado.py` recorre todo eso en celular y PC.
+- El menú del entrenador tiene sus lugares (`LUGARES` de `comun/menu/vista.js`). El paso a entrenador, jugado entero: `python3 prueba/entrenador.py`.
 
 ## Sumar una pantalla
 
 Su carpeta exporta `pantalla` desde `pantalla.js` y se anota en `PANTALLAS`:
 
+- `etapa`: `'jugador'` o `'entrenador'`, si es de una vida (la portada y crear no la dicen).
 - `hojas`: sus hojas de estilo, `{ href, media }` (`media` es opcional). Una puede ser de varias pantallas. Solo valen mientras se ve, así que no se pisan con las de otra. `cuerpo`: el HTML con que arranca.
 - `fotos()`: las fotos que ponen sus vistas, para la carga del principio. `letras`: las hojas con sus letras propias, si tiene.
 - `preparar({ vidas, datos })`: pide los datos y baja las fotos; devuelve lo que necesita `montar`. Si tira un error, se va a la pantalla principal y se lo muestra.
@@ -35,4 +38,4 @@ Su carpeta exporta `pantalla` desde `pantalla.js` y se anota en `PANTALLAS`:
 
 ## Panel de pruebas
 
-`comun/situaciones/`: una vida de prueba, en un lugar aparte de la mesa (`DE_PRUEBA` de `comun/vidas/vidas.js`, la ranura `prueba` del motor) y que se guarda sola: las vidas del jugador no se tocan. Se empieza con una partida ya jugada, una situación del motor o la copia de una vida; con ella abierta se le cambian cosas, se adelanta y se elige qué aviso o evento sale (la API: "Las vidas de prueba" de `api/LEEME.md`), y el panel está también en el menú. No está a la vista: la llave es `llave.js` (siete toques en el título de Ajustes y una clave, que no se escribe en el proyecto: ahí está solo su huella). `vista.js` es lo que se ve y `panel.js`, lo que hace. Una situación nueva es una partida en su carpeta y una fila en `situaciones.js`; las del motor aparecen solas. Las de entrenador esperan a que estén sus pantallas (`DE_ENTRENADOR` de `vista.js`). Prueba: `prueba/pruebas.py`.
+`comun/situaciones/`: una vida de prueba, en un lugar aparte de la mesa (`DE_PRUEBA` de `comun/vidas/vidas.js`, la ranura `prueba` del motor) y que se guarda sola: las vidas del jugador no se tocan. Se empieza con una partida ya jugada, una situación del motor o la copia de una vida; con ella abierta se le cambian cosas, se adelanta y se elige qué aviso o evento sale (la API: "Las vidas de prueba" de `api/LEEME.md`), y el panel está también en el menú. No está a la vista: la llave es `llave.js` (siete toques en el título de Ajustes y una clave, que no se escribe en el proyecto: ahí está solo su huella). `vista.js` es lo que se ve y `panel.js`, lo que hace. Una situación nueva es una partida en su carpeta y una fila en `situaciones.js`; las del motor aparecen solas. La de entrenador a punto de retirarse espera a la pantalla del final (`SIN_PANTALLA` de `vista.js`). Prueba: `prueba/pruebas.py`.

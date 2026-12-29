@@ -1,4 +1,4 @@
-// Qué pantallas tienen algo para hacer. Lo usan la habitación y el menú. Función pura: no toca la pantalla.
+// Qué pantallas tienen algo para hacer, en cada etapa. Lo usan la habitación, la oficina y el menú. Funciones puras: no tocan la pantalla.
 import { hayAlgoEnElCelular } from '../../celular-01/datos.js';
 
 const tiene = (lista) => lista.length > 0;
@@ -18,3 +18,7 @@ export function conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, curs
     album: tiene(legado.album.porAbrir) || tiene(legado.album.sueltas),
   }).filter(([, si]) => si).map(([cual]) => cual);
 }
+
+/** Las del entrenador para lo suyo: las pantallas de la API y, de lo que ya anda, un alumno que necesita algo y acciones sin usar. */
+export const DE_DONDE_SALE_ENTRENADOR = { inicio: 'inicio', plantel: 'plantel' };
+export const conAlgoParaHacerElEntrenador = ({ plantel, inicio }) => [...(plantel.conAviso ? ['pizarra'] : []), ...(inicio.acciones.quedan > 0 ? ['tablilla'] : [])];

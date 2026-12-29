@@ -60,6 +60,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
 }
 
 export const pantalla = {
+  etapa: 'jugador',
   hojas: [HOJA_DE_VOLVER, ...HOJAS_DEL_BOTON, ...['../comun/objetos/base', ...['telefono', 'inicio', 'redes', 'marcas', 'cursos', 'seleccion'].map((h) => `estilos/${h}`)].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
   cuerpo: `${BOTON_DEL_MENU}<div id="cuarto" aria-hidden="true"></div><div id="mesa"></div><p id="aviso" role="status"></p><footer>${BOTON_DE_VOLVER}</footer>`,
   despues: ['habitacion', 'cuaderno'], fotos: () => [], adelantar: async () => {}, preparar, montar,
