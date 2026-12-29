@@ -17,6 +17,7 @@
 import { jugarSemana } from '../engine/carrera/semanaDelUsuario.js';
 import { jugarPartido, jugarPartidoDobles, jugarPartidoPorPasos, jugarPartidoDoblesPorPasos } from '../engine/partido/partido.js';
 import { esPuntoImportante } from '../engine/partido/presion.js';
+import { momentoDe, crearMomentosVistos } from '../engine/partido/momentos.js';
 import { manoDe } from '../engine/partido/mesa.js';
 import { crearDecisorIA, crearPerfilTactico } from '../engine/partido/ia.js';
 import { partidosJuntos } from '../engine/dobles.js';
@@ -66,8 +67,9 @@ function lugarDelUsuario(lados, usuario) {
 /**
  * Juega el partido del usuario con sus respuestas anotadas. `lados`: los jugadores de cada lado (uno en singles, dos en dobles); `puesto`: el lugar del usuario en el suyo. Si falta una, tira PausaDelPartido (con los puntos que ya se jugaron
  * en `puntos`). Cuáles golpes decide el usuario lo dice su `intervencion` y con cuánto detalle, su `detalle` (ver `PARTIDO_EN_VIVO`); con `simular` las toma toda la IA.
+ * `pedidos`: los números de los puntos que pidió jugar mientras miraba.
  */
-function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, puntos, consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto, detalle = PARTIDO_EN_VIVO.detallePorDefecto, lecturaDeLaIA = 1 }) {
+function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, puntos, pedidos = [], consejo = null, intervencion = PARTIDO_EN_VIVO.intervencionPorDefecto, detalle = PARTIDO_EN_VIVO.detallePorDefecto, lecturaDeLaIA = 1 }) {
   const jugador = lados[lado][puesto];
   const dobles = lados[lado].length === 2;
   const mira = { lado, usuario: jugador, companero: dobles ? lados[lado][1 - puesto] : null };
@@ -85,8 +87,25 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
     return r;
   };
 
-  /** Si en este golpe le toca decidir al usuario según su nivel de intervención. Depende solo del partido, así la repetición pide lo mismo. */
-  const pideDecidir = (fase, sit) => nivel.fases.includes(fase) && (!nivel.soloImportantes || esPuntoImportante(sit));
+  const mejorDe = info.mejorDe ?? 5;
+  let entro = false; // con `ofreceEntrar`, si ya entró a jugar
+  const ofrecidos = crearMomentosVistos();
+  /** En un momento que define se le pregunta una vez si entra; adentro, sigue hasta el final. */
+  const yaEntro = (sit) => {
+    const momento = entro ? null : momentoDe(sit, lado, mejorDe);
+    if (ofrecidos(momento, sit.setNumero)) entro = Boolean(pedir('entrar', { situacion: sit, momento }, () => ({ entrar: false })).entrar);
+    return entro;
+  };
+
+  /**
+   * Si en este golpe le toca decidir al usuario. Depende solo del partido y de lo que ya contestó, así la repetición pide lo mismo. La pregunta de entrar se
+   * hace antes de mirar los puntos pedidos: su respuesta ya está anotada en ese lugar.
+   */
+  const pideDecidir = (fase, sit) => {
+    const adentro = !nivel.ofreceEntrar || yaEntro(sit);
+    if (pedidos.includes(puntos.length + 1)) return true;
+    return adentro && nivel.fases.includes(fase) && (!nivel.soloImportantes || esPuntoImportante(sit));
+  };
 
   // Si no lo elige (simula el partido entero), sale con su plan de base (engine/carrera/planTactico.js) o equilibrado.
   const elegido = pedir('plan', null, () => ({ plan: info.plan }));
@@ -132,19 +151,24 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
   let ultimaSituacion = { setNumero: 1, marcador: [0, 0], setsGanados: [0, 0], puntoClave: false, sacadorIndice: 0 };
 
   // En dobles el compañero juega con su IA y el plan que eligió el usuario para la pareja.
-  const opciones = { azar, mejorDe: info.mejorDe ?? 5, ajusteNervios: info.ajusteNervios, decidirAbandono, lecturaDeLaIA, bancos: info.bancos ?? null, decidirElMinuto, [lado === 0 ? 'planA' : 'planB']: planId };
+  const opciones = { azar, mejorDe, ajusteNervios: info.ajusteNervios, decidirAbandono, lecturaDeLaIA, bancos: info.bancos ?? null, decidirElMinuto, [lado === 0 ? 'planA' : 'planB']: planId };
   const partido = dobles
     ? jugarPartidoDoblesPorPasos({ ...opciones, parejaA: lados[0], parejaB: lados[1], [lado === 0 ? 'decisoresA' : 'decisoresB']: puesto === 0 ? [decisor] : [null, decisor] })
     : jugarPartidoPorPasos({ ...opciones, jugadorA: lados[0][0], jugadorB: lados[1][0], [lado === 0 ? 'decisorA' : 'decisorB']: decisor });
+  const marcados = crearMomentosVistos();
   let paso = partido.next();
   while (!paso.done) {
     if (paso.value.tipo === 'punto') {
       const v = paso.value;
-      puntos.push(puntoDesde(mira, v, puntos.length + 1));
+      // El punto con el que empieza un momento queda marcado: la pantalla frena ahí cuando saltea.
+      const momento = momentoDe({ marcador: v.marcador.map((n, i) => n - Number(i === v.ganador)), setsGanados: v.setsGanados }, lado, mejorDe);
+      puntos.push({ ...puntoDesde(mira, v, puntos.length + 1), ...(marcados(momento, v.set) ? { momento } : {}) });
       ultimaSituacion = { setNumero: v.set, marcador: v.marcador, setsGanados: v.setsGanados, puntoClave: v.puntoClave, sacadorIndice: v.sacador, enJuego: v.enJuego };
     } else if (paso.value.tipo === 'minuto') puntos.at(-1).minuto = minutoVisto(paso.value, lado);
     paso = partido.next();
   }
+  // Mirando, el partido no se cierra hasta que se termina de ver (todavía puede pedir un punto).
+  if (nivel.seMira) pedir('mirar', { situacion: ultimaSituacion }, () => ({}));
   return { ...paso.value, planDelUsuario: planId };
 }
 
@@ -156,7 +180,7 @@ function sondear(registro) {
   const azar = restaurarAzar(captura.azarEstado);
   const puntos = [];
   try {
-    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, plan, bancos, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, consejo: captura.consejo, intervencion: captura.intervencion, detalle: captura.detalle, lecturaDeLaIA: captura.lecturaDeLaIA });
+    const resultado = jugarConRespuestas({ lados, lado: captura.lado, puesto: captura.puesto, azar, info: { mejorDe, plan, bancos, ajusteNervios: (j) => nervios[j.id] ?? 0 }, respuestas: registro.respuestas, puntos, pedidos: registro.pedidos, consejo: captura.consejo, intervencion: captura.intervencion, detalle: captura.detalle, lecturaDeLaIA: captura.lecturaDeLaIA });
     return { fin: true, resultado, puntos };
   } catch (e) {
     if (e instanceof PausaDelPartido) return { fin: false, decision: e.decision, puntos };
@@ -312,7 +336,7 @@ function ganchos(sesion) {
       if (!lugar) return null;
       // Un partido que no se juega en vivo lo juega el motor, con la dificultad de la sesión.
       const enVivo = (modo === 'todos' || (modo === 'importantes' && esImportante())) && (modalidad === 'singles' || sesion.doblesEnVivo);
-      if (!enVivo) return sinPausas(a, b, info);
+      if (!enVivo || PARTIDO_EN_VIVO.intervenciones[ajustesDelPartido(sesion, evento).intervencion].sinPantalla) return sinPausas(a, b, info);
       const indice = cuenta.partidos++;
       let registro = ev.partidos[indice];
       if (registro && !registro.terminado) {
@@ -327,7 +351,7 @@ function ganchos(sesion) {
       }
       if (registro?.terminado) {
         // Repetición: el partido ya está decidido entero, sale idéntico a lo que se vio.
-        const resultado = jugarConRespuestas({ lados, ...lugar, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], consejo: registro.captura.consejo, intervencion: registro.captura.intervencion, detalle: registro.captura.detalle, lecturaDeLaIA: registro.captura.lecturaDeLaIA });
+        const resultado = jugarConRespuestas({ lados, ...lugar, azar: partida.azar, info, respuestas: registro.respuestas, puntos: [], pedidos: registro.pedidos, consejo: registro.captura.consejo, intervencion: registro.captura.intervencion, detalle: registro.captura.detalle, lecturaDeLaIA: registro.captura.lecturaDeLaIA });
         // Lo que se jugó tiene que ser exactamente lo que se vio al decidir (si no, la repetición no es determinista: es un error del motor).
         if (huellaDelResultado(resultado) !== registro.huella) throw new Error('El partido en vivo repetido no coincide con el que se jugó al decidir');
         registro.resultado = resumenDelPartido(registro, resultado);
@@ -351,6 +375,15 @@ function ganchos(sesion) {
   };
 }
 
+/**
+ * Mirando, los puntos que puede pedir para jugar: desde el siguiente a lo que ya está decidido (lo que contestó y lo que ya pidió) hasta el último que se le
+ * entregó, `{ desde, hasta }`, o `null`.
+ */
+function puntosQueSePuedenPedir({ captura, fijo = 0, pedidos = [], mostrados }) {
+  const desde = Math.max(fijo, pedidos.at(-1) ?? 0) + 1;
+  return PARTIDO_EN_VIVO.intervenciones[captura.intervencion]?.seMira && mostrados >= desde ? { desde, hasta: mostrados } : null;
+}
+
 /** El freno uniforme (ver api/frenos.js) de lo que hay que decidir ahora. */
 function frenoDePausa(sesion, decision, ubicacion) {
   const ev = sesion.enVivo;
@@ -371,6 +404,7 @@ function frenoDePausa(sesion, decision, ubicacion) {
       puntosNuevos: ubicacion.puntos.slice(registro.mostrados).map((p) => puntoPublico(registro.numero, p)),
     };
     registro.mostrados = ubicacion.puntos.length;
+    datos.partido.jugarDesde = puntosQueSePuedenPedir(registro);
   }
   const opciones = registro ? [...decision.opciones, SIMULAR] : decision.opciones;
   const texto = decision.tipo === 'plan' && registro?.serie ? `${decision.texto} ${textoDeLaSerie(registro.serie)}` : decision.texto;
@@ -437,6 +471,7 @@ export function responderEnVivo(sesion, clave) {
   const f = sesion.frenos[0];
   if (!ev || !f?.motor?.enVivo) return { ok: false, motivo: 'No hay un partido en vivo esperando' };
   const { decision, ubicacion } = f.motor;
+  if (clave.startsWith('jugar:')) return jugarDesde(sesion, ubicacion, Number(clave.slice('jugar:'.length)));
   if (!f.publico.opciones.some((o) => o.clave === clave)) return { ok: false, motivo: `La opción "${clave}" no existe. Las que hay: ${f.publico.opciones.map((o) => o.clave).join(', ')}` };
 
   if (ubicacion.partido === undefined) {
@@ -445,8 +480,30 @@ export function responderEnVivo(sesion, clave) {
   }
   const registro = ev.partidos[ubicacion.partido];
   registro.respuestas.push(traducirRespuesta(decision, clave));
+  registro.fijo = ubicacion.puntos.length;
+  return seguirElPartido(sesion, ubicacion.partido);
+}
+
+/**
+ * "El que viene lo juego yo": mientras mira, pide jugar el punto `numero`. La decisión pendiente queda sin contestar y el partido se rehace con ese punto en sus
+ * manos: hasta ahí sale igual y lo que sigue puede cambiar.
+ */
+function jugarDesde(sesion, ubicacion, numero) {
+  const registro = ubicacion.partido === undefined ? null : sesion.enVivo.partidos[ubicacion.partido];
+  const rango = registro && puntosQueSePuedenPedir(registro);
+  if (!rango || !Number.isInteger(numero) || numero < rango.desde || numero > rango.hasta) {
+    return { ok: false, motivo: rango ? `Se puede jugar desde el punto ${rango.desde} hasta el ${rango.hasta}` : 'En esta decisión no se puede pedir un punto' };
+  }
+  registro.pedidos = [...(registro.pedidos ?? []), numero];
+  registro.mostrados = numero - 1; // desde ese punto se vuelven a entregar
+  return seguirElPartido(sesion, ubicacion.partido);
+}
+
+/** Avanza el partido con lo que ya se sabe: o frena en la próxima decisión o lo cierra y sigue la semana. */
+function seguirElPartido(sesion, partido) {
+  const registro = sesion.enVivo.partidos[partido];
   const sondeo = sondear(registro);
-  if (!sondeo.fin) return { ok: true, freno: frenoDePausa(sesion, sondeo.decision, { partido: ubicacion.partido, puntos: sondeo.puntos }) };
+  if (!sondeo.fin) return { ok: true, freno: frenoDePausa(sesion, sondeo.decision, { partido, puntos: sondeo.puntos }) };
   registro.terminado = true;
   registro.huella = huellaDelResultado(sondeo.resultado);
   registro.puntosSinMostrar = sondeo.puntos.slice(registro.mostrados);

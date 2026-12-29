@@ -28,15 +28,33 @@ export const PARTIDO_EN_VIVO = {
   /**
    * Cuánto interviene el jugador (v0.60). Siempre elige el plan al empezar y, si se lesiona, si abandona; el resto lo juega la IA con
    * su plan salvo en lo que pide cada nivel: `fases` son los golpes que decide y, con `soloImportantes`, solo en los puntos importantes
-   * (ver `esPuntoImportante` de `engine/partido/presion.js`).
+   * (ver `esPuntoImportante` de `engine/partido/presion.js`). v0.167.0: `sinPantalla` no se juega en vivo (lo resuelve el motor, también con
+   * `partidosEnVivo` prendido); con `seMira` la pantalla lo muestra punto por punto, el partido no se cierra hasta que termina de verlo y puede pedir
+   * jugar un punto; con `ofreceEntrar`, en los momentos que definen (`engine/partido/momentos.js`) se le pregunta si entra, y si entra decide las
+   * `fases` hasta el final.
    */
   intervenciones: {
+    simulado: { nombre: 'Simulado', texto: 'El partido se juega solo y ves el resultado.', fases: [], soloImportantes: false, sinPantalla: true },
+    mirar: { nombre: 'Verlo jugar', texto: 'Elegís el plan y lo ves punto por punto; si querés, jugás vos el que viene.', fases: [], soloImportantes: false, seMira: true },
+    hastaLoImportante: { nombre: 'Hasta lo importante', texto: 'Lo ves hasta que se está por definir y ahí decidís si entrás.', fases: ['saque', 'recepcion', 'tercera', 'peloteo'], soloImportantes: false, seMira: true, ofreceEntrar: true },
     plan: { nombre: 'Solo el plan', texto: 'Elegís el plan del partido y la IA lo juega entero.', fases: [], soloImportantes: false },
     clave: { nombre: 'Saque, recepción y tercera', texto: 'Decidís el saque, la recepción y la tercera bola de cada punto.', fases: ['saque', 'recepcion', 'tercera'], soloImportantes: false },
     puntosImportantes: { nombre: 'Puntos importantes', texto: 'La IA juega sola y vos decidís cada golpe en los puntos importantes: los ajustados y los de set.', fases: ['saque', 'recepcion', 'tercera', 'peloteo'], soloImportantes: true },
     todo: { nombre: 'Todo el punto', texto: 'Decidís cada golpe tuyo.', fases: ['saque', 'recepcion', 'tercera', 'peloteo'], soloImportantes: false },
   },
   intervencionPorDefecto: 'clave',
+  /**
+   * Los momentos que definen un partido (v0.167.0). Con el rival a un set de ganar es momento desde que empieza el set; con cualquiera de los dos a un
+   * set, también cuando ese set llega parejo al final: con `puntosJugados` o más entre los dos (8-8, 9-7) y a `diferencia` o menos.
+   */
+  momentos: { parejoAlFinal: { puntosJugados: 16, diferencia: 2 } },
+  textosDeEntrar: {
+    titulo: '¿Entrás a jugarlo?',
+    textos: { rivalAUnSet: 'El rival está a un set de ganar el partido.', parejoAlFinal: 'El set llega parejo al final y puede definir el partido.' },
+    si: 'Entro yo',
+    no: 'Que siga',
+  },
+  textosDeMirar: { titulo: 'El partido', texto: 'Miralo hasta el final.', terminar: 'Terminar' },
   /**
    * Con cuánto detalle decide cada golpe (v0.91.0). Es aparte de `intervenciones` (cuáles golpes decide) y no cambia las reglas: el motor es uno solo.
    * `porIntencion`: elige qué busca y su jugador elige el golpe (data/intenciones.js); si no, elige golpe y zona. `ayudas`: ve la pelota que le llega, dónde

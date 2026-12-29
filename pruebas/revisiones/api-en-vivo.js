@@ -280,7 +280,7 @@ verificar(sinImportantes.length === 0, 'ninguna decisión fuera de un punto impo
 const repetido = jugarAnotando('puntosImportantes', sinSimular);
 verificar(JSON.stringify(repetido.puntos) === JSON.stringify(pi.puntos) && JSON.stringify(repetido.terminados) === JSON.stringify(pi.terminados), 'con "puntosImportantes" dos partidos iguales con las mismas respuestas dan lo mismo');
 const ajustes = crearJuego({ autoguardar: false }).enviar({ tipo: 'ajustes' }).ajustes;
-verificar(ajustes.intervenciones.map((n) => n.clave).join() === 'plan,clave,puntosImportantes,todo' && ajustes.intervenciones.every((n) => n.nombre && n.texto), 'los ajustes listan los cuatro niveles con nombre y texto');
+verificar(ajustes.intervenciones.map((n) => n.clave).join() === 'simulado,mirar,hastaLoImportante,plan,clave,puntosImportantes,todo' && ajustes.intervenciones.every((n) => n.nombre && n.texto), 'los ajustes listan todas las formas con nombre y texto');
 
 console.log(`\nerrores ${errores}`);
 process.exit(errores ? 1 : 0);

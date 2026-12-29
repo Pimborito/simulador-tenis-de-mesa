@@ -22,7 +22,7 @@ export const DE_AYUDANTE = {
   curso: 1,
   pasados: {
     comedor: {
-      nombre: 'De comedor', beneficio: 'Tenés mucha práctica enseñando y los chicos te siguen desde el primer día.', contra: 'No te conoce nadie: cuesta reclutar.',
+      nombre: 'De barrio', beneficio: 'Tenés mucha práctica enseñando y los chicos te siguen desde el primer día.', contra: 'No te conoce nadie: cuesta reclutar.',
       nivel: 32, practica: 400, reputacion: { local: 0, nacional: 0 }, relacionAlumnos: 15, relacionPrincipal: 0,
     },
     club: {
@@ -30,7 +30,7 @@ export const DE_AYUDANTE = {
       nivel: 50, practica: 150, reputacion: { local: 15, nacional: 0 }, relacionAlumnos: 0, relacionPrincipal: 25, afuera: { parte: 0.5, anios: 3 },
     },
     granTorneo: {
-      nombre: 'De gran torneo', beneficio: 'Te conocen de jugar: más prestigio y nivel, así que reclutás mejor.', contra: 'Nunca diste clases: los chicos arrancan fríos con vos y te quedaron pocos ahorros.',
+      nombre: 'De selección', beneficio: 'Te conocen de jugar: más prestigio y nivel, así que reclutás mejor.', contra: 'Nunca diste clases: los chicos arrancan fríos con vos y te quedaron pocos ahorros.',
       nivel: 74, practica: 0, reputacion: { local: 40, nacional: 40 }, relacionAlumnos: -15, relacionPrincipal: 0, ahorros: 100000,
     },
   },

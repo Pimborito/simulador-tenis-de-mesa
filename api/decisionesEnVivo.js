@@ -201,6 +201,21 @@ function decisionDelMinuto({ situacion, minuto }, mira) {
   };
 }
 
+/** Un momento que define (engine/partido/momentos.js): entrar a jugarlo o dejar que siga. */
+function decisionDeEntrar({ situacion, momento }, mira) {
+  const T = PARTIDO_EN_VIVO.textosDeEntrar;
+  return {
+    tipo: 'entrar', titulo: T.titulo, texto: T.textos[momento], situacion: { ...situacionDelPartido(situacion, mira), momento }, elecciones: {},
+    opciones: [{ clave: 'entrar:si', texto: T.si }, { clave: 'entrar:no', texto: T.no }],
+  };
+}
+
+/** El partido ya no pide nada más, pero todavía se está mirando: queda abierto hasta que se termina de ver. */
+function decisionDeMirar({ situacion }, mira) {
+  const T = PARTIDO_EN_VIVO.textosDeMirar;
+  return { tipo: 'mirar', titulo: T.titulo, texto: T.texto, situacion: situacionDelPartido(situacion, mira), elecciones: {}, opciones: [{ clave: 'mirar:terminar', texto: T.terminar }] };
+}
+
 const TITULOS_DEL_GOLPE = {
   saque: { titulo: 'Tu saque', texto: 'Elegí el saque y a dónde lo mandás.' },
   recepcion: { titulo: 'Tu recepción', texto: 'Elegí cómo recibís y a dónde.' },
@@ -271,6 +286,8 @@ export function armarDecision(tipo, sit, mira, { consejo = null, detalle }) {
   if (tipo === 'plan') return decisionDelPlan(mira, consejo);
   if (tipo === 'abandono') return decisionDeAbandono(sit, mira);
   if (tipo === 'minuto') return decisionDelMinuto(sit, mira);
+  if (tipo === 'entrar') return decisionDeEntrar(sit, mira);
+  if (tipo === 'mirar') return decisionDeMirar(sit, mira);
   return decisionDeGolpe(tipo, sit, mira, detalle);
 }
 
@@ -281,6 +298,8 @@ export function traducirRespuesta(decision, clave) {
   if (decision.tipo === 'plan') return { plan: clave.split(':')[1] };
   if (decision.tipo === 'abandono') return { abandonar: clave === 'abandonar' };
   if (decision.tipo === 'minuto') return { plan: clave === 'minuto:igual' ? null : clave.split(':')[1] };
+  if (decision.tipo === 'entrar') return { entrar: clave === 'entrar:si' };
+  if (decision.tipo === 'mirar') return {};
   const [tipo, zona] = clave.split(':');
   return tipo === 'intencion' ? { intencion: zona } : { tipo, zona };
 }
