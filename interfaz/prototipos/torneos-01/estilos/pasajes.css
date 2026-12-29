@@ -1,5 +1,14 @@
 /* Los pasajes de los torneos de afuera. En la lista van acostados; de cerca, parados al lado de su control. */
 .pasajes { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .9rem 1.1rem; }
+/* La beca de proyección: una credencial arriba de los pasajes, con un cupón por viaje. */
+.credencial { flex: none; max-width: 34rem; margin-bottom: 1.1rem; border-radius: .6rem; overflow: hidden; background: #fffaf0; color: #14263a; filter: drop-shadow(0 6px 8px #0007); }
+.credencial header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; padding: .55rem .8rem .4rem; background: #14263a; color: #ffc64d; }
+.credencial header b { font: italic 1.35rem/1 b; text-transform: uppercase; } .credencial header small { font-weight: 700; color: #fffaf0; }
+.credencial p { padding: .5rem .8rem 0; } .credencial .queda { padding-block: .1rem .65rem; }
+.credencial ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .45rem; list-style: none; padding: .55rem .8rem .45rem; }
+.credencial li { display: grid; place-items: center; min-height: 2.7rem; border: 2px dashed #14263a88; border-radius: .35rem; background: #ffe3a6; font: italic 1.05rem/1 b; text-transform: uppercase; }
+.credencial li.usado { background: none; border-color: #14263a40; color: #a8322b; rotate: -4deg; }
+@media (min-aspect-ratio: 11/10) { .credencial { max-width: none; } .credencial ul { grid-auto-columns: minmax(0, 9rem); } }
 .pasaje { --muesca: .55rem; position: relative; display: grid; grid-template-columns: 7rem minmax(0, 1fr) 6.700rem; container-type: inline-size; width: 100%; min-height: 8.200rem; text-align: left; color: #14263a; filter: drop-shadow(0 6px 8px #0007); }
 button.pasaje { transition: transform .16s; } button.pasaje:hover { transform: translateY(-3px); }
 .mapa { background: center / cover; border-radius: .6rem 0 0 .6rem; }

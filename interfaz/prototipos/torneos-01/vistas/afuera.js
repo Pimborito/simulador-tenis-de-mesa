@@ -4,6 +4,8 @@ import { CHANCES, destinoDe, escalonDe, lugarDeAfuera, mejorEntrada, viajeDe } f
 import { imagen } from '../imagenes.js';
 import { aMano, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
+/** Cuántos viajes paga la beca por año: falta que lo mande el motor (solo llega cuántos quedan). */
+const VIAJES = 4;
 const chance = (entrada) => `<span class="tinta e${escalonDe(entrada)}">${CHANCES[entrada.clave]}</span>`;
 /** "WTT Contender (Europa)" o "WTT Youth Contender Río de Janeiro": el destino ya está en grande. */
 const nombreSinDestino = ({ nombre, lugar }) => nombre.replace(/ \(.*\)$/, '').replace(` ${lugar.ciudad}`, '');
@@ -28,18 +30,29 @@ function control(t, { sePierde, torneos }) {
     ${t.estaSemana && sePierde.length ? `<p class="aviso">Si entrás, esta semana te perdés: ${limpio(sePierde.map((x) => x.nombre ?? x).join(', '))}.</p>` : ''}
     ${deja ? `<p class="aviso">Se viaja a uno por semana: si te anotás acá, dejás el de ${limpio(lugarDeAfuera(deja))}.</p>` : ''}
     ${!t.anotado && !t.puedeAnotarse ? `<p class="aviso">${limpio(t.motivo)}.</p>` : ''}
-    <div class="talon"><p><small>${t.pagaLaFederacion ? 'Lo paga la federación' : t.costo.valor ? 'El viaje, solo si entrás' : 'Seguís en la misma ciudad'}</small><b>${limpio(viajeDe(t))}</b></p>
+    <div class="talon"><p><small>${t.pagaLaFederacion ? 'Lo paga la federación' : t.pagaLaBeca ? 'Si entrás, el viaje' : t.costo.valor ? 'El viaje, solo si entrás' : 'Seguís en la misma ciudad'}</small><b>${limpio(viajeDe(t))}</b></p>
       ${t.anotado ? '<button class="borde" data-a="afuera:no">Borrarme</button>' : t.puedeAnotarse ? '<button class="oro" data-a="afuera:si">Anotarme</button>' : ''}</div>`;
 }
 
 /** Un torneo de afuera de cerca: el pasaje y su control. También se abre desde "Esta semana". */
 export const deAfueraDeCerca = (volverA, t, { afuera, recien }) => deCerca(volverA, pasaje(t, { clase: 'pieza', encima: t.anotado ? sello(recien) : '' }), control(t, afuera));
 
+/** La beca de proyección: por qué la ganó, un cupón por cada viaje del año (el usado, marcado) y cuánto dura. */
+function credencial({ motivo, viajes = VIAJES, viajesQueQuedan, fueraDeAmericaQueQuedan, semanasQueQuedan }) {
+  const cupones = Array.from({ length: viajes }, (_, i) => (i < viajes - viajesQueQuedan ? '<li class="usado">Usado</li>' : '<li>Viaje</li>')).join('');
+  const lejos = !viajesQueQuedan ? 'Ya usaste los viajes de este año.' : fueraDeAmericaQueQuedan ? `${fueraDeAmericaQueQuedan} puede ser fuera de América.` : 'Los que quedan, solo en América.';
+  return `<section class="credencial" aria-label="Beca de proyección">
+    <header><b>Beca de proyección</b><small>${semanasQueQuedan === 1 ? 'Dura 1 semana más' : `Dura ${semanasQueQuedan} semanas más`}</small></header>
+    <p>La ganaste por ${limpio(motivo)}.</p>
+    <ul>${cupones}</ul>
+    <p class="queda"><b>${viajesQueQuedan === 1 ? 'Te queda 1 viaje' : `Te quedan ${viajesQueQuedan} viajes`}.</b> ${lejos}</p></section>`;
+}
+
 export function vistaDeAfuera(d) {
-  const { torneos, disponible, motivo } = d.afuera;
-  if (!torneos.length) return `<div class="lista escritorio">${vacio('No hay torneos de afuera a la vista', limpio(motivo ?? 'En las próximas 12 semanas no hay ninguno para tu edad.'))}</div>`;
+  const { torneos, disponible, motivo, beca } = d.afuera;
+  if (!torneos.length) return `<div class="lista escritorio">${beca ? credencial(beca) : ''}${vacio('No hay torneos de afuera a la vista', limpio(motivo ?? 'En las próximas 12 semanas no hay ninguno para tu edad.'))}</div>`;
   if (!d.enDetalle) {
-    return `<div class="lista escritorio">${disponible ? '' : `<p class="aviso">${limpio(motivo)}.</p>`}<div class="pasajes">${torneos.map((t) => pasaje(t, { etiqueta: 'button', atributos: `data-a="elegir:${limpio(t.id)}"`, encima: t.anotado ? sello() : '' })).join('')}</div></div>`;
+    return `<div class="lista escritorio">${beca ? credencial(beca) : ''}${disponible ? '' : `<p class="aviso">${limpio(motivo)}.</p>`}<div class="pasajes">${torneos.map((t) => pasaje(t, { etiqueta: 'button', atributos: `data-a="elegir:${limpio(t.id)}"`, encima: t.anotado ? sello() : '' })).join('')}</div></div>`;
   }
   return deAfueraDeCerca('Todos los pasajes', torneos.find((x) => x.id === d.elegido) ?? torneos[0], d);
 }

@@ -10,7 +10,7 @@ function conLaSeleccion({ torneos, selectivos }, sexo) {
 }
 
 /** Lo que se paga por ir a un torneo de afuera, en pocas palabras. */
-export const viajeDe = (t) => (t.pagaLaFederacion ? 'Pago' : t.costo.valor ? t.costo.texto : 'Sin viaje');
+export const viajeDe = (t) => (t.pagaLaFederacion ? 'Pago' : t.pagaLaBeca ? 'Con la beca' : t.costo.valor ? t.costo.texto : 'Sin viaje');
 
 /** Dónde se juega uno de afuera: la ciudad o, si no se sabe, el continente. */
 export const lugarDeAfuera = ({ lugar }) => lugar.ciudad ?? lugar.continente;
