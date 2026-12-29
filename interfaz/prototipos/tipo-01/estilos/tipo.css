@@ -1,0 +1,56 @@
+/* Las fichas, el detalle de un tipo y el comparador, sobre la mesa. */
+:root { --arriba: 62px; --pie: 72px; }
+body::before { content: ''; position: fixed; inset: -30px; background: url(../../album-01/imagenes/mesa.webp) center / cover; filter: brightness(.55); }
+body > footer { inset-inline: 0; padding-inline: 12px; justify-content: center; gap: 12px; background: #1c0a05; } body > footer button { flex: 0 1 20rem; }
+.claro { min-height: 46px; padding: 0 22px; border-radius: 9px; background: linear-gradient(#fffaf0, #ecdcb8); box-shadow: 0 4px #7a5a36; color: var(--bordo); font: italic 23px/1 b; text-transform: uppercase; } .claro:is(:active, .tocado) { translate: 0 2px; box-shadow: 0 2px #7a5a36; }
+.oro + .claro, .claro:has(+ .oro) { flex: 0 1 9rem; }
+
+#escena { position: fixed; inset: var(--arriba) 0 var(--pie); width: auto; height: auto; translate: none; background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 1rem; padding: 6px 12px 10px; overflow: auto; }
+.papel { border-radius: 8px; background: linear-gradient(#fffaf0, #f6e8c9); box-shadow: 0 4px 10px #0007; }
+
+/* Las tres fichas. */
+.pregunta { width: min(30rem, 100%); text-align: center; color: #fff3d8; text-shadow: 0 1px 4px #000; }
+.pregunta h2 { font: italic 1.75rem/1.05 b; text-transform: uppercase; text-wrap: balance; } .pregunta p { margin-top: .35rem; line-height: 1.3; text-wrap: balance; }
+.tipos { display: grid; gap: .9rem; width: min(30rem, 100%); }
+.tipo { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: .35rem .7rem; min-height: 6.6rem; padding: .9rem 2.4rem .9rem 1rem; text-align: left; color: var(--tinta); }
+.tipo::after { content: '›'; position: absolute; right: .9rem; top: 50%; translate: 0 -55%; font: 700 2.4rem/1 b; color: var(--bordo); }
+.tipo:is(:active, .tocado) { translate: 0 2px; }
+.nombre-del-tipo { font: italic 2rem/1.1 b; text-transform: uppercase; color: var(--bordo); }
+.destacados { grid-column: 1 / -1; font: 1.2rem/1.25 k; color: var(--lapiz); }
+.sello { padding: 0 .45em; border: 2px solid var(--rojo); border-radius: 5px; color: var(--rojo); font: italic 1rem/1.35 b; text-transform: uppercase; white-space: nowrap; rotate: -5deg; }
+
+/* El detalle de un tipo: sus 9 atributos, con el grupo que más sube resaltado. */
+.detalle-del-tipo { width: min(30rem, 100%); padding: .7rem .7rem .8rem; }
+.detalle-del-tipo header { display: flex; align-items: center; gap: .7rem; padding-inline: .3rem; } .detalle-del-tipo h2, .comparador h2 { font: italic 1.9rem/1.1 b; text-transform: uppercase; color: var(--bordo); }
+.referencia { padding-inline: .3rem; font: 1rem/1.3 k; color: var(--suave); }
+.raya { display: inline-block; width: 3px; height: .95em; margin-right: .15em; vertical-align: -.1em; border-radius: 2px; background: var(--rojo); }
+.grupos section { margin-top: .5rem; padding: .25rem .5rem .1rem; border-radius: 7px; }
+.grupos section.suyo { background: #ffd97a66; box-shadow: inset 0 0 0 2px #d9a12e; }
+.grupos h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; font: italic 1.25rem/1.3 b; text-transform: uppercase; color: var(--bordo); } .grupos h3 i { font: 1rem/1.3 k; text-transform: none; color: var(--rojo); }
+.grupos .atributos { margin-top: 0; } .grupos .atributos li { grid-template-columns: minmax(0, 8em) 1fr 4.4rem; gap: .55rem; min-height: 1.95rem; } .grupos .atributos li:last-child { border-bottom: 0; }
+.grupos .atributos b { font-size: 1.35rem; text-align: right; white-space: nowrap; } .grupos .atributos small { font: 1rem k; color: var(--rojo); }
+.barra { position: relative; } .barra .marca { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--rojo); translate: -50% 0; }
+
+/* El comparador. */
+.comparador { width: min(34rem, 100%); padding: .7rem .6rem .8rem; } .comparador h2 { padding-inline: .3rem; }
+.comparador table { width: 100%; margin-top: .4rem; border-collapse: collapse; table-layout: fixed; }
+.comparador thead th { padding: .2rem 0; font: italic 1.02rem/1.15 b; text-transform: uppercase; color: var(--bordo); border-bottom: 2px solid var(--bordo); } .comparador thead th:first-child { width: 34%; text-align: left; padding-left: .3rem; } .comparador thead th:nth-child(2) { width: 12%; } .comparador thead i { margin-left: .15em; font-style: normal; color: var(--rojo); }
+.comparador .grupo th { padding: .45rem .3rem .1rem; text-align: left; font: italic 1.05rem/1.2 b; text-transform: uppercase; color: var(--suave); }
+.comparador tbody th[scope=row] { padding: .2rem .3rem; text-align: left; font-weight: 600; font-size: .95rem; line-height: 1.15; }
+.comparador td { height: 1.95rem; text-align: center; font: 700 1.25rem/1 k; color: var(--suave); border-bottom: 1.5px dotted #0003; } .comparador tbody th[scope=row] { border-bottom: 1.5px dotted #0003; }
+.comparador td.hoy { color: var(--lapiz); }
+.comparador td.alto { color: var(--rojo); font-size: 1.45rem; background: #ffd97a80; }
+.comparador .referencia { margin-top: .5rem; } .comparador .referencia b { color: var(--rojo); }
+
+/* Celular corto: todo un poco más junto. */
+@media (max-height: 800px) and (max-aspect-ratio: 1/1) { #escena { gap: .6rem; } .grupos section { margin-top: .3rem; } .grupos .atributos li { min-height: 1.6rem; } .comparador td { height: 1.65rem; } }
+/* Apaisado: las fichas y los grupos van uno al lado del otro. */
+@media (min-aspect-ratio: 1/1) {
+  .pregunta { width: min(46rem, 100%); } .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(66rem, 100%); gap: 1.1rem; }
+  .tipo { grid-template-columns: 1fr; justify-items: center; align-content: center; min-height: 13rem; padding: 1.2rem 1rem 2.6rem; text-align: center; } .tipo::after { right: 50%; top: auto; bottom: .5rem; translate: 50% 0; } .tipo .sello { position: absolute; top: .6rem; right: .6rem; }
+  .detalle-del-tipo { width: min(72rem, 100%); padding: 1rem 1rem 1.1rem; } .grupos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: .5rem; } .grupos section { padding-bottom: .4rem; } .grupos h3 { flex-direction: column; align-items: flex-start; min-height: 3rem; gap: 0; } .grupos .atributos li { grid-template-columns: minmax(0, 7.6em) 1fr 4.2rem; min-height: 2.5rem; gap: .45rem; }
+  .comparador { width: min(46rem, 100%); }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) { #escena { justify-content: flex-start; gap: .5rem; } .grupos .atributos li { min-height: 1.9rem; } .comparador td { height: 1.45rem; } .comparador thead th, .comparador .grupo th { padding-block: .15rem; } .tipo { min-height: 9rem; } }
+/* Celular: los tres nombres tienen que entrar uno al lado del otro. */
+@media (max-width: 500px) { .comparador thead th { vertical-align: bottom; font-size: .92rem; } .comparador thead th:first-child { width: 31%; } .comparador thead th:nth-child(2) { width: 10%; } .comparador thead i { display: block; margin: 0; line-height: 1; } .comparador tbody th[scope=row] { font-size: .9rem; } }
