@@ -1,10 +1,10 @@
-// Los 9 atributos del entrenador (v0.162.0). Mira: que al arrancar el nivel sea el mismo que antes, que suban con lo que hace, que la
+// Los 9 atributos del entrenador (v0.162.0). Mira: que cada uno pese en lo suyo (v0.163.0), que al arrancar el nivel sea el mismo que antes, que suban con lo que hace, que la
 // migración de un guardado viejo no le mueva el nivel y los tres pasados de ayudante. Uso: node pruebas/revisiones/atributos-del-entrenador.js
 // Tiene que dar todo `ok` y `errores 0`.
 
 import { crearJuego } from '../../api/juego.js';
 import { DE_AYUDANTE } from '../../data/carrera.js';
-import { nivelBase, nivelSegunAtributos, atributoDelEntrenador, aprenderDeLaSemana } from '../../engine/entrenador/atributosDelEntrenador.js';
+import { nivelBase, nivelSegunAtributos, atributoDelEntrenador, aprenderDeLaSemana, efectoDelAtributo, nivelPorCategoria, conSuTrato } from '../../engine/entrenador/atributosDelEntrenador.js';
 import { MIGRACIONES } from '../../guardado/migraciones.js';
 
 let errores = 0;
@@ -49,6 +49,16 @@ delete vieja.entrenador.atributos;
 const antes = Math.round(nivelBase(vieja.entrenador));
 MIGRACIONES[30](vieja);
 verificar(Math.abs(nivelSegunAtributos(vieja.entrenador) - antes) <= 1, `un guardado viejo queda con el mismo nivel (${antes} y ${nivelSegunAtributos(vieja.entrenador)})`);
+
+// v0.163.0: cada uno pesa en lo suyo.
+const e = despues;
+const con = (clave, puntos) => ({ ...e, atributos: { ...e.atributos, [clave]: { ...e.atributos[clave], ganado: e.atributos[clave].ganado + puntos } } });
+verificar(nivelPorCategoria(con('tecnica', 20)).tecnico > nivelPorCategoria(e).tecnico && nivelPorCategoria(con('tecnica', 20)).fisico === nivelPorCategoria(e).fisico, 'Técnica sube lo que enseña de golpes y no de físico');
+for (const clave of ['banco', 'planificacion', 'gestion']) verificar(efectoDelAtributo(con(clave, 30), clave) > efectoDelAtributo(con(clave, -30), clave), `${clave} pesa`);
+verificar(conSuTrato(con('trato', 30), 1) > 1 && conSuTrato(con('trato', 30), -1) > -1, 'con buen Trato la relación sube más y baja menos');
+const alumnos = juego._partida().mundo.jugadores.filter((j) => j.profeId === e.profeId);
+const profe = juego._partida().mundo.clubes.flatMap((c) => c.profes).find((p) => p.id === e.profeId);
+verificar(Boolean(profe.nivelPorCategoria) && alumnos.every((a) => a.estado.planificado && a.planDelEntrenador.cumpleEnElBanco > 0), 'el profe y los alumnos lo llevan puesto');
 
 console.log(`errores ${errores}`);
 process.exitCode = errores ? 1 : 0;

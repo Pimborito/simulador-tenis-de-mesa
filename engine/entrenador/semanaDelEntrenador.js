@@ -50,7 +50,7 @@ import { consejosDelPrincipal, contarConsejosDelPrincipal } from './consejosDelP
 import { cerrarSemanaConElPrincipal } from './relacionConElPrincipal.js';
 import { competenciasParaAcompanar } from './miradaDeAlumnos.js';
 import { anotarLaMejora } from './loQueMejoraron.js';
-import { aprenderDeLaSemana } from './atributosDelEntrenador.js';
+import { aprenderDeLaSemana, atributoDelEntrenador, efectoDelAtributo, conSuTrato } from './atributosDelEntrenador.js';
 import { candidatosDeLaSemana, observar, reclutar } from './scouting.js';
 import { accionesDelEntrenador, factorDeSusVideos, losDeMasDelVideo, planQueSumaElAnalista, cuidarALosAlumnos } from './equipoPropio.js';
 import { costoDeUnViaje, cerrarSemanaDeEstres, motivoDeNoVacaciones, costoDeLasVacaciones, tomarseVacaciones } from './nivelDeVida.js';
@@ -140,7 +140,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     if (!hacer(ACCIONES.charla.costo, 'una charla')) { anotar('charla', id, 'sinTiempo'); continue; }
     anotar('charla', id, 'hecha');
     aplicarActividad(a, 'charlaProfe');
-    cambiarRelacion(a, ALUMNOS.relacion.porCharla);
+    cambiarRelacion(a, conSuTrato(entrenador, ALUMNOS.relacion.porCharla));
     acciones.charlas += 1;
   }
   for (const id of decisiones.psicologo ?? []) {
@@ -182,7 +182,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     if (!hacer(ACCIONES.video.costo, 'analizar un video')) { anotar('video', id, 'sinTiempo'); continue; }
     anotar('video', id, 'hecha');
     pasarElVideo(a);
-    cambiarRelacion(a, ALUMNOS.relacion.porVideo);
+    cambiarRelacion(a, conSuTrato(entrenador, ALUMNOS.relacion.porVideo));
     losDeMasDelVideo(entrenador, alumnos, conVideo).forEach(pasarElVideo);
     acciones.videos += 1;
   }
@@ -348,11 +348,13 @@ function aplicarPlanes(entrenador, profe, alumnos, decisiones) {
     profe.pedidosAceptados = aceptados === 'todos' ? alumnos.map((a) => a.id) : aceptados ?? [];
     if (entrenador.rol === 'ayudante') profe.plan.grupo = null; // el ayudante solo arma el plan de cada alumno
   }
-  const lectura = entrenador.lecturaTactica + aporteDeLaFormacion(entrenador.formacion).lecturaTactica;
+  const lectura = atributoDelEntrenador(entrenador, 'lectura');
+  const banco = efectoDelAtributo(entrenador, 'banco');
   const extra = aporteDeLaFormacion(entrenador.formacion).cumplePlan + planQueSumaElAnalista(entrenador);
   for (const a of alumnos) {
     const plan = decisiones.planes?.[a.id] ?? decisiones.planGeneral ?? a.planDelEntrenador ?? PLAN_POR_DEFECTO;
-    a.planDelEntrenador = { inicial: plan.inicial ?? 'auto', siPierde: plan.siPierde ?? 'auto', lectura, cumple: cumpleElPlan(a.relacionProfe ?? RELACION_PROFE.inicial, lectura, extra) };
+    const cumple = cumpleElPlan(a.relacionProfe ?? RELACION_PROFE.inicial, lectura, extra);
+    a.planDelEntrenador = { inicial: plan.inicial ?? 'auto', siPierde: plan.siPierde ?? 'auto', lectura, cumple, cumpleEnElBanco: Math.min(ALUMNOS.cumplePlan.maximo, cumple * (1 + banco)) };
   }
 }
 
@@ -408,7 +410,7 @@ function novedadesDeAlumnos(partida, idsAntes, alumnos, semanaDelMundo, frenos) 
     cambiarRelacion(a, (RELACION_PROFE.inicial - (a.relacionProfe ?? RELACION_PROFE.inicial)) * RELACION_PROFE.vueltaPorSemana);
     const p = a.pedidoAlProfe;
     if (p) {
-      cambiarRelacion(a, p.aceptado ? ALUMNOS.relacion.porPedidoAceptado : ALUMNOS.relacion.porPedidoRechazado);
+      cambiarRelacion(a, conSuTrato(entrenador, p.aceptado ? ALUMNOS.relacion.porPedidoAceptado : ALUMNOS.relacion.porPedidoRechazado));
       if (!p.aceptado && p.rechazosSeguidos === 1) nuevosPedidos.push({ alumnoId: a.id, ejercicio: p.ejercicio });
     } else sinPedido.push(a.id);
     const estresado = a.estado.estres >= ALUMNOS.estresDeAlerta;

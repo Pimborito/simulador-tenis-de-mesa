@@ -28,10 +28,18 @@ export function factorEdad(categoria, edad) {
   return interpolar(CURVAS_EDAD[categoria], edad);
 }
 
+/** El mismo profe, sin enseñar nada por debajo de `piso` (el equipo personal o el centro de alto rendimiento). */
+export function conNivelMinimo(profe, piso) {
+  const subir = (nivel) => Math.max(nivel, piso);
+  const porCategoria = profe.nivelPorCategoria && Object.fromEntries(Object.entries(profe.nivelPorCategoria).map(([c, n]) => [c, subir(n)]));
+  return { ...profe, nivel: subir(profe.nivel), ...(porCategoria ? { nivelPorCategoria: porCategoria } : {}) };
+}
+
 /** Calidad que aporta el profe para un atributo concreto. */
 function calidadProfe(profe, clave) {
   if (!profe) return 0.8; // entrenar sin profe
-  let calidad = 0.7 + (profe.nivel / 100) * 0.6;
+  const nivel = profe.nivelPorCategoria?.[ATRIBUTOS[clave].categoria] ?? profe.nivel; // el profe del usuario enseña distinto cada cosa (v0.163)
+  let calidad = 0.7 + (nivel / 100) * 0.6;
   const esp = ESPECIALIDADES_PROFE[profe.especialidad];
   const coincide = esp.categoria ? ATRIBUTOS[clave].categoria === esp.categoria : esp.atributos.includes(clave);
   if (coincide) calidad *= 1.15;

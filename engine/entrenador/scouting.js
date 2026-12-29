@@ -10,7 +10,7 @@ import { juegaFederacion } from '../tmt.js';
 import { limitar } from '../util.js';
 import { cambiarDeClub, libroDePasesAbierto } from '../carrera/pases.js';
 import { recibirAlumno, alumnosDelEntrenador } from './profeDelUsuario.js';
-import { aporteDeLaFormacion } from './cursos.js';
+import { atributoDelEntrenador } from './atributosDelEntrenador.js';
 import { nombreEnElBarrio } from './nombreEnElBarrio.js';
 import { ESCUELITA } from '../../data/escuelita.js';
 import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
@@ -39,14 +39,14 @@ export function candidatosDeLaSemana(mundo, entrenador) {
     .slice(0, SCOUTING.candidatos);
 }
 
-function lecturaDelEntrenador(entrenador) {
-  return entrenador.lecturaTactica + aporteDeLaFormacion(entrenador.formacion).lecturaTactica;
+function ojoDelEntrenador(entrenador) {
+  return atributoDelEntrenador(entrenador, 'ojo');
 }
 
 /** Error del potencial después de n observaciones. */
 function errorTrasObservar(n, entrenador) {
   const util = Math.min(Math.max(1, n), SCOUTING.observacionesMaximasUtiles);
-  const lectura = 1 - Math.min(0.5, lecturaDelEntrenador(entrenador) * SCOUTING.reducePorLectura);
+  const lectura = 1 - Math.min(0.5, ojoDelEntrenador(entrenador) * SCOUTING.reducePorLectura);
   return (SCOUTING.errorInicial / Math.sqrt(util)) * lectura;
 }
 

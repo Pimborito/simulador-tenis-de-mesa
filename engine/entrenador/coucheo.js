@@ -24,18 +24,19 @@ function proporcion(valor, desde, hasta) {
 export function coucheoEnVivo(alumno, pedido, azar) {
   const datos = alumno.planDelEntrenador;
   if (!datos || datos.ausente || !COUCHEO.tipos.includes(pedido?.tipo)) return null;
+  const cumple = datos.cumpleEnElBanco ?? datos.cumple; // lo que pesa su Banco (v0.163)
   const efecto = { tipo: pedido.tipo, ajusteNervios: 0, empuje: 0 };
   const e = alumno.estado;
   if (pedido.tipo === 'indicacion') {
     if (!PLANES_TACTICOS[pedido.plan]) return null;
     efecto.plan = pedido.plan;
-    efecto.cumplido = azar.chance(datos.cumple);
+    efecto.cumplido = azar.chance(cumple);
   } else if (pedido.tipo === 'calmar') {
     const c = COUCHEO.calmar;
-    efecto.ajusteNervios = -c.nervios * datos.cumple * proporcion(e.estres, c.estresMinimo, c.estresPleno);
+    efecto.ajusteNervios = -c.nervios * cumple * proporcion(e.estres, c.estresMinimo, c.estresPleno);
   } else {
     const m = COUCHEO.motivar;
-    efecto.empuje = m.empuje * datos.cumple * (1 - proporcion(e.animo, m.animoPleno, m.animoNulo));
+    efecto.empuje = m.empuje * cumple * (1 - proporcion(e.animo, m.animoPleno, m.animoNulo));
     efecto.ajusteNervios = m.presion * proporcion(e.estres, m.estresDePresion, 100);
   }
   return efecto;

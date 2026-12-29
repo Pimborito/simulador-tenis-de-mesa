@@ -337,7 +337,7 @@ Las metas y los logros no se deciden: se revisan solos al cerrar el año y al re
 
 ### Atributos del entrenador — pantalla `atributosDelEntrenador` (entrenador, solo lectura, v0.162.0)
 
-`{ nivel, grupos: [{ clave, nombre, atributos: [{ clave, nombre, valor, aprendido, seSube }] }] }`. Son 9 atributos en 3 grupos (`ensenar`, `partido`, `personas`). `nivel` es el promedio (20 a 95); `valor`, lo que tiene hoy; `aprendido`, los puntos enteros que sumó haciendo (desde 0), y `seSube`, la frase de cómo se sube.
+`{ nivel, grupos: [{ clave, nombre, atributos: [{ clave, nombre, valor, aprendido, seSube, pesaEn }] }] }`. Son 9 atributos en 3 grupos (`ensenar`, `partido`, `personas`). `nivel` es el promedio (20 a 95); `valor`, lo que tiene hoy; `aprendido`, los puntos enteros que sumó haciendo (desde 0), `seSube`, la frase de cómo se sube, y `pesaEn` (v0.163.0), la de en qué pesa.
 
 ### Cursos de entrenador — pantalla `cursos` (jugador y entrenador, solo lectura)
 

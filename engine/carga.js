@@ -72,7 +72,8 @@ export function cerrarSemanaDeCarga(jugador) {
   const c = cargaDe(jugador);
   const pico = picoDeCarga(jugador);
   const ayuda = (MATERIAL.calidades[jugador.material]?.recuperacion ?? 1) * (jugador.estado.nutri > 0 ? PREPARACION.nutricionista.recuperacion : 1)
-    * (jugador.estado.preparado > 0 ? EQUIPO_PROPIO.preparador.recuperacion : 1);
+    * (jugador.estado.preparado > 0 ? EQUIPO_PROPIO.preparador.recuperacion : 1)
+    * (1 + (jugador.estado.planificado?.efecto ?? 0));
   jugador.estado.cansancio = limitar(jugador.estado.cansancio - RECUPERACION_SEMANAL * factorResistencia(jugador, 'recupera') * ayuda);
   c.habitual = Math.max(CARGA.habitualMinima, c.habitual + (c.semana - c.habitual) * CARGA.adaptacion);
   c.semana = 0;

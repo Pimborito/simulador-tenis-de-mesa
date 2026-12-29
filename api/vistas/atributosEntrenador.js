@@ -10,7 +10,7 @@ export function vistaDeAtributosDelEntrenador({ entrenador }) {
       clave, nombre,
       atributos: Object.entries(ATRIBUTOS_DE_ENTRENADOR).filter(([, a]) => a.grupo === clave).map(([id, a]) => ({
         clave: id, nombre: a.nombre, valor: Math.round(atributoDelEntrenador(entrenador, id)),
-        aprendido: Math.floor(entrenador.atributos?.[id]?.ganado ?? 0), seSube: a.seSube,
+        aprendido: Math.floor(entrenador.atributos?.[id]?.ganado ?? 0), seSube: a.seSube, pesaEn: a.pesaEn,
       })),
     })),
   };

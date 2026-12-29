@@ -2,6 +2,7 @@
 // centro, y de a poco se le corre el techo. Los fijos van siempre y los de la clínica abierta (v0.130.0), que son de otros clubes, por turno. Lo usa avanzarSemanaMundo de
 // engine/mundo.js; abrir el centro, el entrenador y quién entra están en altoRendimiento.js.
 
+import { conNivelMinimo } from '../progresion.js';
 import { ALTO_RENDIMIENTO as A } from '../../data/altoRendimiento.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { semanaDelJugador } from '../cuidado.js';
@@ -61,7 +62,7 @@ export function entrenarEnAltoRendimiento(jugador, club, { azar, profe, nivelSpa
   const centro = club.altoRendimiento;
   const { nivel } = A.entrenadores[centro.entrenador.tipo];
   const resumen = simularSemana(jugador, semanaDelJugador(jugador, semanaEnElCentro(jugador.plantilla, jugador.edad)), {
-    azar, club, profe: profe && { ...profe, nivel: Math.max(profe.nivel, nivel) }, nivelSparring: Math.max(nivelSparring ?? 0, A.entrenamiento.sparringMinimo),
+    azar, club, profe: profe && conNivelMinimo(profe, nivel), nivelSparring: Math.max(nivelSparring ?? 0, A.entrenamiento.sparringMinimo),
   });
   if (resumen.sesionesDeClub) correrElTecho(jugador, { tope: topeDelCentro(centro), semanas: A.techo.semanas });
   return resumen;

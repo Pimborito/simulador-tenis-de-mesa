@@ -4,15 +4,15 @@
 export const GRUPOS_DE_ATRIBUTOS = { ensenar: 'Enseñar', partido: 'Partido', personas: 'Personas y club' };
 
 export const ATRIBUTOS_DE_ENTRENADOR = {
-  tecnica: { nombre: 'Técnica', grupo: 'ensenar', seSube: 'Armando las sesiones de tus alumnos.' },
-  fisico: { nombre: 'Físico', grupo: 'ensenar', seSube: 'Poniendo trabajo físico en las sesiones y derivando al kinesiólogo.' },
-  cabeza: { nombre: 'Cabeza', grupo: 'ensenar', seSube: 'Con charlas y derivando al psicólogo, sobre todo a un alumno estresado.' },
-  lectura: { nombre: 'Lectura táctica', grupo: 'partido', seSube: 'Analizando videos, armando planes de partido y con capacitaciones.' },
-  banco: { nombre: 'Banco', grupo: 'partido', seSube: 'Yendo a los torneos, con tiempos muertos e indicaciones y dirigiendo la Selección.' },
-  planificacion: { nombre: 'Planificación', grupo: 'partido', seSube: 'Armando las sesiones y siguiendo los consejos del principal.' },
-  trato: { nombre: 'Trato', grupo: 'personas', seSube: 'Con charlas, aceptando pedidos, llevándote bien con el principal y quedándote con tus alumnos.' },
-  ojo: { nombre: 'Ojo para talentos', grupo: 'personas', seSube: 'Yendo a ver chicos y jugadores, y con la escuelita o el centro de alto rendimiento.' },
-  gestion: { nombre: 'Gestión', grupo: 'personas', seSube: 'Con tu club, la escuelita o un torneo que organices.' },
+  tecnica: { nombre: 'Técnica', grupo: 'ensenar', seSube: 'Armando las sesiones de tus alumnos.', pesaEn: 'Cuánto mejoran tus alumnos en los golpes.' },
+  fisico: { nombre: 'Físico', grupo: 'ensenar', seSube: 'Poniendo trabajo físico en las sesiones y derivando al kinesiólogo.', pesaEn: 'Cuánto mejoran en piernas y resistencia.' },
+  cabeza: { nombre: 'Cabeza', grupo: 'ensenar', seSube: 'Con charlas y derivando al psicólogo, sobre todo a un alumno estresado.', pesaEn: 'Cuánto mejoran en lo mental.' },
+  lectura: { nombre: 'Lectura táctica', grupo: 'partido', seSube: 'Analizando videos, armando planes de partido y con capacitaciones.', pesaEn: 'El plan de partido que les das.' },
+  banco: { nombre: 'Banco', grupo: 'partido', seSube: 'Yendo a los torneos, con tiempos muertos e indicaciones y dirigiendo la Selección.', pesaEn: 'Cuánto te hacen caso en tiempos muertos e indicaciones.' },
+  planificacion: { nombre: 'Planificación', grupo: 'partido', seSube: 'Armando las sesiones y siguiendo los consejos del principal.', pesaEn: 'Cuánto se cansan y se lesionan tus alumnos.' },
+  trato: { nombre: 'Trato', grupo: 'personas', seSube: 'Con charlas, aceptando pedidos, llevándote bien con el principal y quedándote con tus alumnos.', pesaEn: 'Qué tan rápido crece la relación.' },
+  ojo: { nombre: 'Ojo para talentos', grupo: 'personas', seSube: 'Yendo a ver chicos y jugadores, y con la escuelita o el centro de alto rendimiento.', pesaEn: 'Qué tan preciso es el scouting.' },
+  gestion: { nombre: 'Gestión', grupo: 'personas', seSube: 'Con tu club, la escuelita o un torneo que organices.', pesaEn: 'Cuántos socios atrae tu club.' },
 };
 
 // El reparto del arranque: cuánto pesa la diferencia entre sus aptitudes de jugador y lo máximo que un atributo se aparta del nivel general.
@@ -42,4 +42,12 @@ export const APRENDIZAJE = {
   pesos: { tmt: 4, club: 1, escuelita: 1, centro: 1, alumnosDeAnios: 0.5, principal: 0.5 },
   porCarrera: { educacionFisica: { fisico: 1.5 }, kinesiologia: { fisico: 1.5 }, administracion: { gestion: 1.5 } },
   ejerciciosFisicos: ['fisicoVelocidad', 'fisicoFondo'],
+};
+
+// Lo que pesa cada atributo (v0.163.0). Técnica, Físico, Cabeza, Lectura y Ojo valen como nivel (reemplazan al general o a su lectura de
+// jugador). Banco, Planificación, Trato y Gestión son un multiplicador: con `centro` no cambia nada y llega a `maximo` a `tramo` puntos.
+export const EFECTOS_DE_ATRIBUTOS = {
+  centro: 55, tramo: 40, maximo: 0.15,
+  categorias: { tecnico: 'tecnica', fisico: 'fisico', mental: 'cabeza' },
+  semanasDePlanificacion: 2, // lo que le dura al alumno la semana bien (o mal) planificada
 };

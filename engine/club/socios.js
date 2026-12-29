@@ -3,6 +3,7 @@
 // prestigio del dueño, mejoras, visibilidad en redes, el nombre que le hizo su escuelita y cuota baja, y cuanto más cerca) y, si la cuota es alta, algunos socios se van. Los
 // que llegan solos (los chicos nuevos, en proporción a las mesas, y los pases del mundo) miran `club.entrada` (v0.103.0): nadie con el club lleno y menos con la cuota cara. Valores en data/club.js (SOCIOS).
 
+import { efectoDelAtributo } from '../entrenador/atributosDelEntrenador.js';
 import { SOCIOS } from '../../data/club.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { nivelGeneral } from '../jugador.js';
@@ -20,7 +21,7 @@ export function atractivoDelClub(partida, club, jugador) {
   const a = SOCIOS.atractivo;
   const nivel = club.nivel + atractivoDelLocal(club);
   const cerca = 1 / (1 + distanciaKm(jugador.zona, club.zona) / SOCIOS.captacion.escalaKm);
-  return Math.exp(a.porNivelDelClub * (nivel - 50)) * Math.exp(a.porPrestigio * partida.entrenador.prestigio) * Math.exp(a.porVisibilidad * (partida.club.redes?.visibilidad ?? 0)) * Math.exp(ESCUELITA.cerca.socios * nombreEnElBarrio(partida.entrenador, jugador.zona)) * atractivoDeLaCuota(partida) * cerca * 2;
+  return Math.exp(a.porNivelDelClub * (nivel - 50)) * Math.exp(a.porPrestigio * partida.entrenador.prestigio) * Math.exp(a.porVisibilidad * (partida.club.redes?.visibilidad ?? 0)) * Math.exp(ESCUELITA.cerca.socios * nombreEnElBarrio(partida.entrenador, jugador.zona)) * atractivoDeLaCuota(partida) * cerca * 2 * (1 + efectoDelAtributo(partida.entrenador, 'gestion'));
 }
 
 /**

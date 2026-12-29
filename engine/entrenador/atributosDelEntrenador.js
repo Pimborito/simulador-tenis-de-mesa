@@ -4,7 +4,7 @@
 
 import { NIVEL_DE_ENTRENADOR } from '../../data/entrenador.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
-import { ATRIBUTOS_DE_ENTRENADOR, ARRANQUE_DE_ATRIBUTOS as A, APRENDIZAJE as P } from '../../data/atributosDeEntrenador.js';
+import { ATRIBUTOS_DE_ENTRENADOR, ARRANQUE_DE_ATRIBUTOS as A, APRENDIZAJE as P, EFECTOS_DE_ATRIBUTOS as E } from '../../data/atributosDeEntrenador.js';
 import { aporteDeLaFormacion } from './cursos.js';
 import { titulosDe } from '../carrera/estudioYTrabajo.js';
 import { limitar } from '../util.js';
@@ -58,6 +58,22 @@ export function atributoDelEntrenador(entrenador, clave) {
 export function nivelSegunAtributos(entrenador) {
   const promedio = CLAVES.reduce((s, k) => s + atributoDelEntrenador(entrenador, k), 0) / CLAVES.length;
   return Math.round(limitar(promedio, NIVEL_DE_ENTRENADOR.minimo, NIVEL_DE_ENTRENADOR.maximo));
+}
+
+/** Cuánto ayuda (o perjudica) un atributo de los que multiplican: de -maximo a +maximo, 0 en el centro. */
+export function efectoDelAtributo(entrenador, clave) {
+  return limitar((atributoDelEntrenador(entrenador, clave) - E.centro) / E.tramo, -1, 1) * E.maximo;
+}
+
+/** Lo que enseña en cada categoría de atributo de sus alumnos. */
+export function nivelPorCategoria(entrenador) {
+  return Object.fromEntries(Object.entries(E.categorias).map(([categoria, clave]) => [categoria, Math.round(atributoDelEntrenador(entrenador, clave))]));
+}
+
+/** Un cambio de relación según su Trato: lo bueno suma más y lo malo resta menos cuanto mejor es. */
+export function conSuTrato(entrenador, delta) {
+  const efecto = efectoDelAtributo(entrenador, 'trato');
+  return delta * (delta > 0 ? 1 + efecto : 1 - efecto);
 }
 
 /** Sube un atributo `veces` veces: cuanto más alto está, menos. */

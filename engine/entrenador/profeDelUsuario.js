@@ -8,7 +8,7 @@
 
 import { ROLES, ALUMNOS } from '../../data/entrenador.js';
 import { crearProfe } from '../mundo.js';
-import { nivelSegunAtributos } from './atributosDelEntrenador.js';
+import { nivelSegunAtributos, nivelPorCategoria } from './atributosDelEntrenador.js';
 import { limitar } from '../util.js';
 
 /** El nivel del entrenador como profe: el promedio de sus atributos (ver atributosDelEntrenador.js). */
@@ -39,6 +39,7 @@ export function sincronizarProfe(mundo, entrenador) {
   const profe = profeDelEntrenador(mundo, entrenador);
   if (!profe) return null;
   profe.nivel = nivelDeEntrenador(entrenador);
+  profe.nivelPorCategoria = nivelPorCategoria(entrenador);
   profe.estiloQueForma = entrenador.estiloQueForma;
   profe.especialidad = entrenador.especialidad;
   profe.rol = entrenador.rol;

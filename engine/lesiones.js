@@ -67,6 +67,7 @@ export function avanzarLesion(jugador) {
   if (e.nutri > 0) e.nutri -= 1;
   if (e.preparado > 0) e.preparado -= 1;
   if (e.conProfeKinesiologo > 0) e.conProfeKinesiologo -= 1;
+  if (e.planificado && --e.planificado.semanas <= 0) delete e.planificado;
   acortarLaLesion(e, efectoDelTitulo(jugador.formacion, 'recuperacion', 0));
   if (e.lesion) {
     e.lesion.semanasRestantes -= 1;
@@ -91,6 +92,7 @@ export function riesgoPorEstado(jugador) {
   const protegido = jugador.estado.kine > 0;
   const cuidado = (jugador.estado.nutri > 0 ? PREPARACION.nutricionista.riesgoLesion : 1) // v0.54: el nutricionista también baja el riesgo
     * (jugador.estado.preparado > 0 ? EQUIPO_PROPIO.preparador.riesgoLesion : 1) // v0.99: y el preparador físico de su entrenador
+    * (1 - (jugador.estado.planificado?.efecto ?? 0)) // v0.163: cómo le planifica su entrenador
     * (jugador.estado.conProfeKinesiologo > 0 ? CARRERAS.kinesiologia.efectos.riesgoDeSusAlumnos : 1) * efectoDelTitulo(jugador.formacion, 'riesgoDeLesion'); // v0.117: y su entrenador, si es kinesiólogo, o él mismo
   if (jugador.estado.volviendo) return (protegido ? KINESIOLOGIA.riesgoVolviendo : LESIONES.riesgoVolviendo) * cuidado;
   return (protegido ? KINESIOLOGIA.riesgoSana : 1) * cuidado;

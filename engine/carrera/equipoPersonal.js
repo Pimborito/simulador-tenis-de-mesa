@@ -3,6 +3,7 @@
 //
 // `usuario.equipoPersonal` (opcional): { nivel: 'enFormacion' | 'conExperiencia' | 'elite', desde: { anio, semana } }. Al pasar a entrenador lo deja.
 
+import { conNivelMinimo } from '../progresion.js';
 import { EQUIPO_PERSONAL as E } from '../../data/equipoPersonal.js';
 import { precio } from '../economia/cuenta.js';
 import { correrElTecho } from '../techoGanado.js';
@@ -30,7 +31,7 @@ export function sinSuEquipo(partida) {
 export function conSuEquipo(usuario, { profe, nivelSparring }) {
   const equipo = suEquipo(usuario);
   if (!equipo) return { profe, nivelSparring };
-  return { profe: profe && { ...profe, nivel: Math.max(profe.nivel, equipo.entrenador) }, nivelSparring: Math.max(nivelSparring ?? 0, equipo.sparring) };
+  return { profe: profe && conNivelMinimo(profe, equipo.entrenador), nivelSparring: Math.max(nivelSparring ?? 0, equipo.sparring) };
 }
 
 /** Lo que le deja al techo la semana, si entrenó en algún turno. */

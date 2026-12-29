@@ -54,5 +54,5 @@ export function planEnTimeOut(alumno, rival, setsGanados, lado, azar) {
 export function timeOutEnVivo(alumno, planId, usados, azar) {
   const datos = alumno.planDelEntrenador;
   if (!datos || datos.ausente || usados >= EN_VIVO.timeOutsPorPartido || !PLANES_TACTICOS[planId]) return null;
-  return { plan: planId, cumplido: azar.chance(datos.cumple) };
+  return { plan: planId, cumplido: azar.chance(datos.cumpleEnElBanco ?? datos.cumple) };
 }

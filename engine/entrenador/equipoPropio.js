@@ -3,6 +3,8 @@
 //
 // `entrenador.equipo` (opcional): { [puesto]: { desde: { anio, semana } } }. Sin equipo, todo da igual.
 
+import { efectoDelAtributo } from './atributosDelEntrenador.js';
+import { EFECTOS_DE_ATRIBUTOS } from '../../data/atributosDeEntrenador.js';
 import { EQUIPO_PROPIO as E, PUESTOS_DEL_EQUIPO } from '../../data/equipoPropio.js';
 import { ROLES } from '../../data/entrenador.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
@@ -45,6 +47,7 @@ export function cuidarALosAlumnos(entrenador, alumnos) {
   const esKinesiologo = efectoDelTitulo(entrenador.formacion, 'riesgoDeSusAlumnos') < 1;
   for (const a of alumnos) {
     if (viveAfuera(a)) continue;
+    a.estado.planificado = { efecto: efectoDelAtributo(entrenador, 'planificacion'), semanas: EFECTOS_DE_ATRIBUTOS.semanasDePlanificacion }; // su Planificación (v0.163)
     if (conPreparador) a.estado.preparado = E.preparador.semanasDeCuidado;
     if (esKinesiologo) a.estado.conProfeKinesiologo = E.preparador.semanasDeCuidado;
   }
