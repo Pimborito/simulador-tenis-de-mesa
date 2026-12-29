@@ -59,6 +59,7 @@ import { puedeIrDeCampamento, plantillaDeCampamento, registrarCampamento } from 
 import { jugarSemanaEntrenador } from '../entrenador/semanaDelEntrenador.js';
 import { consejosDeLaSemana, registrarSeguimiento } from './consejos.js';
 import { planDelProfe, plantillaPropia, esLaMismaSemana } from './planDelProfe.js';
+import { conEjerciciosDelProfe } from './ejerciciosDeLaSemana.js';
 import { conEjerciciosDelCentro, franjasPropias } from './semanaDelCentro.js';
 import { armarCronologia } from './cronologia.js';
 import { cambiosDeAtributos } from './cambiosDeAtributos.js';
@@ -163,9 +164,8 @@ export function jugarSemana(partida, decisiones = {}) {
     resultadoPedido = resolverPedido(usuario, profe, puestoDelUsuario(partida), azar);
     const { nivelSparring, freno } = entrenarConElGrupo(partida);
     if (freno) frenos.push(freno);
-    entrenamiento = simularSemana(usuario, semana, {
-      azar, club, ...conSuEquipo(usuario, { profe, nivelSparring }), buscarProfe: (id) => buscarProfe(mundo, id),
-    });
+    const suyos = conSuEquipo(usuario, { profe, nivelSparring });
+    entrenamiento = simularSemana(usuario, conEjerciciosDelProfe(partida, semana, suyos.profe), { azar, club, ...suyos, buscarProfe: (id) => buscarProfe(mundo, id) });
   }
   semanaConSuEquipo(usuario, entrenamiento);
   descansarEnSuCasa(usuario);

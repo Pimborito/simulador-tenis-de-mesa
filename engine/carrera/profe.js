@@ -32,7 +32,7 @@ export function profeDelJugador(club, jugador, alumnosPorProfe = null) {
 export const ejerciciosDelClub = (edad) => SESION_DEL_PROFE.base.filter((id) => edad >= (EJERCICIOS[id].edadMinima ?? 0) && !(id === 'partidoDesde8a8' && edad < EDAD_PARTIDO_DESDE_8A8));
 
 /** Peso de cada ejercicio para un profe y un alumno (ver SESION_DEL_PROFE). */
-function pesosDeLaSesion(profe, jugador) {
+export function pesosDeLaSesion(profe, jugador) {
   const s = SESION_DEL_PROFE;
   const pesos = {};
   for (const id of ejerciciosDelClub(jugador.edad)) {

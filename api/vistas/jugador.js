@@ -41,7 +41,10 @@ import { puedeIrDeCampamento, costoDelCampamento } from '../../engine/carrera/ca
 import { precioDeLaActividad } from '../../engine/economia/semanaDelJugador.js';
 import { turnosDelUsuario, claveDeTurno } from '../../engine/club/turnos.js';
 import { ejerciciosQuePide } from '../jugador.js';
+import { ejerciciosDeLaSemana, claveDeFranja } from '../../engine/carrera/ejerciciosDeLaSemana.js';
+import { conSuEquipo } from '../../engine/carrera/equipoPersonal.js';
 import { estadoDeLimite } from '../../engine/progresion.js';
+import { profeEnSuClub } from '../../engine/carrera/profe.js';
 import { EJERCICIOS } from '../../data/ejercicios.js';
 import { LIMITES } from '../../data/limites.js';
 import { consejosDeLaSemana } from '../../engine/carrera/consejos.js';
@@ -161,6 +164,7 @@ const partidaCarrera = (partida) => partida.carrera.anios.slice(-10).map((a) => 
  */
 export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(partida.mundo, partida.usuario), delCentro = null, estudio = null } = {}) {
   const clavesDeTurnos = new Set((turnos ?? []).map((t) => claveDeTurno(t.dia, t.franja)));
+  const delProfe = delCentro ? null : vistaDeLosEjercicios(partida);
   return DIAS.map((dia) => ({
     dia, nombre: DIA_ESCRITO[dia],
     franjas: FRANJAS.map((franja) => {
@@ -170,9 +174,25 @@ export function vistaDeLosDias(partida, plantilla, { turnos = turnosDelUsuario(p
       const a = ocupacion ? { tipo: ocupacion } : plantilla?.[dia]?.[franja] ?? { tipo: 'libre' };
       const texto = nombreDeLaActividad(a, Boolean(delCentro));
       const esEsta = (x) => x.dia === dia && x.franja === franja;
-      return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto, fija, ...(estudio ? { estudio: estudio.elegidas.some(esEsta) ? 'elegido' : estudio.automaticas.some(esEsta) ? 'automatico' : null } : {}) };
+      return { franja, nombre: FRANJA_ESCRITA[franja], ...(turnos ? { turnoDelClub: clavesDeTurnos.has(claveDeTurno(dia, franja)) } : {}), actividad: { tipo: a.tipo, ...(a.hobby ? { hobby: a.hobby } : {}), ...(a.intensidad ? { intensidad: a.intensidad } : {}), ...(a.ejercicios?.length ? { ejercicios: [...a.ejercicios] } : {}) }, texto, fija, ...(a.tipo === 'club' ? delProfe?.get(claveDeFranja(dia, franja)) : null), ...(estudio ? { estudio: estudio.elegidas.some(esEsta) ? 'elegido' : estudio.automaticas.some(esEsta) ? 'automatico' : null } : {}) };
     }),
   }));
+}
+
+/**
+ * Lo que va a dar el profe en cada turno del club (v0.158.0): `delProfe`, los ejercicios que se entrenan si va; `siTeEscucha`, el pedido que
+ * todavía puede entrar en lugar del último. `null` si el profe es el usuario o no hay profe.
+ */
+function vistaDeLosEjercicios(partida) {
+  const { mundo, usuario } = partida;
+  const club = mundo.clubes.find((c) => c.id === usuario.clubId);
+  const profe = club && conSuEquipo(usuario, { profe: profeEnSuClub(club, usuario) }).profe;
+  if (!profe || profe.usuario) return null;
+  const escrito = (id) => ({ id, nombre: EJERCICIOS[id].nombre, trabaja: Object.keys(EJERCICIOS[id].atributos).map((clave) => ({ clave, nombre: ATRIBUTOS[clave].nombre })) });
+  const pedido = usuario.pedidoAlProfe?.ejercicio;
+  return new Map([...ejerciciosDeLaSemana(partida, profe)].map(([clave, ids]) => [clave, {
+    delProfe: ids.map(escrito), ...(pedido && !ids.includes(pedido) ? { siTeEscucha: escrito(pedido) } : {}),
+  }]));
 }
 
 /**

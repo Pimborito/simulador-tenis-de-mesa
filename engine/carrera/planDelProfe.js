@@ -28,6 +28,9 @@ import { estaEnMirandela } from '../internacional/mirandela.js';
 import { llenar, minuscula, concordancia } from '../textos.js';
 import { loQueHace } from './estudioYTrabajo.js';
 import { estaDeVacaciones, ocupacionDeLaSemana, suSemana } from './escuela.js';
+import { TRABAJO_DEL_PROFE } from '../../data/sesionesDelProfe.js';
+import { conSuEquipo } from './equipoPersonal.js';
+import { focoDeLaSemana, oficioDelProfe } from './ejerciciosDeLaSemana.js';
 
 const ENTRENAMIENTOS = new Set(['club', 'clase', 'fisico', 'preparador', 'porCuenta']);
 const FIN_DE_SEMANA = new Set(['sabado', 'domingo']);
@@ -156,10 +159,31 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
     decir('publicar', TEXTOS_DEL_PLAN.publicar);
   }
 
-  // 5. El descanso, y lo demás libre.
+  // 5. El descanso.
   let descansos = modo.descansos;
   for (const [dia, franja] of [['domingo', 'manana'], ['sabado', 'manana'], ...deTarde(['domingo', 'sabado', ...ENTRE_SEMANA]), ...ENTRE_SEMANA.map((d) => [d, 'manana'])]) {
     if (descansos > 0 && libre(dia, franja)) { plantilla[dia][franja] = { tipo: 'descanso' }; descansos -= 1; }
+  }
+
+  // 6. El buen profe usa parte de lo que queda libre (v0.158.0), sin pasarse de la carga del modo; lo demás, libre.
+  const suProfe = conSuEquipo(usuario, { profe }).profe;
+  const foco = focoDeLaSemana(partida, suProfe);
+  if (foco) decir('foco', TRABAJO_DEL_PROFE.textoDelFoco, { foco: foco.nombre });
+  let extras = modo === P.modos.normal || modo === P.modos.ritmo
+    ? TRABAJO_DEL_PROFE.extras.desde.filter(([desde]) => oficioDelProfe(suProfe) >= desde).at(-1)?.[1] ?? 0 : 0;
+  for (const tipo of TRABAJO_DEL_PROFE.extras.orden) {
+    if (!extras) break;
+    const manianas = estaDeVacaciones(partida) ? ENTRE_SEMANA.map((dia) => [dia, 'manana']) : [];
+    const tardes = [...deTarde(ENTRE_SEMANA), ...ENTRE_SEMANA.map((dia) => [dia, 'manana']), ['sabado', 'tarde']].sort((a, b) => entrenaEseDia(a[0]) - entrenaEseDia(b[0]));
+    if (tipo === 'porCuenta') {
+      if (carga() + INTENSIDADES.suave.carga * cargaMedia([ejercicios.porCuenta]) > tope) continue;
+      if (!enLaPrimeraLibre([...manianas, ...tardes], { tipo, ejercicios: [ejercicios.porCuenta], intensidad: 'suave' })) continue;
+      decir('extraPorCuenta', TRABAJO_DEL_PROFE.textos.porCuenta, { ejercicio: minuscula(EJERCICIOS[ejercicios.porCuenta].nombre) });
+    } else {
+      if (estresado || !enLaPrimeraLibre(tardes, { tipo })) continue;
+      decir('extraCharla', TRABAJO_DEL_PROFE.textos.charlaProfe);
+    }
+    extras -= 1;
   }
   for (const dia of DIAS) for (const franja of FRANJAS) plantilla[dia][franja] ??= { tipo: 'libre' };
 

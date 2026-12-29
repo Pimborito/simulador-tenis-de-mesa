@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 28/12/2026 | Se tiene que notar que el profe trabaja (idea de Román): el bueno varía dentro de su estilo sin dejar lo básico, el flojo arma casi siempre lo mismo. Que los chicos con buen profe mejoren más está bien, como en la realidad, pero la ventaja tiene que ser chica. Con 4 ejercicios fijos el flojo dejaba 7,5 niveles de diferencia en 3 años; quedó en 7 (2,2) | Vigente (v0.158.0) |
 | 28/12/2026 | Se puede arrancar una vida de ayudante (idea de Román). El pasado de jugador se elige, no sale al azar, y cada uno tiene un beneficio y una contra (idea de Román): comedor (mucha práctica y los chicos lo siguen; no lo conoce nadie), club (el principal lo conoce; afuera tardan en llamarlo) y gran torneo (más prestigio y nivel; los chicos arrancan fríos y pocos ahorros). Son ventajas de arranque. No se inventa historia de jugador | Vigente (v0.157.0) |
 | 28/12/2026 | Los peinados que salen al azar van separados por sexo (8 de varones y 6 de mujeres); al crear su jugador se siguen eligiendo los 14 | Vigente |
 | 28/12/2026 | En los partidos del usuario, presionar tiene premio: la contrapierna le cuesta mucho al que viene apretado y volviendo, y el apretado devuelve más flojo; vale para los dos (lo notó Román jugando, aprobado por él, v0.155.0). Al que está tranquilo la contrapierna no le cambia nada, así no es un truco. | Vigente |

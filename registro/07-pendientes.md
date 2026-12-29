@@ -181,6 +181,8 @@ Pedidos del chat de interfaz sin hacer:
 
 Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`). Revisado el 28/12/2026 (v0.154.1) contra lo que carga el juego publicado, `prototipos/juego-01/` y lo que importa: cada pantalla, acción y aviso de la API, uno por uno.
 
+- [ ] (28/12, v0.158.0) **Los ejercicios del profe en el cuaderno** (pedido del 28/12 de `cambios-interfaz-claude.md`, resuelto en motor y API): cada turno del club de `plantilla` y `planDelProfe` trae `delProfe` con los 3 ejercicios (nombre y lo que trabaja) y `siTeEscucha` si hay un pedido pendiente. Los motivos `foco`, `extraPorCuenta` y `extraCharla` de `planDelProfe` cuentan lo que hizo el profe. Ver `api/LEEME.md`, "Cómo trabaja el profe".
+
 - [ ] (28/12, v0.157.0, pedido por Román) **Arrancar de ayudante en la pantalla de crear.** Las opciones vienen en `estado.opciones.deAyudante` (`arranque`, `edad { min, max }` y los tres `pasados` con `texto`, `beneficio` y `contra`), aparte de `arranques`, así la pantalla de hoy no cambia hasta que se sume. `nuevaPartida` y la acción `renacer` van con `arranque: 'deAyudante'` y `pasado`; `proximaVida` recibe `pasado` (cambian los ahorros) y ahí las zonas vienen sin la plata de cada club. La partida arranca ya en la etapa entrenador. Explicado en `api/LEEME.md`, "Empezar de ayudante".
 
 La etapa de jugador está entera, menos los partidos en vivo. Le falta:
