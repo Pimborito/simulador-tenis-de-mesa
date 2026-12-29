@@ -268,16 +268,16 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     romperSobre: () => conFiguritas(romperElSobre),
     pegarFiguritas: (m) => conFiguritas((p) => pegarFiguritas(p, m.ids ?? null)),
 
-    proximaVida: async ({ modo = 'nuevo', arranque = 'deChico', edad }) => {
+    proximaVida: async ({ modo = 'nuevo', arranque = 'deChico', edad, pasado }) => {
       if (!ARRANQUES[arranque]) return error(`Arranque desconocido: ${arranque}`);
       const { partida } = sesion;
-      if (partida?.etapa === 'retirado') return listo(vistaDeLaProximaVida(partida.mundo, { familia: familiaDeLaProximaVida(partida, modo), arranque, edad, indice: partida.economia.indice }));
-      return listo(vistaDeLaProximaVida({ clubes: CLUBES }, { familia: await laProximaFamilia(), arranque, edad }));
+      if (partida?.etapa === 'retirado') return listo(vistaDeLaProximaVida(partida.mundo, { familia: familiaDeLaProximaVida(partida, modo), arranque, edad, pasado, indice: partida.economia.indice }));
+      return listo(vistaDeLaProximaVida({ clubes: CLUBES }, { familia: await laProximaFamilia(), arranque, edad, pasado }));
     },
 
     nuevaPartida: (m) => {
       const { tipo, ...datos } = m;
-      const partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, clubId: datos.clubId, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia ?? (datos.dePrueba ? undefined : sesion.proximaFamilia ?? undefined), aspecto: datos.aspecto, mundo: datos.mundo });
+      const partida = crearPartida({ semilla: datos.semilla ?? Math.floor(Math.random() * 1e9), arranque: datos.arranque, zona: datos.zona, clubId: datos.clubId, edad: datos.edad, sexo: datos.sexo, nombre: datos.nombre, estilo: datos.estilo, familia: datos.familia ?? (datos.dePrueba ? undefined : sesion.proximaFamilia ?? undefined), aspecto: datos.aspecto, pasado: datos.pasado, mundo: datos.mundo });
       if (datos.dePrueba) partida.dePrueba = true;
       sesion.estrenaFamilia = !datos.familia && !datos.dePrueba && Boolean(sesion.proximaFamilia);
       empezar(partida);

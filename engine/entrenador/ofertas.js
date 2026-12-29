@@ -4,7 +4,7 @@
 
 import { ESCALERA } from '../../data/entrenador.js';
 import { PUESTO_DE_PRINCIPAL as P } from '../../data/puestoDePrincipal.js';
-import { RELACION_PROFE } from '../../data/carrera.js';
+import { DE_AYUDANTE, RELACION_PROFE } from '../../data/carrera.js';
 import { RELACION_CON_EL_PRINCIPAL } from '../../data/relacionConElPrincipal.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { limitar } from '../util.js';
@@ -92,17 +92,24 @@ export function ofertasDePrincipal(partida) {
   const cumple = clubesQueLoMiran(partida).filter((club) => loQuePideElClub(partida, club, como).cumple);
   const ofertas = [];
   if (cumple.some((c) => c.id === entrenador.clubId) && azar.chance(chanceDelPropioClub(mundo, entrenador))) ofertas.push({ clubId: entrenador.clubId, rol: 'principal', propio: true });
-  const chance = chanceDeOtroClub(entrenador, como);
+  const chance = chanceDeOtroClub(entrenador, como, partida.mundo.anio);
   for (const club of azar.mezclar(cumple.filter((c) => c.id !== entrenador.clubId)).slice(0, o.clubesAfuera)) {
     if (azar.chance(chance)) ofertas.push({ clubId: club.id, rol: 'principal' });
   }
   return ofertas;
 }
 
+/** La parte de esa chance que le queda a quien arrancó de ayudante con un pasado que afuera no se conoce (ver DE_AYUDANTE): sube pareja hasta borrarse. */
+function conocidoAfuera({ pasado }, anio) {
+  const afuera = pasado && DE_AYUDANTE.pasados[pasado.clave].afuera;
+  if (!afuera) return 1;
+  return Math.min(1, afuera.parte + (1 - afuera.parte) * ((anio - pasado.anio) / afuera.anios));
+}
+
 /** La chance de que lo llame cada uno de los otros clubes que se fijan en él: más cuanto mejor se lleva con sus alumnos y más prestigio tiene. */
-export function chanceDeOtroClub(entrenador, { relacion }) {
+export function chanceDeOtroClub(entrenador, { relacion }, anio) {
   const o = ESCALERA.oferta;
   const pide = P.tamanos.chico.pide.relacion + (entrenador.rol === 'principal' ? P.relacionDelPrincipal : 0);
   const deMas = limitar(((relacion ?? 0) - pide) / (100 - pide), 0, 1);
-  return Math.min(o.maximo, o.base + deMas * o.porRelacion + entrenador.prestigio * o.porPrestigio);
+  return Math.min(o.maximo, o.base + deMas * o.porRelacion + entrenador.prestigio * o.porPrestigio) * conocidoAfuera(entrenador, anio);
 }

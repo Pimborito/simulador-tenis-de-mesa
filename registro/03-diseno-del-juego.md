@@ -15,6 +15,13 @@ Una sola vida que pasa por dos etapas, jugador y entrenador, con partidos realis
 | De chico | 10 años | Mucho potencial y tiempo para crecer |
 | De adolescente | 15 años | Menos margen, crecimiento más rápido |
 | De grande | 20 años o más | Techo más bajo, pase temprano a entrenador |
+| De ayudante | 24 a 50 años | Empieza ya de entrenador. El pasado de jugador se elige y cada uno tiene un beneficio y una contra |
+
+| Pasado | A favor | En contra |
+| --- | --- | --- |
+| De comedor | Mucha práctica enseñando; los chicos lo siguen desde el primer día | No lo conoce nadie: cuesta reclutar |
+| De club | El principal ya lo conoce y arrancan llevándose bien | Afuera del club tardan en llamarlo (3 años) |
+| De gran torneo | Más prestigio y nivel | Nunca dio clases: los chicos arrancan fríos; pocos ahorros |
 
 ## Etapa jugador
 

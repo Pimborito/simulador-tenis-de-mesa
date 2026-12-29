@@ -6,7 +6,7 @@ import { ZONAS_GEO } from '../data/geografia.js';
 import { ANTEOJOS, ASPECTO, BARBA } from '../data/aspecto.js';
 import { CLUBES } from '../data/clubes.js';
 import { ESTILOS } from '../data/atributos.js';
-import { ARRANQUES, PASE_A_ENTRENADOR, RECATEGORIZACION } from '../data/carrera.js';
+import { ARRANQUES, DE_AYUDANTE, PASE_A_ENTRENADOR, RECATEGORIZACION } from '../data/carrera.js';
 import { FAMILIAS } from '../data/economia.js';
 import { NOMBRES_DIVISION } from '../data/ranking.js';
 import { juegaFederacion } from '../engine/tmt.js';
@@ -40,8 +40,16 @@ const OPCIONES_DEL_ASPECTO = {
   ...Object.fromEntries(Object.entries(ASPECTO).map(([parte, { opciones }]) => [parte, lista(opciones)])),
   anteojos: [{ clave: false, texto: ANTEOJOS.no }, { clave: true, texto: ANTEOJOS.si }],
 };
+/** Empezar de ayudante va aparte de `arranques`: pide además el pasado. */
+const DE_AYUDANTE_ESCRITO = {
+  arranque: DE_AYUDANTE.arranque, texto: ARRANQUES[DE_AYUDANTE.arranque].nombre,
+  edad: { min: ARRANQUES[DE_AYUDANTE.arranque].edad, max: ARRANQUES[DE_AYUDANTE.arranque].edadMaxima },
+  pasados: Object.entries(DE_AYUDANTE.pasados).map(([clave, { nombre, beneficio, contra }]) => ({ clave, texto: nombre, beneficio, contra })),
+};
+const ARRANQUES_DE_JUGADOR = Object.fromEntries(Object.entries(ARRANQUES).filter(([clave]) => clave !== DE_AYUDANTE.arranque));
+
 export const OPCIONES_DE_PARTIDA = {
-  arranques: lista(ARRANQUES), zonas: zonasConSuClub({ clubes: CLUBES }), zonasParaEmpezar: zonasConSusClubes({ clubes: CLUBES }), aspecto: OPCIONES_DEL_ASPECTO, estilos: lista(ESTILOS), familias: Object.keys(FAMILIAS).map((clave) => ({ texto: FAMILIAS[clave].nombre, ...familiaVista(clave) })),
+  arranques: lista(ARRANQUES_DE_JUGADOR), deAyudante: DE_AYUDANTE_ESCRITO, zonas: zonasConSuClub({ clubes: CLUBES }), zonasParaEmpezar: zonasConSusClubes({ clubes: CLUBES }), aspecto: OPCIONES_DEL_ASPECTO, estilos: lista(ESTILOS), familias: Object.keys(FAMILIAS).map((clave) => ({ texto: FAMILIAS[clave].nombre, ...familiaVista(clave) })),
   sexos: [{ clave: 'm', texto: 'Varón' }, { clave: 'f', texto: 'Mujer' }],
 };
 
@@ -135,6 +143,7 @@ export function acciones(partida) {
       clubId: { tipo: 'clubDeLaZona', texto: 'En qué club empieza', opcional: true, zonas: zonasConSusClubes(partida.mundo) },
       familia: { tipo: 'laQueToca', texto: 'La familia no se elige', nuevo: familiaVista(familiaDeLaProximaVida(partida, 'nuevo')), heredero: familiaVista(familiaDeLaProximaVida(partida, 'heredero')) },
       aspecto: { tipo: 'aspecto', texto: 'Cómo es', opcional: true, opciones: OPCIONES_DEL_ASPECTO },
+      deAyudante: { tipo: 'arranqueDeAyudante', texto: 'O empezar de ayudante', opcional: true, ...DE_AYUDANTE_ESCRITO },
     })];
   }
   if (partida.etapa === 'entrenador') {

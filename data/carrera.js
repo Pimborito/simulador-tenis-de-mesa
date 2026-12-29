@@ -11,7 +11,31 @@ export const ARRANQUES = {
   deChico: { nombre: 'De chico', edad: 10, techoMedio: [64, 80], talento: [1, 1.25], precocidad: [0.2, 0.5], perfilTmt: 'arranque' },
   deAdolescente: { nombre: 'De adolescente', edad: 15, techoMedio: [60, 74], talento: [1.05, 1.3], precocidad: [0.6, 0.9], perfilTmt: 'arranque' },
   deGrande: { nombre: 'De grande', edad: 20, techoMedio: [48, 62], talento: [0.95, 1.15], precocidad: [0.8, 1], perfilTmt: 'arranque', nivelBase: [14, 22], ofertaEntrenadorDesde: 24, ahorros: 320000 }, // ahorros: un mes de gastos; además empieza trabajando (v0.132.0; ver trabajoAlEmpezar)
+  // De ayudante (v0.157.0, idea de Román): arranca ya de entrenador (ver DE_AYUDANTE). Las pantallas lo piden aparte, con sus pasados.
+  deAyudante: { nombre: 'De ayudante', edad: 24, edadMaxima: 50, techoMedio: [60, 74], talento: [1, 1.2], precocidad: [0.5, 0.8], perfilTmt: 'arranque', ahorros: 320000 },
 };
+// Arrancar de ayudante: el pasado de jugador se elige, y cada uno tiene un beneficio y una contra. Son ventajas de arranque, que con los años se compensan jugando.
+// nivel: hasta dónde llegó jugando; practica: franjas de clases que ya dio; reputacion: la que trae (de ella sale su prestigio); relacionAlumnos y relacionPrincipal:
+// puntos sobre lo normal con los que arranca; ahorros: si no, los del arranque; afuera: la parte de la chance de que lo llamen otros clubes durante esos años.
+export const DE_AYUDANTE = {
+  arranque: 'deAyudante',
+  curso: 1,
+  pasados: {
+    comedor: {
+      nombre: 'De comedor', beneficio: 'Tenés mucha práctica enseñando y los chicos te siguen desde el primer día.', contra: 'No te conoce nadie: cuesta reclutar.',
+      nivel: 32, practica: 400, reputacion: { local: 0, nacional: 0 }, relacionAlumnos: 15, relacionPrincipal: 0,
+    },
+    club: {
+      nombre: 'De club', beneficio: 'El principal ya te conoce: arrancás llevándote bien con él.', contra: 'Afuera del club no te conoce nadie: los demás tardan en llamarte.',
+      nivel: 50, practica: 150, reputacion: { local: 15, nacional: 0 }, relacionAlumnos: 0, relacionPrincipal: 25, afuera: { parte: 0.5, anios: 3 },
+    },
+    granTorneo: {
+      nombre: 'De gran torneo', beneficio: 'Te conocen de jugar: más prestigio y nivel, así que reclutás mejor.', contra: 'Nunca diste clases: los chicos arrancan fríos con vos y te quedaron pocos ahorros.',
+      nivel: 74, practica: 0, reputacion: { local: 40, nacional: 40 }, relacionAlumnos: -15, relacionPrincipal: 0, ahorros: 100000,
+    },
+  },
+};
+
 
 // Dónde empieza (v0.116.0; ver engine/carrera/dondeEmpieza.js). CABA se elige partida como en las zonas de la Copa.
 export const ZONAS_DE_CABA = {

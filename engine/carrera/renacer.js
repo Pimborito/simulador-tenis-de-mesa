@@ -6,7 +6,7 @@
 // El personaje anterior queda solo en `partida.vidas` (su legado). El club que haya traspasado, vendido o cerrado sigue su
 // camino en el mundo. Nada del jugador anterior se arrastra: ni rivales, ni ofertas, ni contactos.
 
-import { ARRANQUES } from '../../data/carrera.js';
+import { ARRANQUES, DE_AYUDANTE } from '../../data/carrera.js';
 import { NOMBRES } from '../../data/nombres.js';
 import { RENACER } from '../../data/retiro.js';
 import { crearAspecto, motivoDeNoAspecto } from './aspecto.js';
@@ -17,6 +17,7 @@ import { crearEstadoDeEventos } from '../eventos.js';
 import { crearEstadoDeMetas } from '../metas.js';
 import { crearRedes } from '../redes/redes.js';
 import { crearUsuario } from './partida.js';
+import { empezarDeAyudante, motivoDeNoPasado } from './arranqueDeAyudante.js';
 import { cuentaParaEmpezar, dondeEmpieza } from './dondeEmpieza.js';
 import { crearCarrera } from './legado.js';
 
@@ -37,9 +38,10 @@ export function familiaDeLaProximaVida({ semilla, vidas }, modo = 'nuevo') {
  * @param {object} partida en la etapa 'retirado'
  * @param {object} [op]
  * @param {'nuevo'|'heredero'} [op.modo]
- * @param {'deChico'|'deAdolescente'|'deGrande'} [op.arranque]
+ * @param {'deChico'|'deAdolescente'|'deGrande'|'deAyudante'} [op.arranque]
+ * @param {'comedor'|'club'|'granTorneo'} [op.pasado] solo de ayudante: hasta dónde llegó jugando
  * @param {string} [op.zona] (el heredero, por defecto, la misma que el anterior)
- * @param {number} [op.edad] para el arranque de grande
+ * @param {number} [op.edad] para el arranque de grande y el de ayudante
  * @param {string} [op.sexo] 'm' o 'f'; si falta, al azar
  * @param {string} [op.nombre] (el heredero lleva el apellido del anterior)
  * @param {string} [op.estilo]
@@ -47,11 +49,11 @@ export function familiaDeLaProximaVida({ semilla, vidas }, modo = 'nuevo') {
  * @param {string} [op.familia] solo en el modo 'nuevo' y para las pruebas; si falta, la que le toca
  * @returns {{ ok: boolean, motivo?: string, usuario?: object }}
  */
-export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, clubId, edad, sexo, nombre, estilo, familia, aspecto } = {}) {
+export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, clubId, edad, sexo, nombre, estilo, familia, aspecto, pasado } = {}) {
   if (partida.etapa !== 'retirado') throw new Error('Solo se renace después de retirarse');
   if (!ARRANQUES[arranque]) return { ok: false, motivo: `Arranque desconocido: ${arranque}` };
   if (modo !== 'nuevo' && modo !== 'heredero') return { ok: false, motivo: `Modo desconocido: ${modo}` };
-  const mal = motivoDeNoAspecto(aspecto);
+  const mal = motivoDeNoAspecto(aspecto) ?? motivoDeNoPasado(arranque, pasado);
   if (mal) return { ok: false, motivo: mal };
   const { mundo, azar, economia } = partida;
   const anterior = partida.usuario;
@@ -72,7 +74,7 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, c
   partida.etapa = 'jugador';
   partida.entrenador = null;
   usuario.familia = suFamilia;
-  partida.economia = cuentaParaEmpezar(arranque, { familia: suFamilia, anio: mundo.anio, indice: economia.indice });
+  partida.economia = cuentaParaEmpezar(arranque, { familia: suFamilia, anio: mundo.anio, indice: economia.indice, pasado });
   partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   partida.eventos = crearEstadoDeEventos();
   partida.metas = crearEstadoDeMetas();
@@ -81,5 +83,6 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, c
   partida.ultimaSemana = null;
   partida.legado = null;
   delete partida.ultimoPrestamo;
+  if (arranque === DE_AYUDANTE.arranque) empezarDeAyudante(partida, pasado);
   return { ok: true, usuario };
 }

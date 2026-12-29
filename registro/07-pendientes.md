@@ -175,10 +175,13 @@ Prueba larga del 25/12/2026 (código de la v0.127.0, semilla 7, `mezcla`, corrid
 
 Pedidos del chat de interfaz sin hacer:
 
-- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` lo arregla el chat del laboratorio, que le pasa Román; no volver a mencionarlo.
+- [x] (28/12) Arrancar de ayudante: motor y API hechos (v0.157.0). La pantalla está anotada abajo, en lo de la interfaz.
+- [x] (28/12) Los cuatro pedidos del entrenador y los peinados: v0.156.0. Queda el del nivel y los atributos del entrenador (se define con Román). Las rutas del placard salieron de los pendientes (28/12): `pruebas/partido-jugable/preparar/mesas.py` ya estaba bien y `laboratorio/miniatura/proceso/telas.py` ya lo arregló el chat del laboratorio (dc94b8b). El pedido del 26/12 «Dos rutas del placard» de `cambios-interfaz-claude.md` está resuelto entero: el chat de interfaz puede cerrarlo.
 
 
 Interfaz (la hace el chat de interfaz; el detalle en `cambios-interfaz-claude.md`). Revisado el 28/12/2026 (v0.154.1) contra lo que carga el juego publicado, `prototipos/juego-01/` y lo que importa: cada pantalla, acción y aviso de la API, uno por uno.
+
+- [ ] (28/12, v0.157.0, pedido por Román) **Arrancar de ayudante en la pantalla de crear.** Las opciones vienen en `estado.opciones.deAyudante` (`arranque`, `edad { min, max }` y los tres `pasados` con `texto`, `beneficio` y `contra`), aparte de `arranques`, así la pantalla de hoy no cambia hasta que se sume. `nuevaPartida` y la acción `renacer` van con `arranque: 'deAyudante'` y `pasado`; `proximaVida` recibe `pasado` (cambian los ahorros) y ahí las zonas vienen sin la plata de cada club. La partida arranca ya en la etapa entrenador. Explicado en `api/LEEME.md`, "Empezar de ayudante".
 
 La etapa de jugador está entera, menos los partidos en vivo. Le falta:
 

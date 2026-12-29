@@ -2,10 +2,10 @@
 // `proximaVida` y la acción `renacer`. Las cuentas están en engine/carrera/dondeEmpieza.js.
 
 import { FAMILIAS } from '../../data/economia.js';
-import { ARRANQUES, EMPEZAR } from '../../data/carrera.js';
+import { DE_AYUDANTE, EMPEZAR } from '../../data/carrera.js';
 import { RITMOS } from '../../data/estudioYTrabajo.js';
 import { llenar } from '../../engine/textos.js';
-import { zonasParaEmpezar, tamanoDelClub, comoLeQueda, edadParaEmpezar, trabajoAlEmpezar } from '../../engine/carrera/dondeEmpieza.js';
+import { zonasParaEmpezar, tamanoDelClub, comoLeQueda, edadParaEmpezar, trabajoAlEmpezar, ahorrosParaEmpezar } from '../../engine/carrera/dondeEmpieza.js';
 import { pesosEnPantalla } from './comun.js';
 
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(Math.round(monto)) });
@@ -36,10 +36,11 @@ export const zonasConSusClubes = (mundo, persona = null) => zonasParaEmpezar(mun
 }));
 
 /** Lo que le toca a la próxima vida: su familia, con qué empieza (de grande, un trabajo y algo ahorrado) y las zonas con la plata que le queda en cada club. */
-export function vistaDeLaProximaVida(mundo, { familia, arranque, edad, indice = 1 }) {
+export function vistaDeLaProximaVida(mundo, { familia, arranque, edad, pasado, indice = 1 }) {
   const trabajo = trabajoAlEmpezar(arranque, edad);
   return {
-    familia: familiaVista(familia), trabajo: trabajo === 'nada' ? null : { clave: trabajo, texto: RITMOS[trabajo].trabajo }, ahorros: dinero((ARRANQUES[arranque].ahorros ?? 0) * indice),
-    zonas: zonasConSusClubes(mundo, { familia, edad: edadParaEmpezar(arranque, edad), trabajo, indice }),
+    familia: familiaVista(familia), trabajo: trabajo === 'nada' ? null : { clave: trabajo, texto: RITMOS[trabajo].trabajo }, ahorros: dinero(ahorrosParaEmpezar(arranque, pasado) * indice),
+    // De ayudante no hay cuota de jugador que comparar.
+    zonas: zonasConSusClubes(mundo, arranque === DE_AYUDANTE.arranque ? null : { familia, edad: edadParaEmpezar(arranque, edad), trabajo, indice }),
   };
 }
