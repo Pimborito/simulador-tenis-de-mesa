@@ -15,7 +15,7 @@ const pieDe = (t) => (t.seleccion ? '' : t.afuera ? viajeDe(t.afuera) : t.equipo
 
 /** El viaje se paga solo si entra, y ahí no juega ni paga lo demás: va aparte, abajo del recibo. */
 const sinCortar = (plata) => limpio(plata).replaceAll(' ', '\u00a0');
-const siEntra = (viaje, saldo) => `<p class="si-entras">Si entrás al de ${limpio(lugarDeAfuera(viaje.afuera))}, jugás solo ese: ${viaje.costo.valor ? `pagás ${sinCortar(viaje.costo.texto)} de viaje y te quedan ${sinCortar(enPesos(saldo - viaje.costo.valor))}` : 'no pagás nada'}.</p>`;
+const siEntra = (viaje, saldo) => `<p class="si-entras">Si entrás al de ${limpio(lugarDeAfuera(viaje.afuera))}, jugás solo ese: ${viaje.costo.valor ? `pagás ${sinCortar(viaje.costo.texto)} de viaje y te quedan ${sinCortar(enPesos(saldo - viaje.costo.valor))}` : viaje.afuera.pagaLaBeca ? 'el viaje lo paga la beca' : 'no pagás nada'}.</p>`;
 
 /** Lo que vas a gastar, como un recibo. */
 function recibo(torneos, saldo) {

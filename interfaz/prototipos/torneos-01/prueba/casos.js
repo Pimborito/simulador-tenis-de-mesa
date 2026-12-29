@@ -9,6 +9,7 @@ export const CASOS = [
   { clave: 'sinPlata', nombre: 'Sin plata', texto: 'No te alcanza para la inscripción.', saldo: 1500 },
   { clave: 'afuera', nombre: 'Un torneo de afuera', texto: 'Esta semana hay un WTT en Buenos Aires.', archivo: 'afuera' },
   { clave: 'anotadoAfuera', nombre: 'Anotado a uno de afuera', texto: 'Ya te anotaste al WTT de Buenos Aires.', archivo: 'afuera', mensajes: [{ tipo: 'anotarseAfuera', id: 'youthContender-9' }] },
+  { clave: 'beca', nombre: 'Con la beca de proyección', texto: 'Ya usó un viaje de los cuatro.', archivo: 'afuera', saldo: 120000, preparar: ({ usuario, mundo }) => { usuario.becaDeProyeccion = { desde: mundo.anio * 52 + mundo.semana - 12, merito: mundo.anio * 52 + mundo.semana - 12, motivo: 'la final de WTT Youth Contender Río de Janeiro', usados: 1, lejos: 0 }; } },
   { clave: 'acaYAfuera', nombre: 'Acá y afuera', texto: 'Anotado a un WTT y a la Súper Serie la misma semana.', archivo: 'temporada', saldo: 7000000, mensajes: [{ tipo: 'anotarseAfuera', id: 'contender-18' }, { tipo: 'inscribir', clave: 'superSerieTC' }] },
   { clave: 'equipos', nombre: 'La Liga y la Copa', texto: 'En semifinales de la Liga y jugando la Copa, con la edición anterior de las dos.', archivo: 'equipos' },
   { clave: 'argentino', nombre: 'Campeón argentino por equipos', texto: 'En Mis torneos y en el balance: las series del equipo y con quiénes.', archivo: 'argentino' },
