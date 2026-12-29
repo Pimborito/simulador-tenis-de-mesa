@@ -7,7 +7,7 @@ export const ATRIBUTOS_DE_ENTRENADOR = {
   tecnica: { nombre: 'Técnica', grupo: 'ensenar', seSube: 'Armando las sesiones de tus alumnos.', pesaEn: 'Cuánto mejoran tus alumnos en los golpes.' },
   fisico: { nombre: 'Físico', grupo: 'ensenar', seSube: 'Poniendo trabajo físico en las sesiones y derivando al kinesiólogo.', pesaEn: 'Cuánto mejoran en piernas y resistencia.' },
   cabeza: { nombre: 'Cabeza', grupo: 'ensenar', seSube: 'Con charlas y derivando al psicólogo, sobre todo a un alumno estresado.', pesaEn: 'Cuánto mejoran en lo mental.' },
-  lectura: { nombre: 'Lectura táctica', grupo: 'partido', seSube: 'Analizando videos, armando planes de partido y con capacitaciones.', pesaEn: 'El plan de partido que les das.' },
+  lectura: { nombre: 'Lectura táctica', grupo: 'partido', seSube: 'Analizando videos, armando planes de partido y teniendo un analista.', pesaEn: 'El plan de partido que les das.' },
   banco: { nombre: 'Banco', grupo: 'partido', seSube: 'Yendo a los torneos, con tiempos muertos e indicaciones y dirigiendo la Selección.', pesaEn: 'Cuánto te hacen caso en tiempos muertos e indicaciones.' },
   planificacion: { nombre: 'Planificación', grupo: 'partido', seSube: 'Armando las sesiones y siguiendo los consejos del principal.', pesaEn: 'Cuánto se cansan y se lesionan tus alumnos.' },
   trato: { nombre: 'Trato', grupo: 'personas', seSube: 'Con charlas, aceptando pedidos, llevándote bien con el principal y quedándote con tus alumnos.', pesaEn: 'Qué tan rápido crece la relación.' },
@@ -39,7 +39,7 @@ export const APRENDIZAJE = {
   semanasConElMismo: 52, // desde acá cuenta como alumno de años
   relacionBuenaConElPrincipal: 60,
   // Cuánto vale cada fuente (en veces) y lo que multiplican algunas carreras.
-  pesos: { tmt: 4, club: 1, escuelita: 1, centro: 1, alumnosDeAnios: 0.5, principal: 0.5 },
+  pesos: { tmt: 4, equipo: 0.5, club: 1, escuelita: 1, centro: 1, alumnosDeAnios: 0.5, principal: 0.5 },
   porCarrera: { educacionFisica: { fisico: 1.5 }, kinesiologia: { fisico: 1.5 }, administracion: { gestion: 1.5 } },
   ejerciciosFisicos: ['fisicoVelocidad', 'fisicoFondo'],
 };
@@ -50,4 +50,14 @@ export const EFECTOS_DE_ATRIBUTOS = {
   centro: 55, tramo: 40, maximo: 0.15,
   categorias: { tecnico: 'tecnica', fisico: 'fisico', mental: 'cabeza' },
   semanasDePlanificacion: 2, // lo que le dura al alumno la semana bien (o mal) planificada
+};
+
+// Las formas de estudiar (v0.164.0): la capacitación de un fin de semana, con el tema que elija, y la pasantía afuera. `veces` es lo que
+// suma de golpe (como tantas veces de APRENDIZAJE.porVez).
+export const CAPACITACION_CON_TEMA = { veces: 50, temaPorDefecto: 'lectura' };
+export const PASANTIA = {
+  semanas: 4, maximoDeTemas: 2,
+  veces: { 1: 200, 2: 100 }, // por tema, según cuántos elija
+  nivelDelSuplente: 40, // con lo que entrenan sus alumnos mientras no está
+  textos: { salio: 'Te fuiste de pasantía: son {semanas} semanas sin estar con tus alumnos', volvio: 'Volviste de la pasantía: aprendiste mucho de {temas}' },
 };

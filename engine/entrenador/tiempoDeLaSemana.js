@@ -2,6 +2,7 @@
 // decisiones del club en engine/club/decisiones.js y las de la Selección en seleccionTecnica.js), antes de jugarla. Es una función pura.
 // Supone que la plata alcanza: lo que se saltea por falta de plata no gasta tiempo.
 
+import { motivoDeNoPasantia, temasDeLaPasantia } from './pasantia.js';
 import { ACCIONES, PRESENCIA } from '../../data/entrenador.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { ACTIVIDADES } from '../../data/actividades.js';
@@ -64,7 +65,8 @@ export function tiempoDeLaSemana(partida, d = {}) {
   const total = accionesDelEntrenador(partida);
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const cuantos = (ids, edadMinima = 0) => (ids?.length ? alumnos.filter((a) => ids.includes(a.id) && a.edad >= edadMinima).length : 0);
-  const conCurso = !d.vacaciones && vaAlCurso(partida, d);
+  const afuera = Boolean(entrenador.pasantia) || Boolean(d.pasantia && !motivoDeNoPasantia(partida) && temasDeLaPasantia(d.pasantia).length);
+  const conCurso = !d.vacaciones && !afuera && vaAlCurso(partida, d);
 
   let usadas = 0;
   const detalle = [];
@@ -74,6 +76,7 @@ export function tiempoDeLaSemana(partida, d = {}) {
     for (const costo of costos) if (usadas + costo <= total) usadas += costo;
   };
   if (d.vacaciones && !motivoDeNoVacaciones(partida)) gastar('vacaciones', [total]);
+  if (!usadas && afuera) gastar('pasantia', [total]);
   if (!usadas) for (const [clave, acciones] of Object.entries(accionesDeEstudioYTrabajo(partida.usuario))) gastar(clave, acciones ? [acciones] : []);
   gastar('club', delClub(partida.club, d.club));
   gastar('seleccion', deLaSeleccion(partida, d.tecnico));

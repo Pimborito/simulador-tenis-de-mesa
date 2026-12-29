@@ -51,7 +51,7 @@ export const CADA_CUANTO_AUTOGUARDA = 13;
 // Las decisiones de la semana que acepta cada etapa (el resto de las claves se rechaza).
 const DECISIONES = {
   jugador: ['plantilla', 'pedido', 'curso', 'prestamo', 'inscripciones', 'campamento', 'pideElDobles', 'faltaAlEquipo', 'juegaLesionado'],
-  entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar', 'giras', 'beca', 'vacaciones',
+  entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar', 'giras', 'beca', 'vacaciones', 'pasantia',
     'capacitacion', 'reventa', 'organizarTmt', 'publicar', 'tecnico', 'curso', 'prestamo', 'club'],
 };
 
@@ -221,6 +221,7 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     comprarBien: (m) => enLasDosEtapas((p) => comprarBien(p, m.que)),
     venderBien: (m) => enLasDosEtapas((p) => venderBien(p, m.que)),
     vacaciones: (m) => interactiva('entrenador', (p, d) => entrenador.irDeVacaciones(p, d, m)),
+    pasantia: (m) => interactiva('entrenador', (p, d) => entrenador.irDePasantia(p, d, m)),
     equipoPersonal: (m) => interactiva('jugador', (p) => elegirEquipoPersonal(p, m.nivel ?? null)),
     equipoPropio: (m) => interactiva('entrenador', (p) => (m.contratar === false ? despedirDeSuEquipo(p, m.puesto) : contratarEnSuEquipo(p, m.puesto))),
     abrirEscuelita: ({ zona, nombre, dias }) => interactiva('entrenador', (p) => abrirEscuelita(p, { zona, nombre, dias })),

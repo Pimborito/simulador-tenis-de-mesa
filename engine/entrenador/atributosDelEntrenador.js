@@ -4,7 +4,7 @@
 
 import { NIVEL_DE_ENTRENADOR } from '../../data/entrenador.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
-import { ATRIBUTOS_DE_ENTRENADOR, ARRANQUE_DE_ATRIBUTOS as A, APRENDIZAJE as P, EFECTOS_DE_ATRIBUTOS as E } from '../../data/atributosDeEntrenador.js';
+import { ATRIBUTOS_DE_ENTRENADOR, ARRANQUE_DE_ATRIBUTOS as A, APRENDIZAJE as P, EFECTOS_DE_ATRIBUTOS as E, CAPACITACION_CON_TEMA } from '../../data/atributosDeEntrenador.js';
 import { aporteDeLaFormacion } from './cursos.js';
 import { titulosDe } from '../carrera/estudioYTrabajo.js';
 import { limitar } from '../util.js';
@@ -88,7 +88,7 @@ export function aprender(entrenador, clave, veces = 1) {
 /**
  * Lo que aprendió en la semana.
  * @param {object} hecho { alumnos, plan, efectivas, presencias, coucheos, seleccion, siguioAlPrincipal, pedidosAceptados, relacionConElPrincipal,
- *   club, escuelita, centro, tmt, capacitacion }
+ *   club, escuelita, centro, tmt, preparador, analista, capacitacion (el tema) }
  */
 export function aprenderDeLaSemana(entrenador, hecho) {
   const veces = Object.fromEntries(CLAVES.map((k) => [k, {}]));
@@ -124,8 +124,10 @@ export function aprenderDeLaSemana(entrenador, hecho) {
   if (hecho.club) sumar('gestion', 'club', P.pesos.club);
   if (hecho.escuelita) { sumar('gestion', 'escuelita', P.pesos.escuelita); sumar('ojo', 'escuelita', P.pesos.escuelita); }
   if (hecho.centro) sumar('ojo', 'centro', P.pesos.centro);
-  if (hecho.capacitacion) sumar('lectura', 'capacitacion', P.topePorSemana);
+  if (hecho.preparador) sumar('fisico', 'equipo', P.pesos.equipo);
+  if (hecho.analista) sumar('lectura', 'equipo', P.pesos.equipo);
 
   for (const clave of CLAVES) aprender(entrenador, clave, Object.values(veces[clave]).reduce((s, n) => s + n, 0));
   if (hecho.tmt) aprender(entrenador, 'gestion', P.pesos.tmt);
+  if (hecho.capacitacion) aprender(entrenador, hecho.capacitacion, CAPACITACION_CON_TEMA.veces);
 }

@@ -57,6 +57,7 @@ export function liquidarSemana(partida, { acciones, curso, ventas, titulos = [],
   asentar(cuenta, 'gasto', 'gastosDeLaCasa', deSuVida.vivienda);
   asentar(cuenta, 'gasto', 'gastosDelAuto', deSuVida.auto);
   if (acciones.vacaciones) asentar(cuenta, 'gasto', 'vacaciones', costoDeLasVacaciones(partida));
+  asentar(cuenta, 'gasto', 'pasantia', acciones.pasantia ?? 0);
   asentar(cuenta, 'gasto', 'psicologoDeAlumnos', acciones.psicologo * precio(cuenta, ENTRENADOR.psicologoDeAlumno));
   asentar(cuenta, 'gasto', 'kinesiologiaDeAlumnos', acciones.kinesiologia * precio(cuenta, ENTRENADOR.kinesiologiaDeAlumno));
   asentar(cuenta, 'gasto', 'viajesDeScouting', (acciones.scouting.length + (acciones.seleccion?.mirados.length ?? 0)) * costoDeUnViaje(partida));

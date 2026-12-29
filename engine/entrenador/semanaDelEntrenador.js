@@ -11,7 +11,8 @@
 //   publicar: cuántas veces publica en sus redes (v0.41; una acción cada vez, hasta REDES.publicar.maximoPorSemana)
 //   presencia: [claves de evento] | 'importantes' | 'todas'   (los que queden en provincias distintas no se combinan) a qué competencias de sus alumnos va (v0.45; opcionesDePresencia); sin decidir está en todas gratis
 //   decidirEnVivo: (paso, { alumno, rival, lado }) => { timeOut } | { coucheo } | nada   lo que hace desde el banco en los importantes (sin esto no sigue en vivo)
-//   curso: true (el módulo de esta semana), capacitacion: true
+//   curso: true (el módulo de esta semana), capacitacion: true o el tema (un atributo)
+//   pasantia: [tema, tema] se va afuera varias semanas (v0.164; ver pasantia.js)
 //   reventa: true (vender material), organizarTmt: true (un TMT propio, solo el principal), prestamo: { origen, monto }
 //   reclutar: [ids]    (principal)
 //   vacaciones: true   la semana entera sin trabajar, una vez por año (v0.100; ver nivelDeVida.js)
@@ -26,6 +27,10 @@
 // finDeAnio, sinClub, y los de la economía (sinPlata, ayudaDeLaFamilia, semanaDeAjuste, deuda; ver engine/economia/) y los de las redes
 // (v0.41: momentoViral, ofertaSponsor, sponsorIncumplido, sponsorRescindido, sponsorVencido y communityManagerSeVa; los de los auspicios del club llevan titular: 'club').
 
+import { llenar } from '../textos.js';
+import { costoDeLaPasantia, temasDeLaPasantia, motivoDeNoPasantia, empezarPasantia, cerrarSemanaDePasantia } from './pasantia.js';
+import { ATRIBUTOS_DE_ENTRENADOR, CAPACITACION_CON_TEMA, PASANTIA } from '../../data/atributosDeEntrenador.js';
+import { trabaja } from './equipoPropio.js';
 import { ROLES, ALUMNOS, ACCIONES, CURSOS, PRESENCIA } from '../../data/entrenador.js';
 import { competenciasElegidas, costoDeViaje, prepararPresencia, seCombinan } from './presencia.js';
 import { RELACION_PROFE } from '../../data/carrera.js';
@@ -105,11 +110,18 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const pagable = (monto, concepto) => caja.pedir(monto) || !bloqueos.push({ concepto, monto });
 
   // Vacaciones (v0.100): toda la semana sin trabajar.
+  let pagoDeLaPasantia = 0;
   const vacaciones = Boolean(decisiones.vacaciones) && seVaDeVacaciones(partida, { pagable, anotar });
   if (vacaciones) presupuesto.usadas = presupuesto.libre;
 
+  // La pasantía (v0.164): mientras está afuera no trabaja, no estudia ni acompaña, y sus alumnos entrenan con un suplente.
+  if (!vacaciones && decisiones.pasantia) seVaDePasantia(partida, decisiones.pasantia, { pagable, anotar, avisos, acciones: (a) => (pagoDeLaPasantia = a) });
+  const afuera = Boolean(entrenador.pasantia);
+  if (afuera) { presupuesto.usadas = presupuesto.libre; sincronizarProfe(mundo, entrenador); }
+  const libre = !vacaciones && !afuera; // en su semana de siempre
+
   // La facultad y su otro trabajo (v0.117.0) van primero: son de todas las semanas.
-  const deEstudio = vacaciones ? { recibido: null, ganado: 0 } : semanaDeEstudioDelEntrenador(usuario, { hacer, anotar });
+  const deEstudio = !libre ? { recibido: null, ganado: 0 } : semanaDeEstudioDelEntrenador(usuario, { hacer, anotar });
   if (deEstudio.recibido) frenos.push({ tipo: 'seRecibio', carrera: deEstudio.recibido, opciones: formasDeTrabajarMas(partida) });
 
   const deClub = aplicarDecisionesDelClub(partida, decisiones.club, hacer);
@@ -123,16 +135,16 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const profe = profeDelEntrenador(mundo, entrenador);
   const alumnos = alumnosDelEntrenador(mundo, entrenador);
   const delPrincipal = consejosDelPrincipal(partida); // lo que le aconseja si es ayudante, con el estado de antes de la semana (v0.83)
-  aplicarPlanes(entrenador, profe, alumnos, decisiones);
+  aplicarPlanes(entrenador, profe, alumnos, afuera ? {} : decisiones);
 
   // Curso o capacitación del fin de semana: ocupa lo que quede del tiempo.
-  const hechoDeCurso = !vacaciones && (decisiones.curso || decisiones.capacitacion) ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
+  const hechoDeCurso = libre && (decisiones.curso || decisiones.capacitacion) ? haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) : null;
   if (hechoDeCurso) presupuesto.usadas = presupuesto.libre;
 
   // Presencia en las competencias de los alumnos (v0.45): sin decisión está en todas sin costo; si decide, cada una cuesta la acción y el viaje.
-  const { presentes, gasto: gastoDePresencia } = decideLaPresencia(partida, vacaciones ? [] : decisiones.presencia, alumnos, { hacer, pagable, avisos });
+  const { presentes, gasto: gastoDePresencia } = decideLaPresencia(partida, !libre ? [] : decisiones.presencia, alumnos, { hacer, pagable, avisos });
 
-  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, vacaciones, curso: hechoDeCurso, seleccion: deSeleccion, ganadoConSuTitulo: deEstudio.ganado };
+  const acciones = { club: deClub, charlas: 0, psicologo: 0, kinesiologia: 0, kinesiologoDelClub: 0, publicadas: 0, videos: 0, scouting: [], reclutados: [], reventa: false, tmt: null, vacaciones, pasantia: pagoDeLaPasantia, curso: hechoDeCurso, seleccion: deSeleccion, ganadoConSuTitulo: deEstudio.ganado };
   const deAlumno = (id) => alumnos.find((a) => a.id === id);
   for (const id of decisiones.charlas ?? []) {
     const a = deAlumno(id);
@@ -223,9 +235,9 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // Lo que el principal del club ve de su ayudante: los resultados se saben cuando avanza el mundo (v0.140).
   const antePrincipal = delPrincipal.principal && {
     consejos: contarConsejosDelPrincipal(partida, delPrincipal.principal, delPrincipal.consejos, { efectivas, presentes, profe }),
-    atendio: vacaciones || Boolean(hechoDeCurso) || Boolean(decisiones.plan) || Boolean(profe?.pedidosAceptados.length) || Boolean(presentes?.size) || efectivas.some((e) => e.estado === 'hecha' && POR_SUS_ALUMNOS.has(e.tipo)),
+    atendio: !libre || Boolean(hechoDeCurso) || Boolean(decisiones.plan) || Boolean(profe?.pedidosAceptados.length) || Boolean(presentes?.size) || efectivas.some((e) => e.estado === 'hecha' && POR_SUS_ALUMNOS.has(e.tipo)),
     acompano: Boolean(presentes?.size),
-    dejoSolos: !vacaciones && !hechoDeCurso && Boolean(presentes) && !competenciasElegidas(mundo, decisiones.presencia).length && competenciasParaAcompanar(mundo, alumnos).length > 0,
+    dejoSolos: libre && !hechoDeCurso && Boolean(presentes) && !competenciasElegidas(mundo, decisiones.presencia).length && competenciasParaAcompanar(mundo, alumnos).length > 0,
     curso: hechoDeCurso?.tipo === 'capacitacion' ? 'capacitacion' : hechoDeCurso?.completoNivel ? 'curso' : null,
   };
 
@@ -252,18 +264,20 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if (rol) {
     entrenador.semanasEnElRol += 1;
     entrenador.practica += rol.practicaPorSemana;
+    const aprendidos = afuera ? cerrarSemanaDePasantia(entrenador) : null;
+    if (aprendidos) avisos.push(llenar(PASANTIA.textos.volvio, { temas: aprendidos.map((t) => ATRIBUTOS_DE_ENTRENADOR[t].nombre).join(' y ') }));
     sincronizarProfe(mundo, entrenador);
   }
   novedadesDeAlumnos(partida, idsAntes, delMundo, r, frenos);
   anotarLaMejora(entrenador, delMundo);
   if (antePrincipal) cerrarSemanaConElPrincipal(partida, delPrincipal.principal, { ...antePrincipal, alumnos: delMundo, titulos, podios });
-  if (rol && !vacaciones) {
+  if (rol && libre) {
     aprenderDeLaSemana(entrenador, {
       alumnos: delMundo, plan: profe?.plan, efectivas, seleccion: deSeleccion, presencias: presentes ? presentes.size : Number(Object.keys(torneos.porAlumno).length > 0),
       coucheos: presencia.enVivo.reduce((s, p) => s + p.timeOuts + p.coucheos, 0), siguioAlPrincipal: antePrincipal?.consejos.consejosSeguidos > 0,
       pedidosAceptados: delMundo.some((a) => a.pedidoAlProfe?.aceptado), relacionConElPrincipal: entrenador.principal?.relacion,
       club: Boolean(partida.club), escuelita: Boolean(entrenador.escuelita), centro: Boolean(clubPropio?.altoRendimiento), tmt: Boolean(acciones.tmt?.ok),
-      capacitacion: hechoDeCurso?.tipo === 'capacitacion',
+      preparador: trabaja(entrenador, 'preparador'), analista: trabaja(entrenador, 'analista'), capacitacion: hechoDeCurso?.tema,
     });
     sincronizarProfe(mundo, entrenador);
   }
@@ -295,7 +309,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
       frenos.push({ tipo: 'ofertaSeleccion', ...oferta });
     }
   }
-  if (!hechoDeCurso) {
+  if (!hechoDeCurso && !entrenador.pasantia) {
     for (const evento of eventosDeLaSemana(mundo)) {
       if (evento.tipo === 'capacitacion') frenos.push({ tipo: 'cursoDisponible', evento: evento.detalle, capacitacion: true });
       else if (puedeAnotarseAlModulo(entrenador.formacion, evento, { edad: usuario.edad, practica: entrenador.practica }).ok) frenos.push({ tipo: 'cursoDisponible', evento: evento.detalle });
@@ -338,6 +352,19 @@ function seVaDeVacaciones(partida, { pagable, anotar }) {
   anotar('vacaciones', null, 'hecha');
   tomarseVacaciones(partida);
   return true;
+}
+
+/** Se va de pasantía si puede y le alcanza. */
+function seVaDePasantia(partida, pedidos, { pagable, anotar, avisos, acciones }) {
+  const temas = temasDeLaPasantia(pedidos);
+  const motivo = motivoDeNoPasantia(partida) ?? (temas.length ? null : 'Falta elegir qué estudiar');
+  if (motivo) { anotar('pasantia', null, 'noDisponible', motivo); return; }
+  const costo = costoDeLaPasantia(partida);
+  if (!pagable(costo, 'pasantia')) { anotar('pasantia', null, 'sinPlata'); return; }
+  anotar('pasantia', null, 'hecha');
+  empezarPasantia(partida, temas);
+  acciones(costo);
+  avisos.push(llenar(PASANTIA.textos.salio, { semanas: PASANTIA.semanas }));
 }
 
 /** Aplica el plan de sesiones, los pedidos aceptados y el plan del time-out de cada alumno. */
@@ -384,9 +411,12 @@ function haceElCurso(partida, decisiones, frenos, avisos, caja, bloqueos) {
   if (evento.tipo === 'capacitacion') {
     const costo = precio(economia, PRECIOS.capacitacion);
     if (!caja.pedir(costo)) { bloqueos.push({ concepto: 'capacitacion', monto: costo }); return null; }
-    entrenador.formacion.capacitaciones += 1;
-    entrenador.contactos.capacitaciones = (entrenador.contactos.capacitaciones ?? 0) + CURSOS.capacitacion.contactos;
-    return { tipo: 'capacitacion' };
+    if (entrenador.formacion.ultimaCapacitacion !== mundo.anio) { // la lectura de los cursos y los contactos, una vez por año
+      entrenador.formacion.capacitaciones += 1;
+      entrenador.formacion.ultimaCapacitacion = mundo.anio;
+      entrenador.contactos.capacitaciones = (entrenador.contactos.capacitaciones ?? 0) + CURSOS.capacitacion.contactos;
+    }
+    return { tipo: 'capacitacion', tema: ATRIBUTOS_DE_ENTRENADOR[decisiones.capacitacion] ? decisiones.capacitacion : CAPACITACION_CON_TEMA.temaPorDefecto };
   }
   const puede = puedeAnotarseAlModulo(entrenador.formacion, evento, { edad: usuario.edad, practica: entrenador.practica });
   if (!puede.ok) { avisos.push(puede.motivo); return null; }

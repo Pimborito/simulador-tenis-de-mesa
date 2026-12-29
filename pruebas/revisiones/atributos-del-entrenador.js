@@ -2,6 +2,7 @@
 // migración de un guardado viejo no le mueva el nivel y los tres pasados de ayudante. Uso: node pruebas/revisiones/atributos-del-entrenador.js
 // Tiene que dar todo `ok` y `errores 0`.
 
+import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
 import { crearJuego } from '../../api/juego.js';
 import { DE_AYUDANTE } from '../../data/carrera.js';
 import { nivelBase, nivelSegunAtributos, atributoDelEntrenador, aprenderDeLaSemana, efectoDelAtributo, nivelPorCategoria, conSuTrato } from '../../engine/entrenador/atributosDelEntrenador.js';
@@ -59,6 +60,39 @@ verificar(conSuTrato(con('trato', 30), 1) > 1 && conSuTrato(con('trato', 30), -1
 const alumnos = juego._partida().mundo.jugadores.filter((j) => j.profeId === e.profeId);
 const profe = juego._partida().mundo.clubes.flatMap((c) => c.profes).find((p) => p.id === e.profeId);
 verificar(Boolean(profe.nivelPorCategoria) && alumnos.every((a) => a.estado.planificado && a.planDelEntrenador.cumpleEnElBanco > 0), 'el profe y los alumnos lo llevan puesto');
+
+// v0.164.0: la capacitación con tema y la pasantía.
+const semanaDe = (tipo) => EVENTOS_CALENDARIO.filter((x) => x.tipo === tipo).map((x) => x.semana);
+verificar(semanaDe('capacitacion').length === 3, 'hay tres capacitaciones por año');
+juego._partida().economia.saldo = 20000000;
+const coach = () => juego._partida().entrenador;
+const avanzar = () => { for (const tipo of ['continuar', 'responderTodos']) { const r = juego.enviar({ tipo }); if (!r.ok) throw new Error(`${tipo}: ${r.motivo}`); } };
+juego._partida().mundo.semana = semanaDe('capacitacion')[0];
+const ojoAntes = atributoDelEntrenador(coach(), 'ojo');
+juego.enviar({ tipo: 'decidir', decision: { capacitacion: 'ojo' } });
+avanzar();
+verificar(atributoDelEntrenador(coach(), 'ojo') > ojoAntes + 0.8, `la capacitación sube el tema elegido (${(atributoDelEntrenador(coach(), 'ojo') - ojoAntes).toFixed(1)})`);
+const bancoAntes = atributoDelEntrenador(coach(), 'banco');
+const ida = juego.enviar({ tipo: 'pasantia', temas: ['banco'] });
+verificar(ida.ok, `puede pedir la pasantía (${ida.motivo ?? ''})`);
+avanzar();
+const suProfe = () => juego._partida().mundo.clubes.flatMap((c) => c.profes).find((p) => p.id === coach().profeId);
+verificar(coach().pasantia?.semanas === 3 && !suProfe().nivelPorCategoria, 'está afuera y entrenan con un suplente');
+for (let i = 0; i < 3; i++) avanzar();
+verificar(!coach().pasantia && atributoDelEntrenador(coach(), 'banco') > bancoAntes + 3 && Boolean(suProfe().nivelPorCategoria), `vuelve con el salto (${(atributoDelEntrenador(coach(), 'banco') - bancoAntes).toFixed(1)})`);
+verificar(!juego.enviar({ tipo: 'pasantia', temas: ['banco'] }).ok || juego._partida().mundo.anio !== coach().ultimaPasantia, 'una por año');
+
+juego._partida().mundo.semana = semanaDe('capacitacion')[1] - 1;
+{
+  let r = juego.enviar({ tipo: 'continuar' });
+  let freno = null;
+  for (let i = 0; i < 20 && r.estado?.freno; i++) {
+    if (r.estado.freno.tipo === 'cursoDisponible') { freno = r.estado.freno; break; }
+    r = juego.enviar({ tipo: 'responder', id: r.estado.freno.id, opcion: r.estado.freno.porDefecto });
+    if (!r.ok) { console.log(r.motivo); break; }
+  }
+  verificar(freno?.opciones.length === 10, 'el aviso de la capacitación deja elegir el tema');
+}
 
 console.log(`errores ${errores}`);
 process.exitCode = errores ? 1 : 0;

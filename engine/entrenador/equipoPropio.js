@@ -17,7 +17,7 @@ export const tieneEnSuEquipo = (entrenador, puesto) => Boolean(entrenador.equipo
 export const quienesSonSuEquipo = (entrenador) => PUESTOS_DEL_EQUIPO.filter((puesto) => tieneEnSuEquipo(entrenador, puesto));
 
 /** Si ese puesto está trabajando: lo tiene y es principal (sin un club donde ser principal, cobran igual pero no hay a quién ayudar). */
-const trabaja = (entrenador, puesto) => entrenador.rol === 'principal' && tieneEnSuEquipo(entrenador, puesto);
+export const trabaja = (entrenador, puesto) => entrenador.rol === 'principal' && tieneEnSuEquipo(entrenador, puesto);
 
 export const sueldoDe = (cuenta, puesto) => precio(cuenta, E[puesto].sueldoSemanal);
 

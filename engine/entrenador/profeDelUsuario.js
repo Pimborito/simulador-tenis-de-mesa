@@ -6,6 +6,7 @@
 //     plan del grupo y de cada alumno.
 // El estado del entrenador está en partida.entrenador (ver engine/entrenador/etapa.js).
 
+import { PASANTIA } from '../../data/atributosDeEntrenador.js';
 import { ROLES, ALUMNOS } from '../../data/entrenador.js';
 import { crearProfe } from '../mundo.js';
 import { nivelSegunAtributos, nivelPorCategoria } from './atributosDelEntrenador.js';
@@ -40,6 +41,10 @@ export function sincronizarProfe(mundo, entrenador) {
   if (!profe) return null;
   profe.nivel = nivelDeEntrenador(entrenador);
   profe.nivelPorCategoria = nivelPorCategoria(entrenador);
+  if (entrenador.pasantia) { // afuera, sus alumnos entrenan con un suplente
+    profe.nivel = Math.min(profe.nivel, PASANTIA.nivelDelSuplente);
+    delete profe.nivelPorCategoria;
+  }
   profe.estiloQueForma = entrenador.estiloQueForma;
   profe.especialidad = entrenador.especialidad;
   profe.rol = entrenador.rol;

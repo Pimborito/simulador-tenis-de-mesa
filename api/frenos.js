@@ -7,6 +7,7 @@
 // Cada tipo tiene `describir(partida, freno)` y, si pide decidir algo, `aplicar(partida, freno, clave, sesion)`: devuelve
 // `{ ok, motivo? , sigue? }` (con `sigue: true` el freno queda abierto, recalculado, por ejemplo con varias ofertas de marcas).
 
+import { ATRIBUTOS_DE_ENTRENADOR, CAPACITACION_CON_TEMA } from '../data/atributosDeEntrenador.js';
 import { delClub } from './vistas/clubes.js';
 import { porQueTeLlaman } from './vistas/puestoDePrincipal.js';
 import { clubDeDestino } from './vistas/grupoDeCompetencia.js';
@@ -38,6 +39,9 @@ import { EQUIPO_PERSONAL } from '../data/equipoPersonal.js';
 import { ALTO_RENDIMIENTO } from '../data/altoRendimiento.js';
 import { sumarTalento } from '../engine/entrenador/escuelita.js';
 import { talentoPublico } from './vistas/escuelita.js';
+
+/** Una opción por tema para una capacitación; `anotarme` a secas es el tema de siempre. */
+const opcionesDeTema = () => Object.entries(ATRIBUTOS_DE_ENTRENADOR).map(([clave, a]) => ({ clave: clave === CAPACITACION_CON_TEMA.temaPorDefecto ? 'anotarme' : `anotarme:${clave}`, texto: `Anotarme: ${a.nombre}` }));
 
 const ENTENDIDO = [{ clave: 'entendido', texto: 'Entendido' }];
 const aviso = (titulo, texto, datos = {}) => ({ titulo, texto, datos, opciones: ENTENDIDO, porDefecto: 'entendido' });
@@ -259,10 +263,11 @@ const TIPOS = {
   cursoDisponible: {
     describir: (partida, f) => ({
       titulo: f.capacitacion ? 'Hay una capacitación' : 'Hay un módulo del curso de entrenador', texto: `${f.evento}. Si te anotás ocupa el fin de semana.`, datos: { evento: f.evento, capacitacion: Boolean(f.capacitacion) },
-      opciones: [{ clave: 'anotarme', texto: 'Anotarme' }, { clave: 'ahora no', texto: 'Ahora no' }], porDefecto: 'ahora no',
+      opciones: [...(f.capacitacion ? opcionesDeTema() : [{ clave: 'anotarme', texto: 'Anotarme' }]), { clave: 'ahora no', texto: 'Ahora no' }], porDefecto: 'ahora no',
     }),
     aplicar: (partida, f, clave, sesion) => {
-      if (clave === 'anotarme') sesion.decisiones[f.capacitacion ? 'capacitacion' : 'curso'] = true;
+      const [anota, tema] = clave.split(':');
+      if (anota === 'anotarme') sesion.decisiones[f.capacitacion ? 'capacitacion' : 'curso'] = tema ?? true;
       return ok;
     },
   },

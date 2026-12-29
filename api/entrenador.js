@@ -2,6 +2,7 @@
 // La interfaz no arma el objeto de decisiones: manda "alternar la charla con Fulano" y la API lo hace solo si se puede (que queden
 // acciones, que el alumno tenga la edad, que alcance la plata).
 
+import { motivoDeNoPasantia, temasDeLaPasantia, costoDeLaPasantia } from '../engine/entrenador/pasantia.js';
 import { opcionesDePlan, planDelAlumno } from './vistas/comun.js';
 import { vistaDeLaFicha } from './vistas/ficha.js';
 import { vistaDePresencia } from './vistas/presencia.js';
@@ -140,6 +141,18 @@ export function irDeVacaciones(partida, decisiones, { ir = true }) {
   const motivo = porQueNoVacaciones(partida, decisiones);
   if (motivo) return { ok: false, motivo };
   decisiones.vacaciones = true;
+  return { ok: true };
+}
+
+/** Se va de pasantía (v0.164.0) a estudiar uno o dos atributos o, con `ir: false`, se arrepiente. */
+export function irDePasantia(partida, decisiones, { temas, ir = true }) {
+  if (!ir) { delete decisiones.pasantia; return { ok: true }; }
+  const elegidos = temasDeLaPasantia(temas);
+  if (!elegidos.length) return { ok: false, motivo: 'Elegí uno o dos atributos para estudiar' };
+  const motivo = motivoDeNoPasantia(partida) ?? (partida.economia.saldo < costoDeLaPasantia(partida) ? 'No te alcanza la plata' : null);
+  if (motivo) return { ok: false, motivo };
+  delete decisiones.vacaciones;
+  decisiones.pasantia = elegidos;
   return { ok: true };
 }
 

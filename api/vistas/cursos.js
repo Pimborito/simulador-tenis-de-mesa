@@ -3,6 +3,7 @@
 // calendario, con si puede anotarse. Solo lee. El módulo de esta semana se pide con `decidir` (`curso: true`); la capacitación solo en la etapa
 // entrenador (`capacitacion: true`). El motor también ofrece el módulo con el freno `cursoDisponible` cuando puede hacerlo.
 
+import { ATRIBUTOS_DE_ENTRENADOR } from '../../data/atributosDeEntrenador.js';
 import { CURSOS } from '../../data/entrenador.js';
 import { PRECIOS } from '../../data/economia.js';
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
@@ -50,6 +51,7 @@ export function vistaDeCursos(partida, decisiones = {}) {
         costo: dinero(esModulo ? costoDelModulo(economia, modulo.nivel, formacion) : precio(economia, PRECIOS.capacitacion)),
         puedeAnotarse: puede.ok, motivoDeNo: puede.ok ? null : puede.motivo,
         anotadoEstaSemana: distancia === 0 && (esModulo ? Boolean(decisiones.curso) : Boolean(decisiones.capacitacion)),
+        temas: esModulo ? null : Object.entries(ATRIBUTOS_DE_ENTRENADOR).map(([clave, a]) => ({ clave, nombre: a.nombre })),
       };
     })
     .sort((a, b) => a.enSemanas - b.enSemanas);
@@ -63,7 +65,7 @@ export function vistaDeCursos(partida, decisiones = {}) {
     decisionesPuestas: { curso: Boolean(decisiones.curso), capacitacion: Boolean(decisiones.capacitacion) },
     decisiones: [
       { clave: 'curso', texto: 'Hacer el módulo del curso de esta semana', via: 'decidir', pide: 'true', restricciones: 'Solo si hay un módulo esta semana del nivel que cursás, con la edad y la práctica que pide; ocupa el fin de semana (sábado y domingo a la mañana: no entrenás ni jugás); se paga de la plata propia, y sin plata el motor lo saltea' },
-      ...(esEntrenador ? [{ clave: 'capacitacion', texto: 'Ir a la capacitación de esta semana', via: 'decidir', pide: 'true', restricciones: 'Solo si hay una capacitación esta semana; no pide nivel; suma lectura táctica y contactos; se paga de la plata propia' }] : []),
+      ...(esEntrenador ? [{ clave: 'capacitacion', texto: 'Ir a la capacitación de esta semana', via: 'decidir', pide: 'el tema (clave de un atributo) o `true`', restricciones: 'Solo si hay una capacitación esta semana; no pide nivel; sube el atributo elegido (con `true`, lectura táctica) y, la primera del año, suma lectura y contactos; se paga de la plata propia' }] : []),
       { clave: 'cursoDisponible', texto: 'Anotarme cuando el motor lo ofrece', via: 'freno', pide: 'freno `cursoDisponible` (`anotarme` o `ahora no`)', restricciones: 'Aparece solo cuando hay un módulo o una capacitación que se puede hacer; anotarme equivale a mandar `curso` o `capacitacion`' },
     ],
   };
