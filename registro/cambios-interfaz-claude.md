@@ -316,6 +316,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 29/12/2026 | pendiente (no traba) | **Nombres de los pasados de ayudante** (Román, 29/12): que se lea **"De barrio"** en lugar de "De comedor" y **"De selección"** en lugar de "De gran torneo" (`DE_AYUDANTE.pasados[...].nombre`). "De club" queda. Solo cambia el texto: las claves (`comedor`, `club`, `granTorneo`) y los números siguen igual |
 | 29/12/2026 | **hecho** (motor v0.166.2; usado en la interfaz el 29/12) | **Elegir el tipo de entrenador: en cada tipo del freno, mandar sus tres atributos.** `tipoDeEntrenador` trae `datos.tipos` con nombre, texto y tope, pero no cuáles son los tres de cada uno ni cuánto tiene hoy. Para mostrarlos, la interfaz hoy asume que formador es el grupo Enseñar, estratega Partido y conductor Personas, y los lee de `atributosDelEntrenador` |
 | 29/12/2026 | resuelto (v0.166.0). La credencial ya lo usa (29/12) | **La beca de proyección: mandar cuántos viajes paga en el año.** `torneosDeAfuera.beca` trae `viajesQueQuedan` pero no el total (hoy 4), y la credencial dibuja un cupón por cada viaje, con los usados marcados |
 | 29/12/2026 | resuelto (v0.165.0): ya no lo ofrece | **De entrenador sin título, `estudioYTrabajo` dice que "Facultad a medio ritmo y medio trabajo" se puede** (`puede: true`, pide la carrera), y al mandarlo contesta que solo se puede tener medio trabajo con un título de fuera del deporte. |
