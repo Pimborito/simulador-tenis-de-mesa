@@ -6,12 +6,14 @@ import { limpio } from '../../comun/objetos/piezas.js';
 const SOBRES = { basico: 'Básico', bueno: 'Bueno', profesional: 'Profesional' };
 const CIRCULO = '<svg class="circulo" viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><path d="M47 6C30-1 6 4 4 19c-2 15 24 20 40 14C62 26 58 8 34 4"/></svg>';
 
+/** Los renglones de unos atributos: nombre, barra y número. Con `marca`, una raya en la barra donde está ese valor. */
+export const renglones = (atributos, detalle = null) => `<ul class="atributos">${atributos.map((a) => `<li class="${a.flojo ? 'flojo' : ''}"><span class="nombre">${detalle ? `<button class="se-toca" data-a="detalle:${a.clave}" aria-expanded="${Boolean(detalle(a))}">${limpio(a.nombre)}</button>` : `<span>${limpio(a.nombre)}</span>`}${a.subio ? '<i class="subio" title="Subió la semana pasada">▲</i>' : ''}${a.cambio ? `<i class="${a.cambio > 0 ? 'subio' : 'bajo'}">${a.cambio > 0 ? '+' : '−'}${Math.abs(a.cambio)}</i>` : ''}</span>
+  <span class="barra"><span style="width:${a.valor}%"></span>${a.marca ? `<i class="marca" style="left:${a.marca}%"></i>` : ''}</span><b>${a.valor}${a.mejor ? CIRCULO : ''}</b></li>${detalle?.(a) ?? ''}`).join('')}</ul>`;
 /**
  * Un grupo: cada atributo con su barra pintada con lápiz, el mejor en un círculo y el más flojo subrayado.
  * Con `detalle`, cada renglón se toca y abajo aparece lo suyo: `detalle(atributo)` devuelve lo que se ve, o '' si está cerrado.
  */
-export const grupo = (parte, nombre, { promedio, atributos }, detalle = null) => `<h2${parte ? ` data-parte="${parte}"` : ''}>${nombre}<b class="general">${promedio}</b></h2><ul class="atributos">${atributos.map((a) => `<li class="${a.flojo ? 'flojo' : ''}"><span class="nombre">${detalle ? `<button class="se-toca" data-a="detalle:${a.clave}" aria-expanded="${Boolean(detalle(a))}">${limpio(a.nombre)}</button>` : `<span>${limpio(a.nombre)}</span>`}${a.subio ? '<i class="subio" title="Subió la semana pasada">▲</i>' : ''}${a.cambio ? `<i class="${a.cambio > 0 ? 'subio' : 'bajo'}">${a.cambio > 0 ? '+' : '−'}${Math.abs(a.cambio)}</i>` : ''}</span>
-  <span class="barra"><span style="width:${a.valor}%"></span></span><b>${a.valor}${a.mejor ? CIRCULO : ''}</b></li>${detalle?.(a) ?? ''}`).join('')}</ul>`;
+export const grupo = (parte, nombre, { promedio, atributos }, detalle = null) => `<h2${parte ? ` data-parte="${parte}"` : ''}>${nombre}<b class="general">${promedio}</b></h2>${renglones(atributos, detalle)}`;
 const referencias = (atributos) => `<p class="referencias">${atributos.some((a) => a.subio) ? '<span><i class="subio">▲</i> subió la semana pasada</span>' : ''}<span class="lo-mejor">lo mejor</span><span class="a-trabajar">a trabajar</span></p>`;
 
 function material(accion) {
