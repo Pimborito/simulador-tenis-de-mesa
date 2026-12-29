@@ -3,6 +3,7 @@ import { casilla, icono, LAMINAS, limpio } from '../cuaderno-01/dibujos.js';
 import { nombreDelPlan } from '../cuaderno-01/nota.js';
 import { recorteListo } from './avance/fotos.js';
 import { enLaHoja, sobreLaGrilla } from './campamento.js';
+import { deLaConcentracion } from './concentracion.js';
 import { deLaEscuela } from './escuela.js';
 import { foto } from './foto.js';
 import { ejerciciosDelTurno, profeEnLaHoja } from './profe.js';
@@ -22,7 +23,7 @@ function grilla({ dias, propios, elegida, distintas, paraPoner, escudo }, encima
   }).join('')}</div>`).join('');
   return `<div class="columnas"><b></b>${[['amanecer', 'Mañana'], ['tarde', 'Tarde'], ['noche', 'Noche']].map(([i, t]) => `<span>${icono(i, 24)}${t}</span>`).join('')}</div><div class="grilla">${filas}${encima}</div>`;
 }
-export const semana = (d) => `<header>${flecha('salir', 'Volver a la habitación')}<img src="${TITULO}" alt="Mi semana"><p class="fecha">${limpio(d.inicio.fecha)}</p>${deLaEscuela(d)}</header>${grilla(d, d.campamento ? sobreLaGrilla(d.campamento) : '')}`;
+export const semana = (d) => `<header>${flecha('salir', 'Volver a la habitación')}<img src="${TITULO}" alt="Mi semana"><p class="fecha">${limpio(d.inicio.fecha)}</p>${deLaConcentracion(d)}${deLaEscuela(d)}</header>${grilla(d, d.campamento ? sobreLaGrilla(d.campamento) : '')}`;
 export const propuesta = (d) => `<header>${flecha('volver', 'Volver a mi semana')}<h1 class="titulo-pegado">${nombreDelPlan(d.propuesta)}</h1><p class="fecha">${d.distintas.size ? `<i class="resaltador"></i>${d.distintas.size} ${d.distintas.size === 1 ? 'cambio' : 'cambios'} contra tu semana` : 'Igual que tu semana'}</p></header>${grilla(d)}`;
 
 function franja(d) {

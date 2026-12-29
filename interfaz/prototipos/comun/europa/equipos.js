@@ -31,6 +31,8 @@ export const equipoDe = (nombre) => ({ id: `europa ${nombre}`, nombre, identidad
 /** El club donde juega hoy: el de Europa mientras vive allá. `null` si no tiene. @param {object} inicio la pantalla `inicioJugador` de la API */
 export const clubDeHoy = ({ europa, clubId, club, identidadDelClub }) => (europa ? equipoDe(europa.equipo) : clubId ? { id: clubId, nombre: club, identidad: identidadDelClub } : null);
 export const VIVE_ALLA = 'Vive en Mirandela';
+/** Concentrada con la Selección, su casa de la semana es el centro aunque siga viviendo acá. */
+export const concentradoEnElCentro = (sexo) => (sexo === 'f' ? 'Concentrada en Mirandela' : 'Concentrado en Mirandela');
 
 /** La próxima fecha de su equipo: "La semana que viene jugás la semifinal contra Sporting CP" o "En 2 semanas jugás contra Sporting CP, de local". */
 export function fechaEscrita({ cuando, fase, rival, deLocal }) {

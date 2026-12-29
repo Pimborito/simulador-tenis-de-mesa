@@ -78,12 +78,22 @@ function portadaDeLaSeleccion({ selecciones, selectivos, torneos, lugares }) {
   const espera = selectivos.find((s) => s.estado === 'reserva'); if (espera) return { titulo: 'Quedaste como reserva', texto: `Selectivo ${espera.categoria.nombre}: si alguno no puede ir, te llaman.` };
   return { titulo: 'Todavía no te llamaron', texto: 'A la Selección se entra por los selectivos. Subí en el Ranking Nacional para que te convoquen.' };
 }
+/** La concentración de estas semanas, si lo llamaron: va en su propia tarjeta, con su aviso de que no va. */
+function concentracionALaVista(c) {
+  if (!c) return null;
+  const queda = c.quedanSemanas === 1 ? 'Es la última semana.' : `Quedan ${c.quedanSemanas} semanas.`;
+  return {
+    clave: 'concentracion', antes: 'Concentración', adentro: c.va, puedeAvisar: c.puedeCambiar, noVa: !c.va, siNoVa: 'Volvés a tu club. La semana que hayas armado se pierde.',
+    titulo: c.va ? 'Estás en Mirandela' : 'No vas a Mirandela', texto: c.va ? `Para el ${c.torneo}. ${queda}` : `Era para el ${c.torneo}. Seguís en tu club.`,
+    enCorto: c.va ? `Concentración para el ${c.torneo}.` : 'No vas a la concentración.',
+  };
+}
 /** Sin el continente que algunos traen entre paréntesis. */
 const sinContinente = (t) => ({ ...t, nombre: t.nombre.replace(/ \(.+\)$/, '') });
 /** `sexo`: el del jugador, para decirle convocado o convocada. */
-export function seleccionALaVista(s, sexo) {
+export function seleccionALaVista(s, sexo, concentracion) {
   const torneos = s.torneos.map(sinContinente); const { convocados, porRanking } = s.lugares;
-  return { ...s, convocado: sexo === 'f' ? 'Convocada' : 'Convocado', torneos, selectivos: s.selectivos.map((x) => ({ ...x, convocados, porRanking })), portada: portadaDeLaSeleccion({ ...s, torneos }) };
+  return { ...s, convocado: sexo === 'f' ? 'Convocada' : 'Convocado', torneos, selectivos: s.selectivos.map((x) => ({ ...x, convocados, porRanking })), portada: portadaDeLaSeleccion({ ...s, torneos }), concentracion: concentracionALaVista(concentracion) };
 }
 
 /** Los cursos: el próximo fin de semana del nivel que cursa y los tres niveles. */
@@ -94,12 +104,13 @@ function cursosDe({ niveles, proximos, cursando, practica, decisionesPuestas }, 
 }
 
 /** Cuántas cosas hay para mirar en cada app. */
-const pendientesDe = (redes, c, { portada }) => ({ redes: 0, seleccion: portada.clave && !portada.noVa ? 1 : 0, marcas: redes.ofertas.length + redes.contratosVigentes.filter((x) => x.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 });
+const porContestar = (t) => (t?.clave && !t.noVa && t.puedeAvisar !== false ? 1 : 0);
+const pendientesDe = (redes, c, { portada, concentracion }) => ({ redes: 0, seleccion: porContestar(portada) || porContestar(concentracion), marcas: redes.ofertas.length + redes.contratosVigentes.filter((x) => x.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 });
 /** Si el celular tiene algo para mirar: lo pregunta la habitación. */
-export const hayAlgoEnElCelular = ({ redes, cursos, seleccion, edad }) => Object.values(pendientesDe(redes, cursosDe(cursos, edad), seleccionALaVista(seleccion))).some(Boolean);
+export const hayAlgoEnElCelular = ({ redes, cursos, seleccion, edad, concentracion }) => Object.values(pendientesDe(redes, cursosDe(cursos, edad), seleccionALaVista(seleccion, undefined, concentracion))).some(Boolean);
 
 export function celularALaVista({ inicio, redes, cursos, seleccion, jugados, historia, titulos, retrato }) {
-  const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad); const laSeleccion = seleccionALaVista(seleccion, inicio.persona.sexo);
+  const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad); const laSeleccion = seleccionALaVista(seleccion, inicio.persona.sexo, inicio.concentracion);
   return {
     semana, mes, sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` }, retrato, nombre: inicio.persona.completo, club: clubDeHoy(inicio),
     redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: Number(mes.split(' ').at(-1)) } }) },

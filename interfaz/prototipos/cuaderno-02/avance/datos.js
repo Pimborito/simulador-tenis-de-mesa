@@ -20,7 +20,7 @@ const enTotal = ({ valor, progreso }) => valor + progreso;
 /** Cómo está el jugador en este momento. */
 export async function comoEsta() {
   const [ficha, inicio] = await Promise.all([ver('fichaJugador'), ver('inicioJugador')]);
-  return { atributos: ficha.grupos.flatMap((g) => g.atributos), estado: ficha.estado, saldo: inicio.saldo, fecha: inicio.fecha, europa: inicio.europa };
+  return { atributos: ficha.grupos.flatMap((g) => g.atributos), estado: ficha.estado, saldo: inicio.saldo, fecha: inicio.fecha, europa: inicio.europa, concentracion: inicio.concentracion };
 }
 
 /** Los días como están en el plan: lo que se ve mientras el motor juega la semana. */
@@ -79,6 +79,9 @@ export function balanceDe(semanas, { motivos = [] } = {}) {
   };
 }
 
+/** La concentración que empezó con esta semana, si va. */
+export const empiezaConcentracion = ({ antes, despues }) => (despues.concentracion?.va && despues.concentracion.nombre !== antes.concentracion?.nombre ? despues.concentracion : null);
+export const noIrAConcentrarse = () => enviar('noIrALaConcentracion', { noVa: true });
 export const torneosDeLaSemana = async () => (await ver('inscripciones')).torneos;
 /** Contesta un aviso y devuelve el siguiente, si hay. */
 export async function contestar(freno, clave) { return (await enviar('responder', { freno: freno.id, clave })).estado.freno ?? null; }

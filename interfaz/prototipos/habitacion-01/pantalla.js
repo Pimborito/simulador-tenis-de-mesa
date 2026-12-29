@@ -10,7 +10,7 @@ import { armarPieza, fotosDeLaPieza } from './pieza.js';
 const aca = (ruta) => new URL(ruta, import.meta.url);
 /** A qué pantalla lleva cada cosa, si no se llama igual. */
 const A_DONDE = { jugador: ['perfil'], bandera: ['club'] };
-const cabecera = ({ persona, nivel, club, donde, fecha, saldo }) => tarjeta({ persona, club, fecha, saldo, renglon: `${persona.edad} años${donde ? ` · ${donde}` : ''} · Nivel <b>${nivel}</b>` });
+const cabecera = ({ persona, nivel, club, donde, abajo, fecha, saldo }) => tarjeta({ persona, club, abajo, fecha, saldo, renglon: `${persona.edad} años${donde ? ` · ${donde}` : ''} · Nivel <b>${nivel}</b>` });
 
 async function leer({ enviar, ver }) {
   const claves = { ...DE_DONDE_SALE, historial: 'historialEconomia' };

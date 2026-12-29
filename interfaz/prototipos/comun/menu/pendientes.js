@@ -11,7 +11,7 @@ export function conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, curs
   return Object.entries({
     cuaderno: semanaVacia || plantilla.avisoDelPlan,
     laptop: torneos.some((t) => t.puedeAnotarse) && !torneos.some((t) => t.inscripto),
-    celular: hayAlgoEnElCelular({ redes, cursos, seleccion, edad: inicio.persona.edad }),
+    celular: hayAlgoEnElCelular({ redes, cursos, seleccion, edad: inicio.persona.edad, concentracion: inicio.concentracion }),
     jugador: inicio.estado.lesion,
     bandera: inicio.competenciasDeLaSemana.some((c) => c.tipo === 'libroPases'),
     lata: economia.enAjuste || economia.saldoNumero < 0,

@@ -1,5 +1,5 @@
 // De lo que contesta la API a lo que se ve en la pieza. Funciones puras: no tocan la pantalla.
-import { clubDeHoy, VIVE_ALLA } from '../comun/europa/equipos.js';
+import { CENTRO, clubDeHoy, concentradoEnElCentro, equipoDe, VIVE_ALLA } from '../comun/europa/equipos.js';
 import { conAlgoParaHacer } from '../comun/menu/pendientes.js';
 import { nivelDeLaLata, plural } from '../lata-01/datos.js';
 import { medallaDe } from '../torneos-01/datos.js';
@@ -25,9 +25,9 @@ function comoDuele({ lesion, volviendo }) {
 }
 
 export function piezaALaVista({ inicio, plantilla, inscripciones, redes, cursos, seleccion, economia, historial, legado, jugados }) {
-  const { persona, nivel, fecha, saldo, europa } = inicio;
+  const { persona, nivel, fecha, saldo, europa, concentracion } = inicio; const enElCentro = concentracion?.va; // mientras dura, la pieza lleva lo del centro
   return {
-    persona, nivel, fecha, saldo, club: clubDeHoy(inicio), donde: europa ? VIVE_ALLA : '',
+    persona, nivel, fecha, saldo, club: enElCentro ? equipoDe(CENTRO) : clubDeHoy(inicio), donde: europa ? VIVE_ALLA : '', abajo: enElCentro ? concentradoEnElCentro(persona.sexo) : '',
     ganado: loGanado(jugados, legado.vidaActual.listaDeTitulos, seleccion), lata: nivelDeLaLata(economia, historial).nivel, lesion: comoDuele(inicio.estado),
     pendientes: conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, cursos, seleccion, economia, legado }),
   };

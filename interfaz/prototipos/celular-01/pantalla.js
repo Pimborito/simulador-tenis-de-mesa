@@ -43,7 +43,7 @@ function montar({ vida, app, datos }, { vidas, ir, volver, senal }) {
     despedir: () => hacer('communityManager', { contratar: false }, 'Ya no te lleva las redes.'),
     async romper(id) { s.marca = null; await hacer('romperContrato', { id }, 'Rompiste el contrato y pagaste la multa.'); },
     curso: (si) => hacer('decidir', { decision: { curso: si === 'si' } }, si === 'si' ? 'Anotado para este fin de semana.' : 'Te borraste del curso.'),
-    async noVoy(cual) { const [clave, si] = cual.split(':'); await hacer('noIrConLaSeleccion', { clave, noVa: si === 'si' }, si === 'si' ? 'Avisaste que no vas.' : 'Avisaste que vas.'); },
+    async noVoy(cual) { const [clave, si] = cual.split(':'); const noVa = si === 'si'; const [mensaje, contenido] = clave === 'concentracion' ? ['noIrALaConcentracion', { noVa }] : ['noIrConLaSeleccion', { clave, noVa }]; await hacer(mensaje, contenido, noVa ? 'Avisaste que no vas.' : 'Avisaste que vas.'); },
     publicar: () => ir('cuaderno', { vida }, { reemplaza: true }),
     salir: () => volver('habitacion', { vida }),
   };

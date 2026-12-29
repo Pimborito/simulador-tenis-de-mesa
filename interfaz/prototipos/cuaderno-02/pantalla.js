@@ -86,7 +86,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     verLoQueViene: () => ir('laptop', { vida }),
     aceptar: () => guardar(aceptarPropuesta()), liberar: () => guardar(ponerEn([s.elegida], { tipo: 'libre' })), deshacer: () => deshacer && guardar(deshacer()),
     guardar() { const { actividad, casillas } = leerSeleccion(formulario, s.plan, s.elegida, s.editando); return guardar(ponerEn(casillas, actividad)); },
-    avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), verTorneos() { destino = ['laptop']; return avance.seguir(); }, irDesde(cual) { const [tipo, clave] = cual.split(':'); destino = DESTINOS[tipo].a; return avance.contestar(clave); }, contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
+    avanzar: () => andar(avance.avanzar), saltar: () => andar(avance.hastaQuePaseAlgo), seguir: () => avance.seguir(), noIrAConcentrarse: () => avance.noIrAConcentrarse(), verTorneos() { destino = ['laptop']; return avance.seguir(); }, irDesde(cual) { const [tipo, clave] = cual.split(':'); destino = DESTINOS[tipo].a; return avance.contestar(clave); }, contestar: (clave) => avance.contestar(clave), torneo: (i) => avance.verTorneo(i), sacarPapel: () => avance.sacarPapel(),
     frenos: () => avance.ponerPapel(papelDelJugador(s.elegidos)), freno: (clave) => elegirFreno(clave, !s.elegidos[clave]), maximo: (n) => elegirFreno('maximo', Number(n)),
     salir: alaCasa,
   };

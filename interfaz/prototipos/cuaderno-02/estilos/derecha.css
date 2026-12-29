@@ -52,3 +52,4 @@
 /* Lo que va a dar el profe en el turno elegido: va en el lugar de la foto, con lo que trabaja cada ejercicio. */
 .del-turno { align-self: start; min-width: 0; padding-top: .4cqw; } .del-turno ul { margin: 0; padding: 0; list-style: none; } .del-turno li { padding: 1cqw 0; border-top: 1px dashed #65432166; } .del-turno li:first-child { border-top: 0; padding-top: 0; }
 .del-turno li b { display: block; font: italic 4.6cqw/1.05 b; } .del-turno li small { display: block; font: 3.1cqw/1.2 n; color: #5b5247; } .derecha .del-turno p { margin-top: .8cqw; font: 3.4cqw/1.2 mano; color: #1d3f7a; }
+.pagina.izquierda:has(.de-la-concentracion + .de-la-escuela) { grid-template-rows: 17.4% 12.4% minmax(0, 1fr); } .pagina .de-la-concentracion + .de-la-escuela { margin-top: 0; }

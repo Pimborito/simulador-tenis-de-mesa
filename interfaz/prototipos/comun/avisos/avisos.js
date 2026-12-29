@@ -69,6 +69,13 @@ const ofertasDeEuropa = ({ datos: { ofertas }, porDefecto }) => papelDeEuropa('T
 /** Su equipo de allá quiere que siga. Decir que no lo deja pendiente en el contrato, en Mi club. */
 const renovacionDeEuropa = ({ titulo, texto, datos: o }) => papelDeEuropa(limpio(titulo), limpio(texto), [contrato(o, dato('Contrato', 'Una temporada más') + dato('Hasta', o.hasta.texto.split(' · ')[1]), `<button data-a="contestar:renovar">Renovar con ${limpio(o.equipo)}</button>`)], '<button class="tranquila" data-a="contestar:no">Vuelvo cuando termine</button>');
 
+/** El aviso de la semana en que empieza una concentración: no viene como freno, sale de `inicioJugador.concentracion`. */
+export const avisoDeConcentracion = ({ torneo, desde, hasta }) => `<article class="aviso-del-motor aviso-federacion" role="dialog" aria-labelledby="titulo-del-aviso">
+    <header>${EMBLEMA}<span>${MEMBRETES.federacion}</span></header><h2 id="titulo-del-aviso">Concentración en Mirandela</h2>
+    <p>De la semana ${desde.semana} a la ${hasta.semana} entrenás en el centro de Mirandela para el ${limpio(torneo)}. El cuaderno trae la semana de allá y no podés jugar los torneos de acá.</p>
+    <p>Si no vas, seguís en tu club.</p>
+    <div class="aviso-opciones varias"><button data-a="seguir">Voy</button><button class="tranquila" data-a="noIrAConcentrarse">No voy</button></div></article>`;
+
 /** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla */
 export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false }) {
   if (freno.tipo === 'ofertaClub') return ofertasDeClub(freno);

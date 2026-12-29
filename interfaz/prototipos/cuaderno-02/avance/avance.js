@@ -1,11 +1,11 @@
 // Avanzar la semana de principio a fin: la hoja gira, pasan los días, gira otra vez con el balance y llegan los avisos.
 
-import { avisoDelMotor } from '../../comun/avisos/avisos.js';
+import { avisoDeConcentracion, avisoDelMotor } from '../../comun/avisos/avisos.js';
 import { planilla } from '../../comun/avisos/planilla.js';
 import { bajarFotos } from '../../comun/pantalla/fotos.js';
 import { fotoDe, llegadaDe, postal, regresoDe } from '../../comun/europa/postal.js';
 import { enPc } from '../vista.js';
-import { anioCerrado, balanceDe, comoEsta, contestar, diasDelPlan, jugarSemana, torneosDeLaSemana } from './datos.js';
+import { anioCerrado, balanceDe, comoEsta, contestar, diasDelPlan, empiezaConcentracion, jugarSemana, noIrAConcentrarse, torneosDeLaSemana } from './datos.js';
 import { crearSinPlata, dichoSinPlata, enRojo, torneoQueFrena } from './frenos.js';
 import { pasarA } from './giro.js';
 import { cierre, competencias, dias, fotoGrande, hoy, mejoras } from './paginas.js';
@@ -21,14 +21,14 @@ const CON_TORNEOS = `<div class="dos-botones"><button class="ver-torneos" data-a
 /** @param {{ mesa: HTMLElement, papeles: HTMLElement, alTerminar: () => Promise<void> }} op `alTerminar`: con todo contestado, queda en la semana nueva */
 export function crearAvance({ mesa, papeles, alTerminar }) {
   const ritmo = crearRitmo(); const recorrido = crearRecorrido({ mesa, papeles, ritmo, todasLasBarras: () => enPc.matches });
-  let semanas = []; let escudo = ''; let freno = null; let terminada = false; let corriendo = false; let mirando = false; let motivos = []; let hayTorneo = false; let llegada = null; const sinPlata = crearSinPlata();
+  let semanas = []; let escudo = ''; let freno = null; let terminada = false; let corriendo = false; let mirando = false; let motivos = []; let hayTorneo = false; let llegada = null; let concentracion = null; const sinPlata = crearSinPlata();
 
   const hojasDeLaSemana = (titulo, lista, { atributos }) => ({ izquierda: dias({ titulo, dias: lista, escudo }), derecha: hoy({ titulo: 'Empieza la semana', texto: '', atributos: enPc.matches ? atributos : [] }), boton: VER_TODO });
   function hojasDelBalance() { const b = balanceDe(semanas, { motivos }); return { izquierda: mejoras(b), derecha: cierre(b) + competencias(b), boton: hayTorneo ? CON_TORNEOS : SEGUIR }; }
 
   /** Lo que tienen en común avanzar una semana y varias. `d`: lo que se ve en el cuaderno al tocar el botón. */
   async function andar(d, tarea) {
-    semanas = []; motivos = []; hayTorneo = false; llegada = null; escudo = d.escudo; corriendo = true; ritmo.empezar();
+    semanas = []; motivos = []; hayTorneo = false; llegada = null; concentracion = null; escudo = d.escudo; corriendo = true; ritmo.empezar();
     let final; // el aviso con que se terminó su carrera de jugador en el medio de la semana
     try {
       const antes = await comoEsta(); const primera = jugarSemana(antes); // el motor juega mientras la hoja gira
@@ -37,7 +37,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
       motivos.push(...semanas.filter((s) => s.noSalio).map((s) => `Lo que elegiste en las pruebas no salió. ${s.noSalio}.`));
     } finally { corriendo = false; }
     terminada = Boolean(final); if (terminada) { freno = final; return avisar(); } // sin balance: derecho a los avisos
-    await pasarA(mesa, hojasDelBalance()); freno = semanas.at(-1).freno; llegada = seFue(semanas.at(-1));
+    await pasarA(mesa, hojasDelBalance()); freno = semanas.at(-1).freno; llegada = seFue(semanas.at(-1)); concentracion = empiezaConcentracion(semanas.at(-1));
   }
   async function contar(semana) { recorrido.escribirDias(semana, escudo); await recorrido.mostrar(semana); }
 
@@ -45,7 +45,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
   async function paroPor(semana) {
     const nuevoSinPlata = sinPlata.esNuevo(semana); if (nuevoSinPlata) motivos.push(dichoSinPlata(semana));
     while (semana.freno?.tipo === 'sinPlata' && !nuevoSinPlata) semana.freno = await contestar(semana.freno, semana.freno.porDefecto);
-    motivos.push(...enRojo(semana)); return Boolean(semana.freno || semana.torneos.length);
+    motivos.push(...enRojo(semana)); return Boolean(semana.freno || semana.torneos.length || empiezaConcentracion(semana));
   }
 
   /** Una sola. Devuelve el aviso del final si en ella se le terminó la carrera. */
@@ -84,7 +84,10 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
   async function avisar() {
     if (llegada) { const de = llegada; llegada = null; return ponerPostal(de, 'seguir'); }
     if (freno?.tipo === 'volvioDeEuropa') return ponerPostal(regresoDe(freno.datos), `contestar:${freno.porDefecto}`);
-    if (!freno || freno.tipo === 'sinClub') { sacarPapel(); return alTerminar(); } // las propuestas para entrenar van después del resumen de la carrera
+    if (!freno || freno.tipo === 'sinClub') { // las propuestas para entrenar van después del resumen de la carrera
+      if (concentracion) { const c = concentracion; concentracion = null; return ponerPapel(avisoDeConcentracion(c)); }
+      sacarPapel(); return alTerminar();
+    }
     return ponerPapel(avisoDelMotor(freno, { escudo, conDestino: !terminada, anio: freno.tipo === 'finDeAnio' ? await anioCerrado(freno.datos.anio) : null }));
   }
 
@@ -93,6 +96,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
     avanzar: (d) => andar(d, una),
     hastaQuePaseAlgo: (d) => andar(d, (semana) => varias(semana, d)),
     seguir: avisar,
+    async noIrAConcentrarse() { await noIrAConcentrarse(); await avisar(); },
     async contestar(clave) { freno = await contestar(freno, clave); await avisar(); },
     verTorneo(i) { ponerPapel(`${planilla(semanas.flatMap((s) => s.torneos)[i])}<button class="goldbtn" data-a="sacarPapel">Cerrar</button>`); },
     ponerPapel, sacarPapel,

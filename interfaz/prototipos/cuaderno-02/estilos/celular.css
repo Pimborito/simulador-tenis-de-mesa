@@ -31,3 +31,6 @@ body:not(:has(#mesa[data-vista=semana])) .del-menu { display: none; } /* eligien
 .pie .lo-del-profe { position: relative; } .pie .lo-del-profe::after { content: ''; position: absolute; inset: -22px 0 -4px; }
 /* Con poco alto no hay lugar para dos renglones: queda uno, cortado, y el resto se lee en el papel. */
 @media (max-height: 820px) { .pie .lo-del-profe span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .pie .lo-del-profe { width: 100%; padding-block: 1px; } }
+/* Concentrada y con algo de la escuela: son dos renglones bajo la fecha y la grilla les hace lugar. */
+.hoja:has(.de-la-concentracion + .de-la-escuela) { grid-template-rows: 8.5% 14.6% 55.4% 14.8% 6.7%; } .de-la-concentracion + .de-la-escuela { margin-top: .4cqw; }
+@media (max-height: 820px) { .hoja:has(.de-la-concentracion + .de-la-escuela) .columnas svg { display: none; } }

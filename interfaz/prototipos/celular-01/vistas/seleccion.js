@@ -11,9 +11,9 @@ const hojita = ({ semana, texto }) => `<span class="hojita-de-semana"><i>Sem</i>
 const lista = (titulo, filas) => (filas.length ? `<h2 class="titulo-de-lista">${titulo}</h2>${filas.join('')}` : '');
 
 /** Lo más importante de hoy, sobre la bandera. */
-function portada({ portada: p }, { confirma }) {
+function portada(p, { confirma }) {
   const noIr = !p.puedeAvisar ? '' : p.noVa ? `<p class="por-que-no">Avisaste que no vas.</p><button class="suave" data-a="noVoy:${p.clave}:no">Al final voy</button>`
-    : confirma === 'noVoy' ? `<p class="por-que-no"><b>¿Avisás que no vas?</b> ${p.siNoVa}</p><div class="dos"><button class="suave" data-a="confirmar">Mejor voy</button><button class="fuerte" data-a="noVoy:${p.clave}:si">No voy</button></div>` : '<button class="suave" data-a="confirmar:noVoy">Avisar que no voy</button>';
+    : confirma === `noVoy-${p.clave}` ? `<p class="por-que-no"><b>¿Avisás que no vas?</b> ${p.siNoVa}</p><div class="dos"><button class="suave" data-a="confirmar">Mejor voy</button><button class="fuerte" data-a="noVoy:${p.clave}:si">No voy</button></div>` : `<button class="suave" data-a="confirmar:noVoy-${p.clave}">Avisar que no voy</button>`;
   return `<section class="tarjeta-del-celular bandera ${p.adentro ? 'adentro' : ''}"><i class="sol">${SOL}</i>${p.antes ? `<small>${p.antes}</small>` : ''}<h2>${escrito(p.titulo)}</h2><p>${escrito(p.texto)}</p>${noIr}</section>`;
 }
 
@@ -47,5 +47,7 @@ function selectivo(s, convocado) {
   return `<section class="tarjeta-del-celular selectivo"><header>${hojita(s.cuando)}<span><b>Selectivo ${escrito(s.categoria.nombre)}</b><small>${s.estado === 'abierta' ? `La lista cierra ${cuandoFalta(s.cierra)}` : mayuscula(cuandoFalta(s.faltan))}</small></span>${estado ? `<em class="${clase}">${estado}</em>` : ''}</header>${s.estado === 'paseDirecto' ? '' : lugares(s)}<p>${comoViene(s)}</p></section>`;
 }
 
-export const seleccion = ({ seleccion: x }, estado) => `${portada(x, estado)}${lista('Tus lugares', x.selecciones.map(lugar))}${lista('Torneos', x.torneos.map(viaje))}${lista('Selectivos', x.selectivos.map((s) => selectivo(s, x.convocado)))}
+/** La concentración va arriba; debajo, lo de siempre, solo si también pide contestar algo. */
+const portadas = ({ concentracion, portada: otra }, estado) => (concentracion ? `${portada(concentracion, estado)}${otra.clave ? portada(otra, estado) : ''}` : portada(otra, estado));
+export const seleccion = ({ seleccion: x }, estado) => `${portadas(x, estado)}${lista('Tus lugares', x.selecciones.map(lugar))}${lista('Torneos', x.torneos.map(viaje))}${lista('Selectivos', x.selectivos.map((s) => selectivo(s, x.convocado)))}
   ${x.selectivos.length ? `<p class="al-pie">Los primeros ${x.lugares.porRanking} entran por ranking y a los ★ los elige el cuerpo técnico.</p>` : ''}`;

@@ -3,6 +3,7 @@ import { cuaderno, pie } from '../cuaderno-01/cuaderno.js';
 import { actividad, catalogo } from '../cuaderno-01/editor.js';
 import { hojaDelProfe, partesDelProfe } from '../cuaderno-01/nota.js';
 import { enElPie, enLaLista, sobreLaGrilla } from './campamento.js';
+import { deLaConcentracion } from './concentracion.js';
 import { deLaEscuela } from './escuela.js';
 import { nombreDelProfe, nombresDelTurno } from './profe.js';
 import { enElCatalogo, franjaDe } from '../cuaderno-01/semana.js';
@@ -31,7 +32,7 @@ const pieDelCelular = (d) => pie(d, nombresDelTurno(franjaDe(d.dias, d.elegida))
 function escritoEnLaHoja(d) {
   const { campamento: c, poniendo } = d; if (d.vista !== 'semana') return {};
   const elegirHorario = () => `<section><strong>Elegí un horario</strong><b>${limpio(enElCatalogo(d.plan.catalogo, poniendo).nombre)}</b><small>${DONDE_PONERLO[d.queSePinta]}</small></section><button class="goldbtn" data-a="dejarDePoner">Cancelar</button>`;
-  return { bajoLaFecha: deLaEscuela(d), ...(c ? { sobreLaGrilla: sobreLaGrilla(c), pie: enElPie(c), gasto: c.texto } : { pie: poniendo ? elegirHorario() : pieDelCelular(d) }) };
+  return { bajoLaFecha: deLaConcentracion(d) + deLaEscuela(d), ...(c ? { sobreLaGrilla: sobreLaGrilla(c), pie: enElPie(c), gasto: c.texto } : { pie: poniendo ? elegirHorario() : pieDelCelular(d) }) };
 }
 
 /** La propuesta en el celular: lo que se decide queda siempre a la vista; los motivos y los extras se abren con un botón. */
