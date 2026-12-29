@@ -41,11 +41,13 @@ export const costoDeLaBeca = ({ economia }) => precio(economia, B.beca.pasajeEnD
 /** Por qué no se le puede pagar una gira a un alumno hoy, sin mirar el torneo ni la plata (null si se puede). */
 export function motivoDeNoIrDeGira(partida, alumno) {
   if (!juegaFederacion(alumno)) return 'A los torneos de afuera los anota la federación, y todavía no compite en ella';
-  if (idsDeLaSeleccion(partida.mundo, partida.mundo.anio).has(alumno.id)) return 'Está en la Selección: a los torneos de afuera los lleva la federación';
   if (alumno.estado.lesion) return 'Tiene una lesión';
   if (!girasQueQuedan(partida)) return `Ya pagaste ${B.gira.porAnio} giras este año`;
   return null;
 }
+
+/** Por qué no hace falta pagarle ese torneo (null si hace falta): a los titulares, los de la Argentina los paga la federación. */
+const yaLoLleva = ({ mundo }, alumno, torneo) => (torneo.pais === 'argentina' && idsDeLaSeleccion(mundo, mundo.anio).has(alumno.id) ? 'Está en la Selección: a los de la Argentina ya lo lleva la federación' : null);
 
 /** Por qué no se le puede pagar la beca a un alumno hoy, sin mirar la plata (null si se puede). */
 export function motivoDeNoBecar({ entrenador }, alumno) {
@@ -68,7 +70,7 @@ export function girasPosibles(partida, alumno, { semanas } = {}) {
   const noVa = motivoDeNoIrDeGira(partida, alumno);
   return torneosDeSuEdad(partida.mundo, alumno, { semanas }).filter((t) => !esPorInvitacion(t.torneo)).map((t) => {
     const costo = costoDeLaGira(partida, t.torneo);
-    const motivo = noVa ?? (t.faltan ? `Se decide la semana que se juega: ${t.faltan === 1 ? 'falta 1 semana' : `faltan ${t.faltan} semanas`}` : partida.economia.saldo < costo ? 'No te alcanza la plata para el viaje' : null);
+    const motivo = noVa ?? yaLoLleva(partida, alumno, t.torneo) ?? (t.faltan ? `Se decide la semana que se juega: ${t.faltan === 1 ? 'falta 1 semana' : `faltan ${t.faltan} semanas`}` : partida.economia.saldo < costo ? 'No te alcanza la plata para el viaje' : null);
     return { ...t, costo, motivo };
   });
 }
@@ -87,7 +89,7 @@ export function prepararBecas(partida, decisiones, alumnos, { hacer, pagable, an
   for (const { alumnoId, torneoId } of decisiones.giras ?? []) {
     const alumno = alumnos.find((a) => a.id === alumnoId);
     const torneo = deEstaSemana.find((t) => t.id === torneoId);
-    const motivo = alumno && torneo ? motivoDeNoIrDeGira(partida, alumno) : null;
+    const motivo = alumno && torneo ? motivoDeNoIrDeGira(partida, alumno) ?? yaLoLleva(partida, alumno, torneo) : null;
     if (!alumno || !torneo || motivo || !quedan || hecho.giras.some((g) => g.alumnoId === alumnoId)) { anotar('gira', alumnoId, 'noDisponible', motivo); continue; }
     const costo = costoDeLaGira(partida, torneo);
     if (!pagable(costo, 'giras')) { anotar('gira', alumnoId, 'sinPlata'); continue; }

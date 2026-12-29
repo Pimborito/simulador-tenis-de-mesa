@@ -4,6 +4,9 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 28/12/2026 | El ranking de la Federación es uno solo, con caballeros y damas juntos (v0.159.0). | Vigente |
+| 28/12/2026 | Al titular de la Selección la federación le paga solo los WTT de la Argentina y lo que se juega con la Selección; los de afuera los paga él (v0.159.0). Es lo que cree Román; no hay dato confirmado. | Vigente |
+| 28/12/2026 | Beca de proyección (v0.159.0): titular de hasta 21 años que llega a la final del continental o de un WTT juvenil en la Argentina, o está entre los 20 del ranking mundial juvenil (100 en Mayores); paga 4 viajes al año, 1 fuera de América, y se renueva si vuelve a rendir. No depende del talento oculto. Con los criterios amplios (medalla, top 50) la ganaba la mitad de los titulares; con estos, cerca de uno de cada tres. | Vigente |
 | 28/12/2026 | Se tiene que notar que el profe trabaja (idea de Román): el bueno varía dentro de su estilo sin dejar lo básico, el flojo arma casi siempre lo mismo. Que los chicos con buen profe mejoren más está bien, como en la realidad, pero la ventaja tiene que ser chica. Con 4 ejercicios fijos el flojo dejaba 7,5 niveles de diferencia en 3 años; quedó en 7 (2,2) | Vigente (v0.158.0) |
 | 28/12/2026 | Se puede arrancar una vida de ayudante (idea de Román). El pasado de jugador se elige, no sale al azar, y cada uno tiene un beneficio y una contra (idea de Román): comedor (mucha práctica y los chicos lo siguen; no lo conoce nadie), club (el principal lo conoce; afuera tardan en llamarlo) y gran torneo (más prestigio y nivel; los chicos arrancan fríos y pocos ahorros). Son ventajas de arranque. No se inventa historia de jugador | Vigente (v0.157.0) |
 | 28/12/2026 | Los peinados que salen al azar van separados por sexo (8 de varones y 6 de mujeres); al crear su jugador se siguen eligiendo los 14 | Vigente |

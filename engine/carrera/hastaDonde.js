@@ -24,7 +24,7 @@ export function esDeGrandes(categoria) {
 function esDeLosGrandes(t, viajes) {
   if (t.wo || !esDeGrandes(t.categoria)) return false;
   if (t.tipo === 'continental') return true;
-  if (t.tipo === 'wtt') return viajes.some((v) => v.pagaLaFederacion && v.evento === t.nombre && v.anio === t.anio && v.semana === t.semana);
+  if (t.tipo === 'wtt') return viajes.some((v) => (v.conLaSeleccion ?? v.pagaLaFederacion) && v.evento === t.nombre && v.anio === t.anio && v.semana === t.semana);
   const gano = t.nivel === 1 && (t.llave ?? 'A') === 'A';
   return gano && (t.tipo === 'nacional' || (t.tipo === 'abierto' && !t.nombre.startsWith(TORNEOS_ABIERTOS.regionalAbierto.nombre)));
 }

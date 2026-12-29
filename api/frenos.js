@@ -281,6 +281,7 @@ const AVISOS = {
   inscripcionesSinJugar: (partida, f) => aviso(f.avisos.length === 1 ? 'No jugaste un torneo' : 'No jugaste algunos torneos', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   equipoSinEl: (partida, f) => aviso('Tu equipo jugó sin vos', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   faltaAlEquipo: (partida, f) => aviso('Faltaste a tu equipo', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
+  becaDeProyeccion: (partida, f) => aviso('Beca de proyección', f.texto, { que: f.que }),
   torneosDeAfuera: (partida, f) => aviso('No jugaste afuera', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   parejaDeDobles: (partida, f) => aviso(f.avisos.some((a) => a.termino) ? 'Te quedaste sin pareja de dobles' : 'Tu pareja de dobles', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),
   seleccion: (partida, f) => aviso(f.avisos.length === 1 ? f.avisos[0].titulo : 'Novedades de la Selección', f.avisos.map((a) => a.texto).join(' '), { avisos: f.avisos }),

@@ -34,13 +34,14 @@ function clubes(partida) {
   return { activos: lista.filter((c) => !c.cerrado).sort((a, b) => b.nivel - a.nivel), cerrados: lista.filter((c) => c.cerrado), tope: VIDA_DE_CLUBES.tope };
 }
 
-function rankingDeLaFederacion(partida, { sexo, division, cuantos }) {
+// Uno solo, mixto, como el que calcula el motor (engine/federacion.js).
+function rankingDeLaFederacion(partida, { division, cuantos }) {
   const { mundo, usuario } = partida;
-  const lista = mundo.jugadores.filter((j) => !j.retirado && j.sexo === sexo && j.federacion.division === division && !j.federacion.inactivo);
-  if (usuario && usuario.sexo === sexo && usuario.federacion.division === division) lista.push(usuario);
+  const lista = mundo.jugadores.filter((j) => !j.retirado && j.federacion.division === division && !j.federacion.inactivo);
+  if (usuario && usuario.federacion.division === division) lista.push(usuario);
   lista.sort((a, b) => b.federacion.puntosPublicados - a.federacion.puntosPublicados);
   return {
-    sexo, division, nombreDeLaDivision: NOMBRES_DIVISION[division], cantidad: lista.length,
+    sexo: null, division, nombreDeLaDivision: NOMBRES_DIVISION[division], cantidad: lista.length,
     filas: lista.slice(0, cuantos).map((j, i) => ({ posicion: i + 1, id: j.id, nombre: j.nombre, edad: j.edad, ...delClub(partida, j.clubId), puntos: redondear(j.federacion.puntosPublicados), esVos: j.id === usuario?.id })),
   };
 }
@@ -83,7 +84,7 @@ export function vistaDelMundo(partida, parametros = {}) {
     opciones: { sexos: SEXOS, divisiones: DIVISIONES.map((d) => ({ clave: d, texto: NOMBRES_DIVISION[d] })), categoriasMundiales: CATEGORIAS_MUNDIALES, cuantosMaximo: 100 },
     jugadoresActivos: mundo.jugadores.filter((j) => !j.retirado).length,
     clubes: clubes(partida),
-    rankingDeLaFederacion: rankingDeLaFederacion(partida, { sexo, division, cuantos }),
+    rankingDeLaFederacion: rankingDeLaFederacion(partida, { division, cuantos }),
     rankingMundial: rankingMundial(partida, { sexo, categoria, cuantos }),
     mercadoDePases: { libroAbierto: libroDePasesAbierto(mundo.semana), ventanaSemanas: LIBRO_DE_PASES.ventanaSemanas, europa: europa(partida) },
     campeones: { liga: limpiar(mundo.liga.campeones).slice(-5), copa: limpiar(mundo.copa.campeones).slice(-5) },

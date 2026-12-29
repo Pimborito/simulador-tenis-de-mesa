@@ -21,6 +21,7 @@ import { REDES } from '../../data/redes.js';
 import { RETIRO } from '../../data/retiro.js';
 import { SELECCION_DEL_JUGADOR } from '../../data/seleccionDelJugador.js';
 import { TECNICO } from '../../data/seleccionTecnica.js';
+import { BECA_DE_PROYECCION } from '../../data/becaDeProyeccion.js';
 import { TORNEOS_DE_AFUERA } from '../../data/torneosDeAfuera.js';
 import { PROVOCAR as P } from '../../data/vidaDePrueba.js';
 import { MERCADO_EUROPA } from '../../data/internacional/europa.js';
@@ -145,6 +146,7 @@ const DE_JUGADOR = {
     armar: ({ usuario }) => ({ tipo: 'inscripcionesSinJugar', avisos: [{ tipo: 'abiertoRepublica', torneo, motivo: 'sinCuadro', texto: llenar(INSCRIPCIONES.avisos.sinCuadro, { torneo, ...concordancia(usuario) }) }] }),
   },
   torneosDeAfuera: { armar: () => ({ tipo: 'torneosDeAfuera', avisos: [{ id: null, torneo: deAfuera, motivo: 'cuadroLleno', texto: llenar(TORNEOS_DE_AFUERA.avisos.cuadroLleno, { torneo: deAfuera }) }] }) },
+  becaDeProyeccion: { armar: () => ({ tipo: 'becaDeProyeccion', que: 'perdida', texto: BECA_DE_PROYECCION.avisos.perdida }) },
   equipoSinEl: {
     motivo: viveAca,
     armar: (p) => ({ tipo: 'equipoSinEl', avisos: [deSuEquipo(p, llenar(LESION_Y_EQUIPO.avisos.gano, { competencia, equipo: suEquipo(p), ...concordancia(p.usuario) }))] }),

@@ -375,7 +375,7 @@ function rivalesDelJugador(usuario) {
 export function vistaDeRanking(partida) {
   const { usuario, mundo } = partida;
   const division = usuario.federacion.division;
-  const lista = [...mundo.jugadores.filter((j) => !j.retirado && j.sexo === usuario.sexo && j.federacion.division === division && !j.federacion.inactivo), usuario]
+  const lista = [...mundo.jugadores.filter((j) => !j.retirado && j.federacion.division === division && !j.federacion.inactivo), usuario]
     .sort((a, b) => b.federacion.puntosPublicados - a.federacion.puntosPublicados);
   const posicion = lista.findIndex((j) => j.id === usuario.id) + 1;
   const fila = (j, i) => ({ posicion: i + 1, nombre: j.nombre, puntos: redondear(j.federacion.puntosPublicados), esVos: j.id === usuario.id });

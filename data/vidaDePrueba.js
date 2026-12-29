@@ -79,7 +79,7 @@ export const PROVOCAR = {
     ofertaClub: 'Ofertas de otros clubes', ofertaEuropa: 'Oferta de Europa', renovarEnEuropa: 'Su equipo de Europa quiere que siga', volvioDeEuropa: 'Se le termina el contrato en Europa',
     elegirOcupacion: 'Qué hacer al terminar la escuela', salirDeLaDeuda: 'Trabajar para salir de la deuda', grupoDeCompetencia: 'Entra o sale del grupo de competencia', lesion: 'Se lesiona',
     carreraTerminada: 'Una lesión le termina la carrera', equipoPersonalSeVa: 'Se va su equipo personal', pedidoDeDobles: 'Qué contestó el capitán sobre el dobles',
-    inscripcionesSinJugar: 'Un torneo que no jugó', torneosDeAfuera: 'No entró a un torneo de afuera', equipoSinEl: 'Su equipo jugó sin él', faltaAlEquipo: 'Faltó a su equipo',
+    inscripcionesSinJugar: 'Un torneo que no jugó', torneosDeAfuera: 'No entró a un torneo de afuera', becaDeProyeccion: 'Ganó la beca de proyección', equipoSinEl: 'Su equipo jugó sin él', faltaAlEquipo: 'Faltó a su equipo',
     parejaDeDobles: 'Novedades de su pareja de dobles', seleccion: 'Novedades de la Selección',
     // De las dos etapas
     ofertaEntrenador: 'Oferta para entrenar', seRecibio: 'Se recibe', ofertaSponsor: 'Oferta de una marca', sponsorVencido: 'Vence un contrato con una marca', sponsorIncumplido: 'Incumple un contrato con una marca',

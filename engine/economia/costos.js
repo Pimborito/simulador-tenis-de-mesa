@@ -9,6 +9,7 @@ import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
 import { VIAJES_EUROPA } from '../../data/internacional/europa.js';
 import { destinoDelTorneo, viveAfueraEn } from '../internacional/destinos.js';
 import { idsDeLaSeleccion } from '../internacional/seleccion.js';
+import { laBecaCubre } from '../carrera/becaDeProyeccion.js';
 import { precio } from './cuenta.js';
 import { tratoDeLaFamilia } from './familia.js';
 
@@ -72,15 +73,17 @@ export function seguidoEnLaMismaCiudad(anterior, viaje) {
 }
 
 /**
- * Lo que le cuesta al usuario ir a un torneo de afuera al que se anota: nada si es de la Selección del año (paga la federación) o si sigue en la ciudad
- * donde jugó la semana anterior; si no, el viaje entero desde donde viva en esa fecha.
+ * Lo que le cuesta al usuario ir a un torneo de afuera al que se anota: nada si es en la Argentina y está en la Selección del año (paga la federación),
+ * si se lo cubre la beca de proyección o si sigue en la ciudad donde jugó la semana anterior; si no, el viaje entero desde donde viva en esa fecha.
  * @param {object} torneo de torneosParaAnotarse (engine/internacional/mundoExterior.js)
- * @returns {{ monto: number, pagaLaFederacion: boolean }}
+ * @returns {{ monto: number, pagaLaFederacion: boolean, pagaLaBeca: boolean }}
  */
 export function costoDeIrAfuera({ economia, mundo, usuario }, torneo, anio = mundo.anio) {
-  const pagaLaFederacion = idsDeLaSeleccion(mundo, anio).has(usuario.id);
-  const gratis = pagaLaFederacion || seguidoEnLaMismaCiudad(usuario.historial.viajes.at(-1), { ...torneo, anio });
-  return { monto: gratis ? 0 : costoDeTorneoInternacional(economia, destinoDelTorneo(torneo, viveAfueraEn(usuario, { anio, semana: torneo.semana }))), pagaLaFederacion };
+  const pagaLaFederacion = torneo.pais === 'argentina' && idsDeLaSeleccion(mundo, anio).has(usuario.id);
+  const destino = destinoDelTorneo(torneo, viveAfueraEn(usuario, { anio, semana: torneo.semana }));
+  const seguido = seguidoEnLaMismaCiudad(usuario.historial.viajes.at(-1), { ...torneo, anio });
+  const pagaLaBeca = !pagaLaFederacion && !seguido && laBecaCubre(usuario, destino);
+  return { monto: pagaLaFederacion || pagaLaBeca || seguido ? 0 : costoDeTorneoInternacional(economia, destino), pagaLaFederacion, pagaLaBeca };
 }
 
 /** El pasaje de quien vive en Europa y se vuelve antes de que termine su contrato. Al que fue a formarse se lo paga el centro. */

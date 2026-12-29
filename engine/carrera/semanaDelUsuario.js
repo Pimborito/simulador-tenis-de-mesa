@@ -30,6 +30,7 @@
 //   grupoDeCompetencia { entra, clubId } se ganó o perdió el lugar entre los mejores de su club (v0.120.0; ver engine/carrera/grupoDeCompetencia.js)
 //   finDeTemporada, finDeAnio { anio } cierres (el de año trae la foto del año en carrera.anios)
 
+import { revisarLaBeca } from './becaDeProyeccion.js';
 import { PASE_A_ENTRENADOR, ARRANQUES, INTERESCUELAS, LIBRO_DE_PASES, RELACION_PROFE, VIDA } from '../../data/carrera.js';
 import { CURSOS } from '../../data/entrenador.js';
 import { SEMANA_INICIO_TEMPORADA } from '../../data/calendario.js';
@@ -221,6 +222,7 @@ export function jugarSemana(partida, decisiones = {}) {
   carrera.torneos.push(...anotarNombres(torneosDeLaSemana(r, usuario.id, { anio, semana: semanaDeJuego }), usuario, () => todosLosJugadores(mundo)));
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
   frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones: seCobran, modulo, campamento, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
+  frenos.push(...revisarLaBeca(partida, r, anio, semanaDeJuego)); // después de pagar: el viaje de esta semana sale de la beca que tenía
   if (frenos.some((f) => f.tipo === 'quiebra')) {
     cerrarEtapaJugador(partida, 'economia');
     return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, cronologia, mundo: r, titulos, frenos });

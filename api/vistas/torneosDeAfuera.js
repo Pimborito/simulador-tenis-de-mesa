@@ -3,6 +3,8 @@
 
 import { CONTINENTES, nombreDelPais } from '../../data/internacional/paises.js';
 import { TIPOS_EVENTO } from '../../data/calendario.js';
+import { semanaAbsoluta } from '../../engine/internacional/mundoExterior.js';
+import { BECA_DE_PROYECCION as B } from '../../data/becaDeProyeccion.js';
 import { puedeJugarAfuera, proximosTorneosDeAfuera } from '../../engine/carrera/torneosDeAfuera.js';
 import { NOMBRE_DE_LISTA } from './categorias.js';
 import { fechaDeLaSemana, pesosEnPantalla } from './comun.js';
@@ -19,13 +21,23 @@ export const torneoDeAfueraPublico = ({ torneo, anio, faltan, categorias }) => (
   categorias: categorias.map((c) => ({ clave: c.lista, nombre: NOMBRE_DE_LISTA[c.lista], puestoMundial: c.puesto, entrada: c.entrada })),
 });
 
+/** La beca de proyección, si la tiene: por qué, cuántos viajes le quedan (y de esos, fuera de América) y cuántas semanas de beca. */
+function vistaDeLaBeca({ mundo, usuario }) {
+  const beca = usuario.becaDeProyeccion;
+  if (!beca) return null;
+  return {
+    motivo: beca.motivo, viajesQueQuedan: B.viajes - beca.usados, fueraDeAmericaQueQuedan: B.fueraDeAmerica - beca.lejos,
+    semanasQueQuedan: Math.max(0, beca.desde + B.semanas - semanaAbsoluta(mundo.anio, mundo.semana)),
+  };
+}
+
 export function vistaDeTorneosDeAfuera(partida, decisiones = {}) {
   const { mundo, economia } = partida;
   const { ok, motivo = null } = puedeJugarAfuera(partida);
   const torneos = proximosTorneosDeAfuera(partida, decisiones).map(({ costo, anotado, motivo: porQueNo, ...torneo }) => ({
     ...torneoDeAfueraPublico(torneo),
-    costo: { valor: Math.round(costo.monto), texto: pesosEnPantalla(costo.monto) }, pagaLaFederacion: costo.pagaLaFederacion, alcanza: economia.saldo >= costo.monto,
+    costo: { valor: Math.round(costo.monto), texto: pesosEnPantalla(costo.monto) }, pagaLaFederacion: costo.pagaLaFederacion, pagaLaBeca: costo.pagaLaBeca, alcanza: economia.saldo >= costo.monto,
     anotado, puedeAnotarse: !porQueNo && !anotado, motivo: porQueNo,
   }));
-  return { semana: mundo.semana, disponible: ok, motivo, anotado: torneos.find((t) => t.anotado)?.id ?? null, sePierde: loQueSePierde(decisiones), torneos };
+  return { semana: mundo.semana, disponible: ok, motivo, anotado: torneos.find((t) => t.anotado)?.id ?? null, sePierde: loQueSePierde(decisiones), beca: vistaDeLaBeca(partida), torneos };
 }

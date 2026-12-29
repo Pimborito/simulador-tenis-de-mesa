@@ -13,6 +13,7 @@ import { clubDe } from '../mundo.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
 import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, pasajeDeVuelta, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
+import { usarLaBeca } from '../carrera/becaDeProyeccion.js';
 import { aporteSemanal, parteDelAportePorEstudio } from './familia.js';
 import { gastosDeSuVida, venderParaPagar } from './bienes.js';
 import { nivelDeSuEquipo, pagarAlEquipoPersonal, sueldoDelEquipo } from '../carrera/equipoPersonal.js';
@@ -248,7 +249,9 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   const viajes = usuario.historial.viajes;
   for (let i = viajesAntes; i < viajes.length; i++) {
     // Dos torneos en la misma ciudad en semanas seguidas son un solo viaje.
-    if (!viajes[i].pagaLaFederacion && !seguidoEnLaMismaCiudad(viajes[i - 1], viajes[i])) asentar(cuenta, 'gasto', 'torneosDeAfuera', costoDelViaje(cuenta, viajes[i]));
+    if (viajes[i].pagaLaFederacion || seguidoEnLaMismaCiudad(viajes[i - 1], viajes[i])) continue;
+    if (usarLaBeca(usuario, viajes[i].destino)) continue;
+    asentar(cuenta, 'gasto', 'torneosDeAfuera', costoDelViaje(cuenta, viajes[i]));
   }
   asentar(cuenta, 'ingreso', 'premios', premiosDeLosTitulos(cuenta, titulos));
   // Redes y sponsors (v0.41): lo que publicó en sus franjas, el community manager y lo que pagan las marcas.

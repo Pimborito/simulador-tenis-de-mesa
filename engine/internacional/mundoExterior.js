@@ -254,7 +254,7 @@ function jugarTorneo(torneo, s) {
   }
   if (contexto) cerrarContextoCompleto(contexto);
   if (!calentamiento && viajeros.size) {
-    registrarViajes({ viajeros, torneo, nombre: nombreDelTorneo(tipo, torneo, null), idsSeleccion, jugadorUsuario, anio, semana });
+    registrarViajes({ viajeros, torneo, nombre: nombreDelTorneo(tipo, torneo, null), porSeleccion: Boolean(tipo.porSeleccion), idsSeleccion, jugadorUsuario, anio, semana });
   }
   return jugados;
 }

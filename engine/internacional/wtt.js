@@ -244,16 +244,17 @@ function sembrar(ordenados) {
 
 /**
  * Los argentinos que jugaron un torneo salen de viaje esa semana (con la Selección si son titulares del año): no
- * juegan lo de acá y, si el torneo es afuera, cargan el cansancio. Al del usuario le queda el costo en el historial.
+ * juegan lo de acá y, si el torneo es afuera, cargan el cansancio. Al del usuario le queda el costo en el historial: la federación paga los torneos
+ * por selección y, a los titulares, los de la Argentina (v0.159.0).
  */
-export function registrarViajes({ viajeros, torneo, nombre, idsSeleccion, jugadorUsuario, anio, semana }) {
+export function registrarViajes({ viajeros, torneo, nombre, porSeleccion, idsSeleccion, jugadorUsuario, anio, semana }) {
   const afuera = torneo.pais !== ARGENTINA;
   for (const j of viajeros) {
     const conLaSeleccion = idsSeleccion.has(j.id);
     salirDeViaje(j, { evento: nombre, conLaSeleccion, afuera, cansancio: CANSANCIO_VIAJE.circuito });
     if (j !== jugadorUsuario) continue;
     const destino = destinoDelTorneo(torneo, viveAfuera(j));
-    j.historial.viajes.push({ anio, semana, evento: nombre, ciudad: torneo.ciudad ?? null, destino, costo: COSTO_DEL_TORNEO[destino], pagaLaFederacion: conLaSeleccion });
+    j.historial.viajes.push({ anio, semana, evento: nombre, ciudad: torneo.ciudad ?? null, destino, costo: COSTO_DEL_TORNEO[destino], conLaSeleccion, pagaLaFederacion: porSeleccion || (conLaSeleccion && !afuera) });
   }
 }
 
