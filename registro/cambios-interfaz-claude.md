@@ -77,6 +77,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
+| 29/12/2026 | **La elección del tipo de entrenador, en borrador** (aprobado por Román, 29/12: "de la manera que mejor le convenga al juego"; riesgo alto; primero capturas en celular y PC). Pantalla propia con las tres fichas, sin arreglo provisorio; va entre el resumen y las cartas, al abrir una partida sin tipo y después en Crear | `interfaz/prototipos/tipo-01/` | en curso |
 | 29/12/2026 | **La beca de proyección en los torneos de afuera, en borrador** (aprobado por Román, 29/12; riesgo medio; primero capturas en celular y PC). Credencial arriba de los pasajes con los viajes que quedan; en los que cubre, "Con la beca" en lugar del precio | `interfaz/prototipos/torneos-01/`, en la rama `beca-borrador`; al publicar, también `oficina-01/datos.js` (el n.º 15, "Entrenadora") | Hecho (29/12): aprobado y publicado |
 | 29/12/2026 | **Tu perfil de entrenador, en borrador** (aprobado por Román, 29/12; riesgo alto; primero capturas en celular y PC). Se abre tocándose en la oficina, como el perfil de jugador: Quién soy, Atributos (los 9, con en qué pesa y cómo se sube), Pasantía y Estudio y trabajo | `interfaz/prototipos/`: `perfil-01/`, `oficina-01/`, `comun/menu/`, `juego-01/`, en la rama `perfil-entrenador-borrador` | Hecho (29/12): aprobado y publicado |
 | 29/12/2026 | **La concentración de la Selección, en borrador** (aprobado por Román, 29/12; primero capturas en PC y celular). Mientras dura: la habitación con el escudo y los colores de Mirandela y "Concentrada en Mirandela"; bajo la fecha del cuaderno, cuánto queda; un aviso la primera semana con Voy / No voy, que frena "Hasta que pase algo"; y en Selección del celular, avisar que no va | `interfaz/prototipos/`: `habitacion-01/`, `cuaderno-02/`, `celular-01/`, `comun/`, `juego-01/`, en la rama `concentracion-borrador` | **Hecha y publicada (29/12).** Borrador aprobado por Román; prueba de aparición corta (habitación, cuaderno y celular) en celular y PC sin fallas, y las pruebas de `celular-01`, `cuaderno-01` y `habitacion-01` sin errores |
@@ -203,6 +204,7 @@ Anotado sin arreglar nada: primero la lista entera y después se decide el orden
 | 14 | Estando en la concentración la deja anotarse a los torneos de acá y después avisa que no se jugaron porque no había jugadores (captura del 29/12: Grand Slam, "No se te cobró") | Visto en PC, en una vida de prueba. El aviso sale como "Circular del club" con el escudo del centro | Motor | Resuelto por el motor en v0.160.0 |
 | 15 | La oficina le dice "Entrenador principal" a una entrenadora | Lo vio Claude probando el perfil del entrenador (29/12). El nombre del puesto llega escrito así; el perfil ya muestra "Principal" | Interfaz (cambio chico) | Publicado el 29/12/2026, con la beca |
 | 16 | En la laptop, en PC, "Mis torneos" y "De afuera" muestran el contenido un instante antes que el fondo | Lo marcó `aparece_entero.py pc --solo=laptop` (29/12); pasa igual sin el cambio de la beca | Interfaz | Anotado el 29/12; se le propone a Román |
+| 17 | **Al pasar a entrenador se saltean la elección del tipo y las cartas**, y "Avanzar la semana" no hace nada. Igual una partida de entrenador sin tipo | Probado por Claude (29/12). La interfaz no atiende el freno `tipoDeEntrenador` (v0.166.0) | Interfaz | Se arregla con la pantalla de elegir el tipo (borrador en curso). Román (29/12): no hay apuro, todavía no se juega de entrenador |
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
@@ -313,6 +315,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 29/12/2026 | pendiente (no traba) | **Elegir el tipo de entrenador: en cada tipo del freno, mandar sus tres atributos.** `tipoDeEntrenador` trae `datos.tipos` con nombre, texto y tope, pero no cuáles son los tres de cada uno ni cuánto tiene hoy. Para mostrarlos, la interfaz hoy asume que formador es el grupo Enseñar, estratega Partido y conductor Personas, y los lee de `atributosDelEntrenador` |
 | 29/12/2026 | resuelto (v0.166.0). La credencial ya lo usa (29/12) | **La beca de proyección: mandar cuántos viajes paga en el año.** `torneosDeAfuera.beca` trae `viajesQueQuedan` pero no el total (hoy 4), y la credencial dibuja un cupón por cada viaje, con los usados marcados |
 | 29/12/2026 | resuelto (v0.165.0): ya no lo ofrece | **De entrenador sin título, `estudioYTrabajo` dice que "Facultad a medio ritmo y medio trabajo" se puede** (`puede: true`, pide la carrera), y al mandarlo contesta que solo se puede tener medio trabajo con un título de fuera del deporte. |
 | 29/12/2026 | resuelto (v0.160.0): no deja anotarse y dice por qué | **Concentrada en Mirandela, deja anotarse a los torneos de acá (lo marcó Román jugando, el 14 de su lista).** Se anota, y después dice que no jugó el Grand Slam "porque en tu categoría no se juntaron los jugadores que hacían falta". Se necesita que no deje anotarse, con el motivo a la vista (está concentrada), y que el aviso no diga que faltaron jugadores |
@@ -402,7 +405,7 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 
 | Versión | Estado | Qué |
 |---|---|---|
-| v0.157.0 | en espera (Román, 29/12): primero el perfil de entrenador que se elige al pasar de jugador y al arrancar de ayudante; es una sola pieza para Crear y para el paso | Empezar de ayudante: `estado.opciones.deAyudante`, con los tres pasados |
+| v0.157.0 | pendiente: el tipo de entrenador ya está en el motor (v0.166.0); primero su pantalla (en borrador) y después Crear | Empezar de ayudante: `estado.opciones.deAyudante`, con los tres pasados |
 | v0.154.0 | **hecho** (publicado el 28/12) | En el celular, mostrar qué contrato se dejaría al aceptar una marca global con los tres ocupados: cada una de `ofertas` de la pantalla `redes` trae `deja` |
 | v0.151.0 y v0.152.0 | **hecho** (publicado el 27/12) | Las vidas de prueba en el panel escondido: cambiarles cosas (`editar`), empezar en una situación (`situacion`), adelantarlas (`adelantar`) y provocar un aviso o un evento (`provocar`), con su propia ranura `prueba` |
 | v0.150.0 | **hecho** (publicado el 27/12) | La pantalla de la Liga y la Copa (`torneosPorEquipos`) y lo que hizo su equipo en la planilla de los torneos por equipos (`torneosJugados[].equipo`). Son la 1 y la 11 de lo que marcó Román jugando |
