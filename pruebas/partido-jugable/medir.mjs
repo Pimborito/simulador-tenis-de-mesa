@@ -1,5 +1,6 @@
 // Cuánto pesa lo que elige el usuario en el cuaderno: los mismos partidos, enteros y decidiendo todos los puntos, con distintas formas de elegir.
-//   node medir.mjs [partidos] [carácter del profe] [bueno|flojo]
+//   node medir.mjs [partidos] [carácter del profe] [bueno|flojo] [marcas]
+// Con `marcas` separa qué pesa de lo que marca el profe: el golpe, el lado o los dos, siempre sobre la elección con criterio.
 // Imprime, por forma de elegir, los partidos y los puntos ganados. Las semillas son las mismas para todas, así se comparan entre sí.
 
 import { crearAzar } from '../../engine/azar.js';
@@ -34,6 +35,16 @@ const FORMAS = {
   'siempre lo mismo': ({ golpes, zonas }) => ({ tipo: golpes[0].clave, zona: zonas[0].clave }),
 };
 
+/** Con criterio, pero obedeciendo siempre lo marcado en el golpe, en el lado o en los dos. */
+const obedeciendo = (elGolpe, elLado) => (elecciones, marcado, azar) => {
+  const propia = conCriterio(elecciones, azar);
+  return { tipo: elGolpe && marcado.golpes.length ? alguno(azar, marcado.golpes) : propia.tipo, zona: (elLado && marcado.zona) || propia.zona };
+};
+const SEPARADAS = { 'con criterio': obedeciendo(false, false), 'solo el golpe': obedeciendo(true, false), 'solo el lado': obedeciendo(false, true), 'golpe y lado': obedeciendo(true, true) };
+const marcas = process.argv[5] === 'marcas';
+const formas = marcas ? SEPARADAS : FORMAS;
+const conMarca = { decisiones: 0, golpe: 0, lado: 0 }; // en cuántas decisiones había algo marcado
+
 const terminaElSet = ([a, b]) => Math.max(a, b) >= 11 && Math.abs(a - b) >= 2;
 
 function jugar(numero, forma) {
@@ -50,13 +61,19 @@ function jugar(numero, forma) {
       marca = puntos.length ? profe.entreSets({ usuario, puntos: delSet, gano: delSet.at(-1).ganoElUsuario, ladoFlojo: notas.ladoFlojo() }).marca : profe.antes({ usuario, rival }).marca;
       partido.contestar({ plan: 'equilibrado' });
     } else if (decision.tipo === 'minuto') partido.contestar({ plan: decision.situacion.minuto.plan?.clave ?? null });
-    else partido.contestar(FORMAS[forma](decision.elecciones, loQueMarca(marca, decision), azar));
+    else {
+      const marcado = loQueMarca(marca, decision); conMarca.decisiones += 1; conMarca.golpe += Number(marcado.golpes.length > 0); conMarca.lado += Number(Boolean(marcado.zona));
+      partido.contestar(formas[forma](decision.elecciones, marcado, azar));
+    }
   }
 }
 
 console.log(`Profe ${caracter} ${cual}, ${partidos} partidos enteros por forma de elegir\n`);
-for (const forma of Object.keys(FORMAS)) {
+for (const forma of Object.keys(formas)) {
   const inicio = Date.now(); const jugados = Array.from({ length: partidos }, (_, n) => jugar(n, forma));
   const suma = (de) => jugados.reduce((t, p) => t + Number(p[de]), 0);
   console.log(`${forma.padEnd(20)} partidos ${(100 * suma('gano') / partidos).toFixed(0).padStart(3)} %   puntos ${(100 * suma('ganados') / suma('puntos')).toFixed(1)} %   (${((Date.now() - inicio) / 1000).toFixed(0)} s)`);
 }
+
+const parte = (n) => Math.round((100 * n) / conMarca.decisiones);
+console.log(`\nDecisiones con golpe marcado: ${parte(conMarca.golpe)} %, con lado marcado: ${parte(conMarca.lado)} %`);
