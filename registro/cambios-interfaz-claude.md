@@ -399,7 +399,7 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 
 | Versión | Estado | Qué |
 |---|---|---|
-| v0.157.0 | falta, crear (avisado por el motor; primero el borrador) | Empezar de ayudante: `estado.opciones.deAyudante`, con los tres pasados |
+| v0.157.0 | en espera (Román, 29/12): primero el perfil de entrenador que se elige al pasar de jugador y al arrancar de ayudante; es una sola pieza para Crear y para el paso | Empezar de ayudante: `estado.opciones.deAyudante`, con los tres pasados |
 | v0.154.0 | **hecho** (publicado el 28/12) | En el celular, mostrar qué contrato se dejaría al aceptar una marca global con los tres ocupados: cada una de `ofertas` de la pantalla `redes` trae `deja` |
 | v0.151.0 y v0.152.0 | **hecho** (publicado el 27/12) | Las vidas de prueba en el panel escondido: cambiarles cosas (`editar`), empezar en una situación (`situacion`), adelantarlas (`adelantar`) y provocar un aviso o un evento (`provocar`), con su propia ranura `prueba` |
 | v0.150.0 | **hecho** (publicado el 27/12) | La pantalla de la Liga y la Copa (`torneosPorEquipos`) y lo que hizo su equipo en la planilla de los torneos por equipos (`torneosJugados[].equipo`). Son la 1 y la 11 de lo que marcó Román jugando |
