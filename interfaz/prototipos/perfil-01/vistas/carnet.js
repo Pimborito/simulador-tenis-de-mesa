@@ -7,9 +7,12 @@ import { aMano, datosAMano, limpio } from '../../comun/objetos/piezas.js';
 /** Un nombre largo va más chico, para que no empuje los datos abajo de la medalla. */
 const LARGO = 10;
 
-export const carnet = (c) => `<div class="objeto carnet"><header>${c.escudo}<div><small>Carnet de ${c.quien}</small><b>${limpio(c.club)}</b></div></header>
-  <span class="foto"><img src="${c.retrato}" alt="" decoding="sync"></span><div class="datos-de-quien"><h2 class="${c.nombre.length > LARGO ? 'largo' : ''}">${limpio(c.nombre)}</h2><p>${c.edad} años · ${c.mano}</p><p>${c.estilo}</p></div>
-  <footer><span><small>División</small>${c.division?.corta ?? 'Sin federar'}</span></footer>${nivelGeneral(c.nivel)}</div>`;
+/** El carnet de cualquiera de las dos etapas: `renglones` va debajo del nombre y `pie` es el dato grande de abajo. */
+export const carnetDe = ({ quien, club, escudo, retrato, nombre, renglones, pie: [que, valor], nivel }) => `<div class="objeto carnet"><header>${escudo}<div><small>Carnet de ${quien}</small><b>${limpio(club)}</b></div></header>
+  <span class="foto"><img src="${retrato}" alt="" decoding="sync"></span><div class="datos-de-quien"><h2 class="${nombre.length > LARGO ? 'largo' : ''}">${limpio(nombre)}</h2>${renglones.map((r) => `<p>${limpio(r)}</p>`).join('')}</div>
+  <footer><span><small>${que}</small>${limpio(valor)}</span></footer>${nivelGeneral(nivel)}</div>`;
+
+export const carnet = (c) => carnetDe({ ...c, renglones: [`${c.edad} años · ${c.mano}`, c.estilo], pie: ['División', c.division?.corta ?? 'Sin federar'] });
 
 const puesto = (n, total) => `${n}° de ${total}`;
 
@@ -20,7 +23,7 @@ function federarse({ federarse: accion }) {
 }
 
 /** Cómo le quedaría cada barba. La puede cambiar cuando quiera, desde los 18. */
-const miBarba = ({ barbas }) => (barbas.length ? `<h2>Mi barba</h2><div class="barbas">${barbas.map((b) => `<button data-a="barba:${b.clave}" aria-pressed="${b.actual}"><i><img src="${b.foto}" alt="" decoding="sync"></i><span>${limpio(b.texto)}</span></button>`).join('')}</div>` : '');
+export const miBarba = ({ barbas }) => (barbas.length ? `<h2>Mi barba</h2><div class="barbas">${barbas.map((b) => `<button data-a="barba:${b.clave}" aria-pressed="${b.actual}"><i><img src="${b.foto}" alt="" decoding="sync"></i><span>${limpio(b.texto)}</span></button>`).join('')}</div>` : '');
 
 export function quienSoy(c, { confirma }) {
   const { jugados, ganados } = c.partidos;

@@ -10,8 +10,8 @@ import { armarPieza, fotosDeLaPieza } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 /** Las cosas que ya abren algo. */
-const A_DONDE = { pizarra: 'pizarra', tablilla: 'planilla' };
-const TODAVIA_NO = { jugador: 'Tu perfil de entrenador', bandera: 'Lo del club', lata: 'La plata', album: 'El álbum', laptop: 'La laptop', celular: 'El celular' };
+const A_DONDE = { jugador: 'perfilDeEntrenador', pizarra: 'pizarra', tablilla: 'planilla' };
+const TODAVIA_NO = { bandera: 'Lo del club', lata: 'La plata', album: 'El álbum', laptop: 'La laptop', celular: 'El celular' };
 
 async function leer({ enviar, ver }) {
   const [[inicio, plantel, economia, historial, tecnico], { estado }] = await Promise.all([Promise.all(['inicio', 'plantel', 'economia', 'historialEconomia', 'tecnico'].map(ver)), enviar('estado')]);
@@ -38,5 +38,5 @@ export const pantalla = {
   etapa: 'entrenador',
   hojas: [...HOJAS_DEL_BOTON, ...['../comun/objetos/base', '../comun/pieza/pieza', '../comun/pieza/movimiento', 'estilos/oficina'].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
   cuerpo: `${BOTON_DEL_MENU}<main id="oficina" class="lugar"></main><header></header><p id="aviso" role="status"></p>`,
-  despues: ['pizarra', 'planilla', 'portada'], fotos: fotosDeLasDos, adelantar: async () => bajarFotos([aca(`imagenes/${vistaDeAhora()}/cuarto.webp`)]), preparar, montar,
+  despues: ['pizarra', 'planilla', 'perfilDeEntrenador', 'portada'], fotos: fotosDeLasDos, adelantar: async () => bajarFotos([aca(`imagenes/${vistaDeAhora()}/cuarto.webp`)]), preparar, montar,
 };

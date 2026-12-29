@@ -1,0 +1,9 @@
+/* Lo propio del perfil del entrenador: el atributo que se toca, lo que se abre abajo y los temas de la pasantía. */
+.atributos li:has(.se-toca) { position: relative; }
+.se-toca { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .se-toca::after { content: ''; position: absolute; inset: 0; }
+.se-toca[aria-expanded=true] { font-weight: 700; color: var(--bordo); }
+.atributos li.detalle { display: block; padding: .45rem .7rem .55rem; border-bottom: 1.5px dotted #0003; border-radius: 0 0 8px 8px; background: #ffb93826; font-size: 1rem; line-height: 1.3; } .detalle p + p { margin-top: .25rem; }
+.atributos li.detalle b { font: inherit; font-weight: 700; color: inherit; translate: none; }
+/* De a tres: cada renglón es un grupo (enseñar, partido y personas). */
+.carreras.temas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .temas button { justify-content: space-between; padding-inline: .5rem; } .temas b { font-size: .95rem; overflow-wrap: anywhere; } .temas small { font-size: .9rem; }
+.irse .tinta:disabled { opacity: .55; cursor: default; }
