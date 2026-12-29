@@ -205,6 +205,8 @@ La etapa de jugador está entera, menos los partidos en vivo. Le falta:
 Los partidos en vivo, en pausa hasta que Román decida sobre el cuaderno de prueba (`pruebas/partido-jugable/`):
 
 - [x] (29/12) **Cuaderno, lo que dijo Román al probarlo** (ahora sí se refleja lo que intenta hacer; el profe y el minuto no se notaban): hecho con su aprobación. Lo que dice el profe queda señalado en azul (golpe subrayado o lado rodeado) y se ve cómo salió del minuto; sin sonido; botón "?" con lo que significa cada dibujo; sin leer el saque. Probado un partido entero en PC y celular sin errores.
+- [x] (29/12) **Cuánto pesa elegir en el cuaderno** (`pruebas/partido-jugable/medir.mjs`, 100 partidos enteros por forma, profe equilibrado bueno; partidos / puntos ganados): con criterio 56 % / 51,3 %; profe solo cuando conviene 69 % / 53,1 %; al azar 17 % / 44,3 %; siguiendo siempre al profe 15 % / 44,2 %; a propósito mal 0 % / 32,2 %; siempre lo mismo 0 % / 35,5 %. Elegir pesa mucho; obedecer las marcas al pie de la letra rinde como elegir al azar (causa sin comprobar: probablemente queda previsible).
+- [ ] (29/12) Separar qué falla al obedecer al profe (el golpe marcado o el lado fijo) y decidir con Román cómo se muestra o qué aconseja.
 - [ ] (29/12) Que Román pruebe el cuaderno con esos cambios y diga si el profe y el minuto ahora se notan, y si las marcas no terminan eligiendo por él.
 
 - [ ] La pantalla del partido, con el minuto (v0.141.0: `decision.tipo` `minuto`), la presión (v0.143.0: `aprieto`), el golpe previsible (v0.128.0: `previsible`) y la serie de equipos (v0.87.0). Hoy el juego pide siempre `partidosEnVivo: 'ninguno'`.

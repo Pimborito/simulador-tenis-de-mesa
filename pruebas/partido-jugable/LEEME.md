@@ -17,3 +17,7 @@ Jugar un partido **en el cuaderno**, suelto del juego: cada golpe se dibuja con 
 - Reusa sin tocarlos la geometría de `interfaz/prototipos/partido-01/lugar.js`, la hoja que gira de `comun/libro/`, las caras y el cuaderno. `preparar/` rehace `imagenes/`.
 
 Armarla en una carpeta que se abre sola: `node armar.mjs <carpeta>`. Probarla en el navegador: `python3 -I probar.py <carpeta> <fotos>` (con `principio` juega un partido entero; las otras opciones están al principio del archivo).
+
+## Cuánto pesa elegir
+
+`node medir.mjs [partidos] [carácter del profe] [bueno|flojo]` juega los mismos partidos con distintas formas de elegir y dice cuánto gana cada una (100 partidos: ~4 min).
