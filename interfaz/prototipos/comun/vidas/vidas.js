@@ -101,12 +101,17 @@ function borrarApuntes(lugar) { try { localStorage.removeItem(APUNTES + lugar); 
 function leerDificultad() { try { return localStorage.getItem(DIFICULTAD); } catch { return null; } }
 const nombreDeArchivo = ({ nombre, anio, semana }) => `${nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${anio}-semana-${semana}.vida`;
 
+/** Lo que se contesta recién después del resumen de la carrera: qué tipo de entrenador ser (`tipo-01/`) y las cartas de los clubes. */
+export const DESPUES_DEL_RESUMEN = ['tipoDeEntrenador', 'sinClub'];
+
 /**
- * La casa de una vida: la pantalla donde se entra y a la que se vuelve. Cambia con la etapa; sin club todavía, es el resumen de la carrera con las propuestas.
- * @param {{ etapa: string, persona: { rol: string, sexo: string } }} estado
+ * La casa de una vida: la pantalla donde se entra y a la que se vuelve. Cambia con la etapa; sin club todavía, es el resumen de la carrera con las propuestas,
+ * y un entrenador sin tipo, la pantalla donde lo elige.
+ * @param {{ etapa: string, persona: { rol: string, sexo: string }, freno?: { tipo: string } }} estado
  */
-export function casaDe({ etapa, persona: { rol, sexo } }) {
+export function casaDe({ etapa, persona: { rol, sexo }, freno }) {
   if (etapa === 'jugador') return 'habitacion';
+  if (etapa === 'entrenador' && freno?.tipo === 'tipoDeEntrenador') return 'tipo';
   if (etapa === 'entrenador') return rol === 'sinClub' ? 'resumen' : 'oficina';
   throw new Error(`${etapaDe({ etapa, sexo })}: la pantalla del final de la vida todavía no está.`);
 }

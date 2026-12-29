@@ -1,5 +1,6 @@
 // Avanzar la semana de principio a fin: la hoja gira, pasan los días, gira otra vez con el balance y llegan los avisos.
 
+import { DESPUES_DEL_RESUMEN } from '../../comun/vidas/vidas.js';
 import { avisoDeConcentracion, avisoDelMotor } from '../../comun/avisos/avisos.js';
 import { planilla } from '../../comun/avisos/planilla.js';
 import { bajarFotos } from '../../comun/pantalla/fotos.js';
@@ -84,7 +85,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
   async function avisar() {
     if (llegada) { const de = llegada; llegada = null; return ponerPostal(de, 'seguir'); }
     if (freno?.tipo === 'volvioDeEuropa') return ponerPostal(regresoDe(freno.datos), `contestar:${freno.porDefecto}`);
-    if (!freno || freno.tipo === 'sinClub') { // las propuestas para entrenar van después del resumen de la carrera
+    if (!freno || DESPUES_DEL_RESUMEN.includes(freno.tipo)) { // lo de entrenar va después del resumen de la carrera
       if (concentracion) { const c = concentracion; concentracion = null; return ponerPapel(avisoDeConcentracion(c)); }
       sacarPapel(); return alTerminar();
     }

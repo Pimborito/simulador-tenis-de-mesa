@@ -15,12 +15,13 @@ import { pantalla as perfilDeEntrenador } from '../perfil-01/entrenador.js';
 import { pantalla as portada } from '../portada-01/pantalla.js';
 import { pantalla as laptop } from '../torneos-01/pantalla.js';
 import { pantalla as resumen } from '../resumen-01/pantalla.js';
+import { pantalla as tipo } from '../tipo-01/pantalla.js';
 import { pantalla as oficina } from '../oficina-01/pantalla.js';
 import { pantalla as pizarra } from '../pizarra-01/pantalla.js';
 import { pantalla as planilla } from '../planilla-01/pantalla.js';
 import { cargarTodo, mostrarCarga } from './carga.js';
 
-const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular, resumen, oficina, pizarra, planilla, perfilDeEntrenador };
+const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular, resumen, tipo, oficina, pizarra, planilla, perfilDeEntrenador };
 const vidas = crearVidas(new URL('./trabajador.js', import.meta.url)); const DE_UNA_VIDA = (clave) => Boolean(PANTALLAS[clave].etapa); // las que no dicen de qué etapa son, no son de ninguna vida
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;
@@ -53,11 +54,16 @@ async function poner(clave, datos, modelo) {
 /** Deja listo lo de las pantallas a las que se suele ir desde esta: de a una, para que no se trabe la que se está usando. */
 async function adelantarLasQueSiguen(clave, senal) { for (const otra of PANTALLAS[clave].despues) { if (senal?.aborted) return; await PANTALLAS[otra].adelantar({ vidas }).catch(() => {}); await adelantarFotos(fotosDeEstilo(otra), senal); } }
 
-/** La pantalla que corresponde: `casa` es la de la etapa de la vida, y una de otra etapa (por la dirección o por volver atrás) también lleva ahí. */
+/**
+ * La pantalla que corresponde: `casa` es la de la etapa de la vida, y una de otra etapa (por la dirección o por volver atrás) también lleva ahí.
+ * Mientras falte elegir el tipo de entrenador solo se ven esa pantalla y, antes, el resumen de la carrera.
+ */
 async function queToca(clave, datos) {
   if (clave !== 'casa' && !DE_UNA_VIDA(clave)) return clave;
   const { estado } = await vidas.abrir(Number(datos.vida));
-  return PANTALLAS[clave]?.etapa === estado.etapa ? clave : casaDe(estado);
+  const casa = casaDe(estado); const esDeSuEtapa = PANTALLAS[clave]?.etapa === estado.etapa;
+  const toca = casa === 'tipo' ? clave === 'tipo' || clave === 'resumen' : clave !== 'tipo';
+  return esDeSuEtapa && toca ? clave : casa;
 }
 
 /** Prepara la pantalla con la anterior todavía a la vista y recién ahí las cambia. */

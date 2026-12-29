@@ -14,7 +14,7 @@ async function leer({ enviar }) {
   const [{ estado }, legado, historia] = [await enviar('estado'), await ver('legado'), await ver('historia')];
   const { persona, fechaEscrita: fecha, freno = null } = estado; const { aspecto, sexo, mano, edad } = persona;
   const retrato = await retratoDe({ aspecto, sexo, mano, edad, ropa: await ropaDe(historia.club) }, { encuadre: 'entero' });
-  const datos = resumenALaVista({ persona, fecha, legado, historia, retrato });
+  const datos = resumenALaVista({ persona, fecha, freno, legado, historia, retrato });
   await bajarFotos(dibujosDe(datos));
   return { datos, freno };
 }
@@ -24,8 +24,9 @@ export const pantalla = {
   hojas: ['../comun/objetos/base.css', '../album-01/estilos/libro.css', '../album-01/estilos/paginas.css', '../comun/avisos/avisos.css', 'estilos/resumen.css'].map((h) => ({ href: aca(h) })),
   cuerpo: '<main id="escena" aria-label="El resumen de tu vida de jugador"></main><header><h1>Tu vida de jugador</h1><p><span id="fecha"></span></p></header><footer><button class="oro" data-a="seguir"></button></footer><section class="las-propuestas" hidden></section><p id="aviso" role="status"></p>',
   despues: [], adelantar: async () => {},
-  async preparar({ vidas, datos: { vida } }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), ...(await leer(vidas.servicio)) }; },
-  montar({ vida, datos, freno }, { vidas, ir, senal }) {
+  /** Con `cartas`, llega desde la elección del tipo y las propuestas ya están arriba. */
+  async preparar({ vidas, datos: { vida, cartas } }) { await vidas.abrir(Number(vida)); return { vida: Number(vida), conCartas: Boolean(cartas), ...(await leer(vidas.servicio)) }; },
+  montar({ vida, datos, freno, conCartas }, { vidas, ir, senal }) {
     const $ = (que) => document.querySelector(que); const escena = $('#escena'); const cartas = $('.las-propuestas');
     let pagina = 0; let ocupado = false;
     const dibujar = () => { escena.innerHTML = vistaDelResumen(datos, pagina); };
@@ -37,6 +38,7 @@ export const pantalla = {
         pagina += Number(sentido); dibujar(); girarLaHoja(escena, antes, Number(sentido));
       },
       seguir() {
+        if (freno?.tipo === 'tipoDeEntrenador') return ir('tipo', { vida }, { reemplaza: true });
         if (freno?.tipo !== 'sinClub') return aLaOficina();
         cartas.innerHTML = avisoDelMotor(freno, { escudo: '' }); cartas.hidden = false; escena.inert = true;
         return cartas.querySelector('button')?.focus({ preventScroll: true });
@@ -56,6 +58,6 @@ export const pantalla = {
     celular.addEventListener('change', () => { pagina = 0; dibujar(); }, { signal: senal });
 
     $('#fecha').textContent = datos.fecha; $('[data-a=seguir]').textContent = datos.seguir;
-    dibujar();
+    dibujar(); if (conCartas && freno?.tipo === 'sinClub') ACCIONES.seguir();
   },
 };

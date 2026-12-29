@@ -4,7 +4,7 @@ Las pantallas conectadas, con una sola partida. El motor arranca una vez, al abr
 
 - `principal.js`: qué pantallas hay, el paso de una a otra (`ir`) y la dirección, que recuerda dónde se está (`?pantalla=habitacion&vida=2`) para que ande el botón de volver del celular.
 - `trabajador.js`: el único trabajador, con los mensajes propios de las pantallas.
-- **La casa de cada etapa** (`casaDe` de `comun/vidas/vidas.js`): la habitación del jugador y la oficina del entrenador; recién retirado, sin club, el resumen de la carrera con las propuestas. A una vida se entra con `ir('casa', { vida })`, y una pantalla de otra etapa (por la dirección o por volver atrás) también lleva ahí.
+- **La casa de cada etapa** (`casaDe` de `comun/vidas/vidas.js`): la habitación del jugador y la oficina del entrenador; recién retirado, sin club, el resumen de la carrera con las propuestas; sin tipo de entrenador, `tipo-01/`, donde lo elige. A una vida se entra con `ir('casa', { vida })`, y una pantalla de otra etapa (por la dirección o por volver atrás) también lleva ahí.
 - `?prueba=comedor|club|torneo|vacia` muestra las mesas con vidas inventadas.
 
 ## Que nada aparezca por partes

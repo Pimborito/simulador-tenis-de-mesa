@@ -1,4 +1,4 @@
-"""Lo que no puede pasar en ninguna pestaña del perfil, de jugador o de entrenador: textos cortados, cosas encimadas, botones chicos o imágenes que faltan."""
+"""Lo que no puede pasar en ninguna pestaña del perfil, de jugador o de entrenador (ni en `tipo-01/`): textos cortados, cosas encimadas, botones chicos o imágenes que faltan."""
 
 REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quien = (e) => e.tagName + '.' + (e.className.baseVal ?? e.className) + ' "' + e.textContent.trim().slice(0, 28) + '"';
   const pie = innerHeight - caja(document.querySelector('body > footer')).height;
@@ -11,6 +11,6 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quie
   const sueltos = [...document.querySelectorAll('.suya .cartel, .duele b, .nivel-general, .pestanas button, body > header h1, body > header p, body > footer button:not(.boton-prueba, .semana-prueba)')].filter((e) => caja(e).width);
   for (let i = 0; i < sueltos.length; i++) for (let j = i + 1; j < sueltos.length; j++) if (pisa(caja(sueltos[i]), caja(sueltos[j]))) x.push('se pisan: ' + quien(sueltos[i]) + ' y ' + quien(sueltos[j]));
   const medalla = document.querySelector('.carnet .nivel-general'); if (medalla) for (const e of document.querySelectorAll('.datos-de-quien > *, .carnet footer span')) { const r = document.createRange(); r.selectNodeContents(e); if ([...r.getClientRects()].some((c) => { const m = caja(medalla), x0 = m.left + m.width / 2, y0 = m.top + m.height / 2; return Math.hypot(Math.max(c.left - x0, 0, x0 - c.right), Math.max(c.top - y0, 0, y0 - c.bottom)) < m.width / 2; })) x.push('la medalla tapa: ' + quien(e)); }
-  const o = caja(document.querySelector('.objeto')); if (pisa(o, caja(document.querySelector('.ficha')))) x.push('el jugador pisa la ficha'); if (!document.querySelector('#de-cerca').scrollTop && (o.top < -1 || o.bottom > pie + 1)) x.push('el jugador se sale de la ventana');
+  const objeto = document.querySelector('.objeto'); const o = objeto && caja(objeto); if (o) { if (pisa(o, caja(document.querySelector('.ficha')))) x.push('el jugador pisa la ficha'); if (!document.querySelector('#de-cerca').scrollTop && (o.top < -1 || o.bottom > pie + 1)) x.push('el jugador se sale de la ventana'); }
   if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
   return [...new Set(x)]; }'''

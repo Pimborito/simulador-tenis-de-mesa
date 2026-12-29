@@ -3,7 +3,7 @@
 Con "reducir movimiento" no hay fundidos, así que entre lo que había y lo que queda no puede verse nada en el medio (salvo el botón apretado).
 Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 aparece_entero.py [pc|celular] [dirección del juego] [carpeta para los cuadros que fallan] [--solo=cuaderno,celular]
 Sin --solo recorre todo el juego. Con --solo, además de la carga, solo las partes que tocan esas pantallas (habitacion, crear, menu, laptop, perfil, club, lata, album, celular,
-cuaderno, oficina, pizarra, planilla, resumen, pruebas, figuras): para un cambio chico, las tocadas y las que usen la misma pieza.
+cuaderno, oficina, pizarra, planilla, resumen, tipo, pruebas, figuras): para un cambio chico, las tocadas y las que usen la misma pieza.
 Sale con error si algo aparece a medias o si, después de la carga, se baja algo que no estaba en la lista."""
 import base64, io, sys, time
 from pathlib import Path
@@ -208,13 +208,13 @@ with sync_playwright() as p:
             g.evaluate(cargar_partida, [raiz, 'adulto-de-prueba.gz', 'manual3', edad]); cargada[0] = False; g.goto(JUEGO, wait_until='commit'); g.wait_for_selector('.vida', timeout=110000); quieta(); cargada[0] = True
             mirar(f'{edad} años, habitación', lambda: tocar('.papel[data-a="abrir:3"]'), 3.5); mirar(f'{edad} años, perfil', lambda: tocar('[data-a=jugador]')); mirar(f'{edad} años, cómo estoy', lambda: tocar('[data-a="abrir:estoy"]'), 1)
 
-    @seccion('oficina', 'pizarra', 'planilla', 'resumen', 'perfil')
+    @seccion('oficina', 'pizarra', 'planilla', 'resumen', 'tipo', 'perfil')
     def entrenador():
         g.evaluate(cargar_partida, [raiz, 'adulto-de-prueba.gz', 'manual3']); cargada[0] = False; g.goto(JUEGO, wait_until='commit'); g.wait_for_selector('.vida', timeout=110000); quieta(); cargada[0] = True
         tocar('.papel[data-a="abrir:3"]')
         if g.locator('[data-a^="retomar:"]').count(): tocar('[data-a^="retomar:"]')
         g.wait_for_selector('[data-a=jugador]', timeout=110000); quieta(); g.wait_for_timeout(1500); mirar('entrenador, perfil', lambda: tocar('[data-a=jugador]'))
-        mirar('entrenador, retirarse', lambda: tocar('[data-a="confirmar:retirarse"]'), 1); mirar('entrenador, resumen', lambda: tocar('[data-a=retirarse]'), 3.5); mirar('entrenador, las propuestas', lambda: tocar('[data-a=seguir]'), 1.2); mirar('entrenador, la oficina', lambda: tocar('.las-propuestas button'), 3.5)
+        mirar('entrenador, retirarse', lambda: tocar('[data-a="confirmar:retirarse"]'), 1); mirar('entrenador, resumen', lambda: tocar('[data-a=retirarse]'), 3.5); mirar('entrenador, el tipo', lambda: tocar('[data-a=seguir]'), 1.5); mirar('tipo, comparar', lambda: tocar('[data-a="ver:comparar"]'), 1); tocar('[data-a="ver:lista"]'); mirar('tipo, detalle', lambda: tocar('[data-a="ver:estratega"]'), 1); mirar('entrenador, las propuestas', lambda: tocar('[data-a="elegir:estratega"]'), 3.5); mirar('entrenador, la oficina', lambda: tocar('.las-propuestas button'), 3.5)
         mirar('entrenador, menú', lambda: tocar('[data-menu=abrir]'), 1.5); mirar('entrenador, a la pizarra', lambda: tocar('[data-menu="ir:pizarra"]')); mirar('pizarra, un alumno', lambda: tocar('[data-a^="abrir:alumno"]'), 1.2)
         for pestana in g.locator('#de-cerca [data-a^="pestana:"]').evaluate_all('x => x.map((e) => e.dataset.a)')[1:]: mirar(f'pizarra, {pestana}', lambda: tocar(f'[data-a="{pestana}"]'), 1)
         tocar('[data-a=volver]'); quieta(); mirar('entrenador, volver a la oficina', lambda: tocar('[data-a=salir]')); mirar('entrenador, mi perfil', lambda: tocar('[data-a=jugador]'))

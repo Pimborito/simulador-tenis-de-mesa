@@ -1,5 +1,5 @@
-"""El paso a entrenador, jugado entero en el juego: retirarse, el resumen, las propuestas, la oficina con su menú, la pizarra y una semana desde la planilla.
-También que la dirección y el botón de volver del celular lleven siempre a la casa de la etapa, que se pueda guardar y que el panel de pruebas abra las situaciones de entrenador.
+"""El paso a entrenador, jugado entero en el juego: retirarse, el resumen, elegir el tipo de entrenador (con el botón de volver), las propuestas, la oficina con su menú, la pizarra y una semana desde la planilla.
+También que una partida de entrenador sin tipo lo pida antes de seguir, que la dirección y el botón de volver del celular lleven siempre a la casa de la etapa, que se pueda guardar y que el panel de pruebas abra las situaciones de entrenador.
 Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 entrenador.py [dirección del juego] [carpeta para capturas]. Sale con error si algo no da."""
 import sys
 from playwright.sync_api import sync_playwright
@@ -7,6 +7,8 @@ from playwright.sync_api import sync_playwright
 JUEGO = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8766/interfaz/prototipos/juego-01/'; RAIZ = JUEGO.split('interfaz/')[0]; CAPTURAS = sys.argv[2] if len(sys.argv) > 2 else None; fallas = []
 CARGAR = '''async ([raiz, archivo, ranura]) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const s = crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') });
   const x = await s.importar(new Uint8Array(await (await fetch(raiz + archivo)).arrayBuffer())); await s.guardarEn(ranura, x.partida ?? x); }'''
+SIN_TIPO = '''async ([raiz, ranura]) => { const { crearGuardado } = await import(raiz + 'guardado/guardado.js'); const { crearAlmacenIndexedDB } = await import(raiz + 'guardado/almacen.js'); const { crearPartida } = await import(raiz + 'engine/carrera/partida.js');
+  await crearGuardado({ almacen: crearAlmacenIndexedDB('una-vida-de-mesa-prototipos') }).guardarEn(ranura, crearPartida({ semilla: 3, arranque: 'deAyudante', pasado: 'club', edad: 30, sexo: 'f', nombre: 'Dana' })); }'''
 ACTIVAR = "async () => localStorage.setItem('una-vida-de-mesa:pruebas', (await (await fetch('../comun/situaciones/llave.js')).text()).match(/HUELLA = '([0-9a-f]+)'/)[1])"
 
 def bien(nombre, da, tiene=True):
@@ -27,6 +29,14 @@ with sync_playwright() as p:
             except Exception: foto("trabada"); print("TRABADA", clave, g.url, g.inner_text("body")[:300]); raise
             quieta(); bien(f"se ve {clave}", pantalla(), clave); foto(clave)
         def lugares(): return g.locator('dialog.del-juego .menu-lugar span').evaluate_all("x => x.map((e) => e.firstChild.textContent)")
+        def elegir_tipo(cual):
+            llegar('tipo', '.tipos .tipo'); bien('son tres fichas', g.locator('.tipos .tipo').count(), 3)
+            tocar('[data-a="ver:comparar"]'); foto('tipo-comparar'); bien('el comparador tiene los 9', g.locator('.comparador tbody th[scope=row]').count(), 9)
+            g.go_back(); g.wait_for_timeout(600); quieta(); bien('volver, desde el comparador, deja las fichas', g.locator('.tipos .tipo').count(), 3)
+            tocar(f'[data-a="ver:{cual}"]'); foto('tipo-detalle'); bien('el detalle tiene los 9', g.locator('.detalle-del-tipo .atributos li').count(), 9)
+            bien('tres de ellos llegan más alto', g.locator('.detalle-del-tipo .suyo li').count(), 3)
+            g.go_back(); g.wait_for_timeout(600); quieta(); bien('volver, desde el detalle, deja las fichas', g.locator('.tipos .tipo').count(), 3)
+            tocar(f'[data-a="ver:{cual}"]'); tocar(f'[data-a="elegir:{cual}"]')
         def sin_error(donde): bien(f'sin error en {donde}', g.locator('#aviso.error').count() and g.locator('#aviso.error').inner_text() or '', '')
 
         g.goto(JUEGO); g.wait_for_selector('.vida', timeout=120000); g.evaluate(CARGAR, [RAIZ, 'interfaz/prototipos/comun/prueba/partidas/adulto.gz', 'manual1'])
@@ -34,9 +44,10 @@ with sync_playwright() as p:
         tocar('.papel[data-a="abrir:1"]'); llegar('habitacion', '.cosa.jugador, [data-a=jugador]')
         tocar('[data-a=jugador]'); llegar('perfil', '[data-a="confirmar:retirarse"]')
         tocar('[data-a="confirmar:retirarse"]'); foto('confirmar'); tocar('[data-a=retirarse]'); llegar('resumen', '#escena .libro')
-        tocar('[data-a=seguir]'); g.wait_for_selector('.las-propuestas button'); quieta(); foto('cartas')
+        tocar('[data-a=seguir]'); elegir_tipo('estratega'); g.wait_for_selector('.las-propuestas button'); quieta(); foto('cartas')
+        bien('las cartas salen sobre el resumen', pantalla(), 'resumen')
         tocar('.las-propuestas button'); llegar('oficina', '.cosa.pizarra, [data-a=pizarra]')
-        tocar('[data-menu=abrir]'); foto('menu'); bien('el menú del entrenador', lugares(), ['Oficina', 'Mis alumnos', 'La semana']); bien('queda sin guardar', g.locator('dialog .oro').is_disabled(), False); tocar('[data-menu=guardar]'); bien('se puede guardar', g.locator('dialog .oro').is_disabled(), True)
+        tocar('[data-menu=abrir]'); foto('menu'); bien('el menú del entrenador', lugares(), ['Oficina', 'Mi perfil', 'Mis alumnos', 'La semana']); bien('queda sin guardar', g.locator('dialog .oro').is_disabled(), False); tocar('[data-menu=guardar]'); bien('se puede guardar', g.locator('dialog .oro').is_disabled(), True)
         tocar('[data-menu="ir:pizarra"]'); llegar('pizarra', '#escena > *'); sin_error('la pizarra')
         tocar('[data-a=salir]'); llegar('oficina', '[data-a=pizarra]')
         tocar('[data-a=tablilla]'); llegar('planilla', '[data-a=avanzar]'); sin_error('la planilla')
@@ -58,6 +69,16 @@ with sync_playwright() as p:
         if g.locator('[data-a^="retomar:"]').count(): tocar('[data-a^="retomar:"]')
         llegar('oficina', '[data-a=pizarra]')
 
+        # una partida de entrenador empezada antes de que hubiera tipos: lo pide antes de seguir, aunque se entre por otra pantalla
+        g.evaluate(SIN_TIPO, [RAIZ, 'manual3']); g.goto(f'{JUEGO}?pantalla=planilla&vida=3'); g.wait_for_selector('.tipos', timeout=120000); quieta(); bien('entrando por otra pantalla, igual lo pide', pantalla(), 'tipo')
+        g.goto(JUEGO); g.wait_for_selector('.vida:not(.nueva)', timeout=120000); quieta(); tocar('.papel[data-a="abrir:3"]')
+        if g.locator('[data-a^="retomar:"]').count(): tocar('[data-a^="retomar:"]')
+        elegir_tipo('conductor'); llegar('oficina', '[data-a=pizarra]'); tocar('[data-a=tablilla]'); llegar('planilla', '[data-a=avanzar]')
+        tocar('[data-a=avanzar]'); g.wait_for_selector('[data-a=seguirSemana]', timeout=120000); quieta(); bien('con el tipo elegido, la semana pasa', g.locator('[data-a=seguirSemana]').count(), 1); tocar('[data-a=seguirSemana]')
+        g.goto(f'{JUEGO}?pantalla=tipo&vida=3'); g.wait_for_selector('[data-a^="retomar:"], .lugar, #escena > *, .vida', timeout=120000); quieta()
+        if g.locator('[data-a^="retomar:"]').count(): tocar('[data-a^="retomar:"]')
+        llegar('oficina', '[data-a=pizarra]')
+
         # las situaciones de entrenador del panel de pruebas
         g.evaluate(ACTIVAR); tocar('[data-menu=abrir]'); tocar('[data-menu=ajustes]'); tocar('[data-llave]'); g.wait_for_selector('[data-prueba="situacionNueva:principal"]'); quieta(); foto('panel')
         bien('a punto de retirarse sigue apagada', g.locator('.caso[disabled]', has_text='A punto de retirarse').count(), 1)
@@ -75,7 +96,7 @@ with sync_playwright() as p:
         for _ in range(12):
             if pantalla() == 'resumen': break
             tocar('#papeles button >> nth=-1')
-        llegar('resumen', '#escena .libro'); tocar('[data-a=seguir]'); g.wait_for_selector('.las-propuestas button'); quieta(); foto('cartas-por-lesion'); tocar('.las-propuestas button'); llegar('oficina', '[data-a=pizarra]')
+        llegar('resumen', '#escena .libro'); tocar('[data-a=seguir]'); elegir_tipo('formador'); g.wait_for_selector('.las-propuestas button'); quieta(); foto('cartas-por-lesion'); tocar('.las-propuestas button'); llegar('oficina', '[data-a=pizarra]')
     navegador.close()
 
 print('\n'.join(dict.fromkeys(fallas))); print(f'{len(set(fallas))} fallas'); sys.exit(bool(fallas))

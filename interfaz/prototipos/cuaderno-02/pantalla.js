@@ -1,4 +1,5 @@
 // El cuaderno: armar la semana y avanzarla. Acá están los botones y los mensajes; los datos están en modelo.js, lo que se ve en vista.js y el avance en avance/.
+import { DESPUES_DEL_RESUMEN } from '../comun/vidas/vidas.js';
 import { LAMINAS, limpio } from '../cuaderno-01/dibujos.js';
 import { diaDe, franjaDe } from '../cuaderno-01/semana.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
@@ -40,7 +41,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     if (yendose) return; yendose = true;
     const { estado } = await vidas.servicio.enviar('estado'); const dejoDeJugar = estado.etapa !== 'jugador';
     // sin club todavía queda algo por contestar, así que no se puede guardar: se guarda al elegir
-    if (estado.freno?.tipo === 'sinClub') vidas.cambio(); else await vidas.pasoLaSemana().catch((error) => { yendose = false; throw error; });
+    if (DESPUES_DEL_RESUMEN.includes(estado.freno?.tipo)) vidas.cambio(); else await vidas.pasoLaSemana().catch((error) => { yendose = false; throw error; });
     avanzando = false;
     if (dejoDeJugar) await ir('resumen', { vida }, { reemplaza: true }); else await (destino ? ir(destino[0], { vida, ...destino[1] }, { reemplaza: true }) : alaCasa());
   } });
