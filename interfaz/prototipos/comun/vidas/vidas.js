@@ -47,8 +47,11 @@ export function crearVidas(trabajador) {
     },
     async guardada(lugar) { return (await guardadas([lugar]))[0]; },
     async lugarLibre() { return LUGARES[(await this.listar()).indexOf(null)] ?? null; },
-    /** Empieza una vida y la guarda en su lugar. */
-    async empezar(lugar, datos) { await this.rescatar(); abierta = null; borrarApuntes(lugar); await enviar('nuevaPartida', datos); await this.guardar(lugar); },
+    /** Empieza una vida y la guarda en su lugar. Si arranca preguntando el tipo de entrenador no se puede guardar todavía: queda abierta y se guarda al elegirlo. */
+    async empezar(lugar, datos) {
+      await this.rescatar(); abierta = null; borrarApuntes(lugar); const { estado } = await enviar('nuevaPartida', datos);
+      if (estado.freno?.tipo === 'tipoDeEntrenador') abierta = lugar; else await this.guardar(lugar);
+    },
     async abrir(lugar) {
       if (abierta === lugar) return enviar('estado');
       if (!await this.guardada(lugar)) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
@@ -58,10 +61,10 @@ export function crearVidas(trabajador) {
     /** Algo cambió en la vida abierta y todavía no se guardó. */
     cambio() { sinGuardar = sinRescatar = true; },
     get sinGuardar() { return sinGuardar && abierta !== DE_PRUEBA; },
-    /** Terminó una semana: se guarda si toca el automático y, si no, queda la copia de rescate. */
+    /** Terminó una semana: se guarda si toca el automático y, si no, queda la copia de rescate. Una vida recién empezada que todavía no está en su lugar se guarda ahora. */
     async pasoLaSemana() {
       this.cambio(); const [guardada, { estado }] = await Promise.all([this.guardada(abierta), enviar('estado')]);
-      if (abierta !== DE_PRUEBA && AUTOMATICOS[this.automatico].toca(guardada, estado.fecha)) await this.guardar(); else await this.rescatar();
+      if (abierta !== DE_PRUEBA && (!guardada || AUTOMATICOS[this.automatico].toca(guardada, estado.fecha))) await this.guardar(); else await this.rescatar();
     },
     /** Deja la copia de rescate si hay algo sin guardar. En medio de una semana no se puede: queda la anterior. */
     rescatar,
