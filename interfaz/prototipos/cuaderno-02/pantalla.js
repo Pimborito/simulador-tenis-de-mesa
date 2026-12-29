@@ -1,5 +1,6 @@
 // El cuaderno: armar la semana y avanzarla. Acá están los botones y los mensajes; los datos están en modelo.js, lo que se ve en vista.js y el avance en avance/.
 import { LAMINAS, limpio } from '../cuaderno-01/dibujos.js';
+import { diaDe, franjaDe } from '../cuaderno-01/semana.js';
 import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
 import { DESTINOS } from '../comun/avisos/avisos.js';
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
@@ -10,7 +11,7 @@ import { marcarFrenos } from '../comun/frenos/papel.js';
 import { abrirRecorte, adelantarFotos, archivosDeLasFotos } from './avance/fotos.js';
 import { DIBUJOS, folleto } from './campamento.js';
 import { aceptarPropuesta, actualizar, datos, editar, elegirHorarioPara, estudiarAca, irDeCampamento, noEstudiarAca, pedirEjercicio, ponerAca, ponerEn, s, sumar, verPropuesta } from './modelo.js';
-import { papelDeEjercicios, papelDelProfe } from './profe.js';
+import { papelDeEjercicios, papelDelProfe, papelDelTurno } from './profe.js';
 import { conectar } from './servicio.js';
 import { dibujar, enPc, marcar } from './vista.js';
 
@@ -79,7 +80,7 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
     },
     async editar() { if (editar()) await mostrarElegida(); }, elegir(i) { if (s.plan.catalogo[i].tipo === 'estudiar') return guardar(estudiarAca(s.elegida)); s.vista = 'actividad'; s.editando = Number(i); return mostrarElegida(); },
     noEstudiar: () => guardar(noEstudiarAca()), catalogo: () => irA('catalogo'), cuaderno: () => irA('semana'), volver: () => irA('semana', { alDia: true }), porQue() { s.porQue = !s.porQue; mostrar({ arriba: false }); }, plan() { avance.sacarPapel(); verPropuesta(); mostrar(); },
-    profe: () => ponerPapel(papelDelProfe(datos())), ejercicios: () => ponerPapel(papelDeEjercicios(datos())), pedir: (clave) => desdeUnPapel(() => guardar(pedirEjercicio(clave))),
+    profe: () => ponerPapel(papelDelProfe(datos())), turno: () => { const d = datos(); ponerPapel(papelDelTurno(`${diaDe(d.dias, d.elegida).nombre} · ${franjaDe(d.dias, d.elegida).nombre}`, franjaDe(d.dias, d.elegida))); }, ejercicios: () => ponerPapel(papelDeEjercicios(datos())), pedir: (clave) => desdeUnPapel(() => guardar(pedirEjercicio(clave))),
     poner: (tipo) => desdeUnPapel(() => { elegirHorarioPara(tipo); mostrar(); }), dejarDePoner() { s.poniendo = null; mostrar(); },
     async campamento(tipo) { s.mirando = tipo || null; await Promise.all(Object.values(DIBUJOS).map(abrirRecorte)); ponerPapel(folleto(datos())); }, irDeCampamento: () => desdeUnPapel(() => guardar(irDeCampamento(s.mirando))), noIrDeCampamento: () => guardar(irDeCampamento(null)),
     verLoQueViene: () => ir('laptop', { vida }),

@@ -14,7 +14,8 @@ const estadoDeLaFranja = (f, catalogo) => {
 export function pie({ dias, propios, elegida, plan, distintas }) {
   const f = franjaDe(dias, elegida);
   const titulo = `<strong>${diaDe(dias, elegida).nombre} · ${f.nombre}</strong><b>${limpio(f.texto)}</b>`;
-  if (!propios) return `<section>${titulo}<small>${limpio(estadoDeLaFranja(f, plan.catalogo))}</small></section>${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${f.actividad.tipo === 'libre' ? 'Agregar' : 'Editar'}</button>`}`;
+  const delProfe = f.delProfe ? `<button class="lo-del-profe" data-a="turno">${limpio(f.delProfe.map((e) => e.nombre).join(' · '))}</button>` : '';
+  if (!propios) return `<section>${titulo}<small>${limpio(estadoDeLaFranja(f, plan.catalogo))}</small>${delProfe}</section>${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${f.actividad.tipo === 'libre' ? 'Agregar' : 'Editar'}</button>`}`;
   const mia = franjaDe(propios, elegida);
   const detalle = detalleDe(plan.catalogo, f.actividad, { corto: true });
   const detalleMio = detalleDe(plan.catalogo, mia.actividad, { corto: true });

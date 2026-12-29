@@ -10,10 +10,10 @@ const MI_LIGA = ['liga', 'Mi liga', 'naranja'];
 const CATEGORIAS = { mayores: 'Mayores', sub15: 'Sub-15', sub17: 'Sub-17', sub19: 'Sub-19' };
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-function federacion({ sexo, mundo }) {
+function federacion({ mundo }) {
   const { rankingDeLaFederacion: r, opciones } = mundo; const nombre = r.division === 'honor' ? 'División de Honor' : `${r.nombreDeLaDivision} división`;
-  return `<div class="filtros">${elegir('division', opciones.divisiones.map((d) => [d.clave, d.clave === 'honor' ? d.texto : `${d.texto} división`]), r.division, 'División')}${dePar('ranking:sexo', opciones.sexos.map((x) => [x.clave, x.texto]), sexo)}</div>
-    ${titulo(nombre, `${r.cantidad} ${r.sexo === 'f' ? 'jugadoras' : 'jugadores'}`)}${tabla(r.filas.map((f) => fila({ ...f, puesto: f.posicion, abajo: `${f.edad} años · ${f.club}`, escudo: escudoDe(f.clubId, f.club, f.identidadDelClub) })))}`;
+  return `<div class="filtros">${elegir('division', opciones.divisiones.map((d) => [d.clave, d.clave === 'honor' ? d.texto : `${d.texto} división`]), r.division, 'División')}</div>
+    ${titulo(nombre, plural(r.cantidad, 'jugador', 'jugadores'))}${tabla(r.filas.map((f) => fila({ ...f, puesto: f.posicion, abajo: `${f.edad} años · ${f.club}`, escudo: escudoDe(f.clubId, f.club, f.identidadDelClub) })))}`;
 }
 
 /** Una tabla con su puesto, si ya sumó: "Sub-15, vas 1°". La rama se elige al lado. */

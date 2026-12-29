@@ -43,6 +43,14 @@ export function papelDelProfe(d) {
     <h3>Entrenar algo</h3>${loPedido(d) ? `<p>${limpio([`${loPedido(d)}.`, d.plan.pedidoAlProfe.laSemanaPasada].filter(Boolean).join(' '))}</p>` : ''}<button class="linea" data-a="ejercicios">${loPedido(d) ? 'Cambiar el pedido' : 'Pedirle un ejercicio'}</button><button class="cerrar-papel" data-a="sacarPapel">Cerrar</button></section>`;
 }
 
+// Lo que da en un turno ------------------------------------------------------------------------------------------------------------
+
+const juntos = (cosas) => (cosas.length > 1 ? `${cosas.slice(0, -1).join(', ')} y ${cosas.at(-1)}` : cosas[0] ?? '');
+/** Los ejercicios que el profe va a dar en ese turno del club, con lo que trabaja cada uno. Con un pedido pendiente, qué cambiaría si lo escucha. */
+export const ejerciciosDelTurno = ({ delProfe, siTeEscucha }) => `<div class="del-turno"><ul>${delProfe.map((e) => `<li><b>${limpio(e.nombre)}</b><small>${limpio(juntos(e.trabaja.map((t) => t.nombre.toLowerCase())))}</small></li>`).join('')}</ul>${siTeEscucha ? `<p>${limpio(`Si te escucha, entra ${siTeEscucha.nombre.toLowerCase()} por el último.`)}</p>` : ''}</div>`;
+/** En el celular no entran en la hoja: van en un papel. */
+export const papelDelTurno = (titulo, franja) => `<section class="papel-suelto papel-del-turno" role="dialog" aria-label="Lo que van a entrenar"><h2>${limpio(titulo)}</h2><p>Lo que va a dar tu profe en este turno.</p>${ejerciciosDelTurno(franja)}<button class="cerrar-papel" data-a="sacarPapel">Cerrar</button></section>`;
+
 // El pedido ------------------------------------------------------------------------------------------------------------------------
 
 const ejercicio = ({ clave, nombre, atributos, conMargen, pedido }) => `<button data-a="pedir:${clave}" aria-pressed="${pedido}"><b>${limpio(nombre)}</b>${loQueTrabaja({ atributos, conMargen })}</button>`;

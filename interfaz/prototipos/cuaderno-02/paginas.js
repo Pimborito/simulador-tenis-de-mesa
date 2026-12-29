@@ -5,7 +5,7 @@ import { recorteListo } from './avance/fotos.js';
 import { enLaHoja, sobreLaGrilla } from './campamento.js';
 import { deLaEscuela } from './escuela.js';
 import { foto } from './foto.js';
-import { profeEnLaHoja } from './profe.js';
+import { ejerciciosDelTurno, profeEnLaHoja } from './profe.js';
 import { detalleDe, diaDe, enElCatalogo, FRANJAS, franjaDe, gastoDe, pesos } from '../cuaderno-01/semana.js';
 
 const TITULO = new URL('./imagenes/mi-semana.webp', import.meta.url);
@@ -31,7 +31,7 @@ function franja(d) {
   const que = f.fija ? 'Horario fijo' : f.estudio === 'elegido' ? 'Solo esta semana' : f.estudio === 'automatico' ? 'Si no elegís otro horario, acá estudiás' : f.turnoDelClub ? (a.tipo === 'club' ? 'Turno del club: vas a ir' : 'Turno del club: no vas') : libre ? 'No tenés nada en este horario' : '';
   const detalle = detalleDe(plan.catalogo, a.ejercicios?.length > 1 && a.intensidad === 'normal' ? { ...a, intensidad: null } : a); // con dos ejercicios ocupa: la intensidad de siempre no se dice, y el turno al que no va ya se ve en la grilla
   return `<section class="franja"><div><h2 class="marcado">${lugar(d)}</h2><h3>${libre ? 'Libre' : limpio(f.texto)}</h3>${[a.tipo !== 'club' && f.turnoDelClub && detalle ? '' : que, detalle, costo && `Sale ${costo.texto}`].filter(Boolean).map((t) => `<p>${limpio(t)}</p>`).join('')}
-    ${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${libre ? 'Elegir actividad' : 'Cambiar'}</button>`}</div>${dibujo ? `<figure>${foto(dibujo)}</figure>` : ''}</section>`;
+    ${f.fija ? '' : f.estudio === 'elegido' ? '<button class="goldbtn" data-a="noEstudiar">Sacar</button>' : `<button class="goldbtn" data-a="editar">${libre ? 'Elegir actividad' : 'Cambiar'}</button>`}</div>${f.delProfe ? ejerciciosDelTurno(f) : dibujo ? `<figure>${foto(dibujo)}</figure>` : ''}</section>`;
 }
 /** Con una actividad ya elegida, falta el horario. */
 function elegirHorario({ poniendo, queSePinta, plan }) {
