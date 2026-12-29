@@ -193,6 +193,7 @@ Anotado sin arreglar nada: primero la lista entera y después se decide el orden
 | 9 | En la planilla de un torneo (balance y mientras pasa la semana) no se sabe de qué instancia es cada partido | Lo pide para todos los resultados, no solo el Grand Prix. `partidos[].ronda` ya llega ("Zona 7", "Octavos de final") y "Mis torneos" de la laptop la muestra: falta en `comun/avisos/planilla.js` | Interfaz | Publicado el 27/12/2026, aprobado por Román |
 | 10 | Jugó solo la Liga de Equipos estando lesionado | A la Copa no van los lesionados. A la Liga sí, con lesiones cortas: el capitán lo cuenta con menos nivel | Motor | Resuelto en la v0.148.0: el equipo juega sin él y se lo cuentan. El botón para elegir jugar igual, publicado el 27/12 |
 | 11 | La planilla del Campeonato Argentino por equipos sale vacía: solo "Campeón" | No jugó ningún partido y del equipo llega solo el resultado final | Motor (pasar las series) e interfaz (mostrarlas) | Publicado el 27/12/2026, aprobado por Román |
+| 12 | Abre el menú estando en la laptop y sale mal armado: los recuadros quedan angostos y los nombres se salen, con sombra (captura del 28/12, en PC) | Visto en PC, en una vida de prueba | Interfaz | Anotado el 28/12 para arreglar después |
 
 ## Reparto y forma de trabajo (Román, 22/12/2026)
 
