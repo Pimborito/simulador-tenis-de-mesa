@@ -4,8 +4,6 @@ import { CHANCES, destinoDe, escalonDe, lugarDeAfuera, mejorEntrada, viajeDe } f
 import { imagen } from '../imagenes.js';
 import { aMano, datosAMano, deCerca, limpio, sello, vacio } from './piezas.js';
 
-/** Cuántos viajes paga la beca por año: falta que lo mande el motor (solo llega cuántos quedan). */
-const VIAJES = 4;
 const chance = (entrada) => `<span class="tinta e${escalonDe(entrada)}">${CHANCES[entrada.clave]}</span>`;
 /** "WTT Contender (Europa)" o "WTT Youth Contender Río de Janeiro": el destino ya está en grande. */
 const nombreSinDestino = ({ nombre, lugar }) => nombre.replace(/ \(.*\)$/, '').replace(` ${lugar.ciudad}`, '');
@@ -38,7 +36,7 @@ function control(t, { sePierde, torneos }) {
 export const deAfueraDeCerca = (volverA, t, { afuera, recien }) => deCerca(volverA, pasaje(t, { clase: 'pieza', encima: t.anotado ? sello(recien) : '' }), control(t, afuera));
 
 /** La beca de proyección: por qué la ganó, un cupón por cada viaje del año (el usado, marcado) y cuánto dura. */
-function credencial({ motivo, viajes = VIAJES, viajesQueQuedan, fueraDeAmericaQueQuedan, semanasQueQuedan }) {
+function credencial({ motivo, viajes, viajesQueQuedan, fueraDeAmericaQueQuedan, semanasQueQuedan }) {
   const cupones = Array.from({ length: viajes }, (_, i) => (i < viajes - viajesQueQuedan ? '<li class="usado">Usado</li>' : '<li>Viaje</li>')).join('');
   const lejos = !viajesQueQuedan ? 'Ya usaste los viajes de este año.' : fueraDeAmericaQueQuedan ? `${fueraDeAmericaQueQuedan} puede ser fuera de América.` : 'Los que quedan, solo en América.';
   return `<section class="credencial" aria-label="Beca de proyección">
