@@ -8,7 +8,9 @@ import { grupo } from './juego.js';
 import { nivelGeneral } from './nivel.js';
 import { pasantia } from './pasantia.js';
 
-const carnet = (c) => carnetDe({ ...c, renglones: [`${c.edad} años`, c.puesto], pie: ['Alumnos', c.alumnos] });
+/** Con un nombre así de largo (tres renglones), el puesto no entra arriba de la medalla: queda en la ficha, justo abajo. */
+const NOMBRE_DE_TRES_RENGLONES = 24;
+const carnet = (c) => carnetDe({ ...c, renglones: [`${c.edad} años`, ...(c.nombre.length > NOMBRE_DE_TRES_RENGLONES ? [] : [c.puesto])], pie: ['Alumnos', c.alumnos] });
 
 function quienSoy(c) {
   return `<h2>Dónde estoy</h2>${datosAMano(aMano('Club', c.club), aMano('Puesto', c.puesto), aMano('Alumnos', c.alumnos), aMano('Prestigio', c.prestigio), aMano('Sueldo por semana', c.sueldo))}
