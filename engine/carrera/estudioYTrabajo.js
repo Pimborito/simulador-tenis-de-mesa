@@ -5,7 +5,7 @@
 // que lleva de entrenador) y `efectoDelTitulo` dice qué cambia. El jugador lo paga con franjas y el entrenador con acciones de la semana.
 // `dejoLosEstudios`: a algunas familias les importa (ver parteDelAportePorEstudio en engine/economia/familia.js).
 
-import { CARRERAS, RITMOS, FRANJAS_FIJAS, FRANJAS_DE_LA_CARRERA, OCUPACIONES } from '../../data/estudioYTrabajo.js';
+import { ACCIONES_DEL_TRABAJO_DEL_PRINCIPAL, CARRERAS, RITMOS, FRANJAS_FIJAS, FRANJAS_DE_LA_CARRERA, OCUPACIONES } from '../../data/estudioYTrabajo.js';
 import { VIDA } from '../../data/carrera.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
 
@@ -65,9 +65,9 @@ export function efectoDelTitulo(formacion, que, sinTitulo = 1) {
 export function motivoDeNoCambiar({ usuario, etapa }, { estudio, trabajo, carrera }) {
   if (vaALaEscuela(usuario)) return 'edad';
   if (estudio === 'completo' && trabajo === 'completo') return 'dosCompletos';
+  if (etapa === 'entrenador' && trabajo !== 'nada' && (trabajo !== 'medio' || !pagaDeEntrenador(usuario))) return 'deEntrenador';
   if (estudio !== 'nada' && !CARRERAS[carrera]) return 'faltaCarrera';
   if (estudio !== 'nada' && titulosDe(usuario.formacion).includes(carrera)) return 'yaRecibido';
-  if (etapa === 'entrenador' && trabajo !== 'nada' && (trabajo !== 'medio' || !pagaDeEntrenador(usuario))) return 'deEntrenador';
   return null;
 }
 
@@ -144,15 +144,15 @@ export function dejarElTrabajo(usuario) {
   if (usuario.vida) usuario.vida.trabajo = 'nada';
 }
 
-/** Lo que le lleva por semana al entrenador, en acciones: { estudio, trabajo }. */
-export function accionesDeEstudioYTrabajo(usuario) {
-  const { estudio, trabajo } = suVida(usuario);
-  return { estudio: RITMOS[estudio].accionesDeEntrenador, trabajo: RITMOS[trabajo].accionesDeEntrenador };
+/** Lo que le lleva por semana al entrenador, en acciones: { estudio, trabajo }. Depende de su rol y, si no se dice otra cosa, de lo que hace hoy. */
+export function accionesDeEstudioYTrabajo(usuario, rol, { estudio, trabajo } = suVida(usuario)) {
+  const deTrabajo = trabajo === 'medio' && rol === 'principal' ? ACCIONES_DEL_TRABAJO_DEL_PRINCIPAL : RITMOS[trabajo].accionesDeEntrenador;
+  return { estudio: RITMOS[estudio].accionesDeEntrenador, trabajo: deTrabajo };
 }
 
 /** La semana de estudio y de trabajo del entrenador, si le alcanza el tiempo. @returns {{ recibido: string|null, ganado: number }} ganado: pesos de 2026 */
-export function semanaDeEstudioDelEntrenador(usuario, { hacer, anotar }) {
-  const acciones = accionesDeEstudioYTrabajo(usuario);
+export function semanaDeEstudioDelEntrenador(usuario, rol, { hacer, anotar }) {
+  const acciones = accionesDeEstudioYTrabajo(usuario, rol);
   const cumple = (que, motivo) => {
     if (!acciones[que]) return false;
     const pudo = hacer(acciones[que], motivo);

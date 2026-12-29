@@ -13,13 +13,15 @@ import { TMT_EN_SEDE } from '../../data/club.js';
 import { mesasDeTorneoDelClub, mejorasDelClub, condicionDeMesas, condicionDeMejora } from '../club/local.js';
 import { gastarMesas } from '../club/desgaste.js';
 import { sumarPrestigio } from './prestigio.js';
+import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 
 /** Lo que gana en una semana de reventa: el margen sobre el material de cada alumno y, si es principal, lo que vende al club (si el club es suyo, no se vende a sí mismo). */
 export function ventasDeMaterial(cuenta, entrenador, alumnos, { propio = false } = {}) {
   const r = ENTRENADOR.reventa;
   const alumnosQueCompran = alumnos.filter((a) => a.edad >= 8);
   const alAlumnos = alumnosQueCompran.reduce((s, a) => s + materialDeLaSemana(cuenta, nivelGeneral(a), false) * r.margenSobreElMaterial, 0);
-  return Math.round(alAlumnos + (entrenador.rol === 'principal' && !propio ? precio(cuenta, r.ventaAlClub) : 0));
+  const alClub = entrenador.rol === 'principal' && !propio ? precio(cuenta, r.ventaAlClub) : 0;
+  return Math.round((alAlumnos + alClub) * efectoDelTitulo(entrenador.formacion, 'negocios'));
 }
 
 const semanaAbsoluta = (mundo) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
@@ -86,10 +88,11 @@ export function resultadoDelTmt(partida, inscriptos) {
   const t = ENTRENADOR.tmtPropio;
   const club = localDelDueno(partida);
   const cantina = club && mejorasDelClub(club).includes('cantina') ? inscriptos * TMT_EN_SEDE.cantinaPorInscripto * condicionDeMejora(club, 'cantina') : 0;
-  return {
-    ingreso: precio(partida.economia, inscriptos * t.cuotaDeInscripcion + cantina),
-    gasto: costoFijoDelTmt(partida) + precio(partida.economia, inscriptos * t.costoPorInscripto),
-  };
+  const ingreso = precio(partida.economia, inscriptos * t.cuotaDeInscripcion + cantina);
+  const gasto = costoFijoDelTmt(partida) + precio(partida.economia, inscriptos * t.costoPorInscripto);
+  // Con Administración, lo que deja el torneo rinde más; si da pérdida, queda igual.
+  const extra = Math.max(0, ingreso - gasto) * (efectoDelTitulo(partida.entrenador.formacion, 'negocios') - 1);
+  return { ingreso: ingreso + Math.round(extra), gasto };
 }
 
 /**

@@ -4,7 +4,7 @@
 
 import { CARRERAS, FRANJAS_DE_LA_CARRERA, FRANJAS_FIJAS, RITMOS, TEXTOS_DE_ESTUDIO as T } from '../../data/estudioYTrabajo.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
-import { cambioCompleto, crearVida, efectoDelTitulo, estudia, franjasDeLaCombinacion, franjasQueOcupa, loQueHace, motivoDeNoCambiar, ocupacionEscrita, titulosDe, vidaConElCambio } from '../../engine/carrera/estudioYTrabajo.js';
+import { accionesDeEstudioYTrabajo, cambioCompleto, crearVida, efectoDelTitulo, estudia, franjasDeLaCombinacion, franjasQueOcupa, loQueHace, motivoDeNoCambiar, ocupacionEscrita, titulosDe, vidaConElCambio } from '../../engine/carrera/estudioYTrabajo.js';
 import { ingresoDeLaFranja } from '../../engine/economia/costos.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { aporteSemanal, parteDelAportePorEstudio } from '../../engine/economia/familia.js';
@@ -74,7 +74,7 @@ export function vistaDelEstudioYElTrabajo(partida) {
     const { facultad, trabajo: deTrabajo } = franjasDeLaCombinacion(estudio, trabajo);
     return {
       clave, estudio, trabajo, texto: escribirElCambio(partida, { estudio, trabajo }), actual: vida.estudio === estudio && vida.trabajo === trabajo,
-      ...(deEntrenador ? { acciones: RITMOS[estudio].accionesDeEntrenador + RITMOS[trabajo].accionesDeEntrenador } : { franjas: facultad + deTrabajo, ocupa: franjasQueOcupa(estudio, trabajo) }),
+      ...(deEntrenador ? { acciones: Object.values(accionesDeEstudioYTrabajo(usuario, partida.entrenador.rol, { estudio, trabajo })).reduce((a, b) => a + b, 0) } : { franjas: facultad + deTrabajo, ocupa: franjasQueOcupa(estudio, trabajo) }),
       paga: monto(pagaPorSemana(partida, { estudio, trabajo })), aporte: aporteCon(partida, cambio),
       // Si solo falta decir la carrera, se puede: va en el mismo pedido.
       puede: !motivo || motivo === 'faltaCarrera', pideCarrera: motivo === 'faltaCarrera', motivo: motivo ? T.motivos[motivo] : null,

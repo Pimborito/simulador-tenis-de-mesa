@@ -77,7 +77,7 @@ export function tiempoDeLaSemana(partida, d = {}) {
   };
   if (d.vacaciones && !motivoDeNoVacaciones(partida)) gastar('vacaciones', [total]);
   if (!usadas && afuera) gastar('pasantia', [total]);
-  if (!usadas) for (const [clave, acciones] of Object.entries(accionesDeEstudioYTrabajo(partida.usuario))) gastar(clave, acciones ? [acciones] : []);
+  if (!usadas) for (const [clave, acciones] of Object.entries(accionesDeEstudioYTrabajo(partida.usuario, partida.entrenador.rol))) gastar(clave, acciones ? [acciones] : []);
   gastar('club', delClub(partida.club, d.club));
   gastar('seleccion', deLaSeleccion(partida, d.tecnico));
   if (conCurso) gastar('curso', [total - usadas]); // se lleva todo lo que queda

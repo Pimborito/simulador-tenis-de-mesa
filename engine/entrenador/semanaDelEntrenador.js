@@ -121,7 +121,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const libre = !vacaciones && !afuera; // en su semana de siempre
 
   // La facultad y su otro trabajo (v0.117.0) van primero: son de todas las semanas.
-  const deEstudio = !libre ? { recibido: null, ganado: 0 } : semanaDeEstudioDelEntrenador(usuario, { hacer, anotar });
+  const deEstudio = !libre ? { recibido: null, ganado: 0 } : semanaDeEstudioDelEntrenador(usuario, entrenador.rol, { hacer, anotar });
   if (deEstudio.recibido) frenos.push({ tipo: 'seRecibio', carrera: deEstudio.recibido, opciones: formasDeTrabajarMas(partida) });
 
   const deClub = aplicarDecisionesDelClub(partida, decisiones.club, hacer);

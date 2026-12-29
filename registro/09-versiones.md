@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.165.0 | 29/12/2026 | De principal el trabajo aparte lleva 2 acciones; con Administración la reventa y el TMT dejan un 25 % más; la pantalla ya no ofrece trabajar sin el título | prueba corta: estudio-y-trabajo, economia, club-infraestructura, entrenador, acciones-entrenador y api-contrato sin errores; calibración IDENTICA |
 | 0.164.0 | 29/12/2026 | Capacitaciones con tema (tres por año), pasantía afuera y aprender del equipo propio (etapa 3 de los atributos) | prueba corta: atributos-del-entrenador, entrenador, nivel-de-vida, lo-decidido, acciones-entrenador, api-contrato y api-pantallas sin errores; calibración IDENTICA |
 | 0.163.0 | 29/12/2026 | Los atributos del entrenador pesan cada uno en lo suyo (etapa 2); la pantalla suma `pesaEn` | prueba corta: atributos-del-entrenador, entrenador, api-contrato y guardado sin errores; calibración IDENTICA |
 | 0.162.0 | 29/12/2026 | Los 9 atributos del entrenador (etapa 1): arranque según su vida de jugador, suben con lo que hace, el nivel es el promedio; pantalla `atributosDelEntrenador`; formato 31 | atributos-del-entrenador, entrenador, puesto-de-principal, arranque-de-ayudante, api, guardado y vida-de-prueba sin errores; calibración IDENTICA; carreras 3 7 y vidas 3 sin errores |

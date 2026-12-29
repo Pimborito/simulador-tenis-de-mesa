@@ -4,6 +4,7 @@
 import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
+import { efectoDelTitulo } from '../../engine/carrera/estudioYTrabajo.js';
 import { ventasDeMaterial, estadoDelTmt, inscriptosEsperados, motivoDeNoTmt as motivoDeNoOrganizar, maximoDeInscriptos, costoFijoDelTmt, prestigioDelTmt, resultadoDelTmt } from '../../engine/entrenador/negocios.js';
 import { loQueSube } from '../../engine/entrenador/prestigio.js';
 import { sociosDelClub } from '../../engine/club/lugar.js';
@@ -21,7 +22,7 @@ export function vistaDeNegocios(partida, decisiones = {}) {
   const t = ENTRENADOR.tmtPropio;
 
   const reventaPorSemana = ventasDeMaterial(economia, entrenador, quienesCompran, { propio: !!club });
-  const alAlClub = principal && !club ? precio(economia, r.ventaAlClub) : 0;
+  const alAlClub = principal && !club ? Math.round(precio(economia, r.ventaAlClub) * efectoDelTitulo(entrenador.formacion, 'negocios')) : 0;
 
   const { recientes } = estadoDelTmt(partida);
   const motivoDeNoTmt = motivoDeNoOrganizar(partida);

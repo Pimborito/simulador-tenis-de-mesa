@@ -15,6 +15,9 @@ export const RITMOS = {
   completo: { estudio: 'Facultad', trabajo: 'Trabajo', accionesDeEntrenador: 2 },
 };
 
+/** De principal, el otro trabajo le saca más tiempo que de ayudante. */
+export const ACCIONES_DEL_TRABAJO_DEL_PRINCIPAL = 2;
+
 /** Las franjas fijas de cada combinación `estudio+trabajo` (las dos completas no entran en la semana). El fin de semana queda siempre libre. */
 export const FRANJAS_FIJAS = {
   'nada+nada': {},
@@ -38,6 +41,7 @@ export const FRANJAS_DE_LA_CARRERA = 1500;
  *   nivelDeProfe             niveles que suma como profe
  *   riesgoDeSusAlumnos       el riesgo de lesión de los alumnos que entrenan con él
  *   gastosDelClub            el alquiler, el mantenimiento y los servicios del club propio; `auspicios`: lo que pagan
+ *   negocios                 lo que dejan la reventa de material y su TMT
  *   trabajoDeEntrenador      lo que gana por semana, siendo entrenador, con medio trabajo de lo suyo (pesos de 2026)
  */
 export const CARRERAS = {
@@ -53,12 +57,12 @@ export const CARRERAS = {
   },
   administracion: {
     nombre: 'Administración', titulo: { m: 'licenciado en Administración', f: 'licenciada en Administración' },
-    deJugador: 'El trabajo te paga un 25 % más.', deEntrenador: 'Tu club propio gasta un 10 % menos en el local y sus auspicios pagan un 15 % más.',
-    efectos: { trabajo: 1.25, gastosDelClub: 0.9, auspicios: 1.15 },
+    deJugador: 'El trabajo te paga un 25 % más.', deEntrenador: 'La reventa de material y tu TMT te dejan un 25 % más. Con club propio, además gasta un 10 % menos en el local y sus auspicios pagan un 15 % más.',
+    efectos: { trabajo: 1.25, negocios: 1.25, gastosDelClub: 0.9, auspicios: 1.15 },
   },
   otra: {
     nombre: 'Una carrera fuera del deporte', titulo: { m: 'profesional', f: 'profesional' },
-    deJugador: 'El trabajo te paga un 60 % más.', deEntrenador: 'Podés tener un medio trabajo de lo tuyo que te ocupa poco tiempo.',
+    deJugador: 'El trabajo te paga un 60 % más.', deEntrenador: 'Podés tener un medio trabajo de lo tuyo: te ocupa poco de ayudante y el doble de principal.',
     efectos: { trabajo: 1.6, trabajoDeEntrenador: 60000 },
   },
 };
