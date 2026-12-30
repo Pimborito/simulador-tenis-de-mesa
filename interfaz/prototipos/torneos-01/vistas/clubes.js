@@ -19,10 +19,11 @@ function repisa({ liga, copa: copas }) {
   return `<section class="repisa"><h2>Últimos campeones</h2>${deLiga.length + deCopa.length ? `<div class="estante" tabindex="0">${[...deCopa.reverse(), ...deLiga.reverse()].join('')}</div>` : '<p>Todavía no terminó ninguna Liga ni ninguna Copa.</p>'}</section>`;
 }
 
-const ficha = (c, puesto, total) => `<h2>${limpio(c.nombre)}</h2>${datosAMano(aMano('Zona', c.zona), aMano('Nivel', `${c.nivel} de 100, el ${puesto}° de ${total}`), aMano('Socios', c.socios), aMano('Mesas', c.mesas), aMano('Profes', c.profes))}
-  ${c.esDelUsuario ? '<p class="aviso">Es tu club.</p>' : ''}<div class="talon"><p><small>Para cambiar de club, tocá la bandera de tu habitación cuando abra el libro de pases.</small></p></div>`;
+/** `jugador`: solo él puede cambiar de club. */
+const ficha = (c, puesto, total, jugador) => `<h2>${limpio(c.nombre)}</h2>${datosAMano(aMano('Zona', c.zona), aMano('Nivel', `${c.nivel} de 100, el ${puesto}° de ${total}`), aMano('Socios', c.socios), aMano('Mesas', c.mesas), aMano('Profes', c.profes))}
+  ${c.esDelUsuario ? '<p class="aviso">Es tu club.</p>' : ''}${jugador ? '<div class="talon"><p><small>Para cambiar de club, tocá la bandera de tu habitación cuando abra el libro de pases.</small></p></div>' : ''}`;
 
-export function vistaDeClubes({ clubes: { activos, campeones }, enDetalle, elegido }) {
-  if (enDetalle) { const i = Math.max(0, activos.findIndex((c) => c.id === elegido)); return deCerca('Todos los clubes', banderin(activos[i], { etiqueta: 'div', clase: 'pieza' }), ficha(activos[i], i + 1, activos.length)); }
+export function vistaDeClubes({ clubes: { activos, campeones }, enDetalle, elegido, idsDeAlumnos }) {
+  if (enDetalle) { const i = Math.max(0, activos.findIndex((c) => c.id === elegido)); return deCerca('Todos los clubes', banderin(activos[i], { etiqueta: 'div', clase: 'pieza' }), ficha(activos[i], i + 1, activos.length, !idsDeAlumnos)); }
   return `<div class="lista club-pared"><div class="banderines">${activos.map((c) => banderin(c)).join('')}</div>${repisa(campeones)}</div>`;
 }

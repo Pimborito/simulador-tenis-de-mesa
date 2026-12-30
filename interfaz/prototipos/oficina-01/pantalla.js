@@ -10,8 +10,8 @@ import { armarPieza, fotosDeLaPieza } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 /** Las cosas que ya abren algo. */
-const A_DONDE = { jugador: 'perfilDeEntrenador', pizarra: 'pizarra', tablilla: 'planilla', lata: 'lataDeEntrenador', album: 'albumDeEntrenador' };
-const TODAVIA_NO = { bandera: 'Lo del club', laptop: 'La laptop', celular: 'El celular' };
+const A_DONDE = { jugador: 'perfilDeEntrenador', pizarra: 'pizarra', tablilla: 'planilla', laptop: 'laptopDeEntrenador', lata: 'lataDeEntrenador', album: 'albumDeEntrenador' };
+const TODAVIA_NO = { bandera: 'Lo del club', celular: 'El celular' };
 
 async function leer({ enviar, ver }) {
   const [[inicio, plantel, economia, historial, tecnico, legado], { estado }] = await Promise.all([Promise.all(['inicio', 'plantel', 'economia', 'historialEconomia', 'tecnico', 'legado'].map(ver)), enviar('estado')]);

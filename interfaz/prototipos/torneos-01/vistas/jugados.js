@@ -1,4 +1,4 @@
-// "Mis torneos": la pared con las medallas y la carpeta con las planillas de todo lo jugado.
+// "Mis torneos": la pared con las medallas y la carpeta con las planillas de todo lo jugado. La pared y la carpeta también las usa "Mis alumnos", del entrenador.
 
 import { cartelDe } from '../carteles.js';
 import { categoriaALaVista, companerosDe, idDe, instanciaDe, medallaDe, planDeTodos, plural, rivalesDe } from '../datos.js';
@@ -7,20 +7,25 @@ import { aMano, afiche, datosAMano, deCerca, limpio, vacio } from './piezas.js';
 
 const imagenDeMedalla = (metal, clase = '') => `<img class="${clase}" src="${imagen(`medalla-${metal}`)}" alt="Medalla de ${metal}">`;
 
-function pared(conMedalla, { jugados, finales, titulos }) {
-  const medallas = conMedalla.map((t) => `<button data-a="elegir:${limpio(idDe(t))}">${imagenDeMedalla(medallaDe(t))}<small>${limpio(t.nombre.replace('TMT en', 'TMT'))}<br>${t.anio}</small></button>`);
+/** @param {{ etiqueta?: 'button'|'span', vacia?: string }} como `etiqueta`: `span` si las medallas no se tocan */
+export function pared(conMedalla, { jugados, finales, titulos }, { etiqueta = 'button', vacia = 'Acá van a colgar tus medallas: las dan la final y las semifinales.' } = {}) {
+  const medallas = conMedalla.map((t) => `<${etiqueta} class="medalla" ${etiqueta === 'button' ? `data-a="elegir:${limpio(idDe(t))}"` : ''}>${imagenDeMedalla(medallaDe(t))}<small>${limpio(t.nombre.replace('TMT en', 'TMT'))}<br>${t.anio}</small></${etiqueta}>`);
   return `<div class="placas"><p><b>${jugados}</b>Jugados</p><p><b>${finales}</b>Finales</p><p><b>${titulos}</b>Títulos</p></div>
-    <div class="barral" tabindex="0" aria-label="Medallas">${medallas.length ? medallas.join('') : '<p>Acá van a colgar tus medallas: las dan la final y las semifinales.</p>'}</div>`;
+    <div class="barral" tabindex="0" aria-label="Medallas">${medallas.length ? medallas.join('') : `<p>${limpio(vacia)}</p>`}</div>`;
 }
 
 const COLORES_DE_SOLAPA = ['rojo', 'azul', 'verde', 'violeta', 'naranja', 'celeste'];
-const solapa = ({ clave, texto }, i, elegida) => `<button class="solapa ${clave ? COLORES_DE_SOLAPA[i % COLORES_DE_SOLAPA.length] : ''}" data-a="tipo:${clave}" aria-pressed="${clave === elegida}">${limpio(texto)}</button>`;
+const solapa = ({ clave, texto }, i, elegida, accion) => `<button class="solapa ${i < 0 ? '' : COLORES_DE_SOLAPA[i % COLORES_DE_SOLAPA.length]}" data-a="${accion}:${clave}" aria-pressed="${clave === elegida}">${limpio(texto)}</button>`;
+/** La carpeta de cartón: las solapas y, adentro, las hojas ya armadas. `conTodos`: la primera solapa va sin color. */
+export const carpetaDeHojas = (solapas, elegida, accion, hojas, { conTodos = false } = {}) => `<section class="carpeta" aria-label="Planillas"><div class="solapas">${solapas.map((x, i) => solapa(x, conTodos ? i - 1 : i, elegida, accion)).join('')}</div>
+    <div class="hojas">${hojas}</div></section>`;
 
 /** Un torneo en la carpeta: su afiche en un papel con clip, los datos a mano y el resultado como sello. */
-function hoja(t) {
+export function hoja(t, { etiqueta = 'button', partidos = false } = {}) {
   const tinta = medallaDe(t) ?? (t.serie?.ganada ? 'gano' : '');
-  return `<button class="hoja" data-a="elegir:${limpio(idDe(t))}">${afiche({ ...cartelDe(t), cuando: '' }, { etiqueta: 'span' })}
-    <span class="a-mano"><b>${limpio(t.serie ? `Contra ${t.serie.rival}` : t.nombre)}</b>${limpio(t.serie ? t.tipoTexto : categoriaALaVista(t))}<br>Semana ${t.semana}</span><span class="estampa ${tinta}">${limpio(t.resultado)}</span></button>`;
+  const cuantos = partidos && t.ganados + t.perdidos ? `<br>${plural(t.ganados, 'ganado', 'ganados')} y ${plural(t.perdidos, 'perdido', 'perdidos')}` : '';
+  return `<${etiqueta} class="hoja" ${etiqueta === 'button' ? `data-a="elegir:${limpio(idDe(t))}"` : ''}>${afiche({ ...cartelDe(t), cuando: '' }, { etiqueta: 'span' })}
+    <span class="a-mano"><b>${limpio(t.serie ? `Contra ${t.serie.rival}` : t.nombre)}</b>${limpio(t.serie ? t.tipoTexto : categoriaALaVista(t))}<br>Semana ${t.semana}${cuantos}</span><span class="estampa ${tinta}">${limpio(t.resultado)}</span></${etiqueta}>`;
 }
 
 /** Las hojas, con un separador cada vez que cambia el año. */
@@ -28,8 +33,7 @@ const porAnio = (torneos) => torneos.map((t, i) => `${t.anio === torneos[i - 1]?
 
 function carpeta({ jugados: { torneos, tipos, filtro, pagina, paginas }, tiposJugados }) {
   const solapas = [{ clave: '', texto: 'Todos' }, ...tipos.filter((x) => tiposJugados.includes(x.clave))];
-  return `<section class="carpeta" aria-label="Planillas"><div class="solapas">${solapas.map((x, i) => solapa(x, i - 1, filtro.tipo ?? '')).join('')}</div>
-    <div class="hojas">${porAnio(torneos)}${pagina < paginas ? '<button class="mas" data-a="masTorneos">Ver más</button>' : ''}</div></section>`;
+  return carpetaDeHojas(solapas, filtro.tipo ?? '', 'tipo', `${porAnio(torneos)}${pagina < paginas ? '<button class="mas" data-a="masTorneos">Ver más</button>' : ''}`, { conTodos: true });
 }
 
 /** Una fila de la planilla. `conPlan`: con qué plan táctico salió, si no fue el mismo en todos. */

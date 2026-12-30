@@ -6,8 +6,9 @@ const GRUPOS_DE_ENTRADA = 3; // las fechas que se ven en Resultados y en Próxim
 const TORNEOS = ['liga', 'copa'];
 
 export const e = {};
-/** El sitio recién abierto. `hoy`: la edición de hoy de cada torneo, para lo de su equipo; `vista`: lo que se está mirando. */
-export function empezarEquipos() { Object.assign(e, { seccion: 'inicio', torneo: null, edicion: 'actual', categoria: null, etapa: null, zona: null, abierta: null, arbol: false, gruposALaVista: GRUPOS_DE_ENTRADA, hoy: null, vista: null }); }
+/** El sitio recién abierto. `hoy`: la edición de hoy de cada torneo, para lo de su equipo; `vista`: lo que se está mirando; `cual`: cuál de sus equipos;
+ * `alumnos`: los de un entrenador, para resaltarlos (`null` si mira el jugador). */
+export function empezarEquipos() { Object.assign(e, { seccion: 'inicio', torneo: null, edicion: 'actual', categoria: null, etapa: null, zona: null, abierta: null, arbol: false, gruposALaVista: GRUPOS_DE_ENTRADA, hoy: null, vista: null, cual: null, alumnos: null }); }
 
 const suyo = ({ tusEquipos }) => tusEquipos[0] ?? null;
 /** Cuánto falta para la próxima fecha de su equipo en un torneo. */
@@ -57,12 +58,13 @@ export async function actuarEnEquipos(que) {
     async competencia() { Object.assign(e, { torneo: dato, edicion: otro, categoria: null, etapa: null }); await leerVista(); return false; },
     async categoria() { Object.assign(e, { categoria: dato, etapa: null, gruposALaVista: GRUPOS_DE_ENTRADA }); await leerVista(); return false; },
     etapa() { e.etapa = dato; e.arbol = false; acomodarLaZona(); return true; },
+    elEquipo() { e.cual = dato; e.abierta = null; return false; },
     zona() { e.zona = dato; e.abierta = null; return false; },
     serie() { const clave = que.slice('serie:'.length); e.abierta = e.abierta === clave ? null : clave; return false; },
     arbol() { e.arbol = !e.arbol; return false; },
     mas() { e.gruposALaVista = Infinity; return false; },
     /** Directo a la zona de su equipo. */
-    async suZona() { Object.assign(e, { seccion: 'competencias', torneo: dato, edicion: 'actual', categoria: null, etapa: null, arbol: false }); await leerVista(); return true; },
+    async suZona() { Object.assign(e, { seccion: 'competencias', torneo: dato, edicion: 'actual', categoria: otro || null, etapa: null, arbol: false }); await leerVista(); return true; },
   };
   return (await acciones[accion]()) || e.seccion !== antes;
 }

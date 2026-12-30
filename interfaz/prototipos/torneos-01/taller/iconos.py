@@ -1,5 +1,5 @@
-"""Los íconos de Rankings y Clubes del escritorio de la laptop, con las piezas y la luz del álbum.
-Uso, en una carpeta de trabajo con lo de comun/taller y album-01/taller: python3 iconos.py <carpeta imagenes> [lado] [muestras]"""
+"""Los íconos de Rankings, Clubes y Mis alumnos del escritorio de la laptop, con las piezas y la luz del álbum.
+Uso, en una carpeta de trabajo con lo de comun/taller y album-01/taller: python3 iconos.py <carpeta imagenes> [lado] [muestras] [cuáles]"""
 import sys
 from PIL import Image
 from piezas import *
@@ -27,10 +27,18 @@ def clubes(g):
     estrella(.36, metal('oro', .2), g, (0, -.09, .06), .1); cil('varilla', madera(), (0, 0, .90), .075, 1.86, 'x', padre=g)
     for s in (-1, 1): bola((s * .96, 0, .90), .11, metal('oro', .25), g)
 
-GIRO = dict(rankings=.30, clubes=-.22); INCLINA = dict(rankings=0, clubes=.07)
+def alumnos(g):
+    """Tres chicos del plantel, de busto, con la camiseta de cada color."""
+    pelo = liso(0x4A2C1A, .6, .2); cara = liso(0xE8B08A, .55, .2)
+    def busto(x, y, z, color, k):
+        torno([(0, 0), (.50 * k, 0), (.47 * k, .30 * k), (.36 * k, .52 * k), (.16 * k, .62 * k), (0, .64 * k)], liso(color, .34, .7), g, (x, y, z))
+        bola((x, y, z + .94 * k), .34 * k, cara, g); bola((x, y + .05 * k, z + 1.04 * k), .35 * k, pelo, g, (1.04, 1, .86))
+    busto(-.62, .34, -.62, TURQUESA, .86); busto(.62, .34, -.62, AMBAR, .86); busto(0, -.22, -1, ROJO, 1.08)
+
+GIRO = dict(rankings=.30, clubes=-.22, alumnos=0); INCLINA = dict(rankings=0, clubes=.07, alumnos=0)
 if __name__ == '__main__':
     destino, lado, muestras = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 640, int(sys.argv[3]) if len(sys.argv) > 3 else 64
-    for nombre in ('rankings', 'clubes'):
+    for nombre in sys.argv[4:] or GIRO:
         limpiar(); mundo(.6, 0xFFF9EE, 0x8A7A70); area((-3, -4, 4.2), (0, 0, 0), 2.6, 560, 0xFFF0DC); area((4, -3, 1.2), (0, 0, 0), 2.2, 200, 0xE8F2FF); area((1.8, 3.4, 3.2), (0, 0, 0), 2.2, 380, 0xFFE0B8); area((-1.7, -9.5, 2.9), (0, 0, 0), 4.2, 560, 0xFFFAF0)
         g = vacio('g', rot=(0, INCLINA[nombre], GIRO[nombre])); globals()[nombre](g); camara((0, -7.4, 2.2), (0, 0, 0), 22); sacar(f'i-{nombre}.png', lado, lado, muestras)
         im = Image.open(f'i-{nombre}.png').convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox()); k = round(max(im.size) * (1 + 2 * AIRE))

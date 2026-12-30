@@ -1,0 +1,22 @@
+/* "Mis alumnos", de la laptop del entrenador: los carnets sobre la pared, la ficha de cada uno y cómo se resaltan en las tablas. */
+#pantalla[data-seccion=alumnos] { --hueco: #d9b17e; background-image: url(../imagenes/fondo-pared.webp); } [data-seccion=alumnos] nav { background: #1b0610a8; } [data-seccion=alumnos] :is(.lista, .detalle) { --barra: #6b3516b0; }
+.alumnos { padding: 1rem 1.4rem 1.3rem .9rem; color: #2b2622; } .alumnos .grupo + .grupo { margin-top: 1.5rem; } .alumnos h2 { margin-bottom: .6rem; }
+.carnets { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .8rem; }
+.carnet { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: center; gap: .8rem; min-height: 5.6rem; padding: .6rem .8rem; text-align: left; border-radius: .5rem; background: linear-gradient(#fffdf6, #f5ead2); box-shadow: 0 2px 3px #3b1c0860, 0 7px 14px #3b1c0840; transition: translate .15s; }
+.carnet:hover { translate: 0 -3px; } .carnet b { display: block; line-height: 1.15; } .carnet small { color: #6b6058; }
+.foto { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: .4rem; background: linear-gradient(#cfe6ec, #8fbccb); } .foto img { width: 100%; height: 100%; object-fit: cover; } .foto b { font: italic 1.7rem/1 b; color: #21505c; }
+.idos .carnet { background: linear-gradient(#efe8da, #e2d8c4); } .idos .foto { background: #c9c0ad; } .idos .foto b { color: #5d5445; }
+
+.de-un-alumno > header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; } .de-un-alumno > header .foto { width: 4.2rem; box-shadow: 0 0 0 3px #fffaf0, 0 4px 10px #3b1c0860; }
+.de-un-alumno > header h2 { flex: 1; min-width: 9rem; } .de-un-alumno > header small { font: 700 .95rem/1.3 system-ui, sans-serif; text-transform: none; color: #4a2a0e; }
+.barral .medalla { flex: none; width: 5.7rem; text-align: center; } span.medalla { display: block; }
+.de-un-alumno .hoja:hover { transform: none; }
+
+.tabla .alumno { background: #c4ecdf; border-radius: .3rem; box-shadow: inset .3rem 0 #0b7a63; } .tabla .alumno small { color: #2c5448; }
+.tus-alumnos { color: #0b5c4a; line-height: 1.4; }
+.quienes li.alumno { font-weight: 800; color: #0b6b56; } .plantel > .motivo { margin-top: .6rem; }
+
+@media (max-aspect-ratio: 11/10) {
+  .alumnos { padding: .9rem .8rem 1.1rem; } .carnets { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .de-un-alumno > header { display: grid; grid-template-columns: auto minmax(0, 1fr); } .de-un-alumno > header .volver { grid-column: 1 / -1; justify-self: start; } .de-un-alumno > header h2 { min-width: 0; }
+}

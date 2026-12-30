@@ -26,6 +26,10 @@ Aprobado por Román el 25/12/2026.
 
 No guarda por su cuenta: el jugador guarda desde el menú. La semana se avanza en el cuaderno, que es donde se ven los resultados recién jugados. El botón de volver del celular va del torneo a la lista y de la lista a la habitación.
 
+## La del entrenador (aprobada por Román el 30/12/2026)
+
+La misma laptop abierta desde la oficina (`pantallaDelEntrenador`), con cuatro secciones: **Mis alumnos** (`vistas/alumnos.js` y `entrenador/modelo.js`: los de ahora y los que ya no están, y de cada uno sus medallas y planillas año por año), y **Equipos**, **Rankings** y **Clubes**, que son las del jugador vistas desde el entrenador (todos los equipos de su club en "Mis equipos", con sus alumnos resaltados).
+
 ## Archivos
 
 | Archivo | Qué hace |
