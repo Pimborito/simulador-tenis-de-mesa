@@ -1,14 +1,17 @@
 // Los ajustes, los mismos en la pantalla principal y en el menú de una vida: la dificultad, el guardado automático y las copias de seguridad.
 import { limpio } from '../objetos/piezas.js';
-import { CUALES, FORMAS, leerPartidos } from '../partidos/preferencia.js';
+import { CUALES, DETALLES, eligeGolpes, FORMAS, leerPartidos } from '../partidos/preferencia.js';
 
 const caso = ({ accion, elegido, texto, detalle = '' }, para) => `<button class="caso" data-${para}="${accion}"${elegido === undefined ? '' : ` aria-current="${elegido}"`}>${texto}${detalle && `<small>${detalle}</small>`}</button>`;
 
 /** Cómo se juegan sus partidos. Los textos y los tipos de partido son los del motor. */
-function dePartidos({ intervenciones, tiposDePartido }, para) {
-  const { forma, cuales, porTipo } = leerPartidos(); const de = Object.fromEntries(intervenciones.map((i) => [i.clave, i.clave === 'todo' ? { ...i, nombre: 'Jugarlo completo' } : i]));
+function dePartidos({ intervenciones, tiposDePartido, detalles }, para) {
+  const { forma, cuales, detalle, porTipo } = leerPartidos(); const del = Object.fromEntries(detalles.map((d) => [d.clave, d]));
+  const deGolpes = [forma, ...Object.values(porTipo)].some(eligeGolpes) ? `<p>Cómo elegís cada golpe.</p>
+  ${DETALLES.map((d) => caso({ accion: `partidos:detalle.${d}`, elegido: d === detalle, texto: del[d].nombre, detalle: del[d].texto }, para)).join('')}` : ''; const de = Object.fromEntries(intervenciones.map((i) => [i.clave, i.clave === 'todo' ? { ...i, nombre: 'Jugarlo completo' } : i]));
   return `<h3>Partidos</h3><p>Cómo jugás los tuyos. Vale para todas tus vidas. Por ahora, los singles.</p>
   ${FORMAS.map((f) => caso({ accion: `partidos:forma.${f}`, elegido: f === forma, texto: de[f].nombre, detalle: de[f].texto }, para)).join('')}
+  ${deGolpes}
   <p>En cuáles. Los importantes: Liga, Copa, Argentino, República, Grand Slam, Super Series, Selección, WTT y Europa.</p>
   <div class="parejos">${CUALES.map((c) => caso({ accion: `partidos:cuales.${c.clave}`, elegido: c.clave === cuales, texto: c.nombre }, para)).join('')}</div>
   <p>Cada tipo de partido puede tener la suya: tocalo para cambiarla.</p>

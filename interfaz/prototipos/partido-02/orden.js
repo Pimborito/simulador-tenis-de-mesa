@@ -4,7 +4,7 @@
 import { marcaDelPlan, marcaDelSet } from './marcas.js';
 import { DEMORA, seFrena, tensionDe } from './momentos.js';
 import { crearNotas } from './notas.js';
-import { ponerNivel } from './llegada.js';
+import { dondeLaJuega, ponerNivel } from './llegada.js';
 import { pistasDe } from './lectura.js';
 import { RITMOS } from './ritmo.js';
 import { loQueSeJuega } from './textos.js';
@@ -17,7 +17,7 @@ const AL_MEJOR_DE = { 3: 'tres', 5: 'cinco', 7: 'siete' };
 /**
  * Juega en pantalla el partido del freno que llega, hasta que termina.
  * @param {object} vista la del cuaderno
- * @param {{ freno: object, responder: (freno: object, clave: string) => Promise<object>, cortado: () => boolean, ritmo: object, profe: string|null, jugador: { nivel: number, lecturaTactica: number } }} partido
+ * @param {{ freno: object, responder: (freno: object, clave: string) => Promise<object>, cortado: () => boolean, ritmo: object, profe: string|null, jugador: { nivel: number, lecturaTactica: number, piernas: number } }} partido
  *   `responder` manda la respuesta y devuelve lo que contesta la API
  * @returns {Promise<object>} el estado que queda al terminar el partido
  */
@@ -109,10 +109,11 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
     if (decision.tipo === 'minuto') { await pasarDeSet(null); const que = await vista.minuto({ profe: profe ?? 'Tu profe', ...situacion.minuto }); return `minuto:${que}`; }
     if (decision.tipo === 'abandono') { await pasarDeSet(null); return vista.preguntar({ titulo: freno.titulo, texto: freno.texto, opciones: freno.opciones.filter((o) => o.clave !== 'simular') }); }
     await pasarDeSet(decision.consejoDelProfe);
-    const { puntoEnCurso, sacaElUsuario, posicion, posicionRival } = situacion; const como = comoVa(false);
+    const { puntoEnCurso, sacaElUsuario } = situacion; const como = comoVa(false); const llega = puntoEnCurso.at(-1);
+    const posicion = situacion.posicion ?? (llega && dondeLaJuega(llega, jugador.piernas)); const posicionRival = situacion.posicionRival ?? llega?.posicion;
     if (!golpes) await vista.arrancaElPunto({ ...tanto(), sacaElUsuario, ...como });
     for (; golpes < puntoEnCurso.length; golpes++) await vista.golpe(puntoEnCurso, golpes, { ...como, frena: seFrena(como.tension, puntoEnCurso, golpes), espera: golpes === puntoEnCurso.length - 1 ? { posicion, posicionRival } : undefined });
-    const { tipo, zona } = await vista.elegirGolpe(decision, tanto()); return `${tipo}:${zona}`;
+    return vista.elegirGolpe(decision, tanto());
   }
   /** El partido terminó: lo que falte ver y la hoja del final. */
   async function terminar({ puntosNuevos, sets: porParciales, ganoElUsuario, abandono }, simulado) {
@@ -123,7 +124,7 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
   }
 
   ponerNivel(jugador.nivel);
-  vista.empezar({ pistas: pistasDe(jugador.lecturaTactica), ritmo, notas, puedeJugar, quieroJugar: () => { quiere = true; }, saltear: () => { salteando = true; quiere = false; saltear(true); } });
+  vista.empezar({ pistas: pistasDe(jugador.lecturaTactica), detalle: partido.detalle, ritmo, notas, puedeJugar, quieroJugar: () => { quiere = true; }, saltear: () => { salteando = true; quiere = false; saltear(true); } });
 
   // Si no empieza por el plan es un partido que se está retomando: la hoja del set en el que iba. Mirando, se vuelve a ver desde el principio.
   if (freno.datos.decision.tipo !== 'plan') {

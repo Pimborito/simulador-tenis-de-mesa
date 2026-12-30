@@ -16,7 +16,7 @@ export function loQueSeOfrece({ elecciones: { golpes, zonas }, situacion }, pist
   const recibido = situacion.puntoEnCurso.at(-1); // la pelota que llega; en el saque no hay
   const mayor = Math.max(...zonas.map((z) => z.descubierto ?? 0)); const hayHueco = pistas.hueco && zonas.filter((z) => z.descubierto === mayor).length === 1; // con el rival en el medio no hay
   return {
-    golpes: golpes.map((g) => ({ clave: g.clave, nombre: NOMBRES[g.clave] ?? g.nombre, riesgo: riesgoDe(g, recibido, situacion.posicion), pista: pistaDe(g, pistas) })),
+    golpes: golpes.map((g) => ({ clave: g.clave, nombre: NOMBRES[g.clave] ?? g.nombre, riesgo: situacion.posicion ? riesgoDe(g, recibido, situacion.posicion) : 0, pista: pistaDe(g, pistas) })),
     zonas: zonas.map((z) => ({ clave: z.clave, abierta: hayHueco && z.descubierto === mayor })),
   };
 }

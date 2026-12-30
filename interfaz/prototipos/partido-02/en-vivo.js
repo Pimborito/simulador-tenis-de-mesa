@@ -35,8 +35,8 @@ export async function jugarEnVivo({ enviar, ver, estado, senal, alResponder }) {
   const cortado = () => senal.aborted; const nunca = () => new Promise(() => {});
   const responder = async (freno, clave) => { if (cortado()) return nunca(); const respuesta = await enviar('responder', { freno: freno.id, clave }); alResponder(); return respuesta; };
   const [inicio, ficha, consejos] = await Promise.all([ver('inicioJugador'), ver('fichaJugador'), ver('consejos')]);
-  const lectura = ficha.grupos.flatMap((g) => g.atributos).find((a) => a.clave === 'lecturaTactica').valor;
-  const jugador = { nivel: ficha.nivel, lecturaTactica: lectura };
+  const valorDe = (clave) => ficha.grupos.flatMap((g) => g.atributos).find((a) => a.clave === clave).valor;
+  const jugador = { nivel: ficha.nivel, lecturaTactica: valorDe('lecturaTactica'), piernas: valorDe('piernas') };
   const limpiar = () => { pausar(false); saltear(false); };
   limpiar(); const capa = await crearCapa(senal);
   let actual = estado;

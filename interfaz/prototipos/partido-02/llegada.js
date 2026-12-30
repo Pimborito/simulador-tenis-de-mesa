@@ -3,6 +3,7 @@
 
 import { CALIBRACION, probabilidadError } from '../../../engine/partido/punto.js';
 import { ajusteDelAprieto, loQueCuesta } from '../../../engine/partido/aprieto.js';
+import { alRecibir } from '../../../engine/partido/posicion.js';
 
 /** Desde cuánto se llega justo y desde cuánto exigido. La segunda es la del motor: si se falla desde ahí, el punto es del que pegó. */
 const JUSTO = 0.45; const EXIGIDO = CALIBRACION.umbralGanador;
@@ -26,3 +27,6 @@ export function riesgoDe(golpe, recibido, posicion) {
   const { calidad, pelota } = recibido; const ajuste = ajusteDelAprieto({ jugador: { estilo: 'allround' }, pos: posicion, pelota, calidad, golpe, habilidad: nivel });
   return 1 + ESCALONES.filter((e) => probabilidadError(nivel, calidad, golpe.riesgo, ajuste) >= e).length;
 }
+
+/** Dónde va a jugar la pelota el que la está esperando, con las cuentas del motor. Sin las ayudas la decisión no lo trae (pedido anotado). `piernas`: las suyas. */
+export const dondeLaJuega = ({ posicionRival, pelota, calidad }, piernas) => alRecibir(posicionRival, { atributos: { piernas } }, pelota, calidad);

@@ -58,13 +58,16 @@ const enLaMesa = (rival) => [
   fila(`<span>${punto(true)} ${punto(false)}</span>`, 'Punto en chiquito', 'Verde si lo ganaste, rojo si lo perdiste.'),
 ];
 
+/** Las marcas que se ven al elegir: todas en el detalle táctico, solo las del profe en el intermedio y ninguna en el simple. */
+const alElegir = (rival, detalle) => (detalle === 'simple' ? [] : detalle === 'intermedio' ? marcas(rival).slice(4, 6) : marcas(rival));
+
 /** La abre encima del cuaderno. `alCerrar` avisa cuando la cierra el jugador; devuelve cómo sacarla. */
-export function abrirAyuda(escenario, rival, alCerrar) {
+export function abrirAyuda(escenario, rival, detalle, alCerrar) {
   const pagina = armar(`<div class="ayuda"><header><h2>Qué es cada dibujo</h2><button>Cerrar</button></header>
     ${lista('Cómo se lee un golpe', COMO_LEER)}
     ${lista('Saques', Object.entries(SAQUES).map(([clave, dice]) => fila(deCostado('saque', clave), NOMBRES[clave] ?? SAQUES_DETALLADOS[clave].nombre, dice)))}
     ${lista('Golpes', GOLPES.map(([fase, clave, nombre, dice]) => fila(deCostado(fase, clave), nombre, dice)))}
-    ${lista('Marcas al elegir', marcas(rival))}
+    ${alElegir(rival, detalle).length ? lista('Marcas al elegir', alElegir(rival, detalle)) : ''}
     ${lista('En la mesa', enLaMesa(rival))}</div>`);
   const sacar = () => { pagina.remove(); alCerrar(); };
   pagina.querySelector('header button').addEventListener('click', sacar); escenario.append(pagina); return sacar;

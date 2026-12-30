@@ -10,7 +10,7 @@ import { esperar, pausar, saltear } from '../tiempo.js';
 import { MINUTO } from '../../../../data/minuto.js';
 import { abrirAyuda } from './ayuda.js';
 import { crearCamara } from './camara.js';
-import { columnas, pelotaDe } from './golpes.js';
+import { columnas, intenciones, pelotaDe } from './golpes.js';
 import { pasarA } from './giro.js';
 import { antesDelPartido, comoSale, elMinuto, elMinutoDelRival, finDelPartido, finDelSet, pregunta } from './hojas.js';
 import { palitos } from './mano.js';
@@ -78,6 +78,24 @@ export async function crearVistaDelCuaderno(vista, { caja, gente, manos, encabez
     const que = await alTocar(q('.hoja.derecha'), 'sigue'); if (sigue && que !== 'simular') await hojaDeLosPuntos(sigue); return que;
   }
 
+  /** Los golpes en sus columnas y los tres lados en la mesa: con los dos tocados sale solo. */
+  async function elegirGolpeYZona(abajo, decision) {
+    const { tipo: fase } = decision;
+    const pintar = () => {
+      const { tipo, zona } = eleccion.elegido; const visto = loQueSeOfrece(decision, op.pistas); const dicho = loQueMarca(marca, decision);
+      const golpes = visto.golpes.map((g) => ({ ...g, profe: dicho.golpes.includes(g.clave) })); const zonas = visto.zonas.map((z) => ({ ...z, profe: z.clave === dicho.zona })); plano.zonas(zonas, zona, tipo && pelotaDe(fase, tipo), eleccion.zona); abajo.innerHTML = `<h2>${PREGUNTA[fase]}</h2>${columnas(fase, golpes, tipo)}`;
+    };
+    const eleccion = crearEleccion(pintar);
+    pintar(); abajo.onclick = (e) => { const b = e.target.closest('[data-golpe]'); if (b) eleccion.golpe(b.dataset.golpe); };
+    const { tipo, zona } = await eleccion.listo; return `${tipo}:${zona}`;
+  }
+  /** Qué busca con el golpe: un toque alcanza. */
+  function elegirIntencion(abajo, fase, lista) {
+    const pintar = (elegida) => { abajo.innerHTML = `<h2>${PREGUNTA[fase]}</h2>${intenciones(lista, elegida)}`; };
+    pintar();
+    return new Promise((listo) => { abajo.onclick = (e) => { const b = e.target.closest('[data-intencion]'); if (!b) return; const { intencion } = b.dataset; abajo.onclick = null; pintar(intencion); setTimeout(() => listo(`intencion:${intencion}`), 260); }; });
+  }
+
   /** Un papel encima de la hoja; devuelve cómo sacarlo. */
   function papel(html) { const p = armar(`<div class="encima">${html}</div>`); escenario.append(p); return p; }
 
@@ -86,7 +104,7 @@ export async function crearVistaDelCuaderno(vista, { caja, gente, manos, encabez
     /** @param {{ pistas: object, ritmo: object, notas: object, quieroJugar: Function, saltear: Function, puedeJugar: () => boolean }} opciones */
     empezar(opciones) {
       op = opciones;
-      escenario.append(botonDeAyuda(() => { pausar(); cerrarAyuda = abrirAyuda(escenario, rival, () => { cerrarAyuda = null; pausar(false); }); }));
+      escenario.append(botonDeAyuda(() => { pausar(); cerrarAyuda = abrirAyuda(escenario, rival, op.detalle, () => { cerrarAyuda = null; pausar(false); }); }));
     },
     /** La hoja de los puntos de un set, sin esperar nada: para cuando se salteó o se retoma un partido. */
     async hoja(tanto) { await hojaDeLosPuntos(tanto, false); abierto = true; anotar({ ...tanto, tension: 0 }); },
@@ -107,16 +125,13 @@ export async function crearVistaDelCuaderno(vista, { caja, gente, manos, encabez
       const cartel = q('.final'); cartel.innerHTML = `<b>${finalDe(punto, rival)}</b>${cierraSet ? `<span>Set para ${gano ? 'vos' : rival}</span>` : ''}`; cartel.className = `final se ${gano ? 'gana' : 'pierde'}`;
       await esperar(cierraSet ? 1900 : ritmo.cierre); cartel.className = 'final';
     },
+    /** @returns {Promise<string>} la clave con la que se contesta: el golpe y la zona o, en el detalle simple, lo que se busca */
     async elegirGolpe(decision, tanto) {
-      const { tipo: fase } = decision; const { puntoEnCurso } = decision.situacion; const abajo = q('.abajo');
-      anotar(tanto); if (puntoEnCurso.length) plano.anotar(loQueTrae(decision.situacion.pelotaQueLlega), puntoEnCurso.at(-1)); camara.mirar('todo');
-      const pintar = () => {
-        const { tipo, zona } = eleccion.elegido; const visto = loQueSeOfrece(decision, op.pistas); const dicho = loQueMarca(marca, decision);
-        const golpes = visto.golpes.map((g) => ({ ...g, profe: dicho.golpes.includes(g.clave) })); const zonas = visto.zonas.map((z) => ({ ...z, profe: z.clave === dicho.zona })); plano.zonas(zonas, zona, tipo && pelotaDe(fase, tipo), eleccion.zona); abajo.innerHTML = `<h2>${PREGUNTA[fase]}</h2>${columnas(fase, golpes, tipo)}`;
-      };
-      const eleccion = crearEleccion(pintar);
-      abajo.classList.remove('hecho'); pintar(); abajo.onclick = (e) => { const b = e.target.closest('[data-golpe]'); if (b) eleccion.golpe(b.dataset.golpe); };
-      const elegido = await eleccion.listo; abajo.onclick = null; plano.sinZonas(); abajo.classList.add('hecho'); return elegido;
+      const { tipo: fase, elecciones } = decision; const { puntoEnCurso, pelotaQueLlega } = decision.situacion; const abajo = q('.abajo');
+      anotar(tanto); if (pelotaQueLlega && puntoEnCurso.length) plano.anotar(loQueTrae(pelotaQueLlega), puntoEnCurso.at(-1)); camara.mirar('todo');
+      abajo.classList.remove('hecho');
+      const elegido = await (elecciones.intenciones ? elegirIntencion(abajo, fase, elecciones.intenciones) : elegirGolpeYZona(abajo, decision));
+      abajo.onclick = null; plano.sinZonas(); abajo.classList.add('hecho'); return elegido;
     },
 
     /** Su profe pidió minuto. @returns {Promise<string>} el plan que le propone, si le hace caso, o `igual` */
