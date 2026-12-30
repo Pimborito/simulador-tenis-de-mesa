@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 30/12/2026 | La prueba corta de cada versión comprueba además que el juego arma; si falla no se sube. Dónde están parados los dos es del dibujo y llega en los tres detalles (la pelota y cómo queda cada golpe siguen siendo ayudas del táctico) | Sí |
 | 29/12/2026 | El ajuste entre sets nombra el saque del rival y dice una sola vez cómo recibirlo ("Ajuste: usa mucho el péndulo inverso; recibilo con flip.") | Sí |
 | 29/12/2026 | Mirando un partido, el profe habla al terminar cada set y el jugador le hace caso en la recepción (puede cambiar el resultado respecto de elegir solo el plan); cuando no tiene nada que corregir dice una frase corta según cómo van los sets (Román: "Dale"). En dobles, cuando la interfaz sume dobles | Vigente |
 | 29/12/2026 | Partidos en vivo, cuatro formas (idea de Román): simulado como ahora; simulado completo visto en el cuaderno; en el cuaderno hasta lo importante; jugado completo. "Hasta lo importante": con el rival a un set de ganar se ofrece entrar o seguir al empezar el set; si sigue simulando, se vuelve a ofrecer con ese set parejo al final (8-8, 9-7); con el usuario a un set de ganar se ofrece solo si ese set llega así; al entrar se juega hasta el final. Hecho en el motor en v0.167.0; faltan las pantallas | Vigente |

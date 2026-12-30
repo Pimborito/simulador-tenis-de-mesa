@@ -57,8 +57,8 @@ export const PARTIDO_EN_VIVO = {
   textosDeMirar: { titulo: 'El partido', texto: 'Miralo hasta el final.', terminar: 'Terminar' },
   /**
    * Con cuánto detalle decide cada golpe (v0.91.0). Es aparte de `intervenciones` (cuáles golpes decide) y no cambia las reglas: el motor es uno solo.
-   * `porIntencion`: elige qué busca y su jugador elige el golpe (data/intenciones.js); si no, elige golpe y zona. `ayudas`: ve la pelota que le llega, dónde
-   * están parados los dos y qué tan bien le queda cada golpe.
+   * `porIntencion`: elige qué busca y su jugador elige el golpe (data/intenciones.js); si no, elige golpe y zona. `ayudas`: ve la pelota que le llega, qué tan
+   * bien le queda cada golpe y cuánto descubre cada zona al rival. Dónde están parados los dos llega siempre, para dibujarlo.
    */
   detalles: {
     simple: { nombre: 'Simple', texto: 'Elegís qué buscás —atacar, asegurar o mover al rival— y tu jugador elige el golpe.', porIntencion: true, ayudas: false },

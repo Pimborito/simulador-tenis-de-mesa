@@ -288,7 +288,7 @@ function decisionDeGolpe(tipo, sit, mira, detalle) {
     situacion: {
       ...situacionDelPartido(sit, mira), manos: { usuario: manoDe(sit.propio), rival: manoDe(rivalQueImporta.jugador) }, tendenciasDelRival: tendenciasDe(sit, rivalQueImporta),
       puntoEnCurso: golpesDesde(mira, sit.golpesDelPunto ?? [], sit.enJuego),
-      ...(ayudas ? { posicion: sit.posicion, posicionRival: sit.posicionRival } : {}),
+      posicion: sit.posicion, posicionRival: sit.posicionRival, // en los tres detalles: sirven para dibujar (v0.169.0)
       ...(ayudas && sit.pelotaQueLlega ? { pelotaQueLlega: { ...sit.pelotaQueLlega, texto: textoDeLaPelota(sit.pelotaQueLlega) } } : {}),
       ...(mira.companero ? { dobles: situacionDeDobles(sit, mira) } : {}), ...propio,
     },

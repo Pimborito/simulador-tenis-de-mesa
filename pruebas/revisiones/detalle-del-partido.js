@@ -111,13 +111,14 @@ console.log('\n3. Qué se ve en cada detalle');
   const de = (f) => f.datos.decision;
   const claves = Object.keys(INTENCIONES).map((i) => `intencion:${i}`).join();
   verificar(simple.length > 30 && simple.every((f) => f.opciones.map((o) => o.clave).join() === `${claves},simular` && de(f).elecciones.intenciones.every((i) => i.nombre && i.texto) && !de(f).elecciones.golpes), 'simple: solo las tres intenciones, con su texto');
-  const ayudas = (f) => JSON.stringify([de(f).elecciones, f.opciones]).match(/condicion|afinidad|descubierto/) || de(f).situacion.posicion || de(f).situacion.pelotaQueLlega;
+  const ayudas = (f) => JSON.stringify([de(f).elecciones, f.opciones]).match(/condicion|afinidad|descubierto/) || de(f).situacion.pelotaQueLlega;
   verificar([...simple, ...intermedio].every((f) => !ayudas(f)), 'simple e intermedio no traen las ayudas');
   verificar(intermedio.every((f) => de(f).elecciones.golpes.length >= 3 && de(f).elecciones.zonas.length === 3), 'intermedio: golpe y zona');
   verificar(JSON.stringify(porDefecto.map(de)) === JSON.stringify(intermedio.map(de)), 'es el de por defecto');
   const conPelota = tactico.filter((f) => de(f).tipo !== 'saque');
   verificar(tactico.every((f) => ayudas(f)) && conPelota.every((f) => de(f).elecciones.golpes.every((g) => g.condicion) && de(f).situacion.pelotaQueLlega.texto) && tactico.every((f) => de(f).elecciones.zonas.every((z) => z.descubierto >= 0)), `táctico: además la pelota, las posiciones y cómo queda cada golpe ("${conPelota[0] && de(conPelota[0]).situacion.pelotaQueLlega.texto}")`);
   verificar([...simple, ...intermedio, ...tactico].every((f) => de(f).situacion.puntoEnCurso && f.datos.partido.puntosNuevos.every((p) => p.golpes.every((g) => g.posicion))), 'lo que hace falta para animar llega en los tres');
+  verificar([...simple, ...intermedio, ...tactico].every((f) => de(f).situacion.posicion && de(f).situacion.posicionRival), 'dónde están parados los dos llega en los tres detalles');
   verificar(!/undefined|NaN/.test(JSON.stringify([simple, intermedio, tactico])), 'sin valores rotos');
 }
 

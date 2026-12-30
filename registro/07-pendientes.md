@@ -674,3 +674,4 @@ Hecho por el chat de interfaz y comprobado en el código:
 - [x] (18/12) Después: etapa E pasos 2 y 4 (ver `registro/12-auditoria-motor-de-partido.md`), antes explicar y esperar aprobación. — Cerrado el 22/12/2026: en Lo vigente.
 - [x] (17/12) Los consejos del profe (`engine/carrera/consejos.js`) y su ajuste de set solo conocen los 4 saques y 4 recepciones de siempre: ampliarlos cuando se cierre la etapa B. — Cerrado el 22/12/2026: hecho en la v0.80.0.
 - [x] (29/12) Pedido de interfaz: el consejo entre sets no decía de qué saque hablaba. **Hecho (v0.168.1).** Para el chat de interfaz: cambia solo el texto que llega en `consejoDelSet` y `consejoDelProfe`.
+- [x] (30/12) Pedidos de interfaz: comprobar que el juego arma antes de subir, y las posiciones en simple e intermedio. **Hecho (v0.169.0).** Para el chat de interfaz: ya se puede sacar `dondeLaJuega` de `partido-02/llegada.js`.
