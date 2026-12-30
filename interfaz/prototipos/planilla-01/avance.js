@@ -113,7 +113,10 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
       mostrar();
       await esperar(Math.max(0, MINIMO_POR_SEMANA - (performance.now() - desde)));
     }
-    if (freno) motivos.push(`Te frenó un aviso: ${conNombres(freno, antes).titulo}.`);
+    if (freno) {
+      const { titulo } = conNombres(freno, antes);
+      motivos.push(`Te frenó un aviso: ${titulo}${/[.!?]$/.test(titulo) ? '' : '.'}`);
+    }
     if (frenar) motivos.push('Frenaste vos.');
     else if (!motivos.length) motivos.push(`Llegaste al máximo de ${e.maximo} semanas.`);
     await cerrar(semanas, motivos);
