@@ -4,7 +4,7 @@
 import { marcaDelPlan, marcaDelSet } from './marcas.js';
 import { DEMORA, seFrena, tensionDe } from './momentos.js';
 import { crearNotas } from './notas.js';
-import { dondeLaJuega, ponerNivel } from './llegada.js';
+import { ponerNivel } from './llegada.js';
 import { pistasDe } from './lectura.js';
 import { RITMOS } from './ritmo.js';
 import { loQueSeJuega } from './textos.js';
@@ -29,13 +29,14 @@ function serieDespues(serie, { gano, sets, resumen }) {
 /**
  * Juega en pantalla el partido del freno que llega, hasta que termina.
  * @param {object} vista la del cuaderno
- * @param {{ freno: object, responder: (freno: object, clave: string) => Promise<object>, cortado: () => boolean, ritmo: object, profe: string|null, jugador: { nivel: number, lecturaTactica: number, piernas: number } }} partido
- *   `responder` manda la respuesta y devuelve lo que contesta la API
+ * @param {{ freno: object, cancha: object, responder: (freno: object, clave: string) => Promise<object>, cortado: () => boolean, ritmo: object, profe: string|null, jugador: { nivel: number, lecturaTactica: number } }} partido
+ *   `cancha`: quién es quién (cancha.js); `responder` manda la respuesta y devuelve lo que contesta la API
  * @returns {Promise<object>} el estado que queda al terminar el partido
  */
-export async function jugarPartido(vista, { freno, responder, cortado, ritmo, profe, jugador }) {
+export async function jugarPartido(vista, { freno, cancha, responder, cortado, ritmo, profe, jugador }) {
   const { partido } = freno.datos; const paraGanar = Math.ceil(partido.mejorDe / 2);
-  const notas = crearNotas();
+  const notas = crearNotas(cancha.dobles);
+  const llegan = (puntos = []) => puntos.map(cancha.punto); // los puntos como los dibuja la cancha
   const porSet = [[]]; // los puntos ya mostrados, set por set
   let marcador = [0, 0]; let sets = [0, 0]; let ultimo = 0; // el número del último punto sumado
   let pendientes = []; // los que llegaron y todavía no se mostraron
@@ -50,7 +51,7 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
   const marcar = (nueva) => { marca = nueva; vista.marcar(nueva); };
 
   /** Los puntos que llegan reemplazan a los que hubiera desde el primero de ellos: al pedir un punto, lo que sigue puede cambiar. */
-  function encolar(nuevos) { if (nuevos?.length) pendientes = [...pendientes.filter((p) => p.numero < nuevos[0].numero), ...nuevos]; }
+  function encolar(nuevos) { if (nuevos?.length) pendientes = [...pendientes.filter((p) => p.numero < nuevos[0].numero), ...llegan(nuevos)]; }
 
   /** Suma un punto al tanteador. Devuelve si cerró el set. */
   function sumar(punto) {
@@ -88,7 +89,7 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
       if (salteando) { await sumarSinMostrar([pendientes.shift()]); continue; }
       await pasarDeSet(null);
       const punto = pendientes.shift(); const solo = mirando && golpes === 0; const como = () => comoVa(solo);
-      if (!golpes) await vista.arrancaElPunto({ ...tanto(), sacaElUsuario: punto.sacaElUsuario, ...como() });
+      if (!golpes) await vista.arrancaElPunto({ ...tanto(), rueda: cancha.turnos(punto.orden), sacaElUsuario: punto.sacaElUsuario, ...como() });
       for (; golpes < punto.golpes.length; golpes++) await vista.golpe(punto.golpes, golpes, { ...como(), frena: !solo && seFrena(como().tension, punto.golpes, golpes) });
       const antes = tanto(); const cierraSet = sumar(punto); await vista.cierraElPunto(punto, { ...(cierraSet ? { ...antes, marcador, sets, enJuego: null } : tanto()), cierraSet, ...como() });
       golpes = 0; if (salteando) continue;
@@ -101,9 +102,10 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
   /** La hoja de antes de salir, con lo que dice el profe. */
   function antesDelPartido({ elecciones, consejoDelProfe }) {
     marcar(marcaDelPlan(consejoDelProfe));
-    const { ronda, torneo, mejorDe, serie } = partido;
+    const { ronda, torneo, mejorDe, serie, modalidad } = partido;
+    const conQuien = cancha.dobles && `con ${cancha.delLado('usuario')[1].nombre}`;
     return vista.antesDelPartido({
-      titulo: ronda === 'Serie' ? 'Por equipos' : ronda ?? torneo, bajada: [ronda && torneo, `al mejor de ${AL_MEJOR_DE[mejorDe] ?? mejorDe}`, serie && `la serie va ${serie.marcador.join(' a ')}`].filter(Boolean).join(' · '),
+      titulo: cancha.dobles ? (modalidad === 'mixto' ? 'Mixto' : 'Dobles') : ronda === 'Serie' ? 'Por equipos' : ronda ?? torneo, bajada: [ronda && torneo, conQuien, `al mejor de ${AL_MEJOR_DE[mejorDe] ?? mejorDe}`, serie && `la serie va ${serie.marcador.join(' a ')}`].filter(Boolean).join(' · '),
       serie, profe: consejoDelProfe ? { nombre: profe, renglones: [consejoDelProfe.texto] } : null, opciones: elecciones.planes, sugerida: consejoDelProfe?.plan?.clave ?? null,
     });
   }
@@ -121,16 +123,16 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
     if (decision.tipo === 'minuto') { await pasarDeSet(null); const que = await vista.minuto({ profe: profe ?? 'Tu profe', ...situacion.minuto }); return `minuto:${que}`; }
     if (decision.tipo === 'abandono') { await pasarDeSet(null); return vista.preguntar({ titulo: freno.titulo, texto: freno.texto, opciones: freno.opciones.filter((o) => o.clave !== 'simular') }); }
     await pasarDeSet(decision.consejoDelProfe);
-    const { puntoEnCurso, sacaElUsuario } = situacion; const como = comoVa(false); const llega = puntoEnCurso.at(-1);
-    const posicion = situacion.posicion ?? (llega && dondeLaJuega(llega, jugador.piernas)); const posicionRival = situacion.posicionRival ?? llega?.posicion;
-    if (!golpes) await vista.arrancaElPunto({ ...tanto(), sacaElUsuario, ...como });
+    const { sacaElUsuario, posicion, posicionRival, dobles } = situacion; const como = comoVa(false);
+    const puntoEnCurso = cancha.golpes(situacion.puntoEnCurso, dobles?.orden);
+    if (!golpes) await vista.arrancaElPunto({ ...tanto(), rueda: cancha.turnos(dobles?.orden), sacaElUsuario, ...como });
     for (; golpes < puntoEnCurso.length; golpes++) await vista.golpe(puntoEnCurso, golpes, { ...como, frena: seFrena(como.tension, puntoEnCurso, golpes), espera: golpes === puntoEnCurso.length - 1 ? { posicion, posicionRival } : undefined });
-    return vista.elegirGolpe(decision, tanto());
+    return vista.elegirGolpe({ ...decision, situacion: { ...situacion, puntoEnCurso } }, tanto());
   }
   /** El partido terminó: lo que falte ver y la hoja del final. Si es de una serie y no le queda otro partido en ella, la planilla con el suyo anotado. */
   async function terminar({ puntosNuevos, sets: porParciales, ganoElUsuario, abandono, serie: resumen }, simulado, sigueLaSerie) {
     freno = null;
-    if (simulado) { await sumarSinMostrar(puntosNuevos ?? []); salteando = false; } else { encolar(puntosNuevos); await mostrar(); salteando = false; }
+    if (simulado) { await sumarSinMostrar(llegan(puntosNuevos)); salteando = false; } else { encolar(puntosNuevos); await mostrar(); salteando = false; }
     saltear(false);
     await vista.terminar({ marcador, porSet: porSet.filter((puntos) => puntos.length), sets: porParciales, gano: ganoElUsuario, abandono });
     if (partido.serie && resumen && !sigueLaSerie) await vista.verSerie(serieDespues(partido.serie, { gano: ganoElUsuario, sets: porParciales, resumen }));
@@ -141,7 +143,7 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
 
   // Si no empieza por el plan es un partido que se está retomando: la hoja del set en el que iba. Mirando, se vuelve a ver desde el principio.
   if (freno.datos.decision.tipo !== 'plan') {
-    if (!mirando) { const { puntosNuevos = [] } = partido; await sumarSinMostrar(puntosNuevos); freno = { ...freno, datos: { ...freno.datos, partido: { ...partido, puntosNuevos: [] } } }; }
+    if (!mirando) { await sumarSinMostrar(llegan(partido.puntosNuevos)); freno = { ...freno, datos: { ...freno.datos, partido: { ...partido, puntosNuevos: [] } } }; }
     await vista.hoja({ ...tanto(), puntos: porSet.at(-1) });
   }
 

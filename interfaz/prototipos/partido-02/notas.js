@@ -4,12 +4,13 @@ import { dondeSaca } from './textos.js';
 
 const MINIMO = 4; // cuántas veces hay que verlo para decirlo
 
-export function crearNotas() {
+/** @param {boolean} dobles cambia cómo se dice dónde sacan */
+export function crearNotas(dobles) {
   const saques = new Map(); const lados = { derecha: [0, 0], medio: [0, 0], reves: [0, 0] }; const piques = [];
   return {
-    anotar({ golpes, sacaElUsuario, ganoElUsuario }) {
+    anotar({ golpes, ganoElUsuario }) {
       const [saque] = golpes;
-      if (!sacaElUsuario && saque.pelota) { const donde = dondeSaca(saque); saques.set(donde, (saques.get(donde) ?? 0) + 1); piques.push(saque); }
+      if (saque.quien === 'rival' && saque.pelota) { const donde = dondeSaca(saque, dobles); saques.set(donde, (saques.get(donde) ?? 0) + 1); piques.push(saque); }
       const mio = golpes.filter((g) => g.quien === 'usuario' && g.pelota && g.fase !== 'saque').at(-1);
       if (mio) lados[mio.zona][ganoElUsuario ? 0 : 1] += 1;
     },

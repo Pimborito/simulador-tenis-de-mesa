@@ -1,4 +1,4 @@
-// Las dos personas del partido, como van en las fotos del cuaderno: el nombre y las tres caras.
+// La gente del partido, como va en las fotos del cuaderno: las tres caras de cada uno.
 
 import { escudoDe } from '../comun/escudo.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
@@ -16,14 +16,14 @@ async function aDibujar({ aspecto, sexo, edad, mano, clubId, identidadDelClub })
   return { aspecto, sexo, edad, mano, ropa: clubId ? await ropaDe({ id: clubId, identidad: identidadDelClub }) : ROPA_SIN_CLUB };
 }
 
-/** @param {{ inicio: object, rival: object, manos?: { usuario: string, rival: string } }} partido `inicio`: la pantalla `inicioJugador`; `rival`: el de `datos.partido` */
-export async function armarGente({ inicio, rival, manos }) {
-  const { persona, clubId, identidadDelClub } = inicio; const [nombre, ...apellido] = rival.nombre.split(' ');
-  const [usuario, delRival] = await Promise.all([{ ...persona, clubId, identidadDelClub }, rival].map(async (quien) => caras(await aDibujar(quien))));
-  return {
-    gente: { usuario: { nombre: persona.nombre, fotos: usuario }, rival: { nombre: apellido.join(' ') || nombre, fotos: delRival } },
-    manos: manos ?? { usuario: persona.mano, rival: rival.mano },
-  };
+/**
+ * @param {{ inicio: object, partido: object, cancha: object }} datos `inicio`: la pantalla `inicioJugador`; `partido`: `datos.partido`
+ * @returns {Promise<Object<string, object>>} las caras de cada jugador de la cancha, por su clave
+ */
+export async function armarGente({ inicio, partido, cancha }) {
+  const { persona, clubId, identidadDelClub } = inicio;
+  const datosDe = (j) => (j.quien === 'usuario' ? { ...persona, clubId, identidadDelClub } : j.quien === 'companero' ? partido.companero : partido.rivales?.find((r) => r.id === j.clave) ?? partido.rival);
+  return Object.fromEntries(await Promise.all(cancha.jugadores.map(async (j) => [j.clave, await caras(await aDibujar(datosDe(j)))])));
 }
 
 /**

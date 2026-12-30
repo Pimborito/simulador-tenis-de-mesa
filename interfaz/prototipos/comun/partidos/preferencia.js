@@ -30,7 +30,7 @@ export function elegirPartidos(cual) {
 export function ajustesDePartidos({ forma, cuales, detalle, porTipo }, tipos) {
   if ([forma, ...Object.values(porTipo)].every((f) => f === 'simulado')) return { partidosEnVivo: 'ninguno' };
   return {
-    partidosEnVivo: cuales, intervencion: forma, detalle, doblesEnVivo: false, // los dobles, cuando la pantalla muestre a los cuatro
+    partidosEnVivo: cuales, intervencion: forma, detalle, doblesEnVivo: true, // el dobles y el mixto, también en el cuaderno
     porTipoDePartido: Object.fromEntries(tipos.map((tipo) => [tipo, porTipo[tipo] ? { intervencion: porTipo[tipo] } : null])),
   };
 }

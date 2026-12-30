@@ -7,6 +7,7 @@ export const NOMBRES = {
 
 /** Lo que se anota del lado que más le cuesta. */
 export const LE_CUESTA = { derecha: 'le cuesta la derecha', medio: 'le cuesta al cuerpo', reves: 'le cuesta el revés' };
+export const LES_CUESTA = { derecha: 'les cuesta la derecha', medio: 'les cuesta al cuerpo', reves: 'les cuesta el revés' };
 
 /** Los efectos que puede traer una pelota: cómo se anotan al lado. */
 export const EFECTOS = { cortado: 'cortada', ninguno: 'sin efecto', lateral: 'con efecto lateral', topeado: 'con topspin' };
@@ -17,20 +18,24 @@ export const loQueTrae = ({ efecto, altura }) => `${EFECTOS[efecto]}${ALTURAS[al
 
 const LARGOS = { corta: 'corto', media: 'a media mesa', larga: 'largo' };
 const LADOS = { derecha: 'a tu derecha', medio: 'al medio', reves: 'a tu revés' };
-/** Un saque dicho por dónde cae: "corto a tu revés". */
-export const dondeSaca = ({ pelota }) => `${LARGOS[pelota.profundidad]} ${LADOS[pelota.zona]}`;
+/** Un saque dicho por dónde cae: "corto a tu revés". En dobles va siempre a la mitad cruzada y lo recibe cualquiera de los dos, así que alcanza con si va al medio o abierto. */
+export const dondeSaca = ({ pelota }, dobles) => `${LARGOS[pelota.profundidad]} ${dobles ? (pelota.zona === 'medio' ? 'al medio' : 'abierto') : LADOS[pelota.zona]}`;
 /** Un golpe dicho entero, para seguir un punto despacio: "Top a su revés". */
-export function golpeDicho({ quien, golpe, nombre, zona }) {
-  const lado = { derecha: 'derecha', reves: 'revés' }[zona]; return `${NOMBRES[golpe] ?? nombre}${zona ? ` ${lado ? `a ${quien === 'usuario' ? 'su' : 'tu'} ${lado}` : 'al medio'}` : ''}`;
+export function golpeDicho({ para, golpe, nombre, zona }) {
+  const donde = { derecha: 'derecha', reves: 'revés' }[zona]; return `${NOMBRES[golpe] ?? nombre}${zona ? ` ${donde ? `a ${para === 'usuario' ? 'tu' : 'su'} ${donde}` : 'al medio'}` : ''}`;
 }
 
 const COMO_FALLA = { red: 'a la red', largo: 'larga', ancho: 'afuera' };
 /** Cómo terminó un punto. El `ganador` del motor es un golpe fallado llegando exigido: el mérito es del que pegó antes. */
-export function finalDe({ motivo, falla, golpes, ganoElUsuario }, rival) {
-  if (motivo === 'resistencia') return ganoElUsuario ? 'Lo cansaste' : 'Te cansó';
-  const donde = COMO_FALLA[golpes.at(-1).tipoDeError] ?? 'afuera';
-  if (motivo === 'ganador') return ganoElUsuario ? '¡Lo obligaste!' : `Se te va ${donde}`;
-  return falla === 'rival' ? `${rival} la tira ${donde}` : `La tirás ${donde}`;
+export function finalDe({ motivo, falla, golpes, ganoElUsuario }, cancha) {
+  const { dobles } = cancha;
+  if (motivo === 'resistencia') return dobles ? (ganoElUsuario ? 'Se cansaron ellos' : 'Se cansaron ustedes') : ganoElUsuario ? 'Lo cansaste' : 'Te cansó';
+  const ultimo = golpes.at(-1); const donde = COMO_FALLA[ultimo.tipoDeError] ?? 'afuera'; const quien = cancha.de(ultimo.jugador).nombre;
+  if (motivo === 'ganador') {
+    if (ganoElUsuario) return dobles ? '¡Los obligaron!' : '¡Lo obligaste!';
+    return falla === 'companero' ? `A ${quien} se le va ${donde}` : `Se te va ${donde}`;
+  }
+  return falla === 'usuario' ? `La tirás ${donde}` : `${quien} la tira ${donde}`;
 }
 
 /** Lo que se juega en este punto, o null si es uno más. */

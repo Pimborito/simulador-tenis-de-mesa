@@ -1,5 +1,6 @@
 // El partido en vivo dentro del juego: cuando la semana se frena en un partido, se abre el cuaderno encima de la pantalla, se juegan los que haya y se vuelve.
 
+import { crearCancha } from './cancha.js';
 import { armarGente, escudosDeLaSerie } from './gente.js';
 import { jugarPartido } from './orden.js';
 import { queVista } from './pagina.js';
@@ -36,16 +37,17 @@ export async function jugarEnVivo({ enviar, ver, estado, senal, alResponder }) {
   const responder = async (freno, clave) => { if (cortado()) return nunca(); const respuesta = await enviar('responder', { freno: freno.id, clave }); alResponder(); return respuesta; };
   const [inicio, ficha, consejos] = await Promise.all([ver('inicioJugador'), ver('fichaJugador'), ver('consejos')]);
   const valorDe = (clave) => ficha.grupos.flatMap((g) => g.atributos).find((a) => a.clave === clave).valor;
-  const jugador = { nivel: ficha.nivel, lecturaTactica: valorDe('lecturaTactica'), piernas: valorDe('piernas') };
+  const jugador = { nivel: ficha.nivel, lecturaTactica: valorDe('lecturaTactica') };
   const limpiar = () => { pausar(false); saltear(false); };
   limpiar(); const capa = await crearCapa(senal);
   let actual = estado;
   while (hayPartido(actual) && !cortado()) {
     const { partido, decision } = actual.freno.datos;
-    const { gente, manos } = await armarGente({ inicio, rival: partido.rival, manos: decision.situacion?.manos });
-    const vista = await crearVistaDelCuaderno(queVista(), { caja: capa.raiz, gente: { ...gente, escudos: escudosDeLaSerie(partido.serie, inicio, partido.rival) }, manos, encabezado: [partido.ronda, partido.torneo].filter(Boolean).join(' · ') });
+    const cancha = crearCancha(partido, inicio.persona, decision.situacion?.manos);
+    const fotos = await armarGente({ inicio, partido, cancha }); const escudos = escudosDeLaSerie(partido.serie, inicio, partido.rivales?.[0] ?? partido.rival);
+    const vista = await crearVistaDelCuaderno(queVista(), { caja: capa.raiz, cancha, fotos, escudos, encabezado: [partido.ronda, partido.torneo].filter(Boolean).join(' · ') });
     const cerrar = () => { vista.cerrar(); limpiar(); }; senal.addEventListener('abort', cerrar);
-    try { actual = await jugarPartido(vista, { freno: actual.freno, responder, cortado, ritmo: crearRitmo(), profe: consejos.profe?.nombre ?? null, jugador }); } finally { senal.removeEventListener('abort', cerrar); vista.cerrar(); }
+    try { actual = await jugarPartido(vista, { freno: actual.freno, cancha, responder, cortado, ritmo: crearRitmo(), profe: consejos.profe?.nombre ?? null, jugador }); } finally { senal.removeEventListener('abort', cerrar); vista.cerrar(); }
   }
   capa.sacar(); limpiar();
   return cortado() ? nunca() : actual;

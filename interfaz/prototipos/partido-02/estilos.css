@@ -34,12 +34,16 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .tablero { display: flex; justify-content: space-between; align-items: center; height: 78px; }
 .instantanea { position: relative; background: #fffdf6; padding: 4px 4px 1px; box-shadow: 0 3px 7px #5b351466; rotate: -3deg; text-align: center; } .instantanea.rival { rotate: 2.5deg; } .instantanea .cinta { left: 28%; top: -7px; width: 46%; height: 12px; }
 .instantanea img { display: block; width: 62px; height: 52px; object-fit: cover; object-position: 50% 42%; background: #cfe3d9; } .instantanea.rival img { background: #efd2c4; } .instantanea b { display: flex; align-items: center; justify-content: center; gap: 3px; font: 700 14.5px/1.2 mano; } .quien-es { width: 11px; height: 11px; }
+/* En dobles, dos fotos por lado, apenas encimadas. */
+.pareja { display: flex; gap: 3px; } .pareja .instantanea { padding: 3px 2px 0; } .pareja .instantanea + .instantanea { rotate: 3deg; } .pareja .instantanea img { width: 50px; height: 44px; margin: 0 auto; } .pareja .instantanea b { gap: 1px; font-size: 12.5px; } .pareja .quien-es { width: 9px; height: 9px; }
 .tanto { text-align: center; } .tanto p { font: italic 58px/.9 b; white-space: nowrap; } .tanto b { font-weight: 400; color: var(--verde); } .tanto i + b { color: var(--rojo); } .tanto i { margin: 0 9px; } .tanto small { display: block; margin-top: 4px; font: 700 17px/1 mano; color: var(--lapiz); } .tanto small.importa { color: var(--rojo); }
 
 /* Las hojas */
 .hoja { position: absolute; }
 .dibujito { flex: none; } .dibujito rect, .dibujito > path { stroke: var(--tinta); stroke-width: 14; opacity: .7; } .dibujito g { stroke: var(--rojo); stroke-width: 20; } .dibujito.gana g { stroke: var(--verde); }
 .ultimos { display: flex; gap: 8px; height: 32px; } .ultimos .dibujito { width: 22px; height: 32px; }
+/* En dobles, en lugar de los últimos puntos va el orden en que pegan los cuatro. */
+.ultimos.rueda { align-items: center; justify-content: center; gap: 2px; } .rueda span { display: flex; align-items: center; gap: 3px; padding: 1px 6px; border: 2px solid transparent; border-radius: 12px 14px 11px 13px; font: 700 15px/1.2 mano; } .rueda span.si { background: #ffd84a80; border-color: #13263a; } .rueda i { font: 700 15px mano; opacity: .5; }
 .visto b { font: italic 22px/1 b; color: #8d1f16; } .visto p { font: 400 17.5px/1.35 mano; } .visto .flojo { font-weight: 700; color: var(--verde); } .palitos { height: 17px; vertical-align: -2px; } .palitos path { stroke: var(--tinta); stroke-width: 2.4; }
 .senalador { display: none; }
 .plano { position: absolute; } .plano g:not([data-zona], [data-capa=zonas]), .plano text { pointer-events: none; } .plano [data-zona] { cursor: pointer; }
@@ -55,6 +59,7 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .golpes b .marca { width: 15px; height: 12px; margin-left: 5px; } .marca path { stroke: var(--verde); stroke-width: 3.6; } .ojo path { stroke: var(--rojo); stroke-width: 2.4; } .ojo circle { fill: var(--rojo); }
 .riesgo { position: absolute; right: 0; top: 4px; display: flex; flex-direction: column-reverse; gap: 1.5px; --tono: #1f9d63; } .riesgo.r3 { --tono: #e0920a; } .riesgo:is(.r4, .r5) { --tono: #d5261c; } .riesgo u { width: 7px; height: 4.6px; border-radius: 2px; background: #13263a22; } .riesgo .x { background: var(--tono); }
 .abajo h2 { margin-bottom: 5px; } .abajo.hecho { pointer-events: none; } .abajo.hecho :is(h2, h3, button:not(.si)) { opacity: .4; }
+.turno { margin: 0 0 4px; font: 700 17px/1.15 mano; text-align: center; }
 
 /* El detalle simple: tres cosas para buscar, con su dibujo */
 .intenciones { display: grid; gap: 6px; } .intenciones button { position: relative; display: grid; grid-template-columns: 96px 1fr; align-content: center; align-items: center; column-gap: 14px; min-height: 76px; padding: 4px 6px; border-bottom: 1.4px solid #c9ac8077; }
@@ -92,6 +97,8 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .celular .senalador { display: block; position: absolute; right: -10px; top: 214px; writing-mode: vertical-rl; background: #8fdcb8; color: #0d4a3d; font: 700 17px/1 mano; padding: 12px 6px; border-radius: 0 7px 7px 0; box-shadow: 2px 3px 6px #5b351455; }
 .celular .visto { position: absolute; z-index: 3; right: 2px; top: 190px; width: 262px; rotate: 1deg; display: none; } .celular .visto.abierto { display: block; }
 .celular .abajo { position: absolute; left: 2px; right: 6px; top: 508px; } .celular .abajo:has(.golpes) h2 { display: none; }
+.celular .rueda span { font-size: 16px; padding: 1px 5px; } .celular .turno { font-size: 18px; margin-bottom: 0; } .celular .pareja .instantanea img { width: 40px; height: 38px; }
+.celular .abajo:has(.turno) { top: 500px; } .celular .abajo:has(.golpes) .turno { line-height: 1; }
 .celular .del-set.izquierda { padding: 116px 6px 0 2px; } .celular .del-set .titulo { margin-bottom: 6px; } .celular .del-set.izquierda > .dibujitos { gap: 5px 6px; } .celular .del-set.izquierda > .dibujitos .dibujito { width: 19px; height: 27px; }
 .celular .del-set .resto { position: absolute; left: 2px; right: 6px; bottom: 58px; gap: 20px; } .celular .por-set { margin-top: 6px; gap: 6px; } .celular .por-set > div { grid-template-columns: 46px 1fr; } .celular .por-set .dibujitos .dibujito { width: 12px; height: 17px; } .celular .por-set .dibujitos { gap: 2px; }
 .celular .portada { text-align: center; } .celular .izquierda .profe { margin: 0 auto; }
@@ -128,3 +135,5 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .de-la-serie h4 { text-align: center; font-size: 17px; } .planilla.de-la-serie ol { margin: 4px 0 8px; } .planilla.de-la-serie li { padding: 4px 4px; line-height: 1.2; }
 .de-la-serie li.tuyo { background: #ffd84a40; } .de-la-serie li:is(.falta, .sinDato) i { background: none; border: 2px solid #29446b66; color: #29446b; } .de-la-serie li.ahora i { background: #d98a1f; } .de-la-serie li.ahora b { color: #a45217; }
 .planilla.de-la-serie .resultado { font-size: 21px; text-align: center; } .de-la-serie .capitan { font: 700 17px/1.25 k; color: #21409a; text-align: center; margin-top: 4px; } .encima .de-la-serie .grande { width: 100%; margin-top: 10px; font-size: 23px; padding: 10px; }
+
+.las-marcas { display: flex; gap: 2px; justify-content: center; } .las-marcas .quien-es { width: 18px; height: 18px; }
