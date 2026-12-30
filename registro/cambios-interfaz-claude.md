@@ -457,7 +457,7 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 | v0.82.0 | falta, jugador | La semana en el centro de Mirandela: el cuaderno la muestra con sus turnos fijos; faltan los detalles |
 | v0.83.0, v0.84.0, v0.98.1 | **hecho** (planilla del entrenador, publicado el 28/12) | Consejos del principal, propuesta de la semana y el tiempo que gasta cada decisión |
 | v0.123.0, v0.127.0, v0.129.0 | falta, entrenador con club propio | Auspicios, otra mesa y sueldo del dueño, y el centro de alto rendimiento |
-| v0.86.0, v0.128.0 | falta, con los dobles del partido en vivo | Cuatro jugadores en la mesa y el golpe previsible |
+| v0.86.0, v0.128.0 | **hecho** (partido en el cuaderno: los cuatro en la mesa y el ojo de "ya se lo espera") | Cuatro jugadores en la mesa y el golpe previsible |
 
 ## Cambios
 
