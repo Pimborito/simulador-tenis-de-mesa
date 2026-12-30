@@ -6,6 +6,7 @@ import { figuritaDe, SOBRE } from './imagenes.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 import { crearPantalla } from '../comun/objetos/pantalla.js';
+import { mayuscula } from '../perfil-01/datos.js';
 import { vistaDeLaFigurita } from './vistas/figurita.js';
 import { girarLaHoja, izquierdaDe, paginaVecina, pasarLasHojas, vistaDelLibro } from './vistas/libro.js';
 import { vistaDelRival } from './vistas/rival.js';
@@ -21,7 +22,7 @@ async function leer({ enviar }) {
   const [{ estado }, legado, historia] = [await enviar('estado'), await ver('legado'), await ver('historia')];
   const partidosPorRival = new Map();
   for (const { id } of historia.rivales) partidosPorRival.set(id, (await ver('torneosJugados', { rivalId: id, porPagina: TORNEOS_QUE_SE_MIRAN })).torneos);
-  const juega = estado.etapa === 'jugador'; const fecha = juega ? (await ver('inicioJugador')).fecha : estado.fechaEscrita; // con el mes, como en las demás pantallas
+  const juega = estado.etapa === 'jugador'; const fecha = juega ? (await ver('inicioJugador')).fecha : mayuscula(estado.fechaEscrita); // con el mes, como en las demás pantallas
   const { aspecto, sexo, mano, edad } = estado.persona; const retrato = await retratoDe({ aspecto, sexo, mano, edad, entrenador: !juega, ropa: await ropaDe(historia.club) }, { encuadre: 'cara' });
   const d = albumALaVista({ estado, legado, historia, partidosPorRival, retrato, fecha });
   const vistas = { sobre: d };
@@ -37,7 +38,8 @@ const dibujosDeLasDos = (pagina, d) => [0, 1].flatMap((n) => dibujosDe(izquierda
 /** Las figuritas de las hojas vecinas se abren antes, para que al pasar la hoja ya estén. */
 const adelantarLasVecinas = (pagina, d) => { for (const sentido of [1, -1]) bajarFotos(dibujosDeLasDos(pagina + 2 * sentido, d)); };
 
-export const pantalla = crearPantalla({
+const armar = (etapa) => crearPantalla({
+  etapa,
   lugar: { titulo: 'Mi álbum', nombre: 'Tu álbum de figuritas, sobre la mesa' },
   hojas: ['libro', 'figurita', 'paginas', 'de-cerca'].map((h) => aca(`estilos/${h}.css`)),
   leer, vista: vistaDelLibro, objetos,
@@ -77,3 +79,7 @@ export const pantalla = crearPantalla({
     };
   },
 });
+
+export const pantalla = armar('jugador');
+/** El mismo álbum, que sigue toda la vida: la puerta lleva a la oficina. */
+export const pantallaDelEntrenador = armar('entrenador');

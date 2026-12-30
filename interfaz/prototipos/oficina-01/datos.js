@@ -9,10 +9,10 @@ const enLaPared = (f) => ({ id: f.id, nombre: f.nombre, nivel: f.nivel, aviso: f
 /** El puesto llega escrito en masculino. */
 const puestoDe = (rol, sexo) => (sexo === 'f' ? rol.replace(/^Entrenador /, 'Entrenadora ') : rol);
 
-export function oficinaALaVista({ estado, inicio, plantel, fichas, economia, historial, tecnico }) {
+export function oficinaALaVista({ estado, inicio, plantel, fichas, economia, historial, tecnico, legado }) {
   const { persona, fechaEscrita: fecha } = estado;
   return {
     persona: { ...persona, completo: persona.nombre }, puesto: puestoDe(inicio.rol, persona.sexo), principal: persona.rol === 'principal', club: clubDeHoy(inicio), fecha: fecha.charAt(0).toUpperCase() + fecha.slice(1), saldo: economia.saldo,
-    seleccion: tecnico.tiene, lata: nivelDeLaLata(economia, historial).nivel, alumnos: fichas.map(enLaPared), pendientes: conAlgoParaHacerElEntrenador({ plantel, inicio }),
+    seleccion: tecnico.tiene, lata: nivelDeLaLata(economia, historial).nivel, alumnos: fichas.map(enLaPared), pendientes: conAlgoParaHacerElEntrenador({ plantel, inicio, economia, legado }),
   };
 }

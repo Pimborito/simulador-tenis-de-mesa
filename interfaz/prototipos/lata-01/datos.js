@@ -46,14 +46,15 @@ function bienesALaVista({ vivienda, auto }, saldo) {
   return [...vivienda.opciones, auto].map((b) => { const pone = b.hayQuePoner?.valor ?? null; return { ...b, gastoSemanal: b.gastoSemanal.valor, ahorroSemanal: b.ahorroSemanal.valor, precio: b.precio.valor, hayQuePoner: pone, seVendeEn: b.seVendeEn.valor, falta: Math.max(0, pone - saldo) }; });
 }
 
-export function plataALaVista({ economia, historial, inicio, bienes }) {
+/** `fecha` y `nombre`, el de quien firma un pagaré, salen de una pantalla distinta en cada etapa. */
+export function plataALaVista({ economia, historial, bienes, fecha, nombre }) {
   const { saldoNumero: saldo } = economia;
   const { semanas } = historial;
   const { de2026, nivel } = nivelDeLaLata(economia, historial);
   const deudas = economia.prestamos.map(deudaDe);
   const debe = deudas.reduce((suma, d) => suma + d.resta, 0);
   return {
-    fecha: inicio.fecha, saldo: plata(saldo),
+    fecha, saldo: plata(saldo),
     lata: {
       bienes: bienesALaVista(bienes, saldo), faltaEdad: faltaEdad(bienes.auto), saldo, nivel, de2026: semanas.length && Math.abs(de2026) >= 1000 ? de2026 : null, ritmo: ritmoDe(semanas, saldo), enAjuste: economia.enAjuste, debe,
       margen: Number(economia.margenDeDeuda.replace(/\D/g, '')), familia: FAMILIAS[economia.familia.tipo] ?? '', aporte: economia.semana.ingresos.find((i) => i.clave === 'aporteFamiliar')?.valor ?? null,
@@ -65,7 +66,7 @@ export function plataALaVista({ economia, historial, inicio, bienes }) {
       hojas: [hojaDe('semana', 'Semana', economia.semana), hojaDe('anio', 'Año', economia.anio), ...historial.anios.slice(-3).reverse().map((a) => hojaDe(String(a.anio), String(a.anio), a, a.saldo.valor))],
     },
     pagares: {
-      debe, firmado: economia.prestamoPedido && { origen: economia.prestamoPedido.origen, monto: economia.prestamoPedido.pedido.valor }, deudas, nombre: inicio.persona.completo, fecha: inicio.fecha,
+      debe, firmado: economia.prestamoPedido && { origen: economia.prestamoPedido.origen, monto: economia.prestamoPedido.pedido.valor }, deudas, nombre, fecha,
       ofertas: economia.puedePedir.map(({ origen, maximo, cuotas, tasaAnual, motivo }) => ({ origen, maximo: Math.floor(maximo / PASO_DEL_PRESTAMO) * PASO_DEL_PRESTAMO, paso: PASO_DEL_PRESTAMO, cuotas, tasaAnual, porQueNo: motivo })),
     },
   };
