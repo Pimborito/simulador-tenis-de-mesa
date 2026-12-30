@@ -13,17 +13,10 @@ import { saltear } from './tiempo.js';
 const terminaElSet = ([a, b]) => Math.max(a, b) >= 11 && Math.abs(a - b) >= 2;
 const SE_MIRAN = ['mirar', 'hastaLoImportante']; // las formas en que el partido se juega solo y el jugador puede pedir un punto
 const AL_MEJOR_DE = { 3: 'tres', 5: 'cinco', 7: 'siete' };
-/**
- * La planilla con el partido recién jugado anotado. `resumen`: el `serie` de `partidoTerminado`. Si la serie terminó, de los partidos que vinieron después del suyo no llega cómo
- * salieron (pedido anotado): quedan sin anotar.
- */
-function serieDespues(serie, { gano, sets, resumen }) {
-  const partidos = serie.partidos.map((p) => {
-    if (p.numero === serie.numeroDePartido) return { ...p, estado: 'jugado', ganado: gano, sets };
-    return resumen.terminada && p.estado === 'falta' ? { ...p, estado: 'sinDato' } : p;
-  });
-  const texto = resumen.terminada ? `Tu equipo ${resumen.ganada ? 'ganó' : 'perdió'} la serie.` : null;
-  return { ...serie, partidos, marcador: resumen.marcador, define: { texto }, respuestaDelCapitan: null };
+
+/** La serie como queda después de su partido, para la planilla: el resumen trae todos los partidos, también los que se jugaron después del suyo. */
+function serieDespues(serie, { partidos, marcador, terminada, ganada }) {
+  return { ...serie, partidos, marcador, define: { texto: terminada ? `Tu equipo ${ganada ? 'ganó' : 'perdió'} la serie.` : null }, respuestaDelCapitan: null };
 }
 
 /**
@@ -135,7 +128,7 @@ export async function jugarPartido(vista, { freno, cancha, responder, cortado, r
     if (simulado) { await sumarSinMostrar(llegan(puntosNuevos)); salteando = false; } else { encolar(puntosNuevos); await mostrar(); salteando = false; }
     saltear(false);
     await vista.terminar({ marcador, porSet: porSet.filter((puntos) => puntos.length), sets: porParciales, gano: ganoElUsuario, abandono });
-    if (partido.serie && resumen && !sigueLaSerie) await vista.verSerie(serieDespues(partido.serie, { gano: ganoElUsuario, sets: porParciales, resumen }));
+    if (partido.serie && resumen && !sigueLaSerie) await vista.verSerie(serieDespues(partido.serie, resumen));
   }
 
   ponerNivel(jugador.nivel);

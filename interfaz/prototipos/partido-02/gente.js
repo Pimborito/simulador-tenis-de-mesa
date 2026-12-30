@@ -26,12 +26,9 @@ export async function armarGente({ inicio, partido, cancha }) {
   return Object.fromEntries(await Promise.all(cancha.jugadores.map(async (j) => [j.clave, await caras(await aDibujar(datosDe(j)))])));
 }
 
-/**
- * El escudo de cada equipo de una serie. La serie no trae el club de cada equipo (pedido anotado): se usa el del jugador de ese lado cuando el equipo se llama como su club; si no,
- * uno con las iniciales. @param {object|null} serie `datos.partido.serie`
- */
-export function escudosDeLaSerie(serie, inicio, rival) {
+/** El escudo de cada equipo de una serie: el de su club o, si no es de un club (una selección, una afiliada o un equipo de Europa), uno con las iniciales. `serie`: `datos.partido.serie`. */
+export function escudosDeLaSerie(serie) {
   if (!serie) return null;
-  const de = (equipo, { club, clubId, identidadDelClub }) => (clubId && equipo.nombre.startsWith(club) ? escudoDe(clubId, equipo.nombre, identidadDelClub) : escudoDe(equipo.id, equipo.nombre));
-  return { propio: de(serie.propio, inicio), rival: de(serie.rival, rival) };
+  const de = ({ id, clubId, nombre, identidadDelClub }) => escudoDe(clubId ?? id, nombre, identidadDelClub);
+  return { propio: de(serie.propio), rival: de(serie.rival) };
 }

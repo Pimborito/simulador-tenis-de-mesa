@@ -57,7 +57,7 @@ const setsDe = ({ sets, wo }) => (wo ? 'W.O.' : sets ? `${sets.filter(([a, b]) =
 function renglon(p) {
   const jugado = p.estado === 'jugado';
   return `<li class="${jugado ? (p.ganado ? 'gano' : 'perdio') : p.estado}${p.esTuyo ? ' tuyo' : ''}"><i>${jugado ? (p.ganado ? 'G' : 'P') : p.numero}</i><em>${p.modalidad === 'dobles' ? 'Dobles' : 'Singles'}</em>
-    <span>${losDos(p.propios)}</span><b>${jugado ? setsDe(p) : p.estado === 'ahora' ? 'ahora' : p.estado === 'sinDato' ? '—' : ''}</b><small>contra ${losDos(p.rivales)}</small></li>`;
+    <span>${losDos(p.propios)}</span><b>${jugado ? setsDe(p) : p.estado === 'ahora' ? 'ahora' : ''}</b><small>contra ${losDos(p.rivales)}</small></li>`;
 }
 /** La planilla de la serie por equipos: cómo va, quién juega con quién y qué se juega. `serie`: la de `datos.partido.serie`; `escudos`: el de cada equipo. */
 export const planillaDeLaSerie = (serie, escudos) => `<article class="planilla de-la-serie"><header>

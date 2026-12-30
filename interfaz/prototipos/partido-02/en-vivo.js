@@ -44,7 +44,7 @@ export async function jugarEnVivo({ enviar, ver, estado, senal, alResponder }) {
   while (hayPartido(actual) && !cortado()) {
     const { partido, decision } = actual.freno.datos;
     const cancha = crearCancha(partido, inicio.persona, decision.situacion?.manos);
-    const fotos = await armarGente({ inicio, partido, cancha }); const escudos = escudosDeLaSerie(partido.serie, inicio, partido.rivales?.[0] ?? partido.rival);
+    const fotos = await armarGente({ inicio, partido, cancha }); const escudos = escudosDeLaSerie(partido.serie);
     const vista = await crearVistaDelCuaderno(queVista(), { caja: capa.raiz, cancha, fotos, escudos, encabezado: [partido.ronda, partido.torneo].filter(Boolean).join(' · ') });
     const cerrar = () => { vista.cerrar(); limpiar(); }; senal.addEventListener('abort', cerrar);
     try { actual = await jugarPartido(vista, { freno: actual.freno, cancha, responder, cortado, ritmo: crearRitmo(), profe: consejos.profe?.nombre ?? null, jugador }); } finally { senal.removeEventListener('abort', cerrar); vista.cerrar(); }

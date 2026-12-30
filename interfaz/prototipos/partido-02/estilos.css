@@ -133,7 +133,7 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .de-la-serie header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; } .de-la-serie header svg { display: block; width: 58px; height: 58px; margin: 0 auto 4px; fill: initial; }
 .de-la-serie header h3 { font-size: 18px; line-height: 1.05; } .de-la-serie header p { font: italic 40px/1 b; white-space: nowrap; color: var(--tinta); }
 .de-la-serie h4 { text-align: center; font-size: 17px; } .planilla.de-la-serie ol { margin: 4px 0 8px; } .planilla.de-la-serie li { padding: 4px 4px; line-height: 1.2; }
-.de-la-serie li.tuyo { background: #ffd84a40; } .de-la-serie li:is(.falta, .sinDato) i { background: none; border: 2px solid #29446b66; color: #29446b; } .de-la-serie li.ahora i { background: #d98a1f; } .de-la-serie li.ahora b { color: #a45217; }
+.de-la-serie li.tuyo { background: #ffd84a40; } .de-la-serie li.falta i { background: none; border: 2px solid #29446b66; color: #29446b; } .de-la-serie li.ahora i { background: #d98a1f; } .de-la-serie li.ahora b { color: #a45217; }
 .planilla.de-la-serie .resultado { font-size: 21px; text-align: center; } .de-la-serie .capitan { font: 700 17px/1.25 k; color: #21409a; text-align: center; margin-top: 4px; } .encima .de-la-serie .grande { width: 100%; margin-top: 10px; font-size: 23px; padding: 10px; }
 
 .las-marcas { display: flex; gap: 2px; justify-content: center; } .las-marcas .quien-es { width: 18px; height: 18px; }
