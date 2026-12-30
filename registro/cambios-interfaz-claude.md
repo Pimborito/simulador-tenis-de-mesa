@@ -77,7 +77,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 30/12/2026 | **Modo simple del partido, en borrador** (aprobado por Román, 30/12: "arranquemos con el modo simple"; riesgo bajo; primero capturas en celular y PC). En Ajustes, cómo se elige cada golpe (Simple, Intermedio o Táctico); en el cuaderno, Atacar, Asegurar o Mover al rival | `interfaz/prototipos/`: `partido-02/`, `comun/partidos/`, `comun/ajustes/`, en la rama `simple-borrador` | En curso: borrador hecho y capturas mandadas, a la espera de que lo apruebe |
+| 30/12/2026 | **Modo simple del partido, en borrador** (aprobado por Román, 30/12: "arranquemos con el modo simple"; riesgo bajo; primero capturas en celular y PC). En Ajustes, cómo se elige cada golpe (Simple, Intermedio o Táctico); en el cuaderno, Atacar, Asegurar o Mover al rival | `interfaz/prototipos/`: `partido-02/`, `comun/partidos/`, `comun/ajustes/`, en la rama `simple-borrador` | **Publicado el 30/12/2026**, aprobado por Román |
 | 29/12/2026 | **El partido en el cuaderno dentro del juego** (aprobado por Román, 29/12: visto el borrador en capturas de celular y PC, "Publicalo"; riesgo alto). Las cuatro formas de jugarlo (v0.167.0), dónde se eligen (Ajustes: la forma, en cuáles partidos y por tipo de partido), la hoja del plan y el partido con las hojas de set y del final. Primera tanda: solo singles | `interfaz/prototipos/`: `partido-02/` (nueva), `juego-01/`, `cuaderno-02/`, `comun/`, `portada-01/pantalla.js`, `cuaderno-01/estilos/base.css` | **Publicado el 29/12/2026**, aprobado por Román. Faltan equipos, dobles y el modo simple |
 | 29/12/2026 | **El rival real y el profe entre sets mirando, en el partido del cuaderno** (los dos pedidos, motor v0.168.0; aprobado por Román, 29/12: visto en capturas, "Dale"; riesgo bajo) | `interfaz/prototipos/partido-02/` | **Publicado el 29/12/2026**, aprobado por Román |
 | 29/12/2026 | **Crear una vida empezando de ayudante (v0.157.0), en borrador** (aprobado por Román, 29/12; riesgo medio; primero capturas en celular y PC). En la planilla: cuarta opción en "Cómo empieza", el pasado con su + y su −, sin familia ni cuota; al empezar se elige el tipo y ahí se guarda | `interfaz/prototipos/`: `crear-01/`, `tipo-01/`, `comun/vidas/`, en la rama `ayudante-borrador` | **Hecho (29/12): aprobado y publicado** |
@@ -238,7 +238,7 @@ Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve des
 | 4. Se ve mal | Vivir en Europa | "te armó Cuerpo", el nombre cortado |
 | Después | La habitación de chico, la de adulto y la de Mirandela | Solo visual. **La de Mirandela la propuso Román (25/12) y se hace junto con las otras dos**, con el mismo taller 3D. Cómo sería, a confirmar en ese momento: una residencia de deportistas con los muebles en el mismo lugar, pared blanca con azulejos, piso de baldosa, el puente y el río por la ventana, y cosas de casa |
 
-El partido en vivo: publicados los singles (29/12); faltan la serie de equipos, los dobles y el modo simple. Solo visual: los 12 afiches de Torneos 01 (ver "Imágenes").
+El partido en vivo: publicados los singles (29/12); faltan la serie de equipos y los dobles (el modo simple, publicado el 30/12). Solo visual: los 12 afiches de Torneos 01 (ver "Imágenes").
 
 ## Ideas para más adelante
 
