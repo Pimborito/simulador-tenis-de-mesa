@@ -77,7 +77,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 30/12/2026 | **El celular del entrenador** (Román, 30/12 16:35: "Dale"; riesgo medio; primero capturas en celular y PC): redes, marcas y cursos con el celular del jugador, que ya está aprobado | `interfaz/prototipos/`: `celular-01/`, `oficina-01/`, `juego-01/`, `comun/`, en la rama `celular-entrenador-borrador` | En curso |
+| 30/12/2026 | **El celular del entrenador** (Román, 30/12 16:35: "Dale"; riesgo medio; primero capturas en celular y PC): redes, marcas y cursos con el celular del jugador, que ya está aprobado | `interfaz/prototipos/`: `celular-01/`, `oficina-01/`, `juego-01/`, `comun/`, en la rama `celular-entrenador-borrador` | Borrador listo en la rama (30/12): esperando que Román vea las capturas |
 | 30/12/2026 | **La laptop del entrenador** (Román, 30/12 15:16: "Dale"; riesgo alto; primero capturas en celular y PC): el historial de torneos de sus alumnos año por año, equipos, rankings y clubes como los tiene el jugador, y una propuesta de «Mi equipo» para decidirla | `interfaz/prototipos/`: `torneos-01/`, `oficina-01/`, `juego-01/`, `comun/menu/vista.js` | **Publicada** el 30/12 (v0.173.1 ya trae el historial; probada con el motor real en 393×873 y 1366×768). Los afiches quedan como están: falta decidir qué se hace con todos |
 | 30/12/2026 | **Quiénes juegan cada torneo y cómo les fue, en la tablilla del entrenador** (Román, 30/12 14:24: "Dale"; primero capturas en celular y PC) | `interfaz/prototipos/planilla-01/`, unida a main | Publicada (Román, 30/12 14:32: "Dale") |
 | 30/12/2026 | **Sacar la pestaña Pasantía del perfil del entrenador** (pedido del chat de motor, v0.172.0; Román, 30/12 14:42: "Dale"; primero capturas) | `interfaz/prototipos/perfil-01/`, `interfaz/prototipos/juego-01/prueba/`, unida a main | Publicada (Román, 30/12 15:01: "Dale") |
@@ -335,6 +335,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 30/12/2026 | pendiente | **No se sabe en qué tema se anotó a la capacitación** (celular del entrenador, borrador): `cursos` devuelve `decisionesPuestas.capacitacion` como sí o no. Al volver a entrar se necesita el tema elegido (su clave) para mostrarlo |
 | 30/12/2026 | resuelto (v0.173.1, comprobado en pantalla el 30/12) | **El historial de un alumno salía vacío** (laptop del entrenador): `ver` de `torneosDeAlumnos` con `alumnoId` (y `anio`) volvía con `detalle: null` |
 | 30/12/2026 | resuelto (v0.173.0: `historial` y `detalle` en `torneosDeAlumnos`). Falta mostrarlo en la laptop del entrenador | **Historial de torneos de los alumnos (para la laptop del entrenador, pedido por Román el 30/12).** `torneosDeAlumnos` trae solo la última semana jugada. Se necesita, por alumno, todo lo que jugó en el año (y los años anteriores si se puede), con los mismos datos que hoy y de qué semana es cada torneo |
 | 30/12/2026 | resuelto (v0.171.0). La hoja del set ya lee `consejoDelSet`; falta verlo en pantalla en un dobles | **En dobles, mirando, el profe no dice nada entre sets.** En singles cada set cierra con su `consejoDelSet`; en dobles y mixto no viene, y la hoja del set queda sin el papel del profe. |
