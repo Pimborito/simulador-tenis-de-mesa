@@ -510,7 +510,7 @@ export function ajusteDeSet(tendencias, usuario) {
   const mejor = Object.entries(golpesPosibles('recepcion', SAQUES_DETALLADOS[saque.golpe].pelota))
     .map(([clave, r]) => ({ clave, valor: efectividadDeRecepcion(clave, SAQUES_DETALLADOS[saque.golpe].pelota) + (valorDe(usuario.atributos, r.atributo) / 100) * CONSEJOS.partido.pesoDeLaRecepcionRival }))
     .sort((x, y) => y.valor - x.valor)[0].clave;
-  return { saque: saque.golpe, recepcion: mejor, texto: `${TEXTOS_DE_PARTIDO.ajuste}${TEXTOS_DE_PARTIDO.ajusteDeRecepcion} ${TEXTOS_DE_PARTIDO.recepcion[mejor].toLowerCase()}` };
+  return { saque: saque.golpe, recepcion: mejor, texto: llenar(TEXTOS_DE_PARTIDO.ajuste, { saque: TEXTOS_DE_PARTIDO.saqueDelRival[saque.golpe], recepcion: TEXTOS_DE_PARTIDO.recibilo[mejor] }) };
 }
 
 /** Cómo van los sets para lo que dice el profe. */
