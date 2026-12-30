@@ -77,7 +77,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 29/12/2026 | **El partido en el cuaderno dentro del juego, en borrador** (aprobado por Román, 29/12: el cuaderno de prueba "así está bien"; riesgo alto; primero capturas en celular y PC). Las cuatro formas de jugarlo (v0.167.0), dónde se eligen (Ajustes: la forma, en cuáles partidos y por tipo de partido), la hoja del plan y el partido con las hojas de set y del final. Primera tanda: solo singles | `interfaz/prototipos/`: `partido-02/` (nueva), `juego-01/`, `cuaderno-02/`, `comun/`, `portada-01/pantalla.js`, `cuaderno-01/estilos/base.css`, en la rama `partido-borrador` | **borrador listo (29/12), esperando que lo vea Román** |
+| 29/12/2026 | **El partido en el cuaderno dentro del juego** (aprobado por Román, 29/12: visto el borrador en capturas de celular y PC, "Publicalo"; riesgo alto). Las cuatro formas de jugarlo (v0.167.0), dónde se eligen (Ajustes: la forma, en cuáles partidos y por tipo de partido), la hoja del plan y el partido con las hojas de set y del final. Primera tanda: solo singles | `interfaz/prototipos/`: `partido-02/` (nueva), `juego-01/`, `cuaderno-02/`, `comun/`, `portada-01/pantalla.js`, `cuaderno-01/estilos/base.css` | **Publicado el 29/12/2026**, aprobado por Román. Faltan equipos, dobles y el modo simple |
 | 29/12/2026 | **Crear una vida empezando de ayudante (v0.157.0), en borrador** (aprobado por Román, 29/12; riesgo medio; primero capturas en celular y PC). En la planilla: cuarta opción en "Cómo empieza", el pasado con su + y su −, sin familia ni cuota; al empezar se elige el tipo y ahí se guarda | `interfaz/prototipos/`: `crear-01/`, `tipo-01/`, `comun/vidas/`, en la rama `ayudante-borrador` | **Hecho (29/12): aprobado y publicado** |
 | 29/12/2026 | **La elección del tipo de entrenador, en borrador** (aprobado por Román, 29/12: "de la manera que mejor le convenga al juego"; riesgo alto; primero capturas en celular y PC). Pantalla propia con las tres fichas, sin arreglo provisorio; va entre el resumen y las cartas, al abrir una partida sin tipo y después en Crear. **Aprobada por Román (29/12)** con fichas, detalle y comparador; se conecta al juego | `interfaz/prototipos/tipo-01/`, `juego-01/`, `resumen-01/`, `cuaderno-02/`, `comun/vidas/`, `comun/avisos/`, `perfil-01/vistas/juego.js` | Hecho (29/12): aprobado y publicado |
 | 29/12/2026 | **La beca de proyección en los torneos de afuera, en borrador** (aprobado por Román, 29/12; riesgo medio; primero capturas en celular y PC). Credencial arriba de los pasajes con los viajes que quedan; en los que cubre, "Con la beca" en lugar del precio | `interfaz/prototipos/torneos-01/`, en la rama `beca-borrador`; al publicar, también `oficina-01/datos.js` (el n.º 15, "Entrenadora") | Hecho (29/12): aprobado y publicado |
@@ -236,7 +236,7 @@ Román (25/12): primero lo que impida jugar; lo que no lo impida se resuelve des
 | 4. Se ve mal | Vivir en Europa | "te armó Cuerpo", el nombre cortado |
 | Después | La habitación de chico, la de adulto y la de Mirandela | Solo visual. **La de Mirandela la propuso Román (25/12) y se hace junto con las otras dos**, con el mismo taller 3D. Cómo sería, a confirmar en ese momento: una residencia de deportistas con los muebles en el mismo lugar, pared blanca con azulejos, piso de baldosa, el puente y el río por la ventana, y cosas de casa |
 
-En pausa: el partido en vivo (se simula). Solo visual: los 12 afiches de Torneos 01 (ver "Imágenes").
+El partido en vivo: publicados los singles (29/12); faltan la serie de equipos, los dobles y el modo simple. Solo visual: los 12 afiches de Torneos 01 (ver "Imágenes").
 
 ## Ideas para más adelante
 
@@ -421,7 +421,7 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 | v0.131.0 | en parte | **Hecho:** la modalidad de cada resultado (balance y planilla) y si clasificó en el selectivo. Falta: `europa` en el inicio y la oferta de Europa con `sueldo.texto` y `dura` |
 | v0.81.0 | **hecho** | El plan del profe dentro del cuaderno (`cuaderno-02/`) |
 | v0.85.0 | **hecho** | La casilla de dobles en la inscripción (laptop) |
-| v0.87.0 | **hecho** lo del capitán (laptop); la serie en la pantalla de partido, en pausa | Pedirle el dobles al capitán y la serie de equipos |
+| v0.87.0 | **hecho** lo del capitán (laptop); falta la serie en la pantalla de partido | Pedirle el dobles al capitán y la serie de equipos |
 | v0.88.0 | **hecho** | La pareja de dobles (laptop, "Mi plan") |
 | v0.89.0 | **hecho** | Los torneos de afuera (laptop, "De afuera") |
 | v0.90.0 | **hecho** | El plan táctico (laptop, "Mi plan") y con cuál salió en cada partido (planilla de "Mis torneos", 28/12) |
@@ -439,7 +439,7 @@ Lo que el chat del motor dejó para mostrar en `07-pendientes.md`, comprobado co
 | v0.82.0 | falta, jugador | La semana en el centro de Mirandela: el cuaderno la muestra con sus turnos fijos; faltan los detalles |
 | v0.83.0, v0.84.0, v0.98.1 | **hecho** (planilla del entrenador, publicado el 28/12) | Consejos del principal, propuesta de la semana y el tiempo que gasta cada decisión |
 | v0.123.0, v0.127.0, v0.129.0 | falta, entrenador con club propio | Auspicios, otra mesa y sueldo del dueño, y el centro de alto rendimiento |
-| v0.86.0, v0.128.0 | en pausa con el partido en vivo | Cuatro jugadores en la mesa y el golpe previsible |
+| v0.86.0, v0.128.0 | falta, con los dobles del partido en vivo | Cuatro jugadores en la mesa y el golpe previsible |
 
 ## Cambios
 
