@@ -50,11 +50,16 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .golpes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 13px; --alto: 57px; } .golpes.filas4 { --alto: 55px; }
 .columna h3 { font: italic 19px/1.15 b; border-bottom: 2.4px solid; } .columna:is(.atacar, .larga) h3 { color: var(--rojo); } .columna:is(.seguir, .media) h3 { color: #966000; } .columna:is(.aguantar, .corta) h3 { color: var(--verde); }
 .golpes button { position: relative; display: block; width: 100%; height: var(--alto); border-bottom: 1.4px solid #c9ac8077; } .de-costado { position: absolute; left: 0; top: 0; width: calc(100% - 9px); height: calc(var(--alto) - 21px); } .golpes b { position: absolute; left: 0; bottom: 3px; font: italic 17px/1 b; font-weight: 400; white-space: nowrap; }
-.golpes button.si::after { content: ''; position: absolute; inset: 0 -6px; border: 3.2px solid var(--verde); border-radius: 48% 52% 50% 46% / 22% 26% 20% 24%; rotate: -1deg; }
+:is(.golpes, .intenciones) button.si::after { content: ''; position: absolute; inset: 0 -6px; border: 3.2px solid var(--verde); border-radius: 48% 52% 50% 46% / 22% 26% 20% 24%; rotate: -1deg; }
 .golpes .mal { color: #8b7a63; } .golpes .mal .de-costado { opacity: .45; } .golpes b .tacha { position: absolute; left: -3px; top: 1px; width: calc(100% + 6px); height: 13px; } .tacha path { stroke: var(--rojo); stroke-width: 2.6; vector-effect: non-scaling-stroke; }
 .golpes b .marca { width: 15px; height: 12px; margin-left: 5px; } .marca path { stroke: var(--verde); stroke-width: 3.6; } .ojo path { stroke: var(--rojo); stroke-width: 2.4; } .ojo circle { fill: var(--rojo); }
 .riesgo { position: absolute; right: 0; top: 4px; display: flex; flex-direction: column-reverse; gap: 1.5px; --tono: #1f9d63; } .riesgo.r3 { --tono: #e0920a; } .riesgo:is(.r4, .r5) { --tono: #d5261c; } .riesgo u { width: 7px; height: 4.6px; border-radius: 2px; background: #13263a22; } .riesgo .x { background: var(--tono); }
 .abajo h2 { margin-bottom: 5px; } .abajo.hecho { pointer-events: none; } .abajo.hecho :is(h2, h3, button:not(.si)) { opacity: .4; }
+
+/* El detalle simple: tres cosas para buscar, con su dibujo */
+.intenciones { display: grid; gap: 6px; } .intenciones button { position: relative; display: grid; grid-template-columns: 96px 1fr; align-content: center; align-items: center; column-gap: 14px; min-height: 76px; padding: 4px 6px; border-bottom: 1.4px solid #c9ac8077; }
+.intenciones svg { grid-row: span 2; width: 96px; height: 40px; } .intenciones b { font: italic 27px/1.05 b; font-weight: 400; } .intenciones span { font: 400 16.5px/1.2 mano; color: var(--lapiz); }
+.intenciones .atacar b { color: var(--rojo); } .intenciones .asegurar b { color: var(--verde); } .intenciones .mover b { color: #966000; }
 
 /* Mientras se juega solo, y los botones de las hojas */
 .grande { display: block; width: 100%; font: italic 25px/1 b; text-align: center; padding: 13px; border-radius: 8px; background: linear-gradient(#ffc55c, #ffae34); box-shadow: 0 4px 0 #b9631c; } .grande.si { filter: brightness(.86); }
@@ -113,3 +118,4 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .planes button.del-profe { border-bottom: 3.5px solid #21409a; }
 .encima .dice { max-width: 340px; color: var(--papel); font: 400 22px/1.3 mano; text-align: center; }
 .profe.largo p { font-size: 18.5px; line-height: 1.3; }
+.celular .intenciones { gap: 0; } .celular .intenciones button { grid-template-columns: 80px 1fr; column-gap: 10px; min-height: 68px; padding: 3px 2px; } .celular .intenciones svg { width: 80px; height: 34px; } .celular .intenciones b { font-size: 24px; } .celular .intenciones span { font-size: 15px; line-height: 1.15; } .celular .abajo:has(.intenciones) h2 { font-size: 23px; margin-bottom: 0; }

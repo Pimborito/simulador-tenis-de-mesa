@@ -1,7 +1,7 @@
 // Los golpes para elegir: en columnas, por lo que se busca, y cada uno con la pelota dibujada de costado (de dónde sale, por dónde pasa y dónde pica). Casi no hay que leer.
 
 import { SAQUES_DETALLADOS, RECEPCIONES_DETALLADAS, TERCERAS_DETALLADAS, PELOTEO_DETALLADO } from '../../../../data/golpes.js';
-import { COLORES } from './mano.js';
+import { COLORES, cruz } from './mano.js';
 
 const DE_LA_FASE = { saque: SAQUES_DETALLADOS, recepcion: RECEPCIONES_DETALLADAS, tercera: TERCERAS_DETALLADAS, peloteo: PELOTEO_DETALLADO };
 /** La pelota que deja un golpe. */
@@ -53,3 +53,11 @@ export function columnas(fase, golpes, elegido) {
   const titulos = fase === 'saque' ? POR_EL_LARGO : POR_LO_QUE_BUSCA; const grupos = Object.keys(titulos).map((c) => golpes.filter((g) => columnaDe(fase, g.clave) === c)); const filas = Math.max(...grupos.map((g) => g.length));
   return `<div class="golpes filas${filas}">${Object.entries(titulos).map(([clave, titulo], i) => `<div class="columna ${clave}"><h3>${titulo}</h3>${grupos[i].map((g) => `<button data-golpe="${g.clave}" class="${g.pista ?? ''} ${g.profe ? 'del-profe' : ''} ${g.clave === elegido ? 'si' : ''}" aria-label="${g.nombre}${g.pista ? `, ${PISTAS[g.pista].dicho}` : ''}${g.profe ? ', lo que dijo el profe' : ''}">${deCostado(fase, g.clave)}<b>${g.nombre}${PISTAS[g.pista]?.dibujo ?? ''}</b>${riesgoDibujado(g.riesgo)}</button>`).join('')}</div>`).join('')}</div>`;
 }
+
+/** El detalle simple: lo que se busca con el golpe, cada cosa con su dibujo. La mesa de "mover" se ve desde arriba, con el rival marcado. */
+const BUSCAR = {
+  atacar: `<path d="M20 26H108M64 26V16" stroke="${COLORES.tinta}" stroke-width="2"/><path d="M8 2L94 23" stroke="${COLORES.roja}" stroke-width="4.6"/><path d="M81 13L95 23L78 25" stroke="${COLORES.roja}" stroke-width="3.4"/>`,
+  asegurar: `<path d="M20 26H108M64 26V16" stroke="${COLORES.tinta}" stroke-width="2"/><path d="M10 18Q48 -19 90 23" stroke="${COLORES.verde}" stroke-width="3"/><path d="M79 21L90 24L90 12" stroke="${COLORES.verde}" stroke-width="2.6"/>`,
+  mover: `<path d="M34 -6H90V34H34ZM34 14H90" stroke="${COLORES.tinta}" stroke-width="1.8"/>${cruz([45, 3], 4.5, COLORES.roja, 2.6)}<path d="M52 36Q66 26 80 4" stroke="#966000" stroke-width="3.2"/><path d="M70 7L81 3L81 15" stroke="#966000" stroke-width="2.8"/>`,
+};
+export const intenciones = (lista, elegida) => `<div class="intenciones">${lista.map((i) => `<button data-intencion="${i.clave}" class="${i.clave} ${i.clave === elegida ? 'si' : ''}"><svg viewBox="0 -9 112 46">${BUSCAR[i.clave]}</svg><b>${i.nombre}</b><span>${i.texto}</span></button>`).join('')}</div>`;
