@@ -12,6 +12,7 @@ import { vistaDeLaFicha } from '../../api/vistas/ficha.js';
 import { vistaDelPlantel } from '../../api/vistas/plantel.js';
 import { vistaDePresencia } from '../../api/vistas/presencia.js';
 import { vistaDeTorneosDeAlumnos } from '../../api/vistas/torneosDeAlumnos.js';
+import { anotarHistorialDeAlumnos } from '../../engine/entrenador/torneosDeAlumnos.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { argumento } from './comun.js';
 
@@ -59,6 +60,7 @@ console.log('4. Quiénes pueden jugar y cómo les fue');
 decisiones = decisionesVacias();
 let competencias = 0, conTorneos = 0, malas = 0, titulos = 0;
 const ejemplos = new Map();
+p.entrenador.historialDeAlumnos = {}; // se cuenta desde acá
 for (let i = 0; i < 52; i++) {
   for (const c of vistaDePresencia(p, {}).competencias) {
     competencias += 1;
@@ -83,4 +85,18 @@ console.log('5. Peinados');
 const deUno = { m: new Set(), f: new Set() };
 for (let i = 0; i < 3000; i++) { const sexo = i % 2 ? 'f' : 'm'; deUno[sexo].add(crearAspecto({ id: `j-${i}`, nombre: 'Igual', sexo }, { semilla }).pelo); }
 verificar(deUno.m.size === 8 && deUno.f.size === 6 && [...deUno.m].every((x) => !deUno.f.has(x)), `${deUno.m.size} de varones y ${deUno.f.size} de mujeres, sin repetir`);
+console.log('6. El historial');
+const completo = vistaDeTorneosDeAlumnos(p);
+const total = completo.historial.reduce((s, a) => s + a.jugados, 0);
+verificar(total === conTorneos, `${total} torneos guardados de ${completo.historial.length} alumnos, los mismos que se vieron semana por semana`);
+const conMas = [...completo.historial].sort((a, b) => b.jugados - a.jugados)[0];
+const { detalle } = vistaDeTorneosDeAlumnos(p, { alumnoId: conMas.id });
+verificar(detalle.anio === conMas.anios[0] && detalle.torneos.every((t) => t.anio === detalle.anio && t.semana && t.titulo && t.resultado), `${conMas.nombre}, ${detalle.anio}: ${detalle.torneos.length} torneos escritos`);
+verificar(conMas.anios.reduce((s, anio) => s + vistaDeTorneosDeAlumnos(p, { alumnoId: conMas.id, anio }).detalle.torneos.length, 0) === conMas.jugados, `sumando sus años (${conMas.anios.join(', ')}) da sus ${conMas.jugados}`);
+verificar(completo.detalle === null && vistaDeTorneosDeAlumnos(p, { alumnoId: 'nadie' }).detalle === null, 'sin alumno, o uno que no está, no hay detalle');
+const pesa = JSON.stringify(p.entrenador.historialDeAlumnos).length;
+console.log(`        pesa ${Math.round(pesa / 1024)} KB sin comprimir (${Math.round(pesa / total)} bytes por torneo) de ${Math.round(JSON.stringify(empaquetar(p)).length / 1024)} KB de la partida`);
+const anioViejo = Math.min(...completo.historial.flatMap((a) => a.anios));
+anotarHistorialDeAlumnos(p.entrenador, {}, [], anioViejo + 10);
+verificar(vistaDeTorneosDeAlumnos(p).historial.every((a) => a.anios.every((x) => x > anioViejo)), 'a los 10 años se poda');
 console.log(`errores ${errores}`);

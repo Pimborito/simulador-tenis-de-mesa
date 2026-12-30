@@ -49,7 +49,7 @@ export function crearEntrenador(partida) {
     titulosDeAlumnos: { superSeries: 0, grandSlam: 0, tmt: 0, interescuelas: 0, ligaEquipos: 0, copaClubes: 0 },
     informes: {}, // scouting: por id de chico y de seleccionable (ver engine/entrenador/scouting.js)
     tecnico: null, // la categoría de la Selección que dirige (v0.34; ver engine/entrenador/seleccionTecnica.js)
-    cargosDeTecnico: [], medallasDeSeleccion: crearMedallasDeSeleccion(),
+    cargosDeTecnico: [], medallasDeSeleccion: crearMedallasDeSeleccion(), historialDeAlumnos: {},
     roles: [], // { rol, clubId, anio, semana } cada vez que cambia
     contactos: { clubes: [...(usuario.historial.clubes ?? [])], rivales: rivalesFijos(usuario).map((r) => r.id) },
     nivelComoJugador: nivelGeneral(usuario),

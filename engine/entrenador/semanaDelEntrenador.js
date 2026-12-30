@@ -34,7 +34,7 @@ import { competenciasElegidas, costoDeViaje, prepararPresencia, seCombinan } fro
 import { RELACION_PROFE } from '../../data/carrera.js';
 import { avanzarSemanaMundo, eventosDeLaSemana } from '../mundo.js';
 import { observarEntrenamientoDeAlumnos } from './entrenamientoDeAlumnos.js';
-import { torneosDeLosAlumnos } from './torneosDeAlumnos.js';
+import { torneosDeLosAlumnos, anotarHistorialDeAlumnos } from './torneosDeAlumnos.js';
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { RETIRO } from '../../data/retiro.js';
 import { avanzarEventos } from '../eventos.js';
@@ -251,6 +251,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   const delMundo = alumnosDelEntrenador(mundo, entrenador);
   const { titulos, podios } = registrarSemanaDeAlumnos(entrenador, delMundo, r);
   const torneos = { ...semanaJugada, porAlumno: torneosDeLosAlumnos(r, alumnos, semanaJugada), titulos };
+  anotarHistorialDeAlumnos(entrenador, torneos.porAlumno, alumnos, semanaJugada.anio);
   const { gastoDeGiras, frenos: frenosDeBecas } = cerrarBecas(partida, deBecas, r.internacional, semanaJugada);
   frenos.push(...frenosDeBecas);
   acciones.becas = { giras: gastoDeGiras, beca: deBecas.gastoDeLaBeca };
