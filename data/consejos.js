@@ -203,12 +203,16 @@ export const TEXTOS_DE_PARTIDO = {
     salidaConEfecto: 'En la tercera bola, salida con efecto: levantá la pelota cortada con mucho giro.', toqueCorto: 'En la tercera bola, toque corto: saca{lo} de la mesa.',
     flip: 'En la tercera bola, si te la deja corta, flip.', banana: 'En la tercera bola, si te la deja corta, banana.', empujarLargo: 'En la tercera bola, si te la deja corta, empujá largo.',
   },
-  recepcion: {
-    tocarCorto: 'Recibí tocando corto.', flip: 'Recibí con flip.', empujarLargo: 'Recibí empujando largo.', top: 'Recibí con top.',
-    banana: 'Recibí con banana.', cortePesado: 'Recibí con corte pesado.', bloqueoRecepcion: 'Recibí bloqueando.', contraataque: 'Recibí contraatacando.',
+  // El ajuste entre sets nombra el saque que repite el rival y cómo recibirlo (v0.168.1).
+  ajuste: 'Ajuste: usa mucho {saque}; recibilo {recepcion}.',
+  saqueDelRival: {
+    cortoAbajo: 'el saque corto cortado', cortoSinEfecto: 'el saque corto sin efecto', largoRapido: 'el saque largo y rápido', lateral: 'el saque lateral',
+    penduloCortoCortado: 'el péndulo corto cortado', penduloInverso: 'el péndulo inverso', tomahawk: 'el tomahawk', largoCortado: 'el saque largo cortado',
   },
-  ajuste: 'Ajuste: ',
-  ajusteDeRecepcion: 'Usa mucho ese saque; recibilo así:',
+  recibilo: {
+    tocarCorto: 'tocando corto', flip: 'con flip', empujarLargo: 'empujando largo', top: 'con top',
+    banana: 'con banana', cortePesado: 'con corte pesado', bloqueoRecepcion: 'bloqueando', contraataque: 'contraatacando',
+  },
   ajusteDeSet: 'Vamos {sets}: ',
   // Entre sets, mirando el partido (v0.168.0), cuando no tiene nada que corregir: según cómo van los sets.
   sinAjuste: {

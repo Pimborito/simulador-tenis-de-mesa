@@ -281,10 +281,12 @@ console.log('\n10. El plan para un partido');
   // v0.80.0: el ajuste entiende los 8 saques y propone una de las 8 recepciones (también para los saques nuevos).
   for (const golpe of Object.keys(SAQUES)) {
     const r = ajusteDeSet([{ tipo: 'saques', golpe, zona: 'derecha', porcentaje: 60 }], usuario);
-    verificar(r && RECEPCIONES[r.recepcion] && TEXTOS_DE_PARTIDO.recepcion[r.recepcion], `el ajuste contra ${golpe} propone una recepción del catálogo (${r?.recepcion})`);
+    verificar(r && RECEPCIONES[r.recepcion] && TEXTOS_DE_PARTIDO.recibilo[r.recepcion], `el ajuste contra ${golpe} propone una recepción del catálogo (${r?.recepcion})`);
   }
   const ajuste = ajusteDeSet([{ tipo: 'saques', golpe: 'cortoAbajo', zona: 'derecha', porcentaje: 60 }], usuario);
   verificar(ajuste?.recepcion && ajuste.texto.length > 10, `el ajuste entre sets elige una recepción (${ajuste?.recepcion})`);
+  const textos = Object.keys(SAQUES).map((golpe) => ajusteDeSet([{ tipo: 'saques', golpe, zona: 'medio', porcentaje: 60 }], usuario).texto);
+  verificar(textos.every((t) => /^Ajuste: usa mucho el [^;{]+; recibilo [^{]+\.$/.test(t) && !t.includes('undefined')), 'el ajuste nombra el saque y dice una sola vez cómo recibirlo');
   verificar(ajusteDeSet([], usuario) === null, 'sin tendencias no hay ajuste');
 
   // ¿Seguir el plan del profe es peor que jugar siempre equilibrado? Mismos partidos (misma semilla), con y sin el plan.
