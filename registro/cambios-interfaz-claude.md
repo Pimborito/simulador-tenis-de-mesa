@@ -77,7 +77,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
-| 30/12/2026 | **Quiénes juegan cada torneo y cómo les fue, en la tablilla del entrenador** (Román, 30/12 14:24: "Dale"; primero capturas en celular y PC) | `interfaz/prototipos/planilla-01/`, rama `tablilla-torneos-borrador` | En curso |
+| 30/12/2026 | **Quiénes juegan cada torneo y cómo les fue, en la tablilla del entrenador** (Román, 30/12 14:24: "Dale"; primero capturas en celular y PC) | `interfaz/prototipos/planilla-01/`, rama `tablilla-torneos-borrador` | Borrador en la rama, con capturas; esperando aprobación |
 | 30/12/2026 | **La lata y el álbum en la oficina del entrenador** (Román, 30/12: "vamos en el orden que dijiste"; riesgo medio; primero capturas en celular y PC) | `interfaz/prototipos/`: `lata-01/`, `album-01/`, `oficina-01/`, `comun/menu/`, `juego-01/`, en la rama `lata-album-entrenador-borrador` | 13:58 aprobó sumarle a la lata (jugador y entrenador) los gastos en la libreta de la mesa, las últimas semanas y una barra por gasto: aprobado (14:05) y publicado |
 | 30/12/2026 | **El menú abierto desde la laptop, mal armado** (n.º 12; Román, 30/12: "vamos"; riesgo bajo; primero capturas en celular y PC) | `interfaz/prototipos/torneos-01/estilos/` | Publicado el 30/12 |
 | 30/12/2026 | **La serie por equipos en el partido del cuaderno** (aprobada por Román, 30/12). Una planilla de la serie antes del partido y después, con los dos equipos, quién juega con quién, cómo van, qué se juega con el suyo y la respuesta del capitán | `interfaz/prototipos/partido-02/` | **Publicado el 30/12/2026** |
