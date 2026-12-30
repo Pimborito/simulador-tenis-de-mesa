@@ -77,6 +77,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
+| 30/12/2026 | **Quiénes juegan cada torneo y cómo les fue, en la tablilla del entrenador** (Román, 30/12 14:24: "Dale"; primero capturas en celular y PC) | `interfaz/prototipos/planilla-01/`, rama `tablilla-torneos-borrador` | En curso |
 | 30/12/2026 | **La lata y el álbum en la oficina del entrenador** (Román, 30/12: "vamos en el orden que dijiste"; riesgo medio; primero capturas en celular y PC) | `interfaz/prototipos/`: `lata-01/`, `album-01/`, `oficina-01/`, `comun/menu/`, `juego-01/`, en la rama `lata-album-entrenador-borrador` | 13:58 aprobó sumarle a la lata (jugador y entrenador) los gastos en la libreta de la mesa, las últimas semanas y una barra por gasto: aprobado (14:05) y publicado |
 | 30/12/2026 | **El menú abierto desde la laptop, mal armado** (n.º 12; Román, 30/12: "vamos"; riesgo bajo; primero capturas en celular y PC) | `interfaz/prototipos/torneos-01/estilos/` | Publicado el 30/12 |
 | 30/12/2026 | **La serie por equipos en el partido del cuaderno** (aprobada por Román, 30/12). Una planilla de la serie antes del partido y después, con los dos equipos, quién juega con quién, cómo van, qué se juega con el suyo y la respuesta del capitán | `interfaz/prototipos/partido-02/` | **Publicado el 30/12/2026** |
@@ -331,6 +332,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 30/12/2026 | pendiente | **Historial de torneos de los alumnos (para la laptop del entrenador, pedido por Román el 30/12).** `torneosDeAlumnos` trae solo la última semana jugada. Se necesita, por alumno, todo lo que jugó en el año (y los años anteriores si se puede), con los mismos datos que hoy y de qué semana es cada torneo |
 | 30/12/2026 | pendiente | **En dobles, mirando, el profe no dice nada entre sets.** En singles cada set cierra con su `consejoDelSet`; en dobles y mixto no viene, y la hoja del set queda sin el papel del profe. |
 | 30/12/2026 | **hecho** (motor v0.170.0; usado en la interfaz el 30/12) | **El escudo de los equipos en una serie.** `datos.partido.serie.propio` y `.rival` traen solo `id`, `nombre` y los jugadores, así que no se sabe qué escudo dibujar. Se necesita `clubId` e `identidadDelClub` en cada equipo. Mientras tanto la interfaz usa los del jugador de cada lado si el equipo se llama como su club, y si no, uno con las iniciales. |
 | 30/12/2026 | **hecho** (motor v0.170.0; usado en la interfaz el 30/12) | **Cómo terminaron los partidos de una serie después del suyo.** `partidoTerminado.serie` trae el marcador y si terminó, pero no los partidos. Se necesita `partidos` como en `datos.partido.serie` (`ganado`, `sets`, `wo`). Mientras tanto, si la serie terminó, los que vinieron después quedan sin anotar en la planilla. |
