@@ -20,10 +20,11 @@ export const s = {
   candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA,
   ranking: rankingDeEntrada(), clubes: null, falta: null, confirmaFalta: false,
   equipos, antesDelSitio: 'semana', // el sitio de la Liga y la Copa, y desde qué sección se entró
+  alumnos: [], exAlumnos: [], alumno: null, nombreDelClub: '', idsDeAlumnos: null, // solo del entrenador (entrenador/modelo.js)
   viene: null, europa: null, torneos: [], saldo: 0, saldoTexto: '', fecha: '', escudo: '', jugador: '', afuera: null, plan: null, pareja: null, jugados: null, tiposJugados: [], conMedalla: [], resumenDeSiempre: null, // lo que dice la API
 };
-/** La laptop recién abierta. */
-export function empezar() { empezarEquipos(); Object.assign(s, { pestana: 'semana', enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: rankingDeEntrada() }); }
+/** La laptop recién abierta, en su primera sección. */
+export function empezar(primera) { empezarEquipos(); Object.assign(s, { pestana: primera, antesDelSitio: primera, alumnos: [], exAlumnos: [], alumno: null, idsDeAlumnos: null, europa: null, enDetalle: false, elegido: {}, borrador: null, recien: false, candidatosALaVista: CANDIDATOS_DE_ENTRADA, filtroDeTipo: '', cuantosJugados: TORNEOS_POR_PAGINA, confirmaFalta: false, ranking: rankingDeEntrada() }); }
 
 /** El ranking que se está mirando, con hasta 100 puestos. Sin elegir, el de la división y la rama del jugador. */
 export async function leerRanking() {

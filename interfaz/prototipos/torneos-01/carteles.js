@@ -53,5 +53,7 @@ function escudoPara({ escudo, tipo, serie }) {
 /** El afiche de un torneo, de la semana o ya jugado. */
 export function cartelDe(torneo) {
   const cartel = cartelDeTipo(torneo) ?? { ...COMUN, antes: '', titulo: torneo.nombre }; const escudo = escudoPara(torneo);
-  return { clase: cartel.clase, imagen: imagenDe(cartel, torneo.clave ?? String(torneo.nombre.length), Boolean(escudo)), escudo, antes: torneo.serie ? '' : cartel.antes ?? '', titulo: torneo.europa ? torneo.nombre : cartel.titulo, bajada: bajadaDe(torneo, cartel), cuando: torneo.tipo === 'equipo' ? 'Esta semana' : torneo.dia ?? `Semana ${torneo.semana}` };
+  const ajeno = torneo.deAlumno && cartel.clase === 'equipos'; // el del equipo de un alumno, visto por su entrenador
+  const antes = torneo.serie ? '' : ajeno ? 'Jugó con' : cartel.antes ?? ''; const titulo = torneo.europa ? torneo.nombre : ajeno ? 'Su equipo' : cartel.titulo;
+  return { clase: cartel.clase, imagen: imagenDe(cartel, torneo.clave ?? String(torneo.nombre.length), Boolean(escudo)), escudo, antes, titulo, bajada: bajadaDe(torneo, cartel), cuando: torneo.tipo === 'equipo' ? 'Esta semana' : torneo.dia ?? `Semana ${torneo.semana}` };
 }

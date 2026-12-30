@@ -3,7 +3,7 @@
 import { escudoDe } from '../../comun/escudo.js';
 import { corte, fila, tabla } from '../vistas/planilla.js';
 import { limpio } from '../vistas/piezas.js';
-import { claveDe, primeroLaSuya } from './modelo.js';
+import { claveDe, e as sitio, primeroLaSuya } from './modelo.js';
 
 export const escudoDelEquipo = (e) => escudoDe(e.clubId, e.club, e.identidadDelClub);
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -13,9 +13,17 @@ export const nombreDeLaFecha = (texto) => (texto ?? 'Fechas anteriores').replace
 const POR_DEFINIR = '<svg class="por-definir" viewBox="0 0 200 200" aria-hidden="true"><path d="M15 22L64 20L100 5L136 20L185 22V100Q185 159 100 197Q15 159 15 100Z"/><text x="100" y="140" text-anchor="middle">?</text></svg>';
 const lado = (equipo, gano, clase) => `<span class="lado ${clase} ${gano ? 'gano' : ''}">${equipo ? escudoDelEquipo(equipo) : POR_DEFINIR}<b>${equipo ? limpio(equipo.nombre) : 'A definir'}</b></span>`;
 
-const jugadores = (lista) => `<ul>${lista.map((j) => `<li>${limpio(j.nombre)}</li>`).join('')}</ul>`;
+const esAlumno = (j) => Boolean(sitio.alumnos?.has(j.id));
+const jugadores = (lista) => `<ul>${lista.map((j) => `<li class="${esAlumno(j) ? 'alumno' : ''}">${limpio(j.nombre)}</li>`).join('')}</ul>`;
+/** Si jugó él o, mirando el entrenador, cuántos alumnos suyos. */
+function deLosSuyos(s) {
+  if (!sitio.alumnos) return s.jugasteVos ? 'Jugaste esta serie.' : 'No jugaste esta serie.';
+  const cuantos = (s.jugaron ?? []).flat().filter(esAlumno).length;
+  if (!cuantos) return 'No jugó ningún alumno tuyo.';
+  return cuantos === 1 ? 'Jugó 1 alumno tuyo.' : `Jugaron ${cuantos} alumnos tuyos.`;
+}
 /** Quiénes jugaron de cada lado. */
-const detalle = (s) => `<div class="quienes">${s.jugaron ? s.jugaron.map(jugadores).join('') : ''}${s.wo ? `<p>${limpio(s.wo)}.</p>` : ''}${s.esDelTuyo && s.jugada ? `<p>${s.jugasteVos ? 'Jugaste esta serie.' : 'No jugaste esta serie.'}</p>` : ''}</div>`;
+const detalle = (s) => `<div class="quienes">${s.jugaron ? s.jugaron.map(jugadores).join('') : ''}${s.wo ? `<p>${limpio(s.wo)}.</p>` : ''}${s.esDelTuyo && s.jugada ? `<p>${deLosSuyos(s)}</p>` : ''}</div>`;
 
 /** Una serie con los escudos y el resultado en el medio; al tocarla, quiénes jugaron. */
 export function serie(s, abierta) {

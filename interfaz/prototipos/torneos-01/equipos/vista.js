@@ -8,20 +8,26 @@ import { etapaElegida, partesDe, porFecha } from './modelo.js';
 import { escudoDelEquipo, fecha, llave, plural, podio, posiciones, serie } from './piezas.js';
 
 const SECCIONES = { inicio: 'Inicio', resultados: 'Resultados', proximos: 'Próximos', competencias: 'Competencias', equipo: 'Mi equipo' };
+/** El entrenador mira los de su club, que pueden ser varios. */
+const seccionesDe = ({ alumnos }) => ({ ...SECCIONES, ...(alumnos && { equipo: 'Mis equipos' }) });
 const NOMBRES = { liga: 'Liga de Equipos', copa: 'Copa de Clubes' };
 const TORNEOS = Object.entries(NOMBRES);
 const division = (texto) => (/^Divisi/.test(texto) ? texto : `${texto} división`);
 const sinCortar = (texto) => limpio(texto).replaceAll(' ', '\u00a0');
 
-/** Un torneo con cómo le va a su equipo. */
-function suTorneo(clave, { tusEquipos: [suyo], motivo }) {
-  if (!suyo) return `<article class="tarjeta"><h3>${NOMBRES[clave]}</h3><p class="motivo">${limpio(motivo)}.</p><button class="ir" data-a="equipos:suZona:${clave}">Ver la competencia</button></article>`;
+const alumnosDe = ({ plantel }, alumnos) => plantel.filter((j) => alumnos.has(j.id)).length;
+/** Un torneo con cómo le va a cada uno de sus equipos (el jugador tiene uno solo). */
+function suTorneo(clave, { tusEquipos, motivo }, alumnos) {
+  if (!tusEquipos.length) return `<article class="tarjeta"><h3>${NOMBRES[clave]}</h3><p class="motivo">${limpio(motivo)}.</p><button class="ir" data-a="equipos:suZona:${clave}">Ver la competencia</button></article>`;
+  return tusEquipos.map((suyo) => tarjetaDe(clave, suyo, alumnos)).join('');
+}
+function tarjetaDe(clave, suyo, alumnos) {
   const rival = suyo.proxima?.rivales[0];
   return `<article class="tarjeta"><h3>${NOMBRES[clave]}${suyo.parte ? `<span>${limpio(division(suyo.parte.texto))}</span>` : ''}</h3>
     <div class="como-va">${escudoDelEquipo(suyo)}<p><b>${limpio(suyo.lugar.texto)}</b>${limpio(suyo.nombre)}</p></div>
-    <dl><div><dt>Series</dt><dd>${suyo.jugadas}</dd></div><div><dt>Ganadas</dt><dd>${suyo.ganadas}</dd></div><div><dt>Con vos</dt><dd>${suyo.conVos}</dd></div></dl>
+    <dl><div><dt>Series</dt><dd>${suyo.jugadas}</dd></div><div><dt>Ganadas</dt><dd>${suyo.ganadas}</dd></div><div><dt>${alumnos ? 'Alumnos' : 'Con vos'}</dt><dd>${alumnos ? alumnosDe(suyo, alumnos) : suyo.conVos}</dd></div></dl>
     <div class="proxima">${rival ? escudoDelEquipo(rival) : ''}<p><small>Próxima</small>${suyo.proxima ? limpio(suyo.proxima.texto) : 'No le quedan fechas'}</p></div>
-    <button class="ir" data-a="equipos:suZona:${clave}">Ver ${suyo.lugar.clave === 'zona' ? 'su zona' : 'la competencia'}</button></article>`;
+    <button class="ir" data-a="equipos:suZona:${clave}:${suyo.parte?.clave ?? ''}">Ver ${suyo.lugar.clave === 'zona' ? 'su zona' : 'la competencia'}</button></article>`;
 }
 /** Los clubes que juegan la Copa, en una tira que pasa sola. */
 function tiraDeClubes({ etapas }) {
@@ -34,7 +40,7 @@ function loQueViene(hoy) {
   const { torneo, cuando, series } = primeras[0];
   return `<section class="fecha"><h4>Próximos partidos<span>${NOMBRES[torneo]}${cuando ? ` · ${limpio(cuando.texto)}` : ''}</span></h4><ol>${series.slice(0, 4).map((s) => serie(s)).join('')}</ol><button class="ir" data-a="equipos:seccion:proximos">Ver todos</button></section>`;
 }
-const inicio = ({ hoy }) => `<div class="hoja-del-sitio"><div class="tarjetas">${TORNEOS.map(([clave]) => suTorneo(clave, hoy[clave])).join('')}</div>${loQueViene(hoy)}</div>${tiraDeClubes(hoy.copa)}`;
+const inicio = ({ hoy, alumnos }) => `<div class="hoja-del-sitio"><div class="tarjetas">${TORNEOS.map(([clave]) => suTorneo(clave, hoy[clave], alumnos)).join('')}</div>${loQueViene(hoy)}</div>${tiraDeClubes(hoy.copa)}`;
 
 const filtros = ({ torneo, vista: { categorias, categoria } }) => `<div class="filtros">${dePar('equipos:torneo', TORNEOS, torneo)}${categorias.length ? elegir('categoria', categorias.map((c) => [c.clave, `${division(c.texto)}${c.esLaTuya ? ', la tuya' : ''}`]), categoria, 'División', 'equipos') : ''}</div>`;
 /** Las series de un torneo por fecha: las jugadas o las que vienen. */
@@ -63,19 +69,27 @@ function competencias(e) {
     ${terminada.filter((p) => p.llave === (esta?.texto ?? null)).map(podio).join('')}${!esta ? '<p class="motivo">Los cruces aparecen cuando termine la etapa anterior.</p>' : esta.tabla ? zona(esta, e.abierta) : llave(esta, e.abierta)}</div></div>`;
 }
 
-/** Quiénes son y cuántas series jugó cada uno, y todas las series del equipo. */
+/** Cuál de sus equipos se mira, si hay más de uno. */
+function cualDeSusEquipos(equipos, elegido) {
+  if (equipos.length < 2) return '';
+  const nombre = (x) => (x.parte ? division(x.parte.texto) : x.nombre);
+  return dePar('equipos:elEquipo', equipos.map((x) => [x.id, nombre(x)]), elegido.id);
+}
+/** Quiénes son y cuántas series jugó cada uno, y todas las series del equipo. Van resaltados el jugador o los alumnos del entrenador. */
 function suEquipo(e) {
-  const eleccion = `<div class="filtros">${dePar('equipos:torneo', TORNEOS, e.torneo)}</div>`; const [suyo] = e.hoy[e.torneo].tusEquipos;
-  if (!suyo) return `<div class="hoja-del-sitio angosta">${eleccion}<p class="motivo">${limpio(e.hoy[e.torneo].motivo)}.</p></div>`;
-  const mas = Math.max(1, ...suyo.plantel.map((j) => j.series));
+  const { tusEquipos, motivo } = e.hoy[e.torneo]; const suyo = tusEquipos.find((x) => x.id === e.cual) ?? tusEquipos[0];
+  const eleccion = `<div class="filtros">${dePar('equipos:torneo', TORNEOS, e.torneo)}${suyo ? cualDeSusEquipos(tusEquipos, suyo) : ''}</div>`;
+  if (!suyo) return `<div class="hoja-del-sitio angosta">${eleccion}<p class="motivo">${limpio(motivo)}.</p></div>`;
+  const mas = Math.max(1, ...suyo.plantel.map((j) => j.series)); const resaltado = (j) => (j.sosVos || e.alumnos?.has(j.id) ? 'vos' : '');
   return `<div class="hoja-del-sitio">${eleccion}<div class="el-equipo"><section class="plantel"><header>${escudoDelEquipo(suyo)}<div><h3>${limpio(suyo.nombre)}</h3><p>${limpio([suyo.parte && division(suyo.parte.texto), suyo.lugar.texto].filter(Boolean).join(' · '))}</p></div></header>
-      <ol>${suyo.plantel.map((j) => `<li class="${j.sosVos ? 'vos' : ''}"><b>${limpio(j.nombre)}</b><i style="--cuanto:${j.series / mas}"></i><span>${sinCortar(plural(j.series, 'serie', 'series'))}</span></li>`).join('') || '<li><b>Los nombres aparecen con la primera serie.</b></li>'}</ol></section>
-    <section class="fecha"><h4>Sus series<span>${suyo.ganadas} ganadas de ${suyo.jugadas}</span></h4><ol>${[...suyo.series].reverse().map((s) => serie(s, e.abierta)).join('') || '<li class="motivo">Todavía no jugó ninguna.</li>'}</ol></section></div></div>`;
+      <ol>${suyo.plantel.map((j) => `<li class="${resaltado(j)}"><b>${limpio(j.nombre)}</b><i style="--cuanto:${j.series / mas}"></i><span>${sinCortar(plural(j.series, 'serie', 'series'))}</span></li>`).join('') || '<li><b>Los nombres aparecen con la primera serie.</b></li>'}</ol>
+      ${e.alumnos ? `<p class="motivo">${alumnosDe(suyo, e.alumnos) ? 'Resaltados, tus alumnos.' : 'En este equipo no juega ningún alumno tuyo.'}</p>` : ''}</section>
+    <section class="fecha"><h4>Sus series<span>${plural(suyo.ganadas, 'ganada', 'ganadas')} de ${suyo.jugadas}</span></h4><ol>${[...suyo.series].reverse().map((s) => serie(s, e.abierta)).join('') || '<li class="motivo">Todavía no jugó ninguna.</li>'}</ol></section></div></div>`;
 }
 
 const VISTAS = { inicio, resultados: (e) => porFechas(e, true), proximos: (e) => porFechas(e, false), competencias, equipo: suEquipo };
 /** @param {{ equipos: object, fecha: string }} d `equipos`: lo de `equipos/modelo.js` */
 export function vistaDeEquipos({ equipos: e, fecha: hoy }) {
   return `<div class="lista sitio" data-en="${e.seccion}"><div class="tapa" style="background-image:linear-gradient(90deg, #071a2cd9, #071a2c40 55%, #0000), url(${imagen('sitio-equipos')})"><button class="volver" data-a="salirDeEquipos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Escritorio</button><h2>FeTeMBA Equipos</h2><p>Temporada ${limpio(hoy.match(/\d{4}/)?.[0] ?? '')}</p></div>
-    <div class="secciones" role="group" aria-label="Secciones">${Object.entries(SECCIONES).map(([clave, texto]) => `<button data-a="equipos:seccion:${clave}" aria-pressed="${clave === e.seccion}">${texto}</button>`).join('')}</div>${VISTAS[e.seccion](e)}</div>`;
+    <div class="secciones" role="group" aria-label="Secciones">${Object.entries(seccionesDe(e)).map(([clave, texto]) => `<button data-a="equipos:seccion:${clave}" aria-pressed="${clave === e.seccion}">${texto}</button>`).join('')}</div>${VISTAS[e.seccion](e)}</div>`;
 }
