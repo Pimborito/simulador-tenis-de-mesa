@@ -4,12 +4,12 @@
 import { avisoDelMotor } from '../comun/avisos/avisos.js';
 import { escudoDe } from '../comun/escudo.js';
 import { balanceALaVista } from './balance.js';
+import { enLista } from './datos.js';
 import { marcarFrenos } from '../comun/frenos/papel.js';
 import { DE_ENTRADA, competenciaQueFrena, estresLlegoARojo, papelDelEntrenador, sigueDeLargo } from './saltar.js';
 
-const DE_CADA_SEMANA = ['entrenamientoDeAlumnos', 'historialEconomia', 'nivelDeVida'];
+const DE_CADA_SEMANA = ['entrenamientoDeAlumnos', 'torneosDeAlumnos', 'historialEconomia', 'nivelDeVida'];
 const MINIMO_POR_SEMANA = 500; // para que cada renglón se llegue a leer
-const enLista = (nombres) => (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]);
 const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
