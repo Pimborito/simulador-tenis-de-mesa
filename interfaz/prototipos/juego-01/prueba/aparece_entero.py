@@ -218,7 +218,7 @@ with sync_playwright() as p:
         mirar('entrenador, menú', lambda: tocar('[data-menu=abrir]'), 1.5); mirar('entrenador, a la pizarra', lambda: tocar('[data-menu="ir:pizarra"]')); mirar('pizarra, un alumno', lambda: tocar('[data-a^="abrir:alumno"]'), 1.2)
         for pestana in g.locator('#de-cerca [data-a^="pestana:"]').evaluate_all('x => x.map((e) => e.dataset.a)')[1:]: mirar(f'pizarra, {pestana}', lambda: tocar(f'[data-a="{pestana}"]'), 1)
         tocar('[data-a=volver]'); quieta(); mirar('entrenador, volver a la oficina', lambda: tocar('[data-a=salir]')); mirar('entrenador, mi perfil', lambda: tocar('[data-a=jugador]'))
-        for pestana in ('atributos', 'pasantia', 'estudio', 'quien'): mirar(f'entrenador, perfil, {pestana}', lambda: tocar(f'[data-a="abrir:{pestana}"]'), 1)
+        for pestana in ('atributos', 'estudio', 'quien'): mirar(f'entrenador, perfil, {pestana}', lambda: tocar(f'[data-a="abrir:{pestana}"]'), 1)
         tocar('[data-a=salir]'); g.wait_for_selector('.cosa.tablilla'); quieta(); mirar('entrenador, la planilla', lambda: tocar('[data-a=tablilla]')); mirar('planilla, torneos', lambda: tocar('[data-a="hoja:torneos"]'), 1.2); tocar('[data-a="hoja:semana"]'); quieta()
         mirar('planilla, qué frena', lambda: tocar('[data-a=frenos]'), 1.2); tocar('[data-a=sacarPapel]'); quieta()
         tocar('[data-a=avanzar]'); g.wait_for_selector('[data-a=seguirSemana]', timeout=110000); quieta(); mirar('planilla, seguir', lambda: tocar('[data-a=seguirSemana]'), 1.5)

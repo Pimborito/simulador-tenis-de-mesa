@@ -12,6 +12,5 @@ export const CASOS = [
   { clave: 'nombreLargo', nombre: 'Con un nombre largo', texto: 'El nombre más largo que se puede escribir.', situacion: 'principal', preparar: ({ usuario }) => { usuario.nombre = 'Maximiliano Etchegoyen Iturralde'; } },
   { clave: 'dosRenglones', nombre: 'Nombre en dos renglones', texto: 'La medalla no tapa ningún dato.', situacion: 'principal', preparar: ({ usuario }) => { usuario.nombre = 'Dana Prueba'; } },
   { clave: 'clubPropio', nombre: 'Con club propio', texto: 'Acaba de abrir su club.', situacion: 'clubPropio' },
-  { clave: 'afuera', nombre: 'De pasantía', texto: 'Le quedan tres semanas afuera.', situacion: 'principal', preparar: ({ entrenador, mundo }) => { entrenador.pasantia = { temas: ['banco', 'ojo'], semanas: 3 }; entrenador.ultimaPasantia = mundo.anio; } },
   { clave: 'recibido', nombre: 'Recibido y trabajando', texto: 'Con un título de afuera del deporte y medio trabajo.', situacion: 'principal', preparar: ({ usuario }) => { usuario.vida = { estudio: 'nada', trabajo: 'medio', carrera: null, avances: {} }; usuario.formacion = { ...usuario.formacion, titulos: ['otra', 'educacionFisica'] }; } },
 ];

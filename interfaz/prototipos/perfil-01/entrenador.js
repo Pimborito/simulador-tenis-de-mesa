@@ -26,16 +26,12 @@ export const pantalla = crearPantalla({
   hojas: ['../comun/objetos/ficha', ...['perfil', 'carnet', 'nivel', 'barba', 'atributos', 'estudio', 'etapa', 'entrenador'].map((h) => `estilos/${h}`)].map((h) => aca(`${h}.css`)),
   leer, vista: () => '', objetos: PESTANAS,
   fotosDe: ({ figura, quien }) => [figura.foto, quien.retrato, ...quien.barbas.map((b) => b.foto)],
-  alAbrir: () => ({ vidaElegida: {}, abierto: null, temas: [] }),
+  alAbrir: () => ({ vidaElegida: {}, abierto: null }),
   acciones({ estado, dibujar, mandar }) {
     const accion = (id, parametros, texto) => mandar('accion', { id, parametros }, texto);
     return {
       barba: (cual) => accion('cambiarBarba', { barba: cual }, 'Listo: así quedaste.'),
       detalle(cual) { estado.abierto = estado.abierto === cual ? null : cual; dibujar(); },
-      /** Los dos últimos que tocó: un tercero reemplaza al primero. */
-      tema(cual) { estado.temas = estado.temas.includes(cual) ? estado.temas.filter((t) => t !== cual) : [...estado.temas, cual].slice(-estado.datos.pasantia.maximoDeTemas); dibujar(); },
-      irse: () => mandar('pasantia', { temas: estado.temas }, 'Listo: te vas esta semana.'),
-      quedarse: () => mandar('pasantia', { ir: false }, 'Listo: no vas.'),
       elegirVida(cual) { const [que, clave] = cual.split(':'); estado.vidaElegida = { ...estado.vidaElegida, [que]: clave }; dibujar(); },
       cambiarVida() { const { estudio, trabajo, carrera } = comoQueda(estado.datos.estudio, estado.vidaElegida); return accion('estudiarYTrabajar', { estudio, trabajo, ...(estudio !== 'nada' && { carrera }) }, 'Listo: ya cuenta para esta semana.'); },
     };

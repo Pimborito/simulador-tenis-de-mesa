@@ -30,7 +30,6 @@ export function perfilDeEntrenadorALaVista({ barbas = [], estado, inicio, atribu
       alumnos: inicio.alumnos.tiene, prestigio: inicio.prestigio, sueldo: inicio.sueldo, cursos: cursosALaVista(cursos), titulos: vida.titulos.map((t) => mayuscula(t.texto)),
     },
     atributos: { nivel: atributos.nivel, grupos: atributos.grupos.map(grupoALaVista) },
-    pasantia: { ...atributos.pasantia, atributos: atributos.grupos.flatMap((g) => g.atributos.map(({ clave, nombre, valor }) => ({ clave, nombre, valor }))) },
     estudio: { ...vida, entrenador: true, escuela: null },
   };
 }
