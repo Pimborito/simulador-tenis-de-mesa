@@ -33,6 +33,6 @@ body > footer { inset-inline: 0; padding-inline: 12px; background: #1c0a05; }
   .contenido[data-nivel="1"] { background-image: url(../imagenes/celular-nivel-1.webp); } .contenido[data-nivel="2"] { background-image: url(../imagenes/celular-nivel-2.webp); } .contenido[data-nivel="3"] { background-image: url(../imagenes/celular-nivel-3.webp); } .contenido[data-nivel="4"] { background-image: url(../imagenes/celular-nivel-4.webp); } .contenido[data-nivel="5"] { background-image: url(../imagenes/celular-nivel-5.webp); }
   .pagares .cartel { translate: -50% 0; }
   /* Hojas más chicas: menos renglones y letra más grande. */
-  .hoja-pegada { width: 190px; height: 266px; padding: 10px 9px; font-size: 21px; } .hoja-pegada strong { font-size: 28px; } .mas { display: none; } .renglon { display: block; line-height: 1.12; margin-bottom: 7px; } .renglon i, .renglon b { display: block; }
+  .hoja-pegada { width: 190px; height: 266px; padding: 10px 9px; font-size: 21px; } .hoja-pegada strong { font-size: 28px; } .renglon { gap: 5px; line-height: 1.2; } .mas { padding-left: 6px; font-size: 17px; }
   [data-hoja=pagare] { width: 220px; height: 137px; font-size: 19px; padding-bottom: 14px; }
 }

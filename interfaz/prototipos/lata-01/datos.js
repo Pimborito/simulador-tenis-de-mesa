@@ -12,7 +12,7 @@ export const ORIGENES = { familia: 'Mi familia', banco: 'El banco' };
 export const plata = (valor) => `${valor < 0 ? '−' : ''}$\u00a0${Math.abs(Math.round(valor)).toLocaleString('es-AR')}`;
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const total = (lineas) => lineas.reduce((suma, l) => suma + l.valor, 0);
-const ordenadas = (lineas) => lineas.map((l) => ({ texto: l.texto, valor: l.valor })).filter((l) => l.valor).sort((a, b) => b.valor - a.valor);
+const ordenadas = (lineas) => lineas.map((l) => ({ clave: l.clave, texto: l.texto, valor: l.valor })).filter((l) => l.valor).sort((a, b) => b.valor - a.valor);
 
 function hojaDe(clave, titulo, { ingresos, gastos }, cierre) {
   const [entro, salio] = [total(ingresos), total(gastos)];
@@ -60,7 +60,7 @@ export function plataALaVista({ economia, historial, bienes, fecha, nombre }) {
       margen: Number(economia.margenDeDeuda.replace(/\D/g, '')), familia: FAMILIAS[economia.familia.tipo] ?? '', aporte: economia.semana.ingresos.find((i) => i.clave === 'aporteFamiliar')?.valor ?? null,
     },
     libreta: {
-      semanas: semanas.map((x) => ({ anio: x.anio, semana: x.semana, saldo: x.saldo.valor, neto: x.neto.valor })), saldo,
+      semanas: semanas.map((x) => ({ anio: x.anio, semana: x.semana, saldo: x.saldo.valor, entro: x.ingresos.valor, salio: x.gastos.valor, neto: x.neto.valor })), saldo,
       mejor: historial.mejorSemana && { semana: historial.mejorSemana.semana, anio: historial.mejorSemana.anio, neto: historial.mejorSemana.neto.valor },
       peor: historial.peorSemana && { semana: historial.peorSemana.semana, anio: historial.peorSemana.anio, neto: historial.peorSemana.neto.valor },
       hojas: [hojaDe('semana', 'Semana', economia.semana), hojaDe('anio', 'Año', economia.anio), ...historial.anios.slice(-3).reverse().map((a) => hojaDe(String(a.anio), String(a.anio), a, a.saldo.valor))],

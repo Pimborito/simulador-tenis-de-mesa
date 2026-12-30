@@ -7,11 +7,28 @@ import { vistaDeLosPagares } from './pagares.js';
 
 const renglon = (que, valor, clase = '') => `<span class="renglon ${clase}"><i>${que}</i><b>${plata(valor)}</b></span>`;
 
+const GASTOS_EN_LA_MESA = 4;
+/** En la hoja de la mesa no entran los nombres largos: estos van abreviados, y enteros al abrir la libreta. */
+const CORTOS = {
+  clasesParticulares: 'Clases', cuotaDelClub: 'Cuota', vidaAfuera: 'Europa', torneosDeAfuera: 'Torneos', inscripciones: 'Torneos', salidas: 'Salidas', kinesiologia: 'Kinesio', preparador: 'Preparador',
+  communityManager: 'Redes', multaDeSponsor: 'Multa', eventoDeVida: 'La vida', curso: 'Curso', interesDelSaldo: 'Interés', interesDePrestamo: 'Interés', cuotaDePrestamo: 'Préstamo',
+  cuotaAlVendedor: 'El club', interesAlVendedor: 'Interés', psicologoDeAlumnos: 'Psicólogo', kinesiologiaDeAlumnos: 'Kinesio', viajesDeScouting: 'Scouting', viajesDeCompetencia: 'Viajes',
+  giras: 'Giras', becas: 'Becas', equipoPropio: 'Mi equipo', equipoPersonal: 'Mi equipo', escuelita: 'Escuelita', aperturaDeEscuelita: 'Escuelita', compraDeBienes: 'La compra',
+  gastosDeLaCasa: 'La casa', gastosDelAuto: 'El auto', pasantia: 'Pasantía',
+};
+
+/** Los gastos más grandes; si no entran todos, el último renglón junta lo que falta, para que sumen lo que salió. */
+function enQueSeFue(gastos) {
+  if (gastos.length <= GASTOS_EN_LA_MESA) return gastos;
+  const arriba = gastos.slice(0, GASTOS_EN_LA_MESA - 1);
+  return [...arriba, { texto: 'Lo demás', valor: gastos.slice(arriba.length).reduce((suma, g) => suma + g.valor, 0) }];
+}
+
 const enLaLata = ({ nivel, saldo }) => `<span class="contenido" data-nivel="${nivel}"></span>${saldo < 0 ? `<span class="alerta">Debés ${plata(-saldo)}</span>` : ''}`;
 
 function enLaLibreta({ hojas: [semana], semanas }) {
   const vacia = !semana.ingresos.length && !semana.gastos.length;
-  return `<span class="hoja-pegada" data-hoja="hojaI"><strong>Esta semana</strong>${vacia ? '<em>Todavía no anoté nada.</em>' : `${renglon('Entró', semana.entro, 'entro')}${renglon('Salió', semana.salio, 'salio')}<span class="mas">${semana.gastos.slice(0, 3).map((g) => renglon(g.texto, g.valor)).join('')}</span>${renglon(semana.neto < 0 ? 'Faltó' : 'Quedó', Math.abs(semana.neto), semana.neto < 0 ? 'salio' : 'entro')}`}</span>
+  return `<span class="hoja-pegada" data-hoja="hojaI"><strong>Esta semana</strong>${vacia ? '<em>Todavía no anoté nada.</em>' : `${renglon('Entró', semana.entro, 'entro')}${renglon('Salió', semana.salio, 'salio')}${semana.gastos.length ? `<span class="mas">${enQueSeFue(semana.gastos).map((g) => renglon(CORTOS[g.clave] ?? g.texto, g.valor)).join('')}</span>` : ''}${renglon(semana.neto < 0 ? 'Faltó' : 'Quedó', Math.abs(semana.neto), semana.neto < 0 ? 'salio' : 'entro')}`}</span>
     <span class="hoja-pegada" data-hoja="hojaD"><strong>Cómo vengo</strong>${curvaChica(semanas)}</span>`;
 }
 
