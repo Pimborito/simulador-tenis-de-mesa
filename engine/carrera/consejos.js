@@ -503,14 +503,16 @@ export function consejoDeDobles(partida, usuario, companero, rivales) {
  * El ajuste del profe entre sets: si el rival repite un saque (lo que descubrió quien juega, ver tendenciasDescubiertas),
  * la recepción que mejor le va contra ese saque.
  * @param {Array<{ tipo, golpe, zona, porcentaje }>} tendencias
+ * @param {object} usuario
+ * @param {string|null} nombre en dobles, el rival del que habla
  */
-export function ajusteDeSet(tendencias, usuario) {
+export function ajusteDeSet(tendencias, usuario, nombre = null) {
   const saque = tendencias.find((t) => t.tipo === 'saques' && SAQUES_DETALLADOS[t.golpe]);
   if (!saque) return null;
   const mejor = Object.entries(golpesPosibles('recepcion', SAQUES_DETALLADOS[saque.golpe].pelota))
     .map(([clave, r]) => ({ clave, valor: efectividadDeRecepcion(clave, SAQUES_DETALLADOS[saque.golpe].pelota) + (valorDe(usuario.atributos, r.atributo) / 100) * CONSEJOS.partido.pesoDeLaRecepcionRival }))
     .sort((x, y) => y.valor - x.valor)[0].clave;
-  return { saque: saque.golpe, recepcion: mejor, texto: llenar(TEXTOS_DE_PARTIDO.ajuste, { saque: TEXTOS_DE_PARTIDO.saqueDelRival[saque.golpe], recepcion: TEXTOS_DE_PARTIDO.recibilo[mejor] }) };
+  return { saque: saque.golpe, recepcion: mejor, texto: llenar(TEXTOS_DE_PARTIDO[nombre ? 'ajusteEnDobles' : 'ajuste'], { nombre, saque: TEXTOS_DE_PARTIDO.saqueDelRival[saque.golpe], recepcion: TEXTOS_DE_PARTIDO.recibilo[mejor] }) };
 }
 
 /** Cómo van los sets para lo que dice el profe. */
@@ -527,9 +529,10 @@ function comoVanLosSets([suyos, delRival], aGanar) {
  * @param {object} usuario
  * @param {number[]} sets los ganados, [del usuario, del rival]
  * @param {number} aGanar los sets que hacen falta para ganar el partido
+ * @param {string|null} nombre como en `ajusteDeSet`
  */
-export function consejoAlCerrarElSet(tendencias, usuario, sets, aGanar) {
-  const ajuste = ajusteDeSet(tendencias, usuario);
+export function consejoAlCerrarElSet(tendencias, usuario, sets, aGanar, nombre = null) {
+  const ajuste = ajusteDeSet(tendencias, usuario, nombre);
   if (ajuste) return ajuste;
   const frases = TEXTOS_DE_PARTIDO.sinAjuste[comoVanLosSets(sets, aGanar)];
   return { saque: null, recepcion: null, texto: frases[(sets[0] + sets[1]) % frases.length] };

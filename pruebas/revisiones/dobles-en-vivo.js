@@ -76,6 +76,24 @@ let elAbierto;
   verificar(r.terminados.some((t) => t.modalidad === 'singles' && t.rival.id && !t.rivales), 'los singles siguen como siempre');
 }
 
+console.log('\n2b. Mirando, el profe entre sets');
+{
+  const partida = enElAbierto();
+  const { usuario } = partida;
+  const juego = await empezar(partida, { inscripcion: DOBLES_DEL_ABIERTO, ajustes: { intervencion: 'mirar' } });
+  const r = await seguir(juego, (await juego.enviar({ tipo: 'continuar' })).estado);
+  const nombres = new Map(r.vistos.filter(esDobles).flatMap((f) => f.datos.partido.rivales.map((x) => [x.id, x.nombre])));
+  const puntos = r.puntos.filter((x) => x.modalidad === 'dobles');
+  const vecino = (p, pasos) => p.orden[(p.orden.indexOf(usuario.id) + pasos + 4) % 4];
+  const cierres = puntos.filter((p) => p.consejoDelSet);
+  verificar(cierres.length > 0 && cierres.every((p) => p.consejoDelSet.texto && !/[{}]|undefined|null/.test(p.consejoDelSet.texto) && Math.max(...p.marcador) >= 11), `habla al cerrar los sets (${cierres.length} veces; "${cierres[0]?.consejoDelSet.texto}")`);
+  // El que le va a sacar en el set que sigue es al que le pegaba en este.
+  const siguientes = cierres.map((p) => ({ p, q: puntos[puntos.indexOf(p) + 1] })).filter(({ p, q }) => q && q.set === p.set + 1);
+  verificar(siguientes.length > 0 && siguientes.every(({ p, q }) => vecino(q, -1) === vecino(p, 1)), `habla del que le saca en el set que viene (${siguientes.length} sets)`);
+  const corrigen = siguientes.filter(({ p }) => p.consejoDelSet.saque);
+  verificar(corrigen.every(({ p }) => p.consejoDelSet.texto.includes(nombres.get(vecino(p, 1)))), `y cuando corrige la recepción dice quién es (${corrigen.length} veces)`);
+}
+
 console.log('\n3. Apagado (como arranca)');
 {
   const juego = await empezar(enElAbierto(), { ajustes: { doblesEnVivo: undefined }, inscripcion: DOBLES_DEL_ABIERTO });

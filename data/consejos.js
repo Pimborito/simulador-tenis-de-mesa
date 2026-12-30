@@ -205,6 +205,7 @@ export const TEXTOS_DE_PARTIDO = {
   },
   // El ajuste entre sets nombra el saque que repite el rival y cómo recibirlo (v0.168.1).
   ajuste: 'Ajuste: usa mucho {saque}; recibilo {recepcion}.',
+  ajusteEnDobles: 'Ajuste: {nombre} usa mucho {saque}; recibilo {recepcion}.', // en dobles hay que decir cuál de los dos
   saqueDelRival: {
     cortoAbajo: 'el saque corto cortado', cortoSinEfecto: 'el saque corto sin efecto', largoRapido: 'el saque largo y rápido', lateral: 'el saque lateral',
     penduloCortoCortado: 'el péndulo corto cortado', penduloInverso: 'el péndulo inverso', tomahawk: 'el tomahawk', largoCortado: 'el saque largo cortado',
