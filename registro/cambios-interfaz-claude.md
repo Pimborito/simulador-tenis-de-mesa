@@ -77,6 +77,7 @@ Antes de empezar una tarea se anota acá, con los archivos que se van a tocar, y
 
 | Fecha | Tarea | Archivos | Estado |
 |---|---|---|---|
+| 30/12/2026 | **La laptop del entrenador** (Román, 30/12 15:16: "Dale"; riesgo alto; primero capturas en celular y PC): el historial de torneos de sus alumnos año por año, equipos, rankings y clubes como los tiene el jugador, y una propuesta de «Mi equipo» para decidirla | `interfaz/prototipos/`: `torneos-01/`, `oficina-01/`, `juego-01/`, en la rama `laptop-entrenador-borrador` | En curso |
 | 30/12/2026 | **Quiénes juegan cada torneo y cómo les fue, en la tablilla del entrenador** (Román, 30/12 14:24: "Dale"; primero capturas en celular y PC) | `interfaz/prototipos/planilla-01/`, unida a main | Publicada (Román, 30/12 14:32: "Dale") |
 | 30/12/2026 | **Sacar la pestaña Pasantía del perfil del entrenador** (pedido del chat de motor, v0.172.0; Román, 30/12 14:42: "Dale"; primero capturas) | `interfaz/prototipos/perfil-01/`, `interfaz/prototipos/juego-01/prueba/`, unida a main | Publicada (Román, 30/12 15:01: "Dale") |
 | 30/12/2026 | **La lata y el álbum en la oficina del entrenador** (Román, 30/12: "vamos en el orden que dijiste"; riesgo medio; primero capturas en celular y PC) | `interfaz/prototipos/`: `lata-01/`, `album-01/`, `oficina-01/`, `comun/menu/`, `juego-01/`, en la rama `lata-album-entrenador-borrador` | 13:58 aprobó sumarle a la lata (jugador y entrenador) los gastos en la libreta de la mesa, las últimas semanas y una barra por gasto: aprobado (14:05) y publicado |
