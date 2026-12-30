@@ -11,11 +11,10 @@ Se abre tocándose a uno mismo en la habitación. Al lado, el jugador de cuerpo 
 
 ## El del entrenador
 
-En el juego desde el 29/12/2026: se abre tocándose en la oficina o desde el menú ("Mi perfil"; en el juego, `perfilDeEntrenador`). Mismo manejo y mismas piezas que el de jugador, con cuatro pestañas:
+En el juego desde el 29/12/2026: se abre tocándose en la oficina o desde el menú ("Mi perfil"; en el juego, `perfilDeEntrenador`). Mismo manejo y mismas piezas que el de jugador, con tres pestañas:
 
 - **Quién soy:** el carnet de entrenador (al lado), dónde está, lo que estudió y la barba. Con un nombre muy largo, el puesto queda solo en la ficha.
 - **Atributos:** los 9 en tres grupos; al tocar uno, en qué pesa y cómo se sube.
-- **Pasantía:** uno o dos temas; decidida, en curso o por qué no se puede.
 - **Estudio y trabajo:** el del jugador, contado en acciones por semana.
 
 `entrenador.js` es la pantalla, `datos-del-entrenador.js` pasa la API a lo que se ve y `vistas/entrenador.js` arma las pestañas. Suelta en `entrenador.html`, con los casos de `prueba/casos-del-entrenador.js`; `prueba/entrenador.py` la prueba. Lo que se comprueba en las dos pruebas está en `prueba/revisar.py`.

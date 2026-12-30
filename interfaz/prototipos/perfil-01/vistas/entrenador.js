@@ -6,7 +6,6 @@ import { carnetDe, miBarba } from './carnet.js';
 import { estudioYTrabajo } from './estudio.js';
 import { grupo } from './juego.js';
 import { nivelGeneral } from './nivel.js';
-import { pasantia } from './pasantia.js';
 
 /** Con un nombre así de largo (tres renglones), el puesto no entra arriba de la medalla: queda en la ficha, justo abajo. */
 const NOMBRE_DE_TRES_RENGLONES = 24;
@@ -29,6 +28,5 @@ function misAtributos({ grupos }, abierto) {
 export const PESTANAS = conPestanas({
   quien: { nombre: 'Quién soy', alLado: (d) => carnet(d), ficha: (d) => quienSoy(d) },
   atributos: { nombre: 'Atributos', alLado: (d, { datos: { figura } }) => deCuerpoEntero(figura, nivelGeneral(d.nivel)), ficha: (d, s) => `<h2>Mis atributos</h2>${misAtributos(d, s.abierto)}` },
-  pasantia: { nombre: 'Pasantía', alLado: (d, { datos: { figura } }) => deCuerpoEntero(figura), ficha: (d, s) => pasantia(d, s.temas) },
   estudio: { nombre: 'Estudio y trabajo', alLado: (d, { datos: { figura } }) => deCuerpoEntero(figura), ficha: (d, s) => `<h2>Estudio y trabajo</h2>${estudioYTrabajo(d, s.vidaElegida)}` },
 });
