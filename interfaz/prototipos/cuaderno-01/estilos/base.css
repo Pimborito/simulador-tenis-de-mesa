@@ -25,11 +25,11 @@ button { -webkit-tap-highlight-color: transparent; } button:is(:active, .tocado)
 .mensaje button { color: var(--mint); font: 20px b; text-transform: uppercase; }
 
 .boton-prueba { position: absolute; top: 6px; left: 8px; z-index: 5; min-height: 36px; padding: 0 12px; border-radius: 18px; background: #0d2f3dd9; font-size: 13px; }
-dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 14px; padding: 20px; background: #0d2f3d; color: #fff3d8; }
-dialog::backdrop { background: #03131eb5; }
-dialog h2 { font: 28px b; margin: 0; }
-dialog p { margin: 4px 0 12px; color: #b9d3da; font-size: 14px; }
-dialog button { width: 100%; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 12px; border-top: 1px solid #bfdfea32; }
-dialog button[aria-current=true] { background: #1c4c5a; }
-dialog small { color: #b9d3da; font-size: 13px; }
-dialog .cerrar { align-items: center; color: var(--mint); }
+dialog:not(.de-papel) { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 14px; padding: 20px; background: #0d2f3d; color: #fff3d8; }
+dialog:not(.de-papel)::backdrop { background: #03131eb5; }
+dialog:not(.de-papel) h2 { font: 28px b; margin: 0; }
+dialog:not(.de-papel) p { margin: 4px 0 12px; color: #b9d3da; font-size: 14px; }
+dialog:not(.de-papel) button { width: 100%; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 12px; border-top: 1px solid #bfdfea32; }
+dialog:not(.de-papel) button[aria-current=true] { background: #1c4c5a; }
+dialog:not(.de-papel) small { color: #b9d3da; font-size: 13px; }
+dialog:not(.de-papel) .cerrar { align-items: center; color: var(--mint); }

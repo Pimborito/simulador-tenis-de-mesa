@@ -61,6 +61,7 @@ async function adelantarLasQueSiguen(clave, senal) { for (const otra of PANTALLA
 async function queToca(clave, datos) {
   if (clave !== 'casa' && !DE_UNA_VIDA(clave)) return clave;
   const { estado } = await vidas.abrir(Number(datos.vida));
+  if (estado.freno?.tipo === 'partidoEnVivo') return 'cuaderno'; // hasta que termine el partido no se puede hacer otra cosa
   const casa = casaDe(estado); const esDeSuEtapa = PANTALLAS[clave]?.etapa === estado.etapa;
   const toca = casa === 'tipo' ? clave === 'tipo' || clave === 'resumen' : clave !== 'tipo';
   return esDeSuEtapa && toca ? clave : casa;
