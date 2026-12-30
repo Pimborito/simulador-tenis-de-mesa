@@ -45,13 +45,15 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
     notas.anotar(punto); porSet.at(-1).push(punto); marcador = punto.marcador; ultimo = punto.numero; if (!terminaElSet(marcador)) return false;
     sets = sets.map((n, i) => n + Number(marcador[i] > marcador[1 - i])); return true;
   }
-  /** Antes de lo que sigue, si el set anterior terminó: su hoja, con lo que diga el profe para el que viene. */
+  /** Antes de lo que sigue, si el set anterior terminó: su hoja, con lo que diga el profe para el que viene (jugando llega con la decisión; mirando, con el punto que cerró el set). */
   async function pasarDeSet(consejo) {
     if (!terminaElSet(marcador) || terminado()) return;
     const puntos = porSet.at(-1); const final = marcador; marcador = [0, 0]; porSet.push([]);
+    const delProfe = consejo ?? puntos.at(-1).consejoDelSet ?? null;
+    if (delProfe?.saque) marcar(marcaDelSet(delProfe, marca)); // lo que corrigió queda marcado aunque se saltee; un «seguí igual» no borra lo anterior
     if (salteando) return;
-    saltear(false); if (consejo) marcar(marcaDelSet(consejo, marca));
-    await vista.entreSets({ marcador: final, sets, set: sets[0] + sets[1], puntos, gano: final[0] > final[1], profe: consejo ? { nombre: profe, renglones: [consejo.texto] } : null });
+    saltear(false);
+    await vista.entreSets({ marcador: final, sets, set: sets[0] + sets[1], puntos, gano: final[0] > final[1], profe: delProfe ? { nombre: profe, renglones: [delProfe.texto] } : null });
   }
   /** Suma puntos sin dibujarlos: lo que se saltea, lo que se simula o lo que ya se había jugado al retomar. */
   async function sumarSinMostrar(puntos) {
