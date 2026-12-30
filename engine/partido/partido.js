@@ -179,7 +179,7 @@ function* encuentroPorPasos({ equipos: definicion, azar, mejorDe = 5, motorDePun
       contarEstadisticas(estadisticas, resultado, sacador, ganador, clave);
       if (seguimiento) {
         // El que sigue el partido puede responder { timeOut: planId } (solo para el lado que entrena) y el partido sigue con el plan nuevo.
-        const respuesta = yield { tipo: 'punto', set: setsJugados + 1, marcador: [...marcador], sacador, ganador, puntoClave: clave, enJuego: secuencia, golpes: resultado.golpes, final: resultado.final, setsGanados: [...setsGanados], equipos, timeOutsQuedan: entrenadoEnVivo === null ? 0 : EN_VIVO.timeOutsPorPartido - timeOutsUsados[entrenadoEnVivo] };
+        const respuesta = yield { tipo: 'punto', set: setsJugados + 1, cierraElSet: setTerminado(marcador), marcador: [...marcador], sacador, ganador, puntoClave: clave, enJuego: secuencia, golpes: resultado.golpes, final: resultado.final, setsGanados: [...setsGanados], equipos, timeOutsQuedan: entrenadoEnVivo === null ? 0 : EN_VIVO.timeOutsPorPartido - timeOutsUsados[entrenadoEnVivo] };
         if (respuesta?.timeOut && entrenadoEnVivo !== null) {
           const propio = equipos[entrenadoEnVivo][0];
           const hecho = timeOutEnVivo(propio.jugador, respuesta.timeOut, timeOutsUsados[entrenadoEnVivo], azar);

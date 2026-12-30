@@ -429,6 +429,10 @@ El jugador decide: el **plan** del partido (primera decisión), y después, en c
 
 **Saltear.** El punto con el que empieza cada momento trae `momento` (`rivalAUnSet` o `parejoAlFinal`; una vez por momento y por set). Saltear es cosa de la pantalla: adelanta hasta el próximo punto con `momento`, o hasta el final si no queda ninguno. Con `hastaLoImportante` ahí ya viene el freno `entrar`.
 
+**El profe entre sets, mirando** (v0.168.0). En singles, con `mirar` o `hastaLoImportante`, el punto que cierra un set (si el partido sigue) trae `consejoDelSet` `{ texto, saque, recepcion }`, con la misma forma que `consejoDelProfe`. Si no tiene nada que corregir, `saque` y `recepcion` son `null` y el `texto` es una frase según cómo van los sets. Cuando corrige la recepción, su jugador le hace caso casi siempre desde ese set (no siempre), así que el resultado puede no ser el mismo que eligiendo solo el plan. En dobles todavía no viene.
+
+**Los jugadores del partido** (v0.168.0). `datos.partido.rival`, `rivales` y `companero` traen además `sexo`, `edad`, `aspecto` (las claves del usuario, con `barba`), `club`, `clubId` e `identidadDelClub` (`null` si no tiene club). En dobles, `rival` (el resumen de la pareja) los trae en `null`.
+
 **El detalle del partido** (v0.91.0, `ajustes { detalle }`, por defecto `intermedio`). Dice con cuánto detalle decide cada golpe; es aparte de `intervencion`, que dice cuáles golpes decide, y se combinan como se quiera. Las reglas del partido son las mismas en los tres. El plan y el abandono no cambian. En `saque`, `recepcion`, `tercera` y `peloteo`:
 
 - `simple`: `opciones` son `intencion:atacar`, `intencion:asegurar` e `intencion:mover` (y `simular`), y `elecciones` es `{ intenciones: [{ clave, nombre, texto }] }`, sin `golpes` ni `zonas`; el `texto` cambia según el golpe. Con qué pega y a dónde lo elige su jugador, según su estilo, el plan, la pelota que llega y lo que aconsejó el profe; qué golpe salió se ve en `puntoEnCurso` y en `puntosNuevos`, como siempre.

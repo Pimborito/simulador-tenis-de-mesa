@@ -10,7 +10,7 @@ import { GRUPOS_DE_ATRIBUTOS, LECTURA_DEL_PLAN, EDAD_MINIMA_DE_VIDEO, MOTIVOS_DE
 import { precio } from '../../engine/economia/cuenta.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from '../../engine/entrenador/profeDelUsuario.js';
 import { sesionDe } from '../../engine/entrenador/sesionDelAlumno.js';
-import { comoSeVeElAlumno } from './alumnoVisto.js';
+import { comoSeVeUnJugador } from './jugadorVisto.js';
 import { resumenDelAlumno, lesionDelAlumno, nombreDelEjercicio, accionesDeLaSemana, redondear, pesosEnPantalla, nombreDelPlan, planesParaElAlumno, planDelAlumno } from './comun.js';
 
 const lecturaDelPlan = (cumple) => LECTURA_DEL_PLAN.find(([hasta]) => cumple < hasta)[1];
@@ -36,7 +36,7 @@ export function vistaDeLaFicha(partida, id, decisiones = {}) {
   return {
     ...resumen,
     esAlumna: alumno.sexo === 'f',
-    ...comoSeVeElAlumno(partida, alumno),
+    ...comoSeVeUnJugador(partida, alumno),
     ...delClub(partida, alumno.clubId, '—'),
     // La evolución: cada atributo con cuánto cambió desde que llegó (la diferencia de los valores que se ven).
     semanas: alumno.alumnoDe?.semanas ?? 0, reclutado: Boolean(alumno.alumnoDe?.reclutado),

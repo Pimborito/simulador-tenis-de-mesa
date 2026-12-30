@@ -210,6 +210,14 @@ export const TEXTOS_DE_PARTIDO = {
   ajuste: 'Ajuste: ',
   ajusteDeRecepcion: 'Usa mucho ese saque; recibilo así:',
   ajusteDeSet: 'Vamos {sets}: ',
+  // Entre sets, mirando el partido (v0.168.0), cuando no tiene nada que corregir: según cómo van los sets.
+  sinAjuste: {
+    arriba: ['Vas bien: seguí igual.', 'Así, sin cambiar nada.'],
+    abajo: ['Tranquilidad: punto a punto.', 'Jugá tu juego, que esto sigue.'],
+    parejo: ['Está parejo: con la cabeza fría.', 'Set a set: seguí metido.'],
+    rivalAUnSet: ['No hay margen: jugá cada punto como el último.', 'Ahora es este set: soltate.'],
+    usuarioAUnSet: ['Falta un set: no te apures.', 'Lo tenés cerca: jugá igual que hasta acá.'],
+  },
   dudaDelPartido: 'No {lo} conozco bien, pero ',
 };
 

@@ -512,3 +512,25 @@ export function ajusteDeSet(tendencias, usuario) {
     .sort((x, y) => y.valor - x.valor)[0].clave;
   return { saque: saque.golpe, recepcion: mejor, texto: `${TEXTOS_DE_PARTIDO.ajuste}${TEXTOS_DE_PARTIDO.ajusteDeRecepcion} ${TEXTOS_DE_PARTIDO.recepcion[mejor].toLowerCase()}` };
 }
+
+/** Cómo van los sets para lo que dice el profe. */
+function comoVanLosSets([suyos, delRival], aGanar) {
+  if (delRival === aGanar - 1 && suyos < delRival) return 'rivalAUnSet';
+  if (suyos === aGanar - 1 && delRival < suyos) return 'usuarioAUnSet';
+  return suyos === delRival ? 'parejo' : suyos > delRival ? 'arriba' : 'abajo';
+}
+
+/**
+ * Lo que dice el profe al terminar un set que se está mirando: el ajuste, si tiene algo que corregir, o una frase según cómo van los sets (entonces
+ * `saque` y `recepcion` son `null`). No gasta azar.
+ * @param {Array} tendencias lo descubierto del rival, como en `ajusteDeSet`
+ * @param {object} usuario
+ * @param {number[]} sets los ganados, [del usuario, del rival]
+ * @param {number} aGanar los sets que hacen falta para ganar el partido
+ */
+export function consejoAlCerrarElSet(tendencias, usuario, sets, aGanar) {
+  const ajuste = ajusteDeSet(tendencias, usuario);
+  if (ajuste) return ajuste;
+  const frases = TEXTOS_DE_PARTIDO.sinAjuste[comoVanLosSets(sets, aGanar)];
+  return { saque: null, recepcion: null, texto: frases[(sets[0] + sets[1]) % frases.length] };
+}

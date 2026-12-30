@@ -21,3 +21,5 @@ export const TEXTOS_DE_INTENCION = {
 
 /** Cuánto pesa de más el golpe que le aconsejó el profe (el saque y la tercera del plan, la recepción del ajuste entre sets). */
 export const PESO_DEL_CONSEJO = 1.5;
+/** Mirando el partido (v0.168.0) el que juega es su jugador: a la recepción que le dijo el profe entre sets le hace caso casi siempre. */
+export const PESO_DEL_CONSEJO_MIRANDO = 12;

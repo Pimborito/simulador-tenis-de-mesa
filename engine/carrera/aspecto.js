@@ -57,7 +57,7 @@ export function personaDelProfe({ id, nombre, edad }, semilla) {
  * Cómo es un alumno, para dibujarlo (v0.156.0): como los profes, sale de su id y su nombre y no se guarda; la barba, desde la edad en que se puede.
  * @param {{ id: string, nombre: string, sexo: string, edad: number }} alumno @param {number} semilla la de la partida
  */
-export function aspectoDelAlumno({ id, nombre, sexo, edad }, semilla) {
+export function aspectoDeUnJugador({ id, nombre, sexo, edad }, semilla) {
   const barba = sexo === BARBA.sexo && edad >= BARBA.desdeEdad ? barbaAlAzar({ id, nombre }, semilla) : BARBA.alEmpezar;
   return { ...crearAspecto({ id, nombre, sexo }, { semilla }), barba };
 }

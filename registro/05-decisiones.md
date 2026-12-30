@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 29/12/2026 | Mirando un partido, el profe habla al terminar cada set y el jugador le hace caso en la recepción (puede cambiar el resultado respecto de elegir solo el plan); cuando no tiene nada que corregir dice una frase corta según cómo van los sets (Román: "Dale"). En dobles, cuando la interfaz sume dobles | Vigente |
 | 29/12/2026 | Partidos en vivo, cuatro formas (idea de Román): simulado como ahora; simulado completo visto en el cuaderno; en el cuaderno hasta lo importante; jugado completo. "Hasta lo importante": con el rival a un set de ganar se ofrece entrar o seguir al empezar el set; si sigue simulando, se vuelve a ofrecer con ese set parejo al final (8-8, 9-7); con el usuario a un set de ganar se ofrece solo si ese set llega así; al entrar se juega hasta el final. Hecho en el motor en v0.167.0; faltan las pantallas | Vigente |
 | 29/12/2026 | Cuaderno (prueba de partidos): por ahora sin sonido (quizás más adelante busque uno que le quede bien); se saca leer el saque (muy fácil, no aportaba); página que se abre y se cierra con lo que significa cada dibujo; lo que dice el profe queda señalado en la hoja y se ve cómo sale del minuto | Vigente |
 | 29/12/2026 | Jugador automático del club (v0.166.1): el dueño pone lo que falta también para renovar las mejoras, con la misma condición que las mesas (tener 3 veces eso) | Vigente |

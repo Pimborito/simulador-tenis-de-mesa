@@ -13,7 +13,7 @@ import { FAMILIA_DE_GOLPE, SAQUES_DETALLADOS as SAQUES, RECEPCIONES_DETALLADAS a
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
 import { INTENCIONES, TEXTOS_DE_INTENCION } from '../data/intenciones.js';
 import { TEXTOS_DEL_MINUTO } from '../data/minuto.js';
-import { ajusteDeSet } from '../engine/carrera/consejos.js';
+import { ajusteDeSet, consejoAlCerrarElSet } from '../engine/carrera/consejos.js';
 import { loQueEscribe } from '../engine/partido/minuto.js';
 import { llenar } from '../engine/textos.js';
 
@@ -166,7 +166,22 @@ export function ajusteDelProfe(tipo, sit, mira) {
   const esElMomento = mira.companero ? tipo === 'recepcion' && jugados < 2 * sit.enJuego.length && jugados % 2 === 0 : jugados === 0;
   if (!esElMomento) return null;
   const ajuste = ajusteDeSet(tendenciasDe(sit, enElOrden(sit.enJuego, mira.usuario, -1)), sit.propio);
-  return ajuste && { texto: ajuste.texto, saque: ajuste.saque, recepcion: { clave: ajuste.recepcion, nombre: RECEPCIONES[ajuste.recepcion].nombre } };
+  return ajuste && consejoVisto(ajuste);
+}
+
+/** Un consejo entre sets como se publica (`saque` y `recepcion` en `null` si no corrige nada). */
+const consejoVisto = ({ texto, saque, recepcion }) => ({ texto, saque, recepcion: recepcion && { clave: recepcion, nombre: RECEPCIONES[recepcion].nombre } });
+
+/**
+ * Lo que dice el profe cuando un punto cierra un set y el partido sigue (el paso `punto` de engine/partido/partido.js, con `cierraElSet`), mirando en singles.
+ * `aGanar`: los sets que hacen falta.
+ */
+export function consejoDelSet(paso, mira, aGanar) {
+  const sets = paso.setsGanados.map((n, i) => n + Number(i === paso.ganador));
+  if (!paso.cierraElSet || mira.companero || Math.max(...sets) >= aGanar) return null;
+  const [propio, rival] = [mira.lado, 1 - mira.lado].map((lado) => paso.equipos[lado][0]);
+  const tendencias = tendenciasDescubiertas(propio.jugador, rival.ctx.observaciones).slice(0, PARTIDO_EN_VIVO.tendenciasMaximas);
+  return consejoVisto(consejoAlCerrarElSet(tendencias, propio.jugador, [sets[mira.lado], sets[1 - mira.lado]], aGanar));
 }
 
 /** El plan del partido; en dobles es el de la pareja: el compañero lo juega con su IA. */

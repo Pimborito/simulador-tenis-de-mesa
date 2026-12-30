@@ -28,13 +28,16 @@ import { explicarPlan } from '../engine/entrenador/ajusteDelPlan.js';
 import { PRESENCIA } from '../data/entrenador.js';
 import { TIPOS_EVENTO } from '../data/calendario.js';
 import { PARTIDO_EN_VIVO } from '../data/partidoEnVivo.js';
+import { PESO_DEL_CONSEJO_MIRANDO } from '../data/intenciones.js';
+import { comoSeVeUnJugador } from './vistas/jugadorVisto.js';
+import { delClub } from './vistas/clubes.js';
 import { CONSEJOS } from '../data/consejos.js';
 import { consejoDePartido, consejoDeDobles } from '../engine/carrera/consejos.js';
 import { cambiarRelacion } from '../engine/carrera/profe.js';
 import { vistaDeUnEntrenamiento } from './vistas/jugador.js';
 import { planVisto } from './vistas/planTactico.js';
 import { vistaDeLaSerie, resumenDeLaSerie, textoDeLaSerie } from './serieEnVivo.js';
-import { armarDecision, golpesParaElegir, ajusteDelProfe, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes, minutoVisto } from './decisionesEnVivo.js';
+import { armarDecision, golpesParaElegir, ajusteDelProfe, consejoDelSet, traducirRespuesta, puntoDesde, puntoPublico, puntoSinGolpes, planes, minutoVisto } from './decisionesEnVivo.js';
 
 /** Corta la semana en una decisión del usuario. */
 class PausaDeLaSemana extends Error {
@@ -117,13 +120,15 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
   // En el detalle simple el usuario dice la intención y su jugador elige el golpe, con lo que le aconsejó el profe: el saque y la tercera del plan y, desde
   // que se lo dice entre sets, la recepción contra el saque que más repite el rival.
   let ajuste = null;
+  let delSet = null; // mirando, lo último que le corrigió el profe al terminar un set (su jugador le hace caso)
+  const conElDelSet = (fase, sit) => (fase === 'recepcion' && sit.saque.tipo === delSet?.saque ? { ...sit, golpeAconsejado: delSet.recepcion.clave, pesoDelConsejo: PESO_DEL_CONSEJO_MIRANDO } : sit);
   const golpeAconsejado = (fase, sit) => {
     ajuste = ajusteDelProfe(fase, sit, mira) ?? ajuste;
     return fase === 'recepcion' ? (sit.saque.tipo === ajuste?.saque ? ajuste.recepcion.clave : null) : consejo?.[fase] ?? null;
   };
   /** Un golpe del usuario: lo decide él, lo elige su jugador con la intención que pidió o, si no le toca decidir, lo elige la IA. */
   const golpe = (fase, elegir) => (sit) => {
-    if (!pideDecidir(fase, sit)) return elegir(sit);
+    if (!pideDecidir(fase, sit)) return elegir(conElDelSet(fase, sit));
     const aconsejado = golpeAconsejado(fase, sit);
     const r = pedir(fase, sit, () => elegir(sit));
     if (r.intencion) return elegir({ ...sit, intencion: r.intencion, golpeAconsejado: aconsejado });
@@ -162,7 +167,9 @@ function jugarConRespuestas({ lados, lado, puesto = 0, azar, info, respuestas, p
       const v = paso.value;
       // El punto con el que empieza un momento queda marcado: la pantalla frena ahí cuando saltea.
       const momento = momentoDe({ marcador: v.marcador.map((n, i) => n - Number(i === v.ganador)), setsGanados: v.setsGanados }, lado, mejorDe);
-      puntos.push({ ...puntoDesde(mira, v, puntos.length + 1), ...(marcados(momento, v.set) ? { momento } : {}) });
+      const consejoAlCerrar = nivel.seMira ? consejoDelSet(v, mira, Math.ceil(mejorDe / 2)) : null;
+      if (consejoAlCerrar?.saque) delSet = consejoAlCerrar; // un "seguí igual" no borra lo que le había corregido
+      puntos.push({ ...puntoDesde(mira, v, puntos.length + 1), ...(marcados(momento, v.set) ? { momento } : {}), ...(consejoAlCerrar ? { consejoDelSet: consejoAlCerrar } : {}) });
       ultimaSituacion = { setNumero: v.set, marcador: v.marcador, setsGanados: v.setsGanados, puntoClave: v.puntoClave, sacadorIndice: v.sacador, enJuego: v.enJuego };
     } else if (paso.value.tipo === 'minuto') puntos.at(-1).minuto = minutoVisto(paso.value, lado);
     paso = partido.next();
@@ -198,19 +205,22 @@ const nerviosDe = (lados, info) => Object.fromEntries(lados.flat().map((j) => [j
 const huellaDelResultado = (r) => JSON.stringify([r.ganador, r.sets, r.abandono]);
 
 /** Lo que se muestra de un jugador de su partido. */
-const datosDelJugador = (j) => ({ id: j.id, nombre: j.nombre, estilo: j.estilo, mano: manoDe(j), nivel: Math.round(j.elo ?? 0) });
+const datosDelJugador = (partida, j) => ({
+  id: j.id, nombre: j.nombre, sexo: j.sexo, edad: j.edad, nivel: Math.round(j.elo ?? 0),
+  ...comoSeVeUnJugador(partida, j), ...delClub(partida, j.clubId), // para dibujarlo
+});
 
 /**
  * Contra quién juega el usuario (y con quién). En dobles y mixto, `rival` resume a los dos (su `nivel` es el promedio y no tiene `id`, `estilo` ni `mano`)
- * y el detalle está en `rivales` y `companero`.
+ * y el detalle está en `rivales` y `companero`. Cada jugador trae lo que hace falta para dibujarlo.
  */
-function quienesJuegan(lados, { lado, puesto }, modalidad) {
-  const rivales = lados[1 - lado].map(datosDelJugador);
+function quienesJuegan(partida, lados, { lado, puesto }, modalidad) {
+  const rivales = lados[1 - lado].map((j) => datosDelJugador(partida, j));
   if (modalidad === 'singles') return { modalidad, rival: rivales[0] };
   const companero = lados[lado][1 - puesto];
   return {
-    modalidad, rivales, companero: { ...datosDelJugador(companero), partidosJuntos: partidosJuntos(lados[lado][puesto], companero) },
-    rival: { id: null, nombre: rivales.map((r) => r.nombre).join(' y '), estilo: null, mano: null, nivel: Math.round((rivales[0].nivel + rivales[1].nivel) / 2) },
+    modalidad, rivales, companero: { ...datosDelJugador(partida, companero), partidosJuntos: partidosJuntos(lados[lado][puesto], companero) },
+    rival: { id: null, nombre: rivales.map((r) => r.nombre).join(' y '), sexo: null, edad: null, aspecto: null, estilo: null, mano: null, club: null, clubId: null, identidadDelClub: null, nivel: Math.round((rivales[0].nivel + rivales[1].nivel) / 2) },
   };
 }
 
@@ -361,7 +371,7 @@ function ganchos(sesion) {
       const [rival] = lados[1 - lugar.lado];
       const consejo = modalidad === 'singles' ? consejoDePartido(partida, usuario, rival) : consejoDeDobles(partida, usuario, lados[lugar.lado][1 - lugar.puesto], lados[1 - lugar.lado]);
       registro = {
-        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(lados, lugar, modalidad), serie: serieDelPartido(info, lados, lugar.lado, usuario),
+        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(partida, lados, lugar, modalidad), serie: serieDelPartido(info, lados, lugar.lado, usuario),
         captura: {
           lados: structuredClone(lados), ...lugar, ...ajustesDelPartido(sesion, evento), lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo,
           info: { mejorDe: info.mejorDe, plan: info.plan, bancos: info.bancos, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),

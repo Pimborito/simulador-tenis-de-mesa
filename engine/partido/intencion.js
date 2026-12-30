@@ -17,13 +17,19 @@ function conveniencia(clave, sit) {
  * Inclina los pesos hacia la intención. Modifica y devuelve `pesos`; no gasta azar.
  * @param {object} pesos { clave: peso }
  * @param {object} golpes el catálogo de esa fase ({ clave: { riesgo } })
- * @param {object} sit la situación del golpe, con `intencion` (clave de INTENCIONES) y `golpeAconsejado` (o `null`)
+ * @param {object} sit la situación del golpe, con `intencion` (clave de INTENCIONES)
  */
 export function aplicarIntencion(pesos, golpes, sit) {
   const I = INTENCIONES[sit.intencion];
   for (const clave in pesos) {
-    pesos[clave] *= Math.exp(I.riesgo * (golpes[clave].riesgo - PRESION.riesgoNeutro) + I.afinidad * conveniencia(clave, sit)) * (clave === sit.golpeAconsejado ? PESO_DEL_CONSEJO : 1);
+    pesos[clave] *= Math.exp(I.riesgo * (golpes[clave].riesgo - PRESION.riesgoNeutro) + I.afinidad * conveniencia(clave, sit));
   }
+  return pesos;
+}
+
+/** Inclina los pesos hacia el golpe que le aconsejó el profe (`golpeAconsejado`, con `pesoDelConsejo` si no es el de siempre). Modifica y devuelve `pesos`. */
+export function aplicarConsejo(pesos, sit) {
+  if (sit.golpeAconsejado in pesos) pesos[sit.golpeAconsejado] *= sit.pesoDelConsejo ?? PESO_DEL_CONSEJO;
   return pesos;
 }
 

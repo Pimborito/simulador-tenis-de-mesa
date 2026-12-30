@@ -7,7 +7,7 @@ import { efectividadDeRecepcion, efectividadDeGolpe } from './efectividad.js';
 import { descubiertoPorZona } from './posicion.js';
 import { quitarImposibles } from './posibles.js';
 import { aplicarPresion } from './presion.js';
-import { aplicarIntencion, zonaDeLaIntencion } from './intencion.js';
+import { aplicarIntencion, zonaDeLaIntencion, aplicarConsejo } from './intencion.js';
 import { proporcionDeAtributo } from '../../data/atributos.js';
 import { ADAPTACION, LECTURA_DE_POSICION } from '../../data/adaptacionIA.js';
 import { limitar } from '../util.js';
@@ -73,8 +73,11 @@ function sumarGolpesNuevos(pesos, fase, sit, plan, lectura) {
   return pesos;
 }
 
-/** Mueve los pesos de un golpe la intención que pidió el usuario (detalle simple) o, si elige la IA sola, la presión del punto. */
-const inclinar = (pesos, golpes, sit) => (sit.intencion ? aplicarIntencion : aplicarPresion)(pesos, golpes, sit);
+/**
+ * Mueve los pesos de un golpe la intención que pidió el usuario (detalle simple) o, si elige la IA sola, la presión del punto; y encima, lo que le aconsejó
+ * el profe.
+ */
+const inclinar = (pesos, golpes, sit) => aplicarConsejo((sit.intencion ? aplicarIntencion : aplicarPresion)(pesos, golpes, sit), sit);
 
 /** Lado más débil del rival (lo que una buena lectura táctica detecta). */
 function ladoDebil(rival) {

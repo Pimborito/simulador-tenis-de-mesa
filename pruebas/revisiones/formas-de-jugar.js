@@ -42,10 +42,41 @@ console.log(`2. Verlo jugar (semilla ${semilla})`);
 verificar(mirando.terminados.length > 0 && tipos(mirando) === 'mirar,plan', `frena en el plan y al terminar de mirar (${tipos(mirando)}; ${mirando.terminados.length} partidos, ${mirando.puntos.length} puntos)`);
 verificar(mirando.vistos.filter((f) => f.datos.decision.tipo === 'mirar').length === mirando.terminados.length, 'cada partido queda abierto hasta que se termina de ver');
 const conElPlan = await semana('plan', { semilla });
-verificar(marcadores(conElPlan) === marcadores(mirando), 'sale igual que eligiendo solo el plan');
+const trayecto = (r, largo) => JSON.stringify(r.puntos.slice(0, largo).map((p) => [p.numero, p.marcador, p.golpes.map((g) => g.golpe)]));
+const primerAjuste = mirando.puntos.findIndex((p) => p.consejoDelSet?.saque);
+verificar(trayecto(conElPlan, primerAjuste < 0 ? Infinity : primerAjuste + 1) === trayecto(mirando, primerAjuste < 0 ? Infinity : primerAjuste + 1), 'hasta que el profe corrige algo, sale igual que eligiendo solo el plan');
 const marcadas = mirando.puntos.filter((p) => p.momento);
 verificar(marcadas.length > 0 && marcadas.every((p) => ['rivalAUnSet', 'parejoAlFinal'].includes(p.momento)), `los puntos donde frena al saltear vienen marcados (${marcadas.length})`);
 verificar(new Set(marcadas.map((p) => `${p.partido}:${p.set}:${p.momento}`)).size === marcadas.length, 'cada momento se marca una vez por set');
+
+console.log('2b. El profe entre sets y el rival que se dibuja');
+const rival = mirando.vistos[0].datos.partido.rival;
+verificar(['m', 'f'].includes(rival.sexo) && rival.edad > 5 && rival.aspecto && 'barba' in rival.aspecto && 'clubId' in rival && 'identidadDelClub' in rival, `el rival trae sexo, edad, aspecto y club (${rival.nombre}, ${rival.edad}, ${rival.club})`);
+const conConsejo = mirando.puntos.filter((p) => p.consejoDelSet);
+const setsJugados = mirando.terminados.reduce((n, t) => n + t.sets.length, 0);
+verificar(conConsejo.length === setsJugados - mirando.terminados.length, `habla al cerrar cada set menos el último de cada partido (${conConsejo.length} de ${setsJugados} sets)`);
+verificar(conConsejo.every((p) => p.consejoDelSet.texto && Math.max(...p.marcador) >= 11), 'siempre con texto y en el punto que cierra el set');
+verificar(!conElPlan.puntos.some((p) => p.consejoDelSet), 'sin mirar, los puntos no lo traen');
+// Cuánto le hace caso: las recepciones de ese saque en los sets que siguen a un ajuste, mirando y con solo el plan.
+const caso = { mirar: [0, 0], plan: [0, 0] };
+const contar = (r, consejos, cuenta) => {
+  let delSet = null; let partido = null;
+  for (const p of r.puntos) {
+    if (p.partido !== partido) { partido = p.partido; delSet = null; }
+    const [saque, recepcion] = p.golpes;
+    if (!p.sacaElUsuario && saque.golpe === delSet?.saque && recepcion) { cuenta[1] += 1; cuenta[0] += Number(recepcion.golpe === delSet.recepcion.clave); }
+    const dicho = consejos.get(`${p.partido}:${p.set}`);
+    if (Math.max(...p.marcador) >= 11 && dicho?.numero === p.numero && dicho.consejo.saque) delSet = dicho.consejo;
+  }
+};
+for (let s = 3; s < 15; s++) {
+  const m2 = await semana('mirar', { semilla: s });
+  const consejos = new Map(m2.puntos.filter((p) => p.consejoDelSet).map((p) => [`${p.partido}:${p.set}`, { numero: p.numero, consejo: p.consejoDelSet }]));
+  contar(m2, consejos, caso.mirar);
+  contar(await semana('plan', { semilla: s }), consejos, caso.plan);
+}
+const parte = ([si, total]) => si / Math.max(1, total);
+verificar(caso.mirar[1] > 20 && parte(caso.mirar) > 0.5 && parte(caso.mirar) > parte(caso.plan) + 0.2, `mirando le hace caso la mayoría de las veces (${Math.round(100 * parte(caso.mirar))} % de ${caso.mirar[1]}; sin el consejo, ${Math.round(100 * parte(caso.plan))} %)`);
 
 console.log('3. Simulado');
 const simulado = await semana('simulado', { semilla });
