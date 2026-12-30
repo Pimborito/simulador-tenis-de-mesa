@@ -1,4 +1,4 @@
-# Celular 01: las redes, las marcas, los cursos y la Selección del jugador
+# Celular 01: las redes, las marcas, los cursos y la Selección
 
 Hecho por Claude y aprobado por Román (25/12/2026). Se abre desde la habitación; suelto, con casos de prueba, en https://pimborito.github.io/simulador-tenis-de-mesa/interfaz/prototipos/celular-01/ (o con un servidor en la raíz del repo).
 
@@ -17,10 +17,19 @@ Hecho por Claude y aprobado por Román (25/12/2026). Se abre desde la habitació
 - "Avisar que no voy" aparece solo cuando `noVa` llega como verdadero o falso en `seleccion`: la semana en que se juega.
 - Un aviso puede abrirlo en una app: `ir('celular', { vida, app: 'marcas' })` (ver `DESTINOS` de `comun/avisos/avisos.js`).
 
+## El del entrenador (borrador, 30/12/2026, sin aprobar)
+
+Se abre desde la oficina (lo tiene en la mano) y desde el menú (`celularDeEntrenador`). Es el mismo celular con tres apps:
+
+- **Redes:** los títulos que cuenta son los de sus alumnos. Publica lo que ganaron (finales y semifinales también; lo de un equipo, una sola vez), sus clubes y lo que jugó él. «Publicar esta semana» lleva a la tablilla.
+- **Marcas:** igual que el del jugador.
+- **Cursos:** el módulo del nivel que cursa, la capacitación que viene con los nueve temas y cuánto tiene hoy en cada uno (`atributosDelEntrenador`), y los tres niveles. El tema se toca la semana que se dicta.
+
 | Archivo | Qué hace |
 |---|---|
-| `pantalla.js` | Qué lee de la API y qué hace cada botón |
-| `datos.js` | De la API a lo que se muestra |
+| `pantalla.js` | Qué lee de la API y qué hace cada botón, en las dos etapas (`pantalla` y `pantallaDelEntrenador`) |
+| `datos.js` | De la API a lo que se muestra (lo del jugador y lo que comparten) |
+| `datos-del-entrenador.js` | Lo mismo para el entrenador: sus publicaciones, el curso y las capacitaciones |
 | `vistas/` | El aparato con su inicio (`telefono.js`), cada app y los íconos |
 | `estilos/` | Una hoja por vista; lo que comparten las apps está en `telefono.css` |
 | `principal.js` | La misma pantalla suelta |

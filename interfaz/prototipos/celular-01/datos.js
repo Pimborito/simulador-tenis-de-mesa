@@ -3,7 +3,7 @@
 import { clubDeHoy } from '../comun/europa/equipos.js';
 import { medallaDe, jugadoALaVista } from '../torneos-01/datos.js';
 
-const PUBLICACIONES = 10; // cuántas se ven en el perfil
+export const PUBLICACIONES = 10; // cuántas se ven en el perfil
 const DIBUJOS = { superSerie: 'tituloDeSuperSerie', grandSlam: 'grandSlam', tmt: 'tituloTmt', interescuelas: 'interescuelas', abierto: 'tituloAbierto', nacional: 'campeonNacional', liga: 'ligaDeEquipos', copa: 'copaDeClubes', ligaEuropa: 'tituloEuropeo', continental: 'medallaInternacional', wtt: 'medallaInternacional' };
 const PUESTOS = { plata: 'Finalista', bronce: 'Semifinales' };
 
@@ -17,14 +17,14 @@ const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, 
 /** Cómo se llama en las redes: sale del nombre, siempre igual. */
 export const usuarioDe = (nombre) => `@${sinTildes(nombre).toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '')}.tdm`;
 
-const FRASES = {
+export const FRASES = {
   equipo: ['¡Campeones! Esto es de todo el equipo.', '¡Qué grupo! Se festeja todos juntos.', 'Lo ganamos entre todos. Orgullo de equipo.'],
   oro: ['¡Título! Gracias a los que bancan siempre.', 'Tanto entrenar tenía que servir. ¡Campeón!', 'Se dio. A disfrutarlo y el lunes, a la mesa.', 'Qué lindo es esto. ¡Vamos!'],
   plata: ['Se escapó la final, pero vamos por más.', 'Duele, pero la próxima es nuestra.'],
   bronce: ['Hasta semifinales. A seguir entrenando.', 'Buen torneo. Hay cosas para mejorar.'],
 };
 /** La frase sale de la fecha: la misma publicación dice siempre lo mismo. */
-const fraseDe = (cual, { anio, semana }) => FRASES[cual][(anio * 7 + semana) % FRASES[cual].length];
+export const fraseDe = (cual, { anio, semana }) => FRASES[cual][(anio * 7 + semana) % FRASES[cual].length];
 // Los "me gusta" son solo para mostrar: salen de los seguidores de ese momento y de cómo le fue. No cambian nada del juego.
 const ME_GUSTA = { parte: [0.03, 0.08], porMedalla: { oro: 1.6, plata: 1, bronce: 0.8, club: 0.7 }, porAnio: 0.65, deLosSuyos: [6, 24] };
 /** Un número de 0 a 1 que para la misma publicación es siempre el mismo. */
@@ -41,19 +41,19 @@ function meGustaDe(p, cuenta) {
 }
 
 /** Lo que publicó de un torneo, o `null` si no fue para contarlo. */
-function publicacionDe(jugado) {
+export function publicacionDe(jugado) {
   const t = jugadoALaVista(jugado); const medalla = medallaDe(t); if (!medalla || t.tipo === 'selectivo') return null;
   const donde = [t.categoria, t.sede].filter(Boolean).join(' · ');
   const esDelEquipo = ['liga', 'copa'].includes(t.tipo);
   return { anio: t.anio, semana: t.semana, titulo: t.nombre, donde, texto: fraseDe(medalla === 'oro' && esDelEquipo ? 'equipo' : medalla, t), medalla, puesto: medalla === 'oro' ? t.resultado : PUESTOS[medalla], dibujo: medalla === 'oro' ? DIBUJOS[t.tipo] ?? 'tituloAbierto' : `medalla-${medalla}` };
 }
 
-/** Las publicaciones del perfil, de la más nueva a la más vieja: los torneos que valió la pena contar, los clubes a los que llegó y el comienzo. */
-function publicacionesDe({ torneos, historia, club, cuenta }) {
+/** Las publicaciones del perfil, de la más nueva a la más vieja: lo que valió la pena contar, los clubes a los que llegó y el comienzo. */
+export function publicacionesDe({ publicadas, historia, club, cuenta }) {
   const llegadas = historia.anios.filter((a, i, todos) => a.club && a.club.id !== todos[i - 1]?.club?.id).map((a) => ({ anio: a.anio, semana: 0, club: a.club, titulo: a.club.nombre, texto: 'Nuevo club. ¡Vamos con todo!' }));
   if (llegadas[0]) llegadas[0].texto = 'Acá empieza todo.';
   if (!llegadas.length && club) llegadas.push({ anio: null, semana: 0, club, titulo: club.nombre, texto: 'Acá empieza todo.' });
-  return [...torneos.map(publicacionDe).filter(Boolean), ...llegadas].sort((a, b) => b.anio - a.anio || b.semana - a.semana).slice(0, PUBLICACIONES)
+  return [...publicadas, ...llegadas].sort((a, b) => b.anio - a.anio || b.semana - a.semana).slice(0, PUBLICACIONES)
     .map((p) => ({ ...p, meGusta: meGustaDe(p, cuenta) }));
 }
 
@@ -97,24 +97,44 @@ export function seleccionALaVista(s, sexo, concentracion) {
 }
 
 /** Los cursos: el próximo fin de semana del nivel que cursa y los tres niveles. */
-function cursosDe({ niveles, proximos, cursando, practica, decisionesPuestas }, edad) {
+export function cursosDe({ niveles, proximos, cursando, practica, decisionesPuestas }, edad) {
   const suyos = proximos.filter((p) => p.tipo === 'cursoEntrenadores' && p.nivel === cursando); const hechos = niveles.find((n) => n.nivel === cursando)?.modulosDelNivelQueHizo ?? [];
   const proximo = suyos.find((p) => p.puedeAnotarse) ?? suyos.find((p) => !hechos.includes(p.modulo)) ?? null;
   return { niveles, proximo, practica, edad, anotado: decisionesPuestas.curso };
 }
 
+/** Las ofertas sin contestar y los contratos que están por fallar. */
+export const porMirarEnMarcas = (redes) => redes.ofertas.length + redes.contratosVigentes.filter((x) => x.cumplimiento.aviso).length;
+/** Si hay un módulo para anotarse esta semana. */
+export const hayModulo = (c) => Boolean(c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado);
+/** Cuándo se ve cada cosa que cambia con la etapa. */
+const TEXTOS = {
+  titulos: ['título', 'títulos'],
+  community: 'sin gastar tus franjas',
+  fama: 'Sube ganando. La miran las marcas.',
+  famaEnMarcas: 'Sube ganando torneos.',
+  curso: 'ocupa el sábado y el domingo a la mañana: no entrenás ni jugás',
+};
 /** Cuántas cosas hay para mirar en cada app. */
 const porContestar = (t) => (t?.clave && !t.noVa && t.puedeAvisar !== false ? 1 : 0);
-const pendientesDe = (redes, c, { portada, concentracion }) => ({ redes: 0, seleccion: porContestar(portada) || porContestar(concentracion), marcas: redes.ofertas.length + redes.contratosVigentes.filter((x) => x.cumplimiento.aviso).length, cursos: c.proximo?.esEstaSemana && c.proximo.puedeAnotarse && !c.anotado ? 1 : 0 });
+const pendientesDe = (redes, c, { portada, concentracion }) => ({ redes: 0, seleccion: porContestar(portada) || porContestar(concentracion), marcas: porMirarEnMarcas(redes), cursos: hayModulo(c) ? 1 : 0 });
 /** Si el celular tiene algo para mirar: lo pregunta la habitación. */
 export const hayAlgoEnElCelular = ({ redes, cursos, seleccion, edad, concentracion }) => Object.values(pendientesDe(redes, cursosDe(cursos, edad), seleccionALaVista(seleccion, undefined, concentracion))).some(Boolean);
+
+/** Lo que arman igual las dos etapas: las redes, las marcas y el nombre con el que se muestra. */
+export function redesYMarcas({ redes, nombre, titulos, publicadas, historia, anio }) {
+  return {
+    redes: { ...redes, usuario: usuarioDe(nombre), titulos, publicaciones: publicacionesDe({ publicadas, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: anio } }) },
+    marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama },
+    sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` },
+  };
+}
 
 export function celularALaVista({ inicio, redes, cursos, seleccion, jugados, historia, titulos, retrato }) {
   const [semana, mes] = inicio.fecha.split(' · '); const c = cursosDe(cursos, inicio.persona.edad); const laSeleccion = seleccionALaVista(seleccion, inicio.persona.sexo, inicio.concentracion);
   return {
-    semana, mes, sinRedes: redes.porLaEdad.motivo && { desde: redes.porLaEdad.desde, motivo: `Vas a poder tener redes a los ${redes.porLaEdad.desde} años.` }, retrato, nombre: inicio.persona.completo, club: clubDeHoy(inicio),
-    redes: { ...redes, usuario: usuarioDe(inicio.persona.completo), titulos, publicaciones: publicacionesDe({ torneos: jugados.torneos, historia, club: historia.club, cuenta: { semanas: redes.evolucion.semanas, seguidores: redes.seguidores, hoy: Number(mes.split(' ').at(-1)) } }) },
-    marcas: { contratos: redes.contratosVigentes, ofertas: redes.ofertas, fama: redes.fama }, cursos: c, seleccion: laSeleccion,
-    pendientes: pendientesDe(redes, c, laSeleccion),
+    apps: ['redes', 'marcas', 'cursos', 'seleccion'], textos: TEXTOS, semana, mes, retrato, nombre: inicio.persona.completo, club: clubDeHoy(inicio),
+    ...redesYMarcas({ redes, nombre: inicio.persona.completo, titulos, publicadas: jugados.torneos.map(publicacionDe).filter(Boolean), historia, anio: Number(mes.split(' ').at(-1)) }),
+    cursos: c, seleccion: laSeleccion, pendientes: pendientesDe(redes, c, laSeleccion),
   };
 }

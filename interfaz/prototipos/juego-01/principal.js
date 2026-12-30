@@ -3,7 +3,7 @@ import { adelantarFotos, bajarFotos, bajarLetras, fotosDeLasHojas } from '../com
 import { crearMenu, fotosDelMenu } from '../comun/menu/menu.js';
 import { crearPanelDePruebas } from '../comun/situaciones/panel.js';
 import { casaDe, crearVidas } from '../comun/vidas/vidas.js';
-import { pantalla as celular } from '../celular-01/pantalla.js';
+import { pantalla as celular, pantallaDelEntrenador as celularDeEntrenador } from '../celular-01/pantalla.js';
 import { pantalla as club } from '../club-01/pantalla.js';
 import { pantalla as crear } from '../crear-01/pantalla.js';
 import { pantalla as album, pantallaDelEntrenador as albumDeEntrenador } from '../album-01/pantalla.js';
@@ -21,7 +21,7 @@ import { pantalla as pizarra } from '../pizarra-01/pantalla.js';
 import { pantalla as planilla } from '../planilla-01/pantalla.js';
 import { cargarTodo, mostrarCarga } from './carga.js';
 
-const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular, resumen, tipo, oficina, pizarra, planilla, perfilDeEntrenador, lataDeEntrenador, albumDeEntrenador, laptopDeEntrenador };
+const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular, resumen, tipo, oficina, pizarra, planilla, perfilDeEntrenador, lataDeEntrenador, albumDeEntrenador, laptopDeEntrenador, celularDeEntrenador };
 const vidas = crearVidas(new URL('./trabajador.js', import.meta.url)); const DE_UNA_VIDA = (clave) => Boolean(PANTALLAS[clave].etapa); // las que no dicen de qué etapa son, no son de ninguna vida
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;

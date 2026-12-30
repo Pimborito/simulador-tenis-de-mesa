@@ -1,5 +1,6 @@
 // Qué pantallas tienen algo para hacer, en cada etapa. Lo usan la habitación, la oficina y el menú. Funciones puras: no tocan la pantalla.
 import { hayAlgoEnElCelular } from '../../celular-01/datos.js';
+import { hayAlgoEnElCelularDelEntrenador } from '../../celular-01/datos-del-entrenador.js';
 
 const tiene = (lista) => lista.length > 0;
 /** Las pantallas de la API que hacen falta para saberlo. */
@@ -24,7 +25,7 @@ const plataEnRojo = (economia) => economia.enAjuste || economia.saldoNumero < 0;
 const figuritasPorPegar = (legado) => tiene(legado.album.porAbrir) || tiene(legado.album.sueltas);
 
 /** Las del entrenador: las pantallas de la API y, de lo que ya anda, por el objeto que lo abre en la oficina. */
-export const DE_DONDE_SALE_ENTRENADOR = { inicio: 'inicio', plantel: 'plantel', economia: 'economia', legado: 'legado' };
-export const conAlgoParaHacerElEntrenador = ({ plantel, inicio, economia, legado }) => Object.entries({
-  pizarra: plantel.conAviso, tablilla: inicio.acciones.quedan > 0, lata: plataEnRojo(economia), album: figuritasPorPegar(legado),
+export const DE_DONDE_SALE_ENTRENADOR = { inicio: 'inicio', plantel: 'plantel', economia: 'economia', legado: 'legado', redes: 'redes', cursos: 'cursos' };
+export const conAlgoParaHacerElEntrenador = ({ plantel, inicio, economia, legado, redes, cursos }) => Object.entries({
+  celular: hayAlgoEnElCelularDelEntrenador({ redes, cursos }), pizarra: plantel.conAviso, tablilla: inicio.acciones.quedan > 0, lata: plataEnRojo(economia), album: figuritasPorPegar(legado),
 }).filter(([, si]) => si).map(([cual]) => cual);

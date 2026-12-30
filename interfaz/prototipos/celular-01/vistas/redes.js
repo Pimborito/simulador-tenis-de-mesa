@@ -20,8 +20,8 @@ function seguidores({ evolucion: { semanas, enLaSemana, enElAnio } }) {
     ${valores.length >= SEMANAS_PARA_LA_CURVA ? `<svg viewBox="0 0 ${ANCHO} ${ALTO}" preserveAspectRatio="none" role="img" aria-label="Tus seguidores en las últimas ${valores.length} semanas"><path class="relleno" d="M0 ${ALTO}L${linea}L${ANCHO} ${ALTO}Z"/><path class="linea" d="M${linea}"/></svg>` : ''}</section>`;
 }
 
-function quienPublica({ contratacion: c }, { confirma }) {
-  const cuanto = `Publica por vos ${c.publicacionesPorSemana} vez por semana, sin gastar tus franjas. ${c.sueldoSemanal.texto} por semana.`;
+function quienPublica({ contratacion: c }, { confirma }, textos) {
+  const cuanto = `Publica por vos ${c.publicacionesPorSemana} vez por semana, ${textos.community}. ${c.sueldoSemanal.texto} por semana.`;
   const boton = c.tiene ? (confirma === 'despedir' ? '' : '<button class="suave" data-a="confirmar:despedir">Despedir</button>') : c.puedeContratar ? '<button class="fuerte" data-a="contratar">Contratar</button>' : '';
   const pie = confirma === 'despedir' ? '<p><b>¿Seguro? Si no publicás vos, tu alcance va a bajar.</b></p><div class="dos"><button class="suave" data-a="confirmar">No</button><button class="fuerte" data-a="despedir">Sí, despedir</button></div>' : c.tiene || c.puedeContratar ? '' : `<p class="por-que-no">${limpio(c.motivo)}.</p>`;
   return `<section class="tarjeta-del-celular manager"><div><h2>Community manager${c.tiene ? '<i>Activo</i>' : ''}</h2><p>${cuanto}</p></div>${boton}${pie}</section>`;
@@ -33,8 +33,8 @@ const publicacion = (p, d) => `<article class="publicacion"><header><img src="${
 export function redes(d, estado) {
   const r = d.redes;
   return `<section class="perfil"><span class="foto-de-perfil"><img src="${d.retrato}" alt=""></span><div><h2>${limpio(d.nombre)}</h2><p>${limpio(r.usuario)}</p><p>${limpio(d.club?.nombre ?? 'Sin club')}</p></div>
-      <dl>${dato(enCorto(r.seguidores), r.seguidores === 1 ? 'seguidor' : 'seguidores')}${dato(r.titulos, r.titulos === 1 ? 'título' : 'títulos')}${dato(r.contratosVigentes.length, r.contratosVigentes.length === 1 ? 'marca' : 'marcas')}</dl>
+      <dl>${dato(enCorto(r.seguidores), r.seguidores === 1 ? 'seguidor' : 'seguidores')}${dato(enCorto(r.titulos), d.textos.titulos[r.titulos === 1 ? 0 : 1])}${dato(r.contratosVigentes.length, r.contratosVigentes.length === 1 ? 'marca' : 'marcas')}</dl>
       <button class="fuerte" data-a="publicar">Publicar esta semana</button></section>
-    ${seguidores(r)}<section class="tarjeta-del-celular medidores">${medidor('Alcance', `×${r.alcance.toLocaleString('es-AR')}`, (r.alcance - 1) / (ALCANCE_MAXIMO - 1), 'Sube si publicás y baja si dejás.')}${medidor('Fama', Math.round(r.fama), r.fama / FAMA_MAXIMA, 'Sube ganando. La miran las marcas.')}</section>
-    ${quienPublica(r, estado)}<h2 class="titulo-de-lista">Publicaciones</h2>${r.publicaciones.map((p) => publicacion(p, d)).join('')}`;
+    ${seguidores(r)}<section class="tarjeta-del-celular medidores">${medidor('Alcance', `×${r.alcance.toLocaleString('es-AR')}`, (r.alcance - 1) / (ALCANCE_MAXIMO - 1), 'Sube si publicás y baja si dejás.')}${medidor('Fama', Math.round(r.fama), r.fama / FAMA_MAXIMA, d.textos.fama)}</section>
+    ${quienPublica(r, estado, d.textos)}<h2 class="titulo-de-lista">Publicaciones</h2>${r.publicaciones.map((p) => publicacion(p, d)).join('')}`;
 }

@@ -16,7 +16,7 @@ const LUGARES = {
   },
   entrenador: { oficina: { texto: 'Oficina', dibujo: puerta }, perfilDeEntrenador: { texto: 'Mi perfil', pendiente: 'jugador', dibujo: ({ cara }) => `<img class="menu-cara" src="${cara}" alt="" decoding="sync">` }, pizarra: { texto: 'Mis alumnos' }, 
     laptopDeEntrenador: { texto: 'Torneos', pendiente: 'laptop', dibujo: () => figurita('laptop') },planilla: { texto: 'La semana', pendiente: 'tablilla', dibujo: () => figurita('tablilla') },
-    lataDeEntrenador: { texto: 'Mis ahorros', pendiente: 'lata', dibujo: () => figurita('lata') }, albumDeEntrenador: { texto: 'Mi álbum', pendiente: 'album', dibujo: () => figurita('album') } },
+    lataDeEntrenador: { texto: 'Mis ahorros', pendiente: 'lata', dibujo: () => figurita('lata') }, albumDeEntrenador: { texto: 'Mi álbum', pendiente: 'album', dibujo: () => figurita('album') }, celularDeEntrenador: { texto: 'Mi celular', pendiente: 'celular', dibujo: () => figurita('celular') } },
 };
 
 function lugar([clave, { texto, pendiente = clave, dibujo = () => figurita(clave) }], d) {
