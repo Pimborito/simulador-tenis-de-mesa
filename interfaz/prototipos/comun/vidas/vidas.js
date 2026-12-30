@@ -1,5 +1,6 @@
 // Las vidas guardadas: tres lugares, uno por carnet de la mesa. Cada vida se guarda siempre en el suyo y solo cuando lo pide el jugador (o cada tanto, si lo eligió en Ajustes).
 // Aparte va la copia de rescate, por si se cierra el juego con algo sin guardar: nunca pisa lo guardado y se borra al guardar o al salir sin guardar.
+import { ajustesDePartidos, leerPartidos } from '../partidos/preferencia.js';
 import { crearServicio } from '../servicio.js';
 
 export const LUGARES = [1, 2, 3];
@@ -19,10 +20,13 @@ export function crearVidas(trabajador) {
 
   /** La dificultad vale para todas las vidas y el motor no la guarda: queda en el navegador y se la decimos cada vez que se abre. */
   async function ajustar(dificultad = leerDificultad()) {
-    const { ajustes } = await enviar('ajustes', { partidosEnVivo: 'ninguno', autoguardar: false, ...(dificultad && { dificultad }) });
+    let { ajustes } = await enviar('ajustes', { autoguardar: false });
+    if (dificultad && dificultad !== ajustes.dificultad) ({ ajustes } = await enviar('ajustes', { dificultad })); // solo si cambia: con un partido a medias no se puede
     try { localStorage.setItem(DIFICULTAD, ajustes.dificultad); } catch { /* sin lugar donde guardarla, vale hasta cerrar */ }
     return ajustes;
   }
+  /** Fuera de una semana de jugador no hay partidos en pantalla (el entrenador tendría que contestar desde el banco, y esa pantalla no está). */
+  const sinPartidos = () => enviar('ajustes', { partidosEnVivo: 'ninguno' });
 
   /** Lo guardado en cada lugar que se pide: la vida o `null`. */
   async function guardadas(lugares) {
@@ -30,7 +34,7 @@ export function crearVidas(trabajador) {
     return lugares.map((lugar) => { const v = en(ranura(lugar)); const copia = v && en(deRescate(lugar)); return v ? { ...v, lugar, rescate: copia && copia.fecha > v.fecha ? copia : null } : null; });
   }
   /** Abre una copia y la guarda en un lugar. */
-  async function traerA(lugar, base64) { await rescatar(); abierta = null; await enviar('importar', { base64, dePrueba: lugar === DE_PRUEBA }); await guardar(lugar); }
+  async function traerA(lugar, base64) { await rescatar(); abierta = null; const { estado } = await enviar('importar', { base64, dePrueba: lugar === DE_PRUEBA }); if (estado.freno?.tipo !== 'partidoEnVivo') await sinPartidos(); await guardar(lugar); }
   async function guardar(lugar = abierta) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; sinGuardar = sinRescatar = false; await borrarRescate(lugar); return respuesta; }
   function rescatar() { if (abierta && sinRescatar) { sinRescatar = false; const lugar = abierta; rescatando = rescatando.then(() => enviar('guardar', { ranura: deRescate(lugar) })).catch(() => { sinRescatar = true; }); } return rescatando; }
 
@@ -38,7 +42,7 @@ export function crearVidas(trabajador) {
 
   return {
     servicio, ajustar,
-    async iniciar() { await servicio.iniciar(); await ajustar().catch(() => ajustar('normal')); },
+    async iniciar() { await servicio.iniciar(); await sinPartidos(); await ajustar().catch(() => ajustar('normal')); },
     /** Lo que hay en cada lugar: la vida (con `lugar`, `ultima` la que se guardó última y `rescate` si quedó algo más nuevo sin guardar) o `null`. */
     async listar() {
       const vidas = await guardadas(LUGARES);
@@ -49,13 +53,13 @@ export function crearVidas(trabajador) {
     async lugarLibre() { return LUGARES[(await this.listar()).indexOf(null)] ?? null; },
     /** Empieza una vida y la guarda en su lugar. Si arranca preguntando el tipo de entrenador no se puede guardar todavía: queda abierta y se guarda al elegirlo. */
     async empezar(lugar, datos) {
-      await this.rescatar(); abierta = null; borrarApuntes(lugar); const { estado } = await enviar('nuevaPartida', datos);
+      await this.rescatar(); abierta = null; borrarApuntes(lugar); await sinPartidos(); const { estado } = await enviar('nuevaPartida', datos);
       if (estado.freno?.tipo === 'tipoDeEntrenador') abierta = lugar; else await this.guardar(lugar);
     },
     async abrir(lugar) {
       if (abierta === lugar) return enviar('estado');
       if (!await this.guardada(lugar)) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
-      await this.rescatar(); abierta = null; sinGuardar = sinRescatar = false; const respuesta = await enviar('cargar', { ranura: ranura(lugar) }); abierta = lugar; return respuesta;
+      await this.rescatar(); abierta = null; sinGuardar = sinRescatar = false; const respuesta = await enviar('cargar', { ranura: ranura(lugar) }); abierta = lugar; if (respuesta.estado.freno?.tipo !== 'partidoEnVivo') await sinPartidos(); return respuesta;
     },
     guardar,
     /** Algo cambió en la vida abierta y todavía no se guardó. */
@@ -66,6 +70,12 @@ export function crearVidas(trabajador) {
       this.cambio(); const [guardada, { estado }] = await Promise.all([this.guardada(abierta), enviar('estado')]);
       if (abierta !== DE_PRUEBA && (!guardada || AUTOMATICOS[this.automatico].toca(guardada, estado.fecha))) await this.guardar(); else await this.rescatar();
     },
+    /** Antes de pasar una semana de jugador: se le dice al motor qué partidos se juegan en pantalla y cómo (lo elegido en Ajustes). */
+    async prepararPartidos() {
+      const { ajustes } = await enviar('ajustes', { autoguardar: false });
+      await enviar('ajustes', ajustesDePartidos(leerPartidos(), ajustes.tiposDePartido.map((t) => t.clave)));
+    },
+    terminarPartidos: sinPartidos,
     /** Deja la copia de rescate si hay algo sin guardar. En medio de una semana no se puede: queda la anterior. */
     rescatar,
     /** Abre la vida desde su copia de rescate: sigue sin guardar hasta que el jugador guarde. */
@@ -91,7 +101,7 @@ export function crearVidas(trabajador) {
       return lugar;
     },
     /** Empieza la vida de prueba en una de las situaciones que arma el motor. */
-    async probarSituacion(cual) { await rescatar(); abierta = null; borrarApuntes(DE_PRUEBA); await enviar('situacion', { cual }); await guardar(DE_PRUEBA); },
+    async probarSituacion(cual) { await rescatar(); abierta = null; borrarApuntes(DE_PRUEBA); await sinPartidos(); await enviar('situacion', { cual }); await guardar(DE_PRUEBA); },
     /** Deja una partida ya jugada como la vida de prueba. */
     async probar(bytes) { borrarApuntes(DE_PRUEBA); await traerA(DE_PRUEBA, enBase64(bytes)); },
     /** Deja una copia de una vida de la mesa, como está ahora, como la de prueba. */

@@ -2,6 +2,7 @@
 
 import { enviar, ver } from '../servicio.js';
 import { ESTADOS, escalon } from '../../comun/estados.js';
+import { hayPartido } from '../../partido-02/en-vivo.js';
 import { conSuClasificacion } from './resultados.js';
 import { fotosDeLaSemana, prepararFotos } from './fotos.js';
 
@@ -43,11 +44,14 @@ function armarDias(plan, cronologia, sesiones, torneos) {
 }
 
 /**
- * Juega una semana. Los avisos (`freno`) llegan siempre con la semana ya jugada.
+ * Juega una semana. Los avisos (`freno`) llegan siempre con la semana ya jugada. Si en ella hay partidos que se juegan en pantalla, antes se juegan.
+ * `partidos`: `{ antes, jugar(estado), despues }`. `frenada`: el estado de una semana que quedó a mitad de un partido, para retomarla.
  * Si en ella se le terminó la carrera (una lesión, la plata) no hay semana de jugador que contar: vuelve solo `{ final }`, con el primer aviso.
  */
-export async function jugarSemana(antes) {
-  const { dias } = await ver('plantilla'); const { estado, provocado } = await enviar('continuar');
+export async function jugarSemana(antes, partidos, frenada = null) {
+  const { dias } = await ver('plantilla'); if (!frenada) await partidos.antes();
+  const respuesta = frenada ? { estado: frenada } : await enviar('continuar'); const { provocado } = respuesta;
+  const estado = hayPartido(respuesta.estado) ? await partidos.jugar(respuesta.estado) : respuesta.estado; await partidos.despues();
   if (estado.etapa !== 'jugador') return { final: estado.freno };
   const [cronologia, entrenamiento, jugados, plata, despues] = await Promise.all([ver('cronologiaDeLaSemana'), ver('entrenamientoDeLaSemana'), ver('torneosJugados'), ver('historialEconomia'), comoEsta()]);
   const { anio, semana } = cronologia.semana; let torneos = jugados.torneos.filter((t) => t.anio === anio && t.semana === semana);

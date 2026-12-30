@@ -19,8 +19,11 @@ const VER_TODO = '<button class="ver-todo" data-a="verTodo">Ver todo</button>';
 const SEGUIR = '<button class="goldbtn seguir" data-a="seguir">Seguir</button>';
 const CON_TORNEOS = `<div class="dos-botones"><button class="ver-torneos" data-a="verTorneos">Ver torneos</button>${SEGUIR}</div>`; // cuando frenó por un torneo para anotarse
 
-/** @param {{ mesa: HTMLElement, papeles: HTMLElement, alTerminar: () => Promise<void> }} op `alTerminar`: con todo contestado, queda en la semana nueva */
-export function crearAvance({ mesa, papeles, alTerminar }) {
+/**
+ * @param {{ mesa: HTMLElement, papeles: HTMLElement, partidos: object, alTerminar: () => Promise<void> }} op `alTerminar`: con todo contestado, queda en la semana nueva; `partidos`: los que
+ *   se juegan en pantalla (ver jugarSemana)
+ */
+export function crearAvance({ mesa, papeles, partidos, alTerminar }) {
   const ritmo = crearRitmo(); const recorrido = crearRecorrido({ mesa, papeles, ritmo, todasLasBarras: () => enPc.matches });
   let semanas = []; let escudo = ''; let freno = null; let terminada = false; let corriendo = false; let mirando = false; let motivos = []; let hayTorneo = false; let llegada = null; let concentracion = null; const sinPlata = crearSinPlata();
 
@@ -28,18 +31,20 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
   function hojasDelBalance() { const b = balanceDe(semanas, { motivos }); return { izquierda: mejoras(b), derecha: cierre(b) + competencias(b), boton: hayTorneo ? CON_TORNEOS : SEGUIR }; }
 
   /** Lo que tienen en común avanzar una semana y varias. `d`: lo que se ve en el cuaderno al tocar el botón. */
-  async function andar(d, tarea) {
+  async function andar(d, tarea, frenada = null) {
     semanas = []; motivos = []; hayTorneo = false; llegada = null; concentracion = null; escudo = d.escudo; corriendo = true; ritmo.empezar();
     let final; // el aviso con que se terminó su carrera de jugador en el medio de la semana
     try {
-      const antes = await comoEsta(); const primera = jugarSemana(antes); // el motor juega mientras la hoja gira
-      await Promise.all([primera, pasarA(mesa, hojasDeLaSemana(antes.fecha, diasDelPlan(d.laSemana), antes))]);
+      const antes = await comoEsta(); const giro = pasarA(mesa, hojasDeLaSemana(antes.fecha, diasDelPlan(d.laSemana), antes));
+      const primera = jugarSemana(antes, despuesDe(giro), frenada); // el motor juega mientras la hoja gira; un partido en pantalla espera a que termine
+      await Promise.all([primera, giro]);
       final = await tarea(await primera);
       motivos.push(...semanas.filter((s) => s.noSalio).map((s) => `Lo que elegiste en las pruebas no salió. ${s.noSalio}.`));
     } finally { corriendo = false; }
     terminada = Boolean(final); if (terminada) { freno = final; return avisar(); } // sin balance: derecho a los avisos
     await pasarA(mesa, hojasDelBalance()); freno = semanas.at(-1).freno; llegada = seFue(semanas.at(-1)); concentracion = empiezaConcentracion(semanas.at(-1));
   }
+  const despuesDe = (giro) => ({ ...partidos, jugar: async (estado) => { await giro; return partidos.jugar(estado); } });
   async function contar(semana) { recorrido.escribirDias(semana, escudo); await recorrido.mostrar(semana); }
 
   /** Si esta semana frena por lo que ya pasó en ella. Un aviso de plata que ya se dio se contesta solo. */
@@ -68,7 +73,7 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
       recorrido.escribirDias(semana, escudo); await recorrido.mostrarTranquila(semana, cuantas);
       const torneo = torneoQueFrena(await torneosDeLaSemana(), elegidos, clubId); if (torneo) { hayTorneo = true; motivos.push(torneo); }
       if (motivos.length || cuantas >= elegidos.maximo) return undefined;
-      semana = await jugarSemana(semana.despues);
+      semana = await jugarSemana(semana.despues, partidos);
     }
   }
 
@@ -95,6 +100,8 @@ export function crearAvance({ mesa, papeles, alTerminar }) {
   return {
     get corriendo() { return corriendo; },
     avanzar: (d) => andar(d, una),
+    /** La semana que quedó a mitad de un partido: se termina de jugar y se cuenta. */
+    retomar: (d, frenada) => andar(d, una, frenada),
     hastaQuePaseAlgo: (d) => andar(d, (semana) => varias(semana, d)),
     seguir: avisar,
     async noIrAConcentrarse() { await noIrAConcentrarse(); await avisar(); },

@@ -26,9 +26,13 @@ const guardar = ({ sinGuardar, guardada }) => (sinGuardar ? `<button class="oro"
 /** La vida de prueba se guarda sola; en su lugar va la entrada a su panel. */
 const A_LAS_PRUEBAS = '<button class="oro" data-llave>Pruebas<small>Cambiar, adelantar o provocar algo</small></button>';
 
-/** @param {{ estas: string, pendientes: string[], cara: string, escudo: string, fecha: string, dePrueba: boolean, sinGuardar: boolean, guardada: { anio: number, semana: number } }} d */
+const lugares = (d) => `<nav class="menu-lugares">${Object.entries(LUGARES[d.etapa]).map((l) => lugar(l, d)).join('')}</nav>`;
+/** Con un partido a medias no se puede ir a otra pantalla. */
+const EN_PARTIDO = '<p>Estás en un partido. Al resto se puede ir cuando termine.</p>';
+
+/** @param {{ enPartido: boolean, estas: string, pendientes: string[], cara: string, escudo: string, fecha: string, dePrueba: boolean, sinGuardar: boolean, guardada: { anio: number, semana: number } }} d */
 export const menu = (d, mal = '') => `<div class="menu-arriba"><h2>Menú</h2><p>${d.dePrueba ? 'De prueba · ' : ''}${limpio(d.fecha)}</p><button class="menu-cerrar" data-menu="cerrar" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <nav class="menu-lugares">${Object.entries(LUGARES[d.etapa]).map((l) => lugar(l, d)).join('')}</nav>
+  ${d.enPartido ? EN_PARTIDO : lugares(d)}
   ${d.dePrueba && activadas() ? A_LAS_PRUEBAS : guardar(d)}<p class="menu-mal" role="alert">${limpio(mal)}</p>
   <div class="menu-abajo"><button class="borde" data-menu="ajustes">Ajustes</button><button class="borde" data-menu="salir">Pantalla principal</button></div>`;
 

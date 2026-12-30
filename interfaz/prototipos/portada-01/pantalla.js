@@ -1,5 +1,6 @@
 // La pantalla principal: la mesa con las vidas guardadas. Abrir una lleva a su habitación, un lugar en blanco lleva a crear al jugador, y desde acá se borra, se ajusta y se hacen copias.
 import { bajarCopia } from '../comun/ajustes/ajustes.js';
+import { elegirPartidos } from '../comun/partidos/preferencia.js';
 import { cartelito } from '../comun/objetos/cartelito.js';
 import { limpio } from '../comun/objetos/piezas.js';
 import { avisar } from '../comun/pantalla/avisar.js';
@@ -49,7 +50,7 @@ function montar({ enLaMesa, mesa, prueba, aviso, retomar }, { vidas, ir, senal }
     borrar: (lugar) => mostrar(deBorrar(enLaMesa[lugar - 1])),
     async borrarYa(lugar) { await vidas.borrar(Number(lugar)); await deNuevo(`Se borró la vida de ${enLaMesa[lugar - 1].nombre}.`); },
     ajustes: async () => mostrar(ajustesDeLaMesa(await vidas.ajustar(), vidas, enLaMesa)),
-    async dificultad(cual) { await vidas.ajustar(cual); await otraVez(); }, async automatico(cual) { vidas.automatico = cual; await otraVez(); },
+    async dificultad(cual) { await vidas.ajustar(cual); await otraVez(); }, async partidos(cual) { elegirPartidos(cual); await otraVez(); }, async automatico(cual) { vidas.automatico = cual; await otraVez(); },
     async copiar(lugar) {
       const nombre = await bajarCopia(vidas, Number(lugar)); cartel.close(); avisar(`Copia guardada en las descargas: ${nombre}`, { bien: true });
     },

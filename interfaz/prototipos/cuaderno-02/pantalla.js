@@ -6,6 +6,7 @@ import { leerSeleccion, ponerAlDia } from '../cuaderno-01/editor.js';
 import { DESTINOS } from '../comun/avisos/avisos.js';
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
 import { bajarFotos } from '../comun/pantalla/fotos.js';
+import { hayPartido, jugarEnVivo } from '../partido-02/en-vivo.js';
 import { crearAvance } from './avance/avance.js';
 import { DE_ENTRADA, papelDelJugador } from './avance/frenos.js';
 import { marcarFrenos } from '../comun/frenos/papel.js';
@@ -27,17 +28,21 @@ async function adelantar() { await bajarFotos([...HOJAS_DEL_LIBRO, ...(enPc.matc
 
 /** `poner`: la actividad que se vino a poner, cuando otra pantalla manda a elegirle el horario. */
 async function preparar({ vidas, datos: { vida, poner } }) {
-  await Promise.all([vidas.abrir(Number(vida)), adelantar()]); conectar(vidas.servicio);
-  Object.assign(s, { elegida: 1, vista: 'semana', poniendo: null, elegidos: { ...DE_ENTRADA, ...vidas.apuntes(vida).frenos } }); await actualizar(); if (s.plan.catalogo.some((x) => x.tipo === poner)) elegirHorarioPara(poner); return { vida: Number(vida) };
+  const [{ estado }] = await Promise.all([vidas.abrir(Number(vida)), adelantar()]); conectar(vidas.servicio);
+  Object.assign(s, { elegida: 1, vista: 'semana', poniendo: null, elegidos: { ...DE_ENTRADA, ...vidas.apuntes(vida).frenos } }); await actualizar(); if (s.plan.catalogo.some((x) => x.tipo === poner)) elegirHorarioPara(poner); return { vida: Number(vida), frenada: hayPartido(estado) ? estado : null };
 }
 
 /** @returns {{ alVolver: () => boolean }} si el botón de volver del celular se resuelve acá adentro */
-function montar({ vida }, { vidas, ir, volver, senal }) {
+function montar({ vida, frenada }, { vidas, ir, volver, senal }) {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso');
   let ocupado = false; let apurado = null; let destino = null; // a dónde se va al terminar los avisos: `[pantalla, datos]`; si no, a la habitación
   let deshacer = null; let reloj; let formulario; let avanzando = false; let yendose = false; // ya tocó Seguir: otro toque no lo hace dos veces
   const alaCasa = () => volver('casa', { vida });
-  const avance = crearAvance({ mesa, papeles: $('#papeles'), async alTerminar() {
+  const { enviar, ver } = vidas.servicio;
+  /** Con el partido en pantalla el juego no está ocupado: se puede abrir el menú para guardar, salir o cambiar los ajustes. */
+  async function jugar(estado) { document.body.classList.remove('ocupado'); try { return await jugarEnVivo({ enviar, ver, estado, senal, alResponder: () => vidas.cambio() }); } finally { document.body.classList.add('ocupado'); } }
+  const partidos = { antes: () => vidas.prepararPartidos(), despues: () => vidas.terminarPartidos(), jugar };
+  const avance = crearAvance({ mesa, papeles: $('#papeles'), partidos, async alTerminar() {
     if (yendose) return; yendose = true;
     const { estado } = await vidas.servicio.enviar('estado'); const dejoDeJugar = estado.etapa !== 'jugador';
     // sin club todavía queda algo por contestar, así que no se puede guardar: se guarda al elegir
@@ -113,6 +118,8 @@ function montar({ vida }, { vidas, ir, volver, senal }) {
   }, { signal: senal });
 
   mostrar();
+  // Si se salió a mitad de un partido, se sigue desde donde estaba.
+  if (frenada) { ocupado = true; document.body.classList.add('ocupado'); andar((d) => avance.retomar(d, frenada)).catch((error) => decir({ texto: error.message }, { error: true })).finally(() => { ocupado = false; document.body.classList.remove('ocupado'); }); }
   return {
     alVolver() {
       if ($(PAPEL)) { avance.sacarPapel(); return true; }
