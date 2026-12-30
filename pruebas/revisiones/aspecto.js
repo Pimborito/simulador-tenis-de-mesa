@@ -95,6 +95,7 @@ console.log('4. La barba');
   retirarse(grande.p); iniciarComoPrincipal(grande.p, grande.p.ofertasPendientes.entrenador[0].clubId);
   verificar(grande.cambiar('completa').ok && grande.j.enviar({ tipo: 'estado' }).estado.persona.aspecto.barba === 'completa', 'también de entrenador');
   verificar(desempaquetar(empaquetar(grande.p)).usuario.aspecto.barba === 'completa', 'queda guardada');
+  grande.j.enviar({ tipo: 'responderTodos' }); // al empezar de principal le pregunta su tipo de entrenador: hasta contestar no deja renacer
   grande.p.usuario.edad = 66; retirarseDeEntrenador(grande.p);
   verificar(grande.j.enviar({ tipo: 'accion', id: 'renacer', parametros: { modo: 'heredero', arranque: 'deChico' } }).estado.persona.aspecto.barba === 'ninguna', 'el heredero empieza sin barba');
 }
