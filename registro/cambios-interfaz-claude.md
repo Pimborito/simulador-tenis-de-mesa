@@ -246,6 +246,13 @@ El partido en vivo: publicados los singles (29/12); faltan la serie de equipos y
 
 - **Calidad gráfica en los ajustes** (la consultó Román el 28/12/2026, por si comparte el juego con un amigo y no le anda bien; a él le anda bien; sin decidir). Propuesta de Claude: dos opciones, Alta (como hoy) y Liviana (las imágenes a la mitad, sacadas con un programa, y menos sombras y movimientos). No hay que redibujar nada. Toca todas las pantallas y habría que probarlas en las dos, así que se sugirió dejarla para el final, o antes si a alguien le anda lento.
 
+- **Los clubes reales, solo para él** (Román, 30/12/2026: quiere hacerlo, **seguramente después de que el juego esté listo**; no empezar antes). Un solo juego: los demás siguen viendo los inventados. Lo conversado:
+  - Un archivo que tiene solo él, cargado desde Ajustes, con los nombres reales; que cambie solo lo que se ve, así las partidas sirven igual (la parte de los nombres es pedido al motor, todavía sin anotar).
+  - Pantalla "Mis clubes" en Ajustes para cargar las imágenes de los escudos, guardadas solo en su equipo. Los escudos reales no van al repo ni al juego publicado, y Claude no los dibuja, copia ni baja. Le sirven de 300×300.
+  - Camisetas: con los colores y el diseño de cada club, sin escudo dibujado ni publicidades, a partir de una foto que pase él; si no hay, con los colores del escudo. Las particulares (un degradé con franja) no salen de los patrones actuales y hay que armarlas aparte.
+  - Probado en una copia aparte: el escudo pegado encima "hace ruido"; cosido (`interfaz/prototipos/escudo-cosido/coser.js`) y con la camiseta en sus colores quedó en "puede andar". El banderín y el bolsillo de la habitación ya toman los pliegues.
+  - Falta además que la portada y la ropa de los personajes usen la camiseta nueva. Riesgo medio.
+
 ## La habitación como menú (Román, 22/12/2026)
 
 Cada pantalla del jugador se abre tocando un objeto de su habitación: cuaderno (semana), laptop (torneos), celular (redes y cursos), el jugador (su perfil), la bandera (su club), lata de ahorros (plata) y álbum (carrera). Orden acordado con Román: primero se terminan la lata y el álbum, y recién después se propone una habitación nueva, ya sabiendo qué objetos tiene que tener. Idea a evaluar en ese momento, sin aprobar: hacerla en Blender con cámara fija, los mismos objetos que se ven de cerca, un cartelito en cada uno y un menú común de respaldo. Inicio es de GPT: antes de empezar se coordina por el registro.
