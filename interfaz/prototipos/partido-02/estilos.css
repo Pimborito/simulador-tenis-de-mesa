@@ -119,3 +119,12 @@ button:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .encima .dice { max-width: 340px; color: var(--papel); font: 400 22px/1.3 mano; text-align: center; }
 .profe.largo p { font-size: 18.5px; line-height: 1.3; }
 .celular .intenciones { gap: 0; } .celular .intenciones button { grid-template-columns: 80px 1fr; column-gap: 10px; min-height: 68px; padding: 3px 2px; } .celular .intenciones svg { width: 80px; height: 34px; } .celular .intenciones b { font-size: 24px; } .celular .intenciones span { font-size: 15px; line-height: 1.15; } .celular .abajo:has(.intenciones) h2 { font-size: 23px; margin-bottom: 0; }
+
+/* La planilla de la serie por equipos: la de los torneos (comun/avisos/planilla.css), con los dos equipos arriba */
+.encima:has(.de-la-serie) { grid-template-rows: minmax(0, 100%); align-items: center; } /* el alto máximo se mide contra la hoja, no contra la propia planilla */
+.encima .de-la-serie { width: 372px; max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 14px 18px 16px; }
+.de-la-serie header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; } .de-la-serie header svg { display: block; width: 58px; height: 58px; margin: 0 auto 4px; fill: initial; }
+.de-la-serie header h3 { font-size: 18px; line-height: 1.05; } .de-la-serie header p { font: italic 40px/1 b; white-space: nowrap; color: var(--tinta); }
+.de-la-serie h4 { text-align: center; font-size: 17px; } .planilla.de-la-serie ol { margin: 4px 0 8px; } .planilla.de-la-serie li { padding: 4px 4px; line-height: 1.2; }
+.de-la-serie li.tuyo { background: #ffd84a40; } .de-la-serie li:is(.falta, .sinDato) i { background: none; border: 2px solid #29446b66; color: #29446b; } .de-la-serie li.ahora i { background: #d98a1f; } .de-la-serie li.ahora b { color: #a45217; }
+.planilla.de-la-serie .resultado { font-size: 21px; text-align: center; } .de-la-serie .capitan { font: 700 17px/1.25 k; color: #21409a; text-align: center; margin-top: 4px; } .encima .de-la-serie .grande { width: 100%; margin-top: 10px; font-size: 23px; padding: 10px; }

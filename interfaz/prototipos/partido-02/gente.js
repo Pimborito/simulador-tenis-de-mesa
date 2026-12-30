@@ -1,5 +1,6 @@
 // Las dos personas del partido, como van en las fotos del cuaderno: el nombre y las tres caras.
 
+import { escudoDe } from '../comun/escudo.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
 
 const GESTOS = ['neutral', 'sonriente', 'concentrado'];
@@ -23,4 +24,14 @@ export async function armarGente({ inicio, rival, manos }) {
     gente: { usuario: { nombre: persona.nombre, fotos: usuario }, rival: { nombre: apellido.join(' ') || nombre, fotos: delRival } },
     manos: manos ?? { usuario: persona.mano, rival: rival.mano },
   };
+}
+
+/**
+ * El escudo de cada equipo de una serie. La serie no trae el club de cada equipo (pedido anotado): se usa el del jugador de ese lado cuando el equipo se llama como su club; si no,
+ * uno con las iniciales. @param {object|null} serie `datos.partido.serie`
+ */
+export function escudosDeLaSerie(serie, inicio, rival) {
+  if (!serie) return null;
+  const de = (equipo, { club, clubId, identidadDelClub }) => (clubId && equipo.nombre.startsWith(club) ? escudoDe(clubId, equipo.nombre, identidadDelClub) : escudoDe(equipo.id, equipo.nombre));
+  return { propio: de(serie.propio, inicio), rival: de(serie.rival, rival) };
 }

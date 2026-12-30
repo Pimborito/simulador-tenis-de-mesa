@@ -13,6 +13,18 @@ import { saltear } from './tiempo.js';
 const terminaElSet = ([a, b]) => Math.max(a, b) >= 11 && Math.abs(a - b) >= 2;
 const SE_MIRAN = ['mirar', 'hastaLoImportante']; // las formas en que el partido se juega solo y el jugador puede pedir un punto
 const AL_MEJOR_DE = { 3: 'tres', 5: 'cinco', 7: 'siete' };
+/**
+ * La planilla con el partido recién jugado anotado. `resumen`: el `serie` de `partidoTerminado`. Si la serie terminó, de los partidos que vinieron después del suyo no llega cómo
+ * salieron (pedido anotado): quedan sin anotar.
+ */
+function serieDespues(serie, { gano, sets, resumen }) {
+  const partidos = serie.partidos.map((p) => {
+    if (p.numero === serie.numeroDePartido) return { ...p, estado: 'jugado', ganado: gano, sets };
+    return resumen.terminada && p.estado === 'falta' ? { ...p, estado: 'sinDato' } : p;
+  });
+  const texto = resumen.terminada ? `Tu equipo ${resumen.ganada ? 'ganó' : 'perdió'} la serie.` : null;
+  return { ...serie, partidos, marcador: resumen.marcador, define: { texto }, respuestaDelCapitan: null };
+}
 
 /**
  * Juega en pantalla el partido del freno que llega, hasta que termina.
@@ -92,7 +104,7 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
     const { ronda, torneo, mejorDe, serie } = partido;
     return vista.antesDelPartido({
       titulo: ronda === 'Serie' ? 'Por equipos' : ronda ?? torneo, bajada: [ronda && torneo, `al mejor de ${AL_MEJOR_DE[mejorDe] ?? mejorDe}`, serie && `la serie va ${serie.marcador.join(' a ')}`].filter(Boolean).join(' · '),
-      profe: consejoDelProfe ? { nombre: profe, renglones: [consejoDelProfe.texto] } : null, opciones: elecciones.planes, sugerida: consejoDelProfe?.plan?.clave ?? null,
+      serie, profe: consejoDelProfe ? { nombre: profe, renglones: [consejoDelProfe.texto] } : null, opciones: elecciones.planes, sugerida: consejoDelProfe?.plan?.clave ?? null,
     });
   }
   /** Lo que se le pregunta ahora. Devuelve la clave con la que se contesta. */
@@ -115,12 +127,13 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
     for (; golpes < puntoEnCurso.length; golpes++) await vista.golpe(puntoEnCurso, golpes, { ...como, frena: seFrena(como.tension, puntoEnCurso, golpes), espera: golpes === puntoEnCurso.length - 1 ? { posicion, posicionRival } : undefined });
     return vista.elegirGolpe(decision, tanto());
   }
-  /** El partido terminó: lo que falte ver y la hoja del final. */
-  async function terminar({ puntosNuevos, sets: porParciales, ganoElUsuario, abandono }, simulado) {
+  /** El partido terminó: lo que falte ver y la hoja del final. Si es de una serie y no le queda otro partido en ella, la planilla con el suyo anotado. */
+  async function terminar({ puntosNuevos, sets: porParciales, ganoElUsuario, abandono, serie: resumen }, simulado, sigueLaSerie) {
     freno = null;
     if (simulado) { await sumarSinMostrar(puntosNuevos ?? []); salteando = false; } else { encolar(puntosNuevos); await mostrar(); salteando = false; }
     saltear(false);
     await vista.terminar({ marcador, porSet: porSet.filter((puntos) => puntos.length), sets: porParciales, gano: ganoElUsuario, abandono });
+    if (partido.serie && resumen && !sigueLaSerie) await vista.verSerie(serieDespues(partido.serie, { gano: ganoElUsuario, sets: porParciales, resumen }));
   }
 
   ponerNivel(jugador.nivel);
@@ -138,7 +151,10 @@ export async function jugarPartido(vista, { freno, responder, cortado, ritmo, pr
     let clave;
     if (pedido === null) { await frenarElSalteo(); clave = await contestar(); } else clave = `jugar:${pedido}`;
     const respuesta = await responder(freno, clave);
-    if (respuesta.partidoTerminado) { await terminar(respuesta.partidoTerminado, clave === 'simular'); return respuesta.estado; }
+    if (respuesta.partidoTerminado) {
+      const siguiente = respuesta.estado.freno?.datos.partido?.serie;
+      await terminar(respuesta.partidoTerminado, clave === 'simular', Boolean(siguiente && siguiente.rival.id === partido.serie?.rival.id)); return respuesta.estado;
+    }
     freno = respuesta.estado.freno;
   }
 }

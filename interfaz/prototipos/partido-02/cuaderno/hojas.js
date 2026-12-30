@@ -49,3 +49,19 @@ export function finDelPartido({ tablero, porSet, gano, sets, rival, abandono, ma
     derecha: `${tablero}<div class="resto"><h1 class="${gano ? 'gana' : 'pierde'}">${gano ? '¡Ganaste!' : `Ganó ${rival}`}</h1>${abandono ? `<p class="dice">${abandono.elUsuario ? 'Abandonaste.' : `${rival} abandonó.`}</p>` : ''}<button class="grande" data-sigue="seguir">Seguir</button></div>`,
   };
 }
+
+/** Una persona en la planilla: la inicial y el apellido, o "vos". */
+const enPlanilla = (j) => { if (j.esVos) return 'vos'; const [nombre, ...apellido] = j.nombre.split(' '); return apellido.length ? `${nombre[0]}. ${apellido.join(' ')}` : nombre; };
+const losDos = (lista) => lista.map(enPlanilla).join(' y ').replace(/^./, (l) => l.toUpperCase());
+const setsDe = ({ sets, wo }) => (wo ? 'W.O.' : sets ? `${sets.filter(([a, b]) => a > b).length} a ${sets.filter(([a, b]) => b > a).length}` : '—');
+function renglon(p) {
+  const jugado = p.estado === 'jugado';
+  return `<li class="${jugado ? (p.ganado ? 'gano' : 'perdio') : p.estado}${p.esTuyo ? ' tuyo' : ''}"><i>${jugado ? (p.ganado ? 'G' : 'P') : p.numero}</i><em>${p.modalidad === 'dobles' ? 'Dobles' : 'Singles'}</em>
+    <span>${losDos(p.propios)}</span><b>${jugado ? setsDe(p) : p.estado === 'ahora' ? 'ahora' : p.estado === 'sinDato' ? '—' : ''}</b><small>contra ${losDos(p.rivales)}</small></li>`;
+}
+/** La planilla de la serie por equipos: cómo va, quién juega con quién y qué se juega. `serie`: la de `datos.partido.serie`; `escudos`: el de cada equipo. */
+export const planillaDeLaSerie = (serie, escudos) => `<article class="planilla de-la-serie"><header>
+    <div>${escudos.propio}<h3>${serie.propio.nombre}</h3></div><p>${serie.marcador.join(' a ')}</p><div>${escudos.rival}<h3>${serie.rival.nombre}</h3></div></header>
+  <h4>Gana la serie el que llega a ${serie.aGanar}</h4><ol>${serie.partidos.map(renglon).join('')}</ol>
+  ${serie.define.texto ? `<p class="resultado">${serie.define.texto}</p>` : ''}${serie.respuestaDelCapitan ? `<p class="capitan">${serie.respuestaDelCapitan.texto}</p>` : ''}
+  <button class="grande" data-sigue="seguir">Seguir</button></article>`;

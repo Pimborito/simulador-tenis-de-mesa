@@ -1,13 +1,13 @@
 // El partido en vivo dentro del juego: cuando la semana se frena en un partido, se abre el cuaderno encima de la pantalla, se juegan los que haya y se vuelve.
 
-import { armarGente } from './gente.js';
+import { armarGente, escudosDeLaSerie } from './gente.js';
 import { jugarPartido } from './orden.js';
 import { queVista } from './pagina.js';
 import { crearRitmo } from './ritmo.js';
 import { pausar, saltear } from './tiempo.js';
 import { crearVistaDelCuaderno } from './cuaderno/vista.js';
 
-const HOJAS = ['./estilos.css', '../comun/libro/hoja.css'].map((ruta) => new URL(ruta, import.meta.url).href);
+const HOJAS = ['../comun/avisos/planilla.css', './estilos.css', '../comun/libro/hoja.css'].map((ruta) => new URL(ruta, import.meta.url).href);
 export const hayPartido = (estado) => estado?.freno?.tipo === 'partidoEnVivo';
 const cargada = (link) => new Promise((listo) => { link.onload = link.onerror = listo; });
 
@@ -43,7 +43,7 @@ export async function jugarEnVivo({ enviar, ver, estado, senal, alResponder }) {
   while (hayPartido(actual) && !cortado()) {
     const { partido, decision } = actual.freno.datos;
     const { gente, manos } = await armarGente({ inicio, rival: partido.rival, manos: decision.situacion?.manos });
-    const vista = await crearVistaDelCuaderno(queVista(), { caja: capa.raiz, gente, manos, encabezado: [partido.ronda, partido.torneo].filter(Boolean).join(' · ') });
+    const vista = await crearVistaDelCuaderno(queVista(), { caja: capa.raiz, gente: { ...gente, escudos: escudosDeLaSerie(partido.serie, inicio, partido.rival) }, manos, encabezado: [partido.ronda, partido.torneo].filter(Boolean).join(' · ') });
     const cerrar = () => { vista.cerrar(); limpiar(); }; senal.addEventListener('abort', cerrar);
     try { actual = await jugarPartido(vista, { freno: actual.freno, responder, cortado, ritmo: crearRitmo(), profe: consejos.profe?.nombre ?? null, jugador }); } finally { senal.removeEventListener('abort', cerrar); vista.cerrar(); }
   }

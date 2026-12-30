@@ -12,7 +12,7 @@ import { abrirAyuda } from './ayuda.js';
 import { crearCamara } from './camara.js';
 import { columnas, intenciones, pelotaDe } from './golpes.js';
 import { pasarA } from './giro.js';
-import { antesDelPartido, comoSale, elMinuto, elMinutoDelRival, finDelPartido, finDelSet, pregunta } from './hojas.js';
+import { antesDelPartido, comoSale, elMinuto, elMinutoDelRival, finDelPartido, finDelSet, planillaDeLaSerie, pregunta } from './hojas.js';
 import { palitos } from './mano.js';
 import { marcaDe } from './persona.js';
 import { crearPlano, dibujito } from './plano.js';
@@ -72,9 +72,10 @@ export async function crearVistaDelCuaderno(vista, { caja, gente, manos, encabez
   }
   const vaciarAbajo = () => { const abajo = q('.abajo'); abajo.onclick = null; abajo.innerHTML = ''; };
   let abierto = false; // la primera hoja ya está abierta: no gira
-  /** Da vuelta la hoja y espera que elija cómo seguir. `sigue`: el set que viene, si el partido no terminó. */
-  async function hojaDe(hojas, sigue) {
+  /** Da vuelta la hoja y espera que elija cómo seguir. `sigue`: el set que viene, si el partido no terminó; `serie`: si es de una serie por equipos, su planilla va encima primero. */
+  async function hojaDe(hojas, sigue, serie) {
     camara.tension(0); camara.mirar('todo'); await pasarA(libro, vista, hojas, { clase: 'del-set', gira: abierto }); abierto = true;
+    if (serie) await verSerie(serie);
     const que = await alTocar(q('.hoja.derecha'), 'sigue'); if (sigue && que !== 'simular') await hojaDeLosPuntos(sigue); return que;
   }
 
@@ -95,6 +96,9 @@ export async function crearVistaDelCuaderno(vista, { caja, gente, manos, encabez
     pintar();
     return new Promise((listo) => { abajo.onclick = (e) => { const b = e.target.closest('[data-intencion]'); if (!b) return; const { intencion } = b.dataset; abajo.onclick = null; pintar(intencion); setTimeout(() => listo(`intencion:${intencion}`), 260); }; });
   }
+
+  /** La planilla de la serie encima de la hoja, hasta que la cierra. */
+  async function verSerie(serie) { camara.tension(0); camara.mirar('todo'); const p = papel(planillaDeLaSerie(serie, gente.escudos)); await alTocar(p, 'sigue'); p.remove(); }
 
   /** Un papel encima de la hoja; devuelve cómo sacarlo. */
   function papel(html) { const p = armar(`<div class="encima">${html}</div>`); escenario.append(p); return p; }
@@ -148,7 +152,8 @@ export async function crearVistaDelCuaderno(vista, { caja, gente, manos, encabez
     },
 
     /** @returns {Promise<string>} el plan elegido, o `simular` */
-    antesDelPartido: (datos) => hojaDe(antesDelPartido({ ...datos, tablero: tablero([0, 0], 'Todavía no empezó') }), { set: 1, sets: [0, 0] }),
+    antesDelPartido: ({ serie, ...datos }) => hojaDe(antesDelPartido({ ...datos, tablero: tablero([0, 0], 'Todavía no empezó') }), { set: 1, sets: [0, 0] }, serie),
+    verSerie,
     entreSets: ({ marcador, sets, ...datos }) => hojaDe(finDelSet({ ...datos, manos, tablero: tablero(marcador, `Set para ${datos.gano ? 'vos' : rival} · ${sets[0]} a ${sets[1]}`, carasDe(datos.gano)) }), { set: datos.set + 1, sets }),
     terminar: ({ marcador, ...datos }) => hojaDe(finDelPartido({ ...datos, rival, manos, tablero: tablero(marcador, 'Terminado', carasDe(datos.gano)) }), null),
   };
