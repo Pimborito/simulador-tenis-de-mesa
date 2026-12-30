@@ -14,11 +14,17 @@ export function conAlgoParaHacer({ inicio, plantilla, inscripciones, redes, curs
     celular: hayAlgoEnElCelular({ redes, cursos, seleccion, edad: inicio.persona.edad, concentracion: inicio.concentracion }),
     jugador: inicio.estado.lesion,
     bandera: inicio.competenciasDeLaSemana.some((c) => c.tipo === 'libroPases'),
-    lata: economia.enAjuste || economia.saldoNumero < 0,
-    album: tiene(legado.album.porAbrir) || tiene(legado.album.sueltas),
+    lata: plataEnRojo(economia),
+    album: figuritasPorPegar(legado),
   }).filter(([, si]) => si).map(([cual]) => cual);
 }
 
-/** Las del entrenador para lo suyo: las pantallas de la API y, de lo que ya anda, un alumno que necesita algo y acciones sin usar. */
-export const DE_DONDE_SALE_ENTRENADOR = { inicio: 'inicio', plantel: 'plantel' };
-export const conAlgoParaHacerElEntrenador = ({ plantel, inicio }) => [...(plantel.conAviso ? ['pizarra'] : []), ...(inicio.acciones.quedan > 0 ? ['tablilla'] : [])];
+/** La lata y el álbum piden algo por lo mismo en las dos etapas. */
+const plataEnRojo = (economia) => economia.enAjuste || economia.saldoNumero < 0;
+const figuritasPorPegar = (legado) => tiene(legado.album.porAbrir) || tiene(legado.album.sueltas);
+
+/** Las del entrenador: las pantallas de la API y, de lo que ya anda, por el objeto que lo abre en la oficina. */
+export const DE_DONDE_SALE_ENTRENADOR = { inicio: 'inicio', plantel: 'plantel', economia: 'economia', legado: 'legado' };
+export const conAlgoParaHacerElEntrenador = ({ plantel, inicio, economia, legado }) => Object.entries({
+  pizarra: plantel.conAviso, tablilla: inicio.acciones.quedan > 0, lata: plataEnRojo(economia), album: figuritasPorPegar(legado),
+}).filter(([, si]) => si).map(([cual]) => cual);
