@@ -225,7 +225,13 @@ function quienesJuegan(partida, lados, { lado, puesto }, modalidad) {
 }
 
 /** La serie de equipos de un partido, vista desde el usuario (null si no es de una serie). */
-const serieDelPartido = (info, lados, lado, usuario) => (info.serie ? vistaDeLaSerie(info.serie, lados, { lado, usuario }) : null);
+const serieDelPartido = (partida, info, lados, lado, usuario) => (info.serie ? vistaDeLaSerie(info.serie, lados, { lado, usuario, escudoDe: (clubId) => escudoDelEquipo(partida, clubId) }) : null);
+
+/** Con qué se dibuja el escudo de un equipo de una serie (en `null` si es una selección o una afiliada). */
+function escudoDelEquipo(partida, id) {
+  const { clubId, identidadDelClub } = delClub(partida, id);
+  return { clubId, identidadDelClub };
+}
 
 /** Cómo salió un partido, visto desde el usuario. */
 function resumenDelPartido(registro, resultado) {
@@ -352,7 +358,7 @@ function ganchos(sesion) {
       if (registro && !registro.terminado) {
         // Un partido a medias que se retoma (al cargar un guardado): sigue desde sus respuestas, no empieza de nuevo.
         registro.captura.info.nervios ??= nerviosDe(lados, info); // los guardados de antes de la v0.86.0 no los traen
-        registro.serie ??= serieDelPartido(info, lados, lugar.lado, usuario); // ni la serie los de antes de la v0.87.0
+        registro.serie ??= serieDelPartido(partida, info, lados, lugar.lado, usuario); // ni la serie los de antes de la v0.87.0
         const sondeo = sondear(registro);
         if (!sondeo.fin) throw new PausaDeLaSemana(sondeo.decision, { partido: indice, puntos: sondeo.puntos });
         registro.terminado = true;
@@ -365,13 +371,13 @@ function ganchos(sesion) {
         // Lo que se jugó tiene que ser exactamente lo que se vio al decidir (si no, la repetición no es determinista: es un error del motor).
         if (huellaDelResultado(resultado) !== registro.huella) throw new Error('El partido en vivo repetido no coincide con el que se jugó al decidir');
         registro.resultado = resumenDelPartido(registro, resultado);
-        if (info.serie) series.set(registro, info.serie);
+        if (info.serie) series.set(registro, { serie: info.serie, usuario });
         return resultado;
       }
       const [rival] = lados[1 - lugar.lado];
       const consejo = modalidad === 'singles' ? consejoDePartido(partida, usuario, rival) : consejoDeDobles(partida, usuario, lados[lugar.lado][1 - lugar.puesto], lados[1 - lugar.lado]);
       registro = {
-        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(partida, lados, lugar, modalidad), serie: serieDelPartido(info, lados, lugar.lado, usuario),
+        numero: indice + 1, mostrados: 0, respuestas: [], terminado: false, quienes: quienesJuegan(partida, lados, lugar, modalidad), serie: serieDelPartido(partida, info, lados, lugar.lado, usuario),
         captura: {
           lados: structuredClone(lados), ...lugar, ...ajustesDelPartido(sesion, evento), lecturaDeLaIA: lectura, azarEstado: partida.azar.obtenerEstado(), consejo,
           info: { mejorDe: info.mejorDe, plan: info.plan, bancos: info.bancos, nervios: nerviosDe(lados, info) }, ronda: info.ronda, nombre: info.nombre ?? (evento ? TIPOS_EVENTO[evento.tipo]?.nombre ?? null : null),
@@ -433,7 +439,7 @@ function frenoDePausa(sesion, decision, ubicacion) {
 function correr(sesion) {
   const ev = sesion.enVivo;
   const { series, ...ganchosDelMotor } = ganchos(sesion);
-  const contarLasSeries = () => { for (const [registro, serie] of series) registro.resultado.serie = resumenDeLaSerie(serie, registro.captura.lado); };
+  const contarLasSeries = () => { for (const [registro, { serie, usuario }] of series) registro.resultado.serie = resumenDeLaSerie(serie, { lado: registro.captura.lado, usuario }); };
   try {
     // Las decisiones se copian en cada repetición: el motor puede dejar guardado algo de ellas en la partida.
     const resultado = jugarSemana(sesion.partida, { ...structuredClone(ev.decisiones), ...ganchosDelMotor });

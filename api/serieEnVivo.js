@@ -15,15 +15,18 @@ function loQueDefine([propios, ajenos], aGanar) {
   return { siGana, siPierde, texto };
 }
 
-/** El equipo con su formación (`lugar`: A, B, C o D; quien está solo en el dobles va sin lugar) y los que quedaron de suplentes. */
-function equipoDeLaSerie({ equipos, presentes, formaciones, resultado }, lado, usuario) {
+/**
+ * El equipo con lo que hace falta para dibujar su escudo (`clubId` e `identidadDelClub`, en `null` si no es de un club), su formación (`lugar`: A, B, C
+ * o D; quien está solo en el dobles va sin lugar) y los que quedaron de suplentes.
+ */
+function equipoDeLaSerie({ equipos, presentes, formaciones, resultado }, lado, usuario, escudoDe) {
   const { lugares, pareja } = formaciones[lado];
   const ficha = (j, lugar = null) => ({ id: j.id, nombre: j.nombre, lugar, nivel: Math.round(j.elo ?? 0), esVos: j === usuario, enElDobles: Boolean(pareja?.includes(j)), lesionado: resultado.abandonos.includes(j.id) });
   const conLugar = Object.entries(lugares).map(([lugar, j]) => ficha(j, lugar));
   const puestos = new Set(Object.values(lugares));
   const soloDobles = (pareja ?? []).filter((j) => !puestos.has(j));
   return {
-    id: equipos[lado].id, nombre: equipos[lado].nombre, formacion: [...conLugar, ...soloDobles.map((j) => ficha(j))],
+    id: equipos[lado].id, nombre: equipos[lado].nombre, ...escudoDe(equipos[lado].clubId), formacion: [...conLugar, ...soloDobles.map((j) => ficha(j))],
     suplentes: presentes[lado].filter((j) => !puestos.has(j) && !soloDobles.includes(j)).map((j) => ficha(j)),
   };
 }
@@ -31,14 +34,8 @@ function equipoDeLaSerie({ equipos, presentes, formaciones, resultado }, lado, u
 /** Quiénes juegan un partido del sistema según la formación (en los que puede entrar un reemplazo, el titular). */
 const segunLaFormacion = (partido, { lugares, pareja }, lado) => (partido.tipo === 'dobles' ? pareja : [lugares[partido.lugares[lado]]]);
 
-/**
- * La serie en el momento de un partido del usuario.
- * @param {object} serie `info.serie`
- * @param {Array<Array>} enJuego los jugadores de cada lado en este partido
- * @param {{ lado: number, usuario: object }} mira
- */
-export function vistaDeLaSerie(serie, enJuego, { lado, usuario }) {
-  const { sistema, presentes, formaciones, numero, aGanar, cortaAlDefinir, respuestaDelCapitan, resultado } = serie;
+/** Todos los partidos del sistema en orden: lo que se jugó, el que se está jugando (`enJuego`) y los que faltan. */
+function partidosDeLaSerie({ sistema, presentes, formaciones, numero, resultado }, enJuego, lado, usuario) {
   const porId = new Map(presentes.flat().map((j) => [j.id, j]));
   const ficha = (j) => ({ id: j.id, nombre: j.nombre, esVos: j === usuario });
   const partidos = SISTEMAS[sistema].partidos.map((partido, i) => {
@@ -52,18 +49,34 @@ export function vistaDeLaSerie(serie, enJuego, { lado, usuario }) {
       ganado: jugado && jugado.ganador === lado, sets: jugado && jugado.sets.map((s) => propioPrimero(s, lado)), wo: Boolean(jugado?.wo),
     };
   });
+  return partidos;
+}
+
+/**
+ * La serie en el momento de un partido del usuario.
+ * @param {object} serie `info.serie`
+ * @param {Array<Array>} enJuego los jugadores de cada lado en este partido
+ * @param {{ lado: number, usuario: object, escudoDe: function }} mira `escudoDe(clubId)` devuelve `{ clubId, identidadDelClub }`
+ */
+export function vistaDeLaSerie(serie, enJuego, { lado, usuario, escudoDe }) {
+  const { sistema, numero, aGanar, cortaAlDefinir, respuestaDelCapitan, resultado } = serie;
+  const partidos = partidosDeLaSerie(serie, enJuego, lado, usuario);
   const marcador = propioPrimero(resultado.partidos, lado);
   return {
-    sistema: SISTEMAS[sistema].nombre, propio: equipoDeLaSerie(serie, lado, usuario), rival: equipoDeLaSerie(serie, 1 - lado, usuario),
+    sistema: SISTEMAS[sistema].nombre, propio: equipoDeLaSerie(serie, lado, usuario, escudoDe), rival: equipoDeLaSerie(serie, 1 - lado, usuario, escudoDe),
     marcador, aGanar, cortaAlDefinir, numeroDePartido: numero, partidos, define: loQueDefine(marcador, aGanar), respuestaDelCapitan,
   };
 }
 
-/** Cómo va o cómo terminó la serie de un partido ya jugado: `{ propio, rival, marcador, terminada, ganada }`. */
-export function resumenDeLaSerie({ equipos, resultado }, lado) {
+/** Cómo va o cómo terminó la serie de un partido ya jugado: `{ propio, rival, marcador, terminada, ganada, partidos }`. */
+export function resumenDeLaSerie(serie, { lado, usuario }) {
+  const { equipos, resultado } = serie;
   const terminada = resultado.ganador !== null;
   const [propio, rival] = propioPrimero(equipos.map((e) => e.nombre), lado);
-  return { propio, rival, marcador: propioPrimero(resultado.partidos, lado), terminada, ganada: terminada ? resultado.ganador === lado : null };
+  return {
+    propio, rival, marcador: propioPrimero(resultado.partidos, lado), terminada, ganada: terminada ? resultado.ganador === lado : null,
+    partidos: partidosDeLaSerie(serie, null, lado, usuario), // ya jugado el del usuario, ninguno está en juego
+  };
 }
 
 /** La serie en una línea, para el texto del plan del partido. */

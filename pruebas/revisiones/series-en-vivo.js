@@ -80,6 +80,7 @@ function mirarLaSerie(f, usuarioId) {
   anotar(s.define.siGana === (s.marcador[0] === s.aGanar - 1 && s.marcador[1] < s.aGanar) && s.define.siPierde === (s.marcador[1] === s.aGanar - 1 && s.marcador[0] < s.aGanar), 'qué define el partido');
   anotar([...s.propio.formacion, ...s.propio.suplentes].filter((j) => j.esVos).length === 1 && ![...s.rival.formacion, ...s.rival.suplentes].some((j) => j.esVos), 'está en su equipo');
   anotar(new Set([...s.propio.formacion, ...s.propio.suplentes].map((j) => j.id)).size === s.propio.formacion.length + s.propio.suplentes.length, 'nadie repetido');
+  anotar([s.propio, s.rival].every((e) => 'clubId' in e && 'identidadDelClub' in e), 'con qué dibujar el escudo');
   anotar(s.propio.nombre && s.rival.nombre && JSON.stringify(s) === JSON.stringify(JSON.parse(JSON.stringify(s))) && !/undefined|"nombre":(null|"")/.test(JSON.stringify(s)), 'JSON puro y con nombres');
 }
 const deSerie = (f) => f.tipo === 'partidoEnVivo' && f.datos.partido.ronda === 'Serie';
@@ -114,6 +115,9 @@ console.log('\n2. La serie alrededor del partido (liga de Europa)');
   verificar(contadas.length === terminados.length && contadas.every((r) => r.serie.terminada && Math.max(...r.serie.marcador) > 0 && jugadas.some((t) => t.serie.ganada === r.serie.ganada && [r.serie.propio, r.serie.rival].every((n) => JSON.stringify(t.serie).includes(n)))), `al cerrar la semana cuenta cómo terminó cada serie, igual que el historial (${contadas.length} partidos, ${jugadas.length} series)`);
   verificar(terminados.every((t) => t.serie?.marcador.some((n) => n > 0)) && terminados.some((t) => !t.serie.terminada), 'y al terminar cada partido, cómo va');
   verificar(pausasConResumen > 0, 'en su segundo partido sigue viendo el primero con su serie');
+  const anotados = [...terminados, ...contadas].map((r) => r.serie);
+  verificar(anotados.every((x) => x.partidos.filter((p) => p.estado === 'jugado' && p.ganado).length === x.marcador[0] && x.partidos.filter((p) => p.estado === 'jugado' && !p.ganado).length === x.marcador[1]), 'y los partidos de la serie, también los que se jugaron después del suyo, con quién ganó cada uno');
+  verificar(anotados.some((x) => x.terminada && x.partidos.some((p, i) => p.estado === 'jugado' && !p.esTuyo && x.partidos.slice(0, i).some((q) => q.esTuyo))), 'entre ellos, alguno posterior al suyo');
 }
 
 console.log('\n3. Pedirle el dobles al capitán');
@@ -148,7 +152,7 @@ console.log('\n3. Pedirle el dobles al capitán');
 
 console.log('\n4. En la Liga, la Copa, el Campeonato Argentino y la Selección');
 {
-  const conSerie = new Map(); const malas = [];
+  const conSerie = new Map(); const malas = []; const conEscudo = [];
   /** Juega un año pidiendo el dobles cada semana. `preparar(partida, semana)` lo mete en el equipo que se quiera mirar. */
   const jugarElAnio = async (desde, hasta, preparar) => {
     const partida = comun.figura({ semilla, nivel: 98, semana: desde });
@@ -161,6 +165,7 @@ console.log('\n4. En la Liga, la Copa, el Campeonato Argentino y la Selección')
       const series = (await pasar(juego, { jugar: () => false })).vistos.filter(deSerie);
       malas.push(...revisar(series, id));
       if (series.length && !pedido) malas.push(`semana ${s}: jugó una serie que no figuraba`);
+      for (const { datos: { partido } } of series) if (/Liga|Copa/.test(partido.torneo)) conEscudo.push([partido.serie.propio, partido.serie.rival].every((e) => e.clubId));
       for (const { datos: { partido } } of series) conSerie.set(partido.torneo.split(/[:,]/)[0].replace(/^\d+º | \d+$/g, ''), `${partido.serie.propio.nombre} contra ${partido.serie.rival.nombre}`);
     }
   };
@@ -173,6 +178,7 @@ console.log('\n4. En la Liga, la Copa, el Campeonato Argentino y la Selección')
   });
   verificar(!malas.length, `todas bien armadas${malas.length ? `: ${[...new Set(malas)].join(' / ')}` : ''}`);
   for (const [torneo, equipos] of conSerie) console.log(`       ${torneo}: ${equipos}`);
+  verificar(conEscudo.length && conEscudo.every(Boolean), `en la Liga y la Copa, los dos equipos llegan con su club (${conEscudo.length} partidos)`);
   verificar(['Liga de Equipos', 'Copa de Clubes', 'Campeonato Argentino', 'Sudamericano de Mayores'].every((t) => [...conSerie.keys()].some((c) => c.startsWith(t))), `en ${conSerie.size} competencias distintas`);
 }
 
