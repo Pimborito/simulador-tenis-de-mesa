@@ -3,6 +3,7 @@
 import { pizarraALaVista, mayuscula, plural } from '../pizarra-01/datos.js';
 
 export { plural };
+export const enLista = (nombres) => (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]);
 
 /** Las columnas, en orden. La del pedido solo está si alguien pidió algo. */
 const COLUMNAS = [
@@ -19,6 +20,14 @@ function casilleros(a, lapiz, quedan) {
   if (a.pedido) suyos.aceptarPedidos = { marcado: a.pedido.aceptado, disponible: true, ejercicio: a.pedido.ejercicio };
   for (const [clave, c] of Object.entries(suyos)) c.lapiz = lapiz.has(`${clave}|${a.id}`);
   return suyos;
+}
+
+/** Quiénes de los suyos pueden jugar una competencia, ya dicho. Sin una regla confiable (`quienes` en `null`) no se dice nada. */
+function quienesPueden(quienes, alumnos) {
+  if (!quienes) return null;
+  if (!quienes.length) return 'Ninguno de los tuyos puede jugar';
+  if (quienes.length === alumnos.length && alumnos.length > 2) return 'Pueden jugar todos tus alumnos';
+  return `${quienes.length > 1 ? 'Pueden' : 'Puede'} jugar: ${enLista(alumnos.filter((a) => quienes.includes(a.id)).map((a) => a.nombre))}`;
 }
 
 /** La nota pegada: los consejos del principal o, siendo principal, la propuesta propia. */
@@ -60,7 +69,7 @@ export function planillaALaVista({ plantel, fichas, inicio, entrenamientoDeAlumn
     curso: curso(cursos),
     // Lo que gasta acciones sin casillero propio (la facultad, el otro trabajo, el club, los torneos).
     ocupado: acciones.detalle.filter((d) => !['charlas', 'psicologo', 'videos', 'kinesiologia', 'publicar', 'vacaciones', 'curso'].includes(d.clave)),
-    torneos: presencia.competencias.map((c) => ({ clave: c.clave, nombre: c.texto, cuando: c.cuando, pueden: c.puedenJugar, costo: c.costo.replace('$ ', '$\u00a0'), vas: c.vas, porQueNo: c.motivoDeNo })),
+    torneos: presencia.competencias.map((c) => ({ clave: c.clave, nombre: c.texto, cuando: c.cuando, quienes: quienesPueden(c.quienes, alumnos), costo: c.costo.replace('$ ', '$\u00a0'), vas: c.vas, porQueNo: c.motivoDeNo })),
     viajes: presencia.viajes, masAdelante: torneos.masAdelante, semana: presencia.semana,
   };
 }

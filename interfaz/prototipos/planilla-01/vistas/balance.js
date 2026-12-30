@@ -3,12 +3,18 @@
 import { limpio } from '../../comun/objetos/piezas.js';
 import { plural } from '../datos.js';
 
+const cara = (a) => `<img${a.peloAlto ? ' class="alto"' : ''} src="${a.cara}" alt="" decoding="sync">`;
+const partidos = ({ ganados, perdidos }) => (ganados + perdidos ? `${plural(ganados, 'ganado', 'ganados')} y ${plural(perdidos, 'perdido', 'perdidos')}` : '');
+
+const jugado = (t) => `<p class="jugado${t.medalla ? ` con-medalla medalla-${t.medalla}` : ''}"><span>${limpio(t.que)}</span><b>${limpio(t.resultado ?? '')}</b><small>${partidos(t)}</small></p>`;
+const comoLeFue = (a) => `<li>${cara(a)}<div><p class="quien-fue"><b>${limpio(a.nombre)}</b></p>${a.torneos.map(jugado).join('')}</div></li>`;
+
 const sesiones = (n) => (n ? plural(n, 'entrenamiento', 'entrenamientos') : 'No entrenó');
 
 function alumno(a) {
   const subieron = a.subieron.map((s) => `<i class="subio">${limpio(s.nombre)} <span>${s.antes} →</span> <b>${s.despues}</b></i>`).join('');
-  return `<li><img${a.peloAlto ? ' class="alto"' : ''} src="${a.cara}" alt="" decoding="sync"><div><p class="quien-fue"><b>${limpio(a.nombre)}</b><small>${sesiones(a.sesiones)}</small></p>
-    ${a.titulos.map((t) => `<p class="titulo-ganado">Título: ${limpio(t)}</p>`).join('')}${a.lesion ? `<p class="mal-dado">Lesión: ${limpio(a.lesion)}</p>` : ''}${subieron ? `<p class="numeros">${subieron}</p>` : ''}
+  return `<li>${cara(a)}<div><p class="quien-fue"><b>${limpio(a.nombre)}</b><small>${sesiones(a.sesiones)}</small></p>
+    ${a.lesion ? `<p class="mal-dado">Lesión: ${limpio(a.lesion)}</p>` : ''}${subieron ? `<p class="numeros">${subieron}</p>` : ''}
     ${a.mejoras ? `<p>Mejoró ${limpio(a.mejoras)}.</p>` : ''}${a.faltas.length ? `<p class="falto">No fue: ${a.faltas.map(limpio).join(', ')}.</p>` : ''}</div></li>`;
 }
 
@@ -27,6 +33,6 @@ export function balance(b) {
   return `<div class="encabezado del-balance"><h2>${varias ? `Pasaron ${b.cuantas} semanas` : 'Cómo salió la semana'}</h2><p>${varias ? 'Desde: ' : ''}${limpio(b.fecha)}</p></div>
     ${b.motivos.length ? `<p class="por-que-freno">${b.motivos.map(limpio).join('<br>')}</p>` : ''}
     ${titulos.length ? `<p class="los-titulos">${titulos.map(limpio).join('<br>')}</p>` : ''}
-    <div class="balance"><aside><section class="lo-hecho"><h3>Lo que hiciste${varias ? ' la primera' : ''}</h3>${b.hecho.length ? `<ul>${b.hecho.map(hecho).join('')}</ul>` : '<p>No usaste acciones en tus alumnos.</p>'}${b.sinUsar ? `<p class="al-pie">Te ${b.sinUsar === 1 ? 'quedó 1 acción' : `quedaron ${b.sinUsar} acciones`} sin usar.</p>` : ''}${varias ? '<p class="al-pie">Las demás pasaron sin usar acciones.</p>' : ''}</section>${comoQuedaste(b)}</aside>
+    <div class="balance">${b.competencias.length ? `<section class="como-les-fue"><h3>Cómo les fue</h3><ul>${b.competencias.map(comoLeFue).join('')}</ul></section>` : ''}<aside><section class="lo-hecho"><h3>Lo que hiciste${varias ? ' la primera' : ''}</h3>${b.hecho.length ? `<ul>${b.hecho.map(hecho).join('')}</ul>` : '<p>No usaste acciones en tus alumnos.</p>'}${b.sinUsar ? `<p class="al-pie">Te ${b.sinUsar === 1 ? 'quedó 1 acción' : `quedaron ${b.sinUsar} acciones`} sin usar.</p>` : ''}${varias ? '<p class="al-pie">Las demás pasaron sin usar acciones.</p>' : ''}</section>${comoQuedaste(b)}</aside>
     <section class="lo-entrenado"><h3>Lo que entrenaron</h3>${b.alumnos.length ? `<ul>${b.alumnos.map(alumno).join('')}</ul>` : '<p>Todavía no tenés alumnos.</p>'}</section></div>`;
 }

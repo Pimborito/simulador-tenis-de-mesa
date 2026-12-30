@@ -2,9 +2,10 @@
 
 import { ESTADOS, escalon } from '../comun/estados.js';
 import { pesos } from '../comun/objetos/plata.js';
+import { enLista } from './datos.js';
 
 const NOMBRADAS = 3;
-const enLista = (nombres) => (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]);
+const MEDALLAS = { 1: 'oro', 2: 'plata', 3: 'bronce' }; // campeón, finalista y semifinalista
 const sumar = (lista, valor) => lista.reduce((total, x) => total + valor(x), 0);
 
 /** Suma por clave lo que viene repartido en varias semanas. */
@@ -28,6 +29,19 @@ function delAlumno(semanas, antes, despues) {
   };
 }
 
+const torneoJugado = (t) => ({
+  que: [t.titulo ?? t.nombre, t.categoria, t.modalidad === 'individual' ? null : t.modalidadTexto].filter(Boolean).join(' · '),
+  resultado: t.resultado, ganados: t.ganados, perdidos: t.perdidos, medalla: MEDALLAS[t.nivel] ?? null,
+});
+
+/** Cómo le fue a cada alumno en lo que jugó en esas semanas; primero quien llegó más lejos. */
+function competencias(semanas, cara) {
+  const porAlumno = new Map();
+  for (const a of semanas.flatMap((s) => s.torneosDeAlumnos.alumnos)) if (cara[a.id]) porAlumno.set(a.id, [...(porAlumno.get(a.id) ?? []), ...a.torneos]);
+  const lejos = (filas) => Math.min(...filas.map((f) => f.nivel ?? Infinity));
+  return [...porAlumno].sort(([, a], [, b]) => lejos(a) - lejos(b)).map(([id, filas]) => ({ nombre: cara[id].nombre, cara: cara[id].cara, peloAlto: cara[id].peloAlto, torneos: filas.map(torneoJugado) }));
+}
+
 /** Cómo quedó el estrés, con la misma forma que el balance del jugador. Las causas que manda la API son las de una sola semana. */
 function estres(tenia, { valor, texto, ultimaSemana }, varias) {
   const { escalones } = ESTADOS.find((e) => e.clave === 'estres'); const ahora = Math.round(valor); const antes = Math.round(tenia);
@@ -36,7 +50,7 @@ function estres(tenia, { valor, texto, ultimaSemana }, varias) {
 
 /**
  * @param {object} antes los datos de la planilla antes de pasar la semana @param {object} despues los de después
- * @param {Array<{ entrenamientoDeAlumnos: object, historialEconomia: object, nivelDeVida: object, titulos: Array<object> }>} semanas lo que dejó cada una
+ * @param {Array<{ entrenamientoDeAlumnos: object, torneosDeAlumnos: object, historialEconomia: object, nivelDeVida: object, titulos: Array<object> }>} semanas lo que dejó cada una
  * @param {{ accionesDeLaSemana: object, motivos?: string[] }} op lo que se hizo con las acciones (solo en la primera semana) y por qué frenó
  */
 export function balanceALaVista(antes, despues, semanas, { accionesDeLaSemana, motivos = [] }) {
@@ -52,7 +66,7 @@ export function balanceALaVista(antes, despues, semanas, { accionesDeLaSemana, m
   const peso = (a) => a.titulos.length * 4 + (a.lesion ? 2 : 0) + (a.subieron.length ? 1 : 0);
   const cuentas = semanas.map((s) => s.historialEconomia.semanas.at(-1));
   return {
-    cuantas: semanas.length, fecha: antes.fecha, motivos, alumnos: alumnos.sort((a, b) => peso(b) - peso(a)),
+    cuantas: semanas.length, fecha: antes.fecha, motivos, competencias: competencias(semanas, cara), alumnos: alumnos.sort((a, b) => peso(b) - peso(a)),
     hecho: accionesDeLaSemana.acciones.map((a) => ({ que: a.tipoTexto, quien: a.alumno, hecha: a.hecha, motivo: a.motivo })),
     sinUsar: accionesDeLaSemana.tiempo.quedan,
     estres: estres(antes.estres, semanas.at(-1).nivelDeVida.estres, semanas.length > 1),
