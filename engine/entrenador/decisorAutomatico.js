@@ -28,9 +28,8 @@ import {
 import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
 import { decisionesDelClub, responderFrenosDelClub } from '../club/decisorAutomatico.js';
 import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js';
-import { motivoDeNoPasantia, costoDeLaPasantia } from './pasantia.js';
 import { atributoDelEntrenador, topeDelAtributo, elegirTipo, tipoNatural } from './atributosDelEntrenador.js';
-import { ATRIBUTOS_DE_ENTRENADOR, PASANTIA } from '../../data/atributosDeEntrenador.js';
+import { ATRIBUTOS_DE_ENTRENADOR } from '../../data/atributosDeEntrenador.js';
 import { PRECIOS } from '../../data/economia.js';
 import { RETIRO } from '../../data/retiro.js';
 import { KINESIOLOGIA } from '../../data/lesiones.js';
@@ -46,7 +45,7 @@ import {
 
 // Cómo trabaja: desde qué estrés conversa o deriva, de ayudante hasta qué relación con un alumno conversa todas las semanas (la miran los clubes), cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, cuántas acciones se deja libres cuando le conviene aflojar y qué saca para eso, en orden, con cuántas semanas pagas abre, agranda o cierra la escuelita, cuándo abre el centro de alto rendimiento, qué estudia (sus atributos más flojos, con plata guardada: tantas veces lo que cuesta) y cuántos cursos hace (nivel 2 desde cierta práctica).
-const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, charlaHastaRelacion: 80, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4, capacitacion: 4, pasantia: 4 }, semanaDeLaPasantia: 2, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, accionesLibresAlAflojar: 2, loQueSacaAlAflojar: ['videos', 'scouting', 'organizarTmt', 'charlas'], semanasDeEscuelita: { abrir: 104, cerrar: 6 }, centro: { semanasGuardadas: 13, margen: 1.15, semanasParaRevisar: 26, porAnioQueLeFalta: 3 } };
+const PERFIL = { kinesiologiasPorSemana: 2, charlaDesdeEstres: 60, charlaHastaRelacion: 80, psicologoDesdeEstres: 80, videosPorSemana: 2, potencialParaReclutar: 66, observacionesParaReclutar: 3, nivelParaBecar: 45, vecesElCosto: { beca: 3, gira: 4, capacitacion: 4 }, semanasDeSueldo: { contratar: 104, despedir: 6 }, semanasGuardadasParaElClub: 52, semanasDeGastosAlComprar: 26, vacacionesDesdeEstres: 60, accionesLibresAlAflojar: 2, loQueSacaAlAflojar: ['videos', 'scouting', 'organizarTmt', 'charlas'], semanasDeEscuelita: { abrir: 104, cerrar: 6 }, centro: { semanasGuardadas: 13, margen: 1.15, semanasParaRevisar: 26, porAnioQueLeFalta: 3 } };
 
 /** Una lesión media o grave, o la vuelta de una (las leves se curan solas rápido), y plata para pagarla. */
 const necesitaKinesiologia = (a) => (a.estado.lesion ? a.estado.lesion.gravedad !== 'leve' : (a.estado.volviendo?.semanasRestantes ?? 0) >= 2) && a.edad >= KINESIOLOGIA.edadMinima;
@@ -113,7 +112,6 @@ export function decisionesDelEntrenador(partida) {
   const eventos = eventosDeLaSemana(mundo);
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && partida.economia.saldo >= precio(partida.economia, PRECIOS.capacitacion) * PERFIL.vecesElCosto.capacitacion) decisiones.capacitacion = losMasFlojos(entrenador)[0];
-  else if (mundo.semana === PERFIL.semanaDeLaPasantia && !motivoDeNoPasantia(partida) && partida.economia.saldo >= costoDeLaPasantia(partida) * PERFIL.vecesElCosto.pasantia) decisiones.pasantia = losMasFlojos(entrenador).slice(0, PASANTIA.maximoDeTemas);
   else if (usuario.estado.estres >= PERFIL.vacacionesDesdeEstres && !motivoDeNoVacaciones(partida) && partida.economia.saldo >= costoDeLasVacaciones(partida) * 2) decisiones.vacaciones = true;
   if (convieneAflojar(usuario) && !decisiones.vacaciones) dejarseTiempo(partida, decisiones);
   return decisiones;

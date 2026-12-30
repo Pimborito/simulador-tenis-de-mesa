@@ -92,7 +92,6 @@ export const PRECIOS = {
   },
   cursoPorModulo: { 1: 30000, 2: 55000, 3: 90000 },
   capacitacion: 45000,
-  pasantia: 2500000, // v0.164: cuatro semanas afuera, con viaje y estadía
 };
 
 // Lo que paga cada franja de una actividad y lo que da cada título (el jugador cobra premios chicos; lo grande es del

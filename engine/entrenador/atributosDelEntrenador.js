@@ -1,9 +1,10 @@
 // Los 9 atributos del entrenador (v0.162.0; números en data/atributosDeEntrenador.js). Cada uno es el nivel base (lo que jugó, su lectura,
-// los cursos y la práctica: ver NIVEL_DE_ENTRENADOR) más lo suyo, en `entrenador.atributos[clave] = { inicio, ganado }`: `inicio` es cómo
+// los cursos: ver NIVEL_DE_ENTRENADOR) más lo suyo, en `entrenador.atributos[clave] = { inicio, ganado }`: `inicio` es cómo
 // se reparte al empezar (suma cero) y `ganado`, lo que aprendió haciendo. Su nivel como profe es el promedio. No gasta azar.
 
 import { NIVEL_DE_ENTRENADOR } from '../../data/entrenador.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
+import { DE_AYUDANTE } from '../../data/carrera.js';
 import { ATRIBUTOS_DE_ENTRENADOR, ARRANQUE_DE_ATRIBUTOS as A, APRENDIZAJE as P, EFECTOS_DE_ATRIBUTOS as E, CAPACITACION_CON_TEMA, TIPOS_DE_ENTRENADOR, TOPES_POR_TIPO, TIPO_NATURAL_POR_PASADO } from '../../data/atributosDeEntrenador.js';
 import { aporteDeLaFormacion } from './cursos.js';
 import { titulosDe } from '../carrera/estudioYTrabajo.js';
@@ -16,7 +17,7 @@ export function nivelBase(entrenador) {
   const n = NIVEL_DE_ENTRENADOR;
   const aporte = aporteDeLaFormacion(entrenador.formacion);
   const nivel = n.base + entrenador.nivelComoJugador * n.porNivelComoJugador + (entrenador.lecturaTactica + aporte.lecturaTactica) * n.porLecturaTactica
-    + aporte.nivelDeProfe + Math.min(n.maximoPorPractica, entrenador.practica * n.porPractica);
+    + aporte.nivelDeProfe + (DE_AYUDANTE.pasados[entrenador.pasado?.clave]?.nivelDeProfe ?? 0);
   return limitar(nivel, n.minimo, n.maximo);
 }
 
@@ -115,7 +116,9 @@ export function aprender(entrenador, clave, veces = 1) {
   const falta = Math.max(0, P.maximo - valor) / P.tramo;
   // Lejos del tope de su tipo se aprende igual para todos; en los últimos puntos, cada vez más lento hasta frenar en él.
   const cercaDelTope = limitar((topeDelAtributo(entrenador, clave) - valor) / P.frenaDesde, 0, 1);
-  suyo.ganado += P.porVez * veces * carrera * falta * cercaDelTope;
+  // Cuanto más lleva aprendido entre los 9, más le cuesta todo: no se puede llenar todo y lo que más hace es en lo que termina siendo bueno.
+  const aprendido = CLAVES.reduce((s, k) => s + (entrenador.atributos[k]?.ganado ?? 0), 0);
+  suyo.ganado += P.porVez * veces * carrera * falta * cercaDelTope / (1 + aprendido / P.frenoPorLoAprendido);
 }
 
 /**

@@ -62,7 +62,7 @@ const alumnos = juego._partida().mundo.jugadores.filter((j) => j.profeId === e.p
 const profe = juego._partida().mundo.clubes.flatMap((c) => c.profes).find((p) => p.id === e.profeId);
 verificar(Boolean(profe.nivelPorCategoria) && alumnos.every((a) => a.estado.planificado && a.planDelEntrenador.cumpleEnElBanco > 0), 'el profe y los alumnos lo llevan puesto');
 
-// v0.164.0: la capacitación con tema y la pasantía.
+// v0.164.0: la capacitación con tema.
 const semanaDe = (tipo) => EVENTOS_CALENDARIO.filter((x) => x.tipo === tipo).map((x) => x.semana);
 verificar(semanaDe('capacitacion').length === 3, 'hay tres capacitaciones por año');
 juego._partida().economia.saldo = 20000000;
@@ -73,15 +73,13 @@ const ojoAntes = atributoDelEntrenador(coach(), 'ojo');
 juego.enviar({ tipo: 'decidir', decision: { capacitacion: 'ojo' } });
 avanzar();
 verificar(atributoDelEntrenador(coach(), 'ojo') > ojoAntes + 0.8, `la capacitación sube el tema elegido (${(atributoDelEntrenador(coach(), 'ojo') - ojoAntes).toFixed(1)})`);
-const bancoAntes = atributoDelEntrenador(coach(), 'banco');
-const ida = juego.enviar({ tipo: 'pasantia', temas: ['banco'] });
-verificar(ida.ok, `puede pedir la pasantía (${ida.motivo ?? ''})`);
-avanzar();
-const suProfe = () => juego._partida().mundo.clubes.flatMap((c) => c.profes).find((p) => p.id === coach().profeId);
-verificar(coach().pasantia?.semanas === 3 && !suProfe().nivelPorCategoria, 'está afuera y entrenan con un suplente');
-for (let i = 0; i < 3; i++) avanzar();
-verificar(!coach().pasantia && atributoDelEntrenador(coach(), 'banco') > bancoAntes + 3 && Boolean(suProfe().nivelPorCategoria), `vuelve con el salto (${(atributoDelEntrenador(coach(), 'banco') - bancoAntes).toFixed(1)})`);
-verificar(!juego.enviar({ tipo: 'pasantia', temas: ['banco'] }).ok || juego._partida().mundo.anio !== coach().ultimaPasantia, 'una por año');
+// v0.172.0: el freno por lo aprendido, sin pasantías.
+const fresco = () => ({ ...structuredClone(coach()), atributos: Object.fromEntries(Object.keys(coach().atributos).map((k) => [k, { inicio: 0, ganado: 0 }])) });
+const [solo, repartido] = [fresco(), fresco()];
+for (const k of Object.keys(repartido.atributos)) if (k !== 'banco') repartido.atributos[k].ganado = 20;
+aprender(solo, 'banco', 100); aprender(repartido, 'banco', 100);
+verificar(repartido.atributos.banco.ganado < solo.atributos.banco.ganado * 0.6, `cuanto más lleva aprendido, menos sube (${solo.atributos.banco.ganado.toFixed(1)} contra ${repartido.atributos.banco.ganado.toFixed(1)})`);
+verificar(!juego.enviar({ tipo: 'pasantia', temas: ['banco'] }).ok && !juego.enviar({ tipo: 'ver', pantalla: 'atributosDelEntrenador' }).datos.pasantia.sePuede, 'ya no hay pasantías');
 
 juego._partida().mundo.semana = semanaDe('capacitacion')[1] - 1;
 {

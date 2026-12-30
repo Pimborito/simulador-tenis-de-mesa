@@ -66,7 +66,7 @@ const nuevaVida = () => ({
   ayudante: { semanas: 0, sinClub: 0, relaciones: [], ofertas: 0, club: null, llego: null }, prestigio: { maximo: 0, llego: {} }, conGlobal: { jugador: 0, entrenador: 0 },
   cuentas: { jugador: nuevasCuentas(), entrenador: nuevasCuentas() },
   frenos: {}, principal: 0, entrenador: 0, prestigioAlTope: 0, estresAlto: 0, alumnos: [], nivelDeAlumnos: [], reclutados: 0, giras: 0, becas: 0, vacaciones: 0, semanasCon: {}, saldos: [],
-  aprobaciones: [], cargos: 0, talentos: 0, sumados: 0, clubes: 0, estudios: { capacitaciones: {}, pasantias: 0, gastado: 0 }, atributos: null,
+  aprobaciones: [], cargos: 0, talentos: 0, sumados: 0, clubes: 0, estudios: { capacitaciones: {} }, atributos: null,
 });
 
 export function crearSeguimiento(partida) {
@@ -203,9 +203,8 @@ export function crearSeguimiento(partida) {
     const { entrenador: e, usuario } = partida;
     vida.entrenador += 1;
     semanaHastaSerPrincipal(r);
-    const { curso, pasantia = 0 } = r.acciones ?? {};
+    const { curso } = r.acciones ?? {};
     if (curso?.tipo === 'capacitacion') contar(vida.estudios.capacitaciones, curso.tema);
-    if (pasantia) { vida.estudios.pasantias += 1; vida.estudios.gastado += real(pasantia); }
     if (e.atributos) vida.atributos = comoQuedo(e);
     vida.prestigio.maximo = Math.max(vida.prestigio.maximo, e.prestigio);
     for (const n of ESCALONES_DE_PRESTIGIO) if (e.prestigio >= n) vida.prestigio.llego[n] ??= usuario.edad;
@@ -362,8 +361,8 @@ export function crearSeguimiento(partida) {
         console.log(`   ayudante: ${comoLlegoAPrincipal()}`);
         console.log(`   prestigio: hasta ${Math.round(maximo)}${ESCALONES_DE_PRESTIGIO.map((n) => ` | ${n} ${llego[n] ? `a los ${llego[n]}` : 'nunca'}`).join('')} | marca global ${porciento(vida.conGlobal.entrenador / vida.entrenador)} del tiempo`);
         console.log(`   entrenador: ${anios(vida.entrenador)} años, ${anios(vida.principal)} de principal | alumnos ${media(vida.alumnos).toFixed(1)} en promedio, hasta ${Math.max(0, ...vida.alumnos)}, de nivel ${media(vida.nivelDeAlumnos).toFixed(1)} | reclutó ${vida.reclutados} | prestigio al tope ${porciento(vida.prestigioAlTope / Math.max(1, vida.principal))} del tiempo | estrés alto ${porciento(vida.estresAlto / vida.entrenador)}, vacaciones ${vida.vacaciones}`);
-        const { capacitaciones, pasantias, gastado } = vida.estudios;
-        console.log(`   estudió: capacitaciones ${Object.entries(capacitaciones).map(([k, n]) => `${k} ${n}`).join(', ') || 'ninguna'} | pasantías ${pasantias} (${millones(gastado)})`);
+        const { capacitaciones } = vida.estudios;
+        console.log(`   estudió: capacitaciones ${Object.entries(capacitaciones).map(([k, n]) => `${k} ${n}`).join(', ') || 'ninguna'}`);
         const q = vida.atributos;
         if (q) console.log(`   atributos al retirarse: nivel ${q.nivel} (sin aprender nada sería ${q.sinAprender}) | ${Object.entries(q.valores).map(([k, n]) => `${k} ${n}`).join(', ')}`);
         if (q) console.log(`   tipo: ${q.tipo} | en su tope: ${q.enElTope.join(', ') || 'ninguno'}`);

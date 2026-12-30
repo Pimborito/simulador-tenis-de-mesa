@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 0.172.0 | 30/12/2026 | Atributos del entrenador: se sacan las pasantías; la práctica ya no sube el nivel; los cursos suman 2, 4 y 6; cuanto más lleva aprendido, más lento aprende (`porVez` 0,1, `frenoPorLoAprendido` 160). Formato 33. Medido en dos carreras de entrenador: tras 22 años, de 68 a 89. Revisiones `atributos-del-entrenador`, `entrenador`, `guardado`, `arranque-de-ayudante` (corta), `api-contrato`, `lo-decidido` y `acciones-entrenador`: errores 0. |
 | 0.171.0 | 30/12/2026 | Pedido de interfaz: mirando un dobles o un mixto, el profe habla al cerrar cada set del rival que le va a sacar en el siguiente, y lo nombra. Revisiones `dobles-en-vivo`, `formas-de-jugar`, `consejos`, `golpes-posibles` y `api-contrato`: errores 0; el juego arma. |
 | 0.170.0 | 30/12/2026 | Dos pedidos de interfaz de la serie por equipos: `clubId` e `identidadDelClub` en cada equipo (en `null` si no es de un club) y `partidos` en la serie de cada resumen. Revisiones `series-en-vivo`, `api-en-vivo`, `dobles-en-vivo`, `api-guardado-en-vivo` y `api-contrato` con errores 0, y el juego arma. |
 | 0.169.0 | 30/12/2026 | Dos pedidos de interfaz: `situacion.posicion` y `posicionRival` llegan en los tres detalles del partido, y la prueba corta suma comprobar que el juego arma. Revisiones `detalle-del-partido` y `api-contrato` con errores 0, y el juego arma. |

@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 30/12/2026 | El entrenador llegaba al tope en todo. Sin pasantías; la práctica no sube el nivel (queda como requisito de los cursos); cursos de 2, 4 y 6; cuanto más lleva aprendido entre los 9, más lento aprende. Los pasados "De barrio" y "De club" suman 10 y 4 como profe para no quedar atrás. | Sí |
 | 30/12/2026 | En dobles y mixto el profe también habla entre sets mirando: del rival que le va a sacar al usuario en el set que sigue (nombrándolo), y su jugador le hace caso en la recepción como en singles. | Sí |
 | 30/12/2026 | La prueba corta de cada versión comprueba además que el juego arma; si falla no se sube. Dónde están parados los dos es del dibujo y llega en los tres detalles (la pelota y cómo queda cada golpe siguen siendo ayudas del táctico) | Sí |
 | 29/12/2026 | El ajuste entre sets nombra el saque del rival y dice una sola vez cómo recibirlo ("Ajuste: usa mucho el péndulo inverso; recibilo con flip.") | Sí |

@@ -15,7 +15,7 @@ export const ARRANQUES = {
   deAyudante: { nombre: 'De ayudante', edad: 24, edadMaxima: 50, techoMedio: [60, 74], talento: [1, 1.2], precocidad: [0.5, 0.8], perfilTmt: 'arranque', ahorros: 320000 },
 };
 // Arrancar de ayudante: el pasado de jugador se elige, y cada uno tiene un beneficio y una contra. Son ventajas de arranque, que con los años se compensan jugando.
-// nivel: hasta dónde llegó jugando; practica: franjas de clases que ya dio; reputacion: la que trae (de ella sale su prestigio); relacionAlumnos y relacionPrincipal:
+// nivel: hasta dónde llegó jugando; practica: franjas de clases que ya dio (para los cursos); nivelDeProfe: lo que esas clases le suman como profe; reputacion: la que trae (de ella sale su prestigio); relacionAlumnos y relacionPrincipal:
 // puntos sobre lo normal con los que arranca; ahorros: si no, los del arranque; afuera: la parte de la chance de que lo llamen otros clubes durante esos años.
 export const DE_AYUDANTE = {
   arranque: 'deAyudante',
@@ -23,11 +23,11 @@ export const DE_AYUDANTE = {
   pasados: {
     comedor: {
       nombre: 'De barrio', beneficio: 'Tenés mucha práctica enseñando y los chicos te siguen desde el primer día.', contra: 'No te conoce nadie: cuesta reclutar.',
-      nivel: 32, practica: 400, reputacion: { local: 0, nacional: 0 }, relacionAlumnos: 15, relacionPrincipal: 0,
+      nivel: 32, practica: 400, nivelDeProfe: 10, reputacion: { local: 0, nacional: 0 }, relacionAlumnos: 15, relacionPrincipal: 0,
     },
     club: {
       nombre: 'De club', beneficio: 'El principal ya te conoce: arrancás llevándote bien con él.', contra: 'Afuera del club no te conoce nadie: los demás tardan en llamarte.',
-      nivel: 50, practica: 150, reputacion: { local: 15, nacional: 0 }, relacionAlumnos: 0, relacionPrincipal: 25, afuera: { parte: 0.5, anios: 3 },
+      nivel: 50, practica: 150, nivelDeProfe: 4, reputacion: { local: 15, nacional: 0 }, relacionAlumnos: 0, relacionPrincipal: 25, afuera: { parte: 0.5, anios: 3 },
     },
     granTorneo: {
       nombre: 'De selección', beneficio: 'Te conocen de jugar: más prestigio y nivel, así que reclutás mejor.', contra: 'Nunca diste clases: los chicos arrancan fríos con vos y te quedaron pocos ahorros.',

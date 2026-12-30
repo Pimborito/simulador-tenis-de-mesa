@@ -16,7 +16,7 @@ export const CURSOS = {
   // Un módulo se lleva sábado y domingo a la mañana: esas franjas no se entrena ni se juega.
   franjasDelModulo: [['sabado', 'manana'], ['sabado', 'tarde'], ['domingo', 'manana']],
   // Lo que da cada nivel al completarlo: lectura táctica y nivel como profe (ver NIVEL_DE_ENTRENADOR).
-  porNivel: { 1: { lecturaTactica: 2, nivelDeProfe: 8, cumplePlan: 0.04 }, 2: { lecturaTactica: 3, nivelDeProfe: 8, cumplePlan: 0.04 }, 3: { lecturaTactica: 4, nivelDeProfe: 8, cumplePlan: 0.04 } },
+  porNivel: { 1: { lecturaTactica: 2, nivelDeProfe: 2, cumplePlan: 0.04 }, 2: { lecturaTactica: 3, nivelDeProfe: 4, cumplePlan: 0.04 }, 3: { lecturaTactica: 4, nivelDeProfe: 6, cumplePlan: 0.04 } },
   // Lo que habilitan (ver engine/entrenador/cursos.js, puedeSerTecnicoDe).
   alcances: { 2: ['seleccionJuvenil'], 3: ['seleccionJuvenil', 'seleccionMayor', 'torneosInternacionales'] },
   // Capacitaciones y Training Camp con entrenador extranjero (calendario real): un fin de semana que suma contactos y
@@ -118,8 +118,8 @@ export const ACCIONES = {
 };
 
 // Nivel del entrenador como profe (lo que aporta a la calidad de la sesión: 0,7 + nivel/100 × 0,6): sale del nivel que
-// tuvo como jugador, la lectura táctica, los cursos y la práctica.
-export const NIVEL_DE_ENTRENADOR = { base: 20, porNivelComoJugador: 0.22, porLecturaTactica: 0.1, porPractica: 0.03, maximoPorPractica: 12, minimo: 20, maximo: 95 };
+// tuvo como jugador, la lectura táctica y los cursos (la práctica solo cuenta para poder anotarse a los cursos).
+export const NIVEL_DE_ENTRENADOR = { base: 20, porNivelComoJugador: 0.22, porLecturaTactica: 0.1, minimo: 20, maximo: 95 };
 
 // Scouting de talentos: cada observación achica el error con que se estima el potencial. Se ve a chicos de hasta 17 años
 // de otros clubes y del Interescuelas/TMT; el informe da un rango de potencial (techo medio estimado).

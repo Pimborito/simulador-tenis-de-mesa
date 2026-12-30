@@ -42,7 +42,8 @@ export const ARRANQUE_DE_ATRIBUTOS = {
 };
 
 export const APRENDIZAJE = {
-  porVez: 0.06, // lo que sube una vez, con el atributo bajo
+  porVez: 0.1, // lo que sube una vez, con el atributo bajo y sin nada aprendido
+  frenoPorLoAprendido: 160, // con esta cantidad de puntos aprendidos entre los 9, todo sube a la mitad
   maximo: 99,
   minimo: 20,
   tramo: 79, // lo que falta para el máximo se compara con esto: cuanto más alto, menos sube
@@ -65,12 +66,5 @@ export const EFECTOS_DE_ATRIBUTOS = {
   semanasDePlanificacion: 2, // lo que le dura al alumno la semana bien (o mal) planificada
 };
 
-// Las formas de estudiar (v0.164.0): la capacitación de un fin de semana, con el tema que elija, y la pasantía afuera. `veces` es lo que
-// suma de golpe (como tantas veces de APRENDIZAJE.porVez).
-export const CAPACITACION_CON_TEMA = { veces: 50, temaPorDefecto: 'lectura' };
-export const PASANTIA = {
-  semanas: 4, maximoDeTemas: 2,
-  veces: { 1: 200, 2: 100 }, // por tema, según cuántos elija
-  nivelDelSuplente: 40, // con lo que entrenan sus alumnos mientras no está
-  textos: { salio: 'Te fuiste de pasantía: son {semanas} semanas sin estar con tus alumnos', volvio: 'Volviste de la pasantía: aprendiste mucho de {temas}' },
-};
+// La capacitación de un fin de semana, con el tema que elija (v0.164.0): `veces` es lo que suma de golpe (como tantas veces de APRENDIZAJE.porVez).
+export const CAPACITACION_CON_TEMA = { veces: 30, temaPorDefecto: 'lectura' };

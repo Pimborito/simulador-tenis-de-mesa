@@ -68,6 +68,7 @@ for (const pantalla of ['inicio', 'plantel', 'economia', 'legado', 'puestoDePrin
   const v = await juego.enviar({ tipo: 'ver', pantalla });
   ver(v.ok, `pantalla ${pantalla}${v.ok ? '' : `: ${v.motivo}`}`);
 }
+await juego.enviar({ tipo: 'responderTodos' }); // al empezar pregunta el tipo de entrenador
 ver((await juego.enviar({ tipo: 'continuar' })).ok, 'se juega la primera semana por la API');
 
 console.log(`\nCon el decisor automático, ${anios} años, ${vidas} vidas por pasado:`);

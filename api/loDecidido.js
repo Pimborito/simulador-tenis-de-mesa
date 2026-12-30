@@ -109,11 +109,10 @@ function cosasDelEntrenador(partida, decisiones) {
   /** Algo de un alumno, que se pierde también si dejó de ser suyo. */
   const de = (id, cosa) => ({ ...cosa, poner: (d) => (alumnosDelEntrenador(partida.mundo, partida.entrenador).some((a) => a.id === id) ? cosa.poner(d) : { ok: false, motivo: 'Ya no es alumno tuyo' }) });
   const conTiempo = (r) => (r.ok ? r : { ok: false, motivo: 'No te queda tiempo esta semana' }); // con el mismo alumno, es lo único que puede faltar
-  const { planes = {}, plan, giras = [], beca, vacaciones, pasantia } = decisiones;
+  const { planes = {}, plan, giras = [], beca, vacaciones } = decisiones;
   return {
-    base: { ...sin(decisiones, ['vacaciones', 'pasantia']), ...entrenador.decisionesVacias(), planGeneral: decisiones.planGeneral ?? null },
+    base: { ...sin(decisiones, ['vacaciones']), ...entrenador.decisionesVacias(), planGeneral: decisiones.planGeneral ?? null },
     cosas: [
-      pasantia && { clave: 'pasantia', texto: 'La pasantía', poner: (d) => entrenador.irDePasantia(partida, d, { temas: pasantia }), sacar: (d) => { delete d.pasantia; } },
       vacaciones && { clave: 'vacaciones', texto: 'Las vacaciones', poner: (d) => entrenador.irDeVacaciones(partida, d, {}), sacar: (d) => { delete d.vacaciones; } },
       ...lista('presencia').map((clave) => ({ clave: `presencia:${clave}`, texto: `Ir a ${eventos.get(clave) ?? 'una competencia'}`, poner: (d) => entrenador.alternarPresencia(partida, d, { clave }), sacar: (d) => { d.presencia = sinUno(d.presencia, clave); } })),
       ...Object.entries(DE_CADA_ALUMNO).flatMap(([clave, texto]) => lista(clave).map((id) => de(id, {
