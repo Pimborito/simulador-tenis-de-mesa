@@ -349,8 +349,6 @@ Las metas y los logros no se deciden: se revisan solos al cerrar el año y al re
 | --- | --- | --- | --- |
 | `curso` | `decidir` | `true` | Solo con un módulo esta semana del nivel que cursás y con la edad y la práctica que pide; ocupa sábado y domingo a la mañana (no entrenás ni jugás); sin plata el motor lo saltea. |
 | `capacitacion` | `decidir` | el tema o `true` | Solo de entrenador y con una capacitación esta semana (hay tres por año); no pide nivel; sube el atributo elegido (`true` es lectura táctica) y la primera del año suma lectura y contactos. En el freno `cursoDisponible` hay una opción por tema (`anotarme` o `anotarme:<tema>`). |
-
-**Pasantía:** se sacó en la v0.172.0. `atributosDelEntrenador` todavía trae `pasantia` apagada (`sePuede: false`, con su motivo) hasta que la pantalla deje de mostrarla; el mensaje `pasantia` ya no existe.
 | `cursoDisponible` | `freno` | `anotarme` o `ahora no` | Aparece cuando hay algo que se puede hacer; anotarme equivale a mandar `curso` o `capacitacion`. |
 
 ### Técnico de la Selección — pantalla `tecnico` (entrenador, solo lectura)

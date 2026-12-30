@@ -79,7 +79,7 @@ const [solo, repartido] = [fresco(), fresco()];
 for (const k of Object.keys(repartido.atributos)) if (k !== 'banco') repartido.atributos[k].ganado = 20;
 aprender(solo, 'banco', 100); aprender(repartido, 'banco', 100);
 verificar(repartido.atributos.banco.ganado < solo.atributos.banco.ganado * 0.6, `cuanto más lleva aprendido, menos sube (${solo.atributos.banco.ganado.toFixed(1)} contra ${repartido.atributos.banco.ganado.toFixed(1)})`);
-verificar(!juego.enviar({ tipo: 'pasantia', temas: ['banco'] }).ok && !juego.enviar({ tipo: 'ver', pantalla: 'atributosDelEntrenador' }).datos.pasantia.sePuede, 'ya no hay pasantías');
+verificar(!juego.enviar({ tipo: 'pasantia', temas: ['banco'] }).ok && !('pasantia' in juego.enviar({ tipo: 'ver', pantalla: 'atributosDelEntrenador' }).datos), 'ya no hay pasantías');
 
 juego._partida().mundo.semana = semanaDe('capacitacion')[1] - 1;
 {

@@ -13,6 +13,7 @@ import { vistaDelPlantel } from '../../api/vistas/plantel.js';
 import { vistaDePresencia } from '../../api/vistas/presencia.js';
 import { vistaDeTorneosDeAlumnos } from '../../api/vistas/torneosDeAlumnos.js';
 import { anotarHistorialDeAlumnos } from '../../engine/entrenador/torneosDeAlumnos.js';
+import { crearJuego } from '../../api/juego.js';
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { argumento } from './comun.js';
 
@@ -94,6 +95,8 @@ const { detalle } = vistaDeTorneosDeAlumnos(p, { alumnoId: conMas.id });
 verificar(detalle.anio === conMas.anios[0] && detalle.torneos.every((t) => t.anio === detalle.anio && t.semana && t.titulo && t.resultado), `${conMas.nombre}, ${detalle.anio}: ${detalle.torneos.length} torneos escritos`);
 verificar(conMas.anios.reduce((s, anio) => s + vistaDeTorneosDeAlumnos(p, { alumnoId: conMas.id, anio }).detalle.torneos.length, 0) === conMas.jugados, `sumando sus años (${conMas.anios.join(', ')}) da sus ${conMas.jugados}`);
 verificar(completo.detalle === null && vistaDeTorneosDeAlumnos(p, { alumnoId: 'nadie' }).detalle === null, 'sin alumno, o uno que no está, no hay detalle');
+const porLaApi = crearJuego({ partida: p }).enviar({ tipo: 'ver', pantalla: 'torneosDeAlumnos', alumnoId: conMas.id, anio: conMas.anios[0] });
+verificar(porLaApi.ok && igual(porLaApi.datos.detalle, detalle), 'pedido por la API, como la pantalla, llega el mismo detalle');
 const pesa = JSON.stringify(p.entrenador.historialDeAlumnos).length;
 console.log(`        pesa ${Math.round(pesa / 1024)} KB sin comprimir (${Math.round(pesa / total)} bytes por torneo) de ${Math.round(JSON.stringify(empaquetar(p)).length / 1024)} KB de la partida`);
 const anioViejo = Math.min(...completo.historial.flatMap((a) => a.anios));

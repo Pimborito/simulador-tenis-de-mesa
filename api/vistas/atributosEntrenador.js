@@ -9,8 +9,6 @@ const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(mo
 export function vistaDeAtributosDelEntrenador(partida) {
   const { entrenador } = partida;
   return {
-    // La pasantía se sacó en la v0.172.0: queda apagada hasta que la pantalla deje de mostrarla.
-    pasantia: { semanas: 0, maximoDeTemas: 0, costo: dinero(0), sePuede: false, motivo: 'Las pasantías se sacaron del juego', enCurso: null, decidido: null },
     nivel: nivelSegunAtributos(entrenador),
     tipo: {
       clave: tipoDelEntrenador(entrenador), nombre: TIPOS_DE_ENTRENADOR[tipoDelEntrenador(entrenador)].nombre[entrenador.sexo === 'f' ? 'f' : 'm'],
