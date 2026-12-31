@@ -10,7 +10,7 @@
 //   pasaron: [{ id, nombre, desde, hasta, clinica }] }. Se va con el club: al venderlo suma lo que se recupera. Sin centro todo da igual, el azar incluido.
 
 import { ALTO_RENDIMIENTO as A } from '../../data/altoRendimiento.js';
-import { MEJORAS } from '../../data/club.js';
+import { MEJORAS, OBRAS } from '../../data/club.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { NOMBRES, APELLIDOS } from '../../data/nombres.js';
 import { asentar, precio } from '../economia/cuenta.js';
@@ -19,6 +19,7 @@ import { hashDeTexto, mezclaDeTexto } from '../util.js';
 import { aportarAlClub, retirable } from './caja.js';
 import { yaAprovechoTodo } from './entrenarEnAltoRendimiento.js';
 import { mejorasDelClub } from './local.js';
+import { centroEnObra, empezarObra, motivoPorLaObraGrande, sacarObraDelCentro } from './obras.js';
 
 const clubDe = ({ mundo, club }) => (club ? mundo.clubes.find((c) => c.id === club.clubId) : null);
 const hoy = ({ mundo }) => ({ anio: mundo.anio, semana: mundo.semana });
@@ -37,7 +38,7 @@ export const gastoDelCentro = (tipo) => A.costoSemanal + A.entrenadores[tipo].su
 export const costoSemanalDelCentro = (economia, tipo) => precio(economia, gastoDelCentro(tipo));
 export const sueldoDelEntrenador = (economia, tipo) => precio(economia, A.entrenadores[tipo].sueldoSemanal);
 /** Lo que se recupera al cerrarlo o al vender el club, a precios de hoy (0 si el club no tiene). */
-export const recuperoDelCentro = (economia, club) => (club.altoRendimiento ? precio(economia, A.apertura * A.recuperoAlCerrar) : 0);
+export const recuperoDelCentro = (economia, club) => (club.altoRendimiento || centroEnObra(club) ? precio(economia, A.apertura * A.recuperoAlCerrar) : 0);
 
 /** Quién pone la plata para abrirlo hoy: la caja, sin tocar su reserva, y el dueño el resto. */
 export function quienPagaElCentro(partida) {
@@ -61,8 +62,11 @@ export function requisitosDelCentro(partida) {
 export function motivoDeNoAbrirElCentro(partida) {
   if (!partida.club) return 'El centro es para un club propio';
   if (centroDe(partida)) return 'Tu club ya tiene su centro';
+  if (centroEnObra(clubDe(partida))) return 'El centro está en obra';
   const falta = requisitosDelCentro(partida).find((r) => !r.cumple);
   if (falta) return falta.motivo;
+  const obra = motivoPorLaObraGrande(clubDe(partida), OBRAS.semanasDelCentro);
+  if (obra) return obra;
   if (partida.economia.saldo < quienPagaElCentro(partida).dueño) return 'No alcanza con lo que sobra en la caja del club y lo que tenés vos';
   return null;
 }
@@ -76,7 +80,7 @@ function nuevoEntrenador(partida, tipo) {
 
 const ELEGIR_ENTRENADOR = `El entrenador del centro es uno de: ${TIPOS_DE_ENTRENADOR.join(', ')}`;
 
-/** Lo abre con el entrenador elegido. @returns {{ ok: boolean, motivo?: string }} */
+/** Empieza su obra con el entrenador elegido (v0.176.0: se paga ahora y abre al terminar). @returns {{ ok: boolean, motivo?: string }} */
 export function abrirElCentro(partida, tipo) {
   const motivo = motivoDeNoAbrirElCentro(partida);
   if (motivo) return { ok: false, motivo };
@@ -84,7 +88,8 @@ export function abrirElCentro(partida, tipo) {
   const { costo, dueño } = quienPagaElCentro(partida);
   if (dueño > 0) aportarAlClub(partida, dueño);
   asentar(partida.club.caja, 'gasto', 'inversion', costo);
-  clubDe(partida).altoRendimiento = { desde: hoy(partida), semanas: 0, sinPagar: 0, entrenador: nuevoEntrenador(partida, tipo), alumnos: [], clinica: [], vinieron: [], pasaron: [] };
+  const { nombre } = nuevoEntrenador(partida, tipo);
+  empezarObra(clubDe(partida), { que: 'centro', entrenador: { tipo, nombre }, semanas: OBRAS.semanasDelCentro }, hoy(partida));
   return { ok: true };
 }
 
@@ -108,9 +113,10 @@ export function cambiarEntrenador(partida, tipo) {
 /** Lo cierra y la caja recupera una parte. @returns {{ ok: boolean, motivo?: string, recupero?: number }} */
 export function cerrarElCentro(partida) {
   const club = clubDe(partida);
-  if (!club?.altoRendimiento) return { ok: false, motivo: SIN_CENTRO };
+  if (!club?.altoRendimiento && !(club && centroEnObra(club))) return { ok: false, motivo: SIN_CENTRO };
   const recupero = asentar(partida.club.caja, 'ingreso', 'ventaDelCentro', recuperoDelCentro(partida.economia, club));
   delete club.altoRendimiento;
+  sacarObraDelCentro(club);
   return { ok: true, recupero };
 }
 

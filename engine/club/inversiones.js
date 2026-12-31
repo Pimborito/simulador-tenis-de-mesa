@@ -1,7 +1,7 @@
 // Inversiones del club propio (v0.29; v0.71: mesas de torneo, mejoras con nombre y financiar): sumar mesas, pasarlas a mesas de
 // torneo e instalar las mejoras del catálogo (MEJORAS de data/club.js). Se pagan de la caja del club, que tiene que tener la plata:
 // salvo que el dueño pida financiar, y entonces el banco presta lo que falta (nunca con la caja en rojo). Valores en data/club.js.
-// v0.73: también renovar lo gastado (mesas y mejoras vuelven a condición 1).
+// v0.73: también renovar lo gastado (mesas y mejoras vuelven a condición 1). v0.176.0: las mejoras que tardan más de una semana quedan en obra (obras.js).
 // Vender está en venta.js.
 
 import { INVERSIONES } from '../../data/club.js';
@@ -9,6 +9,7 @@ import { asentar } from '../economia/cuenta.js';
 import { pedirPrestamoDelClub } from './caja.js';
 import { costoDeMesaNueva, costoDeSubirAMesaDeTorneo, costoDeMejora, costoDeRenovarMesas, costoDeRenovarMejora, condicionDeMesas, mesasDeTorneoDelClub, mejorasDelClub, motivoDeNoInstalar } from './local.js';
 import { condicionDelClub } from './desgaste.js';
+import { empezarObra, semanasDeMejora } from './obras.js';
 
 const clubDe = (partida) => partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
 
@@ -51,15 +52,14 @@ export function subirMesasATorneo(partida, cantidad, { financiar = false } = {})
   return pago;
 }
 
-/** Instala una mejora del catálogo en el local. @returns {{ ok: boolean, motivo?: string, costo?: number }} */
+/** Instala una mejora del catálogo en el local, o empieza su obra: se paga entera ahora. @returns {{ ok: boolean, motivo?: string, costo?: number }} */
 export function instalarMejora(partida, id, { financiar = false } = {}) {
   const club = clubDe(partida);
   const motivo = motivoDeNoInstalar(club, id);
   if (motivo) return { ok: false, motivo };
   const pago = cobrarInversion(partida, costoDeMejora(partida.economia, id), financiar);
   if (!pago.ok) return pago;
-  club.mejoras = [...mejorasDelClub(club), id];
-  delete condicionDelClub(club).mejoras[id]; // nueva: condición 1
+  empezarObra(club, { que: 'mejora', id, semanas: semanasDeMejora(id) }, { anio: partida.mundo.anio, semana: partida.mundo.semana });
   return pago;
 }
 

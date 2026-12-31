@@ -4,6 +4,8 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 31/12/2026 | Las mejoras del club propio tardan: lanzabolas, mesas y renovar 1 semana; estacionamiento, piso y luces y sala de video 2; vestuario y cantina 3; visitantes 4; kinesiología 5; gimnasio 6; centro 12. Se paga al empezar; una obra grande (3 o más) a la vez; solo piso y luces baja algo mientras se hace (5 % menos en los entrenamientos); al vender, la obra cuenta como terminada | Sí |
+| 31/12/2026 | Con el plantel de profes completo se puede despedir a uno y contratar a otro en la misma semana | Sí |
 | 31/12/2026 | Después de fundar o comprar el club, solo se cambia el diseño de la camiseta: el escudo y los colores quedan | Sí |
 | 31/12/2026 | Camisetas del club propio: con marcas y precios (las buenas cuestan más y dan visibilidad); un auspiciante opcional cubre una parte y el resto lo paga el club, mitad y mitad o los jugadores; al renovar cambia el diseño, nunca los colores. La marca propia se suma con el negocio propio (v0.175.0). | Vigente |
 | 31/12/2026 | Los WTT de mayores pagan los premios reales de singles según la ronda, solo al usuario; dobles queda para después y sin descontar impuestos | Sí |

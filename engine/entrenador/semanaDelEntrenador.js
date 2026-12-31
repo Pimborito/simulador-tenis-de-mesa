@@ -44,6 +44,7 @@ import { aplicarActividad } from '../estado.js';
 import { aplicarAnalisisVideo } from '../semana.js';
 import { multiplicadorDeVideos } from '../club/local.js';
 import { desgastarLocal } from '../club/desgaste.js';
+import { avanzarObras } from '../club/obras.js';
 import { cambiarRelacion } from '../carrera/profe.js';
 import { puedeAnotarseAlModulo, registrarModulo, aporteDeLaFormacion, moduloDelEvento } from './cursos.js';
 import { alumnosDelEntrenador, alumnoDeNuevo, profeDelEntrenador, sincronizarProfe, asignarAlumnosAlAyudante } from './profeDelUsuario.js';
@@ -320,7 +321,10 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   if ((finDeAnio && usuario.edad >= RETIRO.edadVoluntaria) || usuario.edad >= RETIRO.edadObligatoria) {
     frenos.push({ tipo: 'retiroDisponible', obligatorio: usuario.edad >= RETIRO.edadObligatoria });
   }
-  if (partida.club) desgastarLocal(partida); // el local se gasta con la semana (v0.73)
+  if (partida.club) {
+    desgastarLocal(partida); // el local se gasta con la semana (v0.73)
+    avanzarObras(partida.mundo.clubes.find((c) => c.id === partida.club.clubId), { anio: partida.mundo.anio, semana: partida.mundo.semana }); // y las obras avanzan (v0.176.0)
+  }
   frenos.push(...liquidarSemana(partida, { acciones, curso: hechoDeCurso, ventas: acciones.reventa ? ventasDeMaterial(partida.economia, entrenador, partida.club ? sociosDelClub(mundo, partida.club.clubId) : delMundo, { propio: !!partida.club }) : 0, titulos, anioAntes: anio }));
   frenos.push(...cerrarSemanaDeEstres(partida, { usadas: presupuesto.usadas, libre: presupuesto.libre, torneos: presentes?.size ?? 0, clubEnApuros: frenos.some((f) => f.tipo === 'clubEnApuros'), vacaciones }));
   if (bloqueos.length) frenos.push({ tipo: 'sinPlata', bloqueos });

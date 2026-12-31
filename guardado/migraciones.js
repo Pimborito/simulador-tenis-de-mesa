@@ -19,6 +19,7 @@ export const MIGRACIONES = {
   // 32 → 33 (v0.172.0): se sacaron las pasantías; lo aprendido en las que hizo queda.
   32: (datos) => { delete datos.entrenador?.pasantia; delete datos.entrenador?.ultimaPasantia; return datos; },
   33: (datos) => { if (datos.entrenador) datos.entrenador.historialDeAlumnos ??= {}; return datos; }, // v0.173.0: lo anterior no quedó guardado
+  34: (datos) => datos, // v0.176.0: `club.obras` es opcional: las partidas viejas no tienen obras en marcha
   31: (datos) => datos, // v0.166.0: `entrenador.tipo` se elige al cargar (freno `tipoDeEntrenador`)
   30: (datos) => { if (datos.entrenador && datos.usuario) datos.entrenador.atributos ??= arrancarAtributos(datos.usuario, datos.entrenador); return datos; },
   29: (datos) => guardarLasEdiciones(datos),

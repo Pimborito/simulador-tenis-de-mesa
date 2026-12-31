@@ -178,7 +178,7 @@ function llevarLaEscuelita(partida) {
 const mejorEntrenador = (economia, sobra) => [...TIPOS_DE_ENTRENADOR].reverse().find((tipo) => sobra >= sueldoDelEntrenador(economia, tipo) * PERFIL.centro.margen) ?? null;
 
 /**
- * El centro de alto rendimiento (v0.129.0): lo abre si le sobra para pagarlo y el club lo puede mantener, y si el club no cubre lo que gasta baja de entrenador o lo cierra. Dos veces por año mira si le
+ * El centro de alto rendimiento (v0.129.0): lo abre si le sobra para pagarlo y el club lo puede mantener, y si el club no cubre lo que gasta baja de entrenador o lo cierra. Abrirlo es una obra (v0.176.0): los lugares se llenan cuando termina. Dos veces por año mira si le
  * conviene otro entrenador. Los lugares y la clínica son para los que más prometen; el que ya aprovechó todo lo deja cuando hay otro.
  */
 function llevarElCentro(partida) {
@@ -200,6 +200,7 @@ function llevarElCentro(partida) {
     const tipo = mejorEntrenador(economia, sobra + sueldoDelEntrenador(economia, centro.entrenador.tipo)) ?? TIPOS_DE_ENTRENADOR[0];
     if (tipo !== centro.entrenador.tipo) cambiarEntrenador(partida, tipo);
   }
+  if (!centroDe(partida)) return; // todavía en obra (v0.176.0)
   const promete = (a) => { const informe = informeDe(entrenador, a); return informe ? (informe.potencial[0] + informe.potencial[1]) / 2 : nivelGeneral(a) + PERFIL.centro.porAnioQueLeFalta * (18 - a.edad); };
   const losQueMasPrometen = (chicos) => chicos.sort((a, b) => promete(b) - promete(a));
   for (const a of losQueMasPrometen(sociosDelClub(mundo, propio.clubId).filter((j) => !motivoDeNoEntrar(partida, j, { mirarLugares: false })))) {

@@ -693,3 +693,5 @@ Hecho por el chat de interfaz y comprobado en el código:
 - [ ] (31/12) **Para el chat de interfaz (v0.175.2):** resuelto el pedido de los profes del club: `personal.paraContratar`, y en cada profe `costoDeDespido`, `edad`, `sexo` y `aspecto` (ver `api/LEEME.md`).
 - [x] (31/12) ¿Se saca el cambio de colores? Sí, v0.175.1: después de fundar o comprar solo se cambia el diseño de la camiseta.
 - [ ] (31/12) **Para el chat de interfaz (v0.175.1):** al cambiar la identidad del club ya no se ofrecen escudo ni colores, solo el diseño de la camiseta. El pedido del aviso sin club ("Ayudante en…") también quedó resuelto.
+- [x] (31/12) Pedidos de interfaz: las obras del local tardan semanas y cambiar un profe en la misma semana. Hecho en v0.176.0.
+- [ ] (31/12) **Para el chat de interfaz (v0.176.0):** resueltos los dos pedidos. En `club.local`: `catalogo[].semanas/obraGrande/enObra`, `obras`, `avisoDeObra`; en `altoRendimiento`: `enObra` y `semanasDeObra` (mientras está en obra, `abrir` y `centro` son `null`). Ver `api/LEEME.md`.

@@ -3,7 +3,7 @@
 // que se puede decidir esta semana. Solo lee: no cambia la partida. Cada decisión dice cómo se ejecuta (`via`) y qué restricciones tiene.
 
 import { personaDelProfe } from '../../engine/carrera/aspecto.js';
-import { CAJA, CAMISETAS, FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
+import { CAJA, CAMISETAS, FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, OBRAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { cuotaDeLaSemana, cuotasQueFaltan, deudaTotal } from '../../engine/economia/prestamos.js';
@@ -17,6 +17,7 @@ import {
   mejorasDelClub, mesasDeTorneoDelClub, topeDeMejoras, mantenimientoDelLocal, atractivoDelLocal, costoDeMesaNueva, costoDeSubirAMesaDeTorneo,
   costoDeMejora, recuperoDeMesa, recuperoDeMejora, motivoDeNoInstalar, condicionDeMesas, condicionDeMejora, costoDeRenovarMesas, costoDeRenovarMejora,
 } from '../../engine/club/local.js';
+import { esObraGrande, mejorasEnObra, obrasDelClub, rendimientoPorLasObras } from '../../engine/club/obras.js';
 import { otraMesa } from '../../engine/club/otraMesa.js';
 import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { esDelCatalogo } from '../../engine/club/identidad.js';
@@ -199,10 +200,10 @@ function vistaConClub(partida, decisiones) {
       { clave: 'cambiarIdentidad', texto: 'Cambiar el diseño de la camiseta', via: VIA.accion, pide: '{ identidad }', restricciones: 'Solo un club que no es del catálogo (`puedeCambiarLaIdentidad`); gratis y en el momento; solo cambia `camiseta.patron`: el escudo y los colores van como los tiene el club; las piezas están en `arte.identidadDeClubes`' },
       { clave: 'cuotaFactor', texto: 'Cambiar la cuota', via: VIA.decidir, pide: 'número', restricciones: `Entre ${INGRESOS.cuotaMinima} y ${INGRESOS.cuotaMaxima} de la cuota estándar; una acción de gestión; si pasa de \`cuota.aceptan\` se van socios en cada libro de pases y entran menos` },
       { clave: 'contratar', texto: 'Contratar profes', via: VIA.decidir, pide: '[nivel, ...]', restricciones: `Hasta ${maximoDeProfes(club)} profes contratados (uno cada tres mesas, más uno); una acción por profe; cobran sueldo semanal` },
-      { clave: 'despedir', texto: 'Despedir profes', via: VIA.decidir, pide: '[idDelProfe, ...]', restricciones: 'Nunca al dueño ni dejando al club sin profes; cuesta 4 semanas de sueldo; una acción por profe' },
+      { clave: 'despedir', texto: 'Despedir profes', via: VIA.decidir, pide: '[idDelProfe, ...]', restricciones: 'Nunca al dueño ni dejando al club sin profes; cuesta 4 semanas de sueldo; una acción por profe; se hace antes que `contratar`, así en la misma semana se cambia uno' },
       { clave: 'mesas', texto: 'Sumar mesas', via: VIA.decidir, pide: 'cantidad', restricciones: `Hasta ${INVERSIONES.ampliarLocal.maximoDeMesas} mesas; sale de la caja del club (con \`financiar\`, el banco presta lo que falta); sube el alquiler; una acción` },
       { clave: 'mesasDeTorneo', texto: 'Pasar mesas comunes a mesas de torneo', via: VIA.decidir, pide: 'cantidad', restricciones: 'Solo mesas comunes; suman atractivo y mantenimiento; sale de la caja (o `financiar`); una acción' },
-      { clave: 'mejorar', texto: 'Instalar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.catalogo` con `puedeInstalar`; una mejora cada dos mesas; sale de la caja (o `financiar`); una acción por mejora' },
+      { clave: 'mejorar', texto: 'Instalar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.catalogo` con `puedeInstalar`; una mejora cada dos mesas; se paga al empezar (caja o `financiar`) y tarda sus `semanas`; una sola obra grande a la vez; una acción por mejora' },
       { clave: 'renovarMesas', texto: 'Renovar las mesas del local', via: VIA.decidir, pide: 'true', restricciones: 'Cuesta `local.costoDeRenovarMesas` (por lo gastado) y deja las mesas al 100 %; con `financiar`, el banco presta lo que falta; gasta una acción de gestión' },
       { clave: 'renovarMejoras', texto: 'Renovar mejoras del local', via: VIA.decidir, pide: '[idDeLaMejora, ...]', restricciones: 'Ids de `local.mejoras`; cuesta su `costoDeRenovar` y la deja al 100 %; gasta una acción de gestión cada una' },
       { clave: 'turnos', texto: 'Elegir los turnos de entrenamiento del club', via: VIA.decidir, pide: '[{ dia, franja }, ...]', restricciones: `Entre ${TURNOS.minimo} y ${TURNOS.maximo} turnos sin repetir; son los que usa el jugador del usuario cuando entrena en este club (v0.75). Sin elegir, salen del id del club. Cambiarlos no cuesta nada` },
@@ -278,9 +279,16 @@ function vistaDelLocal(partida, club) {
       const motivo = motivoDeNoInstalar(club, id);
       return {
         id, nombre: m.nombre, costo: dinero(costoDeMejora(economia, id)), mantenimiento: dinero(precio(economia, m.mantenimiento)), mesasMinimas: m.mesasMinimas,
-        efectos: efectos(m), instalada: puestas.includes(id), puedeInstalar: !motivo, motivoDeNo: motivo,
+        efectos: efectos(m), semanas: m.semanas, obraGrande: esObraGrande(m.semanas), instalada: puestas.includes(id), enObra: mejorasEnObra(club).includes(id), puedeInstalar: !motivo, motivoDeNo: motivo,
       };
     }),
+    // Lo que está en obra (v0.176.0): se pagó al empezar y sirve recién al terminar.
+    obras: obrasDelClub(club).map((o) => ({
+      clave: o.que === 'centro' ? 'centroDeAltoRendimiento' : o.id, nombre: o.que === 'centro' ? 'Centro de alto rendimiento' : MEJORAS[o.id].nombre,
+      semanas: o.semanas, quedan: o.quedan, obraGrande: esObraGrande(o.semanas), texto: `${cantidad(o.quedan, 'semana')} de obra`,
+    })),
+    avisoDeObra: rendimientoPorLasObras(club) < 1 ? `Con el piso en obra, los entrenamientos rinden un ${Math.round((1 - OBRAS.rendimientoConElPisoEnObra) * 100)} % menos` : null,
+    obraGrandeDesde: OBRAS.grandeDesde,
     venta: {
       mesasQueSePuedenVender: vendibles,
       recuperoPorMesaComun: dinero(recuperoDeMesa(economia, { condicion: condicionDeMesas(club) })), recuperoPorMesaDeTorneo: dinero(recuperoDeMesa(economia, { deTorneo: true, condicion: condicionDeMesas(club) })),

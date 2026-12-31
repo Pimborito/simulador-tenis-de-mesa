@@ -5,6 +5,8 @@ import { ALTO_RENDIMIENTO as A } from '../../data/altoRendimiento.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { distanciaKm } from '../../data/geografia.js';
 import { cuentaDelClub } from '../../engine/club/caja.js';
+import { centroEnObra } from '../../engine/club/obras.js';
+import { OBRAS } from '../../data/club.js';
 import {
   TIPOS_DE_ENTRENADOR, centroDe, costoDeAbrirElCentro, costoSemanalDelCentro, indemnizacionDelEntrenador, interesadosEnLaClinica, motivoDeNoAbrirElCentro, motivoDeNoAnotarlo,
   motivoDeNoEntrar, quienPagaElCentro, recuperoDelCentro, requisitosDelCentro, sueldoDelEntrenador,
@@ -84,12 +86,16 @@ export function vistaDeAltoRendimiento(partida) {
   const costo = costoDeAbrirElCentro(economia);
   const pago = propio && !centro ? quienPagaElCentro(partida) : { caja: 0, dueño: costo };
   const motivo = motivoDeNoAbrirElCentro(partida);
+  const obra = propio ? centroEnObra(partida.mundo.clubes.find((c) => c.id === propio.clubId)) : null;
   return {
     abierto: Boolean(centro), queDa: QUE_DA, edades: { desde: A.edades[0], hasta: A.edades[1] },
     entrenadores: vistaDeEntrenadores(economia, centro),
     // Lo que le sobra al club por semana antes del sueldo del dueño: ya descuenta el centro si está abierto.
     sobraDelClubPorSemana: cuenta ? monto(cuenta.sobra) : null,
-    abrir: centro ? null : {
+    // Ya pagado y en obra (v0.176.0): con quién abre y cuánto falta. Se puede cerrar y recupera lo mismo que abierto.
+    enObra: obra && { semanas: obra.semanas, quedan: obra.quedan, entrenador: { nombre: obra.entrenador.nombre, tipo: obra.entrenador.tipo, tipoTexto: A.entrenadores[obra.entrenador.tipo].nombre } },
+    semanasDeObra: OBRAS.semanasDelCentro,
+    abrir: centro || obra ? null : {
       puede: !motivo, motivo, costo: monto(costo), poneLaCaja: monto(pago.caja), ponesVos: monto(pago.dueño),
       requisitos: requisitosDelCentro(partida).map(({ clave, motivo: texto, pide, tiene, cumple }) => ({ clave, texto, pide, tiene, cumple })),
     },

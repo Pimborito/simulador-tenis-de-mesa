@@ -11,9 +11,12 @@ import { jugarSemanaEntrenador } from '../../engine/entrenador/semanaDelEntrenad
 import { decisionesDelEntrenador, responderFrenosDelEntrenador } from '../../engine/entrenador/decisorAutomatico.js';
 import { recibirAlumno } from '../../engine/entrenador/profeDelUsuario.js';
 import { abrirUnClub } from '../../engine/club/decisorAutomatico.js';
-import { agregarMesas, subirMesasATorneo, instalarMejora } from '../../engine/club/inversiones.js';
-import { venderMesas, venderMejora, ventaForzosa, mesasQueSePuedenVender } from '../../engine/club/venta.js';
+import { agregarMesas, subirMesasATorneo, instalarMejora as empezarMejora } from '../../engine/club/inversiones.js';
+import { avanzarObras, obrasDelClub, terminarObras } from '../../engine/club/obras.js';
+import { precioDeVenta, salirDelClub } from '../../engine/club/fundar.js';
+import { abrirElCentro } from '../../engine/club/altoRendimiento.js';
 import { aplicarDecisionesDelClub } from '../../engine/club/decisiones.js';
+import { venderMesas, venderMejora, ventaForzosa, mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { sociosDelClub, cupoDeSocios } from '../../engine/club/lugar.js';
 import { sociosQueSobranCon, atractivoDelClub } from '../../engine/club/socios.js';
 import { gastosFijosDelClub, margenDelClub, reservaDelClub } from '../../engine/club/caja.js';
@@ -66,6 +69,13 @@ function dueñoConClub(s = semilla, caja = 40e6) {
   return { p, club };
 }
 const clubDeLaPartida = (p) => p.mundo.clubes.find((c) => c.id === p.club.clubId);
+
+// Las mejoras son obras (v0.176.0): en el resto de la revisión se miran ya terminadas; las obras se miran al final.
+const instalarMejora = (p, id, op) => {
+  const r = empezarMejora(p, id, op);
+  if (r.ok) terminarObras(clubDeLaPartida(p), { anio: p.mundo.anio, semana: p.mundo.semana });
+  return r;
+};
 
 console.log('1. El catálogo');
 const ids = Object.keys(MEJORAS);
@@ -167,8 +177,8 @@ verificar(!venderMejora(w, 'cantina').ok, 'una mejora que ya no está no se vend
 const { p: d, club: cd } = dueñoConClub(semilla + 5);
 cd.mesas = 8; cd.mejoras = []; cd.mesasDeTorneo = 0;
 d.club.administrador = { nivel: 50 };
-const hechos = aplicarDecisionesDelClub(d, { mejorar: ['vestuario', 'cantina'], mesasDeTorneo: 2, venderMesas: 1, venderMejoras: [] }, () => true);
-verificar(cd.mejoras.length === 2 && cd.mesasDeTorneo === 2 && cd.mesas === 7 && hechos.hechos.includes('mejora') && hechos.hechos.includes('ventaDeMesas'), `una semana de decisiones: ${hechos.hechos.join(', ')}`);
+const hechos = aplicarDecisionesDelClub(d, { mejorar: ['vestuario', 'lanzabolas'], mesasDeTorneo: 2, venderMesas: 1, venderMejoras: [] }, () => true);
+verificar(cd.mejoras.join() === 'lanzabolas' && obrasDelClub(cd)[0].id === 'vestuario' && cd.mesasDeTorneo === 2 && cd.mesas === 7 && hechos.hechos.includes('mejora') && hechos.hechos.includes('ventaDeMesas'), `una semana de decisiones: ${hechos.hechos.join(', ')}`);
 d.club.caja.saldo = 100000; d.economia.recientes = Array(8).fill(1000000);
 const fh = aplicarDecisionesDelClub(d, { mejorar: ['pisoYLuces'], financiar: true }, () => true);
 verificar(fh.hechos.includes('mejora') && d.club.caja.prestamos.length >= 1, 'con `financiar` la decisión pide el préstamo');
@@ -446,6 +456,42 @@ console.log('11. Desgaste, renovar y TMT en sede (v0.73)');
   verificar(/4 mesas/.test(motivoDeNoTmt(t) ?? '') && !organizarTmt(t, alumnos).ok, 'con menos de 4 mesas el local no sirve de sede');
 }
 
+console.log('Las obras del local y cambiar un profe (v0.176.0)');
+{
+  const { p, club } = dueñoConClub(semilla + 3);
+  const hoy = { anio: p.mundo.anio, semana: p.mundo.semana };
+  Object.assign(club, { mesas: 10, mejoras: [] });
+  const saldo = p.club.caja.saldo;
+  const mant = mantenimientoDelLocal(club);
+  const iv = empezarMejora(p, 'vestuario');
+  verificar(iv.ok && saldo - p.club.caja.saldo === Math.round(iv.costo) && club.mejoras.length === 0 && obrasDelClub(club)[0].quedan === 3, 'el vestuario se paga al empezar y queda en obra 3 semanas');
+  verificar(mantenimientoDelLocal(club) === mant && atractivoDelLocal(club) === 0, 'mientras tanto no rinde ni cuesta mantenerlo');
+  verificar(/ya está en obra/.test(empezarMejora(p, 'vestuario').motivo), 'no se empieza dos veces');
+  verificar(/obra grande/.test(empezarMejora(p, 'gimnasio').motivo), 'una sola obra grande a la vez');
+  verificar(empezarMejora(p, 'lanzabolas').ok && club.mejoras.join() === 'lanzabolas', 'las chicas van igual, y la de una semana queda hecha al pasarla');
+  verificar(empezarMejora(p, 'pisoYLuces').ok && calidadDelLocal(club).fisico < 1, 'con el piso en obra se entrena un poco peor');
+  verificar(precioDeVenta(p) > (() => { const obras = club.obras; delete club.obras; const v = precioDeVenta(p); club.obras = obras; return v; })(), 'al vender, lo que está en obra cuenta como terminado');
+  const vista = vistaDelClub(p).local;
+  verificar(vista.obras.length === 2 && vista.avisoDeObra && vista.catalogo.find((m) => m.id === 'vestuario').enObra, 'la pantalla dice qué está en obra');
+  avanzarObras(club, hoy); avanzarObras(club, hoy);
+  verificar(club.mejoras.includes('pisoYLuces') && !club.mejoras.includes('vestuario') && !(calidadDelLocal(club)?.fisico < 1), 'a las 2 semanas está el piso');
+  avanzarObras(club, hoy);
+  verificar(club.mejoras.includes('vestuario') && !club.obras, 'a las 3, el vestuario');
+
+  p.club.caja.saldo = 400e6; p.entrenador.prestigio = 50; p.economia.saldo = 400e6; club.mejoras.push('gimnasio');
+  verificar(abrirElCentro(p, 'elite').ok && !club.altoRendimiento && obrasDelClub(club)[0].quedan === 12, 'el centro tarda 12 semanas');
+  verificar(/en obra/.test(abrirElCentro(p, 'elite').motivo) && /obra grande/.test(empezarMejora(p, 'cantina').motivo), 'y mientras no se abre otro ni otra obra grande');
+  for (let i = 0; i < 12; i++) avanzarObras(club, hoy);
+  verificar(club.altoRendimiento?.entrenador.tipo === 'elite' && !club.obras, 'al terminar abre con el entrenador elegido');
+
+  const { p: q, club: cq } = dueñoConClub(semilla + 4);
+  cq.mesas = 3; q.club.administrador = true; q.club.caja.saldo = 40e6;
+  cq.profes = [{ id: 'a', nombre: 'Uno', nivel: 40, cupo: 12 }, { id: 'b', nombre: 'Dos', nivel: 40, cupo: 12 }];
+  const r = aplicarDecisionesDelClub(q, { contratar: [50], despedir: ['a'] }, () => true);
+  verificar(r.hechos.includes('despido') && r.hechos.includes('contrato') && cq.profes.length === 2 && !cq.profes.some((x) => x.id === 'a'), 'con el plantel completo se cambia un profe en la misma semana');
+  empezarMejora(q, 'lanzabolas'); cq.mesas = 8; empezarMejora(q, 'vestuario');
+  verificar(salirDelClub(q, 'vender').ok && cq.mejoras.includes('vestuario') && !cq.obras, 'el comprador recibe la obra terminada');
+}
 console.log(errores === 0 ? '\nTodo bien: errores 0' : `\nHay problemas: errores ${errores}`);
 
 process.exit(errores === 0 ? 0 : 1);

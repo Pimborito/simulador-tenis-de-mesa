@@ -15,6 +15,7 @@ import { moverSocios } from '../../engine/club/socios.js';
 import { gastosFijosDelClub, reservaDelClub, retirable, maximoDePrestamoDelClub } from '../../engine/club/caja.js';
 import { contratarProfe, despedirProfe } from '../../engine/club/personal.js';
 import { agregarMesas, instalarMejora } from '../../engine/club/inversiones.js';
+import { terminarObras } from '../../engine/club/obras.js';
 import { abrirUnClub } from '../../engine/club/decisorAutomatico.js';
 import { pesos } from '../../engine/economia/cuenta.js';
 import { clubesEnVenta, valorDelClub } from '../../engine/club/valor.js';
@@ -139,6 +140,7 @@ const mesasAntes = clubG.mesas;
 const am = agregarMesas(g, 1);
 verificar(am.ok && clubG.mesas === mesasAntes + 1, `suma una mesa (${pesos(am.costo)})`);
 const ml = instalarMejora(g, 'vestuario');
+terminarObras(clubG, { anio: g.mundo.anio, semana: g.mundo.semana }); // es una obra (v0.176.0)
 verificar(ml.ok && clubG.mejoras.length === 1 && clubG.mejoras[0] === 'vestuario', `instala el vestuario (${pesos(ml.costo)})`);
 g.club.caja.saldo = 1000;
 verificar(!agregarMesas(g, 1).ok && !instalarMejora(g, 'pisoYLuces').ok, 'sin plata en la caja no se invierte');

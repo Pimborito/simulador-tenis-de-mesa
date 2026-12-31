@@ -17,6 +17,7 @@ import {
   TIPOS_DE_ENTRENADOR, abrirElCentro as abrir, anotarEnLaClinica, cambiarEntrenador, centroDe, cerrarElCentro, costoDeAbrirElCentro, costoSemanalDelCentro, indemnizacionDelEntrenador, interesadosEnLaClinica,
   motivoDeNoAbrirElCentro, quienPagaElCentro, sacarDelCentro, sueldoDelEntrenador, sumarAlCentro,
 } from '../../engine/club/altoRendimiento.js';
+import { centroEnObra, terminarObras } from '../../engine/club/obras.js';
 import { topeDelCentro } from '../../engine/club/entrenarEnAltoRendimiento.js';
 import { sociosDelClub } from '../../engine/club/lugar.js';
 import { chanceDeReclutar } from '../../engine/entrenador/scouting.js';
@@ -33,7 +34,12 @@ const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${
 const cerca = (a, b, margen = 0.02) => Math.abs(a / b - 1) < margen;
 const semilla = argumento(0, 8);
 const anios = argumento(1, 2);
-const abrirElCentro = (p, tipo = 'elite') => abrir(p, tipo);
+// Abrirlo es una obra (v0.176.0): acá se mira el centro ya abierto.
+const abrirElCentro = (p, tipo = 'elite') => {
+  const r = abrir(p, tipo);
+  if (r.ok) terminarObras(p.mundo.clubes.find((c) => c.id === p.club.clubId), { anio: p.mundo.anio, semana: p.mundo.semana });
+  return r;
+};
 const millones = (n) => `${(n / 1e6).toFixed(1)} M`;
 
 /** Un dueño con un club que cumple lo que pide el centro. */
@@ -243,6 +249,11 @@ console.log('7. El guardado, el decisor y los mensajes');
   Object.assign(d.club.caja.semana, { ingresos: { cuotas: 3e6 } });
   alumnosDe(d).forEach((a, i) => { a.edad = 12 + i % 5; });
   decisionesDelEntrenador(d);
+  const delDecisor = d.mundo.clubes.find((c) => c.id === d.club.clubId);
+  verificar(!centroDe(d) && centroEnObra(delDecisor), 'el decisor empieza la obra y espera a que termine');
+  terminarObras(delDecisor, { anio: d.mundo.anio, semana: d.mundo.semana });
+  d.club.caja.saldo = 3e7;
+  decisionesDelEntrenador(d);
   verificar(centroDe(d)?.alumnos.length === A.lugares && centroDe(d).clinica.length > 0 && centroDe(d).entrenador.tipo === 'elite', `el decisor lo abre si el club lo mantiene, con el mejor entrenador que puede pagar, y lo llena (${centroDe(d)?.alumnos.length} fijos y ${centroDe(d)?.clinica.length} de la clínica)`);
   const pobre = duenio();
   pobre.economia.saldo = 5e7;
@@ -257,7 +268,9 @@ console.log('7. El guardado, el decisor y los mensajes');
   verificar(!antes.abierto && antes.abrir.puede && antes.abrir.requisitos.every((r) => r.cumple) && antes.abrir.costo.valor > 0 && antes.entrenadores.length === 3, `la pantalla: cuesta ${antes.abrir.costo.texto}, la caja pone ${antes.abrir.poneLaCaja.texto} y vos ${antes.abrir.ponesVos.texto}`);
   console.log(antes.entrenadores.map((x) => `      ${x.nombre}: hasta ${x.hastaCuanto} %, ${x.sueldoPorAnio.texto} por año (${x.costoTotalPorAnio.texto} con todo)`).join('\n'));
   alumnosDe(partida()).forEach((a, i) => { a.edad = 12 + i % 5; });
-  verificar(!juego.enviar({ tipo: 'abrirAltoRendimiento' }).ok && juego.enviar({ tipo: 'abrirAltoRendimiento', entrenador: 'enFormacion' }).ok && ver().centro.fijos.candidatos.some((c) => c.puedeEntrar), 'se abre con un entrenador y muestra quién puede entrar');
+  verificar(!juego.enviar({ tipo: 'abrirAltoRendimiento' }).ok && juego.enviar({ tipo: 'abrirAltoRendimiento', entrenador: 'enFormacion' }).ok && !ver().abierto && ver().enObra.quedan === 12 && ver().abrir === null, 'se paga, queda en obra y la pantalla dice cuánto falta');
+  terminarObras(partida().mundo.clubes.find((c) => c.id === partida().club.clubId), { anio: partida().mundo.anio, semana: partida().mundo.semana });
+  verificar(ver().centro.fijos.candidatos.some((c) => c.puedeEntrar), 'abierto, muestra quién puede entrar');
   verificar(juego.enviar({ tipo: 'entrenadorDeAltoRendimiento', entrenador: 'elite' }).ok && ver().entrenadores.find((x) => x.esElDeHoy).tipo === 'elite' && ver().centro.entrenador.nombre, 'se cambia de entrenador');
   const { id } = ver().centro.fijos.candidatos[0];
   verificar(juego.enviar({ tipo: 'alumnoDeAltoRendimiento', id }).ok && ver().centro.fijos.lista[0].id === id && ver().centro.fijos.libres === A.lugares - 1, 'entra');
