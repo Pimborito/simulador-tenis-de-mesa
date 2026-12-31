@@ -160,5 +160,23 @@ console.log('5. La pantalla');
   verificar(p.mundo.clubes.find((c) => c.id === id).entrada === undefined, 'al venderlo vuelve a ser un club como los demás');
 }
 
+console.log('Los profes en la pantalla');
+{
+  const p = duenio(6);
+  contratarProfe(p, { nivel: 60 });
+  const juego = crearJuego({ partida: p, autoguardar: false });
+  juego.enviar({ tipo: 'responderTodos' });
+  const { personal, caja } = juego.enviar({ tipo: 'ver', pantalla: 'club' }).datos;
+  const vos = personal.profes.find((x) => x.esVos), otro = personal.profes.find((x) => !x.esVos);
+  verificar(vos.aspecto === null && vos.costoDeDespido === null, 'el dueño no trae aspecto ni costo de despido');
+  verificar(otro.aspecto && ['f', 'm'].includes(otro.sexo) && otro.edad >= 28, `el profe se puede dibujar (${otro.sexo}, ${otro.edad} años)`);
+  const antes = p.club.caja.saldo;
+  const r = despedirProfe(p, otro.id);
+  verificar(r.ok && r.indemnizacion === otro.costoDeDespido.valor && antes - p.club.caja.saldo === r.indemnizacion, `despedirlo cuesta lo anunciado: ${otro.costoDeDespido.texto}`);
+  const lista = personal.paraContratar;
+  verificar(lista.length === 16 && lista.every((x, i) => !i || x.sueldoAproximado.valor > lista[i - 1].sueldoAproximado.valor), `los niveles que se piden: de ${lista[0].sueldoAproximado.texto} a ${lista.at(-1).sueldoAproximado.texto}`);
+  verificar(caja.saldo.valor > 0, 'con la caja a la vista');
+}
+
 console.log(`\nerrores ${errores}`);
 process.exitCode = errores ? 1 : 0;

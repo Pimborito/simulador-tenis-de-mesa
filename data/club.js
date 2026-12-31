@@ -52,6 +52,8 @@ export const GASTOS = {
   mantenimientoPorMesa: 4500,
   servicios: 35000, // luz, agua, internet, por semana
   sueldoDeProfe: { base: 70000, porPuntoDeNivel: 1100 }, // un profe contratado; sube con su nivel
+  nivelDeProfe: { minimo: 20, maximo: 95, paso: 5 }, // entre qué niveles puede salir uno y de a cuánto se ofrecen
+  semanasDeIndemnizacion: 4, // lo que cuesta despedirlo, en sueldos
   sueldoDelAdministrador: 70000,
   sueldoDelKinesiologo: 55000, // v0.39: una sesión gratis por semana a cada socio lesionado o volviendo
   sueldoDelCommunityManager: 40000, // v0.41: publica por el club (ver data/redes.js: REDES_DEL_CLUB)

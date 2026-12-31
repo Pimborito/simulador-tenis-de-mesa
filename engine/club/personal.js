@@ -21,7 +21,7 @@ export function contratarProfe(partida, { nivel }) {
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
   if (club.profes.filter((p) => !p.usuario).length >= maximoDeProfes(club)) return { ok: false, motivo: 'El club no necesita más profes por ahora' };
   const profe = crearProfe(club, azar);
-  profe.nivel = Math.round(limitar(nivel + azar.normal(0, 4), 20, 95));
+  profe.nivel = Math.round(limitar(nivel + azar.normal(0, 4), GASTOS.nivelDeProfe.minimo, GASTOS.nivelDeProfe.maximo));
   profe.contratado = true;
   club.profes.push(profe);
   // El dueño deja de ser el que recibe a todos los socios nuevos.
@@ -35,14 +35,23 @@ export function sueldoDeProfe(partida, profe) {
   return precio(partida.economia, GASTOS.sueldoDeProfe.base + GASTOS.sueldoDeProfe.porPuntoDeNivel * profe.nivel);
 }
 
-/** Despide a un profe: sus alumnos pasan a otros (con 4 semanas de sueldo de indemnización). */
+/** Lo que cuesta despedirlo, a precios de hoy. */
+export const indemnizacionDeProfe = (partida, profe) => sueldoDeProfe(partida, profe) * GASTOS.semanasDeIndemnizacion;
+
+/** Los niveles que se pueden pedir al contratar, cada uno con lo que cobraría (el que llega sale unos puntos arriba o abajo). */
+export function nivelesQueSePiden(partida) {
+  const { minimo, maximo, paso } = GASTOS.nivelDeProfe;
+  return Array.from({ length: Math.floor((maximo - minimo) / paso) + 1 }, (_, i) => minimo + i * paso).map((nivel) => ({ nivel, sueldo: sueldoDeProfe(partida, { nivel }) }));
+}
+
+/** Despide a un profe: sus alumnos pasan a otros (con su indemnización). */
 export function despedirProfe(partida, profeId) {
   const { mundo, club: propio } = partida;
   const club = mundo.clubes.find((c) => c.id === propio.clubId);
   const profe = club.profes.find((p) => p.id === profeId);
   if (!profe || profe.usuario) return { ok: false, motivo: 'Ese profe no se puede despedir' };
   if (club.profes.length <= 1) return { ok: false, motivo: 'El club se queda sin profes' };
-  const indemnizacion = sueldoDeProfe(partida, profe) * 4;
+  const indemnizacion = indemnizacionDeProfe(partida, profe);
   club.profes = club.profes.filter((p) => p.id !== profeId);
   for (const j of mundo.jugadores) if (j.profeId === profeId) j.profeId = null;
   const solos = club.profes.filter((p) => !p.usuario).length === 0;

@@ -2,6 +2,7 @@
 // academias se venden y cuánto cuesta fundar. Con club propio muestra la caja, los socios, el personal, las mesas, las redes y lo
 // que se puede decidir esta semana. Solo lee: no cambia la partida. Cada decisión dice cómo se ejecuta (`via`) y qué restricciones tiene.
 
+import { personaDelProfe } from '../../engine/carrera/aspecto.js';
 import { CAJA, CAMISETAS, FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
@@ -19,7 +20,7 @@ import {
 import { otraMesa } from '../../engine/club/otraMesa.js';
 import { mesasQueSePuedenVender } from '../../engine/club/venta.js';
 import { esDelCatalogo } from '../../engine/club/identidad.js';
-import { maximoDeProfes, sueldoDeProfe } from '../../engine/club/personal.js';
+import { indemnizacionDeProfe, maximoDeProfes, nivelesQueSePiden, sueldoDeProfe } from '../../engine/club/personal.js';
 import { cuotaDelClubSolo, cuotaQueAceptan, chanceDeIrsePorLaCuota, comoEsLaCuota } from '../../engine/club/cuota.js';
 import { cumplimientoDeLosContratos } from './redes.js';
 import { REDES_DEL_CLUB } from '../../data/redes.js';
@@ -176,7 +177,9 @@ function vistaConClub(partida, decisiones) {
         .sort((a, b) => b.nivel - a.nivel),
     },
     personal: {
-      profes: club.profes.map((p) => ({ id: p.id, nombre: p.nombre, nivel: Math.round(p.nivel), esVos: Boolean(p.usuario), sueldo: p.usuario ? null : dinero(sueldoDeProfe(partida, p)), sePaga: p.usuario ? null : cuenta.sePagan.has(p.id) })),
+      profes: club.profes.map((p) => ({ id: p.id, nombre: p.nombre, nivel: Math.round(p.nivel), esVos: Boolean(p.usuario), sueldo: p.usuario ? null : dinero(sueldoDeProfe(partida, p)), sePaga: p.usuario ? null : cuenta.sePagan.has(p.id),
+        costoDeDespido: p.usuario ? null : dinero(indemnizacionDeProfe(partida, p)), ...(p.usuario ? { edad: null, sexo: null, aspecto: null } : personaDelProfe(p, partida.semilla)) })),
+      paraContratar: nivelesQueSePiden(partida).map(({ nivel, sueldo }) => ({ nivel, sueldoAproximado: dinero(sueldo) })),
       cuenta: { entraPorSemana: dinero(cuenta.ingreso), gastosPorSemana: dinero(cuenta.gastos), sobra: dinero(cuenta.sobra), alcanza: cuenta.alcanza, semanasQueAguanta: cuenta.alcanza ? null : Math.max(0, Math.floor(caja.saldo / -cuenta.sobra)) },
       maximoDeProfes: maximoDeProfes(club), contratados: contratados.length,
       administrador: Boolean(propio.administrador), kinesiologo: Boolean(propio.kinesiologo), communityManager: Boolean(propio.redes.communityManager),
