@@ -29,6 +29,51 @@ export const EVENTOS = {
   // Qué hace el decisor automático: pesos con los que puntúa cada opción.
   decisor: { porPlata: 1, porEstres: 0.6, porEstresAlto: 1.6, estresAltoDesde: 55, porRelacion: 0.5, porReputacion: 1, porPrestigio: 1, porCapacitacion: 1.5, porLesion: 1, porAprobacion: 0.1, porMarca: 2, porSeguidores: 4, porFalta: 1.5, porVisibilidad: 0.05, plataDeReferencia: 100000 },
 
+  // Lo que sale de su casa (v0.177.0): no se sortea; lo plantea engine/carrera/hogar.js cuando corresponde. {pareja} y {hijo} son los nombres. Ninguna opción
+  // cuesta plata (lo que cuesta un nacimiento se cobra solo).
+  delHogar: [
+    {
+      id: 'tenerUnHijo', titulo: '¿Tener un hijo?',
+      texto: 'Con {pareja} salió el tema de tener un hijo.',
+      etapas: ['jugador', 'entrenador'], enfriamiento: 0,
+      opciones: [
+        { id: 'si', texto: 'Sí, buscarlo', efectos: { hogar: 'buscarHijo', estres: -3 } },
+        { id: 'todaviaNo', texto: 'Todavía no', efectos: { hogar: 'todaviaNo' }, porDefecto: true },
+        { id: 'noQuiero', texto: 'No quiero tener hijos', efectos: { hogar: 'noQuiero', estres: 2 } },
+      ],
+    },
+    {
+      id: 'nacimiento', titulo: 'Nació {hijo}',
+      texto: 'Ya está en casa. Todo va a cambiar, y {pareja} y vos duermen poco.',
+      etapas: ['jugador', 'entrenador'], enfriamiento: 0,
+      opciones: [{ id: 'recibirlo', texto: 'Disfrutar el momento', efectos: {}, porDefecto: true }],
+    },
+    {
+      id: 'crisisDeLaPareja', titulo: '{pareja} quiere hablar',
+      texto: 'Hace tiempo que casi no se ven. Así no puede seguir.',
+      etapas: ['jugador', 'entrenador'], enfriamiento: 1,
+      opciones: [
+        { id: 'hacerTiempo', texto: 'Hacer tiempo para la pareja', efectos: { hogar: 'tiempoParaLaPareja', estres: 4 } },
+        { id: 'dejarlo', texto: 'Ahora no puedo', efectos: { estres: 6 }, porDefecto: true },
+        { id: 'separarse', texto: 'Separarse', efectos: { hogar: 'separarse', estres: 12 } },
+      ],
+    },
+    {
+      id: 'separacion', titulo: 'Se terminó',
+      texto: 'La relación se apagó de tanto no verse. Cada uno sigue por su lado.',
+      etapas: ['jugador', 'entrenador'], enfriamiento: 0,
+      opciones: [{ id: 'aceptarlo', texto: 'Seguir adelante', efectos: { estres: 14 }, porDefecto: true }],
+    },
+    {
+      id: 'unHijoQueExtrania', titulo: '{hijo} te extraña',
+      texto: 'Casi no te ve, y se nota.',
+      etapas: ['jugador', 'entrenador'], enfriamiento: 1,
+      opciones: [
+        { id: 'hacerTiempo', texto: 'Hacerle un lugar', efectos: { hogar: 'tiempoParaElHijo', estres: 3 } },
+        { id: 'masAdelante', texto: 'Ya habrá tiempo', efectos: { estres: 6 }, porDefecto: true },
+      ],
+    },
+  ],
   lista: [
     {
       id: 'epocaDeExamenes', titulo: 'Época de exámenes',
@@ -151,7 +196,7 @@ export const EVENTOS = {
       texto: 'Una persona que conociste en una reunión de amigos te escribe para salir.',
       etapas: ['jugador', 'entrenador'], cuando: { edadMin: 17, edadMax: 38, sinMarca: ['pareja', 'ruptura'] }, peso: 1, enfriamiento: 3,
       opciones: [
-        { id: 'salir', texto: 'Salir a conocerla', efectos: { marca: 'pareja', plata: -60000, estres: -5 } },
+        { id: 'salir', texto: 'Salir y ver qué pasa', efectos: { marca: 'pareja', hogar: 'conocer', plata: -60000, estres: -5 } },
         { id: 'dejarPasar', texto: 'Seguís con lo tuyo', efectos: { estres: 1 }, porDefecto: true },
       ],
     },
@@ -170,7 +215,7 @@ export const EVENTOS = {
       etapas: ['jugador', 'entrenador'], cuando: { conMarca: ['pareja'], sinMarca: ['convivencia'], marcaDesde: { pareja: 2 } }, peso: 0.8, enfriamiento: 4,
       opciones: [
         { id: 'hablarlo', texto: 'Hablarlo y buscar un punto medio', efectos: { estres: 4, plata: -40000 }, porDefecto: true },
-        { id: 'terminar', texto: 'Terminar la relación', efectos: { quitarMarca: 'pareja', marca: 'ruptura', estres: 12 } },
+        { id: 'terminar', texto: 'Terminar la relación', efectos: { hogar: 'separarse', estres: 12 } },
       ],
     },
     {
@@ -178,16 +223,8 @@ export const EVENTOS = {
       texto: 'Tu pareja quiere dar el paso de alquilar un lugar entre los dos.',
       etapas: ['jugador', 'entrenador'], cuando: { edadMin: 20, conMarca: ['pareja'], sinMarca: ['convivencia'], marcaDesde: { pareja: 2 } }, peso: 1, enfriamiento: 3,
       opciones: [
-        { id: 'aceptar', texto: 'Mudarse juntos', efectos: { marca: 'convivencia', plata: -200000, estres: -6 } },
+        { id: 'aceptar', texto: 'Mudarse juntos', efectos: { marca: 'convivencia', hogar: 'convivir', plata: -200000, estres: -6 } },
         { id: 'esperar', texto: 'Esperar un tiempo más', efectos: { estres: 2 }, porDefecto: true },
-      ],
-    },
-    {
-      id: 'nacimientoDeUnHijo', titulo: 'Esperan un hijo',
-      texto: 'La noticia llega en plena temporada. Todo va a cambiar en la casa.',
-      etapas: ['jugador', 'entrenador'], cuando: { edadMin: 24, edadMax: 42, conMarca: ['convivencia'], sinMarca: ['hijo'], marcaDesde: { convivencia: 1 } }, peso: 1, enfriamiento: 10,
-      opciones: [
-        { id: 'recibirlo', texto: 'Prepararse para recibirlo', efectos: { marca: 'hijo', plata: -500000, estres: 8 }, porDefecto: true },
       ],
     },
     {

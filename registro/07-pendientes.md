@@ -696,3 +696,6 @@ Hecho por el chat de interfaz y comprobado en el código:
 - [x] (31/12) Pedidos de interfaz: las obras del local tardan semanas y cambiar un profe en la misma semana. Hecho en v0.176.0.
 - [ ] (31/12) **Para el chat de interfaz (v0.176.0):** resueltos los dos pedidos. En `club.local`: `catalogo[].semanas/obraGrande/enObra`, `obras`, `avisoDeObra`; en `altoRendimiento`: `enObra` y `semanasDeObra` (mientras está en obra, `abrir` y `centro` son `null`). Ver `api/LEEME.md`.
 - [ ] (31/12) **Familia y casa: diseño aprobado, sin programar** (ver Decisiones). Etapa 1 (pareja e hijos, riesgo medio), 2 (la casa, medio) y 3 (el hijo crece y hereda, alto, con prueba larga). Cambian el guardado y necesitan pantallas. Al hacer la 1, sacar el "conocerla" del evento de la pareja, que no mira el género.
+- [x] (31/12) **Familia etapa 1** en el motor (v0.177.0).
+- [ ] (31/12) **Pantallas de familia** (chat de interfaz): pantalla `familia`, actividad `familia` en la semana del jugador y mensaje `familia` del entrenador (ver `api/LEEME.md`).
+- [ ] (31/12) **A definir con Román:** después de separarse no vuelve a conocer a nadie en esa vida (era así antes de esta etapa).

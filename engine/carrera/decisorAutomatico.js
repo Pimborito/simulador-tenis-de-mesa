@@ -38,6 +38,7 @@ import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, aceptarOfertaClub,
   rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador, retirarse,
 } from './partida.js';
+import { HOGAR } from '../../data/hogar.js';
 
 // Cómo juega el decisor: dedicación (sesiones de club por semana), desde qué rating del TMT pasa a FeTeMBA, desde qué
 // edad da clases y cuándo se retira o acepta entrenar.
@@ -74,6 +75,7 @@ export function decisionesDeLaSemana(partida) {
   kinesiologiaDeLaSemana(partida, plantilla);
   preparacionDeLaSemana(partida, plantilla);
   publicarEnLaSemana(partida, plantilla);
+  enFamiliaEnLaSemana(partida, plantilla);
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
   const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
@@ -177,6 +179,16 @@ function preparacionDeLaSemana(partida, plantilla) {
 }
 
 /** Las franjas de publicar en redes (v0.41): las que piden sus sponsors y una por semana para crecer; salen de las noches de hobby o libres. */
+function enFamiliaEnLaSemana({ hogar }, plantilla) {
+  const relaciones = [hogar.pareja, ...hogar.hijos].filter(Boolean).map((q) => q.relacion);
+  if (!relaciones.length) return;
+  let faltan = Math.min(...relaciones) < HOGAR.relacionInicial ? 2 : 1;
+  for (const dia of ['domingo', 'sabado', 'viernes', 'miercoles']) {
+    const franja = ['noche', 'tarde'].find((f) => ['hobby', 'libre'].includes(plantilla[dia][f].tipo));
+    if (franja && faltan) { plantilla[dia][franja] = { tipo: 'familia' }; faltan -= 1; }
+  }
+}
+
 function publicarEnLaSemana(partida, plantilla) {
   let faltan = publicacionesDeLaSemana(partida);
   for (const dia of DIAS) {

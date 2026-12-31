@@ -235,7 +235,7 @@ export function nivelGrupoClub(mundo, clubId) {
  *   de la semana (ver jugarSemanaInternacional); convocatorias: los selectivos cuya lista se cerró; europa: { mercado, concentracion, enMirandela, ligas, concentrados,
  *   volvieronAEuropa } (ver engine/internacional/europa.js)
  */
-export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, enviados = [], jugarPartidoDe, decidirAbandono, alAbrirEvento = null, alEntrenarUnJugador = null, pedidoDeDobles = null } = {}) {
+export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscripcionesUsuario = {}, tecnico = null, enviados = [], jugarPartidoDe, decidirAbandono, alAbrirEvento = null, conPuntosPromedio = [], alEntrenarUnJugador = null, pedidoDeDobles = null } = {}) {
   const sparringPorClub = new Map(mundo.clubes.map((c) => [c.id, nivelGrupoClub(mundo, c.id)]));
   const inscripcionEuropa = inscripcionesUsuario.europa ?? {};
   // Europa: mercado de pases y concentración de la semana; los que están en Mirandela entrenan allá.
@@ -297,7 +297,8 @@ export function avanzarSemanaMundo(mundo, azar, { jugadorUsuario = null, inscrip
   // Regionales, solo los de la afiliada sede.
   const argentinos = jugadoresArgentinos(mundo, jugadorUsuario);
   const afiliadaDe = new Map(argentinos.map((j) => [j.id, j.afiliada ?? AFILIADA_DEL_MUNDO]));
-  const conLaSeleccion = argentinos.filter(viajaConLaSeleccion).map((j) => j.id);
+  // Con los que van con la Selección, quien está de licencia (la jugadora embarazada, v0.177.0).
+  const conLaSeleccion = [...argentinos.filter(viajaConLaSeleccion).map((j) => j.id), ...conPuntosPromedio];
   const conPromedio = (sede = null) => conLaSeleccion.filter((id) => !sede || afiliadaDe.get(id) === sede);
   const registrarEnRanking = (tipo, evento, competencias, sede = null) => registrarEventoEnRanking(mundo.rankingNacional, {
     tipo, id: idDeEventoParaRanking(evento), anio: mundo.anio, semana: mundo.semana, competencias, conPromedio: conPromedio(sede),

@@ -33,7 +33,7 @@ export const PLAN_DEL_PROFE = {
   // Las salidas con amigos que se sugieren (v0.91.0; se pagan): en qué noches, cuántas por semana y cuántas si lo ve estresado.
   salidas: { noches: ['sabado', 'domingo'], normal: 1, conEstres: 2 },
   // Lo que el jugador ya tiene comprometido en su semana y el profe no toca.
-  compromisos: ['darClases', 'manoEnElClub', 'estudiar', 'publicar'],
+  compromisos: ['darClases', 'manoEnElClub', 'estudiar', 'publicar', 'familia'],
   // Para la franja por cuenta propia: el ejercicio de cada estilo cuando no hay nada flojo que trabajar.
   porCuentaPorEstilo: { atacante: 'multibolaDerecha', allround: 'multibolaReves', defensor: 'canastoSaques' },
 };

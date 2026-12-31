@@ -75,6 +75,7 @@ import { semanaAbsoluta } from '../internacional/mundoExterior.js';
 import { cerrarInscripciones, sinTorneosPropios } from './inscripciones.js';
 import { avisosDeLaSeleccion } from './seleccionDelJugador.js';
 import { DIAS, FRANJAS } from '../../data/actividades.js';
+import { conElEmbarazo, guardarElRankingMundial, licenciaDeLaJugadora, semanaConElEmbarazo } from './hogar.js';
 
 /**
  * Juega una semana del usuario.
@@ -151,6 +152,9 @@ export function jugarSemana(partida, decisiones = {}) {
     inscripciones = sinTorneosPropios(inscripciones);
   }
   const conCurso = structuredClone(semana);
+  // Con el embarazo (v0.177.0) entrena más suave: ver engine/carrera/hogar.js.
+  const licencia = licenciaDeLaJugadora(partida);
+  const comoEntrena = semanaConElEmbarazo(partida, semana);
   const lesionAntes = usuario.estado.lesion;
   const atributosAntes = { ...usuario.atributos };
   let entrenamiento;
@@ -158,7 +162,7 @@ export function jugarSemana(partida, decisiones = {}) {
   if (enMirandela) {
     const { profe, nivelSparring } = enMirandela;
     resultadoPedido = resolverPedido(usuario, profe, puestoDelUsuario(partida), azar);
-    entrenamiento = simularSemana(usuario, conEjerciciosDelCentro(semana, usuario, azar), { azar, ...conSuEquipo(usuario, { profe, nivelSparring }) });
+    entrenamiento = simularSemana(usuario, conEjerciciosDelCentro(comoEntrena, usuario, azar), { azar, ...conSuEquipo(usuario, { profe, nivelSparring }) });
   } else {
     const club = clubDe(mundo, usuario);
     const profe = profeDelJugador(club, usuario);
@@ -166,7 +170,7 @@ export function jugarSemana(partida, decisiones = {}) {
     const { nivelSparring, freno } = entrenarConElGrupo(partida);
     if (freno) frenos.push(freno);
     const suyos = conSuEquipo(usuario, { profe, nivelSparring });
-    entrenamiento = simularSemana(usuario, conEjerciciosDelProfe(partida, semana, suyos.profe), { azar, club, ...suyos, buscarProfe: (id) => buscarProfe(mundo, id) });
+    entrenamiento = simularSemana(usuario, conEjerciciosDelProfe(partida, comoEntrena, suyos.profe), { azar, club, ...suyos, buscarProfe: (id) => buscarProfe(mundo, id) });
   }
   semanaConSuEquipo(usuario, entrenamiento);
   descansarEnSuCasa(usuario);
@@ -191,8 +195,9 @@ export function jugarSemana(partida, decisiones = {}) {
   inscripciones = conLaFalta(partida, decisiones, inscripciones);
   const companero = companeroDelUsuario(partida);
   const pedidoDeDobles = decisiones.pideElDobles ? { jugador: usuario, respuestas: [] } : null;
-  const enLasQueJuega = conLaLesion(partida, decisiones, inscripciones);
-  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: enLasQueJuega, jugarPartidoDe: jugarLosDelUsuario(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles });
+  const enLasQueJuega = conElEmbarazo(partida, conLaLesion(partida, decisiones, inscripciones));
+  if (licencia === 'parada') guardarElRankingMundial(partida);
+  const r = avanzarSemanaMundo(mundo, azar, { jugadorUsuario: usuario, inscripcionesUsuario: enLasQueJuega, jugarPartidoDe: jugarLosDelUsuario(partida, jugarPartidoDe), decidirAbandono, alAbrirEvento: decisiones.alAbrirEvento, pedidoDeDobles, conPuntosPromedio: licencia === 'parada' ? [usuario.id] : [] });
   const ocupado = loQueLoOcupa({ curso: modulo, campamento });
   const viajo = usuario.historial.viajes.length > viajesAntes || r.continentales.some((t) => t.viajaron.includes(usuario.id));
   const { seCobran, avisos: sinJugar } = cerrarInscripciones({ usuario, pedidas: decisiones.inscripciones ?? {}, pagadas: inscripciones, r, semana: semanaDeJuego, ocupado, viajo, concentrado: Boolean(enMirandela?.concentracion) });
@@ -273,7 +278,7 @@ export function jugarSemana(partida, decisiones = {}) {
       frenos.push({ tipo: 'ofertaEntrenador', ofertas });
     }
   }
-  frenos.push(...avanzarEventos(partida));
+  frenos.push(...avanzarEventos(partida, entrenamiento.consumos.franjas.familia ?? 0));
   return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, cronologia, mundo: r, titulos, frenos });
 }
 

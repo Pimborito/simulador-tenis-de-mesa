@@ -56,6 +56,7 @@ import { clubVisto, delClub } from './clubes.js';
 import { vidaEnEuropa, vistaDeLaConcentracion } from './europa.js';
 import { ZONAS_LESION } from '../../data/lesiones.js';
 import { redondear, conProgreso, nombreDeLaActividad, pesosEnPantalla, fechaDeLaSemana, diaDelEvento, partirNombre, nombreDelEjercicio } from './comun.js';
+import { tieneFamilia } from '../../engine/carrera/hogar.js';
 
 const DIA_ESCRITO = { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miércoles', jueves: 'Jueves', viernes: 'Viernes', sabado: 'Sábado', domingo: 'Domingo' };
 const FRANJA_ESCRITA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
@@ -217,7 +218,7 @@ export function vistaDePlantilla(partida, decisiones = {}) {
   const catalogo = [
     ...(estudio ? [{ tipo: 'estudiar', nombre: ACTIVIDADES.estudiar.nombre, categoria: 'obligacion', costo: null }] : []),
     ...Object.entries(ACTIVIDADES)
-      .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && !motivoPorLaEdad(usuario, { tipo: clave }) && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento' && !(centro && motivoDeNoPoder(usuario, { tipo: clave })))
+      .filter(([clave, a]) => !['obligacion'].includes(a.tipo) && !motivoPorLaEdad(usuario, { tipo: clave }) && (clave !== 'clase' || profe) && clave !== 'viaje' && clave !== 'manoEnElClub' && clave !== 'campamento' && (clave !== 'familia' || tieneFamilia(partida)) && !(centro && motivoDeNoPoder(usuario, { tipo: clave })))
       .map(([clave, a]) => ({ tipo: clave, nombre: a.nombre, categoria: a.tipo, costo: costoDe(clave), ...(ejerciciosQuePide(clave, usuario.edad) ? { pideEjercicios: conLimites(ejerciciosQuePide(clave, usuario.edad), usuario) } : {}), ...(['club', 'fisico', 'porCuenta', 'clase'].includes(clave) ? { intensidades: ['suave', 'normal', 'fuerte'] } : {}), ...(clave === 'club' && turnos ? { soloEnTurnos: true } : {}) })),
     ...Object.entries(HOBBIES).filter(([clave]) => !motivoPorLaEdad(usuario, { tipo: 'hobby', hobby: clave })).map(([clave, h]) => ({ tipo: 'hobby', hobby: clave, nombre: h.nombre, categoria: 'hobby', costo: costoDe('hobby', clave) })),
   ];

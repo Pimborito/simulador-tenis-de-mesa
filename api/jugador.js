@@ -21,6 +21,8 @@ import { motivoDeNoPoder } from '../engine/carrera/semanaDelCentro.js';
 import { motivoPorLaEdad } from '../engine/carrera/vida.js';
 import { elegirEstudio, quitarEstudio } from '../engine/carrera/escuela.js';
 import { puedeIrDeCampamento } from '../engine/carrera/campamento.js';
+import { HOGAR } from '../data/hogar.js';
+import { tieneFamilia } from '../engine/carrera/hogar.js';
 
 const NOMBRES_DE_INTENSIDAD = Object.keys(INTENSIDADES);
 
@@ -67,6 +69,7 @@ export function ponerEnFranja(partida, decisiones, { dia, franja, actividad }) {
   } else if (tipo === 'clase' && !partida.profesDeClases.includes('propio')) {
     return { ok: false, motivo: 'Primero tenés que pedirle clases a tu profe' };
   }
+  if (tipo === 'familia' && !tieneFamilia(partida)) return { ok: false, motivo: HOGAR.textos.sinFamilia };
   const porLaEdad = motivoPorLaEdad(partida.usuario, actividad);
   if (porLaEdad) return { ok: false, motivo: porLaEdad };
   if (actividad.intensidad && !NOMBRES_DE_INTENSIDAD.includes(actividad.intensidad)) return { ok: false, motivo: `Intensidad desconocida: "${actividad.intensidad}". Las que hay: ${NOMBRES_DE_INTENSIDAD.join(', ')}` };

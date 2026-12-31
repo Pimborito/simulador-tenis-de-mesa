@@ -30,7 +30,8 @@ export function cumple(foto, cuando) {
 }
 
 /** Todas las marcas que dejan los eventos de vida, en 0: la foto de la vida las trae todas, tenga o no la marca. */
-const MARCAS_POSIBLES = Object.fromEntries(EVENTOS.lista.flatMap((e) => e.opciones.map((o) => o.efectos.marca)).filter(Boolean).map((m) => [m, 0]));
+// `hijo` la deja el nacimiento (engine/carrera/hogar.js) y no una opción de un evento.
+const MARCAS_POSIBLES = Object.fromEntries(['hijo', ...EVENTOS.lista.flatMap((e) => e.opciones.map((o) => o.efectos.marca))].filter(Boolean).map((m) => [m, 0]));
 
 /**
  * La foto de la vida de hoy sobre la que se evalúan las metas.

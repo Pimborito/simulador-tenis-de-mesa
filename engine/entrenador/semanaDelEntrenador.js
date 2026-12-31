@@ -78,6 +78,8 @@ import { KINESIOLOGIA } from '../../data/lesiones.js';
 import { sesionDeKinesiologia } from '../lesiones.js';
 import { sociosDelClub } from '../club/lugar.js';
 import { moverSocios, prepararEntrada } from '../club/socios.js';
+import { HOGAR } from '../../data/hogar.js';
+import { tieneFamilia } from '../carrera/hogar.js';
 
 /** Las acciones con las que un ayudante se ocupa de sus alumnos: las mira el principal. */
 const POR_SUS_ALUMNOS = new Set(['charla', 'psicologo', 'kinesiologia', 'video']);
@@ -117,6 +119,16 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
   // La facultad y su otro trabajo (v0.117.0) van primero: son de todas las semanas.
   const deEstudio = !libre ? { recibido: null, ganado: 0 } : semanaDeEstudioDelEntrenador(usuario, entrenador.rol, { hacer, anotar });
   if (deEstudio.recibido) frenos.push({ tipo: 'seRecibio', carrera: deEstudio.recibido, opciones: formasDeTrabajarMas(partida) });
+
+  // Su casa (v0.177.0): los momentos en familia de la semana; las vacaciones cuentan.
+  let enFamilia = vacaciones ? HOGAR.momentos.vacaciones : 0;
+  if (libre && decisiones.familia && tieneFamilia(partida)) {
+    if (hacer(ACCIONES.familia.costo, 'estar con la familia')) {
+      anotar('familia', null, 'hecha');
+      aplicarActividad(usuario, 'familia');
+      enFamilia = HOGAR.momentos.accionDelEntrenador;
+    } else anotar('familia', null, 'sinTiempo');
+  }
 
   const deClub = aplicarDecisionesDelClub(partida, decisiones.club, hacer);
   avisos.push(...deClub.avisos);
@@ -333,7 +345,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     const salida = retirarseDeEntrenador(partida, { forzado: 'quiebra' });
     if (salida.ok) frenos.push({ tipo: 'retiroForzado', motivo: 'quiebra' });
   }
-  if (partida.etapa === 'entrenador') frenos.push(...avanzarEventos(partida));
+  if (partida.etapa === 'entrenador') frenos.push(...avanzarEventos(partida, enFamilia));
   anotarHastaDonde(partida);
   // Qué se hizo de lo que pidió (v0.68.0): cada acción con su estado y el tiempo que tenía; se sobreescribe cada semana. Es lo ya decidido: no gasta azar.
   partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), alumnos: { ...semanaJugada, porAlumno: observador.resumen() }, torneos, acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };

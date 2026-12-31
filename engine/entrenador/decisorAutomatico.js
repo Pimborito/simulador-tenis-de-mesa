@@ -42,6 +42,7 @@ import {
   aceptarSeleccion, rechazarSeleccion, categoriasQuePuedeDirigir, candidatosDeLaSeleccion, integrantesDeSuSeleccion,
   proximosDeLaSeleccion, clavesDelTecnico, fichaDelJugador,
 } from './seleccionTecnica.js';
+import { HOGAR } from '../../data/hogar.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, de ayudante hasta qué relación con un alumno conversa todas las semanas (la miran los clubes), cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, cuántas acciones se deja libres cuando le conviene aflojar y qué saca para eso, en orden, con cuántas semanas pagas abre, agranda o cierra la escuelita, cuándo abre el centro de alto rendimiento, qué estudia (sus atributos más flojos, con plata guardada: tantas veces lo que cuesta) y cuántos cursos hace (nivel 2 desde cierta práctica).
@@ -113,6 +114,8 @@ export function decisionesDelEntrenador(partida) {
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && partida.economia.saldo >= precio(partida.economia, PRECIOS.capacitacion) * PERFIL.vecesElCosto.capacitacion) decisiones.capacitacion = losMasFlojos(entrenador)[0];
   else if (usuario.estado.estres >= PERFIL.vacacionesDesdeEstres && !motivoDeNoVacaciones(partida) && partida.economia.saldo >= costoDeLasVacaciones(partida) * 2) decisiones.vacaciones = true;
+  const enCasa = [partida.hogar.pareja, ...partida.hogar.hijos].filter(Boolean);
+  if (!decisiones.vacaciones && enCasa.some((q) => q.relacion < HOGAR.relacionInicial)) decisiones.familia = true;
   if (convieneAflojar(usuario) && !decisiones.vacaciones) dejarseTiempo(partida, decisiones);
   return decisiones;
 }

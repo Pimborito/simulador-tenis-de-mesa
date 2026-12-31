@@ -23,6 +23,8 @@ import { categoriaInterescuelas } from './interescuelas.js';
 import { costoDelCampamento } from './campamento.js';
 import { torneosDeLaSemana } from './legado.js';
 import { loQueLoOcupa } from './torneosDeAfuera.js';
+import { HOGAR } from '../../data/hogar.js';
+import { licenciaDeLaJugadora } from './hogar.js';
 
 /** Si anotarse a ese torneo cuesta plata. */
 export const sePaga = (tipo) => PRECIOS.inscripcion[tipo] !== undefined && tipo !== 'campeonatoArgentino'; // al Argentino lo lleva la afiliada
@@ -32,8 +34,9 @@ export const llegaLesionado = (usuario) => (usuario.estado.lesion?.semanasRestan
 const exigeEstarSano = (tipo) => Boolean(TORNEOS_ABIERTOS[tipo]) || tipo === 'interescuelas';
 
 /** Por qué no puede jugar un torneo por su edad, la federación o dónde vive, en la semana del mundo; null si puede. */
-export function motivoPorQuienEs({ usuario, mundo }, tipo) {
+export function motivoPorQuienEs({ usuario, mundo, hogar }, tipo) {
   if (!estaEnElPais(usuario)) return I.motivos.europa;
+  if (hogar && licenciaDeLaJugadora({ usuario, mundo, hogar }) === 'parada') return HOGAR.textos.licencia;
   if (estaConcentrado(mundo, usuario)) return llenar(I.motivos.concentrado, { torneo: concentracionDelUsuario(mundo, usuario).def.torneo, ...concordancia(usuario) });
   if (tipo === 'tmt') return null;
   if (tipo === 'interescuelas') {

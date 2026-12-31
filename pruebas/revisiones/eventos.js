@@ -20,7 +20,7 @@ import { argumento } from './comun.js';
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
 const semilla = argumento(0, 5);
-const definicion = (id) => EVENTOS.lista.find((e) => e.id === id);
+const definicion = (id) => [...EVENTOS.lista, ...EVENTOS.delHogar].find((e) => e.id === id);
 
 /** Pasa `anios` años de semanas sin jugar nada (solo avanza la fecha) y contesta como el decisor; la relación con el profe vuelve cada año a la del principio, porque acá nadie
  * entrena y se iría sola. Cuenta lo que salió. */
@@ -137,14 +137,13 @@ verificar(hoy('conocesAAlguien') && !hoy('cenaOEntrenar') && !hoy('rupturaDeLaPa
 verificar(contestar('conocesAAlguien', 'salir').ok && m.eventos.marcas.pareja?.anio === m.mundo.anio, 'salir deja la marca pareja');
 verificar(hoy('cenaOEntrenar') && !hoy('conocesAAlguien') && !hoy('vivirJuntos') && !hoy('rupturaDeLaPareja'), 'con pareja salen sus eventos, no se conoce a otra persona y los desenlaces esperan');
 m.mundo.anio += 2;
-verificar(hoy('vivirJuntos') && hoy('rupturaDeLaPareja') && !hoy('nacimientoDeUnHijo'), 'a los 2 años se puede vivir juntos o romper, y todavía no hay hijo');
+verificar(m.hogar.pareja?.nombre && m.hogar.pareja.sexo !== m.usuario.sexo, 'la pareja tiene nombre');
+verificar(hoy('vivirJuntos') && hoy('rupturaDeLaPareja'), 'a los 2 años se puede vivir juntos o romper');
 contestar('vivirJuntos', 'aceptar');
-verificar(m.eventos.marcas.convivencia && !hoy('rupturaDeLaPareja') && !hoy('nacimientoDeUnHijo'), 'al convivir ya no hay ruptura y el hijo espera un año');
-m.mundo.anio += 1;
-verificar(hoy('nacimientoDeUnHijo') && !hoy('tiempoEnFamilia'), 'al año de convivir puede venir un hijo');
-contestar('nacimientoDeUnHijo', 'recibirlo');
+verificar(m.eventos.marcas.convivencia && m.hogar.pareja.conviven && !hoy('rupturaDeLaPareja'), 'al convivir ya no hay ruptura');
+m.eventos.marcas.hijo = { anio: m.mundo.anio };
 m.mundo.anio += 2;
-verificar(m.eventos.marcas.hijo && hoy('tiempoEnFamilia') && !hoy('nacimientoDeUnHijo'), 'con un hijo salen los eventos de familia y no otro hijo');
+verificar(hoy('tiempoEnFamilia'), 'con un hijo salen los eventos de familia');
 const romper = crearPartida({ semilla, arranque: 'deGrande', edad: 27, familia: 'media' });
 romper.economia.saldo = 5e7;
 romper.eventos.pendiente = { id: 'conocesAAlguien', anio: 2027, semana: 1 };

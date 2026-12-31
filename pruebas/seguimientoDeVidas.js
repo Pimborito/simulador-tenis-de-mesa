@@ -318,6 +318,8 @@ export function crearSeguimiento(partida) {
         console.log(`   entrenador: ${e.rol ?? 'sin club'}, prestigio ${Math.round(e.prestigio)}, ${alumnos.length} alumnos de nivel ${media(alumnos.map(nivelGeneral)).toFixed(1)} | en la cuenta ${millones(real(partida.economia.saldo))} | estrés ${Math.round(partida.usuario.estado.estres)} | equipo ${Object.keys(e.equipo ?? {}).join(', ') || 'nadie'}${centroDe(partida) ? ` | centro con entrenador ${ALTO_RENDIMIENTO.entrenadores[centroDe(partida).entrenador.tipo].nombre.toLowerCase()}` : ''} | vive en ${partida.usuario.bienes?.vivienda ?? 'alquiler'}${partida.usuario.bienes?.auto ? ' con auto' : ''}${e.escuelita ? ` | escuelita ${Math.round(e.escuelita.chicos)} chicos, nombre ${Math.round(e.escuelita.renombre)}` : ''}`);
         if (e.atributos) console.log(`   atributos del entrenador (nivel ${nivelDeEntrenador(e)}): ${Object.keys(e.atributos).map((k) => `${k} ${Math.round(atributoDelEntrenador(e, k))} (+${e.atributos[k].ganado.toFixed(1)})`).join(', ')}`);
       }
+      const { pareja, hijos } = partida.hogar;
+      if (pareja || hijos.length) console.log(`   en casa: ${pareja ? `pareja (${Math.round(pareja.relacion)})` : 'sin pareja'}, ${hijos.length} hijos${hijos.length ? ` (${hijos.map((h) => Math.round(h.relacion)).join(', ')})` : ''}`);
       if (club && partida.club) console.log(`   club propio: ${club.socios}/${cupoDeSocios(delClub())} socios, ${club.mesas} mesas, ${club.mejoras} mejoras, ${club.profes} profes, cuota ${partida.club.cuotaFactor.toFixed(1)} (aceptan ${cuotaQueAceptan(partida).toFixed(2)}), caja ${miles(club.saldo)}, sacó ${millones(club.retiros)}, sin cubrir ${club.sinCubrir} semanas`);
     },
 

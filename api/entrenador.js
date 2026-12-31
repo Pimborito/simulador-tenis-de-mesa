@@ -11,6 +11,8 @@ import { vistaDelPlantel } from './vistas/plantel.js';
 import { propuestaDeLaSemana, DECISIONES_DE_LA_PROPUESTA } from '../engine/entrenador/propuestaDeLaSemana.js';
 import { alumnosDelEntrenador, profeDelEntrenador } from '../engine/entrenador/profeDelUsuario.js';
 import { ponerSesion } from '../engine/entrenador/sesionDelAlumno.js';
+import { HOGAR } from '../data/hogar.js';
+import { tieneFamilia } from '../engine/carrera/hogar.js';
 
 /** Las decisiones con las que arranca cada semana del entrenador. `presencia` siempre va explícita: sin elegir, no va a ninguna. */
 export const decisionesVacias = () => ({ charlas: [], psicologo: [], videos: [], kinesiologia: [], aceptarPedidos: [], presencia: [], planes: {}, planGeneral: null, giras: [], beca: null });
@@ -131,6 +133,14 @@ export function pagarBeca(partida, decisiones, { alumnoId = null }) {
   if (!alumno) return { ok: false, motivo: `No es alumno tuyo: ${alumnoId}` };
   if (!alumno.beca.puede) return { ok: false, motivo: alumno.beca.motivo };
   decisiones.beca = alumnoId;
+  return { ok: true };
+}
+
+/** Le hace un lugar a su familia esta semana (v0.177.0) o, con `ir: false`, se arrepiente. Gasta una acción. */
+export function estarEnFamilia(partida, decisiones, { ir = true } = {}) {
+  if (!ir) { delete decisiones.familia; return { ok: true }; }
+  if (!tieneFamilia(partida)) return { ok: false, motivo: HOGAR.textos.sinFamilia };
+  decisiones.familia = true;
   return { ok: true };
 }
 
