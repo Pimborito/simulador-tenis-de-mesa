@@ -307,3 +307,16 @@ Ciudades y recorridos de tren y colectivo del conurbano para los viajes a torneo
 ## Calendario escolar (provincia de Buenos Aires, 2026)
 
 Clases del 2 de marzo al 22 de diciembre, con receso de invierno del 20 al 31 de julio. En CABA empiezan el 25 de febrero y terminan el 18 de diciembre, con el mismo receso. Buscado el 25/12/2026 en notas de La Nación, BAE Negocios y El Economista. El juego usa el de la provincia para todos (`data/escuela.js`).
+
+## Premios del circuito WTT (singles, dólares, buscado el 31/12/2026)
+
+| Torneo (total) | Campeón, final, semi, cuartos, octavos y siguientes |
+| --- | --- |
+| Grand Smash (1.550.000, folleto de Singapur 2026; las dos últimas rondas se leían mal) | 100.000, 50.000, 25.250, 13.750, 9.000, 6.033, 4.000 |
+| Finals (1.300.000, Hong Kong 2026) | 80.000, 44.000, 26.000, 18.000, 14.000 |
+| Champions (500.000, Yokohama 2026) | 40.000, 20.000, 11.750, 8.500, 6.000, 4.500 |
+| Star Contender (300.000) | 17.000, 9.025, 4.250, 2.250, 1.500, 1.100, 900 |
+| Contender (100.000) | 5.000, 2.500, 1.275, 1.025, 825, 650 |
+| Feeder (30.000) | 1.500, 1.100, 825, 600, 460, 370, 130 |
+
+A los extranjeros les retienen entre 15 % y 30 % de impuestos según el país (el juego no lo descuenta). Los juveniles pagan muy poco (Youth Contender Sub-19: 225 al campeón) y no se cargaron.

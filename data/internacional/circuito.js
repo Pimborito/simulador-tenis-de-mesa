@@ -119,6 +119,17 @@ export const CALENDARIO_JUVENILES = [
   { semana: 48, tipo: 'mundialJuvenil', sede: 'asia' },
 ];
 
+// Premios de singles, en dólares, según hasta dónde llega: [campeón, final, semifinal, cuartos, octavos, ...] (v0.174.0; registro: Mundo real). Desde la
+// ronda que no figura y en la clasificación no se cobra; los juveniles y los torneos por selección no pagan acá. Los cobra solo el usuario.
+export const PREMIOS_DEL_CIRCUITO = {
+  grandSmash: [100000, 50000, 25250, 13750, 9000, 6033, 4000],
+  champions: [40000, 20000, 11750, 8500, 6000, 4500],
+  starContender: [17000, 9025, 4250, 2250, 1500, 1100, 900],
+  contender: [5000, 2500, 1275, 1025, 825, 650],
+  feeder: [1500, 1100, 825, 600, 460, 370, 130],
+  finales: [80000, 44000, 26000, 18000, 14000],
+};
+
 // Cuánto cambia la chance de anotarse según dónde se juega: en su continente se anotan más; afuera, menos (los de
 // América viajan menos, y a los torneos chicos de América van pocos de Europa y Asia). Los Grand Smash, Champions,
 // Copa del Mundo y Finals no tienen este recorte: van todos los que pueden.
