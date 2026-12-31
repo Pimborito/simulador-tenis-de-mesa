@@ -1,11 +1,12 @@
 // Las pestañas de Mi club del entrenador: el club donde trabaja, su principal (de ayudante), lo que piden los clubes para hacerlo principal, tener
-// uno propio y, ya teniéndolo, su caja y sus socios.
+// uno propio, la gente que trabaja para él y, con club propio, su caja y sus socios.
 
 import { conPestanas, deCuerpoEntero } from '../../comun/objetos/ficha.js';
 import { escudoElegido } from '../../comun/identidad/elegir.js';
 import { aMano, datosAMano, limpio } from '../../comun/objetos/piezas.js';
 import { caja } from './caja.js';
 import { camiseta, encabezado } from './camiseta.js';
+import { elEquipo } from './el-equipo.js';
 import { propio } from './propio.js';
 import { requisitos } from './requisitos.js';
 import { socios } from './socios.js';
@@ -17,7 +18,7 @@ function miClub(c) {
   return `${encabezado(c)}${datosAMano(aMano('Zona', c.zona), aMano('Nivel del club', c.nivel), aMano('Socios', c.socios), aMano('Mesas', c.mesas))}
     <h2>Mi trabajo</h2>${datosAMano(aMano('Puesto', c.propio ? 'El club es tuyo' : c.puesto), aMano('Alumnos', c.alumnos), aMano('Sueldo por semana', c.propio ? '' : c.sueldo))}
     ${c.enfoque ? miEnfoque(c.enfoque) : ''}
-    ${c.propio ? '<p class="nota">El personal y las mesas de tu club todavía no se manejan: es lo que sigue.</p>' : ''}`;
+    ${c.propio ? '<p class="nota">Las mesas y las mejoras del local todavía no se manejan: es lo que sigue.</p>' : ''}`;
 }
 
 function miPrincipal(p) {
@@ -51,6 +52,7 @@ export const PESTANAS = conPestanas({
   club: { nombre: 'Mi club', alLado, ficha: miClub },
   caja: { nombre: 'La caja', alLado, ficha: caja, esta: (d) => d.hay },
   socios: { nombre: 'Socios', alLado, ficha: socios, esta: (d) => d.hay },
+  equipo: { nombre: 'El equipo', alLado: (d, { datos }) => camiseta(datos.club), ficha: elEquipo, esta: (d) => d.hay },
   principal: { nombre: 'Mi principal', alLado: (p, s) => (p.figura ? deCuerpoEntero(p.figura) : alLado(p, s)), ficha: miPrincipal, esta: (p) => p.hay },
   puesto: { nombre: 'El puesto', alLado, ficha: (p, s) => elPuesto(p, s.abierto), esta: (p) => p.hay },
   mio: { nombre: 'Uno mío', alLado: laQueViene, ficha: propio, esta: (p) => p.hay },

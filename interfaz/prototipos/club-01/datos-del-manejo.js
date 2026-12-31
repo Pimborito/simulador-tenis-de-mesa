@@ -1,4 +1,4 @@
-// El club propio, ya teniéndolo (las pestañas «La caja» y «Socios»): lo que hay, lo que se puede decidir y lo que ya quedó anotado para la
+// El club propio, ya teniéndolo (las pestañas «La caja», «Socios» y lo del personal en «El equipo»): lo que hay, lo que se puede decidir y lo que ya quedó anotado para la
 // semana. Funciones puras. Lo decidido viaja entero en `decisiones.club`, así que acá también se arma el que sigue.
 
 const CERCA = 1e-9;
@@ -19,6 +19,11 @@ const SIN_CAMBIO = {
   retirar: (v) => !v,
   prestamo: (v) => !v,
   salir: (v) => !v,
+  contratar: (v) => !v.length,
+  despedir: (v) => !v.length,
+  administrador: (v, c) => v === c.personal.administrador,
+  kinesiologo: (v, c) => v === c.personal.kinesiologo,
+  communityManager: (v, c) => v === c.personal.communityManager,
 };
 
 /** El `decisiones.club` que queda después de elegir `valor` en `que`. */
@@ -76,7 +81,7 @@ function sociosALaVista({ club, puestas, acciones }) {
     acciones: club.gestionGastaAcciones ? { quedan: acciones.quedan, noEntran: acciones.noEntran } : null,
     cuota: cuotaALaVista(club, puestas),
     turnos: { elegidos, anotados: puestas.turnos !== undefined, minimo: turnos.minimo, maximo: turnos.maximo },
-    inscripciones: { ...inscripciones, anotadas: puestas.inscripciones !== undefined },
+    inscripciones: { ...inscripciones, anotadas: puestas.inscripciones !== undefined, costo: { liga: club.costoDeInscripcionPorAnio.liga.valor, copa: club.costoDeInscripcionPorAnio.copa.valor } },
     auspicios: {
       fama: redes.fama, visibilidad: redes.visibilidad, maximo: redes.maximoDeAuspicios, ofertas: redes.ofertas.length, conCommunityManager: personal.communityManager,
       contratos: redes.auspicios.map((a) => ({ marca: a.marca, paga: a.pagoSemanal.valor, quedan: a.semanasRestantes, pide: a.publicacionesPedidas, hechas: a.cumplimiento?.hechas ?? 0, aviso: a.cumplimiento?.aviso ?? null })),

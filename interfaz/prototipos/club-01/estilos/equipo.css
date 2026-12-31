@@ -1,0 +1,8 @@
+/* La pestaña «El equipo»: cada persona con su cara, lo que hace y su botón. */
+.el-equipo { margin: .3rem 0 0; padding: 0; list-style: none; }
+.del-equipo { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; padding: .55rem .1rem; border-bottom: 1.5px dotted #0003; }
+.del-equipo .carita { flex: none; width: 3.6rem; aspect-ratio: 1; object-fit: contain; border-radius: 50%; background: #fff8; }
+.del-equipo > p { flex: 1 1 9rem; min-width: 0; } .del-equipo b { font-size: 1rem; } .del-equipo small { display: block; font-size: .88rem; line-height: 1.35; }
+.del-equipo small.ojo { color: var(--bordo); font-weight: 700; } .del-equipo small.suyo { color: #1d7a3c; font-weight: 700; }
+.del-equipo > button { flex: none; margin-left: auto; font-size: .92rem; } .del-equipo > button:disabled { background: #0003; color: #0009; }
+.del-equipo .seguro { flex-basis: 100%; }

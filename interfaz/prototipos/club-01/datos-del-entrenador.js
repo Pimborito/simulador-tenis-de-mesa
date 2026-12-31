@@ -5,6 +5,7 @@ import { escalon } from '../comun/estados.js';
 import { manejoALaVista } from './datos-del-manejo.js';
 import { RELACIONES } from './datos.js';
 import { propioALaVista } from './datos-del-propio.js';
+import { equipoALaVista } from './datos-del-equipo.js';
 
 const PUESTOS = { ayudante: 'Ayudante', principal: 'Principal' };
 
@@ -33,7 +34,7 @@ function principalALaVista({ principal }, figura) {
 }
 
 /** Todo lo que se ve: lo de cada pestaña. Todas llevan al costado la camiseta del club. */
-export function clubDeEntrenadorALaVista({ estado, inicio, mundo, club, consejos, puesto, economia, prenda = null, figuraDelPrincipal = null }) {
+export function clubDeEntrenadorALaVista({ estado, inicio, mundo, club, consejos, puesto, economia, equipoPropio, prenda = null, figuraDelPrincipal = null, fotosDeLosProfes = {} }) {
   const { rol } = estado.persona;
   const enElMundo = mundo.clubes.activos.find((c) => c.id === inicio.clubId);
   const camiseta = { clubId: inicio.clubId, club: inicio.club, escudo: escudoDe(inicio.clubId, inicio.club, inicio.identidadDelClub), prenda };
@@ -44,6 +45,7 @@ export function clubDeEntrenadorALaVista({ estado, inicio, mundo, club, consejos
     puesto: puestoALaVista({ rol, puesto, consejos }),
     mio: propioALaVista({ club, deja: inicio.club, saldo: club.saldo?.valor }),
     ...manejoALaVista({ club, propio: economia.saldoNumero, acciones: inicio.acciones }),
+    equipo: equipoALaVista({ club, equipoPropio, acciones: inicio.acciones, fotos: fotosDeLosProfes }),
     elClub: club.tiene ? club : null, // entero: lo que se decide se arma sobre lo que ya hay
   };
 }
