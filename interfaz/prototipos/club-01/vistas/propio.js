@@ -4,19 +4,19 @@ import { elegirIdentidad, escudoElegido } from '../../comun/identidad/elegir.js'
 import { datosAMano, aMano, dosBotones, limpio } from '../../comun/objetos/piezas.js';
 import { plata as pesos } from '../../lata-01/datos.js'; // con el signo pegado al número
 import { cuentaDelClubPropio } from '../datos-del-propio.js';
+import { opciones } from './opciones.js';
 import { requisitos } from './requisitos.js';
 
 const volver = (a, texto) => `<button class="atras" data-a="mio:${a}">‹ ${texto}</button>`;
-const opciones = (titulo, lista, clase = '') => `<p class="que-elijo">${titulo}</p><div class="para-elegir ${clase}">${lista.map(({ accion, puesto, texto, abajo }) => `<button data-a="mio:${accion}" aria-pressed="${puesto}">${texto}${abajo ? `<small>${abajo}</small>` : ''}</button>`).join('')}</div>`;
 
 /** La plata: la que hace falta, de dónde sale y el botón que confirma. */
 function pagar(p, s, { costo, alVendedor = 0, boton, pregunta, si }) {
   const { banco, extra } = s.mio;
   const cuenta = (eleccion) => cuentaDelClubPropio({ costo, saldo: p.saldo, maximoDePrestamo: p.maximoDePrestamo, alVendedor }, { banco, extra, ...eleccion });
   const c = cuenta();
-  const caja = opciones('Además, dejar plata en la caja para arrancar', [0, 0.25, 0.5].map((e) => ({ accion: `extra:${e}`, puesto: e === extra, texto: e ? pesos(cuenta({ extra: e }).deMas) : 'Nada' })), 'en-tres');
+  const caja = opciones('Además, dejar plata en la caja para arrancar', [0, 0.25, 0.5].map((e) => ({ accion: `mio:extra:${e}`, puesto: e === extra, texto: e ? pesos(cuenta({ extra: e }).deMas) : 'Nada' })), 'en-tres');
   const prestamo = p.maximoDePrestamo > 0
-    ? opciones('Préstamo del banco', [['nada', 'Sin préstamo'], ['mitad', 'La mitad'], ['todo', 'Todo']].map(([b, texto]) => ({ accion: `banco:${b}`, puesto: b === banco, texto, abajo: b === 'nada' ? '' : pesos(cuenta({ banco: b }).prestamo) })), 'en-tres')
+    ? opciones('Préstamo del banco', [['nada', 'Sin préstamo'], ['mitad', 'La mitad'], ['todo', 'Todo']].map(([b, texto]) => ({ accion: `mio:banco:${b}`, puesto: b === banco, texto, abajo: b === 'nada' ? '' : pesos(cuenta({ banco: b }).prestamo) })), 'en-tres')
     : '<p class="nota">El banco no te presta.</p>';
   const resumen = datosAMano(aMano('Ponés vos', pesos(c.aporte)), c.prestamo ? aMano('Pone el banco', pesos(c.prestamo)) : '', alVendedor ? aMano('Le quedás debiendo al dueño', pesos(alVendedor)) : '', c.faltan ? '' : aMano('Te quedan', pesos(c.queda)));
   const final = c.faltan ? `<p class="por-que-no">No te alcanza: te faltan ${pesos(c.faltan)}.</p>`
@@ -40,7 +40,7 @@ function lugar(p, s) {
   return `${paso(1, 'Nombre y lugar')}
     <label class="campo">Cómo se llama<input name="nombre" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${limpio(nombre)}"></label>
     <label class="campo">Dónde<select name="zona">${p.zonas.map((z) => `<option value="${z.clave}" ${z.clave === zona ? 'selected' : ''}>${limpio(z.nombre)}</option>`).join('')}</select></label>
-    ${opciones('Mesas', cantidades.map((m) => ({ accion: `mesas:${m}`, puesto: m === mesas, texto: m })), 'en-fila')}
+    ${opciones('Mesas', cantidades.map((m) => ({ accion: `mio:mesas:${m}`, puesto: m === mesas, texto: m })), 'en-fila')}
     ${p.alumnos ? `<p class="nota">Te siguen hasta ${p.alumnos} de tus alumnos.</p>` : ''}
     <button class="tinta ancho" data-a="mio:paso:2">Siguiente</button>`;
 }
@@ -63,7 +63,7 @@ const lista = (p) => `${volver('inicio', 'Volver')}<h2>Academias en venta</h2><p
 
 function academia(p, s) {
   const c = p.enVenta.find((x) => x.id === s.mio.academia);
-  const enCuotas = c.enCuotas.maximo > 0 ? `${opciones('Cómo le pagás al dueño', [{ accion: 'cuotas:no', puesto: !s.mio.cuotas, texto: 'Todo ahora' }, { accion: 'cuotas:si', puesto: s.mio.cuotas, texto: 'Una parte en cuotas', abajo: pesos(c.enCuotas.maximo) }], 'en-dos')}
+  const enCuotas = c.enCuotas.maximo > 0 ? `${opciones('Cómo le pagás al dueño', [{ accion: 'mio:cuotas:no', puesto: !s.mio.cuotas, texto: 'Todo ahora' }, { accion: 'mio:cuotas:si', puesto: s.mio.cuotas, texto: 'Una parte en cuotas', abajo: pesos(c.enCuotas.maximo) }], 'en-dos')}
     ${s.mio.cuotas ? `<p class="nota">Son ${c.enCuotas.cuotas} cuotas semanales, la primera de ${pesos(c.enCuotas.primera)}. Las paga la caja del club; si se atrasa mucho, el dueño se lo vuelve a quedar.</p>` : ''}` : '<p class="nota">El dueño solo vende al contado.</p>';
   return `${volver('comprar', 'Las que están en venta')}<header>${c.escudo}<h2>${limpio(c.nombre)}</h2></header>
     ${datosAMano(aMano('Zona', c.zona), aMano('Nivel', c.nivel), aMano('Socios', c.socios), aMano('Profes', c.profes), aMano('Mesas', c.mesas), aMano('Estado de las mesas', `${c.estadoDeMesas} %`), aMano('Deja por semana', pesos(c.deja)), aMano('Precio', pesos(c.precio)))}

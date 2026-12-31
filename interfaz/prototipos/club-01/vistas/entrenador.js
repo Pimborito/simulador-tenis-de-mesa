@@ -1,11 +1,14 @@
-// Las pestañas de Mi club del entrenador: el club donde trabaja, su principal (de ayudante), lo que piden los clubes para hacerlo principal y el club propio.
+// Las pestañas de Mi club del entrenador: el club donde trabaja, su principal (de ayudante), lo que piden los clubes para hacerlo principal, tener
+// uno propio y, ya teniéndolo, su caja y sus socios.
 
 import { conPestanas, deCuerpoEntero } from '../../comun/objetos/ficha.js';
 import { escudoElegido } from '../../comun/identidad/elegir.js';
 import { aMano, datosAMano, limpio } from '../../comun/objetos/piezas.js';
+import { caja } from './caja.js';
 import { camiseta, encabezado } from './camiseta.js';
 import { propio } from './propio.js';
 import { requisitos } from './requisitos.js';
+import { socios } from './socios.js';
 
 const elegir = (que, titulo, opciones, actual) => `<p class="que-elijo" id="enfoque-${que}">${titulo}</p><div class="para-elegir" role="group" aria-labelledby="enfoque-${que}">${opciones.map((o) => `<button data-a="enfoque:${que}:${o.clave}" aria-pressed="${o.clave === actual}">${limpio(o.texto)}</button>`).join('')}</div>`;
 const miEnfoque = ({ estilos, especialidades, actual }) => `<h2>Mi enfoque</h2>${elegir('estilo', 'El estilo que formo', estilos, actual.estilo)}${elegir('especialidad', 'Mi especialidad', especialidades, actual.especialidad)}`;
@@ -14,7 +17,7 @@ function miClub(c) {
   return `${encabezado(c)}${datosAMano(aMano('Zona', c.zona), aMano('Nivel del club', c.nivel), aMano('Socios', c.socios), aMano('Mesas', c.mesas))}
     <h2>Mi trabajo</h2>${datosAMano(aMano('Puesto', c.propio ? 'El club es tuyo' : c.puesto), aMano('Alumnos', c.alumnos), aMano('Sueldo por semana', c.sueldo))}
     ${c.enfoque ? miEnfoque(c.enfoque) : ''}
-    ${c.propio ? '<p class="nota">Manejar tu club (la caja, los socios, el personal y las mesas) todavía no está: lo sumamos después.</p>' : ''}`;
+    ${c.propio ? '<p class="nota">El personal y las mesas de tu club todavía no se manejan: es lo que sigue.</p>' : ''}`;
 }
 
 function miPrincipal(p) {
@@ -46,6 +49,8 @@ function laQueViene(p, s) {
 
 export const PESTANAS = conPestanas({
   club: { nombre: 'Mi club', alLado, ficha: miClub },
+  caja: { nombre: 'La caja', alLado, ficha: caja, esta: (d) => d.hay },
+  socios: { nombre: 'Socios', alLado, ficha: socios, esta: (d) => d.hay },
   principal: { nombre: 'Mi principal', alLado: (p, s) => (p.figura ? deCuerpoEntero(p.figura) : alLado(p, s)), ficha: miPrincipal, esta: (p) => p.hay },
   puesto: { nombre: 'El puesto', alLado, ficha: (p, s) => elPuesto(p, s.abierto), esta: (p) => p.hay },
   mio: { nombre: 'Uno mío', alLado: laQueViene, ficha: propio, esta: (p) => p.hay },
