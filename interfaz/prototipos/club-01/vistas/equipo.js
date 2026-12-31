@@ -5,7 +5,7 @@ import { plural } from '../../perfil-01/datos.js';
 
 const QUE_ES = 'Un entrenador y un sparring que trabajan solo para vos, además de la gente de tu club.';
 const coma = (n) => String(n).replace('.', ',');
-const alcanza = (semanas) => (semanas > 104 ? 'Más de dos años' : plural(semanas, 'semana', 'semanas'));
+export const alcanza = (semanas) => (semanas > 104 ? 'Más de dos años' : plural(semanas, 'semana', 'semanas'));
 
 function asiCambia(o, { sinEquipo, opciones }) {
   const hoy = opciones.find((x) => x.esElTuyo); const conQuien = (que, cual) => { const nivel = (equipo) => String(Math.max(sinEquipo[cual], equipo?.[cual] ?? 0)); return cambio(que, nivel(hoy), nivel(o)); }; // si el del club es mejor, sigue ese

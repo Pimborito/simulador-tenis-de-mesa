@@ -20,7 +20,7 @@ function cuota(c) {
   const contraLaNormal = c.deLaNormal === 0 ? 'la cuota normal' : `${Math.abs(c.deLaNormal)} % ${c.deLaNormal > 0 ? 'más' : 'menos'} que la normal`;
   const paso = (factor, signo, nombre) => `<button data-a="club:cuota:${factor}" aria-label="${nombre}" ${factor === null ? 'disabled' : ''}>${signo}</button>`;
   const opinion = c.cara ? 'Les parece cara: se van y entran menos.' : c.aceptan > c.porSocio * 1.05 ? `Tus socios pagarían hasta ${pesos(c.aceptan)}.` : 'Tus socios la ven justa.';
-  return seccion('La cuota', c.anotada, `<div class="cuota">${paso(c.menos, '−', 'Bajar la cuota')}<p><b>${pesos(c.porSocio)}</b><small>por semana · ${contraLaNormal}</small></p>${paso(c.mas, '+', 'Subir la cuota')}</div>
+  return seccion('La cuota', c.anotada, `<div class="paso-a-paso cuota">${paso(c.menos, '−', 'Bajar la cuota')}<p><b>${pesos(c.porSocio)}</b><small>por semana · ${contraLaNormal}</small></p>${paso(c.mas, '+', 'Subir la cuota')}</div>
     <p class="${c.cara ? 'por-que-no' : 'nota'}">${opinion}${c.seIrian ? ` Con esta cuota se irían ${plural(c.seIrian, 'socio', 'socios')} por año.` : ''}</p>`);
 }
 
@@ -31,9 +31,9 @@ function turnos({ elegidos, anotados, minimo, maximo }) {
     <table class="turnos"><thead><tr><td></td>${FRANJAS.map(([, nombre]) => `<th scope="col">${nombre}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table>`);
 }
 
-function inscripciones({ liga, copa, anotadas }) {
+function inscripciones({ liga, copa, anotadas, costo }) {
   return seccion('Competir por el club', anotadas, `${opciones('', [{ accion: 'club:inscripcion:liga', puesto: liga, texto: 'La Liga', abajo: liga ? 'Juega' : 'No juega' }, { accion: 'club:inscripcion:copa', puesto: copa, texto: 'La Copa', abajo: copa ? 'Juega' : 'No juega' }])}
-    <p class="nota">Se paga por año, de a poco cada semana.</p>`);
+    <p class="nota">Por año, la Liga sale ${pesos(costo.liga)} y la Copa ${pesos(costo.copa)}. Se paga de a poco cada semana.</p>`);
 }
 
 const contrato = (c) => `<li><p><b>${limpio(c.marca)}</b><small>${pesos(c.paga)} por semana · publicó ${c.hechas} de ${c.pide} · ${plural(c.quedan, 'semana más', 'semanas más')}</small>${c.aviso ? `<small class="ojo">${limpio(c.aviso)}</small>` : ''}</p></li>`;

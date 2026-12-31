@@ -1,9 +1,10 @@
-// Los toques de «La caja» y «Socios»: cada uno cambia lo anotado para la semana en el club y lo manda entero. Se hace cuando pasa la semana.
+// Los toques de «La caja», «Socios» y el personal del club: cada uno cambia lo anotado para la semana en el club y lo manda entero. Se hace cuando pasa la semana.
 
 import { decidirEnElClub } from './datos-del-manejo.js';
 
 /** @returns {Record<string, Function>} la acción `club:que:valor` */
 export function accionesDelManejo({ estado: s, decir, mandar }) {
+  const anotados = (que) => s.datos.elClub.decisionesPuestas?.[que] ?? [];
   /** Cada uno da qué decisión cambia y a qué, o nada si no se puede (y lo dice). */
   const PEDIDO = {
     sueldo: (v) => ['parteDelSueldo', Number(v)],
@@ -13,6 +14,11 @@ export function accionesDelManejo({ estado: s, decir, mandar }) {
     salir: (v) => ['salir', v === 'no' ? null : v],
     cuota: (v) => ['cuotaFactor', Number(v)],
     publicar: (v) => ['publicar', Number(v)],
+    contratar: (nivel) => ['contratar', [...anotados('contratar'), Number(nivel)]],
+    nocontratar: (cual) => ['contratar', anotados('contratar').filter((_, i) => i !== Number(cual))],
+    despedir: (id) => ['despedir', [...anotados('despedir'), id]],
+    quedarse: (id) => ['despedir', anotados('despedir').filter((x) => x !== id)],
+    puesto: (clave) => [clave, !s.datos.equipo.personal.puestos.find((p) => p.clave === clave).tiene],
     inscripcion(cual) {
       const { liga, copa } = s.datos.socios.inscripciones; const hoy = { liga, copa };
       return ['inscripciones', { ...hoy, [cual]: !hoy[cual] }];
