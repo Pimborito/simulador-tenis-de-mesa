@@ -5,7 +5,7 @@ import { clubDeHoy } from '../comun/europa/equipos.js';
 import { escalon } from '../comun/estados.js';
 import { faltaEdad } from '../comun/objetos/piezas.js';
 
-const RELACIONES = [[75, 'Confía mucho en vos'], [50, 'Se llevan bien'], [25, 'Se están conociendo'], [0, 'Están distantes']];
+export const RELACIONES = [[75, 'Confía mucho en vos'], [50, 'Se llevan bien'], [25, 'Se están conociendo'], [0, 'Están distantes']];
 
 function profeALaVista({ profe, consejos, sinProfe }) {
   if (!profe) return { sinProfe: sinProfe?.texto ?? 'Tu club no tiene un profe para vos.', consejo: null };

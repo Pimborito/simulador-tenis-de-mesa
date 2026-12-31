@@ -1,0 +1,11 @@
+/* Lo propio de Mi club del entrenador: por qué se movió la relación, lo que pide cada club y los clubes que se tocan. */
+.se-movio, .requisitos, .clubes-que-piden { margin: 0; padding: 0; list-style: none; }
+.se-movio li, .requisitos li { display: flex; gap: .55rem; padding: .45rem .1rem; border-bottom: 1.5px dotted #0003; font-size: .95rem; line-height: 1.3; }
+.se-movio li::before, .requisitos li::before { flex: none; width: 1.3rem; font-weight: 700; text-align: center; }
+.se-movio .sube::before { content: '+'; color: #1d7a3c; } .se-movio .baja::before { content: '−'; color: var(--bordo); }
+.requisitos .cumple::before { content: '✓'; color: #1d7a3c; } .requisitos .falta::before { content: '○'; color: var(--bordo); }
+.requisitos b { display: block; font-weight: 700; } .requisitos small { display: block; font: 1.02rem/1.3 k; color: #2b4a6f; }
+.clubes-que-piden > li { border-bottom: 1.5px dotted #0003; }
+.un-club { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 52px; padding: .35rem .1rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.un-club svg { flex: none; width: 2.3rem; } .un-club b { display: block; font-size: 1rem; } .un-club small { display: block; font-size: .85rem; opacity: .75; }
+.un-club[aria-expanded=true] b { color: var(--bordo); } .clubes-que-piden .requisitos { margin: 0 0 .4rem 3rem; }
