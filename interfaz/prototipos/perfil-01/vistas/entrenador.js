@@ -11,9 +11,15 @@ import { nivelGeneral } from './nivel.js';
 const NOMBRE_DE_TRES_RENGLONES = 24;
 const carnet = (c) => carnetDe({ ...c, renglones: [`${c.edad} años`, ...(c.nombre.length > NOMBRE_DE_TRES_RENGLONES ? [] : [c.puesto])], pie: ['Alumnos', c.alumnos] });
 
+/** La Selección: si ya la dirige o lo que le falta para que lo llamen. */
+function laSeleccion({ texto, requisitos, categorias }, prestigio) {
+  const renglones = (lista) => datosAMano(...lista.map(([que, valor]) => aMano(que, valor)));
+  return `<h2>La Selección</h2><p class="nota">${limpio(texto)}</p>${requisitos.length ? `${renglones(requisitos)}<p class="nota">Y el prestigio de cada categoría (tenés ${limpio(prestigio)}):</p>${renglones(categorias)}` : ''}`;
+}
+
 function quienSoy(c) {
   return `<h2>Dónde estoy</h2>${datosAMano(aMano('Club', c.club), aMano('Puesto', c.puesto), aMano('Alumnos', c.alumnos), aMano('Prestigio', c.prestigio), aMano('Sueldo por semana', c.sueldo))}
-    <h2>Lo que estudié</h2>${datosAMano(aMano('Curso de entrenador', c.cursos.terminado), aMano('Estoy haciendo', c.cursos.enCurso), ...c.titulos.map((t) => aMano('Soy', t)))}${miBarba(c)}`;
+    <h2>Lo que estudié</h2>${datosAMano(aMano('Curso de entrenador', c.cursos.terminado), aMano('Estoy haciendo', c.cursos.enCurso), ...c.titulos.map((t) => aMano('Soy', t)))}${laSeleccion(c.seleccion, c.prestigio)}${miBarba(c)}`;
 }
 
 /** Lo que se ve al tocar un atributo. */

@@ -11,14 +11,14 @@ import { PESTANAS } from './vistas/entrenador.js';
 const aca = (ruta) => new URL(ruta, import.meta.url);
 
 async function leer({ enviar, ver }) {
-  const [[inicio, atributos, cursos, economia, vida], { estado }] = await Promise.all([Promise.all(['inicio', 'atributosDelEntrenador', 'cursos', 'economia', 'estudioYTrabajo'].map(ver)), enviar('estado')]);
+  const [[inicio, atributos, cursos, economia, tecnico, vida], { estado }] = await Promise.all([Promise.all(['inicio', 'atributosDelEntrenador', 'cursos', 'economia', 'tecnico', 'estudioYTrabajo'].map(ver)), enviar('estado')]);
   const { aspecto, sexo, mano, edad } = estado.persona;
   const como = { aspecto, sexo, mano, edad, ropa: await ropaDe(clubDeHoy(inicio)), entrenador: true };
   const [cara, entero] = await Promise.all([retratoDe(como, { encuadre: 'cara' }), retratoDe(como, { encuadre: 'entero' })]);
   // cada barba, puesta en su propia cara
   const barba = estado.acciones?.find((a) => a.id === 'cambiarBarba' && a.disponible);
   const barbas = await Promise.all((barba?.parametros.barba ?? []).map(async (b) => ({ ...b, foto: await retratoDe({ ...como, aspecto: { ...aspecto, barba: b.clave } }, { encuadre: 'cara' }) })));
-  return perfilDeEntrenadorALaVista({ barbas, estado, inicio, atributos, cursos, economia, vida, cara, entero });
+  return perfilDeEntrenadorALaVista({ barbas, estado, inicio, atributos, cursos, economia, tecnico, vida, cara, entero });
 }
 
 export const pantalla = crearPantalla({
