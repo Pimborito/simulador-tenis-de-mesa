@@ -32,7 +32,7 @@ Todo queda anotado y se hace cuando pasa la semana; volver a lo de antes lo borr
 
 `acciones-del-propio.js` son los toques de «Uno mío». `entrenador.js` es la pantalla, `datos-del-entrenador.js` pasa la API a lo que se ve y `vistas/entrenador.js` arma las pestañas. `vistas/camiseta.js` la comparten los dos. Suelta en `entrenador.html`, con los casos de `prueba/casos-del-entrenador.js`.
 
-## El equipo (31/12/2026, borrador sin publicar)
+## El equipo (31/12/2026, aprobado y publicado)
 
 Se ve siendo principal (de ayudante no está).
 

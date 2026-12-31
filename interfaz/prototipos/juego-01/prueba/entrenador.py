@@ -60,7 +60,7 @@ with sync_playwright() as p:
         tocar('[data-a=seguir]'); elegir_tipo('estratega'); g.wait_for_selector('.las-propuestas button'); quieta(); foto('cartas')
         bien('las cartas salen sobre el resumen', pantalla(), 'resumen')
         tocar('.las-propuestas button'); llegar('oficina', '.cosa.pizarra, [data-a=pizarra]')
-        tocar('[data-menu=abrir]'); foto('menu'); bien('el menú del entrenador', lugares(), ['Oficina', 'Mi perfil', 'Mis alumnos', 'La semana']); bien('queda sin guardar', g.locator('dialog .oro').is_disabled(), False); tocar('[data-menu=guardar]'); bien('se puede guardar', g.locator('dialog .oro').is_disabled(), True)
+        tocar('[data-menu=abrir]'); foto('menu'); bien('el menú del entrenador', lugares(), ['Oficina', 'Mi perfil', 'Mis alumnos', 'Mi club', 'Torneos', 'La semana', 'Mis ahorros', 'Mi álbum', 'Mi celular']); bien('queda sin guardar', g.locator('dialog .oro').is_disabled(), False); tocar('[data-menu=guardar]'); bien('se puede guardar', g.locator('dialog .oro').is_disabled(), True)
         tocar('[data-menu="ir:pizarra"]'); llegar('pizarra', '#escena > *'); sin_error('la pizarra')
         tocar('[data-a=salir]'); llegar('oficina', '[data-a=pizarra]')
         tocar('[data-a=tablilla]'); llegar('planilla', '[data-a=avanzar]'); sin_error('la planilla')
