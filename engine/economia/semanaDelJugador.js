@@ -12,7 +12,7 @@ import { nivelGeneral } from '../jugador.js';
 import { clubDe } from '../mundo.js';
 import { torneosParaAnotarse } from '../internacional/mundoExterior.js';
 import { crearPresupuesto, precio, asentar } from './cuenta.js';
-import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, pasajeDeVuelta, ingresoDeLaFranja, premiosDeLosTitulos, sueldoEuropeoSemanal } from './costos.js';
+import { cuotaDelClub, materialDeLaSemana, costoDeInscripcionDelUsuario, cobranElDobleDeLaInscripcion, costoDeIrAfuera, seguidoEnLaMismaCiudad, costoDelViaje, costoDelModulo, pasajeDeVuelta, ingresoDeLaFranja, premiosDeLosTitulos, premiosDelCircuito, sueldoEuropeoSemanal } from './costos.js';
 import { usarLaBeca } from '../carrera/becaDeProyeccion.js';
 import { aporteSemanal, parteDelAportePorEstudio } from './familia.js';
 import { gastosDeSuVida, venderParaPagar } from './bienes.js';
@@ -205,10 +205,10 @@ export function costoDeLaFranja(cuenta, consumo, formacion) {
 /**
  * Asienta la semana que pasó y cierra la cuenta.
  * @param {object} semana { entrenamiento (de simularSemana), inscripciones (las que se cobran: ver cerrarInscripciones de engine/carrera/inscripciones.js), modulo, campamento (su tipo si fue), titulos,
- *   viajesAntes (cantidad de viajes anotados antes de jugar), anioAntes, bloqueos }
+ *   internacional (lo jugado del circuito, para los premios), viajesAntes (cantidad de viajes anotados antes de jugar), anioAntes, bloqueos }
  * @returns {Array} frenos de la economía
  */
-export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento = null, titulos, viajesAntes, anioAntes, bloqueos }) {
+export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, campamento = null, titulos, internacional = [], viajesAntes, anioAntes, bloqueos }) {
   const { economia: cuenta, usuario, mundo } = partida;
   const gastoDeLaSemanaPasada = loQueGasto(cuenta);
   cuenta.semana = { ingresos: {}, gastos: {} };
@@ -253,7 +253,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
     if (usarLaBeca(usuario, viajes[i].destino)) continue;
     asentar(cuenta, 'gasto', 'torneosDeAfuera', costoDelViaje(cuenta, viajes[i]));
   }
-  asentar(cuenta, 'ingreso', 'premios', premiosDeLosTitulos(cuenta, titulos));
+  asentar(cuenta, 'ingreso', 'premios', premiosDeLosTitulos(cuenta, titulos) + premiosDelCircuito(cuenta, internacional, usuario.id));
   // Redes y sponsors (v0.41): lo que publicó en sus franjas, el community manager y lo que pagan las marcas.
   const deRedes = cerrarSemanaDeRedes(partida, { publicadas: consumos.franjas.publicar ?? 0, titulos });
   const { sueldo, frenos: delEquipo } = pagarAlEquipoPersonal(partida); // después de lo de la semana: en rojo se van

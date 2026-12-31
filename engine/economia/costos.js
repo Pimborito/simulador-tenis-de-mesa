@@ -5,7 +5,7 @@ import { efectoDelTitulo } from '../carrera/estudioYTrabajo.js';
 import { GASTOS_FIJOS, PRECIOS, INGRESO_POR_FRANJA, PREMIOS, MONEDA, SEMANAS_POR_MES, BONIFICACION_DEL_ABIERTO, INSCRIPCION_CON_WO, MATERIAL } from '../../data/economia.js';
 import { MOTIVOS_WO } from '../../data/wo.js';
 import { puestoEnElRanking } from '../nacional/rankingNacional.js';
-import { COSTO_DEL_TORNEO } from '../../data/internacional/circuito.js';
+import { COSTO_DEL_TORNEO, PREMIOS_DEL_CIRCUITO } from '../../data/internacional/circuito.js';
 import { VIAJES_EUROPA } from '../../data/internacional/europa.js';
 import { destinoDelTorneo, viveAfueraEn } from '../internacional/destinos.js';
 import { idsDeLaSeleccion } from '../internacional/seleccion.js';
@@ -104,6 +104,18 @@ export function ingresoDeLaFranja(cuenta, actividad, formacion) {
 /** Los premios por los títulos de la semana (lista de claves de carrera.titulos). */
 export function premiosDeLosTitulos(cuenta, titulos) {
   return precio(cuenta, titulos.reduce((s, t) => s + (PREMIOS[t] ?? 0), 0));
+}
+
+/**
+ * Los premios del circuito de la semana: lo que cobra en cada cuadro de singles que jugó, por la ronda a la que llegó.
+ * @param {Array} internacional lo que devolvió jugarSemanaInternacional @param {string} id el del usuario
+ */
+export function premiosDelCircuito(cuenta, internacional, id) {
+  const dolares = internacional.reduce((s, cuadro) => {
+    const ronda = cuadro.argentinos.find((a) => a.id === id)?.ronda;
+    return s + (PREMIOS_DEL_CIRCUITO[cuadro.tipo]?.[ronda - 1] ?? 0);
+  }, 0);
+  return precio(cuenta, dolares * MONEDA.dolar);
 }
 
 /** El sueldo de una semana de un contrato de Europa (euros por mes). */

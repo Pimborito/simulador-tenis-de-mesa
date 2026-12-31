@@ -10,6 +10,9 @@ import { proximosTorneosDeAfuera } from '../../engine/carrera/torneosDeAfuera.js
 import { crearJuego } from '../../api/juego.js';
 import { argumento } from './comun.js';
 import * as comun from './enVivoComun.js';
+import { premiosDelCircuito } from '../../engine/economia/costos.js';
+import { PREMIOS_DEL_CIRCUITO } from '../../data/internacional/circuito.js';
+import { MONEDA } from '../../data/economia.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
@@ -154,6 +157,27 @@ console.log('\n5. Un ranking mejor ayuda');
   const antes = chance();
   p.mundo.internacional.ranking.puestos.mayores[p.usuario.id] = 40;
   verificar(chance() > antes && chance() > 0.9, `sin puesto ${Math.round(antes * 100)} %, siendo el 40 del mundo ${Math.round(chance() * 100)} %`);
+}
+
+console.log('\n6. Los premios (v0.174.0)');
+{
+  const cuenta = figura().economia;
+  const cobra = (tipo, ronda) => premiosDelCircuito(cuenta, [{ tipo, argentinos: [{ id: 'yo', ronda }] }], 'yo') / premiosDelCircuito(cuenta, [{ tipo: 'contender', argentinos: [{ id: 'yo', ronda: 1 }] }], 'yo');
+  verificar(Math.abs(cobra('grandSmash', 1) - 20) < 0.01 && Math.abs(cobra('feeder', 1) - 0.3) < 0.01, 'campeón de un Grand Smash cobra 20 veces un Contender, y de un Feeder menos de un tercio');
+  verificar(cobra('contender', 7) === 0 && cobra('contender', null) === 0 && cobra('youthContender', 1) === 0 && cobra('mundial', 1) === 0, 'sin llegar a la ronda que paga, en juveniles o por selección no cobra');
+  verificar(Object.values(PREMIOS_DEL_CIRCUITO).every((r) => r.every((x, i) => i === 0 || x < r[i - 1])), 'cada ronda paga más que la anterior');
+  const juego = crearJuego({ partida: figura({ nivel: 99, semana: 8 }), autoguardar: false });
+  const enviar = async (tipo, datos = {}) => juego.enviar({ tipo, ...datos });
+  await enviar('ajustes', { partidosEnVivo: 'ninguno' });
+  await enviar('anotarseAfuera', { id: 'feeder-8' });
+  let { estado } = await enviar('continuar');
+  while (estado.freno) ({ estado } = await enviar('responderTodos'));
+  const p = juego._partida();
+  const suyo = p.usuario.carrera?.torneos ?? p.carrera.torneos;
+  const nivel = suyo.find((t) => t.tipo === 'wtt')?.nivel;
+  const cobrado = p.economia.semana.ingresos.premios ?? 0;
+  const esperado = (PREMIOS_DEL_CIRCUITO.feeder[nivel - 1] ?? 0) * MONEDA.dolar * p.economia.indice;
+  verificar(esperado > 0 && Math.abs(cobrado - esperado) <= Math.max(2, esperado * 0.02), `jugado de verdad: llegó a la ronda ${nivel} y cobró ${Math.round(cobrado)} pesos`);
 }
 
 console.log(`\nerrores ${errores}`);

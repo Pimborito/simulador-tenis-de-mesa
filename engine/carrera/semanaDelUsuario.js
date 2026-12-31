@@ -221,7 +221,7 @@ export function jugarSemana(partida, decisiones = {}) {
   const { titulos, podio } = registrarSemana(carrera, usuario, r);
   carrera.torneos.push(...anotarNombres(torneosDeLaSemana(r, usuario.id, { anio, semana: semanaDeJuego }), usuario, () => todosLosJugadores(mundo)));
   if (podio) cambiarRelacion(usuario, RELACION_PROFE.porPodio);
-  frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones: seCobran, modulo, campamento, titulos, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
+  frenos.push(...liquidarSemana(partida, { entrenamiento, inscripciones: seCobran, modulo, campamento, titulos, internacional: r.internacional, viajesAntes, anioAntes: anio, bloqueos: plata.bloqueos }));
   frenos.push(...revisarLaBeca(partida, r, anio, semanaDeJuego)); // después de pagar: el viaje de esta semana sale de la beca que tenía
   if (frenos.some((f) => f.tipo === 'quiebra')) {
     cerrarEtapaJugador(partida, 'economia');
