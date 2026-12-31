@@ -7,7 +7,7 @@
 //                       historial: [{ id, opcion, anio, edad, ignorado? }] }
 //
 // Las marcas (v0.38) son la memoria entre eventos: una opción puede dejar una marca (`marca`) o sacarla (`quitarMarca`) y otros
-// eventos piden tenerla (`conMarca`), no tenerla (`sinMarca`) o que haya pasado cierto tiempo (`marcaDesde`). Así lo que se
+// eventos piden tenerla (`conMarca`), no tenerla (`sinMarca`) o que haya pasado cierto tiempo (`marcaDesde`; `marcaVieja` vale también sin la marca). Así lo que se
 // contesta en un evento llega años después como otro (una pareja, una beca a un alumno). Valen para una sola vida.
 
 import { estaDeVacaciones } from './carrera/escuela.js';
@@ -64,6 +64,8 @@ const CONDICIONES = {
   conMarca: ({ eventos }, cuales) => cuales.every((m) => eventos.marcas[m]),
   sinMarca: ({ eventos }, cuales) => !cuales.some((m) => eventos.marcas[m]),
   marcaDesde: ({ eventos, mundo }, desde) => Object.entries(desde).every(([m, anios]) => eventos.marcas[m] && mundo.anio - eventos.marcas[m].anio >= anios),
+  // Como marcaDesde, pero sin la marca también vale: solo frena mientras sea reciente.
+  marcaVieja: ({ eventos, mundo }, desde) => Object.entries(desde).every(([m, anios]) => !eventos.marcas[m] || mundo.anio - eventos.marcas[m].anio >= anios),
 };
 
 /** La primera condición del evento que hoy no se cumple, sin contar que ya le haya pasado hace poco. @returns {{ que: string, valor: * }|null} */

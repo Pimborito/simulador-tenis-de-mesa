@@ -194,7 +194,7 @@ export const EVENTOS = {
     {
       id: 'conocesAAlguien', titulo: 'Conocés a alguien',
       texto: 'Una persona que conociste en una reunión de amigos te escribe para salir.',
-      etapas: ['jugador', 'entrenador'], cuando: { edadMin: 17, edadMax: 38, sinMarca: ['pareja', 'ruptura'] }, peso: 1, enfriamiento: 3,
+      etapas: ['jugador', 'entrenador'], cuando: { edadMin: 17, edadMax: 38, sinMarca: ['pareja'], marcaVieja: { ruptura: 2 } }, peso: 1, enfriamiento: 3,
       opciones: [
         { id: 'salir', texto: 'Salir y ver qué pasa', efectos: { marca: 'pareja', hogar: 'conocer', plata: -60000, estres: -5 } },
         { id: 'dejarPasar', texto: 'Seguís con lo tuyo', efectos: { estres: 1 }, porDefecto: true },

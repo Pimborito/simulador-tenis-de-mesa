@@ -269,3 +269,4 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 - **Carreras (12 años simulados):** chicos que arrancan a los 10 llegan a nivel mediano de 51 a los 15 y 57 a los 22; el mejor, 79. Top del ranking entre 80 y 90 de nivel, de 23 a 37 años.
 - **Velocidad:** unos 35 ms por semana simulada en el servidor; en el celular puede ser varias veces más.
 - **Para ajustar:** la progresión se frena demasiado temprano (cerca de los 15 años); 13% de los jugadores del mundo con estrés alto; lesiones algo frecuentes (5,6 por jugador en 12 años, casi todas leves).
+| 31/12/2026 | 0.177.1 | Después de separarse, a los dos años puede volver a conocer a alguien. Revisiones eventos, hogar, provocar y api-contrato: errores 0; el juego arma |

@@ -152,6 +152,12 @@ romper.mundo.anio += 2;
 romper.eventos.pendiente = { id: 'rupturaDeLaPareja', anio: romper.mundo.anio, semana: 1 };
 responderEvento(romper, 'terminar');
 verificar(!romper.eventos.marcas.pareja && romper.eventos.marcas.ruptura && !cumpleLasCondiciones(romper, definicion('conocesAAlguien')), 'terminar saca la pareja, deja la ruptura y no se conoce a nadie de inmediato');
+romper.mundo.anio += 2;
+romper.eventos.ultimos = {};
+verificar(cumpleLasCondiciones(romper, definicion('conocesAAlguien')), 'a los 2 años de separarse se puede volver a conocer a alguien');
+romper.eventos.pendiente = { id: 'conocesAAlguien', anio: romper.mundo.anio, semana: 1 };
+responderEvento(romper, 'salir');
+verificar(romper.hogar.pareja?.nombre && !romper.hogar.pareja.conviven, 'y tiene pareja de nuevo');
 
 const lesion = crearPartida({ semilla, arranque: 'deGrande', edad: 25, familia: 'media' });
 verificar(cumpleLasCondiciones(lesion, definicion('partidoDeFutbol')), 'sin lesión sale el partido de fútbol');

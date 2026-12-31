@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 31/12/2026 | Después de separarse puede volver a conocer a alguien a los dos años (v0.177.1) | Sí |
 | 31/12/2026 | Familia etapa 1 (v0.177.0), con lo que definió Claude al programarla: la pareja es del otro sexo; se habla del hijo al año de convivir (78 semanas después de un "todavía no", 104 después de un nacimiento); la jugadora para 20 semanas antes y 16 después del parto y vuelve 12 más sin entrenar fuerte; con la relación en 30 hay crisis y en 0 se separan | Sí (los números, a ajustar con Román) |
 | 31/12/2026 | Familia y casa, cerrada en papel en tres etapas (sin programar). 1: pareja e hijos con nombre y una relación según el tiempo que les da (franja de jugador, acción de entrenador); el hijo se decide (conviviendo, 24 a 42; sí, todavía no, no quiero), llega unos 9 meses después, hasta 3; la jugadora embarazada para unos meses, vuelve de a poco y conserva el ranking. 2: $12.000 semanales por hijo; en alquiler o departamento entra 1 y en casa 2; un lugar más: remodelar departamento ($10 M) o casa ($15 M), o alquilar más grande ($12.000 por semana); cada 2 a 4 años la vivienda propia pide un arreglo ($900.000 o $2,8 M) y sin pagarlo no se descansa mejor. 3: el hijo crece y puede jugar; se lo entrena, se lo manda con otro profe o no se lo empuja. Precios supuestos | Sí |
 | 31/12/2026 | El heredero es solo para quien tuvo hijos (es uno de ellos); sin hijos, persona nueva | Sí (sin programar) |

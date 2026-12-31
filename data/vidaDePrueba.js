@@ -127,7 +127,7 @@ export const PROVOCAR = {
     clubPropio: 'Hace falta tener un club propio', europa: 'Hace falta vivir en Europa', enSeleccion: 'Hace falta estar en la Selección', tecnico: 'Hace falta dirigir una categoría de la Selección',
     alumnosMin: 'Hacen falta más alumnos ({valor})', ayudante: 'Es para quien es ayudante de otro entrenador', relacionPrincipalMax: 'Es para quien se lleva mal con su entrenador principal', sinLesion: 'Está lesionado',
     sinVacaciones: 'Está de vacaciones de la escuela', seguidoresMin: 'Hacen falta {valor} seguidores', conSponsor: 'Hace falta tener un contrato con una marca',
-    conMarca: 'Antes tiene que haber pasado: {valor}', sinMarca: 'Ya le pasó: {valor}', marcaDesde: 'Tiene que haber pasado hace unos años: {valor}',
+    conMarca: 'Antes tiene que haber pasado: {valor}', sinMarca: 'Ya le pasó: {valor}', marcaDesde: 'Tiene que haber pasado hace unos años: {valor}', marcaVieja: 'Todavía es muy reciente: {valor}',
     /** Cuando el evento pide que no. */
     no: { europa: 'Vive en Europa', clubPropio: 'Ya tiene un club propio', enSeleccion: 'Está en la Selección', tecnico: 'Dirige una categoría de la Selección', ayudante: 'Es ayudante de otro entrenador', conSponsor: 'Ya tiene un contrato con una marca' },
   },
