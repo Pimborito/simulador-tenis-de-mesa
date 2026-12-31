@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 PAGINA = 'http://localhost:8766/interfaz/prototipos/oficina-01/'; CAPTURAS = sys.argv[1] if len(sys.argv) > 1 else None
 TAMANOS = [(320, 640), (360, 740), (393, 735), (393, 873), (412, 915), (768, 1024), (844, 390), (1280, 800), (1366, 650), (1366, 768), (1920, 1080), (2560, 1080)]
-CASOS = ('ayudante', 'principalConProblemas'); OBJETOS = ('jugador', 'bandera', 'pizarra', 'lata', 'laptop', 'tablilla', 'album', 'celular'); ABRE = {'jugador': 'perfilDeEntrenador', 'pizarra': 'pizarra', 'lata': 'lataDeEntrenador', 'tablilla': 'planilla', 'album': 'albumDeEntrenador', 'laptop': 'laptopDeEntrenador', 'celular': 'celularDeEntrenador'}
+CASOS = ('ayudante', 'principalConProblemas'); OBJETOS = ('jugador', 'bandera', 'pizarra', 'lata', 'laptop', 'tablilla', 'album', 'celular'); ABRE = {'jugador': 'perfilDeEntrenador', 'pizarra': 'pizarra', 'lata': 'lataDeEntrenador', 'tablilla': 'planilla', 'album': 'albumDeEntrenador', 'laptop': 'laptopDeEntrenador', 'celular': 'celularDeEntrenador', 'bandera': 'clubDeEntrenador'}
 ENCIMA = ({'jugador', 'celular'}, {'jugador', 'laptop'}, {'jugador', 'tablilla'}, {'jugador', 'pizarra'}, {'jugador', 'bandera'}, {'celular', 'laptop'}, {'celular', 'tablilla'}) # el de adelante se toca primero
 DEDO = 40; fallas = []
 

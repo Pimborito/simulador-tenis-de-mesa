@@ -1,5 +1,4 @@
-// La oficina del entrenador: a donde se entra con una vida de esa etapa. Cada cosa que se toca abre su pantalla; las que todavía no están, lo avisan.
-import { avisar } from '../comun/pantalla/avisar.js';
+// La oficina del entrenador: a donde se entra con una vida de esa etapa. Cada cosa que se toca abre su pantalla.
 import { bajarFotos } from '../comun/pantalla/fotos.js';
 import { BOTON_DEL_MENU, HOJAS_DEL_BOTON } from '../comun/menu/boton.js';
 import { ponerPieza, vistaDeAhora } from '../comun/pieza/armado.js';
@@ -9,9 +8,8 @@ import { oficinaALaVista } from './datos.js';
 import { armarPieza, fotosDeLaPieza } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
-/** Las cosas que ya abren algo. */
-const A_DONDE = { jugador: 'perfilDeEntrenador', pizarra: 'pizarra', tablilla: 'planilla', laptop: 'laptopDeEntrenador', lata: 'lataDeEntrenador', album: 'albumDeEntrenador', celular: 'celularDeEntrenador' };
-const TODAVIA_NO = { bandera: 'Lo del club' };
+/** Lo que abre cada cosa. */
+const A_DONDE = { jugador: 'perfilDeEntrenador', pizarra: 'pizarra', tablilla: 'planilla', laptop: 'laptopDeEntrenador', lata: 'lataDeEntrenador', album: 'albumDeEntrenador', celular: 'celularDeEntrenador', bandera: 'clubDeEntrenador' };
 
 async function leer({ enviar, ver }) {
   const [[inicio, plantel, economia, historial, tecnico, legado, redes, cursos], { estado }] = await Promise.all([Promise.all(['inicio', 'plantel', 'economia', 'historialEconomia', 'tecnico', 'legado', 'redes', 'cursos'].map(ver)), enviar('estado')]);
@@ -27,7 +25,7 @@ async function preparar({ vidas, datos: { vida } }) {
 function montar({ vida, datos, pieza }, { ir, senal }) {
   const { persona, puesto, club, fecha, saldo } = datos;
   document.querySelector('body > header').innerHTML = tarjeta({ persona, club, fecha, saldo, renglon: `${persona.edad} años · ${limpio(puesto)}` });
-  const tocar = (que) => (que in A_DONDE ? ir(A_DONDE[que], { vida }) : avisar(`${TODAVIA_NO[que]}: todavía no está, lo sumamos después.`, { bien: true }));
+  const tocar = (que) => ir(A_DONDE[que], { vida });
   ponerPieza({ lugar: document.querySelector('#oficina'), pieza, armar: (vista) => armarPieza(vista, datos), tocar, senal });
 }
 

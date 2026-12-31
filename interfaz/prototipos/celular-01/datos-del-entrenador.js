@@ -39,7 +39,7 @@ export function publicacionesDeAlumnos(deAlumnos) {
 function capacitacionDe({ proximos, decisionesPuestas }, atributos) {
   const proxima = proximos.find((p) => p.tipo === 'capacitacion'); if (!proxima) return null;
   const suyos = new Map(atributos.grupos.flatMap((g) => g.atributos).map((a) => [a.clave, a]));
-  return { ...proxima, anotado: proxima.esEstaSemana && decisionesPuestas.capacitacion, temas: proxima.temas.map((t) => ({ ...t, valor: suyos.get(t.clave)?.valor, lleno: suyos.get(t.clave)?.valor >= suyos.get(t.clave)?.tope })) };
+  return { ...proxima, anotado: proxima.esEstaSemana && decisionesPuestas.capacitacion, elegido: proxima.temas.find((t) => t.clave === decisionesPuestas.temaDeLaCapacitacion)?.nombre, temas: proxima.temas.map((t) => ({ ...t, valor: suyos.get(t.clave)?.valor, lleno: suyos.get(t.clave)?.valor >= suyos.get(t.clave)?.tope })) };
 }
 const hayCapacitacion = ({ capacitacion: c }) => Boolean(c?.esEstaSemana && c.puedeAnotarse && !c.anotado);
 const cursosDelEntrenador = (cursos, edad, atributos) => ({ ...cursosDe(cursos, edad), capacitacion: capacitacionDe(cursos, atributos) });

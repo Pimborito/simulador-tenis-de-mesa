@@ -22,13 +22,13 @@ function nivel(n, { edad, practica }) {
 
 const tema = (t, puede) => `<button class="tema" ${puede && !t.lleno ? `data-a="capacitacion:${t.clave}"` : 'disabled'}><span>${limpio(t.nombre)}</span><b>${t.valor}</b>${t.lleno ? '<small>Al tope</small>' : ''}</button>`;
 /** La capacitación que viene: se elige el tema esa misma semana, viendo cuánto tiene hoy en cada uno. */
-function capacitacion(c, textos, elegido) {
+function capacitacion(c, textos) {
   if (!c) return '';
   const cuando = c.esEstaSemana ? 'Este fin de semana' : `En ${plural(c.enSemanas, 'semana', 'semanas')}`;
   const puede = c.esEstaSemana && c.puedeAnotarse;
-  const pie = c.anotado ? `<p><b>Estás anotado${elegido ? ` en ${limpio(elegido)}` : ''}.</b></p><button class="suave" data-a="capacitacion:no">Borrarme</button>`
+  const pie = c.anotado ? `<p><b>Estás anotado${c.elegido ? ` en ${limpio(c.elegido)}` : ''}.</b></p><button class="suave" data-a="capacitacion:no">Borrarme</button>`
     : `<p class="elegir">${puede ? 'Tocá el tema para anotarte.' : c.puedeAnotarse ? 'El tema se elige esa semana.' : `${limpio(c.motivoDeNo)}.`}</p><div class="temas">${c.temas.map((t) => tema(t, puede)).join('')}</div>`;
   return `<section class="tarjeta-del-celular capacitacion"><small>${cuando}</small><h2>Capacitación</h2><p>Sube el tema que elijas. Sale <b>${c.costo.texto}</b> y ${textos.curso}.</p>${pie}</section>`;
 }
 
-export const cursos = ({ cursos: c, textos }, estado) => `${proximo(c, textos)}${capacitacion(c.capacitacion, textos, estado.tema)}<h2 class="titulo-de-lista">Los tres niveles</h2>${c.niveles.map((n) => nivel(n, c)).join('')}`;
+export const cursos = ({ cursos: c, textos }) => `${proximo(c, textos)}${capacitacion(c.capacitacion, textos)}<h2 class="titulo-de-lista">Los tres niveles</h2>${c.niveles.map((n) => nivel(n, c)).join('')}`;

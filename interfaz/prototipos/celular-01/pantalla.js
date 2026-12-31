@@ -69,7 +69,7 @@ const preparar = (etapa) => async ({ vidas, datos: { vida, app } }) => {
 
 const montar = (etapa) => ({ vida, app, datos }, { vidas, ir, volver, senal }) => {
   const $ = (que) => document.querySelector(que); const mesa = $('#mesa'); const aviso = $('#aviso'); const { enviar } = vidas.servicio;
-  const { casa, semana } = ETAPAS[etapa]; const s = { app, marca: null, confirma: null, tema: null }; let d = datos; let ocupado = false; let reloj;
+  const { casa, semana } = ETAPAS[etapa]; const s = { app, marca: null, confirma: null }; let d = datos; let ocupado = false; let reloj;
 
   function decir(texto, error = false) { clearTimeout(reloj); aviso.textContent = texto; aviso.classList.toggle('error', error); if (texto) reloj = setTimeout(() => decir(''), SEGUNDOS_DEL_AVISO * 1000); }
   function dibujar({ arriba = false } = {}) { const altura = arriba ? 0 : $('.contenido')?.scrollTop ?? 0; mesa.innerHTML = telefono(d, s); $('.contenido').scrollTop = altura; }
@@ -85,10 +85,7 @@ const montar = (etapa) => ({ vida, app, datos }, { vidas, ir, volver, senal }) =
     despedir: () => hacer('communityManager', { contratar: false }, 'Ya no te lleva las redes.'),
     async romper(id) { s.marca = null; await hacer('romperContrato', { id }, 'Rompiste el contrato y pagaste la multa.'); },
     curso: (si) => hacer('decidir', { decision: { curso: si === 'si' } }, si === 'si' ? 'Anotado para este fin de semana.' : 'Te borraste del curso.'),
-    async capacitacion(clave) {
-      s.tema = clave === 'no' ? null : d.cursos.capacitacion.temas.find((t) => t.clave === clave).nombre;
-      await hacer('decidir', { decision: { capacitacion: clave === 'no' ? false : clave } }, clave === 'no' ? 'Te borraste de la capacitación.' : 'Anotado para este fin de semana.');
-    },
+    capacitacion: (clave) => hacer('decidir', { decision: { capacitacion: clave === 'no' ? false : clave } }, clave === 'no' ? 'Te borraste de la capacitación.' : 'Anotado para este fin de semana.'),
     async noVoy(cual) { const [clave, si] = cual.split(':'); const noVa = si === 'si'; const [mensaje, contenido] = clave === 'concentracion' ? ['noIrALaConcentracion', { noVa }] : ['noIrConLaSeleccion', { clave, noVa }]; await hacer(mensaje, contenido, noVa ? 'Avisaste que no vas.' : 'Avisaste que vas.'); },
     publicar: () => ir(semana, { vida }, { reemplaza: true }),
     salir: () => volver(casa, { vida }),
