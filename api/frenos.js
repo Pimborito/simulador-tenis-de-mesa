@@ -209,7 +209,7 @@ const TIPOS = {
       const ofertas = partida.ofertasPendientes.entrenador.map((o) => ({ ...o, ...delClub(partida, o.clubId, o.clubId), porQue: porQueTeLlaman(partida, o) }));
       return {
         titulo: 'Todavía sin club', texto: 'Para trabajar de entrenador tenés que aceptar una propuesta.', datos: { ofertas },
-        opciones: ofertas.length ? ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `Ayudante en ${o.club}` })) : ENTENDIDO,
+        opciones: ofertas.length ? ofertas.map((o) => ({ clave: `aceptar:${o.clubId}`, texto: `${o.rol === 'principal' ? 'Principal' : 'Ayudante'} en ${o.club}` })) : ENTENDIDO,
         porDefecto: ofertas.length ? `aceptar:${(ofertas.find((o) => o.fija) ?? ofertas[0]).clubId}` : 'entendido',
       };
     },

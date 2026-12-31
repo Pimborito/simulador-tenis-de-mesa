@@ -193,7 +193,7 @@ function vistaConClub(partida, decisiones) {
     gestionGastaAcciones: !propio.administrador, accionesDeGestionPorSemana: ADMINISTRACION.accionesPorSemana,
     decisionesPuestas: puestas,
     decisiones: [
-      { clave: 'cambiarIdentidad', texto: 'Cambiar el escudo y la camiseta', via: VIA.accion, pide: '{ identidad }', restricciones: 'Solo un club que no es del catálogo (`puedeCambiarLaIdentidad`); gratis y en el momento; las piezas y las reglas están en `arte.identidadDeClubes`' },
+      { clave: 'cambiarIdentidad', texto: 'Cambiar el diseño de la camiseta', via: VIA.accion, pide: '{ identidad }', restricciones: 'Solo un club que no es del catálogo (`puedeCambiarLaIdentidad`); gratis y en el momento; solo cambia `camiseta.patron`: el escudo y los colores van como los tiene el club; las piezas están en `arte.identidadDeClubes`' },
       { clave: 'cuotaFactor', texto: 'Cambiar la cuota', via: VIA.decidir, pide: 'número', restricciones: `Entre ${INGRESOS.cuotaMinima} y ${INGRESOS.cuotaMaxima} de la cuota estándar; una acción de gestión; si pasa de \`cuota.aceptan\` se van socios en cada libro de pases y entran menos` },
       { clave: 'contratar', texto: 'Contratar profes', via: VIA.decidir, pide: '[nivel, ...]', restricciones: `Hasta ${maximoDeProfes(club)} profes contratados (uno cada tres mesas, más uno); una acción por profe; cobran sueldo semanal` },
       { clave: 'despedir', texto: 'Despedir profes', via: VIA.decidir, pide: '[idDelProfe, ...]', restricciones: 'Nunca al dueño ni dejando al club sin profes; cuesta 4 semanas de sueldo; una acción por profe' },

@@ -97,9 +97,9 @@ function accionesParaTenerClub(partida) {
   ];
 }
 
-/** Cambiarle el escudo y la camiseta a su club: siempre, salvo en uno del catálogo. */
-const accionDeIdentidad = ({ club }) => (esDelCatalogo(club.clubId) ? noDispo('cambiarIdentidad', 'Cambiar el escudo y la camiseta', 'Este club ya tiene su escudo y su camiseta de siempre')
-  : dispo('cambiarIdentidad', 'Cambiar el escudo y la camiseta', { identidad: { ...ESCUDO_Y_CAMISETA, opcional: false } }));
+/** Cambiarle el diseño de la camiseta a su club: siempre, salvo en uno del catálogo. El escudo y los colores no se cambian. */
+const accionDeIdentidad = ({ club }) => (esDelCatalogo(club.clubId) ? noDispo('cambiarIdentidad', 'Cambiar el diseño de la camiseta', 'Este club ya tiene su escudo y su camiseta de siempre')
+  : dispo('cambiarIdentidad', 'Cambiar el diseño de la camiseta', { identidad: { ...ESCUDO_Y_CAMISETA, texto: 'Diseño de la camiseta', opcional: false } }));
 
 /** Elegir la calidad del material (v0.53): cada opción dice cuánto cuesta por semana y qué da; las que no puede usar traen el motivo. */
 function accionDeMaterial(partida) {

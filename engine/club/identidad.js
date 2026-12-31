@@ -91,12 +91,16 @@ export function ponerIdentidadAlAzar(mundo, club) {
   club.identidad = identidad;
 }
 
-/** El dueño le cambia el escudo y la camiseta a su club, cuando quiera y gratis. @returns {{ ok: boolean, motivo?: string, identidad?: object }} */
+/** El dueño le cambia el diseño de la camiseta a su club, cuando quiera y gratis. El escudo y los colores quedan como los tiene. @returns {{ ok: boolean, motivo?: string, identidad?: object }} */
 export function cambiarIdentidad(partida, elegida) {
   if (!partida.club) return { ok: false, motivo: 'No tenés un club propio' };
   const club = partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
   if (esDelCatalogo(club.id)) return { ok: false, motivo: 'Este club ya tiene su escudo y su camiseta de siempre' };
   const r = revisarIdentidad(elegida);
-  if (r.ok) club.identidad = r.identidad;
+  if (!r.ok) return r;
+  const { escudo, camiseta } = r.identidad;
+  if (JSON.stringify(escudo) !== JSON.stringify(club.identidad.escudo)) return { ok: false, motivo: 'El escudo del club no se cambia' };
+  if (camiseta.colores.join() !== club.identidad.camiseta.colores.join()) return { ok: false, motivo: 'Los colores del club no se cambian' };
+  club.identidad = r.identidad;
   return r;
 }

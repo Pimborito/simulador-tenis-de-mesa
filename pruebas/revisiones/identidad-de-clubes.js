@@ -68,8 +68,14 @@ const juego = crearJuego({ partida: p });
   const r = fundar(juego, MIA);
   verificar(r.ok && igual(r.resultado.club.identidad, MIA), 'fundar con la elegida');
   const otra = structuredClone(MIA); otra.camiseta.patron = 'aros';
+  juego.enviar({ tipo: 'responderTodos' });
   const c = juego.enviar({ tipo: 'accion', id: 'cambiarIdentidad', parametros: { identidad: otra } });
-  verificar(c.ok && igual(juego.enviar({ tipo: 'ver', pantalla: 'club' }).datos.identidad, otra), 'después se cambia');
+  verificar(c.ok && igual(juego.enviar({ tipo: 'ver', pantalla: 'club' }).datos.identidad, otra), 'después se cambia el diseño de la camiseta');
+  for (const [cambio, motivo] of [[(x) => { x.escudo.forma = otra.escudo.forma === 'redondo' ? 'gallardete' : 'redondo'; }, 'escudo'], [(x) => { x.camiseta.colores.reverse(); }, 'colores']]) {
+    const mal = structuredClone(otra); cambio(mal);
+    const d = juego.enviar({ tipo: 'accion', id: 'cambiarIdentidad', parametros: { identidad: mal } });
+    verificar(!d.ok && igual(juego.enviar({ tipo: 'ver', pantalla: 'club' }).datos.identidad, otra), `no se cambia: ${d.motivo ?? motivo}`);
+  }
   const q = principal();
   verificar(fundar(crearJuego({ partida: q })).ok && revisarIdentidad(q.mundo.clubes.at(-1).identidad).ok, 'si no la elige, le toca una');
 }
