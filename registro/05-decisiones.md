@@ -4,6 +4,8 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 31/12/2026 | Familia y casa, cerrada en papel en tres etapas (sin programar). 1: pareja e hijos con nombre y una relación según el tiempo que les da (franja de jugador, acción de entrenador); el hijo se decide (conviviendo, 24 a 42; sí, todavía no, no quiero), llega unos 9 meses después, hasta 3; la jugadora embarazada para unos meses, vuelve de a poco y conserva el ranking. 2: $12.000 semanales por hijo; en alquiler o departamento entra 1 y en casa 2; un lugar más: remodelar departamento ($10 M) o casa ($15 M), o alquilar más grande ($12.000 por semana); cada 2 a 4 años la vivienda propia pide un arreglo ($900.000 o $2,8 M) y sin pagarlo no se descansa mejor. 3: el hijo crece y puede jugar; se lo entrena, se lo manda con otro profe o no se lo empuja. Precios supuestos | Sí |
+| 31/12/2026 | El heredero es solo para quien tuvo hijos (es uno de ellos); sin hijos, persona nueva | Sí (sin programar) |
 | 31/12/2026 | Las mejoras del club propio tardan: lanzabolas, mesas y renovar 1 semana; estacionamiento, piso y luces y sala de video 2; vestuario y cantina 3; visitantes 4; kinesiología 5; gimnasio 6; centro 12. Se paga al empezar; una obra grande (3 o más) a la vez; solo piso y luces baja algo mientras se hace (5 % menos en los entrenamientos); al vender, la obra cuenta como terminada | Sí |
 | 31/12/2026 | Con el plantel de profes completo se puede despedir a uno y contratar a otro en la misma semana | Sí |
 | 31/12/2026 | Después de fundar o comprar el club, solo se cambia el diseño de la camiseta: el escudo y los colores quedan | Sí |
