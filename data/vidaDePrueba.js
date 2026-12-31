@@ -90,7 +90,7 @@ export const PROVOCAR = {
     ofertaSeleccion: 'Le ofrecen dirigir la Selección', seleccionTorneo: 'Cómo le fue a su Selección en un torneo', seleccionAviso: 'La federación le avisa que está por echarlo', seleccionDespido: 'Lo echan de la Selección',
     alumnoEstresado: 'Un alumno estresado', alumnoLesionado: 'Un alumno lesionado', pedidoDeAlumno: 'Un alumno pide un cambio', alumnoSeVa: 'Un alumno se va', estresAlto: 'Está pasado de vueltas',
     retiroDisponible: 'Puede retirarse', equipoSeVa: 'Se va su equipo de trabajo', becas: 'Cómo le fue a un alumno afuera', talentoDeLaEscuelita: 'Aparece un chico con talento en la escuelita',
-    escuelitaSinClases: 'La escuelita se queda sin clases', escuelitaCierra: 'Cierra la escuelita', ofertaAuspicio: 'Oferta de un auspicio para el club', clubLleno: 'El club está lleno',
+    escuelitaSinClases: 'La escuelita se queda sin clases', escuelitaCierra: 'Cierra la escuelita', ofertaAuspicio: 'Oferta de un auspicio para el club', clubLleno: 'El club está lleno', camisetasVencidas: 'Las camisetas del club vencen',
     clubNoCubre: 'El club no cubre lo que gasta', clubEnApuros: 'El club está en apuros', clubVendioActivos: 'El banco le hace vender parte del local', clubEnQuiebra: 'El club quiebra',
     vendedorReclama: 'El dueño anterior reclama las cuotas', vendedorSeQuedaConElClub: 'El dueño anterior se queda con el club', centroSinPagar: 'El centro de alto rendimiento para', centroCierra: 'Cierra el centro de alto rendimiento',
     centroConLugares: 'Se libera un lugar en el centro de alto rendimiento',

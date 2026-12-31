@@ -2,6 +2,7 @@
 // semana. No es una pantalla vacía: deja la partida como quedaría si hubiera pasado (la lesión, la oferta, la deuda), así que lo que se contesta anda. Lo elegido espera en
 // `partida.provocado` (opcional) hasta esa semana. Los que tienen su fecha en el calendario no se provocan: se llega adelantando.
 
+import { semanaDeHoy } from '../club/camisetas.js';
 import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
 import { BECAS } from '../../data/becas.js';
 import { CAJA, PAGO_AL_VENDEDOR } from '../../data/club.js';
@@ -265,6 +266,7 @@ const DE_ENTRENADOR = {
     motivo: (p) => tieneClub(p) ?? entraOtraMarca(alClubLoPuedeBuscarUnaMarca(p), maximoDeAuspicios(p)),
     armar(partida) { return recibirOfertaDeAuspicio(partida) ? { tipo: 'ofertaSponsor', titular: 'club', ofertas: partida.club.redes.ofertas.map(describirOferta) } : null; },
   },
+  camisetasVencidas: { motivo: tieneClub, armar(partida) { partida.club.camisetas = { marca: partida.club.camisetas?.marca ?? null, hasta: semanaDeHoy(partida), avisada: true }; return { tipo: 'camisetasVencidas', marca: partida.club.camisetas.marca }; } },
   clubLleno: {
     motivo: tieneClub,
     armar(partida) { const { costo, deja, semanas } = otraMesa(partida); const club = suClub(partida); return { tipo: 'clubLleno', mesas: club.mesas, socios: sociosDelClub(partida.mundo, club.id).length, costo: Math.round(costo), dejaPorSemana: Math.round(Math.max(deja, 0)), semanas: semanas ?? 0 }; },

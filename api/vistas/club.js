@@ -2,7 +2,7 @@
 // academias se venden y cuánto cuesta fundar. Con club propio muestra la caja, los socios, el personal, las mesas, las redes y lo
 // que se puede decidir esta semana. Solo lee: no cambia la partida. Cada decisión dice cómo se ejecuta (`via`) y qué restricciones tiene.
 
-import { CAJA, FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
+import { CAJA, CAMISETAS, FUNDAR, REQUISITOS, INGRESOS, INVERSIONES, MEJORAS, ADMINISTRACION, GASTOS, PAGO_AL_VENDEDOR, SALIDA } from '../../data/club.js';
 import { ZONAS_GEO } from '../../data/geografia.js';
 import { precio } from '../../engine/economia/cuenta.js';
 import { cuotaDeLaSemana, cuotasQueFaltan, deudaTotal } from '../../engine/economia/prestamos.js';
@@ -29,6 +29,9 @@ import { nivelGeneral } from '../../engine/jugador.js';
 import { clubVisto } from './clubes.js';
 import { pesosEnPantalla, partirNombre } from './comun.js';
 import { cantidad } from '../formato.js';
+import { PATRONES } from '../../data/identidadDeClubes.js';
+import { semanasDeCamisetas, visibilidadDeLasCamisetas } from '../../engine/club/camisetas.js';
+import { chanceDeAuspiciante, cuentaDeCamisetas, chanceDeIrsePorLasCamisetas } from '../../engine/club/encargoDeCamisetas.js';
 import { turnosDelClub } from '../../engine/club/turnos.js';
 import { TURNOS } from '../../data/turnos.js';
 import { lineas } from './economia.js';
@@ -156,6 +159,8 @@ function vistaConClub(partida, decisiones) {
     tiene: true, id: club.id, nombre: propio.nombre, identidad: club.identidad ?? null, puedeCambiarLaIdentidad: !esDelCatalogo(club.id), origen: propio.origen, desde: propio.desde, zona: ZONAS_GEO[club.zona]?.nombre ?? club.zona,
     nivel: Math.round(club.nivel), mesas: club.mesas, cupoDeSocios: cupoDeSocios(club), reputacion: Math.round(club.reputacion ?? 0),
     liga: propio.inscripciones.liga, copa: propio.inscripciones.copa,
+    costoDeInscripcionPorAnio: { liga: dinero(precio(economia, GASTOS.inscripcionLiga)), copa: dinero(precio(economia, GASTOS.inscripcionCopa)) },
+    camisetas: vistaDeLasCamisetas(partida, club),
     caja: {
       saldo: dinero(caja.saldo), deuda: dinero(deuda), margenDeDeuda: dinero(margenDelClub(partida)), enApuros: Boolean(caja.enApuros), gastosFijosPorSemana: dinero(gastos),
       retirable: dinero(retirable(partida)), reserva: vistaDeLaReserva(partida), sueldo: vistaDelSueldo(partida), maximoDePrestamo: dinero(maximoDePrestamoDelClub(partida, deuda)),
@@ -206,6 +211,7 @@ function vistaConClub(partida, decisiones) {
       { clave: 'communityManager', texto: 'Contratar o despedir al community manager', via: VIA.decidir, pide: 'true | false', restricciones: 'Publica por el club y sube la visibilidad; cobra sueldo; se va si la caja queda en rojo' },
       { clave: 'publicar', texto: 'Publicar por el club', via: VIA.decidir, pide: 'cuántas veces', restricciones: 'Una acción por publicación' },
       { clave: 'inscripciones', texto: 'Inscribir al club en la Liga y la Copa', via: VIA.decidir, pide: '{ liga?: boolean, copa?: boolean }', restricciones: 'Se paga por año' },
+      { clave: 'camisetas', texto: 'Encargar las camisetas', via: VIA.decidir, pide: '{ marca, parteDelClub: 1 | 0.5 | 0, auspiciante?: true, patron? }', restricciones: 'Una por socio; `marca` y repartos en `camisetas`; la parte del club sale de la caja aunque no aparezca auspiciante; una acción de gestión; los colores no cambian y `patron` vale solo en un club que no es del catálogo' },
       { clave: 'parteDelSueldo', texto: 'Elegir cuánto de tu sueldo sacás', via: VIA.decidir, pide: '1 | 0.5 | 0', restricciones: 'Una de `caja.sueldo.opciones`; vale desde esta semana y hasta que la cambies; lo que no sacás queda en la caja; no gasta acciones' },
       { clave: 'aportar', texto: 'Poner plata propia en la caja', via: VIA.decidir, pide: 'monto', restricciones: 'Hasta lo que tiene en su saldo; no gasta acciones' },
       { clave: 'retirar', texto: 'Retirar ganancias', via: VIA.decidir, pide: 'monto | "todo"', restricciones: 'No deja a la caja por debajo de la reserva (campo `retirable`); no gasta acciones' },
@@ -213,6 +219,26 @@ function vistaConClub(partida, decisiones) {
       { clave: 'salir', texto: 'Vender o cerrar el club', via: VIA.decidir, pide: '"vender" | "cerrar"', restricciones: 'Vender cobra el valor menos el descuento; cerrar reparte los socios y deja al dueño sin club. Traspasar a un alumno formado solo se ofrece en el freno de retiro' },
       { clave: 'ofertasDeAuspicio', texto: 'Aceptar o rechazar auspicios', via: VIA.freno, pide: 'freno `ofertaAuspicio`', restricciones: 'Hasta `redes.maximoDeAuspicios` a la vez' },
     ],
+  };
+}
+
+/** Las camisetas: cómo están hoy y lo que saldría encargar cada marca, sin contar el auspiciante. */
+function vistaDeLasCamisetas(partida, club) {
+  const puestas = partida.club.camisetas;
+  const semanas = semanasDeCamisetas(partida);
+  return {
+    marca: puestas?.marca ?? null, nombre: puestas?.marca ? CAMISETAS.marcas[puestas.marca].nombre : null, auspiciante: puestas?.auspiciante ?? null,
+    semanasRestantes: semanas, vencidas: semanas === 0, visibilidad: visibilidadDeLasCamisetas(partida),
+    opciones: Object.entries(CAMISETAS.marcas).map(([clave, m]) => ({
+      clave, texto: m.nombre, anios: m.anios, visibilidad: m.visibilidad, unidad: dinero(cuentaDeCamisetas(partida, clave).unidad), total: dinero(cuentaDeCamisetas(partida, clave).total),
+      repartos: CAMISETAS.repartos.map(({ parteDelClub, texto }) => {
+        const { delClub, porJugador } = cuentaDeCamisetas(partida, clave, parteDelClub);
+        return { parteDelClub, texto, delClub: dinero(delClub), porJugador: dinero(porJugador), alcanza: delClub <= Math.max(0, partida.club.caja.saldo), seVan: Math.round(chanceDeIrsePorLasCamisetas(partida, porJugador) * 100) };
+      }),
+    })),
+    cantidad: cuentaDeCamisetas(partida, 'barrio').cantidad,
+    auspicio: { chance: Math.round(chanceDeAuspiciante(partida) * 100), cubre: CAMISETAS.auspiciante.cubre.map((x) => Math.round(x * 100)) },
+    patron: club.identidad?.camiseta.patron ?? null, patrones: esDelCatalogo(club.id) ? [] : Object.keys(PATRONES),
   };
 }
 

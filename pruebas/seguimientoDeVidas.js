@@ -109,7 +109,7 @@ export function crearSeguimiento(partida) {
     club.sueldo += real(propio.caja.semana.gastos.sueldoDelDueño ?? 0);
     club.cuotas.push(propio.cuotaFactor);
     club.aceptan.push(cuotaQueAceptan(partida));
-    for (const hecho of r.acciones?.club?.hechos ?? []) if (hecho === 'despido') club.despedidos += 1; else if (hecho === 'contrato') club.contratados += 1;
+    for (const hecho of r.acciones?.club?.hechos ?? []) if (hecho === 'despido') club.despedidos += 1; else if (hecho === 'contrato') club.contratados += 1; else if (hecho === 'camisetas') club.camisetas = (club.camisetas ?? 0) + 1;
     club.retiros += real(propio.retiros - (club.anterior?.retiros ?? 0));
     club.aportes += real(propio.aportes - (club.anterior?.aportes ?? 0));
     if (club.anterior) {
@@ -123,7 +123,7 @@ export function crearSeguimiento(partida) {
     if (!club) return;
     const k = club;
     clubesDeLaVida.push(`   club propio (${motivo}): ${k.semanas} semanas | mesas ${k.mesas}, mejoras ${k.mejoras}, nivel ${Math.round(k.nivel)} | socios ${k.socios}, hasta ${k.sociosMaximos} | cuota de ${Math.min(...k.cuotas).toFixed(1)} a ${Math.max(...k.cuotas).toFixed(1)}, aceptaban en promedio ${media(k.aceptan).toFixed(2)} | profes hasta ${k.profesMaximos}, contratados ${k.contratados}, despedidos ${k.despedidos}\n`
-      + `     caja mínima ${miles(k.saldoMinimo)} y final ${miles(k.saldo)} | el dueño cobró ${millones(k.sueldo)} de sueldo, retiró ${millones(k.retiros)} y puso ${millones(k.aportes)}, dejó de cobrar ${millones(k.guardado)} para la reserva | sin cubrir los gastos ${porciento(k.sinCubrir / k.semanas)} de las semanas | condición mínima: mesas ${porciento(k.condicionMesas)}, mejoras ${porciento(k.condicionMejoras)}, renovaciones ${k.renovaciones}`);
+      + `     caja mínima ${miles(k.saldoMinimo)} y final ${miles(k.saldo)} | el dueño cobró ${millones(k.sueldo)} de sueldo, retiró ${millones(k.retiros)} y puso ${millones(k.aportes)}, dejó de cobrar ${millones(k.guardado)} para la reserva | sin cubrir los gastos ${porciento(k.sinCubrir / k.semanas)} de las semanas | condición mínima: mesas ${porciento(k.condicionMesas)}, mejoras ${porciento(k.condicionMejoras)}, renovaciones ${k.renovaciones} | camisetas encargadas ${k.camisetas ?? 0}`);
     if (k.sinCubrir / k.semanas > OJO.parteSinCubrir) ojo(`el club propio no cubría sus gastos el ${porciento(k.sinCubrir / k.semanas)} de las semanas`);
     if (k.deMas > OJO.sociosDeMasEnElPropio) ojo(`el club propio llegó a tener ${k.deMas} socios más que lugares`);
     if (Math.min(k.condicionMesas, k.condicionMejoras) < OJO.condicionDelLocal) ojo(`el local del club propio se gastó sin renovarse (mesas ${porciento(k.condicionMesas)}, mejoras ${porciento(k.condicionMejoras)})`);

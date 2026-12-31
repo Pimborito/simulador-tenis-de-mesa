@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 31/12/2026 | Camisetas del club propio: con marcas y precios (las buenas cuestan más y dan visibilidad); un auspiciante opcional cubre una parte y el resto lo paga el club, mitad y mitad o los jugadores; al renovar cambia el diseño, nunca los colores. La marca propia se suma con el negocio propio (v0.175.0). | Vigente |
 | 31/12/2026 | Los WTT de mayores pagan los premios reales de singles según la ronda, solo al usuario; dobles queda para después y sin descontar impuestos | Sí |
 | 30/12/2026 | El entrenador guarda los torneos de sus alumnos mientras son suyos: 10 años, sin el detalle partido por partido; el de quien se va queda y al retirarse se borra | Sí |
 | 30/12/2026 | El entrenador llegaba al tope en todo. Sin pasantías; la práctica no sube el nivel (queda como requisito de los cursos); cursos de 2, 4 y 6; cuanto más lleva aprendido entre los 9, más lento aprende. Los pasados "De barrio" y "De club" suman 10 y 4 como profe para no quedar atrás. | Sí |

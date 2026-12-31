@@ -20,7 +20,7 @@ import { clavesDelTecnico } from './seleccionTecnica.js';
 
 /** Las decisiones de gestión del club: una acción cada elemento de la lista, o una por el cambio. Con administrador no gastan. */
 const GESTION_POR_CADA_UNA = ['contratar', 'despedir', 'venderMejoras', 'renovarMejoras', 'mejorar'];
-const GESTION_DE_UNA_VEZ = ['turnos', 'venderMesas', 'mesas', 'mesasDeTorneo', 'renovarMesas'];
+const GESTION_DE_UNA_VEZ = ['turnos', 'venderMesas', 'mesas', 'mesasDeTorneo', 'renovarMesas', 'camisetas'];
 
 /** `n` cosas que gastan `costo` acciones cada una. */
 const veces = (n, costo) => Array(n).fill(costo);

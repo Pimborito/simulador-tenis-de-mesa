@@ -337,6 +337,7 @@ const AVISOS = {
     'Tu club no cubre lo que gasta',
     `Lo que entra no alcanza: faltan ${pesos(f.faltan)} por semana y con lo que hay en la caja aguanta ${cantidad(f.semanasQueAguanta, 'semana')}.${f.profesSinPagar.length ? ` Con lo que entra no se paga el sueldo de ${f.profesSinPagar.join(' ni el de ')}.` : ''}`, f,
   ),
+  camisetasVencidas: (p, f) => aviso('Las camisetas están viejas', 'Hay que encargar camisetas nuevas para los chicos: mientras tanto el club atrae menos.', f),
   clubLleno: (p, f) => aviso(
     'Tu club está lleno', `Tenés ${cantidad(f.socios, 'socio')} con ${cantidad(f.mesas, 'mesa')}. Otra mesa cuesta ${pesos(f.costo)} y, cuando se llene, deja unos ${pesos(f.dejaPorSemana)} por semana: se paga en ${cantidad(f.semanas, 'semana')}.`, f,
   ),

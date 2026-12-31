@@ -16,6 +16,7 @@ import { asentar, precio } from '../economia/cuenta.js';
 import { limitar } from '../util.js';
 import { crearSponsors, escalonesQueAlcanza, maximoDeContratos, cerrarSemanaDeSponsors, aceptarOferta, rechazarOfertas, rescindirContrato, publicacionesPedidas, recibirOferta, comoEntra, quienesLoBuscan } from './sponsors.js';
 import { publicacionesEfectivas } from './redes.js';
+import { visibilidadDelClub } from '../club/camisetas.js';
 
 /** Las redes de un club recién puesto en marcha. */
 export function crearRedesDelClub() {
@@ -28,7 +29,7 @@ const ahoraDe = (mundo) => ({ anio: mundo.anio, semana: mundo.semana });
 /** La fama del club para los auspicios (0 a 100): su nivel, el prestigio del dueño y la visibilidad. */
 export function famaDelClub(partida) {
   const f = REDES_DEL_CLUB.fama;
-  return f.nivel * clubDeLaPartida(partida).nivel + f.prestigio * partida.entrenador.prestigio + f.visibilidad * partida.club.redes.visibilidad;
+  return f.nivel * clubDeLaPartida(partida).nivel + f.prestigio * partida.entrenador.prestigio + f.visibilidad * visibilidadDelClub(partida);
 }
 
 /** Los auspicios pagan más cuantas más mesas tiene el club. */

@@ -166,3 +166,21 @@ export const SALIDA = { porcentajeDelValorAlVender: 0.85 };
 
 // El administrador: sin él, cada decisión del club cuesta acciones de la semana.
 export const ADMINISTRACION = { accionesPorSemana: 2 };
+
+// Las camisetas del club propio (v0.175.0; engine/club/camisetas.js): se encargan una por socio y aguantan uno o dos años. Con las camisetas vencidas el club atrae
+// menos. Las buenas cuestan más y le dan visibilidad, que se suma a la de las redes. Precios por unidad en pesos de 2026 (supuestos); las marcas son inventadas.
+export const CAMISETAS = {
+  marcas: {
+    barrio: { nombre: 'Taller del barrio', precio: 15000, anios: 1, visibilidad: 0 },
+    nacional: { nombre: 'Andina Indumentaria', precio: 28000, anios: 2, visibilidad: 8 },
+    internacional: { nombre: 'Nórdica Pro', precio: 50000, anios: 2, visibilidad: 18 },
+  },
+  semanasDeGracia: 52, // un club sin camisetas encargadas tiene este tiempo antes de que se le noten viejas
+  visibilidadVencidas: -10,
+  visibilidadRegaladas: 5, // de más, si el club las paga enteras
+  repartos: [{ parteDelClub: 1, texto: 'Las paga el club' }, { parteDelClub: 0.5, texto: 'Mitad el club y mitad los jugadores' }, { parteDelClub: 0, texto: 'Las pagan los jugadores' }],
+  // El auspiciante cubre una parte y pone su logo: la chance sube con la fama del club.
+  auspiciante: { famaSegura: 60, chanceMinima: 0.15, chanceMaxima: 0.85, cubre: [0.2, 0.5] },
+  // Si a cada jugador le toca pagar más que esto, algunos prefieren irse (hasta `maximoQueSeVa` de los socios si le toca `precioDeReferencia` más).
+  jugador: { comodo: 15000, precioDeReferencia: 35000, maximoQueSeVa: 0.1 },
+};

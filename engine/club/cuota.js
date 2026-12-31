@@ -5,6 +5,7 @@
 import { INGRESOS, SOCIOS } from '../../data/club.js';
 import { limitar } from '../util.js';
 import { atractivoDelLocal } from './local.js';
+import { visibilidadDelClub } from './camisetas.js';
 
 const C = SOCIOS.cuota;
 const clubDe = ({ mundo, club }) => mundo.clubes.find((c) => c.id === club.clubId);
@@ -14,8 +15,8 @@ const porElClub = (club) => 1 + (club.nivel + atractivoDelLocal(club) - C.nivelD
 
 /** Hasta qué cuota (en veces la estándar) les parece justa a los socios. */
 export function cuotaQueAceptan(partida) {
-  const { club: propio, entrenador } = partida;
-  return limitar(porElClub(clubDe(partida)) + entrenador.prestigio * C.porPrestigio + (propio.redes?.visibilidad ?? 0) * C.porVisibilidad, C.minima, C.maxima);
+  const { entrenador } = partida;
+  return limitar(porElClub(clubDe(partida)) + entrenador.prestigio * C.porPrestigio + visibilidadDelClub(partida) * C.porVisibilidad, C.minima, C.maxima);
 }
 
 /** La que cobra un club por lo que es, sin el nombre de su dueño: con esa se vende y arranca el que lo compra. */

@@ -16,6 +16,7 @@ import { sueldoDeProfe } from './personal.js';
 import { mantenimientoDelLocal, ingresoPorSocioDelLocal, costoDeRenovarTodo } from './local.js';
 import { ventaForzosa } from './venta.js';
 import { pagarAlVendedor } from './pagoAlVendedor.js';
+import { revisarCamisetas } from './camisetas.js';
 import { cerrarSemanaDeRedesDelClub } from '../redes/club.js';
 import { gastoDelCentro, semanaDelCentroPropio } from './altoRendimiento.js';
 
@@ -248,6 +249,7 @@ export function liquidarClub(partida, { ventas, tmt, sueldo, retirar, anioAntes 
   } else if (caja.enApuros && caja.saldo > -margen * 0.5) caja.enApuros = false;
   if (caja.saldo < -margen * CAJA.quiebraEnMargenes) frenos.push({ tipo: 'clubEnQuiebra', saldo: Math.round(caja.saldo) });
   frenos.push(...revisarSiCubre(partida));
+  frenos.push(...revisarCamisetas(partida));
   caja.picoDeDeuda = Math.min(caja.picoDeDeuda, caja.saldo);
 
   if (mundo.anio !== anioAntes) {

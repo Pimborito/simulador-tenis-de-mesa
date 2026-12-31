@@ -1,6 +1,6 @@
 // Los socios del club propio (v0.29): los jugadores del mundo que tienen al club como suyo. El cupo sale de las mesas (lugar.js). En
 // cada apertura del libro de pases algunos jugadores de otros clubes se pasan al club (más cuanto más atractivo: nivel,
-// prestigio del dueño, mejoras, visibilidad en redes, el nombre que le hizo su escuelita y cuota baja, y cuanto más cerca) y, si la cuota es alta, algunos socios se van. Los
+// prestigio del dueño, mejoras, visibilidad en redes y de sus camisetas, el nombre que le hizo su escuelita y cuota baja, y cuanto más cerca) y, si la cuota es alta, algunos socios se van. Los
 // que llegan solos (los chicos nuevos, en proporción a las mesas, y los pases del mundo) miran `club.entrada` (v0.103.0): nadie con el club lleno y menos con la cuota cara. Valores en data/club.js (SOCIOS).
 
 import { efectoDelAtributo } from '../entrenador/atributosDelEntrenador.js';
@@ -13,6 +13,7 @@ import { limitar } from '../util.js';
 import { atractivoDelLocal } from './local.js';
 import { cupoDeSocios, sociosDelClub } from './lugar.js';
 import { atractivoDeLaCuota, chanceDeIrsePorLaCuota } from './cuota.js';
+import { visibilidadDelClub } from './camisetas.js';
 import { nombreEnElBarrio } from '../entrenador/nombreEnElBarrio.js';
 import { ESCUELITA } from '../../data/escuelita.js';
 
@@ -21,7 +22,7 @@ export function atractivoDelClub(partida, club, jugador) {
   const a = SOCIOS.atractivo;
   const nivel = club.nivel + atractivoDelLocal(club);
   const cerca = 1 / (1 + distanciaKm(jugador.zona, club.zona) / SOCIOS.captacion.escalaKm);
-  return Math.exp(a.porNivelDelClub * (nivel - 50)) * Math.exp(a.porPrestigio * partida.entrenador.prestigio) * Math.exp(a.porVisibilidad * (partida.club.redes?.visibilidad ?? 0)) * Math.exp(ESCUELITA.cerca.socios * nombreEnElBarrio(partida.entrenador, jugador.zona)) * atractivoDeLaCuota(partida) * cerca * 2 * (1 + efectoDelAtributo(partida.entrenador, 'gestion'));
+  return Math.exp(a.porNivelDelClub * (nivel - 50)) * Math.exp(a.porPrestigio * partida.entrenador.prestigio) * Math.exp(a.porVisibilidad * visibilidadDelClub(partida)) * Math.exp(ESCUELITA.cerca.socios * nombreEnElBarrio(partida.entrenador, jugador.zona)) * atractivoDeLaCuota(partida) * cerca * 2 * (1 + efectoDelAtributo(partida.entrenador, 'gestion'));
 }
 
 /**

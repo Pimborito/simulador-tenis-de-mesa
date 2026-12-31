@@ -27,7 +27,9 @@ console.log('1. Los textos');
   for (const franja of Object.keys(INGRESO_POR_FRANJA)) anotados.add(franja);
   const sinNombre = [...anotados].filter((clave) => !CONCEPTOS[clave]);
   verificar(anotados.size > 40 && sinNombre.length === 0, `los ${anotados.size} conceptos del motor tienen nombre ${sinNombre.join(', ')}`);
-  verificar(Object.keys(CONCEPTOS).every((clave) => anotados.has(clave)), `y no sobra ninguno ${Object.keys(CONCEPTOS).filter((clave) => !anotados.has(clave)).join(', ')}`);
+  // Los que el motor ya no anota pero pueden estar en las cuentas de una partida guardada (la pasantía se sacó en la v0.172.0).
+  const sobran = Object.keys(CONCEPTOS).filter((clave) => !anotados.has(clave) && clave !== 'pasantia');
+  verificar(sobran.length === 0, `y no sobra ninguno ${sobran.join(', ')}`);
   verificar(pesosEnPantalla(-1035) === '-$ 1.035' && pesosEnPantalla(85000) === '$ 85.000' && pesosEnPantalla(-0.2) === '$ 0', `los negativos: ${pesosEnPantalla(-1035)}`);
   verificar(lineas({ interesDePrestamo: 10 })[0].texto === 'Interés del préstamo', 'los préstamos, con tilde');
 }

@@ -12,6 +12,8 @@ import { mejorasGastadas } from './desgaste.js';
 import { mesasQueSePuedenVender } from './venta.js';
 import { otraMesa } from './otraMesa.js';
 import { maximoDeProfes, sueldoDeProfe } from './personal.js';
+import { semanasDeCamisetas } from './camisetas.js';
+import { cuentaDeCamisetas } from './encargoDeCamisetas.js';
 import { puedeTenerClub, costoDeFundar, fundarClub, comprarClub } from './fundar.js';
 import { clubesEnVenta, condicionesDelVendedor, gananciaDelClub, valorDelClub } from './valor.js';
 import { loQueFaltaParaPonerseAlDia } from './pagoAlVendedor.js';
@@ -21,6 +23,7 @@ import { decisionesDeRedesDelClub, responderAuspicios } from '../redes/decisor.j
 import { distanciaKm } from '../../data/geografia.js';
 
 const SOCIOS_POR_PROFE = 12;
+const PARTE_PARA_CAMISETAS = 0.5; // de lo que podría retirar, cuánto gasta como mucho en regalar las camisetas
 const CONDICION_PARA_RENOVAR = 0.5; // renueva lo que bajó de esta condición (v0.73)
 const COLCHON_PARA_RENOVAR = 0.5; // qué parte de la reserva tiene que quedar en la caja después de renovar (v0.80.2)
 const VECES_PARA_APORTAR = 3; // el dueño pone plata para renovar el local si tiene al menos estas veces lo que falta (v0.103.1)
@@ -57,6 +60,11 @@ export function decisionesDelClub(partida) {
   }
 
   const reserva = reservaDelClub(partida);
+  // Las camisetas, cuando están por vencer: buenas y regaladas si sobra plata y, si no, las del barrio que pagan los jugadores.
+  if (semanasDeCamisetas(partida) !== null && semanasDeCamisetas(partida) <= 1) {
+    const sobra = cuentaDeCamisetas(partida, 'nacional', 1).delClub <= retirable(partida) * PARTE_PARA_CAMISETAS;
+    d.camisetas = sobra ? { marca: 'nacional', parteDelClub: 1, auspiciante: true } : { marca: 'barrio', parteDelClub: 0, auspiciante: true };
+  }
   const cuenta = cuentaDelClub(partida);
   // Si hace semanas que el club no cubre lo que gasta y la caja se achica, saca gente de a uno: primero el kinesiólogo y después el profe más caro de los que no se pagan.
   const ajusta = noCubreHaceRato(partida) && propio.caja.saldo < reserva;
