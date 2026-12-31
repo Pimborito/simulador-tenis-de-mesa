@@ -168,6 +168,7 @@ Las cámaras quedan con 1 a 2 píxeles de error. La hoja se marcó en 36 cuadros
 
 - **Verla:** <https://claude.ai/artifact/1NnXpFfhe2dfKZUQ72JrvA> (privado, de Román). En la PC: `python3 -m http.server` dentro de `miniatura/sitio/`.
 - **Ajustar los golpes** (31/12/2026, pedido de Román): <https://claude.ai/artifact/DRoRz7R5Q9SSxz6rkLFE5z> (privado) o `miniatura/sitio/ajustes.html`. Controles de rebote de la cadera, cuánto más agachado, despegue de los pies, lo más bajo de la paleta, giro del pie derecho, rodilla según el pie y brazo lejos de la pierna. `js/correcciones.js` corrige la pose al leerla (el brazo entero gira desde el hombro: redoblarlo deformaba el codo); los datos y `index.html` no cambian.
+- **Valores que más convencen a Román** (31/12/2026, sin darlos por aprobados): rebote 30, agachado 4, pies 100, paleta 1, giro 60, rodilla 63, brazo 2. No se pasaron al movimiento de base.
 - **Qué es:** el movimiento aprobado en la prueba 1, puesto en el personaje aprobado del juego, dentro del club de las ilustraciones. Todo en tiempo real y con cámara libre.
 - **No se inventó el estilo:** la cabeza, el pelo, las zapatillas y la mano con la paleta son los de `interfaz/prototipos/crear-01/taller`. Las camisetas son las aprobadas de Deportivo Berazategui y Remanso, y los escudos salen de `comun/escudos.js`. El club se modeló siguiendo las láminas `golpes.webp` y `deporte.webp`. Esos archivos solo se leen.
 
