@@ -15,7 +15,7 @@ const miEnfoque = ({ estilos, especialidades, actual }) => `<h2>Mi enfoque</h2>$
 
 function miClub(c) {
   return `${encabezado(c)}${datosAMano(aMano('Zona', c.zona), aMano('Nivel del club', c.nivel), aMano('Socios', c.socios), aMano('Mesas', c.mesas))}
-    <h2>Mi trabajo</h2>${datosAMano(aMano('Puesto', c.propio ? 'El club es tuyo' : c.puesto), aMano('Alumnos', c.alumnos), aMano('Sueldo por semana', c.sueldo))}
+    <h2>Mi trabajo</h2>${datosAMano(aMano('Puesto', c.propio ? 'El club es tuyo' : c.puesto), aMano('Alumnos', c.alumnos), aMano('Sueldo por semana', c.propio ? '' : c.sueldo))}
     ${c.enfoque ? miEnfoque(c.enfoque) : ''}
     ${c.propio ? '<p class="nota">El personal y las mesas de tu club todavía no se manejan: es lo que sigue.</p>' : ''}`;
 }
