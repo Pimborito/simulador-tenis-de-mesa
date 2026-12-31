@@ -96,6 +96,11 @@ console.log('4. De entrenador');
     const j = principal(); const antes = j.charlas(); const r = j.accion(id, parametros);
     verificar(antes > 0 && j.charlas() === antes && j.plan() === 'agresivo' && igual(r.sePerdio, []), `${id}: siguen las ${antes} charlas y el plan`);
   }
+  const enfoque = principal(); const accionDe = () => enfoque.enviar('estado').estado.acciones.find((a) => a.id === 'cambiarEnfoque');
+  const especialidad = accionDe().parametros.especialidad.find((o) => o.clave !== accionDe().actual.especialidad).clave;
+  enfoque.accion('cambiarEnfoque', { especialidad });
+  const malo = enfoque.juego.enviar({ tipo: 'accion', id: 'cambiarEnfoque', parametros: { especialidad: 'magia' } });
+  verificar(accionDe().actual.especialidad === especialidad && enfoque.p.entrenador.especialidad === especialidad && !malo.ok, `el enfoque puesto se ve en la acción y una especialidad que no existe no entra: ${malo.motivo}`);
   const j = principal(); const antes = j.charlas(); const { parametros } = j.enviar('estado').estado.acciones.find((a) => a.id === 'estudiarYTrabajar'); const r = j.accion('estudiarYTrabajar', { estudio: 'medio', carrera: parametros.carrera[0].clave });
   verificar(r.sePerdio.length > 0 && r.sePerdio.every((x) => x.clave.startsWith('charlas:')) && j.charlas() === antes - r.sePerdio.length && j.plan() === 'agresivo', `empezando una carrera queda menos tiempo: ${dicho(r)}`);
   for (const id of ['fundarClub', 'comprarClub']) {

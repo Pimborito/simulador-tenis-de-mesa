@@ -8,6 +8,8 @@ import { semanasQueLeFaltan } from '../../engine/entrenador/ofertas.js';
 import { RELACION_CON_EL_PRINCIPAL, TEXTOS_DE_LA_RELACION } from '../../data/relacionConElPrincipal.js';
 import { PUESTO_DEL_PRINCIPAL } from '../../data/consejosDelPrincipal.js';
 import { llenar } from '../../engine/textos.js';
+import { personaDelProfe } from '../../engine/carrera/aspecto.js';
+import { ESTILOS } from '../../data/atributos.js';
 import { cantidad } from '../formato.js';
 import { accionParaHacerlo } from './accionesDeAlumnos.js';
 import { redondear } from './comun.js';
@@ -46,6 +48,8 @@ export function vistaDeConsejosDelPrincipal(partida, decisiones = {}) {
     disponible: true, motivo: null,
     principal: {
       nombre: principal.nombre, relacion: redondear(relacion),
+      ...personaDelProfe(principal, partida.semilla),
+      estiloQueForma: { clave: principal.estiloQueForma, nombre: ESTILOS[principal.estiloQueForma]?.nombre ?? principal.estiloQueForma },
       porQueSeMovio: ultimaSemana.map(({ clave, puntos }) => ({ clave, texto: TEXTOS_DE_LA_RELACION[clave], puntos, sube: puntos > 0 })),
       caracter: { clave: principal.caracter, nombre: CARACTERES_PROFE[principal.caracter]?.nombre ?? principal.caracter },
       especialidad: { clave: principal.especialidad, nombre: ESPECIALIDADES_PROFE[principal.especialidad]?.nombre ?? principal.especialidad },

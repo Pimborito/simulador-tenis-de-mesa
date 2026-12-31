@@ -5,7 +5,7 @@
 import { TIPOS_DE_ENTRENADOR, TOPES_POR_TIPO, TIPO_NATURAL_POR_PASADO } from '../data/atributosDeEntrenador.js';
 import { ZONAS_GEO } from '../data/geografia.js';
 import { ANTEOJOS, ASPECTO, BARBA } from '../data/aspecto.js';
-import { CLUBES } from '../data/clubes.js';
+import { CLUBES, ESPECIALIDADES_PROFE } from '../data/clubes.js';
 import { ESTILOS } from '../data/atributos.js';
 import { ARRANQUES, DE_AYUDANTE, PASE_A_ENTRENADOR, RECATEGORIZACION } from '../data/carrera.js';
 import { FAMILIAS } from '../data/economia.js';
@@ -149,11 +149,7 @@ export function acciones(partida) {
     })];
   }
   if (partida.etapa === 'entrenador') {
-    const principal = partida.entrenador?.rol === 'principal';
-    return [principal
-      ? dispo('cambiarEnfoque', 'Cambiar el enfoque', { estilo: OPCIONES_DE_PARTIDA.estilos })
-      : noDispo('cambiarEnfoque', 'Cambiar el enfoque', 'Solo el entrenador principal elige el enfoque'),
-    accionDeEstudioYTrabajo(partida), ...accionesDeBarba(partida), ...(partida.club ? [accionDeIdentidad(partida)] : accionesParaTenerClub(partida))];
+    return [accionDeEnfoque(partida), accionDeEstudioYTrabajo(partida), ...accionesDeBarba(partida), ...(partida.club ? [accionDeIdentidad(partida)] : accionesParaTenerClub(partida))];
   }
   const resultado = [];
   resultado.push(puedeCambiarDeClub(partida) ? dispo('pedirPase', 'Pedir el pase a otro club', { clubId: clubesParaElPase(partida) }) : noDispo('pedirPase', 'Pedir el pase a otro club', 'El libro de pases está cerrado'));
@@ -168,6 +164,15 @@ export function acciones(partida) {
   if (usuario.federacion?.inactivo) resultado.push(accionDeRecategorizarse(partida));
   resultado.push(accionDeRetirarse(partida));
   return resultado;
+}
+
+/** El estilo que forma y la especialidad del entrenador. `actual` es lo que tiene puesto hoy (de ayudante, el estilo es el del club). */
+function accionDeEnfoque({ entrenador }) {
+  const actual = { estilo: entrenador.estiloQueForma, especialidad: entrenador.especialidad };
+  const accion = entrenador.rol === 'principal'
+    ? dispo('cambiarEnfoque', 'Cambiar el enfoque', { estilo: OPCIONES_DE_PARTIDA.estilos, especialidad: Object.entries(ESPECIALIDADES_PROFE).map(([clave, { nombre }]) => ({ clave, texto: nombre })) })
+    : noDispo('cambiarEnfoque', 'Cambiar el enfoque', 'Solo el entrenador principal elige el enfoque');
+  return { ...accion, actual };
 }
 
 /**
@@ -191,7 +196,12 @@ export function hacerAccion(partida, { id, parametros = {} }) {
     case 'material': return cambiarDeMaterial(partida, parametros.calidad);
     case 'estudiarYTrabajar': return cambiarElEstudioYElTrabajo(partida, disponible.parametros, parametros);
     case 'cambiarBarba': return cambiarBarba(partida.usuario, parametros.barba);
-    case 'cambiarEnfoque': cambiarEnfoque(partida, parametros); return { ok: true };
+    case 'cambiarEnfoque': {
+      const sobra = Object.entries(disponible.parametros).find(([clave, opciones]) => parametros[clave] && !opciones.some((o) => o.clave === parametros[clave]));
+      if (sobra) return { ok: false, motivo: `Elegí ${sobra[0] === 'estilo' ? 'uno de los estilos' : 'una de las especialidades'} que hay` };
+      cambiarEnfoque(partida, parametros);
+      return { ok: true };
+    }
     case 'fundarClub': {
       const r = fundarClub(partida, { nombre: parametros.nombre, zona: parametros.zona, mesas: Number(parametros.mesas), aporte: Number(parametros.aporte ?? 0), prestamo: Number(parametros.prestamo ?? 0), identidad: parametros.identidad ?? null });
       return r.ok ? { ok: true, resultado: { club: clubVisto(partida, r.club.id) } } : r;

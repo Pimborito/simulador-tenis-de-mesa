@@ -3,7 +3,7 @@
 // calendario, con si puede anotarse. Solo lee. El módulo de esta semana se pide con `decidir` (`curso: true`); la capacitación solo en la etapa
 // entrenador (`capacitacion: true`). El motor también ofrece el módulo con el freno `cursoDisponible` cuando puede hacerlo.
 
-import { ATRIBUTOS_DE_ENTRENADOR } from '../../data/atributosDeEntrenador.js';
+import { ATRIBUTOS_DE_ENTRENADOR, CAPACITACION_CON_TEMA } from '../../data/atributosDeEntrenador.js';
 import { CURSOS } from '../../data/entrenador.js';
 import { PRECIOS } from '../../data/economia.js';
 import { EVENTOS_CALENDARIO } from '../../data/calendario.js';
@@ -16,6 +16,9 @@ import { pesosEnPantalla } from './comun.js';
 
 const dinero = (monto) => ({ valor: Math.round(monto), texto: pesosEnPantalla(monto) });
 const ALCANCES = { seleccionJuvenil: 'Dirigir una categoría juvenil de la Selección', seleccionMayor: 'Dirigir la Selección Mayor', torneosInternacionales: 'Acompañar a tus alumnos a torneos internacionales' };
+
+/** El tema de la capacitación anotada esta semana (`true` va al tema por defecto), o null. */
+const temaElegido = ({ capacitacion }) => (!capacitacion ? null : ATRIBUTOS_DE_ENTRENADOR[capacitacion] ? capacitacion : CAPACITACION_CON_TEMA.temaPorDefecto);
 
 export function vistaDeCursos(partida, decisiones = {}) {
   const { usuario, entrenador, economia, mundo } = partida;
@@ -62,7 +65,7 @@ export function vistaDeCursos(partida, decisiones = {}) {
     aporte: { lecturaTactica: Math.round(aporte.lecturaTactica * 10) / 10, nivelDeProfe: aporte.nivelDeProfe, cumplePlan: aporte.cumplePlan },
     escalera: esEntrenador && entrenador.rol === 'ayudante' ? { reducePorNivelSemanas: ESCALERA.reduccionPorNivel } : null,
     niveles, proximos: eventos, delaSemana: eventos.find((e) => e.esEstaSemana) ?? null,
-    decisionesPuestas: { curso: Boolean(decisiones.curso), capacitacion: Boolean(decisiones.capacitacion) },
+    decisionesPuestas: { curso: Boolean(decisiones.curso), capacitacion: Boolean(decisiones.capacitacion), temaDeLaCapacitacion: temaElegido(decisiones) },
     decisiones: [
       { clave: 'curso', texto: 'Hacer el módulo del curso de esta semana', via: 'decidir', pide: 'true', restricciones: 'Solo si hay un módulo esta semana del nivel que cursás, con la edad y la práctica que pide; ocupa el fin de semana (sábado y domingo a la mañana: no entrenás ni jugás); se paga de la plata propia, y sin plata el motor lo saltea' },
       ...(esEntrenador ? [{ clave: 'capacitacion', texto: 'Ir a la capacitación de esta semana', via: 'decidir', pide: 'el tema (clave de un atributo) o `true`', restricciones: 'Solo si hay una capacitación esta semana; no pide nivel; sube el atributo elegido (con `true`, lectura táctica) y, la primera del año, suma lectura y contactos; se paga de la plata propia' }] : []),

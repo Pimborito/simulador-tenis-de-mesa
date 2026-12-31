@@ -71,6 +71,8 @@ const avanzar = () => { for (const tipo of ['continuar', 'responderTodos']) { co
 juego._partida().mundo.semana = semanaDe('capacitacion')[0];
 const ojoAntes = atributoDelEntrenador(coach(), 'ojo');
 juego.enviar({ tipo: 'decidir', decision: { capacitacion: 'ojo' } });
+const puesto = () => juego.enviar({ tipo: 'ver', pantalla: 'cursos' }).datos.decisionesPuestas;
+verificar(puesto().temaDeLaCapacitacion === 'ojo', 'la pantalla de cursos dice en qué tema se anotó');
 avanzar();
 verificar(atributoDelEntrenador(coach(), 'ojo') > ojoAntes + 0.8, `la capacitación sube el tema elegido (${(atributoDelEntrenador(coach(), 'ojo') - ojoAntes).toFixed(1)})`);
 // v0.172.0: el freno por lo aprendido, sin pasantías.

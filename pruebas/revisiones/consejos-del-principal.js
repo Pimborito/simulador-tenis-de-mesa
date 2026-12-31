@@ -110,6 +110,8 @@ console.log('\n4. Hacerlos por la API');
   const vista = () => juego.enviar({ tipo: 'ver', pantalla: 'consejosDelPrincipal' }).datos;
   const v = vista();
   verificar(v.disponible && v.consejos.length === 3 && v.consejos.every((c) => !c.hecho && c.accion.texto) && !/undefined|NaN|cansancio|techo/.test(JSON.stringify(v)), `trae ${v.consejos.length} consejos con su acción y sin datos ocultos`);
+  const { principal } = v;
+  verificar(principal.edad > 0 && ['m', 'f'].includes(principal.sexo) && Boolean(principal.aspecto?.pelo) && Boolean(principal.estiloQueForma.nombre), `el principal se puede dibujar (${principal.sexo}, ${principal.edad} años) y dice qué estilo forma`);
   verificar(JSON.stringify(juego.enviar({ tipo: 'ver', pantalla: 'inicio' }).datos.consejosDelPrincipal) === JSON.stringify(v.consejos), 'los mismos están en el inicio');
   for (const { accion } of v.consejos) { const { mensaje, texto, ...datos } = accion; verificar(juego.enviar({ tipo: mensaje, ...datos }).ok, `   se puede hacer: ${texto}`); }
   verificar(vista().consejos.every((c) => c.hecho), 'después figuran como hechos');
