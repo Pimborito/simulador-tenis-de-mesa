@@ -13,7 +13,7 @@ Se abre tocándose a uno mismo en la habitación. Al lado, el jugador de cuerpo 
 
 En el juego desde el 29/12/2026: se abre tocándose en la oficina o desde el menú ("Mi perfil"; en el juego, `perfilDeEntrenador`). Mismo manejo y mismas piezas que el de jugador, con tres pestañas:
 
-- **Quién soy:** el carnet de entrenador (al lado), dónde está, lo que estudió y la barba. Con un nombre muy largo, el puesto queda solo en la ficha.
+- **Quién soy:** el carnet de entrenador (al lado), dónde está, lo que estudió, la Selección (si la dirige o qué le falta para que lo llamen) y la barba. Con un nombre muy largo, el puesto queda solo en la ficha.
 - **Atributos:** los 9 en tres grupos; al tocar uno, en qué pesa y cómo se sube.
 - **Estudio y trabajo:** el del jugador, contado en acciones por semana.
 
