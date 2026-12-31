@@ -15,8 +15,19 @@ Viviendo en Europa son las mismas cuatro con lo de allá: el contrato (renovar y
 
 Se abre tocando la bandera de la oficina y desde el menú (`clubDeEntrenador`). Al costado, la camiseta del club donde trabaja.
 
-- **Mi club:** zona, nivel, socios y mesas; su puesto, sus alumnos y su sueldo. De principal, además, elige el estilo que forma y su especialidad. Con club propio es la única pestaña y avisa que manejarlo todavía no está (parte 2).
+- **Mi club:** zona, nivel, socios y mesas; su puesto, sus alumnos y su sueldo. De principal, además, elige el estilo que forma y su especialidad. Con club propio se suman La caja y Socios, y avisa que el personal y las mesas todavía no se manejan.
 - **Mi principal** (de ayudante): él dibujado, quién es, cómo se llevan y por qué cambió esta semana.
 - **El puesto:** lo que pide su club para hacerlo principal y, abajo, los otros clubes; al tocar uno se ve qué pide.
 
-`entrenador.js` es la pantalla, `datos-del-entrenador.js` pasa la API a lo que se ve y `vistas/entrenador.js` arma las pestañas. `vistas/camiseta.js` la comparten los dos. Suelta en `entrenador.html`, con los casos de `prueba/casos-del-entrenador.js`.
+- **Uno mío** (31/12/2026, aprobado y publicado): lo que falta para tener club o, si ya puede, **fundar** uno en tres pasos (nombre, zona y mesas; escudo y camiseta; la plata) o **comprar** una academia en venta, al contado o una parte en cuotas. Siempre pregunta antes. Mientras elige, la camiseta del costado es la del club nuevo.
+
+Ya con el club (31/12/2026, aprobado y publicado):
+
+- **La caja:** cuánto hay, lo que entra y se va, la última semana o el año, el sueldo, poner o sacar plata, los préstamos (también las cuotas al dueño anterior) y vender o cerrar, que pregunta antes. Al vender, él sigue de principal en ese club; al cerrar se queda sin trabajo y la planilla le muestra las propuestas.
+- **Socios:** cuántos son y quiénes, la cuota, los turnos (de 3 a 7), anotar al club en la Liga y la Copa, los auspicios y publicar.
+
+Todo queda anotado y se hace cuando pasa la semana; volver a lo de antes lo borra. `datos-del-manejo.js` arma lo que se ve y la decisión que se manda (entera, con lo que ya estaba anotado); `acciones-del-manejo.js` los toques; `vistas/caja.js` y `vistas/socios.js` las pestañas; `estilos/manejo.css` su estilo. `vistas/opciones.js` es la fila de botones que usan también `vistas/propio.js`.
+
+`datos-del-propio.js` pasa la API a lo que se ve y saca la cuenta de la plata; `vistas/propio.js` dibuja la pestaña, `vistas/requisitos.js` la lista de lo que falta (también la usa El puesto) y `estilos/propio.css` su estilo.
+
+`acciones-del-propio.js` son los toques de «Uno mío». `entrenador.js` es la pantalla, `datos-del-entrenador.js` pasa la API a lo que se ve y `vistas/entrenador.js` arma las pestañas. `vistas/camiseta.js` la comparten los dos. Suelta en `entrenador.html`, con los casos de `prueba/casos-del-entrenador.js`.

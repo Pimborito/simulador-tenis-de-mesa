@@ -10,4 +10,4 @@
 .un-club svg { flex: none; width: 2.3rem; } .un-club b { display: block; font-size: 1rem; } .un-club small { display: block; font-size: .85rem; opacity: .75; }
 .un-club[aria-expanded=true] b { color: var(--bordo); } .clubes-que-piden .requisitos { margin: 0 0 .4rem 3rem; }
 .que-elijo { margin-top: .6rem; font-size: .95rem; font-weight: 700; }
-.enfoque { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: .35rem; } .enfoque button { min-height: 44px; border: 1.5px solid var(--bordo); border-radius: 9px; background: #fff8; } .enfoque [aria-pressed=true] { background: var(--bordo); color: #fff6e4; font-weight: 700; }
+.para-elegir { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: .35rem; } .para-elegir button { min-height: 44px; border: 1.5px solid var(--bordo); border-radius: 9px; background: #fff8; } .para-elegir [aria-pressed=true] { background: var(--bordo); color: #fff6e4; font-weight: 700; }

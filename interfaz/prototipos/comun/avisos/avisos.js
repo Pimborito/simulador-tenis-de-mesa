@@ -46,11 +46,11 @@ const textoDe = ({ tipo, texto, datos }) => (tipo === 'seleccion' && datos.aviso
 const suLugar = ({ clave, faltan }) => (clave !== 'afuera' ? 'Entrarías' : faltan === 1 ? 'Te falta 1 punto' : `Te faltan ${faltan} puntos`);
 const ofertaDeClub = ({ clubId, club, identidadDelClub, tamano, cuota, grupoDeCompetencia }) => `<section class="contrato"><header>${escudoDe(clubId, club, identidadDelClub)}<div><h3>${limpio(club)}</h3><p>Club ${limpio(tamano.texto.toLowerCase())}</p></div></header>
     <dl>${dato('Cuota por semana', cuota.valor ? cuota.texto : 'No pagás')}${dato('Sus 8 mejores', suLugar(grupoDeCompetencia))}</dl><button data-a="contestar:aceptar:${limpio(clubId)}">Ir a ${limpio(club)}</button></section>`;
-/** La propuesta de un club para empezar de ayudante: por qué lo llama y su botón. */
-const ofertaDeAyudante = ({ clubId, club, identidadDelClub, porQue }) => `<section class="contrato"><header>${escudoDe(clubId, club, identidadDelClub)}<div><h3>${limpio(club)}</h3><p>Puesto de ayudante</p></div></header>
+/** La propuesta de un club cuando él está sin trabajo (de ayudante al dejar de jugar; de principal si venía de tener club): por qué lo llama y su botón. */
+const ofertaDeTrabajo = ({ clubId, club, identidadDelClub, porQue, rol }) => `<section class="contrato"><header>${escudoDe(clubId, club, identidadDelClub)}<div><h3>${limpio(club)}</h3><p>Puesto de ${rol === 'principal' ? 'entrenador principal' : 'ayudante'}</p></div></header>
     <p>${limpio(porQue)}</p><button data-a="contestar:aceptar:${limpio(clubId)}">Ir a ${limpio(club)}</button></section>`;
 /** Las cartas de los clubes al dejar de jugar. Con una hay que ir: no se puede decir que no. */
-const propuestasDeAyudante = ({ titulo, texto, datos: { ofertas } }) => papelDeClubes(titulo, texto, ofertas.map(ofertaDeAyudante));
+const propuestasDeTrabajo = ({ titulo, texto, datos: { ofertas } }) => papelDeClubes(titulo, texto, ofertas.map(ofertaDeTrabajo));
 /** La carta de otros clubes: lo que ofrece cada uno, con su botón. */
 const ofertasDeClub = ({ titulo, texto, datos: { ofertas }, opciones, porDefecto }) => papelDeClubes(titulo, texto, ofertas.map(ofertaDeClub),
   `<button class="tranquila" data-a="contestar:${porDefecto}">${limpio(opciones.find((o) => o.clave === porDefecto).texto)}</button>`);
@@ -79,7 +79,7 @@ export const avisoDeConcentracion = ({ torneo, desde, hasta }) => `<article clas
 /** @param {object} freno @param {{ escudo: string, anio?: object }} op el escudo del club del jugador y, a fin de año, el resumen; `conDestino`: si desde acá se puede ir a otra pantalla */
 export function avisoDelMotor(freno, { escudo, anio = null, conDestino = false }) {
   if (freno.tipo === 'ofertaClub') return ofertasDeClub(freno);
-  if (freno.tipo === 'sinClub' && freno.datos.ofertas.length) return propuestasDeAyudante(freno);
+  if (freno.tipo === 'sinClub' && freno.datos.ofertas.length) return propuestasDeTrabajo(freno);
   if (freno.tipo === 'ofertaEuropa') return ofertasDeEuropa(freno);
   if (freno.tipo === 'renovarEnEuropa') return renovacionDeEuropa(freno);
   const papel = PAPELES[freno.tipo] ?? 'circular';

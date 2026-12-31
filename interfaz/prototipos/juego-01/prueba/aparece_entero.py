@@ -193,6 +193,16 @@ with sync_playwright() as p:
         abrir_con('examenes-de-prueba.gz', 2)
         mirar('pases, club', lambda: tocar('[data-a=bandera]')); mirar('pases, la lista', lambda: tocar('[data-a="abrir:pase"]'), 1); mirar('pases, otro club', lambda: tocar('.club-del-pase >> nth=1'), 1.6)
 
+    @seccion('clubDeEntrenador')
+    def club_del_entrenador():
+        for situacion, pestanas in (('principal', ('puesto', 'mio', 'club')), ('clubPropio', ('caja', 'socios', 'club'))):
+            abrir_con('examenes-de-prueba.gz', 2)
+            g.evaluate("async () => localStorage.setItem('una-vida-de-mesa:pruebas', (await (await fetch('../comun/situaciones/llave.js')).text()).match(/HUELLA = '([0-9a-f]+)'/)[1])")
+            tocar('[data-menu=abrir]'); tocar('[data-menu=ajustes]'); tocar('[data-llave]'); g.wait_for_selector(f'[data-prueba="situacionNueva:{situacion}"]', timeout=110000); quieta(); tocar(f'[data-prueba="situacionNueva:{situacion}"]'); g.wait_for_selector('.cosa.tablilla', timeout=110000); quieta(); g.wait_for_timeout(1500)
+            mirar(f'entrenador de {situacion}, mi club', lambda: tocar('[data-a=bandera]'))
+            for pestana in pestanas: mirar(f'entrenador de {situacion}, mi club, {pestana}', lambda: tocar(f'[data-a="abrir:{pestana}"]'), 1)
+            tocar('[data-a=salir]'); g.wait_for_selector('.cosa.tablilla'); quieta()
+
     @seccion('menu', 'pruebas')
     def pruebas():
         abrir_con('examenes-de-prueba.gz', 2)

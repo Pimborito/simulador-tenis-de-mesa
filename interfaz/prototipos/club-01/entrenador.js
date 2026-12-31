@@ -1,8 +1,12 @@
-// Mi club del entrenador: se abre tocando la bandera de la oficina. La camiseta (o el principal) y, al lado, una ficha con el club, el principal y el puesto.
+// Mi club del entrenador: se abre tocando la bandera de la oficina. La camiseta (o el principal) y, al lado, una ficha: el club, el principal y el
+// puesto; con club propio, el club, la caja y los socios.
 
 import { camisetaDe } from '../comun/identidad/camiseta.js';
+import { HOJA_DE_ELEGIR } from '../comun/identidad/elegir.js';
 import { crearPantalla } from '../comun/objetos/pantalla.js';
 import { retratoDe, ropaDe } from '../comun/persona/persona.js';
+import { accionesDelManejo } from './acciones-del-manejo.js';
+import { accionesDelPropio, empezarElPropio } from './acciones-del-propio.js';
 import { clubDeEntrenadorALaVista } from './datos-del-entrenador.js';
 import { camisetaDelClub } from './imagenes.js';
 import { PESTANAS } from './vistas/entrenador.js';
@@ -24,11 +28,15 @@ async function leer({ enviar, ver }) {
 
 export const pantalla = crearPantalla({
   etapa: 'entrenador', lugar: { titulo: 'Mi club', nombre: 'La oficina, atrás' }, primero: 'club',
-  hojas: ['../comun/objetos/ficha', 'estilos/club', 'estilos/entrenador'].map((h) => aca(`${h}.css`)),
+  hojas: [...['../comun/objetos/ficha', 'estilos/club', 'estilos/entrenador', 'estilos/propio', 'estilos/manejo'].map((h) => aca(`${h}.css`)), HOJA_DE_ELEGIR],
   leer, vista: () => '', objetos: PESTANAS,
   fotosDe: ({ club, principal }) => [club.prenda ?? camisetaDelClub(club.clubId), ...(principal.figura ? [principal.figura.foto] : [])],
-  alAbrir: () => ({ abierto: null }),
-  acciones: ({ estado, dibujar, mandar }) => ({
+  alAbrir: () => ({ abierto: null, confirma: null }),
+  alEmpezar: () => ({ mio: empezarElPropio() }),
+  alEscribir: (s, campo) => { if (campo.name === 'nombre' || campo.name === 'zona') s.mio[campo.name] = campo.value; },
+  acciones: ({ estado, dibujar, decir, mandar }) => ({
+    ...accionesDelPropio({ estado, dibujar, decir, mandar }),
+    ...accionesDelManejo({ estado, decir, mandar }),
     detalle(cual) { estado.abierto = estado.abierto === cual ? null : cual; dibujar(); },
     enfoque(cual) { const [que, clave] = cual.split(':'); return mandar('accion', { id: 'cambiarEnfoque', parametros: { [que]: clave } }, 'Listo: se nota en las sesiones desde la semana que viene.'); },
   }),
