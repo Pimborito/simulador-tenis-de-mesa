@@ -5,6 +5,7 @@
 // Imprime un renglón de cada cosa cada tantos años y un resumen al terminar cada vida y al final. Lo que se sale de lo esperado va en una línea "OJO": no es un
 // error de la prueba, es algo para mirar. Todos los montos van en pesos de 2026.
 
+import { faltaLugar, lugaresEnCasa } from '../engine/economia/bienes.js';
 import { nivelDeEntrenador } from '../engine/entrenador/profeDelUsuario.js';
 import { atributoDelEntrenador, tipoDelEntrenador, tipoNatural, topeDelAtributo } from '../engine/entrenador/atributosDelEntrenador.js';
 import { sociosDelClub, cupoDeSocios } from '../engine/club/lugar.js';
@@ -319,7 +320,7 @@ export function crearSeguimiento(partida) {
         if (e.atributos) console.log(`   atributos del entrenador (nivel ${nivelDeEntrenador(e)}): ${Object.keys(e.atributos).map((k) => `${k} ${Math.round(atributoDelEntrenador(e, k))} (+${e.atributos[k].ganado.toFixed(1)})`).join(', ')}`);
       }
       const { pareja, hijos } = partida.hogar;
-      if (pareja || hijos.length) console.log(`   en casa: ${pareja ? `pareja (${Math.round(pareja.relacion)})` : 'sin pareja'}, ${hijos.length} hijos${hijos.length ? ` (${hijos.map((h) => Math.round(h.relacion)).join(', ')})` : ''}`);
+      if (pareja || hijos.length) console.log(`   en casa: ${pareja ? `pareja (${Math.round(pareja.relacion)})` : 'sin pareja'}, ${hijos.length} hijos${hijos.length ? ` (${hijos.map((h) => Math.round(h.relacion)).join(', ')})` : ''}, entran ${lugaresEnCasa(partida.usuario)}${faltaLugar(partida) ? ' (apretados)' : ''}${partida.usuario.bienes?.arreglo?.pendiente ? ', arreglo sin pagar' : ''}`);
       if (club && partida.club) console.log(`   club propio: ${club.socios}/${cupoDeSocios(delClub())} socios, ${club.mesas} mesas, ${club.mejoras} mejoras, ${club.profes} profes, cuota ${partida.club.cuotaFactor.toFixed(1)} (aceptan ${cuotaQueAceptan(partida).toFixed(2)}), caja ${miles(club.saldo)}, sacó ${millones(club.retiros)}, sin cubrir ${club.sinCubrir} semanas`);
     },
 

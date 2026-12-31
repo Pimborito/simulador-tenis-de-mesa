@@ -3,7 +3,9 @@
 // pregunta o se le cuenta sale como evento de vida (`EVENTOS.delHogar` de data/eventosDeVida.js, ver engine/eventos.js).
 //
 //   partida.hogar = { pareja: { nombre, sexo, relacion, conviven } | null, hijos: [{ nombre, sexo, nacio, relacion }], embarazo: { llega } | null,
-//                     ultimoParto: n | null, proximaPregunta: n | null, noQuiere: boolean, hijoQuePide: índice | null }
+//                     ultimoParto: n | null, proximaPregunta: n | null, noQuiere: boolean, hijoQuePide: índice | null, avisoDeLugar?: n }
+//
+// Lo que los hijos le cambian a la casa (el lugar y el gasto) está en engine/economia/bienes.js.
 //
 // `nacio`, `llega`, `ultimoParto` y `proximaPregunta` son semanas absolutas (año × 52 + semana).
 
@@ -41,6 +43,8 @@ const semanaDeHoy = ({ mundo }) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
 
 export const tieneFamilia = ({ hogar }) => Boolean(hogar.pareja || hogar.hijos.length);
 export const edadDelHijo = (partida, hijo) => Math.floor((semanaDeHoy(partida) - hijo.nacio) / SEMANAS_POR_ANIO);
+/** Los hijos que todavía viven con él: los que gastan y ocupan lugar. */
+export const hijosEnCasa = (partida) => partida.hogar.hijos.filter((h) => edadDelHijo(partida, h) < H.hijos.enCasaHasta).length;
 export const estadoDeLaRelacion = (relacion) => H.estados.find((e) => relacion >= e.desde).texto;
 
 const mover = (quien, cambio) => { quien.relacion = Math.min(100, Math.max(0, quien.relacion + cambio)); };
@@ -77,7 +81,7 @@ export function nombresDelHogar({ hogar }) {
   return { pareja: hogar.pareja?.nombre ?? 'Tu pareja', hijo: (hogar.hijos[hogar.hijoQuePide] ?? hogar.hijos.at(-1))?.nombre ?? 'Tu hijo' };
 }
 
-function nacer(partida) {
+export function nacer(partida) {
   const { hogar, azar, eventos, economia, usuario, mundo } = partida;
   const sexo = azar.chance(0.5) ? 'm' : 'f';
   const llevados = new Set(hogar.hijos.map((h) => h.nombre));

@@ -28,6 +28,8 @@ import { aplicarEfectosDeRedes } from './redes/redes.js';
 import { sumarVisibilidadDelClub } from './redes/club.js';
 import { aplicarAlHogar, nombresDelHogar, semanaDelHogar } from './carrera/hogar.js';
 import { llenar } from './textos.js';
+import { faltaLugar } from './economia/bienes.js';
+import { HOGAR } from '../data/hogar.js';
 
 const DEFINICIONES = new Map([...EVENTOS.lista, ...EVENTOS.delHogar].map((e) => [e.id, e]));
 
@@ -142,7 +144,7 @@ export function dejarPendiente(partida, evento) {
 
 /** El evento como lo ve el jugador: título, texto y las opciones que puede elegir. */
 export function describir(partida, evento) {
-  const nombres = nombresDelHogar(partida);
+  const nombres = { ...nombresDelHogar(partida), lugar: faltaLugar(partida, 1) ? HOGAR.textos.sinLugar : '' };
   return {
     id: evento.id, titulo: llenar(evento.titulo, nombres), texto: llenar(evento.texto, nombres),
     opciones: opcionesDisponibles(partida, evento).map((o) => ({ id: o.id, texto: o.texto, costo: Math.round(costoDeLaOpcion(partida, o)) })),

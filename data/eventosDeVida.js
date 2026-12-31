@@ -34,7 +34,7 @@ export const EVENTOS = {
   delHogar: [
     {
       id: 'tenerUnHijo', titulo: '¿Tener un hijo?',
-      texto: 'Con {pareja} salió el tema de tener un hijo.',
+      texto: 'Con {pareja} salió el tema de tener un hijo.{lugar}',
       etapas: ['jugador', 'entrenador'], enfriamiento: 0,
       opciones: [
         { id: 'si', texto: 'Sí, buscarlo', efectos: { hogar: 'buscarHijo', estres: -3 } },

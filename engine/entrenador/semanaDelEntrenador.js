@@ -38,6 +38,7 @@ import { torneosDeLosAlumnos, anotarHistorialDeAlumnos } from './torneosDeAlumno
 import { quitarOfertasDeClubesCerrados } from '../vidaDeClubes.js';
 import { RETIRO } from '../../data/retiro.js';
 import { avanzarEventos } from '../eventos.js';
+import { semanaDeLaCasa } from '../economia/bienes.js';
 import { revisarMetas } from '../metas.js';
 import { retirarseDeEntrenador } from '../carrera/retiro.js';
 import { aplicarActividad } from '../estado.js';
@@ -345,7 +346,7 @@ export function jugarSemanaEntrenador(partida, decisiones = {}) {
     const salida = retirarseDeEntrenador(partida, { forzado: 'quiebra' });
     if (salida.ok) frenos.push({ tipo: 'retiroForzado', motivo: 'quiebra' });
   }
-  if (partida.etapa === 'entrenador') frenos.push(...avanzarEventos(partida, enFamilia));
+  if (partida.etapa === 'entrenador') frenos.push(...avanzarEventos(partida, enFamilia), ...semanaDeLaCasa(partida));
   anotarHastaDonde(partida);
   // Qué se hizo de lo que pidió (v0.68.0): cada acción con su estado y el tiempo que tenía; se sobreescribe cada semana. Es lo ya decidido: no gasta azar.
   partida.ultimaSemana = { anio: mundo.anio, semana: mundo.semana, frenos: frenos.map((f) => f.tipo), alumnos: { ...semanaJugada, porAlumno: observador.resumen() }, torneos, acciones: { ...semanaJugada, tiempo: { libre: presupuesto.libre, usadas: presupuesto.usadas }, efectivas } };

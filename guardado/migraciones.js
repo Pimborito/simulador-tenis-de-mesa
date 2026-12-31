@@ -21,6 +21,8 @@ export const MIGRACIONES = {
   32: (datos) => { delete datos.entrenador?.pasantia; delete datos.entrenador?.ultimaPasantia; return datos; },
   33: (datos) => { if (datos.entrenador) datos.entrenador.historialDeAlumnos ??= {}; return datos; }, // v0.173.0: lo anterior no quedó guardado
   35: (datos) => { datos.hogar ??= hogarDeLasMarcas(datos); return datos; },
+  // 36 → 37 (v0.178.0): lugar y arreglos de la casa, opcionales: no hay nada que cambiar.
+  36: (datos) => datos,
   34: (datos) => datos, // v0.176.0: `club.obras` es opcional: las partidas viejas no tienen obras en marcha
   31: (datos) => datos, // v0.166.0: `entrenador.tipo` se elige al cargar (freno `tipoDeEntrenador`)
   30: (datos) => { if (datos.entrenador && datos.usuario) datos.entrenador.atributos ??= arrancarAtributos(datos.usuario, datos.entrenador); return datos; },

@@ -31,7 +31,7 @@ import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js'
 import { estaDeVacaciones, tieneClases } from './escuela.js';
 import { torneosQueVienen } from './torneosQueVienen.js';
 import { elegirEquipoPersonal, motivoDeNoTenerEquipo, nivelDeSuEquipo, NIVELES_DEL_EQUIPO, sueldoDelEquipo } from './equipoPersonal.js';
-import { comprarBien, gastosDeSuVida, loPrimeroQuePuedeComprar } from '../economia/bienes.js';
+import { arreglarCasa, comprarBien, costoDeHacerLugar, costoDelArreglo, faltaLugar, gastosDeSuVida, hacerLugar, loPrimeroQuePuedeComprar } from '../economia/bienes.js';
 import { gastoEnFranjas, precioDeLaActividad } from '../economia/semanaDelJugador.js';
 import { estudiarYTrabajar, formasDeTrabajarMas, vaALaEscuela } from './estudioYTrabajo.js';
 import {
@@ -101,8 +101,8 @@ function ajustarSuEquipo(partida) {
 /** Se compra lo primero que pueda pagar dejando guardado medio año de lo que gasta. */
 function comprarseAlgo(partida) {
   const { economia: cuenta, usuario } = partida;
-  const { vida, vivienda, auto } = gastosDeSuVida(partida);
-  const que = loPrimeroQuePuedeComprar(partida, { guardar: (vida + vivienda + auto + sueldoDelEquipo(cuenta, nivelDeSuEquipo(usuario))) * PERFIL.semanasDeGastosAlComprar });
+  const { vida, vivienda, auto, hijos } = gastosDeSuVida(partida);
+  const que = loPrimeroQuePuedeComprar(partida, { guardar: (vida + vivienda + auto + hijos + sueldoDelEquipo(cuenta, nivelDeSuEquipo(usuario))) * PERFIL.semanasDeGastosAlComprar });
   if (que) comprarBien(partida, que);
 }
 
@@ -232,6 +232,15 @@ export function inscripcionesDeLaSemana(partida) {
   return ins;
 }
 
+/** Arregla la casa y suma lugar para los hijos cuando le sobra para pagarlo. */
+function cuidarLaCasa(partida) {
+  const { economia } = partida;
+  const hechos = [];
+  if (partida.usuario.bienes?.arreglo?.pendiente && economia.saldo >= costoDelArreglo(partida) * 2 && arreglarCasa(partida).ok) hechos.push('arregloDeLaCasa');
+  if (faltaLugar(partida) && economia.saldo >= costoDeHacerLugar(partida).precio * 1.5 && hacerLugar(partida).ok) hechos.push('lugarEnLaCasa');
+  return hechos;
+}
+
 /**
  * Contesta los frenos de la semana y toma las decisiones de la carrera que no esperan un freno (pasar a FeTeMBA,
  * recategorizarse, retirarse).
@@ -246,7 +255,7 @@ export function responderFrenos(partida, frenos) {
     responderEvento(partida, opcion);
     hechos.push(`evento:${f.evento.id}:${opcion}`);
   }
-  hechos.push(...responderSponsors(partida));
+  hechos.push(...responderSponsors(partida), ...cuidarLaCasa(partida));
   if (partida.etapa === 'entrenador') return responderFrenosDelEntrenador(partida, frenos);
   if (partida.etapa !== 'jugador') return hechos;
   for (const f of frenos) {

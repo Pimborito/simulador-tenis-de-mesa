@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 31/12/2026 | 0.178.0 | Familia etapa 2, la casa: gasto semanal por hijo, lugar en la vivienda (se puede sumar uno), estrés si están apretados y arreglos de la vivienda propia. Formato 37. Revisiones hogar, guardado, redes, API, avisos provocados, eventos y plata: errores 0; calibración idéntica; carreras y vidas sin errores; el juego arma |
 | 31/12/2026 | 0.175.2 | Pedido de interfaz: la pantalla del club trae `personal.paraContratar` (sueldo aproximado por nivel), y de cada profe `costoDeDespido`, `edad`, `sexo` y `aspecto`. Revisiones `club-sosten`, `api-contrato` y `api-pantallas`: errores 0; el juego arma |
 | 31/12/2026 | 0.176.0 | Obras en el local del club propio (`engine/club/obras.js`, formato 35) y cambio de un profe en la misma semana. Revisiones del club, centro, guardado, API, vida de prueba y el armado: bien |
 | 31/12/2026 | 0.177.0 | Familia etapa 1: `engine/carrera/hogar.js` con `data/hogar.js`, actividad `familia`, mensaje y pantalla `familia`, cinco eventos del hogar, embarazo de la jugadora; formato 36. Revisiones hogar, eventos, guardado, API, metas, provocar, retiro y vidas sin errores; calibración idéntica. |

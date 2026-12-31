@@ -5,10 +5,10 @@
 // `entrenador.vida` (opcional): { vacaciones: el último año en que se tomó, semana: la cuenta del estrés de la última semana }.
 
 import { ESTRES_DEL_ENTRENADOR as E, VACACIONES } from '../../data/nivelDeVida.js';
-import { AUTO, VIVIENDAS } from '../../data/bienes.js';
+import { AUTO } from '../../data/bienes.js';
 import { ENTRENADOR } from '../../data/economia.js';
 import { precio } from '../economia/cuenta.js';
-import { tieneAuto, viviendaDe } from '../economia/bienes.js';
+import { estresDeLaCasa, tieneAuto } from '../economia/bienes.js';
 import { interpolar, limitar } from '../util.js';
 
 const vidaDe = (entrenador) => (entrenador.vida ??= {});
@@ -29,14 +29,15 @@ export const accionesQueSacaElEstres = (usuario) => (estaPasadoDeEstres(usuario)
  * @param {{ usadas: number, libre: number, torneos: number, clubEnApuros: boolean, vacaciones: boolean }} semana
  * @returns {Array} frenos: `estresAlto` cuando pasa el límite
  */
-export function cerrarSemanaDeEstres({ usuario, entrenador, economia }, { usadas, libre, torneos, clubEnApuros, vacaciones }) {
+export function cerrarSemanaDeEstres(partida, { usadas, libre, torneos, clubEnApuros, vacaciones }) {
+  const { usuario, entrenador, economia } = partida;
   const antes = usuario.estado.estres;
   const causas = {
     tiempo: vacaciones ? 0 : interpolar(E.porTiempoGastado, usadas / libre),
     torneos: Math.min(E.maximoPorTorneos, torneos * E.porTorneo) * (tieneAuto(usuario) ? AUTO.estresDeLosTorneos : 1),
     enRojo: economia.saldo < 0 ? E.enRojo : 0,
     clubEnApuros: clubEnApuros ? E.clubEnApuros : 0,
-    vivienda: VIVIENDAS[viviendaDe(usuario)].estres,
+    ...estresDeLaCasa(partida),
     vacaciones: vacaciones ? VACACIONES.estres : 0,
     vuelta: (E.deBase - antes) * E.vuelta,
   };

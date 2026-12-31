@@ -174,8 +174,8 @@ export function loQueLeQueda(partida, plantilla) {
   }, 0), 0);
   const marcas = (redes?.contratos ?? []).reduce((suma, c) => suma + precio(cuenta, c.pagoSemanal), 0);
   const cuotas = cuenta.prestamos.reduce((suma, p) => { const { capital, interes } = cuotaDeLaSemana(p); return suma + capital + interes; }, 0);
-  const { vida, vivienda, auto } = gastosDeSuVida(partida);
-  return aporteDeEstaSemana(partida, loQueGasto(cuenta)) + trabaja + marcas - suCuota(partida) - suMaterial(partida) - vida - vivienda - auto
+  const { vida, vivienda, auto, hijos } = gastosDeSuVida(partida);
+  return aporteDeEstaSemana(partida, loQueGasto(cuenta)) + trabaja + marcas - suCuota(partida) - suMaterial(partida) - vida - vivienda - auto - hijos
     - (cuenta.semana.gastos.viajes ?? 0) - sueldoDelEquipo(cuenta, nivelDeSuEquipo(usuario)) - (redes?.communityManager ? sueldoDelCommunityManager(partida) : 0) - cuotas;
 }
 
@@ -219,6 +219,7 @@ export function liquidarSemana(partida, { entrenamiento, inscripciones, modulo, 
   const deSuVida = gastosDeSuVida(partida); // la casa y el auto se pagan aunque viva afuera
   asentar(cuenta, 'gasto', 'gastosDeLaCasa', deSuVida.vivienda);
   asentar(cuenta, 'gasto', 'gastosDelAuto', deSuVida.auto);
+  asentar(cuenta, 'gasto', 'gastosDeLosHijos', deSuVida.hijos);
   if (afuera) {
     asentar(cuenta, 'ingreso', 'contratoEuropeo', sueldoEuropeoSemanal(cuenta, afuera.sueldo ?? 0));
     asentar(cuenta, 'gasto', 'vidaAfuera', precio(cuenta, GASTOS_FIJOS.vidaAfuera));

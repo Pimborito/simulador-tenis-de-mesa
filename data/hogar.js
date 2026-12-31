@@ -10,6 +10,8 @@ export const HOGAR = {
   mejoraPorHacerTiempo: 20,
   hijos: {
     edadMinima: 24, edadMaxima: 42, maximo: 3,
+    // Desde la v0.178.0: cada hijo cuesta por semana y ocupa un lugar de la casa mientras vive con él.
+    gastoSemanal: 12000, enCasaHasta: 22,
     costoDelNacimiento: 500000, estresDelNacimiento: 8, // pesos de 2026
     // Semanas hasta que se habla del tema: desde que conviven, después de un "todavía no" y después de un nacimiento.
     preguntaTras: { convivir: 52, todaviaNo: 78, nacimiento: 104 },
@@ -22,5 +24,6 @@ export const HOGAR = {
   textos: {
     licencia: 'No compite por el embarazo: el ranking se le guarda',
     sinFamilia: 'Todavía no tiene pareja ni hijos',
+    sinLugar: ' En casa no hay lugar para otro: van a estar apretados hasta que sumen un lugar.',
   },
 };

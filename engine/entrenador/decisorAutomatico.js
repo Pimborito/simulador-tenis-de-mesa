@@ -156,8 +156,8 @@ function mejorarSuVida(partida) {
   const { entrenador, economia } = partida;
   const sueldos = PUESTOS_DEL_EQUIPO.filter((puesto) => tieneEnSuEquipo(entrenador, puesto)).reduce((s, puesto) => s + sueldoDe(economia, puesto), 0);
   const escuelita = entrenador.escuelita ? costoSemanalDeLaEscuelita(economia, entrenador.escuelita.dias) : 0;
-  const { vida, vivienda, auto } = gastosDeSuVida(partida);
-  const que = loPrimeroQuePuedeComprar(partida, { disponible: plataLibre(partida), guardar: (sueldos + escuelita + vida + vivienda + auto) * PERFIL.semanasDeGastosAlComprar });
+  const { vida, vivienda, auto, hijos } = gastosDeSuVida(partida);
+  const que = loPrimeroQuePuedeComprar(partida, { disponible: plataLibre(partida), guardar: (sueldos + escuelita + vida + vivienda + auto + hijos) * PERFIL.semanasDeGastosAlComprar });
   if (que) comprarBien(partida, que);
 }
 

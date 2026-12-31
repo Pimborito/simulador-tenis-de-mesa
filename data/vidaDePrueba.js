@@ -85,7 +85,7 @@ export const PROVOCAR = {
     ofertaEntrenador: 'Oferta para entrenar', seRecibio: 'Se recibe', ofertaSponsor: 'Oferta de una marca', sponsorVencido: 'Vence un contrato con una marca', sponsorIncumplido: 'Incumple un contrato con una marca',
     sponsorRescindido: 'Una marca le rompe el contrato', communityManagerSeVa: 'Se va el community manager', momentoViral: 'Se hace viral', metaCumplida: 'Cumple una meta',
     cursoCompleto: 'Completa un nivel del curso', sinPlata: 'No le alcanzó la plata', ayudaDeLaFamilia: 'Lo ayuda la familia', deuda: 'Está en deuda', semanaDeAjuste: 'Semana de ajuste',
-    quiebra: 'Quiebra', retiroForzado: 'La plata lo obliga a retirarse', bienesVendidos: 'Vende la casa o el auto para pagar',
+    quiebra: 'Quiebra', retiroForzado: 'La plata lo obliga a retirarse', bienesVendidos: 'Vende la casa o el auto para pagar', arregloDeLaCasa: 'La casa pide un arreglo', lugarEnLaCasa: 'Los hijos no entran en la casa',
     // De entrenador
     ofertaSeleccion: 'Le ofrecen dirigir la Selección', seleccionTorneo: 'Cómo le fue a su Selección en un torneo', seleccionAviso: 'La federación le avisa que está por echarlo', seleccionDespido: 'Lo echan de la Selección',
     alumnoEstresado: 'Un alumno estresado', alumnoLesionado: 'Un alumno lesionado', pedidoDeAlumno: 'Un alumno pide un cambio', alumnoSeVa: 'Un alumno se va', estresAlto: 'Está pasado de vueltas',
@@ -115,7 +115,7 @@ export const PROVOCAR = {
     lesionado: 'Ya está lesionado', aFormarse: 'Fue a formarse: no se renueva', sinEquipoPersonal: 'No tiene equipo personal', yaTrabaja: 'Ya trabaja todo lo que puede',
     todosLosTitulos: 'Ya tiene todos los títulos', todosLosCursos: 'Ya tiene los tres niveles', todasLasMetas: 'Ya cumplió todas las metas',
     sinContrato: 'No tiene contrato con ninguna marca', pocaFama: 'Le falta fama para que lo busque una marca', todosLosContratos: 'Ya tiene todos los contratos que puede atender', sinCommunityManager: 'No tiene community manager',
-    sinAyuda: 'A su edad la familia ya no lo ayuda', sinBienes: 'No tiene casa ni auto', conClub: 'Tiene su propio club',
+    sinAyuda: 'A su edad la familia ya no lo ayuda', sinBienes: 'No tiene casa ni auto', yaSumoLugar: 'Ya sumó un lugar donde vive', conClub: 'Tiene su propio club',
     conCargo: 'Ya dirige una categoría', sinCargo: 'No dirige ninguna categoría de la Selección', noPuedeDirigir: 'Le falta curso o prestigio para la Selección', edadDeRetiro: 'Hace falta tener {edad} años',
     sinAlumnos: 'No tiene alumnos', alumnoLesionado: 'Su primer alumno ya está lesionado', sinEquipo: 'No tiene equipo de trabajo', sinEscuelita: 'No tiene escuelita',
     sinClub: 'No tiene club propio', sinCuotas: 'No le debe nada al dueño anterior', sinCentro: 'No tiene centro de alto rendimiento', centroVacio: 'El centro no tiene alumnos', sinOpciones: 'Hoy no podría elegir ninguna de sus opciones',

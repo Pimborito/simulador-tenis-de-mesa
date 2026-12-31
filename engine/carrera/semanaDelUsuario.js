@@ -52,7 +52,7 @@ import { registrarSemana, registrarAnio, torneosDeLaSemana, anotarNombres } from
 import { buscarProfe, cerrarEtapaJugador } from './partida.js';
 import { puedeAnotarseAlModulo, registrarModulo } from '../entrenador/cursos.js';
 import { prepararSemana, liquidarSemana } from '../economia/semanaDelJugador.js';
-import { descansarEnSuCasa } from '../economia/bienes.js';
+import { descansarEnSuCasa, semanaDeLaCasa } from '../economia/bienes.js';
 import { pedirPrestamo } from '../economia/prestamos.js';
 import { avanzarEventos } from '../eventos.js';
 import { revisarMetas } from '../metas.js';
@@ -173,7 +173,7 @@ export function jugarSemana(partida, decisiones = {}) {
     entrenamiento = simularSemana(usuario, conEjerciciosDelProfe(partida, comoEntrena, suyos.profe), { azar, club, ...suyos, buscarProfe: (id) => buscarProfe(mundo, id) });
   }
   semanaConSuEquipo(usuario, entrenamiento);
-  descansarEnSuCasa(usuario);
+  descansarEnSuCasa(partida);
 
   Object.assign(entrenamiento, { semanaJugada: { anio, semana: mundo.semana }, enElCentro: Boolean(enMirandela), atributosAntes, atributosTrasEntrenar: { ...usuario.atributos } });
   // Lo previsto, lo realizado y lo que costó cada franja (con los precios de antes de cerrar la cuenta): ver engine/carrera/cronologia.js.
@@ -278,7 +278,7 @@ export function jugarSemana(partida, decisiones = {}) {
       frenos.push({ tipo: 'ofertaEntrenador', ofertas });
     }
   }
-  frenos.push(...avanzarEventos(partida, entrenamiento.consumos.franjas.familia ?? 0));
+  frenos.push(...avanzarEventos(partida, entrenamiento.consumos.franjas.familia ?? 0), ...semanaDeLaCasa(partida)); // después de los eventos: hoy puede haber nacido un hijo
   return cerrar(partida, { entrenamiento, ajustes, pedido: resultadoPedido, cronologia, mundo: r, titulos, frenos });
 }
 
