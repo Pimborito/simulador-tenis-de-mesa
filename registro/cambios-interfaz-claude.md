@@ -339,6 +339,7 @@ Regla de Román (22/12/2026): acá va solo el pedido, qué se ve y qué se neces
 
 | Fecha | Estado | Pedido |
 |---|---|---|
+| 31/12/2026 | pendiente | **Con el club completo de profes no se puede cambiar uno en la misma semana** (Mi club del entrenador, El equipo, borrador). Se quiere despedir a uno y contratar a otro en la misma semana; hoy hay que despedir, pasar la semana y recién ahí contratar. |
 | 31/12/2026 | resuelto (v0.175.2, comprobado en la API el 31/12; falta usarlo en la pantalla) | **Contratar profes del club sin saber cuánto cobran** (Mi club del entrenador, el equipo, parte 3). Antes de contratar se quiere mostrar el sueldo por semana de cada nivel que se puede pedir, y antes de despedir lo que cuesta. Además, para dibujar a cada profe del club falta cómo es (aspecto, sexo y edad), como ya llega el principal |
 | 31/12/2026 | resuelto (v0.175.1, revisado en el código el 31/12) | **Sin club después de haber tenido el propio, el aviso ofrece "Ayudante en…" y es para principal** (aviso `sinClub`, el texto de cada opción). La pantalla ya muestra el puesto que dice cada propuesta; falta que el texto de la opción diga lo mismo |
 | 31/12/2026 | resuelto (v0.175.0: `costoDeInscripcionPorAnio`; falta mostrarlo en Socios) | **No se sabe cuánto cuesta anotar al club en la Liga y en la Copa** (Mi club del entrenador, Socios, borrador). La pantalla `club` trae si está anotado (`inscripciones`), pero no el costo por año de cada una, y se quiere mostrar antes de anotarse |
