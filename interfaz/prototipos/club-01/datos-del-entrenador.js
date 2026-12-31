@@ -3,6 +3,7 @@
 import { escudoDe } from '../comun/escudo.js';
 import { escalon } from '../comun/estados.js';
 import { RELACIONES } from './datos.js';
+import { propioALaVista } from './datos-del-propio.js';
 
 const PUESTOS = { ayudante: 'Ayudante', principal: 'Principal' };
 
@@ -40,5 +41,6 @@ export function clubDeEntrenadorALaVista({ estado, inicio, mundo, club, consejos
     club: { ...camiseta, propio: club.tiene, zona: enElMundo?.zona, nivel: enElMundo?.nivel, socios: enElMundo?.socios, mesas: enElMundo?.mesas, puesto: PUESTOS[rol], alumnos: inicio.alumnos.tiene, sueldo: inicio.sueldo, enfoque: enfoqueALaVista(estado.acciones ?? []) },
     principal: principalALaVista(consejos, figuraDelPrincipal),
     puesto: puestoALaVista({ rol, puesto, consejos }),
+    mio: propioALaVista({ club, deja: inicio.club, saldo: club.saldo?.valor }),
   };
 }

@@ -1,0 +1,11 @@
+/* La pestaña «Uno mío»: los dos caminos, los campos, lo que se elige y cómo va quedando el club. */
+.atras { min-height: 44px; margin: -.4rem 0 .1rem; padding-right: 1em; color: var(--bordo); font-weight: 700; }
+.camino { display: block; width: 100%; min-height: 72px; margin-top: .7rem; padding: .7rem .9rem; border: 1.5px solid var(--bordo); border-radius: 11px; background: #fff8; text-align: left; } .camino b { display: block; color: var(--bordo); font: italic 1.5rem/1.1 b; text-transform: uppercase; } .camino small { display: block; font-size: .95rem; } .camino:disabled { opacity: .5; }
+.campo { display: block; margin-top: .6rem; font-size: .95rem; font-weight: 700; } .campo :is(input, select) { display: block; width: 100%; min-height: 48px; margin-top: .3rem; padding: 0 .7em; border: 1.5px solid #0004; border-radius: 9px; background: #fff; color: inherit; font: 400 max(16px, 1rem) n, sans-serif; }
+.para-elegir small { display: block; font-size: .8rem; font-weight: 400; } .para-elegir.en-fila { grid-template-columns: repeat(5, 1fr); } .para-elegir.en-tres { grid-template-columns: repeat(3, 1fr); }
+.tinta.ancho { display: block; width: 100%; min-height: 48px; margin-top: .9rem; }
+.seguro { margin-top: .9rem; }
+.un-club em { margin-left: auto; font: 1.02rem k; color: #2b4a6f; white-space: nowrap; } .un-club > span { min-width: 0; }
+.asi-queda { display: flex; align-items: center; justify-content: center; gap: .9rem; margin: .4rem 0; } .asi-queda img { height: 7.5rem; } .asi-queda svg { width: 4.6rem; aspect-ratio: 1; }
+/* En el celular la camiseta grande queda arriba y se va al bajar: la chica acompaña, abajo de las pestañas. */
+@media (max-aspect-ratio: 1/1) { .papel:has(.asi-queda) { overflow: visible; } .asi-queda { position: sticky; z-index: 1; top: 46px; margin-inline: -.3rem; padding: .3rem 0; border-bottom: 1.5px solid #0002; background: #fffaf0; } .asi-queda img { height: 5.2rem; } .asi-queda svg { width: 3.6rem; } }

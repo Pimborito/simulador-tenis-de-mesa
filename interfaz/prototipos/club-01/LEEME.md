@@ -19,4 +19,8 @@ Se abre tocando la bandera de la oficina y desde el menú (`clubDeEntrenador`). 
 - **Mi principal** (de ayudante): él dibujado, quién es, cómo se llevan y por qué cambió esta semana.
 - **El puesto:** lo que pide su club para hacerlo principal y, abajo, los otros clubes; al tocar uno se ve qué pide.
 
+- **Uno mío** (borrador del 31/12/2026, sin aprobar): lo que falta para tener club o, si ya puede, **fundar** uno en tres pasos (nombre, zona y mesas; escudo y camiseta; la plata) o **comprar** una academia en venta, al contado o una parte en cuotas. Siempre pregunta antes. Mientras elige, la camiseta del costado es la del club nuevo.
+
+`datos-del-propio.js` pasa la API a lo que se ve y saca la cuenta de la plata; `vistas/propio.js` dibuja la pestaña, `vistas/requisitos.js` la lista de lo que falta (también la usa El puesto) y `estilos/propio.css` su estilo.
+
 `entrenador.js` es la pantalla, `datos-del-entrenador.js` pasa la API a lo que se ve y `vistas/entrenador.js` arma las pestañas. `vistas/camiseta.js` la comparten los dos. Suelta en `entrenador.html`, con los casos de `prueba/casos-del-entrenador.js`.
