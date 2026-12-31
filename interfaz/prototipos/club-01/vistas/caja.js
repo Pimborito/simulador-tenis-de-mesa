@@ -51,8 +51,8 @@ function deudas({ prestamos, prestamo, paraPonerseAlDia }) {
 }
 
 const CONFIRMAR = {
-  vender: ({ precio, quedaAlVender }) => ({ pregunta: '¿Vendés el club?', detalle: `Cobrás ${pesos(precio)}. Sumando la caja y pagando las deudas, ${quedaAlVender < 0 ? `tenés que poner ${pesos(-quedaAlVender)}` : `a tu plata entran ${pesos(quedaAlVender)}`}. Te quedás sin club y te van a llegar propuestas.`, si: 'Sí, venderlo' }),
-  cerrar: ({ pierdeAlCerrar, debeAlCerrar }) => ({ pregunta: '¿Cerrás el club?', detalle: `No cobrás nada${pierdeAlCerrar ? ` y perdés los ${pesos(pierdeAlCerrar)} de la caja` : ''}. ${debeAlCerrar ? `Las deudas (${pesos(debeAlCerrar)}) pasan a ser tuyas. ` : ''}Los socios se van a otros clubes.`, si: 'Sí, cerrarlo' }),
+  vender: ({ precio, quedaAlVender }) => ({ pregunta: '¿Vendés el club?', detalle: `Cobrás ${pesos(precio)}. Sumando la caja y pagando las deudas, ${quedaAlVender < 0 ? `tenés que poner ${pesos(-quedaAlVender)}` : `a tu plata entran ${pesos(quedaAlVender)}`}. Seguís de entrenador principal ahí, pero el club deja de ser tuyo.`, si: 'Sí, venderlo' }),
+  cerrar: ({ pierdeAlCerrar, debeAlCerrar }) => ({ pregunta: '¿Cerrás el club?', detalle: `No cobrás nada${pierdeAlCerrar ? ` y perdés los ${pesos(pierdeAlCerrar)} de la caja` : ''}. ${debeAlCerrar ? `Las deudas (${pesos(debeAlCerrar)}) pasan a ser tuyas. ` : ''}Los socios se van a otros clubes. Te quedás sin trabajo y te van a llegar propuestas.`, si: 'Sí, cerrarlo' }),
 };
 function venderOCerrar(salir, confirma) {
   if (salir.elegido) return '';

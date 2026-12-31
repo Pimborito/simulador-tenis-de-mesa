@@ -19,11 +19,11 @@ Se abre tocando la bandera de la oficina y desde el menú (`clubDeEntrenador`). 
 - **Mi principal** (de ayudante): él dibujado, quién es, cómo se llevan y por qué cambió esta semana.
 - **El puesto:** lo que pide su club para hacerlo principal y, abajo, los otros clubes; al tocar uno se ve qué pide.
 
-- **Uno mío** (borrador del 31/12/2026, sin aprobar): lo que falta para tener club o, si ya puede, **fundar** uno en tres pasos (nombre, zona y mesas; escudo y camiseta; la plata) o **comprar** una academia en venta, al contado o una parte en cuotas. Siempre pregunta antes. Mientras elige, la camiseta del costado es la del club nuevo.
+- **Uno mío** (31/12/2026, aprobado y publicado): lo que falta para tener club o, si ya puede, **fundar** uno en tres pasos (nombre, zona y mesas; escudo y camiseta; la plata) o **comprar** una academia en venta, al contado o una parte en cuotas. Siempre pregunta antes. Mientras elige, la camiseta del costado es la del club nuevo.
 
-Ya con el club (borrador, sin aprobar):
+Ya con el club (31/12/2026, aprobado y publicado):
 
-- **La caja:** cuánto hay, lo que entra y se va, la última semana o el año, el sueldo, poner o sacar plata, los préstamos (también las cuotas al dueño anterior) y vender o cerrar, que pregunta antes.
+- **La caja:** cuánto hay, lo que entra y se va, la última semana o el año, el sueldo, poner o sacar plata, los préstamos (también las cuotas al dueño anterior) y vender o cerrar, que pregunta antes. Al vender, él sigue de principal en ese club; al cerrar se queda sin trabajo y la planilla le muestra las propuestas.
 - **Socios:** cuántos son y quiénes, la cuota, los turnos (de 3 a 7), anotar al club en la Liga y la Copa, los auspicios y publicar.
 
 Todo queda anotado y se hace cuando pasa la semana; volver a lo de antes lo borra. `datos-del-manejo.js` arma lo que se ve y la decisión que se manda (entera, con lo que ya estaba anotado); `acciones-del-manejo.js` los toques; `vistas/caja.js` y `vistas/socios.js` las pestañas; `estilos/manejo.css` su estilo. `vistas/opciones.js` es la fila de botones que usan también `vistas/propio.js`.
