@@ -15,8 +15,8 @@ Viviendo en Europa son las mismas cuatro con lo de allá: el contrato (renovar y
 
 Se abre tocando la bandera de la oficina y desde el menú (`clubDeEntrenador`). Al costado, la camiseta del club donde trabaja.
 
-- **Mi club:** zona, nivel, socios y mesas; su puesto, sus alumnos y su sueldo. Con club propio es la única pestaña y avisa que manejarlo todavía no está (parte 2).
-- **Mi principal** (de ayudante): quién es, cómo se llevan y por qué cambió esta semana.
+- **Mi club:** zona, nivel, socios y mesas; su puesto, sus alumnos y su sueldo. De principal, además, elige el estilo que forma y su especialidad. Con club propio es la única pestaña y avisa que manejarlo todavía no está (parte 2).
+- **Mi principal** (de ayudante): él dibujado, quién es, cómo se llevan y por qué cambió esta semana.
 - **El puesto:** lo que pide su club para hacerlo principal y, abajo, los otros clubes; al tocar uno se ve qué pide.
 
 `entrenador.js` es la pantalla, `datos-del-entrenador.js` pasa la API a lo que se ve y `vistas/entrenador.js` arma las pestañas. `vistas/camiseta.js` la comparten los dos. Suelta en `entrenador.html`, con los casos de `prueba/casos-del-entrenador.js`.

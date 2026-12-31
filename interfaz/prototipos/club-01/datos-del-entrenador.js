@@ -19,20 +19,26 @@ function puestoALaVista({ rol, puesto, consejos }) {
   };
 }
 
-function principalALaVista({ principal }) {
+/** El estilo que forma y su especialidad, para cambiarlos: solo el principal. */
+function enfoqueALaVista(acciones) {
+  const accion = acciones.find((a) => a.id === 'cambiarEnfoque');
+  return accion?.disponible ? { estilos: accion.parametros.estilo, especialidades: accion.parametros.especialidad, actual: accion.actual } : null;
+}
+
+function principalALaVista({ principal }, figura) {
   if (!principal) return { hay: false };
-  return { hay: true, nombre: principal.nombre, caracter: principal.caracter.nombre, especialidad: principal.especialidad.nombre, relacionTexto: escalon(RELACIONES, principal.relacion)[1], porQueSeMovio: principal.porQueSeMovio };
+  return { hay: true, figura, estilo: principal.estiloQueForma.nombre, nombre: principal.nombre, caracter: principal.caracter.nombre, especialidad: principal.especialidad.nombre, relacionTexto: escalon(RELACIONES, principal.relacion)[1], porQueSeMovio: principal.porQueSeMovio };
 }
 
 /** Todo lo que se ve: lo de cada pestaña. Las tres llevan al costado la camiseta del club. */
-export function clubDeEntrenadorALaVista({ estado, inicio, mundo, club, consejos, puesto, economia, prenda = null }) {
+export function clubDeEntrenadorALaVista({ estado, inicio, mundo, club, consejos, puesto, economia, prenda = null, figuraDelPrincipal = null }) {
   const { rol } = estado.persona;
   const enElMundo = mundo.clubes.activos.find((c) => c.id === inicio.clubId);
   const camiseta = { clubId: inicio.clubId, club: inicio.club, escudo: escudoDe(inicio.clubId, inicio.club, inicio.identidadDelClub), prenda };
   return {
     fecha: estado.fechaEscrita.replace(/^./, (c) => c.toUpperCase()), saldo: economia.saldo,
-    club: { ...camiseta, propio: club.tiene, zona: enElMundo?.zona, nivel: enElMundo?.nivel, socios: enElMundo?.socios, mesas: enElMundo?.mesas, puesto: PUESTOS[rol], alumnos: inicio.alumnos.tiene, sueldo: inicio.sueldo },
-    principal: principalALaVista(consejos),
+    club: { ...camiseta, propio: club.tiene, zona: enElMundo?.zona, nivel: enElMundo?.nivel, socios: enElMundo?.socios, mesas: enElMundo?.mesas, puesto: PUESTOS[rol], alumnos: inicio.alumnos.tiene, sueldo: inicio.sueldo, enfoque: enfoqueALaVista(estado.acciones ?? []) },
+    principal: principalALaVista(consejos, figuraDelPrincipal),
     puesto: puestoALaVista({ rol, puesto, consejos }),
   };
 }
