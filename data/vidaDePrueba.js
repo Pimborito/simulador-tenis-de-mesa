@@ -115,7 +115,7 @@ export const PROVOCAR = {
     lesionado: 'Ya está lesionado', aFormarse: 'Fue a formarse: no se renueva', sinEquipoPersonal: 'No tiene equipo personal', yaTrabaja: 'Ya trabaja todo lo que puede',
     todosLosTitulos: 'Ya tiene todos los títulos', todosLosCursos: 'Ya tiene los tres niveles', todasLasMetas: 'Ya cumplió todas las metas',
     sinContrato: 'No tiene contrato con ninguna marca', pocaFama: 'Le falta fama para que lo busque una marca', todosLosContratos: 'Ya tiene todos los contratos que puede atender', sinCommunityManager: 'No tiene community manager',
-    sinAyuda: 'A su edad la familia ya no lo ayuda', sinBienes: 'No tiene casa ni auto', yaSumoLugar: 'Ya sumó un lugar donde vive', conClub: 'Tiene su propio club',
+    sinAyuda: 'A su edad la familia ya no lo ayuda', sinBienes: 'No tiene casa ni auto', yaSumoLugar: 'Ya sumó todo el lugar que hay donde vive', conClub: 'Tiene su propio club',
     conCargo: 'Ya dirige una categoría', sinCargo: 'No dirige ninguna categoría de la Selección', noPuedeDirigir: 'Le falta curso o prestigio para la Selección', edadDeRetiro: 'Hace falta tener {edad} años',
     sinAlumnos: 'No tiene alumnos', alumnoLesionado: 'Su primer alumno ya está lesionado', sinEquipo: 'No tiene equipo de trabajo', sinEscuelita: 'No tiene escuelita',
     sinClub: 'No tiene club propio', sinCuotas: 'No le debe nada al dueño anterior', sinCentro: 'No tiene centro de alto rendimiento', centroVacio: 'El centro no tiene alumnos', sinOpciones: 'Hoy no podría elegir ninguna de sus opciones',

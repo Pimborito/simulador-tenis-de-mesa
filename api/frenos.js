@@ -29,7 +29,6 @@ import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { precio } from '../engine/economia/cuenta.js';
 import { arreglarCasa, hacerLugar, motivoDeNoArreglar, motivoDeNoHacerLugar } from '../engine/economia/bienes.js';
-import { VIVIENDAS } from '../data/bienes.js';
 import { tratoDeLaFamilia } from '../engine/economia/familia.js';
 import { minuscula, concordancia, llenar } from '../engine/textos.js';
 import { pesos, cantidad, puntosEnPantalla } from './formato.js';
@@ -113,10 +112,10 @@ const TIPOS = {
   lugarEnLaCasa: {
     describir: (partida, f) => {
       const puede = !motivoDeNoHacerLugar(partida);
-      const cuanto = f.porSemana ? `${pesos(f.porSemana)} más por semana` : pesos(f.precio);
+      const cuanto = f.porSemana ? `${pesos(f.porSemana)} por semana de alquiler extra` : pesos(f.precio);
       return {
-        titulo: 'Falta lugar en casa', texto: `Son ${cantidad(f.hijos, 'hijo')} y entra${f.lugares === 1 ? '' : 'n'} ${f.lugares}. Hasta que haya lugar, vivir apretados te suma estrés. ${VIVIENDAS[f.vivienda].masLugar.nombre} cuesta ${cuanto}.`, datos: f,
-        opciones: [...(puede ? [{ clave: 'hacerLugar', texto: VIVIENDAS[f.vivienda].masLugar.nombre, costo: Math.round(f.precio) }] : []), { clave: 'despues', texto: 'Todavía no' }], porDefecto: 'despues',
+        titulo: 'Falta lugar en casa', texto: `Son ${cantidad(f.hijos, 'hijo')} y entra${f.lugares === 1 ? '' : 'n'} ${f.lugares}. Hasta que haya lugar, vivir apretados te suma estrés. ${f.nombre} cuesta ${cuanto}.`, datos: f,
+        opciones: [...(puede ? [{ clave: 'hacerLugar', texto: f.nombre, costo: Math.round(f.precio) }] : []), { clave: 'despues', texto: 'Todavía no' }], porDefecto: 'despues',
       };
     },
     aplicar: (partida, f, clave) => (clave === 'hacerLugar' ? hacerLugar(partida) : ok),

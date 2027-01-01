@@ -26,10 +26,10 @@ export function vistaDeLosBienes(partida) {
   };
   const lugar = () => {
     const motivo = motivoDeNoHacerLugar(partida);
-    const { precio: entrada, porSemana } = costoDeHacerLugar(partida);
+    const { nombre, precio: entrada, porSemana } = costoDeHacerLugar(partida);
     return {
       hijosEnCasa: hijosEnCasa(partida), lugares: lugaresEnCasa(usuario), falta: faltaLugar(partida), ampliada: Boolean(usuario.bienes?.ampliada),
-      sumar: { texto: VIVIENDAS[vive].masLugar.nombre, precio: monto(entrada), porSemana: monto(porSemana), puede: !motivo, motivo },
+      sumar: { texto: nombre, precio: monto(entrada), porSemana: monto(porSemana), puede: !motivo, motivo },
     };
   };
   const arreglo = () => {

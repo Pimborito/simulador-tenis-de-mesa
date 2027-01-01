@@ -36,7 +36,7 @@ import { sociosDelClub } from '../club/lugar.js';
 import { otraMesa } from '../club/otraMesa.js';
 import { deudaConElVendedor, loQueFaltaParaPonerseAlDia } from '../club/pagoAlVendedor.js';
 import { ventaForzosa } from '../club/venta.js';
-import { bienesQueTiene, costoDelArreglo, faltaLugar, frenoDeLugar, venderBien, viviendaDe } from '../economia/bienes.js';
+import { bienesQueTiene, costoDelArreglo, faltaLugar, frenoDeLugar, venderBien, viviendaDe, proximoLugar } from '../economia/bienes.js';
 import { nacer } from '../carrera/hogar.js';
 import { HOGAR } from '../../data/hogar.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
@@ -228,7 +228,7 @@ const DE_LAS_DOS = {
     },
   },
   lugarEnLaCasa: {
-    motivo: ({ usuario }) => (usuario.residencia ? M.viveAfuera : usuario.bienes?.ampliada ? M.yaSumoLugar : null),
+    motivo: ({ usuario }) => (usuario.residencia ? M.viveAfuera : proximoLugar(usuario) ? null : M.yaSumoLugar),
     armar(partida) {
       // Suma hijos hasta que no entren.
       while (!faltaLugar(partida) && partida.hogar.hijos.length < HOGAR.hijos.maximo) nacer(partida);
