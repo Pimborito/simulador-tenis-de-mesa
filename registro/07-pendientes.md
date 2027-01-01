@@ -150,7 +150,7 @@ Prueba larga del 29/12/2026 (código de la v0.166.2, semilla 7, `mezcla`, corrid
 - [x] Marca global con los contratos completos (v0.154.0): la vida 1 la tuvo el 71 % del tiempo (antes 0 %) y la 2 el 64 %. La 3 no tuvo nunca, con prestigio máximo de 73.
 - [x] Local del club propio (v0.166.1): las mejoras no bajaron del 43 % (antes 10 %) y las mesas del 45 %.
 - [x] Prestigio sin tocar el tope (84, 82 y 73) y ayudante de 1, 2 y 1,5 años. Selección: aprobación promedio 62, 53 y 64.
-- [ ] (31/12) **Prueba larga lista para lanzar, con permiso de Román** (`vidas seguidas`, 3 vidas, semilla 7, `mezcla`): atributos del entrenador, ofertas con el nivel más bajo y la familia (etapas 1 y 2). El seguimiento ya imprime la familia y la casa (comprobado con corridas cortas). En la corta, con 3 hijos en alquiler estuvo apretado el 31 % del tiempo con hijos: alquilando no entran más de 2.
+- [ ] (31/12) **Prueba larga lanzada** (v0.178.1, vidas seguidas, 3 vidas, semilla 7, mezcla): https://github.com/Pimborito/simulador-tenis-de-mesa/actions/runs/53069344899. Falta leer los resultados y compararlos con la del 29/12 (52609882002). Lo que no mide: las 9 mejoras (el decisor no pasa de 12 mesas ni instala estacionamiento ni sala de visitantes); los premios de los WTT pueden dar cero porque el jugador automático casi no los juega.
 - [ ] Atributos del entrenador (los tres se retiraban casi iguales): ajustado en la v0.172.0. Falta confirmarlo con una prueba larga (atributos, nivel y alumnos, y ofertas con el nivel más bajo).
 - [ ] (30/12) **Interfaz:** sacar la pestaña Pasantía del perfil del entrenador (`perfil-01`). Desde la v0.172.0 no existe; `atributosDelEntrenador.pasantia` llega apagada solo para no romper la pantalla. Cuando no la lea más, el motor la saca.
 
