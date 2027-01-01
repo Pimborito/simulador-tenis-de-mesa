@@ -1,0 +1,29 @@
+/* La escuelita, la otra hoja de la pizarra: el patio entero y, abajo (en PC, al costado), cómo viene. */
+.patio-de-la-escuelita { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; min-height: 0; margin-bottom: 1.4rem; align-items: center; }
+.el-patio { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; grid-area: 1 / 1; filter: drop-shadow(0 14px 22px #0007); }
+.tarjeta-del-patio { grid-area: 1 / 2; max-height: 100%; overflow: auto; padding: 1rem 1.1rem 1.1rem; border-radius: 6px; background: linear-gradient(#fffaf0, #f6e8cb); box-shadow: 0 12px 26px #0006; color: var(--tinta); scrollbar-width: thin; }
+.tarjeta-del-patio h2 { font: italic 1.75rem/1.1 b; text-transform: uppercase; color: var(--bordo); overflow-wrap: anywhere; }
+.tarjeta-del-patio > p { margin-top: .35rem; } .donde { color: var(--suave); }
+.tarjeta-del-patio .botones { margin-top: .8rem; } .tarjeta-del-patio > .tinta { margin-top: .8rem; }
+.falta { color: var(--rojo); font-weight: 700; }
+.como-viene { margin-top: .6rem; } .como-viene div { display: flex; justify-content: space-between; align-items: baseline; gap: .8em; padding: .3em 0 .15em; border-bottom: 1.5px dotted #0004; } .como-viene dt { color: var(--suave); white-space: nowrap; } .como-viene dd { font: 700 1.2rem/1.2 k; color: var(--lapiz); text-align: right; } .como-viene small { display: block; font: .85rem/1.3 n; color: var(--suave); } .como-viene small.falta { color: var(--rojo); }
+.aparecio { display: flex; align-items: center; gap: .7rem; width: 100%; margin-bottom: .9rem; padding: .45em .6em; border-radius: 10px; background: linear-gradient(#ffe08a, #ffc43d); box-shadow: 0 3px #a45217; text-align: left; line-height: 1.25; }
+.aparecio img { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; object-fit: cover; background: #fff8; } .aparecio b { display: block; font: italic 1.2rem/1.15 b; text-transform: uppercase; } .aparecio small { display: block; color: #6b3a10; }
+
+/* Las fichas de cerca. */
+.volante { display: grid; justify-items: center; align-content: center; gap: .3rem; width: min(20rem, 82%); aspect-ratio: 4 / 5; padding: 1.4rem 1rem; rotate: -2.5deg; background: #ffe066; color: #5a1230; text-align: center; box-shadow: inset 0 0 0 5px #ffe066, inset 0 0 0 8px #781535; }
+.volante small { font: 700 1.2rem/1 k; } .volante b { font: italic 3rem/.95 b; text-transform: uppercase; } .volante span { font: italic 1.4rem/1.1 b; text-transform: uppercase; } .volante strong { margin-top: .8rem; font: 700 1.9rem/1.15 k; color: #1d3a5a; overflow-wrap: anywhere; } .volante p { font: 1.2rem/1.35 k; color: #1d3a5a; } .volante i { font-style: normal; }
+.polaroid { width: min(17rem, 78%); padding: .8rem .8rem .5rem; rotate: 2deg; background: #fffdf6; } .polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: linear-gradient(#cfe6ec, #8fbccb); } .polaroid figcaption { margin-top: .3rem; font: 700 1.7rem/1.2 k; text-align: center; }
+.nombre-de-la-escuelita, .zona-de-la-escuelita { width: 100%; min-height: 46px; padding: .3em .6em; border: 1.5px solid #0004; border-radius: 9px; background: #fff; color: var(--tinta); font: 1.05rem n, sans-serif; } .de-escuelita .nota { margin-top: .35rem; } .de-escuelita .falta { margin-top: .6rem; } .de-escuelita .datos { margin-top: .9rem; }
+.de-escuelita .ficha-para-elegir:disabled { opacity: .5; } .de-escuelita .botones button:disabled { opacity: .45; cursor: default; }
+.destacados { display: grid; gap: 7px; list-style: none; } .destacados li { display: flex; align-items: center; gap: .7rem; padding: .3em .6em; border: 1.5px solid #0002; border-radius: 9px; background: #fff8; line-height: 1.25; } .destacados img, .destacados i { flex: none; width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; background: #cfe6ec; } .destacados b { display: block; }
+
+@media (max-aspect-ratio: 1/1) {
+  .patio-de-la-escuelita { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: .4rem; }
+  .tarjeta-del-patio { grid-area: 2 / 1; max-height: 40vh; padding: .7rem .8rem .8rem; } .tarjeta-del-patio h2 { font-size: 1.35rem; } .tarjeta-del-patio > p { margin-top: .2rem; } .como-viene { margin-top: .3rem; } .como-viene small { display: inline; margin-left: .5em; } .como-viene dd { font-size: 1.05rem; }
+  .tarjeta-del-patio .botones, .tarjeta-del-patio > .tinta { margin-top: .6rem; } .aparecio { margin-bottom: .5rem; padding-block: .3em; } .aparecio img { width: 2.9rem; height: 2.9rem; }
+  .volante { width: auto; height: 96%; max-height: 21rem; gap: .15rem; padding: .8rem; } .volante b { font-size: 2.2rem; } .volante span { font-size: 1.1rem; } .volante strong { margin-top: .3rem; font-size: 1.4rem; } .volante p { font-size: 1rem; }
+  .polaroid { width: auto; height: 96%; max-height: 21rem; display: grid; grid-template-rows: minmax(0, 1fr) auto; } .polaroid img { height: 100%; }
+  .de-escuelita { max-height: none; }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .patio-de-la-escuelita { grid-template-columns: minmax(0, 1fr) 17rem; } .tarjeta-del-patio h2 { font-size: 1.25rem; } .aparecio img { width: 2.6rem; height: 2.6rem; } }

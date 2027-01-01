@@ -17,7 +17,7 @@ const cuantas = ({ total, quedan }) => (quedan === 0 ? 'No te quedan acciones' :
 
 export function pizarra({ alumnos, acciones, hayPedidos, todosAceptados }) {
   const [, tamano] = TAMANOS.find(([hasta]) => alumnos.length <= hasta);
-  return `<div class="pizarra ${tamano}"><div class="de-arriba"><h2>Mis alumnos</h2><p>${cuantas(acciones)}</p></div>
+  return `<div class="pizarra ${tamano}"><div class="de-arriba"><p>${cuantas(acciones)}</p></div>
     ${alumnos.length ? `<div class="alumnos">${alumnos.map(foto).join('')}</div>` : '<p class="vacia">Todavía no tenés alumnos.</p>'}
     ${hayPedidos ? `<button class="con-marcador" data-a="todos">${todosAceptados ? 'Sacar los pedidos aceptados' : 'Aceptar todos los pedidos'}</button>` : ''}</div>`;
 }

@@ -145,9 +145,9 @@ function piezasDe(d, quien, enChico) {
 
 /**
  * Lo mismo a otra edad, con barba o de entrenador. Los peinados, los anteojos y sus sombras salen de `base`, sobre la figura joven, y van corridos con la cabeza; lo que cambia, de `e`.
- * @param {{ base: object, e: object, sentada?: boolean }} de sentada: con los ojos cerrados aparte
+ * @param {{ base: object, e: object, sentada?: boolean, parpadea?: boolean }} de sentada: las piezas son las de una pantalla, sin gesto; parpadea: trae además los ojos cerrados
  */
-function piezasConEdad({ base, e, sentada = false }, quien, etapa) {
+function piezasConEdad({ base, e, sentada = false, parpadea = false }, quien, etapa) {
   const { aspecto: { cuerpo, cara, pelo, anteojos, barba }, sexo, gesto, mano, entrenador } = quien; const tintes = tintesDe(quien); const largo = LARGOS.includes(pelo); const mapa = e.medidas.cabeza[etapa] ?? null;
   const rol = `${etapa}${entrenador && !sentada ? '-entrenador' : ''}`; const deE = (n) => (n in e.medidas.piezas ? e : base); const cuerpoSuyo = `cuerpo-${rol}-${cuerpo}`; const conPlanilla = largo && entrenador && !sentada;
   const suCabeza = (n) => { const con = `${n}-${etapa}-${sexo}-${cara}${sentada ? '' : '-sonriente'}`; const suya = con in e.medidas.piezas; return pintada(suya ? e : base, suya ? con : `${n}-${sexo}-${cara}${sentada ? '' : `-${gesto}`}`, tintes.cara, { sombra: { d: base, nombre: `sombra-cabeza-${pelo}`, mapa } }); };
@@ -155,7 +155,7 @@ function piezasConEdad({ base, e, sentada = false }, quien, etapa) {
   return {
     atras: pintada(base, `pelo-${pelo}-atras`, tintes.pelo, { mapa }),
     cuerpo: pintada(deE(cuerpoSuyo), cuerpoSuyo in e.medidas.piezas ? cuerpoSuyo : `cuerpo-${cuerpo}`, tintes.cuerpo, { sombra: { d: conPlanilla ? e : base, nombre: conPlanilla ? `sombra-entrenador-${pelo}` : `sombra-cuerpo-${pelo}${largo ? `-${cuerpo}` : ''}`, mapa }, alReves: mano === 'zurda' && !largo && !sentada }),
-    cabeza: suCabeza('cabeza'), ...(sentada ? { cerrados: suCabeza('cerrados') } : {}),
+    cabeza: suCabeza('cabeza'), ...(parpadea ? { cerrados: suCabeza('cerrados') } : {}),
     barba: conBarba(quien) && etapa !== 'chico' ? pintada(e, `barba-${etapa}-${cara}-${barba}`, tintes.pelo) : null,
     anteojos: anteojos ? pintada(base, 'anteojos', [], { mapa }) : null,
     adelante: forma ? pintada(base, `pelo-${pelo}-atras`, tintes.pelo, { mapa, forma: [e.carpeta, forma, sentada && forma.startsWith('adelante-joven-')] }) : pintada(base, `pelo-${pelo}-adelante${largo ? `-${cuerpo}` : ''}`, tintes.pelo, { mapa }),
@@ -174,17 +174,17 @@ async function pintar(quien, { encuadre, enChico }) {
   return c.canvas.transferToImageBitmap();
 }
 
-/** La persona sentada, en tres partes que se mueven por separado: el pelo de atrás, el cuerpo y la cabeza (con los ojos abiertos y cerrados). Cada una con su lugar en la foto de la pieza, de 0 a 1. */
+/** La persona en su lugar de una pantalla, en partes que se dibujan por separado: el pelo de atrás, el cuerpo y la cabeza (sentada, con los ojos abiertos y cerrados). Cada una con su lugar en la foto de la pieza, de 0 a 1. */
 async function pintarSentada(quien, { vista, lugar }) {
-  // En la habitación, la figura joven tiene sus piezas y las otras edades van aparte; en la oficina está todo junto.
-  const oficina = lugar === 'oficina'; const d = await prepararSentado(oficina ? `oficina-${vista}` : vista); const etapa = etapaDe(quien.edad); const deSiempre = !oficina && etapa === 'joven' && !conBarba(quien);
-  const piezas = deSiempre ? piezasDe(d, quien, false) : piezasConEdad({ base: d, e: oficina ? d : await prepararSentado(`cuarto-${vista}`), sentada: true }, quien, etapa);
+  // En la habitación, la figura joven tiene sus piezas y las otras edades van aparte; en la oficina y en el patio está todo junto. Parada en el patio no parpadea.
+  const junto = lugar !== 'cuarto'; const parpadea = lugar !== 'patio'; const d = await prepararSentado(junto ? `${lugar}-${vista}` : vista); const etapa = etapaDe(quien.edad); const deSiempre = !junto && etapa === 'joven' && !conBarba(quien);
+  const piezas = deSiempre ? piezasDe(d, quien, false) : piezasConEdad({ base: d, e: junto ? d : await prepararSentado(`cuarto-${vista}`), sentada: true, parpadea }, quien, etapa);
   const p = Object.fromEntries(await Promise.all(Object.entries(piezas).map(async ([n, x]) => [n, await x]))); const [W, H] = d.medidas.foto;
   const juntar = (...pilas) => {
     const van = pilas.filter(Boolean); const x = Math.floor(Math.min(...van.map((q) => q.lugar[0]))); const y = Math.floor(Math.min(...van.map((q) => q.lugar[1]))); const ancho = Math.ceil(Math.max(...van.map((q) => q.lugar[0] + q.lugar[2]))) - x; const alto = Math.ceil(Math.max(...van.map((q) => q.lugar[1] + q.lugar[3]))) - y;
     const c = new OffscreenCanvas(ancho, alto).getContext('2d'); for (const q of van) c.drawImage(q.foto, q.lugar[0] - x, q.lugar[1] - y); return { foto: c.canvas.transferToImageBitmap(), lugar: [x / W, y / H, ancho / W, alto / H] };
   };
-  return { atras: juntar(p.atras), cuerpo: juntar(p.cuerpo), cabeza: juntar(p.cabeza, p.barba, p.anteojos, p.adelante), cerrados: juntar(p.cerrados, p.barba, p.anteojos, p.adelante) };
+  return { atras: juntar(p.atras), cuerpo: juntar(p.cuerpo), cabeza: juntar(p.cabeza, p.barba, p.anteojos, p.adelante), ...(p.cerrados ? { cerrados: juntar(p.cerrados, p.barba, p.anteojos, p.adelante) } : {}) };
 }
 
 // Los pedidos van en orden, en dos filas: las copias en chico no esperan a que bajen las piezas del retrato. El que quedó viejo, porque para el mismo lugar ya se pidió otra persona, no se pinta.
