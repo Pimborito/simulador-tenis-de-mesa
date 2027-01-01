@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 01/01/2027 | 0.179.1 | Pedido de interfaz: la escuelita manda cómo se ve cada chico con talento |
 | 01/01/2027 | 0.179.0 | Alquilando se puede pasar a algo todavía más grande: entran los 3 hijos, con $36.000 por semana de alquiler extra. Formato de guardado 38 |
 | 31/12/2026 | 0.178.1 | Pedido de interfaz: con 16 mesas entran las 9 mejoras; con menos, una cada dos mesas. La prueba de vidas seguidas mide además obras, premios de los WTT, historial de alumnos y el parate por embarazo |
 | 31/12/2026 | 0.178.0 | Familia etapa 2, la casa: gasto semanal por hijo, lugar en la vivienda (se puede sumar uno), estrés si están apretados y arreglos de la vivienda propia. Formato 37. Revisiones hogar, guardado, redes, API, avisos provocados, eventos y plata: errores 0; calibración idéntica; carreras y vidas sin errores; el juego arma |

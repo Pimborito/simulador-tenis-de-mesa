@@ -2,6 +2,7 @@
 // lee; las reglas están en engine/entrenador/escuelita.js.
 
 import { delClub } from './clubes.js';
+import { comoSeVeUnJugador } from './jugadorVisto.js';
 import { ESCUELITA as E, NOMBRE_DE_ESCUELITA } from '../../data/escuelita.js';
 import { ZONAS_GEO, distanciaKm } from '../../data/geografia.js';
 import {
@@ -24,7 +25,7 @@ export function talentoPublico(partida) {
   const { potencial, nivel } = informeDe(partida.entrenador, chico);
   const motivo = motivoDeNoSumarlo(partida);
   return {
-    id: chico.id, nombre: chico.nombre, edad: chico.edad, sexo: chico.sexo, estilo: chico.estilo, potencial: { desde: potencial[0], hasta: potencial[1] }, nivel,
+    id: chico.id, nombre: chico.nombre, edad: chico.edad, sexo: chico.sexo, ...comoSeVeUnJugador(partida, chico), potencial: { desde: potencial[0], hasta: potencial[1] }, nivel,
     ...delClub(partida, chico.clubId), semanasParaDecidir: semanasQueEspera(partida), puedeSumarlo: !motivo, motivo,
   };
 }
@@ -51,7 +52,8 @@ export function vistaDeLaEscuelita(partida) {
     talento: talentoPublico(partida),
     talentos: (e?.talentos ?? []).map((t) => {
       const j = mundo.jugadores.find((x) => x.id === t.id) ?? null;
-      return { id: t.id, nombre: t.nombre, cuando: fechaDeLaSemana(t), sumado: t.sumado, sigueJugando: Boolean(j && !j.retirado), edad: j?.edad ?? null, ...delClub(partida, j && !j.retirado ? j.clubId : null), esTuAlumno: Boolean(j && entrenador.profeId && j.profeId === entrenador.profeId) };
+      return { id: t.id, nombre: t.nombre, cuando: fechaDeLaSemana(t), sumado: t.sumado, sigueJugando: Boolean(j && !j.retirado), edad: j?.edad ?? null,
+        sexo: j?.sexo ?? null, ...(j ? comoSeVeUnJugador(partida, j) : { aspecto: null, mano: null, estilo: null }), ...delClub(partida, j && !j.retirado ? j.clubId : null), esTuAlumno: Boolean(j && entrenador.profeId && j.profeId === entrenador.profeId) };
     }),
     anteriores: escuelitasDeSuVida(entrenador).filter((x) => x.hasta).map(escuelitaEscrita),
   };
