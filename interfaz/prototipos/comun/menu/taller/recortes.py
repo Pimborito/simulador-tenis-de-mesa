@@ -21,7 +21,7 @@ def abrir(ruta):
     return Image.open(PROTOTIPOS / ruta).convert('RGBA')
 
 habitacion = medidas_de('habitacion-01'); cuarto = abrir('habitacion-01/imagenes/pc/cuarto.webp')
-for nombre in ('laptop', 'cuaderno', 'album'):
+for nombre in ('laptop', 'cuaderno', 'album', 'retrato'):
     recortar(nombre, cuarto, habitacion['contornos'][nombre])
 x, y = habitacion['parches']['lata-3'][:2]; llena = cuarto.copy(); llena.alpha_composite(abrir('habitacion-01/imagenes/pc/lata-3.webp'), (x, y)) # llena de rollos de billetes
 contorno = habitacion['contornos']['lata']; recortar('lata', llena, contorno[3] if isinstance(contorno, list) else contorno['3'])

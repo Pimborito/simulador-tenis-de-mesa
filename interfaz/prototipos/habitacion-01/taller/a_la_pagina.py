@@ -1,17 +1,17 @@
 """Pasa al juego lo que sacó `partes.py`: python3 a_la_pagina.py <carpeta interfaz/prototipos> [vista…] [cuarto]
 
 Deja las partes de la persona sentada en comun/persona/sentado/ y, en habitacion-01/, las fotos y `medidas.js` (dónde cae cada cosa, los contornos y las zonas que se tocan).
-Con `cuarto`, pasa solo el cuarto y deja a la persona como estaba.
+Con `cuarto`, pasa solo el cuarto y deja a la persona como estaba. Con `retrato`, solo el portarretratos.
 """
 import json, shutil, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
-from al_juego import GRIS, Fotos, escribir_medidas, imagen, poner
+from al_juego import GRIS, Fotos, escribir_medidas, imagen, poner, sumar_retrato
 from contorno import zona_del_celular
 from sombra import luz, sombra_del_pelo
 
-R = Path(sys.argv[1]); SOLO_EL_CUARTO = 'cuarto' in sys.argv; VISTAS = [v for v in sys.argv[2:] if v != 'cuarto'] or ['celular', 'pc']; PERSONA, PIEZA = R / 'comun/persona/sentado', R / 'habitacion-01'
+R = Path(sys.argv[1]); SOLO_EL_CUARTO = 'cuarto' in sys.argv; SOLO_EL_RETRATO = 'retrato' in sys.argv; VISTAS = [v for v in sys.argv[2:] if v not in ('cuarto', 'retrato')] or ['celular', 'pc']; PERSONA, PIEZA = R / 'comun/persona/sentado', R / 'habitacion-01'
 medidas_ = PIEZA / 'medidas.js'; MEDIDAS = json.loads(medidas_.read_text().split('= ', 1)[1].rstrip(' ;\n')) if medidas_.exists() and 'compuesto' in medidas_.read_text() else {}
 
 
@@ -61,6 +61,7 @@ def pieza(v):
     piezas = json.loads((PERSONA / v / 'medidas.json').read_text())['piezas']; suyas = [piezas[n] for n in piezas if n.startswith(('cuerpo-normal', 'cabeza-'))]; x, y = (min(q[k] for q in suyas) for k in (0, 1)); zo['jugador'] = [x, y, max(q[0] + q[2] for q in suyas) - x, max(q[1] + q[3] for q in suyas) - y]
     zo['celular'] = zona_del_celular(con['celular']['normal'], u)
     MEDIDAS[v] = dict(foto=[W, H], compuesto=[f.X, f.Y, f.CW, f.CH], puntas={n: L[n] for n in ('bandera', 'parche', 'pantalla')}, parches=f.parches, zonas={n: f.en(q) for n, q in zo.items()}, contornos=con)
+    sumar_retrato(f, MEDIDAS[v])
 
 
 def pantalla():
@@ -71,6 +72,9 @@ def pantalla():
 
 
 if __name__ == '__main__':
+    if SOLO_EL_RETRATO:
+        for v in VISTAS: sumar_retrato(Fotos(Path('partes') / v, PIEZA / 'imagenes' / v, v), MEDIDAS[v])
+        escribir_medidas(medidas_, MEDIDAS); sys.exit()
     pantalla()
     for v in VISTAS:
         if not SOLO_EL_CUARTO: persona(v)

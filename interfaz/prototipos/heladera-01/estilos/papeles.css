@@ -1,0 +1,16 @@
+/* Lo de la heladera de cerca: la foto en grande y su papel. */
+
+.vitrina .objeto { width: min(100%, 300px, 58vh); container-type: inline-size; } /* las medidas de la foto salen de su ancho */
+.vitrina .tarjeta { width: 100%; rotate: -2deg; box-shadow: 0 14px 30px #000a; }
+.tarjeta.de-casa { display: grid; gap: 2cqw; align-content: center; aspect-ratio: 1; padding: 10cqw; background: #fff3b0; color: var(--tinta); font: 700 10cqw/1.3 k; }
+.tarjeta.de-casa strong { font: italic 16cqw/1 b; text-transform: uppercase; }
+
+.como-estan { display: flex; align-items: center; gap: .8em; margin-top: .8rem; } .como-estan b { white-space: nowrap; font: 700 1.3rem/1.2 k; color: var(--lapiz); }
+.como-estan span { flex: 1; height: 14px; border-radius: 9px; background: #0000001a; overflow: hidden; } .como-estan i { display: block; height: 100%; border-radius: 9px; background: var(--color); box-shadow: inset 0 0 0 1px #0003; }
+.de-familia .ojo { margin-top: .7rem; color: var(--rojo); }
+.como-se-cuida { margin-top: .7rem; color: var(--suave); font-size: .98rem; }
+.esta-semana { margin-top: .9rem; padding: .7rem .9rem .9rem; border-radius: 10px; background: #ffd84a55; } .esta-semana.va { background: #9fe0a855; }
+.esta-semana h3 { margin-top: 0; color: var(--bordo); } .esta-semana button { width: 100%; margin-top: .7rem; } .esta-semana button:disabled { background: #0003; color: #0009; }
+.de-familia > .linea { width: 100%; margin-top: .7rem; }
+
+@media (max-aspect-ratio: 1/1) { .vitrina .objeto { width: min(62vw, 28vh); } }

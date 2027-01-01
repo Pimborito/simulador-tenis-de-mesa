@@ -221,6 +221,7 @@ def armar(vista, principal=False, tecnico=False):
     medio = (2.10 if pc else 2.24) / 2   # lo de arriba del escritorio va en el mismo lugar en las dos oficinas: así la persona, que se saca una sola vez, queda recortada igual
     FICHA['laptop'] = laptop_de_espaldas(xe - medio + .46, Y, ze - .06, -.22, k); FICHA['tablilla'] = tablilla(xe + medio - (.78 if pc else .42), Y, ze + .08, -.16, k)
     if pc: velador(xe + an / 2 - .20, Y, ze - .12, pi)
+    if tecnico: FICHA['retrato'] = portarretrato(xe + (.62 if pc else medio - .13), Y, ze - .20, -.28)   # la familia: la página lo pone si la hay
     Z.SITIO[vista] = (xe, zp, .57, .03)
     if principal: planta(*((-.68, 0, -1.55) if pc else (-1.36, 0, 1.75)), 2.0, 9)
     else:

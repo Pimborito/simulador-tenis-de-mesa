@@ -9,12 +9,12 @@ import { armarPieza, fotosDeLaPieza } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 /** Lo que abre cada cosa. */
-const A_DONDE = { jugador: 'perfilDeEntrenador', pizarra: 'pizarra', tablilla: 'planilla', laptop: 'laptopDeEntrenador', lata: 'lataDeEntrenador', album: 'albumDeEntrenador', celular: 'celularDeEntrenador', bandera: 'clubDeEntrenador' };
+const A_DONDE = { jugador: 'perfilDeEntrenador', pizarra: 'pizarra', tablilla: 'planilla', laptop: 'laptopDeEntrenador', lata: 'lataDeEntrenador', album: 'albumDeEntrenador', celular: 'celularDeEntrenador', bandera: 'clubDeEntrenador', retrato: 'heladeraDeEntrenador' };
 
 async function leer({ enviar, ver }) {
-  const [[inicio, plantel, economia, historial, tecnico, legado, redes, cursos], { estado }] = await Promise.all([Promise.all(['inicio', 'plantel', 'economia', 'historialEconomia', 'tecnico', 'legado', 'redes', 'cursos'].map(ver)), enviar('estado')]);
+  const [[inicio, plantel, economia, historial, tecnico, legado, redes, cursos, familia, bienes], { estado }] = await Promise.all([Promise.all(['inicio', 'plantel', 'economia', 'historialEconomia', 'tecnico', 'legado', 'redes', 'cursos', 'familia', 'bienes'].map(ver)), enviar('estado')]);
   const fichas = await Promise.all(plantel.alumnos.map(async ({ id }) => (await enviar('ver', { pantalla: 'ficha', id })).datos));
-  return oficinaALaVista({ estado, inicio, plantel, fichas, economia, historial, tecnico, legado, redes, cursos });
+  return oficinaALaVista({ estado, inicio, plantel, fichas, economia, historial, tecnico, legado, redes, cursos, familia, bienes });
 }
 
 async function preparar({ vidas, datos: { vida } }) {

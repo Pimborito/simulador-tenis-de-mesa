@@ -67,7 +67,7 @@ def armar(vista):
     else: xe, an = .80, 1.86; comoda_x = -1.16
     ze = Y0 + .48; Y = escritorio(xe, ze, an, None); r, techo = comoda(comoda_x, Y0 + .33)
     k = 1.12; xl, xc = (xe - .12, xe + .72) if pc else (xe - .36, xe + .64)   # en el celular, uno en cada punta: que el dedo no toque el de al lado
-    FICHA['laptop'] = laptop(xl, Y, ze - .01, .04, k); FICHA['cuaderno'] = cuaderno(xc, Y, ze + .10, -.14, k); FICHA['lata'] = la_lata(comoda_x - .17, techo, Y0 + .34, .28, 3, .3); portarretrato(comoda_x + .36, techo, Y0 + .30, -.25, 1.05)
+    FICHA['laptop'] = laptop(xl, Y, ze - .01, .04, k); FICHA['cuaderno'] = cuaderno(xc, Y, ze + .10, -.14, k); FICHA['lata'] = la_lata(comoda_x - .17, techo, Y0 + .34, .28, 3, .3); FICHA['retrato'] = portarretrato(comoda_x + .36, techo, Y0 + .30, -.25, 1.05)
     if pc: velador(xe - an / 2 + .22, Y, ze - .24); planta(xe + an / 2 - .16, Y, ze - .24, .72, 3)
     silla(*((1.30, -.62, .25) if pc else (.62, -.72, -.25)))
     if pc:

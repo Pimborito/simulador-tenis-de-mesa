@@ -9,7 +9,7 @@ import { armarPieza, fotosDeLaPieza } from './pieza.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 /** A qué pantalla lleva cada cosa, si no se llama igual. */
-const A_DONDE = { jugador: ['perfil'], bandera: ['club'] };
+const A_DONDE = { jugador: ['perfil'], bandera: ['club'], retrato: ['heladera'] };
 const cabecera = ({ persona, nivel, club, donde, abajo, fecha, saldo }) => tarjeta({ persona, club, abajo, fecha, saldo, renglon: `${persona.edad} años${donde ? ` · ${donde}` : ''} · Nivel <b>${nivel}</b>` });
 
 async function leer({ enviar, ver }) {
@@ -33,6 +33,6 @@ export const pantalla = {
   etapa: 'jugador',
   hojas: [...HOJAS_DEL_BOTON, ...['../comun/objetos/base', '../comun/pieza/pieza', '../comun/pieza/movimiento', 'estilos/habitacion'].map((h) => aca(`${h}.css`))].map((href) => ({ href })),
   cuerpo: `${BOTON_DEL_MENU}<main id="habitacion" class="lugar"></main><header></header><p id="aviso" role="status"></p>`,
-  despues: ['cuaderno', 'laptop', 'perfil', 'club', 'lata', 'album', 'celular', 'portada'],
+  despues: ['cuaderno', 'laptop', 'perfil', 'club', 'lata', 'album', 'celular', 'heladera', 'portada'],
   fotos: () => fotosDeLaPieza(vistaDeAhora()), adelantar: async () => bajarFotos([aca(`imagenes/${vistaDeAhora()}/cuarto.webp`)]), preparar, montar,
 };

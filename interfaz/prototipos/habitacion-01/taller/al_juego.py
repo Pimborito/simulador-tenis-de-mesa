@@ -57,5 +57,10 @@ class Fotos:
     def en(self, q): return [round(float(q[0]) / self.W, 4), round(float(q[1]) / self.H, 4), round(float(q[2]) / self.W, 4), round(float(q[3]) / self.H, 4)]
 
 
+def sumar_retrato(f, medida):
+    """El contorno y la zona del portarretratos, y las puntas de su foto, en las medidas de una vista."""
+    medida['puntas']['retrato'] = json.loads((f.D / 'retrato.json').read_text()); medida['contornos']['retrato'] = f.contorno('borde-retrato'); medida['zonas']['retrato'] = f.en(f.caja('borde-retrato', 8))
+
+
 def escribir_medidas(donde, medidas):
     donde.write_text('// Dónde cae cada cosa en las fotos de la pieza, en sus puntos (`zonas`, de 0 a 1), los contornos y las zonas que se tocan. Lo escribe taller/a_la_pagina.py.\nexport const MEDIDAS = ' + json.dumps(medidas, separators=(',', ':'), default=lambda v: v.item()) + ';\n')
