@@ -115,7 +115,7 @@ function todo(salon, s) {
   const { mesas: m, plata } = salon;
   const delCentro = { puesta: 'Abierto', obra: salon.centro.enObra ? `Faltan ${semanas(salon.centro.enObra.quedan)}` : 'En obra', libre: salon.centro.abrir?.puede ? salon.centro.abrir.costo.texto : 'Todavía no' }[salon.centro.estado];
   return deCerca(recorte(s, [0, 0, MEDIDAS[s.datos.vista].ancho, MEDIDAS[s.datos.vista].alto]), `<h2>Todo el local</h2>
-    ${datosAMano(aMano('La caja', pesos(plata.saldo)), aMano('Se paga por semana', pesos(salon.mantenimiento)), aMano('Mejoras', `${salon.puestasEnTotal} de ${salon.tope} que aguanta`), plata.saldra ? aMano('Anotado esta semana', pesos(plata.saldra)) : '')}
+    ${datosAMano(aMano('La caja', pesos(plata.saldo)), aMano('Se paga por semana', pesos(salon.mantenimiento)), aMano('Mejoras', `${salon.puestasEnTotal} de ${salon.tope} que aguanta${salon.mejorasEnObra ? `, y ${salon.mejorasEnObra} en obra` : ''}`), plata.saldra ? aMano('Anotado esta semana', pesos(plata.saldra)) : '')}
     ${plata.saldra ? banco(salon) : ''}
     <ul class="todo-el-local">${fila('mesas', 'Mesas', `${m.hay} de ${m.maximo}`)}${salon.lugares.map((l) => fila(`lugar:${l.zona}`, l.nombre, EN_LA_LISTA[l.estado](l), l.estado === 'puesta' ? 'ya' : l.motivo ? 'no' : '')).join('')}${fila('centro', 'Centro de alto rendimiento', delCentro, salon.centro.estado === 'puesta' ? 'ya' : '')}</ul>
     ${salon.avisoDeObra ? `<p class="nota">${limpio(salon.avisoDeObra)}</p>` : ''}${deAcciones(salon)}`, 'ficha-salon');

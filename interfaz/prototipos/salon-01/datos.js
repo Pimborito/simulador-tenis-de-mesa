@@ -92,7 +92,7 @@ export function salonALaVista({ club, inicio, centro }) {
     centro: centroALaVista(centro),
     plata: { saldo: caja.saldo.valor, saldra, falta: Math.max(0, saldra - Math.max(0, caja.saldo.valor)), maximo: caja.maximoDePrestamo.valor, financiar: puestas.financiar },
     acciones: club.gestionGastaAcciones ? { quedan: inicio.acciones.quedan, noEntran: inicio.acciones.noEntran } : null,
-    tope: local.topeDeMejoras, puestasEnTotal: local.mejoras.length, avisoDeObra: local.avisoDeObra, mantenimiento: local.mantenimientoPorSemana.valor,
+    tope: local.topeDeMejoras, puestasEnTotal: local.mejoras.length, mejorasEnObra: local.obras.filter((o) => o.clave !== 'centroDeAltoRendimiento' && local.catalogo.some((c) => c.id === o.clave)).length, avisoDeObra: local.avisoDeObra, mantenimiento: local.mantenimientoPorSemana.valor,
     seVende: club.decisionesPuestas?.salir ?? null,
     de: DE_LA_MEJORA,
   };
