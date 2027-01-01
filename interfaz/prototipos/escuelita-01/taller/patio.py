@@ -316,7 +316,7 @@ def llena(v):
     (x0, x1), (y0, y1) = v['x'], v['y']; vertical = v['razon'] < 1
     piso(v, True); cancha_pintada(v); paredon(v, True); casa(v, True); frente(v, True); cartel_de_entrada(v, 'Escuelita de Dana', True)
     dibujo_del_mural('t-mural.png')
-    if vertical: cartel('mural', 't-mural.png', 1.42, y1 - .14, 1.62, 6.0, 1.29)
+    if vertical: cartel('mural', 't-mural.png', 1.05, y1 - .14, 1.62, 4.7, 1.01)
     else: cartel('mural', 't-mural.png', .6, y1 - .14, 1.65, 9.6, 2.06)
     mesas = v['mesas']
     for k, (x, y) in enumerate(mesas): mesa(x, y, paletas=False); jugando(x, y, 2 * k)
@@ -328,7 +328,7 @@ def llena(v):
         profe(-2.6, 1.85, DERECHA); balde_de_pelotas(-1.95, 1.9)
         merienda_servida(-2.1, y1 - 2.0, i); i += 3
         los_del_banco(2.55, y1 - 2.0, i); i += 3
-        arbol(x1 - .75, y1 - .95, .8)
+        arbol(x1 - .5, y1 - .95, .58)
         ronda(-2.4, -6.45, i); i += 5
         rayuela(2.6, -8.0); chico(2.6, -5.9, ADELANTE, i, 'libres'); chico(3.6, -7.7, IZQUIERDA, i + 1, 'libres'); chico(1.6, -7.1, DERECHA, i + 2, 'libres'); i += 3
         maceta(x0 + .45, -8.25); maceta(x1 - .45, -8.25); maceta(x1 - .45, -5.2, .85)
