@@ -66,6 +66,8 @@ with sync_playwright() as p:
         tocar('[data-a="hoja:chicos"]'); g.wait_for_function('[...document.querySelectorAll("img[data-chico]")].length && [...document.querySelectorAll("img[data-chico]")].every((i) => i.naturalWidth)', timeout=60000); quieta(); foto('chicos'); tocar('.chico'); quieta(); foto('chico'); tocar('.volver'); sin_error('ver chicos')
         tocar('[data-a=salir]'); llegar('oficina', '[data-a=pizarra]')
         tocar('[data-a=tablilla]'); llegar('planilla', '[data-a=avanzar]'); sin_error('la planilla')
+        tocar('button.acciones'); g.wait_for_timeout(500); foto('en-que-se-gastan'); tocar('#de-cerca [data-a=reventa]'); sin_error('vender material'); tocar('#de-cerca [data-a=reventa]')
+        tocar('#de-cerca [data-a="aDonde:chicos"]'); llegar('pizarra', '.chico'); bien('llega a «Ver chicos»', g.locator('[data-a="hoja:chicos"][aria-pressed=true]').count(), 1); tocar('[data-a=salir]'); llegar('oficina', '[data-a=pizarra]'); tocar('[data-a=tablilla]'); llegar('planilla', '[data-a=avanzar]')
         tocar('[data-a=avanzar]'); g.wait_for_selector('[data-a=seguirSemana]', timeout=120000); quieta(); foto('balance'); tocar('[data-a=seguirSemana]')
         for _ in range(12):
             if not g.locator('#papeles button').count(): break
@@ -98,6 +100,12 @@ with sync_playwright() as p:
         g.evaluate(ACTIVAR); tocar('[data-menu=abrir]'); tocar('[data-menu=ajustes]'); tocar('[data-llave]'); g.wait_for_selector('[data-prueba="situacionNueva:principal"]'); quieta(); foto('panel')
         bien('a punto de retirarse sigue apagada', g.locator('.caso[disabled]', has_text='A punto de retirarse').count(), 1)
         tocar('[data-prueba="situacionNueva:principal"]'); llegar('oficina', '.lugar .principal'); bien('es la oficina de principal', g.locator('.principal').count() > 0, True)
+
+        # con club propio, de «En qué se gastan» se llega a Mi club
+        tocar('[data-menu=abrir]'); tocar('[data-menu=ajustes]') if g.locator('[data-menu=ajustes]').count() else None; tocar('[data-llave]'); g.wait_for_selector('[data-prueba=apagar], [data-prueba="solapa:empezar"]'); quieta()
+        if g.locator('[data-prueba="solapa:empezar"]').count(): tocar('[data-prueba="solapa:empezar"]')
+        tocar('[data-prueba="situacionNueva:clubPropio"]'); llegar('oficina', '[data-a=pizarra]'); tocar('[data-a=tablilla]'); llegar('planilla', '[data-a=avanzar]')
+        tocar('button.acciones'); g.wait_for_timeout(500); foto('en-que-se-gastan-con-club'); tocar('#de-cerca [data-a="aDonde:club"]'); llegar('clubDeEntrenador', '#de-cerca .papel'); sin_error('Mi club')
 
         # una carrera que se termina en medio de una semana
         tocar('[data-menu=abrir]'); tocar('[data-menu=ajustes]') if g.locator('[data-menu=ajustes]').count() else None; tocar('[data-llave]'); g.wait_for_selector('[data-prueba=apagar], [data-prueba="solapa:empezar"]'); quieta()

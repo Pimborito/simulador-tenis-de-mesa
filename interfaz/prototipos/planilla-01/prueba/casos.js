@@ -16,6 +16,7 @@ const hastaElTorneo = (semanas) => Array.from({ length: semanas }, () => ({ tipo
 export const CASOS = [
   ...DE_LA_PIZARRA.filter((c) => c.clave !== 'meses'),
   { clave: 'familia', nombre: 'Con familia', texto: 'De principal, en pareja y con una hija.', situacion: 'principal', preparar: conFamilia },
+  { clave: 'conClub', nombre: 'Con club propio', texto: 'Dueño de su club: suma el renglón de Mi club.', situacion: 'clubPropio' },
   { clave: 'torneo', nombre: 'Semana con torneo', texto: 'De ayudante, con un Challenger el domingo.', situacion: 'ayudante', mensajes: hastaElTorneo(5) },
   { clave: 'principalConTorneo', nombre: 'Principal, con torneo', texto: 'Con todo su grupo y un Challenger.', situacion: 'principal', mensajes: hastaElTorneo(4) },
 ];
