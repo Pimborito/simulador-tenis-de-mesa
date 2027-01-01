@@ -1,18 +1,20 @@
-"""El salón del club propio visto desde arriba, como una maqueta: la entrada, el piso, las paredes, las mesas, la gente y el lugar fijo de cada mejora.
+"""El salón del club propio visto desde arriba, como una maqueta: el local y, aparte, cada cosa que se le va sumando.
 
-    python3 salon.py <pc|celular> <inicial|mejorado|cantina> <ancho> <muestras>   → salon-<vista>-<estado>.png (transparente alrededor)
+    python3 salon.py <pc|celular> piezas <ancho> <muestras>    → las dos bases, una imagen por pieza y piezas-<vista>.json
+    python3 salon.py <pc|celular> cantina <ancho> <muestras>   → salon-<vista>-cantina.png, el acercamiento de ese ambiente
 
-`inicial` es el club recién fundado, `mejorado` con casi todo comprado y `cantina` el acercamiento de ese ambiente.
-Se corre desde una carpeta armada con `bash preparar.sh <carpeta>`. Coordenadas de Blender: x a la derecha, y hacia el fondo, z hacia arriba.
+Después, armar.py junta las piezas de cada etapa. Se corre desde una carpeta armada con `sh preparar.sh <carpeta>`.
+Coordenadas de Blender: x a la derecha, y hacia el fondo, z hacia arriba.
 
     base, obra          los colores, los planos, los pisos y las paredes
     cancha, muebles     las mesas y lo de jugar; los muebles sueltos
-    ambientes, entrada  cada mejora; la puerta, la vereda, el cartel y el estacionamiento
+    ambientes, entrada  cada mejora; la puerta, la vereda, el cartel y la calle
     detalles            relojes, matafuegos, el perro, la merienda, los autos…
     gente, poblacion    los personajes del juego; quién está y dónde
+    piezas, etapas      cómo se dibuja cada cosa aparte; qué se ve en cada muestra
     cerca               el acercamiento de un ambiente
 """
-import sys, os, math, json
+import sys, math, json
 import numpy as np
 from taller import *
 from bpy_extras.object_utils import world_to_camera_view   # recién después de bpy, que lo trae el taller
@@ -23,9 +25,11 @@ from cancha import *
 from muebles import *
 from ambientes import *
 from detalles import *
-from entrada import entrada, lugares_de_entrada
-from poblacion import gente_del_comienzo, gente_del_club_grande
+from entrada import frente, calle, lugares_de_entrada
 from cerca import cantina_de_cerca, VISTAS_DE_CERCA
+from piezas import Pieza, construir, mostrar, dibujar
+from etapas import ETAPAS, ZONAS
+import gente, poblacion as P
 
 # Cada vista es el mismo salón acomodado para su forma: dónde van las paredes, las mesas, el lugar de cada mejora y la entrada.
 VISTAS = {
@@ -44,105 +48,146 @@ VISTAS = {
         entrada=dict(puerta=-.9, cartel=-3.9, autos=((-4.3, math.pi), (1.35, 0), (4.6, math.pi))),
     ),
 }
+# En qué lugar (columna, fila) va cada mesa según se van sumando: del medio para afuera, y al final la fila de adelante.
+ORDEN_DE_MESAS = ((1, 1), (2, 1), (1, 2), (2, 2), (0, 1), (3, 1), (0, 2), (3, 2), (1, 0), (2, 0), (0, 0), (3, 0), (1, 3), (2, 3), (0, 3), (3, 3))
 
 
-def salon_inicial(v):
-    """Recién empezado: cuatro mesas viejas, el mosaico, el resto del local sin armar y poca gente."""
-    (x0, x1), (y0, y1) = v['x'], v['y']; piso_de_baldosas(); paredes(v, False)
-    plano('piso', mat('granito', img='t-granito.png', rug=.45, coat=.2), x0, x1, y0, y1, 0, 6.4)
-    celular = v['mesas'].get('vertical', False); xs, ys = v['mesas']['columnas'], v['mesas']['filas']
-    lugares = [(x, y) for y in ys[1:3] for x in xs[1:3]]
-    for i, (x, y) in enumerate(lugares): mesa(x, y, gastada=True, vertical=celular, paletas=i in (0, 3))
-    medio = (ys[1] + ys[2]) / 2
-    vallas(xs[1] - (1.0 if celular else 1.7), xs[2] + (1.0 if celular else 1.7), medio, color=0x5a6b80)
-    balde_de_pelotas(xs[1] - (2.2 if not celular else 1.5), ys[1] - .2)
-    rs = np.random.RandomState(9)
-    for _ in range(34): x, y = lugares[rs.randint(4)]; bola(x + rs.uniform(-2.0, 2.0), y + rs.uniform(-1.6, 1.6), .06, .06)
-    # la secretaría improvisada: una mesa de fonda, dos sillas y la cuaderneta de las cuotas
-    ex, ey = (x0 + 1.5, y0 + 4.2) if not celular else (x0 + 1.5, ys[-1] - 1.6)
-    caja('tabla-e', nodo_madera('escritorio', MEDIO, 'x'), ex, ey, .76, 1.4, .8, .06, .015)
-    for a in (-1, 1):
-        for c in (-1, 1): caja('pata-e', mat('pata-e', 0x3a2a1c, .6), ex + a * .62, ey + c * .32, .37, .07, .07, .74, .01)
-    caja('cuaderno', mat('cuaderno', 0x2b4a7a, .6), ex - .2, ey, .80, .42, .3, .03, .006); cil('termo', mat('termo', 0xb3362c, .35, coat=.4), (ex + .42, ey + .12, .97), .09, .36, bisel=.02); cil('mate', mat('mate', 0x4a2a17, .5), (ex + .2, ey - .14, .84), .08, .11, r2=.09)
-    silla(ex, ey - .75, 0, 0x8a7a66); silla(ex + 1.1, ey + .1, math.pi / 2, 0x8a7a66)
-    bx_, by_ = x1 - .55, (y0 + 5.0 if not celular else ys[1])
-    banco(bx_, by_, 2.6, math.pi / 2, True); bolso(x1 - .75, by_ - 1.8, math.pi / 2, 0x2b4a7a, 0xd9d2bd); mochila(x1 - 1.15, by_ + 1.0, 0x2f7a43); botella(x1 - 1.0, by_ + .55); botella(x1 - .55, by_ + .5, .49, 0xd8382e); toalla(bx_, by_ + .95, .52, 0xf4efe2, 1.5)
-    # el fondo: lo que se fue juntando donde algún día va a haber otra cosa
-    bx, by = x0 + 2.0, y1 - 1.0
-    for dx, dy, z, w, h, g in ((0, 0, 0, .9, .6, .1), (1.05, .1, 0, .75, .55, -.2), (.1, .05, .6, .7, .45, .3), (2.0, -.05, 0, .6, .45, .5), (-1.0, -.1, 0, .8, .75, -.1), (.5, -.9, 0, .6, .4, .9)): caja_de_carton(bx + dx, by + dy, z, w, w * .75, h, g)
-    he = x0 + (x1 - x0) * .66
-    caja('heladera-v', mat('heladera-v', 0xd9d2bd, .35), he, y1 - .45, .85, .75, .65, 1.7, .08, 6); caja('manija-v', mat('cromo', 0xc9ced3, .2, 1), he + .25, y1 - .80, 1.0, .04, .03, .5, .008)
-    for i in range(5):   # los separadores que sobran, apoyados contra la pared
-        caja('apilada', mat('tela-v', 0x5a6b80, .9), x1 - 3.0, y1 - .16 - i * .09, .45, 1.4, .03, .62, 0)
-        for s2 in (-1, 1): caja('cano-v', mat('cano', 0x1b2026, .4, .5), x1 - 3.0 + s2 * .72, y1 - .16 - i * .09, .42, .045, .045, .84, .008)
-    silla(x1 - .9, y1 - 1.6, .3, 0x8a7a66); silla(x1 - 1.0, y1 - .8, -.2, 0x8a7a66)
-    tubo('escobillon', [(x0 + .14, y1 - 3.0, .06), (x0 + .5, y1 - 2.95, 1.45)], .025, nodo_madera('palo', CLARO, 'z')); caja('cepillo', mat('cerda', 0xb08a3e, .9), x0 + .14, y1 - 3.0, .07, .16, .55, .14, .03)
-    ventanas_altas(v, x0 + (x1 - x0) * .24, y1, 1.6); ventanas_altas(v, x0 + (x1 - x0) * .78 if not celular else x0 + (x1 - x0) * .74, y1, 1.6)
-    # lo que dice que recién empieza: la bombita pelada, la gotera, el afiche que se despega y el perro que se quedó
-    L = lugares_de_entrada(v); ancho = x1 - x0
-    reloj_de_pared(x0 + ancho * .41, y1, 2.35); bombita(x0 + ancho * .50, y1 - .55, 3.05, 2.30); matafuego(x0 + ancho * .57, y1 - .15)
-    afiche(x0 + ancho * .34, y1, 1.75, 0x2b5a6b, 0xe0a43c, .8, 1.1, .20); afiche(x0 + ancho * (.90 if not celular else .50), y1, 1.55 if not celular else 1.2, 0xc9bc9c, 0x9a4a2e, .7, .95, -.06)
+def _afiches_de_antes(v):
+    (x0, x1), (_, y1) = v['x'], v['y']; ancho = x1 - x0; celular = v['razon'] < 1
+    afiche(x0 + ancho * .34, y1, 1.75, 0x2b5a6b, 0xe0a43c, .8, 1.1, .20)
+    afiche(x0 + ancho * (.90 if not celular else .50), y1, 1.55 if not celular else 1.2, 0xc9bc9c, 0x9a4a2e, .7, .95, -.06)
+
+
+def base_vieja(v):
+    """Como estaba al empezar: el mosaico, el revoque roto y lo poco que hay en la pared."""
+    (x0, x1), (y0, y1) = v['x'], v['y']; ancho = x1 - x0; celular = v['razon'] < 1
+    piso_de_baldosas(); paredes(v, False); plano('piso', mat('granito', img='t-granito.png', rug=.45, coat=.2), x0, x1, y0, y1, 0, 6.4)
+    ventanas_altas(v, x0 + ancho * .24, y1, 1.6); ventanas_altas(v, x0 + ancho * (.78 if not celular else .74), y1, 1.6)
+    reloj_de_pared(x0 + ancho * .41, y1, 2.35); matafuego(x0 + ancho * .57, y1 - .15); matafuego(x0 + .2, y0 + 1.6, cartel=False)
     tubo_de_luz(x0 + ancho * .12, y1, 2.82); ventilador(x1 - (1.5 if not celular else 1.0), y1, 2.3)
-    gx, gy = (x0 + 6.0, ys[0] + 1.0) if not celular else (x0 + 2.0, ys[1] + .9)
-    gotera(gx, gy); trapeador(gx - 1.3, gy - .4)
-    px, py = (L['puerta'] + 2.4, y0 + 1.1) if not celular else (L['puerta'] + 2.6, y0 + 2.2)
-    perro(px, py, -.3); cil('plato-p', mat('plato-p', 0x2b6fb0, .4), (px + .9, py - .2, .05), .17, .09, r2=.14)
-    cajones(he - 1.0, y1 - .5, 2, 0x2f6b45)
-    mx, my = lugares[0]; marcador(mx + (.0 if celular else 1.9), my - (2.0 if celular else 1.15)); toalla(mx + (.5 if celular else 1.0), my - (.9 if celular else .45), .81, 0x2b6fb0, .4)
-    for k, (dx, dy) in enumerate(((2.3, .2), (-2.2, -.6))): botella(lugares[3][0] + dx * (.5 if celular else 1), lugares[3][1] + dy, 0, 0x2b8fd0 if k else 0xd8382e)
-    matafuego(x0 + .2, y0 + 1.6, cartel=False)
-    gente_del_comienzo(v, lugares, (ex, ey), (bx_, by_))
+    frente(v, False)
 
 
-def salon_mejorado(v):
-    """El mismo local con 16 mesas (8 de torneo), piso y luces nuevos, siete mejoras puestas, una en obra y el club lleno."""
-    (x0, x1), (y0, y1) = v['x'], v['y']; piso_deportivo(); paredes(v, True)
-    plano('piso', mat('goma', img='t-deportivo.png', rug=.42, coat=.25), x0, x1, y0, y1, 0, 3.0)
-    M = v['mesas']; vertical = M.get('vertical', False); xs, ys = M['columnas'], M['filas']
-    for j, y in enumerate(ys):
-        for i, x in enumerate(xs): mesa(x, y, torneo=j < 2, vertical=vertical, paletas=(i + j) % 2 == 1 and i % 2 == 0)
-    rs = np.random.RandomState(7)
-    for _ in range(30): bola(rs.uniform(xs[0] - 1, xs[-1] + 1), rs.uniform(ys[-1] - 1, ys[0] + 1), .06, .055)
-    for j in range(len(ys) - 1):   # los separadores entre filas de mesas
-        medio = (ys[j] + ys[j + 1]) / 2
-        vallas(xs[0] - (1.1 if vertical else 1.8), xs[-1] + (1.1 if vertical else 1.8), medio)
-    atras = min(v[k][2] for k in ('vestuario', 'video', 'cantina', 'visitantes', 'kine'))
-    for nombre, hacer in (('vestuario', vestuario), ('video', video), ('cantina', cantina), ('visitantes', en_obra), ('kine', kinesiologia)):
-        a, b, c, d = v[nombre]; hacer(a + .08, b - .08, c, d - .06, *([d > y1 - .5] if hacer is video else []))
-        if a > x0: tabique(a - .07, a + .07, c, d)
-        if d < y1 - .5: tabique(a, b, d - .07, d + .07)   # el ambiente de adelante deja la puerta para el de atrás
-    gimnasio(*v['gimnasio']); lanzabolas(*v['lanzabolas'])
-    # contra la pared del fondo: las luces, el reloj, los ventiladores, el escudo, la bandera y los afiches de la casa
-    ancho = x1 - x0; a, b, c, d = v['cantina']; va, vb = v['visitantes'][:2]
+def base_nueva(v):
+    """Con piso y luces: la goma, las paredes pintadas y lo de la casa colgado."""
+    (x0, x1), (y0, y1) = v['x'], v['y']; ancho = x1 - x0; vertical = v['razon'] < 1; ys = v['mesas']['filas']
+    piso_deportivo(); paredes(v, True); plano('piso', mat('goma', img='t-deportivo.png', rug=.42, coat=.25), x0, x1, y0, y1, 0, 3.0)
+    a, b = v['cantina'][:2]; va, vb = v['visitantes'][:2]
     for x in (np.linspace(x0 + 2.0, x1 - 2.0, 5) if not vertical else (x0 + 2.0, x1 - 2.6)): tubo_de_luz(x, y1, 2.84)
     ventilador(x0 + 1.6, y1, 2.38); ventilador(x1 - 1.3, y1, 2.38)
-    reloj_de_pared(vb - .6 if vertical else x1 - 3.0, y1, 2.38)   # en la PC, lejos del cartel de la obra
+    reloj_de_pared(vb - .6 if vertical else (va + vb) / 2, y1, 2.38)
     cartel('escudo-pared', 't-escudo.png', a + .15 if not vertical else 2.75, y1 - .07, 2.30, 1.10, 1.10)
     bx = b - (2.2 if not vertical else 1.8)
     caja('vara', nodo_madera('vara', MEDIO, 'x'), bx, y1 - .05, 2.68, 1.55, .06, .06, .02); caja('bandera', mat('bandera', BORDO, .85, sheen=.4), bx, y1 - .045, 2.36, 1.4, .02, .58, 0); caja('franja', mat('franja-b', MOSTAZA, .8), bx, y1 - .06, 2.36, 1.4, .012, .12, 0)
     if not vertical: afiche(v['vestuario'][1] - .1, y1, 2.28, 0x2b5a6b, 0xe0a43c, .55, .76, 0)
     ventanas_altas(v, x0 + 3.4 if vertical else x1 - 3.6, y1, 1.3)
-    # las copas, en la pared del costado
-    ex = x1 - .2; ey = (ys[0] + ys[1]) / 2 if not vertical else 1.0
+    ex = x1 - .2; ey = (ys[0] + ys[1]) / 2 if not vertical else 1.0   # las copas, en la pared del costado
     caja('estante-copas', nodo_madera('estante-k', CLARO, 'y'), ex, ey, 1.75, .36, 2.6, .06, .012)
     for i, (h, col) in enumerate(((.42, 0xc9ced3), (.55, 0xe0ad3a), (.40, 0xb8733c), (.60, 0xe0ad3a), (.42, 0xc9ced3))): copa(ex, ey - 1.0 + i * .5, 1.78, h, col)
     for x, y in ((x0 + .5, y0 + .5), (x1 - .5, y0 + .5)) if not vertical else ((x0 + .5, -9.9), (x1 - .5, -9.9)): maceta(x, y)
-    # alrededor de las canchas: marcadores, toalleros, botellas y bolsos
-    n = len(xs); hueco = 1.0 if vertical else 1.95
-    for j, y in enumerate(ys[:3]):
-        medio = (ys[j] + ys[j + 1]) / 2
-        for i, x in enumerate(xs):
-            if (i + j) % 2 == 0: marcador(x + (.55 if vertical else 1.0), medio + (.32 if vertical else .33))
-            else: toallero(x - (.55 if vertical else 1.0), medio + .3, CREMA if i % 2 else MOSTAZA)
-    rs = np.random.RandomState(13)
-    for k in range(10):
-        j, i = rs.randint(len(ys)), rs.randint(n); y = ys[j] - (.95 if not vertical else 1.55); botella(xs[i] + rs.uniform(-.9, .9) * (.6 if vertical else 1), y, 0, (0x2b8fd0, 0xd8382e, 0x2f8a5b, 0xf4efe2)[k % 4])
-    for k, (i, j) in enumerate(((1, 0), (3, 2), (0, 3), (2, 1))): bolso(xs[i] + (.5 if vertical else 1.2), ys[j] - (1.5 if vertical else 1.0), .2 * k, (BORDO, PETROLEO)[k % 2], MOSTAZA)
     for y in (ys[1], ys[3]): matafuego(x0 + .2, y, cartel=False); matafuego(x1 - .2, y - .8, cartel=False)
-    L = lugares_de_entrada(v); px, py = L['puerta'] + 1.5, y0 + .55
-    perro(*(((xs[2] + xs[3]) / 2, y0 + 1.0) if not vertical else (.2, y0 + 1.55)), -.3)
-    libres = [(x, y) for y in ys for x in xs]
-    gente_del_club_grande(v, libres, (L['puerta'], L['vereda']))
+    frente(v, True)
+
+
+def lugar_de_mesa(v, k):
+    i, j = ORDEN_DE_MESAS[k]; return v['mesas']['columnas'][i], v['mesas']['filas'][j]
+
+
+def mesa_en_su_lugar(v, k, como):
+    """La mesa número `k` con lo suyo: el separador de atrás, el marcador o el toallero, y las cosas de quienes juegan."""
+    i, j = ORDEN_DE_MESAS[k]; xs, ys = v['mesas']['columnas'], v['mesas']['filas']; x, y = xs[i], ys[j]; vertical = v['mesas'].get('vertical', False)
+    mesa(x, y, torneo=como == 'torneo', gastada=como == 'gastada', vertical=vertical, paletas=i in (0, 2) and (i + j) % 2 == 1 or k == 0)
+    if j: medio = (ys[j - 1] + y) / 2; mitad = (xs[1] - xs[0]) / 2; vallas(x - mitad + .03, x + mitad - .03, medio, color=0x5a6b80 if como == 'gastada' else BORDO)
+    rs = np.random.RandomState(100 + k)
+    if j < 3:
+        medio = (y + ys[j + 1]) / 2
+        if (i + j) % 2 == 0: marcador(x + (.55 if vertical else 1.0), medio + (.32 if vertical else .33))
+        else: toallero(x - (.55 if vertical else 1.0), medio + .3, CREMA if i % 2 else MOSTAZA)
+    if k % 2: botella(x + rs.uniform(-.9, .9) * (.6 if vertical else 1), y - (.95 if not vertical else 1.55), 0, (0x2b8fd0, 0xd8382e, 0x2f8a5b, 0xf4efe2)[k % 4])
+    if k % 4 == 1: bolso(x + (.5 if vertical else 1.2), y - (1.5 if vertical else 1.0), .2 * k, (BORDO, PETROLEO)[k % 8 > 3], MOSTAZA)
+    for _ in range(3 if como == 'gastada' else 2): bola(x + rs.uniform(-1.2, 1.2), y + rs.uniform(-1.1, 1.1), .06, .055)
+
+
+def catalogo(v):
+    """Todas las piezas de esta vista, por nombre. Los lugares de lo suelto dependen de la forma del salón."""
+    (x0, x1), (y0, y1) = v['x'], v['y']; xs, ys = v['mesas']['columnas'], v['mesas']['filas']; vertical = v['mesas'].get('vertical', False); L = lugares_de_entrada(v)
+    secretaria = (x0 + 1.5, y0 + 4.2) if not vertical else (x0 + 1.5, ys[-1] - 1.6)
+    banco_en = (x1 - .55, y0 + 5.0) if not vertical else (x1 - .55, ys[3])
+    gotera_en = (x0 + 6.0, ys[3] + .3) if not vertical else (x0 + 2.0, ys[3] + .6)
+    perro_en = ((xs[2] + xs[3]) / 2, y0 + 1.0) if not vertical else (0, -9.75)
+
+    def dibujo_de_secretaria():
+        ex, ey = secretaria
+        caja('tabla-e', nodo_madera('escritorio', MEDIO, 'x'), ex, ey, .76, 1.4, .8, .06, .015)
+        for a in (-1, 1):
+            for c in (-1, 1): caja('pata-e', mat('pata-e', 0x3a2a1c, .6), ex + a * .62, ey + c * .32, .37, .07, .07, .74, .01)
+        caja('cuaderno', mat('cuaderno', 0x2b4a7a, .6), ex - .2, ey, .80, .42, .3, .03, .006); cil('termo', mat('termo', 0xb3362c, .35, coat=.4), (ex + .42, ey + .12, .97), .09, .36, bisel=.02); cil('mate', mat('mate', 0x4a2a17, .5), (ex + .2, ey - .14, .84), .08, .11, r2=.09)
+        silla(ex, ey - .75, 0, 0x8a7a66); silla(ex + 1.1, ey + .1, math.pi / 2, 0x8a7a66)
+
+    def dibujo_de_banco():
+        bx, by = banco_en
+        banco(bx, by, 2.6, math.pi / 2, True); bolso(x1 - .75, by - 1.8, math.pi / 2, 0x2b4a7a, 0xd9d2bd); mochila(x1 - 1.15, by + 1.0, 0x2f7a43); botella(x1 - 1.0, by + .55); toalla(bx, by + .95, .52, 0xf4efe2, 1.5)
+
+    def dibujo_de_gotera():
+        gx, gy = gotera_en; gotera(gx, gy); trapeador(gx - 1.3, gy - .4)
+
+    def dibujo_de_perro():
+        px, py = perro_en; perro(px, py, -.3); cil('plato-p', mat('plato-p', 0x2b6fb0, .4), (px + .9, py - .2, .05), .17, .09, r2=.14)
+
+    c = {
+        'base-vieja': Pieza(lambda: base_vieja(v)), 'base-nueva': Pieza(lambda: base_nueva(v)),
+        'calle-tierra': Pieza(lambda: calle(v, False), capa=0), 'calle-asfalto': Pieza(lambda: calle(v, True), capa=0),
+        'afiches': Pieza(lambda: _afiches_de_antes(v), y1), 'bombita': Pieza(lambda: bombita(x0 + (x1 - x0) * .50, y1 - .55, 3.05, 2.30), y1 - .8),
+        'gotera': Pieza(dibujo_de_gotera, gotera_en[1] - .7), 'secretaria': Pieza(dibujo_de_secretaria, secretaria[1] - 1.0),
+        'banco': Pieza(dibujo_de_banco, banco_en[1] - 2.0), 'perro': Pieza(dibujo_de_perro, perro_en[1] - .4),
+    }
+
+    # las mejoras: terminadas, en obra o sin comprar; las de atrás llevan su tabique al costado y, si queda otra detrás, al frente
+    mejoras = dict(vestuario=vestuario, video=video, cantina=cantina, visitantes=visitantes, kine=kinesiologia, gimnasio=gimnasio, lanzabolas=lanzabolas)
+    de_atras = {}
+    for i, z in enumerate(ZONAS):
+        a, b, cc, d = v[z]; adentro = (a, b, cc, d) if z in ('gimnasio', 'lanzabolas') else (a + .08, b - .08, cc, d - .06); de_atras[z] = adentro
+
+        def terminada(z=z, adentro=adentro, a=a, b=b, cc=cc, d=d):
+            mejoras[z](*adentro, *([d > y1 - .5] if z == 'video' else []))
+            if z in ('gimnasio', 'lanzabolas'): return
+            if a > x0: tabique(a - .07, a + .07, cc, d)
+            if d < y1 - .5: tabique(a, b, d - .07, d + .07)
+
+        c[z] = Pieza(terminada, cc)
+        c[f'obra-{z}'] = Pieza(lambda adentro=adentro: en_obra(*adentro), cc)
+        c[f'vacio-{z}'] = Pieza(lambda adentro=adentro, i=i: rincon_vacio(*adentro, 40 + i), cc + (d - cc) * .3)
+    obra_piso = (v['visitantes'][0], v['kine'][1], v['kine'][2], v['kine'][3])
+    c['obra-piso'] = Pieza(lambda: piso_en_obra(*obra_piso), obra_piso[2])
+
+    for k in range(len(ORDEN_DE_MESAS)):
+        x, y = lugar_de_mesa(v, k); adelante = y - (1.4 if vertical else .8)
+        for como in ('comun', 'gastada', 'torneo'): c[f'mesa-{k}-{como}'] = Pieza(lambda k=k, como=como: mesa_en_su_lugar(v, k, como), adelante)
+        c[f'gente-mesa-{k}'] = Pieza(lambda x=x, y=y, k=k: P.pareja(x, y, vertical, k), adelante - .05, sobre=f'mesa-{k}-comun')
+        c[f'clase-{k}'] = Pieza(lambda x=x, y=y, k=k: P.clase_con_balde(x, y, vertical, k), adelante - .05, sobre=f'mesa-{k}-comun')
+
+    # quién está en cada ambiente; se dibuja con su mejora delante, para que el mueble lo tape cuando corresponde
+    adentro_de = dict(cantina=P.en_la_cantina, vestuario=P.en_el_vestuario, video=P.mirando_video, kine=P.en_kinesiologia, gimnasio=P.en_el_gimnasio, lanzabolas=P.con_el_lanzabolas)
+    for z, quien in adentro_de.items(): c[f'gente-{z}'] = Pieza(lambda quien=quien, z=z: quien(*de_atras[z]), c[z].frente - .01, sobre=z)
+    for z in ('gimnasio', 'piso'):
+        a, b, cc, d = obra_piso if z == 'piso' else de_atras[z]
+        c[f'gente-obra-{z}'] = Pieza(lambda a=a, b=b, cc=cc: P.albanil(a + (b - a) * .68, cc + 1.05), cc - .01, sobre=f'obra-{z}')
+    c['gente-secretaria'] = Pieza(lambda: P.en_la_secretaria(*secretaria), c['secretaria'].frente - .01, sobre='secretaria')
+    c['gente-banco'] = Pieza(lambda: P.esperando_en_el_banco(*banco_en), c['banco'].frente - .01, sobre='banco')
+    c['gente-entrada'] = Pieza(lambda: P.llegando(L['puerta'], L['vereda']), y0 - 1.0)
+    return c
+
+
+def donde_van_los_letreros(v, camara_, ancho, alto):
+    """El punto de la imagen sobre cada zona donde puede ir un cartelito."""
+    celular = v['razon'] < 1; puntos = {}
+    for z in ZONAS:   # los carteles van en el borde de la zona, para no tapar lo que hay adentro
+        a, b, c, d = v[z]; adelante = z in ('gimnasio', 'lanzabolas')
+        puntos[z] = ((a + b) / 2, c, 1.0)
+        puntos[f'obra-{z}'] = ((a + b) / 2, d + .6 if celular else d, .4) if adelante else ((a + b) / 2, c, .6) if celular else ((a + b) / 2, d - .1, 2.45)
+    a, b, c, d = v['visitantes'][0], v['kine'][1], v['kine'][2], v['kine'][3]
+    puntos['obra-piso'] = ((a + b) / 2, c - .35, .4) if celular else ((a + b) / 2, c - .2, .4)
+    return {nombre: [round(q * m) for q, m in zip(donde_se_ve(camara_, p), (ancho, alto))] for nombre, p in puntos.items()}
 
 
 def luces(v, nuevo):
@@ -158,9 +203,16 @@ def luces(v, nuevo):
         area((cx + 4, cy - 1, 7), (cx, cy - 1, 0), lado * .2, 260, 0xffefd8)
 
 
-def camara_que_lo_encuadra(v, frente=0.0, lejos=2.6):
+def encender(v, nuevo):
+    for o in [o for o in bpy.context.scene.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
+    luces(v, nuevo)
+    for o in bpy.context.scene.objects:
+        if o.type == 'LIGHT': o.visible_glossy = False   # si no, las luces se reflejan en el piso como dos cuadros claros
+
+
+def camara_que_lo_encuadra(v, frente_=0.0, lejos=2.6):
     """La cámara mira desde adelante y arriba; la lente y el corrimiento se ajustan para que el salón entre justo."""
-    (x0, x1), (y0, y1) = v['x'], v['y']; y0 -= frente; el = math.radians(v['altura']); centro = Vector(((x0 + x1) / 2, (y0 + y1) / 2, .5)); d = max(x1 - x0, y1 - y0) * lejos
+    (x0, x1), (y0, y1) = v['x'], v['y']; y0 -= frente_; el = math.radians(v['altura']); centro = Vector(((x0 + x1) / 2, (y0 + y1) / 2, .5)); d = max(x1 - x0, y1 - y0) * lejos
     ojo = centro + Vector((0, -math.cos(el), math.sin(el))) * d; o = camara(tuple(ojo), tuple(centro), 20); bpy.context.view_layer.update()
     inv = o.matrix_world.inverted(); tx, ty = [], []
     for x in (x0 - .26, x1 + .26):
@@ -177,16 +229,29 @@ def donde_se_ve(camara_, punto):
     bpy.context.view_layer.update(); q = world_to_camera_view(bpy.context.scene, camara_, Vector(punto)); return [q.x, 1 - q.y]
 
 
+def dibujar_el_salon(vista, ancho, muestras, pedidas=None):
+    """Todas las piezas de las etapas, o solo las `pedidas` (para rehacer algunas sin dibujar todo de nuevo)."""
+    v = VISTAS[vista]; alto = round(ancho / v['razon']); s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = ancho, alto
+    c = catalogo(v); gente.preparar(); manifiesto = f'piezas-{vista}.json'
+    nombres = [n for e in ETAPAS.values() for n in e['piezas'] if pedidas is None or n in pedidas]
+    nombres = list(dict.fromkeys(nombres + [c[n].sobre for n in nombres if c[n].sobre]))
+    nombres.sort(key=lambda n: not n.startswith(('gente-', 'clase-')))   # la gente primero: con el salón ya armado, cada persona tarda mucho más
+    objetos = construir(c, list(dict.fromkeys(nombres + ['base-nueva']))); cam = camara_que_lo_encuadra(v, v['frente'])
+    for base, nuevo in (('base-vieja', False), ('base-nueva', True)):
+        if base in nombres: mostrar(objetos, {base}); encender(v, nuevo); sacar(f'p-{vista}-{base}.png', ancho, alto, muestras)
+    encender(v, True)
+    donde = dibujar(c, objetos, cam, vista, [n for n in nombres if not n.startswith('base-')], 'base-nueva', ancho, alto, muestras)
+    if pedidas:
+        with open(manifiesto) as f: donde = {**json.load(f)['piezas'], **donde}
+    with open(manifiesto, 'w') as f: json.dump(dict(ancho=ancho, alto=alto, piezas=donde, letreros=donde_van_los_letreros(v, cam, ancho, alto)), f)
+
+
 if __name__ == '__main__':
-    vista, estado, ancho, muestras = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); v = VISTAS[vista]; nuevo = estado != 'inicial'
-    s = limpiar(); marcas = {}; alto = round(ancho / v['razon']); s.render.resolution_x, s.render.resolution_y = ancho, alto   # las marcas se calculan con la forma final
-    if estado == 'cantina':
-        v = VISTAS_DE_CERCA[vista]; cantina_de_cerca(v); cam = camara_que_lo_encuadra(v, lejos=v['lejos'])
+    vista, que, ancho, muestras = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); limpiar()
+    if que == 'cantina':
+        v = VISTAS_DE_CERCA[vista]; cantina_de_cerca(v); camara_que_lo_encuadra(v, lejos=v['lejos'])
+        for o in list(bpy.context.scene.objects):
+            if o.name.startswith('bola') and o.location.z < -40: o.hide_render = True
+        sacar(f'salon-{vista}-cantina.png', ancho, round(ancho / v['razon']), muestras)
     else:
-        (salon_mejorado if nuevo else salon_inicial)(v); entrada(v, nuevo); luces(v, nuevo); cam = camara_que_lo_encuadra(v, v['frente'])
-        if nuevo:
-            a, b, c, d = v['visitantes']; marcas['obra'] = donde_se_ve(cam, ((a + b) / 2, d - .1, 2.45 if v['razon'] > 1 else 1.15))
-    for o in list(bpy.context.scene.objects):
-        if o.name.startswith('bola') and o.location.z < -40: o.hide_render = True
-    with open(f'salon-{vista}-{estado}.json', 'w') as f: json.dump(marcas, f)
-    sacar(f'salon-{vista}-{estado}.png', ancho, alto, muestras)
+        dibujar_el_salon(vista, ancho, muestras, sys.argv[5].split(',') if len(sys.argv) > 5 else None)

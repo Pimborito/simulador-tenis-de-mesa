@@ -190,3 +190,31 @@ def lanzabolas(x0, x1, y0, y1):
     for o in [o for o in bpy.context.scene.objects if o not in antes and o.parent is None and o is not g]: o.parent = g
     for _ in range(60): bola(rs.uniform(x0 + .3, x1 - .3), rs.uniform(y0 + .3, y1 - .3), .06, .06)
     balde_de_pelotas(x1 - .55, y1 - .55) if vertical else balde_de_pelotas(x0 + .5, y0 + .5)
+
+
+def rincon_vacio(x0, x1, y0, y1, semilla):
+    """El lugar que todavía no se usa: lo que se fue juntando contra un costado."""
+    rs = np.random.RandomState(semilla); bx, by = x0 + (x1 - x0) * rs.uniform(.3, .6), y0 + (y1 - y0) * rs.uniform(.55, .72)
+    for k, (dx, dy, z, w, h) in enumerate(((0, 0, 0, .8, .55), (.95, .1, 0, .65, .5), (.15, .05, .55, .6, .4), (-.85, -.15, 0, .55, .6), (.55, -.75, 0, .5, .4))[:rs.randint(3, 6)]):
+        caja_de_carton(bx + dx, by + dy, z, w, w * .75, h, rs.uniform(-.3, .4))
+    if semilla % 3 == 0: silla(bx + 1.6, by - .5, rs.uniform(-.5, .5), 0x8a7a66)
+    elif semilla % 3 == 1:
+        cil('tacho', mat('tacho', 0x4a6a8a, .6), (bx - 1.5, by - .3, .35), .26, .70, r2=.30)
+
+
+def piso_en_obra(x0, x1, y0, y1):
+    """El piso nuevo a medio poner: un paño colocado, los rollos que faltan, la escalera para las luces y los conos."""
+    ancho = (x1 - x0) * .42; plano('goma-nueva', mat('goma-nueva', img='t-deportivo.png', rug=.42, coat=.25), x0 + .2, x0 + .2 + ancho, y0 + .15, y1 - .15, .014, 3.0)
+    goma = mat('rollo', 0xa94434, .6); dentro = mat('rollo-d', 0x5e241c, .8); cx = x0 + ancho + .9
+    for k, (dx, dy, largo) in enumerate(((0, .45, 1.6), (.15, -.25, 1.6), (.05, -.95, 1.35))):
+        y = (y0 + y1) / 2 + dy
+        cil('rollo', goma, (cx + dx, y, .24), .24, largo, 'x', bisel=.02)
+        for s in (-1, 1): cil('rollo-c', dentro, (cx + dx + s * (largo / 2 + .004), y, .24), .10, .012, 'x')
+    es = mat('escalera', 0xc9ced3, .25, .9); ex, ey = x1 - .85, y1 - .9
+    for s2 in (-1, 1):
+        for lado in (-1, 1): tubo('larguero', [(ex + s2 * .24, ey + lado * .42, .02), (ex + s2 * .18, ey, 1.75)], .028, es)
+    for k in range(5):
+        t = (k + .6) / 6; cil('peldaño', es, (ex, ey - .42 * (1 - t), .02 + 1.73 * t), .024, .46 - .10 * t, 'x', seg=12)
+    na = mat('cono', 0xf26a1b, .5); bl = mat('cono-b', 0xf6f4ee, .5)
+    for x, y in ((x0 + .5, y0 + .3), (x0 + ancho + .25, y0 + .3), (x1 - .5, y0 + .5)):
+        caja('pie-c', na, x, y, .03, .36, .36, .06, .012); cil('cono', na, (x, y, .32), .14, .54, r2=.03); cil('franja', bl, (x, y, .36), .106, .10, r2=.085)
