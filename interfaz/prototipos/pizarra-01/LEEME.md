@@ -1,6 +1,6 @@
 # La pizarra de la oficina
 
-En el juego desde el 28/12/2026. Es la pizarra que se toca en la oficina del entrenador: sus alumnos y, en otra pestaña, su escuelita de barrio (`escuelita-01/`, en borrador).
+En el juego desde el 28/12/2026. Es la pizarra que se toca en la oficina del entrenador: sus alumnos y, en otra pestaña, su escuelita de barrio (`escuelita-01/`, en el juego desde el 1/1/2027).
 
 - **La pizarra:** una foto por alumno, con su edad y su nivel. Abajo, en azul, lo que necesita (un pedido, el ánimo bajo); en rojo y en un círculo, lo urgente (una lesión, el estrés); en verde, lo que ya se decidió con él esta semana. Primero van los que necesitan algo, y no cambian de lugar mientras se decide.
 - **La ficha:** el alumno de cuerpo entero, con la remera del club y la zona que le duele, y tres pestañas. *Esta semana*: su pedido, la charla, el psicólogo, el video y kinesiología, su sesión (hasta tres ejercicios, o la del grupo) y con qué plan sale a jugar. *Cómo juega*: lo que mejoró la semana pasada y sus atributos, con lo que cambió desde que llegó. *Cómo está*: la relación con el entrenador, el ánimo, el estrés y la ficha médica.

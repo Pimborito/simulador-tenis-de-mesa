@@ -1,6 +1,6 @@
 # Escuelita 01 · la escuelita de barrio
 
-La segunda hoja de la pizarra (`pizarra-01/`), al lado de «Mis alumnos». Suelta: `pizarra-01/?caso=sinEscuelita|escuelitaNueva|escuelitaEnMarcha|escuelitaLlena`.
+En el juego desde el 1/1/2027. La segunda hoja de la pizarra (`pizarra-01/`), al lado de «Mis alumnos». Suelta: `pizarra-01/?caso=sinEscuelita|escuelitaNueva|escuelitaEnMarcha|escuelitaLlena`.
 
 ## Qué se ve
 - Un patio de barrio visto desde arriba: parado en el celular y apaisado en la PC. Sin abrir, está abandonado.
