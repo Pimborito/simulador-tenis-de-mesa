@@ -28,7 +28,7 @@ const ETAPAS = {
  * @param {{ pantalla: string, lugar: string, adonde: string }} [op.puerta] si la puerta no lleva a la casa de su etapa; `adonde`: cómo se dice ("a Mi club")
  * @param {(cual: string, estado: object) => Promise<void>} [op.antesDeAbrir] lo que hay que tener listo antes de sacar un objeto
  * @param {() => object} [op.alAbrir] lo elegido dentro de un objeto, que vuelve a cero cada vez que se abre o se guarda uno
- * @param {() => object} [op.alEmpezar] lo que vuelve a cero al entrar, como la página de un álbum
+ * @param {(parte?: string) => object} [op.alEmpezar] lo que vuelve a cero al entrar, como la página de un álbum; `parte`: a dónde se mandó a quien llega, si es una hoja
  * @param {(pantalla: { estado: object, dibujar: Function, decir: Function, mandar: Function, releer: Function, enviar: Function, irA: (pantalla: string, datos?: object) => Promise<void>, apuntes: () => object, apuntar: (cambios: object) => void, vidas: object }) => Record<string, Function>} op.acciones qué hace cada botón propio; `apuntes` es lo que la pantalla recuerda de cada vida
  * @param {(estado: object, campo: HTMLInputElement, deCerca: HTMLElement) => void} [op.alEscribir] cuando se mueve una barra o se escribe
  * @param {(escena: HTMLElement, datos: object) => void} [op.alDibujar] después de dibujar el lugar, para acomodar lo que va sobre la foto
@@ -49,7 +49,7 @@ export function crearPantalla({ lugar, hojas, leer, vista, objetos, primero = nu
   function montar({ vida, objeto, parte, datos }, { vidas, ir, volver: irse, senal }) {
     const $ = (que) => document.querySelector(que); const { servicio } = vidas;
     const deCerca = $('#de-cerca'); const escena = $('#escena'); const aviso = $('#aviso');
-    const s = { datos, objeto, ...alEmpezar(), ...alAbrir() };
+    const s = { datos, objeto, ...alEmpezar(parte), ...alAbrir() };
     let ocupado = false; let relojDelAviso;
     let perdido = []; // lo que el último cambio dejó afuera de la semana: queda arriba del papel hasta que se mira otra cosa
 

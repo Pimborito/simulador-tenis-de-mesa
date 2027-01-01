@@ -67,7 +67,7 @@ export const pantalla = crearPantalla({
     const quien = estado.datos[que][id];
     estado.entero = await fotoDe(quien, que === 'chico' ? await ropaDe(quien.club) : estado.datos.ropa, 'entero'); await bajarFotos([estado.entero]); estado.pestana = 'semana';
   },
-  alEmpezar: () => ({ hoja: 'alumnos' }),
+  alEmpezar: (parte) => ({ hoja: Object.hasOwn(HOJAS, parte ?? '') ? parte : 'alumnos' }), // desde la planilla se llega directo a «Ver chicos»
   alAbrir: () => ({ eligiendo: null, planAbierto: null, ...alCerrarUnaFicha() }),
   alDibujar(escena, { escuelita, chico }) {
     for (const img of escena.querySelectorAll('img[data-chico]')) caraDelChico(chico[img.dataset.chico]).then((cara) => { img.src = cara; });
