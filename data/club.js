@@ -101,7 +101,7 @@ export const INVERSIONES = {
   mesa: { comun: 700000, deTorneo: 1100000 }, // el precio de una mesa nueva; pasar una común a de torneo cuesta la diferencia
   ampliarLocal: { porMesa: 160000, maximoDeMesas: 16 }, // sumar mesas obliga a un salto del alquiler (se ve en la caja)
   mesaDeTorneo: { atractivo: 0.3, mantenimiento: 1500 }, // por mesa y por semana, en pesos de 2026; el atractivo son puntos de nivel
-  mesasPorMejora: 2, // el local aguanta una mejora cada dos mesas
+  mesasPorMejora: 2, // el local aguanta una mejora cada dos mesas; con el máximo de mesas, todas
   venta: { mesas: 0.45, mejoras: 0.3 }, // qué parte del precio de hoy recupera la caja al vender
 };
 

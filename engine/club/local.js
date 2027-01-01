@@ -18,10 +18,13 @@ export const condicionDeMejora = (club, id) => club.condicion?.mejoras?.[id] ?? 
 /** Cuántas de las mesas del club son de torneo. */
 export const mesasDeTorneoDelClub = (club) => Math.min(club.mesasDeTorneo ?? 0, club.mesas);
 
-/** Cuántas mejoras aguanta el local: una cada dos mesas. */
+/** Cuántas mejoras aguanta el local: una cada dos mesas y, con el local en su tamaño máximo, todas (v0.178.1). */
 export function topeDeMejoras(club) {
-  return Math.floor(club.mesas / INVERSIONES.mesasPorMejora);
+  return club.mesas >= INVERSIONES.ampliarLocal.maximoDeMesas ? Object.keys(MEJORAS).length : Math.floor(club.mesas / INVERSIONES.mesasPorMejora);
 }
+
+/** Las mesas que piden esa cantidad de mejoras: lo contrario de `topeDeMejoras`. */
+export const mesasParaMejoras = (cantidad) => Math.min(cantidad * INVERSIONES.mesasPorMejora, INVERSIONES.ampliarLocal.maximoDeMesas);
 
 /** Lo que cuestan las mejoras y las mesas de torneo por semana, a precios de 2026 (sin inflación). */
 export function mantenimientoDelLocal(club) {

@@ -20,7 +20,7 @@ import { venderMesas, venderMejora, ventaForzosa, mesasQueSePuedenVender } from 
 import { sociosDelClub, cupoDeSocios } from '../../engine/club/lugar.js';
 import { sociosQueSobranCon, atractivoDelClub } from '../../engine/club/socios.js';
 import { gastosFijosDelClub, margenDelClub, reservaDelClub } from '../../engine/club/caja.js';
-import { atractivoDelLocal, mantenimientoDelLocal, topeDeMejoras, costoDeMejora, costoDeMesaNueva, recuperoDeMesa, recuperoDeMejora, calidadDelLocal, multiplicadorDeVideos, ajusteDeKinesiologia } from '../../engine/club/local.js';
+import { atractivoDelLocal, mantenimientoDelLocal, topeDeMejoras, mesasParaMejoras, costoDeMejora, costoDeMesaNueva, recuperoDeMesa, recuperoDeMejora, calidadDelLocal, multiplicadorDeVideos, ajusteDeKinesiologia } from '../../engine/club/local.js';
 import { sesionesDelKinesiologo } from '../../engine/club/personal.js';
 import { desgastarLocal, factorDeUso } from '../../engine/club/desgaste.js';
 import { renovarMesas, renovarMejora } from '../../engine/club/inversiones.js';
@@ -101,6 +101,8 @@ ca.mesas = 3;
 verificar(topeDeMejoras(ca) === 1 && !instalarMejora(a, 'pisoYLuces').ok, 'con 3 mesas el local aguanta una sola mejora');
 ca.mesas = 8;
 verificar(topeDeMejoras(ca) === 4, 'con 8 mesas aguanta cuatro');
+verificar(topeDeMejoras({ mesas: 15 }) === 7 && topeDeMejoras({ mesas: 16 }) === 9, 'con 15 mesas aguanta siete y con 16, las nueve');
+verificar(mesasParaMejoras(4) === 8 && mesasParaMejoras(8) === 16 && mesasParaMejoras(9) === 16, 'para las nueve no hacen falta más de 16 mesas');
 ca.mesas = 3; ca.mejoras = [];
 verificar(!instalarMejora(a, 'cantina').ok, 'la cantina pide un local de 4 mesas o más');
 ca.mesas = mesas0 < 6 ? 8 : mesas0;

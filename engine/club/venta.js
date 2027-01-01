@@ -5,7 +5,7 @@
 
 import { FUNDAR, INVERSIONES, MEJORAS, SOCIOS } from '../../data/club.js';
 import { asentar } from '../economia/cuenta.js';
-import { mejorasDelClub, mesasDeTorneoDelClub, recuperoDeMesa, recuperoDeMejora, condicionDeMesas, condicionDeMejora } from './local.js';
+import { mejorasDelClub, mesasDeTorneoDelClub, recuperoDeMesa, recuperoDeMejora, condicionDeMesas, condicionDeMejora, mesasParaMejoras } from './local.js';
 import { sociosDelClub } from './lugar.js';
 import { ajustarSociosAlCupo } from './socios.js';
 import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
@@ -19,7 +19,7 @@ const mejorasYObras = (club) => [...mejorasDelClub(club), ...mejorasEnObra(club)
 const conCentro = (club) => Boolean(club.altoRendimiento || centroEnObra(club));
 
 /** Las mesas que el club necesita: el mínimo, las que piden las mejoras que tiene o está haciendo y las del centro de alto rendimiento (v0.129.0). */
-const mesasQueNecesita = (club) => Math.max(FUNDAR.mesasMinimas, mejorasYObras(club).length * INVERSIONES.mesasPorMejora, conCentro(club) ? ALTO_RENDIMIENTO.requisitos.mesas : 0);
+const mesasQueNecesita = (club) => Math.max(FUNDAR.mesasMinimas, mesasParaMejoras(mejorasYObras(club).length), conCentro(club) ? ALTO_RENDIMIENTO.requisitos.mesas : 0);
 
 /** Cuántas mesas se pueden vender: el club no baja de las que necesita. */
 export const mesasQueSePuedenVender = (club) => Math.max(0, club.mesas - mesasQueNecesita(club));
@@ -53,7 +53,7 @@ export function venderMesas(partida, cantidad) {
   if (cantidad > posibles) {
     const motivo = posibles === 0
       ? `No se pueden vender mesas: el club necesita ${mesasQueNecesita(club)} para sostener ${conCentro(club) ? 'sus mejoras y su centro' : 'sus mejoras'}`
-      : `Se pueden vender hasta ${posibles} mesas (el mínimo es ${FUNDAR.mesasMinimas}, cada mejora pide ${INVERSIONES.mesasPorMejora} mesas y el centro de alto rendimiento, ${ALTO_RENDIMIENTO.requisitos.mesas})`;
+      : `Se pueden vender hasta ${posibles} mesas (el mínimo es ${FUNDAR.mesasMinimas}, cada mejora pide ${INVERSIONES.mesasPorMejora} mesas, todas entran con ${INVERSIONES.ampliarLocal.maximoDeMesas}, y el centro de alto rendimiento, ${ALTO_RENDIMIENTO.requisitos.mesas})`;
     return { ok: false, motivo };
   }
   let recupero = 0;

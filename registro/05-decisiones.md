@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 31/12/2026 | Con el local en 16 mesas (el máximo) entran las 9 mejoras; con menos, el tope sigue en una cada dos mesas (v0.178.1) | Sí |
 | 31/12/2026 | Familia etapa 2 (v0.178.0): sin lugar para otro hijo se puede tener igual, pero apretados: suma estrés cada semana hasta que hagan lugar. Los números de la etapa 1 quedan como están | Sí |
 | 31/12/2026 | Familia etapa 2, con lo que definió Claude al programarla: el estrés por falta de lugar es 1 por semana; los hijos cuestan y ocupan lugar hasta los 22; cada vivienda suma un solo lugar y se pierde al mudarse; el alquiler más grande se paga solo mientras haga falta; el arreglo de $900.000 es el del departamento y el de $2,8 M el de la casa | Sí (los números, a ajustar con Román) |
 | 31/12/2026 | Después de separarse puede volver a conocer a alguien a los dos años (v0.177.1) | Sí |
