@@ -27,7 +27,7 @@ export function crearMenu({ vidas, ir, volver, donde }) {
     const [guardada, { estado }] = await Promise.all([vidas.guardada(vida), servicio.enviar('estado')]); const { etapa, persona, fechaEscrita } = estado; const [deDonde, pendientes] = PENDIENTES[etapa];
     const vistas = await Promise.all(Object.values(deDonde).map((p) => servicio.ver(p))); const d = Object.fromEntries(Object.keys(deDonde).map((k, i) => [k, vistas[i]]));
     const { aspecto, sexo, mano, edad } = persona; const club = clubDeHoy(d.inicio); const cara = await retratoDe({ aspecto, sexo, mano, edad, ropa: await ropaDe(club) }, { encuadre: 'cara' }); await bajarFotos([cara, ...FIGURITAS]);
-    return { etapa, estas: clave, enPartido: estado.freno?.tipo === 'partidoEnVivo', dePrueba: vida === DE_PRUEBA, pendientes: pendientes(d), cara, escudo: club ? escudoDe(club.id, club.nombre, club.identidad) : '', fecha: fechaEscrita.charAt(0).toUpperCase() + fechaEscrita.slice(1), sinGuardar: vidas.sinGuardar, guardada };
+    return { etapa, estas: clave, enPartido: estado.freno?.tipo === 'partidoEnVivo', dePrueba: vida === DE_PRUEBA, pendientes: pendientes(d), conFamilia: d.familia.hayFamilia, cara, escudo: club ? escudoDe(club.id, club.nombre, club.identidad) : '', fecha: fechaEscrita.charAt(0).toUpperCase() + fechaEscrita.slice(1), sinGuardar: vidas.sinGuardar, guardada };
   }
   async function guardar() { const { vida } = donde(); await vidas.guardar(vida); return vidas.guardada(vida); }
   /** Los ajustes se vuelven a dibujar donde estaban. */

@@ -27,6 +27,14 @@ def bolso_para_pintar(bolso_):
     return g, par, donde
 
 
+def anotar_retrato(vista, ancho, retrato):
+    """`retrato.json`: las puntas de la foto del portarretratos, donde la página pinta a la familia."""
+    W, H = Z.tamano(vista, ancho)[:2]; bpy.context.view_layer.update(); hoja = next(o for o in familia(retrato) if o.active_material and o.active_material.name.startswith('porta-f'))
+    if not (fotos.D_ / 'lugares.json').exists(): anotar_lugares(vista, ancho, {})   # pasando solo el portarretratos, no hay otras
+    o, puntos = de_frente(hoja, .19, .23); en_la_foto = lambda q: pantalla(s, s.camera, o.matrix_world @ Vector(q))
+    (fotos.D_ / 'retrato.json').write_text(json.dumps([[round(k.x * W, 2), round((1 - k.y) * H, 2)] for k in map(en_la_foto, puntos)]))
+
+
 def poner_lata(lat, nivel):
     c = next(o for o in lat.children if o.name.split('.')[0] == 'cont'); [bpy.data.objects.remove(o) for o in escena.hijos(c) + [c]]; Lt.contenido(nivel, vacio('cont', padre=lat), json.load(open(f'caida-{nivel}.json')) if nivel else None)
 
@@ -53,10 +61,10 @@ def mascara_de(n, material, objetos, todo):
     antes = dict(CLASES); CLASES.clear(); CLASES[material] = (1, 1, 1); ver(todo); recuadro(objetos); clases(n, todo); CLASES.clear(); CLASES.update(antes)
 
 
-def fotos_de_bordes(nombres, lat):
+def fotos_de_bordes(nombres, lat, latas=True):
     """El contorno de cada cosa que se toca, ella sola; la lata, con cada cantidad."""
     W, H = s.render.resolution_x, s.render.resolution_y
     for n in nombres:
         if falta(f'borde-{n}'): recuadro(familia(FICHA[n]), .01); bordes('x', W, H, [n]); Path(f'b-x-{n}.png').rename(fotos.D_ / f'borde-{n}.png')
-    for k in range(6):
+    for k in range(6 if latas else 0):
         if falta(f'borde-lata-{k}'): poner_lata(lat, k); recuadro(familia(lat), .01); bordes('x', W, H, ['lata']); Path('b-x-lata.png').rename(fotos.D_ / f'borde-lata-{k}.png')

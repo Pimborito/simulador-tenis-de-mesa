@@ -1,0 +1,15 @@
+/* Lo de la repisa de cerca: el cuadro en grande y su papel. */
+
+.vitrina .objeto { width: min(100%, 300px, 50vh); }
+.vitrina .cuadro { filter: drop-shadow(0 14px 22px #000a); }
+.vitrina .de-la-casa { display: block; width: 100%; container-type: inline-size; rotate: -2deg; } /* ancho propio: la hoja toma de ahí sus medidas */
+
+.como-estan { display: flex; align-items: center; gap: .8em; margin-top: .8rem; } .como-estan b { white-space: nowrap; font: 700 1.3rem/1.2 k; color: var(--lapiz); }
+.como-estan span { flex: 1; height: 14px; border-radius: 9px; background: #0000001a; overflow: hidden; } .como-estan i { display: block; height: 100%; border-radius: 9px; background: var(--color); box-shadow: inset 0 0 0 1px #0003; }
+.de-familia .ojo { margin-top: .7rem; color: var(--rojo); }
+.como-se-cuida { margin-top: .7rem; color: var(--suave); font-size: .98rem; }
+.esta-semana { margin-top: .9rem; padding: .7rem .9rem .9rem; border-radius: 10px; background: #ffd84a55; } .esta-semana.va { background: #9fe0a855; }
+.esta-semana h3 { margin-top: 0; color: var(--bordo); } .esta-semana button { width: 100%; margin-top: .7rem; } .esta-semana button:disabled { background: #0003; color: #0009; }
+.de-familia > .linea { width: 100%; margin-top: .7rem; }
+
+@media (max-aspect-ratio: 1/1) { .vitrina .objeto { width: min(56vw, 23vh); } }

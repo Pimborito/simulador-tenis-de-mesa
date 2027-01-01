@@ -3,6 +3,7 @@
     python3 partes.py <vista> <ancho> <muestras> cuarto     el cuarto vacío, lo que se gana, las latas, los contornos, la sombra y la ventana
     python3 partes.py <vista> <ancho> <muestras> personas   los cuerpos, las cabezas, los pelos y sus sombras
     python3 partes.py celular <ancho> <muestras> colores    de qué color queda cada luz con cada piel, pelo y club (una sola vez, sirve para las dos vistas)
+    python3 partes.py <vista> <ancho> <muestras> retrato    solo el portarretratos (también sale con `cuarto`)
 
 `ancho` es el de lo que se compone (1290 en el celular, 1920 en la PC); la foto sale con su aire alrededor. Todo queda en partes/<vista>/ y `a_la_pagina.py` lo pasa al juego.
 """
@@ -81,7 +82,12 @@ def cuarto_vacio():
     if falta('ventana'):
         a = bpy.data.materials['cielo'].node_tree; e = next(x for x in a.nodes if x.type == 'EMISSION'); [a.links.remove(l) for l in list(e.inputs[0].links)]; e.inputs[0].default_value = (1, 1, 1, 1); e.inputs[1].default_value = 1; ver([ci], [o for o in todo if o is not ci]); recuadro([ci]); revelado(True); foto('ventana', 24); revelado(False)
     recuadro(); [setattr(o, 'visible_camera', True) for o in todo]; tener(False)
-    fotos_de_bordes(('bandera', 'laptop', 'cuaderno', 'album'), lat)
+    fotos_de_bordes(('bandera', 'laptop', 'cuaderno', 'album'), lat); retrato()
+
+
+def retrato():
+    anotar_retrato(VISTA, ANCHO, FICHA['retrato']); s.render.film_transparent = True
+    if falta('borde-retrato'): fotos_de_bordes(('retrato',), FICHA['lata'], latas=False)
 
 
 def colores():
@@ -102,4 +108,4 @@ def colores():
     (Path('partes') / 'curvas.json').write_text(json.dumps(sal, separators=(',', ':')))
 
 
-preparar(); fotos.donde(D_, W_, H_, M); Z.armar(VISTA); dict(cuarto=cuarto_vacio, personas=personas, colores=colores)[QUE](); print('FIN', round(time.time() - T0))
+preparar(); fotos.donde(D_, W_, H_, M); Z.armar(VISTA); dict(cuarto=cuarto_vacio, personas=personas, colores=colores, retrato=retrato)[QUE](); print('FIN', round(time.time() - T0))

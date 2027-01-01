@@ -1,14 +1,24 @@
-"""Pasa al juego lo que sacó `partes.py`: python3 a_la_pagina.py <carpeta interfaz/prototipos> [vista…]
+"""Pasa al juego lo que sacó `partes.py`: python3 a_la_pagina.py <carpeta interfaz/prototipos> [vista…] [retrato]
 
 Deja en oficina-01/ las fotos de las dos oficinas y `medidas.js` (dónde cae cada cosa, los contornos y las zonas que se tocan). La persona la pasa `personas_a_la_pagina.py`, que va antes.
 """
 import json, sys
 from pathlib import Path
 import cv2, numpy as np
-from al_juego import GRIS, Fotos, escribir_medidas, imagen
+from PIL import Image
+from al_juego import GRIS, Fotos, escribir_medidas, imagen, sumar_retrato
 
-R = Path(sys.argv[1]); VISTAS = sys.argv[2:] or ['celular', 'celular-p', 'pc', 'pc-p']; PIEZA = R / 'oficina-01'
+R = Path(sys.argv[1]); SOLO_EL_RETRATO = 'retrato' in sys.argv; VISTAS = [v for v in sys.argv[2:] if v != 'retrato'] or ['celular', 'celular-p', 'pc', 'pc-p']; PIEZA = R / 'oficina-01'
 medidas_ = PIEZA / 'medidas.js'; MEDIDAS = json.loads(medidas_.read_text().split('= ', 1)[1].rstrip(' ;\n')) if medidas_.exists() else {}
+
+
+def retrato(cual):
+    """El portarretratos va como parche: con familia, la página lo pone sobre el escritorio. Se saca aparte, así que al cuarto ya pasado se le suma solo lo que él cambia."""
+    f = Fotos(Path('partes') / cual, PIEZA / 'imagenes' / cual, cual.split('-')[0]); o = f.vineta(); terminar = lambda a: f.oscurecer(a[..., :3], o)
+    con, sin = f.A('retrato'), f.A('sin-retrato'); recorte = cv2.erode((sin[..., 3] > 200).astype(np.uint8), np.ones((7, 7)))
+    cuarto = np.asarray(Image.open(f.S / 'cuarto.webp').convert('RGBA')).astype(np.float32); llega = np.clip(cv2.distanceTransform(recorte, cv2.DIST_L2, 3) / (14 * f.u), 0, 1)[..., None]   # el reflejo se apaga antes del borde del recorte
+    suyo = cuarto.copy(); suyo[..., :3] = np.clip(cuarto[..., :3] + (terminar(con) - terminar(sin)) * llega, 0, 255)
+    f.lo_que_cambia('retrato', suyo, cuarto, lambda a: a[..., :3], 5); MEDIDAS[cual]['parches']['retrato'] = f.parches['retrato']; sumar_retrato(f, MEDIDAS[cual])
 
 
 def oficina(cual):
@@ -28,5 +38,7 @@ def oficina(cual):
     print(cual, 'listo', luz)
 
 
-for v in VISTAS: oficina(v)
+for v in VISTAS:
+    if not SOLO_EL_RETRATO: oficina(v)
+    retrato(v)
 escribir_medidas(medidas_, MEDIDAS)

@@ -57,5 +57,21 @@ class Fotos:
     def en(self, q): return [round(float(q[0]) / self.W, 4), round(float(q[1]) / self.H, 4), round(float(q[2]) / self.W, 4), round(float(q[3]) / self.H, 4)]
 
 
+UN_DEDO = .13   # lo que mide de ancho una zona tocable en una foto parada, para llegar a 40 px en el teléfono más chico
+
+
+def zona_del_retrato(zona, parada, vecina=None):
+    """El portarretratos es angosto: en la foto parada su zona se ensancha hasta lo de un dedo, sin meterse en la de `vecina`, la cosa que tiene a la izquierda."""
+    if not parada: return zona
+    x, y, ancho, alto = zona; nuevo = max(ancho, UN_DEDO)
+    return [round(max(x - (nuevo - ancho) / 2, vecina[0] + vecina[2] if vecina else 0), 4), y, round(nuevo, 4), alto]
+
+
+def sumar_retrato(f, medida, vecina=None):
+    """El contorno y la zona del portarretratos, y las puntas de su foto, en las medidas de una vista. `vecina` es el nombre de la cosa que queda a su izquierda."""
+    medida['puntas']['retrato'] = json.loads((f.D / 'retrato.json').read_text()); medida['contornos']['retrato'] = f.contorno('borde-retrato')
+    medida['zonas']['retrato'] = zona_del_retrato(f.en(f.caja('borde-retrato', 8)), f.H > f.W, medida['zonas'].get(vecina))
+
+
 def escribir_medidas(donde, medidas):
     donde.write_text('// Dónde cae cada cosa en las fotos de la pieza, en sus puntos (`zonas`, de 0 a 1), los contornos y las zonas que se tocan. Lo escribe taller/a_la_pagina.py.\nexport const MEDIDAS = ' + json.dumps(medidas, separators=(',', ':'), default=lambda v: v.item()) + ';\n')
