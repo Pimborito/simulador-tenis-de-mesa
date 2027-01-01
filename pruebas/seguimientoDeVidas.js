@@ -303,7 +303,7 @@ export function crearSeguimiento(partida) {
   function semanaDeLaFamilia(r) {
     const { hogar, usuario } = partida;
     const f = vida.familia;
-    const ampliada = Boolean(usuario.bienes?.ampliada);
+    const ampliada = usuario.bienes?.ampliada ?? 0;
     const pendiente = Boolean(usuario.bienes?.arreglo?.pendiente);
     f.semanas += 1;
     if (hogar.pareja) { f.conPareja += 1; f.relaciones.push(hogar.pareja.relacion); }
@@ -312,7 +312,7 @@ export function crearSeguimiento(partida) {
     for (let i = f.antes.hijos; i < hogar.hijos.length; i += 1) f.nacimientos.push(usuario.edad);
     if (hogar.hijos.length) f.conHijos += 1;
     if (faltaLugar(partida)) f.apretado += 1;
-    if (ampliada && !f.antes.ampliada) f.lugares += 1;
+    if (ampliada > (f.antes.ampliada || 0)) f.lugares += ampliada - (f.antes.ampliada || 0);
     for (const x of r.frenos) {
       if (x.tipo === 'arregloDeLaCasa') f.arreglos += 1;
       if (x.tipo === 'eventoDeVida') contar(f.eventos, x.evento.id);

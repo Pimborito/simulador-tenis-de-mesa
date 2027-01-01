@@ -1,8 +1,8 @@
 // La casa y el auto (v0.132.0; números en data/bienes.js): comprarlos, venderlos, lo que gastan por semana y lo que le cambian. Valen de jugador y de entrenador.
 // Desde la v0.178.0 también el lugar para los hijos, lo que cuestan y los arreglos de la vivienda propia.
 //
-// `usuario.bienes` (opcional): { vivienda: 'departamento' | 'casa', auto: true, ampliada: true, arreglo: { toca, pendiente? } }. Sin vivienda comprada alquila,
-// que es lo que ya paga en la vida diaria. `ampliada` es el lugar que sumó donde vive hoy; `toca`, la semana absoluta del próximo arreglo.
+// `usuario.bienes` (opcional): { vivienda: 'departamento' | 'casa', auto: true, ampliada: 1, arreglo: { toca, pendiente? } }. Sin vivienda comprada alquila,
+// que es lo que ya paga en la vida diaria. `ampliada`, cuántos lugares sumó donde vive hoy; `toca`, la semana absoluta del próximo arreglo.
 
 import { ARREGLOS, AUTO, BIENES, FALTA_DE_LUGAR, VIVIENDAS } from '../../data/bienes.js';
 import { HOGAR } from '../../data/hogar.js';
@@ -23,7 +23,10 @@ const tiene = (usuario, que) => (que === 'auto' ? tieneAuto(usuario) : viviendaD
 const alquilerPorSemana = ({ economia, usuario }) => gastoDeVida(economia, usuario.edad) * VIVIENDAS.parteDelAlquiler;
 
 /** Cuántos hijos entran donde vive hoy. */
-export const lugaresEnCasa = (usuario) => VIVIENDAS[viviendaDe(usuario)].lugares + (usuario.bienes?.ampliada ? 1 : 0);
+export const lugaresEnCasa = (usuario) => VIVIENDAS[viviendaDe(usuario)].lugares + (usuario.bienes?.ampliada ?? 0);
+
+/** El próximo lugar que puede sumar donde vive hoy (`undefined` si ya sumó todos). */
+export const proximoLugar = (usuario) => VIVIENDAS[viviendaDe(usuario)].masLugares[usuario.bienes?.ampliada ?? 0];
 
 /** Si con `deMas` hijos más de los que viven con él no le alcanza el lugar. Viviendo en Europa no cuenta. */
 export const faltaLugar = (partida, deMas = 0) => !partida.usuario.residencia && hijosEnCasa(partida) + deMas > lugaresEnCasa(partida.usuario);
@@ -31,8 +34,9 @@ export const faltaLugar = (partida, deMas = 0) => !partida.usuario.residencia &&
 /** El alquiler más grande se paga solo mientras le haga falta y viva acá. */
 const extraDelAlquiler = (partida) => {
   const { usuario } = partida;
-  const hace = viviendaDe(usuario) === 'alquiler' && usuario.bienes?.ampliada && !usuario.residencia && hijosEnCasa(partida) > VIVIENDAS.alquiler.lugares;
-  return hace ? VIVIENDAS.alquiler.masLugar.gastoSemanal : 0;
+  if (viviendaDe(usuario) !== 'alquiler' || usuario.residencia) return 0;
+  const pasos = Math.min(usuario.bienes?.ampliada ?? 0, hijosEnCasa(partida) - VIVIENDAS.alquiler.lugares);
+  return pasos > 0 ? VIVIENDAS.alquiler.masLugares[pasos - 1].gastoSemanal : 0;
 };
 
 /** Lo que paga por semana de vida diaria, casa, auto e hijos: el dueño no paga la parte del alquiler. @returns {{ vida, vivienda, auto, hijos }} */
@@ -82,15 +86,15 @@ export function descansarEnSuCasa(partida) {
 
 /** Lo que cuesta hoy sumar un lugar donde vive (al alquilar más grande no se paga nada de entrada: `porSemana`). */
 export function costoDeHacerLugar({ economia, usuario }) {
-  const { precio: entrada, gastoSemanal = 0 } = VIVIENDAS[viviendaDe(usuario)].masLugar;
-  return { precio: precio(economia, entrada), porSemana: precio(economia, gastoSemanal) };
+  const { nombre, precio: entrada, gastoSemanal = 0 } = proximoLugar(usuario) ?? VIVIENDAS[viviendaDe(usuario)].masLugares.at(-1);
+  return { nombre, precio: precio(economia, entrada), porSemana: precio(economia, gastoSemanal) };
 }
 
 /** Por qué no puede sumar un lugar hoy (null si puede). */
 export function motivoDeNoHacerLugar(partida) {
   const { usuario, economia } = partida;
   if (usuario.residencia) return 'Viviendo en Europa no hace falta';
-  if (usuario.bienes?.ampliada) return 'Ya sumaste un lugar acá: para tener más tenés que mudarte';
+  if (!proximoLugar(usuario)) return 'Ya sumaste todo el lugar que hay acá: para tener más tenés que mudarte';
   const cuesta = costoDeHacerLugar(partida).precio;
   return cuesta > 0 && economia.saldo < cuesta ? 'No te alcanza la plata' : null;
 }
@@ -102,7 +106,7 @@ export function hacerLugar(partida) {
   const { economia, usuario } = partida;
   const { precio: cuesta } = costoDeHacerLugar(partida);
   if (cuesta > 0) asentar(economia, 'gasto', 'ampliacionDeLaCasa', cuesta);
-  usuario.bienes = { ...usuario.bienes, ampliada: true };
+  usuario.bienes = { ...usuario.bienes, ampliada: (usuario.bienes?.ampliada ?? 0) + 1 };
   return { ok: true };
 }
 
@@ -145,7 +149,7 @@ export function semanaDeLaCasa(partida) {
     }
   }
   if (!faltaLugar(partida)) delete hogar.avisoDeLugar;
-  else if (!usuario.bienes?.ampliada && hijosEnCasa(partida) > (hogar.avisoDeLugar ?? 0)) {
+  else if (proximoLugar(usuario) && hijosEnCasa(partida) > (hogar.avisoDeLugar ?? 0)) {
     hogar.avisoDeLugar = hijosEnCasa(partida);
     frenos.push(frenoDeLugar(partida));
   }

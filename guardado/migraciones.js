@@ -23,6 +23,8 @@ export const MIGRACIONES = {
   35: (datos) => { datos.hogar ??= hogarDeLasMarcas(datos); return datos; },
   // 36 → 37 (v0.178.0): lugar y arreglos de la casa, opcionales: no hay nada que cambiar.
   36: (datos) => datos,
+  // 37 → 38 (v0.179.0): el lugar sumado pasa de sí o no a cuántos.
+  37: (datos) => { const b = datos.usuario?.bienes; if (b?.ampliada) b.ampliada = 1; return datos; },
   34: (datos) => datos, // v0.176.0: `club.obras` es opcional: las partidas viejas no tienen obras en marcha
   31: (datos) => datos, // v0.166.0: `entrenador.tipo` se elige al cargar (freno `tipoDeEntrenador`)
   30: (datos) => { if (datos.entrenador && datos.usuario) datos.entrenador.atributos ??= arrancarAtributos(datos.usuario, datos.entrenador); return datos; },

@@ -7,10 +7,10 @@ export const VIVIENDAS = {
   /** La parte de la vida diaria que es el alquiler: el dueño no la paga. */
   parteDelAlquiler: 0.4,
   valorDeReventa: 0.92,
-  // estres: lo que le saca cada semana. lugares: cuántos hijos entran. masLugar: cómo sumar un lugar (v0.178.0). arreglo: lo que cuesta cada arreglo de lo propio.
-  alquiler: { nombre: 'Alquilar', precio: 0, gastoSemanal: 0, estres: 0, lugares: 1, masLugar: { nombre: 'Alquilar algo más grande', precio: 0, gastoSemanal: 12000 } },
-  departamento: { nombre: 'Departamento propio', precio: 45e6, gastoSemanal: 14000, estres: -0.5, lugares: 1, masLugar: { nombre: 'Remodelar el departamento', precio: 10e6 }, arreglo: 900000 },
-  casa: { nombre: 'Casa propia', precio: 95e6, gastoSemanal: 24000, estres: -1, lugares: 2, masLugar: { nombre: 'Remodelar la casa', precio: 15e6 }, arreglo: 2.8e6 },
+  // estres: lo que le saca cada semana. lugares: cuántos hijos entran. masLugares: cómo sumar lugares, de a uno y en orden (v0.178.0; gastoSemanal es el total de ese paso, no se suma al anterior). arreglo: lo que cuesta cada arreglo de lo propio.
+  alquiler: { nombre: 'Alquilar', precio: 0, gastoSemanal: 0, estres: 0, lugares: 1, masLugares: [{ nombre: 'Alquilar algo más grande', precio: 0, gastoSemanal: 12000 }, { nombre: 'Alquilar algo todavía más grande', precio: 0, gastoSemanal: 36000 }] },
+  departamento: { nombre: 'Departamento propio', precio: 45e6, gastoSemanal: 14000, estres: -0.5, lugares: 1, masLugares: [{ nombre: 'Remodelar el departamento', precio: 10e6 }], arreglo: 900000 },
+  casa: { nombre: 'Casa propia', precio: 95e6, gastoSemanal: 24000, estres: -1, lugares: 2, masLugares: [{ nombre: 'Remodelar la casa', precio: 15e6 }], arreglo: 2.8e6 },
 };
 
 /** La vivienda propia pide un arreglo cada tantas semanas (entre las dos); sin pagarlo no se descansa mejor. */
