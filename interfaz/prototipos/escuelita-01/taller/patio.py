@@ -1,11 +1,9 @@
-"""La escuelita de barrio vista desde arriba, como una maqueta: un patio que se llena de mesas y de chicos a medida que crece.
+"""La escuelita de barrio vista desde arriba, como una maqueta: lo que se construye en el patio (la casa, las paredes, el mural, la gente).
 
-    python3 patio.py <pc|celular> <abierta|llena> <ancho> <muestras>   → patio-<vista>-<etapa>.png (y .json con dónde va cada cosa)
-
-Se corre desde una carpeta armada con `sh preparar.sh <carpeta>`: usa las mesas, los muebles, la gente, las luces y la cámara del salón.
+Qué piezas hay y cómo se dibuja cada una está en `piezas_del_patio.py`.
 Coordenadas de Blender: x a la derecha, y hacia el fondo, z hacia arriba.
 """
-import sys, math, json, random
+import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from taller import *
@@ -16,6 +14,8 @@ from muebles import banco, silla, maceta, caja_de_carton, copa
 from detalles import *
 import gente
 import salon as S
+import bpy
+from bpy_extras.object_utils import world_to_camera_view
 
 ADELANTE, DERECHA, ATRAS, IZQUIERDA = 0, math.pi / 2, math.pi, -math.pi / 2
 PARED = .24
@@ -29,7 +29,6 @@ VISTAS = {
     'pc': dict(x=(-10.6, 10.6), y=(-5.4, 5.6), frente=2.6, razon=16 / 9, altura=48, fov=17,
                mesas=((-.2, -.2), (4.6, -.9), (-5.0, -.9)), vertical=False),
 }
-ETAPAS = {'abierta': dict(chicos=5, dias=1, fama=0), 'llena': dict(chicos=36, dias=3, fama=3)}
 
 
 # ---------- las texturas ----------
@@ -75,15 +74,15 @@ def dibujo_del_mural(n):
     im.save(n)
 
 
-def dibujo_del_cartel(n, nombre, nuevo):
-    """El cartel de la entrada: «Clases gratis» y el nombre que le pone el entrenador."""
+def dibujo_del_cartel(n, nuevo):
+    """El cartel de la entrada: «Clases gratis». El nombre de la escuelita lo escribe la pantalla abajo."""
     W, H = 900, 360; im = Image.new('RGB', (W, H), '#7a1f3d' if nuevo else '#d9ccaa'); d = ImageDraw.Draw(im)
     d.rectangle((14, 14, W - 15, H - 15), outline='#f2c230' if nuevo else '#8a7250', width=12)
     def centrado(texto, y, tam, color):
         f = ImageFont.truetype(LETRA, tam)
         while d.textlength(texto, font=f) > W - 80: tam -= 4; f = ImageFont.truetype(LETRA, tam)
         d.text((W / 2, y), texto, font=f, fill=color, anchor='mm')
-    centrado('CLASES GRATIS', 124, 104, '#ffe3a8' if nuevo else '#7a1f3d'); centrado(nombre, 258, 66, '#ffffff' if nuevo else '#3a2a1c')
+    centrado('CLASES GRATIS', 124, 104, '#ffe3a8' if nuevo else '#7a1f3d')
     im.save(n)
 
 
@@ -149,13 +148,18 @@ def frente(v, cuidado):
     for z in (.14, 1.12): caja('travesanio', fe, ancho / 2 - .06, 0, z, ancho - .14, .05, .06, .01, padre=hoja)
 
 
-def cartel_de_entrada(v, nombre, nuevo):
-    (x0, _), (y0, _) = v['x'], v['y']; vertical = v['razon'] < 1; n = f't-cartel-{int(nuevo)}.png'; dibujo_del_cartel(n, nombre, nuevo)
-    x = -2.9 if vertical else -3.3; y = y0 - 1.25; ancho = 2.9 if vertical else 3.0; alto = ancho * .4; z = .95
+def medidas_del_cartel(v):
+    (y0, _) = v['y']; vertical = v['razon'] < 1
+    return (-2.9 if vertical else -3.3), y0 - 1.25, (2.9 if vertical else 3.0), .95
+
+
+def cartel_de_entrada(v, nuevo):
+    n = f't-cartel-{int(nuevo)}.png'; dibujo_del_cartel(n, nuevo)
+    x, y, ancho, z = medidas_del_cartel(v); alto = ancho * .4
     for s in (-1, 1): cil('poste-c', mat('poste-c', 0x23282d, .35, .6), (x + s * ancho * .38, y + .05, z / 2 - .15), .05, z - .2)
     g = vacio('tablero', (x, y, z), (-.6, 0 if nuevo else .07, 0))
     caja('marco-c', mat('marco-c', 0xf2c230 if nuevo else 0x7a5a38, .5), 0, .04, 0, ancho + .1, .06, alto + .1, .03, padre=g)
-    c = cartel(f'nombre-{int(nuevo)}', n, 0, -.032, 0, ancho, alto); c.parent = g
+    c = cartel(f'clases-{int(nuevo)}', n, 0, -.032, 0, ancho, alto); c.parent = g
 
 
 def arbol(x, y, radio=1.15):
@@ -241,50 +245,13 @@ def sentado(x, y, giro, i, **mas):
     return gente.sentado_en(x, y, giro, semilla=400 + i, **pedido)
 
 
-def profe(x, y, giro):
-    gente.parado(x, y, giro, semilla=12, edad='adulto', sexo='f', manos='silbato', largo=True, remera='0f4c57', vivo='f2c230', short='1b2f52')
-
-
 def adulto(x, y, giro, i, sexo='f', **mas):
     remera, vivo = REMERAS[(i + 2) % len(REMERAS)]
     pedido = dict(remera=remera, vivo=vivo, edad='adulto', sexo=sexo, manos='libres', largo=True); pedido.update(mas)
     return gente.parado(x, y, giro, semilla=500 + i, **pedido)
 
 
-def jugando(x, y, i):
-    """Dos chicos en las puntas de una mesa."""
-    chico(x - 1.78, y + .14, DERECHA, i); chico(x + 1.78, y - .14, IZQUIERDA, i + 1)
-
-
-def fila(x, y, paso, i, cuantos, giro):
-    """Los que esperan su turno, uno atrás del otro."""
-    for k in range(cuantos): chico(x + paso[0] * k, y + paso[1] * k, giro, i + k, 'paleta' if k == 0 else 'libres')
-
-
 # ---------- las dos etapas ----------
-def recien_abierta(v):
-    (x0, x1), (y0, y1) = v['x'], v['y']; vertical = v['razon'] < 1; (mx, my), (cx, cy) = v['mesas'][0], v['mesas'][1]
-    piso(v, False); paredon(v, False); casa(v, False); frente(v, False); cartel_de_entrada(v, 'Escuelita de Dana', False)
-    mesa(mx, my, gastada=True, paletas=False)
-    if vertical: ex, ey = cx, cy - .4
-    else: ex, ey = cx + .2, cy
-    red_de_entrecasa(ex, ey)
-    jugando(mx, my, 0); profe(mx - (2.3 if vertical else 1.2), my + (1.9 if vertical else 2.0), DERECHA if vertical else ADELANTE)
-    balde_de_pelotas(mx - (1.9 if vertical else .2), my + (1.6 if vertical else 1.9))
-    chico(ex - 1.7, ey + .1, DERECHA, 2); chico(ex + 1.7, ey - .1, IZQUIERDA, 3)
-    bx, by = (x1 - 1.3, my + 2.0) if vertical else (x1 - 2.2, 1.2)
-    banco(bx, by, 2.0, 0, True); sentado(bx - .4, by, ADELANTE, 4, asiento=.46); maceta(bx + 1.0, by + .1, .7)
-    arbol(x1 - 1.35, y1 - 1.25, 1.0 if vertical else 1.15)
-    caja_de_carton(x0 + .7, y1 - 1.9, 0, .9, .7, .55, 1.4); caja_de_carton(x0 + .55, y1 - 1.1, 0, .6, .6, .45, -.3); caja_de_carton(x0 + .7, y1 - 1.9, .56, .6, .5, .4, 1.7)
-    silla(x0 + .7, y1 - 3.0, .5, 0x8a7a66); silla(x0 + 1.4, y1 - 3.4, -.4, 0x8a7a66)
-    soga_con_ropa((x0 + .25, y0 + 4.2), (x0 + (3.3 if vertical else 5.0), y0 + 4.2))
-    maceta(x1 - .6, y0 + .7, .8); maceta(x1 - 1.25, y0 + .55, .55); perro(x1 - 2.0 if vertical else 2.5, y0 + 1.4, -.4); balde_de_pelotas(x0 + 1.0, y0 + 2.0, lleno=False)
-    bicicleta(2.9 if vertical else 3.6, y0 - .75, 0)
-    for i in range(16):
-        rs = np.random.RandomState(40 + i); lado = rs.randint(3)
-        x, y = (x0 + rs.uniform(.1, .35), rs.uniform(y0 + .3, y1)) if lado == 0 else (x1 - rs.uniform(.1, .35), rs.uniform(y0 + .3, y1)) if lado == 1 else (rs.uniform(x0, x1), y1 - rs.uniform(.1, .35))
-        yuyos(x, y, i)
-    pelotas_sueltas(mx, my - .2, 14, 2.6, 1.6, 5)
 
 
 def cancha_pintada(v):
@@ -295,73 +262,36 @@ def cancha_pintada(v):
     caja('cancha', mat('cancha-azul', 0x2f6f9e, .55, coat=.15, bump=('ruido', 14, .12, .005)), cx, cy, .008, ax, ay, .006, 0)
 
 
-def ronda(x, y, i):
-    """Los más chicos, en ronda alrededor de los conos."""
-    for k, (dx, dy) in enumerate(((0, .9), (.85, .3), (.55, -.75), (-.55, -.75), (-.85, .3))):
-        chico(x + dx * 1.2, y + dy * 1.15, math.atan2(-dx, dy), i + k, 'paleta'); cono_de_marcar(x + dx * .45, y + dy * .45, (AMARILLO, NARANJA)[k % 2])
-
-
-def merienda_servida(x, y, i):
-    merienda_larga(x, y, 2.6)
-    for k, dx in enumerate((-.8, 0, .8)): chico(x + dx, y - .85, ATRAS, i + k, 'libres')
-    adulto(x - 1.6, y + .1, DERECHA, 1)
-
-
-def los_del_banco(x, y, i):
-    banco(x, y, 2.8, 0)
-    for k, dx in enumerate((-.9, 0, .9)): sentado(x + dx, y, ADELANTE, i + k, asiento=.46)
-
-
-def llena(v):
-    (x0, x1), (y0, y1) = v['x'], v['y']; vertical = v['razon'] < 1
-    piso(v, True); cancha_pintada(v); paredon(v, True); casa(v, True); frente(v, True); cartel_de_entrada(v, 'Escuelita de Dana', True)
-    dibujo_del_mural('t-mural.png')
-    if vertical: cartel('mural', 't-mural.png', 1.05, y1 - .14, 1.62, 4.7, 1.01)
+def mural(v):
+    (x0, x1), (y0, y1) = v['x'], v['y']; dibujo_del_mural('t-mural.png')
+    if v['razon'] < 1: cartel('mural', 't-mural.png', 1.05, y1 - .14, 1.62, 4.7, 1.01)
     else: cartel('mural', 't-mural.png', .6, y1 - .14, 1.65, 9.6, 2.06)
-    mesas = v['mesas']
-    for k, (x, y) in enumerate(mesas): mesa(x, y, paletas=False); jugando(x, y, 2 * k)
-    i = 6
-    if vertical:
-        for k, (x, y) in enumerate(mesas):   # la fila de cada mesa, a lo ancho para que ninguno tape al otro
-            lado = -1 if k % 2 else 1; fila(x + lado * 2.65, y + .1, (lado * .78, 0), i, 3, IZQUIERDA if lado > 0 else DERECHA); i += 3
-            chico(x - lado * 3.45, y - 1.0, ATRAS if lado > 0 else ADELANTE, i, 'libres'); i += 1
-        profe(-2.6, 1.85, DERECHA); balde_de_pelotas(-1.95, 1.9)
-        merienda_servida(-2.1, y1 - 2.0, i); i += 3
-        los_del_banco(2.55, y1 - 2.0, i); i += 3
-        arbol(x1 - .5, y1 - .95, .58)
-        ronda(-2.4, -6.45, i); i += 5
-        rayuela(2.6, -8.0); chico(2.6, -5.9, ADELANTE, i, 'libres'); chico(3.6, -7.7, IZQUIERDA, i + 1, 'libres'); chico(1.6, -7.1, DERECHA, i + 2, 'libres'); i += 3
-        maceta(x0 + .45, -8.25); maceta(x1 - .45, -8.25); maceta(x1 - .45, -5.2, .85)
-    else:
-        for k, (x, y) in enumerate(mesas): fila(x - 1.0, y + 1.6, (.95, 0), i, 3, ADELANTE); i += 3
-        profe(-2.7, -2.3, ADELANTE); balde_de_pelotas(-2.15, -2.05)
-        merienda_servida(-7.6, y1 - 2.1, i); i += 3
-        los_del_banco(7.0, y1 - 2.1, i); i += 3
-        arbol(x1 - .9, y1 - 1.1, .85)
-        ronda(-8.4, -2.9, i); i += 5
-        rayuela(8.6, -3.9); chico(8.6, -.95, ADELANTE, i, 'libres'); chico(9.6, -3.4, IZQUIERDA, i + 1, 'libres'); chico(7.6, -2.9, DERECHA, i + 2, 'libres'); i += 3
-        maceta(x0 + .5, y0 + .45); maceta(x1 - .5, y0 + .45); maceta(-2.6, y0 + .4, .85); maceta(2.6, y0 + .4, .85)
-    # los padres en la vereda y los que llegan
-    chico(.25, y0 - 1.0, ATRAS, i, 'libres'); adulto(-.55, y0 - 1.1, ATRAS, 3); chico(1.5, y0 - 1.35, ATRAS, i + 1, 'libres')
-    adulto(2.35, y0 - 1.15, ATRAS, 4, 'm'); adulto(3.2, y0 - 1.3, -2.6, 5); adulto(3.95 if vertical else 4.2, y0 - 1.05, 2.7, 6, edad='mayor')
-    # lo de la fiesta
+
+
+def banderines_y_luces(v):
+    """Los banderines y las guirnaldas, sobre las paredes para no tapar a nadie."""
+    (x0, x1), (y0, y1) = v['x'], v['y']
     for s, x in ((1, x0), (-1, x1)):
         banderines((x, y1 - .1), (x, y0 + 8.6), 1.95, hacia=s * .3); banderines((x, y0 + 8.6), (x, y0 + .2), 1.95, hacia=s * .3)
         guirnalda_de_luces((x + s * .12, y1 - .2), (x + s * .12, y0 + 8.6), 2.25); guirnalda_de_luces((x + s * .12, y0 + 8.6), (x + s * .12, y0 + .3), 2.25)
     banderines((x0, y1 - .18), (0, y1 - .18), 2.66, .15); banderines((0, y1 - .18), (x1, y1 - .18), 2.66, .15)
-    balde_de_pelotas(x1 - .6, mesas[0][1] + 2.0)
-    pelotas_sueltas(mesas[0][0], mesas[0][1], 26, 3.4 if vertical else 7.0, 3.0, 7)
 
 
-def dibujar(vista, etapa, ancho, muestras):
-    v = VISTAS[vista]; alto = round(ancho / v['razon']); s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = ancho, alto
-    gente.preparar()
-    (recien_abierta if etapa == 'abierta' else llena)(v)
-    S.camara_que_lo_encuadra(v, v['frente'], lejos=2.8); S.encender(v, True)
-    for o in list(s.objects):
-        if o.name.startswith('bola') and o.location.z < -40: o.hide_render = True
-    sacar(f'patio-{vista}-{etapa}.png', ancho, alto, muestras)
+def yuyos_en_los_bordes(v):
+    (x0, x1), (y0, y1) = v['x'], v['y']
+    for i in range(16):
+        rs = np.random.RandomState(40 + i); lado = rs.randint(3)
+        x, y = (x0 + rs.uniform(.1, .35), rs.uniform(y0 + .3, y1)) if lado == 0 else (x1 - rs.uniform(.1, .35), rs.uniform(y0 + .3, y1)) if lado == 1 else (rs.uniform(x0, x1), y1 - rs.uniform(.1, .35))
+        yuyos(x, y, i)
 
 
-if __name__ == '__main__':
-    vista, etapa, ancho, muestras = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); limpiar(); dibujar(vista, etapa, ancho, muestras)
+def trastos(v):
+    """Las cajas y las sillas que quedaron en un rincón."""
+    (x0, _), (_, y1) = v['x'], v['y']
+    caja_de_carton(x0 + .7, y1 - 1.9, 0, .9, .7, .55, 1.4); caja_de_carton(x0 + .55, y1 - 1.1, 0, .6, .6, .45, -.3); caja_de_carton(x0 + .7, y1 - 1.9, .56, .6, .5, .4, 1.7)
+    silla(x0 + .7, y1 - 3.0, .5, 0x8a7a66); silla(x0 + 1.4, y1 - 3.4, -.4, 0x8a7a66)
+
+
+def lineas_de_la_ropa(v):
+    (x0, _), (y0, _) = v['x'], v['y']
+    soga_con_ropa((x0 + .25, y0 + 4.2), (x0 + (3.3 if v['razon'] < 1 else 5.0), y0 + 4.2))

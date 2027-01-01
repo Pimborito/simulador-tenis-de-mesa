@@ -31,13 +31,13 @@ export async function retratoDe(quien, como) {
 }
 
 /**
- * La persona sentada, a su edad, en su cama de la habitación o atrás del escritorio de la oficina: el pelo de atrás, el cuerpo, la cabeza y la cabeza con los ojos cerrados. Cada parte, `{ foto: ImageBitmap, lugar: [x, y, ancho, alto] }` de 0 a 1 sobre la foto de la pieza.
- * @param {{ aspecto: object, sexo: 'm'|'f', edad?: number, ropa: [string, string] }} quien @param {'celular'|'pc'} vista @param {'cuarto'|'oficina'} [lugar] dónde está sentada
+ * La persona en su lugar de una pantalla, a su edad: sentada en su cama de la habitación o atrás del escritorio de la oficina, o parada en el patio de la escuelita. El pelo de atrás, el cuerpo, la cabeza y, sentada, la cabeza con los ojos cerrados. Cada parte, `{ foto: ImageBitmap, lugar: [x, y, ancho, alto] }` de 0 a 1 sobre su foto.
+ * @param {{ aspecto: object, sexo: 'm'|'f', edad?: number, ropa: [string, string] }} quien @param {'celular'|'pc'} vista @param {'cuarto'|'oficina'|'patio'} [lugar] dónde está
  */
 export const sentada = (quien, vista, lugar = 'cuarto') => pedir({ que: 'sentada', quien, como: { vista, lugar } });
 
 const aca = (ruta) => new URL(ruta, import.meta.url).href;
-/** Los archivos que hacen falta para pintar a cualquiera sentado, con una forma de pantalla (en la oficina, `oficina-celular` u `oficina-pc`). */
+/** Los archivos que hacen falta para pintar a cualquiera sentado, con una forma de pantalla (en la oficina o en el patio, con el lugar adelante: `oficina-celular`, `patio-pc`). */
 export async function archivosSentados(vista) {
   const carpeta = `sentado/${vista}/`; const { piezas, sombras } = await (await fetch(aca(`${carpeta}medidas.json`))).json();
   return [`${carpeta}medidas.json`, 'sentado/curvas.json', ...[...Object.keys(piezas).flatMap((p) => (p === 'anteojos' ? [p] : [p, `${p}-clases`])), ...Object.keys(sombras).map((s) => `sombra-${s}`)].map((p) => `${carpeta}piezas/${p}.webp`)].map(aca);
