@@ -1,4 +1,4 @@
-// La heladera suelta, con los casos de prueba: la misma pantalla del juego.
+// La repisa suelta, con los casos de prueba: la misma pantalla del juego.
 import { abrirSuelta } from '../comun/pantalla/suelta.js';
 import { pantalla, pantallaDelEntrenador } from './pantalla.js';
 import { CASOS } from './prueba/casos.js';

@@ -1,5 +1,5 @@
-// El portarretratos de la familia, que está en la habitación y en la oficina: quiénes salen y cómo se pinta su foto. Aparece solo con pareja o hijos, y abre la heladera.
-import { conCara, ropaDeFamiliar } from '../../heladera-01/datos.js';
+// El portarretratos de la familia, que está en la habitación y en la oficina: quiénes salen y cómo se pinta su foto. Aparece solo con pareja o hijos, y abre la repisa de los retratos.
+import { conCara, ropaDeFamiliar } from '../../repisa-01/datos.js';
 import { retratoDe } from '../persona/persona.js';
 import { entrePuntas, foto, lienzo } from './armado.js';
 

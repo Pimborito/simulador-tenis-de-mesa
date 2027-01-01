@@ -1,4 +1,4 @@
-// Los casos para probar la heladera: familias armadas a mano sobre partidas ya jugadas o situaciones del motor.
+// Los casos para probar la repisa: familias armadas a mano sobre partidas ya jugadas o situaciones del motor.
 
 export { NICO } from '../../comun/prueba/nico.js';
 

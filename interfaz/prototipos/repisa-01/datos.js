@@ -1,4 +1,4 @@
-// De lo que contesta la API a lo que se ve en la heladera. Funciones puras: no tocan la pantalla.
+// De lo que contesta la API a lo que se ve en la repisa. Funciones puras: no tocan la pantalla.
 
 const MENOR_DE_FOTO = 6; // más chicos no hay figura para la foto: va un dibujo hecho por ellos
 const DIBUJOS = 3;
@@ -15,7 +15,7 @@ export const ropaDeFamiliar = ({ nombre }) => ROPAS[huella(nombre) % ROPAS.lengt
 /** De quién se puede pintar la cara: hace falta cómo es (la API lo manda en `aspecto`) y que tenga edad para una foto. */
 export const conCara = ({ aspecto, edad }) => Boolean(aspecto) && (edad === undefined || edad >= MENOR_DE_FOTO);
 
-/** La pareja y los hijos, con lo que se pega de cada uno. */
+/** La pareja y los hijos, con lo que va en el cuadro de cada uno. */
 function personas({ pareja, hijos }) {
   return {
     pareja: pareja && { ...conClase(pareja), quien: 'pareja', parentesco: pareja.conviven ? 'Tu pareja · viven juntos' : 'Tu pareja · de novios' },
@@ -27,7 +27,7 @@ function personas({ pareja, hijos }) {
   };
 }
 
-/** La casa en la nota: si los chicos entran, lo que se puede sumar y el arreglo pendiente. */
+/** La casa en su papel: si los chicos entran, lo que se puede sumar y el arreglo pendiente. */
 function laCasa({ lugar, arreglo, vivienda }) {
   const pendientes = [...(lugar.falta ? ['Falta lugar para los chicos'] : []), ...(arreglo ? ['Hay un arreglo pendiente'] : [])];
   const donde = vivienda.actual === 'alquiler' ? 'Casa alquilada' : vivienda.nombre;
@@ -44,7 +44,7 @@ function esteMomento({ etapa, familia, plantilla, acciones }) {
   return { etapa, va: veces > 0, veces };
 }
 
-export function heladeraALaVista({ etapa, fecha, saldo, familia, bienes, plantilla, acciones }) {
+export function repisaALaVista({ etapa, fecha, saldo, familia, bienes, plantilla, acciones }) {
   const { pareja, hijos } = personas(familia);
   return {
     fecha, saldo, etapa, pareja, hijos, hayFamilia: familia.hayFamilia,

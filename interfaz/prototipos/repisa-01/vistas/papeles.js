@@ -1,7 +1,8 @@
-// El papel de cada cosa de la heladera cuando se saca: la pareja, los hijos, la ecografía y la casa.
+// El papel de cada cosa de la repisa cuando se saca: la pareja, los hijos, la ecografía y la casa.
 
 import { deCerca, limpio, renglon } from '../../comun/objetos/piezas.js';
-import { ecografia, iman, tarjeta } from './foto.js';
+import { ecografia, retrato } from './cuadro.js';
+import { notaDeLaCasa } from './repisa.js';
 
 const grande = (contenido) => `<div class="objeto">${contenido}</div>`;
 
@@ -27,7 +28,7 @@ function estaSemana({ etapa, va, veces, puede }) {
 
 export function papelDePersona(p, tiempo) {
   const cual = p.quien === 'pareja' ? 'pareja' : 'hijo';
-  return deCerca(grande(tarjeta(p)), `<h2>${limpio(p.nombre)}</h2><p class="nota">${p.parentesco}</p>${barra(p)}
+  return deCerca(grande(retrato(p)), `<h2>${limpio(p.nombre)}</h2><p class="nota">${p.parentesco}</p>${barra(p)}
     ${p.enCrisis ? `<p class="ojo">${EN_CRISIS[cual]}</p>` : ''}<p class="como-se-cuida">${COMO_SE_CUIDA[tiempo.etapa]}</p>${estaSemana(tiempo)}`, 'de-familia');
 }
 
@@ -49,6 +50,6 @@ function lugar({ hijosEnCasa, falta, sumar }, entran) {
 
 const arreglo = (a) => (a ? `<section class="asi-quedaria"><h3>Arreglo pendiente</h3><p>Hay que arreglar algo de la casa: <b>${entera(a.costo.texto)}</b>. Hasta pagarlo no descansás mejor ahí.</p>${a.puede ? '<button class="tinta" data-a="arreglar">Arreglarlo</button>' : `<p class="ojo">${limpio(a.motivo)}.</p>`}</section>` : '');
 
-export const papelDeLaCasa = (casa) => deCerca(grande(`<span class="tarjeta de-casa"><strong>La casa</strong><span>${limpio(casa.vivienda)}</span>${iman('verde')}</span>`),
+export const papelDeLaCasa = (casa) => deCerca(grande(`<span class="de-la-casa">${notaDeLaCasa(`<span>${limpio(casa.vivienda)}</span>`)}</span>`),
   `<h2>La casa</h2><p class="nota">${limpio(casa.vivienda)}</p>${arreglo(casa.arreglo)}${lugar(casa.lugar, casa.entran.replace(/^Entran? /, ''))}
   <p class="como-se-cuida">Comprar o vender la casa está en Mis ahorros.</p><button class="linea" data-a="ahorros">Ir a Mis ahorros</button>`, 'de-familia');

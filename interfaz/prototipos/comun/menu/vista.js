@@ -14,11 +14,11 @@ const LA_FAMILIA = { texto: 'Mi familia', pendiente: 'retrato', dibujo: () => fi
 const LUGARES = {
   jugador: {
     habitacion: { texto: 'Habitación', dibujo: puerta }, cuaderno: { texto: 'Mi semana' }, laptop: { texto: 'Torneos' }, perfil: { texto: 'Mi perfil', pendiente: 'jugador', dibujo: ({ cara }) => `<img class="menu-cara" src="${cara}" alt="" decoding="sync">` },
-    club: { texto: 'Mi club', pendiente: 'bandera', dibujo: ({ escudo }) => escudo }, lata: { texto: 'Mis ahorros' }, album: { texto: 'Mi álbum' }, celular: { texto: 'Mi celular' }, heladera: LA_FAMILIA,
+    club: { texto: 'Mi club', pendiente: 'bandera', dibujo: ({ escudo }) => escudo }, lata: { texto: 'Mis ahorros' }, album: { texto: 'Mi álbum' }, celular: { texto: 'Mi celular' }, repisa: LA_FAMILIA,
   },
   entrenador: { oficina: { texto: 'Oficina', dibujo: puerta }, perfilDeEntrenador: { texto: 'Mi perfil', pendiente: 'jugador', dibujo: ({ cara }) => `<img class="menu-cara" src="${cara}" alt="" decoding="sync">` }, pizarra: { texto: 'Mis alumnos' }, clubDeEntrenador: { texto: 'Mi club', pendiente: 'bandera', dibujo: ({ escudo }) => escudo },
     laptopDeEntrenador: { texto: 'Torneos', pendiente: 'laptop', dibujo: () => figurita('laptop') },planilla: { texto: 'La semana', pendiente: 'tablilla', dibujo: () => figurita('tablilla') },
-    lataDeEntrenador: { texto: 'Mis ahorros', pendiente: 'lata', dibujo: () => figurita('lata') }, albumDeEntrenador: { texto: 'Mi álbum', pendiente: 'album', dibujo: () => figurita('album') }, celularDeEntrenador: { texto: 'Mi celular', pendiente: 'celular', dibujo: () => figurita('celular') }, heladeraDeEntrenador: LA_FAMILIA },
+    lataDeEntrenador: { texto: 'Mis ahorros', pendiente: 'lata', dibujo: () => figurita('lata') }, albumDeEntrenador: { texto: 'Mi álbum', pendiente: 'album', dibujo: () => figurita('album') }, celularDeEntrenador: { texto: 'Mi celular', pendiente: 'celular', dibujo: () => figurita('celular') }, repisaDeEntrenador: LA_FAMILIA },
 };
 
 function lugar([clave, { texto, pendiente = clave, dibujo = () => figurita(clave) }], d) {

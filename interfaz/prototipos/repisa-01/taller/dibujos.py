@@ -1,4 +1,4 @@
-"""Lo que va pegado en la heladera y no es de nadie en particular: los dibujos de los chicos y la ecografía. python3 dibujos.py <carpeta imagenes>"""
+"""Lo que va en los cuadros y no es de nadie en particular: los dibujos de los chicos y la ecografía. python3 dibujos.py <carpeta imagenes>"""
 import math, sys
 from pathlib import Path
 import cairocffi as C

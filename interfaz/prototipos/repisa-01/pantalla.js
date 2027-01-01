@@ -1,12 +1,12 @@
-// La heladera: la pareja, los hijos y la casa, del jugador y del entrenador. Qué lee de la API y qué hace cada botón propio; el manejo de los objetos está en `comun/objetos/pantalla.js`.
+// La repisa de los retratos: la pareja, los hijos y la casa, del jugador y del entrenador. Qué lee de la API y qué hace cada botón propio; el manejo de los objetos está en `comun/objetos/pantalla.js`.
 
 import { crearPantalla } from '../comun/objetos/pantalla.js';
 import { retratoDe } from '../comun/persona/persona.js';
 import { mayuscula } from '../perfil-01/datos.js';
-import { conCara, heladeraALaVista, ropaDeFamiliar } from './datos.js';
-import { IMAGENES } from './vistas/foto.js';
+import { conCara, repisaALaVista, ropaDeFamiliar } from './datos.js';
+import { IMAGENES } from './vistas/cuadro.js';
 import { papelDeLaCasa, papelDelEmbarazo, papelDePersona } from './vistas/papeles.js';
-import { vistaDeLaPuerta } from './vistas/puerta.js';
+import { vistaDeLaRepisa } from './vistas/repisa.js';
 
 const aca = (ruta) => new URL(ruta, import.meta.url);
 
@@ -21,7 +21,7 @@ const conSuCara = async (p, edad) => p && { ...p, cara: conCara(p) ? await retra
 
 const leerDe = (etapa) => async (servicio) => {
   const [deLaEtapa, { saldo }, familia, bienes] = await Promise.all([DE_LA_ETAPA[etapa](servicio), ...['economia', 'familia', 'bienes'].map((p) => servicio.ver(p))]);
-  const datos = heladeraALaVista({ etapa, saldo, familia, bienes, ...deLaEtapa });
+  const datos = repisaALaVista({ etapa, saldo, familia, bienes, ...deLaEtapa });
   const [pareja, ...hijos] = await Promise.all([conSuCara(datos.pareja, datos.pareja?.edad), ...datos.hijos.map((h) => conSuCara(h))]);
   return { ...datos, pareja, hijos };
 };
@@ -35,9 +35,9 @@ const OBJETOS = {
 
 const armar = (etapa, ahorros) => crearPantalla({
   etapa,
-  lugar: { titulo: 'Mi familia', nombre: 'La heladera de tu casa' },
-  hojas: ['puerta', 'papeles'].map((h) => aca(`estilos/${h}.css`)),
-  leer: leerDe(etapa), vista: vistaDeLaPuerta, objetos: OBJETOS,
+  lugar: { titulo: 'Mi familia', nombre: 'La repisa con las fotos de tu casa' },
+  hojas: ['repisa', 'papeles'].map((h) => aca(`estilos/${h}.css`)),
+  leer: leerDe(etapa), vista: vistaDeLaRepisa, objetos: OBJETOS,
   fotos: () => IMAGENES,
   acciones: ({ mandar, irA }) => ({
     cuaderno: () => irA('cuaderno'),

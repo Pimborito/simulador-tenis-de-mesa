@@ -9,7 +9,7 @@ import { pantalla as crear } from '../crear-01/pantalla.js';
 import { pantalla as album, pantallaDelEntrenador as albumDeEntrenador } from '../album-01/pantalla.js';
 import { pantalla as cuaderno } from '../cuaderno-02/pantalla.js';
 import { pantalla as habitacion } from '../habitacion-01/pantalla.js';
-import { pantalla as heladera, pantallaDelEntrenador as heladeraDeEntrenador } from '../heladera-01/pantalla.js';
+import { pantalla as repisa, pantallaDelEntrenador as repisaDeEntrenador } from '../repisa-01/pantalla.js';
 import { pantalla as lata, pantallaDelEntrenador as lataDeEntrenador } from '../lata-01/pantalla.js';
 import { pantalla as perfil } from '../perfil-01/pantalla.js';
 import { pantalla as perfilDeEntrenador } from '../perfil-01/entrenador.js';
@@ -24,7 +24,7 @@ import { pantalla as pizarra } from '../pizarra-01/pantalla.js';
 import { pantalla as planilla } from '../planilla-01/pantalla.js';
 import { cargarTodo, mostrarCarga } from './carga.js';
 
-const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular, resumen, tipo, oficina, pizarra, planilla, perfilDeEntrenador, lataDeEntrenador, albumDeEntrenador, laptopDeEntrenador, celularDeEntrenador, clubDeEntrenador, salon, heladera, heladeraDeEntrenador };
+const PANTALLAS = { portada, crear, habitacion, cuaderno, laptop, perfil, club, lata, album, celular, resumen, tipo, oficina, pizarra, planilla, perfilDeEntrenador, lataDeEntrenador, albumDeEntrenador, laptopDeEntrenador, celularDeEntrenador, clubDeEntrenador, salon, repisa, repisaDeEntrenador };
 const vidas = crearVidas(new URL('./trabajador.js', import.meta.url)); const DE_UNA_VIDA = (clave) => Boolean(PANTALLAS[clave].etapa); // las que no dicen de qué etapa son, no son de ninguna vida
 let puesta = null; // { clave, datos, salida, alVolver }: la que se ve, cómo se apaga lo suyo y qué hace con el botón de volver
 let yendo = false;

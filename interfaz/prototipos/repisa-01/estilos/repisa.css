@@ -1,0 +1,48 @@
+/* La pared con las repisas y lo que tienen apoyado. Cada fila se apoya en su repisa de la foto (`--apoyo`, de 0 a 100 % desde arriba, como `ESTANTES` de `taller/repisa.py`). */
+
+#escena { background-image: url(../imagenes/repisa-pc.webp); container-type: size; }
+.la-repisa { position: absolute; inset: 0; }
+.fila { position: absolute; left: var(--desde); width: var(--ancho); bottom: calc(100% - var(--apoyo)); display: flex; justify-content: center; align-items: flex-end; gap: 3.5cqw; }
+.de-arriba { --apoyo: 52%; --desde: 5%; --ancho: 57%; }
+.de-abajo { --apoyo: 90%; --desde: 5%; --ancho: 57%; gap: 2cqw; }
+.apoyado { padding: 0; transition: scale .18s, translate .18s; transform-origin: 50% 100%; }
+.apoyado:hover, .apoyado:focus-visible { scale: 1.035; }
+.fila > * { flex: none; width: var(--w); }
+.la-pareja, .sin-fotos { --w: 16.5cqw; } .la-eco { --w: 13.5cqw; } .un-hijo { --w: 12.5cqw; }
+.adorno { filter: drop-shadow(0 .4cqh .4cqh #0006); } .adorno.trofeo { --w: 12cqw; margin-bottom: -.3cqh; } .adorno.planta { --w: 14cqw; margin-bottom: -.3cqh; }
+
+/* El cuadro: el paspartú con la foto y, encima, la moldura. Las medidas salen de su ancho. */
+.cuadro { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; container-type: inline-size; filter: drop-shadow(0 3px 5px #0007); }
+.paspartu { position: absolute; inset: 7.5cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; padding: 4cqw; background: #fbf5e4; box-shadow: inset 0 0 3cqw #0000001f; text-align: center; }
+.moldura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.foto, .silueta { display: block; width: 100%; aspect-ratio: 1; flex: none; object-fit: cover; }
+.foto.cara { background: linear-gradient(#bfe0ec, #f6ead0); object-position: 50% 20%; }
+.silueta { display: grid; place-items: center; background: radial-gradient(circle at 50% 36%, #b9a58c 0 19%, #0000 19.6%), radial-gradient(ellipse 56% 44% at 50% 104%, #b9a58c 0 99%, #0000), linear-gradient(#e9dcc0, #f6ead0); }
+.silueta b { margin-top: -28%; color: #fdfaf0; font: 700 18cqw k; }
+.de-eco .foto { aspect-ratio: 13 / 10; }
+.nombre { display: block; max-width: 100%; overflow: hidden; color: var(--lapiz); font: 700 12cqw/1.25 k; white-space: nowrap; text-overflow: ellipsis; }
+.de-eco .nombre { font-size: 9cqw; }
+.de-dibujo .nombre { color: #c0392b; }
+.cuadro .estado { position: absolute; right: -5cqw; top: -2cqw; padding: .8cqw 4cqw 1.2cqw; rotate: 5deg; background: var(--color); box-shadow: 0 1.5cqw 2cqw #0005; color: #17301f; font: 700 9cqw/1.3 k; white-space: nowrap; }
+.muy-bien { --color: #9fe0a8; } .bien { --color: #e4ee9a; } .distante { --color: #ffc27a; } .en-crisis { --color: #ff9a8c; }
+.sin-fotos .paspartu { color: var(--lapiz); font: 700 11cqw/1.35 k; }
+.sin-fotos { display: block; }
+
+/* La casa, en una hoja rayada clavada en la pared. */
+.la-casa { position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: -2deg; container-type: inline-size; transform-origin: 50% 0; }
+.nota-clavada { position: relative; display: grid; gap: 1cqw; padding: 10cqw 7cqw 6cqw; background: repeating-linear-gradient(#fff3b0 0 11.5cqw, #d9c46a 11.5cqw 12cqw); box-shadow: 0 3cqw 5cqw #0d2a2466; color: var(--lapiz); text-align: left; font: 700 8.4cqw/12cqw k; }
+.nota-clavada strong { color: var(--tinta); font: italic 13cqw/1.1 b; text-transform: uppercase; }
+.nota-clavada em { display: block; color: var(--rojo); font-style: normal; } .nota-clavada small { color: var(--suave); font-size: 6.6cqw; }
+.chinche { position: absolute; left: 50%; top: -6cqw; width: 17cqw; translate: -50% 0; filter: drop-shadow(0 1.6cqw 1.6cqw #0007); }
+.la-casa { --x: 68%; --y: 17%; --w: 21%; }
+
+@media (max-aspect-ratio: 1/1) {
+  #escena { background-image: url(../imagenes/repisa-celular.webp); }
+  .fila { gap: 7cqw; }
+  .de-arriba { --apoyo: 43%; --desde: 5%; --ancho: 90%; }
+  .de-abajo { --apoyo: 68%; --desde: 5%; --ancho: 90%; gap: 4cqw; }
+  .la-pareja { --w: 41cqw; } .la-eco { --w: 33cqw; } .un-hijo { --w: 25.5cqw; }
+  .la-repisa[data-hijos="1"] .un-hijo { --w: 36cqw; } .la-repisa[data-hijos="2"] .un-hijo { --w: 34cqw; }
+  .sin-fotos { --w: 50cqw; } .adorno.trofeo { --w: 30cqw; } .adorno.planta { --w: 38cqw; }
+  .la-casa { --x: 23%; --y: 74.5%; --w: 54%; }
+}
