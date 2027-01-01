@@ -34,11 +34,15 @@ export function arrancarAtributos(usuario, entrenador) {
     lectura: lecturaTactica,
     banco: media(['cabeza', 'lecturaTactica']) + Math.min(A.bancoMaximoPorPartidos, partidos * A.bancoPorPartidos),
     planificacion: consistencia,
-    trato: usuario.relacionProfe ?? 50,
+    trato: media(Object.keys(ATRIBUTOS)) + ((usuario.relacionProfe ?? A.relacionNormal) - A.relacionNormal) * A.tratoPorRelacion,
     ojo: media(['lecturaTactica', 'consistencia']),
     gestion: media(['cabeza', 'consistencia']) + (titulosDe(entrenador.formacion).includes('administracion') ? A.gestionPorTitulo : 0),
   };
   for (const [clave, suma] of Object.entries(A.porPasado[entrenador.pasado?.clave] ?? {})) crudo[clave] += suma;
+  for (const [tipo, { grupo }] of Object.entries(TIPOS_DE_ENTRENADOR)) {
+    const suyos = CLAVES.filter((k) => ATRIBUTOS_DE_ENTRENADOR[k].grupo === grupo);
+    for (const k of suyos) crudo[k] += A.ajusteDeGrupo[tipo] / suyos.length;
+  }
   const promedio = CLAVES.reduce((s, k) => s + crudo[k], 0) / CLAVES.length;
   const sesgos = CLAVES.map((k) => (crudo[k] - promedio) * A.peso);
   // Se achica todo junto (sigue sumando cero) para no apartarse de más ni salirse de la escala.

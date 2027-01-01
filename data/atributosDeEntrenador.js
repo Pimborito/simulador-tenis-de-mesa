@@ -31,7 +31,11 @@ export const TIPO_NATURAL_POR_PASADO = { comedor: 'conductor', club: 'conductor'
 export const ARRANQUE_DE_ATRIBUTOS = {
   peso: 0.5, apartaHasta: 10,
   cabezaPorPresion: 15, // lo que suma a Cabeza haber vivido la presión (conoceLaCabeza, 0 a 1)
-  bancoPorPartidos: 0.02, bancoMaximoPorPartidos: 10,
+  bancoPorPartidos: 0.02, bancoMaximoPorPartidos: 3,
+  // Trato sale de su nivel como jugador, corregido por cómo se llevaba con su profe: la relación sola (otra escala) decidía el tipo natural (v0.180.0).
+  tratoPorRelacion: 0.15, relacionNormal: 65,
+  // Lo que suma cada grupo al arrancar para que los tres compitan parejo como tipo natural; se reparte entre sus atributos.
+  ajusteDeGrupo: { formador: 3, estratega: -4, conductor: 1 },
   gestionPorTitulo: 10, // con Administración
   // Arrancar de ayudante sin vida de jugador (DE_AYUDANTE de data/carrera.js).
   porPasado: {
