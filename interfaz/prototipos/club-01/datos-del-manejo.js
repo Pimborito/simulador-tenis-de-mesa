@@ -24,6 +24,14 @@ const SIN_CAMBIO = {
   administrador: (v, c) => v === c.personal.administrador,
   kinesiologo: (v, c) => v === c.personal.kinesiologo,
   communityManager: (v, c) => v === c.personal.communityManager,
+  mesas: (v) => !v,
+  mesasDeTorneo: (v) => !v,
+  venderMesas: (v) => !v,
+  renovarMesas: (v) => !v,
+  financiar: (v) => !v,
+  mejorar: (v) => !v.length,
+  renovarMejoras: (v) => !v.length,
+  venderMejoras: (v) => !v.length,
 };
 
 /** El `decisiones.club` que queda después de elegir `valor` en `que`. */

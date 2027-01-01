@@ -1,0 +1,27 @@
+/* El salón a pantalla entera: el dibujo entra completo debajo de la barra de arriba, sin recortarse, y encima van los lugares para tocar y sus carteles. */
+:root { --razon: 16 / 9; --cabecera: 50px; }
+#escena { --libre: calc(var(--alto) - var(--cabecera)); --ancho: min(100vw, calc(var(--libre) * (var(--razon)))); width: var(--ancho); height: calc(var(--ancho) / (var(--razon))); top: calc(var(--cabecera) + (var(--libre) - var(--ancho) / (var(--razon))) / 2); box-shadow: none; }
+body { background: rgb(34, 23, 18); }
+.el-salon { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.zona, .marca, .escudo { position: absolute; left: var(--x); top: var(--y); }
+.zona { width: var(--w); height: var(--h); border-radius: 8px; }
+.zona:hover { background: #ffe2a81c; } .zona:active { background: #ffe2a833; }
+.escudo { width: var(--w); height: var(--h); translate: -50% -50%; rotate: var(--giro); display: grid; place-items: center; pointer-events: none; }
+.escudo svg, .escudo img { width: 100%; height: 100%; }
+
+.marca { z-index: 1; translate: -50% -50%; min-height: 30px; padding: 2px 9px 3px; border: 1.5px solid #7a1f3d; border-radius: 4px; background: #f3e7cd; box-shadow: 0 2px 6px #0009; color: #7a1f3d; font: 700 clamp(12px, 1.9vh, 17px)/1.1 n, sans-serif; white-space: nowrap; }
+.marca::after { content: ''; position: absolute; inset: -7px -3px; } /* se puede tocar un poco más allá */
+.marca.no-se-puede { border-color: #6b5c58; color: #6b5c58; opacity: .85; }
+.marca.en-obra { border-color: #3b2416; background: #ffc53d; color: #3b2416; }
+.marca.anotada { border-color: #1f7a4d; background: #e4f5e6; color: #14583a; }
+.marca.gastada { border-color: #fff6e4; background: #b3261e; color: #fff6e4; }
+.marca.puesto { background: #16303f; border-color: #e0ad3a; color: #ffe3a8; }
+
+footer > .cartelito { margin-left: auto; }
+@media (max-aspect-ratio: 1/1) { :root { --razon: 393 / 760; } .marca { font-size: clamp(11px, 3.1vw, 16px); padding-inline: 6px; } }
+/* Celular acostado: el local casi no deja costado, así que el título, la fecha y la caja van debajo del botón del menú. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  :root { --cabecera: 0px; } .marca { font-size: 12px; min-height: 24px; }
+  body:has(> .del-menu) > header { top: 56px; left: 10px; } body > header p { font-size: 13px; }
+}
