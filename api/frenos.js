@@ -28,6 +28,8 @@ import { aceptarAuspicio, rechazarAuspicios, maximoDeAuspicios, comoEntraElAuspi
 import { estadoDelRetiro, retirarseDeEntrenador } from '../engine/carrera/retiro.js';
 import { describirOferta } from '../engine/redes/sponsors.js';
 import { precio } from '../engine/economia/cuenta.js';
+import { arreglarCasa, hacerLugar, motivoDeNoArreglar, motivoDeNoHacerLugar } from '../engine/economia/bienes.js';
+import { VIVIENDAS } from '../data/bienes.js';
 import { tratoDeLaFamilia } from '../engine/economia/familia.js';
 import { minuscula, concordancia, llenar } from '../engine/textos.js';
 import { pesos, cantidad, puntosEnPantalla } from './formato.js';
@@ -57,6 +59,7 @@ function textoDelTorneo({ medallas, puntos, esperados, aprobacion }) {
 const nombrar = (personas) => personas.map((x) => x.nombre).join(', ').replace(/, ([^,]*)$/, ' y $1');
 const nombreDelClub = (partida, id) => delClub(partida, id, id).club;
 const ok = { ok: true };
+const COMO_SE_LLAMA = { departamento: 'el departamento', casa: 'la casa' };
 /** Las opciones de cambiar el estudio o el trabajo (cada una trae su `cambio`), escritas. */
 const opcionesDeCambio = (partida, opciones) => opciones.map(({ clave, cambio }) => ({ clave, texto: cambio.carrera ? `Estudiar: ${CARRERAS[cambio.carrera].nombre}` : escribirElCambio(partida, cambio) }));
 const aplicarElCambio = (partida, f, clave) => { const elegida = f.opciones.find((o) => o.clave === clave); return elegida ? estudiarYTrabajar(partida, elegida.cambio) : ok; };
@@ -97,6 +100,27 @@ function seguirConLasOfertas(redes, comoEntra, descartarLasQueSobran) {
 
 const TIPOS = {
   // --- Decisiones -------------------------------------------------------------------------------------------------
+  arregloDeLaCasa: {
+    describir: (partida, f) => {
+      const puede = !motivoDeNoArreglar(partida);
+      return {
+        titulo: 'La casa pide un arreglo', texto: `Arreglar ${COMO_SE_LLAMA[f.vivienda]} cuesta ${pesos(f.costo)}. Hasta que lo pagues no vas a descansar mejor en tu casa.`, datos: f,
+        opciones: [...(puede ? [{ clave: 'arreglar', texto: 'Arreglarla', costo: f.costo }] : []), { clave: 'despues', texto: 'Dejarlo para después' }], porDefecto: 'despues',
+      };
+    },
+    aplicar: (partida, f, clave) => (clave === 'arreglar' ? arreglarCasa(partida) : ok),
+  },
+  lugarEnLaCasa: {
+    describir: (partida, f) => {
+      const puede = !motivoDeNoHacerLugar(partida);
+      const cuanto = f.porSemana ? `${pesos(f.porSemana)} más por semana` : pesos(f.precio);
+      return {
+        titulo: 'Falta lugar en casa', texto: `Son ${cantidad(f.hijos, 'hijo')} y entra${f.lugares === 1 ? '' : 'n'} ${f.lugares}. Hasta que haya lugar, vivir apretados te suma estrés. ${VIVIENDAS[f.vivienda].masLugar.nombre} cuesta ${cuanto}.`, datos: f,
+        opciones: [...(puede ? [{ clave: 'hacerLugar', texto: VIVIENDAS[f.vivienda].masLugar.nombre, costo: Math.round(f.precio) }] : []), { clave: 'despues', texto: 'Todavía no' }], porDefecto: 'despues',
+      };
+    },
+    aplicar: (partida, f, clave) => (clave === 'hacerLugar' ? hacerLugar(partida) : ok),
+  },
   eventoDeVida: {
     describir: (partida, f) => ({
       titulo: f.evento.titulo, texto: f.evento.texto, datos: { eventoId: f.evento.id },

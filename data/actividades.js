@@ -26,6 +26,7 @@ export const ACTIVIDADES = {
   publicar: { nombre: 'Publicar en redes', tipo: 'redes', edadMinima: REDES.edadMinima, efectos: { energia: -2, estres: 1 } }, // v0.41: amplía el alcance y cumple lo que piden los sponsors (engine/redes/)
   charlaProfe: { nombre: 'Charla con el profe', tipo: 'mental', efectos: { estres: -6, animo: 3 } },
   viaje: { nombre: 'Viaje', tipo: 'viaje', efectos: { energia: -5 } },
+  familia: { nombre: 'En familia', tipo: 'familia', efectos: { energia: 4, estres: -5, animo: 4 } }, // v0.177.0: solo con pareja o hijos (engine/carrera/hogar.js)
   libre: { nombre: 'Libre', tipo: 'descanso', efectos: { energia: 8, cansancio: -4 } },
 };
 

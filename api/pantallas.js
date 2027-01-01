@@ -51,6 +51,7 @@ import { vistaDelTecnico } from './vistas/tecnico.js';
 import { vistaDeNegocios } from './vistas/negocios.js';
 import { vistaDePruebas } from './vistas/pruebas.js';
 import { vistaDelPedido } from './vistas/pedidoAlProfe.js';
+import { vistaDelHogar } from './vistas/hogar.js';
 
 export const PANTALLAS = {
   // Jugador
@@ -100,6 +101,7 @@ export const PANTALLAS = {
   historialEconomia: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeHistorialDeEconomia(partida, p) },
   redes: { para: ['jugador', 'entrenador'], datos: (partida, d) => vistaDeRedes(partida, d) },
   historia: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDeLaHistoria(partida) },
+  familia: { para: ['jugador', 'entrenador'], datos: (partida, decisiones) => vistaDelHogar(partida, decisiones) },
   legado: { para: ['jugador', 'entrenador', 'retirado'], datos: (partida) => vistaDelLegado(partida) },
   carreraDeCampeones: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDeLaCarreraDeCampeones(partida, p) },
   rankingNacional: { para: ['jugador', 'entrenador'], datos: (partida, d, p) => vistaDelRankingNacional(partida, p) },

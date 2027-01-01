@@ -20,7 +20,7 @@ export const VACACIONES = { precio: 1200000, estres: -30 };
 
 export const TEXTOS_DEL_NIVEL_DE_VIDA = {
   causas: {
-    tiempo: 'El trabajo de la semana', torneos: 'Las competencias', enRojo: 'La cuenta en rojo', clubEnApuros: 'Tu club en apuros', vivienda: 'Tu casa', vacaciones: 'Las vacaciones', vuelta: 'El tiempo que pasa',
+    tiempo: 'El trabajo de la semana', torneos: 'Las competencias', enRojo: 'La cuenta en rojo', clubEnApuros: 'Tu club en apuros', vivienda: 'Tu casa', sinLugar: 'Falta lugar en tu casa', vacaciones: 'Las vacaciones', vuelta: 'El tiempo que pasa',
   },
   vacaciones: 'Una semana sin trabajar que te saca mucho estrés: una vez por año',
 };

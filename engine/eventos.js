@@ -7,7 +7,7 @@
 //                       historial: [{ id, opcion, anio, edad, ignorado? }] }
 //
 // Las marcas (v0.38) son la memoria entre eventos: una opción puede dejar una marca (`marca`) o sacarla (`quitarMarca`) y otros
-// eventos piden tenerla (`conMarca`), no tenerla (`sinMarca`) o que haya pasado cierto tiempo (`marcaDesde`). Así lo que se
+// eventos piden tenerla (`conMarca`), no tenerla (`sinMarca`) o que haya pasado cierto tiempo (`marcaDesde`; `marcaVieja` vale también sin la marca). Así lo que se
 // contesta en un evento llega años después como otro (una pareja, una beca a un alumno). Valen para una sola vida.
 
 import { estaDeVacaciones } from './carrera/escuela.js';
@@ -26,8 +26,12 @@ import { moverPorUnaSituacion, principalDelAyudante, seguimientoDelPrincipal } f
 import { limitar } from './util.js';
 import { aplicarEfectosDeRedes } from './redes/redes.js';
 import { sumarVisibilidadDelClub } from './redes/club.js';
+import { aplicarAlHogar, nombresDelHogar, semanaDelHogar } from './carrera/hogar.js';
+import { llenar } from './textos.js';
+import { faltaLugar } from './economia/bienes.js';
+import { HOGAR } from '../data/hogar.js';
 
-const DEFINICIONES = new Map(EVENTOS.lista.map((e) => [e.id, e]));
+const DEFINICIONES = new Map([...EVENTOS.lista, ...EVENTOS.delHogar].map((e) => [e.id, e]));
 
 /** El estado inicial de los eventos de una vida (lo que va en `partida.eventos`). */
 export function crearEstadoDeEventos() {
@@ -62,6 +66,8 @@ const CONDICIONES = {
   conMarca: ({ eventos }, cuales) => cuales.every((m) => eventos.marcas[m]),
   sinMarca: ({ eventos }, cuales) => !cuales.some((m) => eventos.marcas[m]),
   marcaDesde: ({ eventos, mundo }, desde) => Object.entries(desde).every(([m, anios]) => eventos.marcas[m] && mundo.anio - eventos.marcas[m].anio >= anios),
+  // Como marcaDesde, pero sin la marca también vale: solo frena mientras sea reciente.
+  marcaVieja: ({ eventos, mundo }, desde) => Object.entries(desde).every(([m, anios]) => !eventos.marcas[m] || mundo.anio - eventos.marcas[m].anio >= anios),
 };
 
 /** La primera condición del evento que hoy no se cumple, sin contar que ya le haya pasado hace poco. @returns {{ que: string, valor: * }|null} */
@@ -70,11 +76,14 @@ export function condicionQueFalta(partida, evento) {
   return falta ? { que: falta[0], valor: falta[1] } : null;
 }
 
+function fueHacePoco(partida, evento) {
+  const ultimo = partida.eventos.ultimos[evento.id];
+  return ultimo != null && partida.mundo.anio - ultimo < evento.enfriamiento;
+}
+
 /** Si el evento puede pasarle hoy a esta partida. */
 export function cumpleLasCondiciones(partida, evento) {
-  const ultimo = partida.eventos.ultimos[evento.id];
-  const fueHacePoco = ultimo != null && partida.mundo.anio - ultimo < evento.enfriamiento;
-  return evento.etapas.includes(partida.etapa) && !fueHacePoco && !condicionQueFalta(partida, evento);
+  return evento.etapas.includes(partida.etapa) && !fueHacePoco(partida, evento) && !condicionQueFalta(partida, evento);
 }
 
 /** Si tiene algo para elegir: con una sola opción de las varias que trae, no se ofrece. */
@@ -105,12 +114,16 @@ export function opcionesDisponibles(partida, evento) {
 }
 
 /**
- * Al final de la semana: contesta lo pendiente con la opción por defecto y, con cierta chance, sortea un evento nuevo.
+ * Al final de la semana: contesta lo pendiente con la opción por defecto; después pasa la semana en su casa y, si de ahí no sale nada, con cierta chance se sortea
+ * un evento nuevo.
+ * @param {number} [momentos] los momentos en familia que tuvo la semana (ver engine/carrera/hogar.js)
  * @returns {Array} frenos (a lo sumo `eventoDeVida`)
  */
-export function avanzarEventos(partida) {
+export function avanzarEventos(partida, momentos = 0) {
   const { eventos, azar, mundo } = partida;
   if (eventos.pendiente) resolverPendiente(partida, null);
+  const deCasa = semanaDelHogar(partida, momentos, (id) => !fueHacePoco(partida, DEFINICIONES.get(id)));
+  if (deCasa) return [dejarPendiente(partida, DEFINICIONES.get(deCasa))];
   if (semanaAbsoluta(mundo) - eventos.ultimaSemana < EVENTOS.semanasDeEnfriamientoGlobal) return [];
   if (azar.siguiente() >= EVENTOS.chanceSemanal) return [];
   const candidatos = EVENTOS.lista.filter((e) => cumpleLasCondiciones(partida, e) && sePuedeElegir(partida, e));
@@ -131,8 +144,9 @@ export function dejarPendiente(partida, evento) {
 
 /** El evento como lo ve el jugador: título, texto y las opciones que puede elegir. */
 export function describir(partida, evento) {
+  const nombres = { ...nombresDelHogar(partida), lugar: faltaLugar(partida, 1) ? HOGAR.textos.sinLugar : '' };
   return {
-    id: evento.id, titulo: evento.titulo, texto: evento.texto,
+    id: evento.id, titulo: llenar(evento.titulo, nombres), texto: llenar(evento.texto, nombres),
     opciones: opcionesDisponibles(partida, evento).map((o) => ({ id: o.id, texto: o.texto, costo: Math.round(costoDeLaOpcion(partida, o)) })),
   };
 }
@@ -180,6 +194,7 @@ export function aplicarEfectos(partida, efectos) {
   if (efectos.capacitacion && entrenador) entrenador.formacion.capacitaciones += efectos.capacitacion;
   if (efectos.marca) partida.eventos.marcas[efectos.marca] = { anio: mundo.anio };
   if (efectos.quitarMarca) delete partida.eventos.marcas[efectos.quitarMarca];
+  if (efectos.hogar) aplicarAlHogar(partida, efectos.hogar);
   if (efectos.lesion) {
     const lesion = generarLesion(usuario, partida.azar);
     lesion.gravedad = efectos.lesion;
@@ -206,7 +221,7 @@ export function opcionAutomatica(partida, evento) {
     const e = o.efectos;
     return (e.plata ?? 0) / D.plataDeReferencia * D.porPlata - (e.estres ?? 0) * (estresAlto ? D.porEstresAlto : D.porEstres) / 10
       + (e.relacionProfe ?? 0) * D.porRelacion / 5 + (e.reputacion?.bono ?? 0) * D.porReputacion + (e.prestigio ?? 0) * D.porPrestigio
-      + (e.capacitacion ?? 0) * D.porCapacitacion - (e.lesion ? D.porLesion : 0) + (e.marca && !e.quitarMarca ? D.porMarca : 0) + (e.aprobacion ?? 0) * D.porAprobacion
+      + (e.capacitacion ?? 0) * D.porCapacitacion - (e.lesion ? D.porLesion : 0) + (e.marca && !e.quitarMarca ? D.porMarca : 0) + (['buscarHijo', 'tiempoParaLaPareja', 'tiempoParaElHijo'].includes(e.hogar) ? D.porMarca : 0) + (e.aprobacion ?? 0) * D.porAprobacion
       + ((e.relacionAlumnos ?? 0) + (e.relacionPrincipal ?? 0)) * D.porRelacion / 5 - (e.estresAlumnos ?? 0) * D.porEstres / 20 + (o.porDefecto ? 0.01 : 0) + (e.vida?.trabajo ? 0.5 : 0)
       + (e.seguidores ?? 0) * D.porSeguidores - (e.faltaDeSponsor ?? 0) * D.porFalta + (e.visibilidadDelClub ?? 0) * D.porVisibilidad;
   };

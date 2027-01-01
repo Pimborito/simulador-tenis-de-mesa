@@ -42,6 +42,7 @@ import {
   aceptarSeleccion, rechazarSeleccion, categoriasQuePuedeDirigir, candidatosDeLaSeleccion, integrantesDeSuSeleccion,
   proximosDeLaSeleccion, clavesDelTecnico, fichaDelJugador,
 } from './seleccionTecnica.js';
+import { HOGAR } from '../../data/hogar.js';
 
 // Cómo trabaja: desde qué estrés conversa o deriva, de ayudante hasta qué relación con un alumno conversa todas las semanas (la miran los clubes), cuántos videos mira por semana, cuándo recluta (potencial mínimo y
 // observaciones), a quién beca y con cuánta plata guardada (tantas veces lo que cuesta), con cuántas semanas de sueldos guardadas suma o saca gente de su equipo, con cuántas semanas de todo lo que paga guardadas compra una casa o un auto, desde qué estrés se va de vacaciones, cuántas acciones se deja libres cuando le conviene aflojar y qué saca para eso, en orden, con cuántas semanas pagas abre, agranda o cierra la escuelita, cuándo abre el centro de alto rendimiento, qué estudia (sus atributos más flojos, con plata guardada: tantas veces lo que cuesta) y cuántos cursos hace (nivel 2 desde cierta práctica).
@@ -113,6 +114,8 @@ export function decisionesDelEntrenador(partida) {
   if (eventos.some((e) => puedeAnotarseAlModulo(entrenador.formacion, e, { edad: usuario.edad, practica: entrenador.practica }).ok)) decisiones.curso = true;
   else if (eventos.some((e) => e.tipo === 'capacitacion') && partida.economia.saldo >= precio(partida.economia, PRECIOS.capacitacion) * PERFIL.vecesElCosto.capacitacion) decisiones.capacitacion = losMasFlojos(entrenador)[0];
   else if (usuario.estado.estres >= PERFIL.vacacionesDesdeEstres && !motivoDeNoVacaciones(partida) && partida.economia.saldo >= costoDeLasVacaciones(partida) * 2) decisiones.vacaciones = true;
+  const enCasa = [partida.hogar.pareja, ...partida.hogar.hijos].filter(Boolean);
+  if (!decisiones.vacaciones && enCasa.some((q) => q.relacion < HOGAR.relacionInicial)) decisiones.familia = true;
   if (convieneAflojar(usuario) && !decisiones.vacaciones) dejarseTiempo(partida, decisiones);
   return decisiones;
 }
@@ -153,8 +156,8 @@ function mejorarSuVida(partida) {
   const { entrenador, economia } = partida;
   const sueldos = PUESTOS_DEL_EQUIPO.filter((puesto) => tieneEnSuEquipo(entrenador, puesto)).reduce((s, puesto) => s + sueldoDe(economia, puesto), 0);
   const escuelita = entrenador.escuelita ? costoSemanalDeLaEscuelita(economia, entrenador.escuelita.dias) : 0;
-  const { vida, vivienda, auto } = gastosDeSuVida(partida);
-  const que = loPrimeroQuePuedeComprar(partida, { disponible: plataLibre(partida), guardar: (sueldos + escuelita + vida + vivienda + auto) * PERFIL.semanasDeGastosAlComprar });
+  const { vida, vivienda, auto, hijos } = gastosDeSuVida(partida);
+  const que = loPrimeroQuePuedeComprar(partida, { disponible: plataLibre(partida), guardar: (sueldos + escuelita + vida + vivienda + auto + hijos) * PERFIL.semanasDeGastosAlComprar });
   if (que) comprarBien(partida, que);
 }
 
@@ -178,7 +181,7 @@ function llevarLaEscuelita(partida) {
 const mejorEntrenador = (economia, sobra) => [...TIPOS_DE_ENTRENADOR].reverse().find((tipo) => sobra >= sueldoDelEntrenador(economia, tipo) * PERFIL.centro.margen) ?? null;
 
 /**
- * El centro de alto rendimiento (v0.129.0): lo abre si le sobra para pagarlo y el club lo puede mantener, y si el club no cubre lo que gasta baja de entrenador o lo cierra. Dos veces por año mira si le
+ * El centro de alto rendimiento (v0.129.0): lo abre si le sobra para pagarlo y el club lo puede mantener, y si el club no cubre lo que gasta baja de entrenador o lo cierra. Abrirlo es una obra (v0.176.0): los lugares se llenan cuando termina. Dos veces por año mira si le
  * conviene otro entrenador. Los lugares y la clínica son para los que más prometen; el que ya aprovechó todo lo deja cuando hay otro.
  */
 function llevarElCentro(partida) {
@@ -200,6 +203,7 @@ function llevarElCentro(partida) {
     const tipo = mejorEntrenador(economia, sobra + sueldoDelEntrenador(economia, centro.entrenador.tipo)) ?? TIPOS_DE_ENTRENADOR[0];
     if (tipo !== centro.entrenador.tipo) cambiarEntrenador(partida, tipo);
   }
+  if (!centroDe(partida)) return; // todavía en obra (v0.176.0)
   const promete = (a) => { const informe = informeDe(entrenador, a); return informe ? (informe.potencial[0] + informe.potencial[1]) / 2 : nivelGeneral(a) + PERFIL.centro.porAnioQueLeFalta * (18 - a.edad); };
   const losQueMasPrometen = (chicos) => chicos.sort((a, b) => promete(b) - promete(a));
   for (const a of losQueMasPrometen(sociosDelClub(mundo, propio.clubId).filter((j) => !motivoDeNoEntrar(partida, j, { mirarLugares: false })))) {

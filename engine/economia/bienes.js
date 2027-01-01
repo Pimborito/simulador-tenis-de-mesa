@@ -1,8 +1,12 @@
 // La casa y el auto (v0.132.0; números en data/bienes.js): comprarlos, venderlos, lo que gastan por semana y lo que le cambian. Valen de jugador y de entrenador.
+// Desde la v0.178.0 también el lugar para los hijos, lo que cuestan y los arreglos de la vivienda propia.
 //
-// `usuario.bienes` (opcional): { vivienda: 'departamento' | 'casa', auto: true }. Sin nada comprado alquila, que es lo que ya paga en la vida diaria.
+// `usuario.bienes` (opcional): { vivienda: 'departamento' | 'casa', auto: true, ampliada: true, arreglo: { toca, pendiente? } }. Sin vivienda comprada alquila,
+// que es lo que ya paga en la vida diaria. `ampliada` es el lugar que sumó donde vive hoy; `toca`, la semana absoluta del próximo arreglo.
 
-import { AUTO, BIENES, VIVIENDAS } from '../../data/bienes.js';
+import { ARREGLOS, AUTO, BIENES, FALTA_DE_LUGAR, VIVIENDAS } from '../../data/bienes.js';
+import { HOGAR } from '../../data/hogar.js';
+import { hijosEnCasa } from '../carrera/hogar.js';
 import { asentar, margenDeDeuda, precio } from './cuenta.js';
 import { gastoDeVida } from './familia.js';
 import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
@@ -18,13 +22,27 @@ const tiene = (usuario, que) => (que === 'auto' ? tieneAuto(usuario) : viviendaD
 /** La parte de la vida diaria que es el alquiler. */
 const alquilerPorSemana = ({ economia, usuario }) => gastoDeVida(economia, usuario.edad) * VIVIENDAS.parteDelAlquiler;
 
-/** Lo que paga por semana de vida diaria, casa y auto: el dueño no paga la parte del alquiler. @returns {{ vida, vivienda, auto }} */
+/** Cuántos hijos entran donde vive hoy. */
+export const lugaresEnCasa = (usuario) => VIVIENDAS[viviendaDe(usuario)].lugares + (usuario.bienes?.ampliada ? 1 : 0);
+
+/** Si con `deMas` hijos más de los que viven con él no le alcanza el lugar. Viviendo en Europa no cuenta. */
+export const faltaLugar = (partida, deMas = 0) => !partida.usuario.residencia && hijosEnCasa(partida) + deMas > lugaresEnCasa(partida.usuario);
+
+/** El alquiler más grande se paga solo mientras le haga falta y viva acá. */
+const extraDelAlquiler = (partida) => {
+  const { usuario } = partida;
+  const hace = viviendaDe(usuario) === 'alquiler' && usuario.bienes?.ampliada && !usuario.residencia && hijosEnCasa(partida) > VIVIENDAS.alquiler.lugares;
+  return hace ? VIVIENDAS.alquiler.masLugar.gastoSemanal : 0;
+};
+
+/** Lo que paga por semana de vida diaria, casa, auto e hijos: el dueño no paga la parte del alquiler. @returns {{ vida, vivienda, auto, hijos }} */
 export function gastosDeSuVida(partida) {
   const { economia, usuario } = partida;
   const vivienda = viviendaDe(usuario);
   return {
     vida: gastoDeVida(economia, usuario.edad) - (vivienda === 'alquiler' ? 0 : alquilerPorSemana(partida)),
-    vivienda: precio(economia, VIVIENDAS[vivienda].gastoSemanal), auto: tieneAuto(usuario) ? precio(economia, AUTO.gastoSemanal) : 0,
+    vivienda: precio(economia, VIVIENDAS[vivienda].gastoSemanal + extraDelAlquiler(partida)), auto: tieneAuto(usuario) ? precio(economia, AUTO.gastoSemanal) : 0,
+    hijos: precio(economia, HOGAR.hijos.gastoSemanal) * hijosEnCasa(partida),
   };
 }
 
@@ -48,9 +66,90 @@ export function loQueAhorra(partida, que) {
   return porSemana * (1 - AUTO.viajes);
 }
 
-/** De jugador, lo que descansa en una semana en su casa (de entrenador lo cuenta cerrarSemanaDeEstres de engine/entrenador/nivelDeVida.js). */
-export function descansarEnSuCasa(usuario) {
-  if (!usuario.residencia) usuario.estado.estres = limitar(usuario.estado.estres + VIVIENDAS[viviendaDe(usuario)].estres);
+/** Lo que su casa le cambia al estrés de la semana: lo que descansa en la propia (nada con un arreglo sin pagar) y lo que suma la falta de lugar. */
+export const estresDeLaCasa = (partida) => ({
+  vivienda: partida.usuario.bienes?.arreglo?.pendiente ? 0 : VIVIENDAS[viviendaDe(partida.usuario)].estres,
+  sinLugar: faltaLugar(partida) ? FALTA_DE_LUGAR.estres : 0,
+});
+
+/** De jugador, el estrés de una semana en su casa (de entrenador lo cuenta cerrarSemanaDeEstres de engine/entrenador/nivelDeVida.js). */
+export function descansarEnSuCasa(partida) {
+  const { usuario } = partida;
+  if (usuario.residencia) return;
+  const { vivienda, sinLugar } = estresDeLaCasa(partida);
+  usuario.estado.estres = limitar(usuario.estado.estres + vivienda + sinLugar);
+}
+
+/** Lo que cuesta hoy sumar un lugar donde vive (al alquilar más grande no se paga nada de entrada: `porSemana`). */
+export function costoDeHacerLugar({ economia, usuario }) {
+  const { precio: entrada, gastoSemanal = 0 } = VIVIENDAS[viviendaDe(usuario)].masLugar;
+  return { precio: precio(economia, entrada), porSemana: precio(economia, gastoSemanal) };
+}
+
+/** Por qué no puede sumar un lugar hoy (null si puede). */
+export function motivoDeNoHacerLugar(partida) {
+  const { usuario, economia } = partida;
+  if (usuario.residencia) return 'Viviendo en Europa no hace falta';
+  if (usuario.bienes?.ampliada) return 'Ya sumaste un lugar acá: para tener más tenés que mudarte';
+  const cuesta = costoDeHacerLugar(partida).precio;
+  return cuesta > 0 && economia.saldo < cuesta ? 'No te alcanza la plata' : null;
+}
+
+/** Remodela lo propio o pasa a alquilar algo más grande. @returns {{ ok: boolean, motivo?: string }} */
+export function hacerLugar(partida) {
+  const motivo = motivoDeNoHacerLugar(partida);
+  if (motivo) return { ok: false, motivo };
+  const { economia, usuario } = partida;
+  const { precio: cuesta } = costoDeHacerLugar(partida);
+  if (cuesta > 0) asentar(economia, 'gasto', 'ampliacionDeLaCasa', cuesta);
+  usuario.bienes = { ...usuario.bienes, ampliada: true };
+  return { ok: true };
+}
+
+export const costoDelArreglo = ({ economia, usuario }) => precio(economia, VIVIENDAS[viviendaDe(usuario)].arreglo ?? 0);
+
+const hoy = ({ mundo }) => mundo.anio * SEMANAS_POR_ANIO + mundo.semana;
+const proximoArreglo = (partida) => ({ toca: hoy(partida) + partida.azar.entero(...ARREGLOS.cada) });
+
+export function motivoDeNoArreglar(partida) {
+  if (!partida.usuario.bienes?.arreglo?.pendiente) return 'Tu casa no pide ningún arreglo';
+  return partida.economia.saldo < costoDelArreglo(partida) ? 'No te alcanza la plata' : null;
+}
+
+/** @returns {{ ok: boolean, motivo?: string }} */
+export function arreglarCasa(partida) {
+  const motivo = motivoDeNoArreglar(partida);
+  if (motivo) return { ok: false, motivo };
+  asentar(partida.economia, 'gasto', 'arregloDeLaCasa', costoDelArreglo(partida));
+  partida.usuario.bienes.arreglo = proximoArreglo(partida);
+  return { ok: true };
+}
+
+/** El freno de que le falta lugar, con lo que costaría sumarlo. */
+export const frenoDeLugar = (partida) => ({
+  tipo: 'lugarEnLaCasa', vivienda: viviendaDe(partida.usuario), hijos: hijosEnCasa(partida), lugares: lugaresEnCasa(partida.usuario), ...costoDeHacerLugar(partida),
+});
+
+/**
+ * Lo que su casa le avisa al terminar la semana: que la propia pide un arreglo y que los hijos ya no entran (una vez por cada hijo que no entra).
+ * @returns {Array} frenos `arregloDeLaCasa` y `lugarEnLaCasa`
+ */
+export function semanaDeLaCasa(partida) {
+  const { usuario, hogar } = partida;
+  const frenos = [];
+  if (viviendaDe(usuario) !== 'alquiler') {
+    const arreglo = (usuario.bienes.arreglo ??= proximoArreglo(partida));
+    if (!arreglo.pendiente && hoy(partida) >= arreglo.toca) {
+      arreglo.pendiente = true;
+      frenos.push({ tipo: 'arregloDeLaCasa', vivienda: viviendaDe(usuario), costo: Math.round(costoDelArreglo(partida)) });
+    }
+  }
+  if (!faltaLugar(partida)) delete hogar.avisoDeLugar;
+  else if (!usuario.bienes?.ampliada && hijosEnCasa(partida) > (hogar.avisoDeLugar ?? 0)) {
+    hogar.avisoDeLugar = hijosEnCasa(partida);
+    frenos.push(frenoDeLugar(partida));
+  }
+  return frenos;
 }
 
 export const precioDelBien = (economia, que) => precio(economia, datosDe(que).precio);
@@ -87,6 +186,7 @@ export function comprarBien(partida, que) {
   const { economia, usuario } = partida;
   if (que !== 'auto' && viviendaDe(usuario) !== 'alquiler') venderBien(partida, viviendaDe(usuario));
   asentar(economia, 'gasto', 'compraDeBienes', precioDelBien(economia, que));
+  if (que !== 'auto') { delete usuario.bienes?.ampliada; delete usuario.bienes?.arreglo; } // eran de donde vivía
   usuario.bienes = { ...usuario.bienes, ...(que === 'auto' ? { auto: true } : { vivienda: que }) };
   return { ok: true };
 }
@@ -97,6 +197,7 @@ export function venderBien({ economia, usuario }, que) {
   const valor = valorDelBien(economia, que);
   asentar(economia, 'ingreso', 'ventaDeBienes', valor);
   delete usuario.bienes[que === 'auto' ? 'auto' : 'vivienda'];
+  if (que !== 'auto') { delete usuario.bienes.ampliada; delete usuario.bienes.arreglo; }
   return { ok: true, valor };
 }
 

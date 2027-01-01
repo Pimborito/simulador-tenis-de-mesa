@@ -108,6 +108,7 @@ export const COUCHEO = {
 // Acciones de la semana del entrenador: cada una gasta del tiempo libre (ver ROLES.accionesPorSemana).
 export const ACCIONES = {
   charla: { costo: 1 }, // estrés -6, ánimo +3, relación +
+  familia: { costo: 1 }, // v0.177.0: estar con su pareja y sus hijos
   psicologo: { costo: 1 }, // deriva al alumno: estrés -14
   kinesiologia: { costo: 1 }, // deriva al alumno a una sesión de kinesiología (v0.39)
   video: { costo: 1 }, // análisis de video del alumno: lectura táctica

@@ -23,6 +23,7 @@ import { crearRedesDelClub } from '../redes/club.js';
 import { sociosDelClub } from './lugar.js';
 import { repartirSocios } from './socios.js';
 import { ponerIdentidadAlAzar, revisarIdentidad } from './identidad.js';
+import { conLasObrasTerminadas, terminarObras } from './obras.js';
 
 /** Si puede tener un club propio hoy. @returns {{ ok: boolean, motivo?: string }} */
 export function puedeTenerClub(partida) {
@@ -154,8 +155,10 @@ function pagarElCosto(partida, costo, aporte, prestamo, alVendedor = 0) {
 
 /** Lo que recibe al vender: el valor del club menos lo que se descuenta (SALIDA) y menos la deuda de la caja. */
 export function precioDeVenta(partida) {
-  const club = partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
-  return Math.round(valorDelClub(partida, club) * SALIDA.porcentajeDelValorAlVender);
+  const { mundo } = partida;
+  const club = mundo.clubes.find((c) => c.id === partida.club.clubId);
+  // Lo que está en obra ya se pagó entero: cuenta como terminado (v0.176.0).
+  return Math.round(valorDelClub(partida, conLasObrasTerminadas(club, { anio: mundo.anio, semana: mundo.semana })) * SALIDA.porcentajeDelValorAlVender);
 }
 
 /**
@@ -182,6 +185,8 @@ export function salirDelClub(partida, como, { alumnoId = null } = {}) {
     }
     resultado.alumnoId = alumnoId;
   }
+  if (como !== 'cerrar') terminarObras(club, { anio: mundo.anio, semana: mundo.semana });
+  delete club.obras;
   if (como === 'vender' || como === 'traspasar') {
     resultado.cobro = como === 'vender' ? precioDeVenta(partida) : 0;
     const neto = resultado.cobro + caja.saldo - deudaTotal(caja);

@@ -5,16 +5,21 @@
 
 import { FUNDAR, INVERSIONES, MEJORAS, SOCIOS } from '../../data/club.js';
 import { asentar } from '../economia/cuenta.js';
-import { mejorasDelClub, mesasDeTorneoDelClub, recuperoDeMesa, recuperoDeMejora, condicionDeMesas, condicionDeMejora } from './local.js';
+import { mejorasDelClub, mesasDeTorneoDelClub, recuperoDeMesa, recuperoDeMejora, condicionDeMesas, condicionDeMejora, mesasParaMejoras } from './local.js';
 import { sociosDelClub } from './lugar.js';
 import { ajustarSociosAlCupo } from './socios.js';
 import { ALTO_RENDIMIENTO } from '../../data/altoRendimiento.js';
 import { cerrarElCentro } from './altoRendimiento.js';
+import { centroEnObra, mejorasEnObra, sacarObraDeMejora } from './obras.js';
 
 const clubDe = (partida) => partida.mundo.clubes.find((c) => c.id === partida.club.clubId);
 
-/** Las mesas que el club necesita: el mínimo, las que piden las mejoras que tiene y las del centro de alto rendimiento (v0.129.0). */
-const mesasQueNecesita = (club) => Math.max(FUNDAR.mesasMinimas, mejorasDelClub(club).length * INVERSIONES.mesasPorMejora, club.altoRendimiento ? ALTO_RENDIMIENTO.requisitos.mesas : 0);
+/** Las mejoras que tiene o está haciendo (v0.176.0). */
+const mejorasYObras = (club) => [...mejorasDelClub(club), ...mejorasEnObra(club)];
+const conCentro = (club) => Boolean(club.altoRendimiento || centroEnObra(club));
+
+/** Las mesas que el club necesita: el mínimo, las que piden las mejoras que tiene o está haciendo y las del centro de alto rendimiento (v0.129.0). */
+const mesasQueNecesita = (club) => Math.max(FUNDAR.mesasMinimas, mesasParaMejoras(mejorasYObras(club).length), conCentro(club) ? ALTO_RENDIMIENTO.requisitos.mesas : 0);
 
 /** Cuántas mesas se pueden vender: el club no baja de las que necesita. */
 export const mesasQueSePuedenVender = (club) => Math.max(0, club.mesas - mesasQueNecesita(club));
@@ -33,6 +38,7 @@ function quitarUnaMesa(partida, club) {
 function quitarUnaMejora(partida, club, id) {
   const cobro = asentar(partida.club.caja, 'ingreso', 'ventaDeMejoras', recuperoDeMejora(partida.economia, id, { condicion: condicionDeMejora(club, id) }));
   club.mejoras = mejorasDelClub(club).filter((m) => m !== id);
+  sacarObraDeMejora(club, id);
   if (club.condicion?.mejoras) delete club.condicion.mejoras[id];
   return cobro;
 }
@@ -46,8 +52,8 @@ export function venderMesas(partida, cantidad) {
   const posibles = mesasQueSePuedenVender(club);
   if (cantidad > posibles) {
     const motivo = posibles === 0
-      ? `No se pueden vender mesas: el club necesita ${mesasQueNecesita(club)} para sostener ${club.altoRendimiento ? 'sus mejoras y su centro' : 'sus mejoras'}`
-      : `Se pueden vender hasta ${posibles} mesas (el mínimo es ${FUNDAR.mesasMinimas}, cada mejora pide ${INVERSIONES.mesasPorMejora} mesas y el centro de alto rendimiento, ${ALTO_RENDIMIENTO.requisitos.mesas})`;
+      ? `No se pueden vender mesas: el club necesita ${mesasQueNecesita(club)} para sostener ${conCentro(club) ? 'sus mejoras y su centro' : 'sus mejoras'}`
+      : `Se pueden vender hasta ${posibles} mesas (el mínimo es ${FUNDAR.mesasMinimas}, cada mejora pide ${INVERSIONES.mesasPorMejora} mesas, todas entran con ${INVERSIONES.ampliarLocal.maximoDeMesas}, y el centro de alto rendimiento, ${ALTO_RENDIMIENTO.requisitos.mesas})`;
     return { ok: false, motivo };
   }
   let recupero = 0;
@@ -59,7 +65,7 @@ export function venderMesas(partida, cantidad) {
 export function venderMejora(partida, id) {
   const club = clubDe(partida);
   if (!mejorasDelClub(club).includes(id)) return { ok: false, motivo: 'El local no tiene esa mejora' };
-  if (club.altoRendimiento && id === ALTO_RENDIMIENTO.requisitos.mejora) return { ok: false, motivo: `El centro de alto rendimiento usa el ${MEJORAS[id].nombre.toLowerCase()}` };
+  if (conCentro(club) && id === ALTO_RENDIMIENTO.requisitos.mejora) return { ok: false, motivo: `El centro de alto rendimiento usa el ${MEJORAS[id].nombre.toLowerCase()}` };
   return { ok: true, recupero: quitarUnaMejora(partida, club, id) };
 }
 
@@ -74,13 +80,13 @@ export function ventaForzosa(partida, { hasta }) {
   const caja = partida.club.caja;
   const vendido = { centro: false, mesas: 0, mejoras: [], recupero: 0, seFueron: [] };
   const sobrantes = () => club.mesas - Math.max(FUNDAR.mesasMinimas, Math.ceil(sociosDelClub(partida.mundo, club.id).length / SOCIOS.porMesa));
-  if (club.altoRendimiento && caja.saldo < hasta) {
+  if (conCentro(club) && caja.saldo < hasta) {
     vendido.recupero += cerrarElCentro(partida).recupero;
     vendido.centro = true;
   }
   while (caja.saldo < hasta) {
     const ociosa = mesasQueSePuedenVender(club) > 0 && sobrantes() > 0;
-    const mejora = [...mejorasDelClub(club)].sort((a, b) => MEJORAS[b].costo - MEJORAS[a].costo)[0];
+    const mejora = mejorasYObras(club).sort((a, b) => MEJORAS[b].costo - MEJORAS[a].costo)[0];
     if (ociosa || (!mejora && mesasQueSePuedenVender(club) > 0)) {
       vendido.recupero += quitarUnaMesa(partida, club);
       vendido.mesas += 1;

@@ -36,7 +36,10 @@ import { sociosDelClub } from '../club/lugar.js';
 import { otraMesa } from '../club/otraMesa.js';
 import { deudaConElVendedor, loQueFaltaParaPonerseAlDia } from '../club/pagoAlVendedor.js';
 import { ventaForzosa } from '../club/venta.js';
-import { bienesQueTiene, venderBien } from '../economia/bienes.js';
+import { bienesQueTiene, costoDelArreglo, faltaLugar, frenoDeLugar, venderBien, viviendaDe } from '../economia/bienes.js';
+import { nacer } from '../carrera/hogar.js';
+import { HOGAR } from '../../data/hogar.js';
+import { SEMANAS_POR_ANIO } from '../../data/calendario.js';
 import { asentar, margenDeDeuda, precio } from '../economia/cuenta.js';
 import { edadMaximaDeAyuda } from '../economia/familia.js';
 import { apareceUnChico, cerrarEscuelita } from '../entrenador/escuelita.js';
@@ -216,6 +219,22 @@ const DE_LAS_DOS = {
   },
   deuda: { armar(partida) { endeudar(partida, 0.9); return { tipo: 'deuda', saldo: Math.round(partida.economia.saldo), margen: margenDeDeuda(partida.economia) }; } },
   semanaDeAjuste: { armar(partida) { endeudar(partida, 1.1); partida.economia.enAjuste = true; partida.usuario.material = 'basico'; return { tipo: 'semanaDeAjuste' }; } },
+  arregloDeLaCasa: {
+    armar(partida) {
+      const { usuario } = partida;
+      if (viviendaDe(usuario) === 'alquiler') usuario.bienes = { ...usuario.bienes, vivienda: 'departamento' };
+      usuario.bienes.arreglo = { toca: partida.mundo.anio * SEMANAS_POR_ANIO + partida.mundo.semana, pendiente: true };
+      return { tipo: 'arregloDeLaCasa', vivienda: viviendaDe(usuario), costo: Math.round(costoDelArreglo(partida)) };
+    },
+  },
+  lugarEnLaCasa: {
+    motivo: ({ usuario }) => (usuario.residencia ? M.viveAfuera : usuario.bienes?.ampliada ? M.yaSumoLugar : null),
+    armar(partida) {
+      // Suma hijos hasta que no entren.
+      while (!faltaLugar(partida) && partida.hogar.hijos.length < HOGAR.hijos.maximo) nacer(partida);
+      return faltaLugar(partida) ? frenoDeLugar(partida) : null;
+    },
+  },
   bienesVendidos: {
     motivo: pide(({ usuario }) => bienesQueTiene(usuario).length, M.sinBienes),
     armar(partida) {

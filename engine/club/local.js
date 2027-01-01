@@ -4,6 +4,7 @@
 
 import { INVERSIONES, MEJORAS, DESGASTE } from '../../data/club.js';
 import { precio } from '../economia/cuenta.js';
+import { mejorasEnObra, motivoPorLaObraGrande, rendimientoPorLasObras, semanasDeMejora } from './obras.js';
 
 /** Los ids de las mejoras que tiene el club (los clubes del mundo no las traen). */
 export const mejorasDelClub = (club) => club.mejoras ?? [];
@@ -17,10 +18,13 @@ export const condicionDeMejora = (club, id) => club.condicion?.mejoras?.[id] ?? 
 /** Cuántas de las mesas del club son de torneo. */
 export const mesasDeTorneoDelClub = (club) => Math.min(club.mesasDeTorneo ?? 0, club.mesas);
 
-/** Cuántas mejoras aguanta el local: una cada dos mesas. */
+/** Cuántas mejoras aguanta el local: una cada dos mesas y, con el local en su tamaño máximo, todas (v0.178.1). */
 export function topeDeMejoras(club) {
-  return Math.floor(club.mesas / INVERSIONES.mesasPorMejora);
+  return club.mesas >= INVERSIONES.ampliarLocal.maximoDeMesas ? Object.keys(MEJORAS).length : Math.floor(club.mesas / INVERSIONES.mesasPorMejora);
 }
+
+/** Las mesas que piden esa cantidad de mejoras: lo contrario de `topeDeMejoras`. */
+export const mesasParaMejoras = (cantidad) => Math.min(cantidad * INVERSIONES.mesasPorMejora, INVERSIONES.ampliarLocal.maximoDeMesas);
 
 /** Lo que cuestan las mejoras y las mesas de torneo por semana, a precios de 2026 (sin inflación). */
 export function mantenimientoDelLocal(club) {
@@ -41,12 +45,15 @@ export function ingresoPorSocioDelLocal(club) {
 /**
  * Cuánto más rinden las sesiones de club por categoría de atributo (v0.72): `{ tecnico, fisico, mental }` como multiplicadores
  * (1,08 es un 8 % más), o `null` si el club no tiene ninguna mejora que lo haga (así los clubes del mundo no cambian en nada).
+ * Con el piso en obra todo rinde un poco menos (v0.176.0).
  */
 export function calidadDelLocal(club) {
   const calidad = {};
   for (const id of mejorasDelClub(club)) {
     for (const [categoria, extra] of Object.entries(MEJORAS[id].efectos.calidad ?? {})) calidad[categoria] = (calidad[categoria] ?? 1) + extra * condicionDeMejora(club, id);
   }
+  const obra = rendimientoPorLasObras(club);
+  if (obra < 1) for (const categoria of ['tecnico', 'fisico', 'mental']) calidad[categoria] = (calidad[categoria] ?? 1) * obra;
   return Object.keys(calidad).length ? calidad : null;
 }
 
@@ -111,6 +118,7 @@ export function motivoDeNoInstalar(club, id) {
   if (!mejora) return `No existe la mejora ${id}`;
   if (mejorasDelClub(club).includes(id)) return `El local ya tiene ${mejora.nombre.toLowerCase()}`;
   if (club.mesas < mejora.mesasMinimas) return `${mejora.nombre} pide un local de ${mejora.mesasMinimas} mesas o más`;
-  if (mejorasDelClub(club).length >= topeDeMejoras(club)) return `El local aguanta ${topeDeMejoras(club)} mejoras con ${club.mesas} mesas`;
-  return null;
+  if (mejorasEnObra(club).includes(id)) return `${mejora.nombre} ya está en obra`;
+  if (mejorasDelClub(club).length + mejorasEnObra(club).length >= topeDeMejoras(club)) return `El local aguanta ${topeDeMejoras(club)} mejoras con ${club.mesas} mesas`;
+  return motivoPorLaObraGrande(club, semanasDeMejora(id));
 }

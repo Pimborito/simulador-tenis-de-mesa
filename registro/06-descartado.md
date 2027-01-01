@@ -4,6 +4,7 @@ Lo que no va o quedó para después, con el motivo, para no volver a proponerlo 
 
 | Fecha | Opción | Estado | Motivo |
 | --- | --- | --- | --- |
+| 31/12/2026 | Pasar el juego o los partidos a Godot para mejorar las animaciones | Descartado por ahora | No arregla lo que molesta (sale del movimiento capturado y de las proporciones del muñeco), probar cada corrección sería más lento y habría que conectarlo con el motor en JavaScript o reescribirlo. No se probó en la práctica. Volver a mirarlo si se quieren partidos controlados en tiempo real |
 | 26/12/2026 | Un impuesto a las ganancias para que el dueño junte menos plata | Descartado | Lo que junta no es un problema (ver 05-decisiones) |
 | 26/12/2026 | Que el dueño compre el local de su club para gastar la plata que le sobra | Descartado | Román: lo que se ahorra de alquiler se vuelve a acumular y queda igual. Lo que sirva tiene que gastar plata sin devolverla |
 | 23/12/2026 | Un torneo anual con el nombre del entrenador (abierto propio, con sede, premios e inscripciones) | Descartado | Decisión del usuario: de los dos proyectos grandes eligió solo la escuelita de barrio |

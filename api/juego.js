@@ -28,7 +28,7 @@ import { contratarCommunityManager, despedirCommunityManager, rescindirSponsor }
 import { nombreDelTitulo } from './vistas/legado.js';
 import { elegirPlanTactico } from '../engine/carrera/planTactico.js';
 import { invitarPareja, cortarPareja } from '../engine/carrera/parejaDeDobles.js';
-import { comprarBien, venderBien } from '../engine/economia/bienes.js';
+import { arreglarCasa, comprarBien, hacerLugar, venderBien } from '../engine/economia/bienes.js';
 import { elegirEquipoPersonal } from '../engine/carrera/equipoPersonal.js';
 import { abrirElCentro, anotarEnLaClinica, cambiarEntrenador, cerrarElCentro, sacarDelCentro, sumarAlCentro } from '../engine/club/altoRendimiento.js';
 import { abrirEscuelita, cambiarEscuelita, cerrarEscuelita, sumarTalento } from '../engine/entrenador/escuelita.js';
@@ -51,7 +51,7 @@ export const CADA_CUANTO_AUTOGUARDA = 13;
 // Las decisiones de la semana que acepta cada etapa (el resto de las claves se rechaza).
 const DECISIONES = {
   jugador: ['plantilla', 'pedido', 'curso', 'prestamo', 'inscripciones', 'campamento', 'pideElDobles', 'faltaAlEquipo', 'juegaLesionado'],
-  entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar', 'giras', 'beca', 'vacaciones',
+  entrenador: ['charlas', 'psicologo', 'videos', 'kinesiologia', 'aceptarPedidos', 'presencia', 'planes', 'plan', 'planGeneral', 'scouting', 'reclutar', 'giras', 'beca', 'vacaciones', 'familia',
     'capacitacion', 'reventa', 'organizarTmt', 'publicar', 'tecnico', 'curso', 'prestamo', 'club'],
 };
 
@@ -226,7 +226,10 @@ export function crearJuego({ partida = null, guardado = null, autoguardar: conAu
     sesionDelAlumno: (m) => interactiva('entrenador', (p, d) => entrenador.elegirSesion(p, d, m)),
     comprarBien: (m) => enLasDosEtapas((p) => comprarBien(p, m.que)),
     venderBien: (m) => enLasDosEtapas((p) => venderBien(p, m.que)),
+    hacerLugar: () => enLasDosEtapas(hacerLugar),
+    arreglarCasa: () => enLasDosEtapas(arreglarCasa),
     vacaciones: (m) => interactiva('entrenador', (p, d) => entrenador.irDeVacaciones(p, d, m)),
+    familia: (m) => interactiva('entrenador', (p, d) => entrenador.estarEnFamilia(p, d, m)),
     equipoPersonal: (m) => interactiva('jugador', (p) => elegirEquipoPersonal(p, m.nivel ?? null)),
     equipoPropio: (m) => interactiva('entrenador', (p) => (m.contratar === false ? despedirDeSuEquipo(p, m.puesto) : contratarEnSuEquipo(p, m.puesto))),
     abrirEscuelita: ({ zona, nombre, dias }) => interactiva('entrenador', (p) => abrirEscuelita(p, { zona, nombre, dias })),

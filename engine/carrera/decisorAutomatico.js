@@ -31,13 +31,14 @@ import { publicacionesDeLaSemana, responderSponsors } from '../redes/decisor.js'
 import { estaDeVacaciones, tieneClases } from './escuela.js';
 import { torneosQueVienen } from './torneosQueVienen.js';
 import { elegirEquipoPersonal, motivoDeNoTenerEquipo, nivelDeSuEquipo, NIVELES_DEL_EQUIPO, sueldoDelEquipo } from './equipoPersonal.js';
-import { comprarBien, gastosDeSuVida, loPrimeroQuePuedeComprar } from '../economia/bienes.js';
+import { arreglarCasa, comprarBien, costoDeHacerLugar, costoDelArreglo, faltaLugar, gastosDeSuVida, hacerLugar, loPrimeroQuePuedeComprar } from '../economia/bienes.js';
 import { gastoEnFranjas, precioDeLaActividad } from '../economia/semanaDelJugador.js';
 import { estudiarYTrabajar, formasDeTrabajarMas, vaALaEscuela } from './estudioYTrabajo.js';
 import {
   profeDelUsuario, pedirClases, pasarAFetemba, pedirRecategorizacion, aceptarOfertaClub,
   rechazarOfertasDeClub, aceptarOfertaEntrenador, rechazarOfertasDeEntrenador, retirarse,
 } from './partida.js';
+import { HOGAR } from '../../data/hogar.js';
 
 // Cómo juega el decisor: dedicación (sesiones de club por semana), desde qué rating del TMT pasa a FeTeMBA, desde qué
 // edad da clases y cuándo se retira o acepta entrenar.
@@ -74,6 +75,7 @@ export function decisionesDeLaSemana(partida) {
   kinesiologiaDeLaSemana(partida, plantilla);
   preparacionDeLaSemana(partida, plantilla);
   publicarEnLaSemana(partida, plantilla);
+  enFamiliaEnLaSemana(partida, plantilla);
   const profe = profeDelUsuario(partida);
   const pedido = profe && profe.estiloQueForma !== usuario.estilo ? PEDIDOS.ejercicioPorEstilo[usuario.estilo] : null;
   const curso = usuario.edad >= PERFIL.cursoDesde && usuario.formacion.nivel < 1;
@@ -99,8 +101,8 @@ function ajustarSuEquipo(partida) {
 /** Se compra lo primero que pueda pagar dejando guardado medio año de lo que gasta. */
 function comprarseAlgo(partida) {
   const { economia: cuenta, usuario } = partida;
-  const { vida, vivienda, auto } = gastosDeSuVida(partida);
-  const que = loPrimeroQuePuedeComprar(partida, { guardar: (vida + vivienda + auto + sueldoDelEquipo(cuenta, nivelDeSuEquipo(usuario))) * PERFIL.semanasDeGastosAlComprar });
+  const { vida, vivienda, auto, hijos } = gastosDeSuVida(partida);
+  const que = loPrimeroQuePuedeComprar(partida, { guardar: (vida + vivienda + auto + hijos + sueldoDelEquipo(cuenta, nivelDeSuEquipo(usuario))) * PERFIL.semanasDeGastosAlComprar });
   if (que) comprarBien(partida, que);
 }
 
@@ -177,6 +179,16 @@ function preparacionDeLaSemana(partida, plantilla) {
 }
 
 /** Las franjas de publicar en redes (v0.41): las que piden sus sponsors y una por semana para crecer; salen de las noches de hobby o libres. */
+function enFamiliaEnLaSemana({ hogar }, plantilla) {
+  const relaciones = [hogar.pareja, ...hogar.hijos].filter(Boolean).map((q) => q.relacion);
+  if (!relaciones.length) return;
+  let faltan = Math.min(...relaciones) < HOGAR.relacionInicial ? 2 : 1;
+  for (const dia of ['domingo', 'sabado', 'viernes', 'miercoles']) {
+    const franja = ['noche', 'tarde'].find((f) => ['hobby', 'libre'].includes(plantilla[dia][f].tipo));
+    if (franja && faltan) { plantilla[dia][franja] = { tipo: 'familia' }; faltan -= 1; }
+  }
+}
+
 function publicarEnLaSemana(partida, plantilla) {
   let faltan = publicacionesDeLaSemana(partida);
   for (const dia of DIAS) {
@@ -220,6 +232,15 @@ export function inscripcionesDeLaSemana(partida) {
   return ins;
 }
 
+/** Arregla la casa y suma lugar para los hijos cuando le sobra para pagarlo. */
+function cuidarLaCasa(partida) {
+  const { economia } = partida;
+  const hechos = [];
+  if (partida.usuario.bienes?.arreglo?.pendiente && economia.saldo >= costoDelArreglo(partida) * 2 && arreglarCasa(partida).ok) hechos.push('arregloDeLaCasa');
+  if (faltaLugar(partida) && economia.saldo >= costoDeHacerLugar(partida).precio * 1.5 && hacerLugar(partida).ok) hechos.push('lugarEnLaCasa');
+  return hechos;
+}
+
 /**
  * Contesta los frenos de la semana y toma las decisiones de la carrera que no esperan un freno (pasar a FeTeMBA,
  * recategorizarse, retirarse).
@@ -234,7 +255,7 @@ export function responderFrenos(partida, frenos) {
     responderEvento(partida, opcion);
     hechos.push(`evento:${f.evento.id}:${opcion}`);
   }
-  hechos.push(...responderSponsors(partida));
+  hechos.push(...responderSponsors(partida), ...cuidarLaCasa(partida));
   if (partida.etapa === 'entrenador') return responderFrenosDelEntrenador(partida, frenos);
   if (partida.etapa !== 'jugador') return hechos;
   for (const f of frenos) {

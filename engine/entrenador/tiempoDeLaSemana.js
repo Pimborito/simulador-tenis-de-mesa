@@ -17,6 +17,7 @@ import { competenciasElegidas, seCombinan } from './presencia.js';
 import { candidatosDeLaSemana } from './scouting.js';
 import { puedeAnotarseAlModulo } from './cursos.js';
 import { clavesDelTecnico } from './seleccionTecnica.js';
+import { tieneFamilia } from '../carrera/hogar.js';
 
 /** Las decisiones de gestión del club: una acción cada elemento de la lista, o una por el cambio. Con administrador no gastan. */
 const GESTION_POR_CADA_UNA = ['contratar', 'despedir', 'venderMejoras', 'renovarMejoras', 'mejorar'];
@@ -81,6 +82,7 @@ export function tiempoDeLaSemana(partida, d = {}) {
   gastar('presencia', veces(alumnos.length ? competencias(mundo, d.presencia) : 0, PRESENCIA.acciones));
   gastar('charlas', veces(cuantos(d.charlas), ACCIONES.charla.costo));
   gastar('psicologo', veces(cuantos(d.psicologo), ACCIONES.psicologo.costo));
+  if (d.familia && tieneFamilia(partida)) gastar('familia', [ACCIONES.familia.costo]);
   gastar('kinesiologia', veces(cuantos(d.kinesiologia, ACTIVIDADES.kinesiologia.edadMinima), ACCIONES.kinesiologia.costo));
   gastar('publicar', veces(Math.min(d.publicar ?? 0, REDES.publicar.maximoPorSemana), ACCIONES.publicar.costo));
   gastar('videos', veces(cuantos(d.videos, ACTIVIDADES.analisisVideo.edadMinima), ACCIONES.video.costo));

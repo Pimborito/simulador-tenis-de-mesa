@@ -101,7 +101,7 @@ export const INVERSIONES = {
   mesa: { comun: 700000, deTorneo: 1100000 }, // el precio de una mesa nueva; pasar una común a de torneo cuesta la diferencia
   ampliarLocal: { porMesa: 160000, maximoDeMesas: 16 }, // sumar mesas obliga a un salto del alquiler (se ve en la caja)
   mesaDeTorneo: { atractivo: 0.3, mantenimiento: 1500 }, // por mesa y por semana, en pesos de 2026; el atractivo son puntos de nivel
-  mesasPorMejora: 2, // el local aguanta una mejora cada dos mesas
+  mesasPorMejora: 2, // el local aguanta una mejora cada dos mesas; con el máximo de mesas, todas
   venta: { mesas: 0.45, mejoras: 0.3 }, // qué parte del precio de hoy recupera la caja al vender
 };
 
@@ -137,16 +137,21 @@ export const TMT_EN_SEDE = {
 // +0,08 es un 8 % más), `videos` (cuánto más rinden los análisis de video: +0,5 es una vez y media) y `kinesiologia` (cuánto más
 // rinde el kinesiólogo fijo del club: `progreso` extra por sesión y semanas de `proteccion` de más).
 export const MEJORAS = {
-  vestuario: { nombre: 'Vestuario y duchas', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, efectos: { atractivo: 2 } },
-  pisoYLuces: { nombre: 'Piso y luces', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, efectos: { atractivo: 2, calidad: { tecnico: 0.04, fisico: 0.04, mental: 0.04 } } },
-  estacionamiento: { nombre: 'Estacionamiento', costo: 900000, mantenimiento: 1000, mesasMinimas: 2, efectos: { atractivo: 2 } },
-  cantina: { nombre: 'Cantina', costo: 1300000, mantenimiento: 3500, mesasMinimas: 4, efectos: { atractivo: 1, ingresoPorSocio: 500 } },
-  salaDeVisitantes: { nombre: 'Sala de estar y vestuario de visitantes', costo: 1800000, mantenimiento: 3000, mesasMinimas: 6, efectos: { atractivo: 3 } },
-  gimnasio: { nombre: 'Gimnasio', costo: 2200000, mantenimiento: 5000, mesasMinimas: 6, efectos: { atractivo: 1, calidad: { fisico: 0.08 } } },
-  lanzabolas: { nombre: 'Máquina lanzabolas', costo: 1600000, mantenimiento: 2500, mesasMinimas: 4, efectos: { atractivo: 1, calidad: { tecnico: 0.08 } } },
-  salaDeVideo: { nombre: 'Sala de video', costo: 1200000, mantenimiento: 2000, mesasMinimas: 4, efectos: { atractivo: 1, calidad: { mental: 0.08 }, videos: 0.5 } },
-  salaDeKinesiologia: { nombre: 'Sala de kinesiología', costo: 1900000, mantenimiento: 3000, mesasMinimas: 6, efectos: { atractivo: 1, kinesiologia: { progreso: 0.5, proteccion: 1 } } },
+  vestuario: { nombre: 'Vestuario y duchas', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, semanas: 3, efectos: { atractivo: 2 } },
+  pisoYLuces: { nombre: 'Piso y luces', costo: 900000, mantenimiento: 1500, mesasMinimas: 2, semanas: 2, efectos: { atractivo: 2, calidad: { tecnico: 0.04, fisico: 0.04, mental: 0.04 } } },
+  estacionamiento: { nombre: 'Estacionamiento', costo: 900000, mantenimiento: 1000, mesasMinimas: 2, semanas: 2, efectos: { atractivo: 2 } },
+  cantina: { nombre: 'Cantina', costo: 1300000, mantenimiento: 3500, mesasMinimas: 4, semanas: 3, efectos: { atractivo: 1, ingresoPorSocio: 500 } },
+  salaDeVisitantes: { nombre: 'Sala de estar y vestuario de visitantes', costo: 1800000, mantenimiento: 3000, mesasMinimas: 6, semanas: 4, efectos: { atractivo: 3 } },
+  gimnasio: { nombre: 'Gimnasio', costo: 2200000, mantenimiento: 5000, mesasMinimas: 6, semanas: 6, efectos: { atractivo: 1, calidad: { fisico: 0.08 } } },
+  lanzabolas: { nombre: 'Máquina lanzabolas', costo: 1600000, mantenimiento: 2500, mesasMinimas: 4, semanas: 1, efectos: { atractivo: 1, calidad: { tecnico: 0.08 } } },
+  salaDeVideo: { nombre: 'Sala de video', costo: 1200000, mantenimiento: 2000, mesasMinimas: 4, semanas: 2, efectos: { atractivo: 1, calidad: { mental: 0.08 }, videos: 0.5 } },
+  salaDeKinesiologia: { nombre: 'Sala de kinesiología', costo: 1900000, mantenimiento: 3000, mesasMinimas: 6, semanas: 5, efectos: { atractivo: 1, kinesiologia: { progreso: 0.5, proteccion: 1 } } },
 };
+
+// Las obras del local (v0.176.0, engine/club/obras.js): cada mejora tarda sus `semanas`; sumar mesas, pasarlas a torneo y renovar, una (quedan al pasar la semana).
+// grandeDesde: con cuántas semanas es una obra grande (una sola a la vez). semanasDelCentro: el centro de alto rendimiento. rendimientoConElPisoEnObra: cuánto rinden
+// los entrenamientos mientras se hacen el piso y las luces.
+export const OBRAS = { grandeDesde: 3, semanasDelCentro: 12, rendimientoConElPisoEnObra: 0.95 };
 
 // Cuándo se avisa que el club no se sostiene (v0.103.0): semanas seguidas en que lo que entra regularmente no cubre los gastos fijos y las cuotas de los préstamos.
 export const SOSTEN = { semanasSinCubrirParaAvisar: 4 };

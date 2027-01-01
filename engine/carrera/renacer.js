@@ -20,6 +20,7 @@ import { crearUsuario } from './partida.js';
 import { empezarDeAyudante, motivoDeNoPasado } from './arranqueDeAyudante.js';
 import { cuentaParaEmpezar, dondeEmpieza } from './dondeEmpieza.js';
 import { crearCarrera } from './legado.js';
+import { crearHogar } from './hogar.js';
 
 /** La familia de un heredero según lo que dejó (patrimonio real, en pesos de 2026). */
 export function familiaDelHeredero(patrimonioReal) {
@@ -77,6 +78,7 @@ export function renacer(partida, { modo = 'nuevo', arranque = 'deChico', zona, c
   partida.economia = cuentaParaEmpezar(arranque, { familia: suFamilia, anio: mundo.anio, indice: economia.indice, pasado });
   partida.ofertasPendientes = { clubes: [], entrenador: [], seleccion: null };
   partida.eventos = crearEstadoDeEventos();
+  partida.hogar = crearHogar();
   partida.metas = crearEstadoDeMetas();
   partida.redes = crearRedes();
   partida.profesDeClases = [];

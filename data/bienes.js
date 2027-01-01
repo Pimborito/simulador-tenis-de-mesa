@@ -7,10 +7,17 @@ export const VIVIENDAS = {
   /** La parte de la vida diaria que es el alquiler: el dueño no la paga. */
   parteDelAlquiler: 0.4,
   valorDeReventa: 0.92,
-  alquiler: { nombre: 'Alquilar', precio: 0, gastoSemanal: 0, estres: 0 },
-  departamento: { nombre: 'Departamento propio', precio: 45e6, gastoSemanal: 14000, estres: -0.5 }, // estres: lo que le saca cada semana
-  casa: { nombre: 'Casa propia', precio: 95e6, gastoSemanal: 24000, estres: -1 },
+  // estres: lo que le saca cada semana. lugares: cuántos hijos entran. masLugar: cómo sumar un lugar (v0.178.0). arreglo: lo que cuesta cada arreglo de lo propio.
+  alquiler: { nombre: 'Alquilar', precio: 0, gastoSemanal: 0, estres: 0, lugares: 1, masLugar: { nombre: 'Alquilar algo más grande', precio: 0, gastoSemanal: 12000 } },
+  departamento: { nombre: 'Departamento propio', precio: 45e6, gastoSemanal: 14000, estres: -0.5, lugares: 1, masLugar: { nombre: 'Remodelar el departamento', precio: 10e6 }, arreglo: 900000 },
+  casa: { nombre: 'Casa propia', precio: 95e6, gastoSemanal: 24000, estres: -1, lugares: 2, masLugar: { nombre: 'Remodelar la casa', precio: 15e6 }, arreglo: 2.8e6 },
 };
+
+/** La vivienda propia pide un arreglo cada tantas semanas (entre las dos); sin pagarlo no se descansa mejor. */
+export const ARREGLOS = { cada: [104, 208] };
+
+/** Lo que suma de estrés cada semana vivir con más hijos que lugares. */
+export const FALTA_DE_LUGAR = { estres: 1 };
 
 export const AUTO = {
   nombre: 'Auto', precio: 16e6, gastoSemanal: 14000, valorDeReventa: 0.75,

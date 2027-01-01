@@ -56,8 +56,9 @@ export function aplicarDecisionesDelClub(partida, d, hacer) {
   if (d.turnos && gestion('cambiar los turnos')) intentar(elegirTurnos(partida, d.turnos), 'turnos');
   if (d.prestamo) intentar(pedirPrestamoDelClub(partida, propio.caja, d.prestamo), 'prestamo');
   if (d.aportar) { const m = aportarAlClub(partida, d.aportar); if (m > 0) resultado.hechos.push('aporte'); }
-  for (const nivel of d.contratar ?? []) if (gestion('contratar un profe')) intentar(contratarProfe(partida, { nivel }), 'contrato');
+  // Primero los despidos: así con el plantel completo se puede cambiar un profe en la misma semana (v0.176.0).
   for (const id of d.despedir ?? []) if (gestion('despedir a un profe')) intentar(despedirProfe(partida, id), 'despido');
+  for (const nivel of d.contratar ?? []) if (gestion('contratar un profe')) intentar(contratarProfe(partida, { nivel }), 'contrato');
   // Primero se vende (la plata entra a la caja) y después se invierte.
   for (const id of d.venderMejoras ?? []) if (gestion('vender una mejora')) intentar(venderMejora(partida, id), 'ventaDeMejora');
   if (d.venderMesas && gestion('vender mesas')) {

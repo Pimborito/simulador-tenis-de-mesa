@@ -150,6 +150,7 @@ Prueba larga del 29/12/2026 (código de la v0.166.2, semilla 7, `mezcla`, corrid
 - [x] Marca global con los contratos completos (v0.154.0): la vida 1 la tuvo el 71 % del tiempo (antes 0 %) y la 2 el 64 %. La 3 no tuvo nunca, con prestigio máximo de 73.
 - [x] Local del club propio (v0.166.1): las mejoras no bajaron del 43 % (antes 10 %) y las mesas del 45 %.
 - [x] Prestigio sin tocar el tope (84, 82 y 73) y ayudante de 1, 2 y 1,5 años. Selección: aprobación promedio 62, 53 y 64.
+- [ ] (31/12) **Prueba larga lanzada** (v0.178.1, vidas seguidas, 3 vidas, semilla 7, mezcla): https://github.com/Pimborito/simulador-tenis-de-mesa/actions/runs/53069344899. Falta leer los resultados y compararlos con la del 29/12 (52609882002). Lo que no mide: las 9 mejoras (el decisor no pasa de 12 mesas ni instala estacionamiento ni sala de visitantes); los premios de los WTT pueden dar cero porque el jugador automático casi no los juega.
 - [ ] Atributos del entrenador (los tres se retiraban casi iguales): ajustado en la v0.172.0. Falta confirmarlo con una prueba larga (atributos, nivel y alumnos, y ofertas con el nivel más bajo).
 - [ ] (30/12) **Interfaz:** sacar la pestaña Pasantía del perfil del entrenador (`perfil-01`). Desde la v0.172.0 no existe; `atributosDelEntrenador.pasantia` llega apagada solo para no romper la pantalla. Cuando no la lea más, el motor la saca.
 
@@ -693,3 +694,10 @@ Hecho por el chat de interfaz y comprobado en el código:
 - [ ] (31/12) **Para el chat de interfaz (v0.175.2):** resuelto el pedido de los profes del club: `personal.paraContratar`, y en cada profe `costoDeDespido`, `edad`, `sexo` y `aspecto` (ver `api/LEEME.md`).
 - [x] (31/12) ¿Se saca el cambio de colores? Sí, v0.175.1: después de fundar o comprar solo se cambia el diseño de la camiseta.
 - [ ] (31/12) **Para el chat de interfaz (v0.175.1):** al cambiar la identidad del club ya no se ofrecen escudo ni colores, solo el diseño de la camiseta. El pedido del aviso sin club ("Ayudante en…") también quedó resuelto.
+- [x] (31/12) Pedidos de interfaz: las obras del local tardan semanas y cambiar un profe en la misma semana. Hecho en v0.176.0.
+- [ ] (31/12) **Para el chat de interfaz (v0.176.0):** resueltos los dos pedidos. En `club.local`: `catalogo[].semanas/obraGrande/enObra`, `obras`, `avisoDeObra`; en `altoRendimiento`: `enObra` y `semanasDeObra` (mientras está en obra, `abrir` y `centro` son `null`). Ver `api/LEEME.md`.
+- [ ] (31/12) **Familia y casa: diseño aprobado, sin programar** (ver Decisiones). Etapa 1 (pareja e hijos, riesgo medio), 2 (la casa, medio) y 3 (el hijo crece y hereda, alto, con prueba larga). Cambian el guardado y necesitan pantallas. Al hacer la 1, sacar el "conocerla" del evento de la pareja, que no mira el género. **Etapas 1 y 2 hechas** (v0.177.0 y v0.178.0); falta la 3.
+- [ ] (31/12) **Para el chat de interfaz (v0.178.0, la casa):** en `bienes` (y `nivelDeVida`) mostrar `lugar` y `arreglo`, con los mensajes `hacerLugar` y `arreglarCasa`. Los avisos `lugarEnLaCasa` y `arregloDeLaCasa` ya traen sus opciones. Ver `api/LEEME.md`.
+- [x] (31/12) **Familia etapa 1** en el motor (v0.177.0).
+- [ ] (31/12) **Pantallas de familia** (chat de interfaz): pantalla `familia`, actividad `familia` en la semana del jugador y mensaje `familia` del entrenador (ver `api/LEEME.md`).
+- [x] (31/12) Después de separarse no volvía a conocer a nadie: a los dos años puede (v0.177.1).
