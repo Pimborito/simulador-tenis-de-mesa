@@ -4,6 +4,7 @@
 // compite en la federación, con el libro de pases abierto. La decisión es una lista de ids: se manda entera y reemplaza a la anterior.
 
 import { delClub } from './clubes.js';
+import { comoSeVeUnJugador } from './jugadorVisto.js';
 import { SCOUTING, ACCIONES } from '../../data/entrenador.js';
 import { costoDeUnViaje } from '../../engine/entrenador/nivelDeVida.js';
 import { candidatosDeLaSemana, informeDe, chanceDeReclutar, lugaresParaReclutar, motivoDeNoReclutar } from '../../engine/entrenador/scouting.js';
@@ -27,7 +28,7 @@ export function vistaDeScouting(partida, decisiones = {}) {
     const federado = juegaFederacion(j);
     const motivoDeNo = motivoDeNoReclutar(mundo, entrenador, j);
     return {
-      id: j.id, ...partirNombre(j.nombre), edad: j.edad, sexo: j.sexo, estilo: j.estilo, ...delClub(partida, j.clubId), federado, enLaLista,
+      id: j.id, ...partirNombre(j.nombre), edad: j.edad, sexo: j.sexo, ...comoSeVeUnJugador(partida, j), ...delClub(partida, j.clubId), federado, enLaLista,
       informe: informe && { observaciones: informe.observaciones, potencial: { desde: informe.potencial[0], hasta: informe.potencial[1] }, nivel: informe.nivel },
       chanceDeAceptar: Math.round(chanceDeReclutar(mundo, entrenador, j) * 100) / 100,
       puedeReclutar: motivoDeNo === null, motivoDeNo,

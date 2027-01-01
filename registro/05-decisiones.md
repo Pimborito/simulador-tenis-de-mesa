@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 01/01/2027 | Se resuelve el pedido de interfaz de la foto de los chicos de "ir a ver chicos" (Román: "Dale", v0.180.1) | Sí |
 | 01/01/2027 | Se emparejan los tipos de entrenador al arrancar: Banco hasta 3 por partidos, Trato del nivel general más 0,15 por punto de relación sobre 65, ajuste formador +3, estratega −4, conductor +1 (v0.180.0) | Sí |
 | 01/01/2027 | La compra de casa no se fuerza en la prueba larga (daría resultados poco coherentes): Román la mira jugando y, si algo se ve raro, se corrige | Sí |
 | 01/01/2027 | Se resuelve el pedido de interfaz de la foto del chico de la escuelita (Román: "Dale", v0.179.1) | Sí |
