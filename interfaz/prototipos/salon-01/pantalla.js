@@ -26,7 +26,7 @@ async function leer({ enviar, ver }) {
 }
 
 export const pantalla = crearPantalla({
-  etapa: 'entrenador', lugar: { titulo: 'El salón', nombre: 'El salón de tu club' }, puerta: { pantalla: 'club', lugar: 'Mi club', adonde: 'a Mi club' },
+  etapa: 'entrenador', lugar: { titulo: 'El salón', nombre: 'El salón de tu club' }, puerta: { pantalla: 'clubDeEntrenador', lugar: 'Mi club', adonde: 'a Mi club' },
   hojas: [aca('estilos/salon.css'), aca('estilos/fichas.css')],
   pie: cartelito({ dibujo: 'ajustes', texto: 'Todo el local', accion: 'abrir:todo' }),
   leer, vista: (datos) => marcas(datos), objetos: FICHAS,

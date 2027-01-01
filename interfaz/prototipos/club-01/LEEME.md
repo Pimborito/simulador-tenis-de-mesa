@@ -15,7 +15,7 @@ Viviendo en Europa son las mismas cuatro con lo de allá: el contrato (renovar y
 
 Se abre tocando la bandera de la oficina y desde el menú (`clubDeEntrenador`). Al costado, la camiseta del club donde trabaja.
 
-- **Mi club:** zona, nivel, socios y mesas; su puesto, sus alumnos y su sueldo. De principal, además, elige el estilo que forma y su especialidad. Con club propio se suman La caja y Socios, y avisa que las mesas y las mejoras del local todavía no se manejan.
+- **Mi club:** zona, nivel, socios y mesas; su puesto, sus alumnos y su sueldo. De principal, además, elige el estilo que forma y su especialidad. Con club propio se suman La caja y Socios, y «Ver el salón», donde se manejan las mesas y las mejoras (`salon-01`).
 - **Mi principal** (de ayudante): él dibujado, quién es, cómo se llevan y por qué cambió esta semana.
 - **El puesto:** lo que pide su club para hacerlo principal y, abajo, los otros clubes; al tocar uno se ve qué pide.
 

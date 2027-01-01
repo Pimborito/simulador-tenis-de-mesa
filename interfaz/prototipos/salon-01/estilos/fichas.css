@@ -1,5 +1,5 @@
 /* Lo propio de las fichas del salón: el recorte del dibujo, cómo está cada cosa, lo anotado y las listas. */
-.objeto.recorte { position: relative; aspect-ratio: var(--proporcion); width: min(100%, calc(70vh * var(--proporcion))); height: auto; border-radius: 10px; }
+.objeto.recorte { position: relative; overflow: hidden; aspect-ratio: var(--proporcion); width: min(100%, calc(70vh * var(--proporcion))); height: auto; border-radius: 10px; }
 .recorte img { display: block; width: 100%; height: 100%; border-radius: 10px; }
 @media (max-aspect-ratio: 1/1) { .objeto.recorte { width: min(88vw, calc(33vh * var(--proporcion))); max-width: none; } }
 

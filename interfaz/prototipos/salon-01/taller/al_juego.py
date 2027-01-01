@@ -11,6 +11,7 @@ SALON = os.path.dirname(AQUI)
 VELO = 14          # la transparencia que es solo ruido de la sombra
 BORDE_SUAVE = 10   # en cuántos píxeles se apaga la sombra que llega al borde del recorte
 CALIDAD = dict(base=82, pieza=78)
+FONDO = (34, 23, 18, 255)   # lo de afuera del local: el mismo color que la pantalla (estilos/salon.css)
 
 
 def limpia(imagen):
@@ -29,7 +30,8 @@ def pasar(carpeta):
     with open(os.path.join(carpeta, manifiesto[0])) as f: medidas = json.load(f)
     salida = os.path.join(SALON, 'imagenes', vista); shutil.rmtree(salida, ignore_errors=True); os.makedirs(salida)
     for base in ('base-vieja', 'base-nueva'):
-        Image.open(os.path.join(carpeta, f'p-{vista}-{base}.png')).convert('RGB').save(os.path.join(salida, f'{base}.webp'), quality=CALIDAD['base'], method=6)
+        imagen = Image.open(os.path.join(carpeta, f'p-{vista}-{base}.png')).convert('RGBA')
+        Image.alpha_composite(Image.new('RGBA', imagen.size, FONDO), imagen).convert('RGB').save(os.path.join(salida, f'{base}.webp'), quality=CALIDAD['base'], method=6)
     piezas = {}
     for nombre, p in medidas['piezas'].items():
         imagen = limpia(Image.open(os.path.join(carpeta, p['archivo']))); caja = imagen.getchannel('A').getbbox() or (0, 0, 1, 1)

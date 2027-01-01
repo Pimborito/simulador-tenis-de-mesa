@@ -20,7 +20,11 @@ function recorte(s, caja) {
 }
 
 /** La caja de un lugar en la imagen; el piso y lo que no tiene, la parte de adelante del salón entero. */
-const cajaDe = (s, zona) => { const m = MEDIDAS[s.datos.vista]; return m.zonas[zona] ?? [0, 0, m.ancho, Math.round(m.alto * (s.datos.vista === 'pc' ? 1 : .55))]; };
+function cajaDe(s, zona) {
+  const m = MEDIDAS[s.datos.vista]; const caja = m.zonas[zona] ?? [0, 0, m.ancho, Math.round(m.alto * (s.datos.vista === 'pc' ? 1 : .55))];
+  if (zona !== 'centro') return caja;
+  const [x, y, w, h] = caja; return [x, y - Math.round(h * .25), w, Math.round(h * 1.9)]; // es una franja: se ve también lo que la rodea
+}
 
 const barra = (condicion) => `<div class="condicion ${condicion < 60 ? 'mal' : ''}"><span>Cómo está</span><i><b style="width:${condicion}%"></b></i><em>${condicion} %</em></div>`;
 const boton = (accion, texto, { clase = 'tinta', no = null } = {}) => `<button class="${clase} ancho" data-a="${accion}"${no ? ' disabled' : ''}>${texto}</button>${no ? `<p class="por-que-no">${limpio(no)}</p>` : ''}`;
@@ -69,13 +73,13 @@ function mesas(salon, s) {
 
 const requisito = (r) => `<li class="${r.cumple ? 'cumple' : 'falta'}"><p><b>${limpio(r.texto)}</b></p></li>`;
 const chico = (c, boton_, extra) => `<li><p><b>${limpio(c.nombre)} ${limpio(c.apellido)}</b><small>${[`${c.edad} años`, c.nivel === null ? null : `nivel ${c.nivel}`, c.potencial ? `potencial ${c.potencial.desde}–${c.potencial.hasta}` : null, extra].filter(Boolean).map(limpio).join(' · ')}</small></p>${boton_}</li>`;
-const deEntrenador = (e, marcado, accion, texto) => `<li><p><b>${limpio(e.nombre)}</b><small>Nivel ${e.nivel} · hasta ${e.hastaCuanto} % más lejos<br>Con él, el centro sale ${limpio(e.costoTotalPorSemana.texto)} por semana</small></p>${marcado ? '<em>El de hoy</em>' : `<button class="linea" data-a="${accion}">${texto}</button>`}</li>`;
+const deEntrenador = (e, marcado, accion, texto) => `<li><p><b>${limpio(e.nombre)}</b><small>Nivel ${e.nivel} · hasta ${e.hastaCuanto.toLocaleString('es-AR')} % más lejos<br>Con él, el centro sale ${limpio(e.costoTotalPorSemana.texto)} por semana</small></p>${marcado ? '<em>El de hoy</em>' : `<button class="linea" data-a="${accion}">${texto}</button>`}</li>`;
 
 function centroAbierto(c, s) {
   const { centro } = c; const { fijos, clinica } = centro;
   const de = (x) => (x.puedeEntrar === false || x.puedeAnotarse === false ? x.motivo : null);
   return `${centro.sinPagar ? `<p class="por-que-no">No se está pudiendo pagar: cierra en ${semanas(centro.cierraEnSemanas)}.</p>` : ''}
-    <h3>El entrenador</h3><ul class="lista-centro">${c.entrenadores.map((e) => deEntrenador(e, e.esElDeHoy, `salon:preguntar:cambiar-${e.tipo}`, 'Traerlo')).join('')}</ul>
+    <h3>El entrenador</h3><p class="nota">Hoy está ${limpio(centro.entrenador.nombre)}.</p><ul class="lista-centro">${c.entrenadores.map((e) => deEntrenador(e, e.esElDeHoy, `salon:preguntar:cambiar-${e.tipo}`, 'Traerlo')).join('')}</ul>
     ${c.entrenadores.map((e) => seguro(s, `cambiar-${e.tipo}`, `¿Cambiar de entrenador? La indemnización del de hoy es ${limpio(centro.entrenador.indemnizacion.texto)}.`, 'Traerlo', `salon:entrenador:${e.tipo}`)).join('')}
     <h3>Los fijos · ${fijos.lista.length} de ${fijos.lugares}</h3><ul class="lista-centro">${fijos.lista.map((x) => chico(x, `<button class="linea" data-a="salon:fijo:${x.id}:no">Sacar</button>`, x.lesionado ? 'lesionado' : null)).join('') || '<li><p>Todavía no hay nadie.</p></li>'}</ul>
     ${fijos.libres && fijos.candidatos.length ? `<h3>Pueden entrar</h3><ul class="lista-centro">${fijos.candidatos.map((x) => chico(x, `<button class="tinta" data-a="salon:fijo:${x.id}:si"${x.puedeEntrar ? '' : ' disabled'}>Sumar</button>`, de(x))).join('')}</ul>` : ''}
@@ -94,7 +98,7 @@ function centro(salon, s) {
       ${datosAMano(aMano('Abrirlo', c.abrir.costo.texto), aMano('Pone la caja', c.abrir.poneLaCaja.texto), aMano('Ponés vos', c.abrir.ponesVos.texto), aMano('La obra', semanas(c.semanasDeObra)))}
       <h3>Con qué entrenador</h3><ul class="lista-centro">${c.entrenadores.map((e) => deEntrenador(e, false, `salon:preguntar:abrir-${e.tipo}`, 'Elegir')).join('')}</ul>
       ${c.abrir.puede ? '' : `<p class="por-que-no">${limpio(c.abrir.motivo)}</p>`}
-      ${c.abrir.puede ? c.entrenadores.map((e) => seguro(s, `abrir-${e.tipo}`, `¿Abrir el centro con ${limpio(e.nombre)}? Se paga ahora: ${limpio(c.abrir.costo.texto)}.`, 'Abrirlo', `salon:abrir-centro:${e.tipo}`)).join('') : ''}`,
+      ${c.abrir.puede ? c.entrenadores.map((e) => seguro(s, `abrir-${e.tipo}`, `¿Abrir el centro con un entrenador ${limpio(e.nombre.toLowerCase())}? Se paga ahora: ${limpio(c.abrir.costo.texto)}.`, 'Abrirlo', `salon:abrir-centro:${e.tipo}`)).join('') : ''}`,
   }[c.estado]();
   return deCerca(recorte(s, cajaDe(s, 'centro')), `<h2>Alto rendimiento</h2>${cuerpo}`, 'ficha-salon ficha-centro');
 }

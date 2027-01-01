@@ -7,7 +7,7 @@ export const LUGARES = [
   { zona: 'video', id: 'salaDeVideo', corto: 'Video', que: 'Una pantalla para mirar partidos y analizarlos.' },
   { zona: 'cantina', id: 'cantina', corto: 'Cantina', que: 'El mostrador y las mesas: donde se queda la gente.' },
   { zona: 'visitantes', id: 'salaDeVisitantes', corto: 'Visitantes', que: 'Un lugar para los que vienen de afuera.' },
-  { zona: 'kine', id: 'salaDeKinesiologia', corto: 'Kinesiología', que: 'La camilla y los aparatos para recuperarse.' },
+  { zona: 'kine', id: 'salaDeKinesiologia', corto: 'Kinesio', que: 'La camilla y los aparatos para recuperarse.' },
   { zona: 'gimnasio', id: 'gimnasio', corto: 'Gimnasio', que: 'Pesas, bicicleta y espejo para la parte física.' },
   { zona: 'lanzabolas', id: 'lanzabolas', corto: 'Lanzabolas', que: 'La máquina que tira pelotas, con su mesa aparte.' },
   { zona: 'piso', id: 'pisoYLuces', corto: 'Piso y luces', que: 'Goma deportiva, paredes pintadas y luces nuevas en todo el salón.' },
