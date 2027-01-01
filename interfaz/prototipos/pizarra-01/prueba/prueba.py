@@ -1,7 +1,7 @@
 """Prueba de Pizarra 01 en Chrome. Con un servidor en la raíz del repo (python3 -m http.server 8766): python3 prueba.py [carpeta para capturas]
 
-En 8 tamaños y con todos los casos: la pizarra, las tres pestañas de la ficha, la sesión y el plan abiertos, y la escuelita con sus fichas, sin errores de consola, textos cortados, cosas encimadas ni botones chicos.
-Una vez: que lo que se decide (pedidos, charla, sesión y plan) quede en la ficha y en la pizarra, y que se pueda deshacer; y en la escuelita, abrirla, cambiarla, cerrarla y sumar al chico."""
+En 8 tamaños y con todos los casos: la pizarra, las tres pestañas de la ficha, la sesión y el plan abiertos, la escuelita con sus fichas y la hoja «Ver chicos» con la ficha de un chico, sin errores de consola, textos cortados, cosas encimadas ni botones chicos.
+Una vez: que lo que se decide (pedidos, charla, sesión y plan) quede en la ficha y en la pizarra, y que se pueda deshacer; en la escuelita, abrirla, cambiarla, cerrarla y sumar al chico; y en «Ver chicos», anotar que se va a ver a uno e invitarlo, y deshacerlo."""
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -9,6 +9,7 @@ URL = 'http://localhost:8766/interfaz/prototipos/pizarra-01/'
 TAMANOS = [(320, 640), (360, 740), (393, 735), (393, 873), (844, 390), (1280, 720), (1366, 768), (1920, 1080)]
 CASOS = ['ayudante', 'principal', 'problemas', 'principalConProblemas', 'meses', 'sinAlumnos']
 ESCUELITAS = ['sinEscuelita', 'escuelitaNueva', 'escuelitaEnMarcha', 'escuelitaLlena']
+CHICOS = ['verChicos', 'verChicosDeAyudante']
 capturas = sys.argv[1] if len(sys.argv) > 1 else None
 fallas = []
 
@@ -19,7 +20,7 @@ REVISAR = '''() => { const x = [], caja = (e) => e.getBoundingClientRect(), quie
     if (!e.matches('.papel, .foto, .alumno') && !e.querySelector('.circulo, img') && e.scrollWidth > e.clientWidth + 2 && !['inline', 'inline-block'].includes(getComputedStyle(e).display)) x.push('texto cortado: ' + quien(e));
     if (e.matches('button') && (c.height < 41 || c.width < 41)) x.push('boton chico (' + Math.round(c.width) + ' x ' + Math.round(c.height) + '): ' + quien(e)); }
   const pisa = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-  const grupos = abierta ? [['.volver', 'body > header p', '.menu-boton', '.pestanas button']] : [['body > header h1', 'body > header p', '.solapas', '.pizarra', '.el-patio', '.tarjeta-del-patio'], ['.tarjeta-del-patio', 'body > footer .puerta'], ['.alumno']];
+  const grupos = abierta ? [['.volver', 'body > header p', '.menu-boton', '.pestanas button']] : [['body > header h1', 'body > header p', '.solapas', '.pizarra', '.el-patio', '.tarjeta-del-patio'], ['.tarjeta-del-patio', 'body > footer .puerta'], ['.alumno'], ['.chico .anotado i']];
   for (const g of grupos) { const s = [...document.querySelectorAll(g.join(','))].filter((e) => caja(e).width && getComputedStyle(e).visibility !== 'hidden'); for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) if (pisa(caja(s[i]), caja(s[j])) && !(g[0] === '.alumno' && Math.abs(caja(s[i]).right - caja(s[j]).left) < 8)) x.push('se pisan: ' + quien(s[i]) + ' y ' + quien(s[j])); }
   if (abierta && document.querySelector('.cartel-del-alumno') && pisa(caja(document.querySelector('.cartel-del-alumno')), caja(document.querySelector('.ficha')))) x.push('el cartel pisa la ficha');
   if ([...document.images].some((i) => i.complete && !i.naturalWidth)) x.push('falta una imagen');
@@ -66,6 +67,20 @@ with sync_playwright() as p:
             tocar(g, f'[data-a="abrir:{ficha}"]'); g.wait_for_timeout(500); mirar(ficha); tocar(g, '.volver')
         esperar(f'{aqui}: se cierran las fichas y sigue en el patio', g.locator('#de-cerca').is_hidden() and g.locator('canvas.el-patio').is_visible())
 
+    def a_los_chicos(g):
+        tocar(g, '[data-a="hoja:chicos"]'); g.wait_for_function('[...document.querySelectorAll("img[data-chico]")].every((i) => i.naturalWidth)', timeout=60000); g.wait_for_timeout(300)
+
+    def recorrerLosChicos(g, aqui):
+        def mirar(que):
+            fallas.extend(f'{aqui} {que}: {x}'.replace('\n', ' ') for x in g.evaluate(REVISAR))
+            if capturas: g.screenshot(path=f'{capturas}/{aqui}-{que}.png')
+        a_los_chicos(g); mirar('chicos')
+        g.evaluate('document.querySelector(".pizarra").scrollTo(0, 99999)'); mirar('chicos-abajo'); g.evaluate('document.querySelector(".pizarra").scrollTo(0, 0)')
+        for n in (0, 1): tocar(g, '.chico', n); g.wait_for_timeout(500); mirar(f'chico-{n}'); tocar(g, '.volver')
+        esperar(f'{aqui}: se cierra la ficha y sigue en los chicos', g.locator('#de-cerca').is_hidden() and g.locator('.chico').count() > 0)
+
+    for ancho, alto in TAMANOS:
+        for caso in CHICOS: g = abrir(ancho, alto, caso); recorrerLosChicos(g, f'{ancho}x{alto}-{caso}'); g.close()
     for ancho, alto in TAMANOS:
         for caso in ESCUELITAS: g = abrir(ancho, alto, caso); recorrerLaEscuelita(g, f'{ancho}x{alto}-{caso}'); g.close()
     for ancho, alto in TAMANOS:
@@ -101,6 +116,12 @@ with sync_playwright() as p:
     tocar(g, '[data-a="abrir:clases"]'); tocar(g, '[data-a=confirmar]'); tocar(g, '[data-a=cerrarEscuelita]'); g.wait_for_timeout(300); esperar('la cierra', g.locator('[data-a="abrir:volante"]').count() == 1); g.close()
     g = abrir(393, 873, 'escuelitaLlena'); al_patio(g); tocar(g, '[data-a="abrir:talento"]'); nombre = g.inner_text('.polaroid figcaption').split()[0]; tocar(g, '[data-a^=sumarTalento]'); g.wait_for_timeout(300)
     esperar('suma al chico', g.locator('[data-a="abrir:talento"]').count() == 0); tocar(g, '[data-a="hoja:alumnos"]'); esperar('y aparece en la pizarra', nombre in g.inner_text('.alumnos')); g.close()
+    # ver chicos: lo que se anota queda y se puede deshacer
+    g = abrir(393, 873, 'verChicos'); a_los_chicos(g); cuantas = lambda: g.inner_text('.de-arriba p'); antes = cuantas(); tocar(g, '.chico', 1); nombre = g.inner_text('.cartel-del-alumno b')
+    tocar(g, '[data-a^="mirar:"]'); esperar('anota que lo va a ver', g.get_attribute('[data-a^="mirar:"]', 'aria-pressed') == 'true'); tocar(g, '[data-a^="invitar:"]'); esperar('anota la invitación', g.get_attribute('[data-a^="invitar:"]', 'aria-pressed') == 'true')
+    tocar(g, '.volver'); esperar('queda en la pizarra y gasta dos acciones', g.locator('.chico .anotado .hecho').count() == 2 and cuantas() != antes)
+    tocar(g, '.chico', 1); esperar('es el mismo', g.inner_text('.cartel-del-alumno b') == nombre); tocar(g, '[data-a^="mirar:"]'); tocar(g, '[data-a^="invitar:"]'); tocar(g, '.volver'); esperar('y se puede deshacer', g.locator('.chico .anotado .hecho').count() == 0 and cuantas() == antes); g.close()
+    g = abrir(393, 873, 'verChicosDeAyudante'); a_los_chicos(g); tocar(g, '.chico'); esperar('de ayudante no se puede invitar', g.locator('[data-a^="invitar:"]').count() == 0 and 'entrenador principal' in g.inner_text('.papel')); g.close()
     navegador.close()
 
 for f in fallas: print('FALLA', f)

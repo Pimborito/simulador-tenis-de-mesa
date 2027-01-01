@@ -13,7 +13,7 @@ function foto(a) {
   return `<button class="alumno" data-a="abrir:alumno:${limpio(a.id)}" aria-label="${limpio(`${a.completo}, nivel ${a.nivel}. ${a.avisos.map((x) => x.texto).join('. ')}`)}"><span class="foto"><img${a.peloAlto ? ' class="alto"' : ''} src="${a.cara}" alt="" decoding="sync"><b>${limpio(a.nombre)}</b><small>${a.edad} años<em>${a.nivel}</em></small></span><span class="anotado">${abajo}${hecho}</span></button>`;
 }
 
-const cuantas = ({ total, quedan }) => (quedan === 0 ? 'No te quedan acciones' : `Te ${quedan === 1 ? 'queda' : 'quedan'} <b>${quedan}</b> de ${total} acciones`);
+export const cuantas = ({ total, quedan }) => (quedan === 0 ? 'No te quedan acciones' : `Te ${quedan === 1 ? 'queda' : 'quedan'} <b>${quedan}</b> de ${total} acciones`);
 
 export function pizarra({ alumnos, acciones, hayPedidos, todosAceptados }) {
   const [, tamano] = TAMANOS.find(([hasta]) => alumnos.length <= hasta);

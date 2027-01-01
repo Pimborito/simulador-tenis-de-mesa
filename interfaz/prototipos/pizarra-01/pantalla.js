@@ -1,5 +1,6 @@
-// La pizarra de la oficina, con dos hojas: los alumnos del entrenador y su escuelita. En la primera se toca una foto y sale la ficha, con lo que se hace con él
-// esta semana, cómo juega y cómo está. La segunda es el patio de la escuelita (lo suyo está en `escuelita-01/`).
+// La pizarra de la oficina, con tres hojas: los alumnos del entrenador, su escuelita y los chicos que se pueden ir a ver. En la primera se toca una foto y sale la
+// ficha, con lo que se hace con él esta semana, cómo juega y cómo está. La segunda es el patio de la escuelita (lo suyo está en `escuelita-01/`). En la tercera se
+// toca un chico y sale su informe, para ir a verlo o invitarlo al grupo.
 // Qué lee de la API y qué hace cada botón; el manejo del papel está en `comun/objetos/pantalla.js`.
 
 import { crearPantalla } from '../comun/objetos/pantalla.js';
@@ -10,8 +11,11 @@ import { escuelitaALaVista } from '../escuelita-01/datos.js';
 import { dibujarElPatio, vistaDeAhora, VISTA_PARADA } from '../escuelita-01/dibujo.js';
 import { FICHAS } from '../escuelita-01/vistas/fichas.js';
 import { patio } from '../escuelita-01/vistas/patio.js';
+import { chicosALaVista } from './datos-de-chicos.js';
 import { pizarraALaVista } from './datos.js';
 import { fichaDelAlumno } from './vistas/alumno.js';
+import { fichaDelChico } from './vistas/chico.js';
+import { chicos } from './vistas/chicos.js';
 import { pizarra } from './vistas/pizarra.js';
 import { solapas } from './vistas/solapas.js';
 
@@ -31,29 +35,42 @@ async function laEscuelita(vista, { persona }, ropa) {
   return datos;
 }
 
+/** La cara de un chico con la remera de su club. */
+const caraDelChico = async (chico) => fotoDe(chico, await ropaDe(chico.club), 'cara');
+
+const HOJAS = { alumnos: pizarra, escuelita: (datos) => patio(datos.escuelita), chicos: (datos) => chicos(datos.chicos) };
+
 async function leer({ enviar, ver }) {
-  const [plantel, inicio, entrenamientos, economia, escuelita, { estado }] = await Promise.all([ver('plantel'), ver('inicio'), ver('entrenamientoDeAlumnos'), ver('economia'), ver('escuelita'), enviar('estado')]);
+  const [plantel, inicio, entrenamientos, economia, escuelita, scouting, { estado }] = await Promise.all([ver('plantel'), ver('inicio'), ver('entrenamientoDeAlumnos'), ver('economia'), ver('escuelita'), ver('scouting'), enviar('estado')]);
   const fichas = await Promise.all(plantel.alumnos.map(async ({ id }) => (await enviar('ver', { pantalla: 'ficha', id })).datos));
   const datos = pizarraALaVista({ plantel, fichas, entrenamientos, estado, economia, acciones: inicio.acciones });
   const ropa = await ropaDe(datos.club);
   await Promise.all(datos.alumnos.map(async (a) => { a.cara = await fotoDe(a, ropa, 'cara'); }));
   const suya = await laEscuelita(escuelita, estado, ropa);
-  return { ...datos, ropa, escuelita: suya, volante: suya, clases: suya, talento: suya, pasaron: suya }; // sus fichas miran todas lo mismo
+  const deAfuera = chicosALaVista(scouting);
+  return { ...datos, ropa, chicos: deAfuera, chico: deAfuera.porId, escuelita: suya, volante: suya, clases: suya, talento: suya, pasaron: suya }; // las fichas de la escuelita miran todas lo mismo
 }
 
+/** La lista de una decisión con ese chico puesto o sacado: la API la reemplaza entera. */
+const cambiarEnLaLista = (lista, id) => (lista.includes(id) ? lista.filter((otro) => otro !== id) : [...lista, id]);
 const aQuien = ({ objeto }) => objeto.split(':')[1];
 const LISTO = { charlas: 'una charla', psicologo: 'el psicólogo', videos: 'un video', kinesiologia: 'kinesiología' };
 
 export const pantalla = crearPantalla({
   lugar: { titulo: 'La pizarra', nombre: 'La pizarra' }, etapa: 'entrenador',
-  hojas: ['../comun/objetos/ficha', '../perfil-01/estilos/atributos', '../perfil-01/estilos/estado', ...['pizarra', 'alumno'].map((h) => `estilos/${h}`), '../escuelita-01/estilos/escuelita'].map((h) => aca(`${h}.css`)),
-  leer, vista: (datos, s) => `${solapas(s.hoja, datos.escuelita.avisa)}${s.hoja === 'alumnos' ? pizarra(datos) : patio(datos.escuelita)}`,
-  objetos: { alumno: { vista: fichaDelAlumno }, ...FICHAS },
+  hojas: ['../comun/objetos/ficha', '../perfil-01/estilos/atributos', '../perfil-01/estilos/estado', ...['pizarra', 'alumno', 'chicos'].map((h) => `estilos/${h}`), '../escuelita-01/estilos/escuelita'].map((h) => aca(`${h}.css`)),
+  leer, vista: (datos, s) => `${solapas(s.hoja, datos.escuelita.avisa)}${HOJAS[s.hoja](datos)}`,
+  objetos: { alumno: { vista: fichaDelAlumno }, chico: { vista: fichaDelChico }, ...FICHAS },
   fotosDe: ({ alumnos }) => alumnos.map((a) => a.cara),
-  async antesDeAbrir(cual, estado) { const [que, id] = cual.split(':'); if (que !== 'alumno') return; estado.entero = await fotoDe(estado.datos.alumno[id], estado.datos.ropa, 'entero'); await bajarFotos([estado.entero]); estado.pestana = 'semana'; },
+  async antesDeAbrir(cual, estado) {
+    const [que, id] = cual.split(':'); if (que !== 'alumno' && que !== 'chico') return;
+    const quien = estado.datos[que][id];
+    estado.entero = await fotoDe(quien, que === 'chico' ? await ropaDe(quien.club) : estado.datos.ropa, 'entero'); await bajarFotos([estado.entero]); estado.pestana = 'semana';
+  },
   alEmpezar: () => ({ hoja: 'alumnos' }),
   alAbrir: () => ({ eligiendo: null, planAbierto: null, ...alCerrarUnaFicha() }),
-  alDibujar(escena, { escuelita }) {
+  alDibujar(escena, { escuelita, chico }) {
+    for (const img of escena.querySelectorAll('img[data-chico]')) caraDelChico(chico[img.dataset.chico]).then((cara) => { img.src = cara; });
     const donde = escena.querySelector('.patio-de-la-escuelita'); if (!donde) return;
     escuelita.lienzo().then((lienzo) => { if (donde.isConnected) donde.prepend(lienzo); });
   },
@@ -64,7 +81,14 @@ export const pantalla = crearPantalla({
     const elAlumno = () => estado.datos.alumno[aQuien(estado)];
     return {
       ...accionesDeLaEscuelita({ estado, dibujar, mandar }),
-      async hoja(cual) { decir(''); if (cual === 'escuelita') await estado.datos.escuelita.lienzo(); estado.hoja = cual; dibujar(); },
+      async hoja(cual) {
+        decir('');
+        if (cual === 'escuelita') await estado.datos.escuelita.lienzo();
+        if (cual === 'chicos') await Promise.all(Object.values(estado.datos.chico).map(caraDelChico)); // pintadas antes de mostrarlos
+        estado.hoja = cual; dibujar({ arriba: true });
+      },
+      mirar(id) { const { puestas, porId } = estado.datos.chicos; return mandar('decidir', { decision: { scouting: cambiarEnLaLista(puestas.scouting, id) } }, porId[id].mirar.hecho ? 'Ya no vas a ir a verlo.' : `Anotado: esta semana vas a ver a ${porId[id].nombre}.`); },
+      invitar(id) { const { puestas, porId } = estado.datos.chicos; return mandar('decidir', { decision: { reclutar: cambiarEnLaLista(puestas.reclutar, id) } }, porId[id].invitar.hecho ? 'Sacaste la invitación.' : `Anotado: vas a invitar a ${porId[id].nombre}.`); },
       pestana(cual) { Object.assign(estado, { pestana: cual, eligiendo: null, planAbierto: null }); decir(''); dibujar({ arriba: true }); },
       todos: () => mandar('aceptarTodos', {}, estado.datos.todosAceptados ? 'Quedaron sin aceptar.' : 'Listo: les dijiste que sí a todos.'),
       alternar(clave) {

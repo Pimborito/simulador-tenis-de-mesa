@@ -1,6 +1,7 @@
 // Los casos para probar la pizarra: de ayudante y de principal, armados con las situaciones de las vidas de prueba del motor.
 
 import { abrirEscuelita, apareceUnChico } from '../../../../engine/entrenador/escuelita.js';
+import { candidatosDeLaSemana, observar } from '../../../../engine/entrenador/scouting.js';
 
 export { NICO } from '../../comun/prueba/nico.js';
 
@@ -28,6 +29,14 @@ const conEscuelita = ({ chicos = 5, renombre = 0, dias = 1, aparecieron = 0 } = 
   Object.assign(entrenador.escuelita, { chicos, renombre, pasaron: chicos * 2 });
 };
 
+/** Algunos chicos de la semana ya mirados (una o varias veces) y otros de antes, que hoy no están en la lista. */
+const conChicosVistos = ({ mundo, entrenador }) => {
+  const deLaSemana = candidatosDeLaSemana(mundo, entrenador);
+  const otros = mundo.jugadores.filter((j) => j.esNpc && !j.retirado && j.edad <= 17 && j.clubId !== entrenador.clubId && !deLaSemana.includes(j));
+  const mirar = (j, veces) => { for (let i = 0; i < veces; i += 1) observar(entrenador, j, { normal: () => 4 }); };
+  [[deLaSemana[0], 1], [deLaSemana[2], 3], [deLaSemana[5], 8], [otros[3], 2], [otros[11], 4]].forEach(([j, veces]) => mirar(j, veces));
+};
+
 export const CASOS = [
   { clave: 'ayudante', nombre: 'Ayudante', texto: 'Recién empieza: dos alumnos, y los dos le pidieron algo.', situacion: 'ayudante' },
   { clave: 'principal', nombre: 'Principal', texto: 'Con todo su grupo.', situacion: 'principal' },
@@ -38,5 +47,7 @@ export const CASOS = [
   { clave: 'escuelitaNueva', nombre: 'Escuelita recién abierta', texto: 'Cinco chicos y nadie la conoce.', situacion: 'principal', preparar: conEscuelita() },
   { clave: 'escuelitaEnMarcha', nombre: 'Escuelita en marcha', texto: 'Dos días, ya la conocen.', situacion: 'principal', preparar: conEscuelita({ chicos: 20, renombre: 45, dias: 2 }) },
   { clave: 'escuelitaLlena', nombre: 'Escuelita llena', texto: 'El orgullo del barrio, y apareció un chico.', situacion: 'principal', preparar: conEscuelita({ chicos: 36, renombre: 82, dias: 3, aparecieron: 2 }) },
+  { clave: 'verChicos', nombre: 'Ver chicos', texto: 'De principal, con algunos ya vistos.', situacion: 'principal', preparar: conChicosVistos },
+  { clave: 'verChicosDeAyudante', nombre: 'Ver chicos de ayudante', texto: 'Puede ir a verlos, no invitarlos.', situacion: 'ayudante', preparar: conChicosVistos },
   { clave: 'sinAlumnos', nombre: 'Sin alumnos', texto: 'La pizarra vacía.', situacion: 'ayudante', preparar: (p) => { for (const j of alumnosDe(p)) j.profeId = null; } },
 ];

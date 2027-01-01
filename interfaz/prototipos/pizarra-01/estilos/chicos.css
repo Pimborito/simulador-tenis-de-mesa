@@ -1,0 +1,14 @@
+/* La hoja «Ver chicos» y la ficha de cada uno. Las fotos son las mismas de los alumnos (`pizarra.css`), con el escudo de su club. */
+.chicos-arriba { display: grid; justify-items: center; text-align: center; } .chicos-arriba small { font: 1.05rem/1.3 k; color: #4d5f70; max-width: 34rem; }
+.pizarra h2 { margin-top: 1.1rem; font: 700 1.45rem/1.2 k; text-align: center; color: #1c5f9e; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px; } .pizarra h2 + .alumnos { margin-top: 1.1rem; }
+.chico .foto img { object-position: 50% 45%; min-height: 1px; }
+.de-su-club { position: absolute; right: 2%; top: 3%; width: 30%; max-width: 3rem; filter: drop-shadow(0 2px 3px #0006); } .de-su-club svg, .de-su-club img { display: block; width: 100%; height: auto; }
+.chico .anotado .sin-ver { color: #6d6a63; font-weight: 400; }
+.muchos .chico .anotado i { font-size: .95rem; }
+
+.cartel-del-alumno.de-un-chico { grid-template-columns: auto; justify-items: center; text-align: center; padding-inline: 1.1rem; } .de-un-chico .su-club { display: flex; align-items: center; gap: .4rem; } .su-club svg, .su-club img { width: 1.5rem; height: 1.5rem; flex: none; }
+.ficha.de-chico { grid-template-rows: minmax(0, 1fr); } .ficha.de-chico .papel { border-radius: 6px; }
+.regla { position: relative; height: 1.1rem; margin: 1.1rem .3rem .6rem; border-radius: 1rem; background: #0000001c; } .regla i { position: absolute; top: 0; bottom: 0; border-radius: 1rem; background: repeating-linear-gradient(-55deg, #2b7fc0 0 5px, #6fb2e4 5px 9px); } .regla b { position: absolute; top: -.35rem; bottom: -.35rem; width: 5px; translate: -50%; border-radius: 3px; background: var(--bordo); box-shadow: 0 0 0 2px #fffaf0; }
+.referencias { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; font: 700 1.15rem/1.3 k; color: var(--lapiz); } .referencias span { display: flex; align-items: center; gap: .4rem; } .referencias b { width: .9rem; height: .9rem; border-radius: 3px; } .referencias .hoy { background: var(--bordo); } .referencias .puede { background: #3f93d0; }
+.haceres.uno-abajo { grid-template-columns: 1fr; }
+@media (min-aspect-ratio: 1/1) { .pizarra h2 { margin-top: .45rem; } .pizarra h2 + .alumnos { margin-top: .8rem; } .chicos-arriba small { max-width: 52rem; } }

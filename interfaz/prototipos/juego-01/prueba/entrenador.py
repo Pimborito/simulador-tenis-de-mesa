@@ -63,6 +63,7 @@ with sync_playwright() as p:
         tocar('[data-menu=abrir]'); foto('menu'); bien('el menú del entrenador', lugares(), ['Oficina', 'Mi perfil', 'Mis alumnos', 'Mi club', 'Torneos', 'La semana', 'Mis ahorros', 'Mi álbum', 'Mi celular']); bien('queda sin guardar', g.locator('dialog .oro').is_disabled(), False); tocar('[data-menu=guardar]'); bien('se puede guardar', g.locator('dialog .oro').is_disabled(), True)
         tocar('[data-menu="ir:pizarra"]'); llegar('pizarra', '#escena > *'); sin_error('la pizarra')
         tocar('[data-a="hoja:escuelita"]'); g.wait_for_selector('canvas.el-patio', timeout=60000); quieta(); foto('escuelita'); bien('el patio de la escuelita se dibuja', g.locator('canvas.el-patio').evaluate('c => c.width > 300'), True); sin_error('la escuelita')
+        tocar('[data-a="hoja:chicos"]'); g.wait_for_function('[...document.querySelectorAll("img[data-chico]")].length && [...document.querySelectorAll("img[data-chico]")].every((i) => i.naturalWidth)', timeout=60000); quieta(); foto('chicos'); tocar('.chico'); quieta(); foto('chico'); tocar('.volver'); sin_error('ver chicos')
         tocar('[data-a=salir]'); llegar('oficina', '[data-a=pizarra]')
         tocar('[data-a=tablilla]'); llegar('planilla', '[data-a=avanzar]'); sin_error('la planilla')
         tocar('[data-a=avanzar]'); g.wait_for_selector('[data-a=seguirSemana]', timeout=120000); quieta(); foto('balance'); tocar('[data-a=seguirSemana]')

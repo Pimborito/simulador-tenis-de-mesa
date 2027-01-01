@@ -23,4 +23,5 @@ body:not(.mirando) > header { color: #3b2416; text-shadow: none; } body:not(.mir
   .pocos { --lado: min(11rem, 43%); } .algunos { --lado: min(11rem, 44%); } .muchos { --lado: min(8.4rem, 30%); } .muchos .alumnos { gap: 1.2rem .55rem; } .de-arriba p { font-size: 1.12rem; }
 }
 @media (max-width: 380px) { .muchos { --lado: 44%; } }
+@media (max-width: 340px) { .solapas { gap: 4px; } .solapas button { padding-inline: .6em; font-size: 1.12rem; } } /* las tres entran en un celular muy angosto */
 @media (max-height: 500px) and (min-aspect-ratio: 1/1) { #escena { inset: 8px 8px var(--pie) 9.5rem; left: 9.5rem; } .pizarra { margin-bottom: .6rem; } .pocos, .algunos, .muchos { --lado: 8.6rem; } body { --despues-del-menu: 10px; } body > header { inset: 56px auto auto 10px; width: 8.4rem; } body > header p { white-space: normal; } #saldo { color: #1f5a3d; } }
