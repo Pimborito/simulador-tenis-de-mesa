@@ -218,3 +218,41 @@ def piso_en_obra(x0, x1, y0, y1):
     na = mat('cono', 0xf26a1b, .5); bl = mat('cono-b', 0xf6f4ee, .5)
     for x, y in ((x0 + .5, y0 + .3), (x0 + ancho + .25, y0 + .3), (x1 - .5, y0 + .5)):
         caja('pie-c', na, x, y, .03, .36, .36, .06, .012); cil('cono', na, (x, y, .32), .14, .54, r2=.03); cil('franja', bl, (x, y, .36), .106, .10, r2=.085)
+
+
+def calle_en_obra(x0, x1, y0, y1):
+    """El estacionamiento a medio hacer: un paño de asfalto, la pila de piedra y los conos."""
+    medio = x0 + (x1 - x0) * .55; plano('asfalto-nuevo', mat('asfalto', 0x3d4045, .9, bump=('ruido', 40, .5, .006)), medio, x1, y0, y1, .02)
+    rs = np.random.RandomState(9); pi = mat('piedra-obra', 0xa89f90, .95, bump=('ruido', 20, .8, .02))
+    for i in range(46):
+        r = abs(rs.normal(0, .34)); g = rs.uniform(0, 6.28); cil('piedrita', pi, (medio - 1.0 + r * math.cos(g), (y0 + y1) / 2 + r * math.sin(g) * .6, max(.04, .34 - r * .35)), .11, .10, r2=.04)
+    na = mat('cono', 0xf26a1b, .5); bl = mat('cono-b', 0xf6f4ee, .5)
+    for k in range(4):
+        x, y = medio - .15, y0 + .25 + k * (y1 - y0 - .5) / 3
+        caja('pie-c', na, x, y, .05, .36, .36, .06, .012); cil('cono', na, (x, y, .34), .14, .54, r2=.03); cil('franja', bl, (x, y, .38), .106, .10, r2=.085)
+
+
+def piso_de_alto_rendimiento(x0, x1, y0, y1):
+    """La cancha del centro: goma azul oscura con su línea dorada, debajo de las mesas del fondo."""
+    plano('goma-alto', mat('goma-alto', 0x1f3357, .45, coat=.3, bump=('ruido', 90, .4, .004)), x0, x1, y0, y1, .016)
+    oro = mat('linea-alto', MOSTAZA, .4, coat=.3)
+    for y in (y0 + .06, y1 - .06): caja('linea', oro, (x0 + x1) / 2, y, .02, x1 - x0, .09, .008, 0)
+    for x in (x0 + .06, x1 - .06): caja('linea', oro, x, (y0 + y1) / 2, .02, .09, y1 - y0, .008, 0)
+
+
+def pendones(x0, x1, y0, y1):
+    """Los dos pendones de las puntas de la cancha de alto rendimiento."""
+    me = mat('estructura', 0x23282d, .35, .6); bo = mat('pendon', BORDO, .8, sheen=.4); oro = mat('linea-alto', MOSTAZA, .4, coat=.3)
+    for x in (x0 + .22, x1 - .22):
+        y = y1 - .25; cil('mastil', me, (x, y, .95), .03, 1.9, seg=12); cil('pie-m', me, (x, y, .03), .22, .06)
+        caja('tela', bo, x, y - .04, 1.35, .42, .03, .95, .004); caja('ribete', oro, x, y - .058, 1.72, .42, .008, .06, 0)
+        cil('disco', oro, (x, y - .06, 1.38), .12, .012, 'y')
+
+
+def obra_del_centro(x0, x1, y0, y1):
+    """La cancha a medio armar: los rollos en las puntas y los conos."""
+    goma = mat('rollo-a', 0x1f3357, .6); na = mat('cono', 0xf26a1b, .5); bl = mat('cono-b', 0xf6f4ee, .5)
+    for s, x in ((1, x0 + .5), (-1, x1 - .5)):
+        for k in range(2): cil('rollo', goma, (x + s * k * .16, y0 + .55 + k * .52, .2), .2, .7, 'x', bisel=.02)
+        for y in (y0 + .15, y1 - .2):
+            caja('pie-c', na, x, y, .03, .36, .36, .06, .012); cil('cono', na, (x, y, .32), .14, .54, r2=.03); cil('franja', bl, (x, y, .36), .106, .10, r2=.085)

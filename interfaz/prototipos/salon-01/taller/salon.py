@@ -1,9 +1,9 @@
 """El salón del club propio visto desde arriba, como una maqueta: el local y, aparte, cada cosa que se le va sumando.
 
-    python3 salon.py <pc|celular> piezas <ancho> <muestras>    → las dos bases, una imagen por pieza y piezas-<vista>.json
-    python3 salon.py <pc|celular> cantina <ancho> <muestras>   → salon-<vista>-cantina.png, el acercamiento de ese ambiente
+    python3 salon.py <pc|celular> piezas <ancho> <muestras> [pieza,pieza]   → una imagen por pieza (todas o las pedidas) y piezas-<vista>.json
+    python3 salon.py <pc|celular> cantina <ancho> <muestras>                → salon-<vista>-cantina.png, el acercamiento de ese ambiente
 
-Después, armar.py junta las piezas de cada etapa. Se corre desde una carpeta armada con `sh preparar.sh <carpeta>`.
+Después, al_juego.py pasa las piezas a la pantalla, que las junta según lo que tiene el club. Se corre desde una carpeta armada con `sh preparar.sh <carpeta>`.
 Coordenadas de Blender: x a la derecha, y hacia el fondo, z hacia arriba.
 
     base, obra          los colores, los planos, los pisos y las paredes
@@ -11,13 +11,14 @@ Coordenadas de Blender: x a la derecha, y hacia el fondo, z hacia arriba.
     ambientes, entrada  cada mejora; la puerta, la vereda, el cartel y la calle
     detalles            relojes, matafuegos, el perro, la merienda, los autos…
     gente, poblacion    los personajes del juego; quién está y dónde
-    piezas, etapas      cómo se dibuja cada cosa aparte; qué se ve en cada muestra
+    piezas, al_juego    cómo se dibuja cada cosa aparte; cómo pasa a la pantalla
     cerca               el acercamiento de un ambiente
 """
-import sys, math, json
+import os, sys, math, json
 import numpy as np
 from taller import *
 from bpy_extras.object_utils import world_to_camera_view   # recién después de bpy, que lo trae el taller
+from mathutils import Euler
 from escena import nodo_madera
 from base import *
 from obra import *
@@ -28,7 +29,6 @@ from detalles import *
 from entrada import frente, calle, lugares_de_entrada
 from cerca import cantina_de_cerca, VISTAS_DE_CERCA
 from piezas import Pieza, construir, mostrar, dibujar
-from etapas import ETAPAS, ZONAS
 import gente, poblacion as P
 
 # Cada vista es el mismo salón acomodado para su forma: dónde van las paredes, las mesas, el lugar de cada mejora y la entrada.
@@ -48,6 +48,9 @@ VISTAS = {
         entrada=dict(puerta=-.9, cartel=-3.9, autos=((-4.3, math.pi), (1.35, 0), (4.6, math.pi))),
     ),
 }
+ZONAS = ('vestuario', 'video', 'cantina', 'visitantes', 'kine', 'gimnasio', 'lanzabolas')
+AL_COSTADO = ('gimnasio', 'lanzabolas')   # van al costado (en el celular, adelante) y no llevan tabique
+CLASES = (1, 2, 5, 10)   # las mesas donde puede haber un profe con su balde
 # En qué lugar (columna, fila) va cada mesa según se van sumando: del medio para afuera, y al final la fila de adelante.
 ORDEN_DE_MESAS = ((1, 1), (2, 1), (1, 2), (2, 2), (0, 1), (3, 1), (0, 2), (3, 2), (1, 0), (2, 0), (0, 0), (3, 0), (1, 3), (2, 3), (0, 3), (3, 3))
 
@@ -108,6 +111,19 @@ def mesa_en_su_lugar(v, k, como):
     for _ in range(3 if como == 'gastada' else 2): bola(x + rs.uniform(-1.2, 1.2), y + rs.uniform(-1.1, 1.1), .06, .055)
 
 
+def lugares_grandes(v):
+    """Los rectángulos (x0, x1, y0, y1) de lo que no es un ambiente: piso y luces en obra, la calle y la cancha de alto rendimiento."""
+    (x0, x1), (y0, _) = v['x'], v['y']; xs, ys = v['mesas']['columnas'], v['mesas']['filas']; vertical = v['mesas'].get('vertical', False)
+    piso = (v['visitantes'][0], v['kine'][1], v['kine'][2], v['kine'][3])
+    calle_ = (x0, x1, y0 - v['frente'] + .15, y0 - 1.6)
+    centro = (x0 + .15, x1 - .15, ys[0] - 1.75, ys[0] + 1.85) if vertical else (xs[0] - 2.0, xs[-1] + 2.0, ys[0] - 1.15, ys[0] + 1.25)
+    return dict(piso=piso, calle=calle_, centro=centro)
+
+
+def adentro_de_la_zona(v, z):
+    a, b, c, d = v[z]; return (a, b, c, d) if z in AL_COSTADO else (a + .08, b - .08, c, d - .06)
+
+
 def catalogo(v):
     """Todas las piezas de esta vista, por nombre. Los lugares de lo suelto dependen de la forma del salón."""
     (x0, x1), (y0, y1) = v['x'], v['y']; xs, ys = v['mesas']['columnas'], v['mesas']['filas']; vertical = v['mesas'].get('vertical', False); L = lugares_de_entrada(v)
@@ -144,50 +160,94 @@ def catalogo(v):
 
     # las mejoras: terminadas, en obra o sin comprar; las de atrás llevan su tabique al costado y, si queda otra detrás, al frente
     mejoras = dict(vestuario=vestuario, video=video, cantina=cantina, visitantes=visitantes, kine=kinesiologia, gimnasio=gimnasio, lanzabolas=lanzabolas)
-    de_atras = {}
+    de_atras = {z: adentro_de_la_zona(v, z) for z in ZONAS}; grandes = lugares_grandes(v)
     for i, z in enumerate(ZONAS):
-        a, b, cc, d = v[z]; adentro = (a, b, cc, d) if z in ('gimnasio', 'lanzabolas') else (a + .08, b - .08, cc, d - .06); de_atras[z] = adentro
+        a, b, cc, d = v[z]; adentro = de_atras[z]
 
         def terminada(z=z, adentro=adentro, a=a, b=b, cc=cc, d=d):
             mejoras[z](*adentro, *([d > y1 - .5] if z == 'video' else []))
-            if z in ('gimnasio', 'lanzabolas'): return
+            if z in AL_COSTADO: return
             if a > x0: tabique(a - .07, a + .07, cc, d)
             if d < y1 - .5: tabique(a, b, d - .07, d + .07)
 
         c[z] = Pieza(terminada, cc)
         c[f'obra-{z}'] = Pieza(lambda adentro=adentro: en_obra(*adentro), cc)
         c[f'vacio-{z}'] = Pieza(lambda adentro=adentro, i=i: rincon_vacio(*adentro, 40 + i), cc + (d - cc) * .3)
-    obra_piso = (v['visitantes'][0], v['kine'][1], v['kine'][2], v['kine'][3])
-    c['obra-piso'] = Pieza(lambda: piso_en_obra(*obra_piso), obra_piso[2])
+    c['obra-piso'] = Pieza(lambda: piso_en_obra(*grandes['piso']), grandes['piso'][2])
+    c['obra-calle'] = Pieza(lambda: calle_en_obra(*grandes['calle']), -100, capa=0)
+    c['centro-piso'] = Pieza(lambda: piso_de_alto_rendimiento(*grandes['centro']), 200)   # debajo de todo lo de adentro
+    c['centro'] = Pieza(lambda: pendones(*grandes['centro']), grandes['centro'][3] - .25)
+    c['obra-centro'] = Pieza(lambda: obra_del_centro(*grandes['centro']), grandes['centro'][2])
 
     for k in range(len(ORDEN_DE_MESAS)):
         x, y = lugar_de_mesa(v, k); adelante = y - (1.4 if vertical else .8)
         for como in ('comun', 'gastada', 'torneo'): c[f'mesa-{k}-{como}'] = Pieza(lambda k=k, como=como: mesa_en_su_lugar(v, k, como), adelante)
         c[f'gente-mesa-{k}'] = Pieza(lambda x=x, y=y, k=k: P.pareja(x, y, vertical, k), adelante - .05, sobre=f'mesa-{k}-comun')
-        c[f'clase-{k}'] = Pieza(lambda x=x, y=y, k=k: P.clase_con_balde(x, y, vertical, k), adelante - .05, sobre=f'mesa-{k}-comun')
+        if k in CLASES: c[f'clase-{k}'] = Pieza(lambda x=x, y=y, k=k: P.clase_con_balde(x, y, vertical, k), adelante - .05, sobre=f'mesa-{k}-comun')
 
     # quién está en cada ambiente; se dibuja con su mejora delante, para que el mueble lo tape cuando corresponde
-    adentro_de = dict(cantina=P.en_la_cantina, vestuario=P.en_el_vestuario, video=P.mirando_video, kine=P.en_kinesiologia, gimnasio=P.en_el_gimnasio, lanzabolas=P.con_el_lanzabolas)
+    adentro_de = dict(cantina=P.en_la_cantina, vestuario=P.en_el_vestuario, video=P.mirando_video, visitantes=P.en_visitantes, kine=P.en_kinesiologia, gimnasio=P.en_el_gimnasio, lanzabolas=P.con_el_lanzabolas)
     for z, quien in adentro_de.items(): c[f'gente-{z}'] = Pieza(lambda quien=quien, z=z: quien(*de_atras[z]), c[z].frente - .01, sobre=z)
-    for z in ('gimnasio', 'piso'):
-        a, b, cc, d = obra_piso if z == 'piso' else de_atras[z]
+    for z in ZONAS + ('piso',):
+        a, b, cc, d = grandes['piso'] if z == 'piso' else de_atras[z]
         c[f'gente-obra-{z}'] = Pieza(lambda a=a, b=b, cc=cc: P.albanil(a + (b - a) * .68, cc + 1.05), cc - .01, sobre=f'obra-{z}')
+    a, b, cc, d = grandes['calle']
+    c['gente-obra-calle'] = Pieza(lambda a=a, b=b, cc=cc, d=d: P.albanil(a + (b - a) * .38, (cc + d) / 2), -101, sobre='obra-calle', capa=0)
+    a, b, cc, d = grandes['centro']
+    c['gente-obra-centro'] = Pieza(lambda b=b, cc=cc: P.albanil(b - 1.2, cc + .35), cc - .01, sobre='obra-centro')
+    c['gente-centro'] = Pieza(lambda a=a, cc=cc, d=d: P.en_el_centro(a + .75, (cc + d) / 2), cc - .01, sobre='centro')
     c['gente-secretaria'] = Pieza(lambda: P.en_la_secretaria(*secretaria), c['secretaria'].frente - .01, sobre='secretaria')
     c['gente-banco'] = Pieza(lambda: P.esperando_en_el_banco(*banco_en), c['banco'].frente - .01, sobre='banco')
     c['gente-entrada'] = Pieza(lambda: P.llegando(L['puerta'], L['vereda']), y0 - 1.0)
     return c
 
 
-def donde_van_los_letreros(v, camara_, ancho, alto):
-    """El punto de la imagen sobre cada zona donde puede ir un cartelito."""
-    celular = v['razon'] < 1; puntos = {}
+def donde_van_los_letreros(v):
+    """El punto del salón de cada lugar donde puede ir un cartelito: sin comprar o terminado, y en obra."""
+    celular = v['razon'] < 1; (x0, x1), (y0, y1) = v['x'], v['y']; grandes = lugares_grandes(v); puntos = {}
     for z in ZONAS:   # los carteles van en el borde de la zona, para no tapar lo que hay adentro
-        a, b, c, d = v[z]; adelante = z in ('gimnasio', 'lanzabolas')
+        a, b, c, d = v[z]; adelante = z in AL_COSTADO
         puntos[z] = ((a + b) / 2, c, 1.0)
         puntos[f'obra-{z}'] = ((a + b) / 2, d + .6 if celular else d, .4) if adelante else ((a + b) / 2, c, .6) if celular else ((a + b) / 2, d - .1, 2.45)
-    a, b, c, d = v['visitantes'][0], v['kine'][1], v['kine'][2], v['kine'][3]
-    puntos['obra-piso'] = ((a + b) / 2, c - .35, .4) if celular else ((a + b) / 2, c - .2, .4)
-    return {nombre: [round(q * m) for q, m in zip(donde_se_ve(camara_, p), (ancho, alto))] for nombre, p in puntos.items()}
+    a, b, c, d = grandes['piso']
+    puntos['piso'] = ((x0 + x1) / 2, y1, 1.6); puntos['obra-piso'] = ((a + b) / 2, c - .35, .4) if celular else ((a + b) / 2, c - .2, .4)
+    a, b, c, d = grandes['calle']
+    puntos['calle'] = puntos['obra-calle'] = (a + (b - a) * .72, (c + d) / 2, .3)
+    a, b, c, d = grandes['centro']
+    puntos['centro'] = puntos['obra-centro'] = ((a + b) / 2, c, .2)
+    return puntos
+
+
+def para_la_pantalla(v, camara_, ancho, alto):
+    """Lo que la pantalla necesita saber de la imagen, en sus píxeles: dónde se toca cada lugar, dónde van los carteles, las mesas
+    y los escudos (cada uno con su centro, su tamaño y lo torcido que está)."""
+    def punto(p):
+        x, y = donde_se_ve(camara_, p); return np.array((x * ancho, y * alto))
+
+    def caja_de(a, b, c, d, z=0):
+        q = np.array([punto((x, y, h)) for x in (a, b) for y, h in ((c, 0), (d, 0), (d, z))])
+        x0, y0 = q.min(axis=0); x1, y1 = q.max(axis=0); return [round(float(n)) for n in (x0, y0, x1 - x0, y1 - y0)]
+
+    def escudo_en(centro, lado, giro):
+        m = Euler(giro, 'XYZ').to_matrix(); c = Vector(centro)
+        izq, der, abajo, arriba = (punto(c + m @ Vector(p)) for p in ((-lado / 2, 0, 0), (lado / 2, 0, 0), (0, 0, -lado / 2), (0, 0, lado / 2)))
+        x, y = punto(c); ancho_, alto_ = der - izq, abajo - arriba
+        return dict(x=round(float(x), 1), y=round(float(y), 1), ancho=round(float(np.hypot(*ancho_)), 1), alto=round(float(np.hypot(*alto_)), 1), giro=round(math.degrees(math.atan2(ancho_[1], ancho_[0])), 1))
+
+    grandes = lugares_grandes(v); vertical = v['mesas'].get('vertical', False)
+    zonas = {z: caja_de(*v[z], z=.8 if z in AL_COSTADO else 1.9) for z in ZONAS} | {z: caja_de(*grandes[z]) for z in ('calle', 'centro')}
+    mesas = []
+    for k in range(len(ORDEN_DE_MESAS)):
+        x, y = lugar_de_mesa(v, k); mx, my = (.8, 1.4) if vertical else (1.4, .8); mesas.append(caja_de(x - mx, x + mx, y - my, y + my, .76))
+
+    L = lugares_de_entrada(v); cx, cy = L['cartel']; escudos = {}
+    for nombre, ancho_, z, ry in (('viejo', 1.2, .98, .09), ('nuevo', 1.5, 1.18, 0)):   # como en entrada.cartel_del_club
+        giro = (-.45, ry, 0); centro = Vector((cx, cy, z)) + Euler(giro, 'XYZ').to_matrix() @ Vector((0, -.032, 0))
+        escudos[nombre] = escudo_en(centro, ancho_ * .72, giro)
+    a = v['cantina'][0]; y1 = v['y'][1]
+    escudos['pared'] = escudo_en((2.75 if vertical else a + .15, y1 - .07, 2.30), 1.10, (0, 0, 0))
+    carteles = {nombre: [round(float(n)) for n in punto(p)] for nombre, p in donde_van_los_letreros(v).items()}
+    return dict(zonas=zonas, carteles=carteles, mesas=mesas, escudos=escudos)
 
 
 def luces(v, nuevo):
@@ -230,20 +290,20 @@ def donde_se_ve(camara_, punto):
 
 
 def dibujar_el_salon(vista, ancho, muestras, pedidas=None):
-    """Todas las piezas de las etapas, o solo las `pedidas` (para rehacer algunas sin dibujar todo de nuevo)."""
+    """Todas las piezas, o solo las `pedidas` (para dibujarlas por tandas o rehacer algunas)."""
     v = VISTAS[vista]; alto = round(ancho / v['razon']); s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = ancho, alto
     c = catalogo(v); gente.preparar(); manifiesto = f'piezas-{vista}.json'
-    nombres = [n for e in ETAPAS.values() for n in e['piezas'] if pedidas is None or n in pedidas]
-    nombres = list(dict.fromkeys(nombres + [c[n].sobre for n in nombres if c[n].sobre]))
+    nombres = list(c) if pedidas is None else [n for n in c if n in pedidas or any(n.startswith(p[:-1]) for p in pedidas if p.endswith('*'))]
+    propias = list(nombres); nombres = list(dict.fromkeys(nombres + [c[n].sobre for n in nombres if c[n].sobre]))
     nombres.sort(key=lambda n: not n.startswith(('gente-', 'clase-')))   # la gente primero: con el salón ya armado, cada persona tarda mucho más
     objetos = construir(c, list(dict.fromkeys(nombres + ['base-nueva']))); cam = camara_que_lo_encuadra(v, v['frente'])
     for base, nuevo in (('base-vieja', False), ('base-nueva', True)):
         if base in nombres: mostrar(objetos, {base}); encender(v, nuevo); sacar(f'p-{vista}-{base}.png', ancho, alto, muestras)
     encender(v, True)
-    donde = dibujar(c, objetos, cam, vista, [n for n in nombres if not n.startswith('base-')], 'base-nueva', ancho, alto, muestras)
-    if pedidas:
+    donde = dibujar(c, objetos, cam, vista, [n for n in propias if not n.startswith('base-')], 'base-nueva', ancho, alto, muestras)
+    if os.path.exists(manifiesto):
         with open(manifiesto) as f: donde = {**json.load(f)['piezas'], **donde}
-    with open(manifiesto, 'w') as f: json.dump(dict(ancho=ancho, alto=alto, piezas=donde, letreros=donde_van_los_letreros(v, cam, ancho, alto)), f)
+    with open(manifiesto, 'w') as f: json.dump(dict(ancho=ancho, alto=alto, piezas=donde, **para_la_pantalla(v, cam, ancho, alto)), f)
 
 
 if __name__ == '__main__':

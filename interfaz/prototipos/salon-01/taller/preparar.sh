@@ -4,4 +4,5 @@ set -e
 aqui="$(cd "$(dirname "$0")" && pwd)"
 bash "$aqui/../../oficina-01/taller/preparar.sh" "$1"
 cp "$aqui"/*.py "$1"/
-node "$aqui/escudo_de_muestra.mjs" "$1" && rsvg-convert -w 512 "$1/escudo.svg" -o "$1/t-escudo.png"
+# El escudo del cartel y el de la pared van en blanco: la pantalla pone encima el del club de cada partida.
+python3 -c "from PIL import Image; Image.new('RGBA', (8, 8), (0, 0, 0, 0)).save('$1/t-escudo.png')"

@@ -75,6 +75,17 @@ def mirando_video(a, b, c, d):
     for i, j in ((0, 0), (2, 0), (1, 1)): _sentado(cx - .8 + i * .8 + j * .18, c + (1.45, .65)[j], ATRAS, 16 + i)
 
 
+def en_visitantes(a, b, c, d):
+    """Dos esperando en el sillón."""
+    cx = (a + b) / 2
+    for i, dx in enumerate((-.55, .5)): _sentado(cx + dx, d - .82, ADELANTE, 30 + i, asiento=.50, edad='joven', remera='2b5a6b', vivo='f5ecd7')
+
+
+def en_el_centro(x, y):
+    """El entrenador del alto rendimiento, mirando a los que entrenan."""
+    gente.parado(x, y, DERECHA, semilla=88, edad='adulto', sexo='m', manos='silbato', largo=True, remera='1d2433', vivo='f4b52e', short='1d2433')
+
+
 def en_kinesiologia(a, b, c, d):
     cx = (a + b) / 2
     _sentado(cx - .75, c + 1.55, ADELANTE, 21, asiento=.80, edad='joven')

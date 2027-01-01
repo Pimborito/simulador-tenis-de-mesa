@@ -18,7 +18,7 @@ function miClub(c) {
   return `${encabezado(c)}${datosAMano(aMano('Zona', c.zona), aMano('Nivel del club', c.nivel), aMano('Socios', c.socios), aMano('Mesas', c.mesas))}
     <h2>Mi trabajo</h2>${datosAMano(aMano('Puesto', c.propio ? 'El club es tuyo' : c.puesto), aMano('Alumnos', c.alumnos), aMano('Sueldo por semana', c.propio ? '' : c.sueldo))}
     ${c.enfoque ? miEnfoque(c.enfoque) : ''}
-    ${c.propio ? '<p class="nota">Las mesas y las mejoras del local todavía no se manejan: es lo que sigue.</p>' : ''}`;
+    ${c.propio ? '<button class="tinta ancho" data-a="salon">Ver el salón</button><p class="nota">Ahí ves el club por dentro y manejás las mesas y las mejoras.</p>' : ''}`;
 }
 
 function miPrincipal(p) {

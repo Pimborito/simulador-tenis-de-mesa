@@ -43,7 +43,8 @@ export const pantalla = crearPantalla({
   alAbrir: () => ({ abierto: null, confirma: null }),
   alEmpezar: () => ({ mio: empezarElPropio(), nivelDeProfe: null }),
   alEscribir: (s, campo) => { if (campo.name === 'nombre' || campo.name === 'zona') s.mio[campo.name] = campo.value; },
-  acciones: ({ estado, dibujar, decir, mandar }) => ({
+  acciones: ({ estado, dibujar, decir, mandar, irA }) => ({
+    salon: () => irA('salon'),
     ...accionesDelPropio({ estado, dibujar, decir, mandar }),
     ...accionesDelManejo({ estado, decir, mandar }),
     ...accionesDelEquipo({ estado, dibujar, decir, mandar }),
