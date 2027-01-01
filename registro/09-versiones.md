@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 01/01/2027 | 0.180.2 | Pedidos de interfaz: foto de la familia y aviso de plata o acciones para ir a ver chicos |
 | 01/01/2027 | 0.180.1 | Pedido de interfaz: ir a ver chicos manda cómo se ve cada uno |
 | 01/01/2027 | 0.180.0 | Al pasar a entrenador, los tres tipos compiten parejo como natural (formador pasa a salir) |
 | 01/01/2027 | 0.179.1 | Pedido de interfaz: la escuelita manda cómo se ve cada chico con talento |

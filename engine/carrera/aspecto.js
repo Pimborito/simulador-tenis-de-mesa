@@ -3,7 +3,7 @@
 // Lo que no se elige sale de la semilla, el id y el nombre, sin gastar el azar de la partida: el mundo da igual que sin esto.
 // Los profes (v0.144.0, `personaDelProfe`) usan las mismas opciones, pero lo suyo no se guarda: sale siempre igual de su id y su nombre.
 
-import { ANTEOJOS, ASPECTO, BARBA, SE_HEREDA } from '../../data/aspecto.js';
+import { ANTEOJOS, ASPECTO, BARBA, PAREJA_VISTA, SE_HEREDA } from '../../data/aspecto.js';
 import { NOMBRES } from '../../data/nombres.js';
 import { crearAzar } from '../azar.js';
 import { hashDeTexto } from '../util.js';
@@ -57,10 +57,25 @@ export function personaDelProfe({ id, nombre, edad }, semilla) {
  * Cómo es un alumno, para dibujarlo (v0.156.0): como los profes, sale de su id y su nombre y no se guarda; la barba, desde la edad en que se puede.
  * @param {{ id: string, nombre: string, sexo: string, edad: number }} alumno @param {number} semilla la de la partida
  */
-export function aspectoDeUnJugador({ id, nombre, sexo, edad }, semilla) {
+export function aspectoDeUnJugador({ id, nombre, sexo, edad }, semilla, padre = null) {
   const barba = sexo === BARBA.sexo && edad >= BARBA.desdeEdad ? barbaAlAzar({ id, nombre }, semilla) : BARBA.alEmpezar;
-  return { ...crearAspecto({ id, nombre, sexo }, { semilla }), barba };
+  return { ...crearAspecto({ id, nombre, sexo }, { semilla, padre }), barba };
 }
+
+/**
+ * Cómo se ve su pareja (v0.180.2): no se guarda; sale del usuario y de su nombre, así es siempre la misma y cumple años con él.
+ * @returns {{ edad: number, aspecto: object }}
+ */
+export function parejaVista({ nombre, sexo }, usuario, semilla) {
+  const id = `pareja|${usuario.id}`;
+  const { diferenciaDeEdad: d, edadMinima } = PAREJA_VISTA;
+  const edad = Math.max(edadMinima, usuario.edad + (hashDeTexto(`${semilla}|${id}|${nombre}|edad`) % (2 * d + 1)) - d);
+  return { edad, aspecto: aspectoDeUnJugador({ id, nombre, sexo, edad }, semilla) };
+}
+
+/** Cómo se ve un hijo (v0.180.2): sale de su nombre y de cuándo nació, y hereda la piel y el color de pelo del usuario. */
+export const aspectoDeUnHijo = ({ nombre, sexo, nacio }, edad, usuario, semilla) =>
+  aspectoDeUnJugador({ id: `hijo|${usuario.id}|${nacio}`, nombre, sexo, edad }, semilla, usuario.aspecto);
 
 /** Por qué no puede cambiarse la barba hoy (null si puede). */
 export const motivoDeNoBarba = ({ edad }) => (edad < BARBA.desdeEdad ? `La barba se elige desde los ${BARBA.desdeEdad} años` : null);

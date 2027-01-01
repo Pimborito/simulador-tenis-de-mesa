@@ -11,7 +11,9 @@ import { candidatosDeLaSemana, informeDe, chanceDeReclutar, lugaresParaReclutar,
 import { alumnosDelEntrenador, cupoDeAlumnos } from '../../engine/entrenador/profeDelUsuario.js';
 import { libroDePasesAbierto } from '../../engine/carrera/pases.js';
 import { juegaFederacion } from '../../engine/tmt.js';
+import { competenciasDeLaSemana } from './competencias.js';
 import { accionesDeLaSemana, pesosEnPantalla, partirNombre, redondear } from './comun.js';
+import { crearPresupuesto } from '../../engine/economia/cuenta.js';
 
 export function vistaDeScouting(partida, decisiones = {}) {
   const { mundo, entrenador, economia } = partida;
@@ -23,6 +25,24 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const yaRecluta = new Set(decisiones.reclutar ?? []);
   const viaje = costoDeUnViaje(partida);
 
+  const costo = ACCIONES.scouting.costo;
+  const acciones = accionesDeLaSemana(partida, decisiones);
+  // Lo que queda para viajar, con la misma regla de la semana: primero los viajes que ya tiene decididos.
+  const caja = crearPresupuesto(economia);
+  const viajesDecididos = [
+    ...(alumnos ? competenciasDeLaSemana(partida, decisiones).filter((c) => c.vas).map((c) => c.costoViaje) : []),
+    ...[...(decisiones.tecnico?.mirar ?? []), ...yaVa].map(() => viaje),
+  ];
+  for (const monto of viajesDecididos) caja.pedir(monto);
+  const alcanza = viaje <= 0 || caja.disponible >= viaje;
+  /** Por qué no puede anotar ir a verlo (null si puede o si ya lo anotó). */
+  const motivoDeNoIr = (j, enLaLista) => {
+    if (yaVa.has(j.id)) return null;
+    if (!enLaLista) return 'No está entre los chicos de esta semana';
+    if (acciones.quedan < costo) return 'Sin acciones esta semana';
+    return alcanza ? null : 'No te alcanza para el viaje';
+  };
+
   const fila = (j, enLaLista) => {
     const informe = informeDe(entrenador, j);
     const federado = juegaFederacion(j);
@@ -33,6 +53,7 @@ export function vistaDeScouting(partida, decisiones = {}) {
       chanceDeAceptar: Math.round(chanceDeReclutar(mundo, entrenador, j) * 100) / 100,
       puedeReclutar: motivoDeNo === null, motivoDeNo,
       vasAMirarlo: yaVa.has(j.id), vasAReclutarlo: yaRecluta.has(j.id),
+      puedeIrAVer: enLaLista && motivoDeNoIr(j, enLaLista) === null, motivoDeNoIr: motivoDeNoIr(j, enLaLista),
     };
   };
 
@@ -40,11 +61,10 @@ export function vistaDeScouting(partida, decisiones = {}) {
   const enLista = new Set(candidatos.map((j) => j.id));
   const observados = Object.keys(entrenador.informes ?? {}).map((id) => mundo.jugadores.find((j) => j.id === id))
     .filter((j) => j && !enLista.has(j.id) && !j.retirado && j.esNpc && j.edad <= SCOUTING.edadMaxima && j.clubId !== entrenador.clubId);
-  const costo = ACCIONES.scouting.costo;
   return {
     semana: mundo.semana, esPrincipal: principal, libroDePasesAbierto: libro,
     grupo: { alumnos, cupo: cupoDeAlumnos(entrenador), lugares: lugares.quedan }, lugaresParaReclutar: lugares,
-    acciones: { ...accionesDeLaSemana(partida, decisiones), costoDeMirar: costo },
+    acciones: { ...acciones, costoDeMirar: costo },
     viajeDeScouting: { valor: Math.round(viaje), texto: pesosEnPantalla(viaje) },
     edadMaxima: SCOUTING.edadMaxima, observacionesUtiles: SCOUTING.observacionesMaximasUtiles,
     candidatos: candidatos.map((j) => fila(j, true)),

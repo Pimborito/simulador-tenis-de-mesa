@@ -48,5 +48,8 @@ export const BARBA = {
   opciones: { ninguna: { nombre: 'Sin barba', alAzar: 5 }, corta: { nombre: 'De pocos días', alAzar: 2 }, completa: { nombre: 'Completa', alAzar: 1.4 }, candado: { nombre: 'Candado', alAzar: 1 }, bigote: { nombre: 'Bigote', alAzar: 0.6 } },
 };
 
+/** La pareja tiene su edad, hasta estos años más o menos, y nunca menos que la mínima. */
+export const PAREJA_VISTA = { diferenciaDeEdad: 4, edadMinima: 18 };
+
 /** Lo que el heredero saca del que se retiró si no se elige otra cosa (las canas no se heredan). */
 export const SE_HEREDA = ['piel', 'colorDePelo'];
