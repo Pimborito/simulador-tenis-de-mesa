@@ -1,14 +1,14 @@
 // La tablilla con su broche y la hoja: arriba las solapas y las acciones que quedan; abajo, la hoja elegida. Al pasar varias, cómo van; y después, el balance.
 
-import { semana } from './semana.js';
+import { cuadritos, semana } from './semana.js';
 import { torneos } from './torneos.js';
 import { balance } from './balance.js';
 import { botonesDeLaSemana, pasando as semanasQuePasan } from './saltar.js';
 
 const HOJAS = { semana: { nombre: 'La semana', vista: semana }, torneos: { nombre: 'Torneos', vista: torneos } };
 
-/** Un cuadradito por acción: las usadas, tachadas. */
-const acciones = ({ total, usadas, quedan }) => `<div class="acciones"><p>${quedan ? `Te ${quedan === 1 ? 'queda' : 'quedan'} <b>${quedan}</b> de ${total} acciones` : 'No te quedan acciones'}</p><span aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i < usadas ? ' class="usada"' : ''}></i>`).join('')}</span></div>`;
+/** Se toca y dice en qué se gastan. */
+const acciones = (a) => `<button class="acciones" data-a="abrir:gastos">${cuadritos(a)}<em>En qué se gastan</em></button>`;
 
 const tablilla = (hoja, pie) => `<div class="tablilla"><span class="broche" aria-hidden="true"></span><div class="hoja-blanca">${hoja}</div></div><div class="de-la-semana">${pie}</div>`;
 

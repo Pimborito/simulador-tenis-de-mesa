@@ -31,14 +31,22 @@ function notaPegada({ nota }) {
     ${nota.tipo === 'propuesta' && nota.cosas.length ? `<button class="todo" data-a="propuesta">${nota.enUso ? 'Borrar todo' : 'Pasar todo en limpio'}</button>` : ''}</section>`;
 }
 
-const tilde = (accion, marcado, texto, detalle, no) => `<button class="renglon${no ? ' no' : ''}" data-a="${accion}" aria-pressed="${marcado}"><span class="casillero chico${marcado ? ' marcado' : ''}">${marcado ? CRUZ : ''}</span><span>${limpio(texto)}<small>${limpio(detalle)}</small></span></button>`;
+export const tilde = (accion, marcado, texto, detalle, no) => `<button class="renglon${no ? ' no' : ''}" data-a="${accion}" aria-pressed="${marcado}"><span class="casillero chico${marcado ? ' marcado' : ''}">${marcado ? CRUZ : ''}</span><span>${limpio(texto)}<small>${limpio(detalle)}</small></span></button>`;
 
-function loTuyo({ redes, vacaciones, curso, ocupado }) {
+/** Cuántas quedan y un cuadradito por acción: las usadas, tachadas. */
+export const cuadritos = ({ total, usadas, quedan }) => `<p>${quedan ? `Te ${quedan === 1 ? 'queda' : 'quedan'} <b>${quedan}</b> de ${total} acciones` : 'No te quedan acciones'}</p><span aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i${i < usadas ? ' class="usada"' : ''}></i>`).join('')}</span>`;
+
+// Los renglones de lo del entrenador: los mismos en la hoja y en el papel «En qué se gastan».
+export const deRedes = (redes) => (redes ? `<div class="renglon redes"><span>Publicar en redes<small>1 acción cada vez</small></span><span class="contador"><button data-a="redes:-1" aria-label="Una publicación menos"${redes.veces ? '' : ' disabled'}>−</button><b>${redes.veces}</b><button data-a="redes:1" aria-label="Una publicación más"${redes.puedeMas ? '' : ' disabled'}>+</button></span></div>` : '');
+export const deCurso = (curso) => (curso?.nombre ? tilde('curso', curso.marcado, curso.nombre, curso.porQueNo ?? `Se lleva las acciones que queden · ${curso.costo}`, curso.porQueNo) : '');
+export const deVacaciones = (v) => tilde('vacaciones', v.marcado, 'Irme de vacaciones', v.porQueNo ?? `Toda la semana · ${v.costo}`, v.porQueNo);
+export const ocupados = (lista) => lista.map((o) => `<div class="renglon fijo"><span class="casillero chico marcado">${CRUZ}</span><span>${limpio(o.texto)}<small>${plural(o.acciones, 'acción', 'acciones')}</small></span></div>`).join('');
+
+function loTuyo({ redes, vacaciones, curso, propias, ocupado }) {
   const lineas = [
-    redes ? `<div class="renglon redes"><span>Publicar en redes<small>1 acción cada vez</small></span><span class="contador"><button data-a="redes:-1" aria-label="Una publicación menos"${redes.veces ? '' : ' disabled'}>−</button><b>${redes.veces}</b><button data-a="redes:1" aria-label="Una publicación más"${redes.puedeMas ? '' : ' disabled'}>+</button></span></div>` : '',
-    curso?.nombre ? tilde('curso', curso.marcado, curso.nombre, curso.porQueNo ?? `Se lleva las acciones que queden · ${curso.costo}`, curso.porQueNo) : '',
-    tilde('vacaciones', vacaciones.marcado, 'Irme de vacaciones', vacaciones.porQueNo ?? `Toda la semana · ${vacaciones.costo}`, vacaciones.porQueNo),
-    ...ocupado.map((o) => `<div class="renglon fijo"><span class="casillero chico marcado">${CRUZ}</span><span>${limpio(o.texto)}<small>${plural(o.acciones, 'acción', 'acciones')}</small></span></div>`),
+    deRedes(redes), deCurso(curso), deVacaciones(vacaciones),
+    ...propias.filter((p) => p.marcado).map((p) => tilde(p.accion, true, p.texto, p.detalle)), // lo marcado en «En qué se gastan», para sacarlo desde acá
+    ocupados(ocupado),
     curso?.proximo ? `<p class="al-pie">Próximo curso: ${limpio(curso.proximo)}.</p>` : '',
   ];
   return `<section class="lo-tuyo"><h3>Lo tuyo</h3>${lineas.join('')}</section>`;

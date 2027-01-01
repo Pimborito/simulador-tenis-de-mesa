@@ -1,6 +1,7 @@
 // De lo que contesta la API a lo que muestra la planilla. Funciones puras: no tocan la pantalla.
 
 import { pizarraALaVista, mayuscula, plural } from '../pizarra-01/datos.js';
+import { CON_RENGLON, enOtraParte, marcasPropias } from './datos-de-acciones.js';
 
 export { plural };
 export const enLista = (nombres) => (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0]);
@@ -44,7 +45,7 @@ function curso({ delaSemana, decisionesPuestas, proximos }) {
   return proximo ? { proximo: `${proximo.texto}, ${proximo.enSemanas === 1 ? 'la semana que viene' : `en ${proximo.enSemanas} semanas`}` } : null;
 }
 
-export function planillaALaVista({ plantel, fichas, inicio, entrenamientoDeAlumnos, economia, estado, presencia, torneos, consejosDelPrincipal, propuestaDeLaSemana, redes, cursos, nivelDeVida }) {
+export function planillaALaVista({ plantel, fichas, inicio, entrenamientoDeAlumnos, economia, estado, presencia, torneos, consejosDelPrincipal, propuestaDeLaSemana, redes, cursos, nivelDeVida, negocios, familia, scouting }) {
   const { acciones } = inicio;
   const base = pizarraALaVista({ plantel, fichas, entrenamientos: entrenamientoDeAlumnos, estado, economia, acciones });
   const laNota = nota(consejosDelPrincipal, propuestaDeLaSemana);
@@ -58,7 +59,7 @@ export function planillaALaVista({ plantel, fichas, inicio, entrenamientoDeAlumn
   const veces = acciones.detalle.find((d) => d.clave === 'publicar')?.acciones ?? 0;
   const { vacaciones } = nivelDeVida;
   const costo = (clave) => fichas[0]?.haceres.find((h) => h.clave === clave)?.costo;
-  return {
+  const datos = {
     fecha: mayuscula(estado.fechaEscrita), saldo: economia.saldo, club: base.club, acciones, alumnos, nota: laNota,
     // Para el balance y los avisos: lo que hay antes de pasar la semana, para compararlo con lo de después.
     escudo: { id: inicio.clubId, nombre: inicio.club, identidad: inicio.identidadDelClub }, estres: inicio.estres.valor,
@@ -67,9 +68,13 @@ export function planillaALaVista({ plantel, fichas, inicio, entrenamientoDeAlumn
     redes: redes.porLaEdad.puede ? { veces, puedeMas: veces < REDES_MAXIMO && acciones.quedan > 0 } : null,
     vacaciones: { marcado: vacaciones.elegidas, costo: vacaciones.costo.texto, porQueNo: vacaciones.puede || vacaciones.elegidas ? null : vacaciones.motivo },
     curso: curso(cursos),
-    // Lo que gasta acciones sin casillero propio (la facultad, el otro trabajo, el club, los torneos).
-    ocupado: acciones.detalle.filter((d) => !['charlas', 'psicologo', 'videos', 'kinesiologia', 'publicar', 'vacaciones', 'curso'].includes(d.clave)),
+    // Lo que gasta acciones sin casillero propio (la facultad, el otro trabajo, el club, los torneos). Lo que se marca en «En qué se gastan» va aparte, en `propias`.
+    ocupado: acciones.detalle.filter((d) => !['charlas', 'psicologo', 'videos', 'kinesiologia', 'publicar', 'vacaciones', 'curso', 'reventa', 'familia', 'organizarTmt'].includes(d.clave)),
+    propias: marcasPropias({ acciones, negocios, familia }),
     torneos: presencia.competencias.map((c) => ({ clave: c.clave, nombre: c.texto, cuando: c.cuando, quienes: quienesPueden(c.quienes, alumnos), costo: c.costo.replace('$ ', '$\u00a0'), vas: c.vas, porQueNo: c.motivoDeNo })),
     viajes: presencia.viajes, masAdelante: torneos.masAdelante, semana: presencia.semana,
   };
+  const { curso: suCurso, vacaciones: susVacaciones, redes: susRedes, propias, columnas, costos } = datos;
+  const otraParte = enOtraParte({ acciones, costos, scouting, competencias: datos.torneos.length, conClub: negocios.conClub, alumnos: columnas.length > 0 });
+  return { ...datos, gastos: { acciones, redes: susRedes, curso: suCurso, vacaciones: susVacaciones, propias, otraParte, ocupado: acciones.detalle.filter((d) => !CON_RENGLON.includes(d.clave)) } };
 }
