@@ -17,8 +17,10 @@ const alAzar = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const paraElMotor = ({ edades, pasado, ...vida }, opciones) => ({ ...vida, edad: edadDe({ ...vida, edades }), ...(esDeAyudante(vida, opciones) && { pasado }) });
 /** La familia que le toca a la próxima vida y las zonas con sus clubes. La plata que queda en cada uno depende de la edad con que empieza. */
 const proximaVida = ({ servicio }, vida, opciones) => { const { arranque, edad, pasado, modo } = paraElMotor(vida, opciones); return servicio.enviar('proximaVida', { arranque, edad, pasado, ...(modo && { modo }) }); };
-/** Un club cualquiera de una zona cualquiera o, si se pide una y está, de esa. */
-function clubAlAzar(zonas, cual) { const zona = zonas.find((z) => z.clave === cual) ?? alAzar(zonas); return { zona: zona.clave, clubId: alAzar(zona.clubes).id }; }
+/** Un club cualquiera de la zona `cual` o, sin zona, de cualquiera. La del heredero viene como la del mapa, y ahí CABA es una sola: acá se ofrece en partes. */
+function clubAlAzar(zonas, cual) {
+  const suyas = zonas.filter((z) => z.clave === cual || (cual === 'caba' && z.clave.startsWith('caba'))); const zona = alAzar(suyas.length ? suyas : zonas); return { zona: zona.clave, clubId: alAzar(zona.clubes).id };
+}
 
 let adelantado = null; // a quién se muestra al entrar: se arma antes, desde la pantalla principal, y se usa una sola vez
 function adelantar({ vidas }) {
@@ -93,7 +95,7 @@ async function montar({ opciones, vida, proxima, heredado, paso, hayLugar, renac
   async function sortear() {
     if (paso === 1) { const { sexo, aspecto } = await personas.otra(); Object.assign(vida, { sexo, aspecto: heredado.aspecto(aspecto) }); }
     else {
-      const persona = await personas.otra(vida.sexo); Object.assign(vida, { nombre: heredado.nombre(persona.nombre), ...clubAlAzar(proxima.zonas), estilo: persona.estilo });
+      const persona = await personas.otra(vida.sexo); Object.assign(vida, { nombre: heredado.nombre(persona.nombre), ...clubAlAzar(proxima.zonas, heredado.zona), estilo: persona.estilo });
       // quien eligió empezar de ayudante sigue siéndolo: cambia el pasado que trae
       if (esDeAyudante(vida, opciones)) vida.pasado = alAzar(opciones.deAyudante.pasados).clave; else vida.arranque = alAzar(opciones.arranques).clave;
       await revisarLaPlata();

@@ -22,8 +22,8 @@ function pregunta(que, titulo, opciones, elegida, { extra = '', alLado = false, 
   return `<div class="pregunta ${que}"><header><h3>${titulo}${extra}</h3>${alLado ? explica : ''}</header><div>${opciones.map((o) => `<button class="opcion" data-a="${que}:${o.clave}" aria-pressed="${o.clave === elegida}"><b>${limpio(o.texto)}${o.cuando ? `<span>, ${o.cuando}</span>` : ''}</b><small>${o.detalle}</small></button>`).join('')}</div>${alLado ? '' : explica}${abajo}</div>`;
 }
 const dosLados = ({ beneficio, contra }) => `<p><i aria-label="A favor">+</i><span>${limpio(beneficio)}</span></p><p><i aria-label="En contra">−</i><span>${limpio(contra)}</span></p>`;
-/** La familia no se elige: es la que toca, con su lado bueno y su lado malo. */
-const laQueToca = (familia) => `<div class="familia"><h3>Familia <em>Te tocó esta: no se elige</em></h3><section><b>${limpio(familia.nombre)}</b>${dosLados(familia)}</section></div>`;
+/** La familia no se elige: es la que toca (la del heredero sale de lo que dejó el anterior), con su lado bueno y su lado malo. */
+const laQueToca = (familia, heredada) => `<div class="familia"><h3>Familia <em>${heredada ? 'Sale de lo que dejaste' : 'Te tocó esta: no se elige'}</em></h3><section><b>${limpio(familia.nombre)}</b>${dosLados(familia)}</section></div>`;
 const edadElegida = (edad, { min, max }) => `<span class="edad"><button data-a="edad:-1" aria-label="Un año menos"${edad <= min ? ' disabled' : ''}>−</button><output>${edad} años</output><button data-a="edad:1" aria-label="Un año más"${edad >= max ? ' disabled' : ''}>+</button></span>`;
 
 /** De grande ya se mantiene solo: con qué trabajo y con cuánto guardado arranca. */
@@ -45,7 +45,7 @@ export function quienEs({ vida, opciones, familia, arranca, zona, club }) {
   return `<h2>Planilla de inscripción</h2>
     <div class="renglones"><label><span>Nombre y apellido</span><input name="nombre" maxlength="${LARGO_DEL_NOMBRE}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" value="${limpio(vida.nombre)}"></label>
       <div><span id="club">Club</span><button class="escrito" data-a="clubes" aria-labelledby="club elegido"><b id="elegido">${limpio(club.nombre)}</b><i>Cambiar</i></button><small>${limpio(zona.texto)}.${club.alcance ? ` ${limpio(club.alcance.texto).replaceAll('$ ', '$\u00a0')}` : ''}</small></div></div>
-    ${ayudante ? '' : laQueToca(familia)}
+    ${ayudante ? '' : laQueToca(familia, vida.modo === 'heredero')}
     ${pregunta('arranque', 'Cómo empieza', comienzos, vida.arranque, { extra: rango ? edadElegida(edadDe(vida), rango) : '', abajo: ayudante ? '' : conQueArranca(arranca) })}
     ${ayudante ? elPasado(deAyudante, vida.pasado, arranca) : ''}
     ${pregunta('estilo', ayudante ? 'Estilo que enseña' : 'Estilo', opciones.estilos.map(({ clave, texto }) => ({ clave, texto, detalle: TEXTOS.estilo[clave] })), vida.estilo, { alLado: true })}`;

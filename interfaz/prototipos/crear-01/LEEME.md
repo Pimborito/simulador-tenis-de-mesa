@@ -5,7 +5,7 @@ Crear al jugador, a donde lleva "Vida nueva" de Portada 01. Dos pasos: cómo es 
 Desde el final de una vida (`legado-01/`) llega con quién sigue (`{ renacer, modo }`): la vida nueva se arma sobre el mismo mundo y ocupa el mismo lugar de la mesa (`vidas.renacer`); con un heredero, lo que hereda está en `heredado.js`.
 
 - "Al azar" le pide al motor una vida cualquiera en otra partida (`sortear.js`) y toma lo que inventó. Siempre hay una ya inventada y pintada, porque al motor le lleva un rato.
-- La familia no se elige: es la que toca (`proximaVida`), con su beneficio y su contra. El club se elige en un cartel con las zonas y los suyos (`vistas/clubes.js`): tamaño y cuota, sin decir que uno sea mejor, porque en el motor casi no cambia el nivel.
+- La familia no se elige: es la que toca (`proximaVida`), con su beneficio y su contra; la del heredero sale del patrimonio que dejó el anterior y así se dice. El club se elige en un cartel con las zonas y los suyos (`vistas/clubes.js`): tamaño y cuota, sin decir que uno sea mejor, porque en el motor casi no cambia el nivel.
 - La edad sale de cómo empieza (10, 15, o 20 y más); al cambiarla se vuelve a pedir `proximaVida`, porque cambia la plata que queda.
 - La persona se dibuja con `../comun/persona/`, que sirve para cualquier pantalla.
 
