@@ -4,6 +4,7 @@ Lo que falta definir o hacer.
 
 ## Lo vigente al 22/12/2026
 
+- [x] Pedido de interfaz (02/01): en el TMT jugaba en otra división que la elegida. Resuelto en la v0.180.3. Para el chat de interfaz: no hay que cambiar nada en la pantalla; se puede marcar como resuelto.
 Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa se explica y se aprueba antes de hacerla.
 
 Cómo se juegan los partidos (en prueba, 26/12/2026): Román los deja simulados porque no encontró una buena manera de jugarlos y por ahora no quiere personajes animados.

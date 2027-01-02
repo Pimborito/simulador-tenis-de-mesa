@@ -1,9 +1,11 @@
 // Divisiones del TMT del jugador del usuario (v0.52.2) y Ranking Nacional y rivales en `ranking` (v0.52.3).
 // Qué mira: que la API muestre su división, ofrezca solo la suya y las de arriba, rechace una más baja o inexistente,
 // no deje más de 2 divisiones y anote en su división si no elige. Se usa: node pruebas/revisiones/tmt-divisiones.js
+// Y desde la v0.180.3, que juegue en la división en que se anotó aunque haya pocos (se completa con jugadores del lugar, que no quedan en el mundo).
 // Tiene que dar: errores 0.
 import { crearJuego } from '../../api/juego.js';
-import { divisionesPosiblesTmt } from '../../engine/tmt.js';
+import { divisionesPosiblesTmt, jugarFinDeSemanaTmt, prepararTorneosTmt } from '../../engine/tmt.js';
+import { crearAzar } from '../../engine/azar.js';
 
 let errores = 0;
 const chequear = (ok, texto) => { console.log(`${ok ? '  ok ' : '  MAL'} ${texto}`); if (!ok) errores++; };
@@ -58,5 +60,24 @@ chequear(vista2.titulosRecientes.some((x) => x.nombre === 'Torneo de prueba'), '
 const inicio = (await juego.enviar({ tipo: 'ver', pantalla: 'inicioJugador' })).datos;
 chequear(inicio.estado.proteccion.kine === 2 && inicio.estado.proteccion.nutri === 1, 'el inicio trae las semanas de protección de kinesiología y nutricionista');
 chequear(probadas > 0, 'se probó al menos un torneo con rating');
+const { mundo, usuario } = partida;
+const azar = crearAzar(9);
+const cantidad = mundo.jugadores.length;
+let cuadros = 0;
+let otros = 0;
+let faltaron = 0;
+for (let i = 0; i < 100; i++) {
+  const torneos = prepararTorneosTmt(mundo.clubes.filter((c) => !c.cerrado), azar);
+  usuario.tmt = { perfil: 'ritmo', rating: [2150, 1850, 1650, 1000, 300][i % 5], torneos: 3 };
+  const divisiones = divisionesPosiblesTmt(usuario).posibles.slice(0, 1 + (i % 2));
+  const r = jugarFinDeSemanaTmt({ jugadores: mundo.jugadores, torneos, azar, jugadorUsuario: usuario, inscripcionUsuario: { torneoId: torneos[0].id, divisiones } });
+  if (r.ausencias.has(usuario.id)) continue;
+  const mios = r.torneos.filter((t) => t.posiciones.some((p) => p.id === usuario.id));
+  cuadros += mios.length;
+  otros += mios.filter((t) => !divisiones.includes(t.division)).length;
+  faltaron += divisiones.length - mios.length;
+}
+chequear(cuadros > 100 && otros === 0 && faltaron === 0, `juega en las divisiones en que se anotó (${cuadros} cuadros, ${otros} en otra, ${faltaron} sin jugar)`);
+chequear(mundo.jugadores.length === cantidad, 'los del lugar no quedan en el mundo');
 console.log(`== tmt-divisiones errores ${errores}`);
 process.exitCode = errores ? 1 : 0;

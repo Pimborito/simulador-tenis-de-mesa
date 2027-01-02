@@ -61,6 +61,8 @@ export const FORMATO_TMT = {
   // arriba (siempre se puede jugar una división superior); si la que no llega es la más alta, se le suman
   // los de la de abajo.
   minimoPorDivision: 4,
+  // Donde se anotó el usuario la división no cambia: se completa con jugadores del lugar, como alguno de los más parecidos en rating (inventado).
+  parecidosDelLugar: 12,
 };
 
 // Escala del circuito: en 2026 hubo unos 13 torneos por semana con unos 35 inscripciones cada uno. Nuestro

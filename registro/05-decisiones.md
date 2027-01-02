@@ -4,6 +4,7 @@ Solo lo decidido, más nuevo arriba. Lo que se reemplaza no se borra: se marca "
 
 | Fecha | Decisión | Estado |
 | --- | --- | --- |
+| 02/01/2027 | TMT: donde se anota el usuario, su división se juega siempre con su nombre; con menos de 4 se completa con jugadores del lugar (no quedan en el mundo) y los pocos de más arriba juegan aparte si son al menos 2. Los demás torneos siguen igual (Román: "Dale") | Vigente |
 | 01/01/2027 | La pareja tiene la edad del usuario (hasta 4 años más o menos, mínimo 18) y los hijos heredan su piel y color de pelo; `scouting` avisa si no alcanza para el viaje (Román: "Dale", v0.180.2) | Sí |
 | 01/01/2027 | Se resuelve el pedido de interfaz de la foto de los chicos de "ir a ver chicos" (Román: "Dale", v0.180.1) | Sí |
 | 01/01/2027 | Se emparejan los tipos de entrenador al arrancar: Banco hasta 3 por partidos, Trato del nivel general más 0,15 por punto de relación sobre 65, ajuste formador +3, estratega −4, conductor +1 (v0.180.0) | Sí |

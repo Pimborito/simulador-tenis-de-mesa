@@ -13,7 +13,8 @@ import {
 import { distanciaKm } from '../data/geografia.js';
 import { crearFuncionJugar, armarZonas, jugarZona, jugarLlave, marcarAusentes } from './torneos.js';
 import { puedeAnotarse, ausenciasDeLaFecha } from './wo.js';
-import { nivelGeneral } from './jugador.js';
+import { crearJugador, nivelGeneral } from './jugador.js';
+import { crearPerfilTactico } from './partido/ia.js';
 import { interpolar, limitar } from './util.js';
 
 // ---------------------------------------------------------------------------------------------------
@@ -231,7 +232,12 @@ export function jugarFinDeSemanaTmt({
       if (ins.torneoId !== torneo.id) continue;
       for (const d of ins.divisiones) anotadosPorDivision.set(d, [...(anotadosPorDivision.get(d) ?? []), j]);
     }
-    const cuadros = armarCuadrosTmt(anotadosPorDivision);
+    // Donde está el usuario, las divisiones en las que se anotó se juegan como tales.
+    const suya = inscripciones.get(jugadorUsuario);
+    const cuadros = armarCuadrosTmt(anotadosPorDivision, suya?.torneoId !== torneo.id ? {} : {
+      propias: new Set(suya.divisiones),
+      completar: (division, anotados, faltan) => jugadoresDelLugar({ division, faltan, jugadores, anotados, torneo, azar }),
+    });
     cuadros.forEach((cuadro, i) => {
       jugados.push(jugarCuadroTmt({
         cuadro, torneo, azar, ausencias, jugarPartidoDe, decidirAbandono,
@@ -245,12 +251,35 @@ export function jugarFinDeSemanaTmt({
 }
 
 /**
+ * Los jugadores del lugar que completan una división con pocos inscriptos: juegan como alguno del mundo de ese rating (elegido entre los más cercanos),
+ * son del club que organiza y no quedan en el mundo ni en el ranking.
+ */
+function jugadoresDelLugar({ division, faltan, jugadores, anotados, torneo, azar }) {
+  const desde = CORTES_TMT[division];
+  const hasta = CORTES_TMT[DIVISIONES_TMT[DIVISIONES_TMT.indexOf(division) - 1]] ?? desde + 200;
+  const distancia = (j) => Math.abs(j.tmt.rating - (desde + hasta) / 2);
+  const yaEstan = new Set(anotados.map((j) => j.id));
+  const parecidos = jugadores.filter((j) => j.esNpc && !j.retirado && j.tmt?.rating != null && !yaEstan.has(j.id))
+    .sort((a, b) => distancia(a) - distancia(b)).slice(0, FORMATO_TMT.parecidosDelLugar);
+  return azar.mezclar(parecidos).slice(0, faltan).map((modelo) => {
+    const { edad, sexo, estilo, talento, precocidad, dedicacion } = modelo;
+    const j = crearJugador({ azar, edad, sexo, estilo, precocidad, clubId: torneo.clubId, zona: torneo.zona });
+    Object.assign(j, { atributos: { ...modelo.atributos }, techos: { ...modelo.techos }, talento, dedicacion, esNpc: true });
+    j.perfilTactico = crearPerfilTactico(j, azar);
+    j.tmt = { perfil: 'soloTmt', rating: limitar(modelo.tmt.rating, desde, hasta - 1), torneos: 1 };
+    return j;
+  });
+}
+
+/**
  * Cuadros de un torneo, de 8va para arriba: la división que no llega al mínimo pasa sus inscriptos a la de
  * arriba; si la que no llega es la más alta, se suman al último cuadro armado, que toma el nombre de la
  * división más alta.
+ * Las `propias` (en las que se anotó el usuario) son la excepción: si no llegan al mínimo se completan en el lugar (`completar`) en vez de pasar a la
+ * de arriba, y nadie de más arriba entra en ellas ni les cambia el nombre: esos juegan aparte, si son al menos 2.
  * @returns {Array<{ division, juntadas: string[], participantes: Array }>} de la más baja a la más alta
  */
-export function armarCuadrosTmt(anotadosPorDivision) {
+export function armarCuadrosTmt(anotadosPorDivision, { propias = new Set(), completar = () => [] } = {}) {
   const cuadros = [];
   let arrastre = [];
   let juntadas = [];
@@ -258,7 +287,11 @@ export function armarCuadrosTmt(anotadosPorDivision) {
     const anotados = anotadosPorDivision.get(division) ?? [];
     if (anotados.length) juntadas.push(division);
     const participantes = [...new Set([...arrastre, ...anotados])];
-    if (participantes.length >= FORMATO_TMT.minimoPorDivision) {
+    const propia = propias.has(division);
+    if (propia && participantes.length < FORMATO_TMT.minimoPorDivision) {
+      participantes.push(...completar(division, participantes, FORMATO_TMT.minimoPorDivision - participantes.length));
+    }
+    if (propia || participantes.length >= FORMATO_TMT.minimoPorDivision) {
       cuadros.push({ division, juntadas, participantes });
       arrastre = [];
       juntadas = [];
@@ -267,7 +300,9 @@ export function armarCuadrosTmt(anotadosPorDivision) {
     }
   }
   const ultimo = cuadros[cuadros.length - 1];
-  if (arrastre.length && ultimo) {
+  if (arrastre.length && ultimo && propias.has(ultimo.division)) {
+    if (arrastre.length > 1) cuadros.push({ division: juntadas[juntadas.length - 1], juntadas, participantes: arrastre });
+  } else if (arrastre.length && ultimo) {
     ultimo.participantes = [...new Set([...ultimo.participantes, ...arrastre])];
     ultimo.juntadas.push(...juntadas);
     ultimo.division = juntadas[juntadas.length - 1];
