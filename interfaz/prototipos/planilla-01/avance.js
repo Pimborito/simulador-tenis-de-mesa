@@ -34,8 +34,8 @@ function darVuelta(dibujar) {
   copia.animate([{ transform: 'perspective(1600px) rotateX(0)', filter: 'brightness(1)' }, { transform: 'perspective(1600px) rotateX(96deg)', filter: 'brightness(.8)' }], { duration: 620, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).finished.finally(() => copia.remove());
 }
 
-/** `alTerminar`: pasaron semanas y no queda nada por contestar. */
-export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar, alTerminar }) {
+/** `alTerminar`: pasaron semanas y no queda nada por contestar. `alRetirarse`: con esa semana terminó la vida, y ya no hay planilla. */
+export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar, alTerminar, alRetirarse }) {
   const ver = async (pantalla) => (await enviar('ver', { pantalla })).datos;
   const elegidos = () => ({ ...DE_ENTRADA, ...apuntes().frenosDelEntrenador });
   let freno = null; let antes = null;
@@ -49,6 +49,9 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
     if (!sinMovimiento()) papeles.firstElementChild.animate([{ transform: 'translateY(60vh) rotate(9deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1)' });
     papeles.querySelector('button')?.focus({ preventScroll: true });
   }
+  const terminoLaVida = async () => (await enviar('estado')).estado.etapa === 'retirado';
+  /** Se guarda el final y se va a su libro. */
+  async function despedir() { sacarPapel(); await alTerminar(); await alRetirarse(); }
   /** El aviso que sigue o, si no queda ninguno, la semana nueva. */
   async function avisar({ contestado = false } = {}) {
     if (freno) {
@@ -56,6 +59,7 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
       const anio = freno.tipo === 'finDeAnio' ? (await ver('historia')).anios.find((a) => a.anio === freno.datos.anio && a.partidos) ?? null : null;
       return ponerPapel(avisoDelMotor(conNombres(freno, { fichas: { ...antes.fichas, ...estado.datos.fichas } }), { escudo: escudoDe(id, nombre, identidad), anio }));
     }
+    if (await terminoLaVida()) return despedir();
     sacarPapel(); if (contestado) { await releer(); await alTerminar(); } dibujar(); document.querySelector('.hoja-blanca').scrollTop = 0;
   }
 
@@ -65,11 +69,13 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
     const r = await enviar('continuar');
     if (!r.ok) throw new Error(r.motivo);
     freno = r.estado.freno ?? null;
+    if (r.estado.etapa === 'retirado') return { retirado: true, titulos: [] };
     const leidas = await Promise.all(DE_CADA_SEMANA.map(ver));
     return { ...Object.fromEntries(DE_CADA_SEMANA.map((clave, i) => [clave, leidas[i]])), titulos: r.titulos ?? [] };
   }
   async function cerrar(semanas, motivos) {
     const accionesDeLaSemana = semanas.accionesDeLaPrimera;
+    if (await terminoLaVida()) return freno ? avisar() : despedir(); // sin balance: ya no hay semana que mostrar
     await releer(); if (!freno) await alTerminar();
     estado.balance = balanceALaVista(antes, estado.datos, semanas, { accionesDeLaSemana, motivos });
     estado.pasando = null; estado.hoja = 'semana'; decir(''); darVuelta(dibujar);
@@ -78,7 +84,7 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
   async function avanzar() {
     antes = estado.datos; decir('Pasando la semana…');
     const semanas = [await jugar()];
-    semanas.accionesDeLaPrimera = await ver('accionesDeLaSemana');
+    if (!semanas[0].retirado) semanas.accionesDeLaPrimera = await ver('accionesDeLaSemana');
     await cerrar(semanas, []);
   }
 
@@ -96,8 +102,9 @@ export function crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, a
     while (!semanas.length || (!motivos.length && !freno && !frenar && semanas.length < e.maximo)) {
       const desde = performance.now();
       const semana = await jugar();
-      if (!semanas.length) semanas.accionesDeLaPrimera = await ver('accionesDeLaSemana');
+      if (!semanas.length && !semana.retirado) semanas.accionesDeLaPrimera = await ver('accionesDeLaSemana');
       semanas.push(semana);
+      if (semana.retirado) break;
       const nombres = Object.fromEntries(antes.alumnos.map((a) => [a.id, a.nombre]));
       const pasaron = semana.titulos.map((t) => `${nombres[t.alumnoId] ?? 'Un alumno'}: campeón, ${t.texto ?? 'un título'}.`);
       // los avisos apagados se contestan solos y quedan contados; la falta de plata frena la primera vez

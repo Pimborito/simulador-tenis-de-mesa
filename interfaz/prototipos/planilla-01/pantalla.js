@@ -34,7 +34,7 @@ export const pantalla = crearPantalla({
     /** Vender material, la familia o el TMT: lo marca o lo saca. */
     const propia = (cual, mensaje) => { const p = estado.datos.propias.find((x) => x.accion === cual); if (p.porQueNo) return decir(p.porQueNo, true); return mandar(...mensaje(!p.marcado), p.marcado ? 'Lo sacaste.' : 'Anotado.'); };
     return {
-      ...crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar, alTerminar: () => vidas.pasoLaSemana() }),
+      ...crearAvance({ estado, dibujar, decir, releer, enviar, apuntes, apuntar, alTerminar: () => vidas.pasoLaSemana(), alRetirarse: () => irA('casa') }),
       hoja(cual) { estado.hoja = cual; decir(''); dibujar(); document.querySelector('.hoja-blanca').scrollTop = 0; },
       /** `clave|id`: un casillero de la grilla. */
       casillero(que) {

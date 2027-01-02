@@ -1,0 +1,16 @@
+/* Lo propio del libro de toda la vida, sobre el del resumen (`resumen-01/estilos/resumen.css`). */
+body > footer { gap: 10px; } body > footer .oro { min-width: min(17rem, 100%); flex: 0 1 auto; }
+
+/* La del final: el puntaje en grande, los renglones y lo que queda, que se hojea si es mucho. */
+.final { display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 18px); min-height: 0; padding: 0 3% 4px; }
+.final .puntaje { align-self: center; padding: .15em .9em .25em; border-radius: 8px; background: #fffdf6; box-shadow: 0 3px 8px #0004; rotate: -1.2deg; font-size: 1.05rem; } .final .puntaje b { font: italic clamp(40px, 7vh, 66px)/1.1 b; color: var(--bordo); margin-right: .1em; }
+.final .marcas, .final .puntaje { flex: none; }
+.final .marcas { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 1.2rem; }
+/* El borde de abajo se desvanece para que se note que la lista sigue. */
+.lo-que-queda { flex: 1; min-height: 0; overflow: auto; padding-bottom: 30px; mask-image: linear-gradient(#000 calc(100% - 30px), #0000); }
+.metas-cumplidas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; list-style: none; } .metas-cumplidas li { padding: .2em .7em .25em; border-radius: 1em; font-size: .92rem; line-height: 1.2; color: #2b1c12; box-shadow: 0 1px 3px #0004; } .metas-cumplidas .de-bronce { background: #e5ad80; } .metas-cumplidas .de-plata { background: #ccd8e2; } .metas-cumplidas .de-oro { background: #ffcd63; }
+.final h3 { margin-top: .6rem; text-align: center; }
+.otras-vidas { list-style: none; } .otras-vidas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .8em; padding: .25em 0; border-bottom: 1.5px dotted #0005; } .otras-vidas b { font: 700 1.15rem/1.3 k; color: var(--lapiz); } .otras-vidas span { color: #6b5c58; font-size: .92rem; }
+.banco .tus-clubes { flex: none; }
+.quien-sigue .aviso-opciones small { line-height: 1.3; }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .final { overflow: auto; } .lo-que-queda { flex: none; overflow: visible; mask-image: none; } }

@@ -17,6 +17,7 @@ export function crearVidas(trabajador) {
   const servicio = crearServicio(trabajador); const { enviar } = servicio;
   let abierta = null; // el lugar de la vida que el motor tiene abierta: volver a entrar no la lee de nuevo
   let sinGuardar = false; let sinRescatar = false; let rescatando = Promise.resolve(); // si cambió algo desde que se guardó y desde la última copia de rescate
+  let porEstrenar = false; // recién empezada sobre una terminada: todavía no reemplazó lo guardado
 
   /** La dificultad vale para todas las vidas y el motor no la guarda: queda en el navegador y se la decimos cada vez que se abre. */
   async function ajustar(dificultad = leerDificultad()) {
@@ -35,7 +36,7 @@ export function crearVidas(trabajador) {
   }
   /** Abre una copia y la guarda en un lugar. */
   async function traerA(lugar, base64) { await rescatar(); abierta = null; const { estado } = await enviar('importar', { base64, dePrueba: lugar === DE_PRUEBA }); if (estado.freno?.tipo !== 'partidoEnVivo') await sinPartidos(); await guardar(lugar); }
-  async function guardar(lugar = abierta) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; sinGuardar = sinRescatar = false; await borrarRescate(lugar); return respuesta; }
+  async function guardar(lugar = abierta) { const respuesta = await enviar('guardar', { ranura: ranura(lugar) }); abierta = lugar; sinGuardar = sinRescatar = porEstrenar = false; await borrarRescate(lugar); return respuesta; }
   function rescatar() { if (abierta && sinRescatar) { sinRescatar = false; const lugar = abierta; rescatando = rescatando.then(() => enviar('guardar', { ranura: deRescate(lugar) })).catch(() => { sinRescatar = true; }); } return rescatando; }
 
   async function borrarRescate(lugar) { await rescatando; if (lugar !== DE_PRUEBA) await enviar('borrarGuardado', { ranura: deRescate(lugar) }); }
@@ -56,6 +57,11 @@ export function crearVidas(trabajador) {
       await this.rescatar(); abierta = null; borrarApuntes(lugar); await sinPartidos(); const { estado } = await enviar('nuevaPartida', datos);
       if (estado.freno?.tipo === 'tipoDeEntrenador') abierta = lugar; else await this.guardar(lugar);
     },
+    /** Otra vida en el mismo mundo y en el mismo lugar de la mesa, sobre una terminada. Si arranca preguntando el tipo de entrenador, se guarda al elegirlo. */
+    async renacer(lugar, datos) {
+      await this.abrir(lugar); borrarApuntes(lugar); await sinPartidos(); const { estado } = await enviar('accion', { id: 'renacer', parametros: datos });
+      if (estado.freno?.tipo === 'tipoDeEntrenador') porEstrenar = true; else await this.guardar(lugar);
+    },
     async abrir(lugar) {
       if (abierta === lugar) return enviar('estado');
       if (!await this.guardada(lugar)) throw new Error('No hay ninguna vida guardada en ese lugar de la mesa.');
@@ -68,7 +74,7 @@ export function crearVidas(trabajador) {
     /** Terminó una semana: se guarda si toca el automático y, si no, queda la copia de rescate. Una vida recién empezada que todavía no está en su lugar se guarda ahora. */
     async pasoLaSemana() {
       this.cambio(); const [guardada, { estado }] = await Promise.all([this.guardada(abierta), enviar('estado')]);
-      if (abierta !== DE_PRUEBA && (!guardada || AUTOMATICOS[this.automatico].toca(guardada, estado.fecha))) await this.guardar(); else await this.rescatar();
+      if (abierta !== DE_PRUEBA && (!guardada || porEstrenar || AUTOMATICOS[this.automatico].toca(guardada, estado.fecha))) await this.guardar(); else await this.rescatar();
     },
     /** Antes de pasar una semana de jugador: se le dice al motor qué partidos se juegan en pantalla y cómo (lo elegido en Ajustes). */
     async prepararPartidos() {
@@ -119,14 +125,14 @@ export const DESPUES_DEL_RESUMEN = ['tipoDeEntrenador', 'sinClub'];
 
 /**
  * La casa de una vida: la pantalla donde se entra y a la que se vuelve. Cambia con la etapa; sin club todavía, es el resumen de la carrera con las propuestas,
- * y un entrenador sin tipo, la pantalla donde lo elige.
+ * y un entrenador sin tipo, la pantalla donde lo elige. Terminada la vida, su libro.
  * @param {{ etapa: string, persona: { rol: string, sexo: string }, freno?: { tipo: string } }} estado
  */
-export function casaDe({ etapa, persona: { rol, sexo }, freno }) {
+export function casaDe({ etapa, persona: { rol }, freno }) {
   if (etapa === 'jugador') return 'habitacion';
   if (etapa === 'entrenador' && freno?.tipo === 'tipoDeEntrenador') return 'tipo';
   if (etapa === 'entrenador') return rol === 'sinClub' ? 'resumen' : 'oficina';
-  throw new Error(`${etapaDe({ etapa, sexo })}: la pantalla del final de la vida todavía no está.`);
+  return 'legado';
 }
 /** Cómo se nombra la etapa de una vida. */
 export const etapaDe = ({ etapa, sexo }) => ({ jugador: ['Jugador', 'Jugadora'], entrenador: ['Entrenador', 'Entrenadora'], retirado: ['Retirado', 'Retirada'] })[etapa][sexo === 'f' ? 1 : 0];
