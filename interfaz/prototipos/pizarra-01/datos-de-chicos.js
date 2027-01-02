@@ -21,7 +21,7 @@ function chicoALaVista(j, { acciones, esPrincipal, lugaresParaReclutar, decision
     club: { id: j.clubId, identidad: j.identidadDelClub, nombre: j.club }, escudo: j.clubId ? escudoDe(j.clubId, j.club, j.identidadDelClub) : '',
     informe,
     // los que ya no están en la lista de la semana no se pueden ir a ver
-    mirar: j.enLaLista ? { hecho: j.vasAMirarlo, disponible: !sinAcciones, detalle: sinAcciones ? `No te quedan ${acciones.costoDeMirar} acciones` : `${acciones.costoDeMirar} acciones · viaje ${viaje}` } : null,
+    mirar: j.enLaLista ? { hecho: j.vasAMirarlo, disponible: j.vasAMirarlo || j.puedeIrAVer, detalle: sinAcciones ? `No te quedan ${acciones.costoDeMirar} acciones` : j.motivoDeNoIr ?? `${acciones.costoDeMirar} acciones · viaje ${viaje}` } : null,
     invitar: esPrincipal ? { hecho: j.vasAReclutarlo, disponible: j.vasAReclutarlo || !noPorque, detalle: noPorque && !j.vasAReclutarlo ? noPorque : `Hay un ${Math.round(j.chanceDeAceptar * 100)}\u00a0% de que diga que sí` } : null,
   };
 }

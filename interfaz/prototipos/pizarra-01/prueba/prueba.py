@@ -9,7 +9,7 @@ URL = 'http://localhost:8766/interfaz/prototipos/pizarra-01/'
 TAMANOS = [(320, 640), (360, 740), (393, 735), (393, 873), (844, 390), (1280, 720), (1366, 768), (1920, 1080)]
 CASOS = ['ayudante', 'principal', 'problemas', 'principalConProblemas', 'meses', 'sinAlumnos']
 ESCUELITAS = ['sinEscuelita', 'escuelitaNueva', 'escuelitaEnMarcha', 'escuelitaLlena']
-CHICOS = ['verChicos', 'verChicosDeAyudante']
+CHICOS = ['verChicos', 'verChicosDeAyudante', 'verChicosSinPlata']
 capturas = sys.argv[1] if len(sys.argv) > 1 else None
 fallas = []
 

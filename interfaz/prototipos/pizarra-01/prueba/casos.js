@@ -48,6 +48,7 @@ export const CASOS = [
   { clave: 'escuelitaEnMarcha', nombre: 'Escuelita en marcha', texto: 'Dos días, ya la conocen.', situacion: 'principal', preparar: conEscuelita({ chicos: 20, renombre: 45, dias: 2 }) },
   { clave: 'escuelitaLlena', nombre: 'Escuelita llena', texto: 'El orgullo del barrio, y apareció un chico.', situacion: 'principal', preparar: conEscuelita({ chicos: 36, renombre: 82, dias: 3, aparecieron: 2 }) },
   { clave: 'verChicos', nombre: 'Ver chicos', texto: 'De principal, con algunos ya vistos.', situacion: 'principal', preparar: conChicosVistos },
+  { clave: 'verChicosSinPlata', nombre: 'Ver chicos sin plata', texto: 'No le alcanza para el viaje.', situacion: 'principal', preparar: (p) => { conChicosVistos(p); p.economia.saldo = 0; } },
   { clave: 'verChicosDeAyudante', nombre: 'Ver chicos de ayudante', texto: 'Puede ir a verlos, no invitarlos.', situacion: 'ayudante', preparar: conChicosVistos },
   { clave: 'sinAlumnos', nombre: 'Sin alumnos', texto: 'La pizarra vacía.', situacion: 'ayudante', preparar: (p) => { for (const j of alumnosDe(p)) j.profeId = null; } },
 ];
