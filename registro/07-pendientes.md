@@ -4,6 +4,7 @@ Lo que falta definir o hacer.
 
 ## Lo vigente al 22/12/2026
 
+- [ ] La crisis de pareja casi no es un riesgo con la semana propia: un "En familia" puesto una vez queda para siempre. Si Román quiere que pese más, verlo (sin pedido).
 - [x] Pedido de interfaz (02/01): en el TMT jugaba en otra división que la elegida. Resuelto en la v0.180.3. Para el chat de interfaz: no hay que cambiar nada en la pantalla; se puede marcar como resuelto.
 Todo lo abierto está acá; el Historial de abajo es solo lo cerrado. Cada cosa se explica y se aprueba antes de hacerla.
 

@@ -4,6 +4,7 @@ Qué trae cada entrega de código, más nueva arriba. Repo: github.com/Pimborito
 
 | Fecha | Versión / commit | Qué trae |
 | --- | --- | --- |
+| 02/01/2027 | 0.180.4 | La semana del profe y la del centro ponen un "En familia" con pareja o hijos. `hogar`, `plan-del-profe`, `consejos`, `api-contrato`, `api-pantallas` y `api` en 0 errores |
 | 02/01/2027 | 0.180.3 | TMT: se juega en la división en que uno se anotó (se completa con jugadores del lugar). `tmt-divisiones` en 0 errores, calibración idéntica |
 | 01/01/2027 | 0.180.2 | Pedidos de interfaz: foto de la familia y aviso de plata o acciones para ir a ver chicos |
 | 01/01/2027 | 0.180.1 | Pedido de interfaz: ir a ver chicos manda cómo se ve cada uno |

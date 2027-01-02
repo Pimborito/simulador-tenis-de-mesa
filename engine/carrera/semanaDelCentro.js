@@ -6,6 +6,7 @@
 // (`conEjerciciosDelCentro`).
 
 import { SEMANA_DEL_CENTRO, TEXTOS_DEL_CENTRO } from '../../data/semanaDelCentro.js';
+import { TEXTOS_DEL_PLAN } from '../../data/planDelProfe.js';
 import { SEMANA_EN_MIRANDELA } from '../../data/internacional/europa.js';
 import { DIAS, FRANJAS, ACTIVIDADES } from '../../data/actividades.js';
 import { ATRIBUTOS } from '../../data/atributos.js';
@@ -13,7 +14,7 @@ import { EJERCICIOS } from '../../data/ejercicios.js';
 import { PEDIDOS } from '../../data/carrera.js';
 import { nombreDeZona } from '../lesiones.js';
 import { elegirEjercicios } from '../semana.js';
-import { nochesGratis, sugerirSalidas } from './nochesDelPlan.js';
+import { nochesGratis, ponerLaFamilia, sugerirSalidas } from './nochesDelPlan.js';
 import { motivoPorLaEdad } from './vida.js';
 import { loQueVeElProfe, cuando } from './consejos.js';
 import { modoDeLaSemana } from './modoDeLaSemana.js';
@@ -65,6 +66,7 @@ export function planDelCentro(partida, propia) {
     }
   }
 
+  const conLaFamilia = ponerLaFamilia(partida, plantilla); // sus noches están fuera de `delCentro`: la puede cambiar
   const { torneo } = vista;
   const cual = modo === 'normal' || modo === 'ritmo' ? (concentrado ? 'concentracion' : 'normal') : modo;
   const motivos = [{
@@ -72,6 +74,7 @@ export function planDelCentro(partida, propia) {
     texto: llenar(TEXTOS_DEL_CENTRO.modo[cual], { ...concordancia(usuario), torneo: torneo?.nombre, cuando: torneo ? cuando(torneo.semanas) : '', zona: vista.lesion ? nombreDeZona(vista.lesion.zona).toLowerCase() : '' }),
   }];
   if (estudia) motivos.push({ clave: 'estudio', texto: TEXTOS_DEL_CENTRO.estudio });
+  if (conLaFamilia) motivos.push({ clave: 'familia', texto: TEXTOS_DEL_PLAN.familia });
   return { profe: vista.profe, modo, plantilla, texto: TEXTOS_DEL_CENTRO.presentacion, motivos, sugerencias: sugerirSalidas(partida, plantilla, vista.estres), delCentro };
 }
 

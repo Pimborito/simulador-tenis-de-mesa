@@ -16,7 +16,7 @@ import { SESION_DEL_PROFE } from '../../data/carrera.js';
 import { CARGA } from '../../data/carga.js';
 import { cargaHabitualPorNivel } from '../carga.js';
 import { nivelGeneral } from '../jugador.js';
-import { nochesGratis, sugerirSalidas } from './nochesDelPlan.js';
+import { nochesGratis, ponerLaFamilia, sugerirSalidas } from './nochesDelPlan.js';
 import { turnosDelUsuario } from '../club/turnos.js';
 import { publicacionesNecesarias } from '../redes/redes.js';
 import { REDES } from '../../data/redes.js';
@@ -186,6 +186,7 @@ export function planDelProfe(partida, propia = plantillaPropia(partida)) {
     extras -= 1;
   }
   for (const dia of DIAS) for (const franja of FRANJAS) plantilla[dia][franja] ??= { tipo: 'libre' };
+  if (ponerLaFamilia(partida, plantilla)) decir('familia', TEXTOS_DEL_PLAN.familia);
 
   return {
     profe, modo: clave, plantilla, texto: TEXTOS_DEL_PLAN.presentacion[profe.caracter] ?? TEXTOS_DEL_PLAN.presentacion.equilibrado, motivos,

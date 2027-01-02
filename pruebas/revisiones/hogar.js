@@ -13,6 +13,8 @@ import { registrarResultadoMundial } from '../../engine/internacional/rankingMun
 import { empaquetar, desempaquetar } from '../../guardado/formato.js';
 import { crearJuego } from '../../api/juego.js';
 import { argumento } from './comun.js';
+import { planDelProfe } from '../../engine/carrera/planDelProfe.js';
+import { DIAS } from '../../data/actividades.js';
 
 let errores = 0;
 const verificar = (cond, texto) => { if (!cond) errores += 1; console.log(`   ${cond ? 'ok ' : 'MAL'} ${texto}`); };
@@ -131,5 +133,17 @@ const guardada = desempaquetar(empaquetar(c));
 verificar(guardada.usuario.bienes.ampliada && guardada.usuario.bienes.arreglo.toca === c.usuario.bienes.arreglo.toca, 'el guardado conserva el lugar y el arreglo');
 for (const h of c.hogar.hijos) h.nacio -= 22 * 52;
 verificar(gastosDeSuVida(c).hijos === 0, 'desde los 22 ya no cuestan ni ocupan lugar');
+
+console.log('== La semana que arma el profe (v0.180.4)');
+const d = nueva('m');
+const enFamilia = () => { const { plantilla } = planDelProfe(d); return DIAS.reduce((n, dia) => n + Object.values(plantilla[dia]).filter((x) => x.tipo === 'familia').length, 0); };
+verificar(enFamilia() === 0, 'sin pareja ni hijos no pone momentos en familia');
+contestar(d, 'conocesAAlguien', 'salir');
+verificar(enFamilia() === 1, 'con pareja pone uno por semana');
+d.usuario.semanaDelProfe = true;
+d.hogar.pareja.conviven = true;
+const antesDeLasSemanas = d.hogar.pareja.relacion;
+for (let i = 0; i < 12; i++) responderFrenos(d, jugarSemana(d, {}).frenos);
+verificar(d.hogar.pareja && d.hogar.pareja.relacion >= antesDeLasSemanas, `con el profe armando la semana la relación no se enfría (${antesDeLasSemanas} a ${d.hogar.pareja?.relacion})`);
 
 console.log(`errores ${errores}`);

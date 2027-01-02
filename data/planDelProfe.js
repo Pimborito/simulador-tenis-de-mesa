@@ -63,6 +63,7 @@ export const TEXTOS_DEL_PLAN = {
   vacaciones: 'Estás de vacaciones de la escuela: sumé algo de trabajo a la mañana.',
   compromisos: 'Dejé en su lugar lo que ya tenías comprometido.',
   publicar: 'Te guardé lugar para las publicaciones que pide tu marca.',
+  familia: 'Te dejé un rato para estar en familia.',
 };
 
 // El aviso del profe (v0.81.1) cuando la semana que armó una vez ya no va con cómo está el jugador. Con `normal` y `ritmo` el texto depende de por qué
